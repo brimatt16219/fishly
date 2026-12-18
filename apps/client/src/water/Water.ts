@@ -22,6 +22,7 @@ import {
   viewportSharedTexture,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
 
 const SIZE = 96;
@@ -29,6 +30,9 @@ const CELL = 0.5;
 const MAX_RIPPLES = 8;
 const RIPPLE_SECONDS = 2.6;
 const RIPPLE_SPEED = 1.1;
+/** How much of the sea's brightness comes from the sun and from the sky. */
+const SUN_SHARE = 0.55;
+const SKY_SHARE = 0.65;
 
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
@@ -50,6 +54,11 @@ export class Water {
   readonly deepColor = uniform(new THREE.Color(0x2a7890));
   readonly abyssColor = uniform(new THREE.Color(0x1f5f7c));
   readonly foamColor = uniform(new THREE.Color(0xf4fbf6));
+  /**
+   * The colour of the sky overhead. The sea mirrors the sky more than it
+   * catches the sun, which keeps it blue under an orange sunset.
+   */
+  readonly skyGlow = uniform(new THREE.Color(0xe6f4ff));
 
   private readonly seconds = uniform(0);
   private readonly centre = uniform(new THREE.Vector2());
@@ -65,12 +74,14 @@ export class Water {
     const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SIZE / CELL, SIZE / CELL);
     geometry.rotateX(-Math.PI / 2);
 
-    const material = new THREE.MeshToonNodeMaterial();
+    const material = new ToonMaterial();
     // Marked see-through so it is drawn after solid things and can read them.
     // It still fills its pixels completely.
     material.transparent = true;
     material.positionNode = this.buildSurface();
-    material.colorNode = this.buildColor();
+    const color = this.buildColor();
+    material.colorNode = color.mul(SUN_SHARE);
+    material.emissiveNode = color.mul(this.skyGlow).mul(SKY_SHARE);
 
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.receiveShadow = true;
