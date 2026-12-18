@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.2, 2026-12-17. Nothing is built yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.3, 2026-12-18. The visual demo is being built; there is no gameplay yet. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -193,6 +193,15 @@ Proposed split for one launch area of 19 species:
 | Mythic    | 1                    |                       | Yes        |
 
 Eight areas give 152 species. The three bosses are a seventh tier, Primordial, on top of that.
+
+### How a fish is drawn
+
+Proposed, and built as a first version in the visual demo.
+
+- Every fish is a 3D model built in code from one entry of data: body length, height, thickness, where it is tallest, how blunt the head is, the tail shape, the fins, four colours and a pattern (plain, stripe, bars or spots). A new species needs no modelling.
+- The catch card, the book and the bag show a **portrait**: the model drawn by itself as a small pixel picture with a one-pixel dark outline, under fixed lighting, so it looks the same at any time of day. Every portrait fills the same frame whatever the real size of the fish; the weight says how big it is.
+- A fish on the line is drawn at least 0.8 metres long so that small fish can be seen at all. This is larger than life.
+- **Shiny look:** every colour is turned to the opposite hue, a band of light runs down the fish every couple of seconds, and it sparkles. The card also says "Shiny" in words, so it never depends on colour alone.
 
 ### What defines a species
 

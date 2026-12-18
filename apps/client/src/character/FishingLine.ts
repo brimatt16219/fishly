@@ -5,6 +5,10 @@ import { waveHeight } from '../water/waves';
 const LINE_POINTS = 12;
 const FLIGHT_SECONDS = 0.6;
 const RETURN_SECONDS = 0.45;
+/** With a fish on, the line comes in slower and swings higher so the catch can be seen. */
+const LANDING_SECONDS = 1.1;
+const RETURN_ARC = 0.5;
+const LANDING_ARC = 1.7;
 /** How high the bobber arcs above a straight throw, in metres. */
 const FLIGHT_ARC = 1.6;
 const LINE_COLOR = 0xf4f4ee;
@@ -30,6 +34,7 @@ export class FishingLine {
   private readonly to = new THREE.Vector3();
   private readonly point = new THREE.Vector3();
   private progress = 0;
+  private landing = false;
 
   constructor() {
     const white = new THREE.Mesh(faceted(new THREE.BoxGeometry(0.14, 0.08, 0.14)), toon(0xf4f4ee));
@@ -52,6 +57,11 @@ export class FishingLine {
     this.object.visible = false;
   }
 
+  /** Where the bobber is now, in the world. */
+  get bobberPosition(): THREE.Vector3 {
+    return this.bobber.position;
+  }
+
   /** Throws the bobber from the rod tip to a point on the water. */
   cast(rodTip: THREE.Vector3, x: number, z: number): void {
     this.from.copy(rodTip);
@@ -61,10 +71,11 @@ export class FishingLine {
     this.object.visible = true;
   }
 
-  /** Pulls the bobber back to the rod. */
-  reel(): void {
+  /** Pulls the bobber back to the rod. `withFish` lifts a catch out in a slow arc. */
+  reel(withFish = false): void {
     if (this.state === 'stowed' || this.state === 'returning') return;
     this.from.copy(this.bobber.position);
+    this.landing = withFish;
     this.progress = 0;
     this.state = 'returning';
   }
@@ -88,10 +99,11 @@ export class FishingLine {
       bobber.set(this.to.x, waveHeight(this.to.x, this.to.z, seconds) + 0.03, this.to.z);
       slack = 0.45;
     } else {
-      this.progress = Math.min(1, this.progress + deltaSeconds / RETURN_SECONDS);
+      const duration = this.landing ? LANDING_SECONDS : RETURN_SECONDS;
+      this.progress = Math.min(1, this.progress + deltaSeconds / duration);
       const t = this.progress * this.progress;
       bobber.lerpVectors(this.from, rodTip, t);
-      bobber.y += 0.5 * 4 * t * (1 - t);
+      bobber.y += (this.landing ? LANDING_ARC : RETURN_ARC) * 4 * t * (1 - t);
       if (this.progress >= 1) {
         this.state = 'stowed';
         this.object.visible = false;

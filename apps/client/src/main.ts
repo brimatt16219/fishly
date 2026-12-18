@@ -3,6 +3,9 @@ import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import { Overlay } from './debug/Overlay';
+import { DEMO_FISH } from './fish/demoFish';
+import { FishModel } from './fish/FishModel';
+import { FishPortraits } from './fish/FishPortraits';
 import { Keys } from './input/Keys';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { PixelPipeline } from './render/PixelPipeline';
@@ -11,6 +14,7 @@ import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
 import { formatHour } from './sky/dayCycle';
 import { Sky } from './sky/Sky';
+import { CatchCard } from './ui/CatchCard';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
 
@@ -23,6 +27,19 @@ const CAST_DISTANCE = 6;
 const SPLASH_EVERY = 1.7;
 /** How much faster the day runs while T is held. */
 const FAST_FORWARD = 60;
+/** How long the bobber must float before reeling in brings up a fish. */
+const BITE_SECONDS = 1;
+/** A fish on the line is drawn at least this long, so small ones can be seen. */
+const SMALLEST_SHOWN = 0.8;
+/** A Shiny fish's band of light crosses it once in this many seconds. */
+const SHINE_EVERY = 2.2;
+const SHINE_SECONDS = 0.6;
+/** What the demo catches, in order. */
+const DEMO_CATCHES = [
+  { design: 0, shiny: false },
+  { design: 1, shiny: true },
+  { design: 2, shiny: false },
+] as const;
 
 async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
@@ -53,6 +70,10 @@ async function start(): Promise<void> {
   if (!overlayElement) throw new Error('Missing #overlay element');
   const overlay = new Overlay(overlayElement);
   const keys = new Keys();
+  const cardElement = document.getElementById('catch');
+  if (!cardElement) throw new Error('Missing #catch element');
+  const card = new CatchCard(cardElement);
+  const portraits = new FishPortraits(pipeline.renderer);
 
   let sizeText = '';
   let clockText = '';
@@ -63,7 +84,7 @@ async function start(): Promise<void> {
       `${sizeText}\n` +
         `Time ${clockText}\n` +
         'WASD move  Q/E turn camera  Space cast or reel\n' +
-        'C new look\n' +
+        'C new look  F next fish  G Shiny on/off\n' +
         `[ ] change hour  P pause time  hold T fast${notice ? `\n${notice}` : ''}`,
     );
   };
@@ -80,7 +101,9 @@ async function start(): Promise<void> {
 
   // Development only: lets tests drive the scene from the console.
   if (import.meta.env.DEV) {
-    Object.assign(window, { fishly: { player, character, line, rig, pipeline, water, sky } });
+    Object.assign(window, {
+      fishly: { player, character, line, rig, pipeline, water, sky, card, portraits },
+    });
   }
 
   const forward = new THREE.Vector3();
@@ -95,6 +118,31 @@ async function start(): Promise<void> {
   let facing = 0;
   let seconds = 0;
   let nextSplash = SPLASH_EVERY;
+  let landedAt = 0;
+  let catches = 0;
+  /** The fish coming up on the line, if any. */
+  let hooked: FishModel | undefined;
+  /** The fish on the catch card. */
+  let shown: FishModel | undefined;
+
+  const demoFish = (index: number) => {
+    const entry = DEMO_CATCHES[index % DEMO_CATCHES.length] ?? DEMO_CATCHES[0];
+    const design = DEMO_FISH[entry.design];
+    if (!design) throw new Error('The demo fish list is empty');
+    return { design, shiny: entry.shiny };
+  };
+  const showCard = (design: FishModel['design'], shiny: boolean): void => {
+    shown?.dispose();
+    shown = new FishModel(design, shiny);
+    portraits.setFish(shown);
+    card.show(design.name, shiny);
+  };
+  const hideCard = (): void => {
+    card.hide();
+    portraits.setFish(undefined);
+    shown?.dispose();
+    shown = undefined;
+  };
 
   /** True if there is open water at a spot, rather than land or the dock. */
   const isOpenWater = (x: number, z: number): boolean => {
@@ -114,13 +162,38 @@ async function start(): Promise<void> {
       player.position.z + Math.cos(facing) * CAST_DISTANCE,
     );
   };
-  line.onLand = (x, z) => water.addRipple(x, z);
-  line.onStowed = () => character.finishFishing();
+  line.onLand = (x, z) => {
+    water.addRipple(x, z);
+    landedAt = seconds;
+  };
+  line.onStowed = () => {
+    character.finishFishing();
+    if (!hooked) return;
+    showCard(hooked.design, hooked.shiny);
+    scene.remove(hooked.root);
+    hooked.dispose();
+    hooked = undefined;
+  };
 
   const reelIn = (): void => {
     character.startReel();
-    if (line.state === 'stowed') character.finishFishing();
-    else line.reel();
+    if (line.state === 'stowed') {
+      character.finishFishing();
+      return;
+    }
+    // Stand-in for a bite: leave the bobber out for a moment and a fish comes up.
+    const caught = line.state === 'floating' && seconds - landedAt >= BITE_SECONDS;
+    if (caught) {
+      const { design, shiny } = demoFish(catches++);
+      hooked = new FishModel(design, shiny);
+      hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
+      // Nose up, hanging from the line. The order lets it twist about the line.
+      hooked.root.rotation.order = 'YXZ';
+      hooked.root.rotation.x = -Math.PI / 2;
+      scene.add(hooked.root);
+      water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+    }
+    line.reel(caught);
   };
 
   pipeline.renderer.setAnimationLoop(() => {
@@ -146,6 +219,7 @@ async function start(): Promise<void> {
         const x = player.position.x + Math.sin(facing) * CAST_DISTANCE;
         const z = player.position.z + Math.cos(facing) * CAST_DISTANCE;
         if (isOpenWater(x, z)) {
+          hideCard();
           character.startCast();
         } else {
           notice = 'Face open water to cast';
@@ -179,6 +253,31 @@ async function start(): Promise<void> {
     if (keys.wasPressed('KeyC')) character.setLook(randomLook(lookRandom));
     character.update(delta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
+
+    // --- Fish ---
+    if (keys.wasPressed('KeyF')) {
+      const { design, shiny } = demoFish(catches++);
+      showCard(design, shiny);
+    }
+    if (keys.wasPressed('KeyG') && shown) showCard(shown.design, !shown.shiny);
+    const shine = ((seconds % SHINE_EVERY) / SHINE_SECONDS) * 1.6 - 0.3;
+    if (hooked) {
+      // It hangs nose up, just under the bobber.
+      const half = (hooked.design.length * hooked.root.scale.x) / 2;
+      hooked.root.position.copy(line.bobberPosition);
+      hooked.root.position.y -= half + 0.05;
+      // It twists on the line, so every side shows as it comes in.
+      hooked.root.rotation.y = seconds * 5;
+      hooked.setSwim(seconds * 28, 0.12);
+      hooked.setShine(shine);
+    }
+    if (shown) {
+      shown.setSwim(seconds * 4, 0.03);
+      shown.setShine(shine);
+      void portraits.capture().then((image) => {
+        if (image && card.visible) card.paint(image, seconds);
+      });
+    }
 
     // --- Time of day ---
     if (keys.wasPressed('BracketLeft')) sky.setHour(sky.hour - 1);
