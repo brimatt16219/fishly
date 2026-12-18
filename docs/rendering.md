@@ -66,6 +66,10 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **A tree's leaves rock as one piece.** Bending each corner separately would warp the flat facets; moving the whole clump keeps its shape.
 - **Splash droplets are single game pixels,** simulated on the processor (at most 96) and drawn in one call. They are lit, so they dim at night, and are drawn brighter than white because the outline pass darkens anything that small.
 - **Fish patterns are flat colours per facet,** not textures. Stripes, bars and spots come out chunky, which suits the pixel size, and cost nothing to draw.
+- **Glow is a second picture of only what gives off light.** A material is marked as glowing with a colour and strength; the world pass writes those into a third output next to colour and normals, which is black everywhere else. That picture is blurred across and down at the small size (nine game pixels each way) and added on top after scaling up. Lantern glass, the hut window, glints on the water and the band of light on a Shiny fish glow. Nothing is picked by brightness, so pale sand or white foam never glows by accident.
+- **Glow can be soft or made of pixels.** Soft reads the blur smoothly over the scaled-up picture, so halos are smooth while everything else stays crisp. Pixel reads it once per game pixel, so the halo is blocky too. Soft is the default; the owner has not yet chosen between them.
+- **Light shafts are bands of haze cut by real shadows.** Long bands run across the picture in the direction the light's rays appear to travel from the camera, stay fixed to the world as the camera moves, and drift with the clouds. Each pixel then looks up the sun's shadow map eight times along the line of sight above it, so a tree or a roof cuts a dark streak into the light. Levels are rounded so the edges stay hard. Shafts are strongest when the light is low and the cloud is broken, and fade when the camera looks along the light.
+- **What is off costs nothing.** Switching glow or shafts rebuilds the last step of the frame, so their passes are not drawn at all when off. On the development desktop one frame costs about 0.12 ms to draw and neither effect changed that by more than the measurement's noise, about 0.01 ms. A weaker graphics card has not been measured.
 
 ### Quality levels
 
@@ -342,6 +346,6 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 1. Does the WebGPU path hold frame rate on real phones, or should phones use WebGL 2?
 2. Are pixels stable while walking, sailing and turning?
 3. How much per-area tuning do outlines need?
-4. Does glow look better before or after scaling up?
+4. Does glow look better before or after scaling up? Both are built: blurred at the small size, then read either smoothly after scaling up (soft) or once per game pixel (pixel). `B` switches between them. Soft is the default until the owner chooses.
 5. Do the starting values for internal size, world scale and camera pitch read well in portrait?
 6. Which tone-mapping curve suits the palette?

@@ -13,7 +13,15 @@ import * as THREE from 'three/webgpu';
 import type { PixelPipeline } from '../render/PixelPipeline';
 import type { Sun } from '../render/Sun';
 import type { Water } from '../water/Water';
-import { DAY_LENGTH_SECONDS, HOURS_PER_DAY, type Rgb, skyAt, wrapHour } from './dayCycle';
+import {
+  DAY_LENGTH_SECONDS,
+  HOURS_PER_DAY,
+  MIN_LIGHT_HEIGHT,
+  type Rgb,
+  skyAt,
+  wrapHour,
+} from './dayCycle';
+import type { Lamps } from './lamps';
 
 /** Lights accept a custom colour node, which the type definitions leave out. */
 type WithColorNode<T> = T & { colorNode?: THREE.Node };
@@ -26,6 +34,8 @@ const DIRECTION_STEPS_PER_HOUR = 20;
 
 const LANTERN_COLOR = 0xffa040;
 const LANTERN_STRENGTH = 7;
+/** How bright light shafts are at their best: a low sun through broken cloud. */
+const SHAFT_STRENGTH = 0.2;
 
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
   target.setRGB(r, g, b, THREE.SRGBColorSpace).multiplyScalar(strength);
@@ -51,7 +61,6 @@ export class Sky {
   // picture. Left in the default per-object group, only some surfaces see
   // them change.
   private readonly lightColor = uniform(new THREE.Color()).setGroup(renderGroup);
-  private readonly lanternGlow = uniform(0).setGroup(renderGroup);
   private readonly seconds = uniform(0).setGroup(renderGroup);
   private readonly direction = new THREE.Vector3();
   private lastDirectionStep = Number.NaN;
@@ -61,11 +70,11 @@ export class Sky {
     private readonly sun: Sun,
     private readonly pipeline: PixelPipeline,
     private readonly water: Water,
-    lanterns: readonly THREE.PointLight[],
+    private readonly lamps: Lamps,
   ) {
     scene.add(this.ambient);
     (sun.light as WithColorNode<THREE.DirectionalLight>).colorNode = this.buildSunlight();
-    for (const lantern of lanterns) this.setUpLantern(lantern);
+    for (const lantern of lamps.lights) this.setUpLantern(lantern);
     this.apply();
   }
 
@@ -92,14 +101,23 @@ export class Sky {
     setColor(this.ambient.color, sky.skyColor);
     setColor(this.ambient.groundColor, sky.groundColor);
     this.ambient.intensity = sky.ambientStrength;
-    this.lanternGlow.value = sky.lanterns;
+    this.lamps.level.value = sky.lanterns;
 
     const directionStep = Math.round(this.hour * DIRECTION_STEPS_PER_HOUR);
     if (directionStep !== this.lastDirectionStep) {
       this.lastDirectionStep = directionStep;
       const [x, y, z] = skyAt(directionStep / DIRECTION_STEPS_PER_HOUR).lightDirection;
       this.sun.setDirection(this.direction.set(x, y, z));
+      this.pipeline.lightDirection.copy(this.direction).normalize();
     }
+
+    // Shafts are strongest when the light is low and the cloud is broken:
+    // a clear sky and a full overcast both have no gaps for light to fall through.
+    const height = (Math.asin(this.pipeline.lightDirection.y) * 180) / Math.PI;
+    const lowLight = 1 - 0.7 * Math.min(1, Math.max(0, (height - MIN_LIGHT_HEIGHT) / 40));
+    const cover = this.cloudCover.value;
+    this.pipeline.shaftStrength.value = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover);
+    setColor(this.pipeline.shaftColor.value, sky.lightColor, Math.min(1, sky.lightStrength / 2));
 
     setColor(this.pipeline.tint.value, sky.tint);
     this.pipeline.saturation.value = sky.saturation;
@@ -136,6 +154,6 @@ export class Sky {
     (lantern as WithColorNode<THREE.PointLight>).colorNode = uniform(color)
       .setGroup(renderGroup)
       .mul(rings)
-      .mul(this.lanternGlow);
+      .mul(this.lamps.level);
   }
 }

@@ -23,6 +23,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { FishShadow } from '../fish/shoal';
+import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
 
@@ -35,6 +36,8 @@ const RIPPLE_SPEED = 1.1;
 export const MAX_FISH_SHADOWS = 16;
 /** How much darker the water is over a fish. */
 const FISH_SHADOW_DARKNESS = 0.4;
+/** How much of a glint's light goes into the halo round it. */
+const GLINT_GLOW = 0.45;
 /** Fish shadows only show where the water is at least this deep, in metres. */
 const FISH_SHADOW_MIN_DEPTH = 0.55;
 /** How much of the sea's brightness comes from the sun and from the sky. */
@@ -90,9 +93,11 @@ export class Water {
     // It still fills its pixels completely.
     material.transparent = true;
     material.positionNode = this.buildSurface();
-    const color = this.buildColor();
+    const { color, glint } = this.buildColor();
     material.colorNode = color.mul(SUN_SHARE);
     material.emissiveNode = color.mul(this.skyGlow).mul(SKY_SHARE);
+    // Glints sparkle by day and fade with the sky at night.
+    glows(material, this.skyGlow.mul(glint).mul(GLINT_GLOW));
 
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.receiveShadow = true;
@@ -289,6 +294,6 @@ export class Water {
     }
 
     const foam = edgeFoam.max(lapping).max(ring).max(glint.mul(0.75));
-    return mix(color, this.foamColor, foam.clamp(0, 1));
+    return { color: mix(color, this.foamColor, foam.clamp(0, 1)), glint };
   }
 }
