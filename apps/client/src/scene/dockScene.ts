@@ -1,12 +1,19 @@
+import { modelPosition, positionLocal, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { faceted, toon } from '../render/toon';
+import { faceted, ToonMaterial, toon } from '../render/toon';
 import { createRandom } from '../util/random';
+import type { Wind } from '../wind/Wind';
+import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
 
 /**
  * A stand-in dock for testing the look. Everything is built from simple shapes
  * and will be replaced by real art; it exists to exercise outlines, lighting
  * and shadows from every camera angle.
  */
+
+const GRASS_TUFTS = 650;
+const REED_CLUMPS = 9;
+const REEDS_PER_CLUMP = 6;
 
 const PALETTE = {
   deepWater: 0x1f5f7c,
@@ -47,13 +54,62 @@ function add(
   return mesh;
 }
 
-function buildIsland(scene: THREE.Scene, random: () => number): void {
-  add(scene, new THREE.CylinderGeometry(10, 12.5, 1.6, 11), PALETTE.sand, 0, -0.3, 0);
+/** How far the top of a tree moves in a full wind, in metres. */
+const CROWN_LEAN = 0.3;
+const crownMaterials = new Map<number, ToonMaterial>();
+
+/** A leaf material whose whole clump of leaves rocks with the wind. */
+function crownMaterial(color: number, wind: Wind): ToonMaterial {
+  let material = crownMaterials.get(color);
+  if (!material) {
+    material = new ToonMaterial({ color });
+    // The clump moves as one piece, so its facets keep their shape; the top
+    // moves a little further than the bottom.
+    const reach = positionLocal.y.mul(0.25).add(0.75);
+    const sway = wind.pushNode(modelPosition.xz).mul(reach).mul(CROWN_LEAN);
+    material.positionNode = positionLocal.add(
+      vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)),
+    );
+    crownMaterials.set(color, material);
+  }
+  return material;
+}
+
+interface Ground {
+  /** Flat green ground that grass grows on. */
+  grass: THREE.Mesh[];
+  /** The beach and the shallows, where reeds grow. */
+  shore: THREE.Mesh[];
+}
+
+function buildIsland(scene: THREE.Scene, random: () => number): Ground {
+  const sand = add(scene, new THREE.CylinderGeometry(10, 12.5, 1.6, 11), PALETTE.sand, 0, -0.3, 0);
   // The sea floor slopes away from the beach, so the water shows depth bands.
-  add(scene, new THREE.CylinderGeometry(12.5, 20, 1.4, 11), PALETTE.seabed, 0, -1.8, 0);
+  const seabed = add(
+    scene,
+    new THREE.CylinderGeometry(12.5, 20, 1.4, 11),
+    PALETTE.seabed,
+    0,
+    -1.8,
+    0,
+  );
   add(scene, new THREE.CylinderGeometry(20, 34, 4, 11), PALETTE.seabedDeep, 0, -4.5, 0);
-  add(scene, new THREE.CylinderGeometry(8, 8.8, 0.5, 10), PALETTE.grass, -0.5, 0.7, -0.6);
-  add(scene, new THREE.CylinderGeometry(4, 5, 0.9, 8), PALETTE.grassDark, -3.5, 1.2, -2.8);
+  const lawn = add(
+    scene,
+    new THREE.CylinderGeometry(8, 8.8, 0.5, 10),
+    PALETTE.grass,
+    -0.5,
+    0.7,
+    -0.6,
+  );
+  const mound = add(
+    scene,
+    new THREE.CylinderGeometry(4, 5, 0.9, 8),
+    PALETTE.grassDark,
+    -3.5,
+    1.2,
+    -2.8,
+  );
 
   const rock = new THREE.IcosahedronGeometry(1, 0);
   for (let i = 0; i < 9; i++) {
@@ -70,6 +126,46 @@ function buildIsland(scene: THREE.Scene, random: () => number): void {
     mesh.scale.set(0.5 + random() * 0.9, 0.4 + random() * 0.7, 0.5 + random() * 0.9);
     mesh.rotation.set(random() * 3, random() * 3, random() * 3);
   }
+  return { grass: [lawn, mound], shore: [sand, seabed] };
+}
+
+/** Grass over the green ground, and clumps of reeds along the waterline. */
+function buildPlants(scene: THREE.Scene, ground: Ground, wind: Wind, random: () => number): void {
+  const grassSpots = scatter({
+    scene,
+    surfaces: ground.grass,
+    count: GRASS_TUFTS,
+    sample: () => {
+      const angle = random() * Math.PI * 2;
+      const distance = Math.sqrt(random()) * 8.5;
+      return [-0.5 + Math.cos(angle) * distance, -0.6 + Math.sin(angle) * distance];
+    },
+    minUp: 0.9,
+  });
+
+  const clumps = Array.from({ length: REED_CLUMPS }, () => {
+    const angle = random() * Math.PI * 2;
+    return [Math.cos(angle) * 10.7, Math.sin(angle) * 10.7] as const;
+  });
+  const reedSpots = scatter({
+    scene,
+    surfaces: ground.shore,
+    count: REED_CLUMPS * REEDS_PER_CLUMP,
+    sample: () => {
+      const [x, z] = clumps[Math.floor(random() * clumps.length)] ?? [0, 0];
+      return [x + (random() - 0.5) * 1.6, z + (random() - 0.5) * 1.6];
+    },
+    minUp: 0.5,
+    // Only at the waterline: feet just wet, or just dry.
+    minY: -0.3,
+    maxY: 0.2,
+  });
+
+  // The plants are added last so that they do not block each other's spots.
+  scene.add(buildTufts(grassSpots, GRASS, wind, random));
+  const reeds = buildTufts(reedSpots, REEDS, wind, random);
+  reeds.castShadow = true;
+  scene.add(reeds);
 }
 
 function buildDock(scene: THREE.Scene, random: () => number): void {
@@ -114,7 +210,7 @@ function buildHut(scene: THREE.Scene): void {
   scene.add(hut);
 }
 
-function buildTree(scene: THREE.Scene, x: number, z: number, height: number): void {
+function buildTree(scene: THREE.Scene, wind: Wind, x: number, z: number, height: number): void {
   add(
     scene,
     new THREE.CylinderGeometry(0.22, 0.3, height, 6),
@@ -124,7 +220,8 @@ function buildTree(scene: THREE.Scene, x: number, z: number, height: number): vo
     z,
   );
   const top = 0.95 + height;
-  add(scene, new THREE.IcosahedronGeometry(1.5, 0), PALETTE.leaves, x, top + 0.6, z);
+  add(scene, new THREE.IcosahedronGeometry(1.5, 0), PALETTE.leaves, x, top + 0.6, z).material =
+    crownMaterial(PALETTE.leaves, wind);
   add(
     scene,
     new THREE.IcosahedronGeometry(1.05, 0),
@@ -132,7 +229,7 @@ function buildTree(scene: THREE.Scene, x: number, z: number, height: number): vo
     x + 0.5,
     top + 1.5,
     z + 0.3,
-  );
+  ).material = crownMaterial(PALETTE.leavesLight, wind);
 }
 
 function buildLantern(scene: THREE.Scene, x: number, z: number): THREE.PointLight {
@@ -156,18 +253,19 @@ export interface DockScene {
   lanterns: THREE.PointLight[];
 }
 
-export function buildDockScene(): DockScene {
+export function buildDockScene(wind: Wind): DockScene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.deepWater);
   const random = createRandom(7);
 
-  buildIsland(scene, random);
+  const ground = buildIsland(scene, random);
   buildDock(scene, random);
   buildHut(scene);
-  buildTree(scene, 3.4, -4.2, 2.6);
-  buildTree(scene, -6.2, 2.4, 2.1);
-  buildTree(scene, 1.2, -6.4, 3);
+  buildTree(scene, wind, 3.4, -4.2, 2.6);
+  buildTree(scene, wind, -6.2, 2.4, 2.1);
+  buildTree(scene, wind, 1.2, -6.4, 3);
   const lanterns = [buildLantern(scene, 3.4, 8.4), buildLantern(scene, 0.6, 8.4)];
+  buildPlants(scene, ground, wind, random);
 
   return { scene, lanterns };
 }

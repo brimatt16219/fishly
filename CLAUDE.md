@@ -65,8 +65,8 @@ pnpm pacing     Print hours, XP and coins per area
 
 - Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
-- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny.
-- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits` and `shoals`, for driving the scene from tests.
+- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm.
+- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind` and `splashes`, for driving the scene from tests.
 - The built-in browser pane throttles pages while hidden. Show the pane before trusting any frame-rate number, and treat numbers from it as rough.
 
 ## Tools

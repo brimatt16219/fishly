@@ -3,6 +3,7 @@ import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import { Overlay } from './debug/Overlay';
+import { Splashes } from './effects/Splashes';
 import { DEMO_FISH } from './fish/demoFish';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
@@ -18,6 +19,7 @@ import { Sky } from './sky/Sky';
 import { CatchCard } from './ui/CatchCard';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
+import { Wind } from './wind/Wind';
 
 const WALK_SPEED = 3.2;
 /** How quickly the character turns to face the way it walks. */
@@ -28,6 +30,12 @@ const CAST_DISTANCE = 6;
 const SPLASH_EVERY = 1.7;
 /** How much faster the day runs while T is held. */
 const FAST_FORWARD = 60;
+/** Wind strengths the V key steps through. */
+const WINDS = [
+  { name: 'breeze', strength: 0.5 },
+  { name: 'strong', strength: 1 },
+  { name: 'calm', strength: 0.12 },
+] as const;
 /** How long the bobber must float before reeling in brings up a fish. */
 const BITE_SECONDS = 1;
 /** A fish on the line is drawn at least this long, so small ones can be seen. */
@@ -45,7 +53,8 @@ const DEMO_CATCHES = [
 async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
 
-  const { scene, lanterns } = buildDockScene();
+  const wind = new Wind();
+  const { scene, lanterns } = buildDockScene(wind);
   const character = new Character(DEFAULT_LOOK);
   const player = character.root;
   player.position.set(2, 0.8, 12);
@@ -53,6 +62,9 @@ async function start(): Promise<void> {
 
   const line = new FishingLine();
   scene.add(line.object);
+
+  const splashes = new Splashes();
+  scene.add(splashes.mesh);
 
   const water = new Water();
   water.setCameraPitch(CAMERA_PITCH);
@@ -101,15 +113,16 @@ async function start(): Promise<void> {
 
   let sizeText = '';
   let clockText = '';
+  let windIndex = 0;
   let notice = '';
   let noticeUntil = 0;
   const showInfo = (): void => {
     overlay.setInfo(
       `${sizeText}\n` +
-        `Time ${clockText}\n` +
+        `Time ${clockText}   Wind ${WINDS[windIndex]?.name}\n` +
         'WASD move  Q/E turn camera  Space cast or reel\n' +
         'C new look  F next fish  G Shiny on/off\n' +
-        `[ ] change hour  P pause time  hold T fast${notice ? `\n${notice}` : ''}`,
+        `[ ] change hour  P pause time  hold T fast  V wind${notice ? `\n${notice}` : ''}`,
     );
   };
 
@@ -126,7 +139,20 @@ async function start(): Promise<void> {
   // Development only: lets tests drive the scene from the console.
   if (import.meta.env.DEV) {
     Object.assign(window, {
-      fishly: { player, character, line, rig, pipeline, water, sky, card, portraits, shoals },
+      fishly: {
+        player,
+        character,
+        line,
+        rig,
+        pipeline,
+        water,
+        sky,
+        card,
+        portraits,
+        shoals,
+        wind,
+        splashes,
+      },
     });
   }
 
@@ -172,7 +198,11 @@ async function start(): Promise<void> {
   const isOpenWater = (x: number, z: number): boolean => {
     raycaster.set(castTarget.set(x, 40, z), down);
     const solid = scene.children.filter(
-      (child) => child !== water.mesh && child !== player && child !== line.object,
+      (child) =>
+        child !== water.mesh &&
+        child !== player &&
+        child !== line.object &&
+        child !== splashes.mesh,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];
     return !hit || hit.point.y < -0.05;
@@ -188,6 +218,7 @@ async function start(): Promise<void> {
   };
   line.onLand = (x, z) => {
     water.addRipple(x, z);
+    splashes.burst(x, z, 7);
     landedAt = seconds;
   };
   line.onStowed = () => {
@@ -216,6 +247,7 @@ async function start(): Promise<void> {
       hooked.root.rotation.x = -Math.PI / 2;
       scene.add(hooked.root);
       water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+      splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
     }
     line.reel(caught);
   };
@@ -321,8 +353,20 @@ async function start(): Promise<void> {
       nextSplash = seconds + SPLASH_EVERY;
       const angle = seconds * 2.4;
       const distance = 6 + ((seconds * 7.3) % 9);
-      water.addRipple(2 + Math.cos(angle) * distance, 20 + Math.sin(angle) * distance);
+      const x = 2 + Math.cos(angle) * distance;
+      const z = 20 + Math.sin(angle) * distance;
+      water.addRipple(x, z);
+      splashes.burst(x, z, 4, 0.6);
     }
+    splashes.update(delta, seconds);
+
+    // --- Wind ---
+    if (keys.wasPressed('KeyV')) {
+      windIndex = (windIndex + 1) % WINDS.length;
+      wind.strength.value = WINDS[windIndex]?.strength ?? 0.5;
+      showInfo();
+    }
+    wind.update(seconds);
 
     rig.focus.copy(player.position);
     rig.update(delta);

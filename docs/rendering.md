@@ -60,6 +60,11 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **Mist and the colour wash are applied to the small picture,** before it is scaled up. Mist is placed by height above the sea, worked out from each pixel's depth.
 - **Fish portraits are the 3D model drawn into a tiny picture of its own,** 128 by 80 pixels, read back from the graphics card and finished on the processor: pixels are made fully solid or empty and a one-pixel outline is added. The interface is HTML, so this is how a 3D fish gets onto a card. A portrait has its own fixed lights and ignores the time of day.
 - **Fish shadows are drawn by the water itself,** not by fish models under it. The water is told where up to 16 fish are and darkens an oval with a tail at each, only where it is at least 0.55 metres deep. A model under the surface would have made the water above it look shallow and pale.
+- **One wind drives everything that sways.** It has a direction, a strength, and gusts that travel downwind in wavy bands. Grass, reeds and trees read the same wind, and game code can ask it for the push at any spot. The sea's waves do not follow it yet.
+- **Short grass is left out of the outline pass.** Tufts are drawn after everything solid and leave no depth behind, so a lawn reads as texture and not as hundreds of outlined objects. Reeds are tall enough to be things, so they keep their outline and cast shadows.
+- **Grass is lit as if it faced straight up,** on both sides of every blade, so a tuft takes exactly the light and shadow of the ground under it. A gust shows as a lighter band rolling across the field.
+- **A tree's leaves rock as one piece.** Bending each corner separately would warp the flat facets; moving the whole clump keeps its shape.
+- **Splash droplets are single game pixels,** simulated on the processor (at most 96) and drawn in one call. They are lit, so they dim at night, and are drawn brighter than white because the outline pass darkens anything that small.
 - **Fish patterns are flat colours per facet,** not textures. Stripes, bars and spots come out chunky, which suits the pixel size, and cost nothing to draw.
 
 ### Quality levels
