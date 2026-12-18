@@ -8,8 +8,11 @@ import { faceted, toon } from '../render/toon';
  */
 
 const PALETTE = {
-  water: 0x2f7f8f,
+  deepWater: 0x1f5f7c,
+  window: 0x2f7f8f,
   sand: 0xd9c38a,
+  seabed: 0xc2ad7c,
+  seabedDeep: 0x8f9a86,
   grass: 0x6fae4f,
   grassDark: 0x4f8f45,
   rock: 0x8a8f98,
@@ -59,6 +62,9 @@ function add(
 
 function buildIsland(scene: THREE.Scene, random: () => number): void {
   add(scene, new THREE.CylinderGeometry(10, 12.5, 1.6, 11), PALETTE.sand, 0, -0.3, 0);
+  // The sea floor slopes away from the beach, so the water shows depth bands.
+  add(scene, new THREE.CylinderGeometry(12.5, 20, 1.4, 11), PALETTE.seabed, 0, -1.8, 0);
+  add(scene, new THREE.CylinderGeometry(20, 34, 4, 11), PALETTE.seabedDeep, 0, -4.5, 0);
   add(scene, new THREE.CylinderGeometry(8, 8.8, 0.5, 10), PALETTE.grass, -0.5, 0.7, -0.6);
   add(scene, new THREE.CylinderGeometry(4, 5, 0.9, 8), PALETTE.grassDark, -3.5, 1.2, -2.8);
 
@@ -117,7 +123,7 @@ function buildHut(scene: THREE.Scene): void {
   roof.rotation.y = Math.PI / 4;
   roof.scale.set(1, 1, 0.86);
   add(hut, new THREE.BoxGeometry(0.9, 1.6, 0.12), PALETTE.door, 0.6, 0.8, 1.62);
-  add(hut, new THREE.BoxGeometry(0.8, 0.7, 0.12), PALETTE.water, -1, 1.5, 1.62);
+  add(hut, new THREE.BoxGeometry(0.8, 0.7, 0.12), PALETTE.window, -1, 1.5, 1.62);
   scene.add(hut);
 }
 
@@ -163,16 +169,8 @@ export function buildPlayer(): THREE.Group {
 
 export function buildDockScene(): THREE.Scene {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(PALETTE.water);
+  scene.background = new THREE.Color(PALETTE.deepWater);
   const random = createRandom(7);
-
-  const water = new THREE.Mesh(
-    new THREE.PlaneGeometry(400, 400),
-    new THREE.MeshToonNodeMaterial({ color: PALETTE.water }),
-  );
-  water.rotation.x = -Math.PI / 2;
-  water.receiveShadow = true;
-  scene.add(water);
 
   buildIsland(scene, random);
   buildDock(scene, random);

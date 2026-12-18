@@ -4,7 +4,9 @@ import { snapToGrid } from './snap';
 /** Game pixels per metre of world. A character is about 29 game pixels tall. */
 export const PIXELS_PER_METRE = 16;
 
-const PITCH = THREE.MathUtils.degToRad(32);
+/** How steeply the camera looks down, in radians below horizontal. */
+export const CAMERA_PITCH = THREE.MathUtils.degToRad(32);
+const PITCH = CAMERA_PITCH;
 const DISTANCE = 60;
 const YAW_STEP = Math.PI / 4;
 const TURN_SECONDS = 0.28;
