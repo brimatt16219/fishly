@@ -1,0 +1,196 @@
+# Fishly architecture
+
+Version 0.2, 2026-12-17. Nothing is built yet. This is the technical plan behind `docs/design-bible.md`; tasks are in `docs/build-plan.md`.
+
+## 1. Stack
+
+Versions are the latest on npm on 2026-12-17. Pin exact versions when installing; the Three.js WebGPU renderer and Colyseus both change between releases.
+
+| Part            | Choice                   | Version              | Why                                                                                           |
+| --------------- | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------- |
+| Language        | TypeScript, strict       | 7.1.2                | One language for client, server and shared rules                                              |
+| Package manager | pnpm workspaces          | 12.25.1 installed    | Several packages in one repository                                                            |
+| Runtime         | Node                     | 26.13.1 installed    |                                                                                               |
+| Build           | Vite                     | 8.4.4                | Fast reloads while tuning visuals                                                             |
+| 3D              | Three.js                 | 0.187.0              | Largest browser 3D library. WebGPU renderer with WebGL 2 fallback                             |
+| Interface       | HTML and CSS with Preact | 11.3.0               | Sharp text at any scale, small download, easy layouts for portrait and desktop                |
+| Multiplayer     | Colyseus                 | 0.18.x, schema 5.0.x | Server-authoritative rooms with state sync. 0.18 adds client prediction and lag compensation  |
+| Database        | PostgreSQL with Drizzle  | drizzle-orm 0.45.4   | Transactions for trades and inventory                                                         |
+| Sign-in         | Better Auth              | 1.7.30               | Google, Discord and email. Colyseus 0.18 has its own auth module; compare both at milestone 1 |
+| Tests           | Vitest, Playwright       | 5.1.2, 1.66.0        | Unit tests for rules; browser tests for the client                                            |
+| Audio           | Web Audio API directly   |                      | Needed for layered music and reverb                                                           |
+
+Not used:
+
+- **Phaser and PixiJS.** Both are 2D engines. The world is 3D and the interface is HTML.
+- **A physics engine.** Walking, boats and bobbers need only simple custom movement. Revisit if floating props are added.
+
+## 2. Repository layout
+
+Planned. Create folders when they are first needed.
+
+```
+apps/client      Browser game: rendering, input, interface, audio
+apps/server      Colyseus rooms, sign-in, database access, moderation
+packages/shared  Rules used by both sides: reel simulation, formulas, message types
+packages/content Game data: fish, rods, areas, bait, enchants, prices
+tools/balance    Pacing and economy scripts
+docs             Design bible, rendering plan, this file, research
+```
+
+Rules:
+
+- Game content is data in `packages/content`, checked against a schema when the project builds. Adding a fish should not need new code.
+- Anything that decides an outcome lives in `packages/shared` and runs on the server. The client may run the same code to predict, never to decide.
+- Rendering code never imports server code, and the server never imports Three.js.
+
+## 3. Who decides what
+
+The server decides everything of value. The client draws and sends inputs.
+
+| Thing                                    | Decided by                | Notes                                                         |
+| ---------------------------------------- | ------------------------- | ------------------------------------------------------------- |
+| Which fish bites, its weight and variant | Server                    | The client is not told until the reveal                       |
+| The reel fight                           | Server                    | See section 4                                                 |
+| Coins, XP, inventory, trades             | Server                    | Every change inside a database transaction                    |
+| Weather, time, shoals, boss meter        | Server                    | Synced to all clients in the room                             |
+| Player and boat position                 | Client, checked by server | The server rejects impossible speed and entry to locked areas |
+| Camera, effects, sound                   | Client                    |                                                               |
+
+## 4. The reel over the network
+
+Goals: feel instant, never reveal the answer early, and be checkable by the server.
+
+1. The client sends a cast: position and power.
+2. The server rolls the fish and a random seed, and keeps both private.
+3. At the bite, the server sends only the tell: bite strength and bobber motion.
+4. During the fight, the server runs the fish's movement on a fixed step and streams the marker's path slightly ahead of time.
+5. The client moves the player's bar immediately on input, and sends each press and release with its step number.
+6. The server replays those inputs through the shared simulation and decides the result.
+7. The server sends the reveal and writes the catch to the database.
+
+The simulation in `packages/shared` must be deterministic: fixed step, seeded randomness, no use of wall-clock time.
+
+Open: how much input delay to tolerate on poor phone connections before the fight feels unfair. Test in milestone 1.
+
+## 5. Rooms and servers
+
+- One Colyseus room is one game server of about 20 players and covers the whole sea.
+- Room state holds players, boats, weather, time, shoals and the boss meter. Chat and one-off events are messages, not state.
+- Each player's aquarium hall is its own small room, so it loads fast and visitors do not burden the sea room.
+- The season clock is derived from real time, so every room agrees without talking to the others.
+- Matchmaking fills rooms that already have players, and puts friends together when asked.
+
+## 6. Data
+
+First sketch of tables:
+
+| Table            | Holds                                                                               |
+| ---------------- | ----------------------------------------------------------------------------------- |
+| accounts         | Sign-in identity, age information, status, created date                             |
+| players          | Name, appearance, level, XP, coins, position, unlocked gates                        |
+| items            | Every owned rod, fish, part, bait and cosmetic, each with a unique id               |
+| species_progress | Per player and species: catches, heaviest, variants found, catches since last Shiny |
+| aquarium         | Tanks, habitats, decor, placed fish, time of last income collection                 |
+| trades           | Permanent log of every trade: who, what, when                                       |
+| ledger           | Permanent log of every coin change with a reason                                    |
+| traps            | Placed crab traps: owner, place, time set                                           |
+| quests           | Questline progress, request counts, weekly task state                               |
+| friends          | Friend links and requests                                                           |
+| guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents      |
+| reports          | Chat reports and moderation actions                                                 |
+| events           | Anonymous gameplay events for balancing (section 11)                                |
+
+Rules:
+
+- Every fish and item has its own id, so duplication bugs can be found by searching for an id that appears twice.
+- A trade is one transaction: both inventories change or neither does.
+- The ledger makes it possible to measure total coins in the economy and to trace exploits.
+- Offline aquarium income is calculated when the player returns, from the stored collection time. Nothing runs while they are away.
+- Daily automatic database backups from the first public build.
+- Leaderboards are computed from the server's own catch records, never from anything a client reports. Accounts flagged for cheating are left out.
+
+## 7. Sign-in, chat and moderation
+
+- Sign-in is required before play: Google, Discord or email.
+- Players must be 13 or over. Sign-up asks for a birth date in a neutral way, refuses under-13s, and stores only that the check passed. The wording needs a lawyer's review before the open beta.
+- Do not store more personal data than sign-in requires.
+- Display names pass the same filter as chat.
+- Chat messages pass through the server: word filter, link and contact-detail blocking, rate limit, then delivery to the room.
+- Reports store the message, its recent context, and both account ids.
+- A password-protected moderation page lists reports and can warn, mute, suspend or ban, and records appeals.
+- Players can delete their account and export their data before the open beta.
+
+## 8. Hosting
+
+Budget: 25 to 100 US dollars a month. Compare current prices when milestone 1 is ready to go online; none are quoted here because they were not checked.
+
+| Part          | Needs                                                                            |
+| ------------- | -------------------------------------------------------------------------------- |
+| Client files  | A static host with a CDN                                                         |
+| Game server   | One long-running Node process with WebSocket support, in North America to start  |
+| Database      | Managed PostgreSQL with automatic backups                                        |
+| Test copy     | A second small server and database, so changes are tried before players see them |
+| Error reports | An error-tracking service for client and server                                  |
+
+One region means players far from North America will feel delay in the reel. More regions are a later cost.
+
+The game is published only on its own website, so there are no portal or app-store rules to meet.
+
+The download should be small. Target: under 10 MB before the first cast, with other islands loaded as the player sails.
+
+## 9. Testing
+
+- Unit tests for everything in `packages/shared`: odds, formulas, the reel simulation, guarantees.
+- A test that plays the same reel inputs on client and server code and expects the same result.
+- Balance scripts in `tools/balance` rerun whenever content prices or XP values change.
+- Browser tests for sign-in, a full catch, selling and a trade.
+- Visual checks by screenshot at the real internal resolution, in desktop and phone portrait sizes.
+- Frame-time measurement on at least one real mid-range phone for every rendering change.
+
+## 10. Code hosting and checks
+
+- A private GitHub repository. Private because the server holds the anti-cheat rules.
+- Every change goes through a pull request. Automatic checks run types, lint, unit tests and a build, and a failure blocks the merge.
+- The test copy of the game updates from the main branch. The public game updates only on a deliberate release.
+
+## 11. Analytics
+
+Anonymous gameplay events only, stored in the game's own database. No third-party tracking and no advertising identifiers.
+
+| Event                                                  | Used for                        |
+| ------------------------------------------------------ | ------------------------------- |
+| Catch: area, species, rarity, time taken, clean or not | Catch rates and reel difficulty |
+| Coins earned and spent, by reason                      | Economy balance                 |
+| Level reached and hours played to reach it             | Pacing against the targets      |
+| Area unlocked                                          | Where players get stuck         |
+| Session start and end                                  | Session length                  |
+| Frame rate bucket and quality level                    | Performance on real devices     |
+
+Events carry a random per-account number, not a name or email, and are deleted with the account.
+
+## 12. MCP servers for development
+
+Set up for this project in `.mcp.json`:
+
+| Server          | Use                                                                                                                    |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Context7        | Current documentation for Three.js, Colyseus, Drizzle and the rest, which change faster than any model's training data |
+| Chrome DevTools | Performance traces, frame timing, phone emulation and console output while tuning rendering                            |
+
+Already connected in the Claude desktop app:
+
+| Server           | Use                                                                                                                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dotquill         | Pixel art: palettes, interface icons, particle sprite sheets, fish pattern textures. Its default workspace belongs to another project, so always pass an output folder inside this repository |
+| Built-in browser | Running the game, checking the interface, taking screenshots                                                                                                                                  |
+| Figma            | Interface mockups for desktop and portrait                                                                                                                                                    |
+
+To add when their part of the project starts:
+
+| Server                        | When                                                                                         |
+| ----------------------------- | -------------------------------------------------------------------------------------------- |
+| GitHub                        | At setup, when the private repository is created. Needs authorising first                    |
+| A PostgreSQL server           | Once the database exists. The old official package is archived; choose a maintained one then |
+| Sentry or similar             | Once error tracking is set up                                                                |
+| The hosting provider's server | Once a host is chosen                                                                        |

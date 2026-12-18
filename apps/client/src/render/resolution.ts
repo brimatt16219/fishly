@@ -1,0 +1,42 @@
+/**
+ * Chooses how the low-resolution picture maps onto the screen.
+ *
+ * The world is drawn small and scaled up by a whole number so every game pixel
+ * is the same size on screen. See docs/rendering.md, "Starting values".
+ */
+
+/** Extra game pixels on each side, so the picture can shift by part of a pixel. */
+export const PAD = 1;
+
+const SHORT_SIDE_MIN = 220;
+const SHORT_SIDE_MAX = 400;
+const LANDSCAPE_TARGET = 360;
+const PORTRAIT_TARGET = 240;
+
+export interface InternalSize {
+  /** Screen pixels per game pixel. Always a whole number. */
+  scale: number;
+  /** Width of the low-resolution picture, including padding. */
+  width: number;
+  /** Height of the low-resolution picture, including padding. */
+  height: number;
+}
+
+/** Whole-number scale that puts the short side between 220 and 400 game pixels. */
+export function chooseScale(deviceWidth: number, deviceHeight: number): number {
+  const short = Math.min(deviceWidth, deviceHeight);
+  const target = deviceWidth >= deviceHeight ? LANDSCAPE_TARGET : PORTRAIT_TARGET;
+  let scale = Math.max(1, Math.round(short / target));
+  while (scale > 1 && short / scale < SHORT_SIDE_MIN) scale--;
+  while (short / scale > SHORT_SIDE_MAX) scale++;
+  return scale;
+}
+
+export function chooseInternalSize(deviceWidth: number, deviceHeight: number): InternalSize {
+  const scale = chooseScale(deviceWidth, deviceHeight);
+  return {
+    scale,
+    width: Math.ceil(deviceWidth / scale) + PAD * 2,
+    height: Math.ceil(deviceHeight / scale) + PAD * 2,
+  };
+}

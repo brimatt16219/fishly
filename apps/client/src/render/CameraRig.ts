@@ -1,0 +1,107 @@
+import * as THREE from 'three/webgpu';
+import { snapToGrid } from './snap';
+
+/** Game pixels per metre of world. A character is about 29 game pixels tall. */
+export const PIXELS_PER_METRE = 16;
+
+const PITCH = THREE.MathUtils.degToRad(32);
+const DISTANCE = 60;
+const YAW_STEP = Math.PI / 4;
+const TURN_SECONDS = 0.28;
+
+/**
+ * The game camera: no perspective, looking down at an angle, turning in
+ * 45-degree steps, and sitting on the game-pixel grid.
+ *
+ * Without perspective every pixel moves by the same amount when the camera
+ * moves, so snapping the camera to the grid keeps the whole picture stable.
+ * `offset` holds what the snap removed; the pipeline slides the scaled-up
+ * picture by it so motion stays smooth.
+ */
+export class CameraRig {
+  readonly camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 160);
+  /** The point the camera follows. Set this freely; it is not snapped. */
+  readonly focus = new THREE.Vector3();
+  /** What snapping removed, in game pixels along screen right and up. */
+  readonly offset = new THREE.Vector2();
+
+  private yawIndex = 1;
+  private yaw = YAW_STEP;
+  private turnFrom = YAW_STEP;
+  private turnTo = YAW_STEP;
+  private turnTime = TURN_SECONDS;
+
+  private readonly direction = new THREE.Vector3();
+  private readonly right = new THREE.Vector3();
+  private readonly up = new THREE.Vector3();
+  private readonly snappedFocus = new THREE.Vector3();
+
+  /** Sets how many game pixels the camera sees. */
+  setViewSize(widthPixels: number, heightPixels: number): void {
+    const halfWidth = widthPixels / PIXELS_PER_METRE / 2;
+    const halfHeight = heightPixels / PIXELS_PER_METRE / 2;
+    this.camera.left = -halfWidth;
+    this.camera.right = halfWidth;
+    this.camera.top = halfHeight;
+    this.camera.bottom = -halfHeight;
+    this.camera.updateProjectionMatrix();
+  }
+
+  /** Turns one step. `direction` is 1 for clockwise seen from above, -1 for the other way. */
+  turn(direction: 1 | -1): void {
+    this.yawIndex += direction;
+    this.turnFrom = this.yaw;
+    this.turnTo = this.yawIndex * YAW_STEP;
+    this.turnTime = 0;
+  }
+
+  get isTurning(): boolean {
+    return this.turnTime < TURN_SECONDS;
+  }
+
+  /** Horizontal direction that "up the screen" points along. */
+  forward(out: THREE.Vector3): THREE.Vector3 {
+    return out.set(-Math.sin(this.yaw), 0, -Math.cos(this.yaw));
+  }
+
+  /** Horizontal direction that "right on the screen" points along. */
+  rightward(out: THREE.Vector3): THREE.Vector3 {
+    return out.set(Math.cos(this.yaw), 0, -Math.sin(this.yaw));
+  }
+
+  update(deltaSeconds: number): void {
+    if (this.isTurning) {
+      this.turnTime = Math.min(TURN_SECONDS, this.turnTime + deltaSeconds);
+      const t = this.turnTime / TURN_SECONDS;
+      const eased = t * t * (3 - 2 * t);
+      this.yaw = this.turnFrom + (this.turnTo - this.turnFrom) * eased;
+    }
+
+    const cosPitch = Math.cos(PITCH);
+    this.direction.set(
+      Math.sin(this.yaw) * cosPitch,
+      Math.sin(PITCH),
+      Math.cos(this.yaw) * cosPitch,
+    );
+
+    // Point the camera first, to learn which way its right and up axes face.
+    this.camera.position.copy(this.focus).addScaledVector(this.direction, DISTANCE);
+    this.camera.lookAt(this.focus);
+    this.camera.updateMatrixWorld();
+    this.right.setFromMatrixColumn(this.camera.matrixWorld, 0);
+    this.up.setFromMatrixColumn(this.camera.matrixWorld, 1);
+
+    // Snap along those axes. The grid is fixed to the world, so still objects
+    // always land on the same game pixels wherever the camera is.
+    const alongRight = snapToGrid(this.focus.dot(this.right), PIXELS_PER_METRE);
+    const alongUp = snapToGrid(this.focus.dot(this.up), PIXELS_PER_METRE);
+    this.offset.set(alongRight.remainder, alongUp.remainder);
+
+    this.snappedFocus
+      .copy(this.focus)
+      .addScaledVector(this.right, -alongRight.remainder / PIXELS_PER_METRE)
+      .addScaledVector(this.up, -alongUp.remainder / PIXELS_PER_METRE);
+    this.camera.position.copy(this.snappedFocus).addScaledVector(this.direction, DISTANCE);
+    this.camera.updateMatrixWorld();
+  }
+}

@@ -1,0 +1,59 @@
+import * as THREE from 'three/webgpu';
+import { snapToGrid } from './snap';
+
+/** Width in metres of the square area the shadow map covers. */
+const SHADOW_BOX = 72;
+const SHADOW_MAP_SIZE = 2048;
+const LIGHT_DISTANCE = 80;
+
+/**
+ * The sun or moon: one directional light with one shadow map.
+ *
+ * The shadow map follows the camera. It moves in steps of one shadow pixel,
+ * measured against the world, so shadow edges do not crawl as the camera moves.
+ */
+export class Sun {
+  readonly light = new THREE.DirectionalLight(0xfff0d8, 3);
+
+  private readonly direction = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
+  private readonly axisX = new THREE.Vector3();
+  private readonly axisY = new THREE.Vector3();
+  private readonly target = new THREE.Vector3();
+
+  constructor(scene: THREE.Scene) {
+    const { light } = this;
+    light.castShadow = true;
+    light.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
+    light.shadow.camera.left = -SHADOW_BOX / 2;
+    light.shadow.camera.right = SHADOW_BOX / 2;
+    light.shadow.camera.top = SHADOW_BOX / 2;
+    light.shadow.camera.bottom = -SHADOW_BOX / 2;
+    light.shadow.camera.near = 1;
+    light.shadow.camera.far = LIGHT_DISTANCE * 2;
+    light.shadow.bias = -0.0005;
+    light.shadow.normalBias = 0.04;
+    scene.add(light, light.target);
+    this.setDirection(this.direction);
+  }
+
+  /** `towardSun` points from the ground up at the light. */
+  setDirection(towardSun: THREE.Vector3): void {
+    this.direction.copy(towardSun).normalize();
+    this.axisX.crossVectors(THREE.Object3D.DEFAULT_UP, this.direction).normalize();
+    this.axisY.crossVectors(this.direction, this.axisX).normalize();
+  }
+
+  /** Centres the shadow map on `focus`, in whole shadow pixels. */
+  update(focus: THREE.Vector3): void {
+    const cellsPerMetre = SHADOW_MAP_SIZE / SHADOW_BOX;
+    const x = snapToGrid(focus.dot(this.axisX), cellsPerMetre);
+    const y = snapToGrid(focus.dot(this.axisY), cellsPerMetre);
+    this.target
+      .copy(focus)
+      .addScaledVector(this.axisX, -x.remainder / cellsPerMetre)
+      .addScaledVector(this.axisY, -y.remainder / cellsPerMetre);
+    this.light.target.position.copy(this.target);
+    this.light.position.copy(this.target).addScaledVector(this.direction, LIGHT_DISTANCE);
+    this.light.target.updateMatrixWorld();
+  }
+}

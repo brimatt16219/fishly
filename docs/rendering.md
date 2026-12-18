@@ -1,0 +1,330 @@
+# Fishly rendering plan
+
+Version 0.1, 2026-12-17. Nothing is built yet. Starting values here are for the visual demo (milestone 0) to test and correct.
+
+This document does two things: it describes how a frame is drawn, and it goes through the owner's full graphics checklist and gives each item a verdict.
+
+## 1. What shapes every choice
+
+The goal is a game that looks gorgeous. For this style that means stable pixels, strong light and colour, and beautiful water. Three facts decide which techniques help.
+
+**It runs in a browser.** The renderer is Three.js. Its newer WebGPU renderer falls back to WebGL 2 when WebGPU is missing. Browsers do not offer hardware ray tracing or the graphics-card makers' upscalers, so those are unavailable, not just expensive. Phone performance of the WebGPU path is unmeasured; the visual demo must test it on real phones.
+
+**The picture is drawn small.** The world is drawn at roughly 640 by 360 and scaled up. That is about one ninth of the pixels of a 1080p frame, so effects that cost per pixel are cheap. But fine surface detail cannot be seen at this size, and anything that smooths the image over time blurs the pixel art.
+
+**The camera has no perspective and looks down at an angle.** Three consequences:
+
+- The sky is never on screen. It appears only as light colour, cloud shadows and reflections in water.
+- Things do not shrink with distance, so most level-of-detail work has nothing to do.
+- The visible area is small and box-shaped, so one shadow map covers it.
+
+## 2. How a frame is drawn
+
+1. **Shadow pass.** One shadow map for the sun or moon, fitted to the visible area and snapped to its own pixel grid so shadow edges do not crawl.
+2. **Reflection pass** (high quality only). The scene mirrored about the water surface, at low resolution.
+3. **Main pass.** The world drawn at low resolution into colour, depth and surface-direction buffers. Materials use stepped toon lighting.
+4. **Water.** Uses the colour and depth behind it for refraction, depth colour and foam.
+5. **Outlines.** One pass compares each pixel's depth and surface direction with its four neighbours. Depth differences draw dark outlines. Convex edges get a light highlight.
+6. **Atmosphere.** Height fog, then light shafts on high quality.
+7. **Colour.** Tone mapping, then a colour grade chosen by area and time of day.
+8. **Scale up.** By a whole number, shifted by the fraction of a pixel that the camera snap removed, so movement is smooth and pixels stay stable.
+9. **Full-resolution finish.** Soft glow on high quality, vignette, then the HTML interface on top.
+
+### Stable pixels
+
+The camera position is snapped to the low-resolution pixel grid along its own right and up directions. That stops the picture creeping as the camera moves, but makes movement stepped. The leftover fraction is then applied as a shift of the scaled-up image, which restores smooth motion. This works because, without perspective, every pixel moves by the same amount.
+
+Camera rotation happens in 45-degree steps with a short animated turn. Shimmer during the turn is accepted because it is brief.
+
+Unknown until the demo: whether moving characters and boats also need snapping, and how much hand-tuning outlines need per area. The article that inspired this look says a perfect outline for every model and angle is probably not possible at this resolution.
+
+### Starting values
+
+| Setting                       | Value to test first                                                    |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| Internal size, desktop        | 640 by 360, scaled 3 times on a 1080p screen                           |
+| Internal size, phone portrait | About 234 by 506, scaled 5 times                                       |
+| Rule                          | Whole-number scale that puts the short side between 220 and 400 pixels |
+| World scale                   | 16 pixels per metre; a character is about 29 pixels tall               |
+| Camera pitch                  | 30 to 35 degrees below horizontal                                      |
+| Camera turn                   | 45-degree steps                                                        |
+| Frame rate target             | 60 on desktop; 30 or more on phones                                    |
+
+### Quality levels
+
+Same art and same gameplay at every level.
+
+| Feature             | High (desktop)         | Medium              | Low (older phones)                  |
+| ------------------- | ---------------------- | ------------------- | ----------------------------------- |
+| Water reflections   | Mirrored scene         | Sky colour only     | Sky colour only                     |
+| Refraction          | Yes                    | Yes                 | No                                  |
+| Shadows             | Shadow map             | Shadow map, smaller | Round blob shadows under characters |
+| Ambient occlusion   | Baked plus screen pass | Baked               | Baked                               |
+| Light shafts        | Yes                    | No                  | No                                  |
+| Glow                | Yes                    | Reduced             | No                                  |
+| Grass and particles | Full                   | Reduced             | Sparse                              |
+| Extra lights        | Up to 8                | Up to 4             | Sun or moon only                    |
+
+## 3. The checklist
+
+Verdicts:
+
+- **Use**: in the launch plan at every quality level.
+- **High**: in the launch plan for high quality only.
+- **Later**: worth doing after the first online island.
+- **Skip**: not planned, with the reason.
+
+### Lighting
+
+| Items                                                                                                                                                                      | Verdict | Notes                                                                                                                   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Sky light, skylight occlusion, time-of-day lighting, moonlight                                                                                                             | Use     | Ambient light takes its colour from the sky for the current time and weather                                            |
+| Spherical harmonics lighting, light probes                                                                                                                                 | Use     | One ambient probe per area and time of day. A grid of probes is Later, for caves and the aquarium hall                  |
+| Colour bleeding, bounce and fill light                                                                                                                                     | Use     | Faked: ambient light is tinted by the area's water and ground colour                                                    |
+| Baked ambient occlusion                                                                                                                                                    | Use     | Stored in model vertices; free at run time                                                                              |
+| Directional light                                                                                                                                                          | Use     | Sun or moon                                                                                                             |
+| Point and spot lights, practical lights, motivated lighting                                                                                                                | Use     | Lanterns, lava, glowing fish. A few per view, without shadows                                                           |
+| Emissive lighting                                                                                                                                                          | Use     | With glow on high quality                                                                                               |
+| Rim light, three-point lighting                                                                                                                                            | Use     | Rim on characters and fish for readability. Three-point for the catch reveal and aquarium                               |
+| Light functions, gobos, cookies                                                                                                                                            | Use     | As drifting cloud shadows. A lighthouse beam is Later                                                                   |
+| Baked global illumination, lightmaps                                                                                                                                       | Later   | Only for the aquarium hall, where lighting is fixed. The outdoor world changes with the time of day                     |
+| Real-time GI, DDGI, radiance cache, surfel GI, voxel GI, screen-space GI, Lumen-style hybrid GI, multi-bounce indirect light, irradiance volumes, light leaking prevention | Skip    | Too heavy for phones, and stepped toon lighting hides the subtle result. The faked bounce above covers the visible part |
+| Bent normals                                                                                                                                                               | Skip    | Refines something the stepped lighting throws away                                                                      |
+| Image-based lighting, HDRI environment lighting                                                                                                                            | Skip    | Toon surfaces do not reflect an environment. A hand-made sky gradient does the job                                      |
+| Physical sun and sky                                                                                                                                                       | Skip    | Sun and sky colours are chosen by eye per area                                                                          |
+| Rect and area lights, LTC area lights, IES profiles, light portals                                                                                                         | Skip    | Built for realistic interiors                                                                                           |
+| Clustered or tiled lighting, many-light sampling, ReSTIR, MegaLights-style lighting                                                                                        | Skip    | The game caps lights per view at 8, so many-light methods have nothing to solve                                         |
+| Physical light units, Kelvin colour temperature                                                                                                                            | Skip    | Colours are picked from the palette, not measured                                                                       |
+
+### Shadows and occlusion
+
+| Items                                                       | Verdict | Notes                                                             |
+| ----------------------------------------------------------- | ------- | ----------------------------------------------------------------- |
+| Shadow maps, shadow bias and slope bias                     | Use     | One map, snapped to its pixel grid. Bias needs tuning in the demo |
+| Cloud shadows                                               | Use     | A scrolling noise pattern                                         |
+| Capsule shadows                                             | Use     | In the simple form of round blob shadows on low quality           |
+| SSAO, GTAO, horizon-based occlusion                         | High    | A light screen pass; cheap at this resolution                     |
+| Contact shadows, screen-space shadows                       | Later   | For small props if the shadow map misses them                     |
+| Cascaded shadow maps, cascade blending, virtual shadow maps | Skip    | The visible area is small enough for one map                      |
+| PCF soft shadows, PCSS                                      | Skip    | Hard shadow edges suit pixel art                                  |
+| Distance field shadows, distance field AO                   | Skip    | Need data the browser pipeline does not build                     |
+| Ray-traced shadows, ray-traced AO                           | Skip    | Not available in browsers                                         |
+| HBAO+                                                       | Skip    | Vendor library, not available in browsers                         |
+| Specular occlusion, micro-shadowing                         | Skip    | Too fine to see at this resolution                                |
+
+### Reflections
+
+| Items                                                          | Verdict | Notes                                                                                             |
+| -------------------------------------------------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| Fresnel, specular highlights                                   | Use     | Water, glass, wet scales. Highlights are stepped sparkles                                         |
+| Water reflections, planar reflections                          | High    | Water only. The mirrored pass is small and cheap. Lower levels reflect sky colour                 |
+| Reflection probes, reflection captures, box-projected cubemaps | Later   | One fixed capture for aquarium glass                                                              |
+| SSR, Hi-Z SSR, stochastic SSR                                  | Skip    | From above, most reflected things are off screen. The reference article also rejected it on looks |
+| Ray-traced and hybrid reflections                              | Skip    | Not available in browsers                                                                         |
+| Glossy reflections, specular anti-aliasing                     | Skip    | Solve problems of realistic materials                                                             |
+
+### Ray tracing and path tracing
+
+| Items                                                                                                                               | Verdict | Notes                                      |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------- | ------------------------------------------ |
+| Blue noise sampling                                                                                                                 | Use     | For dithering fog, fades and gradients     |
+| Hardware ray tracing, ray queries, BVH, TLAS and BLAS, RTGI, RT reflections, RT shadows, RT translucency, RT caustics, path tracing | Skip    | Browsers do not offer hardware ray tracing |
+| Denoising, SVGF, NRD-style denoising, importance sampling                                                                           | Skip    | Only needed with the items above           |
+
+### Materials and surfaces
+
+| Items                                                                                         | Verdict | Notes                                                                                           |
+| --------------------------------------------------------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------- |
+| Albedo, texture atlases, tileable textures                                                    | Use     | Palette colours, vertex colours and small pixel textures                                        |
+| Procedural materials                                                                          | Use     | Fish patterns are generated from a few parameters per species                                   |
+| Triplanar mapping                                                                             | Use     | Cliffs and terrain built in code, with no manual unwrapping                                     |
+| Vertex colour blending, material blending, moss and age layers                                | Use     | Sand to grass, stone to moss, painted into vertices                                             |
+| Thin-film iridescence                                                                         | Use     | As a stylised colour shift for Shiny and Mythic fish                                            |
+| Translucency, two-sided foliage shading                                                       | Use     | Leaves and fins brighten when lit from behind                                                   |
+| Transmission                                                                                  | Use     | Simple version for water and aquarium glass                                                     |
+| Displacement                                                                                  | Use     | For water waves only                                                                            |
+| Edge wear                                                                                     | Use     | Supplied by the edge highlight pass                                                             |
+| Decals, mesh decals                                                                           | Later   | Footprints, wet patches, scorch marks                                                           |
+| Wetness and rain puddles, snow accumulation, weathering                                       | Later   | Rain darkening surfaces; snow building up in Frostspire                                         |
+| Trim sheets, height-based blending                                                            | Later   | For buildings and richer terrain                                                                |
+| PBR, metallic-roughness workflow, GGX microfacet BRDF, multi-scatter energy compensation      | Skip    | The game uses a custom toon model. Realistic shading would fight the outlines and stepped light |
+| Clear coat, anisotropy, sheen, subsurface scattering, screen-space SSS                        | Skip    | Subtle realistic effects that vanish at this resolution                                         |
+| Normal maps, detail normal maps, roughness maps, height maps, curvature maps, detail textures | Skip    | At 16 pixels per metre the detail cannot be seen. Shape comes from geometry                     |
+| Parallax occlusion mapping, tessellation, micro-displacement                                  | Skip    | Same reason                                                                                     |
+| Layered materials, texture bombing, stochastic texturing                                      | Skip    | Repetition is not visible in a small view                                                       |
+| Deferred decals, grime and dirt masks                                                         | Skip    | Tied to a realistic pipeline                                                                    |
+
+### Geometry and detail
+
+| Items                                                                                                              | Verdict | Notes                                                        |
+| ------------------------------------------------------------------------------------------------------------------ | ------- | ------------------------------------------------------------ |
+| Instancing, billboards                                                                                             | Use     | Grass, leaves, rocks, shoals, props                          |
+| Frustum culling                                                                                                    | Use     | Per island chunk                                             |
+| Streaming                                                                                                          | Use     | Islands load and unload as the player sails                  |
+| Modular assets, kitbashing, silhouette detail                                                                      | Use     | Clean low-poly shapes read best                              |
+| Bevel and chamfer edges, weighted normals, smoothing groups                                                        | Use     | Sparingly. Edge highlights need clear convex edges           |
+| Mesh simplification                                                                                                | Use     | Once, when importing asset packs                             |
+| Mipmapping                                                                                                         | Use     | Off for pixel textures, which use nearest sampling           |
+| LOD, HLOD, impostors, octahedral impostors, distance culling                                                       | Skip    | Without perspective, things do not get smaller with distance |
+| Virtual geometry, meshlets and cluster culling, GPU-driven rendering, indirect draw, hierarchical instanced meshes | Skip    | Built for scenes thousands of times heavier                  |
+| Occlusion culling, Hi-Z occlusion                                                                                  | Skip    | Seen from above, little is hidden behind anything            |
+| Virtual texturing, runtime virtual texturing, texture streaming                                                    | Skip    | Total texture data is tiny                                   |
+
+### Atmosphere and sky
+
+| Items                                                        | Verdict | Notes                                                                                                              |
+| ------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
+| Height fog, exponential height fog, dust and haze            | Use     | Mist over water and low ground gives depth without perspective                                                     |
+| Weather system, rain and snow particles, wind system         | Use     | One global wind drives grass, trees, water, sails and particles                                                    |
+| Cloud shadows                                                | Use     | Stands in for clouds the camera cannot see                                                                         |
+| Star field and night sky, sky dome                           | Use     | Seen in water reflections and through aquarium windows                                                             |
+| God rays, light shafts, crepuscular rays                     | High    | One screen pass that samples the shadow map. The reference article measured about 1.7 ms on a laptop graphics card |
+| Heat shimmer                                                 | Later   | Emberjaw Caldera                                                                                                   |
+| Physical sky atmosphere, Rayleigh scattering, Mie scattering | Skip    | The sky is never on screen                                                                                         |
+| Aerial perspective                                           | Skip    | Needs perspective. Height fog replaces it                                                                          |
+| Volumetric fog, froxel fog, volumetric clouds                | Skip    | Heavy, and soft volumes clash with hard pixels                                                                     |
+
+### Water
+
+| Items                                           | Verdict | Notes                                                          |
+| ----------------------------------------------- | ------- | -------------------------------------------------------------- |
+| Gerstner waves                                  | Use     | Three or four waves. The same formula floats boats and bobbers |
+| Depth-based water colour, foam, shoreline waves | Use     | Stepped bands of colour and foam from water depth              |
+| Ripples                                         | Use     | Rings from bobbers, boats, rain and jumping fish               |
+| Water caustics                                  | Use     | A scrolling pattern projected on the seabed in shallows        |
+| Underwater fog                                  | Use     | For The Sunken Choir                                           |
+| Refraction                                      | Use     | Off on low quality                                             |
+| Water reflections                               | High    | See Reflections                                                |
+| Flow maps                                       | Later   | Rivers and lava                                                |
+| Wet surfaces                                    | Later   | With the rain wetness work                                     |
+| FFT ocean                                       | Skip    | Realistic open-ocean detail that the pixel grid cannot show    |
+
+### Foliage and nature
+
+| Items                                                           | Verdict | Notes                                                                  |
+| --------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| Foliage wind animation, vertex wind                             | Use     |                                                                        |
+| Grass instancing, ground cover                                  | Use     | Billboard tufts lit by the ground beneath them, so fields shade evenly |
+| Foliage translucency, leaf backlighting                         | Use     | Simple version                                                         |
+| Procedural scattering, biome rules, rocks and debris scattering | Use     | Seeded, so every player sees the same island                           |
+| Terrain blending, landscape layers                              | Use     | Through vertex colours                                                 |
+| Dithered LOD transition                                         | Use     | Repurposed to fade objects that block the view of the player           |
+| Grass interaction                                               | Later   | Grass bending near players                                             |
+| Pivot Painter                                                   | Skip    | An Unreal Engine tool                                                  |
+| Tree impostors                                                  | Skip    | No distant trees to replace                                            |
+| Alpha-to-coverage                                               | Skip    | Depends on a kind of anti-aliasing the pipeline does not use           |
+
+### Post-processing and camera
+
+| Items                                                               | Verdict | Notes                                                                                                |
+| ------------------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| HDR rendering, tone mapping                                         | Use     | One curve, chosen in the demo. AgX is the first to try; ACES and a filmic curve are the alternatives |
+| Colour grading, LUTs, white balance                                 | Use     | One grade per area and time of day. The main art-direction tool                                      |
+| Vignette                                                            | Use     | Subtle                                                                                               |
+| Camera shake                                                        | Use     | In whole-pixel steps                                                                                 |
+| Bloom                                                               | High    | Lava, lanterns, shiny fish. Applied after scaling up, so glow is soft over crisp pixels              |
+| Film grain                                                          | Later   | Possibly at night                                                                                    |
+| Depth of field, bokeh                                               | Later   | Only for the aquarium and a photo mode                                                               |
+| Auto-exposure, EV100 exposure, local exposure                       | Skip    | Exposure is scripted by time of day, so it never surprises                                           |
+| Motion blur, per-object motion blur                                 | Skip    | Smears pixel art                                                                                     |
+| Lens flare, anamorphic flare, chromatic aberration, lens distortion | Skip    | Imitate a camera lens; clash with the hand-made look                                                 |
+| Sharpening                                                          | Skip    | Whole-number scaling is already sharp                                                                |
+| Physical camera, cine camera, focal length and sensor size          | Skip    | The camera has no perspective                                                                        |
+
+### Anti-aliasing and upscaling
+
+| Items                                                   | Verdict | Notes                                                                     |
+| ------------------------------------------------------- | ------- | ------------------------------------------------------------------------- |
+| Dynamic resolution                                      | Use     | As a choice of internal size and scale per device, not a per-frame change |
+| TAA, TSR, temporal reprojection, jitter, motion vectors | Skip    | They blend frames over time, which blurs pixel art                        |
+| MSAA, FXAA, SMAA                                        | Skip    | Hard edges are the look                                                   |
+| DLSS, FSR, XeSS, frame generation                       | Skip    | Not available in browsers, and built for realistic images                 |
+
+Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 2.
+
+### Animation and characters
+
+| Items                                                                                             | Verdict | Notes                                                |
+| ------------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------- |
+| Skeletal animation, animation blending, state machines, additive animation                        | Use     |                                                      |
+| Retargeting                                                                                       | Use     | One skeleton shared by every outfit and body         |
+| Procedural animation                                                                              | Use     | Rod bend, line curve, bobber float, fish swimming    |
+| Secondary motion                                                                                  | Use     | Simple springs for hair, capes and flags             |
+| IK                                                                                                | Use     | Two-bone arm aim for the rod only                    |
+| Blend spaces                                                                                      | Later   | Smoother walk and run mixing                         |
+| Facial animation, blend shapes                                                                    | Skip    | Faces swap small textures for blinks and expressions |
+| Full-body IK, foot IK, control rig, motion matching, motion warping, root motion                  | Skip    | A 29-pixel character cannot show the difference      |
+| Ragdoll, physical animation, cloth simulation, hair groom, strand hair, eye shading, skin shading | Skip    | Same reason                                          |
+
+### VFX and physics
+
+| Items                                                              | Verdict | Notes                                                    |
+| ------------------------------------------------------------------ | ------- | -------------------------------------------------------- |
+| Particle systems, GPU particles, flipbook textures                 | Use     | Hand-drawn pixel sprite sheets, drawn as instances       |
+| Impact effects                                                     | Use     | Splashes, sparkles, catch bursts                         |
+| Vehicle physics                                                    | Use     | Simple boat floating and steering, written for this game |
+| Screen-space effects                                               | Use     | Sparingly: underwater tint, storm flashes                |
+| Rigid body physics, debris                                         | Later   | Floating crates and small props                          |
+| Niagara-style VFX                                                  | Skip    | An Unreal Engine tool                                    |
+| Soft particles                                                     | Skip    | Soft edges clash with pixels                             |
+| Fluid, smoke and fire simulation, destruction, fracture, soft body | Skip    | Flipbooks give the look at a fraction of the cost        |
+
+### Game feel
+
+| Items                                                           | Verdict | Notes                                                                                                                |
+| --------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| Hit stop, screen shake, juice                                   | Use     | A brief freeze on the hook and on the catch                                                                          |
+| Camera lag and smoothing, camera look-ahead                     | Use     | Look-ahead toward the cast direction and the boat's heading                                                          |
+| Input buffering, responsive controls, animation cancelling      | Use     | A press just before the bite still counts. A cast can be cancelled                                                   |
+| Coyote time                                                     | Use     | As forgiveness at the edges of the reel bar                                                                          |
+| Easing curves, squash and stretch, anticipation, follow-through | Use     | On characters, fish, the bobber and interface                                                                        |
+| Haptics and rumble                                              | Use     | On Android phones. iPhone browsers have not supported web vibration; check when building. Controller rumble is Later |
+
+### Audio
+
+| Items                                                          | Verdict | Notes                                                                  |
+| -------------------------------------------------------------- | ------- | ---------------------------------------------------------------------- |
+| Spatial audio, ambient soundscapes, footstep surface detection | Use     |                                                                        |
+| Adaptive music, dynamic mixing                                 | Use     | Layers follow area, time and weather. Music dips for bites and reveals |
+| Reverb zones                                                   | Use     | Caves, the aquarium hall, underwater                                   |
+| Occlusion and obstruction                                      | Use     | Simple muffling when indoors or underwater                             |
+| Procedural audio                                               | Use     | Reel sound rises in pitch with the fight                               |
+| Convolution reverb                                             | High    | Desktop only at first                                                  |
+| HRTF                                                           | Later   | A headphone option                                                     |
+| Ambisonics, Doppler effect                                     | Skip    | No benefit from a fixed overhead view                                  |
+
+### World building
+
+| Items                                                                                | Verdict | Notes                                                            |
+| ------------------------------------------------------------------------------------ | ------- | ---------------------------------------------------------------- |
+| World partition and streaming, open world streaming                                  | Use     | By island chunk                                                  |
+| Procedural content generation                                                        | Use     | Scatter, fish models and variants                                |
+| Level instances                                                                      | Use     | Reused buildings and props                                       |
+| Landscape sculpting                                                                  | Use     | Method is open: in code from height data, or in a modelling tool |
+| Set dressing, environmental storytelling, clutter and props                          | Use     |                                                                  |
+| Composition, leading lines, value hierarchy, silhouette readability, scale reference | Use     | Checked on screenshots at the real internal size                 |
+| Colour scripting                                                                     | Use     | Warm and familiar in the harbour, stranger with each area        |
+| Data layers                                                                          | Later   | Seasonal and event versions of an area                           |
+| Spline tools                                                                         | Later   | Docks, paths, rivers                                             |
+| Road generation                                                                      | Skip    | No roads                                                         |
+
+### Performance
+
+| Items                                                    | Verdict | Notes                                                                           |
+| -------------------------------------------------------- | ------- | ------------------------------------------------------------------------------- |
+| Frame budget                                             | Use     | 16.7 ms on desktop, 33 ms at worst on phones                                    |
+| GPU profiling                                            | Use     | Browser developer tools, on real devices                                        |
+| Draw call batching, overdraw reduction                   | Use     | Overdraw matters most for water, grass and particles on phones                  |
+| Shader caching, PSO precaching                           | Use     | In browser form: compile all shaders during the loading screen to avoid hitches |
+| Memory streaming                                         | Use     | Unload islands left behind                                                      |
+| Async compute, variable rate shading, bindless rendering | Skip    | Not available in the fallback path, or not in browsers at all                   |
+| Render graph                                             | Skip    | The engine's own pass system is enough                                          |
+
+## 4. What the visual demo must answer
+
+1. Does the WebGPU path hold frame rate on real phones, or should phones use WebGL 2?
+2. Are pixels stable while walking, sailing and turning?
+3. How much per-area tuning do outlines need?
+4. Does glow look better before or after scaling up?
+5. Do the starting values for internal size, world scale and camera pitch read well in portrait?
+6. Which tone-mapping curve suits the palette?

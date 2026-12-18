@@ -1,0 +1,78 @@
+# Fishly
+
+An online fishing game for the browser, on desktop and phones. Real 3D drawn as crisp pixel art. Inspired by the Roblox game Fisch. One developer, aiming at a public launch.
+
+## Current state
+
+Milestone 0, the visual demo, is in progress. The client draws a placeholder dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
+
+## Read before working
+
+| File                   | What it holds                                                                                                        |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `docs/design-bible.md` | What the game is. Decisions, proposals, open questions, roadmap                                                      |
+| `docs/build-plan.md`   | Every milestone broken into tasks, with what "done" means and what only the owner can do                             |
+| `docs/rendering.md`    | How a frame is drawn, and a verdict on every graphics technique                                                      |
+| `docs/architecture.md` | Stack, repository layout, server authority, data, MCP servers                                                        |
+| `docs/research/`       | Notes on Fisch and other games. Numbers there were read through a summarising tool; recheck one before relying on it |
+
+## How to work with the owner
+
+- Claude writes and verifies the code. The owner directs, plays each build, and accepts or rejects it. Explain choices in plain language.
+- The owner wants to be asked about features so the scope keeps getting firmer. When a feature touches an open question in section 16 of the design bible, ask before building.
+- The design bible marks each item Decided, Proposed or Open. Never change a Decided item without asking. Proposed items can change with a reason; update the bible when they do.
+- The owner tends to choose the larger option. Say plainly what it costs one developer, then follow the choice.
+- Keep the docs current. A decision made in conversation goes into the design bible in the same session.
+
+## Rules that must hold
+
+1. **The server decides everything of value.** Catches, coins, XP, inventory and trades are decided and stored by the server. The client never learns the species before the reveal.
+2. **Shared rules are deterministic.** Code in `packages/shared` uses a fixed step and seeded randomness, with no wall-clock time, so client and server agree.
+3. **Content is data.** Fish, rods, areas and prices live in `packages/content`. Adding a fish should not need new code.
+4. **Money buys cosmetics only.** Never add anything paid that affects stats, luck, XP, coins, storage, travel or waiting.
+5. **Never reset or devalue progress.** No second currency, no new area that weakens old gear.
+6. **Luck stays small.** Temporary luck bonuses are capped at 2 times in total. Sale value multipliers are capped at 25 times.
+7. **Long odds have a visible guarantee** when the reward is needed for progression.
+8. **Fishly is original.** Use its own names, fish, art and text. Do not copy names or wording from Fisch or any other game.
+9. **Pixels stay stable.** The world is drawn at low resolution with no perspective and scaled by whole numbers. Do not add effects that blur over time, such as temporal anti-aliasing or motion blur.
+10. **Phones are held in portrait** and must stay playable at every quality level. Check every interface and rendering change at a portrait phone size as well as desktop.
+11. **Players must be 13 or over, and privacy comes first.** Store only what sign-in needs. Analytics are anonymous gameplay events in the game's own database, with no third-party tracking. Do not add data collection or loosen chat limits without the owner; the legal review happens before the open beta.
+12. **Coins cannot be traded, and nothing can be rerolled.** Trades are items only. There is no appraisal.
+
+## Stack
+
+TypeScript, pnpm workspaces, Vite, Three.js (WebGPU renderer with WebGL 2 fallback), HTML and CSS interface with Preact, Colyseus on Node, PostgreSQL with Drizzle. Biome for lint and format, Vitest for tests. Pin exact versions. Phaser and PixiJS are not used.
+
+Three.js shaders are written in TSL, its node-based shader language, so one source runs on both WebGPU and WebGL 2. Its API changes between releases: check the installed source under `node_modules/three` or current docs before using a node you have not used here before.
+
+Planned layout: `apps/client`, `apps/server`, `packages/shared`, `packages/content`, `tools/balance`.
+
+## Process
+
+One task is one branch and one pull request on a private GitHub repository. A task is done when checks pass, Claude has looked at it running at desktop and portrait phone sizes, outcome-deciding code has tests, the docs still match, and the owner has accepted it.
+
+## Commands
+
+```
+pnpm dev        Run the client at http://localhost:5173
+pnpm check      Lint, typecheck, test and build. Run before every commit
+pnpm test       Unit tests only
+pnpm format     Apply lint and format fixes
+pnpm pacing     Print hours, XP and coins per area
+```
+
+- Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
+- Add `?gl` to the address to force WebGL 2 instead of WebGPU.
+- In development the page exposes `window.fishly` with `player`, `rig` and `pipeline`, for driving the scene from tests.
+- The built-in browser pane throttles pages while hidden. Show the pane before trusting any frame-rate number, and treat numbers from it as rough.
+
+## Tools
+
+- **Context7** (`.mcp.json`): look up current documentation before writing Three.js, Colyseus, Drizzle or Better Auth code. These libraries change often.
+- **Chrome DevTools** (`.mcp.json`): measure frame time and emulate phones when changing rendering.
+- **Dotquill**: pixel sprites, icons and palettes. Its default workspace is another project, so always give an output folder inside this repository.
+- **Built-in browser**: run and screenshot the game.
+
+## Environment
+
+Windows 10, PowerShell. Node 26 and pnpm 12 are installed.
