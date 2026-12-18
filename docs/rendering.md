@@ -50,6 +50,15 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 | Camera turn                   | 45-degree steps                                                        |
 | Frame rate target             | 60 on desktop; 30 or more on phones                                    |
 
+### What the visual demo has settled so far
+
+- **The sun and moon never drop below 34 degrees.** Lighting is stepped, so flat ground changes band when the light passes 30 degrees. Below that the whole scene would dim in one jump. A high light also keeps shadows short.
+- **The sun and moon move in ticks,** 20 per game hour. Each move redraws every shadow edge, so continuous movement would make shadows shimmer.
+- **The sun and moon swap while both are dark,** at 06:00 and 20:00, so the change of direction is never seen.
+- **The sea takes about half its brightness from the sky colour** and half from the sun. Lit only by an orange sunset it turned muddy brown.
+- **Lanterns light the ground in three hard-edged rings** instead of a soft fade, which keeps their light in flat steps like everything else. They cast no shadows.
+- **Mist and the colour wash are applied to the small picture,** before it is scaled up. Mist is placed by height above the sea, worked out from each pixel's depth.
+
 ### Quality levels
 
 Same art and same gameplay at every level.

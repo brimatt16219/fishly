@@ -148,7 +148,7 @@ function buildTree(scene: THREE.Scene, x: number, z: number, height: number): vo
   );
 }
 
-function buildLantern(scene: THREE.Scene, x: number, z: number): void {
+function buildLantern(scene: THREE.Scene, x: number, z: number): THREE.PointLight {
   add(scene, new THREE.CylinderGeometry(0.08, 0.1, 2.4, 6), PALETTE.post, x, 2, z);
   const glow = new THREE.Mesh(
     new THREE.BoxGeometry(0.34, 0.42, 0.34),
@@ -156,6 +156,11 @@ function buildLantern(scene: THREE.Scene, x: number, z: number): void {
   );
   glow.position.set(x, 3.3, z);
   scene.add(glow);
+
+  const light = new THREE.PointLight();
+  light.position.set(x, 3.1, z);
+  scene.add(light);
+  return light;
 }
 
 /** A placeholder figure, about 1.8 metres tall, for judging scale and motion. */
@@ -167,7 +172,13 @@ export function buildPlayer(): THREE.Group {
   return player;
 }
 
-export function buildDockScene(): THREE.Scene {
+export interface DockScene {
+  scene: THREE.Scene;
+  /** One light per lantern. The sky turns them up at dusk. */
+  lanterns: THREE.PointLight[];
+}
+
+export function buildDockScene(): DockScene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.deepWater);
   const random = createRandom(7);
@@ -178,9 +189,7 @@ export function buildDockScene(): THREE.Scene {
   buildTree(scene, 3.4, -4.2, 2.6);
   buildTree(scene, -6.2, 2.4, 2.1);
   buildTree(scene, 1.2, -6.4, 3);
-  buildLantern(scene, 3.4, 8.4);
-  buildLantern(scene, 0.6, 8.4);
+  const lanterns = [buildLantern(scene, 3.4, 8.4), buildLantern(scene, 0.6, 8.4)];
 
-  scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x6a7a5a, 1.5));
-  return scene;
+  return { scene, lanterns };
 }

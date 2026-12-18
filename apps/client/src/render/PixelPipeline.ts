@@ -6,6 +6,7 @@ import {
   floor,
   mix,
   mrt,
+  mx_noise_float,
   normalView,
   output,
   rtt,
@@ -25,8 +26,9 @@ import { chooseInternalSize, type InternalSize, PAD } from './resolution';
  *
  * 1. The scene is drawn into a low-resolution picture: colour, depth, and the
  *    direction each surface faces.
- * 2. An edge pass, still at low resolution, darkens outlines and brightens
- *    raised edges.
+ * 2. A finishing pass, still at low resolution, lays mist over low ground,
+ *    darkens outlines, brightens raised edges, and applies the colour wash
+ *    for the time of day.
  * 3. The result is scaled up by a whole number, shifted by the part of a pixel
  *    that the camera snap removed.
  */
@@ -53,6 +55,20 @@ export class PixelPipeline {
   /** How much brighter a raised edge is, 0 to 1. */
   readonly highlightStrength = uniform(0.22);
 
+  /** Colour wash over the finished picture. White leaves it unchanged. */
+  readonly tint = uniform(new THREE.Color(1, 1, 1));
+  /** 1 leaves colours alone, lower is greyer, higher is richer. */
+  readonly saturation = uniform(1);
+  /** How thick the mist over water and low ground is, 0 to 1. */
+  readonly mistAmount = uniform(0);
+  readonly mistColor = uniform(new THREE.Color(1, 1, 1));
+  /** Mist is thickest at this height and below, in metres above the sea. */
+  readonly mistFloor = uniform(0.1);
+  /** Mist is gone above this height. */
+  readonly mistCeiling = uniform(1.5);
+  /** Running game time, for drifting the mist. */
+  readonly seconds = uniform(0);
+
   private readonly scenePass: FixedSizePass;
   private readonly edges: ReturnType<typeof rtt>;
   private readonly pipeline: THREE.RenderPipeline;
@@ -62,6 +78,11 @@ export class PixelPipeline {
   private readonly scale = uniform(1);
   private readonly offset = uniform(new THREE.Vector2(0, 0));
   private readonly depthRange = uniform(1);
+  private readonly cameraNear = uniform(1);
+  /** Width and height of what the camera sees, in metres. */
+  private readonly viewMetres = uniform(new THREE.Vector2(1, 1));
+  /** Where the camera is and which way it faces. */
+  private readonly cameraWorld = uniform(new THREE.Matrix4());
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
   private readonly bufferSize = new THREE.Vector2();
@@ -126,6 +147,12 @@ export class PixelPipeline {
   render(offset: THREE.Vector2): void {
     this.offset.value.copy(offset);
     this.depthRange.value = this.camera.far - this.camera.near;
+    this.cameraNear.value = this.camera.near;
+    this.cameraWorld.value.copy(this.camera.matrixWorld);
+    this.viewMetres.value.set(
+      this.camera.right - this.camera.left,
+      this.camera.top - this.camera.bottom,
+    );
     this.pipeline.render();
   }
 
@@ -181,7 +208,38 @@ export class PixelPipeline {
         float(1).sub(this.outlineStrength),
         isOutline,
       );
-      return vec4(color.rgb.mul(brightness), color.a);
+      // --- Mist ---
+      // Work out where in the world this pixel is, from its place on screen
+      // and its distance from the camera.
+      const viewPosition = vec3(
+        here.x.sub(0.5).mul(this.viewMetres.x),
+        float(0.5).sub(here.y).mul(this.viewMetres.y),
+        depth.mul(this.depthRange).add(this.cameraNear).negate(),
+      );
+      const world = this.cameraWorld.mul(vec4(viewPosition, 1)).xyz;
+      // Mist lies in two flat layers, thicker near the water.
+      const lowness = clamp(
+        this.mistCeiling.sub(world.y).div(this.mistCeiling.sub(this.mistFloor)),
+        0,
+        1,
+      );
+      const layers = step(0.3, lowness).mul(0.5).add(step(0.85, lowness).mul(0.5));
+      // It drifts in long wisps with clear water between them.
+      const patch = mx_noise_float(
+        vec3(
+          world.xz.add(this.seconds.mul(vec2(0.3, 0.12))).mul(vec2(0.14, 0.5)),
+          this.seconds.mul(0.03),
+        ),
+      );
+      const patches = step(0.3, patch).mul(0.5).add(step(0.5, patch).mul(0.5));
+      const mist = layers.mul(patches).mul(this.mistAmount);
+      const misted = mix(color.rgb, this.mistColor, mist);
+
+      // --- Colour wash for the time of day ---
+      const lit = misted.mul(brightness);
+      const grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
+      const graded = mix(vec3(grey, grey, grey), lit, this.saturation).mul(this.tint);
+      return vec4(graded, color.a);
     })();
   }
 
