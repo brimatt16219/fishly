@@ -6,6 +6,7 @@ import { Overlay } from './debug/Overlay';
 import { DEMO_FISH } from './fish/demoFish';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
+import { Shoal } from './fish/shoal';
 import { Keys } from './input/Keys';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { PixelPipeline } from './render/PixelPipeline';
@@ -70,6 +71,29 @@ async function start(): Promise<void> {
   if (!overlayElement) throw new Error('Missing #overlay element');
   const overlay = new Overlay(overlayElement);
   const keys = new Keys();
+  // Test shoals: a group of small fish, and one big fish on its own.
+  const shoals = [
+    new Shoal({
+      seed: 11,
+      count: 11,
+      fishLength: 0.55,
+      homeX: -3,
+      homeZ: 31,
+      roam: 6,
+      spread: 3.2,
+      speed: 0.7,
+    }),
+    new Shoal({
+      seed: 5,
+      count: 1,
+      fishLength: 1.9,
+      homeX: 9,
+      homeZ: 34,
+      roam: 8,
+      spread: 0,
+      speed: 0.45,
+    }),
+  ];
   const cardElement = document.getElementById('catch');
   if (!cardElement) throw new Error('Missing #catch element');
   const card = new CatchCard(cardElement);
@@ -102,7 +126,7 @@ async function start(): Promise<void> {
   // Development only: lets tests drive the scene from the console.
   if (import.meta.env.DEV) {
     Object.assign(window, {
-      fishly: { player, character, line, rig, pipeline, water, sky, card, portraits },
+      fishly: { player, character, line, rig, pipeline, water, sky, card, portraits, shoals },
     });
   }
 
@@ -303,6 +327,8 @@ async function start(): Promise<void> {
     rig.focus.copy(player.position);
     rig.update(delta);
     sun.update(rig.focus);
+    for (const shoal of shoals) shoal.update(seconds);
+    water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);
     pipeline.render(rig.offset);
 
