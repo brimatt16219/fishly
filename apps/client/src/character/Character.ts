@@ -46,10 +46,6 @@ function smooth(t: number): number {
 export class Character {
   readonly root = new THREE.Group();
   action: CharacterAction = 'free';
-  /** Smooth moves joints every frame. Stepped holds each pose for a moment, like drawn frames. */
-  stepped = false;
-  /** How many poses a second are shown when stepped. */
-  stepsPerSecond = 8;
   /** Called at the moment in a cast when the line leaves the rod. */
   onRelease: (() => void) | undefined;
 
@@ -76,7 +72,6 @@ export class Character {
   private walkPhase = 0;
   private walkAmount = 0;
   private released = false;
-  private sinceStep = 0;
   private rodBend = 0;
 
   constructor(look: CharacterLook) {
@@ -239,12 +234,6 @@ export class Character {
     const eased = smooth(this.sinceChange / CHANGE_SECONDS);
     const pose = eased < 1 ? blendPose(this.changeFrom, this.target, eased) : this.target;
 
-    if (this.stepped) {
-      this.sinceStep += deltaSeconds;
-      const stepSeconds = 1 / this.stepsPerSecond;
-      if (this.sinceStep < stepSeconds) return;
-      this.sinceStep %= stepSeconds;
-    }
     copyPose(pose, this.shown);
     this.applyPose(this.shown);
   }

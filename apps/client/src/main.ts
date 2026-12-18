@@ -23,7 +23,6 @@ const CAST_DISTANCE = 6;
 const SPLASH_EVERY = 1.7;
 /** How much faster the day runs while T is held. */
 const FAST_FORWARD = 60;
-const STEP_RATES = [6, 8, 12] as const;
 
 async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
@@ -60,12 +59,11 @@ async function start(): Promise<void> {
   let notice = '';
   let noticeUntil = 0;
   const showInfo = (): void => {
-    const animation = character.stepped ? `stepped ${character.stepsPerSecond}/s` : 'smooth';
     overlay.setInfo(
       `${sizeText}\n` +
-        `Time ${clockText}   Animation ${animation}\n` +
+        `Time ${clockText}\n` +
         'WASD move  Q/E turn camera  Space cast or reel\n' +
-        'C new look  M smooth/stepped  N step rate\n' +
+        'C new look\n' +
         `[ ] change hour  P pause time  hold T fast${notice ? `\n${notice}` : ''}`,
     );
   };
@@ -177,17 +175,8 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
     }
 
-    // --- Look and animation style ---
+    // --- Look ---
     if (keys.wasPressed('KeyC')) character.setLook(randomLook(lookRandom));
-    if (keys.wasPressed('KeyM')) {
-      character.stepped = !character.stepped;
-      showInfo();
-    }
-    if (keys.wasPressed('KeyN')) {
-      const index = STEP_RATES.indexOf(character.stepsPerSecond as (typeof STEP_RATES)[number]);
-      character.stepsPerSecond = STEP_RATES[(index + 1) % STEP_RATES.length] ?? 8;
-      showInfo();
-    }
     character.update(delta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
 
