@@ -29,10 +29,41 @@
         white-space: pre;
         pointer-events: none;
       }
+      #catch {
+        position: fixed;
+        left: 50%;
+        bottom: 16px;
+        transform: translateX(-50%);
+        padding: 8px 10px 10px;
+        font: 14px/1.4 ui-monospace, Consolas, monospace;
+        text-align: center;
+        color: #f4ead0;
+        background: #1c2a3a;
+        border: 3px solid #f4ead0;
+        box-shadow: 0 0 0 3px #10202b;
+        pointer-events: none;
+      }
+      #catch[hidden] {
+        display: none;
+      }
+      #catch canvas {
+        width: auto;
+        height: auto;
+        margin: 0 auto;
+        image-rendering: pixelated;
+      }
+      #catch .catch-name {
+        font-size: 16px;
+        font-weight: bold;
+      }
+      #catch .catch-tag {
+        color: #ffd84a;
+      }
     </style>
   </head>
   <body>
     <div id="overlay"></div>
+    <div id="catch" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

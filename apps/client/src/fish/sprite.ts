@@ -1,0 +1,63 @@
+/**
+ * Turns a small picture of a 3D model into a pixel-art sprite: every pixel is
+ * either fully there or not, and a one-pixel dark outline runs round it.
+ */
+
+/** The renderer hands back linear light; screens want the sRGB curve. */
+const TO_SCREEN = new Uint8ClampedArray(256);
+for (let i = 0; i < 256; i++) {
+  const c = i / 255;
+  TO_SCREEN[i] = Math.round(255 * (c <= 0.0031308 ? c * 12.92 : 1.055 * c ** (1 / 2.4) - 0.055));
+}
+
+export type Rgb = readonly [red: number, green: number, blue: number];
+
+/**
+ * @param source RGBA bytes in linear light, `width * height * 4` long.
+ * @param bottomUp True if the first row of `source` is the bottom of the picture.
+ * @returns RGBA bytes ready for a canvas, top row first.
+ */
+export function finishSprite(
+  source: ArrayLike<number>,
+  width: number,
+  height: number,
+  bottomUp: boolean,
+  outline: Rgb,
+): Uint8ClampedArray<ArrayBuffer> {
+  const out = new Uint8ClampedArray(width * height * 4);
+  const solid = new Uint8Array(width * height);
+
+  for (let y = 0; y < height; y++) {
+    const sourceRow = bottomUp ? height - 1 - y : y;
+    for (let x = 0; x < width; x++) {
+      const from = (sourceRow * width + x) * 4;
+      if ((source[from + 3] ?? 0) < 128) continue;
+      const to = (y * width + x) * 4;
+      out[to] = TO_SCREEN[source[from] ?? 0] ?? 0;
+      out[to + 1] = TO_SCREEN[source[from + 1] ?? 0] ?? 0;
+      out[to + 2] = TO_SCREEN[source[from + 2] ?? 0] ?? 0;
+      out[to + 3] = 255;
+      solid[y * width + x] = 1;
+    }
+  }
+
+  // Any empty pixel that touches the model becomes outline.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = y * width + x;
+      if (solid[index]) continue;
+      const touches =
+        (x > 0 && solid[index - 1]) ||
+        (x < width - 1 && solid[index + 1]) ||
+        (y > 0 && solid[index - width]) ||
+        (y < height - 1 && solid[index + width]);
+      if (!touches) continue;
+      const to = index * 4;
+      out[to] = outline[0];
+      out[to + 1] = outline[1];
+      out[to + 2] = outline[2];
+      out[to + 3] = 255;
+    }
+  }
+  return out;
+}

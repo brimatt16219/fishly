@@ -58,6 +58,8 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **The sea takes about half its brightness from the sky colour** and half from the sun. Lit only by an orange sunset it turned muddy brown.
 - **Lanterns light the ground in three hard-edged rings** instead of a soft fade, which keeps their light in flat steps like everything else. They cast no shadows.
 - **Mist and the colour wash are applied to the small picture,** before it is scaled up. Mist is placed by height above the sea, worked out from each pixel's depth.
+- **Fish portraits are the 3D model drawn into a tiny picture of its own,** 128 by 80 pixels, read back from the graphics card and finished on the processor: pixels are made fully solid or empty and a one-pixel outline is added. The interface is HTML, so this is how a 3D fish gets onto a card. A portrait has its own fixed lights and ignores the time of day.
+- **Fish patterns are flat colours per facet,** not textures. Stripes, bars and spots come out chunky, which suits the pixel size, and cost nothing to draw.
 
 ### Quality levels
 
