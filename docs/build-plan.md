@@ -17,6 +17,7 @@ Last updated 2026-12-17.
 | 0.4      | Done          | Stepped lighting and a snapped shadow map. Shadow stability while moving is checked by eye only                                                                                                                                              |
 | 0.5      | First version | Outlines and edge highlights work on the test dock. Tuning comes with real art                                                                                                                                                               |
 | 0.7      | Placeholder   | A test dock made of simple shapes, to be replaced                                                                                                                                                                                            |
+| 0.8      | First version | Waves, depth colour bands, clear shallows that bend the view, shoreline foam, sparkles and ripple rings. Checked at midday only; night comes with task 0.10. Caustics on the seabed are not built yet                                        |
 
 Everything else in milestone 0 is not started.
 
