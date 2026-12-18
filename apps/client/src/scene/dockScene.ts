@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { faceted, toon } from '../render/toon';
+import { createRandom } from '../util/random';
 
 /**
  * A stand-in dock for testing the look. Everything is built from simple shapes
@@ -28,21 +29,7 @@ const PALETTE = {
   leaves: 0x3f8f52,
   leavesLight: 0x58a85a,
   lantern: 0xffd27a,
-  skin: 0xf0c8a0,
-  shirt: 0x3f6fb5,
 } as const;
-
-/** Small repeatable random number source, so the scene is the same every run. */
-function createRandom(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 function add(
   parent: THREE.Object3D,
@@ -161,15 +148,6 @@ function buildLantern(scene: THREE.Scene, x: number, z: number): THREE.PointLigh
   light.position.set(x, 3.1, z);
   scene.add(light);
   return light;
-}
-
-/** A placeholder figure, about 1.8 metres tall, for judging scale and motion. */
-export function buildPlayer(): THREE.Group {
-  const player = new THREE.Group();
-  add(player, new THREE.BoxGeometry(0.62, 0.8, 0.36), PALETTE.shirt, 0, 1.1, 0);
-  add(player, new THREE.BoxGeometry(0.5, 0.7, 0.32), PALETTE.post, 0, 0.35, 0);
-  add(player, new THREE.BoxGeometry(0.46, 0.46, 0.42), PALETTE.skin, 0, 1.73, 0);
-  return player;
 }
 
 export interface DockScene {
