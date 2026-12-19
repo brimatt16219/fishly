@@ -16,6 +16,7 @@ export class Sun {
   readonly light = new THREE.DirectionalLight(0xfff0d8, 3);
 
   private readonly direction = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
+  private mapSize = SHADOW_MAP_SIZE;
   private readonly axisX = new THREE.Vector3();
   private readonly axisY = new THREE.Vector3();
   private readonly target = new THREE.Vector3();
@@ -36,6 +37,17 @@ export class Sun {
     this.setDirection(this.direction);
   }
 
+  /**
+   * Sets the width of the square shadow picture in pixels. 0 turns cast
+   * shadows off altogether.
+   */
+  setShadowMapSize(size: number): void {
+    this.light.castShadow = size > 0;
+    if (size <= 0) return;
+    this.mapSize = size;
+    this.light.shadow.mapSize.set(size, size);
+  }
+
   /** `towardSun` points from the ground up at the light. */
   setDirection(towardSun: THREE.Vector3): void {
     this.direction.copy(towardSun).normalize();
@@ -45,7 +57,7 @@ export class Sun {
 
   /** Centres the shadow map on `focus`, in whole shadow pixels. */
   update(focus: THREE.Vector3): void {
-    const cellsPerMetre = SHADOW_MAP_SIZE / SHADOW_BOX;
+    const cellsPerMetre = this.mapSize / SHADOW_BOX;
     const x = snapToGrid(focus.dot(this.axisX), cellsPerMetre);
     const y = snapToGrid(focus.dot(this.axisY), cellsPerMetre);
     this.target

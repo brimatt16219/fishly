@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
@@ -9,6 +10,14 @@ import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
 import { Keys } from './input/Keys';
+import {
+  chooseQuality,
+  FrameWatch,
+  lowerQuality,
+  parseQuality,
+  QUALITY,
+  type QualityLevel,
+} from './quality/quality';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { PAD } from './render/resolution';
@@ -32,6 +41,14 @@ const SPLASH_EVERY = 1.7;
 const FAST_FORWARD = 60;
 /** Glow settings the B key steps through. */
 const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
+/** Where the player's own choice of quality level is kept on the device. */
+const QUALITY_STORE = 'fishly.quality';
+/** The number keys that pick a quality level. 0 goes back to choosing automatically. */
+const QUALITY_KEYS: readonly (readonly [string, QualityLevel])[] = [
+  ['Digit1', 'low'],
+  ['Digit2', 'medium'],
+  ['Digit3', 'high'],
+];
 /** Wind strengths the V key steps through. */
 const WINDS = [
   { name: 'breeze', strength: 0.5 },
@@ -56,11 +73,14 @@ async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
-  const { scene, lamps } = buildDockScene(wind);
+  const { scene, lamps, plants } = buildDockScene(wind);
   const character = new Character(DEFAULT_LOOK);
   const player = character.root;
   player.position.set(2, 0.8, 12);
   scene.add(player);
+  // Stands in for the character's shadow on low quality.
+  const blobShadow = buildBlobShadow();
+  player.add(blobShadow);
 
   const line = new FishingLine();
   scene.add(line.object);
@@ -119,14 +139,46 @@ async function start(): Promise<void> {
   let rendersPerFrame = 1;
   let notice = '';
   let noticeUntil = 0;
+
+  // --- Quality level ---
+  // The player's own choice wins; without one the device picks, and frames
+  // that turn out slow lower it.
+  const suggested = chooseQuality({
+    touch: navigator.maxTouchPoints > 0,
+    shortSide: Math.min(window.screen.width, window.screen.height),
+    memoryGb: (navigator as { deviceMemory?: number }).deviceMemory,
+    cores: navigator.hardwareConcurrency,
+  });
+  const readChoice = (): QualityLevel | undefined => {
+    try {
+      return parseQuality(window.localStorage.getItem(QUALITY_STORE));
+    } catch {
+      // Storage can be switched off; then nothing is remembered.
+      return undefined;
+    }
+  };
+  const saveChoice = (level: QualityLevel | undefined): void => {
+    try {
+      if (level) window.localStorage.setItem(QUALITY_STORE, level);
+      else window.localStorage.removeItem(QUALITY_STORE);
+    } catch {
+      // As above.
+    }
+  };
+  /** The level the player picked, or nothing while the device chooses. */
+  let chosen = parseQuality(params.get('quality')) ?? readChoice();
+  let quality: QualityLevel = chosen ?? suggested;
+  let glowStyle: Exclude<GlowMode, 'off'> = 'soft';
+  const frameWatch = new FrameWatch();
+  const fullPlants = plants.map((plant) => plant.count);
   const showInfo = (): void => {
     overlay.setInfo(
       `${sizeText}\n` +
         `Time ${clockText}   Wind ${WINDS[windIndex]?.name}\n` +
-        `Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}\n` +
+        `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}\n` +
         'WASD move  Q/E turn camera  Space cast or reel\n' +
         'C new look  F next fish  G Shiny on/off\n' +
-        `[ ] change hour  P pause time  hold T fast  V wind\nB glow  L light shafts${notice ? `\n${notice}` : ''}`,
+        `[ ] change hour  P pause time  hold T fast  V wind\nB glow  L light shafts  1 2 3 quality  0 auto${notice ? `\n${notice}` : ''}`,
     );
   };
 
@@ -139,6 +191,34 @@ async function start(): Promise<void> {
   };
   window.addEventListener('resize', resize);
   resize();
+
+  const applyQuality = (level: QualityLevel): void => {
+    quality = level;
+    const settings = QUALITY[level];
+    pipeline.setEffects(
+      settings.glow === 'off' ? 'off' : glowStyle,
+      settings.lightShafts,
+      settings.glow === 'reduced' ? 'short' : 'full',
+    );
+    sun.setShadowMapSize(settings.shadowMapSize);
+    blobShadow.visible = settings.shadowMapSize === 0;
+    water.setRefraction(settings.refraction);
+    plants.forEach((plant, index) => {
+      plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
+    });
+    splashes.share = settings.detail;
+    lamps.lights.forEach((light, index) => {
+      light.visible = index < settings.extraLights;
+    });
+    frameWatch.reset();
+    showInfo();
+  };
+  const chooseLevel = (level: QualityLevel | undefined): void => {
+    chosen = level;
+    saveChoice(level);
+    applyQuality(level ?? suggested);
+  };
+  applyQuality(quality);
 
   // Development only: lets tests drive the scene from the console.
   if (import.meta.env.DEV) {
@@ -156,6 +236,9 @@ async function start(): Promise<void> {
         shoals,
         wind,
         splashes,
+        /** The quality level in use, and a way to pick one (nothing for automatic). */
+        quality: () => quality,
+        chooseQuality: chooseLevel,
         /**
          * Rough cost of drawing one frame, in milliseconds. It draws the
          * frame many times over so the graphics card is the limit, not the
@@ -273,7 +356,8 @@ async function start(): Promise<void> {
 
   pipeline.renderer.setAnimationLoop(() => {
     timer.update();
-    const delta = Math.min(timer.getDelta(), 0.1);
+    const frameSeconds = timer.getDelta();
+    const delta = Math.min(frameSeconds, 0.1);
     seconds = timer.getElapsed();
 
     if (keys.wasPressed('KeyQ')) rig.turn(-1);
@@ -387,9 +471,26 @@ async function start(): Promise<void> {
     }
     wind.update(seconds);
 
-    // --- High-quality effects ---
+    // --- Quality ---
+    for (const [code, level] of QUALITY_KEYS) if (keys.wasPressed(code)) chooseLevel(level);
+    if (keys.wasPressed('Digit0')) chooseLevel(undefined);
+    // While the device is choosing, slow frames step the level down. Frames
+    // drawn many times over for measuring, or with the page hidden, do not count.
+    const judged = !chosen && rendersPerFrame === 1 && !document.hidden;
+    if (judged && frameWatch.add(frameSeconds * 1000)) {
+      const lower = lowerQuality(quality);
+      if (lower) {
+        applyQuality(lower);
+        notice = `Slow frames: quality lowered to ${lower}`;
+        noticeUntil = seconds + 4;
+        showInfo();
+      }
+    }
+
+    // --- Single effects, for comparing ---
     if (keys.wasPressed('KeyB')) {
       const next = GLOWS[(GLOWS.indexOf(pipeline.glow) + 1) % GLOWS.length] ?? 'soft';
+      if (next !== 'off') glowStyle = next;
       pipeline.setEffects(next, pipeline.shafts);
       showInfo();
     }

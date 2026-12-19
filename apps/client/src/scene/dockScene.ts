@@ -134,7 +134,12 @@ function buildIsland(scene: THREE.Scene, random: () => number): Ground {
 }
 
 /** Grass over the green ground, and clumps of reeds along the waterline. */
-function buildPlants(scene: THREE.Scene, ground: Ground, wind: Wind, random: () => number): void {
+function buildPlants(
+  scene: THREE.Scene,
+  ground: Ground,
+  wind: Wind,
+  random: () => number,
+): THREE.InstancedMesh[] {
   const grassSpots = scatter({
     scene,
     surfaces: ground.grass,
@@ -166,10 +171,11 @@ function buildPlants(scene: THREE.Scene, ground: Ground, wind: Wind, random: () 
   });
 
   // The plants are added last so that they do not block each other's spots.
-  scene.add(buildTufts(grassSpots, GRASS, wind, random));
+  const grass = buildTufts(grassSpots, GRASS, wind, random);
   const reeds = buildTufts(reedSpots, REEDS, wind, random);
   reeds.castShadow = true;
-  scene.add(reeds);
+  scene.add(grass, reeds);
+  return [grass, reeds];
 }
 
 function buildDock(scene: THREE.Scene, random: () => number): void {
@@ -266,6 +272,8 @@ export interface DockScene {
   scene: THREE.Scene;
   /** The lantern lights and how brightly they burn. The sky turns them up at dusk. */
   lamps: Lamps;
+  /** Grass and reeds. Each is scattered in random order, so drawing fewer thins it evenly. */
+  plants: THREE.InstancedMesh[];
 }
 
 export function buildDockScene(wind: Wind): DockScene {
@@ -284,7 +292,7 @@ export function buildDockScene(wind: Wind): DockScene {
     buildLantern(scene, lampLevel, 3.4, 8.4),
     buildLantern(scene, lampLevel, 0.6, 8.4),
   ];
-  buildPlants(scene, ground, wind, random);
+  const plants = buildPlants(scene, ground, wind, random);
 
-  return { scene, lamps: { lights, level: lampLevel } };
+  return { scene, lamps: { lights, level: lampLevel }, plants };
 }

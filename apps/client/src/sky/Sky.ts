@@ -37,6 +37,9 @@ const LANTERN_STRENGTH = 7;
 /** How bright light shafts are at their best: a low sun through broken cloud. */
 const SHAFT_STRENGTH = 0.5;
 
+/** The share of sunlight that reaches the ground on average, with clouds passing. */
+const SUN_UNDER_CLOUD = 0.85;
+
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
   target.setRGB(r, g, b, THREE.SRGBColorSpace).multiplyScalar(strength);
 }
@@ -63,6 +66,7 @@ export class Sky {
   private readonly lightColor = uniform(new THREE.Color()).setGroup(renderGroup);
   private readonly seconds = uniform(0).setGroup(renderGroup);
   private readonly direction = new THREE.Vector3();
+  private readonly scratch = new THREE.Color();
   private lastDirectionStep = Number.NaN;
 
   constructor(
@@ -127,6 +131,12 @@ export class Sky {
     setColor(this.pipeline.mistColor.value, sky.mistColor);
     this.pipeline.seconds.value = this.seconds.value;
     setColor(this.water.skyGlow.value, sky.waterGlow);
+    // The light that falls on the sea floor: the sun or moon, dimmed for
+    // passing cloud, plus the sky. Water drawn without refraction uses it.
+    const floorLight = this.water.bottomLight.value;
+    setColor(this.scratch, sky.lightColor, (sky.lightStrength * SUN_UNDER_CLOUD) / Math.PI);
+    setColor(floorLight, sky.skyColor, sky.ambientStrength / Math.PI);
+    floorLight.add(this.scratch);
   }
 
   /** Sunlight, dimmed in patches where clouds pass overhead. */
