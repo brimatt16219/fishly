@@ -18,6 +18,8 @@ export interface QualitySettings {
   shadowMapSize: number;
   /** Whether the bottom shows through shallow water, bent by the waves. */
   refraction: boolean;
+  /** Whether the sea mirrors the world above it. Without this it mirrors only the sky's colour. */
+  reflections: boolean;
   /** The share of grass tufts and splash droplets that are drawn, from 0 to 1. */
   detail: number;
   /** How many lights shine besides the sun or moon. */
@@ -30,6 +32,7 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     glow: 'full',
     shadowMapSize: 2048,
     refraction: true,
+    reflections: true,
     detail: 1,
     extraLights: 8,
   },
@@ -38,6 +41,7 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     glow: 'reduced',
     shadowMapSize: 1024,
     refraction: true,
+    reflections: false,
     detail: 0.6,
     extraLights: 4,
   },
@@ -46,6 +50,7 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
     glow: 'off',
     shadowMapSize: 0,
     refraction: false,
+    reflections: false,
     detail: 0.3,
     extraLights: 0,
   },

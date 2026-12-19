@@ -189,14 +189,15 @@ async function start(): Promise<void> {
     const lines = [
       sizeText,
       `Time ${clockText}   Wind ${WINDS[windIndex]?.name}`,
-      `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}`,
+      `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}   Reflections ${pipeline.reflections ? 'on' : 'off'}`,
     ];
     if (!touch.visible) {
       lines.push(
         'WASD move  Q/E turn camera  Space cast or reel',
         'C new look  F next fish  G Shiny on/off',
         '[ ] change hour  P pause time  hold T fast  V wind',
-        'B glow  L light shafts  1 2 3 quality  0 auto',
+        'B glow  L light shafts  X reflections',
+        '1 2 3 quality  0 auto',
         'M sample menu  N font  - text size  arrows pick',
         'K measure every quality level',
       );
@@ -220,6 +221,15 @@ async function start(): Promise<void> {
   window.addEventListener('resize', resize);
   resize();
 
+  /** Turns the mirrored picture on or off, and tells the water. */
+  const setReflections = (on: boolean): void => {
+    pipeline.reflections = on;
+    water.setReflection(on ? pipeline.reflection : undefined);
+  };
+  // The sea is not in its own reflection, and neither is the stand-in shadow.
+  pipeline.unreflected.push(water.mesh, blobShadow);
+  pipeline.reflection.shadows.push(sun.light.shadow);
+
   const applyQuality = (level: QualityLevel): void => {
     quality = level;
     const settings = QUALITY[level];
@@ -231,6 +241,7 @@ async function start(): Promise<void> {
     sun.setShadowMapSize(settings.shadowMapSize);
     blobShadow.visible = settings.shadowMapSize === 0;
     water.setRefraction(settings.refraction);
+    setReflections(settings.reflections);
     plants.forEach((plant, index) => {
       plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
     });
@@ -600,6 +611,7 @@ async function start(): Promise<void> {
     if (keys.wasPressed('KeyV')) {
       windIndex = (windIndex + 1) % WINDS.length;
       wind.strength.value = WINDS[windIndex]?.strength ?? 0.5;
+      water.ruffle.value = wind.strength.value;
       showInfo();
     }
     wind.update(seconds);
@@ -655,6 +667,10 @@ async function start(): Promise<void> {
     }
     if (keys.wasPressed('KeyL')) {
       pipeline.setEffects(pipeline.glow, !pipeline.shafts);
+      showInfo();
+    }
+    if (keys.wasPressed('KeyX')) {
+      setReflections(!pipeline.reflections);
       showInfo();
     }
 

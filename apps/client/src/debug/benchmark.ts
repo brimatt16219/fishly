@@ -14,7 +14,7 @@ const SETTLE_MS = 1500;
 /** How long ordinary frames are timed for. */
 const SAMPLE_MS = 4000;
 /** Frames ignored after the number of repeats changes. */
-const COST_SKIP_FRAMES = 3;
+const COST_SKIP_FRAMES = 5;
 /** Frames timed at each number of repeats. */
 const COST_FRAMES = 12;
 /** The frame must take at least this long before its cost is trusted. */
@@ -129,7 +129,8 @@ export class Benchmark<Level extends string> {
     }
     this.times.push(milliseconds);
     if (this.times.length < COST_FRAMES) return;
-    const average = this.times.reduce((sum, ms) => sum + ms, 0) / this.times.length;
+    // The middle frame, so that one or two stalls do not count.
+    const average = summarise(this.times).typical;
     const enough = Math.max(COST_FLOOR_MS, this.stats.typical * COST_TIMES_ORDINARY);
     if (average < enough && this.repeats < MOST_REPEATS) {
       this.setRepeats(this.repeats * 2);

@@ -19,6 +19,7 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { Reflection } from './Reflection';
 import { chooseInternalSize, type InternalSize, PAD } from './resolution';
 
 /**
@@ -126,6 +127,13 @@ export class PixelPipeline {
   /** Points from the ground up at the sun or moon. The sky keeps it current. */
   readonly lightDirection = new THREE.Vector3(0.4, 0.8, 0.4);
 
+  /** The world as the sea mirrors it. Drawn only while `reflections` is on. */
+  readonly reflection: Reflection;
+  /** Whether the mirrored picture is drawn each frame. High quality only. */
+  reflections = false;
+  /** Things left out of the mirrored picture, such as the sea itself. */
+  readonly unreflected: THREE.Object3D[] = [];
+
   private readonly scenePass: FixedSizePass;
   /** The finished small picture, without and with light shafts. Only the one in use is drawn. */
   private readonly edges: ReturnType<typeof rtt>;
@@ -178,6 +186,8 @@ export class PixelPipeline {
 
     this.scenePass = new FixedSizePass(THREE.PassNode.COLOR, scene, camera, nearest);
     this.scenePass.setMRT(mrt({ output, normal: normalView, glow: vec4(0, 0, 0, 1) }));
+
+    this.reflection = new Reflection(this.renderer, scene, camera);
 
     this.edges = rtt(this.buildEdgeNode(false), 1, 1, nearest);
     this.edgesWithShafts = rtt(this.buildEdgeNode(true), 1, 1, nearest);
@@ -266,6 +276,8 @@ export class PixelPipeline {
       picture.setSize(this.size.width, this.size.height);
     }
 
+    this.reflection.setSize(this.size.width, this.size.height);
+
     this.internalSize.value.set(this.size.width, this.size.height);
     this.screenSize.value.copy(this.bufferSize);
     this.scale.value = this.size.scale;
@@ -283,6 +295,7 @@ export class PixelPipeline {
       this.camera.top - this.camera.bottom,
     );
     this.updateShafts();
+    if (this.reflections) this.reflection.render(this.unreflected);
     this.pipeline.render();
   }
 
