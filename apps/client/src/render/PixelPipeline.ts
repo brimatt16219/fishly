@@ -43,14 +43,41 @@ export type GlowMode = 'off' | 'soft' | 'pixel';
 
 /** How much each pixel of the blur counts, from the middle outward. */
 const BLUR_WEIGHTS = [0.227, 0.194, 0.121, 0.054, 0.016] as const;
-/** Haze that shafts light up lies below this height, in metres. */
-const HAZE_TOP = 7;
+/** Light shafts show in haze that thins out to nothing at this height, in metres. */
+const HAZE_TOP = 9;
+/** A shaft is never drawn longer than this over the ground, in metres. */
+const SHAFT_LONGEST = 20;
 /** How many times each pixel looks up the shadow map to find shade in the air above it. */
-const SHAFT_STEPS = 8;
-/** The height at which the pattern of shafts is laid out. */
-const SHAFT_PLANE = 3;
+const SHAFT_STEPS = 6;
+/** Shafts are laid out one to a square of this many metres, so they never crowd. */
+const SHAFT_CELL = 8;
+/** The narrowest and widest pool of light a shaft makes on the ground, as a radius in metres. */
+const POOL_SMALL = 0.45;
+const POOL_LARGE = 1;
+/** How much brighter the ground is inside a pool, at full shaft strength. */
+const POOL_LIGHT = 1.1;
+/**
+ * A shaft mostly brightens what is behind it, which keeps colours rich and
+ * reads as light. Only a little is laid over the top as pale haze, which on
+ * its own reads as fog.
+ */
+const BEAM_LIGHT = 1.4;
+const BEAM_HAZE = 0.25;
+/**
+ * How many places along the line of sight are checked for a shaft. They must
+ * be close enough together that no square of ground is stepped over.
+ */
+const SHAFT_LOOKUPS = 10;
+/** How fast shafts come and go, and how much of the time each one is lit. */
+const SHAFT_RATE = 0.07;
+const SHAFT_REST = 0.3;
 /** Cloud drift over the ground in metres a second, matching the cloud shadows. */
 const CLOUD_DRIFT = new THREE.Vector2(0.22, 0.12);
+
+/** A steady random number from 0 to 1 for each square of the ground. */
+function cellRandom(cell: THREE.Node<'vec2'>, salt: number): THREE.Node<'float'> {
+  return cell.add(salt).dot(vec2(127.1, 311.7)).sin().mul(43758.5453).fract();
+}
 class FixedSizePass extends THREE.PassNode {
   internalWidth = 1;
   internalHeight = 1;
@@ -118,17 +145,19 @@ export class PixelPipeline {
   private readonly viewMetres = uniform(new THREE.Vector2(1, 1));
   /** Where the camera is and which way it faces. */
   private readonly cameraWorld = uniform(new THREE.Matrix4());
-  /** Which way shafts run across the ground as seen from the camera. */
+  /** Which way a shaft leads away from the spot it lands on, as seen from the camera. */
   private readonly shaftAlong = uniform(new THREE.Vector2(1, 0));
-  /** Slides the pattern of shafts so it stays put in the world as the camera moves. */
-  private readonly shaftSlide = uniform(new THREE.Vector2(0, 0));
-  /** Shafts fade out when the camera looks straight along the light. */
-  private readonly shaftFade = uniform(1);
+  /** How far a shaft runs over the ground for each metre it rises, as seen from the camera. */
+  private readonly shaftRun = uniform(1);
+  /** The top of the haze, lowered when shafts would otherwise run too long. */
+  private readonly hazeTop = uniform(HAZE_TOP);
+  /** Seen end on, a shaft is only a pale disc, so it fades and leaves its pool of light. */
+  private readonly shaftSideOn = uniform(1);
+  /** How far the light travels sideways for each metre it drops. */
+  private readonly lightSlope = uniform(new THREE.Vector2(0, 0));
+  private readonly towardLight = uniform(new THREE.Vector3(0, 1, 0));
   /** The direction from the scene back to the camera, and where the camera is over the ground. */
   private readonly toCamera = uniform(new THREE.Vector3(0, 1, 0));
-  private readonly cameraPlace = uniform(new THREE.Vector2());
-  private readonly lastCamera = new THREE.Vector2(Number.NaN, 0);
-  private lastSeconds = 0;
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
   private readonly bufferSize = new THREE.Vector2();
@@ -249,12 +278,6 @@ export class PixelPipeline {
     this.pipeline.render();
   }
 
-  /**
-   * Shafts are bands of light that run across the picture the way the sun's
-   * rays do when seen from the camera. This works out that direction, and
-   * slides the pattern so it stays fixed to the world while the camera moves
-   * and drifts with the clouds.
-   */
   /** Builds the picture with shafts the first time the light's shadow map is there to read. */
   private prepareShafts(): void {
     if (this.edgesWithShafts) return;
@@ -268,42 +291,32 @@ export class PixelPipeline {
     this.pipeline.needsUpdate = true;
   }
 
+  /**
+   * A ray of light that comes down to a spot on the ground is seen from the
+   * camera as a streak leading away from that spot. This works out which way
+   * the streak points and how long it is for each metre the ray climbs.
+   */
   private updateShafts(): void {
     const e = this.camera.matrixWorld.elements;
     // The direction from the scene back to the camera.
     const viewX = e[8] ?? 0;
-    const viewY = e[9] ?? 1;
+    const viewY = Math.max(e[9] ?? 1, 0.01);
     const viewZ = e[10] ?? 0;
-    const light = this.lightDirection;
-    // Where a ray of light appears to run on level ground, seen from the camera.
-    const rise = light.y / Math.max(viewY, 0.01);
-    let alongX = light.x - viewX * rise;
-    let alongZ = light.z - viewZ * rise;
-    const size = Math.hypot(alongX, alongZ);
-    this.shaftFade.value = Math.min(1, Math.max(0, (size - 0.15) / 0.35));
-    if (size > 0.001) {
-      alongX /= size;
-      alongZ /= size;
-      this.shaftAlong.value.set(alongX, alongZ);
-    } else {
-      alongX = this.shaftAlong.value.x;
-      alongZ = this.shaftAlong.value.y;
-    }
-
-    const cameraX = e[12] ?? 0;
-    const cameraZ = e[14] ?? 0;
     this.toCamera.value.set(viewX, viewY, viewZ);
-    this.cameraPlace.value.set(cameraX, cameraZ);
-    if (Number.isNaN(this.lastCamera.x)) this.lastCamera.set(cameraX, cameraZ);
-    const seconds = this.seconds.value;
-    const elapsed = Math.min(0.1, Math.max(0, seconds - this.lastSeconds));
-    this.lastSeconds = seconds;
-    const movedX = cameraX - this.lastCamera.x - CLOUD_DRIFT.x * elapsed;
-    const movedZ = cameraZ - this.lastCamera.y - CLOUD_DRIFT.y * elapsed;
-    this.lastCamera.set(cameraX, cameraZ);
-    // First part: across the shafts. Second part: along them.
-    this.shaftSlide.value.x += movedX * -alongZ + movedZ * alongX;
-    this.shaftSlide.value.y += movedX * alongX + movedZ * alongZ;
+
+    const light = this.lightDirection;
+    const lightY = Math.max(light.y, 0.05);
+    this.towardLight.value.copy(light);
+    this.lightSlope.value.set(light.x / lightY, light.z / lightY);
+
+    // A point one metre up the ray hides the ground this far from the spot.
+    const alongX = light.x / lightY - viewX / viewY;
+    const alongZ = light.z / lightY - viewZ / viewY;
+    const run = Math.max(Math.hypot(alongX, alongZ), 0.05);
+    if (run > 0.05) this.shaftAlong.value.set(alongX / run, alongZ / run);
+    this.shaftRun.value = run;
+    this.shaftSideOn.value = Math.min(1, Math.max(0, (run - 0.5) / 0.7));
+    this.hazeTop.value = Math.min(HAZE_TOP, SHAFT_LONGEST / run);
   }
 
   /** One pass of a blur along one direction, in whole game pixels. */
@@ -407,52 +420,94 @@ export class PixelPipeline {
 
       // --- Light shafts ---
       let shaft: THREE.Node<'vec3'> = vec3(0, 0, 0);
+      let pool: THREE.Node<'vec3'> = vec3(1, 1, 1);
       if (shafts) {
-        // Follow the line of sight up from this pixel to the height the
-        // pattern is laid out at, so shafts hang in the air and are not
-        // painted onto roofs and treetops.
-        const inAir = world.add(
-          this.toCamera.mul(float(SHAFT_PLANE).sub(world.y).div(this.toCamera.y)),
-        );
-        const fromCamera = inAir.xz.sub(this.cameraPlace);
-        const across = fromCamera
-          .dot(vec2(this.shaftAlong.y.negate(), this.shaftAlong.x))
-          .add(this.shaftSlide.x);
-        const along = fromCamera.dot(this.shaftAlong).add(this.shaftSlide.y);
-        // Long bands a few metres wide, slowly changing shape.
-        const band = mx_noise_float(
-          vec3(across.mul(0.16), along.mul(0.012), this.seconds.mul(0.02)),
-        );
-        const level = step(0.16, band).mul(0.55).add(step(0.36, band).mul(0.45));
-        // Less haze above tall things, so they stand out of the light.
-        const air = clamp(float(HAZE_TOP).sub(world.y).div(HAZE_TOP), 0, 1);
+        // Where the ray of light through this surface would meet level
+        // ground. The pattern drifts with the clouds.
+        const ground = world.xz
+          .sub(this.lightSlope.mul(world.y))
+          .add(this.seconds.mul(vec2(CLOUD_DRIFT.x, CLOUD_DRIFT.y)));
+        const along = this.shaftAlong;
+        const across = vec2(along.y.negate(), along.x);
+        // Looking up from this surface to the top of the haze, the line of
+        // sight crosses the rays that land along this much ground.
+        const span = this.hazeTop.sub(world.y).max(0).mul(this.shaftRun);
 
-        // Walk up the line of sight from the surface to the top of the haze,
-        // asking the shadow map at each stop whether the air there is in
-        // shade. A tree or a roof cuts a dark streak into the light.
+        let beams: THREE.Node<'float'> = float(0);
+        let pools: THREE.Node<'float'> = float(0);
+        let last: THREE.Node<'vec2'> | undefined;
+        // The ground is divided into squares with one shaft at most in each.
+        // Step along the ground the line of sight passes over and look at the
+        // shaft in each square on the way.
+        for (let i = 0; i < SHAFT_LOOKUPS; i++) {
+          const far = mix(float(-POOL_LARGE), span.add(POOL_LARGE), i / (SHAFT_LOOKUPS - 1));
+          const cell = ground.sub(along.mul(far)).div(SHAFT_CELL).floor();
+          // Two steps can land in the same square; count its shaft once.
+          const fresh = last ? step(0.5, cell.sub(last).abs().dot(vec2(1, 1))) : float(1);
+          last = cell;
+
+          const nudge = vec2(cellRandom(cell, 0), cellRandom(cell, 17.3)).sub(0.5).mul(0.5);
+          const centre = cell.add(0.5).add(nudge).mul(SHAFT_CELL);
+          const radius = mix(POOL_SMALL, POOL_LARGE, cellRandom(cell, 41.7));
+          // Each shaft comes and goes on its own, as gaps in the cloud would.
+          const life = this.seconds
+            .mul(SHAFT_RATE)
+            .add(cellRandom(cell, 73.1).mul(Math.PI * 2))
+            .sin()
+            .sub(SHAFT_REST)
+            .mul(3)
+            .clamp(0, 1)
+            .mul(fresh);
+
+          const from = ground.sub(centre);
+          const side = from.dot(across);
+          const ahead = from.dot(along);
+          // A straight-sided streak with round ends, leading away from the pool.
+          const half = radius.mul(radius).sub(side.mul(side)).max(0).sqrt();
+          const inside = step(side.abs(), radius)
+            .mul(step(half.negate(), ahead))
+            .mul(step(ahead, span.add(half)));
+          // The haze thins with height, so the streak is brightest where it
+          // lands and fades in three hard steps as it climbs.
+          const height = world.y.add(ahead.max(0).div(this.shaftRun));
+          const level = height.div(this.hazeTop).oneMinus().clamp(0, 1).mul(3).ceil().div(3);
+          beams = beams.add(inside.mul(level).mul(life));
+          pools = pools.add(step(from.length(), radius).mul(life));
+        }
+
+        // Ask the shadow map whether the air above this surface is in shade.
+        // A tree or a roof cuts a dark streak into a shaft.
         const toLight = uniform(shafts.shadow.matrix);
         const bias = shafts.shadow.bias;
-        const reach = float(HAZE_TOP).sub(world.y).max(0).div(this.toCamera.y);
-        let sunlit: THREE.Node<'float'> = float(0);
-        for (let i = 0; i < SHAFT_STEPS; i++) {
-          const stop = world.add(this.toCamera.mul(reach.mul((i + 0.5) / SHAFT_STEPS)));
-          const projected = toLight.mul(vec4(stop, 1));
+        const open = (at: THREE.Node<'vec3'>): THREE.Node<'float'> => {
+          const projected = toLight.mul(vec4(at, 1));
           const place = projected.xyz.div(projected.w);
-          const open = (
+          return (
             texture(shafts.depth, vec2(place.x, place.y.oneMinus())) as unknown as {
               compare(depth: THREE.Node<'float'>): THREE.Node<'float'>;
             }
           ).compare(place.z.add(bias));
-          sunlit = sunlit.add(open);
+        };
+        const reach = this.hazeTop.sub(world.y).max(0).div(this.toCamera.y);
+        let sunlit: THREE.Node<'float'> = float(0);
+        for (let i = 0; i < SHAFT_STEPS; i++) {
+          const stop = world.add(this.toCamera.mul(reach.mul((i + 0.5) / SHAFT_STEPS)));
+          sunlit = sunlit.add(open(stop));
         }
-        // Rounded to quarters, so the streaks have hard edges like everything else.
-        const amount = air.mul(sunlit.div(SHAFT_STEPS)).mul(4).add(0.5).floor().div(4);
+        const clear = sunlit.div(SHAFT_STEPS).mul(3).add(0.5).floor().div(3);
 
-        shaft = this.shaftColor.mul(level).mul(amount).mul(this.shaftStrength).mul(this.shaftFade);
+        const beam = beams.min(1).mul(clear).mul(this.shaftSideOn);
+        shaft = this.shaftColor.mul(beam).mul(this.shaftStrength).mul(BEAM_HAZE);
+        // Where a shaft lands, the surface itself is brighter, unless it is in shade.
+        const landed = open(world.add(this.towardLight.mul(0.25)));
+        pool = this.shaftColor
+          .mul(pools.min(1).mul(landed).mul(POOL_LIGHT).add(beam.mul(BEAM_LIGHT)))
+          .mul(this.shaftStrength)
+          .add(1);
       }
 
       // --- Colour wash for the time of day ---
-      const lit = misted.mul(brightness).add(shaft);
+      const lit = misted.mul(brightness).mul(pool).add(shaft);
       const grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const graded = mix(vec3(grey, grey, grey), lit, this.saturation).mul(this.tint);
       return vec4(graded, color.a);

@@ -35,7 +35,7 @@ const DIRECTION_STEPS_PER_HOUR = 20;
 const LANTERN_COLOR = 0xffa040;
 const LANTERN_STRENGTH = 7;
 /** How bright light shafts are at their best: a low sun through broken cloud. */
-const SHAFT_STRENGTH = 0.2;
+const SHAFT_STRENGTH = 0.5;
 
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
   target.setRGB(r, g, b, THREE.SRGBColorSpace).multiplyScalar(strength);
@@ -108,13 +108,15 @@ export class Sky {
       this.lastDirectionStep = directionStep;
       const [x, y, z] = skyAt(directionStep / DIRECTION_STEPS_PER_HOUR).lightDirection;
       this.sun.setDirection(this.direction.set(x, y, z));
-      this.pipeline.lightDirection.copy(this.direction).normalize();
     }
+    // Shadows move in ticks, but light shafts follow the light smoothly: a
+    // long shaft swinging a few pixels at once is easy to see.
+    this.pipeline.lightDirection.set(...sky.lightDirection).normalize();
 
     // Shafts are strongest when the light is low and the cloud is broken:
     // a clear sky and a full overcast both have no gaps for light to fall through.
     const height = (Math.asin(this.pipeline.lightDirection.y) * 180) / Math.PI;
-    const lowLight = 1 - 0.7 * Math.min(1, Math.max(0, (height - MIN_LIGHT_HEIGHT) / 40));
+    const lowLight = 1 - 0.85 * Math.min(1, Math.max(0, (height - MIN_LIGHT_HEIGHT) / 40));
     const cover = this.cloudCover.value;
     this.pipeline.shaftStrength.value = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover);
     setColor(this.pipeline.shaftColor.value, sky.lightColor, Math.min(1, sky.lightStrength / 2));
