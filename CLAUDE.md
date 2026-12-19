@@ -4,7 +4,7 @@ An online fishing game for the browser, on desktop and phones. Real 3D drawn as 
 
 ## Current state
 
-Milestone 0, the visual demo, is in progress. The client draws a placeholder dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, and thumb controls for a phone held upright. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
+Milestone 0, the visual demo, is in progress. The client draws a placeholder dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, and a sample menu in two candidate pixel fonts. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
 
 ## Read before working
 
@@ -68,9 +68,9 @@ pnpm pacing     Print hours, XP and coins per area
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
 - Add `?quality=low`, `medium` or `high` to start at a quality level for that visit. A level chosen with the keys is kept in the browser and beats the automatic choice until `0` is pressed.
 - Thumb controls show on a phone or tablet. Add `?touch` to the address to show them on a computer, where the mouse works them. With them comes a Demo button that stands in for the keyboard.
-- `pnpm dev:phone` prints a Network address to open on a phone. Stop `pnpm dev` first, since both use port 5173. Over that plain address a phone cannot use WebGPU, so it draws with WebGL 2.
-- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm. `B` steps glow through soft, pixel and off, and `L` switches light shafts. `1`, `2` and `3` choose low, medium and high quality, and `0` goes back to automatic.
-- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind`, `splashes` and `touch`, for driving the scene from tests. `fishly.quality()` gives the quality level in use and `fishly.chooseQuality('low')` sets one (no argument for automatic). `await fishly.measure()` gives the rough cost of drawing one frame in milliseconds.
+- `pnpm dev:phone` prints a Network address to open on a phone. It uses port 5174, so it runs beside `pnpm dev`. Over that plain address a phone cannot use WebGPU, so it draws with WebGL 2.
+- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm. `B` steps glow through soft, pixel and off, and `L` switches light shafts. `1`, `2` and `3` choose low, medium and high quality, and `0` goes back to automatic. `M` opens the sample menu; `N` switches its font, `-` steps its text size and the arrow keys pick a row.
+- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind`, `splashes`, `touch` and `menu`, for driving the scene from tests. `fishly.quality()` gives the quality level in use and `fishly.chooseQuality('low')` sets one (no argument for automatic). `await fishly.measure()` gives the rough cost of drawing one frame in milliseconds.
 - The built-in browser pane throttles pages while hidden. Show the pane before trusting any frame-rate number, and treat numbers from it as rough.
 
 ## Tools

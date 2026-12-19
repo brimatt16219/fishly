@@ -19,6 +19,23 @@ function cellAt(sprite: Sprite, x: number, y: number): number {
   return sprite.cells[y * sprite.width + x] ?? 0;
 }
 
+/** Fills a box with one colour. Parts outside the sprite are ignored. */
+export function fill(
+  target: Sprite,
+  left: number,
+  top: number,
+  width: number,
+  height: number,
+  colour: number,
+): Sprite {
+  const x0 = Math.max(0, left);
+  const x1 = Math.min(target.width, left + width);
+  for (let y = Math.max(0, top); y < Math.min(target.height, top + height); y++) {
+    if (x1 > x0) target.cells.fill(colour, y * target.width + x0, y * target.width + x1);
+  }
+  return target;
+}
+
 /** A filled circle `size` pixels across, with a one-pixel rim in another colour. */
 export function disc(size: number, fill: number, edge: number): Sprite {
   const sprite = blank(size, size);
@@ -99,12 +116,19 @@ export function paint(
   const context = canvas.getContext('2d');
   if (!context) return;
   context.clearRect(0, 0, canvas.width, canvas.height);
+  // Neighbours of one colour in a row are painted as a single strip.
   for (let y = 0; y < sprite.height; y++) {
-    for (let x = 0; x < sprite.width; x++) {
-      const colour = palette[cellAt(sprite, x, y)];
-      if (!colour) continue;
-      context.fillStyle = colour;
-      context.fillRect(x * pixel, y * pixel, pixel, pixel);
+    let x = 0;
+    while (x < sprite.width) {
+      const cell = cellAt(sprite, x, y);
+      let end = x + 1;
+      while (end < sprite.width && cellAt(sprite, end, y) === cell) end++;
+      const colour = palette[cell];
+      if (colour) {
+        context.fillStyle = colour;
+        context.fillRect(x * pixel, y * pixel, (end - x) * pixel, pixel);
+      }
+      x = end;
     }
   }
 }

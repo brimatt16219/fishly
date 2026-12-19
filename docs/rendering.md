@@ -74,6 +74,18 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **Interface pixels are bigger than world pixels.** One interface pixel is the whole number of screen pixels nearest to three screen points, so a button is the same size in the hand on any screen: 6 screen pixels on a phone with a pixel ratio of 2, 9 at a ratio of 3. World pixels on the same phone are about half that. Buttons are drawn in code as small grids of colour and painted with each interface pixel as a solid square, on a canvas laid out at exactly its own pixel count, so the browser never scales them.
 - **The game canvas is laid out at exactly its own pixel count too.** Sized to fill the window by the style sheet, a phone browser can stretch it by a fraction when its address bar shows or hides, and game pixels stop being square.
 - **Thumb controls.** A stick 36 interface pixels across (108 points), a cast button of 28 (84 points) and two camera buttons of 17 (51 points). The stick ignores the first fifth of its travel, then pushes evenly up to full speed. Seen only in an emulated phone so far.
+- **The font is drawn in code.** Each letter is a few rows of filled and empty pixels: seven rows from the top of a capital to the baseline, two more for tails, and letters of different widths. Text is set into a grid of colour numbers, like the buttons, and painted with each text pixel as a whole number of screen pixels. The sample menu is one such grid: panel, list, wrapped text and buttons. It sits on a canvas laid out at exactly its own pixel count, at a whole-pixel position.
+- **Two candidate fonts.** Regular has capitals five pixels wide and small letters mostly four. Narrow has capitals four wide and small letters mostly three. Both cover every character on a keyboard, with digits of one width so numbers line up.
+- **Three text sizes to compare,** given as how many screen points one text pixel covers: 1.5, 2 and 3. A capital is 7 text pixels tall, so those are capitals of about 10, 14 and 21 points. On a 375-point phone, a line of the sample menu holds about this many characters:
+
+  | Text pixel | Regular | Narrow |
+  | ---------- | ------- | ------ |
+  | 1.5 points | 46      | 50     |
+  | 2 points   | 37      | 46     |
+  | 3 points   | 24      | 30     |
+
+  At 1.5 points the panel is at its widest, which is why Narrow gains little there. 1.5 points is also the size of a world pixel on that phone, so text at that size sits on the same grid as the game.
+- **Still to settle with the font.** The thumb controls use 3-point pixels while menus may use 2 or 1.5, so two pixel sizes share the screen. Once the owner picks the text size, the buttons should be redrawn to match. The real interface is planned as HTML; the likely way to keep text crisp there is to let HTML do the layout and draw each run of text onto its own small canvas with this code.
 - **What is off costs nothing.** Switching glow or shafts rebuilds the last step of the frame, so their passes are not drawn at all when off. On the development desktop one frame costs between 0.12 and 0.18 ms to draw from one run to the next, and neither effect changed that by more than the noise. A weaker graphics card has not been measured.
 
 ### Quality levels

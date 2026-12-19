@@ -557,6 +557,7 @@ Full detail is in `docs/rendering.md`.
 
 - Panels, icons and the font are all drawn on a pixel grid and scaled by whole numbers.
 - The font must stay readable at its smallest size on a phone. Choose it in the visual demo by testing real menus in portrait.
+- **Proposed:** the font is Fishly's own, drawn in code, so there is no licence to track. The demo has two candidates to choose between, Regular and Narrow, and three text sizes. The owner has not chosen yet.
 - Text size is an accessibility option, offered as whole-number steps.
 - English only at launch. A pixel font limits which languages can be added later.
 

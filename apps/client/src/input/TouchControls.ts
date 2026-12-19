@@ -1,23 +1,7 @@
+import { CREAM, DARK, GLASS, GOLD, NAVY, PALETTE, SHADE } from '../ui/palette';
 import { disc, overlay, paint, type Sprite, stamp } from '../ui/pixelArt';
 import type { Keys } from './Keys';
 import { knobOffset, type Push, stickPush } from './stick';
-
-// Colour numbers used in the sprites below.
-const DARK = 1;
-const NAVY = 2;
-const CREAM = 3;
-const GOLD = 4;
-const GLASS = 5;
-const SHADE = 6;
-const PALETTE = [
-  '',
-  '#10202b',
-  '#1c2a3a',
-  '#f4ead0',
-  '#ffd84a',
-  'rgba(28, 42, 58, 0.45)',
-  '#cdbf9c',
-];
 
 // Sizes in interface pixels. At three screen points to the pixel these come to
 // 108, 48, 84 and 51 points: each big enough for a thumb.
