@@ -79,7 +79,6 @@ async function start(): Promise<void> {
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
   await pipeline.init();
-  pipeline.useShadowsFrom(sun.light);
   document.body.prepend(pipeline.canvas);
 
   const overlayElement = document.getElementById('overlay');
