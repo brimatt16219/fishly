@@ -1,5 +1,6 @@
 import { abs, float, positionLocal, sin, step, uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { glows } from '../render/glow';
 import { faceted, ToonMaterial, toon } from '../render/toon';
 import { createRandom } from '../util/random';
 import type { FinDesign, FishDesign } from './design';
@@ -96,6 +97,8 @@ export class FishModel {
   constructor(
     readonly design: FishDesign,
     readonly shiny = false,
+    /** True for a fish in the world, whose band of light should glow. Not for portraits. */
+    inWorld = false,
   ) {
     const length = design.length;
     const noseZ = length / 2;
@@ -276,7 +279,9 @@ export class FishModel {
     if (shiny) {
       const slanted = along.add(positionLocal.y.div(fullLength).mul(0.6));
       const band = step(abs(slanted.sub(this.shine)), 0.05);
-      this.material.emissiveNode = vec3(1, 0.98, 0.88).mul(band).mul(0.85);
+      const light = vec3(1, 0.98, 0.88).mul(band);
+      this.material.emissiveNode = light.mul(0.85);
+      if (inWorld) glows(this.material, light);
     }
     const body = new THREE.Mesh(this.geometry, this.material);
     body.castShadow = true;

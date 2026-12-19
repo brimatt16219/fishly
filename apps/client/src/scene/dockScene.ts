@@ -1,6 +1,8 @@
-import { modelPosition, positionLocal, vec3 } from 'three/tsl';
+import { color, mix, modelPosition, positionLocal, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { glows } from '../render/glow';
 import { faceted, ToonMaterial, toon } from '../render/toon';
+import { createLampLevel, type LampLevel, type Lamps } from '../sky/lamps';
 import { createRandom } from '../util/random';
 import type { Wind } from '../wind/Wind';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
@@ -36,6 +38,8 @@ const PALETTE = {
   leaves: 0x3f8f52,
   leavesLight: 0x58a85a,
   lantern: 0xffd27a,
+  lanternUnlit: 0x9a8f78,
+  windowLit: 0xffc060,
 } as const;
 
 function add(
@@ -197,7 +201,7 @@ function buildDock(scene: THREE.Scene, random: () => number): void {
   add(scene, new THREE.CylinderGeometry(0.42, 0.42, 1, 8), PALETTE.barrel, 0.2, 1.3, 26.6);
 }
 
-function buildHut(scene: THREE.Scene): void {
+function buildHut(scene: THREE.Scene, lampLevel: LampLevel): void {
   const hut = new THREE.Group();
   hut.position.set(-3.6, 1.65, -2.6);
   hut.rotation.y = 0.5;
@@ -206,7 +210,12 @@ function buildHut(scene: THREE.Scene): void {
   roof.rotation.y = Math.PI / 4;
   roof.scale.set(1, 1, 0.86);
   add(hut, new THREE.BoxGeometry(0.9, 1.6, 0.12), PALETTE.door, 0.6, 0.8, 1.62);
-  add(hut, new THREE.BoxGeometry(0.8, 0.7, 0.12), PALETTE.window, -1, 1.5, 1.62);
+  // The window lights up with the lamps.
+  const glass = new ToonMaterial({ color: PALETTE.window });
+  const lit = color(PALETTE.windowLit).mul(lampLevel);
+  glass.emissiveNode = lit.mul(0.9);
+  glows(glass, lit.mul(0.55));
+  add(hut, new THREE.BoxGeometry(0.8, 0.7, 0.12), PALETTE.window, -1, 1.5, 1.62).material = glass;
   scene.add(hut);
 }
 
@@ -232,12 +241,18 @@ function buildTree(scene: THREE.Scene, wind: Wind, x: number, z: number, height:
   ).material = crownMaterial(PALETTE.leavesLight, wind);
 }
 
-function buildLantern(scene: THREE.Scene, x: number, z: number): THREE.PointLight {
+function buildLantern(
+  scene: THREE.Scene,
+  lampLevel: LampLevel,
+  x: number,
+  z: number,
+): THREE.PointLight {
   add(scene, new THREE.CylinderGeometry(0.08, 0.1, 2.4, 6), PALETTE.post, x, 2, z);
-  const glow = new THREE.Mesh(
-    new THREE.BoxGeometry(0.34, 0.42, 0.34),
-    new THREE.MeshBasicNodeMaterial({ color: PALETTE.lantern }),
-  );
+  // Dull glass by day, bright and glowing at night.
+  const glass = new THREE.MeshBasicNodeMaterial();
+  glass.colorNode = mix(color(PALETTE.lanternUnlit), color(PALETTE.lantern), lampLevel);
+  glows(glass, color(PALETTE.lantern).mul(lampLevel));
+  const glow = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.34), glass);
   glow.position.set(x, 3.3, z);
   scene.add(glow);
 
@@ -249,8 +264,8 @@ function buildLantern(scene: THREE.Scene, x: number, z: number): THREE.PointLigh
 
 export interface DockScene {
   scene: THREE.Scene;
-  /** One light per lantern. The sky turns them up at dusk. */
-  lanterns: THREE.PointLight[];
+  /** The lantern lights and how brightly they burn. The sky turns them up at dusk. */
+  lamps: Lamps;
 }
 
 export function buildDockScene(wind: Wind): DockScene {
@@ -260,12 +275,16 @@ export function buildDockScene(wind: Wind): DockScene {
 
   const ground = buildIsland(scene, random);
   buildDock(scene, random);
-  buildHut(scene);
+  const lampLevel = createLampLevel();
+  buildHut(scene, lampLevel);
   buildTree(scene, wind, 3.4, -4.2, 2.6);
   buildTree(scene, wind, -6.2, 2.4, 2.1);
   buildTree(scene, wind, 1.2, -6.4, 3);
-  const lanterns = [buildLantern(scene, 3.4, 8.4), buildLantern(scene, 0.6, 8.4)];
+  const lights = [
+    buildLantern(scene, lampLevel, 3.4, 8.4),
+    buildLantern(scene, lampLevel, 0.6, 8.4),
+  ];
   buildPlants(scene, ground, wind, random);
 
-  return { scene, lanterns };
+  return { scene, lamps: { lights, level: lampLevel } };
 }

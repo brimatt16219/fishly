@@ -10,7 +10,7 @@ import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
 import { Keys } from './input/Keys';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
-import { PixelPipeline } from './render/PixelPipeline';
+import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { PAD } from './render/resolution';
 import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
@@ -30,6 +30,8 @@ const CAST_DISTANCE = 6;
 const SPLASH_EVERY = 1.7;
 /** How much faster the day runs while T is held. */
 const FAST_FORWARD = 60;
+/** Glow settings the B key steps through. */
+const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
 /** Wind strengths the V key steps through. */
 const WINDS = [
   { name: 'breeze', strength: 0.5 },
@@ -54,7 +56,7 @@ async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
-  const { scene, lanterns } = buildDockScene(wind);
+  const { scene, lamps } = buildDockScene(wind);
   const character = new Character(DEFAULT_LOOK);
   const player = character.root;
   player.position.set(2, 0.8, 12);
@@ -73,7 +75,7 @@ async function start(): Promise<void> {
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
-  const sky = new Sky(scene, sun, pipeline, water, lanterns);
+  const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
   await pipeline.init();
@@ -114,15 +116,17 @@ async function start(): Promise<void> {
   let sizeText = '';
   let clockText = '';
   let windIndex = 0;
+  let rendersPerFrame = 1;
   let notice = '';
   let noticeUntil = 0;
   const showInfo = (): void => {
     overlay.setInfo(
       `${sizeText}\n` +
         `Time ${clockText}   Wind ${WINDS[windIndex]?.name}\n` +
+        `Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}\n` +
         'WASD move  Q/E turn camera  Space cast or reel\n' +
         'C new look  F next fish  G Shiny on/off\n' +
-        `[ ] change hour  P pause time  hold T fast  V wind${notice ? `\n${notice}` : ''}`,
+        `[ ] change hour  P pause time  hold T fast  V wind\nB glow  L light shafts${notice ? `\n${notice}` : ''}`,
     );
   };
 
@@ -152,6 +156,21 @@ async function start(): Promise<void> {
         shoals,
         wind,
         splashes,
+        /**
+         * Rough cost of drawing one frame, in milliseconds. It draws the
+         * frame many times over so the graphics card is the limit, not the
+         * screen's refresh rate.
+         */
+        measure: async (repeats = 300, frames = 24): Promise<number> => {
+          rendersPerFrame = repeats;
+          const tick = (): Promise<number> => new Promise((done) => requestAnimationFrame(done));
+          for (let i = 0; i < 20; i++) await tick();
+          const begin = await tick();
+          let end = begin;
+          for (let i = 0; i < frames; i++) end = await tick();
+          rendersPerFrame = 1;
+          return (end - begin) / frames / repeats;
+        },
       },
     });
   }
@@ -240,7 +259,7 @@ async function start(): Promise<void> {
     const caught = line.state === 'floating' && seconds - landedAt >= BITE_SECONDS;
     if (caught) {
       const { design, shiny } = demoFish(catches++);
-      hooked = new FishModel(design, shiny);
+      hooked = new FishModel(design, shiny, true);
       hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
       // Nose up, hanging from the line. The order lets it twist about the line.
       hooked.root.rotation.order = 'YXZ';
@@ -368,13 +387,25 @@ async function start(): Promise<void> {
     }
     wind.update(seconds);
 
+    // --- High-quality effects ---
+    if (keys.wasPressed('KeyB')) {
+      const next = GLOWS[(GLOWS.indexOf(pipeline.glow) + 1) % GLOWS.length] ?? 'soft';
+      pipeline.setEffects(next, pipeline.shafts);
+      showInfo();
+    }
+    if (keys.wasPressed('KeyL')) {
+      pipeline.setEffects(pipeline.glow, !pipeline.shafts);
+      showInfo();
+    }
+
     rig.focus.copy(player.position);
     rig.update(delta);
     sun.update(rig.focus);
     for (const shoal of shoals) shoal.update(seconds);
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);
-    pipeline.render(rig.offset);
+    // Drawing the frame several times over is only for measuring what it costs.
+    for (let i = 0; i < rendersPerFrame; i++) pipeline.render(rig.offset);
 
     overlay.frame(delta);
     keys.endFrame();

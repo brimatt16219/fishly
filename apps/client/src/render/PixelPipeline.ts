@@ -31,7 +31,53 @@ import { chooseInternalSize, type InternalSize, PAD } from './resolution';
  *    for the time of day.
  * 3. The result is scaled up by a whole number, shifted by the part of a pixel
  *    that the camera snap removed.
+ *
+ * On high quality two more things are added. Light shafts are laid over the
+ * small picture in step 2: rays that slant in from the side of the screen the
+ * light comes from, widen a little, and fade out before they land. Glow is a blurred copy of everything marked as
+ * giving off light (see `glow.ts`), added on top in step 3.
  */
+
+/** Off, a smooth halo over the crisp pixels, or a halo made of game pixels. */
+export type GlowMode = 'off' | 'soft' | 'pixel';
+
+/** How much each pixel of the blur counts, from the middle outward. */
+const BLUR_WEIGHTS = [0.227, 0.194, 0.121, 0.054, 0.016] as const;
+/**
+ * Rays always slant. Straight down the screen they look like pillars, and
+ * flat across it like stripes, so the lean is kept between these two angles
+ * from straight down, in radians, whatever the true angle of the light.
+ */
+const LEAN_LEAST = (24 * Math.PI) / 180;
+const LEAN_MOST = (58 * Math.PI) / 180;
+/** When the light is this close to straight down the screen, rays fade so they can change sides unseen. */
+const LEAN_FADE = (4 * Math.PI) / 180;
+/** How much rays widen for each metre they travel across the picture. */
+const SHAFT_FAN = 0.02;
+/**
+ * Rays are brightest at the edge of the picture they enter by. Each one ends
+ * somewhere between these two distances past the middle, in metres, having
+ * faded over the length below.
+ */
+const SHAFT_END_NEAR = -1;
+const SHAFT_END_FAR = 8;
+const SHAFT_FADE = 9;
+/** How fast rays come and go, and how much of the time each one is lit. */
+const SHAFT_RATE = 0.07;
+const SHAFT_REST = 0.3;
+/**
+ * A ray mostly brightens what is behind it, which keeps colours rich and
+ * reads as light. Only a little is laid over the top as pale haze, which on
+ * its own reads as fog.
+ */
+const BEAM_LIGHT = 1.4;
+const BEAM_HAZE = 0.25;
+/** Specks of dust that catch the light inside a ray: how many pixels in a thousand, and how bright. */
+const MOTES_PER_THOUSAND = 3.5;
+const MOTE_LIGHT = 1.3;
+/** Game pixels in a metre. */
+const PIXELS_PER_METRE = 16;
+
 class FixedSizePass extends THREE.PassNode {
   internalWidth = 1;
   internalHeight = 1;
@@ -69,9 +115,23 @@ export class PixelPipeline {
   /** Running game time, for drifting the mist. */
   readonly seconds = uniform(0);
 
+  /** How strong the halo round glowing things is. */
+  readonly glowStrength = uniform(0.85);
+  /** How bright light shafts are. The sky sets this for the hour and the clouds. */
+  readonly shaftStrength = uniform(0);
+  readonly shaftColor = uniform(new THREE.Color(1, 1, 1));
+  /** Points from the ground up at the sun or moon. The sky keeps it current. */
+  readonly lightDirection = new THREE.Vector3(0.4, 0.8, 0.4);
+
   private readonly scenePass: FixedSizePass;
+  /** The finished small picture, without and with light shafts. Only the one in use is drawn. */
   private readonly edges: ReturnType<typeof rtt>;
+  private readonly edgesWithShafts: ReturnType<typeof rtt>;
+  private readonly glowAcross: ReturnType<typeof rtt>;
+  private readonly glowBlurred: ReturnType<typeof rtt>;
   private readonly pipeline: THREE.RenderPipeline;
+  private glowMode: GlowMode = 'soft';
+  private shaftsOn = true;
 
   private readonly internalSize = uniform(new THREE.Vector2(1, 1));
   private readonly screenSize = uniform(new THREE.Vector2(1, 1));
@@ -83,6 +143,16 @@ export class PixelPipeline {
   private readonly viewMetres = uniform(new THREE.Vector2(1, 1));
   /** Where the camera is and which way it faces. */
   private readonly cameraWorld = uniform(new THREE.Matrix4());
+  /** Which way rays travel across the picture: x to the right, y up. */
+  private readonly shaftAlong = uniform(new THREE.Vector2(0.5, -0.87));
+  /** Slides the rays sideways so they stay put in the world as the camera moves. */
+  private readonly shaftSlide = uniform(0);
+  /** Rays fade out while the light passes straight down the screen. */
+  private readonly shaftFade = uniform(1);
+  /** Where the camera is, measured along its own right and up directions, in metres. */
+  private readonly cameraPlace = uniform(new THREE.Vector2());
+  private readonly lastCameraPlace = new THREE.Vector2(Number.NaN, 0);
+  private shaftSide = 1;
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
   private readonly bufferSize = new THREE.Vector2();
@@ -102,10 +172,46 @@ export class PixelPipeline {
     const nearest = { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter };
 
     this.scenePass = new FixedSizePass(THREE.PassNode.COLOR, scene, camera, nearest);
-    this.scenePass.setMRT(mrt({ output, normal: normalView }));
+    this.scenePass.setMRT(mrt({ output, normal: normalView, glow: vec4(0, 0, 0, 1) }));
 
-    this.edges = rtt(this.buildEdgeNode(), 1, 1, nearest);
+    this.edges = rtt(this.buildEdgeNode(false), 1, 1, nearest);
+    this.edgesWithShafts = rtt(this.buildEdgeNode(true), 1, 1, nearest);
+
+    // The glow picture is blurred across, then down. It is smoothed when
+    // read, so the halo can be soft over the scaled-up picture.
+    const smooth = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
+    const glowTexture = this.scenePass.getTextureNode('glow');
+    this.glowAcross = rtt(
+      this.buildBlurNode((at) => glowTexture.sample(at), 1, 0),
+      1,
+      1,
+      smooth,
+    );
+    this.glowBlurred = rtt(
+      this.buildBlurNode((at) => this.glowAcross.sample(at), 0, 1),
+      1,
+      1,
+      smooth,
+    );
+
     this.pipeline = new THREE.RenderPipeline(this.renderer, this.buildUpscaleNode());
+  }
+
+  get glow(): GlowMode {
+    return this.glowMode;
+  }
+
+  get shafts(): boolean {
+    return this.shaftsOn;
+  }
+
+  /** Switching either rebuilds the final step, so what is off costs nothing. */
+  setEffects(glow: GlowMode, shafts: boolean): void {
+    if (glow === this.glowMode && shafts === this.shaftsOn) return;
+    this.glowMode = glow;
+    this.shaftsOn = shafts;
+    this.pipeline.outputNode = this.buildUpscaleNode();
+    this.pipeline.needsUpdate = true;
   }
 
   /** Must finish before the first frame. */
@@ -135,7 +241,9 @@ export class PixelPipeline {
     this.size = chooseInternalSize(this.bufferSize.x, this.bufferSize.y);
     this.scenePass.internalWidth = this.size.width;
     this.scenePass.internalHeight = this.size.height;
-    this.edges.setSize(this.size.width, this.size.height);
+    for (const picture of [this.edges, this.edgesWithShafts, this.glowAcross, this.glowBlurred]) {
+      picture.setSize(this.size.width, this.size.height);
+    }
 
     this.internalSize.value.set(this.size.width, this.size.height);
     this.screenSize.value.copy(this.bufferSize);
@@ -153,10 +261,66 @@ export class PixelPipeline {
       this.camera.right - this.camera.left,
       this.camera.top - this.camera.bottom,
     );
+    this.updateShafts();
     this.pipeline.render();
   }
 
-  private buildEdgeNode() {
+  /**
+   * Works out which way rays slant and keeps them fixed to the world.
+   *
+   * Rays lean toward the side of the screen the light comes from. The lean is
+   * the light's true angle on screen, held between two limits so rays never
+   * stand upright like pillars.
+   */
+  private updateShafts(): void {
+    const e = this.camera.matrixWorld.elements;
+    const [rx = 1, ry = 0, rz = 0, , ux = 0, uy = 1, uz = 0] = e;
+    const light = this.lightDirection;
+    // How far light travels to the right and down the screen as it falls.
+    const right = -(light.x * rx + light.y * ry + light.z * rz);
+    const down = light.x * ux + light.y * uy + light.z * uz;
+    const lean = Math.abs(Math.atan2(right, Math.max(down, 0.0001)));
+    if (lean > LEAN_FADE * 0.25) this.shaftSide = right >= 0 ? 1 : -1;
+    const tilt = this.shaftSide * Math.min(LEAN_MOST, Math.max(LEAN_LEAST, lean));
+    const alongX = Math.sin(tilt);
+    const alongY = -Math.cos(tilt);
+    this.shaftAlong.value.set(alongX, alongY);
+    this.shaftFade.value = Math.min(1, lean / LEAN_FADE);
+
+    const placeX = (e[12] ?? 0) * rx + (e[13] ?? 0) * ry + (e[14] ?? 0) * rz;
+    const placeY = (e[12] ?? 0) * ux + (e[13] ?? 0) * uy + (e[14] ?? 0) * uz;
+    const last = this.lastCameraPlace;
+    const movedX = placeX - last.x;
+    const movedY = placeY - last.y;
+    // A turn of the camera or a jump to somewhere new is not a walk; leave the rays where they are.
+    if (Math.hypot(movedX, movedY) < 2) {
+      this.shaftSlide.value += movedX * -alongY + movedY * alongX;
+    }
+    last.set(placeX, placeY);
+    this.cameraPlace.value.set(placeX, placeY);
+  }
+
+  /** One pass of a blur along one direction, in whole game pixels. */
+  private buildBlurNode(
+    read: (at: THREE.Node<'vec2'>) => THREE.Node<'vec4'>,
+    x: number,
+    y: number,
+  ) {
+    return Fn(() => {
+      const texel = vec2(x, y).div(this.internalSize);
+      let total: THREE.Node<'vec3'> = read(uv()).rgb.mul(BLUR_WEIGHTS[0]);
+      for (let i = 1; i < BLUR_WEIGHTS.length; i++) {
+        const weight = BLUR_WEIGHTS[i] ?? 0;
+        const step = texel.mul(i);
+        total = total
+          .add(read(uv().add(step)).rgb.mul(weight))
+          .add(read(uv().sub(step)).rgb.mul(weight));
+      }
+      return vec4(total, 1);
+    })();
+  }
+
+  private buildEdgeNode(withShafts: boolean) {
     const colorTexture = this.scenePass.getTextureNode('output');
     const depthTexture = this.scenePass.getTextureNode('depth');
     const normalTexture = this.scenePass.getTextureNode('normal');
@@ -235,8 +399,79 @@ export class PixelPipeline {
       const mist = layers.mul(patches).mul(this.mistAmount);
       const misted = mix(color.rgb, this.mistColor, mist);
 
+      // --- Light shafts ---
+      let shaft: THREE.Node<'vec3'> = vec3(0, 0, 0);
+      let lift: THREE.Node<'vec3'> = vec3(1, 1, 1);
+      if (withShafts) {
+        // Rays are laid over the finished picture by where a pixel is on
+        // screen, not by what is drawn there, so they hang in the air in
+        // front of everything like light in haze.
+        const onScreen = viewPosition.xy;
+        const along = onScreen.dot(this.shaftAlong);
+        const sideways = onScreen.dot(vec2(this.shaftAlong.y.negate(), this.shaftAlong.x));
+        // Rays start narrow at the edge they enter by and widen as they go.
+        const across = sideways.div(along.mul(SHAFT_FAN).add(1)).add(this.shaftSlide);
+
+        /** One set of rays, at most one in each strip of the given width. */
+        const rays = (strip: number, narrow: number, wide: number, salt: number) => {
+          const place = across.div(strip);
+          const index = place.floor();
+          const random = (n: number): THREE.Node<'float'> =>
+            index
+              .mul(12.9898)
+              .add(salt + n * 78.233)
+              .sin()
+              .mul(43758.5453)
+              .fract();
+          const half = mix(float(narrow), float(wide), random(1));
+          const centre = mix(half, half.negate().add(strip), random(2));
+          const off = place.fract().mul(strip).sub(centre).abs();
+          // A bright core with a dimmer edge either side, so the ray looks soft.
+          const core = step(off, half)
+            .mul(0.5)
+            .add(step(off, half.mul(0.45)).mul(0.5));
+          // Brightest where it enters the picture, fading to nothing at its end.
+          const end = mix(float(SHAFT_END_NEAR), float(SHAFT_END_FAR), random(3));
+          const reach = end.sub(along).div(SHAFT_FADE).clamp(0, 1);
+          // Each ray comes and goes on its own, as gaps in the cloud would.
+          const life = this.seconds
+            .mul(SHAFT_RATE)
+            .add(random(4).mul(Math.PI * 2))
+            .sin()
+            .sub(SHAFT_REST)
+            .mul(3)
+            .clamp(0, 1);
+          // Four levels of brightness with hard edges, like the rest of the picture.
+          return core.mul(reach).mul(4).add(0.5).floor().div(4).mul(life);
+        };
+        const beam = rays(3.6, 0.3, 0.8, 0)
+          .add(rays(2.1, 0.1, 0.22, 31.7).mul(0.6))
+          .min(1)
+          .mul(this.shaftFade);
+
+        // Specks of dust twinkle inside the rays. Each belongs to one game
+        // pixel of the world, so they hold still as the camera moves.
+        const pixel = onScreen.add(this.cameraPlace).mul(PIXELS_PER_METRE).add(0.25).floor();
+        const speck = pixel.dot(vec2(12.9898, 78.233)).sin().mul(43758.5453).fract();
+        const twinkle = this.seconds
+          .mul(1.3)
+          .add(speck.mul(4000))
+          .sin()
+          .mul(1.5)
+          .sub(0.4)
+          .clamp(0, 1);
+        const mote = step(1 - MOTES_PER_THOUSAND / 1000, speck)
+          .mul(twinkle)
+          .mul(step(0.2, beam));
+
+        shaft = this.shaftColor
+          .mul(beam.mul(BEAM_HAZE).add(mote.mul(MOTE_LIGHT)))
+          .mul(this.shaftStrength);
+        lift = this.shaftColor.mul(beam).mul(this.shaftStrength).mul(BEAM_LIGHT).add(1);
+      }
+
       // --- Colour wash for the time of day ---
-      const lit = misted.mul(brightness);
+      const lit = misted.mul(brightness).mul(lift).add(shaft);
       const grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const graded = mix(vec3(grey, grey, grey), lit, this.saturation).mul(this.tint);
       return vec4(graded, color.a);
@@ -251,7 +486,13 @@ export class PixelPipeline {
       const screenPixel = uv().mul(this.screenSize);
       const gamePixel = floor(screenPixel.div(this.scale).add(PAD).add(shift));
       const centre = gamePixel.add(0.5).div(this.internalSize);
-      return this.edges.sample(centre);
+      const picture = (this.shaftsOn ? this.edgesWithShafts : this.edges).sample(centre);
+      if (this.glowMode === 'off') return picture;
+      // A soft halo reads the blur between game pixels; a pixel halo reads it
+      // at the middle of each one.
+      const smoothAt = screenPixel.div(this.scale).add(PAD).add(shift).div(this.internalSize);
+      const halo = this.glowBlurred.sample(this.glowMode === 'soft' ? smoothAt : centre).rgb;
+      return vec4(picture.rgb.add(halo.mul(this.glowStrength)), picture.a);
     })();
   }
 }

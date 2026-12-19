@@ -66,6 +66,12 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **A tree's leaves rock as one piece.** Bending each corner separately would warp the flat facets; moving the whole clump keeps its shape.
 - **Splash droplets are single game pixels,** simulated on the processor (at most 96) and drawn in one call. They are lit, so they dim at night, and are drawn brighter than white because the outline pass darkens anything that small.
 - **Fish patterns are flat colours per facet,** not textures. Stripes, bars and spots come out chunky, which suits the pixel size, and cost nothing to draw.
+- **Glow is a second picture of only what gives off light.** A material is marked as glowing with a colour and strength; the world pass writes those into a third output next to colour and normals, which is black everywhere else. That picture is blurred across and down at the small size (nine game pixels each way) and added on top after scaling up. Lantern glass, the hut window, glints on the water and the band of light on a Shiny fish glow. Nothing is picked by brightness, so pale sand or white foam never glows by accident.
+- **Glow can be soft or made of pixels.** Soft reads the blur smoothly over the scaled-up picture, so halos are smooth while everything else stays crisp. Pixel reads it once per game pixel, so the halo is blocky too. Soft is the default; the owner has not yet chosen between them.
+- **Light shafts are rays laid over the picture, not objects in the world.** They slant in from the side of the screen the light comes from, brightest at the edge they enter by, widen a little as they go, and fade out before they land. Each has a bright core and a dimmer edge, in four hard levels. There are two sets, wide and thin, each ray coming and going on its own over about a minute. A ray mostly brightens what is behind it and adds only a little pale haze. A few single pixels twinkle inside the rays like dust. Rays are placed by where a pixel is on screen and slide with the world as the camera moves, so they hang in front of everything and nothing in the scene cuts them. They do not read the shadow map.
+- **Rays always slant.** Their lean is the light's true angle on screen, held between 24 and 58 degrees from straight down. Straight down they look like pillars. While the light passes straight down the screen they fade out for a moment so they can change sides unseen. Rays are strongest when the light is low and the cloud is broken.
+- **Two versions of shafts that did not work.** The first drew wide endless bands of pale haze. They read as fog, and the whole pattern turned each time the sun took one of its small steps, which showed as skipping; rays now follow the light smoothly. The second stood each beam on a spot on the ground with a pool of light under it, cut by the shadow map. That was closer to real light and looked like pillars: a shape with the same width all the way up, brightest at its base and tied to the ground, reads as a solid column.
+- **What is off costs nothing.** Switching glow or shafts rebuilds the last step of the frame, so their passes are not drawn at all when off. On the development desktop one frame costs between 0.12 and 0.18 ms to draw from one run to the next, and neither effect changed that by more than the noise. A weaker graphics card has not been measured.
 
 ### Quality levels
 
@@ -189,17 +195,17 @@ Verdicts:
 
 ### Atmosphere and sky
 
-| Items                                                        | Verdict | Notes                                                                                                              |
-| ------------------------------------------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------ |
-| Height fog, exponential height fog, dust and haze            | Use     | Mist over water and low ground gives depth without perspective                                                     |
-| Weather system, rain and snow particles, wind system         | Use     | One global wind drives grass, trees, water, sails and particles                                                    |
-| Cloud shadows                                                | Use     | Stands in for clouds the camera cannot see                                                                         |
-| Star field and night sky, sky dome                           | Use     | Seen in water reflections and through aquarium windows                                                             |
-| God rays, light shafts, crepuscular rays                     | High    | One screen pass that samples the shadow map. The reference article measured about 1.7 ms on a laptop graphics card |
-| Heat shimmer                                                 | Later   | Emberjaw Caldera                                                                                                   |
-| Physical sky atmosphere, Rayleigh scattering, Mie scattering | Skip    | The sky is never on screen                                                                                         |
-| Aerial perspective                                           | Skip    | Needs perspective. Height fog replaces it                                                                          |
-| Volumetric fog, froxel fog, volumetric clouds                | Skip    | Heavy, and soft volumes clash with hard pixels                                                                     |
+| Items                                                        | Verdict | Notes                                                                                                             |
+| ------------------------------------------------------------ | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| Height fog, exponential height fog, dust and haze            | Use     | Mist over water and low ground gives depth without perspective                                                    |
+| Weather system, rain and snow particles, wind system         | Use     | One global wind drives grass, trees, water, sails and particles                                                   |
+| Cloud shadows                                                | Use     | Stands in for clouds the camera cannot see                                                                        |
+| Star field and night sky, sky dome                           | Use     | Seen in water reflections and through aquarium windows                                                            |
+| God rays, light shafts, crepuscular rays                     | High    | One screen pass. Built as rays laid over the picture, without the shadow map: see the notes on light shafts above |
+| Heat shimmer                                                 | Later   | Emberjaw Caldera                                                                                                  |
+| Physical sky atmosphere, Rayleigh scattering, Mie scattering | Skip    | The sky is never on screen                                                                                        |
+| Aerial perspective                                           | Skip    | Needs perspective. Height fog replaces it                                                                         |
+| Volumetric fog, froxel fog, volumetric clouds                | Skip    | Heavy, and soft volumes clash with hard pixels                                                                    |
 
 ### Water
 
@@ -342,6 +348,6 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 1. Does the WebGPU path hold frame rate on real phones, or should phones use WebGL 2?
 2. Are pixels stable while walking, sailing and turning?
 3. How much per-area tuning do outlines need?
-4. Does glow look better before or after scaling up?
+4. Does glow look better before or after scaling up? Both are built: blurred at the small size, then read either smoothly after scaling up (soft) or once per game pixel (pixel). `B` switches between them. Soft is the default until the owner chooses.
 5. Do the starting values for internal size, world scale and camera pitch read well in portrait?
 6. Which tone-mapping curve suits the palette?
