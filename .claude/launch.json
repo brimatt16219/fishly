@@ -6,6 +6,13 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["dev"],
       "port": 5173
+    },
+    {
+      "name": "fishly-phone",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["dev:phone"],
+      "port": 5174,
+      "url": "https://localhost:5174"
     }
   ]
 }

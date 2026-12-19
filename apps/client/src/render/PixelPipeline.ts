@@ -287,6 +287,23 @@ export class PixelPipeline {
   }
 
   /**
+   * Draws the whole frame once more, for measuring what a frame costs.
+   * Three.js draws the scene only once in a frame however often `render` is
+   * called, and after that repeats just the last step. Moving its frame count
+   * on makes it draw everything again. The count is internal to Three.js;
+   * if it is ever not there this gives false, so a measurement can say so.
+   */
+  renderAgain(offset: THREE.Vector2): boolean {
+    const nodes = (this.renderer as unknown as { _nodes?: { nodeFrame?: { update?: () => void } } })
+      ._nodes;
+    const frame = nodes?.nodeFrame;
+    if (typeof frame?.update !== 'function') return false;
+    frame.update();
+    this.render(offset);
+    return true;
+  }
+
+  /**
    * Works out which way rays slant and keeps them fixed to the world.
    *
    * Rays lean toward the side of the screen the light comes from. The lean is

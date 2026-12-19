@@ -116,7 +116,7 @@ Same art and same gameplay at every level.
 
 **The player's choice wins.** A chosen level is kept on the device (`fishly.quality` in the browser's local storage) and stops the automatic lowering. Choosing automatic removes it. `?quality=low`, `medium` or `high` in the address sets the level for that visit only. An automatic drop is not remembered yet, so a slow device starts from its guess on each visit and drops again after a few seconds; the settings menu should fix that when it is built.
 
-**Not measured.** On the development desktop all three levels cost about the same 0.2 ms a frame, because that machine is not held back by any of this. What each level saves has to be measured on a real phone.
+**Measured on one machine only.** On the development desktop at dusk, a frame costs about 0.8 to 1.0 ms on low and 1.6 to 1.9 ms on medium and high, against a budget of 16.7 ms. Low is about half of medium; medium and high cannot be told apart there, and neither can WebGPU and WebGL 2. What each level saves on a phone is not measured yet. The numbers and the method are in `docs/results.md`. An earlier note here gave 0.2 ms for every level; that measurement was only timing the last step of a frame and was wrong.
 
 ## 3. The checklist
 
@@ -375,7 +375,7 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 
 ## 4. What the visual demo must answer
 
-1. Does the WebGPU path hold frame rate on real phones, or should phones use WebGL 2?
+1. Does the WebGPU path hold frame rate on real phones, or should phones use WebGL 2? The demo can now measure both on a phone (`docs/results.md`); the phone runs are the owner's to do.
 2. Are pixels stable while walking, sailing and turning?
 3. How much per-area tuning do outlines need?
 4. Does glow look better before or after scaling up? Both are built: blurred at the small size, then read either smoothly after scaling up (soft) or once per game pixel (pixel). `B` switches between them. Soft is the default until the owner chooses.

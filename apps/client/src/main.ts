@@ -3,8 +3,10 @@ import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
+import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { Overlay } from './debug/Overlay';
+import { ResultsPanel } from './debug/ResultsPanel';
 import { Splashes } from './effects/Splashes';
 import { DEMO_FISH } from './fish/demoFish';
 import { FishModel } from './fish/FishModel';
@@ -18,6 +20,7 @@ import {
   lowerQuality,
   parseQuality,
   QUALITY,
+  QUALITY_LEVELS,
   type QualityLevel,
 } from './quality/quality';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
@@ -141,10 +144,14 @@ async function start(): Promise<void> {
   const portraits = new FishPortraits(pipeline.renderer);
 
   let sizeText = '';
+  let pictureText = '';
   let clockText = '';
   let windIndex = 0;
   let rendersPerFrame = 1;
+  /** False if drawing a frame several times over turns out not to be possible. */
+  let repeatsWork = true;
   let notice = '';
+  let benchText = '';
   let noticeUntil = 0;
 
   // --- Quality level ---
@@ -191,9 +198,11 @@ async function start(): Promise<void> {
         '[ ] change hour  P pause time  hold T fast  V wind',
         'B glow  L light shafts  1 2 3 quality  0 auto',
         'M sample menu  N font  - text size  arrows pick',
+        'K measure every quality level',
       );
     }
     if (menu.visible) lines.push(menu.summary);
+    if (benchText) lines.push(benchText);
     if (notice) lines.push(notice);
     overlay.setInfo(lines.join('\n'));
   };
@@ -204,6 +213,7 @@ async function start(): Promise<void> {
     water.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
     sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
     showInfo();
   };
@@ -238,6 +248,69 @@ async function start(): Promise<void> {
   };
   applyQuality(quality);
 
+  // --- Measuring ---
+  // Runs every quality level in turn and reports what a frame costs on each.
+  const bench = new Benchmark<QualityLevel>();
+  let pausedBefore = false;
+  const otherRenderer = pipeline.backendName === 'WebGPU' ? 'WebGL 2' : 'WebGPU';
+  const results = new ResultsPanel(`Measure ${otherRenderer}`, () => {
+    // The renderer is chosen when the page loads, so this loads it again.
+    const next = new URLSearchParams(window.location.search);
+    if (otherRenderer === 'WebGL 2') next.set('gl', '');
+    else next.delete('gl');
+    next.set('bench', '');
+    window.location.search = next.toString().replace(/=(?=&|$)/g, '');
+  });
+  document.body.append(results.element);
+  const startBench = (): void => {
+    if (bench.running) return;
+    results.hide();
+    // The hour is held still so every level draws the same scene.
+    pausedBefore = sky.paused;
+    sky.paused = true;
+    bench.start(QUALITY_LEVELS);
+  };
+  const endBench = (): void => {
+    sky.paused = pausedBefore;
+    benchText = '';
+    applyQuality(chosen ?? suggested);
+  };
+  bench.onLevel = (level, index, count) => {
+    applyQuality(level);
+    benchText = `Measuring ${level} (${index + 1} of ${count})`;
+    showInfo();
+  };
+  bench.onDone = (levels) => {
+    const report: BenchReport<QualityLevel> = {
+      renderer: pipeline.backendName,
+      picture: pictureText,
+      screen: `${window.innerWidth}x${window.innerHeight} at ${Math.round(window.devicePixelRatio * 100) / 100}x`,
+      time: formatHour(sky.hour),
+      graphics: graphicsName(),
+      browser: navigator.userAgent,
+      levels,
+    };
+    endBench();
+    results.show(formatBrief(report), formatReport(report));
+    if (!repeatsWork) {
+      // Without drawing a frame several times over, the cost column means nothing.
+      results.setStatus('Frame cost could not be measured here. Frames a second are still right.');
+      return;
+    }
+    // In development the numbers are also sent to the computer running the
+    // demo, which adds them to a file in the repository.
+    if (import.meta.env.DEV) {
+      fetch('/__results', { method: 'POST', body: JSON.stringify(report) }).then(
+        async (response) => {
+          results.setStatus(
+            response.ok ? `Saved to ${await response.text()} on the computer.` : 'Not saved.',
+          );
+        },
+        () => results.setStatus('Not saved.'),
+      );
+    }
+  };
+
   // --- Thumb controls ---
   // Shown on a phone or tablet, with `?touch` in the address, or as soon as
   // a finger touches the screen of anything else.
@@ -255,6 +328,7 @@ async function start(): Promise<void> {
     ['Fish card', () => keys.press('KeyF')],
     ['Wind', () => keys.press('KeyV')],
     ['Menu', () => keys.press('KeyM')],
+    ['Measure', () => keys.press('KeyK')],
   ]);
   document.body.append(demoMenu.element);
   const showTouchControls = (): void => {
@@ -287,6 +361,8 @@ async function start(): Promise<void> {
         splashes,
         touch,
         menu,
+        bench,
+        results,
         /** The quality level in use, and a way to pick one (nothing for automatic). */
         quality: () => quality,
         chooseQuality: chooseLevel,
@@ -324,6 +400,7 @@ async function start(): Promise<void> {
   let landedAt = 0;
   /** What the readout last said about the sample menu. */
   let menuShown = '';
+  let startWithBench = params.has('bench');
   let catches = 0;
   /** The fish coming up on the line, if any. */
   let hooked: FishModel | undefined;
@@ -528,11 +605,25 @@ async function start(): Promise<void> {
     wind.update(seconds);
 
     // --- Quality ---
-    for (const [code, level] of QUALITY_KEYS) if (keys.wasPressed(code)) chooseLevel(level);
-    if (keys.wasPressed('Digit0')) chooseLevel(undefined);
+    if (keys.wasPressed('KeyK') || startWithBench) {
+      startWithBench = false;
+      if (bench.running) {
+        bench.cancel();
+        endBench();
+      } else {
+        startBench();
+      }
+    }
+    if (bench.running) {
+      if (!document.hidden) bench.frame(frameSeconds * 1000);
+      rendersPerFrame = bench.repeats;
+    } else {
+      for (const [code, level] of QUALITY_KEYS) if (keys.wasPressed(code)) chooseLevel(level);
+      if (keys.wasPressed('Digit0')) chooseLevel(undefined);
+    }
     // While the device is choosing, slow frames step the level down. Frames
     // drawn many times over for measuring, or with the page hidden, do not count.
-    const judged = !chosen && rendersPerFrame === 1 && !document.hidden;
+    const judged = !chosen && !bench.running && rendersPerFrame === 1 && !document.hidden;
     if (judged && frameWatch.add(frameSeconds * 1000)) {
       const lower = lowerQuality(quality);
       if (lower) {
@@ -574,9 +665,12 @@ async function start(): Promise<void> {
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);
     // Drawing the frame several times over is only for measuring what it costs.
-    for (let i = 0; i < rendersPerFrame; i++) pipeline.render(rig.offset);
+    pipeline.render(rig.offset);
+    for (let i = 1; i < rendersPerFrame; i++) {
+      if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;
+    }
 
-    overlay.frame(delta);
+    overlay.frame(frameSeconds);
     keys.endFrame();
   });
 }
@@ -586,3 +680,16 @@ start().catch((error: unknown) => {
   const overlay = document.getElementById('overlay');
   if (overlay) overlay.textContent = `Could not start: ${String(error)}`;
 });
+
+/** The graphics chip's name, where the browser tells it. */
+function graphicsName(): string | undefined {
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const info = gl?.getExtension('WEBGL_debug_renderer_info');
+    const name = info ? gl?.getParameter(info.UNMASKED_RENDERER_WEBGL) : undefined;
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return typeof name === 'string' ? name : undefined;
+  } catch {
+    return undefined;
+  }
+}

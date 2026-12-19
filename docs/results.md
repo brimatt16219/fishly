@@ -1,0 +1,98 @@
+# Fishly visual demo: measured results
+
+Last updated 2026-12-19.
+
+This page holds the numbers the visual demo exists to produce: how fast it draws on real devices, at each quality level, on each renderer. Milestone 0 ends when a mid-range laptop holds 60 frames a second and a mid-range phone held upright holds 30 or more.
+
+**Where it stands.** One computer is measured: the development desktop, which is far faster than the target devices. A mid-range laptop and a real phone are not measured yet. Only the owner can do those, and the steps are below.
+
+## 1. How a measurement is taken
+
+Press `K` in the demo, tap Demo then Measure on a phone, or add `?bench` to the address to start as the page loads. It takes about half a minute. `K` again stops it.
+
+For each quality level in turn (low, medium, high) the demo:
+
+1. Holds the time of day still, so every level draws the same scene.
+2. Waits a second and a half for the picture to settle.
+3. Times four seconds of ordinary frames.
+4. Works out what one frame costs: it draws the frame 2 times over, then 4, then 8, doubling until the device falls well behind its screen, and divides the frame time by the count.
+
+Then it puts the level back as it was and shows the results, with a button to load the other renderer and measure that too.
+
+What each column means:
+
+| Column                 | Meaning                                                                                                                                                             |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frames a second        | From the average ordinary frame. A screen that refreshes 60 times a second caps this at 60, so on a fast device every level reads the same                          |
+| Typical frame          | The middle frame time                                                                                                                                               |
+| Slowest 1 in 100       | Only one frame in a hundred took longer. This is what a stutter looks like in numbers                                                                               |
+| Cost of one frame (ms) | The time to draw one frame when the screen is not the limit. Under 16.7 ms can hold 60 a second; under 33.3 ms can hold 30. This is the column that compares levels |
+
+**Where the numbers go.** The results show on screen with a Copy button. When the demo is running from `pnpm dev` or `pnpm dev:phone`, they are also sent to the computer running it and added to `docs/results-runs.txt`. They go nowhere else. That file is the raw record; this page is the write-up.
+
+**What is recorded about the device:** the renderer, the picture size, the screen size and pixel ratio, the graphics chip's name where the browser gives one, and the browser's description of itself. Nothing else.
+
+### Measuring on a phone
+
+1. On the computer, run `pnpm dev:phone`. It prints a Network address starting with `https://`.
+2. Put the phone on the same Wi-Fi and open that address.
+3. The phone warns that the connection is not private. That is expected: the certificate was made on this computer a moment ago, so nothing vouches for it. Choose the advanced or details option and continue to the site. The address is secure so that the phone will allow WebGPU; over a plain address it would only ever use WebGL 2.
+4. Tap Demo, then Measure. Leave the phone alone until the results show.
+5. Tap the button that measures the other renderer, and wait again.
+6. Say so in the next session. The numbers will be in `docs/results-runs.txt`.
+
+A phone slows itself down as it warms up, so the first run after a rest is the best case. Two runs a few minutes apart show whether heat matters.
+
+### Limits of the method
+
+- The cost column is the time for the whole chain to draw one more frame: the game's own work, Three.js and the graphics chip together. It cannot say which of them is the limit.
+- Drawing a frame several times over relies on a counter inside Three.js (see `renderAgain` in `PixelPipeline.ts`). If a later release moves it, the demo says the cost could not be measured instead of giving a wrong number.
+- Numbers from the built-in browser pane are rough. Its screen refreshes about 56 times a second here, and it slows pages it is not showing.
+- One run is one run. Nothing here has been repeated enough to quote a spread.
+
+## 2. Development desktop
+
+Measured 2026-12-19 in the built-in browser pane. Windows 10, NVIDIA GeForce GTX 1080. Dusk (19:30), when the lanterns are lit and light shafts show, which is the heaviest time of day. Picture 233 by 252 game pixels, scaled up 5 times. Three runs, a few minutes apart.
+
+Cost of one frame, in milliseconds:
+
+| Level  | WebGPU, first run | WebGPU, second run | WebGL 2 |
+| ------ | ----------------- | ------------------ | ------- |
+| Low    | 0.78              | 0.97               | 0.63    |
+| Medium | 1.6               | 1.9                | 1.3     |
+| High   | 1.7               | 1.6                | 1.4     |
+
+Ordinary frames read 56 a second on every row of every run, with typical frames of 17.9 to 18.0 ms and the slowest 1 in 100 between 18.2 and 20.7 ms. That is the pane's own refresh, not the game.
+
+What this shows:
+
+- **This machine has room to spare.** The heaviest frame costs under 2 ms against a budget of 16.7. That says nothing about a laptop with built-in graphics or a phone.
+- **Low costs about half of medium.** Dropping shadows, glow, refraction and the lantern light is where the saving is. This held on all three runs.
+- **Medium and high cannot be told apart here.** The two WebGPU runs put them in opposite orders. Light shafts, the larger shadow picture and the wider glow are close to free on this graphics card. Whether medium is worth having as a separate level has to be judged on a phone.
+- **The two renderers cannot be told apart here either.** WebGL 2 came out about a fifth cheaper than the first WebGPU run, but the two WebGPU runs differ from each other by as much. Nothing here favours one renderer.
+- **Runs differ by about a fifth.** Treat any gap smaller than that as no gap.
+
+**A correction.** Earlier notes said all three levels cost about 0.2 ms a frame on this machine. That figure was wrong. The old measurement drew the frame many times over, but Three.js draws the scene only once in a frame however often it is asked, so only the last step, scaling the picture up, was being repeated and timed. The measurement now moves Three.js's frame count on between repeats, and the levels come out different, as above.
+
+## 3. Mid-range laptop
+
+Not measured yet. **Owner:** open the demo on the laptop, press `K`, then use the button to measure WebGL 2 as well. If the laptop is not the computer running `pnpm dev`, run `pnpm dev:phone` on that computer and open its Network address on the laptop, as for a phone.
+
+Target: 60 frames a second, so a cost under 16.7 ms at the level the laptop is given (high, or medium with 4 GB of memory or less).
+
+## 4. Mid-range phone
+
+Not measured yet. **Owner:** follow "Measuring on a phone" above, held upright.
+
+Target: 30 or more frames a second, so a cost under 33.3 ms at the level the phone is given (medium, or low with 3 GB of memory or less).
+
+These runs also answer the open question in `docs/rendering.md`: whether phones should use WebGPU or WebGL 2.
+
+## 5. The exit test for milestone 0
+
+| Test                                          | State                                                                                                  |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Pixels stay stable while moving               | Measured for the camera in task 0.3. Shadows and motion over time are judged by eye only               |
+| 60 frames a second on a mid-range laptop      | Not measured                                                                                           |
+| 30 or more on a mid-range phone, held upright | Not measured                                                                                           |
+| Owner's choices from the demo                 | Animation style chosen (smooth). Font, text size, tone curve, picture size and phone renderer are open |

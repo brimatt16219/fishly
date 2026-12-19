@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "dev:phone": "vite --host --port 5174",
+    "dev:phone": "vite --mode phone",
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
@@ -14,7 +14,9 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@types/node": "26.6.12",
     "@types/three": "0.187.0",
+    "@vitejs/plugin-basic-ssl": "2.3.0",
     "typescript": "7.1.2",
     "vite": "8.4.4",
     "vitest": "5.1.2"
