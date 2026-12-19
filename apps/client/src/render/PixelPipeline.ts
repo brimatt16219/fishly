@@ -252,6 +252,12 @@ export class PixelPipeline {
     this.renderer.setPixelRatio(devicePixelRatio);
     this.renderer.setSize(cssWidth, cssHeight, false);
     this.renderer.getDrawingBufferSize(this.bufferSize);
+    // Lay the canvas out at exactly its own pixel count. Left to fill the
+    // window, a phone browser can stretch it by a fraction when its address
+    // bar shows or hides, and game pixels stop being square.
+    const canvas = this.renderer.domElement;
+    canvas.style.width = `${this.bufferSize.x / devicePixelRatio}px`;
+    canvas.style.height = `${this.bufferSize.y / devicePixelRatio}px`;
 
     this.size = chooseInternalSize(this.bufferSize.x, this.bufferSize.y);
     this.scenePass.internalWidth = this.size.width;

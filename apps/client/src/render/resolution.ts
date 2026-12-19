@@ -40,3 +40,17 @@ export function chooseInternalSize(deviceWidth: number, deviceHeight: number): I
     height: Math.ceil(deviceHeight / scale) + PAD * 2,
   };
 }
+
+/** An interface pixel is about this many screen points across. */
+const INTERFACE_POINTS = 3;
+
+/**
+ * How many screen pixels one interface pixel covers: always a whole number,
+ * and close to three screen points, so buttons are the same size in the hand
+ * on any screen. Interface pixels are larger than the world's on purpose:
+ * icons stay readable and buttons are easy to hit.
+ */
+export function chooseInterfacePixel(devicePixelRatio: number, points = INTERFACE_POINTS): number {
+  if (!(devicePixelRatio > 0)) return points;
+  return Math.max(1, Math.round(points * devicePixelRatio));
+}

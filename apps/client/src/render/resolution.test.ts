@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chooseInternalSize, chooseScale, PAD } from './resolution';
+import { chooseInterfacePixel, chooseInternalSize, chooseScale, PAD } from './resolution';
 
 describe('chooseScale', () => {
   it('gives 360 game pixels of height on common desktop screens', () => {
@@ -43,5 +43,25 @@ describe('chooseInternalSize', () => {
     const odd = chooseInternalSize(1001, 701);
     expect((odd.width - PAD * 2) * odd.scale).toBeGreaterThanOrEqual(1001);
     expect((odd.height - PAD * 2) * odd.scale).toBeGreaterThanOrEqual(701);
+  });
+});
+
+describe('chooseInterfacePixel', () => {
+  it('is three screen pixels on a plain screen', () => {
+    expect(chooseInterfacePixel(1)).toBe(3);
+  });
+
+  it('stays about three points across on sharper screens', () => {
+    for (const ratio of [1.25, 1.5, 2, 2.625, 2.75, 3, 3.5]) {
+      const pixel = chooseInterfacePixel(ratio);
+      expect(Number.isInteger(pixel)).toBe(true);
+      expect(pixel / ratio).toBeGreaterThan(2.6);
+      expect(pixel / ratio).toBeLessThan(3.4);
+    }
+  });
+
+  it('never goes below one screen pixel', () => {
+    expect(chooseInterfacePixel(0.1)).toBe(1);
+    expect(chooseInterfacePixel(0)).toBe(3);
   });
 });

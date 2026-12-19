@@ -22,6 +22,11 @@ export class Keys {
     return this.pressed.has(code);
   }
 
+  /** Counts as one press of a key. On-screen buttons use this. */
+  press(code: string): void {
+    this.pressed.add(code);
+  }
+
   /** Call at the end of every frame. */
   endFrame(): void {
     this.pressed.clear();
