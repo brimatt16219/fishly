@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blank, disc, overlay, type Sprite, stamp } from './pixelArt';
+import { blank, disc, fill, overlay, type Sprite, stamp } from './pixelArt';
 
 const at = (sprite: Sprite, x: number, y: number): number =>
   sprite.cells[y * sprite.width + x] ?? 0;
@@ -30,6 +30,15 @@ describe('disc', () => {
     expect(at(sprite, 8, 16)).not.toBe(0);
     expect(at(sprite, 0, 8)).not.toBe(0);
     expect(at(sprite, 16, 8)).not.toBe(0);
+  });
+});
+
+describe('fill', () => {
+  it('fills a box and ignores what falls outside', () => {
+    const sprite = fill(blank(4, 3), 2, 1, 5, 5, 6);
+    expect(Array.from(sprite.cells)).toEqual([0, 0, 0, 0, 0, 0, 6, 6, 0, 0, 6, 6]);
+    expect(() => fill(sprite, -9, -9, 3, 3, 1)).not.toThrow();
+    expect(at(sprite, 0, 0)).toBe(0);
   });
 });
 

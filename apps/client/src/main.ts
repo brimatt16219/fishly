@@ -28,6 +28,7 @@ import { buildDockScene } from './scene/dockScene';
 import { formatHour } from './sky/dayCycle';
 import { Sky } from './sky/Sky';
 import { CatchCard } from './ui/CatchCard';
+import { SampleMenu } from './ui/SampleMenu';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
 import { Wind } from './wind/Wind';
@@ -109,7 +110,8 @@ async function start(): Promise<void> {
   const overlay = new Overlay(overlayElement);
   const keys = new Keys();
   const touch = new TouchControls(keys);
-  document.body.append(touch.element);
+  const menu = new SampleMenu();
+  document.body.append(touch.element, menu.element);
   // Test shoals: a group of small fish, and one big fish on its own.
   const shoals = [
     new Shoal({
@@ -177,18 +179,23 @@ async function start(): Promise<void> {
   const frameWatch = new FrameWatch();
   const fullPlants = plants.map((plant) => plant.count);
   const showInfo = (): void => {
-    overlay.setInfo(
-      `${sizeText}\n` +
-        `Time ${clockText}   Wind ${WINDS[windIndex]?.name}\n` +
-        `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}\n` +
-        (touch.visible
-          ? ''
-          : 'WASD move  Q/E turn camera  Space cast or reel\n' +
-            'C new look  F next fish  G Shiny on/off\n' +
-            '[ ] change hour  P pause time  hold T fast  V wind\n' +
-            'B glow  L light shafts  1 2 3 quality  0 auto') +
-        (notice ? `${touch.visible ? '' : '\n'}${notice}` : ''),
-    );
+    const lines = [
+      sizeText,
+      `Time ${clockText}   Wind ${WINDS[windIndex]?.name}`,
+      `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}`,
+    ];
+    if (!touch.visible) {
+      lines.push(
+        'WASD move  Q/E turn camera  Space cast or reel',
+        'C new look  F next fish  G Shiny on/off',
+        '[ ] change hour  P pause time  hold T fast  V wind',
+        'B glow  L light shafts  1 2 3 quality  0 auto',
+        'M sample menu  N font  - text size  arrows pick',
+      );
+    }
+    if (menu.visible) lines.push(menu.summary);
+    if (notice) lines.push(notice);
+    overlay.setInfo(lines.join('\n'));
   };
 
   const resize = (): void => {
@@ -196,6 +203,7 @@ async function start(): Promise<void> {
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
+    menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
     showInfo();
   };
@@ -246,6 +254,7 @@ async function start(): Promise<void> {
     ['Look', () => keys.press('KeyC')],
     ['Fish card', () => keys.press('KeyF')],
     ['Wind', () => keys.press('KeyV')],
+    ['Menu', () => keys.press('KeyM')],
   ]);
   document.body.append(demoMenu.element);
   const showTouchControls = (): void => {
@@ -277,6 +286,7 @@ async function start(): Promise<void> {
         wind,
         splashes,
         touch,
+        menu,
         /** The quality level in use, and a way to pick one (nothing for automatic). */
         quality: () => quality,
         chooseQuality: chooseLevel,
@@ -312,6 +322,8 @@ async function start(): Promise<void> {
   let seconds = 0;
   let nextSplash = SPLASH_EVERY;
   let landedAt = 0;
+  /** What the readout last said about the sample menu. */
+  let menuShown = '';
   let catches = 0;
   /** The fish coming up on the line, if any. */
   let hooked: FishModel | undefined;
@@ -529,6 +541,18 @@ async function start(): Promise<void> {
         noticeUntil = seconds + 4;
         showInfo();
       }
+    }
+
+    // --- Sample menu ---
+    if (keys.wasPressed('KeyM')) menu.toggle();
+    if (keys.wasPressed('KeyN')) menu.nextFont();
+    if (keys.wasPressed('Minus')) menu.nextSize();
+    if (menu.visible && keys.wasPressed('ArrowDown')) menu.select(1);
+    if (menu.visible && keys.wasPressed('ArrowUp')) menu.select(-1);
+    const menuText = menu.visible ? menu.summary : '';
+    if (menuText !== menuShown) {
+      menuShown = menuText;
+      showInfo();
     }
 
     // --- Single effects, for comparing ---
