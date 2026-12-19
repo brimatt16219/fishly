@@ -72,6 +72,21 @@ What this shows:
 - **The two renderers cannot be told apart here either.** WebGL 2 came out about a fifth cheaper than the first WebGPU run, but the two WebGPU runs differ from each other by as much. Nothing here favours one renderer.
 - **Runs differ by about a fifth.** Treat any gap smaller than that as no gap.
 
+### After water reflections were added
+
+Reflections are drawn on high only, so only that row changes. Same machine, same hour, WebGPU.
+
+| Measurement                                                  | Cost of one frame (ms) |
+| ------------------------------------------------------------ | ---------------------- |
+| High with reflections, four samples taken back to back       | 2.3, 2.4, 2.7, 2.2     |
+| High with reflections switched off, the same four times      | 1.7, 1.9, 1.6, 1.9     |
+| Full measurement, second run: low, medium, high              | 1.1, 1.7, 2.3          |
+| Full measurement, first run after loading: low, medium, high | 0.88, 1.7, 3.6         |
+
+- **Reflections add about 0.6 ms, a third of a high-quality frame, on this machine.** They draw everything above the water a second time.
+- **The first run after the page loads can read high.** The 3.6 was not repeated by any later sample. Run the measurement twice and use the second. Since then the cost is taken from the middle frame of each batch instead of the average, which ignores a stall or two.
+- An earlier build drew the shadow picture twice a frame with reflections on, and its one run read 2.9 ms. That was fixed before these samples.
+
 **A correction.** Earlier notes said all three levels cost about 0.2 ms a frame on this machine. That figure was wrong. The old measurement drew the frame many times over, but Three.js draws the scene only once in a frame however often it is asked, so only the last step, scaling the picture up, was being repeated and timed. The measurement now moves Three.js's frame count on between repeats, and the levels come out different, as above.
 
 ## 3. Mid-range laptop

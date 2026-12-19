@@ -2,7 +2,9 @@ import {
   abs,
   cameraFar,
   cameraNear,
+  cameraViewMatrix,
   float,
+  floor,
   fract,
   length,
   mix,
@@ -14,10 +16,12 @@ import {
   sin,
   smoothstep,
   step,
+  texture,
   uniform,
   uniformArray,
   vec2,
   vec3,
+  vec4,
   viewportDepthTexture,
   viewportSharedTexture,
 } from 'three/tsl';
@@ -45,6 +49,20 @@ const FISH_SHADOW_MIN_DEPTH = 0.55;
 /** How much of the sea's brightness comes from the sun and from the sky. */
 const SUN_SHARE = 0.55;
 const SKY_SHARE = 0.65;
+/** How much of the water's colour a reflection replaces, where there is one. */
+const REFLECTION_SHARE = 0.55;
+/** Reflections are a little darker than the things they mirror. */
+const REFLECTION_LIGHT = 0.85;
+/** How far ripples push a reflection sideways, in game pixels: in still air, and the extra in a strong wind. */
+const REFLECTION_WOBBLE = 0.7;
+const REFLECTION_WOBBLE_WIND = 3;
+/**
+ * Wind breaks a reflection into streaks. Each streak shows where a drifting
+ * pattern is above this level: lower shows more. In still air nearly all of
+ * the reflection shows; in a strong wind about a quarter.
+ */
+const REFLECTION_GAPS = -0.8;
+const REFLECTION_GAPS_WIND = 1.15;
 
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
@@ -74,8 +92,12 @@ export class Water {
   /** The light falling on the sea floor. The sky keeps it current. */
   readonly bottomLight = uniform(new THREE.Color(1, 1, 1));
 
+  /** How ruffled the surface is: 0 is a mirror, 1 a strong wind. */
+  readonly ruffle = uniform(0.5);
+
   private readonly material = new ToonMaterial();
   private refraction = true;
+  private mirrored: { color: THREE.Texture; glow: THREE.Texture } | undefined;
   private readonly seconds = uniform(0);
   private readonly centre = uniform(new THREE.Vector2());
   /** How much of a metre along the view is a metre straight down. */
@@ -118,12 +140,27 @@ export class Water {
     this.material.needsUpdate = true;
   }
 
+  /**
+   * Gives the water a picture of the world mirrored in it, or takes it away.
+   * Without one the sea reflects only the colour of the sky.
+   */
+  setReflection(pictures: { color: THREE.Texture; glow: THREE.Texture } | undefined): void {
+    if (pictures === this.mirrored) return;
+    this.mirrored = pictures;
+    this.applyColor();
+    this.material.needsUpdate = true;
+  }
+
   private applyColor(): void {
-    const { color, glint } = this.buildColor();
-    this.material.colorNode = color.mul(SUN_SHARE);
-    this.material.emissiveNode = color.mul(this.skyGlow).mul(SKY_SHARE);
-    // Glints sparkle by day and fade with the sky at night.
-    glows(this.material, this.skyGlow.mul(glint).mul(GLINT_GLOW));
+    const { color, glint, reflected, reflectedGlow, share } = this.buildColor();
+    // A reflection is light that has already been lit once, where it came
+    // from. It replaces part of the water's own colour and is not lit again.
+    const own = color.mul(float(1).sub(share));
+    this.material.colorNode = own.mul(SUN_SHARE);
+    this.material.emissiveNode = own.mul(this.skyGlow).mul(SKY_SHARE).add(reflected.mul(share));
+    // Glints sparkle by day and fade with the sky at night. A lit lantern's
+    // reflection glows too.
+    glows(this.material, this.skyGlow.mul(glint).mul(GLINT_GLOW).add(reflectedGlow.mul(share)));
   }
 
   /** Tells the water how steeply the camera looks down, in radians. */
@@ -242,8 +279,8 @@ export class Water {
     // Without refraction, a flat sandy colour under the current light stands
     // in for the real sea floor, so the shallows keep their pale look.
     const sand = uniform(new THREE.Color(SEA_FLOOR)) as unknown as THREE.Node<'vec3'>;
-    const floor = behind ?? sand.mul(this.bottomLight);
-    let color: THREE.Node<'vec3'> = mix(tint, floor, clarity);
+    const seaFloor = behind ?? sand.mul(this.bottomLight);
+    let color: THREE.Node<'vec3'> = mix(tint, seaFloor, clarity);
 
     // --- Fish under the surface ---
     // Each is a dark oval with a triangle for a tail, bending as it swims.
@@ -319,7 +356,44 @@ export class Water {
       ring = ring.max(onRing.mul(alive));
     }
 
-    const foam = edgeFoam.max(lapping).max(ring).max(glint.mul(0.75));
-    return { color: mix(color, this.foamColor, foam.clamp(0, 1)), glint };
+    const foam = edgeFoam.max(lapping).max(ring).max(glint.mul(0.75)).clamp(0, 1);
+
+    // --- The world mirrored in the surface ---
+    let reflected: THREE.Node<'vec3'> = vec3(0);
+    let reflectedGlow: THREE.Node<'vec3'> = vec3(0);
+    let share: FloatNode = float(0);
+    if (this.mirrored) {
+      // Where this spot is across and up the screen, in metres. Measured from
+      // the world, not the camera, so the ripples stay put as the camera moves.
+      const onScreen = cameraViewMatrix.mul(vec4(xz.x, 0, xz.y, 0));
+      const across = onScreen.x;
+      const upward = onScreen.y;
+      // Ripples push each row of the reflection sideways by whole game pixels.
+      const push = REFLECTION_WOBBLE_WIND - REFLECTION_WOBBLE;
+      const wobble = floor(
+        mx_noise_float(vec3(across.mul(0.3), upward.mul(2.2), t.mul(0.6)))
+          .mul(this.ruffle.mul(push).add(REFLECTION_WOBBLE))
+          .add(0.5),
+      );
+      // The mirrored picture is flipped left to right.
+      const at = vec2(float(1).sub(screenUV.x).add(wobble.mul(this.pixelSize.x)), screenUV.y);
+      const picture = texture(this.mirrored.color).sample(at);
+      reflected = picture.rgb.mul(REFLECTION_LIGHT);
+      reflectedGlow = texture(this.mirrored.glow).sample(at).rgb;
+      // Wind breaks the reflection into streaks that lie across the screen.
+      const streaks = step(
+        this.ruffle.mul(REFLECTION_GAPS_WIND).add(REFLECTION_GAPS),
+        mx_noise_float(vec3(across.mul(0.12), upward.mul(3.5), t.mul(0.45))),
+      );
+      share = picture.a.mul(streaks).mul(float(1).sub(foam)).mul(REFLECTION_SHARE);
+    }
+
+    return {
+      color: mix(color, this.foamColor, foam),
+      glint,
+      reflected,
+      reflectedGlow,
+      share,
+    };
   }
 }

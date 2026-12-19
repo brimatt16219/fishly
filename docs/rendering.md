@@ -103,9 +103,15 @@ Same art and same gameplay at every level.
 | Grass and particles | Full                   | Reduced             | Sparse                              |
 | Extra lights        | Up to 8                | Up to 4             | Sun or moon only                    |
 
-**What the demo switches today.** Everything in the table except water reflections and ambient occlusion, which are not built yet.
+**What the demo switches today.** Everything in the table except ambient occlusion, which is not built yet.
 
 - **Light shafts** are drawn on high only.
+- **Water reflections** are drawn on high only (`X` switches them). Everything above the sea is drawn a second time by a camera that is the game camera mirrored in the surface: under the water, looking up. Without perspective, what that camera sees at a spot is exactly what the sea reflects at the same spot, flipped left to right, so the mirrored picture is the same size as the game picture and lines up with it pixel for pixel. Reflections are therefore as stable as the things they reflect.
+  - The sea floor would be in the mirror camera's way. Depth in the mirrored picture is measured as height above the water instead of distance from the camera, which cuts away everything under the surface.
+  - The water replaces a little over half of its own colour with the reflection where there is one. A reflection is already lit, so it is not lit again; a lit lantern's reflection glows like the lantern.
+  - Wind decides how clear it is. Ripples push each row sideways by whole game pixels and break the reflection into streaks: in calm air nearly all of it shows, in a breeze about two thirds, in a strong wind about a quarter.
+  - The shadow picture is not drawn again for the mirrored picture; it uses the one from the frame before. That saves a second drawing of the world for a shadow that is one frame late in reflections only.
+  - The sea itself, the sky and anything under the water are not reflected. Where nothing is reflected the water shows the sky's colour, as on the other levels.
 - **Glow** on medium spreads five game pixels each way instead of nine, which reads about half as many pixels. On low it is off. Soft or pixel style is a separate choice.
 - **Shadows** use a 2048-pixel shadow picture on high and 1024 on medium. On low nothing casts a shadow, and a round dark patch sits under the character instead.
 - **Refraction** off means the water no longer copies the picture drawn so far. A flat sand colour, lit by the current sun and sky, stands in for the sea floor, so the shallows stay pale and the sea keeps its colour. The first try without this turned the whole sea a darker blue, which broke "same art at every level".
@@ -116,7 +122,7 @@ Same art and same gameplay at every level.
 
 **The player's choice wins.** A chosen level is kept on the device (`fishly.quality` in the browser's local storage) and stops the automatic lowering. Choosing automatic removes it. `?quality=low`, `medium` or `high` in the address sets the level for that visit only. An automatic drop is not remembered yet, so a slow device starts from its guess on each visit and drops again after a few seconds; the settings menu should fix that when it is built.
 
-**Measured on one machine only.** On the development desktop at dusk, a frame costs about 0.8 to 1.0 ms on low and 1.6 to 1.9 ms on medium and high, against a budget of 16.7 ms. Low is about half of medium; medium and high cannot be told apart there, and neither can WebGPU and WebGL 2. What each level saves on a phone is not measured yet. The numbers and the method are in `docs/results.md`. An earlier note here gave 0.2 ms for every level; that measurement was only timing the last step of a frame and was wrong.
+**Measured on one machine only.** On the development desktop at dusk, a frame costs about 0.8 to 1.1 ms on low, 1.6 to 1.9 ms on medium and 2.2 to 2.7 ms on high, against a budget of 16.7 ms. Low is about half of medium. High is dearer than medium only because of water reflections, which add about a third; before them the two could not be told apart, and neither can WebGPU and WebGL 2. What each level saves on a phone is not measured yet. The numbers and the method are in `docs/results.md`. An earlier note here gave 0.2 ms for every level; that measurement was only timing the last step of a frame and was wrong.
 
 ## 3. The checklist
 

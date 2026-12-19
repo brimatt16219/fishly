@@ -18,6 +18,7 @@ describe('quality settings', () => {
       expect(lower.extraLights).toBeLessThanOrEqual(higher.extraLights);
       expect(Number(lower.lightShafts)).toBeLessThanOrEqual(Number(higher.lightShafts));
       expect(Number(lower.refraction)).toBeLessThanOrEqual(Number(higher.refraction));
+      expect(Number(lower.reflections)).toBeLessThanOrEqual(Number(higher.reflections));
     }
   });
 
