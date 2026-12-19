@@ -3,6 +3,7 @@ import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
+import { DemoMenu } from './debug/DemoMenu';
 import { Overlay } from './debug/Overlay';
 import { Splashes } from './effects/Splashes';
 import { DEMO_FISH } from './fish/demoFish';
@@ -10,6 +11,7 @@ import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
 import { Keys } from './input/Keys';
+import { TouchControls } from './input/TouchControls';
 import {
   chooseQuality,
   FrameWatch,
@@ -20,7 +22,7 @@ import {
 } from './quality/quality';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
-import { PAD } from './render/resolution';
+import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
 import { formatHour } from './sky/dayCycle';
@@ -99,12 +101,15 @@ async function start(): Promise<void> {
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
   await pipeline.init();
+  pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
 
   const overlayElement = document.getElementById('overlay');
   if (!overlayElement) throw new Error('Missing #overlay element');
   const overlay = new Overlay(overlayElement);
   const keys = new Keys();
+  const touch = new TouchControls(keys);
+  document.body.append(touch.element);
   // Test shoals: a group of small fish, and one big fish on its own.
   const shoals = [
     new Shoal({
@@ -176,9 +181,13 @@ async function start(): Promise<void> {
       `${sizeText}\n` +
         `Time ${clockText}   Wind ${WINDS[windIndex]?.name}\n` +
         `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}\n` +
-        'WASD move  Q/E turn camera  Space cast or reel\n' +
-        'C new look  F next fish  G Shiny on/off\n' +
-        `[ ] change hour  P pause time  hold T fast  V wind\nB glow  L light shafts  1 2 3 quality  0 auto${notice ? `\n${notice}` : ''}`,
+        (touch.visible
+          ? ''
+          : 'WASD move  Q/E turn camera  Space cast or reel\n' +
+            'C new look  F next fish  G Shiny on/off\n' +
+            '[ ] change hour  P pause time  hold T fast  V wind\n' +
+            'B glow  L light shafts  1 2 3 quality  0 auto') +
+        (notice ? `${touch.visible ? '' : '\n'}${notice}` : ''),
     );
   };
 
@@ -186,6 +195,7 @@ async function start(): Promise<void> {
     const size = pipeline.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
+    touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
     showInfo();
   };
@@ -220,6 +230,36 @@ async function start(): Promise<void> {
   };
   applyQuality(quality);
 
+  // --- Thumb controls ---
+  // Shown on a phone or tablet, with `?touch` in the address, or as soon as
+  // a finger touches the screen of anything else.
+  const demoMenu = new DemoMenu([
+    ['Hour +1', () => keys.press('BracketRight')],
+    ['Pause', () => keys.press('KeyP')],
+    [
+      'Quality',
+      () => {
+        const order = [undefined, 'low', 'medium', 'high'] as const;
+        chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
+      },
+    ],
+    ['Look', () => keys.press('KeyC')],
+    ['Fish card', () => keys.press('KeyF')],
+    ['Wind', () => keys.press('KeyV')],
+  ]);
+  document.body.append(demoMenu.element);
+  const showTouchControls = (): void => {
+    if (touch.visible) return;
+    touch.visible = true;
+    demoMenu.element.hidden = false;
+    document.body.classList.add('touch');
+    showInfo();
+  };
+  if (params.has('touch') || window.matchMedia('(pointer: coarse)').matches) showTouchControls();
+  window.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') showTouchControls();
+  });
+
   // Development only: lets tests drive the scene from the console.
   if (import.meta.env.DEV) {
     Object.assign(window, {
@@ -236,6 +276,7 @@ async function start(): Promise<void> {
         shoals,
         wind,
         splashes,
+        touch,
         /** The quality level in use, and a way to pick one (nothing for automatic). */
         quality: () => quality,
         chooseQuality: chooseLevel,
@@ -370,7 +411,10 @@ async function start(): Promise<void> {
     if (keys.isHeld('KeyS')) move.sub(forward);
     if (keys.isHeld('KeyD')) move.add(right);
     if (keys.isHeld('KeyA')) move.sub(right);
-    const wantsToMove = move.lengthSq() > 0;
+    move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
+    // Keys push fully; the stick can push part of the way, for a slower walk.
+    const push = Math.min(1, move.length());
+    const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
     if (keys.wasPressed('Space')) {
@@ -400,7 +444,7 @@ async function start(): Promise<void> {
     let moved = 0;
     if (wantsToMove && character.action === 'free') {
       move.normalize();
-      moved = WALK_SPEED * delta;
+      moved = WALK_SPEED * push * delta;
       player.position.addScaledVector(move, moved);
       const wanted = Math.atan2(move.x, move.z);
       const turn = Math.atan2(Math.sin(wanted - facing), Math.cos(wanted - facing));

@@ -566,12 +566,12 @@ Full detail is in `docs/rendering.md`.
 
 ### Controls
 
-|               | Desktop               | Phone (portrait)                    |
-| ------------- | --------------------- | ----------------------------------- |
-| Move          | WASD or click         | Thumb stick, lower left             |
-| Cast and reel | Mouse button or Space | One large button, lower right       |
-| Rotate camera | Q and E               | Two small buttons                   |
-| Reel bar      | Lower centre          | Across the bottom, above the thumbs |
+|               | Desktop               | Phone (portrait)                                                                                                  |
+| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Move          | WASD or click         | Thumb stick, lower left. It jumps under the thumb wherever it lands in that corner, and a light push walks slowly |
+| Cast and reel | Mouse button or Space | One large button, lower right                                                                                     |
+| Rotate camera | Q and E               | Two small buttons above the cast button, so the camera can turn while walking                                     |
+| Reel bar      | Lower centre          | Across the bottom, above the thumbs                                                                               |
 
 ### Sound
 
