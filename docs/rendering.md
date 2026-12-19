@@ -88,6 +88,21 @@ Same art and same gameplay at every level.
 | Grass and particles | Full                   | Reduced             | Sparse                              |
 | Extra lights        | Up to 8                | Up to 4             | Sun or moon only                    |
 
+**What the demo switches today.** Everything in the table except water reflections and ambient occlusion, which are not built yet.
+
+- **Light shafts** are drawn on high only.
+- **Glow** on medium spreads five game pixels each way instead of nine, which reads about half as many pixels. On low it is off. Soft or pixel style is a separate choice.
+- **Shadows** use a 2048-pixel shadow picture on high and 1024 on medium. On low nothing casts a shadow, and a round dark patch sits under the character instead.
+- **Refraction** off means the water no longer copies the picture drawn so far. A flat sand colour, lit by the current sun and sky, stands in for the sea floor, so the shallows stay pale and the sea keeps its colour. The first try without this turned the whole sea a darker blue, which broke "same art at every level".
+- **Grass, reeds and splash droplets** are drawn in full on high, six in ten on medium and three in ten on low. Tufts are scattered in random order, so drawing the first part of the list thins them evenly.
+- **Extra lights** are the two lanterns. On low they give no light to the ground; the glass and the hut window still look lit. This is the most visible loss at night.
+
+**Which level a device gets.** A first guess from what the browser reports, checked only on the device and sent nowhere: a phone or small tablet (touch screen, short side under 900 points) starts on medium, or on low if it reports 3 GB of memory or less; a computer starts on high, or on medium if it reports 4 GB or less or two processor cores or fewer. Browsers that report nothing get the better guess. After that the game watches itself: once the first 90 frames have passed, if the middle frame of any 120 is slower than 28 a second, it drops one level and says so. It never goes back up by itself. Frames longer than a quarter of a second are ignored, since they mean the page was hidden.
+
+**The player's choice wins.** A chosen level is kept on the device (`fishly.quality` in the browser's local storage) and stops the automatic lowering. Choosing automatic removes it. `?quality=low`, `medium` or `high` in the address sets the level for that visit only. An automatic drop is not remembered yet, so a slow device starts from its guess on each visit and drops again after a few seconds; the settings menu should fix that when it is built.
+
+**Not measured.** On the development desktop all three levels cost about the same 0.2 ms a frame, because that machine is not held back by any of this. What each level saves has to be measured on a real phone.
+
 ## 3. The checklist
 
 Verdicts:

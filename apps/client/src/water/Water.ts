@@ -38,6 +38,8 @@ export const MAX_FISH_SHADOWS = 16;
 const FISH_SHADOW_DARKNESS = 0.4;
 /** How much of a glint's light goes into the halo round it. */
 const GLINT_GLOW = 0.45;
+/** The colour of the sand under the shallows, for water drawn without refraction. */
+const SEA_FLOOR = 0xc9b683;
 /** Fish shadows only show where the water is at least this deep, in metres. */
 const FISH_SHADOW_MIN_DEPTH = 0.55;
 /** How much of the sea's brightness comes from the sun and from the sky. */
@@ -69,7 +71,11 @@ export class Water {
    * catches the sun, which keeps it blue under an orange sunset.
    */
   readonly skyGlow = uniform(new THREE.Color(0xe6f4ff));
+  /** The light falling on the sea floor. The sky keeps it current. */
+  readonly bottomLight = uniform(new THREE.Color(1, 1, 1));
 
+  private readonly material = new ToonMaterial();
+  private refraction = true;
   private readonly seconds = uniform(0);
   private readonly centre = uniform(new THREE.Vector2());
   /** How much of a metre along the view is a metre straight down. */
@@ -88,20 +94,36 @@ export class Water {
     const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SIZE / CELL, SIZE / CELL);
     geometry.rotateX(-Math.PI / 2);
 
-    const material = new ToonMaterial();
+    const material = this.material;
     // Marked see-through so it is drawn after solid things and can read them.
     // It still fills its pixels completely.
     material.transparent = true;
     material.positionNode = this.buildSurface();
-    const { color, glint } = this.buildColor();
-    material.colorNode = color.mul(SUN_SHARE);
-    material.emissiveNode = color.mul(this.skyGlow).mul(SKY_SHARE);
-    // Glints sparkle by day and fade with the sky at night.
-    glows(material, this.skyGlow.mul(glint).mul(GLINT_GLOW));
+    this.applyColor();
 
     this.mesh = new THREE.Mesh(geometry, material);
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
+  }
+
+  /**
+   * Turns refraction on or off. Without it the view through the water is not
+   * bent and the bottom does not show through, which saves copying the
+   * picture drawn so far.
+   */
+  setRefraction(on: boolean): void {
+    if (on === this.refraction) return;
+    this.refraction = on;
+    this.applyColor();
+    this.material.needsUpdate = true;
+  }
+
+  private applyColor(): void {
+    const { color, glint } = this.buildColor();
+    this.material.colorNode = color.mul(SUN_SHARE);
+    this.material.emissiveNode = color.mul(this.skyGlow).mul(SKY_SHARE);
+    // Glints sparkle by day and fade with the sky at night.
+    glows(this.material, this.skyGlow.mul(glint).mul(GLINT_GLOW));
   }
 
   /** Tells the water how steeply the camera looks down, in radians. */
@@ -198,9 +220,9 @@ export class Water {
     const bentUV = screenUV.add(bend);
     // If the bent view lands on something in front of the water, do not bend.
     const useBent = step(0, depthAt(bentUV));
-    const lookUV = mix(screenUV, bentUV, useBent);
+    const lookUV = this.refraction ? mix(screenUV, bentUV, useBent) : screenUV;
     const depth = depthAt(lookUV).max(0);
-    const behind = viewportSharedTexture(lookUV).rgb;
+    const behind = this.refraction ? viewportSharedTexture(lookUV).rgb : undefined;
 
     // --- Colour bands by depth ---
     const band1 = step(0.55, depth);
@@ -217,7 +239,11 @@ export class Water {
       float(0),
       band3,
     );
-    let color: THREE.Node<'vec3'> = mix(tint, behind, clarity);
+    // Without refraction, a flat sandy colour under the current light stands
+    // in for the real sea floor, so the shallows keep their pale look.
+    const sand = uniform(new THREE.Color(SEA_FLOOR)) as unknown as THREE.Node<'vec3'>;
+    const floor = behind ?? sand.mul(this.bottomLight);
+    let color: THREE.Node<'vec3'> = mix(tint, floor, clarity);
 
     // --- Fish under the surface ---
     // Each is a dark oval with a triangle for a tail, bending as it swims.

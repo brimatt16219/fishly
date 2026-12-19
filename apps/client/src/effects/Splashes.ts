@@ -28,6 +28,8 @@ interface Droplet {
  */
 export class Splashes {
   readonly mesh: THREE.InstancedMesh;
+  /** The share of droplets each splash throws, from 0 to 1. Lower quality throws fewer. */
+  share = 1;
 
   private readonly droplets: Droplet[] = Array.from({ length: MAX_DROPLETS }, () => ({
     position: new THREE.Vector3(),
@@ -58,7 +60,8 @@ export class Splashes {
    * `power` of 1 is a bobber landing; a fish breaking the surface is more.
    */
   burst(x: number, z: number, count: number, power = 1): void {
-    for (let i = 0; i < count; i++) {
+    const droplets = Math.max(1, Math.round(count * this.share));
+    for (let i = 0; i < droplets; i++) {
       const droplet = this.droplets[this.next];
       this.next = (this.next + 1) % MAX_DROPLETS;
       if (!droplet) continue;

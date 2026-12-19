@@ -40,9 +40,12 @@ import { chooseInternalSize, type InternalSize, PAD } from './resolution';
 
 /** Off, a smooth halo over the crisp pixels, or a halo made of game pixels. */
 export type GlowMode = 'off' | 'soft' | 'pixel';
+/** How far glow spreads. Short reads about half as many pixels, for medium quality. */
+export type GlowReach = 'full' | 'short';
 
 /** How much each pixel of the blur counts, from the middle outward. */
-const BLUR_WEIGHTS = [0.227, 0.194, 0.121, 0.054, 0.016] as const;
+const BLUR_FULL = [0.227, 0.194, 0.121, 0.054, 0.016] as const;
+const BLUR_SHORT = [0.4, 0.24, 0.06] as const;
 /**
  * Rays always slant. Straight down the screen they look like pillars, and
  * flat across it like stripes, so the lean is kept between these two angles
@@ -127,10 +130,12 @@ export class PixelPipeline {
   /** The finished small picture, without and with light shafts. Only the one in use is drawn. */
   private readonly edges: ReturnType<typeof rtt>;
   private readonly edgesWithShafts: ReturnType<typeof rtt>;
-  private readonly glowAcross: ReturnType<typeof rtt>;
-  private readonly glowBlurred: ReturnType<typeof rtt>;
+  /** The blurred glow, at full and at short reach. Only the one in use is drawn. */
+  private readonly glowBlurred: Record<GlowReach, ReturnType<typeof rtt>>;
+  private readonly glowPasses: ReturnType<typeof rtt>[] = [];
   private readonly pipeline: THREE.RenderPipeline;
   private glowMode: GlowMode = 'soft';
+  private reach: GlowReach = 'full';
   private shaftsOn = true;
 
   private readonly internalSize = uniform(new THREE.Vector2(1, 1));
@@ -181,18 +186,23 @@ export class PixelPipeline {
     // read, so the halo can be soft over the scaled-up picture.
     const smooth = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter };
     const glowTexture = this.scenePass.getTextureNode('glow');
-    this.glowAcross = rtt(
-      this.buildBlurNode((at) => glowTexture.sample(at), 1, 0),
-      1,
-      1,
-      smooth,
-    );
-    this.glowBlurred = rtt(
-      this.buildBlurNode((at) => this.glowAcross.sample(at), 0, 1),
-      1,
-      1,
-      smooth,
-    );
+    const blur = (weights: readonly number[]) => {
+      const across = rtt(
+        this.buildBlurNode((at) => glowTexture.sample(at), 1, 0, weights),
+        1,
+        1,
+        smooth,
+      );
+      const both = rtt(
+        this.buildBlurNode((at) => across.sample(at), 0, 1, weights),
+        1,
+        1,
+        smooth,
+      );
+      this.glowPasses.push(across, both);
+      return both;
+    };
+    this.glowBlurred = { full: blur(BLUR_FULL), short: blur(BLUR_SHORT) };
 
     this.pipeline = new THREE.RenderPipeline(this.renderer, this.buildUpscaleNode());
   }
@@ -205,11 +215,16 @@ export class PixelPipeline {
     return this.shaftsOn;
   }
 
-  /** Switching either rebuilds the final step, so what is off costs nothing. */
-  setEffects(glow: GlowMode, shafts: boolean): void {
-    if (glow === this.glowMode && shafts === this.shaftsOn) return;
+  get glowReach(): GlowReach {
+    return this.reach;
+  }
+
+  /** Switching any of these rebuilds the final step, so what is off costs nothing. */
+  setEffects(glow: GlowMode, shafts: boolean, reach: GlowReach = this.reach): void {
+    if (glow === this.glowMode && shafts === this.shaftsOn && reach === this.reach) return;
     this.glowMode = glow;
     this.shaftsOn = shafts;
+    this.reach = reach;
     this.pipeline.outputNode = this.buildUpscaleNode();
     this.pipeline.needsUpdate = true;
   }
@@ -241,7 +256,7 @@ export class PixelPipeline {
     this.size = chooseInternalSize(this.bufferSize.x, this.bufferSize.y);
     this.scenePass.internalWidth = this.size.width;
     this.scenePass.internalHeight = this.size.height;
-    for (const picture of [this.edges, this.edgesWithShafts, this.glowAcross, this.glowBlurred]) {
+    for (const picture of [this.edges, this.edgesWithShafts, ...this.glowPasses]) {
       picture.setSize(this.size.width, this.size.height);
     }
 
@@ -305,12 +320,13 @@ export class PixelPipeline {
     read: (at: THREE.Node<'vec2'>) => THREE.Node<'vec4'>,
     x: number,
     y: number,
+    weights: readonly number[],
   ) {
     return Fn(() => {
       const texel = vec2(x, y).div(this.internalSize);
-      let total: THREE.Node<'vec3'> = read(uv()).rgb.mul(BLUR_WEIGHTS[0]);
-      for (let i = 1; i < BLUR_WEIGHTS.length; i++) {
-        const weight = BLUR_WEIGHTS[i] ?? 0;
+      let total: THREE.Node<'vec3'> = read(uv()).rgb.mul(weights[0] ?? 1);
+      for (let i = 1; i < weights.length; i++) {
+        const weight = weights[i] ?? 0;
         const step = texel.mul(i);
         total = total
           .add(read(uv().add(step)).rgb.mul(weight))
@@ -491,7 +507,8 @@ export class PixelPipeline {
       // A soft halo reads the blur between game pixels; a pixel halo reads it
       // at the middle of each one.
       const smoothAt = screenPixel.div(this.scale).add(PAD).add(shift).div(this.internalSize);
-      const halo = this.glowBlurred.sample(this.glowMode === 'soft' ? smoothAt : centre).rgb;
+      const blurred = this.glowBlurred[this.reach];
+      const halo = blurred.sample(this.glowMode === 'soft' ? smoothAt : centre).rgb;
       return vec4(picture.rgb.add(halo.mul(this.glowStrength)), picture.a);
     })();
   }
