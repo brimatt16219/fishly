@@ -59,6 +59,7 @@
         image-rendering: pixelated;
       }
       #menu[hidden],
+      #results[hidden],
       #touch[hidden],
       #demo[hidden],
       #demo .list[hidden] {
@@ -122,6 +123,53 @@
         min-height: 36px;
         padding: 0 10px;
         font: 12px/1 ui-monospace, Consolas, monospace;
+        color: #e8f4f0;
+        background: rgba(8, 16, 22, 0.7);
+        border: 1px solid rgba(232, 244, 240, 0.4);
+        border-radius: 0;
+      }
+      /* What the measurement found. A test tool, so it is ordinary text. */
+      #results {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        box-sizing: border-box;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        padding: 10px 12px;
+        font: 12px/1.5 ui-monospace, Consolas, monospace;
+        color: #e8f4f0;
+        background: rgba(8, 16, 22, 0.92);
+        border: 1px solid rgba(232, 244, 240, 0.4);
+      }
+      #results h2 {
+        margin: 0 0 6px;
+        font-size: 13px;
+      }
+      #results pre {
+        margin: 0;
+        font: inherit;
+        white-space: pre-wrap;
+      }
+      #results p {
+        max-width: 38ch;
+        margin: 6px 0 0;
+        color: #a9c0bb;
+      }
+      #results p:empty {
+        display: none;
+      }
+      #results .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      #results button {
+        min-height: 36px;
+        padding: 0 10px;
+        font: inherit;
         color: #e8f4f0;
         background: rgba(8, 16, 22, 0.7);
         border: 1px solid rgba(232, 244, 240, 0.4);
