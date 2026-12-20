@@ -31,6 +31,12 @@ const STREAM_MS = 500;
 const EARLY_SECONDS = 0.5;
 /** After the longest a fight can last, the server waits this long for the browser to report. */
 const OVERDUE_SECONDS = 10;
+/**
+ * How far behind real time a reel press may arrive, in seconds. On a slow
+ * connection presses arrive late, and a cheat could slow its clock to get
+ * longer to react; past this the fish is lost. The owner chose 2 seconds.
+ */
+export const LATE_SECONDS = 2;
 
 /** The water where a bobber landed, and the conditions over it. */
 export interface Water {
@@ -93,8 +99,8 @@ interface Fighting {
  * input. The browser is told the species only in the result.
  *
  * It knows nothing about how messages travel or how time is kept: those are
- * handed in, so the game room and the stand-in used in development run the
- * same code, and tests can move the clock by hand.
+ * handed in, so the game room runs it unchanged and tests can move the
+ * clock by hand.
  */
 export class FishingHost {
   private readonly options: HostOptions;
@@ -126,6 +132,14 @@ export class FishingHost {
 
   /** Stops every timer. Call when the browser goes away. */
   close(): void {
+    this.reset();
+  }
+
+  /**
+   * The browser's connection dropped. Whatever was on the line is gone; the
+   * browser, cut off, cannot be told, and works it out for itself.
+   */
+  drop(): void {
     this.reset();
   }
 
@@ -252,6 +266,10 @@ export class FishingHost {
       this.lose();
       return;
     }
+    if (this.behind(fighting, step) > LATE_SECONDS) {
+      this.lose(true);
+      return;
+    }
     fighting.toggles.push(step);
   }
 
@@ -276,6 +294,11 @@ export class FishingHost {
       this.lose();
       return;
     }
+    // Played slower than real time: the end came too long after it should have.
+    if (this.behind(fighting, result.steps) > LATE_SECONDS) {
+      this.lose(true);
+      return;
+    }
 
     const { fish } = hooked;
     const xp = result.clean ? fish.cleanXp : fish.xp;
@@ -296,9 +319,20 @@ export class FishingHost {
     this.options.show?.({ type: 'landed', fish: caught });
   }
 
-  private lose(): void {
+  /** Seconds between when a step of the fight was due and now. */
+  private behind(fighting: Fighting, step: number): number {
+    const due = fighting.startedAt + (step / fighting.setup.stepsPerSecond) * 1000;
+    return (this.options.now() - due) / 1000;
+  }
+
+  /** The fish gets away; `late` says it was the connection, not the player. */
+  private lose(late = false): void {
     this.reset();
-    this.options.send({ type: 'result', outcome: 'escaped' });
+    this.options.send(
+      late
+        ? { type: 'result', outcome: 'escaped', late: true }
+        : { type: 'result', outcome: 'escaped' },
+    );
   }
 
   private equip(rodId: string): void {

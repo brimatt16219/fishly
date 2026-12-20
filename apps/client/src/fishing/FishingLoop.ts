@@ -174,6 +174,23 @@ export class FishingLoop {
     }
   }
 
+  /**
+   * The connection to the game server dropped. The server has ended the cast,
+   * and cannot say so, so the line comes in here. A charge carries on: letting
+   * go says there is no connection, as it would before any cast.
+   */
+  connectionLost(): void {
+    if (this.stage === 'idle' || this.stage === 'charging' || this.stage === 'returning') return;
+    const hooked =
+      this.stage === 'hooking' || this.stage === 'fighting' || this.stage === 'finishing';
+    this.events.note(
+      hooked
+        ? 'The connection dropped, and the fish got away.'
+        : 'The connection dropped, and the line came in.',
+    );
+    this.bringBack();
+  }
+
   /** The line has left the rod, from this spot and facing this way. */
   lineLeft(x: number, z: number, facing: number): void {
     if (this.stage !== 'throwing') return;
@@ -256,7 +273,11 @@ export class FishingLoop {
           this.events.standing(undefined, message.standing);
           this.events.land(message.fish, message.standing);
         } else {
-          this.events.note('It got away.');
+          this.events.note(
+            message.late
+              ? 'Your connection fell too far behind, and the fish got away.'
+              : 'It got away.',
+          );
           this.bringBack();
         }
         break;

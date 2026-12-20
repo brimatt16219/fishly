@@ -345,6 +345,14 @@ describe('the fight', () => {
     expect(loop.stage).toBe('fighting');
   });
 
+  it('says when the fish was lost to a connection that fell behind', () => {
+    const { loop, toFight, notes } = game();
+    toFight();
+    loop.receive({ type: 'result', outcome: 'escaped', late: true });
+    expect(loop.stage).toBe('returning');
+    expect(notes).toEqual(['Your connection fell too far behind, and the fish got away.']);
+  });
+
   it('brings the line in if the server never answers', () => {
     const { loop, toFight, notes } = game();
     toFight(new Array(2000).fill(0.99));
@@ -354,6 +362,38 @@ describe('the fight', () => {
     loop.update(7);
     expect(loop.stage).toBe('returning');
     expect(notes).toEqual(['The line went slack.']);
+  });
+});
+
+describe('a dropped connection', () => {
+  it('loses a fish on the line, telling the server nothing it cannot hear', () => {
+    const { loop, toFight, notes, seen, sent } = game();
+    toFight();
+    const before = sent.length;
+    loop.connectionLost();
+    expect(loop.stage).toBe('returning');
+    expect(loop.reel).toBeUndefined();
+    expect(notes).toEqual(['The connection dropped, and the fish got away.']);
+    expect(seen.at(-1)).toBe('pullIn');
+    expect(sent.length).toBe(before);
+  });
+
+  it('brings in a line that was only waiting', () => {
+    const { loop, cast, notes } = game();
+    cast();
+    loop.connectionLost();
+    expect(loop.stage).toBe('returning');
+    expect(notes).toEqual(['The connection dropped, and the line came in.']);
+  });
+
+  it('leaves the player alone when nothing was on the line', () => {
+    const { loop, notes } = game();
+    loop.connectionLost();
+    expect(loop.stage).toBe('idle');
+    loop.press();
+    loop.connectionLost();
+    expect(loop.stage).toBe('charging');
+    expect(notes).toEqual([]);
   });
 });
 

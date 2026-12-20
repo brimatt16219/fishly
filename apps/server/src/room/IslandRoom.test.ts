@@ -1,4 +1,4 @@
-import { matchMaker } from '@colyseus/core';
+import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
 import {
   type ClientMessage,
@@ -11,7 +11,13 @@ import {
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
-import { FAST_CLOCK, IslandRoom, islandSettings, MAX_PLAYERS } from './IslandRoom.ts';
+import {
+  FAST_CLOCK,
+  IslandRoom,
+  islandSettings,
+  MAX_PLAYERS,
+  RECONNECT_SECONDS,
+} from './IslandRoom.ts';
 import { acceptMove, ISLAND_REACH, readMove, SPAWN } from './movement.ts';
 import { NAME_FIRST, NAME_SECOND, pickName } from './names.ts';
 
@@ -170,14 +176,13 @@ describe('the island room', () => {
     // A whole fight over the network would take many seconds: the room is
     // handed the host's word that a fish was landed, as the host gives it.
     const room = matchMaker.getLocalRoomById(fisher.room.roomId) as unknown as {
-      clients: { getById(id: string): unknown };
-      show(client: unknown, sight: Sight): void;
+      show(id: string, sight: Sight): void;
     };
     const fish = { fishId: 'dock-sprat', grams: 43, size: 'normal' } as Extract<
       Sight,
       { type: 'landed' }
     >['fish'];
-    room.show(room.clients.getById(fisher.room.sessionId), { type: 'landed', fish });
+    room.show(fisher.room.sessionId, { type: 'landed', fish });
     await until(() => watcher.shown.length > 0);
     expect(watcher.shown[0]).toEqual({
       playerId: fisher.room.sessionId,
@@ -187,6 +192,46 @@ describe('the island room', () => {
     });
     await pause(100);
     expect(fisher.shown).toEqual([]);
+    await fisher.room.leave();
+    await watcher.room.leave();
+  });
+
+  it('keeps a dropped player’s place, name and look, but not the fish on their line', async () => {
+    const fisher = await join({ look: { ...DEFAULT_LOOK, hat: 'cap' } });
+    const watcher = await join();
+    // Colyseus's client normally waits five seconds after joining before it
+    // will reconnect; a test has no time for that.
+    fisher.room.reconnection.minUptime = 0;
+    fisher.room.send(ROOM.move, { x: 2.4, z: 12.5, facing: 0.5 });
+    fisher.send({ type: 'cast', x: 2.4, z: 12.5, facing: 0, power: 1 });
+    const seen = () => watcher.state().players.get(fisher.room.sessionId);
+    await until(() => seen()?.line === 'out');
+    const name = seen()?.name;
+
+    // Cut the connection from the server's side, as a network fault would.
+    const room = matchMaker.getLocalRoomById(fisher.room.roomId) as unknown as {
+      clients: { getById(id: string): { leave(code: number): void } | undefined };
+    };
+    let dropped = false;
+    let reconnected = false;
+    fisher.room.onDrop(() => {
+      dropped = true;
+    });
+    fisher.room.onReconnect(() => {
+      reconnected = true;
+    });
+    room.clients.getById(fisher.room.sessionId)?.leave(CloseCode.MAY_TRY_RECONNECT);
+    await until(() => dropped);
+    // The line came in for everyone at once, and the player is still there.
+    await until(() => seen()?.line === 'stowed');
+    expect(seen()?.name).toBe(name);
+
+    await until(() => reconnected, RECONNECT_SECONDS * 1000);
+    // Back as the same player, in the same place, and greeted for fishing again.
+    expect(seen()?.name).toBe(name);
+    expect(JSON.parse(seen()?.look ?? '{}').hat).toBe('cap');
+    expect(seen()?.x).toBeCloseTo(2.4, 5);
+    await until(() => fisher.fishing.filter((message) => message.type === 'welcome').length === 2);
     await fisher.room.leave();
     await watcher.room.leave();
   });

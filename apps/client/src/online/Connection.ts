@@ -16,6 +16,9 @@ import type { FishingLink } from '../fishing/FishingLink';
 export const GAME_PATH = '/game';
 /** How long to wait before trying again after the game server could not be reached. */
 const RETRY_SECONDS = [1, 2, 4, 8, 15] as const;
+/** Tries at getting back into the same room after a drop, and the longest wait between two. */
+const RECONNECT_TRIES = 12;
+const RECONNECT_MOST_DELAY_MS = 2000;
 
 /** One player, as the room's shared state gives it. */
 export interface PlayerView {
@@ -49,6 +52,13 @@ export interface RoomEvents {
   joined(id: string, name: string, state: IslandView): void;
   /** The connection is gone. The game will try to join again by itself. */
   left(): void;
+  /**
+   * The connection dropped, and the page is trying to get back into the same
+   * room, where the player's place is held for a while. Fishing stops.
+   */
+  dropped(): void;
+  /** Back in the same room after a drop, as the same player. */
+  reconnected(): void;
   arrived(id: string, player: PlayerView): void;
   /** Called with the changed player, for any change to where they are or what they do. */
   changed(id: string, player: PlayerView): void;
@@ -69,6 +79,8 @@ export interface RoomEvents {
 export class Connection implements FishingLink {
   onMessage: ((message: ServerMessage) => void) | undefined;
   private room: Room | undefined;
+  /** Cut off, and trying to get back into the same room. */
+  private dropped = false;
   private closed = false;
   private attempts = 0;
   private look: CharacterLook;
@@ -82,8 +94,9 @@ export class Connection implements FishingLink {
     void this.join();
   }
 
+  /** Joined and connected. Nothing is sent otherwise: Colyseus would keep it for later. */
   get available(): boolean {
-    return this.room !== undefined;
+    return this.room !== undefined && !this.dropped;
   }
 
   /** The player's own id in the room, once joined. */
@@ -92,21 +105,21 @@ export class Connection implements FishingLink {
   }
 
   send(message: ClientMessage): void {
-    this.room?.send(ROOM.fishing, message);
+    if (this.available) this.room?.send(ROOM.fishing, message);
   }
 
   move(move: Move): void {
-    this.room?.send(ROOM.move, move);
+    if (this.available) this.room?.send(ROOM.move, move);
   }
 
   setLook(look: CharacterLook): void {
     this.look = look;
-    this.room?.send(ROOM.look, look);
+    if (this.available) this.room?.send(ROOM.look, look);
   }
 
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
-    this.room?.send(ROOM.clock, change);
+    if (this.available) this.room?.send(ROOM.clock, change);
   }
 
   close(): void {
@@ -125,6 +138,12 @@ export class Connection implements FishingLink {
     }
     this.attempts = 0;
     this.room = room;
+    this.dropped = false;
+    // Colyseus tries to get back into the room after a drop. The room holds the
+    // place for RECONNECT_SECONDS (20); these tries cover about that long, and
+    // then the page joins afresh.
+    room.reconnection.maxDelay = RECONNECT_MOST_DELAY_MS;
+    room.reconnection.maxRetries = RECONNECT_TRIES;
     const state = room.state as unknown as IslandView;
     const $ = Callbacks.get(room) as unknown as RoomCallbacks;
 
@@ -142,9 +161,20 @@ export class Connection implements FishingLink {
     $.onRemove('players', (_player, id) => {
       if (id !== room.sessionId) this.events.departed(id);
     });
+    room.onDrop(() => {
+      if (this.room !== room) return;
+      this.dropped = true;
+      this.events.dropped();
+    });
+    room.onReconnect(() => {
+      if (this.room !== room) return;
+      this.dropped = false;
+      this.events.reconnected();
+    });
     room.onLeave(() => {
       if (this.room !== room) return;
       this.room = undefined;
+      this.dropped = false;
       this.events.left();
       this.retry();
     });
