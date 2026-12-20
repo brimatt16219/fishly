@@ -11,7 +11,7 @@ import {
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { demoHabitat } from '../room/demoWater.ts';
-import { FishingHost, type Sight, type Water } from './FishingHost.ts';
+import { FishingHost, LATE_SECONDS, type Sight, type Water } from './FishingHost.ts';
 
 const HARBOUR: Water = {
   area: 'lanternquay',
@@ -369,6 +369,53 @@ describe('the fight', () => {
     game.cast();
     game.host.receive({ type: 'cancel' });
     expect(game.sights.map((sight) => sight.type)).toEqual(['out', 'stowed']);
+  });
+
+  it('takes a press that arrives late by less than the limit', () => {
+    const game = toFight();
+    // Step 60 was due one second in; it arrives at two and a half.
+    game.advance(2500);
+    game.host.receive({ type: 'input', step: 60 });
+    expect(game.types()).not.toContain('result');
+  });
+
+  it('loses the fish to a press that arrives too long after it was due, and says why', () => {
+    const game = toFight();
+    // Step 30 was due half a second in; it arrives more than two seconds later.
+    game.advance(500 + LATE_SECONDS * 1000 + 50);
+    game.host.receive({ type: 'input', step: 30 });
+    expect(game.last()).toEqual({ type: 'result', outcome: 'escaped', late: true });
+    expect(game.sights.map((sight) => sight.type)).toContain('stowed');
+    expect(game.timers()).toBe(0);
+  });
+
+  it('loses the fish when the end of a fight is reported too long after it came', () => {
+    const game = toFight();
+    playFight(game, chase);
+    game.advance(LATE_SECONDS * 1000 + 100);
+    game.host.receive({ type: 'done' });
+    expect(game.last()).toEqual({ type: 'result', outcome: 'escaped', late: true });
+  });
+
+  it('still lands a fish whose end is reported a little late', () => {
+    const game = toFight();
+    playFight(game, chase);
+    game.advance(LATE_SECONDS * 1000 - 300);
+    game.host.receive({ type: 'done' });
+    expect(game.last()).toMatchObject({ type: 'result', outcome: 'landed' });
+  });
+
+  it('ends the cast quietly when the connection drops, losing the fish', () => {
+    const game = toFight();
+    const before = game.sent.length;
+    game.host.drop();
+    // The browser is cut off and cannot be told; bystanders see the line come in.
+    expect(game.sent.length).toBe(before);
+    expect(game.sights[game.sights.length - 1]).toEqual({ type: 'stowed' });
+    expect(game.timers()).toBe(0);
+    // Whatever the browser says about the old fight afterwards counts for nothing.
+    game.host.receive({ type: 'done' });
+    expect(game.types()).not.toContain('result');
   });
 
   it('loses the fish for a player who never steers', () => {

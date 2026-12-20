@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.8, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Nothing is saved yet and there are no accounts. This document records what has been decided, what is proposed, and what is still open.
+Version 0.9, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Nothing is saved yet and there are no accounts. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -544,6 +544,11 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 - The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message. A farther move stops where walking would have got to, and the browser is told.
 - The room keeps the clock and writes the hour once a second; browsers run it between writes and set it right when it drifts by more than 3 minutes of game time.
 - A room holds 20 players; the 21st opens a new room.
+
+**Decided (task 1.6):**
+
+- **A dropped connection loses whatever is on the line.** The fight does not pause and does not carry on without the player. The player's place, name and look are held for 20 seconds, and a browser that gets back in that time carries on as the same player.
+- **Reel presses may arrive up to 2 seconds late.** Later than that, the fish gets away and the player is told the connection fell behind. This covers ordinary phone connections; it also means a page that freezes for more than 2 seconds mid-fight, or is put in the background, loses the fish.
 
 ### Friends, guilds and leaderboards
 

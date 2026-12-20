@@ -63,7 +63,8 @@ export type ServerMessage =
   /** More of the fish marker's path, starting at step `from`. */
   | { type: 'path'; from: number; path: number[] }
   | { type: 'result'; outcome: 'landed'; fish: CaughtFish; standing: Standing }
-  | { type: 'result'; outcome: 'escaped' }
+  /** `late`: the player's reel presses arrived too long after they were due. */
+  | { type: 'result'; outcome: 'escaped'; late?: true }
   | { type: 'equipped'; rodId: string };
 
 /*

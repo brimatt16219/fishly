@@ -27,6 +27,11 @@ export const MOST_MESSAGES_PER_SECOND = 60;
 const CLOCK_WRITE_MS = 1000;
 /** How fast the clock runs while a developer holds the fast-forward key. */
 export const FAST_CLOCK = 60;
+/**
+ * Seconds a dropped player's place is kept, with their name and look, for
+ * their browser to come back to. Whatever was on their line is lost at once.
+ */
+export const RECONNECT_SECONDS = 20;
 
 /** Settings for every island room in this process, set once at start-up. */
 export const islandSettings = {
@@ -36,7 +41,6 @@ export const islandSettings = {
 };
 
 interface Seat {
-  client: Client;
   host: FishingHost;
   placed: Placed;
 }
@@ -75,9 +79,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.facing = SPAWN.facing;
     this.state.players.set(client.sessionId, player);
 
+    // Messages go to whichever connection the player has now: after a
+    // reconnection it is a new one. While dropped there is none, and nothing is sent.
+    const id = client.sessionId;
     const host = new FishingHost({
       content: islandSettings.content,
-      send: (message: ServerMessage) => client.send(ROOM.fishing, message),
+      send: (message: ServerMessage) => this.clients.getById(id)?.send(ROOM.fishing, message),
       later: (task, ms) => {
         const timer = setTimeout(task, ms);
         return () => clearTimeout(timer);
@@ -91,14 +98,31 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         weather: 'clear',
         season: 'summer',
       }),
-      show: (sight) => this.show(client, sight),
+      show: (sight) => this.show(id, sight),
     });
-    this.seats.set(client.sessionId, {
-      client,
+    this.seats.set(id, {
       host,
       placed: { ...SPAWN, at: performance.now() },
     });
     host.start();
+  }
+
+  /**
+   * The connection dropped without the player leaving. Their fish is lost,
+   * as the owner chose; their place is held while the browser tries again.
+   */
+  override async onDrop(client: Client): Promise<void> {
+    this.seats.get(client.sessionId)?.host.drop();
+    try {
+      await this.allowReconnection(client, RECONNECT_SECONDS);
+    } catch {
+      // Not back in time: Colyseus calls onLeave next.
+    }
+  }
+
+  /** Back after a drop: the browser is greeted again, with its rod and standing. */
+  override onReconnect(client: Client): void {
+    this.seats.get(client.sessionId)?.host.start();
   }
 
   override onLeave(client: Client): void {
@@ -138,8 +162,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** What others see of one player's fishing. */
-  private show(client: Client, sight: Sight): void {
-    const player = this.state.players.get(client.sessionId);
+  private show(id: string, sight: Sight): void {
+    const player = this.state.players.get(id);
     if (!player) return;
     switch (sight.type) {
       case 'out':
@@ -162,12 +186,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'landed': {
         // The fisher has already been sent the reveal; everyone else hears now.
         const shown: Shown = {
-          playerId: client.sessionId,
+          playerId: id,
           fishId: sight.fish.fishId,
           grams: sight.fish.grams,
           size: sight.fish.size,
         };
-        this.broadcast(ROOM.shown, shown, { except: client });
+        const fisher = this.clients.getById(id);
+        this.broadcast(ROOM.shown, shown, fisher ? { except: fisher } : undefined);
         break;
       }
     }

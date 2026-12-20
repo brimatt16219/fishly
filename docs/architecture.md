@@ -105,7 +105,7 @@ The messages, all in `packages/shared/src/messages.ts`:
 | Server | `fight` setup, path             | The fight's numbers and the first second and a half of the fish's path |
 | Server | `path` from, path               | More of the path, starting at this step                                |
 | Server | `result` landed, fish, standing | The reveal: species, weight, size class, worth, XP, clean, new or not  |
-| Server | `result` escaped                | The fish is gone. It is not named                                      |
+| Server | `result` escaped, late          | The fish is gone. It is not named. `late`: the presses came too late   |
 | Server | `equipped` rodId                | The rod now in hand                                                    |
 
 `FishingHost` in `apps/server` is one player's fishing as the server runs it. Its connection, timers, clock, seed and map of the water are handed to it, so the tests drive it with a hand-wound clock and the island room uses it unchanged. What it checks:
@@ -116,13 +116,14 @@ The messages, all in `packages/shared/src/messages.ts`:
 - The result comes from the server's own replay, never from the client's word. A fight that claims to have finished sooner than its steps take in real time, less half a second for delay, loses the fish.
 - A client that goes quiet loses the fish 10 seconds after the fight's longest possible length.
 
-Not yet refused: a fight played slower than real time, which would give a cheat longer to react. That needs the server to tie each input to when it arrived; it belongs with task 1.6 and the slow-connection test of 1.17.
+- A press, or the end of the fight, that arrives more than 2 seconds after its step was due loses the fish, with `late` in the result. A step is due at the fight's start on the server plus the step's time, so the allowance covers the round trip and any stall in the browser; a cheat that slows its clock to react better runs out of it within seconds. The owner chose 2 seconds (task 1.6). The slow-connection test of task 1.17 checks it on a real poor connection.
+- If the connection drops, the room calls `drop()`: whatever is on the line is gone at once, without a message, since the browser cannot hear one. The browser works it out for itself.
 
 The cast's landing point uses a sine and a cosine, which may differ in the last digit between engines. Only the server's answer decides the water, and the client's is used for drawing, so the two never need to agree exactly.
 
 It also tells the room what bystanders may see (a `Sight`): the line going out with the bobber's spot, the bite's tell, the fight starting, the line coming in, and a landed fish. The landed fish is told only after the catcher has been sent the reveal.
 
-Open: how much input delay to tolerate on poor phone connections before the fight feels unfair. Test in milestone 1.
+Open: whether 2 seconds is right on real poor phone connections. Test in task 1.17.
 
 ## 5. Rooms and servers
 
@@ -153,7 +154,8 @@ Open: how much input delay to tolerate on poor phone connections before the figh
 - Each player's `FishingHost` is made on joining and closed on leaving. The water at a spot is still the demo map in `room/demoWater.ts` until the island's real map exists; the hour comes from the room's clock, the weather is clear and the season summer.
 - Names are two words from `room/names.ts`, never repeated in one room, until accounts.
 - Settings that must not come from a browser are module settings (`islandSettings`), not join options, because Colyseus passes a browser's join options to the room as well.
-- The page joins on load and tries again after 1, 2, 4, 8 and then every 15 seconds if the server cannot be reached or the connection drops. A dropped player's fish is lost: keeping a fight through a reconnect is left for task 1.6.
+- A dropped connection is not a leave. The room holds the player's place, name and look for 20 seconds (`RECONNECT_SECONDS`), and Colyseus's client tries to get back in about as long; back in time, it is the same player, greeted again for fishing. Whatever was on the line was lost at the drop, as the owner chose. While cut off, the page sends nothing, since Colyseus would keep it and send it late.
+- The page joins on load, and joins afresh after 1, 2, 4, 8 and then every 15 seconds if the server cannot be reached or the held place has run out.
 - A built copy of the client needs a game server at `/game` on the same address. Serving one in production comes with hosting, task 1.16.
 - Room state holds players, boats, weather, time, shoals and the boss meter. Chat and one-off events are messages, not state.
 - Each player's aquarium hall is its own small room, so it loads fast and visitors do not burden the sea room.

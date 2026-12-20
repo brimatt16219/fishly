@@ -565,6 +565,15 @@ async function start(): Promise<void> {
       link.move({ x: player.position.x, z: player.position.z, facing });
       showInfo();
     },
+    dropped: () => {
+      loop.connectionLost();
+      showInfo();
+    },
+    reconnected: () => {
+      // The room kept this player where they were; say where they are now.
+      link.move({ x: player.position.x, z: player.position.z, facing });
+      showInfo();
+    },
     left: () => {
       island = undefined;
       myName = '';
