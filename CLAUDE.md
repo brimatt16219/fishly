@@ -4,7 +4,7 @@ An online fishing game for the browser, on desktop and phones. Real 3D drawn as 
 
 ## Current state
 
-Milestone 0, the visual demo, is in progress. The client draws a small island with a dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. Scenery models are built by scripts in Blender; the first 39 exist and a gallery shows them. The island is made only of those models, placed by the list in `apps/client/src/scene/dockLayout.ts`. The character follows the ground but nothing stops it walking through walls or off the dock. Milestone 1 has begun with the game data: `packages/content` holds the areas, rarities, the first 12 fish and 3 rods, and a checker that stops the build on bad data. The demo's fish come from it. `packages/shared` holds the rules that decide a catch from a seed: which fish, its weight, value, XP and the wait. Nothing plays them yet: there is no reel, no gameplay and no server. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
+Milestone 0, the visual demo, is in progress. The client draws a small island with a dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. Scenery models are built by scripts in Blender; the first 39 exist and a gallery shows them. The island is made only of those models, placed by the list in `apps/client/src/scene/dockLayout.ts`. The character follows the ground but nothing stops it walking through walls or off the dock. Milestone 1 has begun with the game data: `packages/content` holds the areas, rarities, the first 12 fish and 3 rods, and a checker that stops the build on bad data. The demo's fish come from it. `packages/shared` holds the rules that decide a catch from a seed: which fish, its weight, value, XP and the wait. It also holds the reel fight: the bar, how each of four behaviours moves a fish, and a replay that gives the server the same result as the browser. Nothing plays them yet: there is no gameplay and no server. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
 
 ## Read before working
 
@@ -28,7 +28,7 @@ Milestone 0, the visual demo, is in progress. The client draws a small island wi
 ## Rules that must hold
 
 1. **The server decides everything of value.** Catches, coins, XP, inventory and trades are decided and stored by the server. The client never learns the species before the reveal.
-2. **Shared rules are deterministic.** Code in `packages/shared` uses a fixed step and seeded randomness, with no wall-clock time, so client and server agree. It takes the game data as an argument and imports only types from the secret half.
+2. **Shared rules are deterministic.** Code in `packages/shared` uses a fixed step and seeded randomness, with no wall-clock time, so client and server agree. It takes the game data as an argument and imports only types from the secret half. The reel code uses only adding, multiplying, dividing, comparing and rounding: no powers, sines or logarithms, which can differ between browsers.
 3. **Content is data.** Fish, rods, areas and prices live in `packages/content`. Adding a fish should not need new code. Read `packages/content/README.md` before adding any. Its secret half, `@fishly/content/secret` (where, when and how often a fish bites, and how it fights), is for the server and the balance tools: the client must never import it.
 4. **Money buys cosmetics only.** Never add anything paid that affects stats, luck, XP, coins, storage, travel or waiting.
 5. **Never reset or devalue progress.** No second currency, no new area that weakens old gear.
@@ -65,10 +65,12 @@ pnpm check      Lint, typecheck, test and build. Run before every commit
 pnpm test       Unit tests only
 pnpm format     Apply lint and format fixes
 pnpm pacing     Print hours, XP and coins per area, and how the written fish compare
+pnpm reel       Play every fish with stand-in players and print how each fight goes
 pnpm models     Build every scenery model in Blender and write the files the game loads
 ```
 
 - Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
+- Rerun `pnpm reel` after changing the reel or fight numbers or a fish's tempo or stamina. Its players are stand-ins: they show which fish are harder than which, not how the reel feels.
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
 - Add `?quality=low`, `medium` or `high` to start at a quality level for that visit. A level chosen with the keys is kept in the browser and beats the automatic choice until `0` is pressed.
 - Thumb controls show on a phone or tablet. Add `?touch` to the address to show them on a computer, where the mouse works them. With them comes a Demo button that stands in for the keyboard.

@@ -11,6 +11,7 @@ import {
   rollCatch,
   xpToNext as sharedXpToNext,
 } from '../../packages/shared/src/index.ts';
+import { PLAYERS, reelStats } from './reel.mjs';
 
 // The level curve is game data; 135 puts the level cap at roughly 650 active hours.
 export const LEVEL_CAP = LEVELS.cap;
@@ -104,12 +105,14 @@ console.log(
 //
 // This plays many casts through the real catch rules in packages/shared, for
 // each main-path rod, spread over an area's waters and the hours of the day,
-// in clear weather. What it has to assume, because the reel is not built:
+// in clear weather. Each fish is then fought by a stand-in player (see
+// reel.mjs), which gives how often it is landed, how often cleanly, and how
+// long the fight takes. A person will differ; the reel has to be tuned by hand.
 
-// Share of catches that are clean, which pays more XP. Every hooked fish is taken as landed.
-const CLEAN_SHARE = 0.5;
-// Seconds of a catch that are not the wait: the cast, the reel and the reveal.
-const OTHER_SECONDS = 13;
+// The stand-in player: sees the fish a quarter of a second late.
+const PLAYER = PLAYERS.find((player) => player.name === 'steady');
+// Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
+const OTHER_SECONDS = 5;
 const CASTS = 20_000;
 
 for (const area of CONTENT_AREAS) {
@@ -118,10 +121,15 @@ for (const area of CONTENT_AREAS) {
   const target = TARGETS[area.id];
   const rows = [];
   for (const rod of RODS.filter((entry) => entry.path === 'main')) {
+    const fights = new Map(
+      local.map((species) => [species.id, reelStats(species.id, rod, PLAYER.reactionSteps)]),
+    );
     let hours = 0;
     let xp = 0;
     let coins = 0;
-    let wait = 0;
+    let landed = 0;
+    let clean = 0;
+    let busy = 0;
     let seed = 0;
     for (const habitat of area.habitats) {
       for (const part of DAY_PARTS) {
@@ -138,24 +146,31 @@ for (const area of CONTENT_AREAS) {
           const result = rollCatch(CONTENT, conditions, seed++);
           // Nothing in this water that the rod can hook: no catch at all.
           if (!result) continue;
+          const fight = fights.get(result.fishId);
           hours += weight;
-          wait += weight * result.waitMs;
-          xp += weight * (result.xp + CLEAN_SHARE * (result.cleanXp - result.xp));
-          coins += weight * result.value;
+          busy += weight * (result.waitMs / 1000 + fight.seconds);
+          landed += weight * fight.landed;
+          clean += weight * fight.clean;
+          xp += weight * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
+          coins += weight * fight.landed * result.value;
         }
       }
     }
-    const seconds = wait / hours / 1000 + OTHER_SECONDS;
+    const seconds = busy / hours + OTHER_SECONDS;
     rows.push({
       rod: rod.name,
       xpPerCast: (xp / hours).toFixed(1),
       coinsPerCast: (coins / hours).toFixed(1),
+      landed: `${((100 * landed) / hours).toFixed(1)}%`,
+      clean: `${Math.round((100 * clean) / hours)}%`,
       secondsPerCast: seconds.toFixed(1),
       castsPerHour: Math.round(3600 / seconds),
       coinsPerHour: Math.round(((coins / hours) * 3600) / seconds),
     });
   }
-  console.log(`\n${area.name}: ${local.length} fish written, played through the catch rules.`);
+  console.log(
+    `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,
+  );
   console.table(rows);
   console.log(
     `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour. Variants are not built and would add to coins.`,

@@ -357,7 +357,6 @@ describe('a whole catch', () => {
   it('has not changed: this seed gives this exact catch', () => {
     expect(roll(cast(), 2026)).toMatchInlineSnapshot(`
       {
-        "canEscape": false,
         "cleanXp": 29,
         "fishId": "pier-darter",
         "grams": 59,
@@ -437,13 +436,6 @@ describe('a whole catch', () => {
       if (result.fishId === 'moonscale-gar') heaviest = Math.max(heaviest, result.grams);
     }
     expect(heaviest).toBeGreaterThan(5000);
-  });
-
-  it('lets only Rare and better fish get away', () => {
-    for (let seed = 0; seed < 2000; seed++) {
-      const result = roll(cast({ time: 'night' }), seed);
-      expect(result.canEscape).toBe(!['common', 'uncommon'].includes(result.rarity));
-    }
   });
 
   it('gives nothing when the rod can hook no fish in the water', () => {

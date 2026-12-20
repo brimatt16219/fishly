@@ -13,6 +13,7 @@
     "format": "biome check --write .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "pacing": "node tools/balance/pacing.mjs",
+    "reel": "node tools/balance/reel.mjs",
     "models": "node tools/models/run.mjs"
   },
   "devDependencies": {

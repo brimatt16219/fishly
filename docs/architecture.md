@@ -77,6 +77,14 @@ Goals: feel instant, never reveal the answer early, and be checkable by the serv
 
 The simulation in `packages/shared` must be deterministic: fixed step, seeded randomness, no use of wall-clock time.
 
+How `packages/shared` meets this:
+
+- `startFight` takes the catch's seed and gives the fight's numbers (bar width, fill rate and so on, already worked out per step) and the fish's path. The server sends the numbers to the browser at the bite, so both sides step with the very same values. They give away how long the fish fights and nothing else.
+- The fish's path depends only on the seed, the fish and the rod's Calm, never on the player's input. That is what lets the server work it out ahead of time for step 4 without sending the seed.
+- The browser's record of input is the list of step numbers at which the input changed. `replayReel` plays it and gives the result; it refuses anything that is not whole step numbers in rising order. Calling `startFight` again with the same arguments gives the same path from its start.
+- The fight uses only adding, multiplying, dividing, comparing and rounding. Powers, sines and logarithms may differ in the last digit between JavaScript engines, and one digit is enough to disagree about whether the fish was inside the bar. A test refuses them in the reel code.
+- A test plays every fish live, as a browser would, then replays the record as the server would, and expects the same result.
+
 Open: how much input delay to tolerate on poor phone connections before the fight feels unfair. Test in milestone 1.
 
 ## 5. Rooms and servers

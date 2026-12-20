@@ -11,8 +11,23 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export { type Fight, startFight } from './fight.ts';
+export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
+export {
+  barWidth,
+  fillSeconds,
+  type ReelOutcome,
+  type ReelResult,
+  type ReelSetup,
+  type ReelState,
+  reelResult,
+  reelSetup,
+  replayReel,
+  startReel,
+  stepReel,
+} from './reel.ts';
 export {
   catchXp,
   type LevelProgress,

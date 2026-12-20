@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.5, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and the rules that decide a catch are written; nothing plays them yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.6, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and the rules that decide a catch and the reel fight are written; nothing plays them yet. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -38,7 +38,9 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Topic           | Decision                                                                                                                                   |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                    |
-| Failure         | Common fish almost never escape. Rare fish and bosses can                                                                                  |
+| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                           |
+| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                    |
+| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                 |
 | Visible fish    | Shoals and big fish show as shadows in the water                                                                                           |
 | Information     | The book reveals a fish's conditions and odds as the player masters it                                                                     |
 | Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                     |
@@ -154,11 +156,23 @@ Proposed: with the starter rod a bite comes after 14 to 26 seconds, and a rod's 
 
 **Decided:** a horizontal track. A fish marker moves along it. Holding the input pushes the player's bar one way; releasing lets it drift back. Progress fills while the fish is inside the bar and drains while it is outside. One input, so it works with a mouse button, the space bar or one thumb.
 
+**Decided:**
+
+- Any fish gets away if progress empties. There is no floor. Common and Uncommon fish are the easiest to land: slow, and quick to fill.
+- A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is.
+- A **clean catch** forgives a moment outside the bar. It gives 1.5 times XP and a small boost to variant odds.
+
+**Proposed numbers,** first-pass and to be tuned by hand once the fight can be played:
+
+- The fight moves in 60 fixed steps a second.
+- The bar is 30% of the track, 0.3% wider for each point of Control, and never above 60%. Holding speeds it rightward and letting go speeds it leftward, both at 3 track lengths a second each second, up to 1.2 track lengths a second. It bounces off each end with a quarter of its speed.
+- Progress starts at 30% and cannot fall in the first second. It falls as fast as it fills. Filling from empty takes 4.5 seconds for a fish of no stamina and 38 for one of the most, with the fish inside the bar throughout.
+- A clean catch allows the fish outside the bar for 8% of its fill time, and never less than a third of a second: 0.37 seconds for the quickest fish, about 1 second for a Rare, 2.3 for the Tidewarden. The first second does not count.
+- A fish not landed in 2 minutes gets away.
+- Each point of Calm takes 0.5% off how far and how fast a fish moves, down to half.
+
 **Proposed rules:**
 
-- Common and Uncommon fish have a progress floor, so they cannot be lost. Playing well lands them faster and cleaner.
-- Rare fish and above escape if progress empties.
-- A **clean catch** means progress never dropped. It gives 1.5 times XP and a small boost to variant odds.
 - Beginners start with a wide bar. Stardew Valley's creator has said its fishing starts too hard; Fishly starts easy and tightens by species.
 - After a species reaches mastery tier 3, the player may **quick-reel** it: an instant catch at normal quality, with no clean bonus. This applies to Common and Uncommon fish only.
 - An accessibility option switches between holding and tapping to toggle.
@@ -176,11 +190,15 @@ Proposed: with the starter rod a bite comes after 14 to 26 seconds, and a rod's 
 | Leaper    | Vanishes for a moment and lands at a marked spot             |
 | Thrasher  | Rapid small shakes that make the edges of the bar unreliable |
 
+Drifter, Darter, Diver and Sulker are built; Lanternquay's 12 fish use only those. A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
+
 Experts should be able to name the fish from its movement before the reveal. The same behaviour drives how that species swims in the aquarium.
 
 **Bosses** use the same bar with phases: the behaviour set changes at progress thresholds, and the fight lasts 60 to 120 seconds.
 
 **Typical lengths:** Common 4 to 8 seconds, Rare 10 to 20, Legendary 20 to 40.
+
+`pnpm reel` plays every fish with stand-in players that steer toward the fish and differ only in how late they see it. With the Quayside Rod, one that sees the fish a quarter of a second late takes 3 to 5 seconds on a Common fish, 6 to 8 on an Uncommon, 15 to 17 on a Rare, 20 on the Wickfish and 50 on the Tidewarden, and lands all of them. One that sees it 0.4 seconds late lands every Common and Uncommon fish and about a third of Tidewardens. A player who never steers lands at most 3 in 100 of any fish. These are a guide to which fish are harder than which, not to what a person will score.
 
 ## 6. Fish
 
@@ -188,14 +206,14 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 Proposed split for one launch area of 19 species:
 
-| Tier      | Rod species per area | Trap species per area | Can escape |
-| --------- | -------------------- | --------------------- | ---------- |
-| Common    | 5                    |                       | No         |
-| Uncommon  | 5                    | 1                     | No         |
-| Rare      | 3                    | 1                     | Yes        |
-| Epic      | 2                    |                       | Yes        |
-| Legendary | 1                    |                       | Yes        |
-| Mythic    | 1                    |                       | Yes        |
+| Tier      | Rod species per area | Trap species per area |
+| --------- | -------------------- | --------------------- |
+| Common    | 5                    |                       |
+| Uncommon  | 5                    | 1                     |
+| Rare      | 3                    | 1                     |
+| Epic      | 2                    |                       |
+| Legendary | 1                    |                       |
+| Mythic    | 1                    |                       |
 
 Eight areas give 152 species. The three bosses are a seventh tier, Primordial, on top of that.
 
@@ -300,13 +318,13 @@ From `tools/balance/pacing.mjs`, for active play only:
 
 The script also plays the fish that are written through the real catch rules, 20,000 casts for each rod in each water at each time of day, in clear weather. For Lanternquay's 12 fish:
 
-| Rod             | XP a cast | Coins a cast | Casts an hour | Coins an hour |
-| --------------- | --------- | ------------ | ------------- | ------------- |
-| Driftwood Rod   | 29.2      | 15.1         | 109           | 1,649         |
-| Quayside Rod    | 30.4      | 17.2         | 116           | 1,995         |
-| Lamplighter Rod | 31.6      | 18.8         | 124           | 2,337         |
+| Rod             | XP a cast | Coins a cast | Landed | Clean | Casts an hour | Coins an hour |
+| --------------- | --------- | ------------ | ------ | ----- | ------------- | ------------- |
+| Driftwood Rod   | 31.1      | 15.1         | 100%   | 75%   | 117           | 1,764         |
+| Quayside Rod    | 32.8      | 17.2         | 100%   | 80%   | 125           | 2,146         |
+| Lamplighter Rod | 34.4      | 18.8         | 100%   | 83%   | 134           | 2,523         |
 
-The targets are 30 XP and 18 coins a catch and 110 catches an hour. Variants are not built and will add to coins. The reel is not built either, so this assumes that every hooked fish is landed, that half of them are clean, and that a cast, a reel and a reveal take 13 seconds besides the wait.
+The targets are 30 XP and 18 coins a catch and 110 catches an hour. Variants are not built and will add to coins. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
@@ -355,7 +373,7 @@ Rules for the ladder:
 | Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 15 kg    |
 | Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 40 kg    |
 
-At the coins an hour in section 7's table, the second rod is about 20 minutes away and the third about an hour and a quarter after it. The Tidewarden weighs 9 kg or more, so the 5 kg starter rod never hooks it. The Quayside Rod, at 15 kg, is the first that can.
+At the coins an hour in section 7's table, the second rod is about 17 minutes away and the third about 70 minutes after it. The Tidewarden weighs 9 kg or more, so the 5 kg starter rod never hooks it. The Quayside Rod, at 15 kg, is the first that can.
 
 ### Collection book
 

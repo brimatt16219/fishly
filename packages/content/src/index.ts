@@ -11,6 +11,7 @@ import type { FishSpecies } from './types.ts';
 export { AREAS } from './areas.ts';
 export { LEVELS } from './levels.ts';
 export { RARITIES } from './rarities.ts';
+export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export type {
   Area,
@@ -23,6 +24,7 @@ export type {
   Levels,
   Rarity,
   RarityId,
+  ReelRules,
   Rod,
   RodPath,
   RodStats,

@@ -1,0 +1,38 @@
+import type { FightRules } from '../types.ts';
+
+/**
+ * How each behaviour moves the fish marker along the reel track. Each pair
+ * is the value for the slowest fish (tempo 0) and the fastest (tempo 1).
+ * Speeds are track lengths a second, reaches are shares of the track, and
+ * pauses are seconds. First-pass targets. Server only.
+ *
+ * A behaviour with no entry here is not built yet, and the checker refuses a
+ * fish that uses it.
+ */
+export const FIGHT_RULES: FightRules = {
+  calm: { perPoint: 0.005, least: 0.5 },
+  spell: { least: 2.5, most: 5 },
+  moves: {
+    drifter: {
+      speed: { slow: 0.1, fast: 0.38 },
+      reach: { slow: 0.14, fast: 0.4 },
+      pause: { slow: 0, fast: 0 },
+    },
+    darter: {
+      speed: { slow: 1.1, fast: 2 },
+      reach: { slow: 0.1, fast: 0.32 },
+      pause: { slow: 1.3, fast: 0.5 },
+    },
+    diver: {
+      speed: { slow: 0.22, fast: 0.55 },
+      reach: { slow: 0.15, fast: 0.3 },
+      pause: { slow: 0.3, fast: 0.1 },
+    },
+    sulker: {
+      speed: { slow: 1, fast: 2 },
+      reach: { slow: 0.2, fast: 0.45 },
+      pause: { slow: 3, fast: 1.4 },
+    },
+  },
+  diverRest: { slow: 0.5, fast: 0.2 },
+};

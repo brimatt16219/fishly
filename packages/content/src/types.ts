@@ -58,8 +58,6 @@ export type RodPath = (typeof ROD_PATHS)[number];
 export interface Rarity {
   id: RarityId;
   name: string;
-  /** Whether the fish gets away when reel progress runs out. */
-  canEscape: boolean;
   /** XP for a catch is the area's base XP times this. */
   xp: number;
 }
@@ -252,10 +250,89 @@ export interface CatchRules {
   };
   /** The most that weather, offerings and events together may multiply luck by. */
   mostTemporaryLuck: number;
-  /** XP multiplier for a catch whose progress never dropped. */
+  /** XP multiplier for a clean catch: one where the fish hardly left the bar. */
   cleanXp: number;
   /** The most that variants together may multiply a sale by. */
   mostSaleMultiplier: number;
+}
+
+/**
+ * How the reel bar plays. Public: the browser moves the bar by these numbers
+ * the moment the player presses, and the server replays the same presses.
+ * Positions and widths are shares of the track, from 0 at the left to 1.
+ */
+export interface ReelRules {
+  /** The fight moves in fixed steps, this many a second, on both sides. */
+  stepsPerSecond: number;
+  bar: {
+    /** Width with no Control. */
+    width: number;
+    /** Width gained for each point of a rod's Control. */
+    perControl: number;
+    /** The widest any rod can make it. */
+    widest: number;
+    /** How hard holding pushes the bar right, in track lengths a second, each second. */
+    push: number;
+    /** How hard it falls back left when released. */
+    drift: number;
+    /** Its fastest, in track lengths a second. */
+    topSpeed: number;
+    /** The share of its speed it keeps, reversed, when it hits an end. */
+    bounce: number;
+  };
+  progress: {
+    /** Where progress starts, from 0 to 1. The fish is landed at 1 and lost at 0. */
+    start: number;
+    /** Seconds at the start in which progress cannot fall. */
+    graceSeconds: number;
+    /** How fast progress falls with the fish outside the bar, as a multiple of how fast it fills. */
+    drain: number;
+    /**
+     * Seconds to fill from empty to full with the fish inside the bar
+     * throughout, for a fish of no stamina and one of the most.
+     */
+    fillSeconds: { least: number; most: number };
+  };
+  /**
+   * How long the fish may be outside the bar, after the grace, in a catch
+   * that still counts as clean: this many seconds, or this share of the
+   * fish's fill time if that is longer, so a long fight is not held to the
+   * same few moments as a short one.
+   */
+  cleanSlack: { seconds: number; share: number };
+  /** A fish not landed by now gets away. */
+  mostSeconds: number;
+}
+
+/** A value for the slowest fish (tempo 0) and the fastest (tempo 1). */
+export interface ByTempo {
+  slow: number;
+  fast: number;
+}
+
+/** How one behaviour moves the fish marker. */
+export interface MoveRules {
+  /** Track lengths a second while it moves. */
+  speed: ByTempo;
+  /** How far one move goes, as a share of the track. */
+  reach: ByTempo;
+  /** Seconds it holds still before a move. */
+  pause: ByTempo;
+}
+
+/** How fish move in a fight. Server only. */
+export interface FightRules {
+  /**
+   * Each point of a rod's Calm takes this share off how far and how fast a
+   * fish moves, down to `least` of its movement.
+   */
+  calm: { perPoint: number; least: number };
+  /** Seconds a fish with several behaviours keeps to one before changing. */
+  spell: { least: number; most: number };
+  /** One entry for each behaviour that is built. */
+  moves: Readonly<Partial<Record<Behaviour, MoveRules>>>;
+  /** Seconds a diver rests at one end before pulling for the other. */
+  diverRest: ByTempo;
 }
 
 /** XP from level L to L+1 is `scale * (L + L * L / 100)`, rounded. */
@@ -274,4 +351,6 @@ export interface Content {
   odds: CatchOdds;
   rules: CatchRules;
   levels: Levels;
+  reel: ReelRules;
+  fight: FightRules;
 }

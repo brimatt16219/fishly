@@ -1,6 +1,7 @@
 import {
   AREA_IDS,
   BEHAVIOURS,
+  type ByTempo,
   type Content,
   FIN_SHAPES,
   type FinLook,
@@ -34,6 +35,8 @@ export function validate(content: Content): string[] {
   checkSecrets(content, problems);
   checkOdds(content, problems);
   checkRules(content, problems);
+  checkReel(content, problems);
+  checkFight(content, problems);
   return problems;
 }
 
@@ -499,5 +502,78 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   const last = areas[areas.length - 1];
   if (last && last.levels.to !== levels.cap) {
     level.fail(`cap is ${levels.cap} but the last area ends at level ${last.levels.to}.`);
+  }
+}
+
+// ---------------------------------------------------------------- reel
+
+/** The design bible's limit: Control never makes the bar wider than this share of the track. */
+const WIDEST_BAR = 0.6;
+
+function checkReel({ reel }: Content, problems: string[]): void {
+  const entry = new Entry('Reel rules', problems);
+  entry.whole('stepsPerSecond', reel.stepsPerSecond, 20, 240);
+  const { bar, progress } = reel;
+  const widths =
+    entry.range('bar.width', bar.width, 0.05, WIDEST_BAR) &&
+    entry.range('bar.widest', bar.widest, 0.05, WIDEST_BAR);
+  if (widths && bar.width > bar.widest) {
+    entry.fail(`bar.width (${bar.width}) must not be above bar.widest (${bar.widest}).`);
+  }
+  entry.range('bar.perControl', bar.perControl, 0, 0.05);
+  entry.range('bar.push', bar.push, 0.1, 50);
+  entry.range('bar.drift', bar.drift, 0.1, 50);
+  entry.range('bar.topSpeed', bar.topSpeed, 0.1, 10);
+  entry.range('bar.bounce', bar.bounce, 0, 0.9);
+  entry.range('progress.start', progress.start, 0.05, 0.95);
+  entry.range('progress.graceSeconds', progress.graceSeconds, 0, 5);
+  entry.range('progress.drain', progress.drain, 0.1, 5);
+  const fill =
+    entry.range('progress.fillSeconds.least', progress.fillSeconds.least, 1, 600) &&
+    entry.range('progress.fillSeconds.most', progress.fillSeconds.most, 1, 600);
+  if (fill && progress.fillSeconds.least > progress.fillSeconds.most) {
+    entry.fail('progress.fillSeconds.least must not be above progress.fillSeconds.most.');
+  }
+  entry.range('cleanSlack.seconds', reel.cleanSlack.seconds, 0, 5);
+  entry.range('cleanSlack.share', reel.cleanSlack.share, 0, 0.5);
+  entry.range('mostSeconds', reel.mostSeconds, 10, 600);
+  if (fill && progress.fillSeconds.most > reel.mostSeconds) {
+    entry.fail(
+      `progress.fillSeconds.most (${progress.fillSeconds.most} s) is longer than mostSeconds (${reel.mostSeconds} s), so the hardest fish could never be landed.`,
+    );
+  }
+}
+
+function checkFight({ fight, fish, secrets }: Content, problems: string[]): void {
+  const entry = new Entry('Fight rules', problems);
+  entry.range('calm.perPoint', fight.calm.perPoint, 0, 0.05);
+  // Calm makes a fish move less; it never stops one.
+  entry.range('calm.least', fight.calm.least, 0.3, 1);
+  const spell =
+    entry.range('spell.least', fight.spell.least, 0.5, 60) &&
+    entry.range('spell.most', fight.spell.most, 0.5, 60);
+  if (spell && fight.spell.least > fight.spell.most) {
+    entry.fail('spell.least must not be above spell.most.');
+  }
+  const pair = (label: string, value: ByTempo, least: number, most: number): void => {
+    entry.range(`${label}.slow`, value.slow, least, most);
+    entry.range(`${label}.fast`, value.fast, least, most);
+  };
+  for (const [behaviour, move] of Object.entries(fight.moves)) {
+    if (!entry.oneOf('moves entry', behaviour, BEHAVIOURS)) continue;
+    pair(`moves.${behaviour}.speed`, move.speed, 0.01, 10);
+    pair(`moves.${behaviour}.reach`, move.reach, 0.01, 1);
+    pair(`moves.${behaviour}.pause`, move.pause, 0, 30);
+  }
+  pair('diverRest', fight.diverRest, 0, 30);
+
+  for (const species of fish) {
+    for (const behaviour of secrets[species.id]?.fight.behaviours ?? []) {
+      if (BEHAVIOURS.includes(behaviour) && !fight.moves[behaviour]) {
+        problems.push(
+          `Fish ${show(species.id)}: behaviour ${show(behaviour)} is not built yet. The built ones are: ${Object.keys(fight.moves).join(', ')}.`,
+        );
+      }
+    }
   }
 }
