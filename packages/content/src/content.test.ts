@@ -168,6 +168,35 @@ describe('bad data is refused in plain words', () => {
     ]);
   });
 
+  it('refuses a fish whose behaviour is not built yet', () => {
+    const problems = changed((content) => {
+      secret(content, 'pier-darter').fight.behaviours = ['leaper', 'darter'];
+    });
+    expect(problems).toEqual([
+      'Fish "pier-darter": behaviour "leaper" is not built yet. The built ones are: drifter, darter, diver, sulker.',
+    ]);
+  });
+
+  it('refuses a reel bar wider than 60% of the track, and Calm that would stop a fish', () => {
+    const problems = changed((content) => {
+      content.reel.bar.widest = 0.8;
+      content.fight.calm.least = 0;
+    });
+    expect(problems).toEqual([
+      'Reel rules: bar.widest is 0.8 but must be from 0.05 to 0.6.',
+      'Fight rules: calm.least is 0 but must be from 0.3 to 1.',
+    ]);
+  });
+
+  it('refuses a reel whose hardest fish could not be landed in the time allowed', () => {
+    const problems = changed((content) => {
+      content.reel.mostSeconds = 30;
+    });
+    expect(problems).toEqual([
+      'Reel rules: progress.fillSeconds.most (38 s) is longer than mostSeconds (30 s), so the hardest fish could never be landed.',
+    ]);
+  });
+
   it('refuses catch numbers that break the limits on luck and sale value', () => {
     const problems = changed((content) => {
       content.rules.mostTemporaryLuck = 3;

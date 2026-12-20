@@ -10,7 +10,9 @@ import { AREAS } from './areas.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { RARITIES } from './rarities.ts';
+import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
+import { FIGHT_RULES } from './secret/fight.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { CATCH_RULES } from './secret/rules.ts';
@@ -18,17 +20,20 @@ import type { Content, FishSecret } from './types.ts';
 
 export type {
   Behaviour,
+  ByTempo,
   CatchOdds,
   CatchRules,
   Content,
+  FightRules,
   FishSecret,
+  MoveRules,
   Season,
   TimeOfDay,
   Weather,
 } from './types.ts';
 export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 export { validate } from './validate.ts';
-export { CATCH_ODDS, CATCH_RULES };
+export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 
 /** The secret half of every species, by fish id. A new area adds its list here. */
 export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = { ...LANTERNQUAY_SECRETS };
@@ -43,4 +48,6 @@ export const CONTENT: Content = {
   odds: CATCH_ODDS,
   rules: CATCH_RULES,
   levels: LEVELS,
+  reel: REEL_RULES,
+  fight: FIGHT_RULES,
 };

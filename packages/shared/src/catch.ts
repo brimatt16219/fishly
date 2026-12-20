@@ -49,10 +49,8 @@ export interface Catch {
   /** Coins from a merchant, with no variant. */
   value: number;
   xp: number;
-  /** XP if reel progress never drops. */
+  /** XP if the catch is clean. */
   cleanXp: number;
-  /** Whether it gets away when reel progress runs out. */
-  canEscape: boolean;
   /** Milliseconds from the bobber landing to the bite. */
   waitMs: number;
 }
@@ -137,7 +135,6 @@ export function rollCatch(
     value: saleValue(fish.pricePerKg, grams, content.rules),
     xp: catchXp(area.baseXp, rarity.xp, false, content.rules),
     cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules),
-    canEscape: rarity.canEscape,
     waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules),
   };
 }
