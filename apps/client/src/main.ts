@@ -1,3 +1,5 @@
+import { AREAS, CAST_RULES, FISH, RODS } from '@fishly/content';
+import { type CaughtFish, castLanding } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
@@ -10,9 +12,15 @@ import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Splashes } from './effects/Splashes';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
+import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
+import { AimMark } from './fishing/AimMark';
+import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
+import { connectStandIn } from './fishing/FishingLink';
+import { FishingLoop } from './fishing/FishingLoop';
+import { catchLines, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
@@ -37,16 +45,25 @@ import { formatHour } from './sky/dayCycle';
 import { createLampLevel } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { CatchCard } from './ui/CatchCard';
+import { FishingHud } from './ui/FishingHud';
 import { SampleMenu } from './ui/SampleMenu';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
+import { waveHeight } from './water/waves';
 import { Wind } from './wind/Wind';
 
 const WALK_SPEED = 3.2;
 /** How quickly the character turns to face the way it walks. */
 const TURN_RATE = 14;
-/** How far out a cast lands, in metres. */
-const CAST_DISTANCE = 6;
+/** Seconds a note about the fishing stays up. */
+const NOTE_SECONDS = 3;
+/** How often the aim mark checks whether it is over water, in seconds. */
+const AIM_CHECK_EVERY = 0.1;
+/** With a fish on, the rod bends this far while the fish is in the bar, and this far while it is out. */
+const BEND_HELD = 0.14;
+const BEND_STRAINED = 0.3;
+/** The mark at the bite stands this far above the water, in metres. */
+const MARK_HEIGHT = 0.5;
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
 /** How much faster the day runs while T is held. */
@@ -67,8 +84,6 @@ const WINDS = [
   { name: 'strong', strength: 1 },
   { name: 'calm', strength: 0.12 },
 ] as const;
-/** How long the bobber must float before reeling in brings up a fish. */
-const BITE_SECONDS = 1;
 /** A fish on the line is drawn at least this long, so small ones can be seen. */
 const SMALLEST_SHOWN = 0.8;
 /** How quickly the character's feet settle onto a step, per second. */
@@ -100,8 +115,10 @@ async function start(): Promise<void> {
   const blobShadow = buildBlobShadow();
   player.add(blobShadow);
 
-  const line = new FishingLine();
+  const line = new FishingLine(CAST_RULES.flightSeconds);
   scene.add(line.object);
+  const aim = new AimMark();
+  scene.add(aim.mesh);
 
   const splashes = new Splashes();
   scene.add(splashes.mesh);
@@ -156,6 +173,13 @@ async function start(): Promise<void> {
   if (!cardElement) throw new Error('Missing #catch element');
   const card = new CatchCard(cardElement);
   const portraits = new FishPortraits(pipeline.renderer);
+  const hud = new FishingHud();
+  document.body.append(hud.element, hud.mark);
+  const noteElement = document.getElementById('note');
+  if (!noteElement) throw new Error('Missing #note element');
+  const lanternquay = AREAS.find((area) => area.id === 'lanternquay');
+  /** The readout's line about the rod, the player's standing and the water. Set once fishing is wired up. */
+  let fishingInfo = (): string => '';
 
   let sizeText = '';
   let pictureText = '';
@@ -204,11 +228,13 @@ async function start(): Promise<void> {
       sizeText,
       `Time ${clockText}   Wind ${WINDS[windIndex]?.name}`,
       `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}   Reflections ${pipeline.reflections ? 'on' : 'off'}`,
+      fishingInfo(),
     ];
     if (!touch.visible) {
       lines.push(
-        'WASD move  Q/E turn camera  Space cast or reel',
-        'C new look  F next fish  G Shiny on/off',
+        'WASD move  Q/E turn camera',
+        'Hold Space or the mouse to cast, press at the bite, hold to reel',
+        'R next rod  C new look  F next fish  G Shiny on/off',
         '[ ] change hour  P pause time  hold T fast  V wind',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
@@ -228,6 +254,11 @@ async function start(): Promise<void> {
     water.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    hud.setScreen(
+      window.innerWidth,
+      chooseInterfacePixel(window.devicePixelRatio),
+      window.devicePixelRatio,
+    );
     pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
     sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
     showInfo();
@@ -350,6 +381,7 @@ async function start(): Promise<void> {
         chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
       },
     ],
+    ['Rod', () => keys.press('KeyR')],
     ['Look', () => keys.press('KeyC')],
     ['Fish card', () => keys.press('KeyF')],
     ['Wind', () => keys.press('KeyV')],
@@ -417,6 +449,7 @@ async function start(): Promise<void> {
   const move = new THREE.Vector3();
   const rodTip = new THREE.Vector3();
   const castTarget = new THREE.Vector3();
+  const markPoint = new THREE.Vector3();
   const timer = new THREE.Timer();
   const lookRandom = createRandom(Date.now());
   const raycaster = new THREE.Raycaster();
@@ -424,7 +457,24 @@ async function start(): Promise<void> {
   let facing = 0;
   let seconds = 0;
   let nextSplash = SPLASH_EVERY;
-  let landedAt = 0;
+  let noteUntil = 0;
+  let nibbleAt = Number.NEGATIVE_INFINITY;
+  let biteAt = 0;
+  /** Times at which a ring is still to spread from the bobber. */
+  const ringsDue: number[] = [];
+  let actionWasHeld = false;
+  let aimChecked = Number.NEGATIVE_INFINITY;
+  /** The height of the ground under the aim mark, or nothing over water. */
+  let aimGround: number | undefined;
+  let rodBend = 0;
+  let lastFish = 0.5;
+  let nextThrash = 0;
+  let rodName = '';
+  let standingText = '';
+  let habitatShown: string | undefined;
+  let hourSent = Number.NaN;
+  /** The landed fish, from the server's result until its card is shown. */
+  let landed: CaughtFish | undefined;
   /** What the readout last said about the sample menu. */
   let menuShown = '';
   let startWithBench = params.has('bench');
@@ -439,11 +489,15 @@ async function start(): Promise<void> {
     if (!design) throw new Error('The demo fish list is empty');
     return { design, shiny: index % DEMO_SHINY_EVERY === 1 };
   };
-  const showCard = (design: FishModel['design'], shiny: boolean): void => {
+  const showCard = (
+    design: FishModel['design'],
+    shiny: boolean,
+    details: readonly string[] = [],
+  ): void => {
     shown?.dispose();
     shown = new FishModel(design, shiny);
     portraits.setFish(shown);
-    card.show(design.name, rarityName(design.id), shiny);
+    card.show(design.name, rarityName(design.id), shiny, details);
   };
   const hideCard = (): void => {
     card.hide();
@@ -452,62 +506,146 @@ async function start(): Promise<void> {
     shown = undefined;
   };
 
-  /** True if there is open water at a spot, rather than land or the dock. */
-  const isOpenWater = (x: number, z: number): boolean => {
+  /** The height of the land, the dock or anything else solid at a spot, or nothing over open water. */
+  const groundAt = (x: number, z: number): number | undefined => {
     raycaster.set(castTarget.set(x, 40, z), down);
     const solid = scene.children.filter(
       (child) =>
         child !== water.mesh &&
         child !== player &&
         child !== line.object &&
-        child !== splashes.mesh,
+        child !== splashes.mesh &&
+        child !== aim.mesh &&
+        child !== hooked?.root,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];
-    return !hit || hit.point.y < -0.05;
+    return hit && hit.point.y >= -0.05 ? hit.point.y : undefined;
+  };
+  const isOpenWater = (x: number, z: number): boolean => groundAt(x, z) === undefined;
+
+  // --- Fishing ---
+  // Nothing is decided here. The game sends what the player did to the
+  // server and draws what comes back; the fish is known only at the reveal.
+  const link = connectStandIn();
+  /** Where a cast of this charge would land. */
+  const landingFor = (charge: number): { x: number; z: number } =>
+    castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
+  const say = (words: string): void => {
+    noteElement.textContent = words;
+    noteElement.hidden = false;
+    noteUntil = seconds + NOTE_SECONDS;
+  };
+  const bringLineIn = (withFish: boolean): void => {
+    character.startReel();
+    if (line.state === 'stowed') {
+      // The line never left the rod.
+      character.finishFishing();
+      loop.lineBack();
+    } else {
+      line.reel(withFish);
+    }
   };
 
+  const loop = new FishingLoop(
+    (message) => link.send(message),
+    () => link.available,
+    CAST_RULES,
+    {
+      canLand: (charge) => {
+        const spot = landingFor(charge);
+        return isOpenWater(spot.x, spot.z);
+      },
+      windUp: () => {
+        hideCard();
+        character.startCast(true);
+      },
+      lower: () => character.cancelCast(),
+      throwLine: () => character.throwCast(),
+      nibble: () => {
+        nibbleAt = seconds;
+        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+      },
+      bite: (tell) => {
+        biteAt = seconds;
+        const { droplets, power, rings } = biteSplash(tell.splash);
+        splashes.burst(line.bobberPosition.x, line.bobberPosition.z, droplets, power);
+        for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
+      },
+      hooked: () => character.startReel(),
+      pullIn: () => bringLineIn(false),
+      land: (fish) => {
+        const species = FISH.find((entry) => entry.id === fish.fishId);
+        if (!species) {
+          say('The server named a fish this game does not know.');
+          bringLineIn(false);
+          return;
+        }
+        landed = fish;
+        const design = designOf(species);
+        hooked = new FishModel(design, false, true);
+        hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
+        // Nose up, hanging from the line. The order lets it twist about the line.
+        hooked.root.rotation.order = 'YXZ';
+        hooked.root.rotation.x = -Math.PI / 2;
+        scene.add(hooked.root);
+        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+        splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
+        bringLineIn(true);
+      },
+      note: say,
+      standing: (rodId, standing) => {
+        if (rodId) rodName = RODS.find((rod) => rod.id === rodId)?.name ?? rodId;
+        if (standing) standingText = standingLine(standing, FISH.length);
+        showInfo();
+      },
+    },
+  );
+  link.onMessage = (message) => loop.receive(message);
+  fishingInfo = (): string => {
+    if (!link.available) return 'Fishing needs the development server for now';
+    const habitat = lanternquay?.habitats.find((entry) => entry.id === loop.habitat);
+    return `${rodName}   ${standingText}${habitat ? `   Water ${habitat.name}` : ''}`;
+  };
+  showInfo();
+  if (import.meta.env.DEV) {
+    Object.assign((window as { fishly?: object }).fishly ?? {}, { fishing: loop, hud, aim });
+  }
+
+  // The cast and reel input: the space bar, the on-screen button, or the mouse
+  // on the picture. With a fish on, a thumb anywhere on the screen counts.
+  const actionPointers = new Set<number>();
+  window.addEventListener('pointerdown', (event) => {
+    const mouse =
+      event.pointerType === 'mouse' && event.button === 0 && event.target === pipeline.canvas;
+    const thumb = event.pointerType !== 'mouse' && loop.busy;
+    if (mouse || thumb) actionPointers.add(event.pointerId);
+  });
+  for (const type of ['pointerup', 'pointercancel'] as const) {
+    window.addEventListener(type, (event) => actionPointers.delete(event.pointerId));
+  }
+  window.addEventListener('blur', () => actionPointers.clear());
+
   character.onRelease = () => {
+    if (loop.stage !== 'throwing') return;
+    const spot = landingFor(loop.charge);
     character.rodTip(rodTip);
-    line.cast(
-      rodTip,
-      player.position.x + Math.sin(facing) * CAST_DISTANCE,
-      player.position.z + Math.cos(facing) * CAST_DISTANCE,
-    );
+    line.cast(rodTip, spot.x, spot.z);
+    loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
     water.addRipple(x, z);
     splashes.burst(x, z, 7);
-    landedAt = seconds;
+    loop.lineLanded();
   };
   line.onStowed = () => {
     character.finishFishing();
+    loop.lineBack();
     if (!hooked) return;
-    showCard(hooked.design, hooked.shiny);
+    showCard(hooked.design, hooked.shiny, landed ? catchLines(landed) : []);
     scene.remove(hooked.root);
     hooked.dispose();
     hooked = undefined;
-  };
-
-  const reelIn = (): void => {
-    character.startReel();
-    if (line.state === 'stowed') {
-      character.finishFishing();
-      return;
-    }
-    // Stand-in for a bite: leave the bobber out for a moment and a fish comes up.
-    const caught = line.state === 'floating' && seconds - landedAt >= BITE_SECONDS;
-    if (caught) {
-      const { design, shiny } = demoFish(catches++);
-      hooked = new FishModel(design, shiny, true);
-      hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
-      // Nose up, hanging from the line. The order lets it twist about the line.
-      hooked.root.rotation.order = 'YXZ';
-      hooked.root.rotation.x = -Math.PI / 2;
-      scene.add(hooked.root);
-      water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
-      splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
-    }
-    line.reel(caught);
+    landed = undefined;
   };
 
   pipeline.renderer.setAnimationLoop(() => {
@@ -532,24 +670,115 @@ async function start(): Promise<void> {
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
-    if (keys.wasPressed('Space')) {
-      if (character.action === 'free') {
-        const x = player.position.x + Math.sin(facing) * CAST_DISTANCE;
-        const z = player.position.z + Math.cos(facing) * CAST_DISTANCE;
-        if (isOpenWater(x, z)) {
-          hideCard();
-          character.startCast();
-        } else {
-          notice = 'Face open water to cast';
-          noticeUntil = seconds + 2;
-          showInfo();
-        }
-      } else {
-        reelIn();
-      }
+    const actionHeld = keys.isHeld('Space') || actionPointers.size > 0;
+    if (actionHeld && !actionWasHeld) {
+      loop.press();
+    } else if (!actionHeld && actionWasHeld) {
+      loop.release();
+    } else if (!actionHeld && keys.wasPressed('Space')) {
+      // Down and up again within one frame.
+      loop.press();
+      loop.release();
     }
-    // Walking away reels the line in first.
-    if (wantsToMove && (character.action === 'fishing' || character.action === 'casting')) reelIn();
+    actionWasHeld = actionHeld;
+    // Walking away calls a cast off and brings the line in, but not with a fish on.
+    if (wantsToMove) loop.walk();
+    loop.update(delta);
+    if (keys.wasPressed('KeyR')) {
+      const at = RODS.findIndex((rod) => rod.id === loop.rodId);
+      const next = RODS[(at + 1) % RODS.length];
+      if (next) loop.equip(next.id);
+    }
+    if (loop.habitat !== habitatShown) {
+      habitatShown = loop.habitat;
+      showInfo();
+    }
+    if (!noteElement.hidden && seconds > noteUntil) noteElement.hidden = true;
+
+    // The mark on the water where the cast will land.
+    if (loop.stage === 'charging') {
+      const spot = landingFor(loop.charge);
+      if (seconds - aimChecked >= AIM_CHECK_EVERY) {
+        aimChecked = seconds;
+        aimGround = groundAt(spot.x, spot.z);
+      }
+      // Over ground the mark lies on the ground, so it is not hidden under it.
+      const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
+      aim.show(spot.x, height + 0.06, spot.z, aimGround === undefined);
+    } else {
+      aim.hide();
+      aimChecked = Number.NEGATIVE_INFINITY;
+    }
+
+    // The bobber shows what the fish is doing: a nibble, the bite, the fight.
+    const reel = loop.reel;
+    let pull = { sink: 0, side: 0 };
+    if (reel) pull = fightPull(reel.fish);
+    else if ((loop.stage === 'bite' || loop.stage === 'hooking') && loop.tell) {
+      pull = bitePull(loop.tell.motion, seconds - biteAt);
+    } else if (loop.stage === 'waiting') pull = nibblePull(seconds - nibbleAt);
+    line.taut = loop.busy;
+    // It is dragged across the screen, the way the fish moves along the bar.
+    line.sink += (pull.sink - line.sink) * Math.min(1, delta * 24);
+    line.drag.x += (right.x * pull.side - line.drag.x) * Math.min(1, delta * 14);
+    line.drag.y += (right.z * pull.side - line.drag.y) * Math.min(1, delta * 14);
+    while ((ringsDue[0] ?? Number.POSITIVE_INFINITY) <= seconds) {
+      ringsDue.shift();
+      if (line.state === 'floating') water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+    }
+    // A fish that moves fast breaks the surface.
+    if (reel && line.state === 'floating') {
+      const speed = Math.abs(reel.fish - lastFish) / Math.max(delta, 0.001);
+      if (seconds >= nextThrash) {
+        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+        if (speed > 0.5) splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 4, 0.7);
+        nextThrash = seconds + (speed > 0.5 ? 0.3 : 0.7);
+      }
+      lastFish = reel.fish;
+    }
+    // The rod bends with a fish on, and more while the fish is out of the bar.
+    const bendTo = reel
+      ? reel.state.inside
+        ? BEND_HELD
+        : BEND_STRAINED
+      : loop.busy
+        ? BEND_HELD
+        : 0;
+    rodBend += (bendTo - rodBend) * Math.min(1, delta * 10);
+    character.setRodBend(Math.round(rodBend * 100) / 100);
+
+    // The cast meter, the mark at the bite and the reel bar.
+    if (loop.stage === 'bite') {
+      // The mark stands over where the bobber went under.
+      const box = pipeline.canvas.getBoundingClientRect();
+      markPoint.copy(line.bobberPosition);
+      markPoint.y = MARK_HEIGHT;
+      markPoint.project(rig.camera);
+      hud.showHookNow(
+        loop.sinceStage,
+        box.left + (markPoint.x * 0.5 + 0.5) * box.width,
+        box.top + (0.5 - markPoint.y * 0.5) * box.height,
+      );
+    } else {
+      hud.hideHookNow();
+    }
+    if (loop.stage === 'charging') hud.showCharge(loop.charge);
+    else if (reel) {
+      hud.showReel({
+        bar: reel.state.bar,
+        barWidth: reel.setup.barWidth,
+        fish: reel.fish,
+        progress: reel.state.progress,
+        inside: reel.state.inside,
+      });
+    } else hud.hide();
+
+    // The stand-in server is told the hour, since the demo keeps the clock.
+    if (Math.floor(sky.hour) !== hourSent) {
+      hourSent = Math.floor(sky.hour);
+      link.send({ type: 'world', hour: sky.hour });
+    }
+
     if (notice && seconds > noticeUntil) {
       notice = '';
       showInfo();
@@ -616,7 +845,6 @@ async function start(): Promise<void> {
     }
 
     // --- Water ---
-    if (keys.wasPressed('KeyR')) water.addRipple(player.position.x, player.position.z);
     if (seconds >= nextSplash) {
       nextSplash = seconds + SPLASH_EVERY;
       const angle = seconds * 2.4;

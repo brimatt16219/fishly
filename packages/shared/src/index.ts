@@ -3,6 +3,8 @@
  * deterministic: fixed inputs give fixed outputs, with seeded randomness and
  * no clock.
  */
+export { rollNibbles, type Tell, tellOf } from './bite.ts';
+export { castDistance, castLanding, chargeAfter } from './cast.ts';
 export {
   type Catch,
   type CatchChance,
@@ -14,6 +16,7 @@ export {
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
+export type { CaughtFish, ClientMessage, ServerMessage, Standing } from './messages.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,

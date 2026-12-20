@@ -210,11 +210,64 @@
       #catch .catch-tag {
         color: #ffd84a;
       }
+      #catch .catch-details {
+        white-space: pre-line;
+        font-size: 13px;
+      }
+      #catch .catch-details:empty {
+        display: none;
+      }
+      /* The cast meter, the mark at the bite and the reel bar. */
+      #fishing {
+        position: fixed;
+        left: 50%;
+        bottom: 56px;
+        transform: translateX(-50%);
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+      /* On a phone it sits above the thumbs. */
+      body.touch #fishing {
+        bottom: calc(206px + env(safe-area-inset-bottom));
+      }
+      /* A few words about what just happened. Ordinary text until the pixel font is chosen. */
+      #note {
+        position: fixed;
+        left: 50%;
+        bottom: 120px;
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        max-width: calc(100vw - 24px);
+        padding: 5px 9px;
+        font: 13px/1.4 ui-monospace, Consolas, monospace;
+        text-align: center;
+        color: #f4ead0;
+        background: #1c2a3a;
+        border: 2px solid #f4ead0;
+        pointer-events: none;
+      }
+      body.touch #note {
+        bottom: calc(262px + env(safe-area-inset-bottom));
+      }
+      /* The mark at the bite. Code moves it over the bobber. */
+      #hook-now {
+        position: fixed;
+        left: 0;
+        top: 0;
+        image-rendering: pixelated;
+        pointer-events: none;
+      }
+      #fishing[hidden],
+      #hook-now[hidden],
+      #note[hidden] {
+        display: none;
+      }
     </style>
   </head>
   <body>
     <div id="overlay"></div>
     <div id="catch" hidden></div>
+    <div id="note" hidden></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

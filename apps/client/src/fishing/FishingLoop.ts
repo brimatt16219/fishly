@@ -1,0 +1,328 @@
+import type { CastRules } from '@fishly/content';
+import {
+  type CaughtFish,
+  type ClientMessage,
+  chargeAfter,
+  type ReelSetup,
+  type ReelState,
+  type ServerMessage,
+  type Standing,
+  startReel,
+  stepReel,
+  type Tell,
+} from '@fishly/shared';
+
+/**
+ * Where one cast has got to.
+ *
+ * idle       nothing in the water
+ * charging   the button is held and the meter is filling
+ * throwing   the rod is coming forward; the line has not left it yet
+ * flying     the bobber is in the air
+ * waiting    the bobber floats
+ * bite       the bobber is under: press now
+ * hooking    pressed in time; waiting for the fight to arrive
+ * fighting   the reel bar
+ * finishing  the bar is done; waiting for the server to say how it ended
+ * returning  the line is coming back, with or without a fish
+ */
+export type FishingStage =
+  | 'idle'
+  | 'charging'
+  | 'throwing'
+  | 'flying'
+  | 'waiting'
+  | 'bite'
+  | 'hooking'
+  | 'fighting'
+  | 'finishing'
+  | 'returning';
+
+/** What the loop asks the scene to show. It never draws anything itself. */
+export interface FishingEvents {
+  /** True if a cast of this charge would land in open water. */
+  canLand: (charge: number) => boolean;
+  /** Draw the rod back, ready to throw. */
+  windUp: () => void;
+  /** Lower the rod again: the cast was called off before the throw. */
+  lower: () => void;
+  /** Throw. The scene calls `lineLeft` when the line leaves the rod. */
+  throwLine: () => void;
+  nibble: () => void;
+  bite: (tell: Tell) => void;
+  /** The fight has begun. */
+  hooked: () => void;
+  /** Bring the line back with nothing on it. */
+  pullIn: () => void;
+  /** Bring the line back with this fish on it. */
+  land: (fish: CaughtFish, standing: Standing) => void;
+  /** A few words for the player. */
+  note: (text: string) => void;
+  /** The rod in hand or the player's standing changed. */
+  standing: (rodId: string | undefined, standing: Standing | undefined) => void;
+}
+
+export interface Reel {
+  setup: ReelSetup;
+  state: ReelState;
+  /** Where the fish marker is, from 0 to 1 along the track. */
+  fish: number;
+}
+
+/** What goes out through the link. */
+type Send = (message: ClientMessage) => void;
+
+/** The most steps of a fight played in one frame. A slow frame slows the fight; it never skips ahead. */
+const MOST_STEPS_A_FRAME = 8;
+/** If the server has not answered in this many seconds, the line is brought in. */
+const ANSWER_SECONDS = 6;
+
+/**
+ * One player's fishing as the browser runs it: cast, wait, bite, fight and
+ * landing. It decides nothing of value. It moves the reel bar the moment the
+ * player presses, using the same rules the server replays, and sends each
+ * change of input with its step number. The fish is known only when the
+ * server's result arrives.
+ *
+ * It knows nothing about the scene or the screen, so it can be tested.
+ */
+export class FishingLoop {
+  stage: FishingStage = 'idle';
+  /** How full the cast meter is, from 0 to 1. */
+  charge = 0;
+  /** The hint the bite gave, from the bite until the line is back. */
+  tell: Tell | undefined;
+  /** The fight, while there is one. */
+  reel: Reel | undefined;
+  /** The id of the water the bobber is in. */
+  habitat: string | undefined;
+  rodId: string | undefined;
+  /** Seconds spent in the current stage. */
+  sinceStage = 0;
+
+  private readonly send: Send;
+  private readonly available: () => boolean;
+  private readonly rules: CastRules;
+  private readonly events: FishingEvents;
+  private holding = false;
+  private chargeSeconds = 0;
+  private path: number[] = [];
+  /** Time owed to the fight, in seconds. */
+  private owed = 0;
+  /** The input as the server last heard it. */
+  private told = false;
+
+  constructor(send: Send, available: () => boolean, rules: CastRules, events: FishingEvents) {
+    this.send = send;
+    this.available = available;
+    this.rules = rules;
+    this.events = events;
+  }
+
+  /** True from the bite to the result: the player cannot walk away from a fish. */
+  get busy(): boolean {
+    return (
+      this.stage === 'bite' ||
+      this.stage === 'hooking' ||
+      this.stage === 'fighting' ||
+      this.stage === 'finishing'
+    );
+  }
+
+  /** The button went down. */
+  press(): void {
+    this.holding = true;
+    if (this.stage === 'idle') {
+      if (!this.available()) {
+        this.events.note('Fishing needs the development server for now.');
+        return;
+      }
+      this.chargeSeconds = 0;
+      this.charge = 0;
+      this.enter('charging');
+      this.events.windUp();
+    } else if (this.stage === 'waiting') {
+      // Pressing on a nibble, or at any other time before the bite, brings the line in empty.
+      this.pullIn();
+    } else if (this.stage === 'bite') {
+      this.send({ type: 'hook' });
+      this.enter('hooking');
+    }
+  }
+
+  /** The button came up. */
+  release(): void {
+    this.holding = false;
+    if (this.stage !== 'charging') return;
+    if (!this.events.canLand(this.charge)) {
+      this.events.note('Aim at open water to cast.');
+      this.events.lower();
+      this.enter('idle');
+      return;
+    }
+    this.enter('throwing');
+    this.events.throwLine();
+  }
+
+  /** The player tried to walk. That calls off a cast, but not a fish on the line. */
+  walk(): void {
+    if (this.stage === 'charging') {
+      this.events.lower();
+      this.enter('idle');
+    } else if (this.stage === 'throwing' || this.stage === 'flying' || this.stage === 'waiting') {
+      this.pullIn();
+    }
+  }
+
+  /** The line has left the rod, from this spot and facing this way. */
+  lineLeft(x: number, z: number, facing: number): void {
+    if (this.stage !== 'throwing') return;
+    this.send({ type: 'cast', x, z, facing, power: this.charge });
+    this.enter('flying');
+  }
+
+  /** The bobber has hit the water. */
+  lineLanded(): void {
+    if (this.stage === 'flying') this.enter('waiting');
+  }
+
+  /** The line is back at the rod. */
+  lineBack(): void {
+    this.tell = undefined;
+    this.habitat = undefined;
+    this.enter('idle');
+  }
+
+  /** Asks for another rod. The server says if it is in hand. */
+  equip(rodId: string): void {
+    if (this.stage === 'idle') this.send({ type: 'equip', rodId });
+  }
+
+  receive(message: ServerMessage): void {
+    switch (message.type) {
+      case 'welcome':
+        this.rodId = message.rodId;
+        this.events.standing(message.rodId, message.standing);
+        break;
+      case 'equipped':
+        this.rodId = message.rodId;
+        this.events.standing(message.rodId, undefined);
+        break;
+      case 'fishing':
+        this.habitat = message.habitat;
+        break;
+      case 'refused':
+        if (this.stage === 'flying' || this.stage === 'waiting' || this.stage === 'throwing') {
+          this.events.note(message.reason);
+          this.bringBack();
+        }
+        break;
+      case 'nibble':
+        if (this.stage === 'waiting') this.events.nibble();
+        break;
+      case 'bite':
+        if (this.stage === 'waiting' || this.stage === 'flying') {
+          this.tell = message.tell;
+          this.enter('bite');
+          this.events.bite(message.tell);
+        }
+        break;
+      case 'missed':
+        if (this.stage === 'bite' || this.stage === 'hooking') {
+          this.events.note('Too slow. It took the bait and left.');
+          this.bringBack();
+        }
+        break;
+      case 'fight':
+        if (this.stage !== 'hooking') break;
+        this.path = [...message.path];
+        this.reel = { setup: message.setup, state: startReel(message.setup), fish: 0.5 };
+        this.owed = 0;
+        this.told = false;
+        this.enter('fighting');
+        this.events.hooked();
+        break;
+      case 'path':
+        // Pieces arrive in order; one that does not join on is not from this fight.
+        if (this.stage === 'fighting' && message.from === this.path.length) {
+          this.path.push(...message.path);
+        }
+        break;
+      case 'result':
+        if (this.stage !== 'finishing' && this.stage !== 'fighting') break;
+        this.reel = undefined;
+        if (message.outcome === 'landed') {
+          this.enter('returning');
+          this.events.standing(undefined, message.standing);
+          this.events.land(message.fish, message.standing);
+        } else {
+          this.events.note('It got away.');
+          this.bringBack();
+        }
+        break;
+    }
+  }
+
+  update(deltaSeconds: number): void {
+    this.sinceStage += deltaSeconds;
+    if (this.stage === 'charging') {
+      this.chargeSeconds += deltaSeconds;
+      this.charge = chargeAfter(this.chargeSeconds, this.rules);
+    } else if (this.stage === 'fighting') {
+      this.fight(deltaSeconds);
+    } else if (
+      (this.stage === 'hooking' || this.stage === 'finishing') &&
+      this.sinceStage > ANSWER_SECONDS
+    ) {
+      this.reel = undefined;
+      this.send({ type: 'cancel' });
+      this.events.note('The line went slack.');
+      this.bringBack();
+    }
+  }
+
+  /** Plays the fight forward by the time that has passed, one fixed step at a time. */
+  private fight(deltaSeconds: number): void {
+    const reel = this.reel;
+    if (!reel) return;
+    const stepSeconds = 1 / reel.setup.stepsPerSecond;
+    this.owed += deltaSeconds;
+    let played = 0;
+    while (this.owed >= stepSeconds && played < MOST_STEPS_A_FRAME) {
+      const fish = this.path[reel.state.step];
+      // The next piece of the path has not arrived: the fight waits for it.
+      if (fish === undefined) break;
+      if (this.holding !== this.told) {
+        this.told = this.holding;
+        this.send({ type: 'input', step: reel.state.step });
+      }
+      stepReel(reel.state, reel.setup, fish, this.holding);
+      reel.fish = fish;
+      this.owed -= stepSeconds;
+      played++;
+      if (reel.state.outcome !== 'fighting') {
+        this.send({ type: 'done' });
+        this.enter('finishing');
+        return;
+      }
+    }
+    // Time that could not be played is dropped, not saved up.
+    if (this.owed > stepSeconds) this.owed = stepSeconds;
+  }
+
+  private pullIn(): void {
+    this.send({ type: 'cancel' });
+    this.bringBack();
+  }
+
+  private bringBack(): void {
+    this.reel = undefined;
+    this.enter('returning');
+    this.events.pullIn();
+  }
+
+  private enter(stage: FishingStage): void {
+    this.stage = stage;
+    this.sinceStage = 0;
+  }
+}

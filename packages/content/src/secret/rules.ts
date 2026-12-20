@@ -7,4 +7,7 @@ export const CATCH_RULES: CatchRules = {
   mostTemporaryLuck: 2,
   cleanXp: 1.5,
   mostSaleMultiplier: 25,
+  bite: { hookSeconds: 1.5, lateSeconds: 0.25 },
+  nibbles: { most: 2, earliest: 0.2, latest: 0.8, gapSeconds: 2 },
+  splashGrams: [400, 3000],
 };

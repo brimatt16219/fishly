@@ -7,15 +7,16 @@ const SPARKLES = 3;
 const MAX_SCALE = 3;
 
 /**
- * The card shown when a fish is caught: its portrait, its name, its rarity
- * and whether it is Shiny. A stand-in for the real reveal, which needs the pixel font and
- * the server's answer.
+ * The card shown when a fish is caught: its portrait, its name, its rarity,
+ * whether it is Shiny, and what the server said about the catch. Its text is
+ * a stand-in until the interface is drawn in the pixel font (task 1.14).
  */
 export class CatchCard {
   private readonly canvas = document.createElement('canvas');
   private readonly context: CanvasRenderingContext2D;
   private readonly title = document.createElement('div');
   private readonly tag = document.createElement('div');
+  private readonly details = document.createElement('div');
   private shiny = false;
 
   constructor(private readonly element: HTMLElement) {
@@ -26,7 +27,8 @@ export class CatchCard {
     this.context = context;
     this.title.className = 'catch-name';
     this.tag.className = 'catch-tag';
-    element.append(this.canvas, this.title, this.tag);
+    this.details.className = 'catch-details';
+    element.append(this.canvas, this.title, this.tag, this.details);
     window.addEventListener('resize', () => this.fit());
     this.fit();
     this.hide();
@@ -36,9 +38,11 @@ export class CatchCard {
     return !this.element.hidden;
   }
 
-  show(name: string, rarity: string, shiny: boolean): void {
+  /** `details` are further lines, such as the weight and what the fish is worth. */
+  show(name: string, rarity: string, shiny: boolean, details: readonly string[] = []): void {
     this.shiny = shiny;
     this.title.textContent = name;
+    this.details.textContent = details.join('\n');
     // Said in words and with a mark, not by colour alone.
     this.tag.textContent = shiny ? `✦ Shiny ${rarity} ✦` : rarity;
     this.context.clearRect(0, 0, PORTRAIT_WIDTH, PORTRAIT_HEIGHT);

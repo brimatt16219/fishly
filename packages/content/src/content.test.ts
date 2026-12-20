@@ -197,6 +197,21 @@ describe('bad data is refused in plain words', () => {
     ]);
   });
 
+  it('refuses a cast, a bite or nibbles written the wrong way round', () => {
+    const problems = changed((content) => {
+      content.cast.distance.least = 12;
+      content.rules.bite.hookSeconds = 0.1;
+      content.rules.nibbles.earliest = 0.9;
+      content.rules.splashGrams = [3000, 400];
+    });
+    expect(problems).toEqual([
+      'Catch rules: bite.hookSeconds is 0.1 but must be from 0.5 to 5.',
+      'Catch rules: nibbles.earliest (0.9) must not be above nibbles.latest (0.8).',
+      'Catch rules: splashGrams must rise, but 3000 g is not below 400 g.',
+      'Cast rules: distance.least (12 m) must not be above distance.most (9 m).',
+    ]);
+  });
+
   it('refuses catch numbers that break the limits on luck and sale value', () => {
     const problems = changed((content) => {
       content.rules.mostTemporaryLuck = 3;
