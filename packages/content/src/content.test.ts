@@ -1,0 +1,276 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { FISH, RODS } from './index.ts';
+import { CONTENT, type Content, validate } from './secret.ts';
+
+/** The shipped data with one thing changed, without touching the real lists. */
+function changed(change: (content: Mutable<Content>) => void): string[] {
+  const copy = structuredClone(CONTENT) as Mutable<Content>;
+  change(copy);
+  return validate(copy);
+}
+
+type Mutable<T> = { -readonly [K in keyof T]: Mutable<T[K]> };
+
+function fish(content: Mutable<Content>, id: string) {
+  const found = content.fish.find((species) => species.id === id);
+  if (!found) throw new Error(`No fish ${id}`);
+  return found;
+}
+
+function secret(content: Mutable<Content>, id: string) {
+  const found = content.secrets[id];
+  if (!found) throw new Error(`No secret ${id}`);
+  return found;
+}
+
+function rod(content: Mutable<Content>, id: string) {
+  const found = content.rods.find((entry) => entry.id === id);
+  if (!found) throw new Error(`No rod ${id}`);
+  return found;
+}
+
+describe('the shipped data', () => {
+  it('breaks no rule', () => {
+    expect(validate(CONTENT)).toEqual([]);
+  });
+
+  it('has the twelve Lanternquay fish of milestone 1, mostly common', () => {
+    const count = (rarity: string): number =>
+      FISH.filter((species) => species.area === 'lanternquay' && species.rarity === rarity).length;
+    expect(FISH).toHaveLength(12);
+    expect(count('common')).toBe(4);
+    expect(count('uncommon')).toBe(4);
+    expect(count('rare')).toBe(2);
+    expect(count('epic')).toBe(1);
+    expect(count('legendary')).toBe(1);
+  });
+
+  it('has a three-step rod ladder', () => {
+    expect(RODS.map((entry) => entry.price)).toEqual([0, 500, 2500]);
+    expect(RODS.every((entry) => entry.path === 'main')).toBe(true);
+  });
+});
+
+describe('bad data is refused in plain words', () => {
+  it('names the fish and the field when a number is out of range', () => {
+    const problems = changed((content) => {
+      fish(content, 'pier-darter').look.belly = 2;
+    });
+    expect(problems).toEqual([
+      'Fish "pier-darter": look.belly is 2 but must be from 0.25 to 0.75.',
+    ]);
+  });
+
+  it('refuses a lightest weight above the heaviest', () => {
+    const problems = changed((content) => {
+      fish(content, 'dock-sprat').weight = { min: 2, max: 1 };
+    });
+    expect(problems).toEqual([
+      'Fish "dock-sprat": weight.min (2 kg) must be below weight.max (1 kg).',
+    ]);
+  });
+
+  it('refuses an id used twice, a badly formed id and a repeated name', () => {
+    const problems = changed((content) => {
+      fish(content, 'dock-sprat').id = 'pier-darter';
+      delete content.secrets['dock-sprat'];
+      fish(content, 'tide-gudgeon').name = 'Pebble Perch';
+      rod(content, 'quayside-rod').id = 'Quayside Rod';
+    });
+    expect(problems).toContain('Fish: the id "pier-darter" is used twice across fish and rods.');
+    expect(problems).toContain('Fish: two fish are both named "Pebble Perch".');
+    expect(problems).toContain(
+      'Rod "Quayside Rod": id is "Quayside Rod" but must be lower-case words joined by hyphens, such as "pier-darter".',
+    );
+  });
+
+  it('refuses a name too long for a menu row or with a character the font lacks', () => {
+    const problems = changed((content) => {
+      fish(content, 'wickfish').name = 'The Exceedingly Long Wickfish';
+      fish(content, 'tidewarden').name = 'Tidewärden';
+      fish(content, 'kelp-wrasse').hint = ' ';
+    });
+    expect(problems).toEqual([
+      'Fish "kelp-wrasse": hint is empty.',
+      'Fish "wickfish": name is 29 characters but the most is 24.',
+      'Fish "tidewarden": name has a character the pixel font cannot draw: "Tidewärden".',
+    ]);
+  });
+
+  it('refuses a rarity, tail or pattern that does not exist', () => {
+    const problems = changed((content) => {
+      const species = fish(content, 'rain-mullet');
+      (species as { rarity: string }).rarity = 'ultra';
+      (species.look.tail as { shape: string }).shape = 'whip';
+      species.look.pattern = { kind: 'bars', color: 0x1000000, amount: 2.5 };
+    });
+    expect(problems).toEqual([
+      'Fish "rain-mullet": rarity is "ultra" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
+      'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point.',
+      'Fish "rain-mullet": look.pattern.color is 16777216 but must be a colour from 0x000000 to 0xffffff.',
+      'Fish "rain-mullet": look.pattern.amount (bars) is 2.5 but must be a whole number from 1 to 8.',
+    ]);
+  });
+
+  it('refuses a fin that ends before it starts', () => {
+    const problems = changed((content) => {
+      fish(content, 'pebble-perch').look.dorsal = {
+        shape: 'sail',
+        from: 0.8,
+        to: 0.3,
+        height: 0.1,
+      };
+    });
+    expect(problems).toEqual([
+      'Fish "pebble-perch": look.dorsal.from (0.8) must be below look.dorsal.to (0.3).',
+    ]);
+  });
+
+  it('refuses a fish with no secret half, and a secret with no fish', () => {
+    const problems = changed((content) => {
+      content.secrets['ghost-fish'] = secret(content, 'wickfish');
+      delete content.secrets.wickfish;
+    });
+    expect(problems).toEqual([
+      'Secret "ghost-fish": there is no fish with this id.',
+      'Fish "wickfish": it has no secret half. Add it to the secret file for its area.',
+    ]);
+  });
+
+  it('refuses a water the area does not have', () => {
+    const problems = changed((content) => {
+      secret(content, 'kelp-wrasse').habitats = ['lagoon'];
+    });
+    expect(problems).toEqual([
+      'Fish "kelp-wrasse": habitats entry is "lagoon" but must be one of: shallows, harbour, rocks.',
+    ]);
+  });
+
+  it('refuses a water where nothing is certain to bite', () => {
+    const problems = changed((content) => {
+      secret(content, 'pebble-perch').habitats = ['shallows'];
+    });
+    expect(problems).toEqual([
+      'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences, so a cast there always has something to catch.',
+    ]);
+  });
+
+  it('refuses preferences that are empty, repeated or list everything', () => {
+    const problems = changed((content) => {
+      secret(content, 'lantern-bream').prefers = { time: [] };
+      secret(content, 'reed-lancer').prefers = { time: ['day', 'day'] };
+      secret(content, 'kelp-wrasse').prefers = { season: ['spring', 'summer', 'autumn', 'winter'] };
+    });
+    expect(problems).toEqual([
+      'Fish "lantern-bream": prefers.time is empty. Leave it out for no preference.',
+      'Fish "reed-lancer": prefers.time lists "day" twice.',
+      'Fish "kelp-wrasse": prefers.season lists every choice, which is no preference. Leave it out.',
+    ]);
+  });
+
+  it('refuses a fight with no behaviour, too many, or one that does not exist', () => {
+    const problems = changed((content) => {
+      secret(content, 'pier-darter').fight.behaviours = [];
+      secret(content, 'dock-sprat').fight.behaviours = ['drifter', 'darter', 'diver', 'sulker'];
+      (secret(content, 'tide-gudgeon').fight as { behaviours: string[] }).behaviours = ['spinner'];
+      secret(content, 'pebble-perch').fight.tempo = 1.5;
+    });
+    expect(problems).toEqual([
+      'Fish "pier-darter": fight.behaviours has 0 entries but must have 1 to 3.',
+      'Fish "dock-sprat": fight.behaviours has 4 entries but must have 1 to 3.',
+      'Fish "tide-gudgeon": fight.behaviours entry is "spinner" but must be one of: drifter, darter, diver, sulker, feinter, circler, leaper, thrasher.',
+      'Fish "pebble-perch": fight.tempo is 1.5 but must be from 0 to 1.',
+    ]);
+  });
+
+  it('refuses rarity chances that do not add up to 1 or pass their ceiling', () => {
+    const problems = changed((content) => {
+      content.odds.tiers.rare = { chance: 0.19, most: 0.1 };
+    });
+    expect(problems).toEqual([
+      'Catch odds: rare.most (0.1) is below its plain chance (0.19).',
+      'Catch odds: the plain chances add up to 1.1 but must add up to 1.',
+    ]);
+  });
+
+  it('refuses a rod ladder that is out of order, too steep or gets worse', () => {
+    const problems = changed((content) => {
+      rod(content, 'quayside-rod').price = 100;
+      rod(content, 'lamplighter-rod').stats.calm = 0;
+    });
+    expect(problems).toEqual([
+      'Rod "lamplighter-rod": its price (2500) is 25.0 times that of "quayside-rod" (100). Main-path rods must be listed in order, each 2 to 5 times the last.',
+      'Rod "lamplighter-rod": stats.calm (0) is below that of "quayside-rod" (5). A main-path rod is never worse than the one before it.',
+    ]);
+  });
+
+  it('refuses a starter rod that costs coins and a shop rod that is free', () => {
+    const problems = changed((content) => {
+      const starter = rod(content, 'driftwood-rod');
+      starter.price = 50;
+      starter.soldIn = 'lanternquay';
+    });
+    expect(problems[0]).toBe(
+      'Rods: the first main-path rod, "driftwood-rod", must be free: it is the one every player starts with.',
+    );
+    const free = changed((content) => {
+      rod(content, 'quayside-rod').price = 0;
+    });
+    expect(free).toContain(
+      'Rod "quayside-rod": it is sold in a shop, so its price must be above 0.',
+    );
+  });
+
+  it('refuses an area list with a gap in its levels, or fish in an area with no water', () => {
+    const problems = changed((content) => {
+      const coral = content.areas[1];
+      if (coral) coral.levels.from = 20;
+      fish(content, 'tidewarden').area = 'godsdeep';
+    });
+    expect(problems).toContain(
+      'Area "coral-steps": levels.from is 20 but the area before it ends at level 15.',
+    );
+    expect(problems).toContain('Area "godsdeep": it has fish, so baseXp must be above 0.');
+    expect(problems).toContain('Area "godsdeep": it has fish, so it needs at least one habitat.');
+  });
+});
+
+describe('the secret half stays on the server', () => {
+  const source = import.meta.dirname;
+
+  /** Every file reachable from `start` through relative imports. */
+  function reachable(start: string, seen = new Set<string>()): Set<string> {
+    if (seen.has(start)) return seen;
+    seen.add(start);
+    const text = readFileSync(start, 'utf8');
+    for (const match of text.matchAll(/from\s+'(\.[^']+)'/g)) {
+      const target = match[1];
+      if (target) reachable(resolve(dirname(start), target), seen);
+    }
+    return seen;
+  }
+
+  function filesUnder(folder: string): string[] {
+    return readdirSync(folder).flatMap((name) => {
+      const path = join(folder, name);
+      return statSync(path).isDirectory() ? filesUnder(path) : [path];
+    });
+  }
+
+  it('is not reachable from the public entry', () => {
+    const files = [...reachable(join(source, 'index.ts'))].map((file) =>
+      file.slice(source.length + 1).replaceAll('\\', '/'),
+    );
+    expect(files).toContain('fish/lanternquay.ts');
+    expect(files.filter((file) => file.startsWith('secret'))).toEqual([]);
+  });
+
+  it('is never imported by the client', () => {
+    const client = resolve(source, '../../../apps/client');
+    const files = [...filesUnder(join(client, 'src')), join(client, 'vite.config.ts')];
+    const guilty = files.filter((file) => readFileSync(file, 'utf8').includes('content/secret'));
+    expect(guilty).toEqual([]);
+  });
+});

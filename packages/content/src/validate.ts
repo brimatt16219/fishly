@@ -1,0 +1,465 @@
+import {
+  AREA_IDS,
+  BEHAVIOURS,
+  type Content,
+  FIN_SHAPES,
+  type FinLook,
+  type FishLook,
+  type FishSecret,
+  type FishSpecies,
+  PATTERN_KINDS,
+  RARITY_IDS,
+  ROD_PATHS,
+  type Rod,
+  SEASONS,
+  TAIL_SHAPES,
+  TIMES_OF_DAY,
+  WEATHERS,
+} from './types.ts';
+
+/**
+ * Checks the game data and returns every problem found, in plain words, each
+ * naming the entry it is about. An empty list means the data is sound.
+ *
+ * The type checker already refuses a missing field or a misspelt rarity.
+ * This catches what it cannot: numbers out of range, names that must match
+ * between lists, and rules that span several entries.
+ */
+export function validate(content: Content): string[] {
+  const problems: string[] = [];
+  checkRarities(content, problems);
+  checkAreas(content, problems);
+  checkFish(content, problems);
+  checkRods(content, problems);
+  checkSecrets(content, problems);
+  checkOdds(content, problems);
+  return problems;
+}
+
+// ---------------------------------------------------------------- limits
+
+/** Longest fish or rod name that fits a menu row on a phone. */
+export const LONGEST_NAME = 24;
+export const LONGEST_HINT = 60;
+export const LONGEST_DESCRIPTION = 90;
+export const LEVEL_CAP = 300;
+/** A main-path rod costs this many times the one before it. */
+export const ROD_PRICE_STEP = { least: 2, most: 5 } as const;
+
+/** Lower-case words joined by hyphens, such as `pier-darter`. */
+const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
+/** The characters the pixel font can draw: letters, digits and keyboard marks. */
+const DRAWABLE = /^[ -~]+$/;
+const MOST_COLOR = 0xffffff;
+
+// ---------------------------------------------------------------- helpers
+
+/** Collects problems for one entry, so each message starts with its name. */
+class Entry {
+  private readonly where: string;
+  private readonly problems: string[];
+
+  constructor(where: string, problems: string[]) {
+    this.where = where;
+    this.problems = problems;
+  }
+
+  fail(message: string): void {
+    this.problems.push(`${this.where}: ${message}`);
+  }
+
+  /** A number from `least` to `most`, both allowed. */
+  range(label: string, value: number, least: number, most: number): boolean {
+    if (Number.isFinite(value) && value >= least && value <= most) return true;
+    this.fail(`${label} is ${show(value)} but must be from ${least} to ${most}.`);
+    return false;
+  }
+
+  whole(label: string, value: number, least: number, most: number): boolean {
+    if (Number.isInteger(value) && value >= least && value <= most) return true;
+    this.fail(`${label} is ${show(value)} but must be a whole number from ${least} to ${most}.`);
+    return false;
+  }
+
+  oneOf(label: string, value: unknown, allowed: readonly string[]): boolean {
+    if (typeof value === 'string' && allowed.includes(value)) return true;
+    this.fail(`${label} is ${show(value)} but must be one of: ${allowed.join(', ')}.`);
+    return false;
+  }
+
+  id(label: string, value: unknown): boolean {
+    if (typeof value === 'string' && ID.test(value)) return true;
+    this.fail(
+      `${label} is ${show(value)} but must be lower-case words joined by hyphens, such as "pier-darter".`,
+    );
+    return false;
+  }
+
+  text(label: string, value: unknown, longest: number): boolean {
+    if (typeof value !== 'string' || value.trim() === '') {
+      this.fail(`${label} is empty.`);
+      return false;
+    }
+    if (value !== value.trim()) {
+      this.fail(`${label} starts or ends with a space.`);
+      return false;
+    }
+    if (!DRAWABLE.test(value)) {
+      this.fail(`${label} has a character the pixel font cannot draw: ${show(value)}.`);
+      return false;
+    }
+    if (value.length > longest) {
+      this.fail(`${label} is ${value.length} characters but the most is ${longest}.`);
+      return false;
+    }
+    return true;
+  }
+
+  color(label: string, value: number): void {
+    if (Number.isInteger(value) && value >= 0 && value <= MOST_COLOR) return;
+    this.fail(`${label} is ${show(value)} but must be a colour from 0x000000 to 0xffffff.`);
+  }
+
+  /** A list with no entry twice, each from `allowed`. */
+  choices(label: string, values: readonly string[], allowed: readonly string[]): boolean {
+    let sound = true;
+    for (const value of values) sound = this.oneOf(`${label} entry`, value, allowed) && sound;
+    const twice = repeated(values);
+    if (twice !== undefined) {
+      this.fail(`${label} lists ${show(twice)} twice.`);
+      sound = false;
+    }
+    return sound;
+  }
+}
+
+function show(value: unknown): string {
+  return typeof value === 'string' ? `"${value}"` : String(value);
+}
+
+/** The first entry that appears more than once, if any. */
+function repeated<T>(values: readonly T[]): T | undefined {
+  const seen = new Set<T>();
+  for (const value of values) {
+    if (seen.has(value)) return value;
+    seen.add(value);
+  }
+  return undefined;
+}
+
+function sameList(a: readonly string[], b: readonly string[]): boolean {
+  return a.length === b.length && a.every((value, index) => value === b[index]);
+}
+
+// ---------------------------------------------------------------- rarities
+
+function checkRarities({ rarities }: Content, problems: string[]): void {
+  const list = new Entry('Rarities', problems);
+  if (
+    !sameList(
+      rarities.map((rarity) => rarity.id),
+      RARITY_IDS,
+    )
+  ) {
+    list.fail(`the list must be exactly these, in this order: ${RARITY_IDS.join(', ')}.`);
+  }
+  let last = 0;
+  for (const rarity of rarities) {
+    const entry = new Entry(`Rarity ${show(rarity.id)}`, problems);
+    entry.text('name', rarity.name, LONGEST_NAME);
+    if (entry.range('xp', rarity.xp, 0.1, 1000) && rarity.xp < last) {
+      entry.fail(`xp is ${rarity.xp}, less than the rarity before it (${last}).`);
+    }
+    last = rarity.xp;
+  }
+}
+
+// ---------------------------------------------------------------- areas
+
+function checkAreas({ areas, fish }: Content, problems: string[]): void {
+  const list = new Entry('Areas', problems);
+  if (
+    !sameList(
+      areas.map((area) => area.id),
+      AREA_IDS,
+    )
+  ) {
+    list.fail(`the list must be exactly these, in this order: ${AREA_IDS.join(', ')}.`);
+  }
+  let reached = 1;
+  for (const area of areas) {
+    const entry = new Entry(`Area ${show(area.id)}`, problems);
+    entry.text('name', area.name, LONGEST_NAME);
+    const { from, to } = area.levels;
+    const levelsSound =
+      entry.whole('levels.from', from, 1, LEVEL_CAP) && entry.whole('levels.to', to, 1, LEVEL_CAP);
+    if (levelsSound) {
+      if (from >= to) entry.fail(`levels.from (${from}) must be below levels.to (${to}).`);
+      if (from !== reached) {
+        entry.fail(`levels.from is ${from} but the area before it ends at level ${reached}.`);
+      }
+      reached = to;
+    }
+    entry.range('baseXp', area.baseXp, 0, 100_000);
+    for (const habitat of area.habitats) {
+      entry.id('a habitat id', habitat.id);
+      entry.text(`habitat ${show(habitat.id)} name`, habitat.name, LONGEST_NAME);
+    }
+    const twice = repeated(area.habitats.map((habitat) => habitat.id));
+    if (twice !== undefined) entry.fail(`habitat ${show(twice)} is listed twice.`);
+
+    if (fish.some((species) => species.area === area.id)) {
+      if (area.baseXp <= 0) entry.fail('it has fish, so baseXp must be above 0.');
+      if (area.habitats.length === 0) entry.fail('it has fish, so it needs at least one habitat.');
+    }
+  }
+}
+
+// ---------------------------------------------------------------- fish
+
+function checkFish({ fish, rods }: Content, problems: string[]): void {
+  const list = new Entry('Fish', problems);
+  const twiceId = repeated([...fish.map((species) => species.id), ...rods.map((rod) => rod.id)]);
+  if (twiceId !== undefined)
+    list.fail(`the id ${show(twiceId)} is used twice across fish and rods.`);
+  const twiceName = repeated(fish.map((species) => species.name));
+  if (twiceName !== undefined) list.fail(`two fish are both named ${show(twiceName)}.`);
+
+  for (const species of fish)
+    checkSpecies(species, new Entry(`Fish ${show(species.id)}`, problems));
+}
+
+function checkSpecies(species: FishSpecies, entry: Entry): void {
+  entry.id('id', species.id);
+  entry.text('name', species.name, LONGEST_NAME);
+  entry.oneOf('area', species.area, AREA_IDS);
+  entry.oneOf('rarity', species.rarity, RARITY_IDS);
+  entry.text('hint', species.hint, LONGEST_HINT);
+
+  const { min, max } = species.weight;
+  const weightSound =
+    entry.range('weight.min', min, 0.001, 5000) && entry.range('weight.max', max, 0.001, 5000);
+  if (weightSound && min >= max) {
+    entry.fail(`weight.min (${min} kg) must be below weight.max (${max} kg).`);
+  }
+  entry.range('pricePerKg', species.pricePerKg, 0.01, 1_000_000);
+  checkLook(species.look, entry);
+}
+
+function checkLook(look: FishLook, entry: Entry): void {
+  entry.range('look.length', look.length, 0.03, 8);
+  entry.range('look.depth', look.depth, 0.05, 1.2);
+  entry.range('look.girth', look.girth, 0.1, 1.2);
+  entry.range('look.peak', look.peak, 0.15, 0.75);
+  entry.range('look.snout', look.snout, 0, 1);
+  entry.range('look.stalk', look.stalk, 0.05, 0.8);
+  entry.range('look.belly', look.belly, 0.25, 0.75);
+  entry.oneOf('look.tail.shape', look.tail.shape, TAIL_SHAPES);
+  entry.range('look.tail.length', look.tail.length, 0.02, 0.6);
+  entry.range('look.tail.spread', look.tail.spread, 0.02, 0.5);
+  if (look.dorsal) checkFin('look.dorsal', look.dorsal, entry);
+  if (look.anal) checkFin('look.anal', look.anal, entry);
+  entry.range('look.pectoral', look.pectoral, 0, 0.4);
+  entry.range('look.pelvic', look.pelvic, 0, 0.3);
+  entry.range('look.eye', look.eye, 0.04, 0.5);
+  for (const [part, color] of Object.entries(look.colors))
+    entry.color(`look.colors.${part}`, color);
+
+  const { pattern } = look;
+  entry.color('look.pattern.color', pattern.color);
+  if (!entry.oneOf('look.pattern.kind', pattern.kind, PATTERN_KINDS)) return;
+  if (pattern.kind === 'bars') entry.whole('look.pattern.amount (bars)', pattern.amount, 1, 8);
+  else if (pattern.kind === 'spots') {
+    entry.range('look.pattern.amount (spots)', pattern.amount, 0.05, 1);
+  } else entry.range('look.pattern.amount', pattern.amount, 0, 1);
+}
+
+function checkFin(label: string, fin: FinLook, entry: Entry): void {
+  entry.oneOf(`${label}.shape`, fin.shape, FIN_SHAPES);
+  const placed =
+    entry.range(`${label}.from`, fin.from, 0, 1) && entry.range(`${label}.to`, fin.to, 0, 1);
+  if (placed && fin.from >= fin.to) {
+    entry.fail(`${label}.from (${fin.from}) must be below ${label}.to (${fin.to}).`);
+  }
+  entry.range(`${label}.height`, fin.height, 0.01, 0.5);
+}
+
+// ---------------------------------------------------------------- rods
+
+function checkRods({ rods }: Content, problems: string[]): void {
+  const list = new Entry('Rods', problems);
+  const twiceName = repeated(rods.map((rod) => rod.name));
+  if (twiceName !== undefined) list.fail(`two rods are both named ${show(twiceName)}.`);
+  for (const rod of rods) checkRod(rod, new Entry(`Rod ${show(rod.id)}`, problems));
+  checkMainPath(rods, problems);
+}
+
+function checkRod(rod: Rod, entry: Entry): void {
+  entry.id('id', rod.id);
+  entry.text('name', rod.name, LONGEST_NAME);
+  entry.text('description', rod.description, LONGEST_DESCRIPTION);
+  entry.oneOf('path', rod.path, ROD_PATHS);
+  if (rod.soldIn !== null) entry.oneOf('soldIn', rod.soldIn, AREA_IDS);
+  if (entry.whole('price', rod.price, 0, 1_000_000_000)) {
+    if (rod.soldIn !== null && rod.price === 0) {
+      entry.fail('it is sold in a shop, so its price must be above 0.');
+    }
+    if (rod.soldIn === null && rod.price > 0) {
+      entry.fail(`it has a price (${rod.price}) but no shop. Set soldIn to an area.`);
+    }
+  }
+  entry.whole('level', rod.level, 1, LEVEL_CAP);
+  entry.range('stats.lure', rod.stats.lure, -50, 90);
+  entry.range('stats.luck', rod.stats.luck, -50, 300);
+  entry.range('stats.control', rod.stats.control, -50, 100);
+  entry.range('stats.calm', rod.stats.calm, -50, 90);
+  entry.range('stats.strength', rod.stats.strength, 0.1, 100_000);
+}
+
+/**
+ * The main path is a ladder: one free rod to start with, then each rod
+ * costs a few times the last and is no worse at anything.
+ */
+function checkMainPath(rods: readonly Rod[], problems: string[]): void {
+  const main = rods.filter((rod) => rod.path === 'main');
+  const list = new Entry('Rods', problems);
+  const [starter, ...paid] = main;
+  if (!starter) {
+    list.fail('there is no main-path rod. Every player needs one to start with.');
+    return;
+  }
+  if (starter.price !== 0) {
+    list.fail(
+      `the first main-path rod, ${show(starter.id)}, must be free: it is the one every player starts with.`,
+    );
+  }
+  let before = starter;
+  for (const rod of paid) {
+    const entry = new Entry(`Rod ${show(rod.id)}`, problems);
+    if (rod.price === 0) {
+      entry.fail('only the first main-path rod may be free.');
+    } else if (before.price > 0) {
+      const step = rod.price / before.price;
+      if (step < ROD_PRICE_STEP.least || step > ROD_PRICE_STEP.most) {
+        entry.fail(
+          `its price (${rod.price}) is ${step.toFixed(1)} times that of ${show(before.id)} (${before.price}). ` +
+            `Main-path rods must be listed in order, each ${ROD_PRICE_STEP.least} to ${ROD_PRICE_STEP.most} times the last.`,
+        );
+      }
+    }
+    for (const stat of ['lure', 'luck', 'control', 'calm', 'strength'] as const) {
+      if (rod.stats[stat] < before.stats[stat]) {
+        entry.fail(
+          `stats.${stat} (${rod.stats[stat]}) is below that of ${show(before.id)} (${before.stats[stat]}). ` +
+            'A main-path rod is never worse than the one before it.',
+        );
+      }
+    }
+    before = rod;
+  }
+}
+
+// ---------------------------------------------------------------- secrets
+
+function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): void {
+  const known = new Set(fish.map((species) => species.id));
+  for (const id of Object.keys(secrets)) {
+    if (!known.has(id)) {
+      problems.push(`Secret ${show(id)}: there is no fish with this id.`);
+    }
+  }
+
+  for (const species of fish) {
+    const entry = new Entry(`Fish ${show(species.id)}`, problems);
+    const secret = secrets[species.id];
+    if (!secret) {
+      entry.fail('it has no secret half. Add it to the secret file for its area.');
+      continue;
+    }
+    const waters = areas.find((area) => area.id === species.area)?.habitats ?? [];
+    checkSecret(
+      secret,
+      waters.map((habitat) => habitat.id),
+      entry,
+    );
+  }
+
+  // A cast must always have something to catch, whatever the hour or weather.
+  for (const area of areas) {
+    const local = fish.filter((species) => species.area === area.id);
+    if (local.length === 0) continue;
+    for (const habitat of area.habitats) {
+      const always = local.some((species) => {
+        const secret = secrets[species.id];
+        return (
+          species.rarity === 'common' &&
+          secret?.habitats.includes(habitat.id) &&
+          Object.keys(secret.prefers).length === 0
+        );
+      });
+      if (!always) {
+        problems.push(
+          `Area ${show(area.id)}: habitat ${show(habitat.id)} needs a Common fish with no preferences, so a cast there always has something to catch.`,
+        );
+      }
+    }
+  }
+}
+
+function checkSecret(secret: FishSecret, waters: readonly string[], entry: Entry): void {
+  if (secret.habitats.length === 0) entry.fail('habitats is empty, so it could never be caught.');
+  else entry.choices('habitats', secret.habitats, waters);
+  entry.range('share', secret.share, 0.01, 10);
+
+  const preferences = [
+    ['prefers.time', secret.prefers.time, TIMES_OF_DAY],
+    ['prefers.weather', secret.prefers.weather, WEATHERS],
+    ['prefers.season', secret.prefers.season, SEASONS],
+  ] as const;
+  for (const [label, chosen, all] of preferences) {
+    if (chosen === undefined) continue;
+    if (chosen.length === 0) {
+      entry.fail(`${label} is empty. Leave it out for no preference.`);
+    } else if (entry.choices(label, chosen, all) && chosen.length === all.length) {
+      entry.fail(`${label} lists every choice, which is no preference. Leave it out.`);
+    }
+  }
+
+  const { behaviours, tempo, stamina } = secret.fight;
+  if (behaviours.length < 1 || behaviours.length > 3) {
+    entry.fail(`fight.behaviours has ${behaviours.length} entries but must have 1 to 3.`);
+  }
+  entry.choices('fight.behaviours', behaviours, BEHAVIOURS);
+  entry.range('fight.tempo', tempo, 0, 1);
+  entry.range('fight.stamina', stamina, 0, 1);
+}
+
+// ---------------------------------------------------------------- odds
+
+function checkOdds({ odds }: Content, problems: string[]): void {
+  const entry = new Entry('Catch odds', problems);
+  let total = 0;
+  let last = Number.POSITIVE_INFINITY;
+  for (const id of RARITY_IDS) {
+    const tier = odds.tiers[id];
+    if (!tier) {
+      entry.fail(`there is no entry for ${show(id)}.`);
+      continue;
+    }
+    if (!entry.range(`${id}.chance`, tier.chance, 0.000001, 1)) continue;
+    total += tier.chance;
+    if (tier.chance >= last) {
+      entry.fail(`${id}.chance (${tier.chance}) must be below the rarity before it (${last}).`);
+    }
+    last = tier.chance;
+    if (entry.range(`${id}.most`, tier.most, 0, 1) && tier.most < tier.chance) {
+      entry.fail(`${id}.most (${tier.most}) is below its plain chance (${tier.chance}).`);
+    }
+  }
+  if (Math.abs(total - 1) > 1e-9) {
+    entry.fail(`the plain chances add up to ${Number(total.toFixed(6))} but must add up to 1.`);
+  }
+  if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
+    entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
+  }
+}

@@ -1,0 +1,44 @@
+# Game data
+
+Everything the game knows about fish, rods, areas and rarities. Adding or changing any of them is an edit here and nothing else.
+
+## Two halves
+
+| Import                   | Holds                                                                         | Who may import it              |
+| ------------------------ | ----------------------------------------------------------------------------- | ------------------------------ |
+| `@fishly/content`        | Names, looks, rarity, weights, prices, rod stats, areas                       | Anyone, including the client   |
+| `@fishly/content/secret` | Where, when and how often each fish bites, how it fights, and the rarity odds | The server and `tools/balance` |
+
+The book reveals a fish's conditions and odds as a player masters it, so those facts must not be in anything a browser downloads. Two tests guard this: one fails if the client imports the secret half, the other if the public half can reach a secret file.
+
+## Files
+
+| File                   | Holds                                                  |
+| ---------------------- | ------------------------------------------------------ |
+| `src/types.ts`         | The shape of every entry, with a note on each field    |
+| `src/areas.ts`         | The eight areas, their level bands, base XP and waters |
+| `src/rarities.ts`      | The six rarities and their XP multipliers              |
+| `src/rods.ts`          | Rods                                                   |
+| `src/fish/<area>.ts`   | The public half of each fish in an area                |
+| `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id    |
+| `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck   |
+| `src/validate.ts`      | The checker: every rule the data must keep             |
+| `src/check.ts`         | Runs the checker for `pnpm build`                      |
+
+## Adding a fish
+
+1. Add its public half to `src/fish/<area>.ts`. Copy a fish of a similar shape and change the numbers.
+2. Add its secret half to `src/secret/<area>.ts` under the same id.
+3. Run `pnpm check`. If a rule is broken the build stops and says which entry and why.
+4. Run `pnpm dev` and press `F` until its card comes up, to see it.
+5. Run `pnpm pacing` and compare the area's XP and coins with its targets. Copy changed numbers into section 7 of the design bible.
+
+A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SECRETS` in `src/secret.ts`, and its base XP and waters in `src/areas.ts`.
+
+## Rules worth knowing
+
+- Fish get stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the sleeping gods. Names are Fishly's own.
+- Every water needs a Common fish with no preferences, so a cast always has something to catch.
+- Names must fit a menu row (24 characters) and use only characters the pixel font draws.
+- Main-path rods are listed in order: the first is free, each later one costs 2 to 5 times the last and is no worse at anything.
+- Numbers are first-pass targets. The formulas that use them are in `packages/shared` (from task 1.2).

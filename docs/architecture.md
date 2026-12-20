@@ -1,6 +1,6 @@
 # Fishly architecture
 
-Version 0.2, 2026-12-17. Nothing is built yet. This is the technical plan behind `docs/design-bible.md`; tasks are in `docs/build-plan.md`.
+Version 0.3, 2026-12-20. The client's visual demo and the first game data are built; the server is not. This is the technical plan behind `docs/design-bible.md`; tasks are in `docs/build-plan.md`.
 
 ## 1. Stack
 
@@ -41,7 +41,8 @@ docs             Design bible, rendering plan, this file, research
 
 Rules:
 
-- Game content is data in `packages/content`, checked against a schema when the project builds. Adding a fish should not need new code.
+- Game content is data in `packages/content`. Its checker, `src/validate.ts`, runs when the project builds and in the tests; a broken rule stops the build and says which entry and why. Adding a fish should not need new code.
+- The data has two halves with two doors. `@fishly/content` is the public half, which the client may import: names, looks, rarity, weights, prices, rod stats. `@fishly/content/secret` says where, when and how often each fish bites and how it fights; only the server and the balance tools import it. A test fails if anything in the client imports the secret door, or if the public half can reach a secret file.
 - Anything that decides an outcome lives in `packages/shared` and runs on the server. The client may run the same code to predict, never to decide.
 - Rendering code never imports server code, and the server never imports Three.js.
 
@@ -52,6 +53,7 @@ The server decides everything of value. The client draws and sends inputs.
 | Thing                                    | Decided by                | Notes                                                         |
 | ---------------------------------------- | ------------------------- | ------------------------------------------------------------- |
 | Which fish bites, its weight and variant | Server                    | The client is not told until the reveal                       |
+| What the book shows about a fish         | Server                    | Sent as the player's mastery of that fish allows              |
 | The reel fight                           | Server                    | See section 4                                                 |
 | Coins, XP, inventory, trades             | Server                    | Every change inside a database transaction                    |
 | Weather, time, shoals, boss meter        | Server                    | Synced to all clients in the room                             |
