@@ -18,6 +18,7 @@ import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import {
   chooseQuality,
+  extraLights,
   FrameWatch,
   lowerQuality,
   parseQuality,
@@ -30,6 +31,7 @@ import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
+import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
 import { formatHour } from './sky/dayCycle';
 import { createLampLevel } from './sky/lamps';
@@ -69,6 +71,8 @@ const WINDS = [
 const BITE_SECONDS = 1;
 /** A fish on the line is drawn at least this long, so small ones can be seen. */
 const SMALLEST_SHOWN = 0.8;
+/** How quickly the character's feet settle onto a step, per second. */
+const FOOTING_RATE = 14;
 /** A Shiny fish's band of light crosses it once in this many seconds. */
 const SHINE_EVERY = 2.2;
 const SHINE_SECONDS = 0.6;
@@ -87,7 +91,10 @@ async function start(): Promise<void> {
   const models = await ModelLibrary.load(wind, lampLevel);
   // `?gallery` shows every model in rows instead of the dock.
   const gallery = params.has('gallery') ? buildGalleryScene(models, lampLevel) : undefined;
-  const { scene, lamps, plants } = gallery ?? buildDockScene(wind, lampLevel, models);
+  const dock = gallery ? undefined : buildDockScene(wind, lampLevel, models);
+  const { scene, lamps, plants } = gallery ?? dock ?? buildDockScene(wind, lampLevel, models);
+  // The character walks up steps and down onto the beach. The gallery is flat.
+  const footing = dock ? new Footing(dock.ground) : undefined;
   const character = new Character(DEFAULT_LOOK);
   const player = character.root;
   player.position.set(2, 0.8, 12);
@@ -257,8 +264,9 @@ async function start(): Promise<void> {
       plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
     });
     splashes.share = settings.detail;
+    const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
-      light.visible = index < settings.extraLights;
+      light.visible = index < lit;
     });
     frameWatch.reset();
     showInfo();
@@ -562,6 +570,12 @@ async function start(): Promise<void> {
       const turn = Math.atan2(Math.sin(wanted - facing), Math.cos(wanted - facing));
       facing += turn * Math.min(1, delta * TURN_RATE);
       player.rotation.y = facing;
+    }
+    // Feet follow the ground, quickly but not in one jump. Over open water
+    // there is no ground, and the character keeps the height it had.
+    const floor = footing?.heightAt(player.position.x, player.position.y, player.position.z);
+    if (floor !== undefined) {
+      player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
 
     // --- Look ---

@@ -1,5 +1,7 @@
 """Things that stand about on docks and in villages."""
 
+import math
+
 from kit import model
 
 
@@ -58,6 +60,88 @@ def lantern_post(m, v):
     m.box(0.34, 0.42, 0.34).at(0, 2.51, 0).paint("lantern").use("lamp")
     m.pyramid(0.48, 0.2, 0.48).at(0, 2.93, 0).paint("iron")
     m.light(0, 2.7, 0)
+
+
+@model("lantern-line", "props")
+def lantern_line(m, v):
+    # Two posts four metres apart with a sagging rope of lanterns between them.
+    reach, high, sag = 2.0, 2.9, 0.5
+    for x in (-reach, reach):
+        m.cylinder(0.14, 0.1, 6).at(x, 0, 0).paint("rockDark")
+        m.cylinder(0.08, high, 6, top=0.06).at(x, 0, 0).paint("post")
+    steps = 6
+    spots = []
+    for i in range(steps + 1):
+        x = -reach + 2 * reach * i / steps
+        spots.append((x, high - 0.08 - sag * (1 - (x / reach) ** 2)))
+    half = 0.035
+    m.loft(
+        [
+            [(x, y - half, -half), (x, y + half, -half), (x, y + half, half), (x, y - half, half)]
+            for x, y in spots
+        ]
+    ).paint("rope")
+    for x, y in spots[1:-1]:
+        m.box(0.24, 0.05, 0.24).at(x, y - 0.09, 0).paint("iron")
+        m.box(0.2, 0.26, 0.2).at(x, y - 0.35, 0).paint("lantern").use("lamp")
+    m.light(0, high - sag - 0.3, 0)
+
+
+@model("crab-trap", "props", variants=2)
+def crab_trap(m, v):
+    def trap(y, turn):
+        with m.group() as whole:
+            m.box(0.8, 0.42, 0.55).at(0, 0.02, 0).paint("net")
+            m.box(0.86, 0.05, 0.61).paint("plankDark")
+            m.box(0.86, 0.05, 0.61).at(0, 0.42, 0).paint("plankDark")
+            for x in (-0.4, 0.4):
+                for z in (-0.27, 0.27):
+                    m.box(0.06, 0.42, 0.06).at(x, 0.02, z).paint("plankDark")
+        whole.at(0, y, 0).turn(turn)
+
+    trap(0, 0)
+    if v == 1:
+        trap(0.47, 24)
+        m.cylinder(0.16, 0.07, 6).at(0.1, 0.94, 0).paint("rope")
+
+
+@model("stone-steps", "props")
+def stone_steps(m, v):
+    # Four steps up, 0.7 m in all. They climb away from the viewer, towards -z.
+    rise, tread, width = 0.175, 0.36, 1.7
+    for i in range(4):
+        m.box(width, rise * (i + 1), tread).at(0, 0, -tread * (i + 0.5)).paint(
+            "rockLight" if i % 2 == 0 else "rock"
+        )
+    for x in (-1, 1):
+        m.box(0.2, rise * 4 + 0.12, tread * 4).at(x * (width / 2 + 0.1), 0, -tread * 2).paint(
+            "rockDark"
+        )
+
+
+@model("flagstone", "props", variants=3)
+def flagstone(m, v):
+    # Flat paving stones, for paths.
+    count = (1, 2, 3)[v]
+    for i in range(count):
+        radius = (0.55, 0.4, 0.32)[v] * m.between(0.85, 1.15)
+        angle = i / count * 360 + m.between(0, 90)
+        away = 0 if count == 1 else radius * 1.15
+        m.cylinder(radius, 0.05, m.pick((5, 6, 7))).scale(
+            m.between(0.9, 1.3), 1, m.between(0.8, 1.1)
+        ).turn(m.between(0, 360)).at(
+            math.cos(math.radians(angle)) * away, 0, math.sin(math.radians(angle)) * away
+        ).paint(m.pick(("rockLight", "rock")))
+
+
+@model("gull", "props")
+def gull(m, v):
+    m.ball(0.13).scale(1.0, 0.85, 1.7).paint("paintWhite")
+    m.ball(0.075).at(0, 0.18, 0.17).paint("paintWhite")
+    m.box(0.045, 0.04, 0.1).at(0, 0.23, 0.26).paint("lantern")
+    for x in (-1, 1):
+        m.box(0.04, 0.1, 0.3).at(x * 0.12, 0.07, -0.06).paint("rockLight")
+    m.box(0.12, 0.03, 0.14).at(0, 0.1, -0.27).paint("rockDark")
 
 
 @model("signpost", "props")

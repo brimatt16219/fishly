@@ -149,10 +149,10 @@ export function buildTufts(
 }
 
 export interface ScatterOptions {
-  /** Everything a plant could be hidden under or blocked by. */
-  scene: THREE.Scene;
   /** Plants only grow on these. */
   surfaces: readonly THREE.Object3D[];
+  /** Says whether something stands on a spot, so that nothing grows there. */
+  taken?: (x: number, z: number) => boolean;
   count: number;
   /** Gives a place to try, as x and z. */
   sample: () => readonly [x: number, z: number];
@@ -163,15 +163,16 @@ export interface ScatterOptions {
 }
 
 /**
- * Finds spots for plants by dropping a line straight down at each place
- * tried. A spot counts only if the first thing hit is one of the surfaces, so
- * nothing grows under a roof, through a tree or on the dock.
+ * Finds spots for plants by dropping a line straight down onto the surfaces
+ * at each place tried. Places that are `taken` are skipped first, so nothing
+ * grows through a floor, a paving stone or the dock.
  */
 export function scatter(options: ScatterOptions): THREE.Vector3[] {
-  const { scene, surfaces, count, sample, minUp } = options;
+  const { count, sample, minUp, taken } = options;
+  const surfaces = [...options.surfaces];
   const minY = options.minY ?? Number.NEGATIVE_INFINITY;
   const maxY = options.maxY ?? Number.POSITIVE_INFINITY;
-  scene.updateMatrixWorld(true);
+  for (const surface of surfaces) surface.updateMatrixWorld(true);
   const raycaster = new THREE.Raycaster();
   const from = new THREE.Vector3();
   const down = new THREE.Vector3(0, -1, 0);
@@ -179,9 +180,10 @@ export function scatter(options: ScatterOptions): THREE.Vector3[] {
   // Give up after a fair number of misses rather than loop for ever.
   for (let tries = 0; spots.length < count && tries < count * 20; tries++) {
     const [x, z] = sample();
+    if (taken?.(x, z)) continue;
     raycaster.set(from.set(x, 60, z), down);
-    const hit = raycaster.intersectObjects(scene.children, true)[0];
-    if (!hit?.face || !surfaces.includes(hit.object)) continue;
+    const hit = raycaster.intersectObjects(surfaces, true)[0];
+    if (!hit?.face) continue;
     if (hit.face.normal.y < minUp || hit.point.y < minY || hit.point.y > maxY) continue;
     spots.push(hit.point.clone());
   }

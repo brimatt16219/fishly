@@ -11,6 +11,8 @@ import colours from './palette.json';
 
 /** The most triangles one model may have. They are seen at 16 pixels a metre. */
 const MOST_TRIANGLES = 600;
+/** A piece of land is one large model, so it is allowed more. */
+const MOST_TRIANGLES_OF_LAND = 2500;
 
 const folder = new URL('../../public/models/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('catalog.json', folder), 'utf8')) as Catalog;
@@ -95,7 +97,9 @@ describe('the model files', () => {
             0,
           );
           expect(triangles).toBe(version.triangles);
-          expect(triangles).toBeLessThanOrEqual(MOST_TRIANGLES);
+          expect(triangles).toBeLessThanOrEqual(
+            model.group === 'terrain' ? MOST_TRIANGLES_OF_LAND : MOST_TRIANGLES,
+          );
         });
 
         it(`${version.node} is painted only in palette colours`, () => {

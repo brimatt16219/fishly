@@ -71,6 +71,36 @@ def hex_to_linear(text):
     return tuple(srgb_to_linear(((value >> shift) & 255) / 255) for shift in (16, 8, 0))
 
 
+def grow(outline, by):
+    """
+    Moves an outline of (x, z) corners outward by `by` metres all the way
+    round. A negative number shrinks it.
+    """
+    count = len(outline)
+    area = sum(
+        x0 * z1 - x1 * z0 for (x0, z0), (x1, z1) in zip(outline, outline[1:] + outline[:1])
+    )
+    sign = 1 if area > 0 else -1
+
+    def outward(ax, az, bx, bz):
+        dx, dz = bx - ax, bz - az
+        length = math.hypot(dx, dz) or 1.0
+        return sign * dz / length, -sign * dx / length
+
+    out = []
+    for i in range(count):
+        before, here, after = outline[i - 1], outline[i], outline[(i + 1) % count]
+        n1 = outward(*before, *here)
+        n2 = outward(*here, *after)
+        mx, mz = n1[0] + n2[0], n1[1] + n2[1]
+        length = math.hypot(mx, mz) or 1.0
+        mx, mz = mx / length, mz / length
+        # A sharp corner moves further, so that the edges on each side move by `by`.
+        reach = by / max(0.5, mx * n1[0] + mz * n1[1])
+        out.append((here[0] + mx * reach, here[1] + mz * reach))
+    return out
+
+
 class Node:
     """Something that can be placed: a shape, or a group of shapes."""
 
@@ -248,6 +278,35 @@ class Sketch:
                         # The face is already there.
                         pass
         return self._add(bm)
+
+    def uneven(self, outline, step=2.5, amount=0.3):
+        """
+        Makes an outline of (x, z) corners look natural: long edges get extra
+        corners, at most `step` metres apart, and every corner is nudged by
+        up to `amount` metres. The same every build.
+        """
+        out = []
+        for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
+            pieces = max(1, math.ceil(math.hypot(bx - ax, bz - az) / step))
+            for i in range(pieces):
+                t = i / pieces
+                out.append(
+                    (
+                        ax + (bx - ax) * t + self.rng.uniform(-amount, amount),
+                        az + (bz - az) * t + self.rng.uniform(-amount, amount),
+                    )
+                )
+        return out
+
+    def land(self, outline, top, foot, spread=0.0):
+        """
+        A slab of ground. `outline` is a list of (x, z) corners going round
+        its top edge, which is at height `top`. Its sides run down to height
+        `foot`, leaning outward by `spread` metres, which makes a bank or a
+        beach.
+        """
+        wide = grow(outline, spread)
+        return self.loft([[(x, foot, z) for x, z in wide], [(x, top, z) for x, z in outline]])
 
     def box(self, width, height, depth):
         w, d = width / 2, depth / 2

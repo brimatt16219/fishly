@@ -56,7 +56,8 @@ export function buildGalleryScene(models: ModelLibrary, lampLevel: LampLevel): G
     let rowDepth = 0;
     let group = '';
     for (const entry of models.catalog.models) {
-      if (entry.sits !== sits) continue;
+      // Pieces of land are far too large for a row; they are seen in the dock scene.
+      if (entry.sits !== sits || entry.group === 'terrain') continue;
       // Each group starts a row of its own.
       const newGroup = entry.group !== group && group !== '';
       group = entry.group;

@@ -8,6 +8,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | --------------------------------------------------- | ----------------------------------------------------------------------------- |
 | `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock |
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
+| `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
 | `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
 | `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
@@ -21,9 +22,28 @@ The colours are in `apps/client/src/models/palette.json`, which the game reads t
 pnpm models
 ```
 
-This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles, stands on the ground and is painted only in palette colours.
+This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles (2,500 for land), stands on the ground and is painted only in palette colours.
 
 To look at the models in Blender itself, open `tools/models/out/models.blend`.
+
+With Blender open and its MCP server connected, Claude can build in that window instead, which takes a few seconds and lets the owner watch. This runs the same code and writes the same files:
+
+```python
+import sys, io, contextlib, importlib
+path = r"D:\Projects\fishly\tools\models"
+if path not in sys.path:
+    sys.path.insert(0, path)
+import pipeline
+importlib.reload(pipeline)
+lines = []
+with contextlib.redirect_stdout(io.StringIO()):
+    summary = pipeline.build_all(log=lines.append)
+result = {"summary": summary, "log": lines}
+```
+
+## Placing models in the game
+
+A scene is a list of which model stands where: `apps/client/src/scene/dockLayout.ts` for the dock. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Things that light the ground go in `LAMPS`, most important first, because only the first few shine. Everything in the list is joined into a few big shapes when the game starts, so it cannot move afterwards.
 
 ## Adding a model
 
@@ -43,6 +63,7 @@ def barrel(m, v):
 - `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
 - `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
 - `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
+- Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.
 - Shapes also have Blender's tools behind them: `.bevel(width)`, `.roughen(amount)` and `.cut_below(height)`. More can be added to `kit.py` as models need them.
 
 ## Setting up on a new computer
@@ -55,6 +76,6 @@ def barrel(m, v):
    tools/models/.venv/Scripts/python -m pip install "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp"
    ```
 
-   Then install the MCP add-on in Blender from the same repository (`addon/blender_mcp_addon`), and in Blender turn on Preferences, System, Network, Allow Online Access. The add-on only opens a connection on this computer, but Blender requires that setting before any add-on may use the network. `.mcp.json` already points at the server.
+   Then install the MCP add-on in Blender from the same repository (`addon/blender_mcp_addon`), and in Blender turn on Preferences, System, Network, Allow Online Access. The add-on only opens a connection on this computer, but Blender requires that setting before any add-on may use the network. Then press Start MCP Bridge Server in the add-on's own preferences; until that is pressed nothing can connect. `.mcp.json` already points at the server.
 
 The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/mcp-server/>. It is only needed for working in Blender's window. `pnpm models` does not use it.

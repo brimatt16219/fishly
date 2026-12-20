@@ -56,6 +56,18 @@ export const QUALITY: Record<QualityLevel, QualitySettings> = {
   },
 };
 
+/**
+ * The most lights besides the sun or moon that the WebGL 2 renderer is given.
+ * On Windows its shaders take far longer to build with every light added:
+ * the dock took 21 seconds to appear with eight lamps and 3 with four.
+ */
+export const MOST_LIGHTS_ON_WEBGL = 4;
+
+/** How many lights shine besides the sun or moon, for a level and a renderer. */
+export function extraLights(settings: QualitySettings, webgl: boolean): number {
+  return webgl ? Math.min(settings.extraLights, MOST_LIGHTS_ON_WEBGL) : settings.extraLights;
+}
+
 /** What the browser says about the device. Nothing here leaves the device. */
 export interface Device {
   /** True if the screen is used by touch. */
