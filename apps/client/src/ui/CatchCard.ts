@@ -7,8 +7,8 @@ const SPARKLES = 3;
 const MAX_SCALE = 3;
 
 /**
- * The card shown when a fish is caught: its portrait, its name and whether it
- * is Shiny. A stand-in for the real reveal, which needs the pixel font and
+ * The card shown when a fish is caught: its portrait, its name, its rarity
+ * and whether it is Shiny. A stand-in for the real reveal, which needs the pixel font and
  * the server's answer.
  */
 export class CatchCard {
@@ -36,11 +36,11 @@ export class CatchCard {
     return !this.element.hidden;
   }
 
-  show(name: string, shiny: boolean): void {
+  show(name: string, rarity: string, shiny: boolean): void {
     this.shiny = shiny;
     this.title.textContent = name;
     // Said in words and with a mark, not by colour alone.
-    this.tag.textContent = shiny ? '✦ Shiny ✦' : '';
+    this.tag.textContent = shiny ? `✦ Shiny ${rarity} ✦` : rarity;
     this.context.clearRect(0, 0, PORTRAIT_WIDTH, PORTRAIT_HEIGHT);
     this.element.hidden = false;
   }

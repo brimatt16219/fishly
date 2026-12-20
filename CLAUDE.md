@@ -4,7 +4,7 @@ An online fishing game for the browser, on desktop and phones. Real 3D drawn as 
 
 ## Current state
 
-Milestone 0, the visual demo, is in progress. The client draws a small island with a dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. Scenery models are built by scripts in Blender; the first 39 exist and a gallery shows them. The island is made only of those models, placed by the list in `apps/client/src/scene/dockLayout.ts`. The character follows the ground but nothing stops it walking through walls or off the dock. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
+Milestone 0, the visual demo, is in progress. The client draws a small island with a dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. Scenery models are built by scripts in Blender; the first 39 exist and a gallery shows them. The island is made only of those models, placed by the list in `apps/client/src/scene/dockLayout.ts`. The character follows the ground but nothing stops it walking through walls or off the dock. Milestone 1 has begun with the game data: `packages/content` holds the areas, rarities, the first 12 fish and 3 rods, and a checker that stops the build on bad data. The demo's fish come from it. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
 
 ## Read before working
 
@@ -29,7 +29,7 @@ Milestone 0, the visual demo, is in progress. The client draws a small island wi
 
 1. **The server decides everything of value.** Catches, coins, XP, inventory and trades are decided and stored by the server. The client never learns the species before the reveal.
 2. **Shared rules are deterministic.** Code in `packages/shared` uses a fixed step and seeded randomness, with no wall-clock time, so client and server agree.
-3. **Content is data.** Fish, rods, areas and prices live in `packages/content`. Adding a fish should not need new code.
+3. **Content is data.** Fish, rods, areas and prices live in `packages/content`. Adding a fish should not need new code. Read `packages/content/README.md` before adding any. Its secret half, `@fishly/content/secret` (where, when and how often a fish bites, and how it fights), is for the server and the balance tools: the client must never import it.
 4. **Money buys cosmetics only.** Never add anything paid that affects stats, luck, XP, coins, storage, travel or waiting.
 5. **Never reset or devalue progress.** No second currency, no new area that weakens old gear.
 6. **Luck stays small.** Temporary luck bonuses are capped at 2 times in total. Sale value multipliers are capped at 25 times.
@@ -48,7 +48,7 @@ Three.js shaders are written in TSL, its node-based shader language, so one sour
 
 A shader value that a light's colour reads must be created with `.setGroup(renderGroup)`. In the default group only some surfaces see it change, with no error.
 
-Planned layout: `apps/client`, `apps/server`, `packages/shared`, `packages/content`, `tools/balance`, `tools/models`.
+Layout: `apps/client`, `packages/content`, `tools/balance` and `tools/models` exist. `apps/server` and `packages/shared` are planned.
 
 Scenery models are built in Blender by the Python scripts in `tools/models`, never by hand and never from asset packs. Read `tools/models/README.md` before adding one. Colours come only from `apps/client/src/models/palette.json`.
 
@@ -64,7 +64,7 @@ pnpm dev:phone  The same, and also reachable from a phone on the same Wi-Fi
 pnpm check      Lint, typecheck, test and build. Run before every commit
 pnpm test       Unit tests only
 pnpm format     Apply lint and format fixes
-pnpm pacing     Print hours, XP and coins per area
+pnpm pacing     Print hours, XP and coins per area, and how the written fish compare
 pnpm models     Build every scenery model in Blender and write the files the game loads
 ```
 
@@ -74,7 +74,7 @@ pnpm models     Build every scenery model in Blender and write the files the gam
 - Thumb controls show on a phone or tablet. Add `?touch` to the address to show them on a computer, where the mouse works them. With them comes a Demo button that stands in for the keyboard.
 - `pnpm dev:phone` prints a Network address to open on a phone. It uses port 5174, so it runs beside `pnpm dev`. The address is `https` with a certificate made on this computer, so that a phone will allow WebGPU; the phone warns once that the connection is not private, and the owner has to choose to continue.
 - `K` measures every quality level in turn (Demo, then Measure, on a phone; `?bench` starts it as the page loads) and shows what a frame costs on each. From a dev server the numbers are also added to `docs/results-runs.txt`. Write them up in `docs/results.md`.
-- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm. `B` steps glow through soft, pixel and off, `L` switches light shafts and `X` switches water reflections. `1`, `2` and `3` choose low, medium and high quality, and `0` goes back to automatic. `M` opens the sample menu; `N` switches its font, `-` steps its text size and the arrow keys pick a row.
+- Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card, stepping through every fish in the game data, and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm. `B` steps glow through soft, pixel and off, `L` switches light shafts and `X` switches water reflections. `1`, `2` and `3` choose low, medium and high quality, and `0` goes back to automatic. `M` opens the sample menu; `N` switches its font, `-` steps its text size and the arrow keys pick a row.
 - Add `?gallery` to the address to see every model stood in rows instead of the dock, with its name and triangle count. Rerun `pnpm models` after changing a model or the palette, then reload.
 - In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind`, `splashes`, `touch`, `menu`, `bench`, `results` and `models`, for driving the scene from tests. `fishly.quality()` gives the quality level in use and `fishly.chooseQuality('low')` sets one (no argument for automatic). `await fishly.measure()` gives the rough cost of drawing one frame in milliseconds, at the level in use; it draws thousands of frames and can take a minute, so use `fishly.measure(24, 10)` for a quick, noisier reading.
 - The built-in browser pane throttles pages while hidden. Show the pane before trusting any frame-rate number, and treat numbers from it as rough.

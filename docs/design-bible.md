@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.3, 2026-12-18. The visual demo is being built; there is no gameplay yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.4, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods; there is no gameplay yet. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -35,24 +35,27 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Fishing and progression
 
-| Topic           | Decision                                                                                    |
-| --------------- | ------------------------------------------------------------------------------------------- |
-| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                     |
-| Failure         | Common fish almost never escape. Rare fish and bosses can                                   |
-| Visible fish    | Shoals and big fish show as shadows in the water                                            |
-| Information     | The book reveals a fish's conditions and odds as the player masters it                      |
-| Grind           | 500 to 1,000 hours for a dedicated player                                                   |
-| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting |
-| Loadout         | Rod, bait, bobber and charms                                                                |
-| Rods            | About 25 at launch                                                                          |
-| Enchants        | One slot per rod; a second slot unlocked late                                               |
-| Appraisal       | None. A catch cannot be rerolled                                                            |
-| Fish bag        | Limited and upgradeable                                                                     |
-| Other methods   | Crab traps and boat nets. No spearfishing at launch                                         |
-| Idle play       | No automatic fishing. Offline income only, through the aquarium                             |
-| Selling         | Fixed prices at any merchant                                                                |
-| Quests          | Area questlines, repeatable fish requests, and a weekly pool of tasks with no streaks       |
-| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost            |
+| Topic           | Decision                                                                                                                                |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                 |
+| Failure         | Common fish almost never escape. Rare fish and bosses can                                                                               |
+| Visible fish    | Shoals and big fish show as shadows in the water                                                                                        |
+| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                  |
+| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                  |
+| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods |
+| Grind           | 500 to 1,000 hours for a dedicated player                                                                                               |
+| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                             |
+| Loadout         | Rod, bait, bobber and charms                                                                                                            |
+| Rods            | About 25 at launch                                                                                                                      |
+| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                  |
+| Enchants        | One slot per rod; a second slot unlocked late                                                                                           |
+| Appraisal       | None. A catch cannot be rerolled                                                                                                        |
+| Fish bag        | Limited and upgradeable                                                                                                                 |
+| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                     |
+| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                         |
+| Selling         | Fixed prices at any merchant                                                                                                            |
+| Quests          | Area questlines, repeatable fish requests, and a weekly pool of tasks with no streaks                                                   |
+| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                        |
 
 ### World
 
@@ -194,6 +197,19 @@ Proposed split for one launch area of 19 species:
 
 Eight areas give 152 species. The three bosses are a seventh tier, Primordial, on top of that.
 
+Proposed chance of each tier on a plain cast, and the most that luck can raise it to:
+
+| Tier      | Plain chance | Most with luck | XP, times the area base |
+| --------- | ------------ | -------------- | ----------------------- |
+| Common    | 60%          |                | 1                       |
+| Uncommon  | 28%          | 50%            | 1.5                     |
+| Rare      | 9%           | 20%            | 3                       |
+| Epic      | 2.4%         | 6%             | 6                       |
+| Legendary | 0.5%         | 1.5%           | 15                      |
+| Mythic    | 0.1%         | 0.4%           | 40                      |
+
+When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 17.
+
 ### How a fish is drawn
 
 Proposed, and built as a first version in the visual demo.
@@ -205,9 +221,39 @@ Proposed, and built as a first version in the visual demo.
 
 ### What defines a species
 
-Area and water type, rarity, weight range, base price per kilogram, behaviours, and preferences for time of day, weather, season and bait.
+A species is one entry of data in `packages/content`, in two halves.
 
-Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible. Hard locks are saved for a few landmark fish. This keeps every session productive.
+- **Public,** which the browser downloads: name, area, rarity, the hint the book shows before it is caught, weight range, price per kilogram and look.
+- **Secret,** which only the server reads: which of its area's waters it lives in, its share of catches among fish of the same tier, its preferences for time of day, weather and season, and how it fights (one to three behaviours, a tempo and a stamina). Bait preferences join these when bait is built.
+
+**Decided:** the secret half stays on the server. The book is meant to reveal a fish's conditions and odds as the player masters it, and that only works if the answers are not in the game's files for anyone to read. The server sends each player what their mastery has earned.
+
+**Decided:** fish get stranger with rarity. In every area the Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the sleeping gods, so a rare catch is recognised at a glance. In Lanternquay that touch is lantern light.
+
+Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks. Every water must have a Common fish with no preferences, so a cast always has something to catch.
+
+Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, a quarter of its usual share. Hard locks are saved for a few landmark fish. This keeps every session productive.
+
+### The first fish
+
+The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholders. The Mythic, the trap creatures and five more come in milestone 2.
+
+| Fish          | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as               |
+| ------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ----------------------- |
+| Pier Darter   | Common    | 0.05 to 0.3  | 30           | Harbour           |                  | Darter                  |
+| Dock Sprat    | Common    | 0.02 to 0.12 | 45           | Harbour           |                  | Drifter                 |
+| Tide Gudgeon  | Common    | 0.04 to 0.25 | 36           | Shallows          |                  | Sulker                  |
+| Pebble Perch  | Common    | 0.15 to 0.9  | 16           | Rocks, shallows   |                  | Diver                   |
+| Lantern Bream | Uncommon  | 0.3 to 1.6   | 17           | Harbour           | Dusk, night      | Drifter, sulker         |
+| Reed Lancer   | Uncommon  | 0.4 to 2.4   | 11           | Shallows          | Dawn, day        | Darter, diver           |
+| Kelp Wrasse   | Uncommon  | 0.25 to 1.4  | 19           | Rocks             | Day              | Drifter, darter         |
+| Rain Mullet   | Uncommon  | 0.5 to 2.8   | 9            | Shallows, harbour | Rain, fog, storm | Diver                   |
+| Moonscale Gar | Rare      | 1.2 to 6     | 16           | Harbour, rocks    | Night            | Sulker, darter          |
+| Brass Gurnard | Rare      | 0.8 to 3.6   | 24           | Rocks, shallows   | Dawn, dusk       | Diver, sulker           |
+| Wickfish      | Epic      | 1.5 to 7     | 40           | Harbour           | Dusk, night      | Darter, sulker, drifter |
+| Tidewarden    | Legendary | 9 to 32      | 28           | Rocks             | Dawn, night      | Diver, sulker, darter   |
+
+Weather is not built until milestone 3, so until then the Rain Mullet is always at a quarter of its share.
 
 ### Weight and variants
 
@@ -249,6 +295,8 @@ From `tools/balance/pacing.mjs`, for active play only:
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
+The script also reads the fish that are written and compares them with these targets. The 12 Lanternquay fish give a plain catch 23.6 XP and 15.8 coins on average, or 29.6 XP if half of catches are clean, against targets of 30 XP and 18 coins. The coin target also has to cover variants, which are not built. A plain catch here means the middle of the weight range, no variant, no preferences and a rod that can hook everything; task 1.2 replaces that with the real formulas.
+
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
 ### What levels unlock
@@ -266,7 +314,7 @@ Levels unlock tools and social features, not places: trading at 20, the first en
 
 ### Rods
 
-Five stats, each with one job and a stated limit:
+Five stats, each with one job and a stated limit. Four are percentages, where 0 is the starter rod; Strength is in kilograms.
 
 | Stat     | Job                            | Limit                            |
 | -------- | ------------------------------ | -------------------------------- |
@@ -280,11 +328,21 @@ Five stats, each with one job and a stated limit:
 
 Rules for the ladder:
 
-- The first shop sells sidegrades that each push one stat and give up another. This teaches the stats better than a tutorial.
-- Main-path rods are priced from 500 to 60,000,000 coins, each 2 to 4 times the last. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
+- The first sidegrades each push one stat and give up another. This teaches the stats better than a tutorial. They arrive in milestone 2.
+- Main-path rods are priced from 500 to 60,000,000 coins, each 2 to 5 times the last, and none is worse at anything than the one before it. The data check enforces both. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
 - Stats flatten in the late game, so late rods are defined by a passive that changes how the reel plays.
 - The kind of gate escalates: coins, then level, then an area's collection, then variant collection, then a boss.
 - Top rods are crafted from parts of named fish. The recipe is visible early so the player can choose it as a target.
+
+**Decided:** milestone 1 has three rods in a plain ladder, each simply better than the last, with no choice to make. Names are placeholders.
+
+| Rod             | Coins | Lure | Luck | Control | Calm | Strength |
+| --------------- | ----- | ---- | ---- | ------- | ---- | -------- |
+| Driftwood Rod   | Free  | 0    | 0    | 0       | 0    | 5 kg     |
+| Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 15 kg    |
+| Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 40 kg    |
+
+At Lanternquay's 2,000 coins an hour the second rod is about 15 minutes away and the third a little over an hour after it. The Tidewarden weighs 9 kg or more, so the starter rod cannot hook it.
 
 ### Collection book
 

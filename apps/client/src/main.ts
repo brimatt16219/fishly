@@ -9,7 +9,7 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Splashes } from './effects/Splashes';
-import { DEMO_FISH } from './fish/demoFish';
+import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
@@ -76,12 +76,8 @@ const FOOTING_RATE = 14;
 /** A Shiny fish's band of light crosses it once in this many seconds. */
 const SHINE_EVERY = 2.2;
 const SHINE_SECONDS = 0.6;
-/** What the demo catches, in order. */
-const DEMO_CATCHES = [
-  { design: 0, shiny: false },
-  { design: 1, shiny: true },
-  { design: 2, shiny: false },
-] as const;
+/** One demo catch in this many is Shiny. Shares no factor with the number of fish, so each gets a turn. */
+const DEMO_SHINY_EVERY = 5;
 
 async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
@@ -439,16 +435,15 @@ async function start(): Promise<void> {
   let shown: FishModel | undefined;
 
   const demoFish = (index: number) => {
-    const entry = DEMO_CATCHES[index % DEMO_CATCHES.length] ?? DEMO_CATCHES[0];
-    const design = DEMO_FISH[entry.design];
+    const design = DEMO_FISH[index % DEMO_FISH.length];
     if (!design) throw new Error('The demo fish list is empty');
-    return { design, shiny: entry.shiny };
+    return { design, shiny: index % DEMO_SHINY_EVERY === 1 };
   };
   const showCard = (design: FishModel['design'], shiny: boolean): void => {
     shown?.dispose();
     shown = new FishModel(design, shiny);
     portraits.setFish(shown);
-    card.show(design.name, shiny);
+    card.show(design.name, rarityName(design.id), shiny);
   };
   const hideCard = (): void => {
     card.hide();

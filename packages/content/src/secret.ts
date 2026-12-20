@@ -1,0 +1,41 @@
+/**
+ * The server's half of the game data, and the whole set together. How and
+ * when each fish is caught, and the odds of each rarity.
+ *
+ * Only the server and the balance tools may import this. The book reveals
+ * these facts to a player as they master each fish, so they must never be in
+ * the files a browser downloads.
+ */
+import { AREAS } from './areas.ts';
+import { FISH } from './index.ts';
+import { RARITIES } from './rarities.ts';
+import { RODS } from './rods.ts';
+import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
+import { CATCH_ODDS } from './secret/odds.ts';
+import type { Content, FishSecret } from './types.ts';
+
+export type {
+  Behaviour,
+  CatchOdds,
+  Content,
+  FishSecret,
+  Season,
+  TimeOfDay,
+  Weather,
+} from './types.ts';
+export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
+export { validate } from './validate.ts';
+export { CATCH_ODDS };
+
+/** The secret half of every species, by fish id. A new area adds its list here. */
+export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = { ...LANTERNQUAY_SECRETS };
+
+/** Everything, as the checker and the server take it. */
+export const CONTENT: Content = {
+  rarities: RARITIES,
+  areas: AREAS,
+  fish: FISH,
+  rods: RODS,
+  secrets: FISH_SECRETS,
+  odds: CATCH_ODDS,
+};

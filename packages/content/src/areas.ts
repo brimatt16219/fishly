@@ -1,0 +1,57 @@
+import type { Area } from './types.ts';
+
+/**
+ * The eight launch areas in the order a player reaches them. Names and order
+ * are decided. An area gets its base XP and its waters when its fish are
+ * written; until then both are empty.
+ */
+export const AREAS: readonly Area[] = [
+  {
+    id: 'lanternquay',
+    name: 'Lanternquay',
+    levels: { from: 1, to: 15 },
+    baseXp: 17,
+    habitats: [
+      { id: 'shallows', name: 'Shallows' },
+      { id: 'harbour', name: 'Harbour' },
+      { id: 'rocks', name: 'Rocks' },
+    ],
+  },
+  { id: 'coral-steps', name: 'Coral Steps', levels: { from: 15, to: 35 }, baseXp: 0, habitats: [] },
+  {
+    id: 'mistmere-fen',
+    name: 'Mistmere Fen',
+    levels: { from: 35, to: 60 },
+    baseXp: 0,
+    habitats: [],
+  },
+  {
+    id: 'emberjaw-caldera',
+    name: 'Emberjaw Caldera',
+    levels: { from: 60, to: 95 },
+    baseXp: 0,
+    habitats: [],
+  },
+  {
+    id: 'frostspire-reach',
+    name: 'Frostspire Reach',
+    levels: { from: 95, to: 135 },
+    baseXp: 0,
+    habitats: [],
+  },
+  {
+    id: 'stormcrown-isles',
+    name: 'Stormcrown Isles',
+    levels: { from: 135, to: 180 },
+    baseXp: 0,
+    habitats: [],
+  },
+  {
+    id: 'sunken-choir',
+    name: 'The Sunken Choir',
+    levels: { from: 180, to: 235 },
+    baseXp: 0,
+    habitats: [],
+  },
+  { id: 'godsdeep', name: 'The Godsdeep', levels: { from: 235, to: 300 }, baseXp: 0, habitats: [] },
+];
