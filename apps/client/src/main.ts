@@ -24,6 +24,7 @@ import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import { Connection, type IslandView } from './online/Connection';
+import { devKey } from './online/devKey';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
 import {
@@ -554,49 +555,57 @@ async function start(): Promise<void> {
   let roomHour = Number.NaN;
   let roomHourAt = 0;
   const pageSeconds = (): number => performance.now() / 1000;
-  const link = new Connection(look, {
-    joined: (_id, name, state) => {
-      island = state;
-      myName = name;
-      roomHour = Number.NaN;
-      // A start hour in the address sets the room's clock, for everyone in it.
-      if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
-      // The room puts every arrival at the same spot; say where this one really is.
-      link.move({ x: player.position.x, z: player.position.z, facing });
-      showInfo();
+  // Development only: progress is saved under a key this browser keeps, until sign-in.
+  const savedAs = import.meta.env.DEV
+    ? devKey(params.get('player'), window.localStorage, () => crypto.randomUUID())
+    : undefined;
+  const link = new Connection(
+    look,
+    {
+      joined: (_id, name, state) => {
+        island = state;
+        myName = name;
+        roomHour = Number.NaN;
+        // A start hour in the address sets the room's clock, for everyone in it.
+        if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
+        // The room puts every arrival at the same spot; say where this one really is.
+        link.move({ x: player.position.x, z: player.position.z, facing });
+        showInfo();
+      },
+      dropped: () => {
+        loop.connectionLost();
+        showInfo();
+      },
+      reconnected: () => {
+        // The room kept this player where they were; say where they are now.
+        link.move({ x: player.position.x, z: player.position.z, facing });
+        showInfo();
+      },
+      left: () => {
+        island = undefined;
+        myName = '';
+        others.clear();
+        showInfo();
+      },
+      arrived: (id, view) => {
+        others.arrive(id, view, pageSeconds());
+        showInfo();
+      },
+      changed: (id, view) => others.change(id, view, pageSeconds()),
+      departed: (id) => {
+        others.depart(id);
+        showInfo();
+      },
+      corrected: (move) => {
+        player.position.x = move.x;
+        player.position.z = move.z;
+        facing = move.facing;
+        player.rotation.y = facing;
+      },
+      shown: (shown) => others.show(shown),
     },
-    dropped: () => {
-      loop.connectionLost();
-      showInfo();
-    },
-    reconnected: () => {
-      // The room kept this player where they were; say where they are now.
-      link.move({ x: player.position.x, z: player.position.z, facing });
-      showInfo();
-    },
-    left: () => {
-      island = undefined;
-      myName = '';
-      others.clear();
-      showInfo();
-    },
-    arrived: (id, view) => {
-      others.arrive(id, view, pageSeconds());
-      showInfo();
-    },
-    changed: (id, view) => others.change(id, view, pageSeconds()),
-    departed: (id) => {
-      others.depart(id);
-      showInfo();
-    },
-    corrected: (move) => {
-      player.position.x = move.x;
-      player.position.z = move.z;
-      facing = move.facing;
-      player.rotation.y = facing;
-    },
-    shown: (shown) => others.show(shown),
-  });
+    savedAs,
+  );
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
     castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);

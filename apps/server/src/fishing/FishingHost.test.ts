@@ -11,7 +11,7 @@ import {
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { demoHabitat } from '../room/demoWater.ts';
-import { FishingHost, LATE_SECONDS, type Sight, type Water } from './FishingHost.ts';
+import { type Change, FishingHost, LATE_SECONDS, type Sight, type Water } from './FishingHost.ts';
 
 const HARBOUR: Water = {
   area: 'lanternquay',
@@ -264,6 +264,47 @@ describe('the bite', () => {
     expect(fight.setup.stepsPerSecond).toBe(60);
     // Nothing in the message names the fish.
     expect(JSON.stringify(fight)).not.toMatch(/fishId|pier|sprat|bream|mullet|gar|wickfish/);
+  });
+});
+
+describe('saved progress', () => {
+  it('starts from where the player stood, with their rod in hand', () => {
+    const rod = CONTENT.rods[1];
+    if (!rod) throw new Error('Need a second rod');
+    const changes: Change[] = [];
+    const sent: ServerMessage[] = [];
+    const host = new FishingHost({
+      content: CONTENT,
+      send: (message) => sent.push(message),
+      later: () => () => {},
+      now: () => 0,
+      seed: () => 7,
+      waterAt: () => HARBOUR,
+      progress: { xp: 200, species: ['dock-sprat', 'pier-darter'], rodId: rod.id },
+      save: (change) => changes.push(change),
+    });
+    host.start();
+    expect(sent[0]).toMatchObject({ type: 'welcome', rodId: rod.id, standing: { species: 2 } });
+    const welcome = sent[0];
+    if (welcome?.type !== 'welcome') throw new Error('Expected a welcome');
+    expect(welcome.standing.level).toBeGreaterThan(1);
+    host.receive({ type: 'equip', rodId: 'driftwood-rod' });
+    expect(changes).toEqual([{ type: 'rod', rodId: 'driftwood-rod' }]);
+  });
+
+  it('starts a player whose rod has left the game with the first rod', () => {
+    const sent: ServerMessage[] = [];
+    const host = new FishingHost({
+      content: CONTENT,
+      send: (message) => sent.push(message),
+      later: () => () => {},
+      now: () => 0,
+      seed: () => 7,
+      waterAt: () => HARBOUR,
+      progress: { xp: 0, species: [], rodId: 'a-rod-no-longer-sold' },
+    });
+    host.start();
+    expect(sent[0]).toMatchObject({ rodId: 'driftwood-rod' });
   });
 });
 

@@ -27,11 +27,11 @@ Not used:
 
 ## 2. Repository layout
 
-Every folder exists. `apps/server` holds the game server, the island room and fishing; sign-in and the database come with tasks 1.7 and 1.8.
+Every folder exists. `apps/server` holds the game server, the island room, fishing and the database; sign-in comes with task 1.8.
 
 ```
 apps/client      Browser game: rendering, input, interface, audio
-apps/server      The game server: the island room and fishing. Later: sign-in, database access, moderation
+apps/server      The game server: the island room, fishing, the database. Later: sign-in, moderation
 packages/shared  Rules used by both sides: reel simulation, formulas, message types
 packages/content Game data: fish, rods, areas, bait, enchants, prices
 tools/balance    Pacing and economy scripts
@@ -164,6 +164,17 @@ Open: whether 2 seconds is right on real poor phone connections. Test in task 1.
 
 ## 6. Data
 
+### Built so far (task 1.7)
+
+- **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress` and `ledger`. The rest of the sketch below comes with the tasks that need it.
+- **Migrations.** A change to the tables needs a migration: `pnpm --filter @fishly/server db:generate` compares the tables with the last migration and writes the SQL to `apps/server/drizzle`, which is committed. The server applies any new ones when it starts. A migration is never edited once merged.
+- **Where it runs.** In development the database is PGlite, PostgreSQL built into the game server, with its files in `apps/server/.data/dev` (ignored by git; delete the folder to start everyone afresh). Tests use a fresh one in memory. The public game will use a managed PostgreSQL server with the same migrations (task 1.16).
+- **Reading and writing** go through `PlayerStore`. A landed fish is one transaction: the fish into `items`, the count and heaviest into `species_progress`, and its XP onto the player. Coins change only through `changeCoins`, which writes the balance and a ledger line together and refuses a change that would go below nothing; the table refuses negative coins too.
+- **The room** loads a player when they join and hands the fishing host their XP, species and rod. Each catch or rod change is saved in the order it happened, one after another per player. A failed write is logged and play goes on. The room waits for pending writes before it closes.
+- **Who a player is, until sign-in.** On a development server only, the page sends a random key it keeps in the browser (`fishly.devKey`; `?player=name` keeps another, for testing two players from one browser). The same player in a second open tab plays without saving, so one player never has two writers. A reloaded page looks like a dropped connection to the room, whose place is held for 20 seconds; the room gives up that held place and lets the new page carry on as the player.
+
+### The whole plan
+
 First sketch of tables:
 
 | Table            | Holds                                                                               |
@@ -271,9 +282,9 @@ Already connected in the Claude desktop app:
 
 To add when their part of the project starts:
 
-| Server                        | When                                                                                         |
-| ----------------------------- | -------------------------------------------------------------------------------------------- |
-| GitHub                        | At setup, when the private repository is created. Needs authorising first                    |
-| A PostgreSQL server           | Once the database exists. The old official package is archived; choose a maintained one then |
-| Sentry or similar             | Once error tracking is set up                                                                |
-| The hosting provider's server | Once a host is chosen                                                                        |
+| Server                        | When                                                                                                                                                   |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GitHub                        | At setup, when the private repository is created. Needs authorising first                                                                              |
+| A PostgreSQL server           | Once a hosted database exists (task 1.16). The old official package is archived; choose a maintained one then. Not needed for the development database |
+| Sentry or similar             | Once error tracking is set up                                                                                                                          |
+| The hosting provider's server | Once a host is chosen                                                                                                                                  |

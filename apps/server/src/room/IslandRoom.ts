@@ -1,5 +1,5 @@
 import { randomInt } from 'node:crypto';
-import { type Client, Room } from '@colyseus/core';
+import { type Client, type Deferred, Room } from '@colyseus/core';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   type CharacterLook,
@@ -10,7 +10,8 @@ import {
   type Shown,
   timeOfDay,
 } from '@fishly/shared';
-import { FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import type { PlayerStore, SavedPlayer } from '../db/PlayerStore.ts';
+import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { demoHabitat } from './demoWater.ts';
 import { IslandState, PlayerState } from './IslandState.ts';
 import { acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
@@ -38,11 +39,39 @@ export const islandSettings = {
   /** Lets browsers change the room's clock, for testing. Never on a public server. */
   devTools: false,
   content: CONTENT as Content,
+  /** Where players are saved. Without one, nothing is. */
+  store: undefined as PlayerStore | undefined,
 };
 
 interface Seat {
   host: FishingHost;
   placed: Placed;
+  /** The saved player, when there is one. */
+  playerId?: string;
+  /** The last write for this player: each waits for the one before, so they land in order. */
+  saving: Promise<void>;
+  /** While dropped: the place held for the browser, which can be given up early. */
+  held?: Deferred<Client>;
+  /** Settled once the player has left the room. */
+  gone: Promise<void>;
+  leave: () => void;
+}
+
+/** A promise that settles when `leave` is called. */
+function settledOnLeave(): { gone: Promise<void>; leave: () => void } {
+  let leave = (): void => {};
+  const gone = new Promise<void>((resolve) => {
+    leave = resolve;
+  });
+  return { gone, leave };
+}
+
+/**
+ * The development stand-in for sign-in: a random key the browser keeps
+ * (`crypto.randomUUID`). Taken only from a server started with development tools.
+ */
+export function readDevKey(value: unknown): string | undefined {
+  return typeof value === 'string' && /^[A-Za-z0-9-]{8,64}$/.test(value) ? value : undefined;
 }
 
 /**
@@ -67,12 +96,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
-  override onJoin(client: Client, options?: { look?: unknown }): void {
+  override async onJoin(
+    client: Client,
+    options?: { look?: unknown; devKey?: unknown },
+  ): Promise<void> {
+    const saved = await this.loadPlayer(options?.devKey);
     const taken = new Set<string>();
     for (const player of this.state.players.values()) taken.add(player.name);
     const look: CharacterLook = readLook(options?.look) ?? DEFAULT_LOOK;
     const player = new PlayerState();
-    player.name = pickName((below) => randomInt(0, below), taken);
+    // A saved player keeps their name, unless someone here already has it.
+    player.name =
+      saved?.name && !taken.has(saved.name)
+        ? saved.name
+        : pickName((below) => randomInt(0, below), taken);
     player.look = JSON.stringify(look);
     player.x = SPAWN.x;
     player.z = SPAWN.z;
@@ -99,12 +136,72 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         season: 'summer',
       }),
       show: (sight) => this.show(id, sight),
+      ...(saved && {
+        progress: saved,
+        save: (change: Change) => this.save(id, change),
+      }),
     });
-    this.seats.set(id, {
+    const seat: Seat = {
       host,
       placed: { ...SPAWN, at: performance.now() },
-    });
+      saving: Promise.resolve(),
+      ...settledOnLeave(),
+      ...(saved && { playerId: saved.id }),
+    };
+    this.seats.set(id, seat);
+    if (saved && saved.name === null)
+      this.write(seat, (store, playerId) => store.setName(playerId, player.name));
     host.start();
+  }
+
+  /** The saved player a browser stands for, made on first use; nothing if nothing is saved. */
+  private async loadPlayer(devKey: unknown): Promise<SavedPlayer | undefined> {
+    const store = islandSettings.store;
+    const key = readDevKey(devKey);
+    if (!store || !islandSettings.devTools || !key) return undefined;
+    const first = islandSettings.content.rods[0];
+    if (!first) throw new Error('The game data has no rods');
+    const saved = await store.devPlayer(key, first.id);
+    const other = [...this.seats.values()].find((seat) => seat.playerId === saved.id);
+    if (!other) return saved;
+    // The same player in a second tab plays without saving, so two seats
+    // never write one player's progress.
+    if (!other.held) return undefined;
+    // A reloaded page looks like a dropped one: give up the place held for
+    // it, and carry on from what it saved.
+    other.held.reject(new Error('Came back from a new page'));
+    await other.gone;
+    await other.saving;
+    return store.load(saved.id);
+  }
+
+  private save(id: string, change: Change): void {
+    const seat = this.seats.get(id);
+    if (!seat) return;
+    if (change.type === 'catch') {
+      this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish));
+    } else {
+      this.write(seat, (store, playerId) => store.setRod(playerId, change.rodId));
+    }
+  }
+
+  /**
+   * Queues a write for a seat's player after the ones before it. A write that
+   * fails is reported and the next still runs; the game carries on with what
+   * the host counted.
+   */
+  private write(seat: Seat, run: (store: PlayerStore, playerId: string) => Promise<void>): void {
+    const store = islandSettings.store;
+    const playerId = seat.playerId;
+    if (!store || !playerId) return;
+    seat.saving = seat.saving
+      .then(() => run(store, playerId))
+      .catch((error: unknown) => console.error(`Saving player ${playerId} failed:`, error));
+  }
+
+  /** Every write still on its way, for a server that is shutting down. */
+  async saved(): Promise<void> {
+    await Promise.all([...this.seats.values()].map((seat) => seat.saving));
   }
 
   /**
@@ -112,17 +209,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
    * as the owner chose; their place is held while the browser tries again.
    */
   override async onDrop(client: Client): Promise<void> {
-    this.seats.get(client.sessionId)?.host.drop();
+    const seat = this.seats.get(client.sessionId);
+    seat?.host.drop();
+    const held = this.allowReconnection(client, RECONNECT_SECONDS);
+    if (seat) seat.held = held;
     try {
-      await this.allowReconnection(client, RECONNECT_SECONDS);
+      await held;
     } catch {
-      // Not back in time: Colyseus calls onLeave next.
+      // Not back in time, or back from a new page: Colyseus calls onLeave next.
     }
   }
 
   /** Back after a drop: the browser is greeted again, with its rod and standing. */
   override onReconnect(client: Client): void {
-    this.seats.get(client.sessionId)?.host.start();
+    const seat = this.seats.get(client.sessionId);
+    if (!seat) return;
+    delete seat.held;
+    seat.host.start();
   }
 
   override onLeave(client: Client): void {
@@ -130,10 +233,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seats.delete(client.sessionId);
     seat?.host.close();
     this.state.players.delete(client.sessionId);
+    seat?.leave();
   }
 
-  override onDispose(): void {
+  override async onDispose(): Promise<void> {
     for (const seat of this.seats.values()) seat.host.close();
+    // Catches already landed are saved before the room goes.
+    await this.saved();
     this.seats.clear();
   }
 
