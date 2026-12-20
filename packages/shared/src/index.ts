@@ -19,6 +19,7 @@ export { type CharacterLook, DEFAULT_LOOK, readLook } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
+  CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
   type LineSight,

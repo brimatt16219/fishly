@@ -1,4 +1,7 @@
+import { randomBytes } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { openDatabase } from './db/database.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
@@ -10,18 +13,54 @@ import { GAME_PORT, startGameServer } from './gameServer.ts';
  *
  * Players are saved in a PGlite database in `apps/server/.data/dev`, which
  * git ignores. Delete that folder to start everyone afresh.
+ *
+ * Google and Discord sign-in switch on when their keys are in
+ * `apps/server/.env` (see `.env.example`). Emailed sign-in codes are printed
+ * here, as nothing sends email in development.
  */
 const DATA = fileURLToPath(new URL('../.data/dev', import.meta.url));
+const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url));
+const SECRET_FILE = fileURLToPath(new URL('../.data/auth-secret', import.meta.url));
+
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 // Its own name: tools that start the client set PORT for the client.
 const port = Number(process.env.FISHLY_GAME_PORT ?? GAME_PORT);
 const database = await openDatabase(DATA);
-const server = await startGameServer({
-  port,
+const store = new PlayerStore(database.db);
+const signIn = makeAuth({
+  db: database.db,
+  baseURL: process.env.FISHLY_PUBLIC_URL ?? 'http://localhost:5173',
+  secret: process.env.FISHLY_AUTH_SECRET ?? developmentSecret(),
+  sendCode: async (email, code) => {
+    console.log(`Sign-in code for ${email}: ${code}`);
+  },
+  google: keys('GOOGLE'),
+  discord: keys('DISCORD'),
   devTools: true,
-  store: new PlayerStore(database.db),
 });
-console.log(`Game server on port ${server.port}, development tools on, saving to ${DATA}`);
+const server = await startGameServer({ port, devTools: true, store, signIn });
+const on = Object.entries(signIn.methods)
+  .filter(([, enabled]) => enabled)
+  .map(([method]) => method);
+console.log(
+  `Game server on port ${server.port}, development tools on, saving to ${DATA}, sign-in by ${on.join(', ')}`,
+);
+
+/** An OAuth app's keys from the environment, if both are there. */
+function keys(provider: 'GOOGLE' | 'DISCORD'): OAuthKeys | undefined {
+  const clientId = process.env[`${provider}_CLIENT_ID`];
+  const clientSecret = process.env[`${provider}_CLIENT_SECRET`];
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+
+/** A secret made once on this computer and kept with the database, so sign-ins survive restarts. */
+function developmentSecret(): string {
+  if (existsSync(SECRET_FILE)) return readFileSync(SECRET_FILE, 'utf8').trim();
+  const secret = randomBytes(32).toString('base64url');
+  writeFileSync(SECRET_FILE, secret);
+  return secret;
+}
 
 // Node stops the server to restart it after a change: finish writing first.
 let stopping = false;

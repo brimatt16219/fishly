@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.10, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. The development server saves each player's catches, XP, rod and name in a database; there are no accounts yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.11, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code (Google and Discord once their keys are added), pass an age check, choose a name, and have their catches, XP and rod saved in a database. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -96,7 +96,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Social actions   | Emotes and sitting, showing off a catch, titles and name badges. No gifting                                                                                           |
 | Seeing others    | Walking, the cast, line and bobber, the bite splash and the fight. A landed fish is held up over its catcher's head for a few seconds, after the catcher's own reveal |
 | Bumping          | Players walk through each other                                                                                                                                       |
-| Names for now    | Until accounts (task 1.8), each player gets a made-up name from two of Fishly's own words, such as "Quiet Heron"                                                      |
+| Display names    | Chosen at sign-up. 3 to 16 letters, numbers or underscores, unique ignoring capitals, through the word filter. One free change, then one every 30 days                |
 | Enforcement      | Warnings first, then escalating mutes, suspensions and bans, with appeals                                                                                             |
 
 ### Business and process
@@ -552,8 +552,17 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 **Decided (task 1.7):**
 
-- **In development, progress is saved before sign-in exists.** Each browser keeps a random key, and the development server saves that player's name, XP, rod, species book and every fish caught under it, so a reload or a restarted server carries on where the player was. The key says nothing about the person. It is a stand-in for accounts and works only on a development server; sign-in (task 1.8) replaces it, and stand-in progress is not carried over. This does not change "No guest play": the public game still needs sign-in first.
+- **In development, progress is saved before sign-in exists.** Each browser keeps a random key, and the development server saves that player's XP, rod, species book and every fish caught under it, so a reload or a restarted server carries on where the player was. The key says nothing about the person. It works only on a development server, and stand-in progress is not carried over to a signed-in player. This does not change "No guest play": the public game still needs sign-in first. Since task 1.8, stand-ins get a new made-up name on each visit.
 - **The development database runs inside the game server**, with no install: PGlite, a build of PostgreSQL that runs in Node, keeping its files in `apps/server/.data`. The public game uses a managed PostgreSQL server with the same tables (task 1.16).
+
+**Decided (task 1.8):**
+
+- **Signing in.** An emailed six-digit code, which lasts 10 minutes and allows 5 tries; no passwords. Google and Discord sign-in are built and switch on when their keys are added. Other providers that use the OAuth standard can be added later as settings, without new screens. A session lasts 30 days. Signing in with Google and then with an emailed code to the same address is the same player.
+- **What is kept.** The email address, which providers were used, and the date the age check passed. Not the birth date, the name or picture from Google or Discord, their access tokens, IP addresses or browser details.
+- **The age check.** After the first sign-in the player gives a date of birth, before anything else. Anyone under 13 is told Fishly is for players aged 13 and over and that nothing they entered was kept; their sign-in is deleted. Nothing stops them trying again. The legal review (open question 1) may change this before the open beta.
+- **Display names.** Chosen at sign-up: 3 to 16 letters, numbers or underscores, unique ignoring capitals, through the same word filter chat will use, and not passing for staff or the game (no "admin", "moderator", "fishly" and the like). The first change is free; after that, one change every 30 days.
+- **One page per player.** Opening the game in a second window or browser moves the player there; the first page stops and says so, with a button to play there again.
+- **Development stand-ins.** On a development server, "Play without signing in" or `?player=` in the address plays as a saved stand-in with a made-up name, for testing. The public server has neither.
 
 ### Friends, guilds and leaderboards
 
@@ -724,7 +733,7 @@ Full detail is in `docs/architecture.md`.
 | Interface   | HTML and CSS over the canvas                                                      |
 | Multiplayer | Colyseus rooms on Node, one room per server of 20                                 |
 | Database    | PostgreSQL                                                                        |
-| Sign-in     | Google, Discord or email                                                          |
+| Sign-in     | Better Auth: emailed code, Google or Discord                                      |
 | Hosting     | One game server in North America and a managed database to start, client on a CDN |
 | Code        | Private GitHub repository with automatic checks                                   |
 

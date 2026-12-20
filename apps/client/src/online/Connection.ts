@@ -1,6 +1,7 @@
 import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import {
   type CharacterLook,
+  CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
   type LineSight,
@@ -59,6 +60,10 @@ export interface RoomEvents {
   dropped(): void;
   /** Back in the same room after a drop, as the same player. */
   reconnected(): void;
+  /** The same player joined from another page, so this one stopped. It does not join again. */
+  replaced(): void;
+  /** The room refused this browser: it is no longer signed in. It does not join again. */
+  refused(): void;
   arrived(id: string, player: PlayerView): void;
   /** Called with the changed player, for any change to where they are or what they do. */
   changed(id: string, player: PlayerView): void;
@@ -86,15 +91,31 @@ export class Connection implements FishingLink {
   private look: CharacterLook;
   private readonly events: RoomEvents;
   private readonly client: Client;
-  /** In development, the key the server saves this player under. */
-  private readonly devKey: string | undefined;
+  /** In development, the key the server saves a stand-in under. */
+  private devKey: string | undefined;
+  private started = false;
 
-  constructor(look: CharacterLook, events: RoomEvents, devKey?: string) {
+  constructor(look: CharacterLook, events: RoomEvents) {
     this.look = look;
     this.events = events;
-    this.devKey = devKey;
     this.client = new Client(`${window.location.origin}${GAME_PATH}`);
+  }
+
+  /**
+   * Joins the room, once there is a player to join as: whoever is signed in
+   * on this browser, or in development a stand-in saved under `devKey`. It
+   * joins again by itself whenever the connection drops.
+   */
+  start(devKey?: string): void {
+    if (this.started) return;
+    this.started = true;
+    this.devKey = devKey;
     void this.join();
+  }
+
+  /** Told to join, after sign-in. */
+  get joining(): boolean {
+    return this.started;
   }
 
   /** Joined and connected. Nothing is sent otherwise: Colyseus would keep it for later. */
@@ -138,7 +159,14 @@ export class Connection implements FishingLink {
         look: this.look,
         ...(this.devKey && { devKey: this.devKey }),
       });
-    } catch {
+    } catch (error) {
+      // Not signed in, or not set up: joining again will not help.
+      const code = (error as { code?: unknown }).code;
+      if (code === 401 || code === 403) {
+        this.closed = true;
+        this.events.refused();
+        return;
+      }
       this.retry();
       return;
     }
@@ -177,10 +205,15 @@ export class Connection implements FishingLink {
       this.dropped = false;
       this.events.reconnected();
     });
-    room.onLeave(() => {
+    room.onLeave((code) => {
       if (this.room !== room) return;
       this.room = undefined;
       this.dropped = false;
+      if (code === CLOSE_REPLACED) {
+        this.closed = true;
+        this.events.replaced();
+        return;
+      }
       this.events.left();
       this.retry();
     });

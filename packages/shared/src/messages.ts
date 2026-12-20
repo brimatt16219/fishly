@@ -77,6 +77,12 @@ export type ServerMessage =
 /** The kind of room every player joins. */
 export const ROOM_NAME = 'island';
 
+/**
+ * The room closes a connection with this when the same player joins from
+ * another page: the old page stops, and does not join again by itself.
+ */
+export const CLOSE_REPLACED = 4100;
+
 /** Room message names. */
 export const ROOM = {
   /** Browser to room: a ClientMessage. Room to browser: a ServerMessage. */

@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   unique,
+  uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
 
@@ -24,17 +25,25 @@ import {
 
 const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
-/** Who someone is to the sign-in provider. One account has one player. */
+/**
+ * Who someone is to the game. One account has one player. A signed-in
+ * person's account is made only once they pass the age check.
+ */
 export const accounts = pgTable(
   'accounts',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    /** How they sign in. Only 'dev', the development stand-in, until task 1.8. */
+    /** 'auth' for a signed-in person, or 'dev' for the development stand-in. */
     provider: text('provider').notNull(),
-    /** The provider's id for them. For 'dev', a random key their browser keeps. */
+    /** For 'auth', their id in `auth_user`. For 'dev', a random key their browser keeps. */
     subject: text('subject').notNull(),
     /** 'active' until moderation (task 1.11) adds others. */
     status: text('status').notNull().default('active'),
+    /**
+     * When they said they were 13 or over. Their birth date is not kept: only
+     * that the check passed. Empty for the development stand-in.
+     */
+    ageCheckedAt: timestamp('age_checked_at', { withTimezone: true }),
     createdAt: created(),
   },
   (table) => [unique('accounts_provider_subject').on(table.provider, table.subject)],
@@ -49,8 +58,13 @@ export const players = pgTable(
       .notNull()
       .unique()
       .references(() => accounts.id, { onDelete: 'cascade' }),
-    /** Set on first joining. A made-up name until display names (task 1.8). */
+    /**
+     * The display name, chosen at sign-up and unique whatever the capitals.
+     * Empty for the development stand-in, who gets a made-up name each time.
+     */
     name: text('name'),
+    /** When the name last changed after sign-up. Empty while the one free change is unused. */
+    nameChangedAt: timestamp('name_changed_at', { withTimezone: true }),
     /** The character's look, as `CharacterLook`. Saved from the character creator (task 1.9). */
     look: jsonb('look'),
     /** All XP ever earned. The level is worked out from it. */
@@ -63,6 +77,7 @@ export const players = pgTable(
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [
+    uniqueIndex('players_name_unique').on(sql`lower(${table.name})`),
     check('players_xp_not_negative', sql`${table.xp} >= 0`),
     check('players_coins_not_negative', sql`${table.coins} >= 0`),
   ],
@@ -129,4 +144,75 @@ export const ledger = pgTable(
     index('ledger_player').on(table.playerId),
     check('ledger_change_not_zero', sql`${table.change} <> 0`),
   ],
+);
+
+/*
+ * Sign-in, kept by Better Auth. Only what signing in needs: an email address
+ * and the sign-in provider's id for the person. Names and pictures from
+ * Google or Discord, sign-in tokens, IP addresses and browser details are not
+ * kept (see `src/auth/auth.ts`).
+ */
+
+const stamps = {
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+};
+
+export const authUser = pgTable('auth_user', {
+  id: text('id').primaryKey(),
+  /** Better Auth needs one; always the same placeholder. The display name is on `players`. */
+  name: text('name').notNull(),
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull(),
+  image: text('image'),
+  ...stamps,
+});
+
+export const authSession = pgTable(
+  'auth_session',
+  {
+    id: text('id').primaryKey(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    token: text('token').notNull().unique(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUser.id, { onDelete: 'cascade' }),
+    ...stamps,
+  },
+  (table) => [index('auth_session_user').on(table.userId)],
+);
+
+export const authAccount = pgTable(
+  'auth_account',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => authUser.id, { onDelete: 'cascade' }),
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at', { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at', { withTimezone: true }),
+    scope: text('scope'),
+    password: text('password'),
+    ...stamps,
+  },
+  (table) => [index('auth_account_user').on(table.userId)],
+);
+
+export const authVerification = pgTable(
+  'auth_verification',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    ...stamps,
+  },
+  (table) => [index('auth_verification_identifier').on(table.identifier)],
 );

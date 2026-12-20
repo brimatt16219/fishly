@@ -87,6 +87,11 @@ export default defineConfig(({ mode }) => {
       // reaches it at /game on its own address, so a phone on https needs
       // nothing more, and the game server itself stays on this computer.
       proxy: {
+        // Sign-in and the player's account keep their whole path: sign-in
+        // providers send people back to it. Listed first, so it wins.
+        [`^${GAME_PATH}/(auth|account)/`]: {
+          target: `http://127.0.0.1:${GAME_PORT}`,
+        },
         [GAME_PATH]: {
           target: `http://127.0.0.1:${GAME_PORT}`,
           ws: true,
