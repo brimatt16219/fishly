@@ -3,14 +3,19 @@
 // It answers one question: do the XP curve, coin income and price ladder
 // add up to the 500 to 1,000 hour goal in docs/design-bible.md?
 
-import { AREAS as CONTENT_AREAS, FISH, RARITIES } from '../../packages/content/src/index.ts';
-import { CATCH_ODDS, FISH_SECRETS } from '../../packages/content/src/secret.ts';
+import { AREAS as CONTENT_AREAS, FISH, LEVELS, RODS } from '../../packages/content/src/index.ts';
+import { CONTENT } from '../../packages/content/src/secret.ts';
+import {
+  DAY_PARTS,
+  hoursIn,
+  rollCatch,
+  xpToNext as sharedXpToNext,
+} from '../../packages/shared/src/index.ts';
 
-export const LEVEL_CAP = 300;
-// Scales the whole XP curve. 135 puts the level cap at roughly 650 active hours.
-const K = 135;
+// The level curve is game data; 135 puts the level cap at roughly 650 active hours.
+export const LEVEL_CAP = LEVELS.cap;
 // XP needed to go from level L to L+1.
-export const xpToNext = (L) => Math.round(K * (L + (L * L) / 100));
+export const xpToNext = (L) => sharedXpToNext(L, LEVELS);
 
 // What an average active hour is meant to look like in each area, with every
 // multiplier already included. Names and level bands come from the game data.
@@ -97,55 +102,62 @@ console.log(
 // ---------------------------------------------------------------------------
 // The fish that are written, against the targets above.
 //
-// A plain catch: the middle of the weight range, no variant, every fish at its
-// ordinary share whatever the hour or weather, and a rod strong enough for all
-// of them. Task 1.2 replaces this with the real catch formulas.
+// This plays many casts through the real catch rules in packages/shared, for
+// each main-path rod, spread over an area's waters and the hours of the day,
+// in clear weather. What it has to assume, because the reel is not built:
 
-// Share of catches assumed to be clean, which pays 1.5 times the XP.
+// Share of catches that are clean, which pays more XP. Every hooked fish is taken as landed.
 const CLEAN_SHARE = 0.5;
-const CLEAN_BONUS = 1.5;
+// Seconds of a catch that are not the wait: the cast, the reel and the reveal.
+const OTHER_SECONDS = 13;
+const CASTS = 20_000;
 
 for (const area of CONTENT_AREAS) {
   const local = FISH.filter((species) => species.area === area.id);
   if (local.length === 0) continue;
   const target = TARGETS[area.id];
-  const waters = [];
-  for (const habitat of area.habitats) {
-    const here = local.filter((species) => FISH_SECRETS[species.id].habitats.includes(habitat.id));
-    // A rarity with no fish in this water gives its chance to the others.
-    const present = RARITIES.filter((rarity) =>
-      here.some((species) => species.rarity === rarity.id),
-    );
-    const total = present.reduce((sum, rarity) => sum + CATCH_ODDS.tiers[rarity.id].chance, 0);
+  const rows = [];
+  for (const rod of RODS.filter((entry) => entry.path === 'main')) {
+    let hours = 0;
     let xp = 0;
     let coins = 0;
-    for (const rarity of present) {
-      const chance = CATCH_ODDS.tiers[rarity.id].chance / total;
-      const tier = here.filter((species) => species.rarity === rarity.id);
-      const shares = tier.reduce((sum, species) => sum + FISH_SECRETS[species.id].share, 0);
-      xp += chance * area.baseXp * rarity.xp;
-      for (const species of tier) {
-        const middle = (species.weight.min + species.weight.max) / 2;
-        coins += chance * (FISH_SECRETS[species.id].share / shares) * middle * species.pricePerKg;
+    let wait = 0;
+    let seed = 0;
+    for (const habitat of area.habitats) {
+      for (const part of DAY_PARTS) {
+        const weight = hoursIn(part.id);
+        const conditions = {
+          area: area.id,
+          habitat: habitat.id,
+          time: part.id,
+          weather: 'clear',
+          season: 'summer',
+          rod: rod.stats,
+        };
+        for (let i = 0; i < CASTS; i++) {
+          const result = rollCatch(CONTENT, conditions, seed++);
+          // Nothing in this water that the rod can hook: no catch at all.
+          if (!result) continue;
+          hours += weight;
+          wait += weight * result.waitMs;
+          xp += weight * (result.xp + CLEAN_SHARE * (result.cleanXp - result.xp));
+          coins += weight * result.value;
+        }
       }
     }
-    waters.push({ water: habitat.name, fish: here.length, xp, coins });
+    const seconds = wait / hours / 1000 + OTHER_SECONDS;
+    rows.push({
+      rod: rod.name,
+      xpPerCast: (xp / hours).toFixed(1),
+      coinsPerCast: (coins / hours).toFixed(1),
+      secondsPerCast: seconds.toFixed(1),
+      castsPerHour: Math.round(3600 / seconds),
+      coinsPerHour: Math.round(((coins / hours) * 3600) / seconds),
+    });
   }
-  const average = (key) => waters.reduce((sum, water) => sum + water[key], 0) / waters.length;
-  const cleanXp = average('xp') * (1 + CLEAN_SHARE * (CLEAN_BONUS - 1));
-  console.log(`\n${area.name}: ${local.length} fish written.`);
-  console.table(
-    waters.map((water) => ({
-      water: water.water,
-      fish: water.fish,
-      xpPerCatch: water.xp.toFixed(1),
-      coinsPerCatch: water.coins.toFixed(1),
-    })),
-  );
+  console.log(`\n${area.name}: ${local.length} fish written, played through the catch rules.`);
+  console.table(rows);
   console.log(
-    `Plain catch, averaged over its waters: ${average('xp').toFixed(1)} XP and ${average('coins').toFixed(1)} coins.`,
-  );
-  console.log(
-    `With half of catches clean: ${cleanXp.toFixed(1)} XP against a target of ${target.xpPerCatch}. Coins target: ${target.coinsPerCatch}, which must also cover variants.`,
+    `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour. Variants are not built and would add to coins.`,
   );
 }

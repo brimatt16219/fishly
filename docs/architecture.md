@@ -44,6 +44,9 @@ Rules:
 - Game content is data in `packages/content`. Its checker, `src/validate.ts`, runs when the project builds and in the tests; a broken rule stops the build and says which entry and why. Adding a fish should not need new code.
 - The data has two halves with two doors. `@fishly/content` is the public half, which the client may import: names, looks, rarity, weights, prices, rod stats. `@fishly/content/secret` says where, when and how often each fish bites and how it fights; only the server and the balance tools import it. A test fails if anything in the client imports the secret door, or if the public half can reach a secret file.
 - Anything that decides an outcome lives in `packages/shared` and runs on the server. The client may run the same code to predict, never to decide.
+- `packages/shared` is handed the game data as an argument and imports only types from the secret half, so the client can use its other rules without carrying the secrets. A test checks that, and that nothing in it uses `Math.random` or the clock.
+- A catch is decided by one whole-number seed. Each decision in it (which fish, its size class, its weight, the wait) draws from its own named stream under that seed, so adding a new kind of roll later does not change what the old ones give. The server makes the seed from real randomness for each cast.
+- Weights are whole grams and waits whole milliseconds, so records and sums are exact.
 - Rendering code never imports server code, and the server never imports Three.js.
 
 ## 3. Who decides what

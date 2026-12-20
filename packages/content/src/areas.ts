@@ -10,7 +10,7 @@ export const AREAS: readonly Area[] = [
     id: 'lanternquay',
     name: 'Lanternquay',
     levels: { from: 1, to: 15 },
-    baseXp: 17,
+    baseXp: 19,
     habitats: [
       { id: 'shallows', name: 'Shallows' },
       { id: 'harbour', name: 'Harbour' },

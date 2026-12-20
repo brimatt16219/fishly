@@ -21,7 +21,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Flits between the dock posts.',
     weight: { min: 0.05, max: 0.3 },
-    pricePerKg: 30,
+    pricePerKg: 45,
     look: {
       length: 0.22,
       depth: 0.24,
@@ -47,7 +47,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'A silver cloud under the boats.',
     weight: { min: 0.02, max: 0.12 },
-    pricePerKg: 45,
+    pricePerKg: 68,
     look: {
       length: 0.12,
       depth: 0.2,
@@ -73,7 +73,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Sits on the sand where the waves stop.',
     weight: { min: 0.04, max: 0.25 },
-    pricePerKg: 36,
+    pricePerKg: 54,
     look: {
       length: 0.14,
       depth: 0.22,
@@ -99,7 +99,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'common',
     hint: 'Striped like the stones it hides among.',
     weight: { min: 0.15, max: 0.9 },
-    pricePerKg: 16,
+    pricePerKg: 24,
     look: {
       length: 0.26,
       depth: 0.36,
@@ -127,7 +127,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Gathers where lamplight falls on the water.',
     weight: { min: 0.3, max: 1.6 },
-    pricePerKg: 17,
+    pricePerKg: 26,
     look: {
       length: 0.34,
       depth: 0.56,
@@ -153,7 +153,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'A green needle lying still in the weed.',
     weight: { min: 0.4, max: 2.4 },
-    pricePerKg: 11,
+    pricePerKg: 17,
     look: {
       length: 0.78,
       depth: 0.14,
@@ -179,7 +179,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Red fins among the green, on bright days.',
     weight: { min: 0.25, max: 1.4 },
-    pricePerKg: 19,
+    pricePerKg: 29,
     look: {
       length: 0.32,
       depth: 0.3,
@@ -205,7 +205,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'uncommon',
     hint: 'Comes inshore when the sky turns grey.',
     weight: { min: 0.5, max: 2.8 },
-    pricePerKg: 9,
+    pricePerKg: 14,
     look: {
       length: 0.45,
       depth: 0.22,
@@ -233,7 +233,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Pale as the moon and seen about as often.',
     weight: { min: 1.2, max: 6 },
-    pricePerKg: 16,
+    pricePerKg: 24,
     look: {
       length: 0.95,
       depth: 0.13,
@@ -259,7 +259,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'rare',
     hint: 'Walks the seabed on its fins, bright as a lamp fitting.',
     weight: { min: 0.8, max: 3.6 },
-    pricePerKg: 24,
+    pricePerKg: 36,
     look: {
       length: 0.42,
       depth: 0.3,
@@ -287,7 +287,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'epic',
     hint: 'A small flame moving under the dock at night.',
     weight: { min: 1.5, max: 7 },
-    pricePerKg: 40,
+    pricePerKg: 60,
     look: {
       length: 0.5,
       depth: 0.42,
@@ -315,7 +315,7 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
     rarity: 'legendary',
     hint: 'The lighthouse keeper swears it watches the ships in.',
     weight: { min: 9, max: 32 },
-    pricePerKg: 28,
+    pricePerKg: 42,
     look: {
       length: 1.6,
       depth: 0.34,

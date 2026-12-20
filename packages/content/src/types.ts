@@ -153,7 +153,7 @@ export interface FishSpecies {
   rarity: RarityId;
   /** What the book says under the silhouette before the fish is caught. */
   hint: string;
-  /** Lightest and heaviest, in kilograms. */
+  /** Lightest and heaviest ordinary fish, in kilograms. A Tiny or Giant one falls outside. */
   weight: { min: number; max: number };
   /** Coins a merchant pays for one kilogram, before variants. */
   pricePerKg: number;
@@ -173,7 +173,10 @@ export interface RodStats {
   control: number;
   /** Percent less movement from the fish. */
   calm: number;
-  /** The heaviest fish it can hook, in kilograms. */
+  /**
+   * In kilograms. The rod never hooks a species whose lightest fish is
+   * heavier than this. One it can hook may still come up heavier.
+   */
   strength: number;
 }
 
@@ -228,6 +231,39 @@ export interface CatchOdds {
   offPreference: number;
 }
 
+/**
+ * The numbers the catch formulas in `packages/shared` run on. First-pass
+ * targets, all of them.
+ */
+export interface CatchRules {
+  /** Seconds before a bite with a starter rod, and the least any rod can reach. */
+  wait: { least: number; most: number; floor: number };
+  weight: {
+    /** Above 1, most fish are nearer the light end of their range. */
+    skew: number;
+    /** Chance of a Tiny fish, lighter than the species' range. */
+    tinyChance: number;
+    /** A Tiny fish weighs from this share of the lightest, up to the lightest. */
+    tinyLeast: number;
+    /** Chance of a Giant fish, heavier than the species' range. */
+    giantChance: number;
+    /** A Giant fish weighs from the heaviest up to this many times it. */
+    giantMost: number;
+  };
+  /** The most that weather, offerings and events together may multiply luck by. */
+  mostTemporaryLuck: number;
+  /** XP multiplier for a catch whose progress never dropped. */
+  cleanXp: number;
+  /** The most that variants together may multiply a sale by. */
+  mostSaleMultiplier: number;
+}
+
+/** XP from level L to L+1 is `scale * (L + L * L / 100)`, rounded. */
+export interface Levels {
+  cap: number;
+  scale: number;
+}
+
 /** All the data, as the checker takes it. */
 export interface Content {
   rarities: readonly Rarity[];
@@ -236,4 +272,6 @@ export interface Content {
   rods: readonly Rod[];
   secrets: Readonly<Record<string, FishSecret>>;
   odds: CatchOdds;
+  rules: CatchRules;
+  levels: Levels;
 }

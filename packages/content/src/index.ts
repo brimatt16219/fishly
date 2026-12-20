@@ -9,6 +9,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
+export { LEVELS } from './levels.ts';
 export { RARITIES } from './rarities.ts';
 export { RODS } from './rods.ts';
 export type {
@@ -19,13 +20,17 @@ export type {
   FishLook,
   FishSpecies,
   Habitat,
+  Levels,
   Rarity,
   RarityId,
   Rod,
   RodPath,
   RodStats,
+  Season,
+  TimeOfDay,
+  Weather,
 } from './types.ts';
-export { AREA_IDS, RARITY_IDS } from './types.ts';
+export { AREA_IDS, RARITY_IDS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 
 /** Every species, area by area. A new area adds its list here. */
 export const FISH: readonly FishSpecies[] = [...LANTERNQUAY_FISH];

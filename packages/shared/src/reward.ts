@@ -1,0 +1,61 @@
+import type { Levels } from '@fishly/content';
+import type { CatchRules } from '@fishly/content/secret';
+
+/**
+ * Coins a merchant pays: price per kilogram times weight, times any variant
+ * multipliers, which together never pass the limit in the rules (25 times).
+ * Every fish is worth at least 1 coin.
+ */
+export function saleValue(
+  pricePerKg: number,
+  grams: number,
+  rules: CatchRules,
+  multipliers: readonly number[] = [],
+): number {
+  const combined = multipliers.reduce((product, multiplier) => product * multiplier, 1);
+  const capped = Math.min(combined, rules.mostSaleMultiplier);
+  return Math.max(1, Math.round((pricePerKg * grams * capped) / 1000));
+}
+
+/** XP for a catch. A clean catch, where progress never dropped, pays more. */
+export function catchXp(
+  areaBaseXp: number,
+  rarityXp: number,
+  clean: boolean,
+  rules: CatchRules,
+): number {
+  return Math.round(areaBaseXp * rarityXp * (clean ? rules.cleanXp : 1));
+}
+
+/** XP needed to go from a level to the next. */
+export function xpToNext(level: number, levels: Levels): number {
+  return Math.round(levels.scale * (level + (level * level) / 100));
+}
+
+/** Total XP needed to reach a level from level 1. */
+export function xpToReach(level: number, levels: Levels): number {
+  let total = 0;
+  for (let at = 1; at < Math.min(level, levels.cap); at++) total += xpToNext(at, levels);
+  return total;
+}
+
+export interface LevelProgress {
+  level: number;
+  /** XP earned since reaching this level. */
+  into: number;
+  /** XP this level needs in all. 0 at the level cap. */
+  needed: number;
+}
+
+/** Where a player stands for a total amount of XP. */
+export function levelAt(totalXp: number, levels: Levels): LevelProgress {
+  let level = 1;
+  let left = Math.max(0, Math.floor(totalXp));
+  while (level < levels.cap) {
+    const needed = xpToNext(level, levels);
+    if (left < needed) return { level, into: left, needed };
+    left -= needed;
+    level++;
+  }
+  return { level: levels.cap, into: 0, needed: 0 };
+}

@@ -33,6 +33,7 @@ export function validate(content: Content): string[] {
   checkRods(content, problems);
   checkSecrets(content, problems);
   checkOdds(content, problems);
+  checkRules(content, problems);
   return problems;
 }
 
@@ -42,7 +43,6 @@ export function validate(content: Content): string[] {
 export const LONGEST_NAME = 24;
 export const LONGEST_HINT = 60;
 export const LONGEST_DESCRIPTION = 90;
-export const LEVEL_CAP = 300;
 /** A main-path rod costs this many times the one before it. */
 export const ROD_PRICE_STEP = { least: 2, most: 5 } as const;
 
@@ -176,7 +176,7 @@ function checkRarities({ rarities }: Content, problems: string[]): void {
 
 // ---------------------------------------------------------------- areas
 
-function checkAreas({ areas, fish }: Content, problems: string[]): void {
+function checkAreas({ areas, fish, levels }: Content, problems: string[]): void {
   const list = new Entry('Areas', problems);
   if (
     !sameList(
@@ -192,7 +192,8 @@ function checkAreas({ areas, fish }: Content, problems: string[]): void {
     entry.text('name', area.name, LONGEST_NAME);
     const { from, to } = area.levels;
     const levelsSound =
-      entry.whole('levels.from', from, 1, LEVEL_CAP) && entry.whole('levels.to', to, 1, LEVEL_CAP);
+      entry.whole('levels.from', from, 1, levels.cap) &&
+      entry.whole('levels.to', to, 1, levels.cap);
     if (levelsSound) {
       if (from >= to) entry.fail(`levels.from (${from}) must be below levels.to (${to}).`);
       if (from !== reached) {
@@ -286,15 +287,15 @@ function checkFin(label: string, fin: FinLook, entry: Entry): void {
 
 // ---------------------------------------------------------------- rods
 
-function checkRods({ rods }: Content, problems: string[]): void {
+function checkRods({ rods, levels }: Content, problems: string[]): void {
   const list = new Entry('Rods', problems);
   const twiceName = repeated(rods.map((rod) => rod.name));
   if (twiceName !== undefined) list.fail(`two rods are both named ${show(twiceName)}.`);
-  for (const rod of rods) checkRod(rod, new Entry(`Rod ${show(rod.id)}`, problems));
+  for (const rod of rods) checkRod(rod, levels.cap, new Entry(`Rod ${show(rod.id)}`, problems));
   checkMainPath(rods, problems);
 }
 
-function checkRod(rod: Rod, entry: Entry): void {
+function checkRod(rod: Rod, levelCap: number, entry: Entry): void {
   entry.id('id', rod.id);
   entry.text('name', rod.name, LONGEST_NAME);
   entry.text('description', rod.description, LONGEST_DESCRIPTION);
@@ -308,7 +309,7 @@ function checkRod(rod: Rod, entry: Entry): void {
       entry.fail(`it has a price (${rod.price}) but no shop. Set soldIn to an area.`);
     }
   }
-  entry.whole('level', rod.level, 1, LEVEL_CAP);
+  entry.whole('level', rod.level, 1, levelCap);
   entry.range('stats.lure', rod.stats.lure, -50, 90);
   entry.range('stats.luck', rod.stats.luck, -50, 300);
   entry.range('stats.control', rod.stats.control, -50, 100);
@@ -361,7 +362,7 @@ function checkMainPath(rods: readonly Rod[], problems: string[]): void {
 
 // ---------------------------------------------------------------- secrets
 
-function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): void {
+function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[]): void {
   const known = new Set(fish.map((species) => species.id));
   for (const id of Object.keys(secrets)) {
     if (!known.has(id)) {
@@ -384,7 +385,9 @@ function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): vo
     );
   }
 
-  // A cast must always have something to catch, whatever the hour or weather.
+  // A cast must always have something to catch, whatever the hour, the weather
+  // or the rod. A rod never hooks a species whose lightest fish is above its strength.
+  const weakest = Math.min(...rods.map((rod) => rod.stats.strength));
   for (const area of areas) {
     const local = fish.filter((species) => species.area === area.id);
     if (local.length === 0) continue;
@@ -394,12 +397,13 @@ function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): vo
         return (
           species.rarity === 'common' &&
           secret?.habitats.includes(habitat.id) &&
-          Object.keys(secret.prefers).length === 0
+          Object.keys(secret.prefers).length === 0 &&
+          species.weight.min <= weakest
         );
       });
       if (!always) {
         problems.push(
-          `Area ${show(area.id)}: habitat ${show(habitat.id)} needs a Common fish with no preferences, so a cast there always has something to catch.`,
+          `Area ${show(area.id)}: habitat ${show(habitat.id)} needs a Common fish with no preferences that the weakest rod (${weakest} kg) can hook, so a cast there always has something to catch.`,
         );
       }
     }
@@ -461,5 +465,39 @@ function checkOdds({ odds }: Content, problems: string[]): void {
   }
   if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
     entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
+  }
+}
+
+// ---------------------------------------------------------------- rules
+
+function checkRules({ rules, levels, areas }: Content, problems: string[]): void {
+  const entry = new Entry('Catch rules', problems);
+  const { wait, weight } = rules;
+  entry.range('wait.floor', wait.floor, 0.5, 60);
+  const waitSound =
+    entry.range('wait.least', wait.least, 0.5, 300) &&
+    entry.range('wait.most', wait.most, 0.5, 300);
+  if (waitSound && wait.least > wait.most) {
+    entry.fail(`wait.least (${wait.least} s) must not be above wait.most (${wait.most} s).`);
+  }
+  if (waitSound && wait.floor > wait.least) {
+    entry.fail(`wait.floor (${wait.floor} s) must not be above wait.least (${wait.least} s).`);
+  }
+  entry.range('weight.skew', weight.skew, 0.2, 5);
+  entry.range('weight.tinyChance', weight.tinyChance, 0, 0.2);
+  entry.range('weight.tinyLeast', weight.tinyLeast, 0.1, 1);
+  entry.range('weight.giantChance', weight.giantChance, 0, 0.2);
+  entry.range('weight.giantMost', weight.giantMost, 1, 5);
+  // Project rule 6: temporary luck never passes 2 times, sale multipliers never pass 25.
+  entry.range('mostTemporaryLuck', rules.mostTemporaryLuck, 1, 2);
+  entry.range('mostSaleMultiplier', rules.mostSaleMultiplier, 1, 25);
+  entry.range('cleanXp', rules.cleanXp, 1, 3);
+
+  const level = new Entry('Levels', problems);
+  level.whole('cap', levels.cap, 2, 10_000);
+  level.range('scale', levels.scale, 1, 1_000_000);
+  const last = areas[areas.length - 1];
+  if (last && last.levels.to !== levels.cap) {
+    level.fail(`cap is ${levels.cap} but the last area ends at level ${last.levels.to}.`);
   }
 }
