@@ -86,10 +86,13 @@ export class Connection implements FishingLink {
   private look: CharacterLook;
   private readonly events: RoomEvents;
   private readonly client: Client;
+  /** In development, the key the server saves this player under. */
+  private readonly devKey: string | undefined;
 
-  constructor(look: CharacterLook, events: RoomEvents) {
+  constructor(look: CharacterLook, events: RoomEvents, devKey?: string) {
     this.look = look;
     this.events = events;
+    this.devKey = devKey;
     this.client = new Client(`${window.location.origin}${GAME_PATH}`);
     void this.join();
   }
@@ -131,7 +134,10 @@ export class Connection implements FishingLink {
     if (this.closed) return;
     let room: Room;
     try {
-      room = await this.client.joinOrCreate(ROOM_NAME, { look: this.look });
+      room = await this.client.joinOrCreate(ROOM_NAME, {
+        look: this.look,
+        ...(this.devKey && { devKey: this.devKey }),
+      });
     } catch {
       this.retry();
       return;

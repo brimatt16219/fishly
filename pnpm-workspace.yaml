@@ -27,3 +27,5 @@ minimumReleaseAgeExclude:
 allowBuilds:
   # An optional native speed-up for msgpackr, which Colyseus uses. It works without it.
   msgpackr-extract: false
+  # drizzle-kit's bundler. Its script only checks its binary, which comes prebuilt for Windows.
+  esbuild: false

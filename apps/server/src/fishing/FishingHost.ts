@@ -60,6 +60,17 @@ export type Sight =
   | { type: 'stowed' }
   | { type: 'landed'; fish: CaughtFish };
 
+/** Where a player stood when they joined, from the database. */
+export interface Progress {
+  xp: number;
+  /** Every species caught before. */
+  species: Iterable<string>;
+  rodId: string;
+}
+
+/** Something to save. The host keeps its own count; the room writes these to the database. */
+export type Change = { type: 'catch'; fish: CaughtFish } | { type: 'rod'; rodId: string };
+
 export interface HostOptions {
   content: Content;
   send: (message: ServerMessage) => void;
@@ -73,6 +84,10 @@ export interface HostOptions {
   waterAt: (x: number, z: number) => Water | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
+  /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
+  progress?: Progress;
+  /** Told of each change worth saving. */
+  save?: (change: Change) => void;
 }
 
 type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
@@ -117,6 +132,13 @@ export class FishingHost {
     const first = options.content.rods[0];
     if (!first) throw new Error('The game data has no rods');
     this.rod = first;
+    const progress = options.progress;
+    if (progress) {
+      this.totalXp = progress.xp;
+      for (const fishId of progress.species) this.caught.add(fishId);
+      // A rod since taken out of the game leaves the first one in hand.
+      this.rod = options.content.rods.find((rod) => rod.id === progress.rodId) ?? first;
+    }
   }
 
   /** Greets a browser that has just connected. */
@@ -315,6 +337,7 @@ export class FishingHost {
       clean: result.clean,
       isNew,
     };
+    this.options.save?.({ type: 'catch', fish: caught });
     send({ type: 'result', outcome: 'landed', fish: caught, standing: this.standing() });
     this.options.show?.({ type: 'landed', fish: caught });
   }
@@ -341,6 +364,7 @@ export class FishingHost {
     const rod = this.options.content.rods.find((entry) => entry.id === rodId);
     if (!rod) return;
     this.rod = rod;
+    this.options.save?.({ type: 'rod', rodId: rod.id });
     this.options.send({ type: 'equipped', rodId: rod.id });
   }
 

@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.9, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Nothing is saved yet and there are no accounts. This document records what has been decided, what is proposed, and what is still open.
+Version 0.10, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. The development server saves each player's catches, XP, rod and name in a database; there are no accounts yet. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -549,6 +549,11 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 - **A dropped connection loses whatever is on the line.** The fight does not pause and does not carry on without the player. The player's place, name and look are held for 20 seconds, and a browser that gets back in that time carries on as the same player.
 - **Reel presses may arrive up to 2 seconds late.** Later than that, the fish gets away and the player is told the connection fell behind. This covers ordinary phone connections; it also means a page that freezes for more than 2 seconds mid-fight, or is put in the background, loses the fish.
+
+**Decided (task 1.7):**
+
+- **In development, progress is saved before sign-in exists.** Each browser keeps a random key, and the development server saves that player's name, XP, rod, species book and every fish caught under it, so a reload or a restarted server carries on where the player was. The key says nothing about the person. It is a stand-in for accounts and works only on a development server; sign-in (task 1.8) replaces it, and stand-in progress is not carried over. This does not change "No guest play": the public game still needs sign-in first.
+- **The development database runs inside the game server**, with no install: PGlite, a build of PostgreSQL that runs in Node, keeping its files in `apps/server/.data`. The public game uses a managed PostgreSQL server with the same tables (task 1.16).
 
 ### Friends, guilds and leaderboards
 

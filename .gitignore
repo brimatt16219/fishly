@@ -6,6 +6,8 @@ dist/
 !.env.example
 .claude/settings.local.json
 .DS_Store
+# The development database (PGlite)
+apps/server/.data/
 Thumbs.db
 
 # Model building: the Blender scene and log, the MCP server, Python caches
