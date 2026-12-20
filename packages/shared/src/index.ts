@@ -15,8 +15,20 @@ export {
 } from './catch.ts';
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
+export { type CharacterLook, DEFAULT_LOOK, readLook } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
-export type { CaughtFish, ClientMessage, ServerMessage, Standing } from './messages.ts';
+export {
+  type CaughtFish,
+  type ClientMessage,
+  type ClockChange,
+  type LineSight,
+  type Move,
+  ROOM,
+  ROOM_NAME,
+  type ServerMessage,
+  type Shown,
+  type Standing,
+} from './messages.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,

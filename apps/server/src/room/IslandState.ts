@@ -1,0 +1,42 @@
+import { type SchemaType, schema, t } from '@colyseus/schema';
+import type { LineSight } from '@fishly/shared';
+
+/**
+ * What every player in the room sees alike. Colyseus sends changes to each
+ * browser several times a second. Nothing secret goes in here: no fish is
+ * named, and the bite shows only the tell the fisher is shown too.
+ */
+export const PlayerState = schema(
+  {
+    /** A made-up name until there are accounts. */
+    name: t.string().default(''),
+    /** The look as JSON, checked by `readLook` before it is stored. */
+    look: t.string().default(''),
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    facing: t.float32().default(0),
+    line: t.string<LineSight>().default('stowed'),
+    /** Counts casts, so a new cast shows even when the line was already out. */
+    casts: t.uint16().default(0),
+    bobberX: t.float32().default(0),
+    bobberZ: t.float32().default(0),
+    /** At a bite: the splash size, 1 to 3, and how the bobber moves. */
+    splash: t.uint8().default(0),
+    motion: t.string().default(''),
+  },
+  'PlayerState',
+);
+export type PlayerState = SchemaType<typeof PlayerState>;
+
+export const IslandState = schema(
+  {
+    players: t.map(PlayerState),
+    /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
+    hour: t.float32().default(9),
+    /** Development tools: a stopped clock, and a clock running fast. */
+    paused: t.boolean().default(false),
+    speed: t.float32().default(1),
+  },
+  'IslandState',
+);
+export type IslandState = SchemaType<typeof IslandState>;

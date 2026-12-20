@@ -38,6 +38,7 @@ export function validate(content: Content): string[] {
   checkReel(content, problems);
   checkFight(content, problems);
   checkCast(content, problems);
+  checkWorld(content, problems);
   return problems;
 }
 
@@ -611,4 +612,10 @@ function checkCast({ cast }: Content, problems: string[]): void {
   }
   entry.range('chargeSeconds', cast.chargeSeconds, 0.2, 5);
   entry.range('flightSeconds', cast.flightSeconds, 0.1, 3);
+}
+
+function checkWorld({ world }: Content, problems: string[]): void {
+  const entry = new Entry('World rules', problems);
+  entry.range('dayLengthSeconds', world.dayLengthSeconds, 60, 24 * 60 * 60);
+  entry.range('walkSpeed', world.walkSpeed, 0.5, 20);
 }

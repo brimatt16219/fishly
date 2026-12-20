@@ -1,3 +1,5 @@
+import { WORLD_RULES } from '@fishly/content';
+
 /**
  * What the light looks like at each hour of the game day.
  *
@@ -5,8 +7,8 @@
  * own the clock and every player sees the same sky.
  */
 
-/** One game day in real seconds: 24 minutes, as set in the design bible. */
-export const DAY_LENGTH_SECONDS = 24 * 60;
+/** One game day in real seconds, from the game data. The game room keeps the same clock. */
+export const DAY_LENGTH_SECONDS = WORLD_RULES.dayLengthSeconds;
 export const HOURS_PER_DAY = 24;
 /** The sun lights the world from sunrise to sunset; the moon takes over at night. */
 export const SUNRISE = 6;

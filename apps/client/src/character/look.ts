@@ -1,36 +1,7 @@
+import { type CharacterLook, DEFAULT_LOOK } from '@fishly/shared';
 import { pick } from '../util/random';
 
-/**
- * What a character looks like. Every character has the same joints, so any
- * mix of these parts moves the same way.
- */
-export interface CharacterLook {
-  build: 'slim' | 'sturdy';
-  skin: number;
-  hairStyle: 'none' | 'short' | 'long' | 'bun';
-  hair: number;
-  hat: 'none' | 'straw' | 'cap';
-  hatColor: number;
-  top: number;
-  bottom: number;
-  shoes: number;
-  back: 'none' | 'pack' | 'basket';
-  backColor: number;
-}
-
-export const DEFAULT_LOOK: CharacterLook = {
-  build: 'sturdy',
-  skin: 0xf0c8a0,
-  hairStyle: 'short',
-  hair: 0x5a3a26,
-  hat: 'straw',
-  hatColor: 0xe2c878,
-  top: 0x3f6fb5,
-  bottom: 0x4a4038,
-  shoes: 0x3a2c24,
-  back: 'basket',
-  backColor: 0xb98a4e,
-};
+export { type CharacterLook, DEFAULT_LOOK };
 
 const SKIN = [0xf6d6b8, 0xf0c8a0, 0xd9a878, 0xb07a50, 0x8a5a3a, 0x5e3c28] as const;
 const HAIR = [0x2a2018, 0x5a3a26, 0x8a5a2e, 0xc89a48, 0xb8482e, 0xd8d4cc, 0x4a6aa0] as const;

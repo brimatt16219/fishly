@@ -34,8 +34,10 @@ export type {
   Season,
   TimeOfDay,
   Weather,
+  WorldRules,
 } from './types.ts';
 export { AREA_IDS, RARITY_IDS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
+export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
 export const FISH: readonly FishSpecies[] = [...LANTERNQUAY_FISH];

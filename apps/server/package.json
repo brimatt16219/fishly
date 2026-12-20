@@ -6,14 +6,21 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "dev": "node --watch src/main.ts",
+    "dev:phone": "node --watch src/main.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
+    "@colyseus/core": "0.18.30",
+    "@colyseus/schema": "5.0.53",
+    "@colyseus/ws-transport": "0.18.5",
     "@fishly/content": "workspace:*",
-    "@fishly/shared": "workspace:*"
+    "@fishly/shared": "workspace:*",
+    "express": "5.3.0"
   },
   "devDependencies": {
+    "@colyseus/sdk": "0.18.10",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vitest": "5.1.2"

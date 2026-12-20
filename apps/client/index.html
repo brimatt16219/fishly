@@ -175,6 +175,26 @@
         border: 1px solid rgba(232, 244, 240, 0.4);
         border-radius: 0;
       }
+      /* Other players' names, and the fish they hold up. Plain text until the pixel interface (task 1.14). */
+      #names {
+        position: fixed;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+      }
+      #names .name-tag {
+        position: absolute;
+        left: 0;
+        top: 0;
+        font: 12px/1.2 ui-monospace, Consolas, monospace;
+        color: #fff;
+        text-shadow: 0 0 2px #000, 0 1px 2px #000;
+        text-align: center;
+        white-space: pre;
+      }
+      #names .name-tag[hidden] {
+        display: none;
+      }
       #catch {
         position: fixed;
         left: 50%;
