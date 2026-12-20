@@ -22,7 +22,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/fish/<area>.ts`   | The public half of each fish in an area                |
 | `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id    |
 | `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck   |
-| `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, strain, caps |
+| `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps         |
 | `src/levels.ts`        | The level cap and the scale of the XP curve            |
 | `src/validate.ts`      | The checker: every rule the data must keep             |
 | `src/check.ts`         | Runs the checker for `pnpm build`                      |
@@ -44,4 +44,4 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 - Names must fit a menu row (24 characters) and use only characters the pixel font draws.
 - Main-path rods are listed in order: the first is free, each later one costs 2 to 5 times the last and is no worse at anything.
 - Numbers are first-pass targets. The formulas that use them are in `packages/shared`.
-- A rod's Strength filters nothing out. A heavier fish still bites; the reel makes it next to impossible to land.
+- A rod never hooks a species whose lightest fish is heavier than its Strength. Every water needs a Common fish with no preferences that the weakest rod can hook; the checker insists on it.

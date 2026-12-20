@@ -153,7 +153,40 @@ describe('bad data is refused in plain words', () => {
       secret(content, 'pebble-perch').habitats = ['shallows'];
     });
     expect(problems).toEqual([
-      'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences, so a cast there always has something to catch.',
+      'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences that the weakest rod (5 kg) can hook, so a cast there always has something to catch.',
+    ]);
+  });
+
+  it('refuses a water where the weakest rod can hook nothing certain', () => {
+    // The harbour's two Common fish, both made too heavy for the 5 kg starter rod.
+    const problems = changed((content) => {
+      fish(content, 'pier-darter').weight = { min: 6, max: 8 };
+      fish(content, 'dock-sprat').weight = { min: 6, max: 8 };
+    });
+    expect(problems).toEqual([
+      'Area "lanternquay": habitat "harbour" needs a Common fish with no preferences that the weakest rod (5 kg) can hook, so a cast there always has something to catch.',
+    ]);
+  });
+
+  it('refuses catch numbers that break the limits on luck and sale value', () => {
+    const problems = changed((content) => {
+      content.rules.mostTemporaryLuck = 3;
+      content.rules.mostSaleMultiplier = 40;
+    });
+    expect(problems).toHaveLength(2);
+    expect(problems[0]).toContain('mostTemporaryLuck');
+    expect(problems[1]).toContain('mostSaleMultiplier');
+  });
+
+  it('refuses a wait that is upside down, and a level cap the areas do not reach', () => {
+    const problems = changed((content) => {
+      content.rules.wait = { least: 30, most: 20, floor: 3 };
+      content.levels.cap = 250;
+    });
+    expect(problems).toEqual([
+      'Area "godsdeep": levels.to is 300 but must be a whole number from 1 to 250.',
+      'Catch rules: wait.least (30 s) must not be above wait.most (20 s).',
+      'Levels: cap is 250 but the last area ends at level 300.',
     ]);
   });
 

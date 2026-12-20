@@ -173,7 +173,10 @@ export interface RodStats {
   control: number;
   /** Percent less movement from the fish. */
   calm: number;
-  /** The heaviest fish it can hold, in kilograms. A heavier one bites but is far harder to land. */
+  /**
+   * In kilograms. The rod never hooks a species whose lightest fish is
+   * heavier than this. One it can hook may still come up heavier.
+   */
   strength: number;
 }
 
@@ -247,12 +250,6 @@ export interface CatchRules {
     /** A Giant fish weighs from the heaviest up to this many times it. */
     giantMost: number;
   };
-  /**
-   * A fish heavier than the rod's strength still bites, but reel progress
-   * fills slower: by (strength / weight) to this power, and never slower
-   * than `least`.
-   */
-  strain: { power: number; least: number };
   /** The most that weather, offerings and events together may multiply luck by. */
   mostTemporaryLuck: number;
   /** XP multiplier for a catch whose progress never dropped. */

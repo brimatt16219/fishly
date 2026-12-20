@@ -22,4 +22,4 @@ export {
   xpToReach,
 } from './reward.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
-export { averageGrams, type FishSize, type RolledWeight, rollWeight, strain } from './weight.ts';
+export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

@@ -11,7 +11,7 @@ import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
 import { luckMultiplier, tierChances } from './luck.ts';
 import { stream } from './random.ts';
 import { catchXp, saleValue } from './reward.ts';
-import { type FishSize, rollWeight, strain } from './weight.ts';
+import { canHook, type FishSize, rollWeight } from './weight.ts';
 
 /**
  * Which fish bites, how heavy it is and what it is worth.
@@ -51,9 +51,7 @@ export interface Catch {
   xp: number;
   /** XP if reel progress never drops. */
   cleanXp: number;
-  /** 1 if the rod can hold it. Below 1, reel progress fills that much slower. */
-  strain: number;
-  /** Whether it gets away when progress runs out. Always true for a fish too heavy for the rod. */
+  /** Whether it gets away when reel progress runs out. */
   canEscape: boolean;
   /** Milliseconds from the bobber landing to the bite. */
   waitMs: number;
@@ -69,16 +67,22 @@ export interface Catch {
  * of its part, for each preference it misses. Whatever is given up that
  * way, or by a rarity with no fish here, goes to all the other fish in
  * proportion, so the table always adds up to 1.
+ *
+ * A species whose lightest fish is heavier than the rod's strength is left
+ * out before any of this, as if it did not live here. If that leaves
+ * nothing the table is empty: this rod cannot catch any fish in this water.
  */
 export function catchTable(content: Content, conditions: CatchConditions): CatchChance[] {
-  const local = content.fish.filter(
+  const living = content.fish.filter(
     (species) =>
       species.area === conditions.area &&
       secretOf(content, species).habitats.includes(conditions.habitat),
   );
-  if (local.length === 0) {
+  if (living.length === 0) {
     throw new Error(`No fish live in ${conditions.habitat} of ${conditions.area}`);
   }
+  const local = living.filter((species) => canHook(species, conditions.rod.strength));
+  if (local.length === 0) return [];
 
   const luck = luckMultiplier(conditions.rod.luck, conditions.temporaryLuck ?? 1, content.rules);
   const tiers = tierChances(content.odds, luck);
@@ -103,9 +107,16 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
  * One catch, decided entirely by the seed: the same seed and conditions
  * always give the same fish, weight and wait. The server makes the seed
  * from real randomness for each cast and keeps it to itself.
+ *
+ * Gives nothing when every fish in the water is too heavy for the rod.
  */
-export function rollCatch(content: Content, conditions: CatchConditions, seed: number): Catch {
+export function rollCatch(
+  content: Content,
+  conditions: CatchConditions,
+  seed: number,
+): Catch | undefined {
   const table = catchTable(content, conditions);
+  if (table.length === 0) return undefined;
   const fish = chooseFish(table, stream(seed, 'fish')());
   const { grams, size } = rollWeight(
     fish,
@@ -118,7 +129,6 @@ export function rollCatch(content: Content, conditions: CatchConditions, seed: n
   const area = content.areas.find((entry) => entry.id === fish.area);
   if (!rarity || !area) throw new Error(`Fish ${fish.id} names a rarity or area that is missing`);
 
-  const held = strain(grams, conditions.rod.strength, content.rules);
   return {
     fishId: fish.id,
     rarity: fish.rarity,
@@ -127,8 +137,7 @@ export function rollCatch(content: Content, conditions: CatchConditions, seed: n
     value: saleValue(fish.pricePerKg, grams, content.rules),
     xp: catchXp(area.baseXp, rarity.xp, false, content.rules),
     cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules),
-    strain: held,
-    canEscape: rarity.canEscape || held < 1,
+    canEscape: rarity.canEscape,
     waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules),
   };
 }

@@ -54,13 +54,10 @@ export function averageGrams(species: FishSpecies, rules: CatchRules): number {
 }
 
 /**
- * How well the rod holds a fish: 1 when the fish is within the rod's
- * strength, less when it is heavier. The reel multiplies how fast progress
- * fills by this, so a fish far too heavy still bites and can be fought, but
- * landing it is next to impossible.
+ * Whether a rod can hook a species at all. A rod never hooks a species whose
+ * lightest fish is heavier than its strength. A species it can hook may
+ * still come up heavier than that, and is fought like any other.
  */
-export function strain(grams: number, strengthKg: number, rules: CatchRules): number {
-  const limit = strengthKg * 1000;
-  if (grams <= limit) return 1;
-  return Math.max(rules.strain.least, (limit / grams) ** rules.strain.power);
+export function canHook(species: FishSpecies, strengthKg: number): boolean {
+  return species.weight.min <= strengthKg;
 }

@@ -106,9 +106,7 @@ console.log(
 // each main-path rod, spread over an area's waters and the hours of the day,
 // in clear weather. What it has to assume, because the reel is not built:
 
-// A fish the rod holds at this strain or better is landed; a heavier one is lost.
-const LANDED_STRAIN = 0.5;
-// Share of landed catches that are clean, which pays more XP.
+// Share of catches that are clean, which pays more XP. Every hooked fish is taken as landed.
 const CLEAN_SHARE = 0.5;
 // Seconds of a catch that are not the wait: the cast, the reel and the reveal.
 const OTHER_SECONDS = 13;
@@ -123,7 +121,6 @@ for (const area of CONTENT_AREAS) {
     let hours = 0;
     let xp = 0;
     let coins = 0;
-    let lost = 0;
     let wait = 0;
     let seed = 0;
     for (const habitat of area.habitats) {
@@ -139,12 +136,10 @@ for (const area of CONTENT_AREAS) {
         };
         for (let i = 0; i < CASTS; i++) {
           const result = rollCatch(CONTENT, conditions, seed++);
+          // Nothing in this water that the rod can hook: no catch at all.
+          if (!result) continue;
           hours += weight;
           wait += weight * result.waitMs;
-          if (result.strain < LANDED_STRAIN) {
-            lost += weight;
-            continue;
-          }
           xp += weight * (result.xp + CLEAN_SHARE * (result.cleanXp - result.xp));
           coins += weight * result.value;
         }
@@ -155,7 +150,6 @@ for (const area of CONTENT_AREAS) {
       rod: rod.name,
       xpPerCast: (xp / hours).toFixed(1),
       coinsPerCast: (coins / hours).toFixed(1),
-      tooHeavy: `${((100 * lost) / hours).toFixed(2)}%`,
       secondsPerCast: seconds.toFixed(1),
       castsPerHour: Math.round(3600 / seconds),
       coinsPerHour: Math.round(((coins / hours) * 3600) / seconds),

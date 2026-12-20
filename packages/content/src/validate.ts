@@ -362,7 +362,7 @@ function checkMainPath(rods: readonly Rod[], problems: string[]): void {
 
 // ---------------------------------------------------------------- secrets
 
-function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): void {
+function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[]): void {
   const known = new Set(fish.map((species) => species.id));
   for (const id of Object.keys(secrets)) {
     if (!known.has(id)) {
@@ -385,7 +385,9 @@ function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): vo
     );
   }
 
-  // A cast must always have something to catch, whatever the hour or weather.
+  // A cast must always have something to catch, whatever the hour, the weather
+  // or the rod. A rod never hooks a species whose lightest fish is above its strength.
+  const weakest = Math.min(...rods.map((rod) => rod.stats.strength));
   for (const area of areas) {
     const local = fish.filter((species) => species.area === area.id);
     if (local.length === 0) continue;
@@ -395,12 +397,13 @@ function checkSecrets({ fish, areas, secrets }: Content, problems: string[]): vo
         return (
           species.rarity === 'common' &&
           secret?.habitats.includes(habitat.id) &&
-          Object.keys(secret.prefers).length === 0
+          Object.keys(secret.prefers).length === 0 &&
+          species.weight.min <= weakest
         );
       });
       if (!always) {
         problems.push(
-          `Area ${show(area.id)}: habitat ${show(habitat.id)} needs a Common fish with no preferences, so a cast there always has something to catch.`,
+          `Area ${show(area.id)}: habitat ${show(habitat.id)} needs a Common fish with no preferences that the weakest rod (${weakest} kg) can hook, so a cast there always has something to catch.`,
         );
       }
     }
@@ -469,7 +472,7 @@ function checkOdds({ odds }: Content, problems: string[]): void {
 
 function checkRules({ rules, levels, areas }: Content, problems: string[]): void {
   const entry = new Entry('Catch rules', problems);
-  const { wait, weight, strain } = rules;
+  const { wait, weight } = rules;
   entry.range('wait.floor', wait.floor, 0.5, 60);
   const waitSound =
     entry.range('wait.least', wait.least, 0.5, 300) &&
@@ -485,8 +488,6 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   entry.range('weight.tinyLeast', weight.tinyLeast, 0.1, 1);
   entry.range('weight.giantChance', weight.giantChance, 0, 0.2);
   entry.range('weight.giantMost', weight.giantMost, 1, 5);
-  entry.range('strain.power', strain.power, 0.5, 10);
-  entry.range('strain.least', strain.least, 0.001, 1);
   // Project rule 6: temporary luck never passes 2 times, sale multipliers never pass 25.
   entry.range('mostTemporaryLuck', rules.mostTemporaryLuck, 1, 2);
   entry.range('mostSaleMultiplier', rules.mostSaleMultiplier, 1, 25);

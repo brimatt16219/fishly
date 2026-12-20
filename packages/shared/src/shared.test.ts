@@ -3,15 +3,22 @@ import { join } from 'node:path';
 import type { RodStats } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
-import { type CatchConditions, catchTable, rollCatch, rollWait } from './catch.ts';
+import { type Catch, type CatchConditions, catchTable, rollCatch, rollWait } from './catch.ts';
 import { luckMultiplier, tierChances } from './luck.ts';
 import { createRandom, stream, streamSeed } from './random.ts';
 import { catchXp, levelAt, saleValue, xpToNext, xpToReach } from './reward.ts';
 import { hoursIn, timeOfDay } from './time.ts';
-import { averageGrams, rollWeight, strain } from './weight.ts';
+import { averageGrams, canHook, rollWeight } from './weight.ts';
 
 const STARTER: RodStats = { lure: 0, luck: 0, control: 0, calm: 0, strength: 5 };
 const STRONG: RodStats = { lure: 20, luck: 25, control: 10, calm: 10, strength: 40 };
+
+/** A catch that must exist: these tests use rods that can hook something. */
+const roll = (conditions: CatchConditions, seed: number): Catch => {
+  const result = rollCatch(CONTENT, conditions, seed);
+  if (!result) throw new Error('Nothing could be hooked');
+  return result;
+};
 
 const cast = (change: Partial<CatchConditions> = {}): CatchConditions => ({
   area: 'lanternquay',
@@ -198,8 +205,37 @@ describe('catch table', () => {
     expect(capped).toBe(both);
   });
 
-  it('lets a heavy fish bite on a weak rod: strength filters nothing out', () => {
-    expect(chanceOf(cast({ habitat: 'rocks', time: 'night' }), 'tidewarden')).toBeGreaterThan(0);
+  it('leaves out a species whose lightest fish is too heavy for the rod', () => {
+    // The Tidewarden weighs 9 kg or more. The starter rod holds 5 kg, the next 15 kg.
+    const night = cast({ habitat: 'rocks', time: 'night' });
+    expect(chanceOf(night, 'tidewarden')).toBe(0);
+    const table = catchTable(CONTENT, night);
+    expect(table.map((entry) => entry.fish.id)).not.toContain('tidewarden');
+    expect(total(table.map((entry) => entry.chance))).toBeCloseTo(1, 12);
+    expect(chanceOf({ ...night, rod: { ...STARTER, strength: 15 } }, 'tidewarden')).toBeGreaterThan(
+      0,
+    );
+  });
+
+  it('judges by the lightest of the species, so the limit itself is enough', () => {
+    const night = cast({ habitat: 'rocks', time: 'night' });
+    expect(chanceOf({ ...night, rod: { ...STARTER, strength: 9 } }, 'tidewarden')).toBeGreaterThan(
+      0,
+    );
+    expect(chanceOf({ ...night, rod: { ...STARTER, strength: 8.99 } }, 'tidewarden')).toBe(0);
+  });
+
+  it('gives a too-heavy fish’s chance to the others', () => {
+    const night = cast({ habitat: 'rocks', time: 'night' });
+    const weak = chanceOf(night, 'pebble-perch');
+    const strong = chanceOf({ ...night, rod: { ...STARTER, strength: 15 } }, 'pebble-perch');
+    expect(weak).toBeGreaterThan(strong);
+  });
+
+  it('is empty when the rod can hook nothing in the water', () => {
+    // The lightest fish in the harbour is the Dock Sprat at 20 g.
+    expect(catchTable(CONTENT, cast({ rod: { ...STARTER, strength: 0.01 } }))).toEqual([]);
+    expect(catchTable(CONTENT, cast({ rod: { ...STARTER, strength: 0.02 } }))).toHaveLength(1);
   });
 
   it('refuses a water with no fish', () => {
@@ -243,19 +279,12 @@ describe('weight', () => {
   });
 });
 
-describe('a fish too heavy for the rod', () => {
-  const { rules } = CONTENT;
-
-  it('is held in full up to the rod’s strength', () => {
-    expect(strain(4999, 5, rules)).toBe(1);
-    expect(strain(5000, 5, rules)).toBe(1);
-  });
-
-  it('is harder the heavier it is: a little over is a fight, far over is hopeless', () => {
-    expect(strain(6000, 5, rules)).toBeCloseTo(0.579, 3);
-    expect(strain(10_000, 5, rules)).toBe(0.125);
-    expect(strain(20_000, 5, rules)).toBeCloseTo(0.03, 12);
-    expect(strain(500_000, 5, rules)).toBe(rules.strain.least);
+describe('what a rod can hook', () => {
+  it('is any species whose lightest fish is within its strength', () => {
+    const gar = species('moonscale-gar'); // 1.2 to 6 kg
+    expect(canHook(gar, 5)).toBe(true);
+    expect(canHook(gar, 1.2)).toBe(true);
+    expect(canHook(gar, 1.19)).toBe(false);
   });
 });
 
@@ -321,12 +350,12 @@ describe('the wait for a bite', () => {
 describe('a whole catch', () => {
   it('is the same every time for the same seed and conditions', () => {
     for (const seed of [0, 1, 2, 12345, 0xffffffff]) {
-      expect(rollCatch(CONTENT, cast(), seed)).toEqual(rollCatch(CONTENT, cast(), seed));
+      expect(roll(cast(), seed)).toEqual(roll(cast(), seed));
     }
   });
 
   it('has not changed: this seed gives this exact catch', () => {
-    expect(rollCatch(CONTENT, cast(), 2026)).toMatchInlineSnapshot(`
+    expect(roll(cast(), 2026)).toMatchInlineSnapshot(`
       {
         "canEscape": false,
         "cleanXp": 29,
@@ -334,7 +363,6 @@ describe('a whole catch', () => {
         "grams": 59,
         "rarity": "common",
         "size": "normal",
-        "strain": 1,
         "value": 3,
         "waitMs": 18362,
         "xp": 19,
@@ -343,8 +371,8 @@ describe('a whole catch', () => {
   });
 
   it('keeps the same fish for a seed when only the rod’s lure changes', () => {
-    const slow = rollCatch(CONTENT, cast(), 99);
-    const quick = rollCatch(CONTENT, cast({ rod: { ...STARTER, lure: 50 } }), 99);
+    const slow = roll(cast(), 99);
+    const quick = roll(cast({ rod: { ...STARTER, lure: 50 } }), 99);
     expect(quick.fishId).toBe(slow.fishId);
     expect(quick.grams).toBe(slow.grams);
     expect(quick.waitMs).toBeLessThan(slow.waitMs);
@@ -355,7 +383,7 @@ describe('a whole catch', () => {
     const counts = new Map<string, number>();
     const rolls = 60_000;
     for (let seed = 0; seed < rolls; seed++) {
-      const { fishId } = rollCatch(CONTENT, conditions, seed);
+      const { fishId } = roll(conditions, seed);
       counts.set(fishId, (counts.get(fishId) ?? 0) + 1);
     }
     for (const { fish, chance } of catchTable(CONTENT, conditions)) {
@@ -371,7 +399,7 @@ describe('a whole catch', () => {
     let giant = 0;
     const rolls = 50_000;
     for (let seed = 0; seed < rolls; seed++) {
-      const { size } = rollCatch(CONTENT, cast(), seed);
+      const { size } = roll(cast(), seed);
       if (size === 'tiny') tiny++;
       if (size === 'giant') giant++;
     }
@@ -381,7 +409,7 @@ describe('a whole catch', () => {
 
   it('gives every catch a sound weight, value, XP and wait', () => {
     for (let seed = 0; seed < 5000; seed++) {
-      const result = rollCatch(CONTENT, cast({ habitat: 'rocks', time: 'night' }), seed);
+      const result = roll(cast({ habitat: 'rocks', time: 'night' }), seed);
       const fish = species(result.fishId);
       expect(Number.isInteger(result.grams)).toBe(true);
       expect(result.grams).toBeGreaterThanOrEqual(fish.weight.min * 500 - 1);
@@ -390,31 +418,36 @@ describe('a whole catch', () => {
       expect(result.cleanXp).toBeGreaterThan(result.xp);
       expect(result.waitMs).toBeGreaterThanOrEqual(14_000);
       expect(result.waitMs).toBeLessThanOrEqual(26_000);
-      expect(result.strain).toBeGreaterThan(0);
-      expect(result.strain).toBeLessThanOrEqual(1);
     }
   });
 
-  it('lets the Tidewarden bite on the starter rod, strained and able to escape', () => {
+  it('never brings up a Tidewarden on the starter rod', () => {
     const conditions = cast({ habitat: 'rocks', time: 'night' });
-    let seed = 0;
-    while (rollCatch(CONTENT, conditions, seed).fishId !== 'tidewarden') seed++;
-    const weak = rollCatch(CONTENT, conditions, seed);
-    expect(weak.grams).toBeGreaterThan(5000);
-    expect(weak.strain).toBeLessThan(0.2);
-    expect(weak.canEscape).toBe(true);
+    for (let seed = 0; seed < 20_000; seed++) {
+      expect(roll(conditions, seed).fishId).not.toBe('tidewarden');
+    }
   });
 
-  it('lets even a Common fish escape when it is too heavy for the rod', () => {
-    const feeble = cast({ rod: { ...STARTER, strength: 0.01 } });
-    const result = rollCatch(CONTENT, feeble, 3);
-    expect(result.strain).toBeLessThan(1);
-    expect(result.canEscape).toBe(true);
-    // The same fish on a rod that holds it cannot get away if it is Common or Uncommon.
-    const held = rollCatch(CONTENT, cast(), 3);
-    expect(held.fishId).toBe(result.fishId);
-    expect(held.strain).toBe(1);
-    expect(held.canEscape).toBe(['common', 'uncommon'].includes(held.rarity) === false);
+  it('can bring up a fish heavier than the rod’s strength, as long as its species is hookable', () => {
+    // The Moonscale Gar runs from 1.2 to 6 kg, and a Giant up to 12 kg, on a 5 kg rod.
+    const conditions = cast({ time: 'night' });
+    let heaviest = 0;
+    for (let seed = 0; seed < 60_000; seed++) {
+      const result = roll(conditions, seed);
+      if (result.fishId === 'moonscale-gar') heaviest = Math.max(heaviest, result.grams);
+    }
+    expect(heaviest).toBeGreaterThan(5000);
+  });
+
+  it('lets only Rare and better fish get away', () => {
+    for (let seed = 0; seed < 2000; seed++) {
+      const result = roll(cast({ time: 'night' }), seed);
+      expect(result.canEscape).toBe(!['common', 'uncommon'].includes(result.rarity));
+    }
+  });
+
+  it('gives nothing when the rod can hook no fish in the water', () => {
+    expect(rollCatch(CONTENT, cast({ rod: { ...STARTER, strength: 0.01 } }), 1)).toBeUndefined();
   });
 });
 
