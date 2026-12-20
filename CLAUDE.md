@@ -4,7 +4,7 @@ An online fishing game for the browser, on desktop and phones. Real 3D drawn as 
 
 ## Current state
 
-Milestone 0, the visual demo, is in progress. The client draws a placeholder dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
+Milestone 0, the visual demo, is in progress. The client draws a placeholder dock through the pixel-art pipeline: low-resolution picture, whole-number scaling, snapped camera, stepped lighting, shadows, outlines. It has three quality levels and picks one for the device, thumb controls for a phone held upright, a sample menu in two candidate pixel fonts, and a built-in measurement of what a frame costs. Scenery models are built by scripts in Blender; the first 29 exist and a gallery shows them. There is no gameplay and no server yet. The Progress table at the top of `docs/build-plan.md` says which tasks are done.
 
 ## Read before working
 
@@ -48,7 +48,9 @@ Three.js shaders are written in TSL, its node-based shader language, so one sour
 
 A shader value that a light's colour reads must be created with `.setGroup(renderGroup)`. In the default group only some surfaces see it change, with no error.
 
-Planned layout: `apps/client`, `apps/server`, `packages/shared`, `packages/content`, `tools/balance`.
+Planned layout: `apps/client`, `apps/server`, `packages/shared`, `packages/content`, `tools/balance`, `tools/models`.
+
+Scenery models are built in Blender by the Python scripts in `tools/models`, never by hand and never from asset packs. Read `tools/models/README.md` before adding one. Colours come only from `apps/client/src/models/palette.json`.
 
 ## Process
 
@@ -63,6 +65,7 @@ pnpm check      Lint, typecheck, test and build. Run before every commit
 pnpm test       Unit tests only
 pnpm format     Apply lint and format fixes
 pnpm pacing     Print hours, XP and coins per area
+pnpm models     Build every scenery model in Blender and write the files the game loads
 ```
 
 - Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
@@ -72,7 +75,8 @@ pnpm pacing     Print hours, XP and coins per area
 - `pnpm dev:phone` prints a Network address to open on a phone. It uses port 5174, so it runs beside `pnpm dev`. The address is `https` with a certificate made on this computer, so that a phone will allow WebGPU; the phone warns once that the connection is not private, and the owner has to choose to continue.
 - `K` measures every quality level in turn (Demo, then Measure, on a phone; `?bench` starts it as the page loads) and shows what a frame costs on each. From a dev server the numbers are also added to `docs/results-runs.txt`. Write them up in `docs/results.md`.
 - Add `?hour=19.5` to start at a time of day. In the demo, `[` and `]` change the hour, `P` pauses time and holding `T` runs it fast. `Space` casts or reels in, `C` gives a new look. Reeling in after the bobber has floated for a second brings up a fish; `F` shows the next fish's card and `G` switches it between plain and Shiny. `V` steps the wind through breeze, strong and calm. `B` steps glow through soft, pixel and off, `L` switches light shafts and `X` switches water reflections. `1`, `2` and `3` choose low, medium and high quality, and `0` goes back to automatic. `M` opens the sample menu; `N` switches its font, `-` steps its text size and the arrow keys pick a row.
-- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind`, `splashes`, `touch`, `menu`, `bench` and `results`, for driving the scene from tests. `fishly.quality()` gives the quality level in use and `fishly.chooseQuality('low')` sets one (no argument for automatic). `await fishly.measure()` gives the rough cost of drawing one frame in milliseconds, at the level in use.
+- Add `?gallery` to the address to see every model stood in rows instead of the dock, with its name and triangle count. Rerun `pnpm models` after changing a model or the palette, then reload.
+- In development the page exposes `window.fishly` with `player`, `character`, `line`, `rig`, `pipeline`, `water`, `sky`, `card`, `portraits`, `shoals`, `wind`, `splashes`, `touch`, `menu`, `bench`, `results` and `models`, for driving the scene from tests. `fishly.quality()` gives the quality level in use and `fishly.chooseQuality('low')` sets one (no argument for automatic). `await fishly.measure()` gives the rough cost of drawing one frame in milliseconds, at the level in use.
 - The built-in browser pane throttles pages while hidden. Show the pane before trusting any frame-rate number, and treat numbers from it as rough.
 
 ## Tools
@@ -80,8 +84,9 @@ pnpm pacing     Print hours, XP and coins per area
 - **Context7** (`.mcp.json`): look up current documentation before writing Three.js, Colyseus, Drizzle or Better Auth code. These libraries change often.
 - **Chrome DevTools** (`.mcp.json`): measure frame time and emulate phones when changing rendering.
 - **Dotquill**: pixel sprites, icons and palettes. Its default workspace is another project, so always give an output folder inside this repository.
+- **Blender** and the **Blender MCP server** (`.mcp.json`): models are built by `pnpm models`, which runs Blender without a window. The MCP server is Blender's own (Blender Lab) and lets Claude work in an open Blender window, where the owner can watch; it needs Blender open with Allow Online Access switched on in its preferences. Whatever is made there must end up as a script in `tools/models`, so it can be rebuilt.
 - **Built-in browser**: run and screenshot the game.
 
 ## Environment
 
-Windows 10, PowerShell. Node 26 and pnpm 12 are installed.
+Windows 10, PowerShell. Node 26 and pnpm 12 are installed. Blender 5.3.1 is installed from the Microsoft Store, which can only be started through `blender-launcher.exe` and prints nothing to the terminal; scripts report through a log file.

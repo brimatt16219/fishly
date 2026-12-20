@@ -1,0 +1,75 @@
+"""Buildings. Doors face +z."""
+
+from kit import model
+
+
+@model("hut", "buildings")
+def hut(m, v):
+    m.box(4.3, 0.25, 3.5).paint("rockDark")
+    m.box(4.0, 2.6, 3.2).at(0, 0.2, 0).paint("wall")
+    m.pyramid(4.9, 1.8, 4.1).at(0, 2.8, 0).paint("roof")
+    m.box(0.9, 1.6, 0.12).at(0.6, 0.25, 1.6).paint("door")
+    m.box(0.8, 0.7, 0.12).at(-1.0, 1.35, 1.6).paint("window").use("window")
+    m.box(1.0, 0.08, 0.16).at(-1.0, 1.27, 1.62).paint("woodPale")
+    m.box(0.5, 1.3, 0.5).at(-1.2, 3.0, -0.6).paint("rock")
+
+
+@model("shack", "buildings", variants=2)
+def shack(m, v):
+    roof = ("roofBlue", "roofDark")[v]
+    m.box(3.0, 2.2, 2.4).paint("plank")
+    for x in (-1.5, 1.5):
+        for z in (-1.2, 1.2):
+            m.box(0.16, 2.2, 0.16).at(x * 0.97, 0, z * 0.96).paint("post")
+    m.prism(3.5, 1.1, 2.9).at(0, 2.2, 0).paint(roof)
+    m.box(0.85, 1.55, 0.1).at(-0.5, 0, 1.2).paint("door")
+    m.box(0.6, 0.5, 0.1).at(0.7, 1.1, 1.2).paint("window").use("window")
+    m.box(0.76, 0.07, 0.14).at(0.7, 1.03, 1.22).paint("woodPale")
+
+
+@model("tackle-shop", "buildings")
+def tackle_shop(m, v):
+    m.box(5.5, 0.3, 3.9).paint("rockDark")
+    m.box(5.2, 2.8, 3.6).at(0, 0.25, 0).paint("wall")
+    m.prism(4.5, 1.7, 5.9).turn(90).at(0, 3.05, 0).paint("roofBlue")
+    m.box(1.0, 1.8, 0.12).at(0, 0.3, 1.8).paint("door")
+    for x in (-1.7, 1.7):
+        m.box(0.9, 0.8, 0.12).at(x, 1.3, 1.8).paint("window").use("window")
+        m.box(1.06, 0.08, 0.16).at(x, 1.22, 1.82).paint("woodPale")
+    for i in range(4):
+        m.box(1.2, 0.06, 1.1).tilt(x=20).at(-1.8 + i * 1.2, 2.55, 2.2).paint(
+            "canvasBlue" if i % 2 == 0 else "canvas"
+        )
+    # A signboard standing on the roof's front slope, where the camera sees it.
+    for x in (-0.7, 0.7):
+        m.box(0.08, 0.5, 0.08).at(x, 3.15, 1.9).paint("post")
+    m.box(1.9, 0.6, 0.08).at(0, 3.5, 1.9).paint("woodPale")
+    m.ball(0.16).scale(2.6, 0.9, 0.5).at(0, 3.66, 1.96).paint("fishBlue")
+    m.box(0.6, 1.5, 0.6).at(1.6, 3.4, -0.5).paint("rock")
+
+
+@model("lighthouse", "buildings")
+def lighthouse(m, v):
+    m.cylinder(1.9, 0.5, 8, top=1.7).paint("rock")
+    m.cylinder(1.45, 2.2, 8, top=1.32).at(0, 0.5, 0).paint("paintWhite")
+    m.cylinder(1.32, 1.6, 8, top=1.2).at(0, 2.7, 0).paint("paintRed")
+    m.cylinder(1.2, 2.0, 8, top=1.06).at(0, 4.3, 0).paint("paintWhite")
+    m.cylinder(1.45, 0.16, 8).at(0, 6.3, 0).paint("iron")
+    m.cylinder(0.75, 1.0, 8).at(0, 6.46, 0).paint("lantern").use("lamp")
+    m.cone(1.0, 0.8, 8).at(0, 7.46, 0).paint("roof")
+    m.ball(0.12).at(0, 8.2, 0).paint("iron")
+    m.box(0.8, 1.5, 0.14).at(0, 0.5, 1.36).paint("door")
+    m.box(0.4, 0.5, 0.1).at(0, 3.3, 1.2).paint("window").use("window")
+    m.light(0, 6.95, 0)
+
+
+@model("well", "buildings")
+def well(m, v):
+    m.cylinder(0.78, 0.7, 8).paint("rock")
+    m.cylinder(0.6, 0.02, 8).at(0, 0.7, 0).paint("deepWater")
+    for x in (-0.72, 0.72):
+        m.box(0.1, 2.0, 0.1).at(x, 0, 0).paint("post")
+    m.prism(1.3, 0.55, 2.0).turn(90).at(0, 2.0, 0).paint("roof")
+    m.cylinder(0.05, 1.5, 5).tilt(z=90).at(0.75, 1.55, 0).paint("post")
+    m.box(0.03, 0.5, 0.03).at(0, 1.05, 0).paint("rope")
+    m.lathe([(0.11, 0), (0.14, 0.22)], 6).at(0, 0.85, 0).paint("plank")

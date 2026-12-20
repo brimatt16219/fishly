@@ -35,6 +35,7 @@ apps/server      Colyseus rooms, sign-in, database access, moderation
 packages/shared  Rules used by both sides: reel simulation, formulas, message types
 packages/content Game data: fish, rods, areas, bait, enchants, prices
 tools/balance    Pacing and economy scripts
+tools/models     Blender scripts that build every scenery model
 docs             Design bible, rendering plan, this file, research
 ```
 
@@ -173,10 +174,11 @@ Events carry a random per-account number, not a name or email, and are deleted w
 
 Set up for this project in `.mcp.json`:
 
-| Server          | Use                                                                                                                    |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Context7        | Current documentation for Three.js, Colyseus, Drizzle and the rest, which change faster than any model's training data |
-| Chrome DevTools | Performance traces, frame timing, phone emulation and console output while tuning rendering                            |
+| Server          | Use                                                                                                                                           |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Context7        | Current documentation for Three.js, Colyseus, Drizzle and the rest, which change faster than any model's training data                        |
+| Chrome DevTools | Performance traces, frame timing, phone emulation and console output while tuning rendering                                                   |
+| Blender         | Blender's own MCP server (Blender Lab). Lets Claude build and inspect models in an open Blender window. Set-up is in `tools/models/README.md` |
 
 Already connected in the Claude desktop app:
 

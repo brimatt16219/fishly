@@ -1,0 +1,185 @@
+"""
+Builds every model in Blender and writes them out for the game.
+
+Used two ways: `pnpm models` runs it in a Blender without a window, and from
+an open Blender (through the Blender MCP server, or its Python console) it can
+be run with:
+
+    import sys; sys.path.insert(0, r"<repository>/tools/models")
+    import pipeline; pipeline.build_all()
+
+Each group of models becomes one .glb file in apps/client/public/models, and
+catalog.json beside them lists what is inside.
+"""
+
+import importlib
+import json
+import os
+import sys
+
+import bpy
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
+PALETTE_PATH = os.path.join(REPO, "apps", "client", "src", "models", "palette.json")
+OUT_DIR = os.path.join(REPO, "apps", "client", "public", "models")
+MODULES = ("props", "nature", "buildings", "boats")
+COLLECTION = "Fishly models"
+# Space between models where they stand in the Blender scene, for looking at.
+GAP = 1.0
+ROW = 9.0
+
+
+def _load():
+    """Loads the kit and every file of models afresh, so edits are picked up."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    for name in ("kit", *MODULES):
+        if name in sys.modules:
+            importlib.reload(sys.modules[name])
+        else:
+            importlib.import_module(name)
+    return sys.modules["kit"]
+
+
+def _materials(kit):
+    """One material per slot, set up to show the painted colours in Blender."""
+    out = {}
+    for slot in kit.SLOTS:
+        material = bpy.data.materials.get(slot) or bpy.data.materials.new(slot)
+        try:
+            if material.node_tree is None:
+                material.use_nodes = True
+            nodes = material.node_tree.nodes
+            shader = next((n for n in nodes if n.type == "BSDF_PRINCIPLED"), None)
+            if shader and not any(n.type == "VERTEX_COLOR" for n in nodes):
+                paint = nodes.new("ShaderNodeVertexColor")
+                paint.layer_name = "Color"
+                material.node_tree.links.new(paint.outputs["Color"], shader.inputs["Base Color"])
+                shader.inputs["Roughness"].default_value = 1.0
+        except Exception as error:  # The colours still export; only the preview is plainer.
+            print("Could not set up the preview material {:s}: {!s}".format(slot, error))
+        out[slot] = material
+    return out
+
+
+def _collection():
+    """An empty collection to build into, replacing the one from the last build."""
+    old = bpy.data.collections.get(COLLECTION)
+    if old:
+        for obj in list(old.objects):
+            mesh = obj.data
+            bpy.data.objects.remove(obj, do_unlink=True)
+            if mesh and mesh.users == 0:
+                bpy.data.meshes.remove(mesh)
+        bpy.data.collections.remove(old)
+    collection = bpy.data.collections.new(COLLECTION)
+    bpy.context.scene.collection.children.link(collection)
+    return collection
+
+
+def _bounds(obj):
+    xs, ys, zs = [], [], []
+    for v in obj.data.vertices:
+        xs.append(v.co.x)
+        ys.append(v.co.z)
+        zs.append(-v.co.y)
+    low = [round(min(axis), 3) for axis in (xs, ys, zs)]
+    high = [round(max(axis), 3) for axis in (xs, ys, zs)]
+    return low, high
+
+
+def _export(path, objects):
+    for obj in bpy.context.view_layer.objects:
+        obj.select_set(False)
+    for obj in objects:
+        obj.select_set(True)
+    bpy.context.view_layer.objects.active = objects[0]
+    bpy.ops.export_scene.gltf(
+        filepath=path,
+        export_format="GLB",
+        use_selection=True,
+        export_yup=True,
+        export_apply=False,
+        export_texcoords=False,
+        export_normals=True,
+        export_materials="EXPORT",
+        export_vertex_color="ACTIVE",
+        export_all_vertex_colors=False,
+        export_active_vertex_color_when_no_material=True,
+        export_animations=False,
+        export_cameras=False,
+        export_lights=False,
+        export_extras=False,
+    )
+
+
+def build_all(out_dir=OUT_DIR, log=print):
+    kit = _load()
+    with open(PALETTE_PATH, encoding="utf-8") as file:
+        palette = json.load(file)
+    materials = _materials(kit)
+    collection = _collection()
+    os.makedirs(out_dir, exist_ok=True)
+
+    groups = []
+    for definition in kit.MODELS:
+        if definition.group not in groups:
+            groups.append(definition.group)
+
+    by_group = {group: [] for group in groups}
+    cursor = {group: 0.0 for group in groups}
+    entries = []
+    triangles_in_all = 0
+    for definition in kit.MODELS:
+        variants = []
+        for variant in range(definition.variants):
+            sketch = kit.Sketch(palette, kit.seed_for(definition.name, variant))
+            definition.build(sketch, variant)
+            node = "{:s}__{:d}".format(definition.name, variant)
+            obj, triangles = sketch.to_object(node, materials)
+            collection.objects.link(obj)
+            low, high = _bounds(obj)
+
+            # Stand them in rows, one row per group, so they can be looked over.
+            group = definition.group
+            width = high[0] - low[0]
+            obj.location = (cursor[group] - low[0], -groups.index(group) * ROW, 0)
+            cursor[group] += width + GAP
+
+            by_group[group].append(obj)
+            triangles_in_all += triangles
+            variants.append(
+                {
+                    "node": node,
+                    "triangles": triangles,
+                    "min": low,
+                    "max": high,
+                    "lights": sketch.lights(),
+                }
+            )
+        entries.append(
+            {
+                "name": definition.name,
+                "group": definition.group,
+                "sits": definition.sits,
+                "variants": variants,
+            }
+        )
+
+    packs = {}
+    for group in groups:
+        packs[group] = "{:s}.glb".format(group)
+        _export(os.path.join(out_dir, packs[group]), by_group[group])
+
+    with open(os.path.join(out_dir, "catalog.json"), "w", encoding="utf-8", newline="\n") as file:
+        json.dump({"packs": packs, "models": entries}, file, indent=1)
+        file.write("\n")
+
+    shapes = sum(len(entry["variants"]) for entry in entries)
+    log(
+        "Built {:d} models ({:d} with their versions), {:d} triangles in all.".format(
+            len(entries), shapes, triangles_in_all
+        )
+    )
+    return {"models": len(entries), "shapes": shapes, "triangles": triangles_in_all}

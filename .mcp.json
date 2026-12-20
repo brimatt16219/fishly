@@ -7,6 +7,10 @@
     "chrome-devtools": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "chrome-devtools-mcp@1.17.0"]
+    },
+    "blender": {
+      "command": "cmd",
+      "args": ["/c", "tools\\models\\.venv\\Scripts\\blender-mcp.exe"]
     }
   }
 }

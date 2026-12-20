@@ -1,7 +1,15 @@
 {
   "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
   "files": {
-    "includes": ["**", "!**/dist", "!**/node_modules", "!docs/research"]
+    "includes": [
+      "**",
+      "!**/dist",
+      "!**/node_modules",
+      "!docs/research",
+      "!tools/models/.venv",
+      "!tools/models/out",
+      "!apps/client/public/models"
+    ]
   },
   "formatter": {
     "indentStyle": "space",
@@ -9,9 +17,13 @@
     "lineWidth": 100
   },
   "javascript": {
-    "formatter": { "quoteStyle": "single" }
+    "formatter": {
+      "quoteStyle": "single"
+    }
   },
   "linter": {
-    "rules": { "preset": "recommended" }
+    "rules": {
+      "preset": "recommended"
+    }
   }
 }

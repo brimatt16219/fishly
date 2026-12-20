@@ -1,0 +1,147 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { type Catalog, SLOTS } from './ModelLibrary';
+import colours from './palette.json';
+
+/**
+ * Checks on the model files that Blender wrote (`pnpm models`), read straight
+ * from disk: every model is there, is small enough, and is painted only in
+ * palette colours.
+ */
+
+/** The most triangles one model may have. They are seen at 16 pixels a metre. */
+const MOST_TRIANGLES = 600;
+
+const folder = new URL('../../public/models/', import.meta.url);
+const catalog = JSON.parse(readFileSync(new URL('catalog.json', folder), 'utf8')) as Catalog;
+
+interface Accessor {
+  bufferView: number;
+  byteOffset?: number;
+  componentType: number;
+  normalized?: boolean;
+  count: number;
+  type: string;
+}
+interface Primitive {
+  attributes: Record<string, number>;
+  indices: number;
+  material: number;
+}
+interface Gltf {
+  nodes: { name: string; mesh: number }[];
+  meshes: { primitives: Primitive[] }[];
+  materials: { name: string }[];
+  accessors: Accessor[];
+  bufferViews: { byteOffset?: number; byteStride?: number }[];
+}
+
+/** Reads a .glb file: a short header, a block of JSON, then a block of numbers. */
+function readGlb(file: string): { gltf: Gltf; data: DataView } {
+  const bytes = readFileSync(new URL(file, folder));
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  expect(view.getUint32(0, true)).toBe(0x46546c67);
+  const jsonLength = view.getUint32(12, true);
+  const gltf = JSON.parse(bytes.subarray(20, 20 + jsonLength).toString('utf8')) as Gltf;
+  const dataStart = 20 + jsonLength + 8;
+  return { gltf, data: new DataView(bytes.buffer, bytes.byteOffset + dataStart) };
+}
+
+const files = new Map(Object.entries(catalog.packs).map(([group, file]) => [group, readGlb(file)]));
+
+const toLinear = (c: number): number => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const palette = Object.values(colours).map((hex) => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return [16, 8, 0].map((shift) => toLinear(((value >> shift) & 255) / 255));
+});
+const inPalette = (r: number, g: number, b: number): boolean =>
+  palette.some(
+    ([pr = 0, pg = 0, pb = 0]) =>
+      Math.abs(pr - r) < 0.002 && Math.abs(pg - g) < 0.002 && Math.abs(pb - b) < 0.002,
+  );
+
+describe('the model files', () => {
+  it('have a catalogue with models in it', () => {
+    expect(catalog.models.length).toBeGreaterThan(20);
+    expect(new Set(catalog.models.map((model) => model.name)).size).toBe(catalog.models.length);
+  });
+
+  for (const model of catalog.models) {
+    describe(model.name, () => {
+      const file = files.get(model.group);
+      if (!file) throw new Error(`No file for group ${model.group}`);
+      const { gltf, data } = file;
+
+      model.variants.forEach((version) => {
+        const node = gltf.nodes.find((candidate) => candidate.name === version.node);
+        const primitives = node ? (gltf.meshes[node.mesh]?.primitives ?? []) : [];
+
+        it(`${version.node} is in its file, with surfaces of known kinds`, () => {
+          expect(node).toBeDefined();
+          expect(primitives.length).toBeGreaterThan(0);
+          for (const primitive of primitives) {
+            expect(SLOTS).toContain(gltf.materials[primitive.material]?.name);
+            expect(Object.keys(primitive.attributes).sort()).toEqual([
+              'COLOR_0',
+              'NORMAL',
+              'POSITION',
+            ]);
+          }
+        });
+
+        it(`${version.node} is small enough`, () => {
+          const triangles = primitives.reduce(
+            (sum, primitive) => sum + (gltf.accessors[primitive.indices]?.count ?? 0) / 3,
+            0,
+          );
+          expect(triangles).toBe(version.triangles);
+          expect(triangles).toBeLessThanOrEqual(MOST_TRIANGLES);
+        });
+
+        it(`${version.node} is painted only in palette colours`, () => {
+          for (const primitive of primitives) {
+            const accessor = gltf.accessors[primitive.attributes.COLOR_0 ?? -1];
+            if (!accessor) throw new Error('No colours');
+            // Colours are stored as four whole numbers from 0 to 65535.
+            expect(accessor.componentType).toBe(5123);
+            expect(accessor.type).toBe('VEC4');
+            const bufferView = gltf.bufferViews[accessor.bufferView];
+            const start = (bufferView?.byteOffset ?? 0) + (accessor.byteOffset ?? 0);
+            const stride = bufferView?.byteStride ?? 8;
+            for (let i = 0; i < accessor.count; i++) {
+              const at = start + i * stride;
+              const [r, g, b] = [0, 2, 4].map(
+                (offset) => data.getUint16(at + offset, true) / 65535,
+              );
+              if (!inPalette(r ?? 0, g ?? 0, b ?? 0)) {
+                throw new Error(`Colour ${r}, ${g}, ${b} is not in the palette`);
+              }
+            }
+          }
+        });
+
+        it(`${version.node} stands where it should`, () => {
+          const [lowX, lowY, lowZ] = version.min;
+          const [highX, highY, highZ] = version.max;
+          if (model.sits === 'ground') {
+            // On the ground, or sunk into it a little as bushes are.
+            expect(lowY).toBeGreaterThanOrEqual(-0.2);
+            expect(lowY).toBeLessThanOrEqual(0.01);
+          } else {
+            // Partly under the sea's surface and partly above it.
+            expect(lowY).toBeLessThan(0);
+            expect(highY).toBeGreaterThan(0);
+          }
+          for (const [x, y, z] of version.lights) {
+            expect(x).toBeGreaterThanOrEqual(lowX);
+            expect(x).toBeLessThanOrEqual(highX);
+            expect(y).toBeGreaterThanOrEqual(lowY);
+            expect(y).toBeLessThanOrEqual(highY);
+            expect(z).toBeGreaterThanOrEqual(lowZ);
+            expect(z).toBeLessThanOrEqual(highZ);
+          }
+        });
+      });
+    });
+  }
+});

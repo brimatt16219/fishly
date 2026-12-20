@@ -1,0 +1,60 @@
+# Fishly models
+
+Every scenery model in Fishly is built by a script in Blender. Nothing is drawn by hand and nothing comes from an asset pack, so the whole set can be rebuilt from this folder at any time.
+
+## What is here
+
+| File                                                | What it holds                                                                 |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock |
+| `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
+| `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
+| `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
+| `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
+| `.venv/`                                            | The Blender MCP server. Not kept in git                                       |
+
+The colours are in `apps/client/src/models/palette.json`, which the game reads too. The built models go to `apps/client/public/models`: one `.glb` file per group and `catalog.json`, which lists every model with its size and triangle count. Those files are kept in git, so the game runs on a computer without Blender.
+
+## Building
+
+```
+pnpm models
+```
+
+This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles, stands on the ground and is painted only in palette colours.
+
+To look at the models in Blender itself, open `tools/models/out/models.blend`.
+
+## Adding a model
+
+Add a function to one of the model files:
+
+```python
+@model("barrel", "props")
+def barrel(m, v):
+    m.lathe([(0.34, 0), (0.43, 0.32), (0.43, 0.68), (0.34, 1.0)], 8).paint("barrel")
+    m.cylinder(0.44, 0.08, 8).at(0, 0.24, 0).paint("iron")
+```
+
+- Sizes are metres. The game shows 16 pixels a metre, so a detail under about 0.07 m will not show.
+- Directions are the game's: x right, y up, z towards the viewer. Doors face +z.
+- Every shape starts standing on the ground at the model's middle. `.at()`, `.turn()`, `.tilt()` and `.scale()` place it, always in the order scale, tilt, turn, move.
+- `.paint()` takes a palette name. A colour that is not in the palette is an error.
+- `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
+- `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
+- `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
+- Shapes also have Blender's tools behind them: `.bevel(width)`, `.roughen(amount)` and `.cut_below(height)`. More can be added to `kit.py` as models need them.
+
+## Setting up on a new computer
+
+1. Install Blender 5.1 or newer. `pnpm models` finds it in the usual places, including the Microsoft Store version; otherwise set `BLENDER_PATH`.
+2. For the Blender MCP server, which lets Claude work in an open Blender window:
+
+   ```
+   python -m venv tools/models/.venv
+   tools/models/.venv/Scripts/python -m pip install "git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp"
+   ```
+
+   Then install the MCP add-on in Blender from the same repository (`addon/blender_mcp_addon`), and in Blender turn on Preferences, System, Network, Allow Online Access. The add-on only opens a connection on this computer, but Blender requires that setting before any add-on may use the network. `.mcp.json` already points at the server.
+
+The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/mcp-server/>. It is only needed for working in Blender's window. `pnpm models` does not use it.

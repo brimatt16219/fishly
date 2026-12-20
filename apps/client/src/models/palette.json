@@ -1,0 +1,52 @@
+{
+  "deepWater": "#1f5f7c",
+  "sand": "#d9c38a",
+  "seabed": "#c2ad7c",
+  "seabedDeep": "#8f9a86",
+  "grass": "#6fae4f",
+  "grassDark": "#4f8f45",
+
+  "rock": "#8a8f98",
+  "rockDark": "#6f747e",
+  "rockLight": "#a4a8ae",
+
+  "plank": "#a87848",
+  "plankDark": "#8a5f3a",
+  "post": "#5e4230",
+  "crate": "#c49a5a",
+  "crateDark": "#a67c46",
+  "barrel": "#9a6a3c",
+  "trunk": "#6e4b33",
+  "door": "#6a4630",
+  "woodPale": "#d6b684",
+
+  "wall": "#e6d8b8",
+  "roof": "#b5483a",
+  "roofDark": "#8f3a34",
+  "roofBlue": "#47708c",
+
+  "leaves": "#3f8f52",
+  "leavesLight": "#58a85a",
+  "pine": "#2f7052",
+  "pineDark": "#255a44",
+
+  "iron": "#4a505c",
+  "rope": "#c8b07a",
+  "net": "#6f8a84",
+  "canvas": "#ece4cc",
+  "canvasRed": "#c8574a",
+  "canvasBlue": "#4f84a8",
+
+  "paintRed": "#c24a3e",
+  "paintBlue": "#3f7aa6",
+  "paintWhite": "#eee8d6",
+
+  "ice": "#dcecf0",
+  "fishSilver": "#a9bcc8",
+  "fishBlue": "#5a8fb0",
+
+  "window": "#2f7f8f",
+  "windowLit": "#ffc060",
+  "lantern": "#ffd27a",
+  "lanternUnlit": "#9a8f78"
+}

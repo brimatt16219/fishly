@@ -7,3 +7,8 @@ dist/
 .claude/settings.local.json
 .DS_Store
 Thumbs.db
+
+# Model building: the Blender scene and log, the MCP server, Python caches
+tools/models/out/
+tools/models/.venv/
+__pycache__/
