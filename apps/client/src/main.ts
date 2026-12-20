@@ -5,6 +5,7 @@ import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
+import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { Splashes } from './effects/Splashes';
@@ -14,6 +15,7 @@ import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
 import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
+import { ModelLibrary } from './models/ModelLibrary';
 import {
   chooseQuality,
   FrameWatch,
@@ -28,7 +30,9 @@ import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
+import { buildGalleryScene } from './scene/galleryScene';
 import { formatHour } from './sky/dayCycle';
+import { createLampLevel } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { CatchCard } from './ui/CatchCard';
 import { SampleMenu } from './ui/SampleMenu';
@@ -79,10 +83,15 @@ async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
-  const { scene, lamps, plants } = buildDockScene(wind);
+  const lampLevel = createLampLevel();
+  const models = await ModelLibrary.load(wind, lampLevel);
+  // `?gallery` shows every model in rows instead of the dock.
+  const gallery = params.has('gallery') ? buildGalleryScene(models, lampLevel) : undefined;
+  const { scene, lamps, plants } = gallery ?? buildDockScene(wind, lampLevel, models);
   const character = new Character(DEFAULT_LOOK);
   const player = character.root;
   player.position.set(2, 0.8, 12);
+  if (gallery) player.position.copy(gallery.start);
   scene.add(player);
   // Stands in for the character's shadow on low quality.
   const blobShadow = buildBlobShadow();
@@ -115,6 +124,8 @@ async function start(): Promise<void> {
   const touch = new TouchControls(keys);
   const menu = new SampleMenu();
   document.body.append(touch.element, menu.element);
+  const labels = gallery ? new GalleryLabels(gallery.labels) : undefined;
+  if (labels) document.body.append(labels.element);
   // Test shoals: a group of small fish, and one big fish on its own.
   const shoals = [
     new Shoal({
@@ -374,6 +385,7 @@ async function start(): Promise<void> {
         menu,
         bench,
         results,
+        models,
         /** The quality level in use, and a way to pick one (nothing for automatic). */
         quality: () => quality,
         chooseQuality: chooseLevel,
@@ -676,6 +688,7 @@ async function start(): Promise<void> {
 
     rig.focus.copy(player.position);
     rig.update(delta);
+    labels?.update(rig.camera, pipeline.canvas);
     sun.update(rig.focus);
     for (const shoal of shoals) shoal.update(seconds);
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));

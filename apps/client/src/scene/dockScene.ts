@@ -1,46 +1,23 @@
 import { color, mix, modelPosition, positionLocal, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import type { ModelLibrary } from '../models/ModelLibrary';
+import { PALETTE } from '../models/palette';
 import { glows } from '../render/glow';
 import { faceted, ToonMaterial, toon } from '../render/toon';
-import { createLampLevel, type LampLevel, type Lamps } from '../sky/lamps';
+import type { LampLevel, Lamps } from '../sky/lamps';
 import { createRandom } from '../util/random';
 import type { Wind } from '../wind/Wind';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
 
 /**
- * A stand-in dock for testing the look. Everything is built from simple shapes
- * and will be replaced by real art; it exists to exercise outlines, lighting
- * and shadows from every camera angle.
+ * A stand-in dock for testing the look. Most of it is still simple shapes
+ * made here, to be replaced by models from the library; it exists to exercise
+ * outlines, lighting and shadows from every camera angle.
  */
 
 const GRASS_TUFTS = 650;
 const REED_CLUMPS = 9;
 const REEDS_PER_CLUMP = 6;
-
-const PALETTE = {
-  deepWater: 0x1f5f7c,
-  window: 0x2f7f8f,
-  sand: 0xd9c38a,
-  seabed: 0xc2ad7c,
-  seabedDeep: 0x8f9a86,
-  grass: 0x6fae4f,
-  grassDark: 0x4f8f45,
-  rock: 0x8a8f98,
-  plank: 0xa87848,
-  plankDark: 0x8a5f3a,
-  post: 0x5e4230,
-  wall: 0xe6d8b8,
-  roof: 0xb5483a,
-  door: 0x6a4630,
-  crate: 0xc49a5a,
-  barrel: 0x9a6a3c,
-  trunk: 0x6e4b33,
-  leaves: 0x3f8f52,
-  leavesLight: 0x58a85a,
-  lantern: 0xffd27a,
-  lanternUnlit: 0x9a8f78,
-  windowLit: 0xffc060,
-} as const;
 
 function add(
   parent: THREE.Object3D,
@@ -200,11 +177,27 @@ function buildDock(scene: THREE.Scene, random: () => number): void {
     add(scene, post, PALETTE.post, x, 0.2, 24.2);
     add(scene, post, PALETTE.post, x, 0.2, 27.2);
   }
+}
 
-  add(scene, new THREE.BoxGeometry(0.9, 0.9, 0.9), PALETTE.crate, 3.9, 1.25, 25).rotation.y = 0.3;
-  add(scene, new THREE.BoxGeometry(0.7, 0.7, 0.7), PALETTE.crate, 3.7, 1.15, 26.1).rotation.y =
-    -0.2;
-  add(scene, new THREE.CylinderGeometry(0.42, 0.42, 1, 8), PALETTE.barrel, 0.2, 1.3, 26.6);
+/** Height of the dock's deck, which the things on it stand on. */
+const DECK = 0.8;
+/** What stands on the end of the dock: model, version, x, z, and turn in radians. */
+const DOCK_PROPS: readonly (readonly [string, number, number, number, number])[] = [
+  ['crate', 0, 3.9, 25, 0.3],
+  ['crate', 1, 3.7, 26.1, -0.2],
+  ['barrel', 0, 0.2, 26.6, 0],
+  ['fish-crate', 0, 3.6, 27.1, 1.4],
+  ['bucket', 0, 0.9, 26.9, 0.5],
+  ['rope-coil', 0, -0.1, 25.4, 0],
+];
+
+function buildProps(scene: THREE.Scene, models: ModelLibrary): void {
+  for (const [name, variant, x, z, turn] of DOCK_PROPS) {
+    const prop = models.spawn(name, variant);
+    prop.position.set(x, DECK, z);
+    prop.rotation.y = turn;
+    scene.add(prop);
+  }
 }
 
 function buildHut(scene: THREE.Scene, lampLevel: LampLevel): void {
@@ -276,14 +269,14 @@ export interface DockScene {
   plants: THREE.InstancedMesh[];
 }
 
-export function buildDockScene(wind: Wind): DockScene {
+export function buildDockScene(wind: Wind, lampLevel: LampLevel, models: ModelLibrary): DockScene {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PALETTE.deepWater);
   const random = createRandom(7);
 
   const ground = buildIsland(scene, random);
   buildDock(scene, random);
-  const lampLevel = createLampLevel();
+  buildProps(scene, models);
   buildHut(scene, lampLevel);
   buildTree(scene, wind, 3.4, -4.2, 2.6);
   buildTree(scene, wind, -6.2, 2.4, 2.1);

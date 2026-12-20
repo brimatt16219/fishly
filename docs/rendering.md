@@ -88,6 +88,18 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **Still to settle with the font.** The thumb controls use 3-point pixels while menus may use 2 or 1.5, so two pixel sizes share the screen. Once the owner picks the text size, the buttons should be redrawn to match. The real interface is planned as HTML; the likely way to keep text crisp there is to let HTML do the layout and draw each run of text onto its own small canvas with this code.
 - **What is off costs nothing.** Switching glow or shafts rebuilds the last step of the frame, so their passes are not drawn at all when off. On the development desktop one frame costs between 0.12 and 0.18 ms to draw from one run to the next, and neither effect changed that by more than the noise. A weaker graphics card has not been measured.
 
+### How scenery is modelled
+
+Decided by the owner on 2026-12-19: scenery is built in code, in Blender, with no asset packs. The aim is hundreds of models, and in time thousands.
+
+- **A model is a short script.** `tools/models` holds a kit of shape tools and one function per model. `pnpm models` runs them in Blender and writes one file per group of models, plus a catalogue, into `apps/client/public/models`. `tools/models/README.md` has the details.
+- **One palette.** Models are painted only with named colours from `apps/client/src/models/palette.json`, which the game's ground uses too. A test fails if a built model has any other colour.
+- **Colour is stored at each corner, not in textures.** Every model shares one material, so there is nothing to load but shapes.
+- **Four kinds of surface.** Solid; leaves, which sway in the wind; lamp glass, which glows at dusk; and windows, which light up at dusk. Each kind is one shared material in the game.
+- **Small by design.** At 16 pixels a metre, detail under about 7 cm cannot be seen. The first 29 models average about 110 triangles, the largest has 248, and a test caps any model at 600.
+- **Copies are cheap in memory, not yet in drawing.** Copies of a model share its shape, but each copy is still drawn on its own. Drawing many copies in one go comes with the dock scene, task 0.7.
+- **The gallery.** `?gallery` stands every model in rows under the game's camera and lighting, with its name and triangle count. That is where a model is judged, because Blender's own view does not show the pixel look.
+
 ### Quality levels
 
 Same art and same gameplay at every level.
@@ -222,7 +234,7 @@ Verdicts:
 | Streaming                                                                                                          | Use     | Islands load and unload as the player sails                  |
 | Modular assets, kitbashing, silhouette detail                                                                      | Use     | Clean low-poly shapes read best                              |
 | Bevel and chamfer edges, weighted normals, smoothing groups                                                        | Use     | Sparingly. Edge highlights need clear convex edges           |
-| Mesh simplification                                                                                                | Use     | Once, when importing asset packs                             |
+| Mesh simplification                                                                                                | Skip    | Models are built small in the first place, by script         |
 | Mipmapping                                                                                                         | Use     | Off for pixel textures, which use nearest sampling           |
 | LOD, HLOD, impostors, octahedral impostors, distance culling                                                       | Skip    | Without perspective, things do not get smaller with distance |
 | Virtual geometry, meshlets and cluster culling, GPU-driven rendering, indirect draw, hierarchical instanced meshes | Skip    | Built for scenes thousands of times heavier                  |

@@ -29,7 +29,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Animation style  | Smooth: joints move every frame. Chosen by eye in the visual demo over stepped poses                                   |
 | Characters       | Customisable humans built from parts: body type, skin tone, hair, face, hat, top, bottom, back item, each recolourable |
 | Interface        | Fully pixel art, including text                                                                                        |
-| Art source       | Fish built in code from adjustable shapes and palettes, plus openly licensed packs for scenery                         |
+| Art source       | Everything is built in code. Fish from adjustable shapes and palettes; scenery as models built by scripts in Blender   |
 | Sound            | Licensed sound and music packs first, with a few commissioned signature tracks before launch                           |
 | Extras at launch | Accessibility options and a photo mode. No controller support and English only at launch                               |
 
