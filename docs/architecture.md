@@ -6,19 +6,19 @@ Version 0.3, 2026-12-20. The client's visual demo and the first game data are bu
 
 Versions are the latest on npm on 2026-12-17. Pin exact versions when installing; the Three.js WebGPU renderer and Colyseus both change between releases.
 
-| Part            | Choice                   | Version              | Why                                                                                           |
-| --------------- | ------------------------ | -------------------- | --------------------------------------------------------------------------------------------- |
-| Language        | TypeScript, strict       | 7.1.2                | One language for client, server and shared rules                                              |
-| Package manager | pnpm workspaces          | 12.25.1 installed    | Several packages in one repository                                                            |
-| Runtime         | Node                     | 26.13.1 installed    |                                                                                               |
-| Build           | Vite                     | 8.4.4                | Fast reloads while tuning visuals                                                             |
-| 3D              | Three.js                 | 0.187.0              | Largest browser 3D library. WebGPU renderer with WebGL 2 fallback                             |
-| Interface       | HTML and CSS with Preact | 11.3.0               | Sharp text at any scale, small download, easy layouts for portrait and desktop                |
-| Multiplayer     | Colyseus                 | 0.18.x, schema 5.0.x | Server-authoritative rooms with state sync. 0.18 adds client prediction and lag compensation  |
-| Database        | PostgreSQL with Drizzle  | drizzle-orm 0.45.4   | Transactions for trades and inventory                                                         |
-| Sign-in         | Better Auth              | 1.7.30               | Google, Discord and email. Colyseus 0.18 has its own auth module; compare both at milestone 1 |
-| Tests           | Vitest, Playwright       | 5.1.2, 1.66.0        | Unit tests for rules; browser tests for the client                                            |
-| Audio           | Web Audio API directly   |                      | Needed for layered music and reverb                                                           |
+| Part            | Choice                   | Version              | Why                                                                                            |
+| --------------- | ------------------------ | -------------------- | ---------------------------------------------------------------------------------------------- |
+| Language        | TypeScript, strict       | 7.1.2                | One language for client, server and shared rules                                               |
+| Package manager | pnpm workspaces          | 12.25.1 installed    | Several packages in one repository                                                             |
+| Runtime         | Node                     | 26.13.1 installed    |                                                                                                |
+| Build           | Vite                     | 8.4.4                | Fast reloads while tuning visuals                                                              |
+| 3D              | Three.js                 | 0.187.0              | Largest browser 3D library. WebGPU renderer with WebGL 2 fallback                              |
+| Interface       | HTML and CSS with Preact | 11.3.0               | Sharp text at any scale, small download, easy layouts for portrait and desktop                 |
+| Multiplayer     | Colyseus                 | 0.18.x, schema 5.0.x | Server-authoritative rooms with state sync. 0.18 adds client prediction and lag compensation   |
+| Database        | PostgreSQL with Drizzle  | drizzle-orm 0.45.4   | Transactions for trades and inventory                                                          |
+| Sign-in         | Better Auth              | 1.7.31               | Emailed codes, Google and Discord. Its tables live in our database through its Drizzle adapter |
+| Tests           | Vitest, Playwright       | 5.1.2, 1.66.0        | Unit tests for rules; browser tests for the client                                             |
+| Audio           | Web Audio API directly   |                      | Needed for layered music and reverb                                                            |
 
 Not used:
 
@@ -27,11 +27,11 @@ Not used:
 
 ## 2. Repository layout
 
-Every folder exists. `apps/server` holds the game server, the island room, fishing and the database; sign-in comes with task 1.8.
+Every folder exists. `apps/server` holds the game server, the island room, fishing, the database and sign-in.
 
 ```
 apps/client      Browser game: rendering, input, interface, audio
-apps/server      The game server: the island room, fishing, the database. Later: sign-in, moderation
+apps/server      The game server: the island room, fishing, the database, sign-in. Later: moderation
 packages/shared  Rules used by both sides: reel simulation, formulas, message types
 packages/content Game data: fish, rods, areas, bait, enchants, prices
 tools/balance    Pacing and economy scripts
@@ -166,12 +166,13 @@ Open: whether 2 seconds is right on real poor phone connections. Test in task 1.
 
 ### Built so far (task 1.7)
 
-- **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress` and `ledger`. The rest of the sketch below comes with the tasks that need it.
+- **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress` and `ledger`, and Better Auth's four (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, task 1.8). The rest of the sketch below comes with the tasks that need it.
 - **Migrations.** A change to the tables needs a migration: `pnpm --filter @fishly/server db:generate` compares the tables with the last migration and writes the SQL to `apps/server/drizzle`, which is committed. The server applies any new ones when it starts. A migration is never edited once merged.
 - **Where it runs.** In development the database is PGlite, PostgreSQL built into the game server, with its files in `apps/server/.data/dev` (ignored by git; delete the folder to start everyone afresh). Tests use a fresh one in memory. The public game will use a managed PostgreSQL server with the same migrations (task 1.16).
 - **Reading and writing** go through `PlayerStore`. A landed fish is one transaction: the fish into `items`, the count and heaviest into `species_progress`, and its XP onto the player. Coins change only through `changeCoins`, which writes the balance and a ledger line together and refuses a change that would go below nothing; the table refuses negative coins too.
 - **The room** loads a player when they join and hands the fishing host their XP, species and rod. Each catch or rod change is saved in the order it happened, one after another per player. A failed write is logged and play goes on. The room waits for pending writes before it closes.
-- **Who a player is, until sign-in.** On a development server only, the page sends a random key it keeps in the browser (`fishly.devKey`; `?player=name` keeps another, for testing two players from one browser). The same player in a second open tab plays without saving, so one player never has two writers. A reloaded page looks like a dropped connection to the room, whose place is held for 20 seconds; the room gives up that held place and lets the new page carry on as the player.
+- **Development stand-ins.** On a development server only, a page that chooses "Play without signing in", or has `?player=name` in its address, sends a random key it keeps in the browser (`fishly.devKey`, or another per name) and plays as that saved stand-in.
+- **One page per player.** When a player joins while already in the room, the older page is closed with code 4100 (`CLOSE_REPLACED`) and told why, its pending writes finish, and the new page loads the saved player; so one player never has two writers. A reloaded page looks like a dropped connection, whose place is held for 20 seconds; the room gives up that held place at once.
 
 ### The whole plan
 
@@ -203,6 +204,19 @@ Rules:
 - Leaderboards are computed from the server's own catch records, never from anything a client reports. Accounts flagged for cheating are left out.
 
 ## 7. Sign-in, chat and moderation
+
+### Sign-in as built (task 1.8)
+
+- **Better Auth runs inside the game server**, at `/game/auth`, beside the room. The page reaches both through its own address (the Vite proxy in development), so the sign-in cookie belongs to the page's own site and needs no cross-site rules. `apps/server/src/auth/auth.ts` sets it up; `apps/server/src/main.ts` starts it.
+- **Methods.** Emailed six-digit codes (the Email OTP plugin): codes last 10 minutes, allow 5 tries and are stored hashed. Email and password sign-in is off. Google and Discord switch on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or the Discord pair, are set, in the environment or in `apps/server/.env` (see `.env.example`). More OAuth providers are a few lines in `socialProviders`, or Better Auth's generic OAuth plugin. Accounts with the same verified email are linked.
+- **Sending the code.** The development server prints the code in its terminal. The public game needs an email service (task 1.16 chooses one).
+- **Keeping little.** Hooks blank the name and picture a provider gives, and the access, refresh and ID tokens; sessions keep no IP address or browser details; Better Auth's telemetry is off. Its own rate limits apply.
+- **Our routes** (`apps/server/src/auth/accountRoutes.ts`, at `/game/account`): `GET /me` says whether the page is signed in, which methods are on, and the player's name; `POST /setup` takes the birth date and name once; `POST /name` changes the name. Changes are refused unless they come from the page's own address. Names are checked in `apps/server/src/auth/names.ts` with the `obscenity` word list, and unique in the database by `lower(name)`.
+- **Under 13.** `/setup` works out the age from the date and today's date, without keeping the date. Under 13, the sign-in is deleted (`auth_user` and everything hanging from it) and the page says so.
+- **The room** reads the session cookie in `onAuth`, which Colyseus runs on the join request. Not signed in is refused with 401; signed in but not set up with 403; a development server lets stand-ins in without a session. The player's id comes from the session, never from the page.
+- **The secret** that signs sessions is `FISHLY_AUTH_SECRET`; in development it is made once and kept in `apps/server/.data/auth-secret`. `FISHLY_PUBLIC_URL` is the page's address (default `http://localhost:5173`), which OAuth providers send players back to.
+
+### Rules
 
 - Sign-in is required before play: Google, Discord or email.
 - Players must be 13 or over. Sign-up asks for a birth date in a neutral way, refuses under-13s, and stores only that the check passed. The wording needs a lawyer's review before the open beta.

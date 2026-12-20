@@ -1,6 +1,13 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { type CaughtFish, DEFAULT_LOOK, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
+import {
+  type CaughtFish,
+  CLOSE_REPLACED,
+  DEFAULT_LOOK,
+  ROOM,
+  ROOM_NAME,
+  type ServerMessage,
+} from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
@@ -69,7 +76,7 @@ const sprat: CaughtFish = {
 };
 
 describe('a saved player in the room', () => {
-  it('comes back with their name, catches, XP and rod after leaving', async () => {
+  it('comes back with their catches, XP and rod after leaving, under a new made-up name', async () => {
     const first = await join('saving-test-key');
     expect(first.welcome.standing).toMatchObject({ level: 1, species: 0 });
     const name = first.name();
@@ -79,7 +86,9 @@ describe('a saved player in the room', () => {
     await first.room.leave();
 
     const again = await join('saving-test-key');
-    expect(again.name()).toBe(name);
+    // A stand-in's name is made up each time; a signed-in player's is their own.
+    expect(again.name()).not.toBe('');
+    expect(name).not.toBe('');
     expect(again.welcome.rodId).toBe('quayside-rod');
     expect(again.welcome.standing.species).toBe(1);
     await again.room.leave();
@@ -98,27 +107,36 @@ describe('a saved player in the room', () => {
   it('gives a reloaded page back its player, though the old page’s place was still held', async () => {
     const first = await join('saving-reload');
     first.room.reconnection.enabled = false;
-    const name = first.name();
     change(first.server, first.room.sessionId, { type: 'catch', fish: sprat });
     // A page that unloads closes its connection without saying goodbye.
     first.server.clients.getById(first.room.sessionId)?.leave(CloseCode.MAY_TRY_RECONNECT);
     await until(() => first.server.clients.length === 0);
     const again = await join('saving-reload');
-    expect(again.name()).toBe(name);
     expect(again.welcome.standing.species).toBe(1);
     expect(again.server.state.players.size).toBe(1);
     await again.room.leave();
   });
 
-  it('lets the same player in a second tab play, but saves only the first', async () => {
+  it('moves the player to a second tab, telling the first, and saves from the second', async () => {
     const first = await join('saving-two-tabs');
+    let firstClosed: number | undefined;
+    first.room.onLeave((code) => {
+      firstClosed = code;
+    });
+    change(first.server, first.room.sessionId, { type: 'catch', fish: sprat });
     const second = await join('saving-two-tabs');
-    expect(second.name()).not.toBe(first.name());
-    change(second.server, second.room.sessionId, { type: 'catch', fish: sprat });
+    await until(() => firstClosed !== undefined);
+    expect(firstClosed).toBe(CLOSE_REPLACED);
+    // The second tab starts from what the first had saved.
+    expect(second.welcome.standing.species).toBe(1);
+    expect(second.server.state.players.size).toBe(1);
+    change(second.server, second.room.sessionId, {
+      type: 'catch',
+      fish: { ...sprat, fishId: 'pier-darter' },
+    });
     await second.server.saved();
     const saved = await store.devPlayer('saving-two-tabs', 'driftwood-rod');
-    expect(saved.species).toEqual([]);
-    await first.room.leave();
+    expect(saved.species).toEqual(['dock-sprat', 'pier-darter']);
     await second.room.leave();
   });
 });

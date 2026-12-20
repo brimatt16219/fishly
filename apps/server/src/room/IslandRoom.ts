@@ -1,8 +1,9 @@
 import { randomInt } from 'node:crypto';
-import { type Client, type Deferred, Room } from '@colyseus/core';
+import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   type CharacterLook,
+  CLOSE_REPLACED,
   DEFAULT_LOOK,
   ROOM,
   readLook,
@@ -10,6 +11,7 @@ import {
   type Shown,
   timeOfDay,
 } from '@fishly/shared';
+import type { Auth, SignInMethods } from '../auth/auth.ts';
 import type { PlayerStore, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { demoHabitat } from './demoWater.ts';
@@ -41,9 +43,18 @@ export const islandSettings = {
   content: CONTENT as Content,
   /** Where players are saved. Without one, nothing is. */
   store: undefined as PlayerStore | undefined,
+  /** Sign-in. With it, only signed-in players join, besides stand-ins in development. */
+  signIn: undefined as { auth: Auth; methods: SignInMethods } | undefined,
 };
 
+/** What `onAuth` learns of a joining browser: a signed-in player, or nothing. */
+interface Joiner {
+  player?: SavedPlayer;
+}
+
 interface Seat {
+  /** The player's id in the room. */
+  id: string;
   host: FishingHost;
   placed: Placed;
   /** The saved player, when there is one. */
@@ -52,6 +63,8 @@ interface Seat {
   saving: Promise<void>;
   /** While dropped: the place held for the browser, which can be given up early. */
   held?: Deferred<Client>;
+  /** Closed because the same player joined from another page: not held. */
+  replaced?: boolean;
   /** Settled once the player has left the room. */
   gone: Promise<void>;
   leave: () => void;
@@ -96,20 +109,41 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
+  /**
+   * Before joining, over the matchmaking request: whoever is signed in on
+   * this browser, with a player set up. Others are turned away, except on a
+   * development server, where they join as stand-ins.
+   */
+  static override async onAuth(
+    _token: string,
+    _options: unknown,
+    context: AuthContext,
+  ): Promise<Joiner> {
+    const { signIn, store } = islandSettings;
+    if (!signIn || !store) return {};
+    const session = await signIn.auth.api.getSession({ headers: context.headers });
+    if (session) {
+      const standing = await store.signedIn(session.user.id);
+      if (standing.state === 'ready') return { player: standing.player };
+      throw new ServerError(403, 'Finish setting up your player first');
+    }
+    if (islandSettings.devTools) return {};
+    throw new ServerError(401, 'Sign in first');
+  }
+
   override async onJoin(
     client: Client,
     options?: { look?: unknown; devKey?: unknown },
+    joiner?: Joiner,
   ): Promise<void> {
-    const saved = await this.loadPlayer(options?.devKey);
+    const saved = await this.seatPlayer(joiner?.player, options?.devKey);
     const taken = new Set<string>();
     for (const player of this.state.players.values()) taken.add(player.name);
     const look: CharacterLook = readLook(options?.look) ?? DEFAULT_LOOK;
     const player = new PlayerState();
-    // A saved player keeps their name, unless someone here already has it.
-    player.name =
-      saved?.name && !taken.has(saved.name)
-        ? saved.name
-        : pickName((below) => randomInt(0, below), taken);
+    // A signed-in player has their own name, which nobody else has. A
+    // stand-in gets a made-up one.
+    player.name = saved?.name ?? pickName((below) => randomInt(0, below), taken);
     player.look = JSON.stringify(look);
     player.x = SPAWN.x;
     player.z = SPAWN.z;
@@ -142,6 +176,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }),
     });
     const seat: Seat = {
+      id,
       host,
       placed: { ...SPAWN, at: performance.now() },
       saving: Promise.resolve(),
@@ -149,30 +184,46 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
-    if (saved && saved.name === null)
-      this.write(seat, (store, playerId) => store.setName(playerId, player.name));
     host.start();
   }
 
-  /** The saved player a browser stands for, made on first use; nothing if nothing is saved. */
-  private async loadPlayer(devKey: unknown): Promise<SavedPlayer | undefined> {
+  /**
+   * The saved player a joining browser stands for: the signed-in one, or in
+   * development the stand-in under its key, made on first use. Nothing if
+   * nothing is saved.
+   *
+   * One player has one seat. If they are already here, from another tab or
+   * a page since reloaded, that seat goes first and its writes finish, so
+   * two seats never write one player's progress.
+   */
+  private async seatPlayer(
+    signedIn: SavedPlayer | undefined,
+    devKey: unknown,
+  ): Promise<SavedPlayer | undefined> {
     const store = islandSettings.store;
+    if (!store) return undefined;
+    let saved = signedIn;
     const key = readDevKey(devKey);
-    if (!store || !islandSettings.devTools || !key) return undefined;
-    const first = islandSettings.content.rods[0];
-    if (!first) throw new Error('The game data has no rods');
-    const saved = await store.devPlayer(key, first.id);
-    const other = [...this.seats.values()].find((seat) => seat.playerId === saved.id);
+    if (!saved && islandSettings.devTools && key) {
+      const first = islandSettings.content.rods[0];
+      if (!first) throw new Error('The game data has no rods');
+      saved = await store.devPlayer(key, first.id);
+    }
+    if (!saved) return undefined;
+    const playerId = saved.id;
+    const other = [...this.seats.values()].find((seat) => seat.playerId === playerId);
     if (!other) return saved;
-    // The same player in a second tab plays without saving, so two seats
-    // never write one player's progress.
-    if (!other.held) return undefined;
-    // A reloaded page looks like a dropped one: give up the place held for
-    // it, and carry on from what it saved.
-    other.held.reject(new Error('Came back from a new page'));
+    if (other.held) {
+      // A reloaded page looks like a dropped one: give up the place held for it.
+      other.held.reject(new Error('Came back from a new page'));
+    } else {
+      // Playing in another tab: that page is told, and stops.
+      other.replaced = true;
+      this.clients.getById(other.id)?.leave(CLOSE_REPLACED);
+    }
     await other.gone;
     await other.saving;
-    return store.load(saved.id);
+    return store.load(playerId);
   }
 
   private save(id: string, change: Change): void {
@@ -211,6 +262,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   override async onDrop(client: Client): Promise<void> {
     const seat = this.seats.get(client.sessionId);
     seat?.host.drop();
+    // Closed for a page that took the player over: nothing to hold.
+    if (seat?.replaced) return;
     const held = this.allowReconnection(client, RECONNECT_SECONDS);
     if (seat) seat.held = held;
     try {

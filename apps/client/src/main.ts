@@ -23,6 +23,7 @@ import { catchLines, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
+import { accountApi } from './online/account';
 import { Connection, type IslandView } from './online/Connection';
 import { devKey } from './online/devKey';
 import { turnBetween } from './online/Glide';
@@ -47,9 +48,11 @@ import { buildGalleryScene } from './scene/galleryScene';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel } from './sky/lamps';
 import { Sky } from './sky/Sky';
+import { AccountPanel } from './ui/AccountPanel';
 import { CatchCard } from './ui/CatchCard';
 import { FishingHud } from './ui/FishingHud';
 import { SampleMenu } from './ui/SampleMenu';
+import { type Entry, SignIn } from './ui/SignIn';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -100,6 +103,9 @@ const SHINE_EVERY = 2.2;
 const SHINE_SECONDS = 0.6;
 /** One demo catch in this many is Shiny. Shares no factor with the number of fish, so each gets a turn. */
 const DEMO_SHINY_EVERY = 5;
+
+/** In this tab, the player chose to play as a development stand-in. */
+const STAND_IN = 'fishly.standIn';
 
 async function start(): Promise<void> {
   const params = new URLSearchParams(window.location.search);
@@ -555,57 +561,85 @@ async function start(): Promise<void> {
   let roomHour = Number.NaN;
   let roomHourAt = 0;
   const pageSeconds = (): number => performance.now() / 1000;
-  // Development only: progress is saved under a key this browser keeps, until sign-in.
-  const savedAs = import.meta.env.DEV
-    ? devKey(params.get('player'), window.localStorage, () => crypto.randomUUID())
-    : undefined;
-  const link = new Connection(
-    look,
-    {
-      joined: (_id, name, state) => {
-        island = state;
-        myName = name;
-        roomHour = Number.NaN;
-        // A start hour in the address sets the room's clock, for everyone in it.
-        if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
-        // The room puts every arrival at the same spot; say where this one really is.
-        link.move({ x: player.position.x, z: player.position.z, facing });
-        showInfo();
-      },
-      dropped: () => {
-        loop.connectionLost();
-        showInfo();
-      },
-      reconnected: () => {
-        // The room kept this player where they were; say where they are now.
-        link.move({ x: player.position.x, z: player.position.z, facing });
-        showInfo();
-      },
-      left: () => {
-        island = undefined;
-        myName = '';
-        others.clear();
-        showInfo();
-      },
-      arrived: (id, view) => {
-        others.arrive(id, view, pageSeconds());
-        showInfo();
-      },
-      changed: (id, view) => others.change(id, view, pageSeconds()),
-      departed: (id) => {
-        others.depart(id);
-        showInfo();
-      },
-      corrected: (move) => {
-        player.position.x = move.x;
-        player.position.z = move.z;
-        facing = move.facing;
-        player.rotation.y = facing;
-      },
-      shown: (shown) => others.show(shown),
+  // Signing in comes first; the island is drawn behind it meanwhile.
+  const signIn = new SignIn({ api: accountApi, devTools: import.meta.env.DEV });
+  document.body.append(signIn.element);
+  /** Back to the start: sign-in, without the address's stand-in. */
+  const restart = (): void => {
+    window.sessionStorage.removeItem(STAND_IN);
+    const address = new URL(window.location.href);
+    address.searchParams.delete('player');
+    window.location.assign(address.toString());
+  };
+  const link = new Connection(look, {
+    joined: (_id, name, state) => {
+      island = state;
+      myName = name;
+      roomHour = Number.NaN;
+      // A start hour in the address sets the room's clock, for everyone in it.
+      if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
+      // The room puts every arrival at the same spot; say where this one really is.
+      link.move({ x: player.position.x, z: player.position.z, facing });
+      showInfo();
     },
-    savedAs,
-  );
+    dropped: () => {
+      loop.connectionLost();
+      showInfo();
+    },
+    reconnected: () => {
+      // The room kept this player where they were; say where they are now.
+      link.move({ x: player.position.x, z: player.position.z, facing });
+      showInfo();
+    },
+    left: () => {
+      island = undefined;
+      myName = '';
+      others.clear();
+      showInfo();
+    },
+    arrived: (id, view) => {
+      others.arrive(id, view, pageSeconds());
+      showInfo();
+    },
+    changed: (id, view) => others.change(id, view, pageSeconds()),
+    departed: (id) => {
+      others.depart(id);
+      showInfo();
+    },
+    corrected: (move) => {
+      player.position.x = move.x;
+      player.position.z = move.z;
+      facing = move.facing;
+      player.rotation.y = facing;
+    },
+    shown: (shown) => others.show(shown),
+    replaced: () => {
+      loop.connectionLost();
+      island = undefined;
+      others.clear();
+      showInfo();
+      signIn.stopped('You are playing in another window', 'Play here', () =>
+        window.location.reload(),
+      );
+    },
+    refused: () => restart(),
+  });
+  // Development: a stand-in plays without signing in, saved under a key this
+  // browser keeps. `?player=` in the address, or the button on the sign-in
+  // screen (remembered for this tab), chooses one.
+  const standIn =
+    import.meta.env.DEV &&
+    (params.has('player') || window.sessionStorage.getItem(STAND_IN) === 'yes');
+  void (standIn ? Promise.resolve<Entry>({ mode: 'stand-in' }) : signIn.enter()).then((entry) => {
+    const panel = new AccountPanel(accountApi, entry, restart);
+    document.body.append(panel.element);
+    if (entry.mode === 'signed-in') {
+      link.start();
+      return;
+    }
+    window.sessionStorage.setItem(STAND_IN, 'yes');
+    link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
+  });
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
     castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
@@ -681,6 +715,7 @@ async function start(): Promise<void> {
   );
   link.onMessage = (message) => loop.receive(message);
   fishingInfo = (): string => {
+    if (!link.joining) return 'Sign in to join the island';
     if (!link.available) return 'Not connected to the game server. Trying again';
     const habitat = lanternquay?.habitats.find((entry) => entry.id === loop.habitat);
     const here = others.count === 1 ? '1 other here' : `${others.count} others here`;

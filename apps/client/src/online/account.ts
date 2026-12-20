@@ -1,0 +1,169 @@
+/**
+ * Talks to sign-in on the game server, on the page's own address: Better
+ * Auth's routes under /game/auth, and the player's account under
+ * /game/account. Cookies carry the sign-in, so nothing is kept by the page.
+ */
+
+const AUTH = '/game/auth';
+const ACCOUNT = '/game/account';
+
+/** Which ways of signing in the server has switched on. */
+export interface SignInMethods {
+  email: boolean;
+  google: boolean;
+  discord: boolean;
+}
+
+/** Whoever is signed in on this browser, as the server sees it. */
+export type Me =
+  | { signedIn: false; methods: SignInMethods }
+  | { signedIn: true; setUp: false }
+  | { signedIn: true; setUp: true; name: string; nextNameChange: string | null };
+
+/** Why the server refused something, for the page to explain. */
+export type Problem =
+  | 'length'
+  | 'characters'
+  | 'rude'
+  | 'reserved'
+  | 'taken'
+  | 'date'
+  | 'age'
+  | 'wait'
+  | 'code'
+  | 'signed-out'
+  | 'offline';
+
+export type Answer<T = object> =
+  ({ ok: true } & T) | { ok: false; problem: Problem; until?: string };
+
+/** The server's routes, as the sign-in screens use them. Tests give their own. */
+export interface AccountApi {
+  me(): Promise<Me | undefined>;
+  sendCode(email: string): Promise<Answer>;
+  signInWithCode(email: string, code: string): Promise<Answer>;
+  /** Leaves the page for the provider's sign-in, which sends the browser back here. */
+  signInWith(provider: 'google' | 'discord'): Promise<Answer>;
+  setUp(birthDate: string, name: string): Promise<Answer<{ name: string }>>;
+  changeName(name: string): Promise<Answer<{ name: string }>>;
+  signOut(): Promise<void>;
+}
+
+async function call(path: string, body?: unknown): Promise<{ status: number; data: unknown }> {
+  const response = await fetch(path, {
+    method: body === undefined ? 'GET' : 'POST',
+    credentials: 'same-origin',
+    headers: body === undefined ? {} : { 'content-type': 'application/json' },
+    ...(body !== undefined && { body: JSON.stringify(body) }),
+  });
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    data = undefined;
+  }
+  return { status: response.status, data };
+}
+
+function problemOf(data: unknown, fallback: Problem): Problem {
+  const problem = (data as { problem?: unknown } | undefined)?.problem;
+  return typeof problem === 'string' ? (problem as Problem) : fallback;
+}
+
+/** Runs a call, turning a network failure into a refusal the page can show. */
+async function attempt<T>(run: () => Promise<Answer<T>>): Promise<Answer<T>> {
+  try {
+    return await run();
+  } catch {
+    return { ok: false, problem: 'offline' };
+  }
+}
+
+export const accountApi: AccountApi = {
+  async me() {
+    try {
+      const { status, data } = await call(`${ACCOUNT}/me`);
+      return status === 200 ? (data as Me) : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  sendCode: (email) =>
+    attempt<object>(async () => {
+      const { status } = await call(`${AUTH}/email-otp/send-verification-otp`, {
+        email,
+        type: 'sign-in',
+      });
+      return status === 200 ? { ok: true } : { ok: false, problem: 'code' };
+    }),
+  signInWithCode: (email, code) =>
+    attempt<object>(async () => {
+      const { status } = await call(`${AUTH}/sign-in/email-otp`, { email, otp: code });
+      return status === 200 ? { ok: true } : { ok: false, problem: 'code' };
+    }),
+  signInWith: (provider) =>
+    attempt<object>(async () => {
+      const { status, data } = await call(`${AUTH}/sign-in/social`, {
+        provider,
+        callbackURL: window.location.href,
+      });
+      const url = (data as { url?: unknown } | undefined)?.url;
+      if (status !== 200 || typeof url !== 'string') return { ok: false, problem: 'offline' };
+      window.location.assign(url);
+      return { ok: true };
+    }),
+  setUp: (birthDate, name) =>
+    attempt<{ name: string }>(async () => {
+      const { status, data } = await call(`${ACCOUNT}/setup`, { birthDate, name });
+      if (status === 200) return { ok: true, name: (data as { name: string }).name };
+      return { ok: false, problem: problemOf(data, 'offline') };
+    }),
+  changeName: (name) =>
+    attempt<{ name: string }>(async () => {
+      const { status, data } = await call(`${ACCOUNT}/name`, { name });
+      if (status === 200) return { ok: true, name: (data as { name: string }).name };
+      const until = (data as { until?: unknown } | undefined)?.until;
+      return {
+        ok: false,
+        problem: problemOf(data, 'offline'),
+        ...(typeof until === 'string' && { until }),
+      };
+    }),
+  async signOut() {
+    try {
+      await call(`${AUTH}/sign-out`, {});
+    } catch {
+      // Signed out or not, the page reloads to the start.
+    }
+  },
+};
+
+/** What each refusal means, in the game's words. */
+export function explain(problem: Problem, until?: string): string {
+  switch (problem) {
+    case 'length':
+      return 'Names are 3 to 16 characters long.';
+    case 'characters':
+      return 'Names use only letters, numbers and _.';
+    case 'rude':
+      return 'That name is not allowed. Try another.';
+    case 'reserved':
+      return 'Names cannot look like staff or the game itself.';
+    case 'taken':
+      return 'Someone already has that name.';
+    case 'date':
+      return 'That date does not look right.';
+    case 'age':
+      return 'Fishly is for players aged 13 and over.';
+    case 'wait':
+      return until
+        ? `You can change your name again on ${new Date(until).toLocaleDateString()}.`
+        : 'You changed your name recently.';
+    case 'code':
+      return 'That did not work. Check the code, or ask for a new one.';
+    case 'signed-out':
+      return 'You were signed out. Please sign in again.';
+    case 'offline':
+      return 'The game server cannot be reached. Try again in a moment.';
+  }
+}

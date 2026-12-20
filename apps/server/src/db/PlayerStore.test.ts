@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from './database.ts';
 import { NotEnoughCoins, PlayerStore } from './PlayerStore.ts';
-import { items, ledger, players, speciesProgress } from './schema.ts';
+import { authUser, items, ledger, players, speciesProgress } from './schema.ts';
 
 /** A fresh database in memory, with every migration applied, as the server starts one. */
 let database: OpenDatabase;
@@ -42,21 +42,86 @@ describe('a saved player', () => {
     expect(again.rodId).toBe('driftwood-rod');
   });
 
-  it('is a different player for a different key, or the same key from another provider', async () => {
+  it('is a different player for a different key, or for a signed-in person with the same id', async () => {
     const one = await store.devPlayer('key-one', 'driftwood-rod');
     const two = await store.devPlayer('key-two', 'driftwood-rod');
-    const elsewhere = await store.forAccount('someone', 'key-one', 'driftwood-rod');
-    expect(new Set([one.id, two.id, elsewhere.id]).size).toBe(3);
+    const made = await store.setUp('key-one', 'Same_Id', 'driftwood-rod');
+    if (!made.ok) throw new Error('Expected a player');
+    expect(new Set([one.id, two.id, made.player.id]).size).toBe(3);
   });
 
-  it('keeps a name and a rod', async () => {
-    const player = await store.devPlayer('key-name', 'driftwood-rod');
-    await store.setName(player.id, 'Mossy Reed');
+  it('keeps a rod', async () => {
+    const player = await store.devPlayer('key-rod', 'driftwood-rod');
     await store.setRod(player.id, 'quayside-rod');
-    expect(await store.load(player.id)).toMatchObject({
-      name: 'Mossy Reed',
-      rodId: 'quayside-rod',
+    expect(await store.load(player.id)).toMatchObject({ rodId: 'quayside-rod' });
+  });
+});
+
+describe('a signed-in person', () => {
+  it('is new until set up, then a player with their name', async () => {
+    expect(await store.signedIn('user-new')).toEqual({ state: 'new' });
+    const made = await store.setUp('user-new', 'Tide_Runner', 'driftwood-rod');
+    expect(made).toMatchObject({ ok: true, player: { name: 'Tide_Runner', xp: 0 } });
+    expect(await store.signedIn('user-new')).toMatchObject({
+      state: 'ready',
+      player: { name: 'Tide_Runner' },
     });
+  });
+
+  it('cannot take a name someone has, whatever the capitals', async () => {
+    await store.setUp('user-first', 'Reef_Runner', 'driftwood-rod');
+    expect(await store.setUp('user-second', 'reef_RUNNER', 'driftwood-rod')).toEqual({
+      ok: false,
+      problem: 'taken',
+    });
+    // Turned away, they are still new and can pick another.
+    expect(await store.signedIn('user-second')).toEqual({ state: 'new' });
+    expect(await store.setUp('user-second', 'Reef_Walker', 'driftwood-rod')).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('changes name once for free, then waits 30 days between changes', async () => {
+    const made = await store.setUp('user-rename', 'First_Name', 'driftwood-rod');
+    if (!made.ok) throw new Error('Expected a player');
+    const id = made.player.id;
+    const start = new Date('2027-01-01T00:00:00Z');
+    expect(await store.nextNameChange(id)).toBeUndefined();
+    expect(await store.changeName(id, 'Second_Name', start)).toEqual({ ok: true });
+    const soon = new Date('2027-01-20T00:00:00Z');
+    expect(await store.changeName(id, 'Third_Name', soon)).toEqual({
+      ok: false,
+      problem: 'wait',
+      until: new Date('2027-01-31T00:00:00Z'),
+    });
+    expect((await store.load(id)).name).toBe('Second_Name');
+    const later = new Date('2027-01-31T00:00:01Z');
+    expect(await store.changeName(id, 'Third_Name', later)).toEqual({ ok: true });
+  });
+
+  it('cannot change to a name someone has, and keeps the change it had', async () => {
+    await store.setUp('user-holder', 'Kept_Name', 'driftwood-rod');
+    const made = await store.setUp('user-wants', 'Wants_Name', 'driftwood-rod');
+    if (!made.ok) throw new Error('Expected a player');
+    expect(await store.changeName(made.player.id, 'KEPT_name', new Date())).toEqual({
+      ok: false,
+      problem: 'taken',
+    });
+    expect(await store.nextNameChange(made.player.id)).toBeUndefined();
+  });
+
+  it('is forgotten entirely when turned away by the age check', async () => {
+    await database.db.insert(authUser).values({
+      id: 'user-young',
+      name: 'player',
+      email: 'young@example.test',
+      emailVerified: true,
+    });
+    await store.forgetSignIn('user-young');
+    expect(await database.db.select().from(authUser).where(eq(authUser.id, 'user-young'))).toEqual(
+      [],
+    );
+    expect(await store.signedIn('user-young')).toEqual({ state: 'new' });
   });
 });
 

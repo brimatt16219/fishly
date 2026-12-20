@@ -1,0 +1,258 @@
+import { type AccountApi, explain, type Me, type Problem } from '../online/account';
+
+/** How the player comes into the game. */
+export type Entry =
+  | { mode: 'signed-in'; name: string; nextNameChange: string | null }
+  /** Development only: a stand-in saved under a key this browser keeps. */
+  | { mode: 'stand-in' };
+
+export interface SignInOptions {
+  api: AccountApi;
+  /** A development server: offers playing as a stand-in, without signing in. */
+  devTools: boolean;
+  /** How long to wait before asking an unreachable server again. */
+  retryMs?: number;
+}
+
+/** A panel's title, its lines and what is typed or pressed in it. */
+type Part = HTMLElement | string;
+
+/**
+ * The screens before play: sign in with Google, Discord or an emailed code;
+ * then, the first time, the age check and a name. It resolves once there is
+ * a player to join with. The island is drawn behind it.
+ */
+export class SignIn {
+  readonly element: HTMLElement;
+  private readonly options: SignInOptions;
+  private finish: (entry: Entry) => void = () => {};
+
+  constructor(options: SignInOptions) {
+    this.options = options;
+    this.element = document.createElement('div');
+    this.element.id = 'signin';
+    this.element.hidden = true;
+    // Typing here must not cast, walk or change the rod.
+    for (const type of ['keydown', 'keyup'] as const) {
+      this.element.addEventListener(type, (event) => event.stopPropagation());
+    }
+  }
+
+  /** Shows whatever this browser needs next, and resolves when it may play. */
+  enter(): Promise<Entry> {
+    return new Promise((resolve) => {
+      this.finish = (entry) => {
+        this.element.hidden = true;
+        this.element.replaceChildren();
+        resolve(entry);
+      };
+      void this.next();
+    });
+  }
+
+  /** Play has stopped, for a reason given, until the player presses the one button. */
+  stopped(title: string, action: string, onPress: () => void): void {
+    this.show(title, button(action, onPress));
+  }
+
+  /** Asks the server where this browser stands, and shows the matching screen. */
+  private async next(): Promise<void> {
+    const me = await this.options.api.me();
+    if (me === undefined) return this.unreachable();
+    this.follow(me);
+  }
+
+  private follow(me: Me): void {
+    if (!me.signedIn) this.start(me.methods);
+    else if (!me.setUp) this.setUp();
+    else this.finish({ mode: 'signed-in', name: me.name, nextNameChange: me.nextNameChange });
+  }
+
+  private unreachable(): void {
+    this.show(
+      'Fishly',
+      line('The game server cannot be reached. Trying again…'),
+      ...this.standInButton(),
+    );
+    setTimeout(() => void this.next(), this.options.retryMs ?? 2000);
+  }
+
+  private start(methods: { google: boolean; discord: boolean }, problem?: Problem): void {
+    const email = input('email', 'Email address', 'email');
+    const providers: HTMLElement[] = [];
+    for (const provider of ['google', 'discord'] as const) {
+      if (!methods[provider]) continue;
+      providers.push(
+        button(`Continue with ${provider === 'google' ? 'Google' : 'Discord'}`, async () => {
+          const sent = await this.options.api.signInWith(provider);
+          if (!sent.ok) this.start(methods, sent.problem);
+        }),
+      );
+    }
+    const form = formOf(
+      async () => {
+        const address = email.value.trim();
+        if (!address) return;
+        const sent = await this.options.api.sendCode(address);
+        if (sent.ok) this.code(address, methods);
+        else this.start(methods, sent.problem);
+      },
+      label(
+        providers.length > 0
+          ? 'Or sign in with a code sent to your email'
+          : 'Sign in with a code sent to your email',
+        email,
+      ),
+      submit('Send code'),
+    );
+    this.show(
+      'Sign in to Fishly',
+      ...providers,
+      form,
+      ...(problem ? [warning(explain(problem))] : []),
+      ...this.standInButton(),
+    );
+    (providers[0] ?? email).focus();
+  }
+
+  private code(email: string, methods: { google: boolean; discord: boolean }, problem?: Problem) {
+    const code = input('text', '6-digit code', 'one-time-code');
+    code.inputMode = 'numeric';
+    code.maxLength = 6;
+    const form = formOf(
+      async () => {
+        const signedIn = await this.options.api.signInWithCode(email, code.value.trim());
+        if (signedIn.ok) await this.next();
+        else this.code(email, methods, signedIn.problem);
+      },
+      line(`We sent a code to ${email}. It lasts 10 minutes.`),
+      label('Code', code),
+      submit('Sign in'),
+    );
+    this.show(
+      'Check your email',
+      form,
+      ...(problem ? [warning(explain(problem))] : []),
+      button('Use another email', () => this.start(methods)),
+    );
+    code.focus();
+  }
+
+  /** The first time: the age check and a name, sent together. */
+  private setUp(problem?: Problem, typed?: { birthDate: string; name: string }): void {
+    const born = input('date', '', 'off');
+    born.max = new Date().toISOString().slice(0, 10);
+    born.value = typed?.birthDate ?? '';
+    const name = input('text', 'Name', 'off');
+    name.maxLength = 16;
+    name.value = typed?.name ?? '';
+    const form = formOf(
+      async () => {
+        const entered = { birthDate: born.value, name: name.value.trim() };
+        const made = await this.options.api.setUp(entered.birthDate, entered.name);
+        if (made.ok) return this.next();
+        if (made.problem === 'age') return this.refused();
+        if (made.problem === 'signed-out') return this.next();
+        this.setUp(made.problem, entered);
+      },
+      label('Date of birth', born),
+      label('Choose a name: 3 to 16 letters, numbers or _', name),
+      submit('Start fishing'),
+    );
+    this.show('Welcome to Fishly', form, ...(problem ? [warning(explain(problem))] : []));
+    (typed ? name : born).focus();
+  }
+
+  /** Under 13. Nothing about them was kept, and they may go back to the start. */
+  private refused(): void {
+    this.show(
+      'Sorry',
+      line(explain('age')),
+      line('Nothing you entered has been kept.'),
+      button('Back', () => void this.next()),
+    );
+  }
+
+  private standInButton(): HTMLElement[] {
+    if (!this.options.devTools) return [];
+    return [
+      button('Play without signing in (development)', () => this.finish({ mode: 'stand-in' })),
+    ];
+  }
+
+  private show(title: string, ...parts: Part[]): void {
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    const heading = document.createElement('h1');
+    heading.textContent = title;
+    panel.append(heading, ...parts);
+    this.element.replaceChildren(panel);
+    this.element.hidden = false;
+  }
+}
+
+function line(text: string): HTMLElement {
+  const element = document.createElement('p');
+  element.textContent = text;
+  return element;
+}
+
+function warning(text: string): HTMLElement {
+  const element = line(text);
+  element.className = 'warning';
+  element.setAttribute('role', 'alert');
+  return element;
+}
+
+function input(type: string, placeholder: string, autocomplete: string): HTMLInputElement {
+  const element = document.createElement('input');
+  element.type = type;
+  element.placeholder = placeholder;
+  element.autocomplete = autocomplete as AutoFill;
+  element.required = true;
+  return element;
+}
+
+function label(text: string, field: HTMLInputElement): HTMLElement {
+  const element = document.createElement('label');
+  element.append(text, field);
+  return element;
+}
+
+function submit(text: string): HTMLButtonElement {
+  const element = document.createElement('button');
+  element.type = 'submit';
+  element.textContent = text;
+  return element;
+}
+
+function button(text: string, onPress: () => unknown): HTMLButtonElement {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = text;
+  element.addEventListener('click', () => {
+    element.disabled = true;
+    void Promise.resolve(onPress()).finally(() => {
+      element.disabled = false;
+    });
+  });
+  return element;
+}
+
+/** A form that runs `onSend` once at a time, with its buttons held while it does. */
+function formOf(onSend: () => Promise<unknown>, ...parts: Part[]): HTMLFormElement {
+  const form = document.createElement('form');
+  form.append(...parts);
+  let sending = false;
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (sending) return;
+    sending = true;
+    for (const element of form.querySelectorAll('button')) element.disabled = true;
+    void onSend().finally(() => {
+      sending = false;
+      for (const element of form.querySelectorAll('button')) element.disabled = false;
+    });
+  });
+  return form;
+}
