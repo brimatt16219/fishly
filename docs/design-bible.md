@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.4, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods; there is no gameplay yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.5, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and the rules that decide a catch are written; nothing plays them yet. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -48,6 +48,8 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Loadout         | Rod, bait, bobber and charms                                                                                                            |
 | Rods            | About 25 at launch                                                                                                                      |
 | First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                  |
+| Too heavy       | A fish heavier than the rod can hold still bites and can be fought, but is next to impossible to land. Nothing is filtered out          |
+| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                          |
 | Enchants        | One slot per rod; a second slot unlocked late                                                                                           |
 | Appraisal       | None. A catch cannot be rerolled                                                                                                        |
 | Fish bag        | Limited and upgradeable                                                                                                                 |
@@ -135,7 +137,7 @@ Proposed timings for an active player:
 | Mid game   | about 24          | 150              |
 | Endgame    | about 20          | 180              |
 
-The wait never drops below about 3 seconds. Fisch let waits reach zero and then had to invent new stats to replace the one that ran out.
+Proposed: with the starter rod a bite comes after 14 to 26 seconds, and a rod's Lure takes its percentage off that. The wait never drops below about 3 seconds. Fisch let waits reach zero and then had to invent new stats to replace the one that ran out.
 
 ### The fish bag
 
@@ -208,7 +210,7 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
 
-When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 17.
+When a water has no fish of a tier, that tier's chance is shared among the rest. Lanternquay's base XP is 19. A catch whose reel progress never drops pays one and a half times the XP.
 
 ### How a fish is drawn
 
@@ -232,7 +234,7 @@ A species is one entry of data in `packages/content`, in two halves.
 
 Each area has a few kinds of water. Lanternquay has shallows, harbour and rocks. Every water must have a Common fish with no preferences, so a cast always has something to catch.
 
-Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, a quarter of its usual share. Hard locks are saved for a few landmark fish. This keeps every session productive.
+Preferences shift odds; they do not lock fish out. A fish at the wrong time of day is much less likely, not impossible: proposed, it keeps a quarter of its usual chance for each preference it misses, and what it gives up goes to the other fish in that water. Hard locks are saved for a few landmark fish. This keeps every session productive.
 
 ### The first fish
 
@@ -240,24 +242,25 @@ The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholder
 
 | Fish          | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as               |
 | ------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ----------------------- |
-| Pier Darter   | Common    | 0.05 to 0.3  | 30           | Harbour           |                  | Darter                  |
-| Dock Sprat    | Common    | 0.02 to 0.12 | 45           | Harbour           |                  | Drifter                 |
-| Tide Gudgeon  | Common    | 0.04 to 0.25 | 36           | Shallows          |                  | Sulker                  |
-| Pebble Perch  | Common    | 0.15 to 0.9  | 16           | Rocks, shallows   |                  | Diver                   |
-| Lantern Bream | Uncommon  | 0.3 to 1.6   | 17           | Harbour           | Dusk, night      | Drifter, sulker         |
-| Reed Lancer   | Uncommon  | 0.4 to 2.4   | 11           | Shallows          | Dawn, day        | Darter, diver           |
-| Kelp Wrasse   | Uncommon  | 0.25 to 1.4  | 19           | Rocks             | Day              | Drifter, darter         |
-| Rain Mullet   | Uncommon  | 0.5 to 2.8   | 9            | Shallows, harbour | Rain, fog, storm | Diver                   |
-| Moonscale Gar | Rare      | 1.2 to 6     | 16           | Harbour, rocks    | Night            | Sulker, darter          |
-| Brass Gurnard | Rare      | 0.8 to 3.6   | 24           | Rocks, shallows   | Dawn, dusk       | Diver, sulker           |
-| Wickfish      | Epic      | 1.5 to 7     | 40           | Harbour           | Dusk, night      | Darter, sulker, drifter |
-| Tidewarden    | Legendary | 9 to 32      | 28           | Rocks             | Dawn, night      | Diver, sulker, darter   |
+| Pier Darter   | Common    | 0.05 to 0.3  | 45           | Harbour           |                  | Darter                  |
+| Dock Sprat    | Common    | 0.02 to 0.12 | 68           | Harbour           |                  | Drifter                 |
+| Tide Gudgeon  | Common    | 0.04 to 0.25 | 54           | Shallows          |                  | Sulker                  |
+| Pebble Perch  | Common    | 0.15 to 0.9  | 24           | Rocks, shallows   |                  | Diver                   |
+| Lantern Bream | Uncommon  | 0.3 to 1.6   | 26           | Harbour           | Dusk, night      | Drifter, sulker         |
+| Reed Lancer   | Uncommon  | 0.4 to 2.4   | 17           | Shallows          | Dawn, day        | Darter, diver           |
+| Kelp Wrasse   | Uncommon  | 0.25 to 1.4  | 29           | Rocks             | Day              | Drifter, darter         |
+| Rain Mullet   | Uncommon  | 0.5 to 2.8   | 14           | Shallows, harbour | Rain, fog, storm | Diver                   |
+| Moonscale Gar | Rare      | 1.2 to 6     | 24           | Harbour, rocks    | Night            | Sulker, darter          |
+| Brass Gurnard | Rare      | 0.8 to 3.6   | 36           | Rocks, shallows   | Dawn, dusk       | Diver, sulker           |
+| Wickfish      | Epic      | 1.5 to 7     | 60           | Harbour           | Dusk, night      | Darter, sulker, drifter |
+| Tidewarden    | Legendary | 9 to 32      | 42           | Rocks             | Dawn, night      | Diver, sulker, darter   |
 
 Weather is not built until milestone 3, so until then the Rain Mullet is always at a quarter of its share.
 
 ### Weight and variants
 
-- Weight is rolled within the species range. The top 2% are **Giant** and the bottom 2% are **Tiny**.
+- Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
+- **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Shiny and Blessed below are the first two. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Shiny:** 1 in 100. Guaranteed by the 300th catch of that species without one. The counter is visible in the book.
 - **Blessed:** an area-themed look, for example ember-scaled in the volcano. About 1 in 200. Some rods and enchants raise it.
 - Variants can combine.
@@ -271,7 +274,7 @@ Fisch let three independent multipliers stack and later cut its top mutations by
 
 ### Luck
 
-Luck shifts odds toward rarer tiers. Each tier has a maximum chance that luck cannot exceed. Luck from all temporary sources (weather, offerings, events) is capped at 2 times. Fisch events reached 99 times and players said normal play then felt pointless.
+Luck shifts odds toward rarer tiers. Each tier has a maximum chance that luck cannot exceed. A rod's Luck is a percentage: every tier above Common is multiplied by it and stopped at its ceiling, and Common is what is left. Luck changes only which fish bites, never its weight. Luck from all temporary sources (weather, offerings, events) is capped at 2 times. Fisch events reached 99 times and players said normal play then felt pointless.
 
 ## 7. Progression
 
@@ -295,7 +298,15 @@ From `tools/balance/pacing.mjs`, for active play only:
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
-The script also reads the fish that are written and compares them with these targets. The 12 Lanternquay fish give a plain catch 23.6 XP and 15.8 coins on average, or 29.6 XP if half of catches are clean, against targets of 30 XP and 18 coins. The coin target also has to cover variants, which are not built. A plain catch here means the middle of the weight range, no variant, no preferences and a rod that can hook everything; task 1.2 replaces that with the real formulas.
+The script also plays the fish that are written through the real catch rules, 20,000 casts for each rod in each water at each time of day, in clear weather. For Lanternquay's 12 fish:
+
+| Rod             | XP a cast | Coins a cast | Too heavy to land | Casts an hour | Coins an hour |
+| --------------- | --------- | ------------ | ----------------- | ------------- | ------------- |
+| Driftwood Rod   | 29.0      | 14.7         | 0.25%             | 109           | 1,606         |
+| Quayside Rod    | 30.1      | 16.5         | 0.07%             | 116           | 1,910         |
+| Lamplighter Rod | 31.6      | 18.8         | 0%                | 124           | 2,336         |
+
+The targets are 30 XP and 18 coins a catch and 110 catches an hour. Variants are not built and will add to coins. The reel is not built either, so this assumes that half of landed catches are clean, that a fish is landed if the rod holds it at half strength or better, and that a cast, a reel and a reveal take 13 seconds besides the wait.
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
@@ -322,7 +333,9 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 | Luck     | Shifts odds toward rarer fish  | Tier caps                        |
 | Control  | Widens the bar                 | Bar never above 60% of the track |
 | Calm     | Makes fish move less           | Never removes a behaviour        |
-| Strength | Heaviest fish the rod can hook | Hard filter                      |
+| Strength | Heaviest fish the rod can hold | A heavier fish still bites       |
+
+**Decided:** Strength filters nothing out. A fish heavier than the rod's Strength still bites and the player may fight it, but it is so strong that landing it is next to impossible, and it can get away whatever its rarity. **Proposed numbers:** reel progress fills slower by the cube of strength over weight, and never slower than 3% of normal. On the 5 kg starter rod a 6 kg fish fills at 58%, a 10 kg fish at 12.5% and a 20 kg fish at 3%.
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
 
@@ -342,7 +355,7 @@ Rules for the ladder:
 | Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 15 kg    |
 | Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 40 kg    |
 
-At Lanternquay's 2,000 coins an hour the second rod is about 15 minutes away and the third a little over an hour after it. The Tidewarden weighs 9 kg or more, so the starter rod cannot hook it.
+At the coins an hour in section 7's table, the second rod is about 20 minutes away and the third about an hour and a quarter after it. The Tidewarden weighs 9 kg or more, so on the starter rod its progress fills at under a fifth of the normal rate.
 
 ### Collection book
 

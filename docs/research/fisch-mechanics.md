@@ -405,7 +405,22 @@ The "hundreds of hours" claim fits an average of about 1,000 to 2,000 XP per cat
 
 ---
 
-## 11. Gaps
+## 11. Rechecked on 2026-12-20
+
+Before writing Fishly's catch rules (build plan task 1.2), these pages were read again: Fishing_Rods, Fishing, Control, Resilience, Luck, Fish (weight), Sizes, Mutations. Facts marked verbatim were quoted from the page; the rest came through the summarising tool.
+
+- **Max Kg.** "If the minimum weight of a fish falls above this value, the rod has zero chance of catching it." If every fish in an area is too heavy the game says the rod cannot catch any fish there. The wiki says nothing about a too-heavy fish biting and then being unlandable, and its progress formula has no weight term. The owner remembers the game letting such a fish bite and making it practically impossible to reel; that was not confirmed or ruled out here. Fishly follows the owner's description.
+- **Weight (verbatim).** "A fish's weight is generated randomly between its minimum and base weight." There is a 7% chance that the weight is then multiplied by 1 to 1.5 or by 1 to 2.1, with equal odds of each range. The most a fish can weigh naturally is 2.1 times its base weight.
+- **Sizes (verbatim).** Tiny is below half the minimum weight, Small below 0.99 of it, Big above the base weight, Giant above 1.99 times the base weight. "Size indicators do not add extra value to fish." Value scales linearly with weight.
+- **Reel (verbatim).** Progress is gained or lost at 12% a second. Input is blocked for 1.2 seconds or until progress reaches 20%. A perfect catch, where progress was never lost, gives 10 C$ and 50% more XP.
+- **Control (verbatim).** The bar is 30% of the track at zero Control and the full track at +0.7. The lowest value listed is -0.295.
+- **Luck.** Rod Luck affects only which fish is caught. The chance is "logarithmically modified based on the specific fish's base catch chance": common fish are reduced and the rarest raised. A hard limit on a single fish's chance exists; no number is given.
+- **Lure Speed (verbatim).** `T = Tbase x (1 - Ls/100)`, with a maximum of 99. Each shake takes off 0.5 to 1.5 seconds.
+- **Mutations.** Fish can be caught with one naturally or be given one by appraisal. Sources listed are rods, bait, weather, companions, events and admin events, in tiers from ordinary to limited and exclusive. The strongest read was 15 times; several rod and event ones sit at 11 to 12 times. The count was not verified.
+
+What Fishly takes from this: weight is rolled inside a range with a small chance of going past it, size labels add no value of their own, luck changes only which fish bites, and lure is a plain percentage off the wait. What it does differently: rarity is settled by tier with a ceiling on each, a too-heavy fish still bites, and the wait never reaches zero.
+
+## 12. Gaps
 
 - Base catch odds per rarity tier, and the exact luck curve.
 - How fish movement is computed from Resilience.
