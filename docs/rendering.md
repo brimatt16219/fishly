@@ -96,8 +96,12 @@ Decided by the owner on 2026-12-19: scenery is built in code, in Blender, with n
 - **One palette.** Models are painted only with named colours from `apps/client/src/models/palette.json`, which the game's ground uses too. A test fails if a built model has any other colour.
 - **Colour is stored at each corner, not in textures.** Every model shares one material, so there is nothing to load but shapes.
 - **Four kinds of surface.** Solid; leaves, which sway in the wind; lamp glass, which glows at dusk; and windows, which light up at dusk. Each kind is one shared material in the game.
-- **Small by design.** At 16 pixels a metre, detail under about 7 cm cannot be seen. The first 29 models average about 110 triangles, the largest has 248, and a test caps any model at 600.
-- **Copies are cheap in memory, not yet in drawing.** Copies of a model share its shape, but each copy is still drawn on its own. Drawing many copies in one go comes with the dock scene, task 0.7.
+- **Small by design.** At 16 pixels a metre, detail under about 7 cm cannot be seen. The first 39 models average about 120 triangles, the largest is the island's shore at 468, and a test caps a model at 600 and a piece of land at 2,500.
+- **The land is a model too.** The dock's island is two models, the shore with its sea floor and the green on top of it, made with a tool that slopes an outline down to a wider foot. Nothing in the scene is built in the game's own code any more.
+- **A scene is a list.** `apps/client/src/scene/dockLayout.ts` says which model stands where, which way it faces and how big. A test checks that every entry names a model that exists and that the dock sections meet without gaps.
+- **Scenery that stays put is joined.** What costs time is not triangles but separate shapes: each one is drawn once for the picture, once for shadows and once for the mirrored picture. The dock's first version drew each kind of model as its own shape, about 60 of them, and a frame cost three times as much (see `docs/results.md`). Now everything placed together becomes one shape per kind of surface, so the dock's 144 models are a dozen shapes. The price is that joined scenery cannot move. Anything that must move is kept as its own copy.
+- **Grass keeps clear of what stands on it.** Tufts are scattered on the land and left out wherever a model's footprint covers the spot; under a tree only the trunk's share of the footprint counts.
+- **The character follows the ground.** It looks down at the land, quay, dock and steps with five feelers under its feet and stands on the highest, so a gap between planks does not drop it. This is for looks only. Walls, water and edges do not stop it; that belongs to movement in milestone 1.
 - **The gallery.** `?gallery` stands every model in rows under the game's camera and lighting, with its name and triangle count. That is where a model is judged, because Blender's own view does not show the pixel look.
 
 ### Quality levels
@@ -113,7 +117,7 @@ Same art and same gameplay at every level.
 | Light shafts        | Yes                    | No                  | No                                  |
 | Glow                | Yes                    | Reduced             | No                                  |
 | Grass and particles | Full                   | Reduced             | Sparse                              |
-| Extra lights        | Up to 8                | Up to 4             | Sun or moon only                    |
+| Extra lights        | Up to 8 (4 on WebGL 2) | Up to 4             | Sun or moon only                    |
 
 **What the demo switches today.** Everything in the table except ambient occlusion, which is not built yet.
 
@@ -125,16 +129,17 @@ Same art and same gameplay at every level.
   - The shadow picture is not drawn again for the mirrored picture; it uses the one from the frame before. That saves a second drawing of the world for a shadow that is one frame late in reflections only.
   - The sea itself, the sky and anything under the water are not reflected. Where nothing is reflected the water shows the sky's colour, as on the other levels.
 - **Glow** on medium spreads five game pixels each way instead of nine, which reads about half as many pixels. On low it is off. Soft or pixel style is a separate choice.
-- **Shadows** use a 2048-pixel shadow picture on high and 1024 on medium. On low nothing casts a shadow, and a round dark patch sits under the character instead.
+- **Shadows** use a 2048-pixel shadow picture on high and 1024 on medium. On low nothing casts a shadow, and a round dark patch sits under the character instead. Changing the size disposes of the light's shadow so that Three.js builds it afresh; just setting a new size left the mirrored picture reading a texture that no longer existed.
 - **Refraction** off means the water no longer copies the picture drawn so far. A flat sand colour, lit by the current sun and sky, stands in for the sea floor, so the shallows stay pale and the sea keeps its colour. The first try without this turned the whole sea a darker blue, which broke "same art at every level".
 - **Grass, reeds and splash droplets** are drawn in full on high, six in ten on medium and three in ten on low. Tufts are scattered in random order, so drawing the first part of the list thins them evenly.
-- **Extra lights** are the two lanterns. On low they give no light to the ground; the glass and the hut window still look lit. This is the most visible loss at night.
+- **Extra lights** are lamps that light the ground around them. The dock has thirteen things with a lamp: nine lamp posts, two strings of lanterns, the fishing boat and the lighthouse. They are listed in order of importance and the first eight shine on high, the first four on medium. On low none light the ground; the glass and the windows still look lit. This is the most visible loss at night. On WebGL 2 at most four shine at any level, because on Windows that renderer took 21 seconds to build its shaders with eight lamps and 3 seconds with four.
+- **Changing level stalls the picture once.** Each level needs its own shaders, and the graphics driver builds them the first time they are used: about 4 to 6 seconds on the development desktop on WebGPU. Going back to a level already seen takes under half a second. Loading the page pays the same cost for the starting level. This will need attention before launch, for example by building shaders behind a loading screen.
 
 **Which level a device gets.** A first guess from what the browser reports, checked only on the device and sent nowhere: a phone or small tablet (touch screen, short side under 900 points) starts on medium, or on low if it reports 3 GB of memory or less; a computer starts on high, or on medium if it reports 4 GB or less or two processor cores or fewer. Browsers that report nothing get the better guess. After that the game watches itself: once the first 90 frames have passed, if the middle frame of any 120 is slower than 28 a second, it drops one level and says so. It never goes back up by itself. Frames longer than a quarter of a second are ignored, since they mean the page was hidden.
 
 **The player's choice wins.** A chosen level is kept on the device (`fishly.quality` in the browser's local storage) and stops the automatic lowering. Choosing automatic removes it. `?quality=low`, `medium` or `high` in the address sets the level for that visit only. An automatic drop is not remembered yet, so a slow device starts from its guess on each visit and drops again after a few seconds; the settings menu should fix that when it is built.
 
-**Measured on one machine only.** On the development desktop at dusk, a frame costs about 0.8 to 1.1 ms on low, 1.6 to 1.9 ms on medium and 2.2 to 2.7 ms on high, against a budget of 16.7 ms. Low is about half of medium. High is dearer than medium only because of water reflections, which add about a third; before them the two could not be told apart, and neither can WebGPU and WebGL 2. What each level saves on a phone is not measured yet. The numbers and the method are in `docs/results.md`. An earlier note here gave 0.2 ms for every level; that measurement was only timing the last step of a frame and was wrong.
+**Measured on one machine only.** On the development desktop at dusk, with the dock scene, a frame costs about 0.6 ms on low, 1.1 ms on medium and 1.5 to 1.7 ms on high on WebGPU, against a budget of 16.7 ms. Low is about half of medium. High is dearer than medium mostly because of water reflections. WebGL 2 now reads about half of WebGPU at every level; with the earlier test scene the two could not be told apart. What each level saves on a phone is not measured yet. The numbers and the method are in `docs/results.md`. An earlier note here gave 0.2 ms for every level; that measurement was only timing the last step of a frame and was wrong.
 
 ## 3. The checklist
 

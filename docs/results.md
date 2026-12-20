@@ -1,6 +1,6 @@
 # Fishly visual demo: measured results
 
-Last updated 2026-12-19.
+Last updated 2026-12-20.
 
 This page holds the numbers the visual demo exists to produce: how fast it draws on real devices, at each quality level, on each renderer. Milestone 0 ends when a mid-range laptop holds 60 frames a second and a mid-range phone held upright holds 30 or more.
 
@@ -86,6 +86,25 @@ Reflections are drawn on high only, so only that row changes. Same machine, same
 - **Reflections add about 0.6 ms, a third of a high-quality frame, on this machine.** They draw everything above the water a second time.
 - **The first run after the page loads can read high.** The 3.6 was not repeated by any later sample. Run the measurement twice and use the second. Since then the cost is taken from the middle frame of each batch instead of the average, which ignores a stall or two.
 - An earlier build drew the shadow picture twice a frame with reflections on, and its one run read 2.9 ms. That was fixed before these samples.
+
+### With the dock scene
+
+Measured 2026-12-20, same machine, same hour (19:30), same picture size. The scene is now the island of task 0.7: 144 placed models, about 900 tufts of grass, thirteen lamps. Each renderer was measured twice in a row and both runs are given.
+
+Cost of one frame, in milliseconds:
+
+| Level  | WebGPU, first run | WebGPU, second run | WebGL 2, first run | WebGL 2, second run |
+| ------ | ----------------- | ------------------ | ------------------ | ------------------- |
+| Low    | 0.59              | 0.61               | 0.27               | 0.28                |
+| Medium | 1.1               | 1.1                | 0.54               | 0.62                |
+| High   | 1.5               | 1.7                | 0.79               | 0.82                |
+
+- **The full scene costs no more than the test scene did.** The test dock was built from separate shapes, each drawn on its own; the island is far more to look at but is joined into about a dozen.
+- **Separate shapes are what cost.** The island's first version kept each kind of model as its own shape, about 60 of them, 277 draws a frame. It read 2.6, 5.0 to 5.6 and 7.8 to 8.2 ms for low, medium and high on WebGPU: three to five times the numbers above. Joined, the scene is 94 draws a frame. Every separate shape is drawn up to three times, for the picture, the shadows and the mirrored picture.
+- **WebGL 2 now reads about half of WebGPU.** On both runs and all three levels. Before this scene the two could not be told apart. The high rows are not like for like, since WebGL 2 lights four lamps and WebGPU eight, but low and medium are. Why has not been looked into. It is one desktop; the phone measurement decides which renderer phones get.
+- **Eight lamps are too many for WebGL 2 on Windows.** With eight, the page took 21 seconds to show the scene, all of it the driver building shaders; with four, 3 seconds. WebGL 2 is now given four at most. WebGPU with eight takes about 6 seconds from a development server, which is also slow.
+- **Changing level stalls the picture the first time.** Medium to high for the first time took 6 seconds on WebGPU, low for the first time 4 seconds; going back to either took under half a second. This was not measured before this scene, so it is not known how much of it is new.
+- **A fault in the measurement was fixed.** Measuring and then changing the level left WebGPU reporting a destroyed shadow texture on every frame, with reflections drawn wrongly. The cause was in how the shadow picture changed size, not in the scene (see Shadows in `docs/rendering.md`). In `docs/results-runs.txt`, the runs of 2026-12-20 before 06:52 UTC were taken with that fault or with the unjoined scene and should be ignored.
 
 **A correction.** Earlier notes said all three levels cost about 0.2 ms a frame on this machine. That figure was wrong. The old measurement drew the frame many times over, but Three.js draws the scene only once in a frame however often it is asked, so only the last step, scaling the picture up, was being repeated and timed. The measurement now moves Three.js's frame count on between repeats, and the levels come out different, as above.
 

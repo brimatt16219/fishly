@@ -1,5 +1,7 @@
 """Rocks, trees and other things that grow."""
 
+import math
+
 from kit import model
 
 
@@ -53,6 +55,18 @@ def bush(m, v):
         m.ball(0.38).at(-0.42, -0.1, 0.25).paint("leaves").use("leaves")
     if v == 2:
         m.ball(0.3).at(0.1, 0.35, -0.1).paint("leavesLight").use("leaves")
+
+
+@model("flowers", "nature", variants=3)
+def flowers(m, v):
+    petals = ("paintRed", "paintWhite", "lantern")[v]
+    m.ball(0.2).scale(1.3, 0.5, 1.3).at(0, -0.04, 0).paint("leaves").use("leaves")
+    for i in range(5):
+        angle = math.radians(i * 72 + m.between(-20, 20))
+        away = m.between(0.08, 0.24)
+        m.box(0.11, 0.11, 0.11).at(
+            math.cos(angle) * away, m.between(0.12, 0.24), math.sin(angle) * away
+        ).paint(petals).use("leaves")
 
 
 @model("stump", "nature")

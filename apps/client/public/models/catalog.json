@@ -4,7 +4,8 @@
   "nature": "nature.glb",
   "buildings": "buildings.glb",
   "boats": "boats.glb",
-  "dock": "dock.glb"
+  "dock": "dock.glb",
+  "terrain": "terrain.glb"
  },
  "models": [
   {
@@ -135,6 +136,167 @@
        -0.0
       ]
      ]
+    }
+   ]
+  },
+  {
+   "name": "lantern-line",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lantern-line__0",
+     "triangles": 252,
+     "min": [
+      -2.121,
+      0.0,
+      -0.14
+     ],
+     "max": [
+      2.121,
+      2.9,
+      0.14
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       -0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crab-trap",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crab-trap__0",
+     "triangles": 84,
+     "min": [
+      -0.43,
+      0.0,
+      -0.305
+     ],
+     "max": [
+      0.43,
+      0.47,
+      0.305
+     ],
+     "lights": []
+    },
+    {
+     "node": "crab-trap__1",
+     "triangles": 188,
+     "min": [
+      -0.517,
+      0.0,
+      -0.454
+     ],
+     "max": [
+      0.517,
+      1.01,
+      0.454
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "stone-steps",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stone-steps__0",
+     "triangles": 72,
+     "min": [
+      -1.05,
+      0.0,
+      -1.44
+     ],
+     "max": [
+      1.05,
+      0.82,
+      -0.0
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "flagstone",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flagstone__0",
+     "triangles": 20,
+     "min": [
+      -0.479,
+      0.0,
+      -0.536
+     ],
+     "max": [
+      0.479,
+      0.05,
+      0.536
+     ],
+     "lights": []
+    },
+    {
+     "node": "flagstone__1",
+     "triangles": 40,
+     "min": [
+      -0.816,
+      0.0,
+      -0.87
+     ],
+     "max": [
+      0.504,
+      0.05,
+      0.876
+     ],
+     "lights": []
+    },
+    {
+     "node": "flagstone__2",
+     "triangles": 56,
+     "min": [
+      -0.462,
+      0.0,
+      -0.668
+     ],
+     "max": [
+      0.684,
+      0.05,
+      0.518
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "gull",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "gull__0",
+     "triangles": 88,
+     "min": [
+      -0.14,
+      0.0,
+      -0.34
+     ],
+     "max": [
+      0.14,
+      0.33,
+      0.31
+     ],
+     "lights": []
     }
    ]
   },
@@ -590,6 +752,58 @@
    ]
   },
   {
+   "name": "flowers",
+   "group": "nature",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "flowers__0",
+     "triangles": 80,
+     "min": [
+      -0.233,
+      -0.04,
+      -0.221
+     ],
+     "max": [
+      0.237,
+      0.3,
+      0.226
+     ],
+     "lights": []
+    },
+    {
+     "node": "flowers__1",
+     "triangles": 80,
+     "min": [
+      -0.233,
+      -0.04,
+      -0.228
+     ],
+     "max": [
+      0.233,
+      0.314,
+      0.221
+     ],
+     "lights": []
+    },
+    {
+     "node": "flowers__2",
+     "triangles": 80,
+     "min": [
+      -0.233,
+      -0.04,
+      -0.25
+     ],
+     "max": [
+      0.233,
+      0.343,
+      0.221
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
    "name": "stump",
    "group": "nature",
    "sits": "ground",
@@ -817,6 +1031,56 @@
    ]
   },
   {
+   "name": "fishing-boat",
+   "group": "boats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "fishing-boat__0",
+     "triangles": 372,
+     "min": [
+      -0.98,
+      -0.34,
+      -2.6
+     ],
+     "max": [
+      0.98,
+      4.0,
+      3.0
+     ],
+     "lights": [
+      [
+       0.0,
+       2.6,
+       1.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quay",
+   "group": "dock",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "quay__0",
+     "triangles": 172,
+     "min": [
+      -4.0,
+      -1.0,
+      -1.5
+     ],
+     "max": [
+      3.5,
+      1.3,
+      1.5
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
    "name": "dock-straight",
    "group": "dock",
    "sits": "water",
@@ -877,6 +1141,50 @@
       0.165,
       0.95,
       0.19
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "isle-shore",
+   "group": "terrain",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-shore__0",
+     "triangles": 468,
+     "min": [
+      -37.034,
+      -6.5,
+      -35.519
+     ],
+     "max": [
+      34.689,
+      1.3,
+      33.444
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "isle-green",
+   "group": "terrain",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "isle-green__0",
+     "triangles": 180,
+     "min": [
+      -10.026,
+      0.0,
+      -9.99
+     ],
+     "max": [
+      8.895,
+      1.15,
+      6.69
      ],
      "lights": []
     }

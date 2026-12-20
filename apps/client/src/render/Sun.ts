@@ -17,6 +17,8 @@ export class Sun {
 
   private readonly direction = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
   private mapSize = SHADOW_MAP_SIZE;
+  /** Whether a frame has been drawn yet. Before the first, nothing is built to go stale. */
+  private drawn = false;
   private readonly axisX = new THREE.Vector3();
   private readonly axisY = new THREE.Vector3();
   private readonly target = new THREE.Vector3();
@@ -42,10 +44,20 @@ export class Sun {
    * shadows off altogether.
    */
   setShadowMapSize(size: number): void {
-    this.light.castShadow = size > 0;
-    if (size <= 0) return;
+    if (size <= 0) {
+      this.light.castShadow = false;
+      return;
+    }
+    const resized = size !== this.mapSize;
     this.mapSize = size;
     this.light.shadow.mapSize.set(size, size);
+    this.light.castShadow = true;
+    // A new size is not simply set. Three.js throws the old shadow texture
+    // away when the size changes, and shaders built for the mirrored picture
+    // can be left pointing at it, after which the browser refuses every
+    // mirrored frame. Disposing of the light makes Three.js drop its shadow
+    // and every shader that reads it, and build them afresh at the new size.
+    if (resized && this.drawn) this.light.dispose();
   }
 
   /** `towardSun` points from the ground up at the light. */
@@ -57,6 +69,7 @@ export class Sun {
 
   /** Centres the shadow map on `focus`, in whole shadow pixels. */
   update(focus: THREE.Vector3): void {
+    this.drawn = true;
     const cellsPerMetre = this.mapSize / SHADOW_BOX;
     const x = snapToGrid(focus.dot(this.axisX), cellsPerMetre);
     const y = snapToGrid(focus.dot(this.axisY), cellsPerMetre);

@@ -1,5 +1,5 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { color, mix, modelPosition, positionLocal, vec3, vertexColor } from 'three/tsl';
+import { attribute, color, mix, modelPosition, positionLocal, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
@@ -43,19 +43,61 @@ export interface Catalog {
   models: ModelEntry[];
 }
 
+/** Where one copy of a model stands. */
+export interface Placement {
+  model: string;
+  variant?: number;
+  x: number;
+  y: number;
+  z: number;
+  /** Turned about the upright axis, in radians. */
+  turn?: number;
+  /** Its size, where 1 is as built. */
+  scale?: number;
+  /** Tipped over sideways, in radians, as a boat pulled up a beach is. */
+  lean?: number;
+}
+
+/** Copies of models, joined together. */
+export interface Placed {
+  /** One mesh for each kind of surface, however many copies there are. */
+  group: THREE.Group;
+  /** Where the copies' lamps shine from, in the order the copies were given. */
+  lights: THREE.Vector3[];
+}
+
 /** How far the top of a tree moves in a full wind, for each metre of its height. */
 const LEAF_LEAN = 0.075;
+/** The name of the value that tells a leaf where its own tree stands. */
+const BASE = 'base';
 
-function createMaterials(wind: Wind, lampLevel: LampLevel): Record<Slot, THREE.Material> {
+type Materials = Record<Slot, THREE.Material> & {
+  /** Leaves for copies that have been joined together. */
+  leavesTogether: THREE.Material;
+};
+
+function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   const solid = new ToonMaterial({ vertexColors: true });
 
   // Leaves lean with the gusts, further the higher up they are, so a crown
-  // rocks on its trunk without changing shape.
-  const leaves = new ToonMaterial({ vertexColors: true });
-  const sway = wind.pushNode(modelPosition.xz).mul(positionLocal.y).mul(LEAF_LEAN);
-  leaves.positionNode = positionLocal.add(
-    vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)),
-  );
+  // rocks on its trunk without changing shape. Every leaf of a tree has to
+  // feel the same gust, which is the one where the tree stands.
+  const leafMaterial = (
+    place: Parameters<Wind['pushNode']>[0],
+    height: typeof positionLocal.y,
+  ): ToonMaterial => {
+    const material = new ToonMaterial({ vertexColors: true });
+    const sway = wind.pushNode(place).mul(height).mul(LEAF_LEAN);
+    material.positionNode = positionLocal.add(
+      vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)),
+    );
+    return material;
+  };
+  const leaves = leafMaterial(modelPosition.xz, positionLocal.y);
+  // When copies are joined together every leaf is already at its place in
+  // the world, so each one carries the spot where its own tree stands.
+  const base = attribute(BASE, 'vec3');
+  const leavesTogether = leafMaterial(base.xz, positionLocal.y.sub(base.y));
 
   // Lamp glass is dull by day, and its own colour and glowing at night.
   const lamp = new THREE.MeshBasicNodeMaterial();
@@ -68,12 +110,70 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Record<Slot, THREE.M
   window.emissiveNode = windowLight.mul(0.9);
   glows(window, windowLight.mul(0.55));
 
-  return { solid, leaves, lamp, window };
+  return { solid, leaves, lamp, window, leavesTogether };
 }
 
 interface Piece {
   slot: Slot;
   geometry: THREE.BufferGeometry;
+}
+
+/** One piece of one copy: its shape, and where the copy stands. */
+interface Part {
+  geometry: THREE.BufferGeometry;
+  matrix: THREE.Matrix4;
+}
+
+/**
+ * Joins pieces into one shape, each moved to where its copy stands. With
+ * `bases`, every corner also carries the spot its own copy stands on, which
+ * is how a leaf knows which tree it belongs to.
+ */
+function join(parts: readonly Part[], bases: boolean): THREE.BufferGeometry {
+  let corners = 0;
+  let indices = 0;
+  for (const { geometry } of parts) {
+    const count = geometry.getAttribute('position').count;
+    corners += count;
+    indices += geometry.index ? geometry.index.count : count;
+  }
+  const positions = new Float32Array(corners * 3);
+  const normals = new Float32Array(corners * 3);
+  const colours = new Float32Array(corners * 3);
+  const stands = bases ? new Float32Array(corners * 3) : undefined;
+  const index = new Uint32Array(indices);
+
+  const point = new THREE.Vector3();
+  let corner = 0;
+  let next = 0;
+  for (const { geometry, matrix } of parts) {
+    const position = geometry.getAttribute('position');
+    const normal = geometry.getAttribute('normal');
+    const colour = geometry.getAttribute('color');
+    for (let i = 0; i < position.count; i++) {
+      const at = (corner + i) * 3;
+      point.fromBufferAttribute(position, i).applyMatrix4(matrix).toArray(positions, at);
+      point.fromBufferAttribute(normal, i).transformDirection(matrix).toArray(normals, at);
+      // `getX` gives the colour as a number from 0 to 1 however the file stored it.
+      colours[at] = colour.getX(i);
+      colours[at + 1] = colour.getY(i);
+      colours[at + 2] = colour.getZ(i);
+      stands?.set(matrix.elements.slice(12, 15), at);
+    }
+    const source = geometry.index;
+    const count = source ? source.count : position.count;
+    for (let i = 0; i < count; i++) index[next + i] = corner + (source ? source.getX(i) : i);
+    next += count;
+    corner += position.count;
+  }
+
+  const joined = new THREE.BufferGeometry();
+  joined.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  joined.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+  joined.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+  if (stands) joined.setAttribute(BASE, new THREE.BufferAttribute(stands, 3));
+  joined.setIndex(new THREE.BufferAttribute(index, 1));
+  return joined;
 }
 
 /**
@@ -85,7 +185,7 @@ interface Piece {
 export class ModelLibrary {
   private readonly pieces = new Map<string, Piece[]>();
   private readonly entries = new Map<string, ModelEntry>();
-  private readonly materials: Record<Slot, THREE.Material>;
+  private readonly materials: Materials;
 
   private constructor(
     readonly catalog: Catalog,
@@ -132,12 +232,67 @@ export class ModelLibrary {
     return entry;
   }
 
-  /** A new copy of a model, standing at the origin. */
-  spawn(name: string, variant = 0): THREE.Group {
+  private version(name: string, variant: number): { version: ModelVariant; pieces: Piece[] } {
     const entry = this.entry(name);
     const version = entry.variants[variant % entry.variants.length];
     const pieces = version && this.pieces.get(version.node);
     if (!version || !pieces) throw new Error(`Model ${name} is in the catalogue but not its file`);
+    return { version, pieces };
+  }
+
+  /**
+   * Stands many copies of models in the world, joined together. Everything
+   * given in one call becomes a single shape for each kind of surface, so a
+   * whole village goes to the graphics card in three or four calls instead
+   * of hundreds. What is joined cannot be moved afterwards; use `spawn` for
+   * anything that has to move on its own.
+   */
+  place(placements: readonly Placement[]): Placed {
+    const parts = new Map<Slot, Part[]>();
+    const lights: THREE.Vector3[] = [];
+    const position = new THREE.Vector3();
+    const turn = new THREE.Quaternion();
+    const angles = new THREE.Euler(0, 0, 0, 'YXZ');
+    const size = new THREE.Vector3();
+    for (const spot of placements) {
+      const { version, pieces } = this.version(spot.model, spot.variant ?? 0);
+      const scale = spot.scale ?? 1;
+      turn.setFromEuler(angles.set(0, spot.turn ?? 0, spot.lean ?? 0));
+      const matrix = new THREE.Matrix4().compose(
+        position.set(spot.x, spot.y, spot.z),
+        turn,
+        size.set(scale, scale, scale),
+      );
+      for (const { slot, geometry } of pieces) {
+        const list = parts.get(slot) ?? [];
+        list.push({ geometry, matrix });
+        parts.set(slot, list);
+      }
+      for (const [x, y, z] of version.lights) {
+        lights.push(new THREE.Vector3(x, y, z).applyMatrix4(matrix));
+      }
+    }
+
+    const group = new THREE.Group();
+    for (const slot of SLOTS) {
+      const list = parts.get(slot);
+      if (!list) continue;
+      const leafy = slot === 'leaves';
+      const mesh = new THREE.Mesh(
+        join(list, leafy),
+        leafy ? this.materials.leavesTogether : this.materials[slot],
+      );
+      mesh.name = slot;
+      mesh.castShadow = slot !== 'lamp';
+      mesh.receiveShadow = slot !== 'lamp';
+      group.add(mesh);
+    }
+    return { group, lights };
+  }
+
+  /** A new copy of a model, standing at the origin. */
+  spawn(name: string, variant = 0): THREE.Group {
+    const { version, pieces } = this.version(name, variant);
     const group = new THREE.Group();
     group.name = version.node;
     for (const { slot, geometry } of pieces) {

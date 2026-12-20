@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   chooseQuality,
+  extraLights,
   FrameWatch,
   lowerQuality,
+  MOST_LIGHTS_ON_WEBGL,
   parseQuality,
   QUALITY,
   QUALITY_LEVELS,
@@ -26,6 +28,22 @@ describe('quality settings', () => {
     expect(QUALITY.high.lightShafts).toBe(true);
     expect(QUALITY.medium.lightShafts).toBe(false);
     expect(QUALITY.low.lightShafts).toBe(false);
+  });
+});
+
+describe('extraLights', () => {
+  it('gives WebGPU every light the level asks for', () => {
+    for (const level of QUALITY_LEVELS) {
+      expect(extraLights(QUALITY[level], false)).toBe(QUALITY[level].extraLights);
+    }
+  });
+
+  it('gives WebGL 2 no more than its limit, and never more than the level asks for', () => {
+    expect(extraLights(QUALITY.high, true)).toBe(MOST_LIGHTS_ON_WEBGL);
+    for (const level of QUALITY_LEVELS) {
+      expect(extraLights(QUALITY[level], true)).toBeLessThanOrEqual(QUALITY[level].extraLights);
+    }
+    expect(extraLights(QUALITY.low, true)).toBe(0);
   });
 });
 
