@@ -6,28 +6,29 @@ Everything the game knows about fish, rods, areas and rarities. Adding or changi
 
 | Import                   | Holds                                                                         | Who may import it              |
 | ------------------------ | ----------------------------------------------------------------------------- | ------------------------------ |
-| `@fishly/content`        | Names, looks, rarity, weights, prices, rod stats, areas                       | Anyone, including the client   |
+| `@fishly/content`        | Names, looks, rarity, weights, prices, rod stats, areas, how far a cast goes  | Anyone, including the client   |
 | `@fishly/content/secret` | Where, when and how often each fish bites, how it fights, and the rarity odds | The server and `tools/balance` |
 
 The book reveals a fish's conditions and odds as a player masters it, so those facts must not be in anything a browser downloads. Two tests guard this: one fails if the client imports the secret half, the other if the public half can reach a secret file.
 
 ## Files
 
-| File                   | Holds                                                  |
-| ---------------------- | ------------------------------------------------------ |
-| `src/types.ts`         | The shape of every entry, with a note on each field    |
-| `src/areas.ts`         | The eight areas, their level bands, base XP and waters |
-| `src/rarities.ts`      | The six rarities and their XP multipliers              |
-| `src/rods.ts`          | Rods                                                   |
-| `src/fish/<area>.ts`   | The public half of each fish in an area                |
-| `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id    |
-| `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck   |
-| `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps         |
-| `src/levels.ts`        | The level cap and the scale of the XP curve            |
-| `src/reel.ts`          | How the reel bar moves and scores. Public              |
-| `src/secret/fight.ts`  | How each behaviour moves a fish in a fight             |
-| `src/validate.ts`      | The checker: every rule the data must keep             |
-| `src/check.ts`         | Runs the checker for `pnpm build`                      |
+| File                   | Holds                                                                                          |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/types.ts`         | The shape of every entry, with a note on each field                                            |
+| `src/areas.ts`         | The eight areas, their level bands, base XP and waters                                         |
+| `src/rarities.ts`      | The six rarities and their XP multipliers                                                      |
+| `src/rods.ts`          | Rods                                                                                           |
+| `src/fish/<area>.ts`   | The public half of each fish in an area                                                        |
+| `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id                                            |
+| `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck                                           |
+| `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
+| `src/cast.ts`          | How far a cast goes, how long it charges and flies. Public                                     |
+| `src/levels.ts`        | The level cap and the scale of the XP curve                                                    |
+| `src/reel.ts`          | How the reel bar moves and scores. Public                                                      |
+| `src/secret/fight.ts`  | How each behaviour moves a fish in a fight                                                     |
+| `src/validate.ts`      | The checker: every rule the data must keep                                                     |
+| `src/check.ts`         | Runs the checker for `pnpm build`                                                              |
 
 ## Adding a fish
 
@@ -48,4 +49,6 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 - Numbers are first-pass targets. The formulas that use them are in `packages/shared`.
 - A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. Four are built: drifter, darter, diver and sulker.
 - Tempo sets how fast a fish moves in a fight and stamina how long the fight is, both from 0 to 1. Run `pnpm reel` to see how a fish plays.
+- The splash at a bite has three sizes, split at the two weights in `splashGrams`. It tells the player roughly how heavy the fish is and nothing about how rare.
+- Nibbles are placed inside the wait and never change its length.
 - A rod never hooks a species whose lightest fish is heavier than its Strength. Every water needs a Common fish with no preferences that the weakest rod can hook; the checker insists on it.

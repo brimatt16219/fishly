@@ -9,6 +9,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
+export { CAST_RULES } from './cast.ts';
 export { LEVELS } from './levels.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
@@ -16,6 +17,8 @@ export { RODS } from './rods.ts';
 export type {
   Area,
   AreaId,
+  Behaviour,
+  CastRules,
   FinLook,
   FishColors,
   FishLook,

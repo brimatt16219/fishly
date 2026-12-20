@@ -1,0 +1,26 @@
+import type { CaughtFish, Standing } from '@fishly/shared';
+
+/** A weight as the catch card words it: grams under a kilogram, kilograms above. */
+export function formatWeight(grams: number): string {
+  if (grams < 1000) return `${Math.round(grams)} g`;
+  const kilograms = grams / 1000;
+  return `${kilograms < 10 ? kilograms.toFixed(2) : kilograms.toFixed(1)} kg`;
+}
+
+/** The lines under a caught fish's name and rarity. */
+export function catchLines(fish: CaughtFish): string[] {
+  const size = fish.size === 'tiny' ? 'Tiny  ' : fish.size === 'giant' ? 'Giant  ' : '';
+  const lines = [
+    `${size}${formatWeight(fish.grams)}`,
+    `Worth ${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}   +${fish.xp} XP`,
+  ];
+  if (fish.clean) lines.push('Clean catch');
+  if (fish.isNew) lines.push('New to your book');
+  return lines;
+}
+
+/** One line on where the player stands. */
+export function standingLine(standing: Standing, speciesInGame: number): string {
+  const xp = standing.needed > 0 ? `XP ${standing.into}/${standing.needed}` : 'XP full';
+  return `Level ${standing.level}   ${xp}   Fish ${standing.species} of ${speciesInGame}`;
+}

@@ -1,0 +1,433 @@
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { CONTENT } from '@fishly/content/secret';
+import {
+  type ReelSetup,
+  rollCatch,
+  type ServerMessage,
+  startFight,
+  startReel,
+  stepReel,
+} from '@fishly/shared';
+import { describe, expect, it } from 'vitest';
+import { demoHabitat } from '../dev/standIn.ts';
+import { FishingHost, type Water } from './FishingHost.ts';
+
+const HARBOUR: Water = {
+  area: 'lanternquay',
+  habitat: 'harbour',
+  time: 'day',
+  weather: 'clear',
+  season: 'summer',
+};
+const FLIGHT = CONTENT.cast.flightSeconds * 1000;
+const HOOK = (CONTENT.rules.bite.hookSeconds + CONTENT.rules.bite.lateSeconds) * 1000;
+
+/** A host with a clock that only moves when the test moves it. */
+function world(seed = 7, waterAt: (x: number, z: number) => Water | undefined = () => HARBOUR) {
+  let now = 0;
+  let tasks: { at: number; run: () => void }[] = [];
+  const sent: ServerMessage[] = [];
+  const host = new FishingHost({
+    content: CONTENT,
+    send: (message) => sent.push(message),
+    later: (run, ms) => {
+      const task = { at: now + ms, run };
+      tasks.push(task);
+      return () => {
+        tasks = tasks.filter((entry) => entry !== task);
+      };
+    },
+    now: () => now,
+    seed: () => seed,
+    waterAt,
+  });
+  /** Moves the clock on, running whatever falls due, in order. */
+  const advance = (ms: number): void => {
+    const end = now + ms;
+    for (;;) {
+      const due = tasks.filter((task) => task.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      tasks = tasks.filter((task) => task !== due);
+      now = due.at;
+      due.run();
+    }
+    now = end;
+  };
+  const types = (): string[] => sent.map((message) => message.type);
+  const last = (): ServerMessage => {
+    const message = sent[sent.length - 1];
+    if (!message) throw new Error('Nothing was sent');
+    return message;
+  };
+  const cast = (): void => host.receive({ type: 'cast', x: 2, z: 12, facing: 0, power: 0.5 });
+  return { host, sent, advance, types, last, cast, timers: () => tasks.length };
+}
+
+/** The catch the host will roll for a seed, worked out the way the host does. */
+function rolled(seed: number) {
+  const rod = CONTENT.rods[0];
+  if (!rod) throw new Error('No rods');
+  const fish = rollCatch(CONTENT, { ...HARBOUR, rod: rod.stats }, seed);
+  if (!fish) throw new Error('Nothing hookable');
+  return { fish, rod };
+}
+
+/**
+ * Plays a fight the way a browser would, with a stand-in player that steers
+ * toward the fish, and hands each change of input to the host as it happens.
+ */
+function playFight(
+  game: ReturnType<typeof world>,
+  steer: (fish: number, bar: number) => boolean,
+): number {
+  const fight = game.sent.find((message) => message.type === 'fight');
+  if (fight?.type !== 'fight') throw new Error('No fight was started');
+  const setup: ReelSetup = fight.setup;
+  const path = [...fight.path];
+  const state = startReel(setup);
+  let holding = false;
+  while (state.outcome === 'fighting') {
+    // A step takes a sixtieth of a second, and more of the path arrives as time passes.
+    game.advance(1000 / setup.stepsPerSecond);
+    for (const message of game.sent.splice(0)) {
+      if (message.type === 'path') {
+        expect(message.from).toBe(path.length);
+        path.push(...message.path);
+      } else {
+        game.sent.push(message);
+      }
+    }
+    const fish = path[state.step];
+    if (fish === undefined) throw new Error(`The path ran out at step ${state.step}`);
+    const want = steer(fish, state.bar);
+    if (want !== holding) {
+      holding = want;
+      game.host.receive({ type: 'input', step: state.step });
+    }
+    stepReel(state, setup, fish, holding);
+  }
+  return state.step;
+}
+
+const chase = (fish: number, bar: number): boolean => fish > bar;
+
+describe('a cast', () => {
+  it('greets the browser with its rod and standing', () => {
+    const game = world();
+    game.host.start();
+    expect(game.last()).toEqual({
+      type: 'welcome',
+      rodId: 'driftwood-rod',
+      standing: { level: 1, into: 0, needed: expect.any(Number), species: 0 },
+    });
+  });
+
+  it('says which water the bobber is in and nothing about the fish', () => {
+    const game = world();
+    game.cast();
+    expect(game.sent).toEqual([{ type: 'fishing', habitat: 'harbour' }]);
+  });
+
+  it('is refused on land', () => {
+    const game = world(7, () => undefined);
+    game.cast();
+    expect(game.last()).toEqual({ type: 'refused', reason: 'The bobber did not land in water.' });
+    expect(game.timers()).toBe(0);
+  });
+
+  it('works out where the bobber landed itself, from the player and the charge', () => {
+    const spots: [number, number][] = [];
+    const game = world(7, (x, z) => {
+      spots.push([x, z]);
+      return HARBOUR;
+    });
+    game.host.receive({ type: 'cast', x: 2, z: 12, facing: 0, power: 999 });
+    expect(spots[0]?.[0]).toBeCloseTo(2);
+    // A made-up charge still lands no farther than the longest cast.
+    expect(spots[0]?.[1]).toBeCloseTo(12 + CONTENT.cast.distance.most);
+  });
+
+  it('drops anything that is not a message it knows', () => {
+    const game = world();
+    for (const junk of [null, 'cast', 5, {}, { type: 'cast', x: 'far' }, { type: 'win' }]) {
+      game.host.receive(junk);
+    }
+    game.host.receive({ type: 'input', step: 1.5 });
+    game.host.receive({ type: 'cast', x: 1, z: 1, facing: Number.NaN, power: 1 });
+    expect(game.sent).toEqual([]);
+  });
+});
+
+describe('the wait', () => {
+  it('bites after the flight and the rolled wait, to the millisecond', () => {
+    const game = world(7);
+    const { fish } = rolled(7);
+    game.cast();
+    game.advance(FLIGHT + fish.waitMs - 1);
+    expect(game.types()).not.toContain('bite');
+    game.advance(1);
+    expect(game.last().type).toBe('bite');
+  });
+
+  it('sends each nibble before the bite, and the same ones for the same seed', () => {
+    const counts = new Set<number>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const game = world(seed);
+      game.cast();
+      game.advance(FLIGHT + rolled(seed).fish.waitMs);
+      const types = game.types();
+      expect(types[0]).toBe('fishing');
+      expect(types.at(-1)).toBe('bite');
+      const between = types.slice(1, -1);
+      expect(between.every((type) => type === 'nibble')).toBe(true);
+      counts.add(between.length);
+    }
+    expect(counts.size).toBeGreaterThan(1);
+  });
+
+  it('tells only the splash and the motion at the bite', () => {
+    const game = world(7);
+    game.cast();
+    game.advance(60_000);
+    const bite = game.sent.find((message) => message.type === 'bite');
+    expect(bite).toEqual({
+      type: 'bite',
+      tell: { splash: expect.any(Number), motion: expect.any(String) },
+    });
+  });
+
+  it('ends quietly when the line is pulled in', () => {
+    const game = world();
+    game.cast();
+    game.host.receive({ type: 'cancel' });
+    expect(game.timers()).toBe(0);
+    game.advance(120_000);
+    expect(game.types()).toEqual(['fishing']);
+  });
+
+  it('starts over when a new cast arrives', () => {
+    const game = world();
+    game.cast();
+    game.advance(2000);
+    game.cast();
+    game.advance(120_000);
+    expect(game.types().filter((type) => type === 'bite')).toHaveLength(1);
+  });
+});
+
+describe('the bite', () => {
+  const toBite = (seed = 7) => {
+    const game = world(seed);
+    game.cast();
+    game.advance(FLIGHT + rolled(seed).fish.waitMs);
+    return game;
+  };
+
+  it('is missed if nobody presses in time', () => {
+    const game = toBite();
+    game.advance(HOOK - 1);
+    expect(game.last().type).toBe('bite');
+    game.advance(1);
+    expect(game.last()).toEqual({ type: 'missed' });
+    // The fish has gone: a late press does nothing.
+    game.host.receive({ type: 'hook' });
+    game.advance(10_000);
+    expect(game.last()).toEqual({ type: 'missed' });
+    expect(game.timers()).toBe(0);
+  });
+
+  it('cannot be hooked before it happens', () => {
+    const game = world();
+    game.cast();
+    game.host.receive({ type: 'hook' });
+    expect(game.types()).toEqual(['fishing']);
+  });
+
+  it('starts the fight with its numbers and the first second and a half of the path', () => {
+    const game = toBite();
+    game.host.receive({ type: 'hook' });
+    const fight = game.last();
+    if (fight.type !== 'fight') throw new Error('Expected a fight');
+    expect(fight.path).toHaveLength(90);
+    expect(fight.setup.stepsPerSecond).toBe(60);
+    // Nothing in the message names the fish.
+    expect(JSON.stringify(fight)).not.toMatch(/fishId|pier|sprat|bream|mullet|gar|wickfish/);
+  });
+});
+
+describe('the fight', () => {
+  const toFight = (seed = 7) => {
+    const game = world(seed);
+    game.cast();
+    game.advance(FLIGHT + rolled(seed).fish.waitMs);
+    game.host.receive({ type: 'hook' });
+    return game;
+  };
+
+  it('sends the path the seed gives, in order, staying ahead of the fight', () => {
+    const game = toFight();
+    const { fish, rod } = rolled(7);
+    const expected = startFight(CONTENT, fish.fishId, rod.stats, 7).path;
+    game.advance(3000);
+    const steps: number[] = [];
+    for (const message of game.sent) {
+      if (message.type === 'fight') steps.push(...message.path);
+      if (message.type === 'path') {
+        expect(message.from).toBe(steps.length);
+        steps.push(...message.path);
+      }
+    }
+    // Three seconds played, and a second and a half in hand.
+    expect(steps).toHaveLength(270);
+    for (const step of steps) expect(step).toBe(expected.next());
+  });
+
+  it('lands the fish for a player who keeps up, and reveals it only then', () => {
+    const game = toFight();
+    const { fish } = rolled(7);
+    playFight(game, chase);
+    expect(JSON.stringify(game.sent)).not.toContain(fish.fishId);
+    game.host.receive({ type: 'done' });
+    const result = game.last();
+    if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+    expect(result.fish.fishId).toBe(fish.fishId);
+    expect(result.fish.grams).toBe(fish.grams);
+    expect(result.fish.value).toBe(fish.value);
+    expect(result.fish.xp).toBe(result.fish.clean ? fish.cleanXp : fish.xp);
+    expect(result.fish.isNew).toBe(true);
+    expect(result.standing.species).toBe(1);
+    expect(result.standing.into).toBe(result.fish.xp);
+    expect(game.timers()).toBe(0);
+  });
+
+  it('counts a species as new only the first time', () => {
+    const game = toFight();
+    playFight(game, chase);
+    game.host.receive({ type: 'done' });
+    game.sent.length = 0;
+    game.cast();
+    game.advance(FLIGHT + rolled(7).fish.waitMs);
+    game.host.receive({ type: 'hook' });
+    playFight(game, chase);
+    game.host.receive({ type: 'done' });
+    const result = game.last();
+    if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+    expect(result.fish.isNew).toBe(false);
+    expect(result.standing.species).toBe(1);
+    expect(result.standing.into).toBe(result.fish.xp * 2);
+  });
+
+  it('loses the fish for a player who never steers', () => {
+    const game = toFight();
+    playFight(game, () => false);
+    game.host.receive({ type: 'done' });
+    expect(game.last()).toEqual({ type: 'result', outcome: 'escaped' });
+  });
+
+  it('does not believe a browser that says it is done before the fish could be landed', () => {
+    const game = toFight();
+    // A perfect record, sent at once: the replay lands the fish, but no time has passed.
+    const { fish, rod } = rolled(7);
+    const { setup, path } = startFight(CONTENT, fish.fishId, rod.stats, 7);
+    const state = startReel(setup);
+    let holding = false;
+    const toggles: number[] = [];
+    while (state.outcome === 'fighting') {
+      const at = path.next();
+      if (at > state.bar !== holding) {
+        holding = !holding;
+        toggles.push(state.step);
+      }
+      stepReel(state, setup, at, holding);
+    }
+    expect(state.outcome).toBe('landed');
+    game.advance(1400);
+    for (const step of toggles.filter((toggle) => toggle < 90)) {
+      game.host.receive({ type: 'input', step });
+    }
+    game.host.receive({ type: 'done' });
+    expect(game.last()).toEqual({ type: 'result', outcome: 'escaped' });
+  });
+
+  it('loses the fish on input out of order or from steps not yet sent', () => {
+    const backwards = toFight();
+    backwards.host.receive({ type: 'input', step: 20 });
+    backwards.host.receive({ type: 'input', step: 10 });
+    expect(backwards.last()).toEqual({ type: 'result', outcome: 'escaped' });
+
+    const ahead = toFight();
+    ahead.host.receive({ type: 'input', step: 5000 });
+    expect(ahead.last()).toEqual({ type: 'result', outcome: 'escaped' });
+  });
+
+  it('gives the fish up if the browser never reports', () => {
+    const game = toFight();
+    game.advance(CONTENT.reel.mostSeconds * 1000 + 9_999);
+    expect(game.types()).not.toContain('result');
+    game.advance(1);
+    expect(game.last()).toEqual({ type: 'result', outcome: 'escaped' });
+    expect(game.timers()).toBe(0);
+  });
+
+  it('ignores a report when no fight is on', () => {
+    const game = world();
+    game.host.receive({ type: 'done' });
+    game.host.receive({ type: 'input', step: 3 });
+    expect(game.sent).toEqual([]);
+  });
+});
+
+describe('the rod', () => {
+  it('can be changed between casts, and changes the fight', () => {
+    const game = world();
+    game.host.receive({ type: 'equip', rodId: 'lamplighter-rod' });
+    expect(game.last()).toEqual({ type: 'equipped', rodId: 'lamplighter-rod' });
+    game.cast();
+    while (game.last().type !== 'bite') game.advance(100);
+    game.host.receive({ type: 'hook' });
+    const fight = game.last();
+    if (fight.type !== 'fight') throw new Error('Expected a fight');
+    expect(fight.setup.barWidth).toBeCloseTo(0.33);
+  });
+
+  it('cannot be changed with a line in the water, or to a rod that does not exist', () => {
+    const game = world();
+    game.host.receive({ type: 'equip', rodId: 'golden-rod' });
+    game.cast();
+    game.host.receive({ type: 'equip', rodId: 'quayside-rod' });
+    expect(game.types()).toEqual(['fishing']);
+  });
+});
+
+describe('the demo island', () => {
+  it('has harbour beside the dock, rocks to the east and shallows off the beach', () => {
+    expect(demoHabitat(4, 18)).toBe('harbour');
+    expect(demoHabitat(-3, 26)).toBe('harbour');
+    expect(demoHabitat(12, 4)).toBe('rocks');
+    expect(demoHabitat(-9, 3)).toBe('shallows');
+  });
+
+  it('names only waters the game data has', () => {
+    const known = CONTENT.areas[0]?.habitats.map((habitat) => habitat.id) ?? [];
+    for (let x = -20; x <= 20; x += 4) {
+      for (let z = -20; z <= 36; z += 4) expect(known).toContain(demoHabitat(x, z));
+    }
+  });
+});
+
+describe('the server', () => {
+  it('is never imported by the browser game', () => {
+    const client = resolve(import.meta.dirname, '../../../client/src');
+    const filesUnder = (folder: string): string[] =>
+      readdirSync(folder).flatMap((name) => {
+        const path = join(folder, name);
+        return statSync(path).isDirectory() ? filesUnder(path) : [path];
+      });
+    const files = filesUnder(client);
+    expect(files.length).toBeGreaterThan(20);
+    expect(files.filter((file) => readFileSync(file, 'utf8').includes('@fishly/server'))).toEqual(
+      [],
+    );
+  });
+});

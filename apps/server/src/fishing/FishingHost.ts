@@ -1,0 +1,315 @@
+import type { AreaId, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { Content } from '@fishly/content/secret';
+import {
+  type Catch,
+  type ClientMessage,
+  castLanding,
+  type Fight,
+  levelAt,
+  type ReelResult,
+  type ReelSetup,
+  replayReel,
+  rollCatch,
+  rollNibbles,
+  type ServerMessage,
+  type Standing,
+  startFight,
+  tellOf,
+} from '@fishly/shared';
+import { readClientMessage } from './readMessage.ts';
+
+/** Seconds of the fish's path the browser is given ahead of time. */
+const LEAD_SECONDS = 1.5;
+/** How often more of the path is sent, in milliseconds. */
+const STREAM_MS = 500;
+/**
+ * A fight cannot be played faster than time passes. This many seconds are
+ * allowed for clocks that disagree a little.
+ */
+const EARLY_SECONDS = 0.5;
+/** After the longest a fight can last, the server waits this long for the browser to report. */
+const OVERDUE_SECONDS = 10;
+
+/** The water where a bobber landed, and the conditions over it. */
+export interface Water {
+  area: AreaId;
+  habitat: string;
+  time: TimeOfDay;
+  weather: Weather;
+  season: Season;
+}
+
+export interface HostOptions {
+  content: Content;
+  send: (message: ServerMessage) => void;
+  /** Runs a task after some milliseconds, and gives a way to call it off. */
+  later: (task: () => void, ms: number) => () => void;
+  /** Milliseconds since any fixed moment. */
+  now: () => number;
+  /** A fresh whole-number seed from real randomness. */
+  seed: () => number;
+  /** The water at a spot, or nothing where a bobber cannot be fished. */
+  waterAt: (x: number, z: number) => Water | undefined;
+}
+
+type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
+
+interface Hooked {
+  seed: number;
+  fish: Catch;
+}
+
+interface Fighting {
+  setup: ReelSetup;
+  /** The path as it is sent to the browser. The replay makes its own. */
+  stream: Fight['path'];
+  /** Steps of the path sent so far. */
+  sent: number;
+  startedAt: number;
+  toggles: number[];
+}
+
+/**
+ * One player's fishing, as the server runs it: it rolls the catch, keeps it
+ * to itself, times the nibbles and the bite, sends the fish's path a little
+ * ahead during the fight, and decides the result by replaying the player's
+ * input. The browser is told the species only in the result.
+ *
+ * It knows nothing about how messages travel or how time is kept: those are
+ * handed in, so the game room and the stand-in used in development run the
+ * same code, and tests can move the clock by hand.
+ */
+export class FishingHost {
+  private readonly options: HostOptions;
+  private stage: Stage = 'idle';
+  private rod: Rod;
+  private totalXp = 0;
+  private readonly caught = new Set<string>();
+  private hooked: Hooked | undefined;
+  private fighting: Fighting | undefined;
+  private pending: (() => void)[] = [];
+
+  constructor(options: HostOptions) {
+    this.options = options;
+    const first = options.content.rods[0];
+    if (!first) throw new Error('The game data has no rods');
+    this.rod = first;
+  }
+
+  /** Greets a browser that has just connected. */
+  start(): void {
+    this.options.send({ type: 'welcome', rodId: this.rod.id, standing: this.standing() });
+  }
+
+  /** Takes whatever a browser sent. Anything not understood is dropped. */
+  receive(raw: unknown): void {
+    const message = readClientMessage(raw);
+    if (message) this.handle(message);
+  }
+
+  /** Stops every timer. Call when the browser goes away. */
+  close(): void {
+    this.reset();
+  }
+
+  private handle(message: ClientMessage): void {
+    switch (message.type) {
+      case 'cast':
+        this.cast(message.x, message.z, message.facing, message.power);
+        break;
+      case 'hook':
+        if (this.stage === 'biting') this.startFight();
+        break;
+      case 'input':
+        this.input(message.step);
+        break;
+      case 'done':
+        if (this.stage === 'fighting') this.decide();
+        break;
+      case 'cancel':
+        this.reset();
+        break;
+      case 'equip':
+        this.equip(message.rodId);
+        break;
+    }
+  }
+
+  private cast(x: number, z: number, facing: number, power: number): void {
+    // A new cast ends whatever the last one was doing.
+    this.reset();
+    const { content, send } = this.options;
+    const spot = castLanding(x, z, facing, power, content.cast);
+    const water = this.options.waterAt(spot.x, spot.z);
+    if (!water) {
+      send({ type: 'refused', reason: 'The bobber did not land in water.' });
+      return;
+    }
+    const seed = this.options.seed();
+    const fish = rollCatch(content, { ...water, rod: this.rod.stats }, seed);
+    if (!fish) {
+      send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
+      return;
+    }
+    this.hooked = { seed, fish };
+    this.stage = 'waiting';
+    send({ type: 'fishing', habitat: water.habitat });
+
+    // The wait starts when the bobber lands.
+    const flight = content.cast.flightSeconds * 1000;
+    for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
+      this.after(flight + at, () => send({ type: 'nibble' }));
+    }
+    this.after(flight + fish.waitMs, () => this.bite());
+  }
+
+  private bite(): void {
+    const { content, send } = this.options;
+    const hooked = this.hooked;
+    if (!hooked) return;
+    const secret = content.secrets[hooked.fish.fishId];
+    if (!secret) throw new Error(`Fish ${hooked.fish.fishId} has no secret half`);
+    this.clearTimers();
+    this.stage = 'biting';
+    send({ type: 'bite', tell: tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules) });
+    const { hookSeconds, lateSeconds } = content.rules.bite;
+    this.after((hookSeconds + lateSeconds) * 1000, () => {
+      this.reset();
+      send({ type: 'missed' });
+    });
+  }
+
+  private startFight(): void {
+    const { content, send, now } = this.options;
+    const hooked = this.hooked;
+    if (!hooked) return;
+    this.clearTimers();
+    const { setup, path } = startFight(content, hooked.fish.fishId, this.rod.stats, hooked.seed);
+    const fighting: Fighting = { setup, stream: path, sent: 0, startedAt: now(), toggles: [] };
+    this.fighting = fighting;
+    this.stage = 'fighting';
+    send({ type: 'fight', setup, path: this.take(fighting, this.lead(setup)) });
+    this.after(STREAM_MS, () => this.sendPath());
+    // A browser that never reports back has lost the fish.
+    this.after((setup.mostSteps / setup.stepsPerSecond + OVERDUE_SECONDS) * 1000, () => {
+      this.reset();
+      send({ type: 'result', outcome: 'escaped' });
+    });
+  }
+
+  /** Sends the path far enough to stay a little ahead of the fight. */
+  private sendPath(): void {
+    const fighting = this.fighting;
+    if (!fighting) return;
+    const { setup } = fighting;
+    const played = ((this.options.now() - fighting.startedAt) / 1000) * setup.stepsPerSecond;
+    const wanted = Math.min(setup.mostSteps, Math.ceil(played) + this.lead(setup));
+    if (wanted > fighting.sent) {
+      const from = fighting.sent;
+      this.options.send({ type: 'path', from, path: this.take(fighting, wanted - from) });
+    }
+    if (fighting.sent < setup.mostSteps) this.after(STREAM_MS, () => this.sendPath());
+  }
+
+  private lead(setup: ReelSetup): number {
+    return Math.round(LEAD_SECONDS * setup.stepsPerSecond);
+  }
+
+  private take(fighting: Fighting, count: number): number[] {
+    const steps: number[] = [];
+    for (let i = 0; i < count; i++) steps.push(fighting.stream.next());
+    fighting.sent += count;
+    return steps;
+  }
+
+  private input(step: number): void {
+    const fighting = this.fighting;
+    if (!fighting) return;
+    const last = fighting.toggles[fighting.toggles.length - 1] ?? -1;
+    // Out of order, or on a step whose fish has not been sent yet: not a record this game makes.
+    if (step <= last || step >= fighting.sent) {
+      this.lose();
+      return;
+    }
+    fighting.toggles.push(step);
+  }
+
+  /** Replays the fight from the player's input and says how it ended. */
+  private decide(): void {
+    const { content, send, now } = this.options;
+    const hooked = this.hooked;
+    const fighting = this.fighting;
+    if (!hooked || !fighting) return;
+    const { setup } = fighting;
+    // A fresh path from the same seed: the one sent to the browser has moved on.
+    const fresh = startFight(content, hooked.fish.fishId, this.rod.stats, hooked.seed).path;
+    let result: ReelResult;
+    try {
+      result = replayReel(setup, fresh, fighting.toggles);
+    } catch {
+      this.lose();
+      return;
+    }
+    const passed = ((now() - fighting.startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
+    if (result.outcome !== 'landed' || result.steps > passed) {
+      this.lose();
+      return;
+    }
+
+    const { fish } = hooked;
+    const xp = result.clean ? fish.cleanXp : fish.xp;
+    const isNew = !this.caught.has(fish.fishId);
+    this.caught.add(fish.fishId);
+    this.totalXp += xp;
+    this.reset();
+    send({
+      type: 'result',
+      outcome: 'landed',
+      fish: {
+        fishId: fish.fishId,
+        grams: fish.grams,
+        size: fish.size,
+        value: fish.value,
+        xp,
+        clean: result.clean,
+        isNew,
+      },
+      standing: this.standing(),
+    });
+  }
+
+  private lose(): void {
+    this.reset();
+    this.options.send({ type: 'result', outcome: 'escaped' });
+  }
+
+  private equip(rodId: string): void {
+    if (this.stage !== 'idle') return;
+    // Until there is a shop (task 1.10) every rod is free to try.
+    const rod = this.options.content.rods.find((entry) => entry.id === rodId);
+    if (!rod) return;
+    this.rod = rod;
+    this.options.send({ type: 'equipped', rodId: rod.id });
+  }
+
+  private standing(): Standing {
+    const { level, into, needed } = levelAt(this.totalXp, this.options.content.levels);
+    return { level, into, needed, species: this.caught.size };
+  }
+
+  private after(ms: number, task: () => void): void {
+    this.pending.push(this.options.later(task, ms));
+  }
+
+  private clearTimers(): void {
+    for (const cancel of this.pending) cancel();
+    this.pending = [];
+  }
+
+  private reset(): void {
+    this.clearTimers();
+    this.stage = 'idle';
+    this.hooked = undefined;
+    this.fighting = undefined;
+  }
+}

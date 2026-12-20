@@ -7,6 +7,7 @@
  * the files a browser downloads.
  */
 import { AREAS } from './areas.ts';
+import { CAST_RULES } from './cast.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { RARITIES } from './rarities.ts';
@@ -50,4 +51,5 @@ export const CONTENT: Content = {
   levels: LEVELS,
   reel: REEL_RULES,
   fight: FIGHT_RULES,
+  cast: CAST_RULES,
 };

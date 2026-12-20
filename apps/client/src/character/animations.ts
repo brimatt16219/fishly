@@ -13,6 +13,8 @@ export const STRIDE_METRES = 1.5;
 export const CAST_SECONDS = 0.95;
 /** The point in a cast, 0 to 1, when the line leaves the rod. */
 export const CAST_RELEASE = 0.5;
+/** The point in a cast when the rod is furthest back. A charging cast waits here. */
+export const WIND_UP_ENDS = 0.38;
 
 /** The right arm carrying the rod upright. */
 const CARRY = { armRSwing: 0.25, armRElbow: 1.0, armROut: 0.08, rodTilt: 0.1 } as const;
@@ -113,7 +115,7 @@ const FOLLOW_THROUGH = poseOf({
 export function castPose(progress: number): Pose {
   const start = idlePose(0);
   const settled = fishingPose(0);
-  const windUpEnds = 0.38;
+  const windUpEnds = WIND_UP_ENDS;
   const whipEnds = 0.56;
   if (progress <= windUpEnds) {
     return blendPose(start, WIND_UP, smooth(progress / windUpEnds));

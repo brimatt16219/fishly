@@ -27,11 +27,11 @@ Not used:
 
 ## 2. Repository layout
 
-Planned. Create folders when they are first needed.
+Every folder exists. `apps/server` so far holds only fishing; rooms, sign-in and the database come with tasks 1.5 to 1.8.
 
 ```
 apps/client      Browser game: rendering, input, interface, audio
-apps/server      Colyseus rooms, sign-in, database access, moderation
+apps/server      Fishing as the server runs it. Later: Colyseus rooms, sign-in, database access, moderation
 packages/shared  Rules used by both sides: reel simulation, formulas, message types
 packages/content Game data: fish, rods, areas, bait, enchants, prices
 tools/balance    Pacing and economy scripts
@@ -47,7 +47,7 @@ Rules:
 - `packages/shared` is handed the game data as an argument and imports only types from the secret half, so the client can use its other rules without carrying the secrets. A test checks that, and that nothing in it uses `Math.random` or the clock.
 - A catch is decided by one whole-number seed. Each decision in it (which fish, its size class, its weight, the wait) draws from its own named stream under that seed, so adding a new kind of roll later does not change what the old ones give. The server makes the seed from real randomness for each cast.
 - Weights are whole grams and waits whole milliseconds, so records and sums are exact.
-- Rendering code never imports server code, and the server never imports Three.js.
+- Rendering code never imports server code, and the server never imports Three.js. A test fails if anything under `apps/client/src` names `@fishly/server`; only the client's `vite.config.ts`, which runs in Node, may.
 
 ## 3. Who decides what
 
@@ -67,13 +67,14 @@ The server decides everything of value. The client draws and sends inputs.
 
 Goals: feel instant, never reveal the answer early, and be checkable by the server.
 
-1. The client sends a cast: position and power.
-2. The server rolls the fish and a random seed, and keeps both private.
-3. At the bite, the server sends only the tell: bite strength and bobber motion.
-4. During the fight, the server runs the fish's movement on a fixed step and streams the marker's path slightly ahead of time.
-5. The client moves the player's bar immediately on input, and sends each press and release with its step number.
-6. The server replays those inputs through the shared simulation and decides the result.
-7. The server sends the reveal and writes the catch to the database.
+1. The client sends a cast: where the player stands, which way they face, and the power.
+2. The server works out where the bobber lands and which water that is, rolls the fish and a random seed, and keeps both private. It answers with the water only.
+3. During the wait the server may send a nibble or two. They carry nothing.
+4. At the bite, the server sends only the tell: the size of the splash and how the bobber moves. The client has a short time to answer with a hook.
+5. During the fight, the server streams the fish marker's path slightly ahead of time.
+6. The client moves the player's bar immediately on input, and sends each press and release with its step number.
+7. When its own fight ends, the client says so. The server replays the inputs through the shared simulation and decides the result.
+8. The server sends the reveal and writes the catch to the database.
 
 The simulation in `packages/shared` must be deterministic: fixed step, seeded randomness, no use of wall-clock time.
 
@@ -84,6 +85,46 @@ How `packages/shared` meets this:
 - The browser's record of input is the list of step numbers at which the input changed. `replayReel` plays it and gives the result; it refuses anything that is not whole step numbers in rising order. Calling `startFight` again with the same arguments gives the same path from its start.
 - The fight uses only adding, multiplying, dividing, comparing and rounding. Powers, sines and logarithms may differ in the last digit between JavaScript engines, and one digit is enough to disagree about whether the fish was inside the bar. A test refuses them in the reel code.
 - A test plays every fish live, as a browser would, then replays the record as the server would, and expects the same result.
+
+The messages, all in `packages/shared/src/messages.ts`:
+
+| From   | Message                         | Says                                                                   |
+| ------ | ------------------------------- | ---------------------------------------------------------------------- |
+| Client | `cast` x, z, facing, power      | A cast from here. Power is 0 to 1                                      |
+| Client | `hook`                          | The press at the bite                                                  |
+| Client | `input` step                    | The reel input changed on this step                                    |
+| Client | `done`                          | The client's own fight is over                                         |
+| Client | `cancel`                        | The line is pulled in before a bite                                    |
+| Client | `equip` rodId                   | Change rod, between casts                                              |
+| Server | `welcome` rodId, standing       | On joining: the rod in hand, level, XP and species count               |
+| Server | `refused` reason                | The cast came to nothing, with a sentence for the player               |
+| Server | `fishing` habitat               | The bobber landed in this water                                        |
+| Server | `nibble`                        | Twitch the bobber                                                      |
+| Server | `bite` tell                     | Splash size 1 to 3 and the bobber's motion                             |
+| Server | `missed`                        | The hook came too late                                                 |
+| Server | `fight` setup, path             | The fight's numbers and the first second and a half of the fish's path |
+| Server | `path` from, path               | More of the path, starting at this step                                |
+| Server | `result` landed, fish, standing | The reveal: species, weight, size class, worth, XP, clean, new or not  |
+| Server | `result` escaped                | The fish is gone. It is not named                                      |
+| Server | `equipped` rodId                | The rod now in hand                                                    |
+
+`FishingHost` in `apps/server` is one player's fishing as the server runs it. Its connection, timers, clock, seed and map of the water are handed to it, so the tests drive it with a hand-wound clock and the game room of task 1.6 can use it unchanged. What it checks:
+
+- A message that is not exactly one of the shapes above is dropped.
+- A hook counts only between the bite and the end of its window.
+- Reel inputs must be whole step numbers that rise, and none may name a step whose path has not been sent. Anything else loses the fish.
+- The result comes from the server's own replay, never from the client's word. A fight that claims to have finished sooner than its steps take in real time, less half a second for delay, loses the fish.
+- A client that goes quiet loses the fish 10 seconds after the fight's longest possible length.
+
+Not yet refused: a fight played slower than real time, which would give a cheat longer to react. That needs the server to tie each input to when it arrived; it belongs with task 1.6 and the slow-connection test of 1.17.
+
+The cast's landing point uses a sine and a cosine, which may differ in the last digit between engines. Only the server's answer decides the water, and the client's is used for drawing, so the two never need to agree exactly.
+
+### The stand-in server
+
+Until the game room exists, the development server stands in for it. A plugin in the client's `vite.config.ts` gives each open page its own `FishingHost`, running in Node, and carries the messages above over the connection Vite already holds open for reloading. The secret half of the game data stays in that process: the page is sent what a real server would send and nothing more. It keeps level and species count for as long as the page stays open and saves nothing. It also takes a note of the hour the page is showing, so that the fish match the time of day on screen; the real server will keep the clock itself.
+
+A built copy of the client has no such plugin, so it has no fishing until task 1.6, and says so when the player tries to cast.
 
 Open: how much input delay to tolerate on poor phone connections before the fight feels unfair. Test in milestone 1.
 
@@ -157,6 +198,7 @@ The download should be small. Target: under 10 MB before the first cast, with ot
 
 - Unit tests for everything in `packages/shared`: odds, formulas, the reel simulation, guarantees.
 - A test that plays the same reel inputs on client and server code and expects the same result.
+- A test that joins the browser's fishing loop to the server's fishing code, with every message crossing as text, and plays whole catches.
 - Balance scripts in `tools/balance` rerun whenever content prices or XP values change.
 - Browser tests for sign-in, a full catch, selling and a trade.
 - Visual checks by screenshot at the real internal resolution, in desktop and phone portrait sizes.

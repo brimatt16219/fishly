@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.6, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and the rules that decide a catch and the reel fight are written; nothing plays them yet. This document records what has been decided, what is proposed, and what is still open.
+Version 0.7, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and fishing can be played from cast to catch against a stand-in for the server; nothing is saved yet and there are no other players. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -35,31 +35,35 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Fishing and progression
 
-| Topic           | Decision                                                                                                                                   |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                    |
-| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                           |
-| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                    |
-| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                 |
-| Visible fish    | Shoals and big fish show as shadows in the water                                                                                           |
-| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                     |
-| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                     |
-| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods    |
-| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                  |
-| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                |
-| Loadout         | Rod, bait, bobber and charms                                                                                                               |
-| Rods            | About 25 at launch                                                                                                                         |
-| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                     |
-| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water |
-| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                             |
-| Enchants        | One slot per rod; a second slot unlocked late                                                                                              |
-| Appraisal       | None. A catch cannot be rerolled                                                                                                           |
-| Fish bag        | Limited and upgradeable                                                                                                                    |
-| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                        |
-| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                            |
-| Selling         | Fixed prices at any merchant                                                                                                               |
-| Quests          | Area questlines, repeatable fish requests, and a weekly pool of tasks with no streaks                                                      |
-| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                           |
+| Topic           | Decision                                                                                                                                                    |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                                     |
+| Casting         | Hold to charge, let go to throw. A longer hold throws farther, and where the bobber lands decides which water is fished                                     |
+| Waiting         | Nibbles: the bobber may twitch once or twice before the real bite. Pressing on a nibble pulls the line in empty. Nibbles do not change how long the wait is |
+| The bite        | Press to hook: the bobber goes under and the player has about a second and a half to press, or the fish leaves with the bait                                |
+| The tell        | Size and style: a bigger splash for a heavier fish, and the bobber moves the way the fish fights. Rarity stays a surprise until the reveal                  |
+| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                            |
+| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                     |
+| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                  |
+| Visible fish    | Shoals and big fish show as shadows in the water                                                                                                            |
+| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                      |
+| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                      |
+| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                     |
+| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                   |
+| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                 |
+| Loadout         | Rod, bait, bobber and charms                                                                                                                                |
+| Rods            | About 25 at launch                                                                                                                                          |
+| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                      |
+| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                  |
+| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                              |
+| Enchants        | One slot per rod; a second slot unlocked late                                                                                                               |
+| Appraisal       | None. A catch cannot be rerolled                                                                                                                            |
+| Fish bag        | Limited and upgradeable                                                                                                                                     |
+| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                                         |
+| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                                             |
+| Selling         | Fixed prices at any merchant                                                                                                                                |
+| Quests          | Area questlines, repeatable fish requests, and a weekly pool of tasks with no streaks                                                                       |
+| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                                            |
 
 ### World
 
@@ -124,12 +128,13 @@ Use these to settle arguments about features.
 
 1. **Prepare.** Choose a spot, a rod, bait and charms, and a time or weather. The collection book shows what lives where.
 2. **Look.** Shoals drift as dark shapes. A larger shadow means something rare. Casting onto a shadow raises the odds of that fish.
-3. **Cast.** Hold to charge, release to throw. Distance and aim matter.
-4. **Wait.** The bobber sits until a bite. Rod and bait shorten the wait. The bite gives a tell: the size of the splash and the bobber's motion hint at what is hooked.
-5. **Reel.** The horizontal bar fight (section 5).
-6. **Reveal.** Species, weight, variant, and whether it is new to the book.
-7. **Decide.** Sell it, keep it for the aquarium, use it for crafting, trade it, or offer it at a shrine.
-8. **Upgrade.** Rods, boats, tanks, enchants, access to the next area.
+3. **Cast.** Hold to charge, release to throw. The player faces where they want the line to go; a ring on the water shows where it will land and turns red over ground. A longer hold throws farther, and the water the bobber lands in decides which fish can bite.
+4. **Wait.** The bobber sits until a bite. Rod and bait shorten the wait. It may twitch once or twice first: a nibble, which is not the bite. Pressing during the wait, nibble or not, pulls the line in empty.
+5. **Hook.** The bobber goes under with a splash and a mark shows over it. The player presses to set the hook, and a fish that is not hooked in time leaves. The bite gives a tell: the size of the splash says how heavy the fish is, and the bobber moves the way that fish fights. Neither says how rare it is.
+6. **Reel.** The horizontal bar fight (section 5).
+7. **Reveal.** Species, weight, variant, and whether it is new to the book. A fish that gets away is never named.
+8. **Decide.** Sell it, keep it for the aquarium, use it for crafting, trade it, or offer it at a shrine.
+9. **Upgrade.** Rods, boats, tanks, enchants, access to the next area.
 
 Proposed timings for an active player:
 
@@ -140,6 +145,16 @@ Proposed timings for an active player:
 | Endgame    | about 20          | 180              |
 
 Proposed: with the starter rod a bite comes after 14 to 26 seconds, and a rod's Lure takes its percentage off that. The wait never drops below about 3 seconds. Fisch let waits reach zero and then had to invent new stats to replace the one that ran out.
+
+Proposed numbers for the cast and the bite, first-pass and to be tuned by the owner's hand:
+
+- A cast lands 2.5 metres away with no charge and 9 metres at full charge, which takes 1 second of holding. The bobber is in the air for 0.6 seconds.
+- A wait has up to 2 nibbles, each somewhere between a fifth and four fifths of the way through it, and at least 2 seconds apart and from the bite.
+- The player has 1.5 seconds to press at the bite. The server allows a quarter of a second more for the message to arrive.
+- The splash has three sizes: under 400 grams, up to 3 kilograms, and heavier.
+- Walking away calls off a cast or a wait. It does not let go of a fish that has bitten.
+
+On the demo island the water is the Harbour off the end of the dock, the Rocks to the east and the Shallows everywhere else. This map is a stand-in until Lanternquay is built (task 1.12).
 
 ### The fish bag
 
@@ -656,12 +671,15 @@ Full detail is in `docs/rendering.md`.
 
 ### Controls
 
-|               | Desktop               | Phone (portrait)                                                                                                  |
-| ------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Move          | WASD or click         | Thumb stick, lower left. It jumps under the thumb wherever it lands in that corner, and a light push walks slowly |
-| Cast and reel | Mouse button or Space | One large button, lower right                                                                                     |
-| Rotate camera | Q and E               | Two small buttons above the cast button, so the camera can turn while walking                                     |
-| Reel bar      | Lower centre          | Across the bottom, above the thumbs                                                                               |
+|               | Desktop                               | Phone (portrait)                                                                                                  |
+| ------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Move          | WASD or click                         | Thumb stick, lower left. It jumps under the thumb wherever it lands in that corner, and a light push walks slowly |
+| Cast and reel | Mouse button or Space                 | One large button, lower right. With a fish on the line, a thumb anywhere on the screen works the reel             |
+| Hook          | The same, pressed once at the bite    | The same                                                                                                          |
+| Rotate camera | Q and E                               | Two small buttons above the cast button, so the camera can turn while walking                                     |
+| Reel bar      | Lower centre                          | Across the bottom, above the thumbs                                                                               |
+| Cast meter    | Lower centre, where the reel bar goes | Above the thumbs, where the reel bar goes                                                                         |
+| Bite mark     | Over the bobber                       | Over the bobber                                                                                                   |
 
 ### Sound
 

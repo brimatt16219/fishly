@@ -7,6 +7,7 @@ import {
   fishingPose,
   idlePose,
   STRIDE_METRES,
+  WIND_UP_ENDS,
   walkPose,
 } from './animations';
 import type { CharacterLook } from './look';
@@ -72,6 +73,8 @@ export class Character {
   private walkPhase = 0;
   private walkAmount = 0;
   private released = false;
+  /** True while a charging cast keeps the rod drawn back. */
+  private holdingBack = false;
   private rodBend = 0;
 
   constructor(look: CharacterLook) {
@@ -167,12 +170,29 @@ export class Character {
     }
   }
 
-  /** Begins a cast, if the character is free to. */
-  startCast(): boolean {
+  /**
+   * Begins a cast, if the character is free to. With `hold` the rod is drawn
+   * back and kept there until `throwCast`, for a cast that is charged.
+   */
+  startCast(hold = false): boolean {
     if (this.action !== 'free') return false;
     this.changeAction('casting');
     this.released = false;
+    this.holdingBack = hold;
     return true;
+  }
+
+  /** Lets a held cast go. */
+  throwCast(): void {
+    this.holdingBack = false;
+  }
+
+  /** Lowers the rod again without throwing. Only a cast still held back can be called off. */
+  cancelCast(): void {
+    if (this.action === 'casting' && this.holdingBack) {
+      this.holdingBack = false;
+      this.changeAction('free');
+    }
   }
 
   startReel(): void {
@@ -216,6 +236,10 @@ export class Character {
     if (this.action === 'free') {
       blendPose(idlePose(seconds), walkPose(this.walkPhase), this.walkAmount, this.target);
     } else if (this.action === 'casting') {
+      // A held cast stops with the rod drawn back.
+      if (this.holdingBack) {
+        this.sinceAction = Math.min(this.sinceAction, WIND_UP_ENDS * CAST_SECONDS);
+      }
       const progress = Math.min(1, this.sinceAction / CAST_SECONDS);
       copyPose(castPose(progress), this.target);
       if (!this.released && progress >= CAST_RELEASE) {

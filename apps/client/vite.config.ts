@@ -1,5 +1,6 @@
 import { appendFileSync, existsSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { createStandIn, type StandIn } from '@fishly/server';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { defineConfig, type Plugin } from 'vite';
 import { formatReport, readReport } from './src/debug/benchmark.ts';
@@ -68,13 +69,45 @@ function saveResults(): Plugin {
   };
 }
 
+/**
+ * Development only. Fishing is decided by a server, and until the game room
+ * exists a stand-in for it runs here, inside the development server and
+ * outside the page, so the page is told about a fish no sooner than it will
+ * be in the real game. Each open tab gets its own, over the channel the
+ * development server already keeps open to the page.
+ */
+function standInServer(): Plugin {
+  return {
+    name: 'fishly-stand-in-server',
+    apply: 'serve',
+    configureServer(server) {
+      const tabs = new Map<unknown, StandIn>();
+      server.ws.on('fishly:hello', (_data, client) => {
+        const { socket } = client;
+        tabs.get(socket)?.close();
+        tabs.set(
+          socket,
+          createStandIn((message) => client.send('fishly:server', message)),
+        );
+        socket.on('close', () => {
+          tabs.get(socket)?.close();
+          tabs.delete(socket);
+        });
+      });
+      server.ws.on('fishly:client', (data, client) => tabs.get(client.socket)?.receive(data));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // `pnpm dev:phone` serves the demo to other devices on the same network,
   // over https with a certificate made on this computer. A phone only allows
   // WebGPU on a secure address, and it will ask once whether to trust this one.
   const phone = mode === 'phone';
   return {
-    plugins: phone ? [basicSsl(), saveResults()] : [saveResults()],
+    plugins: phone
+      ? [basicSsl(), saveResults(), standInServer()]
+      : [saveResults(), standInServer()],
     server: phone ? { host: true, port: 5174, strictPort: true } : { port: 5173, strictPort: true },
     build: { target: 'es2022' },
   };

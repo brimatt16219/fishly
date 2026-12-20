@@ -254,6 +254,41 @@ export interface CatchRules {
   cleanXp: number;
   /** The most that variants together may multiply a sale by. */
   mostSaleMultiplier: number;
+  bite: {
+    /** Seconds the player has to press once the bobber goes under, before the fish leaves. */
+    hookSeconds: number;
+    /** Extra seconds the server allows for the press to reach it. */
+    lateSeconds: number;
+  };
+  /** False twitches of the bobber before the real bite. They change nothing but the player's nerve. */
+  nibbles: {
+    /** The most there can be in one wait. */
+    most: number;
+    /** A nibble comes between these shares of the wait. */
+    earliest: number;
+    latest: number;
+    /** Seconds two nibbles are kept apart; one too close to the last is dropped. */
+    gapSeconds: number;
+  };
+  /**
+   * The splash at the bite hints at the weight. A fish lighter than the
+   * first number of grams makes the smallest, and one of the second or over
+   * the biggest.
+   */
+  splashGrams: readonly [number, number];
+}
+
+/**
+ * How a cast is thrown. Public: the browser draws the meter, the aim mark and
+ * the bobber's flight by these, and the server works out where it landed.
+ */
+export interface CastRules {
+  /** Metres from the player to where the bobber lands, with no charge and with a full one. */
+  distance: { least: number; most: number };
+  /** Seconds of holding that give a full charge. */
+  chargeSeconds: number;
+  /** Seconds the bobber is in the air. The wait for a bite starts when it lands. */
+  flightSeconds: number;
 }
 
 /**
@@ -353,4 +388,5 @@ export interface Content {
   levels: Levels;
   reel: ReelRules;
   fight: FightRules;
+  cast: CastRules;
 }

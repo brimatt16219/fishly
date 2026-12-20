@@ -3,7 +3,6 @@ import { faceted, toon } from '../render/toon';
 import { waveHeight } from '../water/waves';
 
 const LINE_POINTS = 12;
-const FLIGHT_SECONDS = 0.6;
 const RETURN_SECONDS = 0.45;
 /** With a fish on, the line comes in slower and swings higher so the catch can be seen. */
 const LANDING_SECONDS = 1.1;
@@ -27,6 +26,12 @@ export class FishingLine {
   onLand: ((x: number, z: number) => void) | undefined;
   /** Called once when the bobber is back at the rod. */
   onStowed: (() => void) | undefined;
+  /** How far a fish has pulled the floating bobber under, in metres. */
+  sink = 0;
+  /** How far a fish has dragged the floating bobber from where it landed, in metres. */
+  readonly drag = new THREE.Vector2();
+  /** A fish on the line pulls it straight. */
+  taut = false;
 
   private readonly line: THREE.Line;
   private readonly bobber = new THREE.Group();
@@ -35,8 +40,11 @@ export class FishingLine {
   private readonly point = new THREE.Vector3();
   private progress = 0;
   private landing = false;
+  private readonly flightSeconds: number;
 
-  constructor() {
+  /** `flightSeconds` is how long a cast is in the air, which the game data sets. */
+  constructor(flightSeconds: number) {
+    this.flightSeconds = flightSeconds;
     const white = new THREE.Mesh(faceted(new THREE.BoxGeometry(0.14, 0.08, 0.14)), toon(0xf4f4ee));
     const red = new THREE.Mesh(faceted(new THREE.BoxGeometry(0.1, 0.1, 0.1)), toon(0xd8483a));
     red.position.y = 0.08;
@@ -67,6 +75,9 @@ export class FishingLine {
     this.from.copy(rodTip);
     this.to.set(x, 0, z);
     this.progress = 0;
+    this.sink = 0;
+    this.drag.set(0, 0);
+    this.taut = false;
     this.state = 'flying';
     this.object.visible = true;
   }
@@ -86,7 +97,7 @@ export class FishingLine {
     let slack = 0.15;
 
     if (this.state === 'flying') {
-      this.progress = Math.min(1, this.progress + deltaSeconds / FLIGHT_SECONDS);
+      this.progress = Math.min(1, this.progress + deltaSeconds / this.flightSeconds);
       const t = this.progress;
       bobber.lerpVectors(this.from, this.to, t);
       bobber.y += FLIGHT_ARC * 4 * t * (1 - t);
@@ -96,8 +107,10 @@ export class FishingLine {
       }
     } else if (this.state === 'floating') {
       // The bobber rides the same waves the water is drawn with.
-      bobber.set(this.to.x, waveHeight(this.to.x, this.to.z, seconds) + 0.03, this.to.z);
-      slack = 0.45;
+      const x = this.to.x + this.drag.x;
+      const z = this.to.z + this.drag.y;
+      bobber.set(x, waveHeight(x, z, seconds) + 0.03 - this.sink, z);
+      slack = this.taut ? 0.04 : 0.45;
     } else {
       const duration = this.landing ? LANDING_SECONDS : RETURN_SECONDS;
       this.progress = Math.min(1, this.progress + deltaSeconds / duration);

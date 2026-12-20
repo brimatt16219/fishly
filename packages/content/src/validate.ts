@@ -37,6 +37,7 @@ export function validate(content: Content): string[] {
   checkRules(content, problems);
   checkReel(content, problems);
   checkFight(content, problems);
+  checkCast(content, problems);
   return problems;
 }
 
@@ -495,6 +496,26 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   entry.range('mostTemporaryLuck', rules.mostTemporaryLuck, 1, 2);
   entry.range('mostSaleMultiplier', rules.mostSaleMultiplier, 1, 25);
   entry.range('cleanXp', rules.cleanXp, 1, 3);
+  entry.range('bite.hookSeconds', rules.bite.hookSeconds, 0.5, 5);
+  entry.range('bite.lateSeconds', rules.bite.lateSeconds, 0, 2);
+  const { nibbles } = rules;
+  entry.whole('nibbles.most', nibbles.most, 0, 5);
+  entry.range('nibbles.gapSeconds', nibbles.gapSeconds, 0.5, 30);
+  const shares =
+    entry.range('nibbles.earliest', nibbles.earliest, 0.05, 0.95) &&
+    entry.range('nibbles.latest', nibbles.latest, 0.05, 0.95);
+  if (shares && nibbles.earliest > nibbles.latest) {
+    entry.fail(
+      `nibbles.earliest (${nibbles.earliest}) must not be above nibbles.latest (${nibbles.latest}).`,
+    );
+  }
+  const [small, big] = rules.splashGrams;
+  const splashes =
+    entry.whole('splashGrams[0]', small, 1, 1_000_000) &&
+    entry.whole('splashGrams[1]', big, 1, 1_000_000);
+  if (splashes && small >= big) {
+    entry.fail(`splashGrams must rise, but ${small} g is not below ${big} g.`);
+  }
 
   const level = new Entry('Levels', problems);
   level.whole('cap', levels.cap, 2, 10_000);
@@ -576,4 +597,18 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
       }
     }
   }
+}
+
+// ---------------------------------------------------------------- cast
+
+function checkCast({ cast }: Content, problems: string[]): void {
+  const entry = new Entry('Cast rules', problems);
+  const { least, most } = cast.distance;
+  const distances =
+    entry.range('distance.least', least, 0.5, 30) && entry.range('distance.most', most, 0.5, 30);
+  if (distances && least > most) {
+    entry.fail(`distance.least (${least} m) must not be above distance.most (${most} m).`);
+  }
+  entry.range('chargeSeconds', cast.chargeSeconds, 0.2, 5);
+  entry.range('flightSeconds', cast.flightSeconds, 0.1, 3);
 }

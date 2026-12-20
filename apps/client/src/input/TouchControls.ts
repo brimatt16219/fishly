@@ -83,8 +83,8 @@ interface PressButton {
  * buttons above it to turn the camera.
  *
  * The stick rests in its corner and jumps to wherever the left thumb lands,
- * so the player never has to look for it. The buttons press the same keys as
- * the keyboard does.
+ * so the player never has to look for it. The buttons press and hold the same
+ * keys as the keyboard does.
  */
 export class TouchControls {
   /** Where the stick is pushed: x to the right, y up the screen, length 0 to 1. */
@@ -177,11 +177,14 @@ export class TouchControls {
     canvas.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       capture(canvas, event.pointerId);
-      this.keys.press(code);
+      this.keys.hold(code);
       set(true);
     });
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
-      canvas.addEventListener(type, () => set(false));
+      canvas.addEventListener(type, () => {
+        this.keys.letGo(code);
+        set(false);
+      });
     }
     return canvas;
   }

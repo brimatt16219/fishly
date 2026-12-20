@@ -1,0 +1,203 @@
+import { CREAM, DARK, GOLD, GREEN, LIFT, NAVY, PALETTE, SHADE } from './palette';
+import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
+
+// Sizes in interface pixels.
+/** The reel bar is at most this wide, and never wider than the screen allows. */
+const REEL_WIDEST = 120;
+const SCREEN_MARGIN = 4;
+const METER_HEIGHT = 5;
+const TRACK_HEIGHT = 13;
+const GAP = 2;
+const CHARGE_WIDTH = 44;
+const CHARGE_HEIGHT = 7;
+
+/** The fish marker, nose to the right. */
+const FISH = ['#...###..', '##.#####.', '#########', '##.#####.', '#...###..'] as const;
+
+/** Shown while the bobber is under: press now. */
+const HOOK_NOW = [
+  '.###.',
+  '#####',
+  '#####',
+  '#####',
+  '.###.',
+  '.###.',
+  '.###.',
+  '..#..',
+  '.....',
+  '.###.',
+  '#####',
+  '.###.',
+] as const;
+
+function shape(rows: readonly string[], colour: number): Sprite {
+  const width = Math.max(0, ...rows.map((row) => row.length));
+  return stamp(blank(width, rows.length), rows, colour);
+}
+
+/** A box with a dark rim and a cream edge inside it. */
+function frame(width: number, height: number, inside: number): Sprite {
+  const sprite = blank(width, height);
+  fill(sprite, 0, 0, width, height, DARK);
+  fill(sprite, 1, 1, width - 2, height - 2, CREAM);
+  fill(sprite, 2, 2, width - 4, height - 4, inside);
+  return sprite;
+}
+
+/** What the reel bar shows at one moment. Positions are shares of the track. */
+export interface ReelPicture {
+  bar: number;
+  barWidth: number;
+  fish: number;
+  progress: number;
+  inside: boolean;
+}
+
+/** The reel bar, in its own pixels: a progress meter over the track. */
+export function drawReel(width: number, picture: ReelPicture): Sprite {
+  const sprite = blank(width, METER_HEIGHT + GAP + TRACK_HEIGHT);
+
+  // Progress: fills from the left. Landed when full, lost when empty.
+  overlay(sprite, frame(width, METER_HEIGHT, NAVY), 0, 0);
+  const room = width - 4;
+  const filled = Math.round(Math.min(1, Math.max(0, picture.progress)) * room);
+  fill(sprite, 2, 2, filled, METER_HEIGHT - 4, picture.inside ? GREEN : GOLD);
+
+  // The track, the player's bar on it, and the fish.
+  const top = METER_HEIGHT + GAP;
+  overlay(sprite, frame(width, TRACK_HEIGHT, NAVY), 0, top);
+  const barWide = Math.max(3, Math.round(picture.barWidth * room));
+  const barLeft = 2 + Math.round((picture.bar - picture.barWidth / 2) * room);
+  const left = Math.min(Math.max(barLeft, 2), 2 + room - barWide);
+  fill(sprite, left, top + 2, barWide, TRACK_HEIGHT - 4, picture.inside ? GREEN : LIFT);
+  // Bright ends, so the bar's reach reads without colour.
+  fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+  fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
+
+  const fish = shape(FISH, picture.inside ? DARK : GOLD);
+  const fishWide = fish.width;
+  const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
+  const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
+  overlay(sprite, fish, fishLeft, top + Math.floor((TRACK_HEIGHT - fish.height) / 2));
+  return sprite;
+}
+
+/** The cast meter: fills as the button is held. */
+export function drawCharge(charge: number): Sprite {
+  const sprite = frame(CHARGE_WIDTH, CHARGE_HEIGHT, NAVY);
+  const room = CHARGE_WIDTH - 4;
+  const filled = Math.round(Math.min(1, Math.max(0, charge)) * room);
+  fill(sprite, 2, 2, filled, CHARGE_HEIGHT - 4, charge >= 1 ? GOLD : SHADE);
+  return sprite;
+}
+
+/** The mark that says a fish is on: press now. */
+export function drawHookNow(bright: boolean): Sprite {
+  const mark = shape(HOOK_NOW, bright ? GOLD : CREAM);
+  const sprite = blank(mark.width + 4, mark.height + 4);
+  // A dark edge all round, so it shows over bright water.
+  for (const [dx, dy] of [
+    [1, 2],
+    [3, 2],
+    [2, 1],
+    [2, 3],
+  ] as const) {
+    overlay(sprite, shape(HOOK_NOW, DARK), dx, dy);
+  }
+  return overlay(sprite, mark, 2, 2);
+}
+
+/**
+ * What the player watches while fishing, drawn as pixel art. The cast meter
+ * and the reel bar share one place on the screen: lower centre on a
+ * computer, and above the thumbs on a phone. The mark at the bite stands
+ * over the bobber, where the player is already looking.
+ */
+export class FishingHud {
+  readonly element = document.createElement('canvas');
+  /** The mark at the bite. */
+  readonly mark = document.createElement('canvas');
+  private pixel = 3;
+  private devicePixelRatio = 1;
+  private screenWidth = 0;
+  /** What is drawn now, so a frame that changes nothing costs nothing. */
+  private drawn = '';
+  private markBright: boolean | undefined;
+
+  constructor() {
+    this.element.id = 'fishing';
+    this.element.hidden = true;
+    this.mark.id = 'hook-now';
+    this.mark.hidden = true;
+  }
+
+  setScreen(width: number, pixel: number, devicePixelRatio: number): void {
+    this.screenWidth = width;
+    this.pixel = pixel;
+    this.devicePixelRatio = devicePixelRatio;
+    this.drawn = '';
+    this.markBright = undefined;
+  }
+
+  /** The reel bar's width in interface pixels on this screen. */
+  get reelWidth(): number {
+    const screenWide = Math.floor((this.screenWidth * this.devicePixelRatio) / this.pixel);
+    return Math.max(40, Math.min(REEL_WIDEST, screenWide - SCREEN_MARGIN * 2));
+  }
+
+  showCharge(charge: number): void {
+    const filled = Math.round(charge * (CHARGE_WIDTH - 4));
+    this.show(`charge ${filled} ${charge >= 1}`, () => drawCharge(charge));
+  }
+
+  /**
+   * Shows the mark at the bite with its foot at a point on the screen, in
+   * screen points. It blinks, so `seconds` counts from the bite.
+   */
+  showHookNow(seconds: number, x: number, y: number): void {
+    const bright = Math.floor(seconds * 6) % 2 === 0;
+    if (bright !== this.markBright) {
+      this.markBright = bright;
+      paint(this.mark, drawHookNow(bright), PALETTE, this.pixel, this.devicePixelRatio);
+    }
+    // On whole screen pixels, so the mark's own pixels stay square.
+    const snap = (points: number): number =>
+      Math.round(points * this.devicePixelRatio) / this.devicePixelRatio;
+    const wide = this.mark.width / this.devicePixelRatio;
+    const tall = this.mark.height / this.devicePixelRatio;
+    this.mark.style.transform = `translate(${snap(x - wide / 2)}px, ${snap(y - tall)}px)`;
+    this.mark.hidden = false;
+  }
+
+  hideHookNow(): void {
+    this.mark.hidden = true;
+  }
+
+  showReel(picture: ReelPicture): void {
+    const width = this.reelWidth;
+    const room = width - 4;
+    const key = [
+      'reel',
+      width,
+      Math.round(picture.bar * room),
+      Math.round(picture.barWidth * room),
+      Math.round(picture.fish * room),
+      Math.round(picture.progress * room),
+      picture.inside,
+    ].join(' ');
+    this.show(key, () => drawReel(width, picture));
+  }
+
+  hide(): void {
+    if (this.element.hidden) return;
+    this.element.hidden = true;
+    this.drawn = '';
+  }
+
+  private show(key: string, draw: () => Sprite): void {
+    this.element.hidden = false;
+    if (key === this.drawn) return;
+    this.drawn = key;
+    paint(this.element, draw(), PALETTE, this.pixel, this.devicePixelRatio);
+  }
+}

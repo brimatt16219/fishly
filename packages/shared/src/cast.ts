@@ -1,0 +1,33 @@
+import type { CastRules } from '@fishly/content';
+
+/**
+ * Casting: how a hold becomes a charge, and a charge a distance. The browser
+ * uses these to draw the meter and the aim mark; the server uses them to
+ * work out which water the bobber landed in.
+ */
+
+/** The charge after holding for some seconds, from 0 to 1. It fills steadily and then stays full. */
+export function chargeAfter(seconds: number, rules: CastRules): number {
+  return Math.min(1, Math.max(0, seconds / rules.chargeSeconds));
+}
+
+/** Metres from the player to where the bobber lands. A charge outside 0 to 1 is pulled inside. */
+export function castDistance(charge: number, rules: CastRules): number {
+  const share = Number.isFinite(charge) ? Math.min(1, Math.max(0, charge)) : 0;
+  return rules.distance.least + (rules.distance.most - rules.distance.least) * share;
+}
+
+/**
+ * Where the bobber lands. `facing` is the way the player looks, in radians:
+ * 0 is towards +z and a quarter turn is towards +x.
+ */
+export function castLanding(
+  x: number,
+  z: number,
+  facing: number,
+  charge: number,
+  rules: CastRules,
+): { x: number; z: number } {
+  const distance = castDistance(charge, rules);
+  return { x: x + Math.sin(facing) * distance, z: z + Math.cos(facing) * distance };
+}

@@ -27,6 +27,16 @@ export class Keys {
     this.pressed.add(code);
   }
 
+  /** Holds a key down, as a finger on an on-screen button does, until `letGo`. */
+  hold(code: string): void {
+    if (!this.held.has(code)) this.pressed.add(code);
+    this.held.add(code);
+  }
+
+  letGo(code: string): void {
+    this.held.delete(code);
+  }
+
   /** Call at the end of every frame. */
   endFrame(): void {
     this.pressed.clear();
