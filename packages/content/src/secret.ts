@@ -18,6 +18,7 @@ import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import type { Content, FishSecret } from './types.ts';
+import { WORLD_RULES } from './world.ts';
 
 export type {
   Behaviour,
@@ -52,4 +53,5 @@ export const CONTENT: Content = {
   reel: REEL_RULES,
   fight: FIGHT_RULES,
   cast: CAST_RULES,
+  world: WORLD_RULES,
 };

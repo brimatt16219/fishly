@@ -65,3 +65,55 @@ export type ServerMessage =
   | { type: 'result'; outcome: 'landed'; fish: CaughtFish; standing: Standing }
   | { type: 'result'; outcome: 'escaped' }
   | { type: 'equipped'; rodId: string };
+
+/*
+ * The game room. Besides fishing, which travels as the messages above, the
+ * room carries where players are, how they look and what of their fishing
+ * others can see. What every player sees alike is kept in the room's shared
+ * state; the messages below are only what one player says or is told.
+ */
+
+/** The kind of room every player joins. */
+export const ROOM_NAME = 'island';
+
+/** Room message names. */
+export const ROOM = {
+  /** Browser to room: a ClientMessage. Room to browser: a ServerMessage. */
+  fishing: 'fishing',
+  /** Browser to room: a Move. Room to browser: a Move, when the room put the player somewhere else. */
+  move: 'move',
+  /** Browser to room: a CharacterLook. */
+  look: 'look',
+  /** Browser to room, in development only: a ClockChange. */
+  clock: 'clock',
+  /** Room to browser: a Shown, after another player's reveal. */
+  shown: 'shown',
+} as const;
+
+/** Where the player is. `facing` is in radians. */
+export interface Move {
+  x: number;
+  z: number;
+  facing: number;
+}
+
+/** A development tool: set the room's hour, pause it, or run it fast. */
+export interface ClockChange {
+  hour?: number;
+  paused?: boolean;
+  fast?: boolean;
+}
+
+/**
+ * What others see of a player's line. `out` is a bobber on the water, `bite`
+ * a fish taking it, `fight` a fish on.
+ */
+export type LineSight = 'stowed' | 'out' | 'bite' | 'fight';
+
+/** Another player landed a fish: shown over their head, after their own reveal. */
+export interface Shown {
+  playerId: string;
+  fishId: string;
+  grams: number;
+  size: FishSize;
+}

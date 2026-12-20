@@ -134,7 +134,7 @@ export class FishingLoop {
     this.holding = true;
     if (this.stage === 'idle') {
       if (!this.available()) {
-        this.events.note('Fishing needs the development server for now.');
+        this.events.note('Not connected to the game server. Trying again.');
         return;
       }
       this.chargeSeconds = 0;

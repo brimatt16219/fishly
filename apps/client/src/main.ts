@@ -1,4 +1,4 @@
-import { AREAS, CAST_RULES, FISH, RODS } from '@fishly/content';
+import { AREAS, CAST_RULES, FISH, RODS, WORLD_RULES } from '@fishly/content';
 import { type CaughtFish, castLanding } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from './character/BlobShadow';
@@ -18,12 +18,14 @@ import { FishPortraits } from './fish/FishPortraits';
 import { Shoal } from './fish/shoal';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
-import { connectStandIn } from './fishing/FishingLink';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
+import { Connection, type IslandView } from './online/Connection';
+import { turnBetween } from './online/Glide';
+import { OtherPlayers } from './online/OtherPlayers';
 import {
   chooseQuality,
   extraLights,
@@ -41,7 +43,7 @@ import { Sun } from './render/Sun';
 import { buildDockScene } from './scene/dockScene';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
-import { formatHour } from './sky/dayCycle';
+import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { CatchCard } from './ui/CatchCard';
@@ -52,7 +54,7 @@ import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { Wind } from './wind/Wind';
 
-const WALK_SPEED = 3.2;
+const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
@@ -86,6 +88,10 @@ const WINDS = [
 ] as const;
 /** A fish on the line is drawn at least this long, so small ones can be seen. */
 const SMALLEST_SHOWN = 0.8;
+/** How often the player's position is told to the room while walking, in seconds. */
+const MOVE_EVERY = 0.1;
+/** How far the page's clock may drift from the room's before it is set right, in game hours. */
+const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
 const FOOTING_RATE = 14;
 /** A Shiny fish's band of light crosses it once in this many seconds. */
@@ -106,7 +112,9 @@ async function start(): Promise<void> {
   const { scene, lamps, plants } = gallery ?? dock ?? buildDockScene(wind, lampLevel, models);
   // The character walks up steps and down onto the beach. The gallery is flat.
   const footing = dock ? new Footing(dock.ground) : undefined;
-  const character = new Character(DEFAULT_LOOK);
+  const lookRandom = createRandom(Date.now());
+  let look = gallery ? DEFAULT_LOOK : randomLook(lookRandom);
+  const character = new Character(look);
   const player = character.root;
   player.position.set(2, 0.8, 12);
   if (gallery) player.position.copy(gallery.start);
@@ -133,6 +141,16 @@ async function start(): Promise<void> {
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
+  const others = new OtherPlayers(
+    {
+      ripple: (x, z) => water.addRipple(x, z),
+      splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
+    },
+    CAST_RULES.flightSeconds,
+    pipeline.unreflected,
+  );
+  scene.add(others.group);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -174,7 +192,7 @@ async function start(): Promise<void> {
   const card = new CatchCard(cardElement);
   const portraits = new FishPortraits(pipeline.renderer);
   const hud = new FishingHud();
-  document.body.append(hud.element, hud.mark);
+  document.body.append(hud.element, hud.mark, others.names);
   const noteElement = document.getElementById('note');
   if (!noteElement) throw new Error('Missing #note element');
   const lanternquay = AREAS.find((area) => area.id === 'lanternquay');
@@ -235,7 +253,7 @@ async function start(): Promise<void> {
         'WASD move  Q/E turn camera',
         'Hold Space or the mouse to cast, press at the bite, hold to reel',
         'R next rod  C new look  F next fish  G Shiny on/off',
-        '[ ] change hour  P pause time  hold T fast  V wind',
+        '[ ] change hour  P pause time  hold T fast  V wind  (for everyone in the room)',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
         'M sample menu  N font  - text size  arrows pick',
@@ -285,6 +303,7 @@ async function start(): Promise<void> {
     );
     sun.setShadowMapSize(settings.shadowMapSize);
     blobShadow.visible = settings.shadowMapSize === 0;
+    others.setBlobShadows(settings.shadowMapSize === 0);
     water.setRefraction(settings.refraction);
     setReflections(settings.reflections);
     plants.forEach((plant, index) => {
@@ -451,7 +470,6 @@ async function start(): Promise<void> {
   const castTarget = new THREE.Vector3();
   const markPoint = new THREE.Vector3();
   const timer = new THREE.Timer();
-  const lookRandom = createRandom(Date.now());
   const raycaster = new THREE.Raycaster();
   const down = new THREE.Vector3(0, -1, 0);
   let facing = 0;
@@ -472,7 +490,9 @@ async function start(): Promise<void> {
   let rodName = '';
   let standingText = '';
   let habitatShown: string | undefined;
-  let hourSent = Number.NaN;
+  let moveSentAt = 0;
+  const moveSent = { x: Number.NaN, z: Number.NaN, facing: Number.NaN };
+  let fastHeld = false;
   /** The landed fish, from the server's result until its card is shown. */
   let landed: CaughtFish | undefined;
   /** What the readout last said about the sample menu. */
@@ -513,6 +533,7 @@ async function start(): Promise<void> {
       (child) =>
         child !== water.mesh &&
         child !== player &&
+        child !== others.group &&
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
@@ -526,7 +547,47 @@ async function start(): Promise<void> {
   // --- Fishing ---
   // Nothing is decided here. The game sends what the player did to the
   // server and draws what comes back; the fish is known only at the reveal.
-  const link = connectStandIn();
+  /** The room's shared state, while joined. */
+  let island: IslandView | undefined;
+  let myName = '';
+  /** The room's hour as last written, and when it arrived, for running the clock between. */
+  let roomHour = Number.NaN;
+  let roomHourAt = 0;
+  const pageSeconds = (): number => performance.now() / 1000;
+  const link = new Connection(look, {
+    joined: (_id, name, state) => {
+      island = state;
+      myName = name;
+      roomHour = Number.NaN;
+      // A start hour in the address sets the room's clock, for everyone in it.
+      if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
+      // The room puts every arrival at the same spot; say where this one really is.
+      link.move({ x: player.position.x, z: player.position.z, facing });
+      showInfo();
+    },
+    left: () => {
+      island = undefined;
+      myName = '';
+      others.clear();
+      showInfo();
+    },
+    arrived: (id, view) => {
+      others.arrive(id, view, pageSeconds());
+      showInfo();
+    },
+    changed: (id, view) => others.change(id, view, pageSeconds()),
+    departed: (id) => {
+      others.depart(id);
+      showInfo();
+    },
+    corrected: (move) => {
+      player.position.x = move.x;
+      player.position.z = move.z;
+      facing = move.facing;
+      player.rotation.y = facing;
+    },
+    shown: (shown) => others.show(shown),
+  });
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
     castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
@@ -602,13 +663,23 @@ async function start(): Promise<void> {
   );
   link.onMessage = (message) => loop.receive(message);
   fishingInfo = (): string => {
-    if (!link.available) return 'Fishing needs the development server for now';
+    if (!link.available) return 'Not connected to the game server. Trying again';
     const habitat = lanternquay?.habitats.find((entry) => entry.id === loop.habitat);
-    return `${rodName}   ${standingText}${habitat ? `   Water ${habitat.name}` : ''}`;
+    const here = others.count === 1 ? '1 other here' : `${others.count} others here`;
+    return [
+      `You are ${myName}   ${here}`,
+      `${rodName}   ${standingText}${habitat ? `   Water ${habitat.name}` : ''}`,
+    ].join('\n');
   };
   showInfo();
   if (import.meta.env.DEV) {
-    Object.assign((window as { fishly?: object }).fishly ?? {}, { fishing: loop, hud, aim });
+    Object.assign((window as { fishly?: object }).fishly ?? {}, {
+      fishing: loop,
+      hud,
+      aim,
+      others,
+      connection: link,
+    });
   }
 
   // The cast and reel input: the space bar, the on-screen button, or the mouse
@@ -773,12 +844,6 @@ async function start(): Promise<void> {
       });
     } else hud.hide();
 
-    // The stand-in server is told the hour, since the demo keeps the clock.
-    if (Math.floor(sky.hour) !== hourSent) {
-      hourSent = Math.floor(sky.hour);
-      link.send({ type: 'world', hour: sky.hour });
-    }
-
     if (notice && seconds > noticeUntil) {
       notice = '';
       showInfo();
@@ -797,13 +862,29 @@ async function start(): Promise<void> {
     }
     // Feet follow the ground, quickly but not in one jump. Over open water
     // there is no ground, and the character keeps the height it had.
+    // The room hears where the player is a few times a second while it changes.
+    const changed =
+      player.position.x !== moveSent.x ||
+      player.position.z !== moveSent.z ||
+      facing !== moveSent.facing;
+    if (changed && link.available && seconds - moveSentAt >= MOVE_EVERY) {
+      moveSentAt = seconds;
+      moveSent.x = player.position.x;
+      moveSent.z = player.position.z;
+      moveSent.facing = facing;
+      link.move({ ...moveSent });
+    }
     const floor = footing?.heightAt(player.position.x, player.position.y, player.position.z);
     if (floor !== undefined) {
       player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
 
     // --- Look ---
-    if (keys.wasPressed('KeyC')) character.setLook(randomLook(lookRandom));
+    if (keys.wasPressed('KeyC')) {
+      look = randomLook(lookRandom);
+      character.setLook(look);
+      link.setLook(look);
+    }
     character.update(delta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
 
@@ -833,10 +914,39 @@ async function start(): Promise<void> {
     }
 
     // --- Time of day ---
-    if (keys.wasPressed('BracketLeft')) sky.setHour(sky.hour - 1);
-    if (keys.wasPressed('BracketRight')) sky.setHour(sky.hour + 1);
-    if (keys.wasPressed('KeyP')) sky.paused = !sky.paused;
-    sky.speed = keys.isHeld('KeyT') ? FAST_FORWARD : 1;
+    const hourStep =
+      (keys.wasPressed('BracketRight') ? 1 : 0) - (keys.wasPressed('BracketLeft') ? 1 : 0);
+    if (island && !bench.running) {
+      // The room keeps one clock for everyone, and the keys change it for everyone.
+      if (hourStep !== 0) {
+        sky.setHour(sky.hour + hourStep);
+        link.changeClock({ hour: sky.hour });
+      }
+      if (keys.wasPressed('KeyP')) link.changeClock({ paused: !island.paused });
+      const fast = keys.isHeld('KeyT');
+      if (fast !== fastHeld) {
+        fastHeld = fast;
+        link.changeClock({ fast });
+      }
+      // The room writes its hour once a second; between, it runs at the room's speed.
+      const now = pageSeconds();
+      if (island.hour !== roomHour) {
+        roomHour = island.hour;
+        roomHourAt = now;
+      }
+      const hoursPerSecond = (island.speed * HOURS_PER_DAY) / DAY_LENGTH_SECONDS;
+      const expected = island.paused ? roomHour : roomHour + (now - roomHourAt) * hoursPerSecond;
+      sky.paused = island.paused;
+      sky.speed = island.speed;
+      const drift = Math.abs(
+        turnBetween((sky.hour / 24) * Math.PI * 2, (expected / 24) * Math.PI * 2),
+      );
+      if (hourStep === 0 && (drift / (Math.PI * 2)) * 24 > CLOCK_DRIFT) sky.setHour(expected);
+    } else if (!bench.running) {
+      if (hourStep !== 0) sky.setHour(sky.hour + hourStep);
+      if (keys.wasPressed('KeyP')) sky.paused = !sky.paused;
+      sky.speed = keys.isHeld('KeyT') ? FAST_FORWARD : 1;
+    }
     sky.update(delta, seconds);
     const clock = `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
     if (clock !== clockText) {
@@ -926,6 +1036,7 @@ async function start(): Promise<void> {
     rig.focus.copy(player.position);
     rig.update(delta);
     labels?.update(rig.camera, pipeline.canvas);
+    others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
     sun.update(rig.focus);
     for (const shoal of shoals) shoal.update(seconds);
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));

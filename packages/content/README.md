@@ -24,6 +24,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck                                           |
 | `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
 | `src/cast.ts`          | How far a cast goes, how long it charges and flies. Public                                     |
+| `src/world.ts`         | The length of a game day and how fast a player walks. Public                                   |
 | `src/levels.ts`        | The level cap and the scale of the XP curve                                                    |
 | `src/reel.ts`          | How the reel bar moves and scores. Public                                                      |
 | `src/secret/fight.ts`  | How each behaviour moves a fish in a fight                                                     |

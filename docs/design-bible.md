@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.7, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods, and fishing can be played from cast to catch against a stand-in for the server; nothing is saved yet and there are no other players. This document records what has been decided, what is proposed, and what is still open.
+Version 0.8, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Nothing is saved yet and there are no accounts. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -82,19 +82,22 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Online and social
 
-| Topic            | Decision                                                                               |
-| ---------------- | -------------------------------------------------------------------------------------- |
-| Servers          | Public shared servers of about 20 players. Progress is saved to the account            |
-| Idle players     | Not removed                                                                            |
-| Accounts         | Sign in before playing. No guest play                                                  |
-| Age              | 13 and over only                                                                       |
-| Chat             | Typed text chat for every player                                                       |
-| Trading          | At launch, behind a level requirement, with no tax. Items only; coins cannot be traded |
-| Groups at launch | Friends with join-a-friend, leaderboards, and guilds. No private servers               |
-| Guilds           | Shared weekly goals, guild chat, a guild ranking, and a shared guild aquarium hall     |
-| Leaderboards     | Heaviest catch per species, collection completion, guild rankings                      |
-| Social actions   | Emotes and sitting, showing off a catch, titles and name badges. No gifting            |
-| Enforcement      | Warnings first, then escalating mutes, suspensions and bans, with appeals              |
+| Topic            | Decision                                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Servers          | Public shared servers of about 20 players. Progress is saved to the account                                                                                           |
+| Idle players     | Not removed                                                                                                                                                           |
+| Accounts         | Sign in before playing. No guest play                                                                                                                                 |
+| Age              | 13 and over only                                                                                                                                                      |
+| Chat             | Typed text chat for every player                                                                                                                                      |
+| Trading          | At launch, behind a level requirement, with no tax. Items only; coins cannot be traded                                                                                |
+| Groups at launch | Friends with join-a-friend, leaderboards, and guilds. No private servers                                                                                              |
+| Guilds           | Shared weekly goals, guild chat, a guild ranking, and a shared guild aquarium hall                                                                                    |
+| Leaderboards     | Heaviest catch per species, collection completion, guild rankings                                                                                                     |
+| Social actions   | Emotes and sitting, showing off a catch, titles and name badges. No gifting                                                                                           |
+| Seeing others    | Walking, the cast, line and bobber, the bite splash and the fight. A landed fish is held up over its catcher's head for a few seconds, after the catcher's own reveal |
+| Bumping          | Players walk through each other                                                                                                                                       |
+| Names for now    | Until accounts (task 1.8), each player gets a made-up name from two of Fishly's own words, such as "Quiet Heron"                                                      |
+| Enforcement      | Warnings first, then escalating mutes, suspensions and bans, with appeals                                                                                             |
 
 ### Business and process
 
@@ -530,6 +533,17 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 - **Shared by everyone:** weather, time of day, shoals, boss meter, offerings.
 - **Proximity bonus (proposed):** fishing near others shortens waits slightly, with a grace period after walking away. Palia does this well. Guild Wars 2's version vanished within seconds and players resented it.
 - **Announcements:** very rare catches are announced to the server. Long fights are visible to bystanders.
+
+### In the room
+
+**Decided (task 1.5):** others see a player walk, cast, wait, get a bite, and fight; a landed fish is held up over the catcher's head for 4 seconds with its name and weight, and only after the catcher's own reveal. Players pass through each other. Names are made up from two word lists until accounts exist.
+
+**Proposed numbers:**
+
+- A browser tells the room where its player is up to 10 times a second while it moves. Others are drawn 0.2 seconds in the past, between two known places, so a walk looks even.
+- The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message. A farther move stops where walking would have got to, and the browser is told.
+- The room keeps the clock and writes the hour once a second; browsers run it between writes and set it right when it drifts by more than 3 minutes of game time.
+- A room holds 20 players; the 21st opens a new room.
 
 ### Friends, guilds and leaderboards
 

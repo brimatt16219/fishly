@@ -2,6 +2,7 @@ import type { AreaId, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
+  type CaughtFish,
   type ClientMessage,
   castLanding,
   type Fight,
@@ -14,6 +15,7 @@ import {
   type ServerMessage,
   type Standing,
   startFight,
+  type Tell,
   tellOf,
 } from '@fishly/shared';
 import { readClientMessage } from './readMessage.ts';
@@ -39,6 +41,19 @@ export interface Water {
   season: Season;
 }
 
+/**
+ * What other players may see of this player's fishing. Nothing here names a
+ * fish until `landed`, which comes after the player's own reveal.
+ */
+export type Sight =
+  /** A bobber is on the water here. */
+  | { type: 'out'; x: number; z: number }
+  | { type: 'bite'; tell: Tell }
+  | { type: 'fight' }
+  /** The line is in, however the cast ended. */
+  | { type: 'stowed' }
+  | { type: 'landed'; fish: CaughtFish };
+
 export interface HostOptions {
   content: Content;
   send: (message: ServerMessage) => void;
@@ -50,6 +65,8 @@ export interface HostOptions {
   seed: () => number;
   /** The water at a spot, or nothing where a bobber cannot be fished. */
   waterAt: (x: number, z: number) => Water | undefined;
+  /** Told what others may see, for the room to show them. */
+  show?: (sight: Sight) => void;
 }
 
 type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
@@ -154,6 +171,7 @@ export class FishingHost {
     this.hooked = { seed, fish };
     this.stage = 'waiting';
     send({ type: 'fishing', habitat: water.habitat });
+    this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
 
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
@@ -171,7 +189,9 @@ export class FishingHost {
     if (!secret) throw new Error(`Fish ${hooked.fish.fishId} has no secret half`);
     this.clearTimers();
     this.stage = 'biting';
-    send({ type: 'bite', tell: tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules) });
+    const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
+    send({ type: 'bite', tell });
+    this.options.show?.({ type: 'bite', tell });
     const { hookSeconds, lateSeconds } = content.rules.bite;
     this.after((hookSeconds + lateSeconds) * 1000, () => {
       this.reset();
@@ -189,6 +209,7 @@ export class FishingHost {
     this.fighting = fighting;
     this.stage = 'fighting';
     send({ type: 'fight', setup, path: this.take(fighting, this.lead(setup)) });
+    this.options.show?.({ type: 'fight' });
     this.after(STREAM_MS, () => this.sendPath());
     // A browser that never reports back has lost the fish.
     this.after((setup.mostSteps / setup.stepsPerSecond + OVERDUE_SECONDS) * 1000, () => {
@@ -262,20 +283,17 @@ export class FishingHost {
     this.caught.add(fish.fishId);
     this.totalXp += xp;
     this.reset();
-    send({
-      type: 'result',
-      outcome: 'landed',
-      fish: {
-        fishId: fish.fishId,
-        grams: fish.grams,
-        size: fish.size,
-        value: fish.value,
-        xp,
-        clean: result.clean,
-        isNew,
-      },
-      standing: this.standing(),
-    });
+    const caught: CaughtFish = {
+      fishId: fish.fishId,
+      grams: fish.grams,
+      size: fish.size,
+      value: fish.value,
+      xp,
+      clean: result.clean,
+      isNew,
+    };
+    send({ type: 'result', outcome: 'landed', fish: caught, standing: this.standing() });
+    this.options.show?.({ type: 'landed', fish: caught });
   }
 
   private lose(): void {
@@ -308,6 +326,7 @@ export class FishingHost {
 
   private reset(): void {
     this.clearTimers();
+    if (this.stage !== 'idle') this.options.show?.({ type: 'stowed' });
     this.stage = 'idle';
     this.hooked = undefined;
     this.fighting = undefined;

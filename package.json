@@ -4,8 +4,8 @@
   "type": "module",
   "packageManager": "pnpm@12.25.1",
   "scripts": {
-    "dev": "pnpm --filter @fishly/client dev",
-    "dev:phone": "pnpm --filter @fishly/client dev:phone",
+    "dev": "pnpm --parallel --filter @fishly/server --filter @fishly/client dev",
+    "dev:phone": "pnpm --parallel --filter @fishly/server --filter @fishly/client dev:phone",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",

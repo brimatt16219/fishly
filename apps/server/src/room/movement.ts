@@ -1,0 +1,78 @@
+import type { Move } from '@fishly/shared';
+
+/**
+ * Where players are is told by their browser, and the room checks it. The
+ * browser moves its own player at once, so walking never waits for the
+ * network; the room only refuses what walking could not do.
+ */
+
+/** Walking may run this much over the walk speed, for frames that arrive in bunches. */
+export const SPEED_SLACK = 1.25;
+/** Seconds of walking allowed on top of the time between two reports, for a late one. */
+export const LATE_SECONDS = 0.3;
+/** The longest gap between two reports that counts as walking time. */
+export const MOST_GAP_SECONDS = 1;
+/** Nobody walks farther than this from the middle of the island, in metres. */
+export const ISLAND_REACH = 80;
+/** Where a player arrives. */
+export const SPAWN: Move = { x: 2, z: 12, facing: 0 };
+
+export interface Placed {
+  x: number;
+  z: number;
+  facing: number;
+  /** Milliseconds, on the room's clock, when this place was accepted. */
+  at: number;
+}
+
+/**
+ * Reads a move, or gives nothing if it is not one: three finite numbers and
+ * nothing else.
+ */
+export function readMove(value: unknown): Move | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  const move = value as Record<string, unknown>;
+  if (Object.keys(move).length !== 3) return undefined;
+  const { x, z, facing } = move;
+  if (typeof x !== 'number' || typeof z !== 'number' || typeof facing !== 'number')
+    return undefined;
+  if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(facing)) return undefined;
+  return { x, z, facing };
+}
+
+/**
+ * Where a reported move puts the player. A move farther than walking allows
+ * since the last one stops where walking would have got to, and the room
+ * then tells the browser so (`corrected`). Nobody leaves the island's reach.
+ */
+export function acceptMove(
+  from: Placed,
+  to: Move,
+  now: number,
+  walkSpeed: number,
+): { placed: Placed; corrected: boolean } {
+  // A player who stood still has not saved up walking: the browser reports
+  // several times a second while moving, so a second covers any gap.
+  const seconds = Math.min(MOST_GAP_SECONDS, Math.max(0, now - from.at) / 1000);
+  const allowed = walkSpeed * SPEED_SLACK * (seconds + LATE_SECONDS);
+  let x = to.x;
+  let z = to.z;
+  let corrected = false;
+  const dx = x - from.x;
+  const dz = z - from.z;
+  const distance = Math.hypot(dx, dz);
+  if (distance > allowed) {
+    x = from.x + (dx / distance) * allowed;
+    z = from.z + (dz / distance) * allowed;
+    corrected = true;
+  }
+  const reach = Math.hypot(x, z);
+  if (reach > ISLAND_REACH) {
+    x = (x / reach) * ISLAND_REACH;
+    z = (z / reach) * ISLAND_REACH;
+    corrected = true;
+  }
+  // Facing is drawn only, so any angle is fine once it is brought into one turn.
+  const facing = Math.atan2(Math.sin(to.facing), Math.cos(to.facing));
+  return { placed: { x, z, facing, at: now }, corrected };
+}

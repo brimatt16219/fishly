@@ -10,8 +10,8 @@ import {
   stepReel,
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
-import { demoHabitat } from '../dev/standIn.ts';
-import { FishingHost, type Water } from './FishingHost.ts';
+import { demoHabitat } from '../room/demoWater.ts';
+import { FishingHost, type Sight, type Water } from './FishingHost.ts';
 
 const HARBOUR: Water = {
   area: 'lanternquay',
@@ -28,9 +28,20 @@ function world(seed = 7, waterAt: (x: number, z: number) => Water | undefined = 
   let now = 0;
   let tasks: { at: number; run: () => void }[] = [];
   const sent: ServerMessage[] = [];
+  /** What bystanders were shown. */
+  const sights: Sight[] = [];
+  /** Everything sent to the browser and shown to bystanders, in order, by type. */
+  const order: string[] = [];
   const host = new FishingHost({
     content: CONTENT,
-    send: (message) => sent.push(message),
+    send: (message) => {
+      sent.push(message);
+      order.push(`send ${message.type}`);
+    },
+    show: (sight) => {
+      sights.push(sight);
+      order.push(`show ${sight.type}`);
+    },
     later: (run, ms) => {
       const task = { at: now + ms, run };
       tasks.push(task);
@@ -61,7 +72,7 @@ function world(seed = 7, waterAt: (x: number, z: number) => Water | undefined = 
     return message;
   };
   const cast = (): void => host.receive({ type: 'cast', x: 2, z: 12, facing: 0, power: 0.5 });
-  return { host, sent, advance, types, last, cast, timers: () => tasks.length };
+  return { host, sent, sights, order, advance, types, last, cast, timers: () => tasks.length };
 }
 
 /** The catch the host will roll for a seed, worked out the way the host does. */
@@ -316,6 +327,48 @@ describe('the fight', () => {
     expect(result.fish.isNew).toBe(false);
     expect(result.standing.species).toBe(1);
     expect(result.standing.into).toBe(result.fish.xp * 2);
+  });
+
+  it('shows bystanders the line, the bite and the fight, and the fish only after its catcher', () => {
+    const game = toFight();
+    playFight(game, chase);
+    game.host.receive({ type: 'done' });
+    expect(game.sights.map((sight) => sight.type)).toEqual([
+      'out',
+      'bite',
+      'fight',
+      'stowed',
+      'landed',
+    ]);
+    const shown = game.order.filter((entry) => entry.startsWith('show') || entry === 'send result');
+    expect(shown.indexOf('send result')).toBeLessThan(shown.indexOf('show landed'));
+    // The bobber's spot, worked out by the host from the cast.
+    const out = game.sights[0];
+    if (out?.type !== 'out') throw new Error('Expected the line out');
+    expect(out.z).toBeGreaterThan(12);
+    // The bite shows only what the catcher saw: a splash and a motion.
+    const bite = game.sights[1];
+    if (bite?.type !== 'bite') throw new Error('Expected a bite');
+    expect(Object.keys(bite.tell).sort()).toEqual(['motion', 'splash']);
+    const landed = game.sights[4];
+    if (landed?.type !== 'landed') throw new Error('Expected a landed fish');
+    expect(landed.fish.fishId).toBe(rolled(7).fish.fishId);
+  });
+
+  it('shows bystanders only the line coming in when the fish gets away', () => {
+    const game = toFight();
+    playFight(game, () => false);
+    game.host.receive({ type: 'done' });
+    expect(game.sights.map((sight) => sight.type)).toEqual(['out', 'bite', 'fight', 'stowed']);
+  });
+
+  it('shows bystanders the line coming in when it is pulled in, and nothing when it was never out', () => {
+    const game = world();
+    game.host.receive({ type: 'cancel' });
+    expect(game.sights).toEqual([]);
+    game.cast();
+    game.host.receive({ type: 'cancel' });
+    expect(game.sights.map((sight) => sight.type)).toEqual(['out', 'stowed']);
   });
 
   it('loses the fish for a player who never steers', () => {

@@ -27,11 +27,11 @@ Not used:
 
 ## 2. Repository layout
 
-Every folder exists. `apps/server` so far holds only fishing; rooms, sign-in and the database come with tasks 1.5 to 1.8.
+Every folder exists. `apps/server` holds the game server, the island room and fishing; sign-in and the database come with tasks 1.7 and 1.8.
 
 ```
 apps/client      Browser game: rendering, input, interface, audio
-apps/server      Fishing as the server runs it. Later: Colyseus rooms, sign-in, database access, moderation
+apps/server      The game server: the island room and fishing. Later: sign-in, database access, moderation
 packages/shared  Rules used by both sides: reel simulation, formulas, message types
 packages/content Game data: fish, rods, areas, bait, enchants, prices
 tools/balance    Pacing and economy scripts
@@ -47,7 +47,7 @@ Rules:
 - `packages/shared` is handed the game data as an argument and imports only types from the secret half, so the client can use its other rules without carrying the secrets. A test checks that, and that nothing in it uses `Math.random` or the clock.
 - A catch is decided by one whole-number seed. Each decision in it (which fish, its size class, its weight, the wait) draws from its own named stream under that seed, so adding a new kind of roll later does not change what the old ones give. The server makes the seed from real randomness for each cast.
 - Weights are whole grams and waits whole milliseconds, so records and sums are exact.
-- Rendering code never imports server code, and the server never imports Three.js. A test fails if anything under `apps/client/src` names `@fishly/server`; only the client's `vite.config.ts`, which runs in Node, may.
+- Rendering code never imports server code, and the server never imports Three.js. A test fails if anything under `apps/client/src` names `@fishly/server`. The browser reaches the server only over the network, with Colyseus's client, `@colyseus/sdk`.
 
 ## 3. Who decides what
 
@@ -108,7 +108,7 @@ The messages, all in `packages/shared/src/messages.ts`:
 | Server | `result` escaped                | The fish is gone. It is not named                                      |
 | Server | `equipped` rodId                | The rod now in hand                                                    |
 
-`FishingHost` in `apps/server` is one player's fishing as the server runs it. Its connection, timers, clock, seed and map of the water are handed to it, so the tests drive it with a hand-wound clock and the game room of task 1.6 can use it unchanged. What it checks:
+`FishingHost` in `apps/server` is one player's fishing as the server runs it. Its connection, timers, clock, seed and map of the water are handed to it, so the tests drive it with a hand-wound clock and the island room uses it unchanged. What it checks:
 
 - A message that is not exactly one of the shapes above is dropped.
 - A hook counts only between the bite and the end of its window.
@@ -120,17 +120,41 @@ Not yet refused: a fight played slower than real time, which would give a cheat 
 
 The cast's landing point uses a sine and a cosine, which may differ in the last digit between engines. Only the server's answer decides the water, and the client's is used for drawing, so the two never need to agree exactly.
 
-### The stand-in server
-
-Until the game room exists, the development server stands in for it. A plugin in the client's `vite.config.ts` gives each open page its own `FishingHost`, running in Node, and carries the messages above over the connection Vite already holds open for reloading. The secret half of the game data stays in that process: the page is sent what a real server would send and nothing more. It keeps level and species count for as long as the page stays open and saves nothing. It also takes a note of the hour the page is showing, so that the fish match the time of day on screen; the real server will keep the clock itself.
-
-A built copy of the client has no such plugin, so it has no fishing until task 1.6, and says so when the player tries to cast.
+It also tells the room what bystanders may see (a `Sight`): the line going out with the bobber's spot, the bite's tell, the fight starting, the line coming in, and a landed fish. The landed fish is told only after the catcher has been sent the reveal.
 
 Open: how much input delay to tolerate on poor phone connections before the fight feels unfair. Test in milestone 1.
 
 ## 5. Rooms and servers
 
 - One Colyseus room is one game server of about 20 players and covers the whole sea.
+
+### The island room (task 1.5)
+
+`pnpm dev` starts two programs: the game server (`apps/server/src/main.ts`, on port 2567, restarted by Node when a server file changes) and the page's development server. The page reaches the game server through its own address at `/game`, which Vite passes on, WebSocket included; so a phone on `pnpm dev:phone`'s `https` address needs nothing more. The game server's port can be changed with `FISHLY_GAME_PORT`, not `PORT`, which tools set for the page.
+
+`IslandRoom` (room name `island`) holds 20 players; `joinOrCreate` fills an existing room first, and the 21st player opens another. It lives in memory: when the last player leaves, it and everything in it are gone.
+
+| State, synced to every browser | Holds                                                                                                                                                  |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `players`, by session id       | Name, look (as JSON), place and facing, the line (`stowed`, `out`, `bite`, `fight`), a count of casts, the bobber's spot, the bite's splash and motion |
+| `hour`, `paused`, `speed`      | The room's clock. The hour is written once a second; browsers run it between                                                                           |
+
+| Message (`ROOM` in `messages.ts`)     | From   | Says                                                                                                 |
+| ------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------- |
+| `fishing`                             | Both   | The fishing messages of section 4, for this player's `FishingHost`                                   |
+| `move` x, z, facing                   | Client | Where the player is. Sent up to 10 times a second while it changes                                   |
+| `move` x, z, facing                   | Server | A correction: the move was farther than walking allows, and this is where it stopped                 |
+| `look`                                | Client | A new look, checked part by part by `readLook`                                                       |
+| `shown` playerId, fishId, grams, size | Server | Another player landed this fish. Sent to everyone but the catcher                                    |
+| `clock` hour, paused, fast            | Client | Development only: set the room's clock. Ignored unless the server was started with development tools |
+
+- Movement is decided by the browser and checked by the room (`room/movement.ts`): a move may be as long as walking allows since the last one, with 25% to spare and 0.3 seconds for lateness, counting at most one second of standing still. Nobody goes more than 80 metres from the island's middle. Walls and the edge of the dock are not checked yet; the browser itself does not stop at them either.
+- Others are drawn 0.2 seconds in the past, between the two reports either side of that moment (`online/Glide.ts`), and never ahead of the last report.
+- Each player's `FishingHost` is made on joining and closed on leaving. The water at a spot is still the demo map in `room/demoWater.ts` until the island's real map exists; the hour comes from the room's clock, the weather is clear and the season summer.
+- Names are two words from `room/names.ts`, never repeated in one room, until accounts.
+- Settings that must not come from a browser are module settings (`islandSettings`), not join options, because Colyseus passes a browser's join options to the room as well.
+- The page joins on load and tries again after 1, 2, 4, 8 and then every 15 seconds if the server cannot be reached or the connection drops. A dropped player's fish is lost: keeping a fight through a reconnect is left for task 1.6.
+- A built copy of the client needs a game server at `/game` on the same address. Serving one in production comes with hosting, task 1.16.
 - Room state holds players, boats, weather, time, shoals and the boss meter. Chat and one-off events are messages, not state.
 - Each player's aquarium hall is its own small room, so it loads fast and visitors do not burden the sea room.
 - The season clock is derived from real time, so every room agrees without talking to the others.

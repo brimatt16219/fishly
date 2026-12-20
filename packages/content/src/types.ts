@@ -292,6 +292,17 @@ export interface CastRules {
 }
 
 /**
+ * The world every player shares. Public: the browser runs the clock and the
+ * walk by these, and the server checks against them.
+ */
+export interface WorldRules {
+  /** One game day, in real seconds. */
+  dayLengthSeconds: number;
+  /** How fast a player walks, in metres a second. The server allows a little over this. */
+  walkSpeed: number;
+}
+
+/**
  * How the reel bar plays. Public: the browser moves the bar by these numbers
  * the moment the player presses, and the server replays the same presses.
  * Positions and widths are shares of the track, from 0 at the left to 1.
@@ -389,4 +400,5 @@ export interface Content {
   reel: ReelRules;
   fight: FightRules;
   cast: CastRules;
+  world: WorldRules;
 }
