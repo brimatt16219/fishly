@@ -2,10 +2,11 @@
 The ground itself. Each piece of land is a model like any other, so an island
 is built the same way as a barrel.
 
-Lanternquay comes in two pieces so that the game can tell beach from grass:
-`isle-shore` is the sand, the sea floor and the cliffs at the two tips of the
-horseshoe, with its origin at the sea's surface; `isle-green` is the grass,
-and stands on the sand, 0.5 m above the sea.
+Lanternquay comes in three pieces so that the game can tell beach from grass:
+`isle-shore` is the sand and the sea floor, with its origin at the sea's
+surface; `isle-cliffs` is the cliff in the north-east corner, where the
+lighthouse stands; `isle-green` is the grass, and stands on the sand, 0.5 m
+above the sea.
 """
 
 import json
@@ -31,7 +32,7 @@ SAND = _LAND["sand"]
 SHELF = [tuple(corner) for corner in _SHAPE["shelf"]]
 LAWN = _LAND["lawn"]
 TERRACE = _LAND["terrace"]
-CLIFFS = [_LAND["cliffWest"], _LAND["cliffEast"]]
+CLIFFS = [_LAND["cliff"]]
 # The top of the cliffs, 1.4 m above the grass.
 CLIFF_TOP = 2.35
 
@@ -50,7 +51,7 @@ def isle_shore(m, v):
 
 @model("isle-cliffs", "terrain", sits="water")
 def isle_cliffs(m, v):
-    # Cliffs at the tips: dark rock at the waterline, grey faces and a grassy
+    # The cliff: dark rock at the waterline, grey faces and a grassy
     # top. Their edges stay close to the outline, where the walls are. They
     # are a model of their own because they cast shadows and the flat shore
     # does not: the shore would only shade itself, over the whole island.

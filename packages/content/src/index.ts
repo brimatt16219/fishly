@@ -13,6 +13,7 @@ export { CAST_RULES } from './cast.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, LANTERNQUAY_MAP } from './maps/lanternquay.ts';
+export { NOTICES } from './notices.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
@@ -37,6 +38,7 @@ export type {
   LookPart,
   LookStyle,
   LookStylePart,
+  NoticeRules,
   Place,
   Placement,
   Rarity,
@@ -47,6 +49,7 @@ export type {
   RodStats,
   Season,
   ShopRules,
+  ShutDoor,
   TimeOfDay,
   Weather,
   WorldRules,

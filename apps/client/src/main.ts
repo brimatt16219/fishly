@@ -5,6 +5,7 @@ import {
   FISH,
   LANTERNQUAY_MAP,
   LOOKS,
+  NOTICES,
   type Place,
   RODS,
   SHOPS,
@@ -74,6 +75,7 @@ import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
 import { LookMaker } from './ui/LookMaker';
+import { NoticePanel } from './ui/NoticePanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { type Entry, SignIn } from './ui/SignIn';
 import { createRandom } from './util/random';
@@ -150,7 +152,7 @@ async function start(): Promise<void> {
   const dock = gallery ? undefined : buildDockScene(wind, lampLevel, models);
   const { scene, lamps, plants } = gallery ?? dock ?? buildDockScene(wind, lampLevel, models);
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = dock ? new Footing(dock.ground) : undefined;
+  const footing = dock ? new Footing(dock.ground, dock.decks) : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
   const walk = dock ? new WalkMap(LANTERNQUAY_MAP) : undefined;
@@ -671,6 +673,14 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
   });
   document.body.append(bagPanel.element);
+  // The notice board's tips, and why a door is shut: reading only.
+  const noticePanel = new NoticePanel();
+  document.body.append(noticePanel.element);
+  const readNotices = (title: string, lines: readonly string[]): void => {
+    if (loop.busy) return;
+    loop.walk();
+    noticePanel.open(title, lines);
+  };
 
   // --- Chat ---
   // The room filters and delivers every line; muting is this page's alone.
@@ -710,6 +720,16 @@ async function start(): Promise<void> {
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     { label: 'Rod shop', places: SHOPS.rodShops, use: () => openBag('shop') },
+    {
+      label: 'Notice board',
+      places: NOTICES.boards,
+      use: () => readNotices('Notice board', NOTICES.tips),
+    },
+    ...NOTICES.doors.map((door) => ({
+      label: door.name,
+      places: [door],
+      use: () => readNotices(door.name, [door.note]),
+    })),
   ];
   /** A little inside the room's reach, so a player at the edge is not refused. */
   const nearer = (places: readonly Place[]): Place[] =>
@@ -999,7 +1019,7 @@ async function start(): Promise<void> {
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
     // An open panel holds the player still: on a phone it covers the thumbs.
-    const panelOpen = dressing || bagPanel.isOpen || chatPanel.isOpen;
+    const panelOpen = dressing || bagPanel.isOpen || chatPanel.isOpen || noticePanel.isOpen;
     if (panelOpen) move.set(0, 0, 0);
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());

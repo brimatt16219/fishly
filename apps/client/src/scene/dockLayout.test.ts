@@ -25,19 +25,28 @@ describe('the dock scene layout', () => {
     }
   });
 
-  it('joins the dock up without gaps', () => {
-    const sections = WALKWAYS.filter((spot) => spot.model.startsWith('dock-'));
-    const spans = sections
-      .map((spot) => {
-        const version = models.get(spot.model)?.variants[0];
-        return [spot.z + (version?.min[2] ?? 0), spot.z + (version?.max[2] ?? 0)] as const;
-      })
-      .sort((a, b) => a[0] - b[0]);
-    expect(spans.length).toBeGreaterThan(1);
-    spans.slice(1).forEach(([start], index) => {
-      const end = spans[index]?.[1] ?? Number.NaN;
-      // Neighbours meet, to within the width of a gap between planks.
-      expect(Math.abs(start - end)).toBeLessThan(0.1);
-    });
+  it('joins each dock up without gaps', () => {
+    const pieces = WALKWAYS.filter(
+      (spot) => spot.model === 'dock-straight' || spot.model === 'dock-end',
+    );
+    // Both docks run out to sea along z: the old dock and, further east, the boat dock.
+    const docks = [...new Set(pieces.map((spot) => spot.x))].map((x) =>
+      pieces.filter((spot) => spot.x === x),
+    );
+    expect(docks).toHaveLength(2);
+    for (const dock of docks) {
+      const spans = dock
+        .map((spot) => {
+          const version = models.get(spot.model)?.variants[0];
+          return [spot.z + (version?.min[2] ?? 0), spot.z + (version?.max[2] ?? 0)] as const;
+        })
+        .sort((a, b) => a[0] - b[0]);
+      expect(spans.length).toBeGreaterThan(1);
+      spans.slice(1).forEach(([start], index) => {
+        const end = spans[index]?.[1] ?? Number.NaN;
+        // Neighbours meet, to within the width of a gap between planks.
+        expect(Math.abs(start - end)).toBeLessThan(0.1);
+      });
+    }
   });
 });

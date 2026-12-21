@@ -341,3 +341,21 @@ def stone_wall(m, v):
         m.box(0.62, 0.14, 0.5).at(-1.2 + i * 0.6, 0.55, 0).paint(
             "rockLight" if i % 2 == 0 else "rockDark"
         )
+
+
+@model("notice-board", "props")
+def notice_board(m, v):
+    """A board under a little roof, with notices pinned to it, facing +z."""
+    for x in (-0.95, 0.95):
+        m.cylinder(0.08, 2.4, 6).at(x, 0, 0).paint("post")
+    m.box(2.1, 1.25, 0.1).at(0, 0.85, 0).paint("plankDark")
+    m.box(2.25, 0.08, 0.16).at(0, 0.8, 0.02).paint("woodPale")
+    m.prism(2.5, 0.45, 0.7).at(0, 2.35, 0).turn(90).paint("roofBlue")
+    for x, y, w, h, colour in (
+        (-0.6, 1.25, 0.5, 0.6, "paintWhite"),
+        (0.05, 1.45, 0.45, 0.5, "canvas"),
+        (0.6, 1.15, 0.5, 0.65, "paintWhite"),
+        (0.0, 0.95, 0.4, 0.35, "canvasRed"),
+    ):
+        m.box(w, h, 0.03).at(x, y, 0.06).paint(colour)
+        m.box(0.06, 0.06, 0.03).at(x, y + h - 0.08, 0.09).paint("paintRed")

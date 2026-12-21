@@ -9,8 +9,8 @@ import footprintsData from './footprints.json' with { type: 'json' };
 import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 
+export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
-export { EAST_STAIRS, WEST_STAIRS } from './lanternquayTown.ts';
 
 /**
  * Models that stand in a player's way, and how much of the box each covers
@@ -21,6 +21,15 @@ export { EAST_STAIRS, WEST_STAIRS } from './lanternquayTown.ts';
 export const BLOCKING: Readonly<Record<string, number>> = {
   'tackle-shop': 1,
   hut: 1,
+  'house-tall': 1,
+  'house-narrow': 1,
+  cottage: 1,
+  warehouse: 1,
+  'aquarium-hall': 1,
+  harbourmaster: 1,
+  'market-stall': 1,
+  'notice-board': 1,
+  'stone-wall': 1,
   shack: 1,
   lighthouse: 0.85,
   well: 1,

@@ -147,3 +147,83 @@ def warehouse(m, v):
     m.box(2.6, 2.6, 0.12).at(0, 0.25, 4.5).paint("plankDark")
     m.box(0.08, 2.6, 0.14).at(0, 0.25, 4.56).paint("post")
     m.box(1.8, 0.5, 0.1).at(0, 3.0, 4.52).paint("woodPale")
+
+
+@model("aquarium-hall", "buildings")
+def aquarium_hall(m, v):
+    """
+    The aquarium, on the square's south side, its doors facing +z. Shut until
+    the aquarium opens: the doors are barred and a board hangs across them.
+    """
+    width, depth, height = 9.0, 7.0, 4.6
+    m.box(width + 0.6, 0.35, depth + 0.6).paint("rockDark")
+    # Three steps up to the doors.
+    for i in range(3):
+        m.box(3.6 - i * 0.3, 0.12 * (i + 1), 0.4).at(0, 0, depth / 2 + 1.0 - i * 0.4).paint(
+            "rockLight" if i % 2 == 0 else "rock"
+        )
+    m.box(width, height, depth).at(0, 0.3, 0).paint("wallBlue")
+    # Pale stone pillars down the front, and a band under the roof.
+    for x in (-4.3, -1.9, 1.9, 4.3):
+        m.box(0.5, height, 0.4).at(x, 0.3, depth / 2 + 0.05).paint("rockLight")
+    m.box(width + 0.3, 0.35, depth + 0.3).at(0, height + 0.25, 0).paint("rockLight")
+    # A deep roof, and a glass lantern along its ridge that glows at night.
+    m.prism(depth + 0.8, 2.3, width + 0.8).turn(90).at(0, height + 0.6, 0).paint("roofBlue")
+    m.box(3.2, 0.8, 1.2).at(0, height + 2.7, 0).paint("window").use("window")
+    m.prism(1.4, 0.6, 3.4).turn(90).at(0, height + 3.5, 0).paint("roofDark")
+    # The doors, barred shut, and a board across them.
+    m.box(2.4, 2.8, 0.12).at(0, 0.35, depth / 2 + 0.02).paint("door")
+    m.box(0.06, 2.8, 0.16).at(0, 0.35, depth / 2 + 0.04).paint("plankDark")
+    for tilt in (14, -14):
+        m.box(2.9, 0.22, 0.08).turn(0).tilt(z=tilt).at(0, 1.5, depth / 2 + 0.14).paint("plank")
+    m.box(1.4, 0.5, 0.06).at(0, 2.35, depth / 2 + 0.2).paint("woodPale")
+    # Tall windows either side, and a round one over the doors with a fish in it.
+    for x in (-3.1, 3.1):
+        m.box(1.0, 2.0, 0.12).at(x, 1.2, depth / 2 + 0.02).paint("window").use("window")
+        m.box(1.2, 0.1, 0.18).at(x, 1.12, depth / 2 + 0.05).paint("rockLight")
+    m.cylinder(0.85, 0.14, 10).tilt(x=90).at(0, 3.25, depth / 2 + 0.05).paint("rockLight")
+    m.cylinder(0.68, 0.14, 10).tilt(x=90).at(0, 3.25, depth / 2 + 0.1).paint("window").use("window")
+    m.ball(0.2).scale(2.4, 1.0, 0.4).at(0, 3.25, depth / 2 + 0.2).paint("fishBlue")
+    # A sign on the roof's front slope, where the camera sees it.
+    for x in (-1.2, 1.2):
+        m.box(0.1, 0.6, 0.1).at(x, height + 0.7, depth / 2 - 0.2).paint("post")
+    m.box(3.0, 0.75, 0.1).at(0, height + 1.1, depth / 2 - 0.2).paint("paintWhite")
+    for i, colour in enumerate(("fishBlue", "paintRed", "fishSilver")):
+        m.ball(0.14).scale(2.2, 0.9, 0.5).at(-0.8 + i * 0.8, height + 1.47, depth / 2 - 0.12).paint(colour)
+
+
+@model("harbourmaster", "buildings")
+def harbourmaster(m, v):
+    """
+    The harbourmaster's hut by the boat dock, its counter facing +z, with a
+    lookout on top, a bell and a flag.
+    """
+    m.box(4.0, 0.3, 3.6).paint("rockDark")
+    m.box(3.6, 2.6, 3.2).at(0, 0.25, 0).paint("wallYellow")
+    m.prism(3.8, 1.2, 4.2).turn(90).at(0, 2.85, 0).paint("roofDark")
+    # The counter: a wide window with a shelf and a striped awning.
+    m.box(2.0, 0.9, 0.12).at(-0.5, 1.15, 1.62).paint("window").use("window")
+    m.box(2.3, 0.1, 0.45).at(-0.5, 1.05, 1.8).paint("woodPale")
+    for i in range(4):
+        m.box(0.6, 0.05, 0.9).tilt(x=20).at(-1.4 + i * 0.6, 2.25, 1.95).paint(
+            "canvasRed" if i % 2 == 0 else "canvas"
+        )
+    m.box(0.9, 1.8, 0.12).at(1.25, 0.3, 1.62).paint("door")
+    # A board of berth tags beside the door.
+    m.box(0.7, 0.6, 0.06).at(1.3, 2.25, 1.66).paint("plankDark")
+    for i in range(3):
+        m.box(0.14, 0.2, 0.04).at(1.08 + i * 0.22, 2.45, 1.7).paint(("paintWhite", "paintRed", "paintBlue")[i])
+    # The lookout: a little room on the roof with windows all round.
+    m.box(1.6, 0.25, 1.6).at(-0.6, 3.3, -0.3).paint("plankDark")
+    m.box(1.4, 1.0, 1.4).at(-0.6, 3.55, -0.3).paint("window").use("window")
+    for x in (-1.25, 0.05):
+        for z in (-0.95, 0.35):
+            m.box(0.12, 1.0, 0.12).at(x, 3.55, z).paint("post")
+    m.pyramid(1.9, 0.8, 1.9).at(-0.6, 4.55, -0.3).paint("roofBlue")
+    # A bell on a bracket, and a flag on a pole.
+    m.box(0.08, 0.8, 0.08).at(1.75, 1.9, 1.2).paint("iron")
+    m.box(0.5, 0.06, 0.06).at(1.95, 2.65, 1.2).paint("iron")
+    m.lathe([(0.0, 0.0), (0.16, 0.02), (0.13, 0.22), (0.05, 0.3)], 8).at(2.15, 2.32, 1.2).paint("lantern")
+    m.cylinder(0.05, 3.2, 5).at(1.5, 2.85, -1.1).paint("post")
+    m.box(0.9, 0.5, 0.04).at(1.95, 5.5, -1.1).paint("paintBlue")
+    m.box(0.3, 0.5, 0.05).at(1.75, 5.5, -1.1).paint("paintWhite")

@@ -24,28 +24,31 @@ The catalogue also gives, for each model, the ground covered by its parts below 
 pnpm models
 ```
 
-This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles (2,500 for land), stands on the ground and is painted only in palette colours.
+This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles (6,000 for land), stands on the ground and is painted only in palette colours.
 
 To look at the models in Blender itself, open `tools/models/out/models.blend`.
 
-With Blender open and its MCP server connected, Claude can build in that window instead, which takes a few seconds and lets the owner watch. This runs the same code and writes the same files:
+**The owner's hard rule: every model that is made or changed is built in the open Blender window through its MCP server, and looked at there.** `pnpm models` without a window is for a full rebuild or a check, never instead of that. With Blender open and its MCP server connected, this builds every model in the window in a few seconds while the owner watches, and writes the same files. It forgets the model scripts first, so that a change to any of them is picked up:
 
 ```python
-import sys, io, contextlib, importlib
+import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "character", "build")]:
+    del sys.modules[name]
 import pipeline
-importlib.reload(pipeline)
 lines = []
 with contextlib.redirect_stdout(io.StringIO()):
     summary = pipeline.build_all(log=lines.append)
-result = {"summary": summary, "log": lines}
+result = {"summary": summary, "log": lines[-4:]}
 ```
+
+Then run `node tools/models/footprints.mjs`, which copies what each model covers into the game data; the build in the window does not do that.
 
 ## Placing models in the game
 
-A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayTown.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
+A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayIsland.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
 
 ## Adding a model
 
