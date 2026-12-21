@@ -757,7 +757,15 @@ Full detail is in `docs/rendering.md`.
 
 ### Onboarding
 
-**Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, in about three minutes, on a shared server from the first second.
+**Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, on a shared server from the first second.
+
+**Decided (2026-12-21, task 1.13):**
+
+- **The guide is Old Bascombe,** the old fisher on the old quay's pier, a few steps from where players arrive.
+- **Guide, then earn it.** The guided cast, catch and sale take about three minutes. Then a goal line counts the coins still needed for the Quayside Rod, about 17 more minutes of fishing, and leads the player to the tackle shop. The economy is not changed for it: no gift of coins and no cheaper rod. (The earlier wording had the rod bought within three minutes, which the prices in section 7 do not allow.)
+- **A goal line and a marker.** While guided, a short goal line shows at the top of the screen, and a marker bobs over the place to go next, or points to it from the edge of the screen when it is out of view. On a phone the goal line sits above the thumb controls instead. While saving for the rod the marker waits until the player has the coins, then leads to the tackle shop.
+- **Kept on the server, and skippable.** The room keeps which step each player is on, one small number and nothing personal, so it carries over between devices. A Skip button ends it for good. Players who existed before the guide start with it finished.
+- **Built** in task 1.13: the steps and what Bascombe says are game data in `packages/content/src/guide.ts`. Talking to him again repeats the advice for the step the player is on.
 
 ### The character creator
 

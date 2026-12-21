@@ -310,6 +310,98 @@
       #names .name-tag > .bubble[hidden] {
         display: none;
       }
+      /* The guided first catch: the goal at the top, and a marker over where to go. */
+      #goal {
+        position: fixed;
+        z-index: 21;
+        top: calc(8px + env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        /* Its own width, not half the screen's, which is all left: 50% leaves it. */
+        width: max-content;
+        max-width: min(460px, calc(100vw - 24px));
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 4px 4px 10px;
+        font: var(--text) / 1.2 Fishly, monospace;
+        color: #f4ead0;
+        background: #1c2a3a;
+        border: 2px solid #f4ead0;
+      }
+      #goal[hidden],
+      #goal [hidden],
+      #marker[hidden] {
+        display: none;
+      }
+      #goal.done {
+        padding-right: 10px;
+        color: #1c2a3a;
+        background: #ffd27a;
+      }
+      #goal .text,
+      #goal .sure {
+        flex: 1 1 auto;
+      }
+      #goal .sure:not([hidden]) {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+      }
+      #goal button {
+        min-height: 32px;
+        padding: 0 10px;
+        border-radius: 0;
+        font: inherit;
+      }
+      /* Above the thumb controls and below the button for the place in reach. */
+      body.touch #goal {
+        top: auto;
+        bottom: calc(190px + env(safe-area-inset-bottom));
+      }
+      #marker {
+        position: fixed;
+        z-index: 19;
+        left: 0;
+        top: 0;
+        box-sizing: border-box;
+        width: 30px;
+        height: 30px;
+        pointer-events: none;
+        transform-origin: 50% 100%;
+      }
+      /* A notched dart, so which way it points is plain however it is turned. */
+      #marker::before,
+      #marker::after {
+        content: '';
+        position: absolute;
+        clip-path: polygon(0 0, 50% 35%, 100% 0, 50% 100%);
+      }
+      #marker::before {
+        inset: 0;
+        background: #1c2a3a;
+      }
+      #marker::after {
+        inset: 4px 7px 10px;
+        background: #ffd27a;
+      }
+      /* Out of view: a ringed button at the screen's edge, its arrow turned towards the place. */
+      #marker.edge {
+        width: 40px;
+        height: 40px;
+        border: 3px solid #ffd27a;
+        border-radius: 50%;
+        background: #1c2a3a;
+        transform-origin: 50% 50%;
+      }
+      #marker.edge::before {
+        display: none;
+      }
+      #marker.edge::after {
+        inset: 8px 10px 6px;
+      }
       #place {
         position: fixed;
         z-index: 20;

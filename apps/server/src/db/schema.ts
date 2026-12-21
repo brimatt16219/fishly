@@ -8,6 +8,7 @@ import {
   jsonb,
   pgTable,
   primaryKey,
+  smallint,
   text,
   timestamp,
   unique,
@@ -73,6 +74,12 @@ export const players = pgTable(
     coins: bigint('coins', { mode: 'number' }).notNull().default(0),
     /** The rod in hand. */
     rodId: text('rod_id').notNull(),
+    /**
+     * The step of the guided first catch the player is on, or 999 once they
+     * have finished or skipped it (`GUIDE_FINISHED`). Players saved before the
+     * guide came start with it finished.
+     */
+    guideStep: smallint('guide_step').notNull().default(0),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },

@@ -8,6 +8,8 @@ import {
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type GuideMessage,
+  type GuideRequest,
   type LineSight,
   type LookAnswer,
   type Move,
@@ -84,6 +86,8 @@ export interface RoomEvents {
   bag(message: BagMessage): void;
   /** Chat lines, refusals, and the list of blocked players. */
   chat(message: ChatMessage): void;
+  /** Where the player is in the guided first catch. */
+  guide(message: GuideMessage): void;
 }
 
 /**
@@ -164,6 +168,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.chat, request);
   }
 
+  /** Tells the room the player talked to the guide, or skips the guide. */
+  askGuide(request: GuideRequest): void {
+    if (this.available) this.room?.send(ROOM.guide, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -210,6 +219,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     room.onMessage(ROOM.bag, (message: BagMessage) => this.events.bag(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
+    room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     $.onAdd('players', (player, id) => {
       if (id === room.sessionId) {
         this.events.joined(id, player.name, state);

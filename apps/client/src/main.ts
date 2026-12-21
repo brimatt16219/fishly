@@ -3,6 +3,7 @@ import {
   CAST_RULES,
   type CharacterLook,
   FISH,
+  GUIDE,
   LANTERNQUAY_MAP,
   LOOKS,
   NOTICES,
@@ -16,6 +17,9 @@ import {
 import {
   type CaughtFish,
   castLanding,
+  GUIDE_FINISHED,
+  goalLine,
+  guideStep,
   type LookAnswer,
   readLook,
   WalkMap,
@@ -76,6 +80,7 @@ import { BagPanel } from './ui/BagPanel';
 import { CatchCard } from './ui/CatchCard';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
+import { GuideBar } from './ui/GuideBar';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
@@ -694,11 +699,51 @@ async function start(): Promise<void> {
     loop.walk();
     noticePanel.open(title, lines);
   };
-  /** A townsperson's lines, as said rather than pinned up. */
+  // --- The guided first catch ---
+  // The room keeps the step; the page shows the goal, a marker, and the guide's lines.
+  let guideAt = GUIDE_FINISHED;
+  let guideSkipped = false;
+  const guideBar = new GuideBar(() => {
+    guideSkipped = true;
+    link.askGuide({ type: 'skip' });
+  });
+  document.body.append(guideBar.element, guideBar.marker);
+  const guideRod = RODS.find((rod) => rod.id === GUIDE.rod);
+  const guidePerson = TOWNSFOLK.people.find((person) => person.id === GUIDE.guide);
+  const guideStepped = (step: number): void => {
+    const was = guideStep(GUIDE, guideAt);
+    guideAt = step;
+    // Finished just now, rather than long ago or by skipping: say so.
+    if (was && !guideStep(GUIDE, step) && !guideSkipped && guideRod) {
+      guideBar.finished(`You have the ${guideRod.name}. Good fishing!`, 6);
+    }
+  };
+  /** Where the marker points for the step in hand, if anywhere. */
+  const guideTarget = new THREE.Vector3();
+  const guidePlace = (): Place | undefined => {
+    const step = guideStep(GUIDE, guideAt);
+    switch (step?.marker) {
+      case 'guide':
+        return guidePerson;
+      case 'merchant':
+        return SHOPS.merchants[0];
+      case 'rodShop': {
+        // Only once the rod can be paid for.
+        const coins = bagPanel.view?.coins ?? 0;
+        return coins >= (guideRod?.price ?? 0) ? SHOPS.rodShops[0] : undefined;
+      }
+      default:
+        return undefined;
+    }
+  };
+
+  /** A townsperson's lines, as said rather than pinned up. The guide says the step in hand. */
   const talkTo = (person: Townsperson): void => {
     if (loop.busy) return;
     loop.walk();
-    noticePanel.open(person.name, person.lines, person.role);
+    const step = person.id === GUIDE.guide ? guideStep(GUIDE, guideAt) : undefined;
+    noticePanel.open(person.name, step ? step.lines : person.lines, person.role);
+    if (step?.doneBy === 'talk') link.askGuide({ type: 'talk' });
   };
 
   // --- Chat ---
@@ -841,6 +886,7 @@ async function start(): Promise<void> {
     },
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
+    guide: (message) => guideStepped(message.step),
     bag: (message) => {
       switch (message.type) {
         case 'bag':
@@ -995,6 +1041,7 @@ async function start(): Promise<void> {
       aim,
       others,
       townsfolk,
+      guide: { bar: guideBar, step: () => guideAt },
       connection: link,
     });
   }
@@ -1415,6 +1462,24 @@ async function start(): Promise<void> {
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
     townsfolk?.update(delta, pageSeconds(), player.position, rig.camera, pipeline.canvas);
+    // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
+    const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
+    const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
+    guideBar.goal(guiding && goalLine(guiding, coinsLeft, guideRod?.name ?? ''));
+    const going = guiding && !panelOpen ? guidePlace() : undefined;
+    const arrived =
+      going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
+    if (going && !arrived) {
+      // Over a townsperson, above their name; elsewhere about a stall's roof.
+      const ground = footing?.heightAt(going.x, 3, going.z) ?? player.position.y;
+      guideTarget.set(going.x, ground + (going === guidePerson ? 3.5 : 2.6), going.z);
+    }
+    guideBar.update(
+      going && !arrived ? guideTarget : undefined,
+      seconds,
+      rig.camera,
+      pipeline.canvas,
+    );
     sun.update(rig.focus);
     // A few times a second, the lamp lights move to the lanterns nearest the player.
     lampClock += delta;

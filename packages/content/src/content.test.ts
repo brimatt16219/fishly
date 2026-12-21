@@ -292,6 +292,27 @@ describe('bad data is refused in plain words', () => {
     );
   });
 
+  it('refuses a guide who is nobody, a goal too long or with a strange blank, and a rod step with no ready line', () => {
+    const problems = changed((content) => {
+      const [meet, , , save] = content.guide.steps;
+      if (!meet || !save) throw new Error('Too few guide steps');
+      content.guide.guide = 'nobody';
+      meet.goal = 'Walk all the way down to the very end of the long pier';
+      save.goal = 'Earn {gold} for the {rod}';
+      save.ready = undefined;
+      meet.lines = [];
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Guide: the guide nobody is not one of the townsfolk.',
+        'Guide step meet: the goal line must have 1 to 48 letters once filled in.',
+        'Guide step meet: must have 1 to 6 lines.',
+        'Guide step save: the goal line may hold only {coins} and {rod}.',
+        'Guide step save: a step done by buying the rod needs a ready line.',
+      ]),
+    );
+  });
+
   it('has a shipwright by the boat dock, who will bring out boats', () => {
     const shipwright = CONTENT.townsfolk.people.find((person) => person.role === 'Shipwright');
     expect(shipwright).toBeDefined();

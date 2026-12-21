@@ -10,14 +10,19 @@ import {
   type ChatProblem,
   type ChatRequest,
   CLOSE_REPLACED,
+  type GuideEvent,
+  type GuideMessage,
+  guideAfter,
   type LookAnswer,
   onlyWornChanged,
   ROOM,
   readBagRequest,
   readChatRequest,
+  readGuideRequest,
   readLook,
   type ServerMessage,
   type Shown,
+  settledGuide,
   timeOfDay,
   WalkMap,
   wardrobeDistance,
@@ -91,6 +96,8 @@ interface Seat {
   standIn: boolean;
   /** The players this one has blocked. Neither sees the other's chat. */
   blocks: SavedBlock[];
+  /** Where the player is in the guided first catch. */
+  guideStep: number;
   /** Settled once the player has left the room. */
   gone: Promise<void>;
   leave: () => void;
@@ -140,6 +147,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.look, (client, message: unknown) => this.setLook(client, message));
     this.onMessage(ROOM.bag, (client, message: unknown) => this.bagRequest(client, message));
     this.onMessage(ROOM.chat, (client, message: unknown) => this.chatRequest(client, message));
+    this.onMessage(ROOM.guide, (client, message: unknown) => this.guideRequest(client, message));
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
@@ -239,6 +247,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       saving: Promise.resolve(),
       standIn,
       blocks: saved ? [...saved.blocks] : [],
+      guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
@@ -246,6 +255,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     host.start();
     this.sendBag(seat);
     this.sendBlocked(seat);
+    this.sendGuide(seat);
+    if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
 
   /**
@@ -345,6 +356,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.host.start();
     this.sendBag(seat);
     this.sendBlocked(seat);
+    this.sendGuide(seat);
   }
 
   override onLeave(client: Client): void {
@@ -552,6 +564,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           store.sellFish(playerId, sale.itemIds, sale.coins).then(() => {}),
         );
         this.tell(seat, { type: 'sold', count: sale.itemIds.length, coins: sale.coins });
+        this.guide(seat, { type: 'sold' });
         break;
       }
       case 'release': {
@@ -576,10 +589,48 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           store.buyRod(playerId, bought.rodId, bought.price).then(() => {}),
         );
         this.tell(seat, { type: 'bought', rodId: bought.rodId });
+        this.guide(seat, { type: 'bought', rodId: bought.rodId });
         break;
       }
     }
     return undefined;
+  }
+
+  /**
+   * The guided first catch. Talking to the guide counts only beside them, by
+   * where the room last put the player; skipping ends it for good.
+   */
+  private guideRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readGuideRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'talk') {
+      const { guide, townsfolk } = islandSettings.content;
+      const guideAt = townsfolk.people.filter((person) => person.id === guide.guide);
+      if (!withinReach(guideAt, this.walk.map.area, seat.placed.x, seat.placed.z)) return;
+    }
+    this.guide(seat, request);
+  }
+
+  /** Moves a player on in the guide when they have done its step, and says so. */
+  private guide(seat: Seat, event: GuideEvent): void {
+    const step = guideAfter(islandSettings.content.guide, seat.guideStep, event, (rodId) =>
+      seat.bag.owns(rodId),
+    );
+    if (step === seat.guideStep) return;
+    seat.guideStep = step;
+    this.saveGuide(seat);
+    this.sendGuide(seat);
+  }
+
+  private saveGuide(seat: Seat): void {
+    const step = seat.guideStep;
+    this.write(seat, (store, playerId) => store.setGuideStep(playerId, step));
+  }
+
+  private sendGuide(seat: Seat): void {
+    const message: GuideMessage = { step: seat.guideStep };
+    this.clients.getById(seat.id)?.send(ROOM.guide, message);
   }
 
   /** What others see of one player's fishing. */
@@ -616,7 +667,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.broadcast(ROOM.shown, shown, fisher ? { except: fisher } : undefined);
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         const seat = this.seats.get(id);
-        if (seat) this.sendBag(seat);
+        if (seat) {
+          this.sendBag(seat);
+          this.guide(seat, { type: 'landed' });
+        }
         break;
       }
     }

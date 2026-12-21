@@ -404,6 +404,7 @@ export interface Content {
   looks: LookCatalogue;
   shops: ShopRules;
   townsfolk: TownsfolkRules;
+  guide: GuideRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
 }
@@ -583,4 +584,41 @@ export interface TownsfolkRules {
   /** Metres within which a townsperson greets a player and turns to look. */
   greetReach: number;
   people: readonly Townsperson[];
+}
+
+// ---------------------------------------------------------------- the guide
+
+/** What the room must see to move a player on from a step of the guide. */
+export const GUIDE_DONE_BY = ['talk', 'landed', 'sold', 'bought'] as const;
+export type GuideDoneBy = (typeof GUIDE_DONE_BY)[number];
+/** Where a step's marker points: the guide, a fish stall or a rod shop. */
+export const GUIDE_MARKERS = ['guide', 'merchant', 'rodShop'] as const;
+export type GuideMarker = (typeof GUIDE_MARKERS)[number];
+
+/** One step of the guided first catch. */
+export interface GuideStep {
+  /** A short word, unique among the steps. */
+  id: string;
+  /**
+   * `talk`: talking to the guide. `landed`: landing any fish. `sold`: selling
+   * any fish. `bought`: buying the guide's rod, or already owning it.
+   */
+  doneBy: GuideDoneBy;
+  /** The goal line at the top of the screen. */
+  goal: string;
+  /** For `bought`: the goal line once the player has the coins. */
+  ready?: string;
+  /** Where the marker bobs, if anywhere. */
+  marker?: GuideMarker;
+  /** What the guide says when talked to during this step. */
+  lines: readonly string[];
+}
+
+/** The guided first catch. */
+export interface GuideRules {
+  /** The townsperson who guides, by id. */
+  guide: string;
+  /** The rod a new player is guided to save for, by id. */
+  rod: string;
+  steps: readonly GuideStep[];
 }

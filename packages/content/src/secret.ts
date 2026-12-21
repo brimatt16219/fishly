@@ -9,6 +9,7 @@
 
 import { AREAS } from './areas.ts';
 import { CAST_RULES } from './cast.ts';
+import { GUIDE } from './guide.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
@@ -62,5 +63,6 @@ export const CONTENT: Content = {
   looks: LOOKS,
   shops: SHOPS,
   townsfolk: TOWNSFOLK,
+  guide: GUIDE,
   maps: [LANTERNQUAY_MAP],
 };
