@@ -1,0 +1,168 @@
+import { type ChildProcess, spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import { Bot, type Tally } from './bot.ts';
+import { startDelayProxy } from './delayProxy.ts';
+
+/**
+ * `pnpm load`: the load test of task 1.17. It starts a game server in a
+ * process of its own and plays bots against it, then prints what happened.
+ *
+ *   pnpm load               20 bots fill one room for 5 minutes: the server's cost
+ *   pnpm load 60            the same for 60 seconds
+ *   pnpm load slow          the reel on slow connections: a few bots at each delay
+ *
+ * Write the numbers up in docs/results.md.
+ */
+
+interface Sample {
+  busyPercent: number;
+  cpuPercent: number;
+  rssMB: number;
+  heapMB: number;
+  loopP50Ms: number;
+  loopP99Ms: number;
+  loopMaxMs: number;
+}
+
+const SERVER = fileURLToPath(new URL('./loadServer.ts', import.meta.url));
+const PORT = 2610;
+const run = Date.now().toString(36);
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function startServer(): Promise<{ child: ChildProcess; samples: Sample[] }> {
+  const child = spawn(process.execPath, [SERVER, String(PORT)], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  const samples: Sample[] = [];
+  const lines = createInterface({ input: child.stdout as NodeJS.ReadableStream });
+  await new Promise<void>((ready, failed) => {
+    child.once('exit', () => failed(new Error('The load server stopped before it was ready')));
+    lines.on('line', (line) => {
+      try {
+        const data = JSON.parse(line) as Sample & { ready?: boolean };
+        if (data.ready) ready();
+        else samples.push(data);
+      } catch {
+        console.log(line);
+      }
+    });
+  });
+  return { child, samples };
+}
+
+function add(tallies: Tally[]): Tally {
+  const total: Tally = {
+    casts: 0,
+    refused: 0,
+    bites: 0,
+    missed: 0,
+    fights: 0,
+    landed: 0,
+    escaped: 0,
+    late: 0,
+    chats: 0,
+    joinRetries: 0,
+    hookSeconds: [],
+  };
+  for (const tally of tallies) {
+    for (const key of Object.keys(total) as (keyof Tally)[]) {
+      if (key === 'hookSeconds') total.hookSeconds.push(...tally.hookSeconds);
+      else total[key] += tally[key];
+    }
+  }
+  return total;
+}
+
+const percent = (part: number, whole: number) =>
+  whole === 0 ? '-' : `${Math.round((part / whole) * 100)}%`;
+
+function median(values: number[]): number {
+  const sorted = [...values].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length / 2)] ?? 0;
+}
+
+/** Plays `count` bots through a proxy with this delay for `seconds`, and gives their tallies. */
+async function play(count: number, seconds: number, oneWayMs: number, jitterMs: number) {
+  const proxy = await startDelayProxy({
+    target: { host: '127.0.0.1', port: PORT },
+    oneWayMs,
+    jitterMs,
+  });
+  const bots: Bot[] = [];
+  for (let index = 0; index < count; index++) {
+    const bot = new Bot({ endpoint: proxy.endpoint, index, run: `${run}-${oneWayMs}` });
+    bots.push(bot);
+    await bot
+      .start()
+      .catch((error: unknown) => console.error(`Bot ${index} could not join:`, error));
+    await pause(300);
+  }
+  const started = Date.now();
+  await pause(seconds * 1000);
+  const elapsed = (Date.now() - started) / 1000;
+  // Let fights already started finish before counting.
+  await Promise.all(bots.map((bot) => bot.stop()));
+  const bytes = { ...proxy.bytes };
+  await proxy.close();
+  return { tally: add(bots.map((bot) => bot.tally)), bytes, elapsed };
+}
+
+async function crowd(seconds: number): Promise<void> {
+  const { child, samples } = await startServer();
+  try {
+    const before = samples.length;
+    const { tally, bytes, elapsed } = await play(20, seconds, 0, 0);
+    const busy = samples.slice(before + 1);
+    const most = (key: keyof Sample) => Math.max(...busy.map((sample) => sample[key]));
+    const middle = (key: keyof Sample) => median(busy.map((sample) => sample[key]));
+    console.log(`\n20 bots for ${Math.round(elapsed)} s in one room`);
+    console.log(
+      `Server: processor ${middle('cpuPercent')}% typical, ${most('cpuPercent')}% at most; memory ${middle('rssMB')} MB, at most ${most('rssMB')} MB`,
+    );
+    console.log(
+      `Busy: ${middle('busyPercent')}% of the time typical, ${most('busyPercent')}% at most`,
+    );
+    console.log(
+      `Event loop delay (Windows timers tick every 15.6 ms, so read this loosely): ${middle('loopP50Ms')} ms typical, ${middle('loopP99Ms')} ms at the 99th percentile, ${most('loopMaxMs')} ms at worst`,
+    );
+    console.log(
+      `Traffic: ${Math.round(bytes.down / 20 / elapsed / 100) / 10} kB/s down and ${Math.round(bytes.up / 20 / elapsed / 100) / 10} kB/s up per player`,
+    );
+    report(tally);
+  } finally {
+    child.kill();
+  }
+}
+
+/** Round trips tried, in milliseconds: a good connection, a typical one, a poor phone, and worse. */
+const DELAYS = [0, 100, 250, 500, 800, 1200];
+
+async function slow(): Promise<void> {
+  const { child } = await startServer();
+  try {
+    console.log('\nThe reel on slow connections: 6 bots for 2 minutes at each round trip');
+    console.log(
+      'Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Hooked after | Joins retried',
+    );
+    for (const oneWay of DELAYS) {
+      const { tally } = await play(6, 120, oneWay, oneWay * 0.2);
+      console.log(
+        `${String(oneWay * 2).padStart(7)} ms | ${String(tally.fights).padStart(6)} | ${percent(tally.landed, tally.fights).padStart(6)} | ${percent(tally.escaped, tally.fights).padStart(7)} | ${percent(tally.late, tally.fights).padStart(12)} | ${`${tally.missed} of ${tally.bites}`.padStart(12)} | ${median(tally.hookSeconds).toFixed(2)} s | ${tally.joinRetries}`,
+      );
+    }
+  } finally {
+    child.kill();
+  }
+}
+
+function report(tally: Tally): void {
+  console.log(
+    `Casts ${tally.casts} (refused ${tally.refused}), bites ${tally.bites} (missed ${tally.missed}), fights ${tally.fights}: landed ${tally.landed} (${percent(tally.landed, tally.fights)}), escaped ${tally.escaped}, lost as late ${tally.late}, still on the line at the end ${tally.fights - tally.landed - tally.escaped - tally.late}; chat lines ${tally.chats}; joins tried again ${tally.joinRetries}`,
+  );
+}
+
+const mode = process.argv[2];
+if (mode === 'slow') await slow();
+else await crowd(Number(mode ?? 300) || 300);
+process.exit(0);

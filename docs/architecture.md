@@ -111,7 +111,7 @@ The messages, all in `packages/shared/src/messages.ts`:
 `FishingHost` in `apps/server` is one player's fishing as the server runs it. Its connection, timers, clock, seed and map of the water are handed to it, so the tests drive it with a hand-wound clock and the island room uses it unchanged. What it checks:
 
 - A message that is not exactly one of the shapes above is dropped.
-- A hook counts only between the bite and the end of its window.
+- A hook counts only between the bite and the end of its window. The player has the cast rules' `hookSeconds` (1.5) on their own screen, which the browser keeps to, so the window is the same on every connection; the server waits that long and 1 second more (`bite.lateSeconds`, secret) for the bite to travel out and the press to come back. Task 1.17 raised that from a quarter of a second, which lost every bite on a round trip over about 1.4 seconds.
 - Reel inputs must be whole step numbers that rise, and none may name a step whose path has not been sent. Anything else loses the fish.
 - The result comes from the server's own replay, never from the client's word. A fight that claims to have finished sooner than its steps take in real time, less half a second for delay, loses the fish.
 - A client that goes quiet loses the fish 10 seconds after the fight's longest possible length.
@@ -123,7 +123,7 @@ The cast's landing point uses a sine and a cosine, which may differ in the last 
 
 It also tells the room what bystanders may see (a `Sight`): the line going out with the bobber's spot, the bite's tell, the fight starting, the line coming in, and a landed fish. The landed fish is told only after the catcher has been sent the reveal.
 
-Open: whether 2 seconds is right on real poor phone connections. Test in task 1.17.
+Task 1.17 tried the reel at round trips up to 2.4 seconds with `pnpm load slow` (section 6 of `docs/results.md`). The 2 seconds held: no fight was lost as late up to a 1-second round trip, one in twenty at 1.6 seconds. Real phones on poor connections are still the owner's to try once the game is online.
 
 ## 5. Rooms and servers
 

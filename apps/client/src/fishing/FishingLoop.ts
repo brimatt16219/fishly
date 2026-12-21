@@ -12,6 +12,8 @@ import {
   type Tell,
 } from '@fishly/shared';
 
+const TOO_SLOW = 'Too slow. It took the bait and left.';
+
 /**
  * Where one cast has got to.
  *
@@ -26,6 +28,7 @@ import {
  * finishing  the bar is done; waiting for the server to say how it ended
  * returning  the line is coming back, with or without a fish
  */
+
 export type FishingStage =
   | 'idle'
   | 'charging'
@@ -248,7 +251,7 @@ export class FishingLoop {
         break;
       case 'missed':
         if (this.stage === 'bite' || this.stage === 'hooking') {
-          this.events.note('Too slow. It took the bait and left.');
+          this.events.note(TOO_SLOW);
           this.bringBack();
         }
         break;
@@ -294,6 +297,12 @@ export class FishingLoop {
       this.charge = chargeAfter(this.chargeSeconds, this.rules);
     } else if (this.stage === 'fighting') {
       this.fight(deltaSeconds);
+    } else if (this.stage === 'bite' && this.sinceStage > this.rules.hookSeconds) {
+      // The window is kept on the player's own screen, so it is the same on
+      // every connection. The server allows longer, for the press to travel.
+      this.send({ type: 'cancel' });
+      this.events.note(TOO_SLOW);
+      this.bringBack();
     } else if (
       (this.stage === 'hooking' || this.stage === 'finishing') &&
       this.sinceStage > ANSWER_SECONDS

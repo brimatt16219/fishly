@@ -21,10 +21,16 @@ Joining a room has two steps. The page books a seat with an ordinary request, wh
 
 ## Setting it up
 
+The page needs the game server's address and the game server needs the page's, so do it in this order: the `live` branch, Supabase and Resend; the Railway project and its two domains, without the variables yet; the Vercel project, which gives the page addresses; then Railway's variables; then Google and Discord. A server deploy that fails before its variables are set is expected.
+
+### 0. The `live` branch
+
+Railway and Vercel can only follow a branch that exists. The owner tells Claude to run `pnpm release` once, or pushes `main` to `live` themselves.
+
 ### 1. Supabase: the players' database
 
 1. Make a project in a North American region, for example East US.
-2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it.
+2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it. A password with characters such as `@`, `#`, `/` or `:` breaks the address unless written in percent form; a password of only letters and numbers avoids that, and Supabase can reset it under Database settings.
 3. Daily backups come with Supabase's paid plans. Check that the project's plan includes them.
 
 ### 2. Railway: the game server
@@ -57,6 +63,8 @@ Add a redirect address for each page, players' and test:
 
 - Google: `https://<page address>/game/auth/callback/google`
 - Discord: `https://<page address>/game/auth/callback/discord`
+
+Google lets only its listed test users sign in while the app's consent screen is in Testing. Publishing it (Google Auth Platform, Audience) opens it to everyone; an app that asks only for the name and email address needs no review from Google.
 
 ### Game server variables (Railway)
 

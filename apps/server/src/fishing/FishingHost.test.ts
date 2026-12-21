@@ -29,7 +29,7 @@ const HARBOUR: Water = {
   season: 'summer',
 };
 const FLIGHT = CONTENT.cast.flightSeconds * 1000;
-const HOOK = (CONTENT.rules.bite.hookSeconds + CONTENT.rules.bite.lateSeconds) * 1000;
+const HOOK = (CONTENT.cast.hookSeconds + CONTENT.rules.bite.lateSeconds) * 1000;
 
 /** A host with a clock that only moves when the test moves it. */
 function world(

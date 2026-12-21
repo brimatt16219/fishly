@@ -1,6 +1,6 @@
 # Fishly visual demo: measured results
 
-Last updated 2026-12-20.
+Last updated 2026-12-21.
 
 This page holds the numbers the visual demo exists to produce: how fast it draws on real devices, at each quality level, on each renderer. Milestone 0 ends when a mid-range laptop holds 60 frames a second and a mid-range phone held upright holds 30 or more.
 
@@ -131,3 +131,44 @@ These runs also answer the open question in `docs/rendering.md`: whether phones 
 | 60 frames a second on a mid-range laptop      | Not measured                                                                                           |
 | 30 or more on a mid-range phone, held upright | Not measured                                                                                           |
 | Owner's choices from the demo                 | Animation style chosen (smooth). Font, text size, tone curve, picture size and phone renderer are open |
+
+## 6. The game server under load (task 1.17)
+
+`pnpm load` starts a game server in a process of its own, with a database in memory, and plays 20 stand-in players in one room, the room's limit. Each joins as a page does, walks onto the pier and fishes with the page's own fishing code: it casts, strikes a third of a second after the bite, steers the reel bar by what it sees, brings the line in and casts again, and says something in chat now and then. `pnpm load slow` puts a connection stand-in between six bots and the server that holds every piece of data for a set time each way, with a fifth more at random, in order, and tries six round trips for two minutes each.
+
+Taken on the development desktop, 2026-12-21. A Railway server is slower than this computer, so read the processor numbers as a lower bound.
+
+### 20 players for 5 minutes
+
+| Measure                              | Result                                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------- |
+| Server busy (event loop)             | 1.5% of the time typical, 4.9% at most                                            |
+| Processor                            | 1.2% typical, 6.3% at most                                                        |
+| Memory                               | 374 MB, at most 447 MB. Most is the built-in database; PostgreSQL online is apart |
+| Event loop delay                     | 17 ms at the 99th percentile (Windows timers tick every 15.6 ms), 228 ms once     |
+| Traffic per player                   | 0.4 kB a second to the player, almost nothing back                                |
+| Casts, bites, fights                 | 204 casts, 192 bites, none missed, 192 fights                                     |
+| Fights landed, escaped, lost as late | 188, 0, 0; 4 still on the line when the run stopped                               |
+| Joins that failed                    | None                                                                              |
+
+One room of 20 costs the server a few percent of one processor core. The single 228 ms pause, once in five minutes, is most likely the built-in database or memory clean-up; a press waits behind it, and the reel's 2-second allowance covers it many times over.
+
+### The reel on slow connections
+
+Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.
+
+| Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| ---------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 0 ms       | 23     | 78%    | 0%      | 0%           | 0 of 23      | 0.37 s                  |
+| 200 ms     | 22     | 91%    | 0%      | 0%           | 0 of 22      | 0.64 s                  |
+| 500 ms     | 19     | 89%    | 0%      | 0%           | 0 of 19      | 0.94 s                  |
+| 1000 ms    | 20     | 90%    | 5%      | 0%           | 0 of 20      | 1.48 s                  |
+| 1600 ms    | 20     | 80%    | 10%     | 5%           | 0 of 21      | 2.14 s                  |
+| 2400 ms    | 0      | -      | -       | -            | 26 of 27     | -                       |
+
+The bots fight about as well at a 1-second round trip as with none: the reel plays on the page and only the result waits for the server, so delay does not make the fight harder. The landed share moves by a few fights either way from run to run. A typical phone connection is 50 to 300 ms; 1.6 seconds is a very poor one, and there one fight in twenty was lost as late, when the random extra delay and a pause in the bot's own loop added up past 2 seconds. Past a 2-second round trip the game is not playable, as chosen in task 1.6. "Bite to fight on screen" is the time from the bobber going under on the bot's screen to its fight starting there: the reaction plus one round trip, which is what a player on that connection sees.
+
+Two things the slow runs showed, neither from the game's own code:
+
+- A join can fail when a request goes out on a connection the server has already closed, before word of that arrives. The page already joins again after a failure, and so do the bots now; one in about 36 joins needed it.
+- Twice in the slow runs, at the moment one group of bots left and the next joined, a bot's Colyseus client printed `"refId" not found` while reading the room's state, and carried on. It did not happen with 20 players at full speed. If it shows in a real page's console, it is worth reporting to Colyseus.

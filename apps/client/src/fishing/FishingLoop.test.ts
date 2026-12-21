@@ -207,6 +207,21 @@ describe('the bite', () => {
     expect(notes).toEqual(['Too slow. It took the bait and left.']);
   });
 
+  it("is lost on the player's own screen when the window passes, whatever the connection", () => {
+    const { loop, cast, notes, sent } = game();
+    cast();
+    loop.receive({ type: 'bite', tell: TELL });
+    loop.update(CAST_RULES.hookSeconds - 0.05);
+    expect(loop.stage).toBe('bite');
+    loop.update(0.1);
+    expect(loop.stage).toBe('returning');
+    expect(sent.at(-1)).toEqual({ type: 'cancel' });
+    expect(notes).toEqual(['Too slow. It took the bait and left.']);
+    // The server's own word, arriving later, changes nothing.
+    loop.receive({ type: 'missed' });
+    expect(notes).toHaveLength(1);
+  });
+
   it('cannot be walked away from', () => {
     const { loop, cast, sent } = game();
     cast();
