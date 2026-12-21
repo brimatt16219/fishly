@@ -12,7 +12,23 @@ import { PALETTE } from './palette';
  * lamp glass and windows light up with the lamps at dusk. The Blender scripts
  * give each face one of these, as the name of its material.
  */
-export const SLOTS = ['solid', 'leaves', 'lamp', 'window'] as const;
+export const SLOTS = [
+  'solid',
+  'leaves',
+  'lamp',
+  'window',
+  'tint',
+  'skin',
+  'hair',
+  'crown',
+] as const;
+/**
+ * Surfaces of a character's parts that take the player's colours: the part's
+ * own colour, skin, hair, and hair that a hat hides. Elsewhere, such as in
+ * the gallery, they show the colour they were painted in Blender.
+ */
+export const CHARACTER_SLOTS = ['tint', 'skin', 'hair', 'crown'] as const;
+export type CharacterSlot = (typeof CHARACTER_SLOTS)[number];
 export type Slot = (typeof SLOTS)[number];
 
 type Point = [number, number, number];
@@ -32,8 +48,11 @@ export interface ModelVariant {
 export interface ModelEntry {
   name: string;
   group: string;
-  /** Stands on a surface, or has its origin at the sea's surface. */
-  sits: 'ground' | 'water';
+  /**
+   * Stands on a surface, has its origin at the sea's surface, or hangs from
+   * a character's joint.
+   */
+  sits: 'ground' | 'water' | 'joint';
   variants: ModelVariant[];
 }
 
@@ -110,10 +129,20 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   window.emissiveNode = windowLight.mul(0.9);
   glows(window, windowLight.mul(0.55));
 
-  return { solid, leaves, lamp, window, leavesTogether };
+  return {
+    solid,
+    leaves,
+    lamp,
+    window,
+    tint: solid,
+    skin: solid,
+    hair: solid,
+    crown: solid,
+    leavesTogether,
+  };
 }
 
-interface Piece {
+export interface Piece {
   slot: Slot;
   geometry: THREE.BufferGeometry;
 }
@@ -288,6 +317,16 @@ export class ModelLibrary {
       group.add(mesh);
     }
     return { group, lights };
+  }
+
+  /** The shapes of a model, one for each kind of surface, to build with. */
+  partsOf(name: string, variant = 0): readonly Piece[] {
+    return this.version(name, variant).pieces;
+  }
+
+  /** Whether the catalogue has a model of this name. */
+  has(name: string): boolean {
+    return this.entries.has(name);
   }
 
   /** A new copy of a model, standing at the origin. */

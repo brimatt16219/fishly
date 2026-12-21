@@ -1,5 +1,6 @@
 import { Client } from '@colyseus/sdk';
-import { DEFAULT_LOOK, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
+import { type CharacterLook, LOOKS, WORLD_RULES } from '@fishly/content';
+import { type LookAnswer, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
@@ -82,7 +83,7 @@ function browser() {
       const response = await fetch(`${endpoint}/matchmake/joinOrCreate/${ROOM_NAME}`, {
         method: 'POST',
         headers: { cookie: cookie(), 'content-type': 'application/json', origin: PAGE },
-        body: JSON.stringify({ look: DEFAULT_LOOK }),
+        body: JSON.stringify({ look: LOOKS.starting }),
       });
       await response.text();
       return response.status;
@@ -112,6 +113,7 @@ describe('signing in with an emailed code', () => {
       setUp: true,
       name: 'Tide_Runner',
       nextNameChange: null,
+      look: null,
     });
   });
 
@@ -215,9 +217,10 @@ describe('the room', () => {
     const page = browser();
     await page.signIn('player@example.test');
     await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1990-12-12', name: 'Lantern_Joe' });
+    expect((await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting })).status).toBe(200);
     const room = await new Client(endpoint, { headers: { cookie: page.cookie() } }).joinOrCreate(
       ROOM_NAME,
-      { look: DEFAULT_LOOK },
+      { look: LOOKS.starting },
     );
     const fishing: ServerMessage[] = [];
     room.onMessage(ROOM.fishing, (message: ServerMessage) => fishing.push(message));
@@ -227,6 +230,120 @@ describe('the room', () => {
     expect(state.players.get(room.sessionId)?.name).toBe('Lantern_Joe');
     expect(fishing[0]).toMatchObject({ type: 'welcome', standing: { level: 1 } });
     await room.leave();
+  });
+});
+
+/** A look that differs from the starting one in a part of the given kind. */
+function changed(kind: 'body' | 'worn'): CharacterLook {
+  const part = kind === 'body' ? 'skin' : 'top';
+  const other = LOOKS.swatches[part].find((colour) => colour !== LOOKS.starting[part]);
+  if (other === undefined) throw new Error('Only one swatch');
+  return { ...LOOKS.starting, [part]: other };
+}
+
+/** Walks a joined player to a spot, no faster than the room allows. */
+async function walkTo(
+  room: Awaited<ReturnType<Client['joinOrCreate']>>,
+  from: { x: number; z: number },
+  to: { x: number; z: number },
+): Promise<void> {
+  const step = WORLD_RULES.walkSpeed * 0.1 * 0.8;
+  let { x, z } = from;
+  for (;;) {
+    const dx = to.x - x;
+    const dz = to.z - z;
+    const left = Math.hypot(dx, dz);
+    if (left < 0.01) break;
+    const move = Math.min(step, left);
+    x += (dx / left) * move;
+    z += (dz / left) * move;
+    room.send(ROOM.move, { x, z, facing: 0 });
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  await new Promise((r) => setTimeout(r, 150));
+}
+
+describe('the character', () => {
+  it('is made once after the name, checked, and kept', async () => {
+    const page = browser();
+    expect((await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting })).status).toBe(401);
+    await page.signIn('maker@example.test');
+    expect((await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting })).status).toBe(409);
+    await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1995-03-03', name: 'Gill_Maker' });
+    expect(await page.request(`${ACCOUNT_PATH}/me`)).toMatchObject({ data: { look: null } });
+    // The room waits for the character.
+    expect(await page.joinRoom()).toBe(403);
+    for (const look of [{ ...LOOKS.starting, hat: 'crown' }, { ...LOOKS.starting, top: -1 }, 'x']) {
+      expect(await page.request(`${ACCOUNT_PATH}/look`, { look })).toMatchObject({
+        status: 400,
+        data: { problem: 'look' },
+      });
+    }
+    const look = changed('body');
+    expect((await page.request(`${ACCOUNT_PATH}/look`, { look })).status).toBe(200);
+    expect(await page.request(`${ACCOUNT_PATH}/me`)).toMatchObject({ data: { look } });
+    // Made once: the body does not change afterwards.
+    expect(await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting })).toMatchObject({
+      status: 409,
+      data: { problem: 'made' },
+    });
+  });
+
+  it('changes clothes only at the wardrobe, never the body, and keeps the change', async () => {
+    const page = browser();
+    await page.signIn('dresser@example.test');
+    await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1992-05-05', name: 'Net_Dresser' });
+    await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting });
+    const room = await new Client(endpoint, { headers: { cookie: page.cookie() } }).joinOrCreate(
+      ROOM_NAME,
+      // What the page asks for is ignored: the saved look is used.
+      { look: changed('worn') },
+    );
+    const answers: LookAnswer[] = [];
+    room.onMessage(ROOM.look, (answer: LookAnswer) => answers.push(answer));
+    room.onMessage(ROOM.fishing, () => {});
+    type View = { players?: Map<string, { look: string; x: number; z: number }> };
+    const me = () => (room.state as View).players?.get(room.sessionId);
+    const answered = async (count: number) => {
+      const end = Date.now() + 3000;
+      while (answers.length < count && Date.now() < end)
+        await new Promise((r) => setTimeout(r, 10));
+      return answers[count - 1];
+    };
+    const end = Date.now() + 3000;
+    while (!me() && Date.now() < end) await new Promise((r) => setTimeout(r, 10));
+    expect(JSON.parse(me()?.look ?? 'null')).toEqual(LOOKS.starting);
+
+    // Far from the wardrobe, where everyone arrives.
+    room.send(ROOM.look, changed('worn'));
+    expect(await answered(1)).toEqual({ ok: false, problem: 'away' });
+
+    const wardrobe = LOOKS.wardrobes[0];
+    if (!wardrobe) throw new Error('No wardrobe');
+    const arrived = me();
+    await walkTo(
+      room,
+      { x: arrived?.x ?? 0, z: arrived?.z ?? 0 },
+      { x: wardrobe.x + 1, z: wardrobe.z + 1 },
+    );
+    room.send(ROOM.look, changed('body'));
+    expect(await answered(2)).toEqual({ ok: false, problem: 'body' });
+    room.send(ROOM.look, { ...LOOKS.starting, hat: 'crown' });
+    expect(await answered(3)).toEqual({ ok: false, problem: 'not-a-look' });
+    expect(JSON.parse(me()?.look ?? 'null')).toEqual(LOOKS.starting);
+
+    room.send(ROOM.look, changed('worn'));
+    expect(await answered(4)).toEqual({ ok: true });
+    const seen = Date.now() + 3000;
+    const worn = JSON.stringify(changed('worn'));
+    while (JSON.stringify(JSON.parse(me()?.look ?? 'null')) !== worn && Date.now() < seen) {
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    expect(JSON.parse(me()?.look ?? 'null')).toEqual(changed('worn'));
+    await room.leave();
+    expect(await page.request(`${ACCOUNT_PATH}/me`)).toMatchObject({
+      data: { look: changed('worn') },
+    });
   });
 });
 

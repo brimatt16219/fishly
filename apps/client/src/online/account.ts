@@ -4,6 +4,8 @@
  * /game/account. Cookies carry the sign-in, so nothing is kept by the page.
  */
 
+import type { CharacterLook } from '@fishly/content';
+
 const AUTH = '/game/auth';
 const ACCOUNT = '/game/account';
 
@@ -18,7 +20,14 @@ export interface SignInMethods {
 export type Me =
   | { signedIn: false; methods: SignInMethods }
   | { signedIn: true; setUp: false }
-  | { signedIn: true; setUp: true; name: string; nextNameChange: string | null };
+  | {
+      signedIn: true;
+      setUp: true;
+      name: string;
+      nextNameChange: string | null;
+      /** Nothing until the character is made. */
+      look: CharacterLook | null;
+    };
 
 /** Why the server refused something, for the page to explain. */
 export type Problem =
@@ -32,6 +41,8 @@ export type Problem =
   | 'wait'
   | 'code'
   | 'signed-out'
+  | 'look'
+  | 'made'
   | 'offline';
 
 export type Answer<T = object> =
@@ -46,6 +57,8 @@ export interface AccountApi {
   signInWith(provider: 'google' | 'discord'): Promise<Answer>;
   setUp(birthDate: string, name: string): Promise<Answer<{ name: string }>>;
   changeName(name: string): Promise<Answer<{ name: string }>>;
+  /** Keeps the character made at sign-up. */
+  makeLook(look: CharacterLook): Promise<Answer>;
   signOut(): Promise<void>;
 }
 
@@ -129,6 +142,12 @@ export const accountApi: AccountApi = {
         ...(typeof until === 'string' && { until }),
       };
     }),
+  makeLook: (look) =>
+    attempt<object>(async () => {
+      const { status, data } = await call(`${ACCOUNT}/look`, { look });
+      if (status === 200) return { ok: true };
+      return { ok: false, problem: problemOf(data, 'offline') };
+    }),
   async signOut() {
     try {
       await call(`${AUTH}/sign-out`, {});
@@ -163,6 +182,10 @@ export function explain(problem: Problem, until?: string): string {
       return 'That did not work. Check the code, or ask for a new one.';
     case 'signed-out':
       return 'You were signed out. Please sign in again.';
+    case 'look':
+      return 'That look is not one the game has.';
+    case 'made':
+      return 'Your character is already made.';
     case 'offline':
       return 'The game server cannot be reached. Try again in a moment.';
   }

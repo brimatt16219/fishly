@@ -11,6 +11,7 @@ import type { FishSpecies } from './types.ts';
 export { AREAS } from './areas.ts';
 export { CAST_RULES } from './cast.ts';
 export { LEVELS } from './levels.ts';
+export { LOOKS } from './looks.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
@@ -19,12 +20,18 @@ export type {
   AreaId,
   Behaviour,
   CastRules,
+  CharacterLook,
   FinLook,
   FishColors,
   FishLook,
   FishSpecies,
   Habitat,
   Levels,
+  LookCatalogue,
+  LookColourPart,
+  LookPart,
+  LookStyle,
+  LookStylePart,
   Rarity,
   RarityId,
   ReelRules,
@@ -36,7 +43,15 @@ export type {
   Weather,
   WorldRules,
 } from './types.ts';
-export { AREA_IDS, RARITY_IDS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
+export {
+  AREA_IDS,
+  LOOK_COLOUR_PARTS,
+  LOOK_STYLE_PARTS,
+  RARITY_IDS,
+  SEASONS,
+  TIMES_OF_DAY,
+  WEATHERS,
+} from './types.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */

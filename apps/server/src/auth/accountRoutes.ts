@@ -1,4 +1,5 @@
 import type { Content } from '@fishly/content/secret';
+import { type CharacterLook, readLook } from '@fishly/shared';
 import type { Application, Request, Response } from 'express';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { Auth, SignInMethods } from './auth.ts';
@@ -11,7 +12,14 @@ export const ACCOUNT_PATH = '/game/account';
 export type Me =
   | { signedIn: false; methods: SignInMethods }
   | { signedIn: true; setUp: false }
-  | { signedIn: true; setUp: true; name: string; nextNameChange: string | null };
+  | {
+      signedIn: true;
+      setUp: true;
+      name: string;
+      nextNameChange: string | null;
+      /** Nothing until the player has made their character. */
+      look: CharacterLook | null;
+    };
 
 export interface AccountRouteOptions {
   auth: Auth;
@@ -55,6 +63,7 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
       setUp: true,
       name: standing.player.name ?? '',
       nextNameChange: next ? next.toISOString() : null,
+      look: readLook(standing.player.look, options.content.looks) ?? null,
     } satisfies Me);
   });
 
@@ -79,6 +88,21 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
     const made = await store.setUp(userId, name, first.id);
     if (!made.ok) return send(response, 409, { problem: made.problem });
     return send(response, 200, { name });
+  });
+
+  // The character, made once after the name. Later changes of clothes are
+  // made at a wardrobe in the room; the body stays as chosen here.
+  app.post(`${ACCOUNT_PATH}/look`, async (request, response) => {
+    const userId = await userOf(request);
+    if (!userId) return send(response, 401, { problem: 'signed-out' });
+    const standing = await store.signedIn(userId);
+    if (standing.state === 'new') return send(response, 409, { problem: 'not-set-up' });
+    const looks = options.content.looks;
+    if (readLook(standing.player.look, looks)) return send(response, 409, { problem: 'made' });
+    const look = readLook(readBody(request).look, looks);
+    if (!look) return send(response, 400, { problem: 'look' });
+    await store.setLook(standing.player.id, look);
+    return send(response, 200, { look });
   });
 
   app.post(`${ACCOUNT_PATH}/name`, async (request, response) => {

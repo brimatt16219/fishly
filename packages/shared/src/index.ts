@@ -15,7 +15,13 @@ export {
 } from './catch.ts';
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
-export { type CharacterLook, DEFAULT_LOOK, readLook } from './look.ts';
+export {
+  type CharacterLook,
+  changedParts,
+  onlyWornChanged,
+  readLook,
+  wardrobeDistance,
+} from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
@@ -23,6 +29,7 @@ export {
   type ClientMessage,
   type ClockChange,
   type LineSight,
+  type LookAnswer,
   type Move,
   ROOM,
   ROOM_NAME,

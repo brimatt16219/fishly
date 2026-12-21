@@ -1,0 +1,33 @@
+import { chooseInterfacePixel } from '../render/resolution';
+import { buildFontFile, PIXELS_PER_EM } from './fontFile';
+import { FONTS } from './fonts';
+
+/** The family name HTML text is set in. */
+export const FONT_FAMILY = 'Fishly';
+/** Screen points per font pixel for ordinary text, and for titles. */
+const TEXT_POINTS = 2;
+const TITLE_POINTS = 3;
+
+/**
+ * Builds Fishly's Regular font as a font file and hands it to the page, so
+ * every HTML screen uses it. Resolves once it is ready; text waits for it.
+ */
+export async function loadInterfaceFont(): Promise<void> {
+  const regular = FONTS.find((font) => font.name === 'Regular');
+  if (!regular) throw new Error('The Regular font is missing');
+  const face = new FontFace(FONT_FAMILY, buildFontFile(regular, FONT_FAMILY));
+  document.fonts.add(await face.load());
+}
+
+/**
+ * Sets the CSS text sizes for this screen: `--text` and `--title` are font
+ * sizes at which each font pixel covers a whole number of screen pixels, and
+ * `--px` is one interface pixel, for borders and spacing.
+ */
+export function setTextSizes(root: HTMLElement, devicePixelRatio: number): void {
+  const cssPixels = (points: number) =>
+    chooseInterfacePixel(devicePixelRatio, points) / devicePixelRatio;
+  root.style.setProperty('--text', `${cssPixels(TEXT_POINTS) * PIXELS_PER_EM}px`);
+  root.style.setProperty('--title', `${cssPixels(TITLE_POINTS) * PIXELS_PER_EM}px`);
+  root.style.setProperty('--px', `${cssPixels(TEXT_POINTS)}px`);
+}

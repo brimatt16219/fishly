@@ -1,8 +1,15 @@
+import type { CharacterLook } from '@fishly/content';
 import { type AccountApi, explain, type Me, type Problem } from '../online/account';
 
 /** How the player comes into the game. */
 export type Entry =
-  | { mode: 'signed-in'; name: string; nextNameChange: string | null }
+  | {
+      mode: 'signed-in';
+      name: string;
+      nextNameChange: string | null;
+      /** Nothing until the character is made, which comes next. */
+      look: CharacterLook | null;
+    }
   /** Development only: a stand-in saved under a key this browser keeps. */
   | { mode: 'stand-in' };
 
@@ -65,7 +72,14 @@ export class SignIn {
   private follow(me: Me): void {
     if (!me.signedIn) this.start(me.methods);
     else if (!me.setUp) this.setUp();
-    else this.finish({ mode: 'signed-in', name: me.name, nextNameChange: me.nextNameChange });
+    else {
+      this.finish({
+        mode: 'signed-in',
+        name: me.name,
+        nextNameChange: me.nextNameChange,
+        look: me.look,
+      });
+    }
   }
 
   private unreachable(): void {
@@ -157,7 +171,7 @@ export class SignIn {
       },
       label('Date of birth', born),
       label('Choose a name: 3 to 16 letters, numbers or _', name),
-      submit('Start fishing'),
+      submit('Next'),
     );
     this.show('Welcome to Fishly', form, ...(problem ? [warning(explain(problem))] : []));
     (typed ? name : born).focus();

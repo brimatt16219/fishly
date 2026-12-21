@@ -1,8 +1,8 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
+import { LOOKS } from '@fishly/content';
 import {
   type ClientMessage,
-  DEFAULT_LOOK,
   ROOM,
   ROOM_NAME,
   type ServerMessage,
@@ -59,7 +59,7 @@ interface IslandView {
 }
 
 /** Joins the island as a new browser, keeping everything it is sent. */
-async function join(options: { look?: unknown } = { look: DEFAULT_LOOK }) {
+async function join(options: { look?: unknown } = { look: LOOKS.starting }) {
   const room = await new Client(endpoint).joinOrCreate(ROOM_NAME, options);
   joined.push(room);
   const fishing: ServerMessage[] = [];
@@ -98,7 +98,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 describe('the island room', () => {
   it('puts two browsers in one room, each seeing the other arrive with a name and a look', async () => {
     const first = await join();
-    const second = await join({ look: { ...DEFAULT_LOOK, top: 0xb5483a } });
+    const second = await join({ look: { ...LOOKS.starting, top: 0xb5483a } });
     expect(second.room.roomId).toBe(first.room.roomId);
     await until(() => first.state().players.size === 2);
     const other = first.state().players.get(second.room.sessionId);
@@ -137,19 +137,19 @@ describe('the island room', () => {
     const player = await join();
     player.room.send(ROOM.move, { x: 'far', z: 0, facing: 0 });
     player.room.send(ROOM.move, { x: Number.NaN, z: 0, facing: 0 });
-    player.room.send(ROOM.look, { ...DEFAULT_LOOK, hat: 'crown' });
-    player.room.send(ROOM.look, { ...DEFAULT_LOOK, top: -1 });
+    player.room.send(ROOM.look, { ...LOOKS.starting, hat: 'crown' });
+    player.room.send(ROOM.look, { ...LOOKS.starting, top: -1 });
     await pause(150);
     expect(player.me().x).toBe(2);
-    expect(JSON.parse(player.me().look)).toEqual(DEFAULT_LOOK);
-    player.room.send(ROOM.look, { ...DEFAULT_LOOK, hat: 'cap' });
+    expect(JSON.parse(player.me().look)).toEqual(LOOKS.starting);
+    player.room.send(ROOM.look, { ...LOOKS.starting, hat: 'cap' });
     await until(() => JSON.parse(player.me().look).hat === 'cap');
     await player.room.leave();
   });
 
   it('gives a player with no look the plain one', async () => {
     const player = await join({});
-    expect(JSON.parse(player.me().look)).toEqual(DEFAULT_LOOK);
+    expect(JSON.parse(player.me().look)).toEqual(LOOKS.starting);
     await player.room.leave();
   });
 
@@ -197,7 +197,7 @@ describe('the island room', () => {
   });
 
   it('keeps a dropped player’s place, name and look, but not the fish on their line', async () => {
-    const fisher = await join({ look: { ...DEFAULT_LOOK, hat: 'cap' } });
+    const fisher = await join({ look: { ...LOOKS.starting, hat: 'cap' } });
     const watcher = await join();
     // Colyseus's client normally waits five seconds after joining before it
     // will reconnect; a test has no time for that.

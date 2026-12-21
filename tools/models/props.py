@@ -230,3 +230,28 @@ def buoy(m, v):
         m.cylinder(0.04, 0.7, 5).at(0, 0.4, 0).paint("iron")
         m.ball(0.1).at(0, 1.06, 0).paint("lantern").use("lamp")
     whole.tilt(x=6, z=4)
+
+
+@model("wardrobe", "props")
+def wardrobe(m, v):
+    """Where players change their clothes: a tall cabinet with a hat on a peg."""
+    width, height, depth = 1.1, 1.9, 0.6
+    for x in (-1, 1):
+        for z in (-1, 1):
+            m.box(0.1, 0.12, 0.1).at(x * (width / 2 - 0.08), 0, z * (depth / 2 - 0.08)).paint(
+                "post"
+            )
+    m.box(width, height - 0.12, depth).at(0, 0.12, 0).paint("plank")
+    m.box(width + 0.12, 0.1, depth + 0.1).at(0, height, 0).paint("plankDark")
+    m.box(width - 0.3, 0.14, 0.06).at(0, height + 0.1, 0).paint("plankDark")
+    for x in (-1, 1):
+        m.box(width / 2 - 0.07, height - 0.34, 0.04).at(x * width / 4, 0.24, depth / 2).paint(
+            "plankDark"
+        )
+        m.box(0.05, 0.16, 0.04).at(x * 0.07, 0.95, depth / 2 + 0.03).paint("iron")
+    # A shirt painted on the sign above the doors says what it is for.
+    m.box(0.26, 0.1, 0.02).at(0, height + 0.12, 0.04).paint("canvasBlue")
+    # A peg on the side, with a straw hat hanging on it.
+    m.box(0.04, 0.04, 0.16).turn(90).at(width / 2 + 0.06, 1.45, 0).paint("post")
+    m.cylinder(0.26, 0.04, 8).tilt(z=80).at(width / 2 + 0.1, 1.2, 0).paint("rope")
+    m.cylinder(0.13, 0.12, 8).tilt(z=80).at(width / 2 + 0.12, 1.2, 0).paint("rope")

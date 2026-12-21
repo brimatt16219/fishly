@@ -5,6 +5,7 @@ import {
   type ClientMessage,
   type ClockChange,
   type LineSight,
+  type LookAnswer,
   type Move,
   ROOM,
   ROOM_NAME,
@@ -71,6 +72,10 @@ export interface RoomEvents {
   /** The room put this player somewhere other than where they walked. */
   corrected(move: Move): void;
   shown(shown: Shown): void;
+  /** This player's own look, as the room has it: on joining, and whenever it changes. JSON. */
+  ownLook(look: string): void;
+  /** The room's answer to a change of clothes. */
+  lookAnswered(answer: LookAnswer): void;
 }
 
 /**
@@ -184,9 +189,17 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.fishing, (message: ServerMessage) => this.onMessage?.(message));
     room.onMessage(ROOM.move, (move: Move) => this.events.corrected(move));
     room.onMessage(ROOM.shown, (shown: Shown) => this.events.shown(shown));
+    room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     $.onAdd('players', (player, id) => {
       if (id === room.sessionId) {
         this.events.joined(id, player.name, state);
+        let shownLook = player.look;
+        this.events.ownLook(shownLook);
+        $.onChange(player, () => {
+          if (player.look === shownLook) return;
+          shownLook = player.look;
+          this.events.ownLook(shownLook);
+        });
         return;
       }
       this.events.arrived(id, player);

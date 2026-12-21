@@ -1,69 +1,57 @@
-/**
- * What a character looks like, as players show it to each other. Every
- * character has the same joints, so any mix of these parts moves the same way.
- */
-export interface CharacterLook {
-  build: 'slim' | 'sturdy';
-  skin: number;
-  hairStyle: 'none' | 'short' | 'long' | 'bun';
-  hair: number;
-  hat: 'none' | 'straw' | 'cap';
-  hatColor: number;
-  top: number;
-  bottom: number;
-  shoes: number;
-  back: 'none' | 'pack' | 'basket';
-  backColor: number;
-}
+import {
+  type CharacterLook,
+  LOOK_COLOUR_PARTS,
+  LOOK_STYLE_PARTS,
+  type LookCatalogue,
+  type LookPart,
+} from '@fishly/content';
 
-/** The look of a player who has not chosen one. */
-export const DEFAULT_LOOK: CharacterLook = {
-  build: 'sturdy',
-  skin: 0xf0c8a0,
-  hairStyle: 'short',
-  hair: 0x5a3a26,
-  hat: 'straw',
-  hatColor: 0xe2c878,
-  top: 0x3f6fb5,
-  bottom: 0x4a4038,
-  shoes: 0x3a2c24,
-  back: 'basket',
-  backColor: 0xb98a4e,
-};
+export type { CharacterLook };
 
-const BUILDS = ['slim', 'sturdy'] as const;
-const HAIR_STYLES = ['none', 'short', 'long', 'bun'] as const;
-const HATS = ['none', 'straw', 'cap'] as const;
-const BACKS = ['none', 'pack', 'basket'] as const;
-const COLOURS = ['skin', 'hair', 'hatColor', 'top', 'bottom', 'shoes', 'backColor'] as const;
-const PARTS = 11;
+const PARTS = LOOK_STYLE_PARTS.length + LOOK_COLOUR_PARTS.length;
 
 /**
- * Reads a look sent by another player, or gives nothing if it is not exactly
- * a look: every part named, nothing extra, colours as whole numbers.
- *
- * Until the character creator (task 1.9) any colour is allowed. Looks are
- * only ever drawn, so a strange one does no harm.
+ * Reads a look sent by a browser, or gives nothing if it is not exactly a
+ * look from the catalogue: every part named, nothing extra, each style one
+ * the catalogue lists and each colour one of its part's swatches.
  */
-export function readLook(value: unknown): CharacterLook | undefined {
+export function readLook(value: unknown, looks: LookCatalogue): CharacterLook | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const look = value as Record<string, unknown>;
   if (Object.keys(look).length !== PARTS) return undefined;
-  const oneOf = <T extends string>(choices: readonly T[], part: unknown): part is T =>
-    typeof part === 'string' && (choices as readonly string[]).includes(part);
-  if (
-    !oneOf(BUILDS, look.build) ||
-    !oneOf(HAIR_STYLES, look.hairStyle) ||
-    !oneOf(HATS, look.hat) ||
-    !oneOf(BACKS, look.back)
-  ) {
-    return undefined;
+  for (const part of LOOK_STYLE_PARTS) {
+    if (!looks.styles[part].some((style) => style.id === look[part])) return undefined;
   }
-  for (const part of COLOURS) {
+  for (const part of LOOK_COLOUR_PARTS) {
     const colour = look[part];
-    if (!Number.isInteger(colour) || (colour as number) < 0 || (colour as number) > 0xffffff) {
-      return undefined;
-    }
+    if (typeof colour !== 'number' || !looks.swatches[part].includes(colour)) return undefined;
   }
-  return look as unknown as CharacterLook;
+  return look as CharacterLook;
+}
+
+/** The parts in which two looks differ. */
+export function changedParts(from: CharacterLook, to: CharacterLook): LookPart[] {
+  return [...LOOK_STYLE_PARTS, ...LOOK_COLOUR_PARTS].filter((part) => from[part] !== to[part]);
+}
+
+/**
+ * Whether a wardrobe may turn one look into the other: only worn parts may
+ * differ. The body is chosen once, at sign-up.
+ */
+export function onlyWornChanged(
+  from: CharacterLook,
+  to: CharacterLook,
+  looks: LookCatalogue,
+): boolean {
+  return changedParts(from, to).every((part) => looks.worn.includes(part));
+}
+
+/** How far a player at (x, z) is from the nearest wardrobe in an area, in metres. */
+export function wardrobeDistance(looks: LookCatalogue, area: string, x: number, z: number): number {
+  let nearest = Number.POSITIVE_INFINITY;
+  for (const wardrobe of looks.wardrobes) {
+    if (wardrobe.area !== area) continue;
+    nearest = Math.min(nearest, Math.hypot(wardrobe.x - x, wardrobe.z - z));
+  }
+  return nearest;
 }

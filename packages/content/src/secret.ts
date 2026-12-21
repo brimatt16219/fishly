@@ -6,10 +6,12 @@
  * these facts to a player as they master each fish, so they must never be in
  * the files a browser downloads.
  */
+
 import { AREAS } from './areas.ts';
 import { CAST_RULES } from './cast.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
+import { LOOKS } from './looks.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
@@ -54,4 +56,5 @@ export const CONTENT: Content = {
   fight: FIGHT_RULES,
   cast: CAST_RULES,
   world: WORLD_RULES,
+  looks: LOOKS,
 };

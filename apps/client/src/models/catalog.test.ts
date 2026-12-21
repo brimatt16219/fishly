@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { LOOK_STYLE_PARTS, LOOKS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { type Catalog, SLOTS } from './ModelLibrary';
 import colours from './palette.json';
@@ -68,6 +69,18 @@ describe('the model files', () => {
     expect(new Set(catalog.models.map((model) => model.name)).size).toBe(catalog.models.length);
   });
 
+  it('have a model for every style a character can wear', () => {
+    const names = new Set(catalog.models.map((model) => model.name));
+    for (const part of LOOK_STYLE_PARTS) {
+      // A build is the body's boxes, made in code; "none" is nothing to wear.
+      if (part === 'build') continue;
+      for (const style of LOOKS.styles[part]) {
+        if (style.id === 'none') continue;
+        expect(names, `${part}-${style.id}`).toContain(`${part}-${style.id}`);
+      }
+    }
+  });
+
   for (const model of catalog.models) {
     describe(model.name, () => {
       const file = files.get(model.group);
@@ -131,6 +144,12 @@ describe('the model files', () => {
             // On the ground, or sunk into it a little as bushes are.
             expect(lowY).toBeGreaterThanOrEqual(-0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
+          } else if (model.sits === 'joint') {
+            // A part of the character, hung on the head or the back: within
+            // 1.2 metres of the joint it hangs from (a net handle rises highest).
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(1.2);
+            }
           } else {
             // Partly under the sea's surface and partly above it.
             expect(lowY).toBeLessThan(0);

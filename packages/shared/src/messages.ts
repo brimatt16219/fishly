@@ -83,13 +83,19 @@ export const ROOM_NAME = 'island';
  */
 export const CLOSE_REPLACED = 4100;
 
+/**
+ * The room's answer to a change of look. `body`: only worn things may change
+ * after sign-up. `away`: clothes are changed at a wardrobe.
+ */
+export type LookAnswer = { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' };
+
 /** Room message names. */
 export const ROOM = {
   /** Browser to room: a ClientMessage. Room to browser: a ServerMessage. */
   fishing: 'fishing',
   /** Browser to room: a Move. Room to browser: a Move, when the room put the player somewhere else. */
   move: 'move',
-  /** Browser to room: a CharacterLook. */
+  /** Browser to room: a CharacterLook. Room to browser: a LookAnswer. */
   look: 'look',
   /** Browser to room, in development only: a ClockChange. */
   clock: 'clock',

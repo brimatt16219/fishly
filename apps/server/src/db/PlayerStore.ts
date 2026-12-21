@@ -1,3 +1,4 @@
+import type { CharacterLook } from '@fishly/content';
 import type { CaughtFish } from '@fishly/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
@@ -14,6 +15,8 @@ export interface SavedPlayer {
   rodId: string;
   /** Every species they have caught. */
   species: string[];
+  /** Their look as saved, unchecked; nothing until they have made their character. */
+  look: unknown;
 }
 
 /** A change to a player's coins that would take them below nothing. */
@@ -99,7 +102,13 @@ export class PlayerStore {
       coins: player.coins,
       rodId: player.rodId,
       species: caught.map((row) => row.fishId).sort(),
+      look: player.look ?? null,
     };
+  }
+
+  /** Keeps a player's look. The room and the account routes check it first. */
+  async setLook(playerId: string, look: CharacterLook): Promise<void> {
+    await this.db.update(players).set({ look }).where(eq(players.id, playerId));
   }
 
   /** Where a signed-in person, by their sign-in id, stands. */

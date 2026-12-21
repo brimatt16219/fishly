@@ -8,6 +8,9 @@ import {
   type FishLook,
   type FishSecret,
   type FishSpecies,
+  LOOK_COLOUR_PARTS,
+  LOOK_STYLE_PARTS,
+  type LookPart,
   PATTERN_KINDS,
   RARITY_IDS,
   ROD_PATHS,
@@ -39,6 +42,7 @@ export function validate(content: Content): string[] {
   checkFight(content, problems);
   checkCast(content, problems);
   checkWorld(content, problems);
+  checkLooks(content, problems);
   return problems;
 }
 
@@ -618,4 +622,72 @@ function checkWorld({ world }: Content, problems: string[]): void {
   const entry = new Entry('World rules', problems);
   entry.range('dayLengthSeconds', world.dayLengthSeconds, 60, 24 * 60 * 60);
   entry.range('walkSpeed', world.walkSpeed, 0.5, 20);
+}
+
+// ---------------------------------------------------------------- looks
+
+/** Longest style name that fits a creator button on a phone. */
+export const LONGEST_STYLE_NAME = 12;
+
+function checkLooks({ looks, areas }: Content, problems: string[]): void {
+  for (const part of LOOK_STYLE_PARTS) {
+    const styles = looks.styles[part];
+    if (styles.length === 0) problems.push(`Look part ${part} has no styles`);
+    const ids = new Set<string>();
+    for (const style of styles) {
+      if (!/^[a-z][a-z0-9]*$/.test(style.id)) {
+        problems.push(`Look style ${part} "${style.id}": ids are lower-case letters and digits`);
+      }
+      if (ids.has(style.id)) problems.push(`Look style ${part} "${style.id}" is listed twice`);
+      ids.add(style.id);
+      if (style.name.length === 0 || style.name.length > LONGEST_STYLE_NAME) {
+        problems.push(
+          `Look style ${part} "${style.id}": its name must be 1 to ${LONGEST_STYLE_NAME} characters`,
+        );
+      }
+    }
+    if (part === 'build' || part === 'face') {
+      if (ids.has('none')) problems.push(`Look part ${part} cannot be "none"`);
+    }
+  }
+  for (const part of LOOK_COLOUR_PARTS) {
+    const swatches = looks.swatches[part];
+    if (swatches.length === 0) problems.push(`Look colour ${part} has no swatches`);
+    if (new Set(swatches).size !== swatches.length)
+      problems.push(`Look colour ${part} lists a swatch twice`);
+    for (const colour of swatches) {
+      if (!Number.isInteger(colour) || colour < 0 || colour > 0xffffff) {
+        problems.push(`Look colour ${part}: ${colour} is not a colour`);
+      }
+    }
+  }
+  const all: LookPart[] = [...LOOK_STYLE_PARTS, ...LOOK_COLOUR_PARTS];
+  for (const part of all) {
+    const inBody = looks.body.includes(part);
+    const inWorn = looks.worn.includes(part);
+    if (inBody === inWorn) {
+      problems.push(
+        `Look part ${part} must be either body or worn, not ${inBody ? 'both' : 'neither'}`,
+      );
+    }
+  }
+  const start = looks.starting as Record<string, unknown>;
+  for (const part of LOOK_STYLE_PARTS) {
+    if (!looks.styles[part].some((style) => style.id === start[part])) {
+      problems.push(`The starting look's ${part} "${String(start[part])}" is not a style`);
+    }
+  }
+  for (const part of LOOK_COLOUR_PARTS) {
+    if (!looks.swatches[part].includes(start[part] as number)) {
+      problems.push(`The starting look's ${part} is not one of its swatches`);
+    }
+  }
+  for (const wardrobe of looks.wardrobes) {
+    if (!areas.some((area) => area.id === wardrobe.area)) {
+      problems.push(`A wardrobe stands in area ${wardrobe.area}, which does not exist`);
+    }
+  }
+  if (!(looks.wardrobeReach > 0 && looks.wardrobeReach <= 5)) {
+    problems.push('The wardrobe reach must be more than 0 and at most 5 metres');
+  }
 }
