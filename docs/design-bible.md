@@ -766,7 +766,7 @@ Full detail is in `docs/rendering.md`.
 
 - **Sound effects are made in code,** with the browser's own audio tools, from noise and tones, the way the font and icons are drawn in code. There is no licence to track and nothing to download. Packs remain the plan for music. If the effects fall short, a licensed pack can replace some before the closed test.
 - **The bite sound follows the splash:** three bites, for a small, medium and big fish, matching the splash players already see. It does not tell the rarity, which stays a surprise until the catch card. (This replaces the proposed bite sound per rarity tier.)
-- **What plays:** the sea, the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: wind in the trees, gulls by day and crickets at night.
+- **What plays:** the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: gulls by day, crickets at night and the odd far-off splash of a jumping fish. A constant sea and wind were built and taken out at the owner's request: they were too much.
 - **Volume:** master, effects and ambience sliders on the Settings screen in steps of 10%, with room for music later. Sound starts on the first tap or key press, as browsers require.
 
 ### Onboarding

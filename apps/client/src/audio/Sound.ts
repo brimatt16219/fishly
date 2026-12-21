@@ -34,11 +34,6 @@ function isNight(hour: number): boolean {
   return hour >= 20.5 || hour < 5;
 }
 
-/** A sound that keeps going: a loop of noise through a filter, swelling slowly. */
-interface Bed {
-  gain: GainNode;
-}
-
 /**
  * Plays Fishly's sounds. Browsers let a page make sound only after the
  * player has pressed something, so nothing is built until `unlock`. Sounds
@@ -54,7 +49,6 @@ export class Sound {
   private readonly listener = { x: 0, z: 0, rightX: 1, rightZ: 0 };
   private reelMode: ReelSound = 'off';
   private nextClick = 0;
-  private wind: Bed | undefined;
   private nextGull = 0;
   private nextCricket = 0;
 
@@ -118,10 +112,11 @@ export class Sound {
   }
 
   /**
-   * Each frame: keeps the reel clicking and the island's ambience going.
-   * `hour` is the time of day and `wind` how hard it blows here, about 0 to 1.
+   * Each frame: keeps the reel clicking and the island's creatures calling.
+   * `hour` is the time of day. There is no constant sea or wind: the owner
+   * found them too much, so the island is quiet between its sounds.
    */
-  update(hour: number, wind: number): void {
+  update(hour: number): void {
     if (!this.kit || !this.effects || !this.ambience || !this.running) return;
     const { context } = this.kit;
     const now = context.currentTime;
@@ -142,11 +137,6 @@ export class Sound {
       }
     }
 
-    // The wind in the trees follows its gusts.
-    if (this.wind) {
-      const strength = Math.max(0, Math.min(1.2, wind));
-      this.wind.gain.gain.setTargetAtTime(0.04 + strength * 0.22, now, 0.4);
-    }
     // Gulls by day, crickets by night.
     if (isDay(hour) && now >= this.nextGull) {
       if (this.nextGull > 0) gull(this.kit, this.panned(), now, 1);
@@ -168,10 +158,6 @@ export class Sound {
     this.ambience.connect(this.master);
     this.master.connect(context.destination);
     this.applyVolumes();
-    // The sea: a deep swell and the hiss of foam, rising and falling out of step.
-    this.bed('lowpass', 380, 0.7, 0.6, 0.085, 0.3);
-    this.bed('highpass', 2600, 0.5, 0.03, 0.13, 0.02);
-    this.wind = this.bed('bandpass', 650, 0.6, 0.06, 0, 0);
   }
 
   private applyVolumes(): void {
@@ -180,39 +166,6 @@ export class Sound {
     this.master.gain.setTargetAtTime(stepGain(this.volumes.master) * HEADROOM, now, 0.05);
     this.effects.gain.setTargetAtTime(stepGain(this.volumes.effects), now, 0.05);
     this.ambience.gain.setTargetAtTime(stepGain(this.volumes.ambience), now, 0.05);
-  }
-
-  /** Noise looping through a filter into the ambience, its loudness swelling at `rate` hertz. */
-  private bed(
-    filterType: BiquadFilterType,
-    frequency: number,
-    q: number,
-    level: number,
-    rate: number,
-    swell: number,
-  ): Bed {
-    const kit = this.kitOrThrow();
-    const { context, noise } = kit;
-    const source = context.createBufferSource();
-    source.buffer = noise;
-    source.loop = true;
-    const filter = context.createBiquadFilter();
-    filter.type = filterType;
-    filter.frequency.value = frequency;
-    filter.Q.value = q;
-    const gain = context.createGain();
-    gain.gain.value = level;
-    source.connect(filter).connect(gain).connect(this.ambienceOrThrow());
-    source.start(0, Math.random() * noise.duration);
-    if (rate > 0) {
-      const wave = context.createOscillator();
-      wave.frequency.value = rate;
-      const depth = context.createGain();
-      depth.gain.value = swell;
-      wave.connect(depth).connect(gain.gain);
-      wave.start();
-    }
-    return { gain };
   }
 
   /** A gain and pan to one side or the other, for a creature somewhere about. */

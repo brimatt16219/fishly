@@ -1615,7 +1615,7 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
-    sound.update(sky.hour, wind.pushAt(player.position.x, player.position.z));
+    sound.update(sky.hour);
 
     rig.focus.copy(player.position);
     if (dressing) {

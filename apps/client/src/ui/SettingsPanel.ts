@@ -38,7 +38,7 @@ const REEL_CHOICES: Choice<Reeling>[] = [
 const VOLUME_LABELS: Record<VolumeName, string> = {
   master: 'Volume',
   effects: 'Effects',
-  ambience: 'Sea and island',
+  ambience: 'Island',
 };
 
 const FLASH_CHOICES: Choice<boolean>[] = [
