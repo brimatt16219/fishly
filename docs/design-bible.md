@@ -359,6 +359,12 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 40, 100 and 180, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
 
+**Decided (task 2.1):**
+
+- **A level gives only what it unlocks.** No coins or items are handed out for a new level: the reward is what the level opens, such as a rod that can now be bought or trading at 20. A level that opens nothing is still marked.
+- **A banner, and fishing goes on.** A pixel banner names the new level and what it opened, for about three seconds, with the chime. Nothing stops, and nearby players see a burst of light over the player.
+- **No "next level brings" line.** The player panel keeps its XP bar and numbers; it does not name the next unlock.
+
 ### Loadout
 
 **Decided:** rod, bait, bobber and charms.
