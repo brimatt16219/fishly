@@ -67,6 +67,7 @@ import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { BagPanel } from './ui/BagPanel';
 import { CatchCard } from './ui/CatchCard';
+import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
 import { LookMaker } from './ui/LookMaker';
@@ -662,6 +663,16 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
   });
   document.body.append(bagPanel.element);
+
+  // --- Chat ---
+  // The room filters and delivers every line; muting is this page's alone.
+  const chatPanel = new ChatPanel({
+    send: (request) => link.askChat(request),
+    ownId: () => link.id,
+    spoke: (line) => others.say(line.from, line.text, line.from === link.id),
+  });
+  document.body.append(chatPanel.element);
+  others.followOwn(player.position);
   const bagButton = document.createElement('button');
   bagButton.type = 'button';
   bagButton.className = 'bag-toggle';
@@ -733,6 +744,7 @@ async function start(): Promise<void> {
       island = undefined;
       myName = '';
       others.clear();
+      chatPanel.clear();
       showInfo();
     },
     arrived: (id, view) => {
@@ -764,6 +776,7 @@ async function start(): Promise<void> {
       if (!lookMaker.isOpen) character.setLook(look);
     },
     lookAnswered: (answer) => answerLook?.(answer),
+    chat: (message) => chatPanel.receive(message),
     bag: (message) => {
       switch (message.type) {
         case 'bag':
@@ -813,13 +826,13 @@ async function start(): Promise<void> {
         }
         signedIn = true;
         const account = new AccountPanel(accountApi, entry, restart).element;
-        account.prepend(bagButton);
+        account.prepend(bagButton, chatPanel.toggle);
         document.body.append(account);
         link.start();
         return;
       }
       const account = new AccountPanel(accountApi, entry, restart).element;
-      account.prepend(bagButton);
+      account.prepend(bagButton, chatPanel.toggle);
       document.body.append(account);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
@@ -978,14 +991,14 @@ async function start(): Promise<void> {
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
     // An open panel holds the player still: on a phone it covers the thumbs.
-    if (dressing || bagPanel.isOpen) move.set(0, 0, 0);
+    const panelOpen = dressing || bagPanel.isOpen || chatPanel.isOpen;
+    if (panelOpen) move.set(0, 0, 0);
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
-    const actionHeld =
-      !dressing && !bagPanel.isOpen && (keys.isHeld('Space') || actionPointers.size > 0);
+    const actionHeld = !panelOpen && (keys.isHeld('Space') || actionPointers.size > 0);
     if (actionHeld && !actionWasHeld) {
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
@@ -1005,6 +1018,7 @@ async function start(): Promise<void> {
       const next = owned[(owned.indexOf(loop.rodId ?? '') + 1) % owned.length];
       if (next) loop.equip(next);
     }
+    if (keys.wasPressed('Slash') && !dressing && !bagPanel.isOpen && island) chatPanel.show();
     if (keys.wasPressed('KeyI') && !dressing) {
       if (bagPanel.isOpen) bagPanel.close();
       else if (island) openBag('bag');
@@ -1285,7 +1299,7 @@ async function start(): Promise<void> {
 
     // The button for a place the player stands at, with the line in and no panel open.
     const here =
-      island !== undefined && !dressing && !bagPanel.isOpen && !loop.busy
+      island !== undefined && !panelOpen && !loop.busy
         ? placesToUse.find((entry) =>
             withinReach(nearer(entry.places), 'lanternquay', player.position.x, player.position.z),
           )
@@ -1295,7 +1309,11 @@ async function start(): Promise<void> {
       placePrompt.hidden = !here;
       if (here) placePrompt.textContent = here.label;
     }
-    if (here && keys.wasPressed('Enter')) here.use();
+    // Enter uses the place the player stands at, or else opens chat.
+    if (keys.wasPressed('Enter') && island && !panelOpen) {
+      if (here) here.use();
+      else chatPanel.show();
+    }
 
     rig.focus.copy(player.position);
     if (dressing) {

@@ -22,6 +22,18 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export {
+  type BlockedPlayer,
+  CHAT_LONGEST,
+  type ChatLine,
+  type ChatMessage,
+  type ChatProblem,
+  type ChatRequest,
+  cleanChat,
+  REPORT_REASONS,
+  type ReportReason,
+  readChatRequest,
+} from './chat.ts';
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
 export {

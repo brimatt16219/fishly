@@ -3,7 +3,16 @@ import type { CaughtFish } from '@fishly/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
-import { accounts, authUser, items, ledger, players, speciesProgress } from './schema.ts';
+import {
+  accounts,
+  authUser,
+  blocks,
+  items,
+  ledger,
+  players,
+  reports,
+  speciesProgress,
+} from './schema.ts';
 
 /** What the game needs of a saved player when they join. */
 export interface SavedPlayer {
@@ -21,6 +30,25 @@ export interface SavedPlayer {
   fish: SavedFish[];
   /** The rods they have bought. The first rod is everyone's and is not listed. */
   rods: string[];
+  /** The players they have blocked, oldest first. */
+  blocks: SavedBlock[];
+}
+
+/** A player someone has blocked: the block's id, and who. */
+export interface SavedBlock {
+  id: string;
+  playerId: string;
+  name: string | null;
+}
+
+/** A chat report as saved: who reported whom, why, the message and the lines around it. */
+export interface NewReport {
+  reporterId: string;
+  reportedId: string;
+  reason: string;
+  said: string;
+  shown: string;
+  context: { name: string; playerId: string | null; text: string; at: string }[];
 }
 
 /** A fish in a player's bag, as saved. */
@@ -114,6 +142,12 @@ export class PlayerStore {
       .from(items)
       .where(eq(items.playerId, playerId))
       .orderBy(asc(items.createdAt), asc(items.id));
+    const blocked = await this.db
+      .select({ id: blocks.id, playerId: blocks.blockedId, name: players.name })
+      .from(blocks)
+      .innerJoin(players, eq(players.id, blocks.blockedId))
+      .where(eq(blocks.blockerId, playerId))
+      .orderBy(asc(blocks.createdAt), asc(blocks.id));
     return {
       id: player.id,
       name: player.name,
@@ -133,6 +167,7 @@ export class PlayerStore {
           favourite: item.favourite,
         })),
       rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
+      blocks: blocked,
     };
   }
 
@@ -332,6 +367,26 @@ export class PlayerStore {
   }
 
   /** Buys a rod: the coins go, with a ledger line, and the rod is the player's for good. */
+  /** Blocks a player, under the given id. Blocking them again changes nothing. */
+  async block(blockerId: string, blockedId: string, blockId: string): Promise<void> {
+    await this.db
+      .insert(blocks)
+      .values({ id: blockId, blockerId, blockedId })
+      .onConflictDoNothing();
+  }
+
+  /** Undoes one of a player's blocks. */
+  async unblock(blockerId: string, blockId: string): Promise<void> {
+    await this.db
+      .delete(blocks)
+      .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
+  }
+
+  /** Saves a chat report for the moderation screen. */
+  async report(report: NewReport): Promise<void> {
+    await this.db.insert(reports).values(report);
+  }
+
   async buyRod(playerId: string, rodId: string, price: number): Promise<number> {
     return this.db.transaction(async (tx) => {
       const coins = price > 0 ? await coinsChange(tx, playerId, -price, `bought ${rodId}`) : null;

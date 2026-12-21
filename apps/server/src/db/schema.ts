@@ -37,7 +37,7 @@ export const accounts = pgTable(
     provider: text('provider').notNull(),
     /** For 'auth', their id in `auth_user`. For 'dev', a random key their browser keeps. */
     subject: text('subject').notNull(),
-    /** 'active' until moderation (task 1.11) adds others. */
+    /** 'active' until the moderation screen adds others. */
     status: text('status').notNull().default('active'),
     /**
      * When they said they were 13 or over. Their birth date is not kept: only
@@ -217,4 +217,58 @@ export const authVerification = pgTable(
     ...stamps,
   },
   (table) => [index('auth_verification_identifier').on(table.identifier)],
+);
+
+/**
+ * Who has blocked whom (task 1.11). Neither sees the other's chat. Kept until
+ * the blocker undoes it.
+ */
+export const blocks = pgTable(
+  'blocks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    blockerId: uuid('blocker_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    blockedId: uuid('blocked_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    createdAt: created(),
+  },
+  (table) => [
+    unique('blocks_pair').on(table.blockerId, table.blockedId),
+    check('blocks_not_self', sql`${table.blockerId} <> ${table.blockedId}`),
+  ],
+);
+
+/**
+ * Chat reports, for the moderation screen (task 1.11). Chat itself is never
+ * saved: a report is the only place a message is kept, with the lines around
+ * it as the room had them in memory.
+ */
+export const reports = pgTable(
+  'reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    reporterId: uuid('reporter_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    reportedId: uuid('reported_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** 'rude', 'personal', 'spam' or 'other'. */
+    reason: text('reason').notNull(),
+    /** The reported message as typed, and as others saw it after the filter. */
+    said: text('said').notNull(),
+    shown: text('shown').notNull(),
+    /** The lines around it, oldest first: name, player id (if saved), what was shown, when. */
+    context: jsonb('context').notNull(),
+    /** 'open' until the moderation screen deals with it. */
+    status: text('status').notNull().default('open'),
+    createdAt: created(),
+  },
+  (table) => [
+    index('reports_status').on(table.status),
+    index('reports_reported').on(table.reportedId),
+  ],
 );

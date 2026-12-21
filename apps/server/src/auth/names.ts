@@ -1,4 +1,4 @@
-import { englishDataset, englishRecommendedTransformers, RegExpMatcher } from 'obscenity';
+import { wordFilter } from '../chat/filter.ts';
 
 /** Display names: letters, numbers and underscores. */
 export const NAME_SHORTEST = 3;
@@ -12,14 +12,9 @@ export type NameProblem = 'length' | 'characters' | 'rude' | 'reserved' | 'taken
 /** Words a name may not contain, so nobody passes for staff or the game. */
 const RESERVED = ['admin', 'moderator', 'fishly', 'staff', 'official', 'support', 'system'];
 
-const filter = new RegExpMatcher({
-  ...englishDataset.build(),
-  ...englishRecommendedTransformers,
-});
-
 /**
  * Whether a display name may be used, before asking if it is free. Names pass
- * a word filter, the same one chat will use (task 1.12), and may not pass
+ * the word filter chat uses, and may not pass
  * for staff.
  */
 export function checkName(name: string): NameProblem | undefined {
@@ -27,7 +22,7 @@ export function checkName(name: string): NameProblem | undefined {
   if (!/^[A-Za-z0-9_]+$/.test(name)) return 'characters';
   // Underscores may split words, or hide one ("sh_it"): try both readings.
   const readings = [name, name.replaceAll('_', ' '), name.replaceAll('_', '')];
-  if (readings.some((reading) => filter.hasMatch(reading))) return 'rude';
+  if (readings.some((reading) => wordFilter.hasMatch(reading))) return 'rude';
   const plain = name.toLowerCase().replaceAll('_', '');
   if (RESERVED.some((word) => plain.includes(word))) return 'reserved';
   return undefined;

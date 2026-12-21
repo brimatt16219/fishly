@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.13, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. Fish go into a bag of 30, are sold at the fish stall for coins, and rods are bought at the tackle shop. This document records what has been decided, what is proposed, and what is still open.
+Version 0.14, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. Fish go into a bag of 30, are sold at the fish stall for coins, and rods are bought at the tackle shop. Players chat, with a filter, mute, block and report. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -628,6 +628,17 @@ Minimum to ship with chat:
 - Rate limits, mute, block and report, with reports stored for review.
 - A moderation screen for the owner: view reports, mute, suspend, ban.
 - Written rules shown at sign-up.
+
+**Decided (task 1.11):**
+
+- **Where chat shows.** A message shows as a bubble over the speaker's head for a few seconds, and in a log in a corner of the screen. On a phone the log stays closed until tapped.
+- **The filter hides words.** A word the filter catches is shown as `####` and the rest of the message is sent. A message with a link, an email address, or something that looks like a phone number or street address is stopped whole, and only the sender is told why.
+- **Mute and block.** Mute hides a player's chat until you leave the island. Block hides their chat and bubbles for good: it is saved to your account, works both ways (neither sees the other's chat), and can be undone from a list.
+- **Chat is not saved.** The server keeps the last few minutes of each island's chat in memory only. A report saves the reported message, the lines around it, the reason and both players, for the moderation screen to come.
+
+**Built (task 1.11):** `/` or `Enter` opens the box to type in on a computer, and the Chat button on a phone, where it counts unread lines. Choosing another player's line offers Mute, Block and Report, and Report asks for a reason. The Blocked list in the chat panel undoes a block. The word list is the same one display names pass. The moderation screen that reads reports comes with the closed test (milestone 4).
+
+**Proposed (task 1.11), limits the owner can change:** a message is at most 120 characters; at most 4 messages in 10 seconds, and the same message is not sent twice within 30 seconds; the server keeps 5 minutes of chat, at most 200 lines; a report keeps up to 15 lines before the message and 5 after; a report gives one of four reasons (rude, asking for or sharing personal details, spam, other); a player can report a message once, and at most 10 times an hour.
 
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 

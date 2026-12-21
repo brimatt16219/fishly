@@ -3,6 +3,8 @@ import {
   type BagMessage,
   type BagRequest,
   type CharacterLook,
+  type ChatMessage,
+  type ChatRequest,
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
@@ -80,6 +82,8 @@ export interface RoomEvents {
   lookAnswered(answer: LookAnswer): void;
   /** What the player carries, and the answers to selling and buying. */
   bag(message: BagMessage): void;
+  /** Chat lines, refusals, and the list of blocked players. */
+  chat(message: ChatMessage): void;
 }
 
 /**
@@ -155,6 +159,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bag, request);
   }
 
+  /** Says something, reports a line, or blocks or unblocks a player. */
+  askChat(request: ChatRequest): void {
+    if (this.available) this.room?.send(ROOM.chat, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -200,6 +209,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.shown, (shown: Shown) => this.events.shown(shown));
     room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     room.onMessage(ROOM.bag, (message: BagMessage) => this.events.bag(message));
+    room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     $.onAdd('players', (player, id) => {
       if (id === room.sessionId) {
         this.events.joined(id, player.name, state);

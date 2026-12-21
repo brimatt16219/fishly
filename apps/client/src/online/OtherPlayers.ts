@@ -26,9 +26,46 @@ const SMALLEST_SHOWN = 0.8;
  */
 const SMALLEST_HELD = 1.4;
 const HELD_GROWTH = 1.6;
-/** A name tag's line height in CSS pixels, and how far apart two must be to sit side by side. */
-const TAG_LINE = 15;
-const TAG_WIDTH = 110;
+/** Space left between two tags stacked one above the other, in CSS pixels. */
+const TAG_GAP = 2;
+/** Seconds a chat bubble stays over its speaker's head. */
+export const BUBBLE_SECONDS = 6;
+/** How high over a player's own feet their bubble sits. */
+const OWN_BUBBLE_HEIGHT = 2.05;
+
+/** A chat bubble: what was said, and when it goes, in page seconds. */
+interface Bubble {
+  text: string;
+  until: number;
+}
+
+/** A name tag: a bubble above, when someone has spoken, and the name. */
+function buildTag(): { tag: HTMLDivElement; bubble: HTMLDivElement; name: HTMLDivElement } {
+  const tag = document.createElement('div');
+  tag.className = 'name-tag';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.hidden = true;
+  const name = document.createElement('div');
+  tag.append(bubble, name);
+  return { tag, bubble, name };
+}
+
+/** A tag's size on screen in CSS pixels, measured again only when its words change. */
+class TagSize {
+  private words: string | undefined;
+  width = 0;
+  height = 0;
+
+  /** Call once the tag shows `words`. Reading the size costs a layout, so only on a change. */
+  measure(tag: HTMLElement, words: string): void {
+    if (words === this.words && this.height > 0) return;
+    this.words = words;
+    this.width = tag.offsetWidth;
+    this.height = tag.offsetHeight;
+  }
+}
+
 /** How quickly feet settle onto the ground, as for the player's own character. */
 const FOOTING_RATE = 12;
 const BEND_HELD = 0.14;
@@ -58,7 +95,11 @@ class Other {
   readonly character: Character;
   readonly line: FishingLine;
   readonly shadow = buildBlobShadow();
-  readonly tag = document.createElement('div');
+  readonly tag: HTMLDivElement;
+  readonly size = new TagSize();
+  readonly bubbleTag: HTMLDivElement;
+  readonly nameTag: HTMLDivElement;
+  bubble: Bubble | undefined;
   readonly glide = new Glide();
   name = '';
   private lookText = '';
@@ -85,7 +126,10 @@ class Other {
     this.line = new FishingLine(flightSeconds);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
-    this.tag.className = 'name-tag';
+    const built = buildTag();
+    this.tag = built.tag;
+    this.bubbleTag = built.bubble;
+    this.nameTag = built.name;
     this.character.onRelease = () => {
       this.character.rodTip(this.tip);
       this.line.cast(this.tip, this.bobber.x, this.bobber.z);
@@ -279,9 +323,17 @@ export class OtherPlayers {
   /** Name tags, drawn by the page over the game. */
   readonly names = document.createElement('div');
   private readonly others = new Map<string, Other>();
+  /** The player's own bubble, over their own head. */
+  private readonly own = buildTag();
+  private readonly ownSize = new TagSize();
+  private ownBubble: Bubble | undefined;
+  private ownAt: THREE.Vector3 | undefined;
+  private readonly ownPoint = new THREE.Vector3();
+  /** Page seconds, as of the last frame. */
+  private now = 0;
   private readonly point = new THREE.Vector3();
   /** Name tags placed so far this frame: bottom edge and height, in CSS pixels. */
-  private readonly placedTags: { x: number; y: number; tall: number }[] = [];
+  private readonly placedTags: { x: number; y: number; wide: number; tall: number }[] = [];
   private shadows = false;
 
   constructor(
@@ -291,6 +343,24 @@ export class OtherPlayers {
     private readonly unreflected: THREE.Object3D[],
   ) {
     this.names.id = 'names';
+    this.own.tag.classList.add('own');
+    this.own.tag.hidden = true;
+    this.names.append(this.own.tag);
+  }
+
+  /** Where the player's own feet are, for their own bubble. */
+  followOwn(position: THREE.Vector3): void {
+    this.ownAt = position;
+  }
+
+  /** Shows what someone said over their head: another player, or this one when `own`. */
+  say(id: string, text: string, own: boolean): void {
+    const bubble = { text, until: this.now + BUBBLE_SECONDS };
+    if (own) this.ownBubble = bubble;
+    else {
+      const other = this.others.get(id);
+      if (other) other.bubble = bubble;
+    }
   }
 
   get count(): number {
@@ -349,34 +419,63 @@ export class OtherPlayers {
     camera: THREE.Camera,
     canvas: HTMLCanvasElement,
   ): void {
+    this.now = now;
     const box = canvas.getBoundingClientRect();
     const placed = this.placedTags;
     placed.length = 0;
+    // The player's own bubble goes first, so others' names make way for it.
+    if (this.ownBubble && this.ownBubble.until < now) this.ownBubble = undefined;
+    const ownTag = this.own.tag;
+    if (this.ownBubble && this.ownAt) {
+      this.ownPoint.copy(this.ownAt);
+      this.ownPoint.y += OWN_BUBBLE_HEIGHT;
+      this.ownPoint.project(camera);
+      ownTag.hidden = false;
+      if (this.own.bubble.textContent !== this.ownBubble.text) {
+        this.own.bubble.textContent = this.ownBubble.text;
+      }
+      this.own.bubble.hidden = false;
+      this.ownSize.measure(ownTag, this.ownBubble.text);
+      const x = Math.round(box.left + (this.ownPoint.x * 0.5 + 0.5) * box.width);
+      const y = Math.round(box.top + (0.5 - this.ownPoint.y * 0.5) * box.height);
+      placed.push({ x, y, wide: this.ownSize.width, tall: this.ownSize.height });
+      ownTag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    } else if (!ownTag.hidden) {
+      ownTag.hidden = true;
+    }
     for (const other of this.others.values()) {
       other.update(delta, seconds, now, right);
       const { at, text } = other.label();
-      if (other.tag.textContent !== text) other.tag.textContent = text;
+      if (other.nameTag.textContent !== text) other.nameTag.textContent = text;
+      if (other.bubble && other.bubble.until < now) other.bubble = undefined;
+      const said = other.bubble?.text;
+      other.bubbleTag.hidden = said === undefined;
+      if (said !== undefined && other.bubbleTag.textContent !== said) {
+        other.bubbleTag.textContent = said;
+      }
       this.point.copy(at).project(camera);
       const seen =
         Math.abs(this.point.x) < 1.05 && Math.abs(this.point.y) < 1.05 && this.point.z < 1;
       other.tag.hidden = !seen;
       if (!seen) continue;
+      other.size.measure(other.tag, `${said ?? ''}\n${text}`);
+      const wide = other.size.width;
+      const tall = other.size.height;
       const x = Math.round(box.left + (this.point.x * 0.5 + 0.5) * box.width);
-      const lines = text.split('\n').length;
-      const tall = lines * TAG_LINE;
       // Players on the same spot would print their names over each other: lift a
-      // later name above an earlier one it would cover.
+      // later tag above an earlier one it would cover.
       let y = Math.round(box.top + (0.5 - this.point.y * 0.5) * box.height);
       for (let moved = true; moved; ) {
         moved = false;
         for (const tag of placed) {
-          if (Math.abs(tag.x - x) < TAG_WIDTH && y > tag.y - tag.tall && y - tall < tag.y) {
-            y = tag.y - tag.tall;
+          const beside = Math.abs(tag.x - x) < (tag.wide + wide) / 2;
+          if (beside && y > tag.y - tag.tall - TAG_GAP && y - tall < tag.y) {
+            y = tag.y - tag.tall - TAG_GAP;
             moved = true;
           }
         }
       }
-      placed.push({ x, y, tall });
+      placed.push({ x, y, wide, tall });
       other.tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
     }
   }
