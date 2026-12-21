@@ -535,7 +535,23 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   if (last && last.levels.to !== levels.cap) {
     level.fail(`cap is ${levels.cap} but the last area ends at level ${last.levels.to}.`);
   }
+  let before = 1;
+  levels.unlocks.forEach((unlock, index) => {
+    const label = `unlocks[${index}]`;
+    if (!level.whole(`${label}.level`, unlock.level, 2, levels.cap)) return;
+    if (unlock.level < before) {
+      level.fail(`${label}.level is ${unlock.level} but must not be below the one before it.`);
+    }
+    before = unlock.level;
+    const words = unlock.words.trim();
+    if (words.length === 0 || words.length > UNLOCK_WORDS) {
+      level.fail(`${label}.words must be 1 to ${UNLOCK_WORDS} letters, to fit the banner.`);
+    }
+  });
 }
+
+/** The most letters an unlock may have, to fit one line of the level-up banner on a phone. */
+const UNLOCK_WORDS = 32;
 
 // ---------------------------------------------------------------- reel
 

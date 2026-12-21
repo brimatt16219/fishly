@@ -26,6 +26,11 @@ export class CameraRig {
   readonly focus = new THREE.Vector3();
   /** What snapping removed, in game pixels along screen right and up. */
   readonly offset = new THREE.Vector2();
+  /**
+   * Whole game pixels to move the view by, across and up, on top of where it
+   * follows: a shake. Whole pixels only, so nothing in the picture blurs.
+   */
+  readonly nudge = new THREE.Vector2();
 
   /**
    * How much nearer than usual the camera is, as a whole number, so each
@@ -137,7 +142,9 @@ export class CameraRig {
       .copy(this.focus)
       .addScaledVector(this.up, -lift)
       .addScaledVector(this.right, -alongRight.remainder / perMetre)
-      .addScaledVector(this.up, -alongUp.remainder / perMetre);
+      .addScaledVector(this.up, -alongUp.remainder / perMetre)
+      .addScaledVector(this.right, Math.round(this.nudge.x) / perMetre)
+      .addScaledVector(this.up, Math.round(this.nudge.y) / perMetre);
     this.camera.position.copy(this.snappedFocus).addScaledVector(this.direction, DISTANCE);
     this.camera.updateMatrixWorld();
   }

@@ -1,0 +1,78 @@
+import * as THREE from 'three/webgpu';
+import { PALETTE, type Paint } from '../models/palette';
+import { createRandom } from '../util/random';
+import type { Sparks } from './Sparks';
+
+/*
+ * The game's bursts of light, each made of sparks. Colours come only from the
+ * palette, as steps of a ramp from hot to cool, never smooth gradients.
+ */
+
+const ramp = (...paints: Paint[]): THREE.Color[] =>
+  paints.map((paint) => new THREE.Color(PALETTE[paint]));
+
+/** White-hot to old gold: the colours of a new level. */
+const GOLD = ramp('sparkWhite', 'lantern', 'windowLit', 'brass');
+
+const random = createRandom(97);
+const between = (least: number, most: number) => least + random() * (most - least);
+
+/** Seconds from the start of a level-up burst to its last spark going out. */
+export const LEVEL_UP_SECONDS = 1.9;
+
+/**
+ * Light bursting from a player who has reached a new level: a ring running
+ * out from their feet, motes rising round them, and a star over their head.
+ * Seen by everyone nearby. `x, y, z` is where their feet are.
+ */
+export function levelUpBurst(sparks: Sparks, x: number, y: number, z: number): void {
+  // The ring along the ground.
+  const ring = sparks.howMany(18);
+  for (let i = 0; i < ring; i++) {
+    const angle = (i / ring) * Math.PI * 2;
+    sparks.add({
+      x: x + Math.cos(angle) * 0.25,
+      y: y + 0.06,
+      z: z + Math.sin(angle) * 0.25,
+      vx: Math.cos(angle) * 2.6,
+      vz: Math.sin(angle) * 2.6,
+      drag: 2.8,
+      life: 0.75,
+      ramp: GOLD,
+      shapes: ['plus', 'plus', 'dot'],
+    });
+  }
+
+  // Motes rising round them, twinkling as they go.
+  const motes = sparks.howMany(22);
+  for (let i = 0; i < motes; i++) {
+    const angle = random() * Math.PI * 2;
+    const out = between(0.25, 0.7);
+    sparks.add({
+      x: x + Math.cos(angle) * out,
+      y: y + between(0.1, 1.2),
+      z: z + Math.sin(angle) * out,
+      vx: Math.cos(angle) * 0.25,
+      vy: between(1.1, 2.4),
+      vz: Math.sin(angle) * 0.25,
+      gravity: 0.6,
+      drag: 0.5,
+      life: between(0.9, 1.5),
+      delay: between(0, 0.4),
+      ramp: GOLD,
+      shapes: random() < 0.5 ? ['star', 'dot', 'plus', 'dot', 'plus'] : ['plus', 'dot', 'plus'],
+    });
+  }
+
+  // A star over their head that bursts open and fades to a ring.
+  sparks.add({
+    x,
+    y: y + 2.35,
+    z,
+    vy: 0.3,
+    life: 0.7,
+    delay: 0.15,
+    ramp: GOLD,
+    shapes: ['star', 'burst', 'burst', 'ring'],
+  });
+}

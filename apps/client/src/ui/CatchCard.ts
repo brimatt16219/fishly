@@ -47,6 +47,10 @@ export class CatchCard {
     this.tag.textContent = shiny ? `✦ Shiny ${rarity} ✦` : rarity;
     this.context.clearRect(0, 0, PORTRAIT_WIDTH, PORTRAIT_HEIGHT);
     this.element.hidden = false;
+    // Rises into place in steps; started again for each fish.
+    this.element.classList.remove('arriving');
+    void this.element.offsetWidth;
+    this.element.classList.add('arriving');
   }
 
   hide(): void {

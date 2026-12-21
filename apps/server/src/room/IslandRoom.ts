@@ -667,6 +667,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           fishId: sight.fish.fishId,
           grams: sight.fish.grams,
           size: sight.fish.size,
+          ...(sight.level !== undefined && { level: sight.level }),
         };
         const fisher = this.clients.getById(id);
         this.broadcast(ROOM.shown, shown, fisher ? { except: fisher } : undefined);

@@ -407,6 +407,24 @@ describe('the fight', () => {
     const landed = game.sights[4];
     if (landed?.type !== 'landed') throw new Error('Expected a landed fish');
     expect(landed.fish.fishId).toBe(rolled(7).fish.fishId);
+    // One catch from nothing does not reach level 2.
+    expect(landed.level).toBeUndefined();
+  });
+
+  it('tells bystanders the new level when a catch raises it', () => {
+    const rod = CONTENT.rods[0];
+    if (!rod) throw new Error('Need a rod');
+    // One XP short of level 2.
+    const game = world(7, () => HARBOUR, { progress: { xp: 135, species: [], rodId: rod.id } });
+    game.cast();
+    game.advance(FLIGHT + rolled(7).fish.waitMs);
+    game.host.receive({ type: 'hook' });
+    playFight(game, chase);
+    game.host.receive({ type: 'done' });
+    const result = game.last();
+    if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+    expect(result.standing.level).toBe(2);
+    expect(game.sights.at(-1)).toMatchObject({ type: 'landed', level: 2 });
   });
 
   it('shows bystanders only the line coming in when the fish gets away', () => {

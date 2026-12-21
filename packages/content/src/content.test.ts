@@ -375,6 +375,22 @@ describe('bad data is refused in plain words', () => {
     ]);
   });
 
+  it('refuses level unlocks out of order, past the cap or too long for the banner', () => {
+    const problems = changed((content) => {
+      content.levels.unlocks = [
+        { level: 30, words: 'Enchanting at the altar' },
+        { level: 20, words: 'Trading with other players' },
+        { level: 301, words: 'Too far' },
+        { level: 40, words: 'A charm slot, and a great deal more besides that' },
+      ];
+    });
+    expect(problems).toEqual([
+      'Levels: unlocks[1].level is 20 but must not be below the one before it.',
+      'Levels: unlocks[2].level is 301 but must be a whole number from 2 to 300.',
+      'Levels: unlocks[3].words must be 1 to 32 letters, to fit the banner.',
+    ]);
+  });
+
   it('refuses preferences that are empty, repeated or list everything', () => {
     const problems = changed((content) => {
       secret(content, 'lantern-bream').prefers = { time: [] };

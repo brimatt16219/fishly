@@ -393,6 +393,19 @@ export interface FightRules {
 export interface Levels {
   cap: number;
   scale: number;
+  /**
+   * What reaching a level opens, besides rods, which say their own level.
+   * A level gives nothing else: no coins or items (design bible, section 7).
+   * List only what is built, so the banner never promises what is not there.
+   */
+  unlocks: readonly LevelUnlock[];
+}
+
+/** Something a level opens, in the words the level-up banner shows. */
+export interface LevelUnlock {
+  level: number;
+  /** Short, such as "Trading with other players". */
+  words: string;
 }
 
 /** All the data, as the checker takes it. */

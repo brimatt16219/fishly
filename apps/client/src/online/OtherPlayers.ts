@@ -75,6 +75,8 @@ const BEND_FIGHT = 0.3;
 export interface OthersWorld {
   ripple(x: number, z: number): void;
   splash(x: number, z: number, droplets: number, power: number): void;
+  /** Light bursting from a player who reached a new level; `x, y, z` is their feet. */
+  levelUp?(x: number, y: number, z: number): void;
   /** The ground's height under a spot near `feet`, or nothing. */
   groundAt(x: number, feet: number, z: number): number | undefined;
   /** Where characters' faces, hair, hats and back items come from. */
@@ -88,6 +90,8 @@ interface Held {
   words: string;
   /** Seconds, on the game's clock, when it stops being shown. Unset while it comes in on the line. */
   until?: number;
+  /** The level the catch took them to, marked when it is held up. */
+  level?: number;
   /** Whether it has been grown to its held-up size. */
   raised?: boolean;
 }
@@ -191,6 +195,7 @@ class Other {
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
     this.held = { model, words: `${size}${species.name}  ${formatWeight(shown.grams)}` };
+    if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.
     if (this.line.state === 'stowed') this.held.until = this.seconds + SHOW_SECONDS;
   }
@@ -247,6 +252,10 @@ class Other {
         if (!held.raised) {
           held.raised = true;
           fish.root.scale.setScalar(Math.max(HELD_GROWTH, SMALLEST_HELD / length));
+          // Their new level, as they hold up the fish that brought it.
+          if (held.level !== undefined) {
+            this.world.levelUp?.(root.position.x, root.position.y, root.position.z);
+          }
         }
         fish.root.position.copy(root.position);
         fish.root.position.y += SHOWN_HEIGHT;

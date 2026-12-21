@@ -131,6 +131,7 @@ Same art and same gameplay at every level.
 - **Glow** on medium spreads five game pixels each way instead of nine, which reads about half as many pixels. On low it is off. Soft or pixel style is a separate choice.
 - **Shadows** use a 2048-pixel shadow picture on high and 1024 on medium. On low nothing casts a shadow, and a round dark patch sits under the character instead. Changing the size disposes of the light's shadow so that Three.js builds it afresh; just setting a new size left the mirrored picture reading a texture that no longer existed.
 - **Refraction** off means the water no longer copies the picture drawn so far. A flat sand colour, lit by the current sun and sky, stands in for the sea floor, so the shallows stay pale and the sea keeps its colour. The first try without this turned the whole sea a darker blue, which broke "same art at every level".
+- **Sparks**, the bursts of light for moments such as a new level, are thrown in full on high, six in ten on medium and half on low. They glow where glow is on.
 - **Grass, reeds and splash droplets** are drawn in full on high, six in ten on medium and three in ten on low. Tufts are scattered in random order, so drawing the first part of the list thins them evenly.
 - **Extra lights** are lamps that light the ground around them. The dock has thirteen things with a lamp: nine lamp posts, two strings of lanterns, the fishing boat and the lighthouse. They are listed in order of importance and the first eight shine on high, the first four on medium. On low none light the ground; the glass and the windows still look lit. This is the most visible loss at night. On WebGL 2 at most four shine at any level, because on Windows that renderer took 21 seconds to build its shaders with eight lamps and 3 seconds with four.
 - **Changing level stalls the picture once.** Each level needs its own shaders, and the graphics driver builds them the first time they are used: about 4 to 6 seconds on the development desktop on WebGPU. Going back to a level already seen takes under half a second. Loading the page pays the same cost for the starting level. This will need attention before launch, for example by building shaders behind a loading screen.
@@ -345,11 +346,23 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 | Soft particles                                                     | Skip    | Soft edges clash with pixels                             |
 | Fluid, smoke and fire simulation, destruction, fracture, soft body | Skip    | Flipbooks give the look at a fraction of the cost        |
 
+**How sparks are drawn (task 2.1).** `apps/client/src/effects/Sparks.ts` draws up to 160 sparks in one instanced draw.
+
+- **Shapes.** Each spark is a flat square facing the camera, 5 game pixels across, showing one shape from a strip of six drawn pixel by pixel in `sparkShapes.ts`: a dot, a pair, a plus, a star, a burst and a ring. A spark steps through its shapes as it ages, as through a sprite sheet. They are masks only: the colour is the spark's.
+- **Whole pixels.** Each spark's middle is moved onto the picture's pixel middles across and up the screen, after the camera's snap, so a shape's pixels land exactly on the picture's pixels. Whether a middle falls on a pixel's middle or its edge depends on whether the picture is an odd or even number of pixels wide, which `setPictureSize` is told.
+- **Moving on twos.** Sparks move and change 12 times a second, on a clock of their own, so they jump from pixel to pixel.
+- **Colour in steps.** A spark passes through a ramp of 3 to 5 palette colours as it ages (`bursts.ts`), never a smooth blend. The level-up ramp runs from `sparkWhite` through `lantern` and `windowLit` to `brass`.
+- **Thinning, not fading.** Over the last 40% of its life a spark loses pixels by a 4 by 4 ordered pattern fixed to the screen (`dither.ts`) instead of turning see-through. Nothing is blended, so nothing needs sorting.
+- **Kept out of the depth picture,** so the outline pass neither darkens sparks nor draws round them, and kept out of the water's mirror.
+- **Glow** comes from each spark's own colour, at 0.8 strength, through the glow picture.
+
+**The feel layer (task 2.1).** `apps/client/src/feel/Feel.ts` is one place for a moment's freeze, shake and flash. A freeze stops what is drawn from moving (the character, splashes and sparks), never the fishing, the reel or the clock. A shake moves the camera by whole game pixels only, 24 times a second, settling to nothing (`CameraRig.nudge`). A flash is a page element that steps through two levels of light in a quarter of a second. Every reveal freezes for 0.07 s and jolts one pixel; a new level adds a gold flash and a two-pixel shake. A player who chose the steady bite mark gets no flash or shake. The interface's own motion is CSS with `steps()` and whole-pixel moves only, and none of it plays for a player whose device asks for reduced motion.
+
 ### Game feel
 
 | Items                                                           | Verdict | Notes                                                                                                                |
 | --------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
-| Hit stop, screen shake, juice                                   | Use     | A brief freeze on the hook and on the catch                                                                          |
+| Hit stop, screen shake, juice                                   | Use     | A brief freeze and a one-pixel jolt on the catch; a flash and shake on a new level (`feel/Feel.ts`)                  |
 | Camera lag and smoothing, camera look-ahead                     | Use     | Look-ahead toward the cast direction and the boat's heading                                                          |
 | Input buffering, responsive controls, animation cancelling      | Use     | A press just before the bite still counts. A cast can be cancelled                                                   |
 | Coyote time                                                     | Use     | As forgiveness at the edges of the reel bar                                                                          |
