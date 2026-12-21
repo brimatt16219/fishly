@@ -1,0 +1,56 @@
+import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { openDatabase } from '../db/database.ts';
+import { PlayerStore } from '../db/PlayerStore.ts';
+import { startGameServer } from '../gameServer.ts';
+
+/**
+ * The game server for the load test, in a process of its own so the bots'
+ * work is not counted as the server's. It is the development server's setup
+ * (stand-ins allowed, so bots need no sign-in) with players saved to a
+ * database in memory, so saving costs what it does. Every few seconds it
+ * prints a line of JSON with what it is costing: how late its event loop
+ * runs (the delay every message waits behind), processor time and memory.
+ */
+const port = Number(process.argv[2] ?? 2610);
+const EVERY_MS = 5000;
+
+const database = await openDatabase();
+const server = await startGameServer({ port, devTools: true, store: new PlayerStore(database.db) });
+const delay = monitorEventLoopDelay({ resolution: 10 });
+delay.enable();
+let cpu = process.cpuUsage();
+let at = performance.now();
+let utilisation = performance.eventLoopUtilization();
+console.log(JSON.stringify({ ready: true, port: server.port }));
+
+setInterval(() => {
+  const now = performance.now();
+  const used = process.cpuUsage(cpu);
+  const wall = (now - at) * 1000;
+  const memory = process.memoryUsage();
+  console.log(
+    JSON.stringify({
+      // The share of the time the server was busy rather than waiting: the steadiest measure on Windows.
+      busyPercent:
+        Math.round(performance.eventLoopUtilization(utilisation).utilization * 1000) / 10,
+      cpuPercent: Math.round(((used.user + used.system) / wall) * 1000) / 10,
+      rssMB: Math.round(memory.rss / 1e6),
+      heapMB: Math.round(memory.heapUsed / 1e6),
+      loopP50Ms: Math.round(delay.percentile(50) / 1e4) / 100,
+      loopP99Ms: Math.round(delay.percentile(99) / 1e4) / 100,
+      loopMaxMs: Math.round(delay.max / 1e4) / 100,
+    }),
+  );
+  delay.reset();
+  utilisation = performance.eventLoopUtilization();
+  cpu = process.cpuUsage();
+  at = now;
+}, EVERY_MS);
+
+const stop = async (): Promise<void> => {
+  await server.close();
+  await database.close();
+  process.exit(0);
+};
+process.on('SIGINT', () => void stop());
+process.on('SIGTERM', () => void stop());

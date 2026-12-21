@@ -7,7 +7,8 @@ export const CATCH_RULES: CatchRules = {
   mostTemporaryLuck: 2,
   cleanXp: 1.5,
   mostSaleMultiplier: 25,
-  bite: { hookSeconds: 1.5, lateSeconds: 0.25 },
+  // Covers a round trip of about 2 seconds with a quick press, the same as the reel's allowance (task 1.17).
+  bite: { lateSeconds: 1 },
   nibbles: { most: 2, earliest: 0.2, latest: 0.8, gapSeconds: 2 },
   splashGrams: [400, 3000],
 };

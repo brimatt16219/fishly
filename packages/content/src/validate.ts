@@ -508,7 +508,6 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   entry.range('mostTemporaryLuck', rules.mostTemporaryLuck, 1, 2);
   entry.range('mostSaleMultiplier', rules.mostSaleMultiplier, 1, 25);
   entry.range('cleanXp', rules.cleanXp, 1, 3);
-  entry.range('bite.hookSeconds', rules.bite.hookSeconds, 0.5, 5);
   entry.range('bite.lateSeconds', rules.bite.lateSeconds, 0, 2);
   const { nibbles } = rules;
   entry.whole('nibbles.most', nibbles.most, 0, 5);
@@ -623,6 +622,7 @@ function checkCast({ cast }: Content, problems: string[]): void {
   }
   entry.range('chargeSeconds', cast.chargeSeconds, 0.2, 5);
   entry.range('flightSeconds', cast.flightSeconds, 0.1, 3);
+  entry.range('hookSeconds', cast.hookSeconds, 0.5, 5);
 }
 
 function checkWorld({ world }: Content, problems: string[]): void {

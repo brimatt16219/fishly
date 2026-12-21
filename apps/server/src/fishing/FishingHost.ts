@@ -256,8 +256,8 @@ export class FishingHost {
     const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
     send({ type: 'bite', tell });
     this.options.show?.({ type: 'bite', tell });
-    const { hookSeconds, lateSeconds } = content.rules.bite;
-    this.after((hookSeconds + lateSeconds) * 1000, () => {
+    // The player's window on their own screen, and time for the connection both ways.
+    this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
       this.reset();
       send({ type: 'missed' });
     });

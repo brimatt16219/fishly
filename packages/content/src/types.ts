@@ -255,9 +255,12 @@ export interface CatchRules {
   /** The most that variants together may multiply a sale by. */
   mostSaleMultiplier: number;
   bite: {
-    /** Seconds the player has to press once the bobber goes under, before the fish leaves. */
-    hookSeconds: number;
-    /** Extra seconds the server allows for the press to reach it. */
+    /**
+     * Extra seconds the server allows, on top of the cast rules' `hookSeconds`,
+     * for the bite to reach the browser and the press to come back. The
+     * browser keeps the player to `hookSeconds` on their own screen, so this
+     * only covers the connection.
+     */
     lateSeconds: number;
   };
   /** False twitches of the bobber before the real bite. They change nothing but the player's nerve. */
@@ -289,6 +292,11 @@ export interface CastRules {
   chargeSeconds: number;
   /** Seconds the bobber is in the air. The wait for a bite starts when it lands. */
   flightSeconds: number;
+  /**
+   * Seconds the player has to press once the bobber goes under, counted on
+   * their own screen, before the fish leaves. Public: the browser keeps to it.
+   */
+  hookSeconds: number;
 }
 
 /**
