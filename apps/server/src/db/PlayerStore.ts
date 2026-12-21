@@ -32,6 +32,8 @@ export interface SavedPlayer {
   rods: string[];
   /** The players they have blocked, oldest first. */
   blocks: SavedBlock[];
+  /** Where they are in the guided first catch. */
+  guideStep: number;
 }
 
 /** A player someone has blocked: the block's id, and who. */
@@ -168,6 +170,7 @@ export class PlayerStore {
         })),
       rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
       blocks: blocked,
+      guideStep: player.guideStep,
     };
   }
 
@@ -272,6 +275,11 @@ export class PlayerStore {
 
   async setRod(playerId: string, rodId: string): Promise<void> {
     await this.db.update(players).set({ rodId }).where(eq(players.id, playerId));
+  }
+
+  /** Keeps where a player is in the guided first catch. */
+  async setGuideStep(playerId: string, guideStep: number): Promise<void> {
+    await this.db.update(players).set({ guideStep }).where(eq(players.id, playerId));
   }
 
   /**

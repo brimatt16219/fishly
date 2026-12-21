@@ -37,6 +37,17 @@ export {
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
 export {
+  GUIDE_FINISHED,
+  type GuideEvent,
+  type GuideMessage,
+  type GuideRequest,
+  goalLine,
+  guideAfter,
+  guideStep,
+  readGuideRequest,
+  settled as settledGuide,
+} from './guide.ts';
+export {
   type CharacterLook,
   changedParts,
   onlyWornChanged,

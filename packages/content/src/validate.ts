@@ -9,6 +9,8 @@ import {
   type FishLook,
   type FishSecret,
   type FishSpecies,
+  GUIDE_DONE_BY,
+  GUIDE_MARKERS,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   type LookPart,
@@ -46,6 +48,7 @@ export function validate(content: Content): string[] {
   checkLooks(content, problems);
   checkShops(content, problems);
   checkTownsfolk(content, problems);
+  checkGuide(content, problems);
   checkMaps(content, problems);
   return problems;
 }
@@ -846,6 +849,58 @@ function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void
     for (const line of person.lines) {
       if (!line || line.length > LONGEST_TALK_LINE) {
         problems.push(`${who}: a line must have 1 to ${LONGEST_TALK_LINE} letters: "${line}".`);
+      }
+    }
+  }
+}
+
+/** Longest goal line, to fit across a phone held upright. */
+export const LONGEST_GOAL = 48;
+
+function checkGuide({ guide, townsfolk, rods }: Content, problems: string[]): void {
+  if (!townsfolk.people.some((person) => person.id === guide.guide)) {
+    problems.push(`Guide: the guide ${guide.guide} is not one of the townsfolk.`);
+  }
+  if (!rods.some((rod) => rod.id === guide.rod)) {
+    problems.push(`Guide: the rod ${guide.rod} is not a rod.`);
+  }
+  if (guide.steps.length === 0) problems.push('Guide: there are no steps.');
+  const twice = repeated(guide.steps.map((step) => step.id));
+  if (twice) problems.push(`Guide: two steps are called ${twice}.`);
+  const rodName = rods.find((rod) => rod.id === guide.rod)?.name ?? '';
+  for (const step of guide.steps) {
+    const which = `Guide step ${step.id}`;
+    if (!GUIDE_DONE_BY.includes(step.doneBy)) {
+      problems.push(`${which}: doneBy ${step.doneBy} is not one of ${GUIDE_DONE_BY.join(', ')}.`);
+    }
+    if (step.marker !== undefined && !GUIDE_MARKERS.includes(step.marker)) {
+      problems.push(`${which}: marker ${step.marker} is not one of ${GUIDE_MARKERS.join(', ')}.`);
+    }
+    for (const [label, goal] of [
+      ['goal', step.goal],
+      ['ready', step.ready],
+    ] as const) {
+      if (goal === undefined) continue;
+      // The longest it can be once filled in, with up to five digits of coins.
+      const filled = goal.replace('{coins}', '99999').replace('{rod}', rodName);
+      if (!goal || filled.length > LONGEST_GOAL) {
+        problems.push(
+          `${which}: the ${label} line must have 1 to ${LONGEST_GOAL} letters once filled in.`,
+        );
+      }
+      if (/\{(?!coins\}|rod\})/.test(goal)) {
+        problems.push(`${which}: the ${label} line may hold only {coins} and {rod}.`);
+      }
+    }
+    if (step.doneBy === 'bought' && step.ready === undefined) {
+      problems.push(`${which}: a step done by buying the rod needs a ready line.`);
+    }
+    if (step.lines.length === 0 || step.lines.length > 6) {
+      problems.push(`${which}: must have 1 to 6 lines.`);
+    }
+    for (const line of step.lines) {
+      if (!line || line.length > LONGEST_TALK_LINE) {
+        problems.push(`${which}: a line must have 1 to ${LONGEST_TALK_LINE} letters: "${line}".`);
       }
     }
   }

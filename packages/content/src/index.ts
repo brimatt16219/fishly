@@ -10,6 +10,7 @@ import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
 export { CAST_RULES } from './cast.ts';
+export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, LANTERNQUAY_MAP } from './maps/lanternquay.ts';
@@ -31,6 +32,10 @@ export type {
   FishLook,
   FishSpecies,
   Footprints,
+  GuideDoneBy,
+  GuideMarker,
+  GuideRules,
+  GuideStep,
   Habitat,
   IslandMap,
   Levels,

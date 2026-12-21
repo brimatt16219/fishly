@@ -105,6 +105,8 @@ export const ROOM = {
   bag: 'bag',
   /** Browser to room: a ChatRequest. Room to browser: a ChatMessage. */
   chat: 'chat',
+  /** Browser to room: a GuideRequest. Room to browser: a GuideMessage. */
+  guide: 'guide',
 } as const;
 
 /** Where the player is. `facing` is in radians. */
