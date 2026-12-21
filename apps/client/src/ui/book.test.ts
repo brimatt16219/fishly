@@ -1,0 +1,83 @@
+import { BOOK } from '@fishly/content';
+import type { BookEntry } from '@fishly/shared';
+import { describe, expect, it } from 'vitest';
+import { silhouette } from '../fish/sprite';
+import { either, entryLines, percent } from './BookPanel';
+
+const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
+  fishId: 'kelp-wrasse',
+  catches: 3,
+  heaviestGrams: 1250,
+  giant: false,
+  tiny: true,
+  tier: 0,
+  nextTier: 10,
+  ...change,
+});
+
+describe('the book', () => {
+  it('words a list of preferences, or says there is none', () => {
+    expect(either([], 'at any time')).toBe('at any time');
+    expect(either(['night'], 'any')).toBe('night');
+    expect(either(['dawn', 'dusk'], 'any')).toBe('dawn or dusk');
+    expect(either(['rain', 'fog', 'storm'], 'any')).toBe('rain, fog or storm');
+  });
+
+  it('gives chances to a tenth of a percent, and says when there is none', () => {
+    expect(percent(0)).toBe('none');
+    expect(percent(0.0004)).toBe('under 0.1%');
+    expect(percent(0.0421)).toBe('4.2%');
+    expect(percent(0.256)).toBe('26%');
+  });
+
+  it('says what mastery has not shown yet, and when it will', () => {
+    expect(entryLines(entry())).toEqual([
+      'Caught 3',
+      'Heaviest 1.25 kg',
+      'Giant: not yet   Tiny: caught',
+      `Mastery 0 of 5. Next at 10 caught`,
+      `When it bites best: shown at ${BOOK.mastery[0]} caught`,
+      `Its season: shown at ${BOOK.mastery[1]} caught`,
+      `Exact odds: shown at ${BOOK.mastery[2]} caught`,
+    ]);
+  });
+
+  it('shows what mastery has earned, by the names of the waters', () => {
+    const lines = entryLines(
+      entry({
+        catches: 2500,
+        tier: 5,
+        nextTier: undefined,
+        prefers: { time: ['dawn', 'dusk'], weather: [], season: [] },
+        odds: [
+          { habitat: 'rocks', chance: 0.0612 },
+          { habitat: 'shallows', chance: 0 },
+        ],
+      }),
+    );
+    expect(lines.slice(3)).toEqual([
+      'Mastery 5 of 5, the highest',
+      'Bites best: dawn or dusk',
+      'In weather: any',
+      'In season: all year',
+      'Chance now, with your rod: Rocks 6.1%, Shallows none',
+    ]);
+  });
+
+  it('draws a fish not yet caught as its shape alone, with a rim of its own', () => {
+    // A 3 by 3 block of colour in a 5 by 5 picture: only the middle is not rim.
+    const size = 5;
+    const sprite = new Uint8ClampedArray(size * size * 4);
+    for (let y = 1; y <= 3; y++) {
+      for (let x = 1; x <= 3; x++) sprite.set([200, 100, 50, 255], (y * size + x) * 4);
+    }
+    const out = silhouette(sprite, size, size, [1, 2, 3], [9, 9, 9]);
+    const at = (x: number, y: number) =>
+      Array.from(out.slice((y * size + x) * 4, (y * size + x) * 4 + 4));
+    expect(at(2, 2)).toEqual([1, 2, 3, 255]);
+    expect(at(1, 1)).toEqual([9, 9, 9, 255]);
+    expect(at(3, 2)).toEqual([9, 9, 9, 255]);
+    expect(at(0, 0)).toEqual([0, 0, 0, 0]);
+    expect(at(4, 2)).toEqual([0, 0, 0, 0]);
+  });
+});

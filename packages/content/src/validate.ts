@@ -41,6 +41,7 @@ export function validate(content: Content): string[] {
   checkSecrets(content, problems);
   checkOdds(content, problems);
   checkRules(content, problems);
+  checkBook(content, problems);
   checkReel(content, problems);
   checkFight(content, problems);
   checkCast(content, problems);
@@ -548,6 +549,22 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
       level.fail(`${label}.words must be 1 to ${UNLOCK_WORDS} letters, to fit the banner.`);
     }
   });
+}
+
+function checkBook({ book }: Content, problems: string[]): void {
+  const entry = new Entry('Book', problems);
+  let before = 0;
+  book.mastery.forEach((catches, index) => {
+    const label = `mastery[${index}]`;
+    if (!entry.whole(label, catches, 1, 1_000_000)) return;
+    if (catches <= before)
+      entry.fail(`${label} is ${catches} but must be above the tier before it.`);
+    before = catches;
+  });
+  if (book.mastery.length === 0) entry.fail('mastery has no tiers.');
+  for (const [label, tier] of Object.entries(book.reveal)) {
+    entry.whole(`reveal.${label}`, tier, 0, book.mastery.length);
+  }
 }
 
 /** The most letters an unlock may have, to fit one line of the level-up banner on a phone. */

@@ -17,6 +17,7 @@ export class CatchCard {
   private readonly title = document.createElement('div');
   private readonly tag = document.createElement('div');
   private readonly details = document.createElement('div');
+  private readonly stamp = document.createElement('div');
   private shiny = false;
 
   constructor(private readonly element: HTMLElement) {
@@ -28,7 +29,9 @@ export class CatchCard {
     this.title.className = 'catch-name';
     this.tag.className = 'catch-tag';
     this.details.className = 'catch-details';
-    element.append(this.canvas, this.title, this.tag, this.details);
+    this.stamp.className = 'catch-stamp';
+    this.stamp.hidden = true;
+    element.append(this.canvas, this.stamp, this.title, this.tag, this.details);
     window.addEventListener('resize', () => this.fit());
     this.fit();
     this.hide();
@@ -38,8 +41,24 @@ export class CatchCard {
     return !this.element.hidden;
   }
 
-  /** `details` are further lines, such as the weight and what the fish is worth. */
-  show(name: string, rarity: string, shiny: boolean, details: readonly string[] = []): void {
+  /** The stamp on the card, if any. */
+  get stamped(): string {
+    return this.stamp.hidden ? '' : (this.stamp.textContent ?? '');
+  }
+
+  /**
+   * `details` are further lines, such as the weight and what the fish is
+   * worth. `stamp` lands on the card in steps, for a fish new to the book.
+   */
+  show(
+    name: string,
+    rarity: string,
+    shiny: boolean,
+    details: readonly string[] = [],
+    stamp?: string,
+  ): void {
+    this.stamp.hidden = !stamp;
+    this.stamp.textContent = stamp ?? '';
     this.shiny = shiny;
     this.title.textContent = name;
     this.details.textContent = details.join('\n');

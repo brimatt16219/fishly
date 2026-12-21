@@ -2,9 +2,11 @@
 export const BANNER_SECONDS = 3.2;
 
 /**
- * The banner for a new level: the level, and what it opened, if anything.
- * It sits at the top, under the player panel, for about three seconds, and
- * nothing stops while it shows. A level that opens nothing is still marked.
+ * The banner for a moment worth naming: a new level and what it opened, or a
+ * finished page of the book. It sits at the top, under the player panel, for
+ * about three seconds, and nothing stops while it shows. A level that opens
+ * nothing is still marked. A banner that comes while another shows waits for
+ * it to go.
  */
 export class LevelBanner {
   private readonly heading = document.createElement('div');
@@ -12,6 +14,7 @@ export class LevelBanner {
   private readonly opened = document.createElement('div');
   private hideAt = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private readonly waiting: (() => void)[] = [];
 
   /** `below` gives where the player panel ends, in CSS pixels from the top, to sit under it. */
   constructor(
@@ -37,9 +40,28 @@ export class LevelBanner {
   }
 
   /** Shows the banner for `level`, listing what it opened. */
-  show(level: number, opened: readonly string[]): void {
-    this.level.textContent = `Level ${level}`;
-    this.opened.textContent = opened.map((words) => `Opened: ${words}`).join('\n');
+  show(level: number, opened: readonly string[], shown?: () => void): void {
+    this.announce(
+      'New level',
+      `Level ${level}`,
+      opened.map((words) => `Opened: ${words}`),
+      shown,
+    );
+  }
+
+  /**
+   * Shows a heading, a title and lines under them, now or after the banner
+   * showing. `shown` runs when it appears, for its sound.
+   */
+  announce(heading: string, title: string, lines: readonly string[], shown?: () => void): void {
+    if (this.visible) {
+      this.waiting.push(() => this.announce(heading, title, lines, shown));
+      return;
+    }
+    this.heading.textContent = heading;
+    this.level.textContent = title;
+    this.opened.textContent = lines.join('\n');
+    shown?.();
     this.element.style.top = `${Math.round(this.below()) + 8}px`;
     this.element.hidden = false;
     // Start the stepped entrance again, even if a banner is still showing.
@@ -55,6 +77,7 @@ export class LevelBanner {
     clearTimeout(this.timer);
     this.element.hidden = true;
     this.element.classList.remove('showing');
+    this.waiting.shift()?.();
   }
 
   private hideIfDue(): void {

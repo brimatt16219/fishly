@@ -174,6 +174,25 @@ describe.each([
       expect(sprats).toMatchObject({ catches: 3, heaviestGrams: 90 });
     });
 
+    it('keeps the book: catches, the heaviest, and whether a Giant or a Tiny came', async () => {
+      const player = await store.devPlayer('key-book', 'driftwood-rod');
+      await store.recordCatch(
+        player.id,
+        { ...fish('dock-sprat', 70, 5), size: 'giant' },
+        randomUUID(),
+      );
+      await store.recordCatch(player.id, fish('dock-sprat', 40, 5), randomUUID());
+      await store.recordCatch(
+        player.id,
+        { ...fish('pier-darter', 90, 5), size: 'tiny' },
+        randomUUID(),
+      );
+      expect((await store.load(player.id)).book).toEqual([
+        { fishId: 'dock-sprat', catches: 2, heaviestGrams: 70, giant: true, tiny: false },
+        { fishId: 'pier-darter', catches: 1, heaviestGrams: 90, giant: false, tiny: true },
+      ]);
+    });
+
     it('saves nothing at all when any part of it fails', async () => {
       const before = await database.db.select().from(items);
       await expect(

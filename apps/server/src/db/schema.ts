@@ -117,7 +117,7 @@ export const items = pgTable(
   (table) => [index('items_player').on(table.playerId)],
 );
 
-/** Per player and species: how many, the heaviest, and when the first came. */
+/** Per player and species, for the book: how many, the heaviest, Giant and Tiny, and when the first came. */
 export const speciesProgress = pgTable(
   'species_progress',
   {
@@ -127,6 +127,9 @@ export const speciesProgress = pgTable(
     fishId: text('fish_id').notNull(),
     catches: integer('catches').notNull().default(0),
     heaviestGrams: integer('heaviest_grams').notNull(),
+    /** Whether a Giant one, and a Tiny one, has been caught. */
+    giant: boolean('giant').notNull().default(false),
+    tiny: boolean('tiny').notNull().default(false),
     firstCaughtAt: timestamp('first_caught_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.fishId] })],

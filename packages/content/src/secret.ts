@@ -8,6 +8,7 @@
  */
 
 import { AREAS } from './areas.ts';
+import { BOOK } from './book.ts';
 import { CAST_RULES } from './cast.ts';
 import { GUIDE } from './guide.ts';
 import { FISH } from './index.ts';
@@ -56,6 +57,7 @@ export const CONTENT: Content = {
   odds: CATCH_ODDS,
   rules: CATCH_RULES,
   levels: LEVELS,
+  book: BOOK,
   reel: REEL_RULES,
   fight: FIGHT_RULES,
   cast: CAST_RULES,

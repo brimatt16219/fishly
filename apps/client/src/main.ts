@@ -1,5 +1,6 @@
 import {
   AREAS,
+  type AreaId,
   CAST_RULES,
   type CharacterLook,
   FISH,
@@ -41,7 +42,7 @@ import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
-import { levelUpBurst } from './effects/bursts';
+import { levelUpBurst, newSpeciesBurst } from './effects/bursts';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
@@ -49,6 +50,7 @@ import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
+import { PortraitShelf } from './fish/PortraitShelf';
 import { Shoal } from './fish/shoal';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
@@ -88,6 +90,7 @@ import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { BagPanel } from './ui/BagPanel';
+import { BookPanel } from './ui/BookPanel';
 import { CatchCard } from './ui/CatchCard';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
@@ -118,6 +121,8 @@ const BEND_HELD = 0.14;
 const BEND_STRAINED = 0.3;
 /** The mark at the bite stands this far above the water, in metres. */
 const MARK_HEIGHT = 0.5;
+/** When the stamp for a fish new to the book lands on the catch card, after it starts. */
+const STAMP_LANDS_MS = 330;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
@@ -307,6 +312,13 @@ async function start(): Promise<void> {
   if (!cardElement) throw new Error('Missing #catch element');
   const card = new CatchCard(cardElement);
   const portraits = new FishPortraits(pipeline.renderer);
+  // The book's portraits are drawn once each, apart from the catch card's.
+  const shelf = new PortraitShelf(pipeline.renderer);
+  const bookPanel = new BookPanel({
+    refresh: () => link.askBook(),
+    portrait: (species) => shelf.get(species),
+  });
+  document.body.append(bookPanel.element);
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   const bannerElement = document.getElementById('level-banner');
@@ -314,12 +326,13 @@ async function start(): Promise<void> {
   const flashElement = document.getElementById('flash') ?? undefined;
   const feel = new Feel(flashElement);
   document.body.append(hud.element, hud.mark, others.names);
-  // Along the top: the player panel, and buttons for the bag, chat and settings.
+  // Along the top: the player panel, and buttons for the bag, the book, chat and settings.
   const topBar = new TopBar({
     bag: () => {
       if (bagPanel.isOpen) bagPanel.close();
       else if (bagPanel.view) openBag('bag');
     },
+    book: () => toggleBook(),
     chat: () => {
       if (island) chatPanel.toggle();
     },
@@ -625,6 +638,10 @@ async function start(): Promise<void> {
         wind,
         splashes,
         sparks,
+        book: bookPanel,
+        shelf,
+        /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
+        newToBook: () => stampNew(),
         feel,
         banner,
         /** Marks a new level as a catch would, without the catch: for looking at the banner and burst. */
@@ -718,11 +735,12 @@ async function start(): Promise<void> {
     design: FishModel['design'],
     shiny: boolean,
     details: readonly string[] = [],
+    stamp?: string,
   ): void => {
     shown?.dispose();
     shown = new FishModel(design, shiny);
     portraits.setFish(shown);
-    card.show(design.name, rarityName(design.id), shiny, details);
+    card.show(design.name, rarityName(design.id), shiny, details, stamp);
   };
   const hideCard = (): void => {
     card.hide();
@@ -901,7 +919,19 @@ async function start(): Promise<void> {
   const openBag = (mode: 'bag' | 'merchant' | 'shop'): void => {
     if (loop.busy) return;
     loop.walk();
+    bookPanel.close();
     bagPanel.open(mode);
+  };
+  /** The book opens anywhere; a cast or wait is called off, as for the bag. */
+  const toggleBook = (): void => {
+    if (bookPanel.isOpen) {
+      bookPanel.close();
+      return;
+    }
+    if (loop.busy) return;
+    loop.walk();
+    bagPanel.close();
+    bookPanel.open();
   };
   const showBag = (): void => {
     const bag = bagPanel.view;
@@ -1030,6 +1060,7 @@ async function start(): Promise<void> {
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
+    book: (message) => bookPanel.update(message),
     bag: (message) => {
       switch (message.type) {
         case 'bag':
@@ -1105,6 +1136,26 @@ async function start(): Promise<void> {
       feel.flash('gold');
       feel.shake(2, 0.3);
     }
+  };
+  /** Every fish of an area caught: a banner and a fanfare. Its reward comes with bobbers. */
+  const markPage = (area: AreaId): void => {
+    const place = AREAS.find((entry) => entry.id === area);
+    const count = FISH.filter((fish) => fish.area === area).length;
+    banner.announce(
+      'Page finished',
+      place?.name ?? 'A page of the book',
+      [`All ${count} fish caught`, 'Its reward comes with bobbers'],
+      () => {
+        sound.play('page');
+        if (!settings.lessFlashing) feel.flash('gold');
+      },
+    );
+  };
+  /** A fish new to the book: the stamp lands on the card with sparks, a jolt and a thump. */
+  const stampNew = (): void => {
+    newSpeciesBurst(sparks, player.position.x, player.position.y, player.position.z);
+    sound.play('stamp');
+    if (!settings.lessFlashing) feel.shake(1, 0.2);
   };
   const say = (words: string): void => {
     noteElement.textContent = words;
@@ -1261,10 +1312,20 @@ async function start(): Promise<void> {
     loop.lineBack();
     if (!hooked) return;
     sound.play('reveal');
-    showCard(hooked.design, hooked.shiny, landed ? [...catchLines(landed), ...bagLine()] : []);
+    const fresh = landed;
+    showCard(
+      hooked.design,
+      hooked.shiny,
+      fresh ? [...catchLines(fresh), ...bagLine()] : [],
+      fresh?.isNew ? 'New to your book' : undefined,
+    );
     feel.freeze(0.07);
     if (!settings.lessFlashing) feel.shake(1, 0.15);
+    // The stamp's own landing comes a third of a second in, as its steps do.
+    if (fresh?.isNew) setTimeout(stampNew, STAMP_LANDS_MS);
     if (levelDue) markLevel();
+    const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
+    if (fresh?.pageDone && area) markPage(area);
     scene.remove(hooked.root);
     hooked.dispose();
     hooked = undefined;
@@ -1297,10 +1358,16 @@ async function start(): Promise<void> {
     const dressing = lookMaker.isOpen;
     // An open panel holds the player still: on a phone it covers the thumbs.
     const panelOpen =
-      dressing || bagPanel.isOpen || chatPanel.isOpen || noticePanel.isOpen || settingsPanel.isOpen;
+      dressing ||
+      bagPanel.isOpen ||
+      bookPanel.isOpen ||
+      chatPanel.isOpen ||
+      noticePanel.isOpen ||
+      settingsPanel.isOpen;
     // A screen opened over the island puts the last catch's card away.
     if (panelOpen && shown) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
+    topBar.setLook('book', { open: bookPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
@@ -1345,6 +1412,7 @@ async function start(): Promise<void> {
       if (next) loop.equip(next);
     }
     if (keys.wasPressed('Slash') && !dressing && !bagPanel.isOpen && island) chatPanel.show();
+    if (keys.wasPressed('KeyJ') && !dressing && island) toggleBook();
     if (keys.wasPressed('KeyI') && !dressing) {
       if (bagPanel.isOpen) bagPanel.close();
       else if (island) openBag('bag');

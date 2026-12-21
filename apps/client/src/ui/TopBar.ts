@@ -1,5 +1,5 @@
 import type { Standing } from '@fishly/shared';
-import { BAG, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
+import { BAG, BOOK, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 
@@ -10,10 +10,11 @@ interface IconEntry {
   look: IconLook;
 }
 
-type IconName = 'bag' | 'chat' | 'settings';
+type IconName = 'bag' | 'book' | 'chat' | 'settings';
 
 export interface TopBarActions {
   bag: () => void;
+  book: () => void;
   chat: () => void;
   settings: () => void;
 }
@@ -89,6 +90,7 @@ export class TopBar {
     };
     this.icons = {
       bag: make('Bag', BAG, actions.bag),
+      book: make('Book', BOOK, actions.book),
       chat: make('Chat', CHAT, actions.chat),
       settings: make('Settings', GEAR, actions.settings),
     };

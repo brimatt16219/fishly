@@ -17,8 +17,39 @@ const GOLD = ramp('sparkWhite', 'lantern', 'windowLit', 'brass');
 const random = createRandom(97);
 const between = (least: number, most: number) => least + random() * (most - least);
 
+/** White through bright aqua to sea blue: a fish new to the book. */
+const NEW = ramp('sparkWhite', 'sparkAqua', 'fishBlue', 'paintBlue');
+
 /** Seconds from the start of a level-up burst to its last spark going out. */
 export const LEVEL_UP_SECONDS = 1.9;
+
+/**
+ * A small burst over a player's head for a species new to their book: a star
+ * that opens, and a spray of sparks thrown up and out that fall away.
+ * `x, y, z` is where their feet are.
+ */
+export function newSpeciesBurst(sparks: Sparks, x: number, y: number, z: number): void {
+  const top = y + 2.1;
+  const spray = sparks.howMany(20);
+  for (let i = 0; i < spray; i++) {
+    const angle = (i / spray) * Math.PI * 2 + random() * 0.3;
+    const speed = between(1.2, 2.2);
+    sparks.add({
+      x,
+      y: top,
+      z,
+      vx: Math.cos(angle) * speed,
+      vy: between(1.4, 2.6),
+      vz: Math.sin(angle) * speed,
+      gravity: 3.5,
+      drag: 1.4,
+      life: between(0.8, 1.2),
+      ramp: NEW,
+      shapes: random() < 0.4 ? ['star', 'plus', 'dot', 'plus'] : ['plus', 'dot', 'plus', 'dot'],
+    });
+  }
+  sparks.add({ x, y: top, z, life: 0.7, ramp: NEW, shapes: ['star', 'burst', 'burst', 'ring'] });
+}
 
 /**
  * Light bursting from a player who has reached a new level: a ring running

@@ -413,6 +413,13 @@ At the coins an hour in section 7's table, the second rod is about 17 minutes aw
 
 One page per area. **Decided:** information is revealed as the player masters each fish. An uncaught fish shows a silhouette and a hint. The book records the heaviest catch, Shiny, Blessed, Giant and Tiny for every species. Completing a page gives a cosmetic and is often a key: several rods and areas require a finished page. This sends players back through old areas.
 
+**Decided (task 2.2):**
+
+- **A book button and a grid of portraits.** A book icon sits beside the bag, chat and settings. Each area's page is a grid of fish portraits; choosing one opens its full entry. The same on a phone and a computer.
+- **An uncaught fish is its own dark silhouette,** drawn from its model in one dark colour, with its hint underneath. The shape is a clue; the name stays hidden.
+- **A finished page is marked now and rewarded later.** It gets a gold stamp and a banner when finished. Its cosmetic arrives with bobbers (task 2.5), and players who finished the page before then receive it.
+- **A new species lands a stamp.** The catch card shows a "New to your book" stamp that lands with a small burst of sparks, a jolt and a sound of its own.
+
 ### Species mastery
 
 Every species gains mastery as it is caught.

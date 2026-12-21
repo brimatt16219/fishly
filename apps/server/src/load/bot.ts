@@ -116,7 +116,15 @@ export class Bot {
       this.count(message);
       loop.receive(message);
     });
-    for (const type of [ROOM.shown, ROOM.move, ROOM.chat, ROOM.bag, ROOM.guide, ROOM.look]) {
+    for (const type of [
+      ROOM.shown,
+      ROOM.move,
+      ROOM.chat,
+      ROOM.bag,
+      ROOM.guide,
+      ROOM.look,
+      ROOM.book,
+    ]) {
       room.onMessage(type, () => {});
     }
     this.running = true;
