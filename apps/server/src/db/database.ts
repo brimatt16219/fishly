@@ -9,6 +9,8 @@ import * as schema from './schema.ts';
 const MIGRATIONS = fileURLToPath(new URL('../../drizzle', import.meta.url));
 
 export type Database = PgliteDatabase<typeof schema>;
+/** A transaction on the database, as `db.transaction` hands it to its callback. */
+export type Transaction = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 export interface OpenDatabase {
   db: Database;

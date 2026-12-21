@@ -402,6 +402,7 @@ export interface Content {
   cast: CastRules;
   world: WorldRules;
   looks: LookCatalogue;
+  shops: ShopRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -432,6 +433,28 @@ export interface LookStyle {
   id: string;
   /** Shown in the creator. */
   name: string;
+}
+
+/** A spot on an island where players do something, and how near they must stand. */
+export interface Place {
+  area: AreaId;
+  /** Where it is, in metres on the island. */
+  x: number;
+  z: number;
+  /** Metres from the spot within which it can be used. */
+  reach: number;
+}
+
+/** Selling fish, buying rods and the fish bag. */
+export interface ShopRules {
+  /** How many fish a bag holds. */
+  bagSize: number;
+  /** Where fish are sold. Every merchant pays the same. */
+  merchants: readonly Place[];
+  /** Where rods are bought. */
+  rodShops: readonly Place[];
+  /** Selling a fish of this rarity or rarer asks the player first. */
+  askBeforeSelling: RarityId;
 }
 
 export interface Wardrobe {

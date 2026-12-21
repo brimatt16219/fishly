@@ -15,6 +15,7 @@ export { LOOKS } from './looks.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
+export { SHOPS } from './shops.ts';
 export type {
   Area,
   AreaId,
@@ -32,6 +33,7 @@ export type {
   LookPart,
   LookStyle,
   LookStylePart,
+  Place,
   Rarity,
   RarityId,
   ReelRules,
@@ -39,6 +41,7 @@ export type {
   RodPath,
   RodStats,
   Season,
+  ShopRules,
   TimeOfDay,
   Weather,
   WorldRules,

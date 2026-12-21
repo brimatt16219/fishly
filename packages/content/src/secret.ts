@@ -19,6 +19,7 @@ import { FIGHT_RULES } from './secret/fight.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { SHOPS } from './shops.ts';
 import type { Content, FishSecret } from './types.ts';
 import { WORLD_RULES } from './world.ts';
 
@@ -57,4 +58,5 @@ export const CONTENT: Content = {
   cast: CAST_RULES,
   world: WORLD_RULES,
   looks: LOOKS,
+  shops: SHOPS,
 };

@@ -1,21 +1,27 @@
-import { randomInt } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
+  type BagMessage,
+  type BagProblem,
+  type BagRequest,
   type CharacterLook,
   CLOSE_REPLACED,
   type LookAnswer,
   onlyWornChanged,
   ROOM,
+  readBagRequest,
   readLook,
   type ServerMessage,
   type Shown,
   timeOfDay,
   wardrobeDistance,
+  withinReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import type { PlayerStore, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import { Bag } from './Bag.ts';
 import { demoHabitat } from './demoWater.ts';
 import { IslandState, PlayerState } from './IslandState.ts';
 import { acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
@@ -58,6 +64,8 @@ interface Seat {
   /** The player's id in the room. */
   id: string;
   host: FishingHost;
+  /** Fish, coins and rods, as the room keeps them while the player is here. */
+  bag: Bag;
   placed: Placed;
   /** The saved player, when there is one. */
   playerId?: string;
@@ -110,6 +118,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
     this.onMessage(ROOM.move, (client, message: unknown) => this.move(client, message));
     this.onMessage(ROOM.look, (client, message: unknown) => this.setLook(client, message));
+    this.onMessage(ROOM.bag, (client, message: unknown) => this.bagRequest(client, message));
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
@@ -166,6 +175,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Messages go to whichever connection the player has now: after a
     // reconnection it is a new one. While dropped there is none, and nothing is sent.
     const id = client.sessionId;
+    const content = islandSettings.content;
+    const bag = new Bag(content, saved);
+    // A rod saved before there was a shop, but never bought, goes back on the rack.
+    const first = content.rods[0];
+    const progress = saved && {
+      ...saved,
+      rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
+    };
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => this.clients.getById(id)?.send(ROOM.fishing, message),
@@ -183,14 +200,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         season: 'summer',
       }),
       show: (sight) => this.show(id, sight),
-      ...(saved && {
-        progress: saved,
-        save: (change: Change) => this.save(id, change),
-      }),
+      bagFull: () => bag.full,
+      owns: (rodId) => bag.owns(rodId),
+      save: (change: Change) => this.save(id, change),
+      ...(progress && { progress }),
     });
     const seat: Seat = {
       id,
       host,
+      bag,
       placed: { ...SPAWN, at: performance.now() },
       saving: Promise.resolve(),
       standIn,
@@ -199,6 +217,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.seats.set(id, seat);
     host.start();
+    this.sendBag(seat);
   }
 
   /**
@@ -244,7 +263,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(id);
     if (!seat) return;
     if (change.type === 'catch') {
-      this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish));
+      // Into the bag now; the browser hears of the bag after the reveal (see `show`).
+      const itemId = randomUUID();
+      seat.bag.add(itemId, change.fish);
+      this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish, itemId));
     } else {
       this.write(seat, (store, playerId) => store.setRod(playerId, change.rodId));
     }
@@ -293,6 +315,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!seat) return;
     delete seat.held;
     seat.host.start();
+    this.sendBag(seat);
   }
 
   override onLeave(client: Client): void {
@@ -364,6 +387,76 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     answer({ ok: true });
   }
 
+  /** Tells a player what they carry. */
+  private sendBag(seat: Seat): void {
+    this.tell(seat, { type: 'bag', bag: seat.bag.view() });
+  }
+
+  private tell(seat: Seat, message: BagMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.bag, message);
+  }
+
+  /**
+   * Selling, letting go, marking a favourite and buying a rod. The bag
+   * decides; fish are sold only at a merchant and rods bought only at a rod
+   * shop, by where the room last put the player. Each change is written to
+   * the database in order with the player's other writes.
+   */
+  private bagRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readBagRequest(raw);
+    if (!seat || !request) return;
+    const problem = this.handleBag(seat, request);
+    if (problem) this.tell(seat, { type: 'refused', problem });
+    this.sendBag(seat);
+  }
+
+  /** Does what a bag request asks, or gives the reason it cannot. */
+  private handleBag(seat: Seat, request: BagRequest): BagProblem | undefined {
+    const { shops } = islandSettings.content;
+    const { bag } = seat;
+    const at = (places: typeof shops.merchants): boolean =>
+      withinReach(places, 'lanternquay', seat.placed.x, seat.placed.z);
+    switch (request.type) {
+      case 'sell':
+      case 'sellAll': {
+        if (!at(shops.merchants)) return 'away';
+        const sale = request.type === 'sell' ? bag.sell(request.itemId) : bag.sellAll();
+        if (!sale.ok) return sale.problem;
+        this.write(seat, (store, playerId) =>
+          store.sellFish(playerId, sale.itemIds, sale.coins).then(() => {}),
+        );
+        this.tell(seat, { type: 'sold', count: sale.itemIds.length, coins: sale.coins });
+        break;
+      }
+      case 'release': {
+        const done = bag.release(request.itemId);
+        if (!done.ok) return done.problem;
+        this.write(seat, (store, playerId) => store.releaseFish(playerId, request.itemId));
+        break;
+      }
+      case 'favourite': {
+        const done = bag.favourite(request.itemId, request.on);
+        if (!done.ok) return done.problem;
+        this.write(seat, (store, playerId) =>
+          store.setFavourite(playerId, request.itemId, request.on),
+        );
+        break;
+      }
+      case 'buy': {
+        if (!at(shops.rodShops)) return 'away';
+        const bought = bag.buy(request.rodId, seat.host.level);
+        if (!bought.ok) return bought.problem;
+        this.write(seat, (store, playerId) =>
+          store.buyRod(playerId, bought.rodId, bought.price).then(() => {}),
+        );
+        this.tell(seat, { type: 'bought', rodId: bought.rodId });
+        break;
+      }
+    }
+    return undefined;
+  }
+
   /** What others see of one player's fishing. */
   private show(id: string, sight: Sight): void {
     const player = this.state.players.get(id);
@@ -396,6 +489,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         };
         const fisher = this.clients.getById(id);
         this.broadcast(ROOM.shown, shown, fisher ? { except: fisher } : undefined);
+        // The fish is in the bag. Only now, after the reveal, may the bag show it.
+        const seat = this.seats.get(id);
+        if (seat) this.sendBag(seat);
         break;
       }
     }

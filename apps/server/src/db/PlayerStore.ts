@@ -1,8 +1,8 @@
 import type { CharacterLook } from '@fishly/content';
 import type { CaughtFish } from '@fishly/shared';
-import { and, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
-import type { Database } from './database.ts';
+import type { Database, Transaction } from './database.ts';
 import { accounts, authUser, items, ledger, players, speciesProgress } from './schema.ts';
 
 /** What the game needs of a saved player when they join. */
@@ -17,6 +17,20 @@ export interface SavedPlayer {
   species: string[];
   /** Their look as saved, unchecked; nothing until they have made their character. */
   look: unknown;
+  /** The fish in their bag, oldest first. */
+  fish: SavedFish[];
+  /** The rods they have bought. The first rod is everyone's and is not listed. */
+  rods: string[];
+}
+
+/** A fish in a player's bag, as saved. */
+export interface SavedFish {
+  id: string;
+  fishId: string;
+  grams: number;
+  size: CaughtFish['size'];
+  clean: boolean;
+  favourite: boolean;
 }
 
 /** A change to a player's coins that would take them below nothing. */
@@ -95,6 +109,11 @@ export class PlayerStore {
       .select({ fishId: speciesProgress.fishId })
       .from(speciesProgress)
       .where(eq(speciesProgress.playerId, playerId));
+    const owned = await this.db
+      .select()
+      .from(items)
+      .where(eq(items.playerId, playerId))
+      .orderBy(asc(items.createdAt), asc(items.id));
     return {
       id: player.id,
       name: player.name,
@@ -103,6 +122,17 @@ export class PlayerStore {
       rodId: player.rodId,
       species: caught.map((row) => row.fishId).sort(),
       look: player.look ?? null,
+      fish: owned
+        .filter((item) => item.kind === 'fish')
+        .map((item) => ({
+          id: item.id,
+          fishId: item.contentId,
+          grams: item.grams ?? 0,
+          size: (item.size ?? 'normal') as CaughtFish['size'],
+          clean: item.clean ?? false,
+          favourite: item.favourite,
+        })),
+      rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
     };
   }
 
@@ -213,9 +243,10 @@ export class PlayerStore {
    * Saves a landed fish: it goes into the player's items, counts in their
    * species book, and adds its XP, all at once or not at all.
    */
-  async recordCatch(playerId: string, fish: CaughtFish): Promise<void> {
+  async recordCatch(playerId: string, fish: CaughtFish, itemId: string): Promise<void> {
     await this.db.transaction(async (tx) => {
       await tx.insert(items).values({
+        id: itemId,
         playerId,
         kind: 'fish',
         contentId: fish.fishId,
@@ -246,18 +277,95 @@ export class PlayerStore {
    * player below nothing. Gives the new balance.
    */
   async changeCoins(playerId: string, change: number, reason: string): Promise<number> {
-    if (!Number.isSafeInteger(change) || change === 0) {
-      throw new Error(`A coin change must be a whole number other than 0, not ${change}`);
-    }
+    return this.db.transaction((tx) => coinsChange(tx, playerId, change, reason));
+  }
+
+  /**
+   * Sells fish from the bag for the coins the room worked out, in one
+   * transaction: the fish go and the coins come with a ledger line. Refuses,
+   * changing nothing, if any of them is not in the bag or is a favourite.
+   */
+  async sellFish(playerId: string, itemIds: readonly string[], coins: number): Promise<number> {
+    if (itemIds.length === 0) throw new Error('Nothing to sell');
     return this.db.transaction(async (tx) => {
-      const [player] = await tx
-        .update(players)
-        .set({ coins: sql`${players.coins} + ${change}` })
-        .where(and(eq(players.id, playerId), sql`${players.coins} + ${change} >= 0`))
-        .returning({ coins: players.coins });
-      if (!player) throw new NotEnoughCoins(`Player ${playerId} cannot change coins by ${change}`);
-      await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
-      return player.coins;
+      const gone = await tx
+        .delete(items)
+        .where(
+          and(
+            eq(items.playerId, playerId),
+            eq(items.kind, 'fish'),
+            eq(items.favourite, false),
+            inArray(items.id, [...itemIds]),
+          ),
+        )
+        .returning({ id: items.id });
+      if (gone.length !== itemIds.length) {
+        throw new Error(
+          `Player ${playerId} cannot sell ${itemIds.length - gone.length} of those fish`,
+        );
+      }
+      return coinsChange(tx, playerId, coins, `sold ${itemIds.length} fish`);
     });
   }
+
+  /** Lets a fish go for nothing. A favourite stays. */
+  async releaseFish(playerId: string, itemId: string): Promise<void> {
+    const gone = await this.db
+      .delete(items)
+      .where(
+        and(
+          eq(items.playerId, playerId),
+          eq(items.id, itemId),
+          eq(items.kind, 'fish'),
+          eq(items.favourite, false),
+        ),
+      )
+      .returning({ id: items.id });
+    if (gone.length !== 1) throw new Error(`Player ${playerId} cannot let fish ${itemId} go`);
+  }
+
+  async setFavourite(playerId: string, itemId: string, favourite: boolean): Promise<void> {
+    await this.db
+      .update(items)
+      .set({ favourite })
+      .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')));
+  }
+
+  /** Buys a rod: the coins go, with a ledger line, and the rod is the player's for good. */
+  async buyRod(playerId: string, rodId: string, price: number): Promise<number> {
+    return this.db.transaction(async (tx) => {
+      const coins = price > 0 ? await coinsChange(tx, playerId, -price, `bought ${rodId}`) : null;
+      await tx.insert(items).values({ playerId, kind: 'rod', contentId: rodId });
+      if (coins !== null) return coins;
+      const [player] = await tx
+        .select({ coins: players.coins })
+        .from(players)
+        .where(eq(players.id, playerId));
+      return player?.coins ?? 0;
+    });
+  }
+}
+
+/**
+ * The only way a player's coins change: the balance and a ledger line, inside
+ * the caller's transaction. Refuses a change that would leave the player
+ * below nothing. Gives the new balance.
+ */
+async function coinsChange(
+  tx: Transaction,
+  playerId: string,
+  change: number,
+  reason: string,
+): Promise<number> {
+  if (!Number.isSafeInteger(change) || change === 0) {
+    throw new Error(`A coin change must be a whole number other than 0, not ${change}`);
+  }
+  const [player] = await tx
+    .update(players)
+    .set({ coins: sql`${players.coins} + ${change}` })
+    .where(and(eq(players.id, playerId), sql`${players.coins} + ${change} >= 0`))
+    .returning({ coins: players.coins });
+  if (!player) throw new NotEnoughCoins(`Player ${playerId} cannot change coins by ${change}`);
+  await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
+  return player.coins;
 }

@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.12, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. This document records what has been decided, what is proposed, and what is still open.
+Version 0.13, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. Fish go into a bag of 30, are sold at the fish stall for coins, and rods are bought at the tackle shop. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -162,6 +162,15 @@ On the demo island the water is the Harbour off the end of the dock, the Rocks t
 ### The fish bag
 
 **Decided:** limited and upgradeable. **Proposed:** it starts at 30 fish and grows to about 200 through coin upgrades. A boat adds its own hold while the player is aboard. A full bag means a trip to a merchant, which every area has. Bag space is never sold for real money.
+
+**Decided (task 1.10):**
+
+- **Fish are sold at a merchant.** The player stands at the merchant's stall; the server checks they are there. On Lanternquay the merchant is the fish stall on the green.
+- **A full bag stops casting.** The cast is refused with a message saying the bag is full, until the player sells a fish or lets one go. A catch is never lost to a full bag.
+- **Selling:** one fish, or the whole bag at once. A fish marked as a favourite is never sold by "Sell all", and cannot be sold or let go until it is unmarked. Selling a fish of Rare or above asks first.
+- **Rods are kept.** A bought rod is the player's for good, and any owned rod can be taken up from the bag anywhere, outside a cast. Rods are bought at the tackle shop on the rise.
+
+**Built (task 1.10):** the bag holds 30 fish; bag upgrades come later. A Bag button at the top of the screen (or `I`) shows the fish, newest first, with weight and worth, a Favourite button and Let go, and a Rods tab to take up an owned rod. Standing at the fish stall shows "Sell fish", and at the tackle shop "Rod shop", as the wardrobe does. Letting a fish go asks first. The bag size, the merchant and rod shop places and the rarity from which selling asks first are game data in `packages/content`. Every coin change is a line in the coin ledger.
 
 ### Other ways to catch
 

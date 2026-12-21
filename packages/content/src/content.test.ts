@@ -249,6 +249,30 @@ describe('bad data is refused in plain words', () => {
     );
   });
 
+  it('refuses a bag of no fish, a shop nowhere, and asking from a rarity that is not one', () => {
+    const problems = changed((content) => {
+      const { shops } = content;
+      shops.bagSize = 0;
+      shops.merchants = [];
+      shops.rodShops.push({
+        area: 'nowhere' as (typeof shops.rodShops)[number]['area'],
+        x: 0,
+        z: 0,
+        reach: 9,
+      });
+      shops.askBeforeSelling = 'priceless' as typeof shops.askBeforeSelling;
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Shops: bagSize is 0 but must be a whole number from 1 to 1000.',
+        'Shops: there is no merchant to sell fish to.',
+        'Shops: a rod shop stands in area nowhere, which does not exist.',
+        "Shops: a rod shop's reach must be more than 0 and at most 5 metres.",
+        'Shops: askBeforeSelling is priceless, which is not a rarity.',
+      ]),
+    );
+  });
+
   it('refuses a wait that is upside down, and a level cap the areas do not reach', () => {
     const problems = changed((content) => {
       content.rules.wait = { least: 30, most: 20, floor: 3 };

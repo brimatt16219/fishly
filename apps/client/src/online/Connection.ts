@@ -1,5 +1,7 @@
 import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import {
+  type BagMessage,
+  type BagRequest,
   type CharacterLook,
   CLOSE_REPLACED,
   type ClientMessage,
@@ -76,6 +78,8 @@ export interface RoomEvents {
   ownLook(look: string): void;
   /** The room's answer to a change of clothes. */
   lookAnswered(answer: LookAnswer): void;
+  /** What the player carries, and the answers to selling and buying. */
+  bag(message: BagMessage): void;
 }
 
 /**
@@ -146,6 +150,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.look, look);
   }
 
+  /** Asks the room to sell, let go, mark or buy. It answers with a new bag. */
+  askBag(request: BagRequest): void {
+    if (this.available) this.room?.send(ROOM.bag, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -190,6 +199,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.move, (move: Move) => this.events.corrected(move));
     room.onMessage(ROOM.shown, (shown: Shown) => this.events.shown(shown));
     room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
+    room.onMessage(ROOM.bag, (message: BagMessage) => this.events.bag(message));
     $.onAdd('players', (player, id) => {
       if (id === room.sessionId) {
         this.events.joined(id, player.name, state);

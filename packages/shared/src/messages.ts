@@ -101,6 +101,8 @@ export const ROOM = {
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */
   shown: 'shown',
+  /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
+  bag: 'bag',
 } as const;
 
 /** Where the player is. `facing` is in radians. */
