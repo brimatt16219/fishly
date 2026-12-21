@@ -79,3 +79,12 @@ def barrel(m, v):
    Then install the MCP add-on in Blender from the same repository (`addon/blender_mcp_addon`), and in Blender turn on Preferences, System, Network, Allow Online Access. The add-on only opens a connection on this computer, but Blender requires that setting before any add-on may use the network. Then press Start MCP Bridge Server in the add-on's own preferences; until that is pressed nothing can connect. `.mcp.json` already points at the server.
 
 The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/mcp-server/>. It is only needed for working in Blender's window. `pnpm models` does not use it.
+
+## Character parts
+
+`character.py` builds the faces, hair styles, hats and back items a character can wear (task 1.9). The character's body is boxes made in code; these parts hang from its joints.
+
+- Each part is named `<part>-<style>`, such as `face-calm`, `hairStyle-short`, `hat-straw` or `back-pack`, with the style id from `packages/content/src/looks.ts`. A test fails if a style in the look catalogue has no model, so add both together.
+- Parts use `sits="joint"`. Faces, hair and hats are built around the head joint: the head box is 0.46 m wide and deep and its top is at 0.48 m, its front at +0.21 m. Back items hang from the middle of the back.
+- Surfaces a player colours use the slots `tint` (the part's own chosen colour), `skin` and `hair`. `crown` is hair that only shows when no hat is worn. Every other surface takes a palette colour as usual.
+- The gallery (`?gallery`) shows them in a row with the land models.

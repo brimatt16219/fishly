@@ -4,12 +4,14 @@ import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   type CharacterLook,
   CLOSE_REPLACED,
-  DEFAULT_LOOK,
+  type LookAnswer,
+  onlyWornChanged,
   ROOM,
   readLook,
   type ServerMessage,
   type Shown,
   timeOfDay,
+  wardrobeDistance,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import type { PlayerStore, SavedPlayer } from '../db/PlayerStore.ts';
@@ -65,6 +67,8 @@ interface Seat {
   held?: Deferred<Client>;
   /** Closed because the same player joined from another page: not held. */
   replaced?: boolean;
+  /** A development stand-in, whose look may change anywhere and in every part. */
+  standIn: boolean;
   /** Settled once the player has left the room. */
   gone: Promise<void>;
   leave: () => void;
@@ -124,7 +128,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const session = await signIn.auth.api.getSession({ headers: context.headers });
     if (session) {
       const standing = await store.signedIn(session.user.id);
-      if (standing.state === 'ready') return { player: standing.player };
+      if (standing.state === 'ready') {
+        if (!readLook(standing.player.look, islandSettings.content.looks)) {
+          throw new ServerError(403, 'Make your character first');
+        }
+        return { player: standing.player };
+      }
       throw new ServerError(403, 'Finish setting up your player first');
     }
     if (islandSettings.devTools) return {};
@@ -139,7 +148,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const saved = await this.seatPlayer(joiner?.player, options?.devKey);
     const taken = new Set<string>();
     for (const player of this.state.players.values()) taken.add(player.name);
-    const look: CharacterLook = readLook(options?.look) ?? DEFAULT_LOOK;
+    // A signed-in player looks as they saved. A stand-in brings its look.
+    const looks = islandSettings.content.looks;
+    const look: CharacterLook =
+      readLook(saved?.look, looks) ?? readLook(options?.look, looks) ?? looks.starting;
+    const standIn = !joiner?.player;
     const player = new PlayerState();
     // A signed-in player has their own name, which nobody else has. A
     // stand-in gets a made-up one.
@@ -180,6 +193,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       host,
       placed: { ...SPAWN, at: performance.now() },
       saving: Promise.resolve(),
+      standIn,
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
@@ -314,10 +328,40 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (corrected) client.send(ROOM.move, { x: placed.x, z: placed.z, facing: placed.facing });
   }
 
+  /**
+   * A change of clothes. A signed-in player may change only what is worn,
+   * and only standing at a wardrobe; the body was chosen at sign-up. A
+   * development stand-in may change anything anywhere.
+   */
   private setLook(client: Client, raw: unknown): void {
     const player = this.state.players.get(client.sessionId);
-    const look = readLook(raw);
-    if (player && look) player.look = JSON.stringify(look);
+    const seat = this.seats.get(client.sessionId);
+    if (!player || !seat) return;
+    const answer = (reply: LookAnswer): void => client.send(ROOM.look, reply);
+    const looks = islandSettings.content.looks;
+    const look = readLook(raw, looks);
+    if (!look) {
+      answer({ ok: false, problem: 'not-a-look' });
+      return;
+    }
+    // A signed-in player's body stays as made; clothes change at a wardrobe.
+    // Development stand-ins may change anything, anywhere.
+    if (!seat.standIn) {
+      const current = readLook(JSON.parse(player.look), looks) ?? looks.starting;
+      if (!onlyWornChanged(current, look, looks)) {
+        answer({ ok: false, problem: 'body' });
+        return;
+      }
+      if (
+        wardrobeDistance(looks, 'lanternquay', seat.placed.x, seat.placed.z) > looks.wardrobeReach
+      ) {
+        answer({ ok: false, problem: 'away' });
+        return;
+      }
+    }
+    player.look = JSON.stringify(look);
+    this.write(seat, (store, playerId) => store.setLook(playerId, look));
+    answer({ ok: true });
   }
 
   /** What others see of one player's fishing. */

@@ -1,8 +1,8 @@
-import { type Behaviour, FISH } from '@fishly/content';
-import { DEFAULT_LOOK, readLook, type Shown } from '@fishly/shared';
+import { type Behaviour, FISH, LOOKS } from '@fishly/content';
+import { readLook, type Shown } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from '../character/BlobShadow';
-import { Character } from '../character/Character';
+import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
@@ -40,6 +40,8 @@ export interface OthersWorld {
   splash(x: number, z: number, droplets: number, power: number): void;
   /** The ground's height under a spot near `feet`, or nothing. */
   groundAt(x: number, feet: number, z: number): number | undefined;
+  /** Where characters' faces, hair, hats and back items come from. */
+  parts: PartLibrary;
 }
 
 interface Held {
@@ -79,7 +81,7 @@ class Other {
     private readonly world: OthersWorld,
     flightSeconds: number,
   ) {
-    this.character = new Character(DEFAULT_LOOK);
+    this.character = new Character(LOOKS.starting, world.parts);
     this.line = new FishingLine(flightSeconds);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
@@ -113,7 +115,7 @@ class Other {
       } catch {
         parsed = undefined;
       }
-      const look = readLook(parsed);
+      const look = readLook(parsed, LOOKS);
       if (look) this.character.setLook(look);
     }
     if (view.casts !== this.casts) {

@@ -1,5 +1,19 @@
-import { AREAS, CAST_RULES, FISH, RODS, WORLD_RULES } from '@fishly/content';
-import { type CaughtFish, castLanding } from '@fishly/shared';
+import {
+  AREAS,
+  CAST_RULES,
+  type CharacterLook,
+  FISH,
+  LOOKS,
+  RODS,
+  WORLD_RULES,
+} from '@fishly/content';
+import {
+  type CaughtFish,
+  castLanding,
+  type LookAnswer,
+  readLook,
+  wardrobeDistance,
+} from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
@@ -23,7 +37,7 @@ import { catchLines, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
-import { accountApi } from './online/account';
+import { accountApi, explain } from './online/account';
 import { Connection, type IslandView } from './online/Connection';
 import { devKey } from './online/devKey';
 import { turnBetween } from './online/Glide';
@@ -51,6 +65,8 @@ import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { CatchCard } from './ui/CatchCard';
 import { FishingHud } from './ui/FishingHud';
+import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
+import { LookMaker } from './ui/LookMaker';
 import { SampleMenu } from './ui/SampleMenu';
 import { type Entry, SignIn } from './ui/SignIn';
 import { createRandom } from './util/random';
@@ -106,8 +122,17 @@ const DEMO_SHINY_EVERY = 5;
 
 /** In this tab, the player chose to play as a development stand-in. */
 const STAND_IN = 'fishly.standIn';
+/** How much nearer the camera comes while a character is being dressed. */
+const DRESSING_ZOOM = 3;
+/** Share of the view's height the character is lifted by on a phone, clear of the panel. */
+const DRESSING_RAISE = 0.22;
 
 async function start(): Promise<void> {
+  // Our own pixel font, built from its glyphs, for every HTML screen.
+  setTextSizes(document.documentElement, window.devicePixelRatio);
+  const fontReady = loadInterfaceFont().catch((error: unknown) => {
+    console.error('The interface font could not be built', error);
+  });
   const params = new URLSearchParams(window.location.search);
 
   const wind = new Wind();
@@ -121,7 +146,7 @@ async function start(): Promise<void> {
   const footing = dock ? new Footing(dock.ground) : undefined;
   const lookRandom = createRandom(Date.now());
   let look = gallery ? DEFAULT_LOOK : randomLook(lookRandom);
-  const character = new Character(look);
+  const character = new Character(look, models);
   const player = character.root;
   player.position.set(2, 0.8, 12);
   if (gallery) player.position.copy(gallery.start);
@@ -150,6 +175,7 @@ async function start(): Promise<void> {
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
   const others = new OtherPlayers(
     {
+      parts: models,
       ripple: (x, z) => water.addRipple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
@@ -278,6 +304,7 @@ async function start(): Promise<void> {
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
+    setTextSizes(document.documentElement, window.devicePixelRatio);
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     hud.setScreen(
       window.innerWidth,
@@ -562,8 +589,75 @@ async function start(): Promise<void> {
   let roomHourAt = 0;
   const pageSeconds = (): number => performance.now() / 1000;
   // Signing in comes first; the island is drawn behind it meanwhile.
+  await fontReady;
   const signIn = new SignIn({ api: accountApi, devTools: import.meta.env.DEV });
   document.body.append(signIn.element);
+
+  // --- The character creator and the wardrobe ---
+  // While either is open the camera comes in close and the character faces
+  // it; nothing else moves the player.
+  /** Extra turn given to the character with the Turn button, in radians. */
+  let dressTurn = 0;
+  /** Whether this page plays a signed-in player, whose body cannot change. */
+  let signedIn = false;
+  let submitLook: (chosen: CharacterLook) => Promise<string | undefined> = async () => undefined;
+  let answerLook: ((answer: LookAnswer) => void) | undefined;
+  const lookMaker = new LookMaker({
+    preview: (shown) => character.setLook(shown),
+    turn: () => {
+      dressTurn += Math.PI / 4;
+    },
+    submit: (chosen) => submitLook(chosen),
+    cancel: () => character.setLook(look),
+  });
+  document.body.append(lookMaker.element);
+  const WARDROBE_PROBLEMS: Record<Exclude<LookAnswer, { ok: true }>['problem'], string> = {
+    away: 'Stand by the wardrobe to change.',
+    body: 'Only hats, clothes and what you carry change here.',
+    'not-a-look': 'That look is not one the game has.',
+  };
+  const openWardrobe = (): void => {
+    dressTurn = 0;
+    submitLook = (chosen) =>
+      new Promise((resolve) => {
+        const timeout = window.setTimeout(() => {
+          answerLook = undefined;
+          resolve('The game server did not answer. Try again.');
+        }, 5000);
+        answerLook = (answer) => {
+          window.clearTimeout(timeout);
+          answerLook = undefined;
+          if (!answer.ok) {
+            resolve(WARDROBE_PROBLEMS[answer.problem]);
+            return;
+          }
+          look = chosen;
+          resolve(undefined);
+        };
+        link.setLook(chosen);
+      });
+    lookMaker.open('wardrobe', look);
+  };
+  /** Makes the character of a newly signed-up player, and keeps it on the server. */
+  const makeCharacter = (): Promise<void> =>
+    new Promise((made) => {
+      dressTurn = 0;
+      submitLook = async (chosen) => {
+        const kept = await accountApi.makeLook(chosen);
+        if (!kept.ok) return explain(kept.problem);
+        look = chosen;
+        made();
+        return undefined;
+      };
+      lookMaker.open('create', randomLook(lookRandom));
+    });
+  const wardrobePrompt = document.createElement('button');
+  wardrobePrompt.id = 'wardrobe';
+  wardrobePrompt.type = 'button';
+  wardrobePrompt.textContent = 'Change clothes';
+  wardrobePrompt.hidden = true;
+  wardrobePrompt.addEventListener('click', openWardrobe);
+  document.body.append(wardrobePrompt);
   /** Back to the start: sign-in, without the address's stand-in. */
   const restart = (): void => {
     window.sessionStorage.removeItem(STAND_IN);
@@ -613,6 +707,19 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
     },
     shown: (shown) => others.show(shown),
+    ownLook: (text) => {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(text);
+      } catch {
+        return;
+      }
+      const kept = readLook(parsed, LOOKS);
+      if (!kept) return;
+      look = kept;
+      if (!lookMaker.isOpen) character.setLook(look);
+    },
+    lookAnswered: (answer) => answerLook?.(answer),
     replaced: () => {
       loop.connectionLost();
       island = undefined;
@@ -630,16 +737,25 @@ async function start(): Promise<void> {
   const standIn =
     import.meta.env.DEV &&
     (params.has('player') || window.sessionStorage.getItem(STAND_IN) === 'yes');
-  void (standIn ? Promise.resolve<Entry>({ mode: 'stand-in' }) : signIn.enter()).then((entry) => {
-    const panel = new AccountPanel(accountApi, entry, restart);
-    document.body.append(panel.element);
-    if (entry.mode === 'signed-in') {
-      link.start();
-      return;
-    }
-    window.sessionStorage.setItem(STAND_IN, 'yes');
-    link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
-  });
+  void (standIn ? Promise.resolve<Entry>({ mode: 'stand-in' }) : signIn.enter()).then(
+    async (entry) => {
+      if (entry.mode === 'signed-in') {
+        if (entry.look) {
+          look = entry.look;
+          character.setLook(look);
+        } else {
+          await makeCharacter();
+        }
+        signedIn = true;
+        document.body.append(new AccountPanel(accountApi, entry, restart).element);
+        link.start();
+        return;
+      }
+      document.body.append(new AccountPanel(accountApi, entry, restart).element);
+      window.sessionStorage.setItem(STAND_IN, 'yes');
+      link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
+    },
+  );
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
     castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
@@ -772,6 +888,7 @@ async function start(): Promise<void> {
     landed = undefined;
   };
 
+  let wasDressing = false;
   pipeline.renderer.setAnimationLoop(() => {
     timer.update();
     const frameSeconds = timer.getDelta();
@@ -789,12 +906,14 @@ async function start(): Promise<void> {
     if (keys.isHeld('KeyD')) move.add(right);
     if (keys.isHeld('KeyA')) move.sub(right);
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
+    const dressing = lookMaker.isOpen;
+    if (dressing) move.set(0, 0, 0);
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
-    const actionHeld = keys.isHeld('Space') || actionPointers.size > 0;
+    const actionHeld = !dressing && (keys.isHeld('Space') || actionPointers.size > 0);
     if (actionHeld && !actionWasHeld) {
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
@@ -933,7 +1052,8 @@ async function start(): Promise<void> {
     }
 
     // --- Look ---
-    if (keys.wasPressed('KeyC')) {
+    // Development: a new look at random, for stand-ins. Signed-in players change at the wardrobe.
+    if (keys.wasPressed('KeyC') && !signedIn && !dressing) {
       look = randomLook(lookRandom);
       character.setLook(look);
       link.setLook(look);
@@ -1086,7 +1206,30 @@ async function start(): Promise<void> {
       showInfo();
     }
 
+    // The wardrobe button, for a player standing at it with the line in.
+    const atWardrobe =
+      island !== undefined &&
+      !dressing &&
+      !loop.busy &&
+      wardrobeDistance(LOOKS, 'lanternquay', player.position.x, player.position.z) <=
+        LOOKS.wardrobeReach - 0.3;
+    if (wardrobePrompt.hidden === atWardrobe) wardrobePrompt.hidden = !atWardrobe;
+    if (atWardrobe && keys.wasPressed('Enter')) openWardrobe();
+
     rig.focus.copy(player.position);
+    if (dressing) {
+      // Close in on the character, facing the camera, above the panel on a phone.
+      rig.setZoom(DRESSING_ZOOM);
+      rig.raise = window.innerHeight > window.innerWidth ? DRESSING_RAISE : 0;
+      rig.focus.y += 0.95;
+      player.rotation.y = rig.yawAngle + dressTurn;
+      wasDressing = true;
+    } else if (wasDressing) {
+      rig.setZoom(1);
+      rig.raise = 0;
+      player.rotation.y = facing;
+      wasDressing = false;
+    }
     rig.update(delta);
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);

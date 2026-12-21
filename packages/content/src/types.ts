@@ -401,4 +401,57 @@ export interface Content {
   fight: FightRules;
   cast: CastRules;
   world: WorldRules;
+  looks: LookCatalogue;
+}
+
+// ---------------------------------------------------------------- looks
+
+/** Parts of a look with several shapes to choose from. */
+export const LOOK_STYLE_PARTS = ['build', 'face', 'hairStyle', 'hat', 'back'] as const;
+export type LookStylePart = (typeof LOOK_STYLE_PARTS)[number];
+/** Parts of a look that are a colour, picked from a row of swatches. */
+export const LOOK_COLOUR_PARTS = [
+  'skin',
+  'hair',
+  'hatColor',
+  'top',
+  'bottom',
+  'shoes',
+  'backColor',
+] as const;
+export type LookColourPart = (typeof LOOK_COLOUR_PARTS)[number];
+export type LookPart = LookStylePart | LookColourPart;
+
+/**
+ * What a character looks like, as players show it to each other. Styles are
+ * ids from the look catalogue; colours are 0xRRGGBB numbers from its swatches.
+ */
+export type CharacterLook = Record<LookStylePart, string> & Record<LookColourPart, number>;
+
+export interface LookStyle {
+  id: string;
+  /** Shown in the creator. */
+  name: string;
+}
+
+export interface Wardrobe {
+  area: AreaId;
+  /** Where it stands, in metres on the island. */
+  x: number;
+  z: number;
+}
+
+export interface LookCatalogue {
+  /** Shapes for each styled part. A style other than `none` is a Blender model named `<part>-<id>`. */
+  styles: Record<LookStylePart, readonly LookStyle[]>;
+  swatches: Record<LookColourPart, readonly number[]>;
+  /** Chosen once, at sign-up. */
+  body: readonly LookPart[];
+  /** Changed at a wardrobe. */
+  worn: readonly LookPart[];
+  /** Shown before a player has chosen. */
+  starting: CharacterLook;
+  wardrobes: readonly Wardrobe[];
+  /** How near a wardrobe a player must stand to use it, in metres. */
+  wardrobeReach: number;
 }

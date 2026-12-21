@@ -1,3 +1,4 @@
+import { LOOKS } from '@fishly/content';
 import type { Placement } from '../models/ModelLibrary';
 
 /**
@@ -44,6 +45,13 @@ function placements(rows: readonly Row[]): Placement[] {
     scale,
     lean: (lean * Math.PI) / 180,
   }));
+}
+
+/** The wardrobe on Lanternquay, from the game data, facing the sea. */
+function wardrobeRow(): Row {
+  const wardrobe = LOOKS.wardrobes.find((one) => one.area === 'lanternquay');
+  if (!wardrobe) throw new Error('Lanternquay has no wardrobe');
+  return ['wardrobe', wardrobe.x, LAWN, wardrobe.z, 20];
 }
 
 /** The beach, the headland and the sea floor. */
@@ -122,6 +130,8 @@ export const PROPS = placements([
   // The green behind the quay.
   ['signpost', 4.7, LAWN, 5.0, -20],
   ['bench', -1.2, LAWN, 4.8],
+  // Where clothes are changed. Its place is game data: the server checks players stand by it.
+  [...wardrobeRow()],
   ['bench', -0.5, LAWN, 1.3, 90],
   ['barrel', 4.6, LAWN, 3.9],
   ['fish-crate', 4.5, LAWN, 2.2, -80],

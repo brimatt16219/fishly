@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.11, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code (Google and Discord once their keys are added), pass an age check, choose a name, and have their catches, XP and rod saved in a database. This document records what has been decided, what is proposed, and what is still open.
+Version 0.12, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -20,18 +20,18 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Look and devices
 
-| Topic            | Decision                                                                                                               |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Look             | Real 3D rendered at low resolution and scaled up with crisp pixels and outlines                                        |
-| Camera           | Angled view from above that follows the player and rotates in fixed steps                                              |
-| Devices          | Desktop and phones at launch. Phones are held in portrait                                                              |
-| Visual quality   | Quality levels with the same art: full effects on desktop, simpler on phones                                           |
-| Animation style  | Smooth: joints move every frame. Chosen by eye in the visual demo over stepped poses                                   |
-| Characters       | Customisable humans built from parts: body type, skin tone, hair, face, hat, top, bottom, back item, each recolourable |
-| Interface        | Fully pixel art, including text                                                                                        |
-| Art source       | Everything is built in code. Fish from adjustable shapes and palettes; scenery as models built by scripts in Blender   |
-| Sound            | Licensed sound and music packs first, with a few commissioned signature tracks before launch                           |
-| Extras at launch | Accessibility options and a photo mode. No controller support and English only at launch                               |
+| Topic            | Decision                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Look             | Real 3D rendered at low resolution and scaled up with crisp pixels and outlines                                       |
+| Camera           | Angled view from above that follows the player and rotates in fixed steps                                             |
+| Devices          | Desktop and phones at launch. Phones are held in portrait                                                             |
+| Visual quality   | Quality levels with the same art: full effects on desktop, simpler on phones                                          |
+| Animation style  | Smooth: joints move every frame. Chosen by eye in the visual demo over stepped poses                                  |
+| Characters       | Customisable humans built from parts: build, skin, face, hair, hat, top, bottom, shoes, back item, coloured by swatch |
+| Interface        | Fully pixel art, including text                                                                                       |
+| Art source       | Everything is built in code. Fish from adjustable shapes and palettes; scenery as models built by scripts in Blender  |
+| Sound            | Licensed sound and music packs first, with a few commissioned signature tracks before launch                          |
+| Extras at launch | Accessibility options and a photo mode. No controller support and English only at launch                              |
 
 ### Fishing and progression
 
@@ -694,7 +694,7 @@ Full detail is in `docs/rendering.md`.
 
 - Panels, icons and the font are all drawn on a pixel grid and scaled by whole numbers.
 - The font must stay readable at its smallest size on a phone. Choose it in the visual demo by testing real menus in portrait.
-- **Proposed:** the font is Fishly's own, drawn in code, so there is no licence to track. The demo has two candidates to choose between, Regular and Narrow, and three text sizes. The owner has not chosen yet.
+- **Decided (task 1.9):** the font is Fishly's own Regular, drawn in code, so there is no licence to track. Every screen uses it, including text the player types. The page builds a real font file from the same pixel glyphs when it loads, so HTML screens and canvas-drawn ones share one source. Narrow is kept in the code but unused.
 - Text size is an accessibility option, offered as whole-number steps.
 - English only at launch. A pixel font limits which languages can be added later.
 
@@ -721,6 +721,18 @@ Full detail is in `docs/rendering.md`.
 ### Onboarding
 
 **Decided:** a guided first catch, then freedom. After sign-in the player picks a look. A harbour character walks them through one cast, one sale and one rod purchase, in about three minutes, on a shared server from the first second.
+
+### The character creator
+
+**Decided (task 1.9):**
+
+- After choosing a name, a new player makes their character before joining the island. The camera closes in on them, three times nearer, so the face can be seen.
+- **Parts.** Body: build, skin, face, hair style and hair colour. Worn: hat, top, bottom, shoes and back item, each with a colour. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
+- **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
+- **The body is chosen once,** at sign-up: build, skin, face and hair. The creator says so before the player confirms.
+- **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
+- Looks are kept by the server and shown to everyone in the room.
+- **Built (task 1.9):** 2 builds, 6 faces, 8 hair styles, 8 hats and 6 back items (counting "none"), with 8 skin, 10 hair, 17 cloth and 8 shoe swatches. The creator has tabs for body, face, hair, hat, clothes and what is carried, Turn and Random buttons, and asks once more before keeping the body. It sits beside the character on a computer and below it on a phone, with the character lifted clear of it. The wardrobe is a cabinet on the green behind the quay; a "Change clothes" button shows within reach of it (Enter on a keyboard). Development stand-ins may still change anything with `C`.
 
 ## 14. Technology
 

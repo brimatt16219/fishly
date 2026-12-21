@@ -83,7 +83,7 @@ export class AccountPanel {
           save.disabled = false;
           if (!changed.ok) return this.setOpen(true, explain(changed.problem, changed.until));
           const until = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
-          this.entry = { mode: 'signed-in', name: changed.name, nextNameChange: until };
+          this.entry = { ...entry, name: changed.name, nextNameChange: until };
           this.onRenamed?.(changed.name);
           this.setOpen(true, 'Name changed. Others see it next time you join.');
         });

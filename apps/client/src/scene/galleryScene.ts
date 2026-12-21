@@ -57,7 +57,9 @@ export function buildGalleryScene(models: ModelLibrary, lampLevel: LampLevel): G
     let group = '';
     for (const entry of models.catalog.models) {
       // Pieces of land are far too large for a row; they are seen in the dock scene.
-      if (entry.sits !== sits || entry.group === 'terrain') continue;
+      // Character parts hang from a joint; here they stand on the ground with the land.
+      const row = entry.sits === 'joint' ? 'ground' : entry.sits;
+      if (row !== sits || entry.group === 'terrain') continue;
       // Each group starts a row of its own.
       const newGroup = entry.group !== group && group !== '';
       group = entry.group;
@@ -74,7 +76,7 @@ export function buildGalleryScene(models: ModelLibrary, lampLevel: LampLevel): G
           variant,
           x: x - version.min[0],
           z: z - version.min[2],
-          y: sits === 'ground' ? GROUND : 0,
+          y: entry.sits === 'joint' ? GROUND - version.min[1] : sits === 'ground' ? GROUND : 0,
         });
         labels.push({
           text:

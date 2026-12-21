@@ -8,6 +8,134 @@
     />
     <title>Fishly</title>
     <style>
+      /* The character creator and the wardrobe: beside the character on a
+         computer, below it on a phone held upright. */
+      #looks {
+        position: fixed;
+        z-index: 30;
+        top: 50%;
+        right: 16px;
+        transform: translateY(-50%);
+        width: min(400px, calc(100vw - 24px));
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+      }
+      #looks[hidden],
+      #wardrobe[hidden] {
+        display: none;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #looks {
+          top: auto;
+          right: 0;
+          bottom: 0;
+          left: 0;
+          transform: none;
+          width: auto;
+          max-height: 50vh;
+        }
+      }
+      #looks .panel {
+        box-sizing: border-box;
+        padding: 12px 14px;
+        font: var(--text) / 1.3 Fishly, monospace;
+        color: #f4ead0;
+        background: #1c2a3a;
+        border: 3px solid #f4ead0;
+      }
+      #looks h1 {
+        margin: 0 0 8px;
+        font-size: var(--title);
+        font-weight: normal;
+      }
+      #looks p {
+        margin: 6px 0;
+      }
+      #looks button {
+        min-height: 40px;
+        padding: 0 10px;
+        font: inherit;
+        color: #f4ead0;
+        background: #2f4a63;
+        border: 2px solid #f4ead0;
+        cursor: pointer;
+      }
+      #looks :disabled {
+        opacity: 0.6;
+      }
+      #looks .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      #looks .tabs > * {
+        flex: 1 1 auto;
+      }
+      #looks [aria-selected='true'],
+      #looks .go {
+        color: #1c2a3a;
+        background: #e8c25a;
+      }
+      #looks .row {
+        margin: 8px 0;
+      }
+      #looks .label {
+        margin-bottom: 4px;
+        color: #b9c8d4;
+      }
+      #looks .stepper {
+        display: grid;
+        grid-template-columns: 48px 1fr 48px;
+        align-items: center;
+        gap: 6px;
+        text-align: center;
+      }
+      #looks .swatches {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+      }
+      #looks .swatch {
+        width: 34px;
+        min-height: 34px;
+        height: 34px;
+        padding: 0;
+        border: 2px solid #0e1620;
+      }
+      #looks .swatch[aria-checked='true'] {
+        border: 3px solid #f4ead0;
+        box-shadow: 0 0 0 2px #0e1620;
+      }
+      #looks .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      #looks .actions > * {
+        flex: 1 1 auto;
+      }
+      #looks .warning {
+        color: #ffcf8a;
+      }
+      #wardrobe {
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%);
+        min-height: 44px;
+        padding: 0 16px;
+        font: var(--text) / 1.3 Fishly, monospace;
+        color: #1c2a3a;
+        background: #e8c25a;
+        border: 3px solid #1c2a3a;
+        cursor: pointer;
+      }
+      body.touch #wardrobe {
+        bottom: 260px;
+      }
       html,
       body {
         margin: 0;
@@ -26,6 +154,9 @@
         position: fixed;
         left: 0;
         top: 0;
+      }
+      body {
+        font-synthesis: none;
       }
       #overlay {
         position: fixed;
@@ -186,7 +317,7 @@
         position: absolute;
         left: 0;
         top: 0;
-        font: 12px/1.2 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.1 Fishly, monospace;
         color: #fff;
         text-shadow: 0 0 2px #000, 0 1px 2px #000;
         text-align: center;
@@ -201,7 +332,7 @@
         bottom: 16px;
         transform: translateX(-50%);
         padding: 8px 10px 10px;
-        font: 14px/1.4 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.3 Fishly, monospace;
         text-align: center;
         color: #f4ead0;
         background: #1c2a3a;
@@ -224,15 +355,15 @@
         image-rendering: pixelated;
       }
       #catch .catch-name {
-        font-size: 16px;
-        font-weight: bold;
+        font-size: var(--title);
+        line-height: 1.2;
       }
       #catch .catch-tag {
         color: #ffd84a;
       }
       #catch .catch-details {
         white-space: pre-line;
-        font-size: 13px;
+        font-size: var(--text);
       }
       #catch .catch-details:empty {
         display: none;
@@ -250,7 +381,7 @@
       body.touch #fishing {
         bottom: calc(206px + env(safe-area-inset-bottom));
       }
-      /* A few words about what just happened. Ordinary text until the pixel font is chosen. */
+      /* A few words about what just happened. */
       #note {
         position: fixed;
         left: 50%;
@@ -259,7 +390,7 @@
         box-sizing: border-box;
         max-width: calc(100vw - 24px);
         padding: 5px 9px;
-        font: 13px/1.4 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.3 Fishly, monospace;
         text-align: center;
         color: #f4ead0;
         background: #1c2a3a;
@@ -282,7 +413,7 @@
       #note[hidden] {
         display: none;
       }
-      /* Sign-in, and the account button. Plain text until the pixel font is chosen. */
+      /* Sign-in, and the account button. */
       #signin {
         position: fixed;
         inset: 0;
@@ -303,15 +434,15 @@
         box-sizing: border-box;
         width: min(340px, 100%);
         padding: 14px 16px 16px;
-        font: 14px/1.45 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.3 Fishly, monospace;
         color: #f4ead0;
         background: #1c2a3a;
         border: 2px solid #f4ead0;
       }
       #signin .panel h1 {
         margin: 0 0 12px;
-        font-size: 18px;
-        font-weight: bold;
+        font-size: var(--title);
+        font-weight: normal;
       }
       #signin .panel p,
       #account .panel p {
@@ -337,7 +468,7 @@
         min-height: 40px;
         padding: 6px 8px;
         /* 16px stops phones zooming in on the field. */
-        font: 16px/1.2 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.3 Fishly, monospace;
         color: #1c2a3a;
         background: #f4ead0;
         border: 2px solid #f4ead0;
@@ -351,7 +482,7 @@
         min-height: 40px;
         margin: 8px 0 0;
         padding: 6px 10px;
-        font: 14px/1.2 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.3 Fishly, monospace;
         color: #f4ead0;
         background: #2f4a63;
         border: 2px solid #f4ead0;
@@ -387,7 +518,9 @@
         min-width: 76px;
         min-height: 36px;
         margin: 0;
-        font-size: 12px;
+        padding: 0 10px;
+        font: var(--text) / 1 Fishly, monospace;
+        color: #e8f4f0;
         background: rgba(8, 16, 22, 0.7);
         border: 1px solid rgba(232, 244, 240, 0.4);
       }

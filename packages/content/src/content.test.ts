@@ -222,6 +222,33 @@ describe('bad data is refused in plain words', () => {
     expect(problems[1]).toContain('mostSaleMultiplier');
   });
 
+  it('refuses looks with repeated styles, a missing build, bad swatches or a lost wardrobe', () => {
+    const problems = changed((content) => {
+      const { looks } = content;
+      looks.styles.hat.push({ id: 'cap', name: 'Cap again' });
+      looks.styles.build = [{ id: 'none', name: 'Nothing' }];
+      looks.swatches.top.push(0x1000000);
+      looks.starting.shoes = 0x123456;
+      // An area the data does not have, as a typing mistake would give.
+      looks.wardrobes.push({
+        area: 'nowhere' as (typeof looks.wardrobes)[number]['area'],
+        x: 0,
+        z: 0,
+      });
+      looks.wardrobeReach = 0;
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Look style hat "cap" is listed twice',
+        'Look part build cannot be "none"',
+        'Look colour top: 16777216 is not a colour',
+        "The starting look's shoes is not one of its swatches",
+        'A wardrobe stands in area nowhere, which does not exist',
+        'The wardrobe reach must be more than 0 and at most 5 metres',
+      ]),
+    );
+  });
+
   it('refuses a wait that is upside down, and a level cap the areas do not reach', () => {
     const problems = changed((content) => {
       content.rules.wait = { least: 30, most: 20, floor: 3 };

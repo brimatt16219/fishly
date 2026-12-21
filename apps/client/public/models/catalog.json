@@ -5,7 +5,8 @@
   "buildings": "buildings.glb",
   "boats": "boats.glb",
   "dock": "dock.glb",
-  "terrain": "terrain.glb"
+  "terrain": "terrain.glb",
+  "character": "character.glb"
  },
  "models": [
   {
@@ -471,6 +472,28 @@
       0.338,
       1.25,
       0.358
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "wardrobe",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wardrobe__0",
+     "triangles": 212,
+     "min": [
+      -0.61,
+      0.0,
+      -0.35
+     ],
+     "max": [
+      0.692,
+      2.14,
+      0.35
      ],
      "lights": []
     }
@@ -1185,6 +1208,556 @@
       8.895,
       1.15,
       6.69
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-calm",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-calm__0",
+     "triangles": 24,
+     "min": [
+      -0.155,
+      0.22,
+      0.195
+     ],
+     "max": [
+      0.155,
+      0.32,
+      0.225
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-bright",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-bright__0",
+     "triangles": 48,
+     "min": [
+      -0.195,
+      0.15,
+      0.195
+     ],
+     "max": [
+      0.195,
+      0.35,
+      0.225
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-sleepy",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-sleepy__0",
+     "triangles": 24,
+     "min": [
+      -0.17,
+      0.23,
+      0.195
+     ],
+     "max": [
+      0.17,
+      0.27,
+      0.225
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-stern",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-stern__0",
+     "triangles": 48,
+     "min": [
+      -0.183,
+      0.21,
+      0.195
+     ],
+     "max": [
+      0.183,
+      0.39,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-grin",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-grin__0",
+     "triangles": 60,
+     "min": [
+      -0.155,
+      0.13,
+      0.195
+     ],
+     "max": [
+      0.155,
+      0.32,
+      0.225
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "face-freckled",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "face-freckled__0",
+     "triangles": 96,
+     "min": [
+      -0.192,
+      0.14,
+      0.19
+     ],
+     "max": [
+      0.192,
+      0.32,
+      0.225
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-short",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-short__0",
+     "triangles": 48,
+     "min": [
+      -0.265,
+      0.18,
+      -0.28
+     ],
+     "max": [
+      0.265,
+      0.58,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-long",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-long__0",
+     "triangles": 48,
+     "min": [
+      -0.265,
+      -0.14,
+      -0.28
+     ],
+     "max": [
+      0.265,
+      0.58,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-bun",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-bun__0",
+     "triangles": 60,
+     "min": [
+      -0.265,
+      0.22,
+      -0.43
+     ],
+     "max": [
+      0.265,
+      0.58,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-tufts",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-tufts__0",
+     "triangles": 78,
+     "min": [
+      -0.265,
+      0.26,
+      -0.28
+     ],
+     "max": [
+      0.265,
+      0.68,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-ponytail",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-ponytail__0",
+     "triangles": 72,
+     "min": [
+      -0.265,
+      -0.017,
+      -0.52
+     ],
+     "max": [
+      0.265,
+      0.58,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-braids",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-braids__0",
+     "triangles": 120,
+     "min": [
+      -0.255,
+      -0.12,
+      -0.28
+     ],
+     "max": [
+      0.255,
+      0.58,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hairStyle-curls",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hairStyle-curls__0",
+     "triangles": 220,
+     "min": [
+      -0.329,
+      0.2,
+      -0.372
+     ],
+     "max": [
+      0.329,
+      0.62,
+      0.142
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-straw",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-straw__0",
+     "triangles": 84,
+     "min": [
+      -0.407,
+      0.48,
+      -0.407
+     ],
+     "max": [
+      0.407,
+      0.68,
+      0.407
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-cap",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-cap__0",
+     "triangles": 36,
+     "min": [
+      -0.25,
+      0.46,
+      -0.24
+     ],
+     "max": [
+      0.25,
+      0.64,
+      0.43
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-beanie",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-beanie__0",
+     "triangles": 44,
+     "min": [
+      -0.27,
+      0.4,
+      -0.25
+     ],
+     "max": [
+      0.27,
+      0.78,
+      0.25
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-bucket",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-bucket__0",
+     "triangles": 46,
+     "min": [
+      -0.342,
+      0.44,
+      -0.342
+     ],
+     "max": [
+      0.342,
+      0.69,
+      0.342
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-sunhat",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-sunhat__0",
+     "triangles": 108,
+     "min": [
+      -0.533,
+      0.49,
+      -0.56
+     ],
+     "max": [
+      0.533,
+      0.69,
+      0.56
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-headscarf",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-headscarf__0",
+     "triangles": 60,
+     "min": [
+      -0.26,
+      0.15,
+      -0.31
+     ],
+     "max": [
+      0.26,
+      0.56,
+      0.23
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "hat-rainhat",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-rainhat__0",
+     "triangles": 70,
+     "min": [
+      -0.33,
+      0.374,
+      -0.453
+     ],
+     "max": [
+      0.33,
+      0.69,
+      0.28
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "back-pack",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-pack__0",
+     "triangles": 60,
+     "min": [
+      -0.185,
+      0.12,
+      -0.235
+     ],
+     "max": [
+      0.185,
+      0.56,
+      0.005
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "back-basket",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-basket__0",
+     "triangles": 72,
+     "min": [
+      -0.19,
+      0.12,
+      -0.27
+     ],
+     "max": [
+      0.19,
+      0.56,
+      0.01
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "back-tacklebox",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-tacklebox__0",
+     "triangles": 72,
+     "min": [
+      -0.22,
+      0.12,
+      -0.225
+     ],
+     "max": [
+      0.22,
+      0.56,
+      0.005
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "back-net",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-net__0",
+     "triangles": 92,
+     "min": [
+      -0.15,
+      -0.11,
+      -0.09
+     ],
+     "max": [
+      0.659,
+      1.062,
+      -0.01
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "back-rodtube",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-rodtube__0",
+     "triangles": 108,
+     "min": [
+      -0.51,
+      -0.094,
+      -0.183
+     ],
+     "max": [
+      0.14,
+      0.769,
+      0.005
      ],
      "lights": []
     }

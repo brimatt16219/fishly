@@ -27,6 +27,20 @@ export class CameraRig {
   /** What snapping removed, in game pixels along screen right and up. */
   readonly offset = new THREE.Vector2();
 
+  /**
+   * How much nearer than usual the camera is, as a whole number, so each
+   * metre covers more game pixels and nothing blurs. The character creator
+   * uses 3, to show faces.
+   */
+  private zoom = 1;
+  /**
+   * Moves the followed point this share of the view's height up the screen,
+   * to leave room for a panel below it.
+   */
+  raise = 0;
+  private viewWidth = 1;
+  private viewHeight = 1;
+
   private yawIndex = 1;
   private yaw = YAW_STEP;
   private turnFrom = YAW_STEP;
@@ -40,13 +54,31 @@ export class CameraRig {
 
   /** Sets how many game pixels the camera sees. */
   setViewSize(widthPixels: number, heightPixels: number): void {
-    const halfWidth = widthPixels / PIXELS_PER_METRE / 2;
-    const halfHeight = heightPixels / PIXELS_PER_METRE / 2;
+    this.viewWidth = widthPixels;
+    this.viewHeight = heightPixels;
+    const halfWidth = widthPixels / this.pixelsPerMetre / 2;
+    const halfHeight = heightPixels / this.pixelsPerMetre / 2;
     this.camera.left = -halfWidth;
     this.camera.right = halfWidth;
     this.camera.top = halfHeight;
     this.camera.bottom = -halfHeight;
     this.camera.updateProjectionMatrix();
+  }
+
+  /** Which way the camera looks from, about the upright axis, in radians. */
+  get yawAngle(): number {
+    return this.yaw;
+  }
+
+  /** Game pixels per metre at the current zoom. */
+  get pixelsPerMetre(): number {
+    return PIXELS_PER_METRE * this.zoom;
+  }
+
+  /** Brings the camera nearer by a whole number of times; 1 is the usual view. */
+  setZoom(times: number): void {
+    this.zoom = Math.max(1, Math.round(times));
+    this.setViewSize(this.viewWidth, this.viewHeight);
   }
 
   /** Turns one step. `direction` is 1 for clockwise seen from above, -1 for the other way. */
@@ -95,14 +127,17 @@ export class CameraRig {
 
     // Snap along those axes. The grid is fixed to the world, so still objects
     // always land on the same game pixels wherever the camera is.
-    const alongRight = snapToGrid(this.focus.dot(this.right), PIXELS_PER_METRE);
-    const alongUp = snapToGrid(this.focus.dot(this.up), PIXELS_PER_METRE);
+    const perMetre = this.pixelsPerMetre;
+    const lift = (this.raise * this.viewHeight) / perMetre;
+    const alongRight = snapToGrid(this.focus.dot(this.right), perMetre);
+    const alongUp = snapToGrid(this.focus.dot(this.up) - lift, perMetre);
     this.offset.set(alongRight.remainder, alongUp.remainder);
 
     this.snappedFocus
       .copy(this.focus)
-      .addScaledVector(this.right, -alongRight.remainder / PIXELS_PER_METRE)
-      .addScaledVector(this.up, -alongUp.remainder / PIXELS_PER_METRE);
+      .addScaledVector(this.up, -lift)
+      .addScaledVector(this.right, -alongRight.remainder / perMetre)
+      .addScaledVector(this.up, -alongUp.remainder / perMetre);
     this.camera.position.copy(this.snappedFocus).addScaledVector(this.direction, DISTANCE);
     this.camera.updateMatrixWorld();
   }

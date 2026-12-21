@@ -22,7 +22,9 @@ from mathutils import Matrix, Vector
 
 # What a surface does in the game. Most are `solid`. Leaves sway in the wind,
 # lamp glass and windows light up at dusk.
-SLOTS = ("solid", "leaves", "lamp", "window")
+# Character parts: `tint` takes the colour the player chose for the part, `skin`
+# and `hair` take those colours, and `crown` is hair that a hat hides.
+SLOTS = ("solid", "leaves", "lamp", "window", "tint", "skin", "hair", "crown")
 
 MODELS = []
 
@@ -40,8 +42,8 @@ def model(name, group, variants=1, sits="ground"):
     """
     Registers a model. `variants` is how many different-looking versions it
     has; the build function is given the version's number. `sits` is `ground`
-    for things that stand on a surface, or `water` for things whose origin is
-    at the sea's surface.
+    for things that stand on a surface, `water` for things whose origin is
+    at the sea's surface, or `joint` for character parts hung from a joint.
     """
 
     def wrap(build):

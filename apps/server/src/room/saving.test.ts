@@ -1,9 +1,9 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
+import { LOOKS } from '@fishly/content';
 import {
   type CaughtFish,
   CLOSE_REPLACED,
-  DEFAULT_LOOK,
   ROOM,
   ROOM_NAME,
   type ServerMessage,
@@ -44,7 +44,7 @@ async function until(test: () => boolean, ms = 5000): Promise<void> {
 
 async function join(devKey?: string) {
   const room = await new Client(endpoint).joinOrCreate(ROOM_NAME, {
-    look: DEFAULT_LOOK,
+    look: LOOKS.starting,
     ...(devKey && { devKey }),
   });
   joined.push(room);
