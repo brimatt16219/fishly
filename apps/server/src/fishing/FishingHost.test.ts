@@ -11,7 +11,15 @@ import {
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { demoHabitat } from '../room/demoWater.ts';
-import { type Change, FishingHost, LATE_SECONDS, type Sight, type Water } from './FishingHost.ts';
+import {
+  BAG_FULL,
+  type Change,
+  FishingHost,
+  type HostOptions,
+  LATE_SECONDS,
+  type Sight,
+  type Water,
+} from './FishingHost.ts';
 
 const HARBOUR: Water = {
   area: 'lanternquay',
@@ -24,7 +32,11 @@ const FLIGHT = CONTENT.cast.flightSeconds * 1000;
 const HOOK = (CONTENT.rules.bite.hookSeconds + CONTENT.rules.bite.lateSeconds) * 1000;
 
 /** A host with a clock that only moves when the test moves it. */
-function world(seed = 7, waterAt: (x: number, z: number) => Water | undefined = () => HARBOUR) {
+function world(
+  seed = 7,
+  waterAt: (x: number, z: number) => Water | undefined = () => HARBOUR,
+  more: Partial<HostOptions> = {},
+) {
   let now = 0;
   let tasks: { at: number; run: () => void }[] = [];
   const sent: ServerMessage[] = [];
@@ -52,6 +64,7 @@ function world(seed = 7, waterAt: (x: number, z: number) => Water | undefined = 
     now: () => now,
     seed: () => seed,
     waterAt,
+    ...more,
   });
   /** Moves the clock on, running whatever falls due, in order. */
   const advance = (ms: number): void => {
@@ -538,6 +551,28 @@ describe('the rod', () => {
     game.cast();
     game.host.receive({ type: 'equip', rodId: 'quayside-rod' });
     expect(game.types()).toEqual(['fishing']);
+  });
+});
+
+describe('the bag and owned rods', () => {
+  it('refuse a cast while the bag is full, and allow it once there is room', () => {
+    let full = true;
+    const game = world(7, () => HARBOUR, { bagFull: () => full });
+    game.cast();
+    expect(game.last()).toEqual({ type: 'refused', reason: BAG_FULL });
+    expect(game.timers()).toBe(0);
+    expect(game.sights).toEqual([]);
+    full = false;
+    game.cast();
+    expect(game.last()).toMatchObject({ type: 'fishing' });
+  });
+
+  it('take up only a rod the player owns', () => {
+    const game = world(7, () => HARBOUR, { owns: (rodId) => rodId === 'quayside-rod' });
+    game.host.receive({ type: 'equip', rodId: 'lamplighter-rod' });
+    expect(game.sent).toEqual([]);
+    game.host.receive({ type: 'equip', rodId: 'quayside-rod' });
+    expect(game.last()).toEqual({ type: 'equipped', rodId: 'quayside-rod' });
   });
 });
 

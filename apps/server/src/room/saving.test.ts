@@ -77,6 +77,10 @@ const sprat: CaughtFish = {
 
 describe('a saved player in the room', () => {
   it('comes back with their catches, XP and rod after leaving, under a new made-up name', async () => {
+    // A rod is taken up only once bought.
+    const player = await store.devPlayer('saving-test-key', 'driftwood-rod');
+    await store.changeCoins(player.id, 500, 'test');
+    await store.buyRod(player.id, 'quayside-rod', 500);
     const first = await join('saving-test-key');
     expect(first.welcome.standing).toMatchObject({ level: 1, species: 0 });
     const name = first.name();

@@ -3,6 +3,15 @@
  * deterministic: fixed inputs give fixed outputs, with seeded randomness and
  * no clock.
  */
+export {
+  type BagFish,
+  type BagMessage,
+  type BagProblem,
+  type BagRequest,
+  type BagView,
+  readBagRequest,
+  withinReach,
+} from './bag.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export { castDistance, castLanding, chargeAfter } from './cast.ts';
 export {

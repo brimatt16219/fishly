@@ -8,9 +8,9 @@
     />
     <title>Fishly</title>
     <style>
-      /* The character creator and the wardrobe: beside the character on a
-         computer, below it on a phone held upright. */
-      #looks {
+      /* The character creator, the wardrobe and the bag: beside the character
+         on a computer, below it on a phone held upright. */
+      :is(#looks, #bag) {
         position: fixed;
         z-index: 30;
         top: 50%;
@@ -20,12 +20,13 @@
         max-height: calc(100vh - 24px);
         overflow-y: auto;
       }
-      #looks[hidden],
-      #wardrobe[hidden] {
+      :is(#looks, #bag)[hidden],
+      #place[hidden],
+      #bag[hidden] {
         display: none;
       }
       @media (max-aspect-ratio: 1/1) {
-        #looks {
+        :is(#looks, #bag) {
           top: auto;
           right: 0;
           bottom: 0;
@@ -35,7 +36,7 @@
           max-height: 50vh;
         }
       }
-      #looks .panel {
+      :is(#looks, #bag) .panel {
         box-sizing: border-box;
         padding: 12px 14px;
         font: var(--text) / 1.3 Fishly, monospace;
@@ -43,15 +44,15 @@
         background: #1c2a3a;
         border: 3px solid #f4ead0;
       }
-      #looks h1 {
+      :is(#looks, #bag) h1 {
         margin: 0 0 8px;
         font-size: var(--title);
         font-weight: normal;
       }
-      #looks p {
+      :is(#looks, #bag) p {
         margin: 6px 0;
       }
-      #looks button {
+      :is(#looks, #bag) button {
         min-height: 40px;
         padding: 0 10px;
         font: inherit;
@@ -60,66 +61,123 @@
         border: 2px solid #f4ead0;
         cursor: pointer;
       }
-      #looks :disabled {
+      :is(#looks, #bag) :disabled {
         opacity: 0.6;
       }
-      #looks .tabs {
+      :is(#looks, #bag) .tabs {
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
         margin-bottom: 6px;
       }
-      #looks .tabs > * {
+      :is(#looks, #bag) .tabs > * {
         flex: 1 1 auto;
       }
-      #looks [aria-selected='true'],
-      #looks .go {
+      :is(#looks, #bag) [aria-selected='true'],
+      :is(#looks, #bag) .go {
         color: #1c2a3a;
         background: #e8c25a;
       }
-      #looks .row {
+      :is(#looks, #bag) .row {
         margin: 8px 0;
       }
-      #looks .label {
+      :is(#looks, #bag) .label {
         margin-bottom: 4px;
         color: #b9c8d4;
       }
-      #looks .stepper {
+      :is(#looks, #bag) .stepper {
         display: grid;
         grid-template-columns: 48px 1fr 48px;
         align-items: center;
         gap: 6px;
         text-align: center;
       }
-      #looks .swatches {
+      :is(#looks, #bag) .swatches {
         display: flex;
         flex-wrap: wrap;
         gap: 5px;
       }
-      #looks .swatch {
+      :is(#looks, #bag) .swatch {
         width: 34px;
         min-height: 34px;
         height: 34px;
         padding: 0;
         border: 2px solid #0e1620;
       }
-      #looks .swatch[aria-checked='true'] {
+      :is(#looks, #bag) .swatch[aria-checked='true'] {
         border: 3px solid #f4ead0;
         box-shadow: 0 0 0 2px #0e1620;
       }
-      #looks .actions {
+      :is(#looks, #bag) .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
         margin-top: 10px;
       }
-      #looks .actions > * {
+      :is(#looks, #bag) .actions > * {
         flex: 1 1 auto;
       }
-      #looks .warning {
+      :is(#looks, #bag) .warning {
         color: #ffcf8a;
       }
-      #wardrobe {
+      #bag .summary,
+      #bag .hint {
+        color: #b9c8d4;
+      }
+      #bag .list {
+        max-height: min(46vh, 420px);
+        overflow-y: auto;
+        margin: 6px 0;
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #bag .list {
+          max-height: 30vh;
+        }
+      }
+      #bag .item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0;
+        border-bottom: 2px solid #2f4a63;
+      }
+      #bag .item > :not(.words) {
+        flex: none;
+        white-space: nowrap;
+      }
+      #bag .words {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+      #bag .words > * {
+        margin: 0;
+      }
+      #bag .detail {
+        color: #b9c8d4;
+      }
+      #bag [aria-pressed='true'] {
+        color: #1c2a3a;
+        background: #e8c25a;
+      }
+      #account > .bag-toggle {
+        width: auto;
+        min-height: 36px;
+        margin: 0;
+        padding: 0 10px;
+        font: var(--text) / 1 Fishly, monospace;
+        color: #e8f4f0;
+        background: rgba(8, 16, 22, 0.7);
+        border: 1px solid rgba(232, 244, 240, 0.4);
+        cursor: pointer;
+      }
+      #account > .bag-toggle.full {
+        color: #ffcf8a;
+        border-color: #ffcf8a;
+      }
+      #account > .bag-toggle[hidden] {
+        display: none;
+      }
+      #place {
         position: fixed;
         z-index: 20;
         left: 50%;
@@ -133,7 +191,7 @@
         border: 3px solid #1c2a3a;
         cursor: pointer;
       }
-      body.touch #wardrobe {
+      body.touch #place {
         bottom: 260px;
       }
       html,

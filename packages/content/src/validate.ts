@@ -43,6 +43,7 @@ export function validate(content: Content): string[] {
   checkCast(content, problems);
   checkWorld(content, problems);
   checkLooks(content, problems);
+  checkShops(content, problems);
   return problems;
 }
 
@@ -689,5 +690,33 @@ function checkLooks({ looks, areas }: Content, problems: string[]): void {
   }
   if (!(looks.wardrobeReach > 0 && looks.wardrobeReach <= 5)) {
     problems.push('The wardrobe reach must be more than 0 and at most 5 metres');
+  }
+}
+
+/** Every merchant and rod shop stands in a real area, and the bag holds a sensible number. */
+function checkShops({ shops, areas, rarities }: Content, problems: string[]): void {
+  if (!Number.isInteger(shops.bagSize) || shops.bagSize < 1 || shops.bagSize > 1000) {
+    problems.push(`Shops: bagSize is ${shops.bagSize} but must be a whole number from 1 to 1000.`);
+  }
+  if (shops.merchants.length === 0) problems.push('Shops: there is no merchant to sell fish to.');
+  if (shops.rodShops.length === 0) problems.push('Shops: there is no rod shop.');
+  for (const [kind, places] of [
+    ['merchant', shops.merchants],
+    ['rod shop', shops.rodShops],
+  ] as const) {
+    for (const place of places) {
+      if (!areas.some((area) => area.id === place.area)) {
+        problems.push(`Shops: a ${kind} stands in area ${place.area}, which does not exist.`);
+      }
+      if (!Number.isFinite(place.x) || !Number.isFinite(place.z)) {
+        problems.push(`Shops: a ${kind} in ${place.area} has no proper place.`);
+      }
+      if (!(place.reach > 0 && place.reach <= 5)) {
+        problems.push(`Shops: a ${kind}'s reach must be more than 0 and at most 5 metres.`);
+      }
+    }
+  }
+  if (!rarities.some((rarity) => rarity.id === shops.askBeforeSelling)) {
+    problems.push(`Shops: askBeforeSelling is ${shops.askBeforeSelling}, which is not a rarity.`);
   }
 }

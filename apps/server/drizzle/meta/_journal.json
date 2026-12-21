@@ -15,6 +15,13 @@
       "when": 1797800322871,
       "tag": "0001_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797814849152,
+      "tag": "0002_favourites",
+      "breakpoints": true
     }
   ]
 }

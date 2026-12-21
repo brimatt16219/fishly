@@ -4,7 +4,9 @@ import {
   type CharacterLook,
   FISH,
   LOOKS,
+  type Place,
   RODS,
+  SHOPS,
   WORLD_RULES,
 } from '@fishly/content';
 import {
@@ -12,7 +14,7 @@ import {
   castLanding,
   type LookAnswer,
   readLook,
-  wardrobeDistance,
+  withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from './character/BlobShadow';
@@ -63,6 +65,7 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
+import { BagPanel } from './ui/BagPanel';
 import { CatchCard } from './ui/CatchCard';
 import { FishingHud } from './ui/FishingHud';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
@@ -651,13 +654,54 @@ async function start(): Promise<void> {
       };
       lookMaker.open('create', randomLook(lookRandom));
     });
-  const wardrobePrompt = document.createElement('button');
-  wardrobePrompt.id = 'wardrobe';
-  wardrobePrompt.type = 'button';
-  wardrobePrompt.textContent = 'Change clothes';
-  wardrobePrompt.hidden = true;
-  wardrobePrompt.addEventListener('click', openWardrobe);
-  document.body.append(wardrobePrompt);
+  // --- The bag, the merchant and the rod shop ---
+  // The room decides every sale and purchase; the panel asks and shows.
+  const bagPanel = new BagPanel({
+    request: (request) => link.askBag(request),
+    equip: (rodId) => loop.equip(rodId),
+    rodInUse: () => loop.rodId,
+  });
+  document.body.append(bagPanel.element);
+  const bagButton = document.createElement('button');
+  bagButton.type = 'button';
+  bagButton.className = 'bag-toggle';
+  bagButton.textContent = 'Bag';
+  bagButton.hidden = true;
+  /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
+  const openBag = (mode: 'bag' | 'merchant' | 'shop'): void => {
+    if (loop.busy) return;
+    loop.walk();
+    bagPanel.open(mode);
+  };
+  bagButton.addEventListener('click', () => (bagPanel.isOpen ? bagPanel.close() : openBag('bag')));
+  const showBag = (): void => {
+    const bag = bagPanel.view;
+    if (!bag) return;
+    bagButton.hidden = false;
+    bagButton.textContent = `Bag ${bag.fish.length}/${bag.capacity}   ${bag.coins.toLocaleString('en-GB')} coins`;
+    bagButton.classList.toggle('full', bag.fish.length >= bag.capacity);
+  };
+
+  /** Places a player can use by standing at them, and the button that says so. */
+  const wardrobes: Place[] = LOOKS.wardrobes.map((wardrobe) => ({
+    ...wardrobe,
+    reach: LOOKS.wardrobeReach,
+  }));
+  const placesToUse = [
+    { label: 'Change clothes', places: wardrobes, use: openWardrobe },
+    { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
+    { label: 'Rod shop', places: SHOPS.rodShops, use: () => openBag('shop') },
+  ];
+  /** A little inside the room's reach, so a player at the edge is not refused. */
+  const nearer = (places: readonly Place[]): Place[] =>
+    places.map((place) => ({ ...place, reach: place.reach - 0.3 }));
+  let placeHere: (typeof placesToUse)[number] | undefined;
+  const placePrompt = document.createElement('button');
+  placePrompt.id = 'place';
+  placePrompt.type = 'button';
+  placePrompt.hidden = true;
+  placePrompt.addEventListener('click', () => placeHere?.use());
+  document.body.append(placePrompt);
   /** Back to the start: sign-in, without the address's stand-in. */
   const restart = (): void => {
     window.sessionStorage.removeItem(STAND_IN);
@@ -720,6 +764,27 @@ async function start(): Promise<void> {
       if (!lookMaker.isOpen) character.setLook(look);
     },
     lookAnswered: (answer) => answerLook?.(answer),
+    bag: (message) => {
+      switch (message.type) {
+        case 'bag':
+          bagPanel.update(message.bag);
+          showBag();
+          break;
+        case 'sold':
+          bagPanel.say(
+            `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.`,
+          );
+          break;
+        case 'bought': {
+          const rod = RODS.find((entry) => entry.id === message.rodId);
+          bagPanel.say(`Bought the ${rod?.name ?? 'rod'}. Take it up from your bag.`);
+          break;
+        }
+        case 'refused':
+          bagPanel.refused(message.problem);
+          break;
+      }
+    },
     replaced: () => {
       loop.connectionLost();
       island = undefined;
@@ -747,11 +812,15 @@ async function start(): Promise<void> {
           await makeCharacter();
         }
         signedIn = true;
-        document.body.append(new AccountPanel(accountApi, entry, restart).element);
+        const account = new AccountPanel(accountApi, entry, restart).element;
+        account.prepend(bagButton);
+        document.body.append(account);
         link.start();
         return;
       }
-      document.body.append(new AccountPanel(accountApi, entry, restart).element);
+      const account = new AccountPanel(accountApi, entry, restart).element;
+      account.prepend(bagButton);
+      document.body.append(account);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
     },
@@ -824,6 +893,7 @@ async function start(): Promise<void> {
       note: say,
       standing: (rodId, standing) => {
         if (rodId) rodName = RODS.find((rod) => rod.id === rodId)?.name ?? rodId;
+        bagPanel.refresh();
         if (standing) standingText = standingLine(standing, FISH.length);
         showInfo();
       },
@@ -907,13 +977,15 @@ async function start(): Promise<void> {
     if (keys.isHeld('KeyA')) move.sub(right);
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
-    if (dressing) move.set(0, 0, 0);
+    // An open panel holds the player still: on a phone it covers the thumbs.
+    if (dressing || bagPanel.isOpen) move.set(0, 0, 0);
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
-    const actionHeld = !dressing && (keys.isHeld('Space') || actionPointers.size > 0);
+    const actionHeld =
+      !dressing && !bagPanel.isOpen && (keys.isHeld('Space') || actionPointers.size > 0);
     if (actionHeld && !actionWasHeld) {
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
@@ -927,10 +999,15 @@ async function start(): Promise<void> {
     // Walking away calls a cast off and brings the line in, but not with a fish on.
     if (wantsToMove) loop.walk();
     loop.update(delta);
+    // The next rod the player owns.
     if (keys.wasPressed('KeyR')) {
-      const at = RODS.findIndex((rod) => rod.id === loop.rodId);
-      const next = RODS[(at + 1) % RODS.length];
-      if (next) loop.equip(next.id);
+      const owned = bagPanel.view?.rods ?? [];
+      const next = owned[(owned.indexOf(loop.rodId ?? '') + 1) % owned.length];
+      if (next) loop.equip(next);
+    }
+    if (keys.wasPressed('KeyI') && !dressing) {
+      if (bagPanel.isOpen) bagPanel.close();
+      else if (island) openBag('bag');
     }
     if (loop.habitat !== habitatShown) {
       habitatShown = loop.habitat;
@@ -1206,15 +1283,19 @@ async function start(): Promise<void> {
       showInfo();
     }
 
-    // The wardrobe button, for a player standing at it with the line in.
-    const atWardrobe =
-      island !== undefined &&
-      !dressing &&
-      !loop.busy &&
-      wardrobeDistance(LOOKS, 'lanternquay', player.position.x, player.position.z) <=
-        LOOKS.wardrobeReach - 0.3;
-    if (wardrobePrompt.hidden === atWardrobe) wardrobePrompt.hidden = !atWardrobe;
-    if (atWardrobe && keys.wasPressed('Enter')) openWardrobe();
+    // The button for a place the player stands at, with the line in and no panel open.
+    const here =
+      island !== undefined && !dressing && !bagPanel.isOpen && !loop.busy
+        ? placesToUse.find((entry) =>
+            withinReach(nearer(entry.places), 'lanternquay', player.position.x, player.position.z),
+          )
+        : undefined;
+    if (here !== placeHere) {
+      placeHere = here;
+      placePrompt.hidden = !here;
+      if (here) placePrompt.textContent = here.label;
+    }
+    if (here && keys.wasPressed('Enter')) here.use();
 
     rig.focus.copy(player.position);
     if (dressing) {

@@ -88,7 +88,14 @@ export interface HostOptions {
   progress?: Progress;
   /** Told of each change worth saving. */
   save?: (change: Change) => void;
+  /** Whether the fish bag has no room: a cast is refused until it has. */
+  bagFull?: () => boolean;
+  /** Whether the player owns a rod. Without this, every rod may be taken up. */
+  owns?: (rodId: string) => boolean;
 }
+
+/** What the player is told when a full bag stops a cast. */
+export const BAG_FULL = 'Your bag is full. Sell fish at the merchant, or let one go.';
 
 type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
 
@@ -192,6 +199,10 @@ export class FishingHost {
     // A new cast ends whatever the last one was doing.
     this.reset();
     const { content, send } = this.options;
+    if (this.options.bagFull?.()) {
+      send({ type: 'refused', reason: BAG_FULL });
+      return;
+    }
     const spot = castLanding(x, z, facing, power, content.cast);
     const water = this.options.waterAt(spot.x, spot.z);
     if (!water) {
@@ -360,12 +371,16 @@ export class FishingHost {
 
   private equip(rodId: string): void {
     if (this.stage !== 'idle') return;
-    // Until there is a shop (task 1.10) every rod is free to try.
     const rod = this.options.content.rods.find((entry) => entry.id === rodId);
-    if (!rod) return;
+    if (!rod || this.options.owns?.(rod.id) === false) return;
     this.rod = rod;
     this.options.save?.({ type: 'rod', rodId: rod.id });
     this.options.send({ type: 'equipped', rodId: rod.id });
+  }
+
+  /** The player's level now. */
+  get level(): number {
+    return this.standing().level;
   }
 
   private standing(): Standing {

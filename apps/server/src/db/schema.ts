@@ -95,7 +95,7 @@ export const items = pgTable(
     playerId: uuid('player_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** 'fish' so far. */
+    /** 'fish' in the bag, or 'rod' owned. */
     kind: text('kind').notNull(),
     /** The fish's or rod's id in the game data. */
     contentId: text('content_id').notNull(),
@@ -103,6 +103,8 @@ export const items = pgTable(
     grams: integer('grams'),
     size: text('size'),
     clean: boolean('clean'),
+    /** A fish the player has marked to keep: Sell all leaves it. */
+    favourite: boolean('favourite').notNull().default(false),
     createdAt: created(),
   },
   (table) => [index('items_player').on(table.playerId)],

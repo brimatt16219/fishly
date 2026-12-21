@@ -1,0 +1,1 @@
+ALTER TABLE "items" ADD COLUMN "favourite" boolean DEFAULT false NOT NULL;
