@@ -3,6 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { openDatabase } from './db/database.ts';
+import { ErrorLog } from './db/ErrorLog.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
 
@@ -39,7 +40,13 @@ const signIn = makeAuth({
   discord: keys('DISCORD'),
   devTools: true,
 });
-const server = await startGameServer({ port, devTools: true, store, signIn });
+const server = await startGameServer({
+  port,
+  devTools: true,
+  store,
+  signIn,
+  errors: new ErrorLog(database.db),
+});
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)
   .map(([method]) => method);

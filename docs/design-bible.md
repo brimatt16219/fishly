@@ -797,16 +797,25 @@ Full detail is in `docs/rendering.md`.
 
 Full detail is in `docs/architecture.md`.
 
-| Part        | Choice                                                                            |
-| ----------- | --------------------------------------------------------------------------------- |
-| Language    | TypeScript everywhere                                                             |
-| 3D          | Three.js with a custom pixel-art pipeline                                         |
-| Interface   | HTML and CSS over the canvas                                                      |
-| Multiplayer | Colyseus rooms on Node, one room per server of 20                                 |
-| Database    | PostgreSQL                                                                        |
-| Sign-in     | Better Auth: emailed code, Google or Discord                                      |
-| Hosting     | One game server in North America and a managed database to start, client on a CDN |
-| Code        | Private GitHub repository with automatic checks                                   |
+| Part        | Choice                                                                        |
+| ----------- | ----------------------------------------------------------------------------- |
+| Language    | TypeScript everywhere                                                         |
+| 3D          | Three.js with a custom pixel-art pipeline                                     |
+| Interface   | HTML and CSS over the canvas                                                  |
+| Multiplayer | Colyseus rooms on Node, one room per server of 20                             |
+| Database    | PostgreSQL                                                                    |
+| Sign-in     | Better Auth: emailed code, Google or Discord                                  |
+| Hosting     | Page on Vercel, game server on Railway, database on Supabase, email by Resend |
+| Code        | Private GitHub repository with automatic checks                               |
+
+**Decided (2026-12-21, task 1.16):**
+
+- **The page is on Vercel,** at its free address until a domain is bought; buying one is the owner's, later, once the name is checked (open question 2).
+- **The game server is on Railway** in North America, and **the database is Supabase's managed PostgreSQL**, which keeps the backups. The owner already pays for both. Vercel passes the page's sign-in and joining requests to the game server, so sign-in stays on the page's own address; the live game connection then goes straight to the game server, as Vercel does not pass those on.
+- **A test copy** of each runs beside the players' copy: every merge to `main` goes to the test copy, and a release copies `main` to the `live` branch, which the players' copy follows.
+- **Sign-in codes are sent by Resend.**
+- **Error reports stay in the game's own database:** the page and the server send them to the game server, which keeps the message, where it happened and the game version, with no names, addresses or IP addresses, for 30 days. Nothing goes to an outside service.
+- **Anyone with the link can sign up** before the legal review. The address is not shared publicly; the review still happens before the open beta.
 
 Phaser and PixiJS are 2D engines. Fishly's world is 3D and its interface is HTML, so neither is needed.
 

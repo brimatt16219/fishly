@@ -164,7 +164,7 @@ Open: whether 2 seconds is right on real poor phone connections. Test in task 1.
 - Settings that must not come from a browser are module settings (`islandSettings`), not join options, because Colyseus passes a browser's join options to the room as well.
 - A dropped connection is not a leave. The room holds the player's place, name and look for 20 seconds (`RECONNECT_SECONDS`), and Colyseus's client tries to get back in about as long; back in time, it is the same player, greeted again for fishing. Whatever was on the line was lost at the drop, as the owner chose. While cut off, the page sends nothing, since Colyseus would keep it and send it late.
 - The page joins on load, and joins afresh after 1, 2, 4, 8 and then every 15 seconds if the server cannot be reached or the held place has run out.
-- A built copy of the client needs a game server at `/game` on the same address. Serving one in production comes with hosting, task 1.16.
+- A built copy of the client needs a game server at `/game` on the same address. In production Vercel passes those requests on (see section 8).
 - Room state holds players, boats, weather, time, shoals and the boss meter. Chat and one-off events are messages, not state.
 - Each player's aquarium hall is its own small room, so it loads fast and visitors do not burden the sea room.
 - The season clock is derived from real time, so every room agrees without talking to the others.
@@ -176,7 +176,7 @@ Open: whether 2 seconds is right on real poor phone connections. Test in task 1.
 
 - **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress`, `ledger`, `blocks` and `reports` (task 1.11), and Better Auth's four (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, task 1.8). The rest of the sketch below comes with the tasks that need it.
 - **Migrations.** A change to the tables needs a migration: `pnpm --filter @fishly/server db:generate` compares the tables with the last migration and writes the SQL to `apps/server/drizzle`, which is committed. The server applies any new ones when it starts. A migration is never edited once merged.
-- **Where it runs.** In development the database is PGlite, PostgreSQL built into the game server, with its files in `apps/server/.data/dev` (ignored by git; delete the folder to start everyone afresh). Tests use a fresh one in memory. The public game will use a managed PostgreSQL server with the same migrations (task 1.16).
+- **Where it runs.** In development the database is PGlite, PostgreSQL built into the game server, with its files in `apps/server/.data/dev` (ignored by git; delete the folder to start everyone afresh). Tests use a fresh one in memory. The public game uses a PostgreSQL server (Supabase) with the same migrations, through `openPostgres`, with prepared statements off so a connection pooler's address works. The player tests run on both: PGlite built in, and PGlite served over a real connection to the same driver.
 - **Reading and writing** go through `PlayerStore`. A landed fish is one transaction: the fish into `items`, the count and heaviest into `species_progress`, and its XP onto the player. Coins change only through a ledger line written with the balance in the same transaction (`changeCoins`, and inside `sellFish` and `buyRod`, which also remove the sold fish or add the rod); a change that would go below nothing is refused, and the table refuses negative coins too. Sold or released fish are deleted from `items`; a fish marked as a favourite (`items.favourite`, migration 0002) cannot be sold or released. A bought rod is an item of kind `rod`; the starter rod, which costs nothing, is owned without one.
 - **The room** loads a player when they join and hands the fishing host their XP, species and rod. Each catch or rod change is saved in the order it happened, one after another per player. A failed write is logged and play goes on. The room waits for pending writes before it closes.
 - **Development stand-ins.** On a development server only, a page that chooses "Play without signing in", or has `?player=name` in its address, sends a random key it keeps in the browser (`fishly.devKey`, or another per name) and plays as that saved stand-in.
@@ -217,7 +217,7 @@ Rules:
 
 - **Better Auth runs inside the game server**, at `/game/auth`, beside the room. The page reaches both through its own address (the Vite proxy in development), so the sign-in cookie belongs to the page's own site and needs no cross-site rules. `apps/server/src/auth/auth.ts` sets it up; `apps/server/src/main.ts` starts it.
 - **Methods.** Emailed six-digit codes (the Email OTP plugin): codes last 10 minutes, allow 5 tries and are stored hashed. Email and password sign-in is off. Google and Discord switch on when `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, or the Discord pair, are set, in the environment or in `apps/server/.env` (see `.env.example`). More OAuth providers are a few lines in `socialProviders`, or Better Auth's generic OAuth plugin. Accounts with the same verified email are linked.
-- **Sending the code.** The development server prints the code in its terminal. The public game needs an email service (task 1.16 chooses one).
+- **Sending the code.** The development server prints the code in its terminal. The public game sends it by Resend (task 1.16). Until the game has a domain of its own verified with Resend, Resend delivers only to the owner's own address.
 - **Keeping little.** Hooks blank the name and picture a provider gives, and the access, refresh and ID tokens; sessions keep no IP address or browser details; Better Auth's telemetry is off. Its own rate limits apply.
 - **Our routes** (`apps/server/src/auth/accountRoutes.ts`, at `/game/account`): `GET /me` says whether the page is signed in, which methods are on, and the player's name; `POST /setup` takes the birth date and name once; `POST /look` takes the character once, after the name, and refuses a second; `POST /name` changes the name. `/me` includes the saved look, or nothing before it is made. Changes are refused unless they come from the page's own address. Names are checked in `apps/server/src/auth/names.ts` with the `obscenity` word list, and unique in the database by `lower(name)`.
 - **Under 13.** `/setup` works out the age from the date and today's date, without keeping the date. Under 13, the sign-in is deleted (`auth_user` and everything hanging from it) and the page says so.
@@ -237,15 +237,18 @@ Rules:
 
 ## 8. Hosting
 
-Budget: 25 to 100 US dollars a month. Compare current prices when milestone 1 is ready to go online; none are quoted here because they were not checked.
+Budget: 25 to 100 US dollars a month. Chosen in task 1.16; `docs/hosting.md` has the setup steps, every setting, and how a release works.
 
-| Part          | Needs                                                                            |
-| ------------- | -------------------------------------------------------------------------------- |
-| Client files  | A static host with a CDN                                                         |
-| Game server   | One long-running Node process with WebSocket support, in North America to start  |
-| Database      | Managed PostgreSQL with automatic backups                                        |
-| Test copy     | A second small server and database, so changes are tried before players see them |
-| Error reports | An error-tracking service for client and server                                  |
+| Part          | Where                                                                                                      |
+| ------------- | ---------------------------------------------------------------------------------------------------------- |
+| Client files  | Vercel, which also passes requests under `/game` on to the game server (`apps/client/vercel.mjs`)          |
+| Game server   | Railway, North America: `node apps/server/src/serve.ts`, set up by `railway.json`                          |
+| Database      | Supabase's managed PostgreSQL, which keeps the backups, through `postgres` (postgres.js)                   |
+| Test copy     | A second Railway environment following `main`, with Railway's own PostgreSQL; players' copy follows `live` |
+| Email         | Resend, over its web API (`apps/server/src/auth/email.ts`)                                                 |
+| Error reports | The game's own `error_reports` table (`ErrorLog`), read with `pnpm errors`                                 |
+
+The live game connection goes straight to the game server's own address, which it gives the page when a seat is booked (Colyseus's `publicAddress`): Vercel passes ordinary requests on but not live connections.
 
 One region means players far from North America will feel delay in the reel. More regions are a later cost.
 
@@ -304,9 +307,9 @@ Already connected in the Claude desktop app:
 
 To add when their part of the project starts:
 
-| Server                        | When                                                                                                                                                   |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| GitHub                        | At setup, when the private repository is created. Needs authorising first                                                                              |
-| A PostgreSQL server           | Once a hosted database exists (task 1.16). The old official package is archived; choose a maintained one then. Not needed for the development database |
-| Sentry or similar             | Once error tracking is set up                                                                                                                          |
-| The hosting provider's server | Once a host is chosen                                                                                                                                  |
+| Server                        | When                                                                                                                                                     |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub                        | At setup, when the private repository is created. Needs authorising first                                                                                |
+| A PostgreSQL server           | Once the hosted database exists (task 1.16). The old official package is archived; choose a maintained one then. Not needed for the development database |
+| Sentry or similar             | Not planned: error reports stay in the game's own database (task 1.16)                                                                                   |
+| The hosting provider's server | Once a host is chosen                                                                                                                                    |

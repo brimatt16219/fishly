@@ -56,6 +56,7 @@ import { ModelLibrary } from './models/ModelLibrary';
 import { accountApi, explain } from './online/account';
 import { Connection, type IslandView } from './online/Connection';
 import { devKey } from './online/devKey';
+import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
 import {
@@ -1679,8 +1680,12 @@ async function start(): Promise<void> {
   });
 }
 
+// The built game sends its errors to the game server, which keeps them.
+const reportError = import.meta.env.DEV ? undefined : reportPageErrors(__FISHLY_VERSION__);
+
 start().catch((error: unknown) => {
   console.error(error);
+  reportError?.(error);
   const overlay = document.getElementById('overlay');
   if (overlay) overlay.textContent = `Could not start: ${String(error)}`;
 });

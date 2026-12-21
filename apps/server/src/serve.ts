@@ -1,0 +1,113 @@
+import { makeAuth, type OAuthKeys } from './auth/auth.ts';
+import { resendSender } from './auth/email.ts';
+import { openPostgres } from './db/database.ts';
+import { ErrorLog } from './db/ErrorLog.ts';
+import { PlayerStore } from './db/PlayerStore.ts';
+import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
+
+/**
+ * Runs the public game server, as Railway starts it: `node apps/server/src/serve.ts`.
+ * Everything it needs comes from the environment, which the host keeps;
+ * `docs/hosting.md` lists each setting and where it comes from. Unlike the
+ * development server it has no stand-ins, no clock keys and no printed codes,
+ * and it listens on every address so the host can reach it.
+ */
+
+/** Settings it cannot run without. Their values are never printed. */
+const REQUIRED = [
+  'DATABASE_URL',
+  'FISHLY_PUBLIC_URL',
+  'FISHLY_AUTH_SECRET',
+  'RESEND_API_KEY',
+  'FISHLY_EMAIL_FROM',
+] as const;
+
+const missing = REQUIRED.filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  console.error(`The game server cannot start without: ${missing.join(', ')}`);
+  process.exit(1);
+}
+const env = (name: (typeof REQUIRED)[number]): string => process.env[name] ?? '';
+if (env('FISHLY_AUTH_SECRET').length < 32) {
+  console.error('FISHLY_AUTH_SECRET must be at least 32 characters');
+  process.exit(1);
+}
+// Railway names the server's own address; another host can set it.
+const publicAddress = process.env.FISHLY_PUBLIC_ADDRESS ?? process.env.RAILWAY_PUBLIC_DOMAIN;
+if (!publicAddress) {
+  console.error(
+    'The game server needs its own public address: set FISHLY_PUBLIC_ADDRESS, or give it a Railway domain',
+  );
+  process.exit(1);
+}
+
+const database = await openPostgres(env('DATABASE_URL'));
+const store = new PlayerStore(database.db);
+const errors = new ErrorLog(database.db);
+const report = (error: unknown, place: string): void => {
+  errors.record(serverReport(error, place)).catch(() => {});
+};
+process.on('unhandledRejection', (error) => {
+  console.error('A promise failed with nothing to catch it:', error);
+  report(error, 'unhandled rejection');
+});
+
+const sendEmail = resendSender({ apiKey: env('RESEND_API_KEY'), from: env('FISHLY_EMAIL_FROM') });
+const signIn = makeAuth({
+  db: database.db,
+  baseURL: env('FISHLY_PUBLIC_URL'),
+  secret: env('FISHLY_AUTH_SECRET'),
+  sendCode: async (email, code) => {
+    try {
+      await sendEmail(email, code);
+    } catch (error) {
+      // Better Auth sends in the background, so a failure would otherwise only be logged.
+      report(error, 'sending a sign-in code');
+      throw error;
+    }
+  },
+  google: keys('GOOGLE'),
+  discord: keys('DISCORD'),
+});
+const server = await startGameServer({
+  port: Number(process.env.PORT ?? GAME_PORT),
+  host: '::',
+  store,
+  signIn,
+  errors,
+  publicAddress,
+});
+
+// Errors not seen for a month are deleted, now and then every six hours.
+const prune = (): void => {
+  errors.prune().catch((error: unknown) => console.error('Pruning error reports failed:', error));
+};
+prune();
+const pruning = setInterval(prune, 6 * 60 * 60 * 1000);
+
+const on = Object.entries(signIn.methods)
+  .filter(([, enabled]) => enabled)
+  .map(([method]) => method);
+console.log(
+  `Game server ${serverVersion()} on port ${server.port}, reached at ${publicAddress}, sign-in by ${on.join(', ')}`,
+);
+
+/** An OAuth app's keys from the environment, if both are there. */
+function keys(provider: 'GOOGLE' | 'DISCORD'): OAuthKeys | undefined {
+  const clientId = process.env[`${provider}_CLIENT_ID`];
+  const clientSecret = process.env[`${provider}_CLIENT_SECRET`];
+  return clientId && clientSecret ? { clientId, clientSecret } : undefined;
+}
+
+// The host stops the server to start a new version: finish writing first.
+let stopping = false;
+const stop = async (): Promise<void> => {
+  if (stopping) return;
+  stopping = true;
+  clearInterval(pruning);
+  await server.close();
+  await database.close();
+  process.exit(0);
+};
+process.on('SIGINT', () => void stop());
+process.on('SIGTERM', () => void stop());
