@@ -43,6 +43,7 @@ export class TopBar {
   private pixel = 3;
   private devicePixelRatio = 1;
   private xpShare = 0;
+  private coins: number | undefined;
 
   constructor(actions: TopBarActions) {
     this.element.id = 'top';
@@ -148,6 +149,13 @@ export class TopBar {
   /** Coins and how full the bag is; nothing until the room has sent the bag. */
   bag(bag: { count: number; capacity: number; coins: number } | undefined): void {
     this.coinsText.textContent = bag ? bag.coins.toLocaleString('en-GB') : '-';
+    // Coins that went up hop and show bright for a moment.
+    if (bag && this.coins !== undefined && bag.coins > this.coins) {
+      this.coinsText.classList.remove('gain');
+      void this.coinsText.offsetWidth;
+      this.coinsText.classList.add('gain');
+    }
+    this.coins = bag?.coins;
     this.bagText.textContent = bag ? `Bag ${bag.count}/${bag.capacity}` : '';
     const full = bag !== undefined && bag.count >= bag.capacity;
     this.bagText.classList.toggle('full', full);

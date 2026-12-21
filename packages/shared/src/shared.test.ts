@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { type Catch, type CatchConditions, catchTable, rollCatch, rollWait } from './catch.ts';
 import { luckMultiplier, tierChances } from './luck.ts';
 import { createRandom, stream, streamSeed } from './random.ts';
-import { catchXp, levelAt, saleValue, xpToNext, xpToReach } from './reward.ts';
+import { catchXp, levelAt, saleValue, unlocksReached, xpToNext, xpToReach } from './reward.ts';
 import { hoursIn, timeOfDay } from './time.ts';
 import { averageGrams, canHook, rollWeight } from './weight.ts';
 
@@ -328,6 +328,25 @@ describe('rewards', () => {
     expect(levelAt(18_144_045, levels)).toEqual({ level: 300, into: 0, needed: 0 });
     expect(levelAt(1e12, levels).level).toBe(300);
     expect(levelAt(-5, levels).level).toBe(1);
+  });
+
+  it('names what a level-up opened, rods and unlocks, lowest level first', () => {
+    const rods = CONTENT.rods.map((rod, index) => ({ ...rod, level: [1, 8, 12][index] ?? 1 }));
+    const content = {
+      rods,
+      levels: { ...levels, unlocks: [{ level: 10, words: 'Something new' }] },
+    };
+    expect(unlocksReached(1, 2, content)).toEqual([]);
+    expect(unlocksReached(7, 8, content)).toEqual(['Quayside Rod in the rod shop']);
+    expect(unlocksReached(7, 12, content)).toEqual([
+      'Quayside Rod in the rod shop',
+      'Something new',
+      'Lamplighter Rod in the rod shop',
+    ]);
+    // The level already held is not opened again.
+    expect(unlocksReached(8, 9, content)).toEqual([]);
+    // With the game data as it stands, no level opens anything yet.
+    expect(unlocksReached(1, levels.cap, CONTENT)).toEqual([]);
   });
 });
 

@@ -1,0 +1,63 @@
+/** Seconds the banner stays, from dropping in to leaving. Its styles step through the same time. */
+export const BANNER_SECONDS = 3.2;
+
+/**
+ * The banner for a new level: the level, and what it opened, if anything.
+ * It sits at the top, under the player panel, for about three seconds, and
+ * nothing stops while it shows. A level that opens nothing is still marked.
+ */
+export class LevelBanner {
+  private readonly heading = document.createElement('div');
+  private readonly level = document.createElement('div');
+  private readonly opened = document.createElement('div');
+  private hideAt = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  /** `below` gives where the player panel ends, in CSS pixels from the top, to sit under it. */
+  constructor(
+    private readonly element: HTMLElement,
+    private readonly below: () => number = () => 0,
+  ) {
+    this.heading.className = 'banner-heading';
+    this.heading.textContent = 'New level';
+    this.level.className = 'banner-level';
+    this.opened.className = 'banner-opened';
+    element.append(this.heading, this.level, this.opened);
+    element.setAttribute('role', 'status');
+    element.hidden = true;
+  }
+
+  get visible(): boolean {
+    return !this.element.hidden;
+  }
+
+  /** What the banner says now, for tests and the readout. */
+  get text(): string {
+    return this.element.hidden ? '' : (this.element.textContent ?? '');
+  }
+
+  /** Shows the banner for `level`, listing what it opened. */
+  show(level: number, opened: readonly string[]): void {
+    this.level.textContent = `Level ${level}`;
+    this.opened.textContent = opened.map((words) => `Opened: ${words}`).join('\n');
+    this.element.style.top = `${Math.round(this.below()) + 8}px`;
+    this.element.hidden = false;
+    // Start the stepped entrance again, even if a banner is still showing.
+    this.element.classList.remove('showing');
+    void this.element.offsetWidth;
+    this.element.classList.add('showing');
+    this.hideAt = performance.now() + BANNER_SECONDS * 1000;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.hideIfDue(), BANNER_SECONDS * 1000);
+  }
+
+  hide(): void {
+    clearTimeout(this.timer);
+    this.element.hidden = true;
+    this.element.classList.remove('showing');
+  }
+
+  private hideIfDue(): void {
+    if (performance.now() + 20 >= this.hideAt) this.hide();
+  }
+}

@@ -6,6 +6,7 @@ import {
   GUIDE,
   ISLAND_PATHS,
   LANTERNQUAY_MAP,
+  LEVELS,
   LOOKS,
   NOTICES,
   type Place,
@@ -23,6 +24,7 @@ import {
   guideStep,
   type LookAnswer,
   readLook,
+  unlocksReached,
   WalkMap,
   withinReach,
 } from '@fishly/shared';
@@ -39,7 +41,10 @@ import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
+import { levelUpBurst } from './effects/bursts';
+import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
+import { Feel } from './feel/Feel';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -88,6 +93,7 @@ import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { GuideBar } from './ui/GuideBar';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
+import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { SampleMenu } from './ui/SampleMenu';
@@ -112,6 +118,8 @@ const BEND_HELD = 0.14;
 const BEND_STRAINED = 0.3;
 /** The mark at the bite stands this far above the water, in metres. */
 const MARK_HEIGHT = 0.5;
+/** CSS pixels the level-up banner needs under the player panel before the catch card. */
+const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
 /** Metres between footsteps. */
@@ -222,6 +230,8 @@ async function start(): Promise<void> {
 
   const splashes = new Splashes();
   scene.add(splashes.mesh);
+  const sparks = new Sparks();
+  scene.add(sparks.mesh);
 
   const water = new Water();
   water.setCameraPitch(CAMERA_PITCH);
@@ -238,6 +248,7 @@ async function start(): Promise<void> {
       parts: models,
       ripple: (x, z) => water.addRipple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+      levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
     },
@@ -255,6 +266,7 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
+  pipeline.unreflected.push(sparks.mesh);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -297,6 +309,10 @@ async function start(): Promise<void> {
   const portraits = new FishPortraits(pipeline.renderer);
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
+  const bannerElement = document.getElementById('level-banner');
+  if (!bannerElement) throw new Error('Missing #level-banner element');
+  const flashElement = document.getElementById('flash') ?? undefined;
+  const feel = new Feel(flashElement);
   document.body.append(hud.element, hud.mark, others.names);
   // Along the top: the player panel, and buttons for the bag, chat and settings.
   const topBar = new TopBar({
@@ -311,6 +327,14 @@ async function start(): Promise<void> {
   });
   topBar.addUnder('panel', overlayElement);
   document.body.append(topBar.element);
+  // Under the player panel, so it never covers the name, level and coins. On
+  // a phone the catch card stands there too, so then it goes under the card.
+  const banner = new LevelBanner(bannerElement, () => {
+    const panel = document.getElementById('player')?.getBoundingClientRect().bottom ?? 0;
+    if (!card.visible) return panel;
+    const shown = cardElement.getBoundingClientRect();
+    return shown.top < panel + BANNER_ROOM ? shown.bottom : panel;
+  });
   /** A line about the connection for the player panel. Set once fishing is wired up. */
   let connectionStatus = (): string | undefined => undefined;
   /**
@@ -406,6 +430,7 @@ async function start(): Promise<void> {
     const size = pipeline.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
+    sparks.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
@@ -448,6 +473,7 @@ async function start(): Promise<void> {
       plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
     });
     splashes.share = settings.detail;
+    sparks.share = Math.max(0.5, settings.detail);
     const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
       light.visible = index < lit;
@@ -598,6 +624,14 @@ async function start(): Promise<void> {
         shoals,
         wind,
         splashes,
+        sparks,
+        feel,
+        banner,
+        /** Marks a new level as a catch would, without the catch: for looking at the banner and burst. */
+        levelUp: (to = (shownLevel ?? 1) + 1, from = to - 1) => {
+          levelDue = { from, to };
+          markLevel();
+        },
         touch,
         menu,
         bench,
@@ -656,8 +690,10 @@ async function start(): Promise<void> {
   let nextThrash = 0;
   let rodName = '';
   let standingText = '';
-  /** The level last shown, to hear a chime when it goes up. */
+  /** The level last shown, to mark a new one. */
   let shownLevel: number | undefined;
+  /** A new level from a catch, marked when the fish is revealed: from and to. */
+  let levelDue: { from: number; to: number } | undefined;
   let habitatShown: string | undefined;
   let moveSentAt = 0;
   const moveSent = { x: Number.NaN, z: Number.NaN, facing: Number.NaN };
@@ -1057,6 +1093,19 @@ async function start(): Promise<void> {
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
     castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
+  /** A new level: the banner, a burst of light over the player, the chime, and a flash. */
+  const markLevel = (): void => {
+    const due = levelDue;
+    levelDue = undefined;
+    if (!due) return;
+    banner.show(due.to, unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS }));
+    levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);
+    sound.play('level');
+    if (!settings.lessFlashing) {
+      feel.flash('gold');
+      feel.shake(2, 0.3);
+    }
+  };
   const say = (words: string): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
@@ -1114,6 +1163,7 @@ async function start(): Promise<void> {
         if (!species) {
           say('The server named a fish this game does not know.');
           bringLineIn(false);
+          markLevel();
           return;
         }
         landed = fish;
@@ -1135,8 +1185,13 @@ async function start(): Promise<void> {
         topBar.rod(rodName);
         bagPanel.refresh();
         if (standing) {
-          // A chime for a new level, but not for the standing that comes on joining.
-          if (shownLevel !== undefined && standing.level > shownLevel) sound.play('level');
+          // A new level, but not the standing that comes on joining. It is
+          // marked when the fish that brought it is revealed.
+          if (shownLevel !== undefined && standing.level > shownLevel) {
+            levelDue = { from: levelDue?.from ?? shownLevel, to: standing.level };
+            // A catch's level waits for its fish to come in and be shown.
+            if (loop.stage !== 'returning') markLevel();
+          }
           shownLevel = standing.level;
           standingText = standingLine(standing, FISH.length);
           topBar.standing(standing);
@@ -1207,6 +1262,9 @@ async function start(): Promise<void> {
     if (!hooked) return;
     sound.play('reveal');
     showCard(hooked.design, hooked.shiny, landed ? [...catchLines(landed), ...bagLine()] : []);
+    feel.freeze(0.07);
+    if (!settings.lessFlashing) feel.shake(1, 0.15);
+    if (levelDue) markLevel();
     scene.remove(hooked.root);
     hooked.dispose();
     hooked = undefined;
@@ -1222,6 +1280,8 @@ async function start(): Promise<void> {
     const frameSeconds = timer.getDelta();
     const delta = Math.min(frameSeconds, 0.1);
     seconds = timer.getElapsed();
+    /** Seconds what is drawn moves this frame: none while a moment holds still. */
+    const drawnDelta = feel.update(seconds, delta);
 
     if (keys.wasPressed('KeyQ')) rig.turn(-1);
     if (keys.wasPressed('KeyE')) rig.turn(1);
@@ -1423,7 +1483,7 @@ async function start(): Promise<void> {
       character.setLook(look);
       link.setLook(look);
     }
-    character.update(delta, seconds, moved);
+    character.update(drawnDelta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
 
     // --- Fish ---
@@ -1504,7 +1564,7 @@ async function start(): Promise<void> {
       splashes.burst(x, z, 4, 0.6);
       if (Math.random() < 0.3) sound.playAt('plunk', x, z);
     }
-    splashes.update(delta, seconds);
+    splashes.update(drawnDelta, seconds);
 
     // --- Wind ---
     if (keys.wasPressed('KeyV')) {
@@ -1632,7 +1692,9 @@ async function start(): Promise<void> {
       player.rotation.y = facing;
       wasDressing = false;
     }
+    rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
     townsfolk?.update(delta, pageSeconds(), player.position, rig.camera, pipeline.canvas);

@@ -39,6 +39,7 @@ export type {
   Habitat,
   IslandMap,
   Levels,
+  LevelUnlock,
   LookCatalogue,
   LookColourPart,
   LookPart,

@@ -681,6 +681,154 @@
       #note[hidden] {
         display: none;
       }
+      /*
+       * Motion on the interface moves in steps, by whole pixels, never
+       * gliding or scaling by fractions, so the pixel font and the pixel
+       * borders stay crisp: steps() in every animation below.
+       */
+      /* The banner for a new level, under the player panel. */
+      #level-banner {
+        position: fixed;
+        left: 50%;
+        top: calc(72px + env(safe-area-inset-top));
+        z-index: 19;
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        max-width: calc(100vw - 24px);
+        padding: calc(var(--px) * 2) calc(var(--px) * 5) calc(var(--px) * 3);
+        font: var(--text) / 1.3 Fishly, monospace;
+        text-align: center;
+        white-space: pre-line;
+        color: #f4ead0;
+        background: #1c2a3a;
+        border: var(--px) solid #ffd27a;
+        box-shadow:
+          0 0 0 var(--px) #10202b,
+          0 var(--px) 0 var(--px) #10202b;
+        pointer-events: none;
+      }
+      #level-banner[hidden] {
+        display: none;
+      }
+      #level-banner .banner-heading {
+        color: #ffd27a;
+      }
+      #level-banner .banner-level {
+        font-size: var(--title);
+        line-height: 1.2;
+        color: #fff8e2;
+      }
+      #level-banner .banner-opened:empty {
+        display: none;
+      }
+      /* Drops in over three steps, holds, and goes out over two. */
+      #level-banner.showing {
+        animation: banner 3.2s steps(1, end) both;
+      }
+      @keyframes banner {
+        0% {
+          transform: translate(-50%, calc(var(--px) * -6));
+          visibility: visible;
+          opacity: 1;
+        }
+        3% {
+          transform: translate(-50%, calc(var(--px) * -2));
+        }
+        6% {
+          transform: translate(-50%, calc(var(--px) * 1));
+        }
+        9% {
+          transform: translate(-50%, 0);
+        }
+        90% {
+          transform: translate(-50%, 0);
+          opacity: 1;
+        }
+        94% {
+          transform: translate(-50%, calc(var(--px) * -2));
+          opacity: 0.5;
+        }
+        97%,
+        100% {
+          transform: translate(-50%, calc(var(--px) * -6));
+          opacity: 0;
+        }
+      }
+      /* A flash of the whole screen: two steps of light, then gone. */
+      #flash {
+        position: fixed;
+        inset: 0;
+        z-index: 16;
+        pointer-events: none;
+        opacity: 0;
+      }
+      #flash.light {
+        background: #fff8e2;
+        animation: flash 0.25s steps(1, end) both;
+      }
+      #flash.gold {
+        background: #ffd27a;
+        animation: flash 0.25s steps(1, end) both;
+      }
+      @keyframes flash {
+        0% {
+          opacity: 0.45;
+        }
+        33% {
+          opacity: 0.2;
+        }
+        66%,
+        100% {
+          opacity: 0;
+        }
+      }
+      /* The catch card rises into place in three steps. */
+      #catch.arriving {
+        animation: arrive 0.24s steps(1, end) both;
+      }
+      @keyframes arrive {
+        0% {
+          transform: translate(-50%, calc(var(--px) * 8));
+        }
+        33% {
+          transform: translate(-50%, calc(var(--px) * 3));
+        }
+        66% {
+          transform: translate(-50%, calc(var(--px) * -1));
+        }
+        100% {
+          transform: translate(-50%, 0);
+        }
+      }
+      /* Coins that just went up hop a pixel and show bright. */
+      #top .gain {
+        display: inline-block;
+        animation: gain 0.5s steps(1, end) both;
+      }
+      @keyframes gain {
+        0% {
+          color: #fff8e2;
+          transform: translateY(calc(var(--px) * -1));
+        }
+        50% {
+          color: #ffd27a;
+          transform: translateY(0);
+        }
+        100% {
+          color: inherit;
+        }
+      }
+      /* Players who ask for less motion get the moments without the movement. */
+      @media (prefers-reduced-motion: reduce) {
+        #level-banner.showing,
+        #catch.arriving,
+        #top .gain {
+          animation: none;
+        }
+        #flash {
+          display: none;
+        }
+      }
       /* Sign-in, and the account button. */
       #signin {
         position: fixed;
@@ -920,6 +1068,8 @@
     <div id="overlay"></div>
     <div id="catch" hidden></div>
     <div id="note" hidden></div>
+    <div id="level-banner" hidden></div>
+    <div id="flash"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

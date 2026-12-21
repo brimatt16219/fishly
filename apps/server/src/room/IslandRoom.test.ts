@@ -200,6 +200,10 @@ describe('the island room', () => {
       grams: 43,
       size: 'normal',
     });
+    // A catch that raised the fisher's level says so, for the burst over them.
+    room.show(fisher.room.sessionId, { type: 'landed', fish, level: 4 });
+    await until(() => watcher.shown.length > 1);
+    expect(watcher.shown[1]).toMatchObject({ fishId: 'dock-sprat', level: 4 });
     await pause(100);
     expect(fisher.shown).toEqual([]);
     await fisher.room.leave();

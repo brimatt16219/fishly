@@ -135,4 +135,6 @@ export interface Shown {
   fishId: string;
   grams: number;
   size: FishSize;
+  /** The level this catch took them to, when it took them up one. */
+  level?: number;
 }

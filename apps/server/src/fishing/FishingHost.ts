@@ -58,7 +58,8 @@ export type Sight =
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
   | { type: 'stowed' }
-  | { type: 'landed'; fish: CaughtFish };
+  /** `level`: the level the catch took the player to, when it raised it. */
+  | { type: 'landed'; fish: CaughtFish; level?: number };
 
 /** Where a player stood when they joined, from the database. */
 export interface Progress {
@@ -353,6 +354,7 @@ export class FishingHost {
     const { fish } = hooked;
     const xp = result.clean ? fish.cleanXp : fish.xp;
     const isNew = !this.caught.has(fish.fishId);
+    const levelBefore = this.level;
     this.caught.add(fish.fishId);
     this.totalXp += xp;
     this.reset();
@@ -366,8 +368,13 @@ export class FishingHost {
       isNew,
     };
     this.options.save?.({ type: 'catch', fish: caught });
-    send({ type: 'result', outcome: 'landed', fish: caught, standing: this.standing() });
-    this.options.show?.({ type: 'landed', fish: caught });
+    const standing = this.standing();
+    send({ type: 'result', outcome: 'landed', fish: caught, standing });
+    this.options.show?.(
+      standing.level > levelBefore
+        ? { type: 'landed', fish: caught, level: standing.level }
+        : { type: 'landed', fish: caught },
+    );
   }
 
   /** Seconds between when a step of the fight was due and now. */

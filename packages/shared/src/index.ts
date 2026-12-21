@@ -88,6 +88,7 @@ export {
   type LevelProgress,
   levelAt,
   saleValue,
+  unlocksReached,
   xpToNext,
   xpToReach,
 } from './reward.ts';

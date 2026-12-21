@@ -359,6 +359,13 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 40, 100 and 180, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
 
+**Decided (task 2.1):**
+
+- **A level gives only what it unlocks.** No coins or items are handed out for a new level: the reward is what the level opens, such as a rod that can now be bought or trading at 20. A level that opens nothing is still marked.
+- **A banner, and fishing goes on.** A pixel banner names the new level and what it opened, for about three seconds, with the chime. Nothing stops, and nearby players see a burst of light over the player.
+- **No "next level brings" line.** The player panel keeps its XP bar and numbers; it does not name the next unlock.
+- **Effects follow the pixel rules (decided with task 2.1).** Bursts of light are sparks drawn into the low-resolution picture on whole pixels, in palette steps, moving on twos, and thinning by a pattern instead of fading. Every moment shares one feel: a short freeze, shake by whole pixels, a flash. The interface moves in steps, never gliding. A player who asks for less flashing gets no flash or shake. `docs/research/effects.md` holds the research behind this.
+
 ### Loadout
 
 **Decided:** rod, bait, bobber and charms.
