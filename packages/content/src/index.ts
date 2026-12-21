@@ -18,6 +18,7 @@ export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { SHOPS } from './shops.ts';
+export { TOWNSFOLK } from './townsfolk.ts';
 export type {
   Area,
   AreaId,
@@ -51,6 +52,8 @@ export type {
   ShopRules,
   ShutDoor,
   TimeOfDay,
+  TownsfolkRules,
+  Townsperson,
   Weather,
   WorldRules,
 } from './types.ts';

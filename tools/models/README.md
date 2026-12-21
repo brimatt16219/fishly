@@ -9,6 +9,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock |
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
+| `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
 | `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
 | `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
@@ -88,6 +89,8 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 ## Character parts
 
 `character.py` builds the faces, hair styles, hats and back items a character can wear (task 1.9). The character's body is boxes made in code; these parts hang from its joints.
+
+`townsfolk.py` builds the islanders who stand about and greet players (task 1.12). Each is two models: `townsfolk-<id>`, a body standing on the ground and facing +z, with their clothes and whatever they hold, and `townsfolk-<id>-head`, whose origin is the neck (`sits="joint"`) so the page can turn it towards a player. They share the players' proportions, neck at 1.26 m (the child Pip's at 0.84 m, which `apps/client/src/scene/Townsfolk.ts` also knows). A tool in a hand is made inside `with hand, m.group() as tool:`, so it moves with the forearm; tilt it back by the arm's swing and bend to hang it upright.
 
 - Each part is named `<part>-<style>`, such as `face-calm`, `hairStyle-short`, `hat-straw` or `back-pack`, with the style id from `packages/content/src/looks.ts`. A test fails if a style in the look catalogue has no model, so add both together.
 - Parts use `sits="joint"`. Faces, hair and hats are built around the head joint: the head box is 0.46 m wide and deep and its top is at 0.48 m, its front at +0.21 m. Back items hang from the middle of the back.

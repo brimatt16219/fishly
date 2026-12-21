@@ -1,6 +1,6 @@
 /**
- * A panel of lines to read: the notice board's tips, or why a door is shut.
- * It decides nothing, so it needs no word from the room.
+ * A panel of lines to read: the notice board's tips, why a door is shut, or
+ * what a townsperson says. It decides nothing, so it needs no word from the room.
  */
 export class NoticePanel {
   readonly element = document.createElement('div');
@@ -30,16 +30,27 @@ export class NoticePanel {
     return !this.element.hidden;
   }
 
-  /** Shows a title and its lines, with a button to put it away. */
-  open(title: string, lines: readonly string[]): void {
+  /**
+   * Shows a title and its lines, with a button to put it away. With `role`
+   * the lines are a townsperson's, said one after another under their name
+   * and what they do, rather than a list of notes.
+   */
+  open(title: string, lines: readonly string[], role?: string): void {
     const heading = document.createElement('h1');
     heading.textContent = title;
-    const list = document.createElement('ul');
-    list.className = 'notes';
+    const list = document.createElement(role === undefined ? 'ul' : 'div');
+    list.className = role === undefined ? 'notes' : 'said';
     for (const line of lines) {
-      const item = document.createElement('li');
+      const item = document.createElement(role === undefined ? 'li' : 'p');
       item.textContent = line;
       list.append(item);
+    }
+    const header: HTMLElement[] = [heading];
+    if (role !== undefined) {
+      const what = document.createElement('p');
+      what.className = 'role';
+      what.textContent = role;
+      header.push(what);
     }
     const done = document.createElement('button');
     done.type = 'button';
@@ -49,7 +60,7 @@ export class NoticePanel {
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(done);
-    this.panel.replaceChildren(heading, list, actions);
+    this.panel.replaceChildren(...header, list, actions);
     this.element.hidden = false;
     // Read from the top: on a phone the panel scrolls, and focusing the button would jump to it.
     this.element.scrollTop = 0;

@@ -4,10 +4,13 @@
  * also reads to build the ground), and how much room each model takes up
  * (`footprints.json`, written by `pnpm models`).
  */
+
+import { TOWNSFOLK } from '../townsfolk.ts';
 import type { Corner, Footprints, IslandMap } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
 import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
+import { placements } from './rows.ts';
 
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
@@ -54,7 +57,18 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   bush: 0.5,
   'tree-round': 1,
   'tree-pine': 0.2,
+  // Townsfolk are narrower than their boxes, which take in their tools.
+  ...Object.fromEntries(TOWNSFOLK.people.map((person) => [`townsfolk-${person.id}`, 0.7])),
 };
+
+/** Where the townsfolk of Lanternquay stand, as models in the way. */
+export const TOWNSFOLK_PLACED = placements(
+  TOWNSFOLK.people
+    .filter((person) => person.area === 'lanternquay')
+    .map(
+      (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
+    ),
+);
 
 type Outline = readonly Corner[];
 
@@ -68,7 +82,7 @@ export const LANTERNQUAY_MAP: IslandMap = {
   stillWaters: shape.still as unknown as readonly Outline[],
   walkways: WALKWAYS,
   // Boats afloat and the like are in the water already, where no one walks.
-  obstacles: [...LAMPS, ...BUILDINGS, ...PROPS, ...NATURE, ...AFLOAT].filter(
+  obstacles: [...LAMPS, ...BUILDINGS, ...PROPS, ...NATURE, ...AFLOAT, ...TOWNSFOLK_PLACED].filter(
     (spot) => spot.model in BLOCKING,
   ),
   blocking: BLOCKING,

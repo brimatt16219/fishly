@@ -1,4 +1,4 @@
-import { CAST_RULES, LANTERNQUAY_MAP, LOOKS, NOTICES, SHOPS } from '@fishly/content';
+import { CAST_RULES, LANTERNQUAY_MAP, LOOKS, NOTICES, SHOPS, TOWNSFOLK } from '@fishly/content';
 import { BOAT_DOCK, ISLAND_PATHS, STAIRS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
@@ -249,6 +249,21 @@ describe('the paths of Lanternquay', () => {
           ).toBeLessThan(0.05);
         }
       }
+    }
+  });
+
+  it('can walk up to every townsperson, who stands in the way', { timeout: 30_000 }, () => {
+    for (const person of TOWNSFOLK.people) {
+      expect(walk.fits(person.x, person.z), person.id).toBe(false);
+      // Some spot within talking reach can be walked to from the spawn.
+      const near = Array.from({ length: 16 }, (_, i) => ({
+        x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
+        z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
+      })).filter((spot) => walk.fits(spot.x, spot.z));
+      expect(
+        near.some((spot) => walk.route(SPAWN, spot) !== undefined),
+        person.id,
+      ).toBe(true);
     }
   });
 
