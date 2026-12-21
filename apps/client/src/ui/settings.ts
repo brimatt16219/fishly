@@ -1,0 +1,56 @@
+/**
+ * What a player chooses on the Settings screen, kept in this browser. Quality
+ * is kept on its own, as it was before the screen existed.
+ */
+
+/** Text size steps. Each step adds a screen point to every pixel of the font. */
+export const TEXT_SIZES = [1, 2, 3] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
+
+/** Hold the button to reel, or press once to start reeling and again to stop. */
+export const REELINGS = ['hold', 'toggle'] as const;
+export type Reeling = (typeof REELINGS)[number];
+
+export interface Settings {
+  textSize: TextSize;
+  reeling: Reeling;
+  /** The bite mark stays lit instead of blinking. */
+  lessFlashing: boolean;
+}
+
+export const DEFAULT_SETTINGS: Readonly<Settings> = {
+  textSize: 1,
+  reeling: 'hold',
+  lessFlashing: false,
+};
+
+/** The browser storage key. */
+export const SETTINGS_STORE = 'fishly.settings';
+
+/**
+ * Reads what was stored. Anything missing, unknown or damaged falls back to
+ * the default, one setting at a time, so a bad value never stops the game.
+ */
+export function readSettings(stored: string | null): Settings {
+  let found: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = stored ? JSON.parse(stored) : {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      found = parsed as Record<string, unknown>;
+    }
+  } catch {
+    // Damaged: every setting takes its default.
+  }
+  const textSize = TEXT_SIZES.find((size) => size === found.textSize);
+  const reeling = REELINGS.find((way) => way === found.reeling);
+  return {
+    textSize: textSize ?? DEFAULT_SETTINGS.textSize,
+    reeling: reeling ?? DEFAULT_SETTINGS.reeling,
+    lessFlashing:
+      typeof found.lessFlashing === 'boolean' ? found.lessFlashing : DEFAULT_SETTINGS.lessFlashing,
+  };
+}
+
+export function settingsText(settings: Settings): string {
+  return JSON.stringify(settings);
+}

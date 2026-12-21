@@ -1,0 +1,171 @@
+import type { Reeling, Settings, TextSize } from './settings';
+
+/** Quality as the Settings screen offers it: automatic, or a level the player picks. */
+export type QualityChoice = 'auto' | 'low' | 'medium' | 'high';
+
+export interface SettingsActions {
+  /** A setting changed; the game applies it and keeps it. */
+  changed: (settings: Settings) => void;
+  quality: (choice: QualityChoice) => void;
+}
+
+interface Choice<T> {
+  value: T;
+  label: string;
+}
+
+const TEXT_CHOICES: Choice<TextSize>[] = [
+  { value: 1, label: 'Normal' },
+  { value: 2, label: 'Large' },
+  { value: 3, label: 'Largest' },
+];
+const QUALITY_CHOICES: Choice<QualityChoice>[] = [
+  { value: 'auto', label: 'Auto' },
+  { value: 'low', label: 'Low' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'high', label: 'High' },
+];
+const REEL_CHOICES: Choice<Reeling>[] = [
+  { value: 'hold', label: 'Hold' },
+  { value: 'toggle', label: 'Tap on, tap off' },
+];
+const FLASH_CHOICES: Choice<boolean>[] = [
+  { value: false, label: 'Blinks' },
+  { value: true, label: 'Stays lit' },
+];
+
+/**
+ * The Settings screen: text size, quality, how the reel is worked, whether
+ * the bite mark blinks, and the account. Settings are kept in this browser;
+ * the account part is the room's.
+ */
+export class SettingsPanel {
+  readonly element = document.createElement('div');
+  private readonly panel = document.createElement('div');
+  private readonly body = document.createElement('div');
+  private settings: Settings;
+  private quality: QualityChoice = 'auto';
+  private account: HTMLElement | undefined;
+  /** Called when the panel opens or shuts. */
+  shown: ((open: boolean) => void) | undefined;
+
+  constructor(
+    settings: Settings,
+    private readonly actions: SettingsActions,
+  ) {
+    this.settings = { ...settings };
+    this.element.id = 'settings';
+    this.element.hidden = true;
+    this.panel.className = 'panel';
+    this.panel.setAttribute('role', 'dialog');
+    this.panel.setAttribute('aria-label', 'Settings');
+    this.element.append(this.panel);
+    // Keys pressed here are for the panel, not for walking or fishing.
+    for (const type of ['keydown', 'keyup'] as const) {
+      this.element.addEventListener(type, (event) => {
+        event.stopPropagation();
+        if (type === 'keydown' && event.key === 'Escape') this.close();
+      });
+    }
+    const heading = document.createElement('h1');
+    heading.textContent = 'Settings';
+    const done = document.createElement('button');
+    done.type = 'button';
+    done.className = 'go';
+    done.textContent = 'Close';
+    done.addEventListener('click', () => this.close());
+    const footer = document.createElement('div');
+    footer.className = 'actions';
+    footer.append(done);
+    this.panel.append(heading, this.body, footer);
+  }
+
+  get isOpen(): boolean {
+    return !this.element.hidden;
+  }
+
+  /** The account part, shown under the settings once the player is in. */
+  setAccount(account: HTMLElement): void {
+    this.account = account;
+    if (this.isOpen) this.render();
+  }
+
+  /** The quality in use, so the screen shows it when it opens. */
+  setQuality(choice: QualityChoice): void {
+    this.quality = choice;
+    if (this.isOpen) this.render();
+  }
+
+  open(): void {
+    this.render();
+    this.element.hidden = false;
+    this.element.scrollTop = 0;
+    this.shown?.(true);
+  }
+
+  close(): void {
+    if (this.element.hidden) return;
+    this.element.hidden = true;
+    this.shown?.(false);
+  }
+
+  toggle(): void {
+    if (this.isOpen) this.close();
+    else this.open();
+  }
+
+  private render(): void {
+    const change = (next: Partial<Settings>): void => {
+      this.settings = { ...this.settings, ...next };
+      this.actions.changed(this.settings);
+      this.render();
+    };
+    const rows = [
+      row('Text size', TEXT_CHOICES, this.settings.textSize, (textSize) => change({ textSize })),
+      row('Quality', QUALITY_CHOICES, this.quality, (choice) => {
+        this.quality = choice;
+        this.actions.quality(choice);
+        this.render();
+      }),
+      row('Reeling', REEL_CHOICES, this.settings.reeling, (reeling) => change({ reeling })),
+      row('Bite mark', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>
+        change({ lessFlashing }),
+      ),
+    ];
+    if (this.account) {
+      const heading = document.createElement('h2');
+      heading.textContent = 'Account';
+      rows.push(heading, this.account);
+    }
+    this.body.replaceChildren(...rows);
+  }
+}
+
+function row<T>(
+  label: string,
+  choices: readonly Choice<T>[],
+  current: T,
+  pick: (value: T) => void,
+): HTMLElement {
+  const element = document.createElement('div');
+  element.className = 'row';
+  const name = document.createElement('div');
+  name.className = 'label';
+  name.textContent = label;
+  const group = document.createElement('div');
+  group.className = 'tabs';
+  group.setAttribute('role', 'group');
+  group.setAttribute('aria-label', label);
+  for (const choice of choices) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = choice.label;
+    button.setAttribute('aria-pressed', String(choice.value === current));
+    button.addEventListener('click', () => {
+      if (choice.value !== current) pick(choice.value);
+    });
+    group.append(button);
+  }
+  element.append(name, group);
+  return element;
+}

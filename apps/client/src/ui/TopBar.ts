@@ -1,0 +1,199 @@
+import type { Standing } from '@fishly/shared';
+import { BAG, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
+import { PALETTE } from './palette';
+import { paint, type Sprite } from './pixelArt';
+
+interface IconEntry {
+  button: HTMLButtonElement;
+  canvas: HTMLCanvasElement;
+  icon: readonly string[];
+  look: IconLook;
+}
+
+type IconName = 'bag' | 'chat' | 'settings';
+
+export interface TopBarActions {
+  bag: () => void;
+  chat: () => void;
+  settings: () => void;
+}
+
+/**
+ * Along the top of the screen: the player panel on the left, with name,
+ * level, XP, coins, the bag, the rod and the time of day, and the icon
+ * buttons for the bag, chat and settings on the right. It only shows what
+ * the room has said; it decides nothing.
+ */
+export class TopBar {
+  readonly element = document.createElement('div');
+  private readonly left = document.createElement('div');
+  private readonly right = document.createElement('div');
+  private readonly panel = document.createElement('div');
+  private readonly nameText = document.createElement('b');
+  private readonly clockText = document.createElement('span');
+  private readonly levelText = document.createElement('span');
+  private readonly xpCanvas = document.createElement('canvas');
+  private readonly xpText = document.createElement('span');
+  private readonly coinCanvas = document.createElement('canvas');
+  private readonly coinsText = document.createElement('span');
+  private readonly bagText = document.createElement('span');
+  private readonly rodText = document.createElement('span');
+  private readonly statusText = document.createElement('p');
+  private readonly icons: Record<IconName, IconEntry>;
+  private pixel = 3;
+  private devicePixelRatio = 1;
+  private xpShare = 0;
+
+  constructor(actions: TopBarActions) {
+    this.element.id = 'top';
+    this.panel.id = 'player';
+    this.panel.setAttribute('aria-label', 'You');
+    this.nameText.className = 'name';
+    this.clockText.className = 'clock';
+    this.levelText.className = 'level';
+    this.xpText.className = 'xp';
+    this.bagText.className = 'bag-count';
+    this.rodText.className = 'rod';
+    this.statusText.className = 'status';
+    this.statusText.setAttribute('role', 'status');
+    this.statusText.hidden = true;
+    const line = (className: string, ...parts: HTMLElement[]): HTMLElement => {
+      const element = document.createElement('div');
+      element.className = className;
+      element.append(...parts);
+      return element;
+    };
+    const money = line('money', this.coinCanvas, this.coinsText);
+    this.panel.append(
+      line('who', this.nameText, this.clockText),
+      line('standing', this.levelText, this.xpCanvas, this.xpText),
+      line('things', money, this.bagText),
+      line('gear', this.rodText),
+      this.statusText,
+    );
+
+    const row = document.createElement('div');
+    row.className = 'icons';
+    const make = (label: string, icon: readonly string[], press: () => void): IconEntry => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'icon';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      const canvas = document.createElement('canvas');
+      button.append(canvas);
+      button.addEventListener('click', press);
+      row.append(button);
+      return { button, canvas, icon, look: {} };
+    };
+    this.icons = {
+      bag: make('Bag', BAG, actions.bag),
+      chat: make('Chat', CHAT, actions.chat),
+      settings: make('Settings', GEAR, actions.settings),
+    };
+    this.left.className = 'left';
+    this.left.append(this.panel);
+    this.right.className = 'right';
+    this.right.append(row);
+    this.element.append(this.left, this.right);
+    this.name('');
+    this.standing(undefined);
+    this.bag(undefined);
+    this.rod('');
+  }
+
+  /** Puts a development tool under the player panel, or under the buttons. */
+  addUnder(side: 'panel' | 'buttons', element: HTMLElement): void {
+    (side === 'panel' ? this.left : this.right).append(element);
+  }
+
+  /** Puts something between the panel and the buttons, such as the guide's goal line. */
+  addBetween(element: HTMLElement): void {
+    this.element.insertBefore(element, this.right);
+  }
+
+  /** Every interface pixel is `pixel` screen pixels. Repaints the pictures. */
+  setPixel(pixel: number, devicePixelRatio: number): void {
+    this.pixel = pixel;
+    this.devicePixelRatio = devicePixelRatio;
+    for (const entry of Object.values(this.icons)) this.paintIcon(entry);
+    this.paint(this.coinCanvas, coin());
+    this.paint(this.xpCanvas, xpBar(this.xpShare));
+  }
+
+  name(name: string): void {
+    this.nameText.textContent = name || 'Fishly';
+  }
+
+  clock(text: string): void {
+    this.clockText.textContent = text;
+  }
+
+  standing(standing: Standing | undefined): void {
+    const level = standing?.level ?? 1;
+    this.levelText.textContent = `Lv ${level}`;
+    if (!standing) {
+      this.xpText.textContent = '';
+      this.xpShare = 0;
+    } else if (standing.needed > 0) {
+      this.xpText.textContent = `${standing.into.toLocaleString('en-GB')}/${standing.needed.toLocaleString('en-GB')} XP`;
+      this.xpShare = standing.into / standing.needed;
+    } else {
+      this.xpText.textContent = 'XP full';
+      this.xpShare = 1;
+    }
+    this.paint(this.xpCanvas, xpBar(this.xpShare));
+  }
+
+  /** Coins and how full the bag is; nothing until the room has sent the bag. */
+  bag(bag: { count: number; capacity: number; coins: number } | undefined): void {
+    this.coinsText.textContent = bag ? bag.coins.toLocaleString('en-GB') : '-';
+    this.bagText.textContent = bag ? `Bag ${bag.count}/${bag.capacity}` : '';
+    const full = bag !== undefined && bag.count >= bag.capacity;
+    this.bagText.classList.toggle('full', full);
+    this.setLook('bag', { warn: full });
+  }
+
+  rod(name: string): void {
+    this.rodText.textContent = name;
+  }
+
+  /** A line about the connection, or nothing when all is well. */
+  status(text: string | undefined): void {
+    this.statusText.hidden = !text;
+    this.statusText.textContent = text ?? '';
+  }
+
+  /** Lights a button while its screen is open, or marks something new behind it. */
+  setLook(which: IconName, change: IconLook): void {
+    const entry = this.icons[which];
+    const look = { ...entry.look, ...change };
+    if (
+      look.open === entry.look.open &&
+      look.alert === entry.look.alert &&
+      look.warn === entry.look.warn
+    ) {
+      return;
+    }
+    entry.look = look;
+    entry.button.setAttribute('aria-expanded', String(Boolean(look.open)));
+    this.paintIcon(entry);
+  }
+
+  /** How many unread chat lines wait, shown as a mark and in the button's name. */
+  unread(count: number): void {
+    const button = this.icons.chat.button;
+    const label = count > 0 ? `Chat, ${count} new` : 'Chat';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    this.setLook('chat', { alert: count > 0 });
+  }
+
+  private paintIcon(entry: IconEntry): void {
+    this.paint(entry.canvas, iconButton(entry.icon, entry.look));
+  }
+
+  private paint(canvas: HTMLCanvasElement, sprite: Sprite): void {
+    paint(canvas, sprite, PALETTE, this.pixel, this.devicePixelRatio);
+  }
+}

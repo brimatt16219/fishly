@@ -19,6 +19,8 @@ export interface ChatPanelOptions {
   spoke: (line: ChatLine) => void;
   /** Whether the panel's full view (a phone's, or the box to type in) is open. */
   opened?: (open: boolean) => void;
+  /** How many lines came in while the panel was shut. */
+  unread?: (count: number) => void;
 }
 
 /** What the player is told when the room turns something down. */
@@ -57,7 +59,6 @@ type Entry = { line: ChatLine } | { note: string };
 export class ChatPanel {
   readonly element = document.createElement('div');
   /** The phone's button that opens chat. Put where the page keeps its buttons. */
-  readonly toggle = document.createElement('button');
   private readonly log = document.createElement('div');
   private readonly form = document.createElement('form');
   private readonly input = document.createElement('input');
@@ -101,11 +102,6 @@ export class ChatPanel {
     this.tools.className = 'tools';
     this.element.append(this.log, this.tools, this.form);
 
-    this.toggle.type = 'button';
-    this.toggle.className = 'chat-toggle';
-    this.toggle.textContent = 'Chat';
-    this.toggle.addEventListener('click', () => (this.open ? this.close() : this.show()));
-
     // Typing here is for chat, not walking or fishing. Key-ups still pass, so
     // a key held when the box opened is let go.
     this.element.addEventListener('keydown', (event) => {
@@ -116,6 +112,12 @@ export class ChatPanel {
 
   get isOpen(): boolean {
     return this.open;
+  }
+
+  /** Opens it if shut, and shuts it if open. */
+  toggle(): void {
+    if (this.open) this.close();
+    else this.show();
   }
 
   /** Opens the box to type in, and on a phone the whole log. */
@@ -189,7 +191,7 @@ export class ChatPanel {
   }
 
   private render(): void {
-    this.toggle.textContent = this.unread > 0 ? `Chat ${this.unread}` : 'Chat';
+    this.options.unread?.(this.unread);
     const own = this.options.ownId();
     this.log.replaceChildren();
     for (const entry of this.entries) {

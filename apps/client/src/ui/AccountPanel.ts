@@ -2,15 +2,12 @@ import { type AccountApi, explain } from '../online/account';
 import type { Entry } from './SignIn';
 
 /**
- * A small button in a corner with the player's name, which opens their
- * account: change the name and sign out. A development stand-in can go to
- * the sign-in screens from here.
+ * The account part of the Settings screen: change the name and sign out. A
+ * development stand-in can go to the sign-in screens from here.
  */
 export class AccountPanel {
   readonly element: HTMLElement;
   private readonly api: AccountApi;
-  private readonly toggle: HTMLButtonElement;
-  private readonly body: HTMLElement;
   private entry: Entry;
   /** Called when the name changes, with the new one. The room learns it on the next join. */
   onRenamed: ((name: string) => void) | undefined;
@@ -22,34 +19,18 @@ export class AccountPanel {
     this.entry = entry;
     this.restart = restart;
     this.element = document.createElement('div');
-    this.element.id = 'account';
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => event.stopPropagation());
-    }
-    this.toggle = document.createElement('button');
-    this.toggle.type = 'button';
-    this.toggle.className = 'toggle';
-    this.toggle.addEventListener('click', () => this.setOpen(!this.open));
-    this.body = document.createElement('div');
-    this.body.className = 'panel';
-    this.body.hidden = true;
-    this.element.append(this.toggle, this.body);
+    this.element.className = 'account';
     this.render();
   }
 
-  get open(): boolean {
-    return !this.body.hidden;
+  /** The name shown to others. */
+  get name(): string | undefined {
+    return this.entry.mode === 'signed-in' ? this.entry.name : undefined;
   }
 
-  setOpen(open: boolean, problem?: string): void {
-    this.body.hidden = !open;
-    if (open) this.render(problem);
-  }
-
-  private render(problem?: string): void {
+  /** Draws it afresh, with a line to say what happened if there is one. */
+  render(problem?: string): void {
     const entry = this.entry;
-    this.toggle.textContent = entry.mode === 'signed-in' ? entry.name : 'Stand-in';
-    this.toggle.setAttribute('aria-expanded', String(this.open));
     const parts: HTMLElement[] = [];
     if (entry.mode === 'stand-in') {
       parts.push(
@@ -81,11 +62,11 @@ export class AccountPanel {
         save.disabled = true;
         void this.api.changeName(name).then((changed) => {
           save.disabled = false;
-          if (!changed.ok) return this.setOpen(true, explain(changed.problem, changed.until));
+          if (!changed.ok) return this.render(explain(changed.problem, changed.until));
           const until = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
           this.entry = { ...entry, name: changed.name, nextNameChange: until };
           this.onRenamed?.(changed.name);
-          this.setOpen(true, 'Name changed. Others see it next time you join.');
+          this.render('Name changed. Others see it next time you join.');
         });
       });
       parts.push(
@@ -103,7 +84,7 @@ export class AccountPanel {
       note.setAttribute('role', 'status');
       parts.push(note);
     }
-    this.body.replaceChildren(...parts);
+    this.element.replaceChildren(...parts);
   }
 }
 

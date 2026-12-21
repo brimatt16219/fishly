@@ -46,6 +46,7 @@ import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMot
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
+import { ReelInput } from './input/reelInput';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import { accountApi, explain } from './online/account';
@@ -85,7 +86,10 @@ import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { SampleMenu } from './ui/SampleMenu';
+import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { type Entry, SignIn } from './ui/SignIn';
+import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
+import { TopBar } from './ui/TopBar';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -144,9 +148,28 @@ const DRESSING_ZOOM = 3;
 /** Share of the view's height the character is lifted by on a phone, clear of the panel. */
 const DRESSING_RAISE = 0.22;
 
+/** Something this browser keeps, or nothing if storage is switched off. */
+function readStored(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStored(key: string, value: string): void {
+  try {
+    window.localStorage.setItem(key, value);
+  } catch {
+    // Storage can be switched off; then nothing is remembered.
+  }
+}
+
 async function start(): Promise<void> {
+  // What the player chose on the Settings screen.
+  let settings: Settings = readSettings(readStored(SETTINGS_STORE));
   // Our own pixel font, built from its glyphs, for every HTML screen.
-  setTextSizes(document.documentElement, window.devicePixelRatio);
+  setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
     console.error('The interface font could not be built', error);
   });
@@ -255,7 +278,35 @@ async function start(): Promise<void> {
   const card = new CatchCard(cardElement);
   const portraits = new FishPortraits(pipeline.renderer);
   const hud = new FishingHud();
+  hud.steady = settings.lessFlashing;
   document.body.append(hud.element, hud.mark, others.names);
+  // Along the top: the player panel, and buttons for the bag, chat and settings.
+  const topBar = new TopBar({
+    bag: () => {
+      if (bagPanel.isOpen) bagPanel.close();
+      else if (bagPanel.view) openBag('bag');
+    },
+    chat: () => {
+      if (island) chatPanel.toggle();
+    },
+    settings: () => settingsPanel.toggle(),
+  });
+  topBar.addUnder('panel', overlayElement);
+  document.body.append(topBar.element);
+  /** A line about the connection for the player panel. Set once fishing is wired up. */
+  let connectionStatus = (): string | undefined => undefined;
+  /**
+   * The developer readout: frames, quality and the keys. Never shown to
+   * players. In development it shows on a computer and stays shut on a
+   * phone until asked for; the backquote key or the Demo menu shows or hides it.
+   */
+  let readoutWanted: boolean | undefined;
+  const showReadout = (): void => {
+    overlayElement.hidden = !(
+      import.meta.env.DEV &&
+      (benchText !== '' || (readoutWanted ?? !touch.visible))
+    );
+  };
   const noteElement = document.getElementById('note');
   if (!noteElement) throw new Error('Missing #note element');
   const lanternquay = AREAS.find((area) => area.id === 'lanternquay');
@@ -329,6 +380,8 @@ async function start(): Promise<void> {
     if (benchText) lines.push(benchText);
     if (notice) lines.push(notice);
     overlay.setInfo(lines.join('\n'));
+    topBar.status(connectionStatus());
+    showReadout();
   };
 
   const resize = (): void => {
@@ -336,7 +389,8 @@ async function start(): Promise<void> {
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
-    setTextSizes(document.documentElement, window.devicePixelRatio);
+    setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
+    topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     hud.setScreen(
       window.innerWidth,
@@ -387,7 +441,22 @@ async function start(): Promise<void> {
     chosen = level;
     saveChoice(level);
     applyQuality(level ?? suggested);
+    settingsPanel.setQuality(level ?? 'auto');
   };
+  // --- Settings ---
+  // Kept in this browser. Quality keeps its own place, as the keys use it too.
+  const settingsPanel = new SettingsPanel(settings, {
+    changed: (next) => {
+      const resized = next.textSize !== settings.textSize;
+      settings = next;
+      writeStored(SETTINGS_STORE, settingsText(settings));
+      hud.steady = settings.lessFlashing;
+      if (resized) resize();
+    },
+    quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
+  });
+  settingsPanel.setQuality(chosen ?? 'auto');
+  document.body.append(settingsPanel.element);
   applyQuality(quality);
 
   // --- Measuring ---
@@ -472,12 +541,20 @@ async function start(): Promise<void> {
     ['Wind', () => keys.press('KeyV')],
     ['Menu', () => keys.press('KeyM')],
     ['Measure', () => keys.press('KeyK')],
+    [
+      'Readout',
+      () => {
+        readoutWanted = overlayElement.hidden === true;
+        showReadout();
+      },
+    ],
   ]);
-  document.body.append(demoMenu.element);
+  topBar.addUnder('buttons', demoMenu.element);
   const showTouchControls = (): void => {
     if (touch.visible) return;
     touch.visible = true;
-    demoMenu.element.hidden = false;
+    // The Demo menu stands in for the keyboard while developing; players never see it.
+    demoMenu.element.hidden = !import.meta.env.DEV;
     document.body.classList.add('touch');
     showInfo();
   };
@@ -547,6 +624,7 @@ async function start(): Promise<void> {
   /** Times at which a ring is still to spread from the bobber. */
   const ringsDue: number[] = [];
   let actionWasHeld = false;
+  const reelInput = new ReelInput();
   let aimChecked = Number.NEGATIVE_INFINITY;
   /** The height of the ground under the aim mark, or nothing over water. */
   let aimGround: number | undefined;
@@ -707,7 +785,9 @@ async function start(): Promise<void> {
     guideSkipped = true;
     link.askGuide({ type: 'skip' });
   });
-  document.body.append(guideBar.element, guideBar.marker);
+  // Between the player panel and the buttons on a computer; a phone moves it above the thumbs.
+  topBar.addBetween(guideBar.element);
+  document.body.append(guideBar.marker);
   const guideRod = RODS.find((rod) => rod.id === GUIDE.rod);
   const guidePerson = TOWNSFOLK.people.find((person) => person.id === GUIDE.guide);
   const guideStepped = (step: number): void => {
@@ -752,27 +832,28 @@ async function start(): Promise<void> {
     send: (request) => link.askChat(request),
     ownId: () => link.id,
     spoke: (line) => others.say(line.from, line.text, line.from === link.id),
+    unread: (count) => topBar.unread(count),
   });
   document.body.append(chatPanel.element);
   others.followOwn(player.position);
-  const bagButton = document.createElement('button');
-  bagButton.type = 'button';
-  bagButton.className = 'bag-toggle';
-  bagButton.textContent = 'Bag';
-  bagButton.hidden = true;
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: 'bag' | 'merchant' | 'shop'): void => {
     if (loop.busy) return;
     loop.walk();
     bagPanel.open(mode);
   };
-  bagButton.addEventListener('click', () => (bagPanel.isOpen ? bagPanel.close() : openBag('bag')));
   const showBag = (): void => {
     const bag = bagPanel.view;
     if (!bag) return;
-    bagButton.hidden = false;
-    bagButton.textContent = `Bag ${bag.fish.length}/${bag.capacity}   ${bag.coins.toLocaleString('en-GB')} coins`;
-    bagButton.classList.toggle('full', bag.fish.length >= bag.capacity);
+    topBar.bag({ count: bag.fish.length, capacity: bag.capacity, coins: bag.coins });
+  };
+  /** The catch card's last line: how full the bag is now the fish is in it. */
+  const bagLine = (): string[] => {
+    const bag = bagPanel.view;
+    if (!bag) return [];
+    return bag.fish.length >= bag.capacity
+      ? [`Bag full ${bag.fish.length}/${bag.capacity}: sell to fish on`]
+      : [`In your bag: ${bag.fish.length}/${bag.capacity}`];
   };
 
   /** Places a player can use by standing at them, and the button that says so. */
@@ -833,6 +914,7 @@ async function start(): Promise<void> {
     joined: (_id, name, state) => {
       island = state;
       myName = name;
+      topBar.name(name);
       roomHour = Number.NaN;
       // A start hour in the address sets the room's clock, for everyone in it.
       if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
@@ -935,15 +1017,12 @@ async function start(): Promise<void> {
           await makeCharacter();
         }
         signedIn = true;
-        const account = new AccountPanel(accountApi, entry, restart).element;
-        account.prepend(bagButton, chatPanel.toggle);
-        document.body.append(account);
+        settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
+        topBar.name(entry.name);
         link.start();
         return;
       }
-      const account = new AccountPanel(accountApi, entry, restart).element;
-      account.prepend(bagButton, chatPanel.toggle);
-      document.body.append(account);
+      settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
       window.sessionStorage.setItem(STAND_IN, 'yes');
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
     },
@@ -1016,13 +1095,22 @@ async function start(): Promise<void> {
       note: say,
       standing: (rodId, standing) => {
         if (rodId) rodName = RODS.find((rod) => rod.id === rodId)?.name ?? rodId;
+        topBar.rod(rodName);
         bagPanel.refresh();
-        if (standing) standingText = standingLine(standing, FISH.length);
+        if (standing) {
+          standingText = standingLine(standing, FISH.length);
+          topBar.standing(standing);
+        }
         showInfo();
       },
     },
   );
   link.onMessage = (message) => loop.receive(message);
+  connectionStatus = (): string | undefined => {
+    if (!link.joining) return 'Sign in to join the island';
+    if (!link.available) return 'Not connected to the game server. Trying again';
+    return undefined;
+  };
   fishingInfo = (): string => {
     if (!link.joining) return 'Sign in to join the island';
     if (!link.available) return 'Not connected to the game server. Trying again';
@@ -1076,7 +1164,7 @@ async function start(): Promise<void> {
     character.finishFishing();
     loop.lineBack();
     if (!hooked) return;
-    showCard(hooked.design, hooked.shiny, landed ? catchLines(landed) : []);
+    showCard(hooked.design, hooked.shiny, landed ? [...catchLines(landed), ...bagLine()] : []);
     scene.remove(hooked.root);
     hooked.dispose();
     hooked = undefined;
@@ -1103,20 +1191,29 @@ async function start(): Promise<void> {
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
     // An open panel holds the player still: on a phone it covers the thumbs.
-    const panelOpen = dressing || bagPanel.isOpen || chatPanel.isOpen || noticePanel.isOpen;
+    const panelOpen =
+      dressing || bagPanel.isOpen || chatPanel.isOpen || noticePanel.isOpen || settingsPanel.isOpen;
+    // A screen opened over the island puts the last catch's card away.
+    if (panelOpen && shown) hideCard();
+    topBar.setLook('bag', { open: bagPanel.isOpen });
+    topBar.setLook('chat', { open: chatPanel.isOpen });
+    topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
-    const actionHeld = !panelOpen && (keys.isHeld('Space') || actionPointers.size > 0);
+    const down = !panelOpen && (keys.isHeld('Space') || actionPointers.size > 0);
+    // Down and up again within one frame.
+    const tapped = !panelOpen && !down && keys.wasPressed('Space');
+    const reeling = loop.stage === 'hooking' || loop.stage === 'fighting';
+    const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
     if (actionHeld && !actionWasHeld) {
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
       loop.release();
-    } else if (!actionHeld && keys.wasPressed('Space')) {
-      // Down and up again within one frame.
+    } else if (!actionHeld && tapped && !reeling) {
       loop.press();
       loop.release();
     }
@@ -1125,6 +1222,10 @@ async function start(): Promise<void> {
     if (wantsToMove) loop.walk();
     loop.update(delta);
     // The next rod the player owns.
+    if (import.meta.env.DEV && keys.wasPressed('Backquote')) {
+      readoutWanted = overlayElement.hidden === true;
+      showReadout();
+    }
     if (keys.wasPressed('KeyR')) {
       const owned = bagPanel.view?.rods ?? [];
       const next = owned[(owned.indexOf(loop.rodId ?? '') + 1) % owned.length];
@@ -1335,6 +1436,7 @@ async function start(): Promise<void> {
     const clock = `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
     if (clock !== clockText) {
       clockText = clock;
+      topBar.clock(clock);
       showInfo();
     }
 
@@ -1465,7 +1567,11 @@ async function start(): Promise<void> {
     // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
     const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
-    guideBar.goal(guiding && goalLine(guiding, coinsLeft, guideRod?.name ?? ''));
+    // On a phone the goal line and the reel bar share the space above the thumbs.
+    const fishingNow = touch.visible && loop.stage !== 'idle';
+    guideBar.goal(
+      guiding && !fishingNow ? goalLine(guiding, coinsLeft, guideRod?.name ?? '') : undefined,
+    );
     const going = guiding && !panelOpen ? guidePlace() : undefined;
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
