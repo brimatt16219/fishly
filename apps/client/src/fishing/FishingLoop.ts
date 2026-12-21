@@ -54,6 +54,8 @@ export interface FishingEvents {
   hooked: () => void;
   /** Bring the line back with nothing on it. */
   pullIn: () => void;
+  /** The fish on the line got away. */
+  escaped?: () => void;
   /** Bring the line back with this fish on it. */
   land: (fish: CaughtFish, standing: Standing) => void;
   /** A few words for the player. */
@@ -273,6 +275,7 @@ export class FishingLoop {
           this.events.standing(undefined, message.standing);
           this.events.land(message.fish, message.standing);
         } else {
+          this.events.escaped?.();
           this.events.note(
             message.late
               ? 'Your connection fell too far behind, and the fish got away.'

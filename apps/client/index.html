@@ -877,6 +877,43 @@
       #settings .account p {
         margin: 6px 0;
       }
+      #settings .meter {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #settings .meter .step {
+        width: 40px;
+        padding: 0;
+        flex: none;
+      }
+      #settings .steps {
+        display: flex;
+        flex: 1 1 auto;
+        gap: 3px;
+        height: 34px;
+        padding: 3px;
+        box-sizing: border-box;
+        background: #0e1620;
+        border: 2px solid #f4ead0;
+        cursor: pointer;
+      }
+      #settings .steps:focus-visible {
+        outline: 2px solid #ffd84a;
+        outline-offset: 2px;
+      }
+      #settings .steps span {
+        flex: 1 1 0;
+        background: #2f4a63;
+      }
+      #settings .steps span.on {
+        background: #e8c25a;
+      }
+      #settings .meter .amount {
+        flex: none;
+        min-width: 4.5ch;
+        text-align: right;
+      }
     </style>
   </head>
   <body>

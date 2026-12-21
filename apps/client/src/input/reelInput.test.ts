@@ -33,7 +33,14 @@ describe('reel input', () => {
 
 describe('settings', () => {
   it('reads back what was stored', () => {
-    const chosen = { textSize: 3, reeling: 'toggle', lessFlashing: true } as const;
+    const chosen = {
+      textSize: 3,
+      reeling: 'toggle',
+      lessFlashing: true,
+      master: 0,
+      effects: 4,
+      ambience: 10,
+    } as const;
     expect(readSettings(settingsText(chosen))).toEqual(chosen);
   });
 
@@ -45,5 +52,13 @@ describe('settings', () => {
       ...DEFAULT_SETTINGS,
       reeling: 'toggle',
     });
+  });
+
+  it('keeps each volume to a whole step from 0 to 10', () => {
+    const read = readSettings('{"master":11,"effects":2.5,"ambience":-1}');
+    expect(read.master).toBe(DEFAULT_SETTINGS.master);
+    expect(read.effects).toBe(DEFAULT_SETTINGS.effects);
+    expect(read.ambience).toBe(DEFAULT_SETTINGS.ambience);
+    expect(readSettings('{"master":0}').master).toBe(0);
   });
 });

@@ -1,0 +1,347 @@
+import type { Surface } from './surface';
+
+/**
+ * Fishly's sound effects, made in code from tones and filtered noise, the
+ * way its font and icons are drawn in code. Each recipe schedules its own
+ * short-lived nodes at a time and lets them go; nothing is downloaded.
+ * Recipes take any audio context, so they can also be drawn offline to check.
+ */
+
+export interface Kit {
+  context: BaseAudioContext;
+  /** Two seconds of white noise, shared by every recipe. */
+  noise: AudioBuffer;
+}
+
+export function makeNoise(context: BaseAudioContext): AudioBuffer {
+  const buffer = context.createBuffer(1, context.sampleRate * 2, context.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+/** Quiet enough to stop at without a click. */
+const SILENT = 0.0001;
+
+function shape(
+  gain: AudioParam,
+  when: number,
+  attack: number,
+  peak: number,
+  decay: number,
+): number {
+  gain.setValueAtTime(SILENT, when);
+  gain.exponentialRampToValueAtTime(Math.max(peak, SILENT * 2), when + attack);
+  gain.exponentialRampToValueAtTime(SILENT, when + attack + decay);
+  return when + attack + decay;
+}
+
+interface ToneShape {
+  wave?: OscillatorType;
+  from: number;
+  to?: number;
+  /** Seconds the pitch takes to slide from `from` to `to`. */
+  glide?: number;
+  peak: number;
+  attack?: number;
+  decay: number;
+}
+
+function tone(kit: Kit, out: AudioNode, when: number, t: ToneShape): number {
+  const { context } = kit;
+  const oscillator = context.createOscillator();
+  oscillator.type = t.wave ?? 'sine';
+  oscillator.frequency.setValueAtTime(t.from, when);
+  if (t.to !== undefined) {
+    oscillator.frequency.exponentialRampToValueAtTime(t.to, when + (t.glide ?? t.decay));
+  }
+  const gain = context.createGain();
+  const end = shape(gain.gain, when, t.attack ?? 0.005, t.peak, t.decay);
+  oscillator.connect(gain).connect(out);
+  oscillator.start(when);
+  oscillator.stop(end + 0.02);
+  return end;
+}
+
+interface HissShape {
+  filter: BiquadFilterType;
+  from: number;
+  to?: number;
+  glide?: number;
+  q?: number;
+  peak: number;
+  attack?: number;
+  decay: number;
+}
+
+function hiss(kit: Kit, out: AudioNode, when: number, h: HissShape): number {
+  const { context, noise } = kit;
+  const source = context.createBufferSource();
+  source.buffer = noise;
+  const filter = context.createBiquadFilter();
+  filter.type = h.filter;
+  filter.Q.value = h.q ?? 0.8;
+  filter.frequency.setValueAtTime(h.from, when);
+  if (h.to !== undefined)
+    filter.frequency.exponentialRampToValueAtTime(h.to, when + (h.glide ?? h.decay));
+  const gain = context.createGain();
+  const end = shape(gain.gain, when, h.attack ?? 0.005, h.peak, h.decay);
+  source.connect(filter).connect(gain).connect(out);
+  // A different stretch of the noise each time, so repeats do not sound alike.
+  source.start(when, Math.random() * (noise.duration - 1));
+  source.stop(end + 0.02);
+  return end;
+}
+
+/** A few notes one after another, for the catch and a new level. */
+function notes(
+  kit: Kit,
+  out: AudioNode,
+  when: number,
+  pitches: readonly number[],
+  gap: number,
+  wave: OscillatorType,
+  peak: number,
+  decay: number,
+): number {
+  let end = when;
+  pitches.forEach((pitch, i) => {
+    end = Math.max(end, tone(kit, out, when + i * gap, { wave, from: pitch, peak, decay }));
+  });
+  return end;
+}
+
+/** Note pitches, in hertz. */
+const C5 = 523.25;
+const E5 = 659.25;
+const G5 = 783.99;
+const B5 = 987.77;
+const C6 = 1046.5;
+const D6 = 1174.66;
+const E6 = 1318.51;
+const G6 = 1567.98;
+
+export type Effect =
+  | 'cast'
+  | 'plunk'
+  | 'nibble'
+  | 'bite'
+  | 'hook'
+  | 'click-fast'
+  | 'click-slow'
+  | 'landed'
+  | 'reveal'
+  | 'escape'
+  | 'button'
+  | 'coin'
+  | 'level'
+  | 'step';
+
+export interface EffectOptions {
+  /** Bigger is a bigger fish or a harder throw: 1 to 3. */
+  size?: number;
+  surface?: Surface;
+}
+
+type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
+
+function step(kit: Kit, out: AudioNode, when: number, surface: Surface): number {
+  // Each step a little different, as feet are.
+  const vary = 0.85 + Math.random() * 0.3;
+  switch (surface) {
+    case 'boards':
+      tone(kit, out, when, { from: 150 * vary, to: 90, peak: 0.1, decay: 0.07 });
+      return hiss(kit, out, when, { filter: 'lowpass', from: 900 * vary, peak: 0.1, decay: 0.06 });
+    case 'stone':
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 2600 * vary,
+        q: 1.6,
+        peak: 0.3,
+        decay: 0.035,
+      });
+    case 'grass':
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 3200 * vary,
+        to: 2000,
+        q: 0.7,
+        peak: 0.17,
+        attack: 0.015,
+        decay: 0.09,
+      });
+    case 'sand':
+      return hiss(kit, out, when, {
+        filter: 'lowpass',
+        from: 1400 * vary,
+        to: 700,
+        peak: 0.22,
+        attack: 0.02,
+        decay: 0.11,
+      });
+    case 'water':
+      tone(kit, out, when + 0.03, { from: 420 * vary, to: 260, peak: 0.1, decay: 0.08 });
+      return hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 1100 * vary,
+        to: 600,
+        q: 0.9,
+        peak: 0.3,
+        attack: 0.02,
+        decay: 0.18,
+      });
+  }
+}
+
+const RECIPES: Record<Effect, Recipe> = {
+  // A swish of the rod, harder for a longer throw.
+  cast: (kit, out, when, { size = 2 }) =>
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 500,
+      to: 2400 + size * 400,
+      glide: 0.22,
+      q: 1.2,
+      peak: 0.4 + size * 0.14,
+      attack: 0.06,
+      decay: 0.28,
+    }),
+  // The bobber landing: a little bloop and a splash.
+  plunk: (kit, out, when) => {
+    tone(kit, out, when, { from: 620, to: 190, glide: 0.1, peak: 0.3, decay: 0.13 });
+    return hiss(kit, out, when, { filter: 'lowpass', from: 1800, to: 600, peak: 0.2, decay: 0.22 });
+  },
+  nibble: (kit, out, when) => tone(kit, out, when, { from: 900, to: 520, peak: 0.16, decay: 0.06 }),
+  // The bite: deeper and longer for a bigger splash.
+  bite: (kit, out, when, { size = 1 }) => {
+    const big = Math.max(1, Math.min(3, size));
+    tone(kit, out, when, {
+      from: 760 - big * 170,
+      to: 260 - big * 55,
+      glide: 0.08 + big * 0.04,
+      peak: 0.32 + big * 0.06,
+      decay: 0.12 + big * 0.06,
+    });
+    if (big === 3) tone(kit, out, when, { from: 110, to: 55, peak: 0.3, decay: 0.3 });
+    return hiss(kit, out, when, {
+      filter: 'lowpass',
+      from: 2400 + big * 500,
+      to: 500,
+      peak: 0.22 + big * 0.06,
+      attack: 0.01,
+      decay: 0.18 + big * 0.14,
+    });
+  },
+  // The line going tight as the hook sets.
+  hook: (kit, out, when) => {
+    tone(kit, out, when, {
+      wave: 'triangle',
+      from: 1100,
+      to: 2300,
+      glide: 0.12,
+      peak: 0.18,
+      decay: 0.2,
+    });
+    return hiss(kit, out, when, { filter: 'highpass', from: 3500, peak: 0.12, decay: 0.15 });
+  },
+  // One click of the reel's ratchet: bright while reeling in, duller while the fish pulls.
+  'click-fast': (kit, out, when) =>
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 3400,
+      q: 3,
+      peak: 0.35,
+      attack: 0.001,
+      decay: 0.014,
+    }),
+  'click-slow': (kit, out, when) =>
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 1900,
+      q: 3,
+      peak: 0.45,
+      attack: 0.001,
+      decay: 0.02,
+    }),
+  // The fish lifted clear of the water.
+  landed: (kit, out, when) => {
+    tone(kit, out, when + 0.05, { from: 220, to: 640, glide: 0.18, peak: 0.25, decay: 0.2 });
+    return hiss(kit, out, when, {
+      filter: 'lowpass',
+      from: 3200,
+      to: 700,
+      peak: 0.4,
+      attack: 0.01,
+      decay: 0.5,
+    });
+  },
+  // The catch card: a short bright run of notes.
+  reveal: (kit, out, when) => notes(kit, out, when, [C5, E5, G5, C6], 0.08, 'triangle', 0.22, 0.28),
+  // The line snapping, and a falling note.
+  escape: (kit, out, when) => {
+    hiss(kit, out, when, { filter: 'highpass', from: 4200, peak: 0.3, attack: 0.001, decay: 0.05 });
+    return tone(kit, out, when + 0.06, {
+      wave: 'triangle',
+      from: 620,
+      to: 210,
+      glide: 0.35,
+      peak: 0.18,
+      decay: 0.38,
+    });
+  },
+  button: (kit, out, when) =>
+    tone(kit, out, when, {
+      wave: 'triangle',
+      from: 1500,
+      to: 1200,
+      peak: 0.12,
+      attack: 0.002,
+      decay: 0.035,
+    }),
+  coin: (kit, out, when) => notes(kit, out, when, [B5, E6], 0.07, 'square', 0.1, 0.22),
+  level: (kit, out, when) => notes(kit, out, when, [G5, B5, D6, G6], 0.11, 'sine', 0.25, 0.6),
+  step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
+};
+
+/** Schedules an effect into `out` and gives the time it ends. */
+export function playEffect(
+  kit: Kit,
+  out: AudioNode,
+  effect: Effect,
+  when: number,
+  options: EffectOptions = {},
+): number {
+  return RECIPES[effect](kit, out, when, options);
+}
+
+export const EFFECTS = Object.keys(RECIPES) as Effect[];
+
+/** A gull's call: two falling cries. */
+export function gull(kit: Kit, out: AudioNode, when: number, loudness: number): void {
+  const pitch = 1500 + Math.random() * 500;
+  for (let i = 0; i < 2; i++) {
+    const at = when + i * 0.28;
+    tone(kit, out, at, {
+      wave: 'triangle',
+      from: pitch,
+      to: pitch * 0.62,
+      glide: 0.22,
+      peak: 0.08 * loudness,
+      attack: 0.03,
+      decay: 0.22,
+    });
+  }
+}
+
+/** A cricket's chirp: a few fast pulses of a high note. */
+export function cricket(kit: Kit, out: AudioNode, when: number, loudness: number): void {
+  const pitch = 4300 + Math.random() * 600;
+  for (let i = 0; i < 3; i++) {
+    tone(kit, out, when + i * 0.045, {
+      from: pitch,
+      peak: 0.03 * loudness,
+      attack: 0.004,
+      decay: 0.03,
+    });
+  }
+}

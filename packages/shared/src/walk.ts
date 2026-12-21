@@ -159,7 +159,7 @@ const LOOK = 1;
 
 export class WalkMap {
   readonly map: IslandMap;
-  private readonly land: { outline: readonly Corner[]; edges: Segment[] }[];
+  private readonly land: { name: string; outline: readonly Corner[]; edges: Segment[] }[];
   private readonly walkways: Box[];
   private readonly obstacles = new Cells<Box>();
   private readonly walls = new Cells<Segment>();
@@ -167,7 +167,8 @@ export class WalkMap {
 
   constructor(map: IslandMap) {
     this.map = map;
-    this.land = Object.values(map.land).map((outline) => ({
+    this.land = Object.entries(map.land).map(([name, outline]) => ({
+      name,
       outline,
       edges: segmentsOf(outline, true),
     }));
@@ -199,6 +200,17 @@ export class WalkMap {
   /** Whether a spot is on the land itself, not in the water around it. */
   onLand(x: number, z: number): boolean {
     return this.land.some((piece) => inside(piece.outline, x, z));
+  }
+
+  /** The names of the pieces of land a spot is on, such as sand or lawn, in the map's order. */
+  landAt(x: number, z: number): string[] {
+    return this.land.filter((piece) => inside(piece.outline, x, z)).map((piece) => piece.name);
+  }
+
+  /** The walkway a spot is on, if any: the first listed. */
+  walkwayAt(x: number, z: number): Placement | undefined {
+    const index = this.walkways.findIndex((box) => inBox(box, x, z, 0));
+    return index < 0 ? undefined : this.map.walkways[index];
   }
 
   /** Whether a spot is on a dock, a quay or another built walkway. */

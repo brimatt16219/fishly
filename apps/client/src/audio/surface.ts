@@ -1,0 +1,49 @@
+import type { Corner } from '@fishly/content';
+import type { WalkMap } from '@fishly/shared';
+
+/** What a footstep falls on. */
+export type Surface = 'boards' | 'stone' | 'grass' | 'sand' | 'water';
+
+/** Walkways built of stone; every other walkway is boards. */
+const STONE_WALKWAYS = new Set(['quay', 'stone-steps', 'cliff-stairs']);
+/** How near the line of a paved path counts as on it, in metres. */
+const PATH_REACH = 0.7;
+
+function distanceToSegment(x: number, z: number, a: Corner, b: Corner): number {
+  const dx = b[0] - a[0];
+  const dz = b[1] - a[1];
+  const length = dx * dx + dz * dz;
+  const t =
+    length === 0 ? 0 : Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / length));
+  return Math.hypot(x - (a[0] + t * dx), z - (a[1] + t * dz));
+}
+
+function onPath(paths: readonly (readonly Corner[])[], x: number, z: number): boolean {
+  for (const path of paths) {
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1];
+      const b = path[i];
+      if (a && b && distanceToSegment(x, z, a, b) <= PATH_REACH) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * What the ground is at a spot, for the sound of a step: a walkway's boards
+ * or stone, a paved path, sand, grass, or the shallows off the land.
+ */
+export function surfaceAt(
+  walk: WalkMap,
+  paths: readonly (readonly Corner[])[],
+  x: number,
+  z: number,
+): Surface {
+  const walkway = walk.walkwayAt(x, z);
+  if (walkway) return STONE_WALKWAYS.has(walkway.model) ? 'stone' : 'boards';
+  const land = walk.landAt(x, z);
+  if (land.length === 0) return 'water';
+  if (onPath(paths, x, z)) return 'stone';
+  // Sand is the outermost piece; anything higher on the island is grass.
+  return land.every((name) => name === 'sand') ? 'sand' : 'grass';
+}

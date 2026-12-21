@@ -13,7 +13,7 @@ export { CAST_RULES } from './cast.ts';
 export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
-export { BLOCKING, LANTERNQUAY_MAP } from './maps/lanternquay.ts';
+export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
