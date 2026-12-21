@@ -96,7 +96,6 @@ export const BUILDINGS = placements([
   ['tackle-shop', -3.9, TERRACE, -4.0],
   // Set back from the green, so the market lane passes its front.
   ['hut', 4.6, LAWN, -4.4, -35],
-  ['shack', -6.3, LAWN, 2.2, 25, 0],
   ['shack', 2.2, LAWN, -7.2, 8, 1],
   ['well', 1.1, LAWN, 0.9, 20],
   ['fish-stall', 5.6, LAWN, 2.9, -90],
@@ -213,7 +212,7 @@ const PLACED_NATURE = placements([
   ['flowers', 5.2, LAWN, 4.9, 0, 1],
   ['flowers', -5.3, TERRACE, -1.3, 0, 2],
   ['flowers', -1.7, TERRACE, -1.3, 70, 0],
-  ['flowers', -7.0, LAWN, 0.4, 0, 1],
+  ['flowers', -6.6, LAWN, -0.6, 0, 1],
   ['flowers', 0.9, LAWN, -5.6, 30, 2],
   ['flowers', -3.4, LAWN, 5.2, 0, 0],
   // Rocks along the shore, and boulders standing in the sea.
@@ -254,14 +253,27 @@ const cliffs = [shape.land.cliff] as unknown as Scatter['avoid'];
 const lawn = shape.land.lawn as unknown as Scatter['area'];
 const sand = shape.land.sand as unknown as Scatter['area'];
 const terrace = shape.land.terrace as unknown as Scatter['area'];
-/** The stream and its sandy banks, where nothing grows. */
+/** The stream, the pond at its head and their sandy banks, where nothing grows. */
 const STREAM: Scatter['area'] = [
   [-27, 8],
   [-27, -4.8],
-  [-26.4, -10],
-  [-25.2, -15],
-  [-21.6, -17.6],
-  [-17.8, -15.4],
+  [-26.6, -10],
+  [-26.2, -14.8],
+  [-23.6, -19.6],
+  [-18.8, -20.8],
+  [-15.4, -21],
+  [-14.3, -20.3],
+  [-11.6, -22.9],
+  [-8, -23.9],
+  [-4.3, -22.9],
+  [-1.7, -20.3],
+  [-0.7, -16.6],
+  [-1.7, -13],
+  [-4.3, -10.3],
+  [-8, -9.3],
+  [-11.6, -10.3],
+  [-14.3, -13],
+  [-16.6, -12],
   [-16.8, -10.4],
   [-17.4, -5],
   [-17, 8],
@@ -374,7 +386,7 @@ const WILDS: readonly Scatter[] = [
         ['bush', 3],
       ],
       area,
-      avoid: [],
+      avoid: [STREAM],
       y: LAWN,
       count: 9,
       gap: 2.2,

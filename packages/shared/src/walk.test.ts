@@ -131,9 +131,12 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.crossesWall(STAIRS.x, STAIRS.z, STAIRS.x + 4, STAIRS.z)).toBe(false);
   });
 
-  it('keeps players out of the stream except on the footbridge, and nobody fishes in it', () => {
+  it('keeps players out of the stream and the pond except on the footbridge, and nobody fishes in them', () => {
     expect(walk.fits(-22, -6)).toBe(false);
     expect(walk.waterAt(-22, -6)).toBeUndefined();
+    // The pond in the middle of the island, at the stream's head.
+    expect(walk.fits(-8, -16.6)).toBe(false);
+    expect(walk.waterAt(-8, -16.6)).toBeUndefined();
     expect(walk.fits(-22, 2.8)).toBe(true);
   });
 

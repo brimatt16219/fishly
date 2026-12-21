@@ -83,6 +83,7 @@ export const ISLAND_LAMPS: readonly Row[] = [
   ['lantern-post', 21.6, LAWN, -29.0],
   ['lantern-post', 15.8, LAWN, -41.6],
   ['lantern-post', 2.2, LAWN, -24.0],
+  ['lantern-post', -1.8, LAWN, -11.0],
   ['lantern-post', -1.0, LAWN, -40.4],
   // The west road and the wood.
   ['lantern-line', -11.6, LAWN, 2.6, 80],
@@ -217,6 +218,16 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['bench', -27.6, LAWN, -16.0, 90],
   ['signpost', -29.2, LAWN, -26.0, 160],
   ['stump', -17.6, LAWN, -35.2],
+  // The pond in the middle of the island, where the stream rises: a seat, rocks on the bank and a boat pulled up.
+  ['bench', -0.2, LAWN, -16.4, -90],
+  ['flowers', -1.0, LAWN, -12.4, 0, 2],
+  ['flowers', -5.2, LAWN, -9.2, 0, 0],
+  ['flowers', -12.0, LAWN, -24.0, 0, 1],
+  ['rock', -2.0, 0.35, -17.8, 40, 2],
+  ['rock', -13.8, 0.35, -19.9, 200, 0],
+  ['rowboat', -8.6, SAND + 0.16, -10.6, 100, 1, 1, 8],
+  ['crab-trap', -11.8, LAWN, -9.4, 20, 0],
+  ['log-pile', -14.4, LAWN, -11.0, 0],
   // The south beach: boats pulled up, nets drying, traps and anchors.
   ['rowboat', -6.4, SAND + 0.16, -49.2, 95, 0, 1, 9],
   ['rowboat', 5.8, SAND + 0.16, -49.6, 80, 1, 1, -8],
@@ -313,8 +324,12 @@ export const ISLAND_PATHS: readonly (readonly Corner[])[] = [
     [8, -43.4],
     [14, -43.4],
   ],
-  // The west road, to the footbridge over the stream, and on through the wood to the south beach.
+  // The west road, from the foot of the terrace steps to the footbridge over the stream, and on
+  // through the wood to the south beach.
   [
+    [-2.6, 1.3],
+    [-5, 1.6],
+    [-7.2, 1.9],
     [-9, 2],
     [-14, 3.2],
     [-16.8, 3],
