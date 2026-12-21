@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { ALL_PLACEMENTS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
-import { ALL_PLACEMENTS, LAMPS, WALKWAYS } from './dockLayout';
 
 const catalog = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/models/catalog.json', import.meta.url)), 'utf8'),

@@ -19,6 +19,7 @@ import {
   type ServerMessage,
   type Shown,
   timeOfDay,
+  WalkMap,
   wardrobeDistance,
   withinReach,
 } from '@fishly/shared';
@@ -27,7 +28,6 @@ import { ChatLog } from '../chat/ChatLog.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag } from './Bag.ts';
-import { demoHabitat } from './demoWater.ts';
 import { IslandState, PlayerState } from './IslandState.ts';
 import { acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
@@ -59,6 +59,13 @@ export const islandSettings = {
   /** Sign-in. With it, only signed-in players join, besides stand-ins in development. */
   signIn: undefined as { auth: Auth; methods: SignInMethods } | undefined,
 };
+
+/** The walk map of the island the room is on. */
+function walkMapOf(content: Content): WalkMap {
+  const map = content.maps.find((one) => one.area === 'lanternquay');
+  if (!map) throw new Error('The game data has no map of Lanternquay');
+  return new WalkMap(map);
+}
 
 /** What `onAuth` learns of a joining browser: a signed-in player, or nothing. */
 interface Joiner {
@@ -120,7 +127,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The last few minutes of chat, in memory only, for reports. */
   private readonly chat = new ChatLog(() => Date.now());
 
+  /** Where players may walk, and which water is where. */
+  private walk = walkMapOf(islandSettings.content);
+
   override onCreate(): void {
+    this.walk = walkMapOf(islandSettings.content);
     this.clock.setInterval(() => this.turnClock(CLOCK_WRITE_MS / 1000), CLOCK_WRITE_MS);
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
@@ -202,15 +213,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       now: () => performance.now(),
       seed: () => randomInt(0, 2 ** 32),
-      waterAt: (x, z) => ({
-        area: 'lanternquay',
-        habitat: demoHabitat(x, z),
-        time: timeOfDay(this.state.hour),
-        weather: 'clear',
-        season: 'summer',
-      }),
+      waterAt: (x, z) => {
+        const habitat = this.walk.waterAt(x, z);
+        if (habitat === undefined) return undefined;
+        return {
+          area: this.walk.map.area,
+          habitat,
+          time: timeOfDay(this.state.hour),
+          weather: 'clear',
+          season: 'summer',
+        };
+      },
       show: (sight) => this.show(id, sight),
       bagFull: () => bag.full,
+      standing: () => this.seats.get(id)?.placed ?? SPAWN,
       owns: (rodId) => bag.owns(rodId),
       save: (change: Change) => this.save(id, change),
       ...(progress && { progress }),
@@ -356,6 +372,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       move,
       performance.now(),
       islandSettings.content.world.walkSpeed,
+      this.walk,
     );
     seat.placed = placed;
     player.x = placed.x;

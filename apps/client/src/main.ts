@@ -3,6 +3,7 @@ import {
   CAST_RULES,
   type CharacterLook,
   FISH,
+  LANTERNQUAY_MAP,
   LOOKS,
   type Place,
   RODS,
@@ -14,6 +15,7 @@ import {
   castLanding,
   type LookAnswer,
   readLook,
+  WalkMap,
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -148,6 +150,9 @@ async function start(): Promise<void> {
   const { scene, lamps, plants } = gallery ?? dock ?? buildDockScene(wind, lampLevel, models);
   // The character walks up steps and down onto the beach. The gallery is flat.
   const footing = dock ? new Footing(dock.ground) : undefined;
+  // Walls, deep water and the edges of the dock stop the player, by the same
+  // map the room checks moves with. The gallery has no edges.
+  const walk = dock ? new WalkMap(LANTERNQUAY_MAP) : undefined;
   const lookRandom = createRandom(Date.now());
   let look = gallery ? DEFAULT_LOOK : randomLook(lookRandom);
   const character = new Character(look, models);
@@ -1116,8 +1121,16 @@ async function start(): Promise<void> {
     let moved = 0;
     if (wantsToMove && character.action === 'free') {
       move.normalize();
-      moved = WALK_SPEED * push * delta;
-      player.position.addScaledVector(move, moved);
+      const stride = WALK_SPEED * push * delta;
+      const fromX = player.position.x;
+      const fromZ = player.position.z;
+      const toX = fromX + move.x * stride;
+      const toZ = fromZ + move.z * stride;
+      const to = walk ? walk.step(fromX, fromZ, toX, toZ) : { x: toX, z: toZ };
+      player.position.x = to.x;
+      player.position.z = to.z;
+      // Legs move as far as the player really went, so they stop against a wall.
+      moved = Math.hypot(to.x - fromX, to.z - fromZ);
       const wanted = Math.atan2(move.x, move.z);
       const turn = Math.atan2(Math.sin(wanted - facing), Math.cos(wanted - facing));
       facing += turn * Math.min(1, delta * TURN_RATE);

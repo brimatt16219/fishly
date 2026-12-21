@@ -4,5 +4,4 @@
  */
 export { FishingHost, type HostOptions, type Sight, type Water } from './fishing/FishingHost.ts';
 export { GAME_PORT, type GameServer, startGameServer } from './gameServer.ts';
-export { demoHabitat } from './room/demoWater.ts';
 export { IslandRoom, MAX_PLAYERS } from './room/IslandRoom.ts';

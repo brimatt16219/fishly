@@ -20,9 +20,9 @@ const FEELERS: readonly (readonly [number, number])[] = [
 
 /**
  * Finds the height of the ground under a spot, so the character walks up
- * steps and down onto the beach. This is for the look of the demo only: it
- * does not stop anyone walking through a wall or off the dock, and the real
- * rules for where a player may stand will live with the server.
+ * steps and down onto the beach. This is for the look only: where a player
+ * may stand is decided by the walk map in `@fishly/shared`, which the room
+ * checks too.
  */
 export class Footing {
   private readonly ray = new THREE.Raycaster();

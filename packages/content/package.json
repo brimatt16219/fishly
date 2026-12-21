@@ -4,6 +4,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./lanternquay": "./src/maps/lanternquay.ts",
     "./secret": "./src/secret.ts"
   },
   "scripts": {

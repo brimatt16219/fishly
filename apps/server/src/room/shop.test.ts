@@ -16,6 +16,7 @@ import { PlayerStore } from '../db/PlayerStore.ts';
 import type { Change, Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import { SPAWN } from './movement.ts';
+import { spotNear, walkSteps } from './testWalk.ts';
 
 /** Selling, buying and the bag, through a real room connection, into a database in memory. */
 let database: OpenDatabase;
@@ -86,17 +87,11 @@ async function join(devKey: string) {
     await until(() => bag.slice(from).some((message) => message.type === 'bag'));
     return bag.slice(from);
   };
-  /** Walks to a spot no faster than the room allows. */
+  /** Walks to a spot round whatever is in the way, no faster than the room allows. */
   let at = { x: SPAWN.x, z: SPAWN.z };
   const walkTo = async (to: { x: number; z: number }): Promise<void> => {
-    const step = WORLD_RULES.walkSpeed * 0.1 * 0.8;
-    for (;;) {
-      const dx = to.x - at.x;
-      const dz = to.z - at.z;
-      const left = Math.hypot(dx, dz);
-      if (left < 0.01) break;
-      const move = Math.min(step, left);
-      at = { x: at.x + (dx / left) * move, z: at.z + (dz / left) * move };
+    for (const spot of walkSteps(at, to, WORLD_RULES.walkSpeed * 0.3)) {
+      at = spot;
       room.send(ROOM.move, { ...at, facing: 0 });
       await pause(100);
     }
@@ -113,7 +108,7 @@ async function join(devKey: string) {
 /** A step short of a place's middle, where a player would stand. */
 const inFront = (place: Place | undefined) => {
   if (!place) throw new Error('No such place');
-  return { x: place.x, z: place.z + 1 };
+  return spotNear(place, place.reach);
 };
 
 describe('the bag in the room', () => {

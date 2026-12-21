@@ -12,6 +12,7 @@ export { AREAS } from './areas.ts';
 export { CAST_RULES } from './cast.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
+export { BLOCKING, LANTERNQUAY_MAP } from './maps/lanternquay.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
@@ -22,11 +23,14 @@ export type {
   Behaviour,
   CastRules,
   CharacterLook,
+  Corner,
   FinLook,
   FishColors,
   FishLook,
   FishSpecies,
+  Footprints,
   Habitat,
+  IslandMap,
   Levels,
   LookCatalogue,
   LookColourPart,
@@ -34,6 +38,7 @@ export type {
   LookStyle,
   LookStylePart,
   Place,
+  Placement,
   Rarity,
   RarityId,
   ReelRules,

@@ -12,6 +12,7 @@ import { CAST_RULES } from './cast.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
+import { LANTERNQUAY_MAP } from './maps/lanternquay.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
@@ -59,4 +60,5 @@ export const CONTENT: Content = {
   world: WORLD_RULES,
   looks: LOOKS,
   shops: SHOPS,
+  maps: [LANTERNQUAY_MAP],
 };

@@ -92,7 +92,19 @@ export interface HostOptions {
   bagFull?: () => boolean;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
+  /**
+   * Where the room has the player standing. A cast from farther than
+   * `CAST_REACH` from there is refused, so nobody casts from where they are
+   * not. Without this, a cast is taken from where it says.
+   */
+  standing?: () => { x: number; z: number };
 }
+
+/**
+ * How far from where the room has a player a cast may start, in metres: the
+ * room hears of each step a moment after the browser takes it.
+ */
+export const CAST_REACH = 1.5;
 
 /** What the player is told when a full bag stops a cast. */
 export const BAG_FULL = 'Your bag is full. Sell fish at the merchant, or let one go.';
@@ -201,6 +213,11 @@ export class FishingHost {
     const { content, send } = this.options;
     if (this.options.bagFull?.()) {
       send({ type: 'refused', reason: BAG_FULL });
+      return;
+    }
+    const standing = this.options.standing?.();
+    if (standing && Math.hypot(x - standing.x, z - standing.z) > CAST_REACH) {
+      send({ type: 'refused', reason: 'Cast from where you are standing.' });
       return;
     }
     const spot = castLanding(x, z, facing, power, content.cast);

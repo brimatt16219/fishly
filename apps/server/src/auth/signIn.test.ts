@@ -7,6 +7,7 @@ import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { authAccount, authSession, authUser } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
+import { spotNear, walkSteps } from '../room/testWalk.ts';
 import { ACCOUNT_PATH } from './accountRoutes.ts';
 import { AUTH_PATH, makeAuth } from './auth.ts';
 
@@ -241,22 +242,13 @@ function changed(kind: 'body' | 'worn'): CharacterLook {
   return { ...LOOKS.starting, [part]: other };
 }
 
-/** Walks a joined player to a spot, no faster than the room allows. */
+/** Walks a joined player to a spot round whatever is in the way, no faster than the room allows. */
 async function walkTo(
   room: Awaited<ReturnType<Client['joinOrCreate']>>,
   from: { x: number; z: number },
   to: { x: number; z: number },
 ): Promise<void> {
-  const step = WORLD_RULES.walkSpeed * 0.1 * 0.8;
-  let { x, z } = from;
-  for (;;) {
-    const dx = to.x - x;
-    const dz = to.z - z;
-    const left = Math.hypot(dx, dz);
-    if (left < 0.01) break;
-    const move = Math.min(step, left);
-    x += (dx / left) * move;
-    z += (dz / left) * move;
+  for (const { x, z } of walkSteps(from, to, WORLD_RULES.walkSpeed * 0.3)) {
     room.send(ROOM.move, { x, z, facing: 0 });
     await new Promise((r) => setTimeout(r, 100));
   }
@@ -324,7 +316,7 @@ describe('the character', () => {
     await walkTo(
       room,
       { x: arrived?.x ?? 0, z: arrived?.z ?? 0 },
-      { x: wardrobe.x + 1, z: wardrobe.z + 1 },
+      spotNear(wardrobe, LOOKS.wardrobeReach),
     );
     room.send(ROOM.look, changed('body'));
     expect(await answered(2)).toEqual({ ok: false, problem: 'body' });

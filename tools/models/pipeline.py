@@ -89,6 +89,25 @@ def _bounds(obj):
     return low, high
 
 
+# How high above a model's base a person bumps into it, in metres. Roofs,
+# awnings and treetops above this do not stand in anyone's way.
+BODY_HEIGHT = 1.5
+
+
+def _feet(obj):
+    """
+    The ground a model covers at body height, seen from above:
+    [lowest x, lowest z, highest x, highest z], or None if all of it is
+    higher than a person.
+    """
+    low = [(v.co.x, -v.co.y) for v in obj.data.vertices if v.co.z <= BODY_HEIGHT]
+    if not low:
+        return None
+    xs = [x for x, _ in low]
+    zs = [z for _, z in low]
+    return [round(min(xs), 3), round(min(zs), 3), round(max(xs), 3), round(max(zs), 3)]
+
+
 def _export(path, objects):
     for obj in bpy.context.view_layer.objects:
         obj.select_set(False)
@@ -149,15 +168,17 @@ def build_all(out_dir=OUT_DIR, log=print):
 
             by_group[group].append(obj)
             triangles_in_all += triangles
-            variants.append(
-                {
-                    "node": node,
-                    "triangles": triangles,
-                    "min": low,
-                    "max": high,
-                    "lights": sketch.lights(),
-                }
-            )
+            version = {
+                "node": node,
+                "triangles": triangles,
+                "min": low,
+                "max": high,
+                "lights": sketch.lights(),
+            }
+            feet = _feet(obj)
+            if feet is not None:
+                version["feet"] = feet
+            variants.append(version)
         entries.append(
             {
                 "name": definition.name,

@@ -10,9 +10,9 @@ import {
   stepReel,
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
-import { demoHabitat } from '../room/demoWater.ts';
 import {
   BAG_FULL,
+  CAST_REACH,
   type Change,
   FishingHost,
   type HostOptions,
@@ -554,6 +554,21 @@ describe('the rod', () => {
   });
 });
 
+describe('where a cast starts', () => {
+  it('must be near where the room has the player standing', () => {
+    let standing = { x: 8, z: 12 };
+    const game = world(7, () => HARBOUR, { standing: () => standing });
+    // The cast says 2, 12: six metres from where the player is.
+    game.cast();
+    expect(game.last()).toEqual({ type: 'refused', reason: 'Cast from where you are standing.' });
+    expect(game.sights).toEqual([]);
+    // A step behind, as the room hears of a walk a moment late, is fine.
+    standing = { x: 2 + CAST_REACH - 0.1, z: 12 };
+    game.cast();
+    expect(game.last()).toMatchObject({ type: 'fishing' });
+  });
+});
+
 describe('the bag and owned rods', () => {
   it('refuse a cast while the bag is full, and allow it once there is room', () => {
     let full = true;
@@ -573,22 +588,6 @@ describe('the bag and owned rods', () => {
     expect(game.sent).toEqual([]);
     game.host.receive({ type: 'equip', rodId: 'quayside-rod' });
     expect(game.last()).toEqual({ type: 'equipped', rodId: 'quayside-rod' });
-  });
-});
-
-describe('the demo island', () => {
-  it('has harbour beside the dock, rocks to the east and shallows off the beach', () => {
-    expect(demoHabitat(4, 18)).toBe('harbour');
-    expect(demoHabitat(-3, 26)).toBe('harbour');
-    expect(demoHabitat(12, 4)).toBe('rocks');
-    expect(demoHabitat(-9, 3)).toBe('shallows');
-  });
-
-  it('names only waters the game data has', () => {
-    const known = CONTENT.areas[0]?.habitats.map((habitat) => habitat.id) ?? [];
-    for (let x = -20; x <= 20; x += 4) {
-      for (let z = -20; z <= 36; z += 4) expect(known).toContain(demoHabitat(x, z));
-    }
   });
 });
 

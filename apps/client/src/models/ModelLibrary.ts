@@ -41,6 +41,12 @@ export interface ModelVariant {
   /** The corners of the box it fits in, in metres from its origin. */
   min: Point;
   max: Point;
+  /**
+   * The ground covered by the parts of it below head height, seen from
+   * above: [lowest x, lowest z, highest x, highest z]. Missing when all of
+   * it is overhead.
+   */
+  feet?: [number, number, number, number];
   /** Where its lamps shine from. */
   lights: Point[];
 }

@@ -1,0 +1,394 @@
+import type { Corner, IslandMap, Placement } from '@fishly/content';
+
+/**
+ * Where players may stand on an island, and what water is where. The page
+ * stops its own player with it as they walk, and the room checks every
+ * reported move with it, so nobody stands on the sea or inside a wall.
+ *
+ * Everything here is plain arithmetic on the map, but the room still allows
+ * a little more than the page (`ROOM_SLACK`), so that a player the page lets
+ * through is never stopped by the room over a rounding difference.
+ */
+
+/** Half the width of a player, in metres: how near they come to a wall. */
+export const BODY = 0.25;
+/** How far from the edge of a dock or a pier a player stays. */
+export const WALKWAY_EDGE = 0.2;
+/** How much more the room allows than the page, in metres. */
+export const ROOM_SLACK = 0.15;
+/** Something this wide or less, from its middle to a corner, is walked round when bumped head on. */
+const SMALL = 1.2;
+/** Side of the squares the island is cut into to find what is near a spot. */
+const CELL = 8;
+
+/** A model's footprint as placed: turned, moved and scaled. */
+interface Box {
+  x: number;
+  z: number;
+  cos: number;
+  sin: number;
+  scale: number;
+  minX: number;
+  minZ: number;
+  maxX: number;
+  maxZ: number;
+  /** Distance from its middle to its farthest corner, for finding what is near. */
+  radius: number;
+}
+
+interface Segment {
+  ax: number;
+  az: number;
+  bx: number;
+  bz: number;
+}
+
+function boxOf(spot: Placement, footprint: readonly number[], share: number): Box {
+  const [minX = 0, minZ = 0, maxX = 0, maxZ = 0] = footprint;
+  const scale = spot.scale ?? 1;
+  const turn = spot.turn ?? 0;
+  const midX = (minX + maxX) / 2;
+  const midZ = (minZ + maxZ) / 2;
+  const halfX = ((maxX - minX) / 2) * share;
+  const halfZ = ((maxZ - minZ) / 2) * share;
+  // How far the part that counts reaches from the model's origin.
+  const farX = Math.abs(midX) + halfX;
+  const farZ = Math.abs(midZ) + halfZ;
+  return {
+    x: spot.x,
+    z: spot.z,
+    cos: Math.cos(turn),
+    sin: Math.sin(turn),
+    scale,
+    minX: midX - halfX,
+    maxX: midX + halfX,
+    minZ: midZ - halfZ,
+    maxZ: midZ + halfZ,
+    radius: Math.sqrt(farX * farX + farZ * farZ) * scale,
+  };
+}
+
+/** Whether a spot is inside a box grown by `grow` metres on every side (less if negative). */
+function inBox(box: Box, x: number, z: number, grow: number): boolean {
+  // The spot as the model sees it: moved, turned back and scaled back. A
+  // model turned by `turn` maps its own (u, v) to (u cos + v sin, v cos - u sin).
+  const dx = (x - box.x) / box.scale;
+  const dz = (z - box.z) / box.scale;
+  const u = dx * box.cos - dz * box.sin;
+  const v = dx * box.sin + dz * box.cos;
+  const g = grow / box.scale;
+  return u >= box.minX - g && u <= box.maxX + g && v >= box.minZ - g && v <= box.maxZ + g;
+}
+
+/** Whether a spot is inside an outline, by counting how many edges a line to it crosses. */
+function inside(outline: readonly Corner[], x: number, z: number): boolean {
+  let within = false;
+  for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
+    const [xi, zi] = outline[i] as Corner;
+    const [xj, zj] = outline[j] as Corner;
+    if (zi > z !== zj > z && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) within = !within;
+  }
+  return within;
+}
+
+/** The square of the distance from a spot to a line segment. */
+function distanceSquared(segment: Segment, x: number, z: number): number {
+  const { ax, az, bx, bz } = segment;
+  const dx = bx - ax;
+  const dz = bz - az;
+  const length = dx * dx + dz * dz;
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / length));
+  const px = ax + dx * t - x;
+  const pz = az + dz * t - z;
+  return px * px + pz * pz;
+}
+
+/** The edges of an outline, or of a line when it is not closed. */
+function segmentsOf(corners: readonly Corner[], closed: boolean): Segment[] {
+  const out: Segment[] = [];
+  const count = closed ? corners.length : corners.length - 1;
+  for (let i = 0; i < count; i++) {
+    const [ax, az] = corners[i] as Corner;
+    const [bx, bz] = corners[(i + 1) % corners.length] as Corner;
+    out.push({ ax, az, bx, bz });
+  }
+  return out;
+}
+
+/**
+ * Where two segments cross, as a share of the way along the first, or
+ * nothing if they do not.
+ */
+function crossing(a: Segment, b: Segment): number | undefined {
+  const rx = a.bx - a.ax;
+  const rz = a.bz - a.az;
+  const sx = b.bx - b.ax;
+  const sz = b.bz - b.az;
+  const denominator = rx * sz - rz * sx;
+  if (denominator === 0) return undefined;
+  const qx = b.ax - a.ax;
+  const qz = b.az - a.az;
+  const t = (qx * sz - qz * sx) / denominator;
+  const u = (qx * rz - qz * rx) / denominator;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
+}
+
+/** Things filed by the squares of the island they reach into. */
+class Cells<T> {
+  private readonly cells = new Map<string, T[]>();
+
+  add(item: T, minX: number, minZ: number, maxX: number, maxZ: number): void {
+    for (let i = Math.floor(minX / CELL); i <= Math.floor(maxX / CELL); i++) {
+      for (let j = Math.floor(minZ / CELL); j <= Math.floor(maxZ / CELL); j++) {
+        const key = `${i},${j}`;
+        const list = this.cells.get(key);
+        if (list) list.push(item);
+        else this.cells.set(key, [item]);
+      }
+    }
+  }
+
+  /** Everything filed in the square a spot is in. */
+  at(x: number, z: number): readonly T[] {
+    return this.cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
+  }
+}
+
+/** How far around a spot anything is looked for: a body, the slack and some spare. */
+const LOOK = 1;
+
+export class WalkMap {
+  readonly map: IslandMap;
+  private readonly land: { outline: readonly Corner[]; edges: Segment[] }[];
+  private readonly walkways: Box[];
+  private readonly obstacles = new Cells<Box>();
+  private readonly walls = new Cells<Segment>();
+  private readonly allWalls: Segment[];
+
+  constructor(map: IslandMap) {
+    this.map = map;
+    this.land = Object.values(map.land).map((outline) => ({
+      outline,
+      edges: segmentsOf(outline, true),
+    }));
+    const footprint = (spot: Placement): readonly number[] => {
+      const box = map.footprints[spot.model]?.[spot.variant ?? 0];
+      if (!box) throw new Error(`The map has no footprint for ${spot.model}`);
+      return box;
+    };
+    this.walkways = map.walkways.map((spot) => boxOf(spot, footprint(spot), 1));
+    for (const spot of map.obstacles) {
+      const share = map.blocking[spot.model];
+      if (share === undefined) continue;
+      const box = boxOf(spot, footprint(spot), share);
+      const reach = box.radius + LOOK;
+      this.obstacles.add(box, box.x - reach, box.z - reach, box.x + reach, box.z + reach);
+    }
+    this.allWalls = map.walls.flatMap((wall) => segmentsOf(wall, false));
+    for (const wall of this.allWalls) {
+      this.walls.add(
+        wall,
+        Math.min(wall.ax, wall.bx) - LOOK,
+        Math.min(wall.az, wall.bz) - LOOK,
+        Math.max(wall.ax, wall.bx) + LOOK,
+        Math.max(wall.az, wall.bz) + LOOK,
+      );
+    }
+  }
+
+  /** Whether a spot is on the land itself, not in the water around it. */
+  onLand(x: number, z: number): boolean {
+    return this.land.some((piece) => inside(piece.outline, x, z));
+  }
+
+  /** Whether a spot is on a dock, a quay or another built walkway. */
+  onWalkway(x: number, z: number, grow = 0): boolean {
+    return this.walkways.some((box) => inBox(box, x, z, grow));
+  }
+
+  /** Whether a spot is on land, or in water shallow enough to wade, `reach` metres from it. */
+  private nearLand(x: number, z: number, reach: number): boolean {
+    const most = reach * reach;
+    return this.land.some(
+      (piece) =>
+        inside(piece.outline, x, z) ||
+        piece.edges.some((edge) => distanceSquared(edge, x, z) <= most),
+    );
+  }
+
+  /**
+   * Whether a player may stand at a spot: on land, wading near it or on a
+   * walkway, and clear of every wall and everything that blocks. `slack`
+   * allows that much more, in metres; the room uses `ROOM_SLACK`.
+   */
+  fits(x: number, z: number, slack = 0): boolean {
+    // There is ground under the spot and a little way round it, so a player
+    // keeps back from the edge of a dock but walks across where two pieces of
+    // it join.
+    const ground = (gx: number, gz: number) =>
+      this.nearLand(gx, gz, this.map.wade + slack) || this.onWalkway(gx, gz, slack);
+    const edge = WALKWAY_EDGE;
+    if (
+      !ground(x, z) ||
+      !ground(x + edge, z) ||
+      !ground(x - edge, z) ||
+      !ground(x, z + edge) ||
+      !ground(x, z - edge)
+    ) {
+      return false;
+    }
+    const room = BODY - slack;
+    if (this.obstacles.at(x, z).some((box) => inBox(box, x, z, room))) return false;
+    const most = room * room;
+    return !this.walls.at(x, z).some((wall) => distanceSquared(wall, x, z) < most);
+  }
+
+  /**
+   * Whether walking straight from one spot to another goes through a wall.
+   * A crossing within `ends` metres of either end of a wall does not count,
+   * for a walk that cuts the corner round the end of one.
+   */
+  crossesWall(fromX: number, fromZ: number, toX: number, toZ: number, ends = 0): boolean {
+    const walk: Segment = { ax: fromX, az: fromZ, bx: toX, bz: toZ };
+    const most = ends * ends;
+    return this.allWalls.some((wall) => {
+      const t = crossing(walk, wall);
+      if (t === undefined) return false;
+      if (ends <= 0) return true;
+      const x = fromX + (toX - fromX) * t;
+      const z = fromZ + (toZ - fromZ) * t;
+      const ax = x - wall.ax;
+      const az = z - wall.az;
+      const bx = x - wall.bx;
+      const bz = z - wall.bz;
+      return ax * ax + az * az > most && bx * bx + bz * bz > most;
+    });
+  }
+
+  /**
+   * Where a player walking from one spot towards another gets to. Blocked
+   * head on, they slide along whatever is in the way, as far as it lets them.
+   * A player already somewhere they should not be, after the room put them
+   * there, may walk anywhere that fits, so they are never stuck.
+   */
+  step(fromX: number, fromZ: number, toX: number, toZ: number): { x: number; z: number } {
+    const can = (x: number, z: number) => this.fits(x, z) && !this.crossesWall(fromX, fromZ, x, z);
+    if (can(toX, toZ)) return { x: toX, z: toZ };
+    if (!this.fits(fromX, fromZ)) return { x: toX, z: toZ };
+    // Try the two halves of the step, the longer one first, if they go anywhere.
+    const alongX = { x: toX, z: fromZ };
+    const alongZ = { x: fromX, z: toZ };
+    const tries = (
+      Math.abs(toX - fromX) >= Math.abs(toZ - fromZ) ? [alongX, alongZ] : [alongZ, alongX]
+    ).filter((spot) => spot.x !== fromX || spot.z !== fromZ);
+    for (const spot of tries) if (can(spot.x, spot.z)) return spot;
+    // Head on into something small, such as a post or a barrel: step aside,
+    // away from its middle, to walk round it. A building or a wall stops the
+    // player instead.
+    const small = this.obstacles
+      .at(toX, toZ)
+      .find((box) => box.radius <= SMALL && inBox(box, toX, toZ, BODY));
+    if (small) {
+      const dx = toX - fromX;
+      const dz = toZ - fromZ;
+      // Which side of the way ahead its middle is on.
+      const side = dx * (small.z - fromZ) - dz * (small.x - fromX) > 0 ? 1 : -1;
+      const aside = { x: fromX + dz * side, z: fromZ - dx * side };
+      if (can(aside.x, aside.z)) return aside;
+    }
+    return { x: fromX, z: fromZ };
+  }
+
+  /**
+   * A way to walk from one spot to another, as corners to walk between in a
+   * straight line, or nothing if there is none within `most` metres of the
+   * start. It goes over a grid of `grid` metres, so it is for setting out
+   * paths and for tests, not for every frame.
+   */
+  route(
+    from: { x: number; z: number },
+    to: { x: number; z: number },
+    grid = 0.25,
+    most = 80,
+  ): { x: number; z: number }[] | undefined {
+    const at = (i: number, j: number) => ({ x: from.x + i * grid, z: from.z + j * grid });
+    const reach = Math.ceil(most / grid);
+    const key = (i: number, j: number) => (i + reach) * (2 * reach + 1) + (j + reach);
+    const cameFrom = new Map<number, number>([[key(0, 0), -1]]);
+    const queue: [number, number][] = [[0, 0]];
+    const goal = (i: number, j: number) => {
+      const spot = at(i, j);
+      return Math.abs(spot.x - to.x) <= grid && Math.abs(spot.z - to.z) <= grid;
+    };
+    for (let head = 0; head < queue.length; head++) {
+      const [i, j] = queue[head] as [number, number];
+      if (goal(i, j)) {
+        const path: { x: number; z: number }[] = [to];
+        for (let k = key(i, j); k !== key(0, 0); k = cameFrom.get(k) as number) {
+          const ci = Math.floor(k / (2 * reach + 1)) - reach;
+          const cj = (k % (2 * reach + 1)) - reach;
+          path.push(at(ci, cj));
+        }
+        path.reverse();
+        // Pull the path straight: from each corner, go on to the farthest
+        // one that can be walked to in a straight line.
+        const corners: { x: number; z: number }[] = [];
+        let here = from;
+        let index = 0;
+        while (index < path.length) {
+          let next = index;
+          for (let later = path.length - 1; later > index; later--) {
+            if (this.straight(here, path[later] as { x: number; z: number }, grid / 2)) {
+              next = later;
+              break;
+            }
+          }
+          here = path[next] as { x: number; z: number };
+          corners.push(here);
+          index = next + 1;
+        }
+        return corners;
+      }
+      for (const [di, dj] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const ni = i + di;
+        const nj = j + dj;
+        if (Math.abs(ni) > reach || Math.abs(nj) > reach || cameFrom.has(key(ni, nj))) continue;
+        const here = at(i, j);
+        const next = at(ni, nj);
+        if (!this.fits(next.x, next.z) || this.crossesWall(here.x, here.z, next.x, next.z))
+          continue;
+        cameFrom.set(key(ni, nj), key(i, j));
+        queue.push([ni, nj]);
+      }
+    }
+    return undefined;
+  }
+
+  /** Whether a straight walk between two spots fits all the way, looked at every `every` metres. */
+  straight(from: { x: number; z: number }, to: { x: number; z: number }, every = 0.1): boolean {
+    if (this.crossesWall(from.x, from.z, to.x, to.z)) return false;
+    const length = Math.hypot(to.x - from.x, to.z - from.z);
+    const count = Math.ceil(length / every);
+    for (let i = 1; i <= count; i++) {
+      const t = i / count;
+      if (!this.fits(from.x + (to.x - from.x) * t, from.z + (to.z - from.z) * t)) return false;
+    }
+    return true;
+  }
+
+  /**
+   * The habitat of the water at a spot, or nothing where it is not water:
+   * on land or on a walkway.
+   */
+  waterAt(x: number, z: number): string | undefined {
+    if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
+    return (
+      this.map.waters.find((water) => inside(water.outline, x, z))?.habitat ?? this.map.openWater
+    );
+  }
+}
