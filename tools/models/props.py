@@ -255,3 +255,89 @@ def wardrobe(m, v):
     m.box(0.04, 0.04, 0.16).turn(90).at(width / 2 + 0.06, 1.45, 0).paint("post")
     m.cylinder(0.26, 0.04, 8).tilt(z=80).at(width / 2 + 0.1, 1.2, 0).paint("rope")
     m.cylinder(0.13, 0.12, 8).tilt(z=80).at(width / 2 + 0.12, 1.2, 0).paint("rope")
+
+
+@model("market-stall", "props", variants=2)
+def market_stall(m, v):
+    """A trestle under a striped awning, its counter facing +z."""
+    stripe = ("canvasRed", "canvasBlue")[v]
+    for x in (-1.0, 1.0):
+        for z in (-0.6, 0.6):
+            m.cylinder(0.06, 2.2 if z < 0 else 1.9, 6).at(x, 0, z).paint("post")
+    m.box(2.2, 0.08, 1.2).at(0, 0.8, 0.1).paint("woodPale")
+    for x in (-0.9, 0.9):
+        m.box(0.08, 0.8, 1.0).at(x, 0, 0.1).paint("plankDark")
+    for i in range(4):
+        m.box(0.56, 0.05, 1.6).tilt(x=12).at(-0.84 + i * 0.56, 2.05, 0.05).paint(
+            stripe if i % 2 == 0 else "canvas"
+        )
+    goods = (("crate", "fishSilver"), ("barrel", "leavesLight"))[v]
+    m.box(0.5, 0.25, 0.4).at(-0.5, 0.88, 0.2).paint(goods[0])
+    for i in range(3):
+        m.ball(0.09).at(0.3 + i * 0.2, 0.96, 0.25).paint(goods[1])
+
+
+@model("cobbles", "props", variants=3)
+def cobbles(m, v):
+    """A square of paving, 3 m a side, for the market square."""
+    m.box(3.0, 0.04, 3.0).paint("rockDark")
+    for i in range(4):
+        for j in range(4):
+            if m.between(0, 1) < 0.15:
+                continue
+            m.box(0.66, 0.05, 0.66).turn(m.between(-6, 6)).at(
+                -1.12 + i * 0.75, 0.03, -1.12 + j * 0.75
+            ).paint(m.pick(("rockLight", "rock", "rockLight")))
+
+
+@model("cliff-stairs", "props")
+def cliff_stairs(m, v):
+    """Eight steps up, 1.4 m in all, for the cliffs. They climb towards -z."""
+    rise, tread, width = 0.175, 0.36, 1.9
+    for i in range(8):
+        m.box(width, rise * (i + 1), tread).at(0, 0, -tread * (i + 0.5)).paint(
+            "rockLight" if i % 2 == 0 else "rock"
+        )
+    for x in (-1, 1):
+        m.box(0.24, rise * 8 + 0.14, tread * 8).at(
+            x * (width / 2 + 0.12), 0, -tread * 4
+        ).paint("rockDark")
+
+
+@model("footbridge", "props", sits="water")
+def footbridge(m, v):
+    """
+    Planks over the stream, 9 m long along z, with a rail each side. Its
+    origin is at the water, like the dock's, and its deck 0.8 m above it.
+    """
+    length, width = 9.0, 1.8
+    for z in (-4.2, -1.4, 1.4, 4.2):
+        for x in (-0.8, 0.8):
+            m.box(0.16, 2.55, 0.16).at(x, -1.0, z).paint("post")
+    m.box(width, 0.12, length).at(0, 0.68, 0).paint("plank")
+    for i in range(9):
+        m.box(width + 0.04, 0.03, 0.06).at(0, 0.8, -4.2 + i * 1.05).paint("plankDark")
+    for x in (-0.86, 0.86):
+        m.box(0.08, 0.07, length).at(x, 1.5, 0).paint("plank")
+
+
+@model("washing-line", "props")
+def washing_line(m, v):
+    """A line between two posts, 3 m apart along x, with washing on it."""
+    for x in (-1.5, 1.5):
+        m.cylinder(0.05, 1.9, 5).at(x, 0, 0).paint("post")
+    m.box(3.0, 0.02, 0.02).at(0, 1.82, 0).paint("rope")
+    for i, (x, colour) in enumerate(
+        ((-1.0, "paintWhite"), (-0.45, "canvasBlue"), (0.15, "canvasRed"), (0.75, "canvas"))
+    ):
+        m.box(0.4, 0.5 - 0.06 * (i % 2), 0.03).at(x, 1.32 + 0.06 * (i % 2), 0).paint(colour)
+
+
+@model("stone-wall", "props")
+def stone_wall(m, v):
+    """A low garden wall, 3 m long, so pieces join end to end."""
+    m.box(3.0, 0.55, 0.45).paint("rock")
+    for i in range(5):
+        m.box(0.62, 0.14, 0.5).at(-1.2 + i * 0.6, 0.55, 0).paint(
+            "rockLight" if i % 2 == 0 else "rockDark"
+        )

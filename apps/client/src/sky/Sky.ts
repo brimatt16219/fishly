@@ -68,6 +68,8 @@ export class Sky {
   private readonly direction = new THREE.Vector3();
   private readonly scratch = new THREE.Color();
   private lastDirectionStep = Number.NaN;
+  /** Where each lantern light's rings are centred, kept in step with the light. */
+  private readonly centres: { lantern: THREE.PointLight; centre: { value: THREE.Vector3 } }[] = [];
 
   constructor(
     scene: THREE.Scene,
@@ -90,6 +92,7 @@ export class Sky {
   /** Advances the clock. `seconds` is the running game time, for drifting clouds. */
   update(deltaSeconds: number, seconds: number): void {
     this.seconds.value = seconds;
+    for (const { lantern, centre } of this.centres) centre.value.copy(lantern.position);
     if (!this.paused) {
       this.hour = wrapHour(
         this.hour + (deltaSeconds * this.speed * HOURS_PER_DAY) / DAY_LENGTH_SECONDS,
@@ -157,6 +160,8 @@ export class Sky {
     lantern.decay = 0;
     lantern.distance = 0;
     const centre = uniform(lantern.getWorldPosition(new THREE.Vector3())).setGroup(renderGroup);
+    // Lights move from lantern to lantern as the player walks, so the rings follow.
+    this.centres.push({ lantern, centre });
     const distance = length(positionWorld.sub(centre));
     const rings = step(distance, 3.3)
       .mul(0.5)

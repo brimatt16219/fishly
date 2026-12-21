@@ -2,10 +2,10 @@
 The ground itself. Each piece of land is a model like any other, so an island
 is built the same way as a barrel.
 
-The demo island, Lanternquay's first corner, comes in two pieces so that the
-game can tell beach from grass: `isle-shore` is the sand, the rocky headland
-and the sea floor, with its origin at the sea's surface; `isle-green` is the
-grass, and stands on the sand, 0.5 m above the sea.
+Lanternquay comes in two pieces so that the game can tell beach from grass:
+`isle-shore` is the sand, the sea floor and the cliffs at the two tips of the
+horseshoe, with its origin at the sea's surface; `isle-green` is the grass,
+and stands on the sand, 0.5 m above the sea.
 """
 
 import json
@@ -21,30 +21,44 @@ _MAP = os.path.join(
     "..", "..", "packages", "content", "src", "maps", "lanternquay.json",
 )
 with open(_MAP, encoding="utf-8") as _file:
-    _LAND = {
-        name: [tuple(corner) for corner in outline]
-        for name, outline in json.load(_file)["land"].items()
-    }
+    _SHAPE = json.load(_file)
+_LAND = {
+    name: [tuple(corner) for corner in outline] for name, outline in _SHAPE["land"].items()
+}
 
 SAND = _LAND["sand"]
-HEADLAND = _LAND["headland"]
+# The coast without the stream, which the sea floor follows.
+SHELF = [tuple(corner) for corner in _SHAPE["shelf"]]
 LAWN = _LAND["lawn"]
 TERRACE = _LAND["terrace"]
+CLIFFS = [_LAND["cliffWest"], _LAND["cliffEast"]]
+# The top of the cliffs, 1.4 m above the grass.
+CLIFF_TOP = 2.35
 
 SAND_TOP = 0.5
 
 
 @model("isle-shore", "terrain", sits="water")
 def isle_shore(m, v):
-    sand = m.uneven(SAND, 2.6, 0.3)
-    m.land(sand, SAND_TOP, -1.1, 2.4).paint("sand")
-    # The sea floor falls away in two more steps, so the water shows bands of depth.
-    m.land(grow(sand, 2.3), -1.1, -2.5, 7.5).paint("seabed")
-    m.land(grow(sand, 9.6), -2.5, -6.5, 14).paint("seabedDeep")
-    # A rocky headland for the lighthouse.
-    rock = m.uneven(HEADLAND, 2.2, 0.35)
-    m.land(grow(rock, 0.9), 0.75, -1.3, 0.8).paint("rockDark")
-    m.land(rock, 1.3, 0.7, 0.35).paint("rock")
+    m.land(m.uneven(SAND, 2.6, 0.3), SAND_TOP, -1.1, 2.4).paint("sand")
+    # The sea floor falls away in two more steps, so the water shows bands of
+    # depth. It follows the coast without the stream, whose bed is the first step.
+    shelf = m.uneven(SHELF, 2.6, 0.3)
+    m.land(grow(shelf, 2.3), -1.1, -2.5, 7.5).paint("seabed")
+    m.land(grow(shelf, 9.6), -2.5, -6.5, 14).paint("seabedDeep")
+
+
+@model("isle-cliffs", "terrain", sits="water")
+def isle_cliffs(m, v):
+    # Cliffs at the tips: dark rock at the waterline, grey faces and a grassy
+    # top. Their edges stay close to the outline, where the walls are. They
+    # are a model of their own because they cast shadows and the flat shore
+    # does not: the shore would only shade itself, over the whole island.
+    for outline in CLIFFS:
+        cliff = m.uneven(outline, 2.2, 0.12)
+        m.land(grow(cliff, 0.9), 0.75, -1.3, 0.8).paint("rockDark")
+        m.land(cliff, CLIFF_TOP - 0.1, 0.6, 0.35).paint("rock")
+        m.land(grow(cliff, -0.3), CLIFF_TOP, CLIFF_TOP - 0.2, 0.2).paint("grassDark")
 
 
 @model("isle-green", "terrain")

@@ -491,6 +491,8 @@ export interface IslandMap {
   walls: readonly (readonly Corner[])[];
   /** Water by habitat. The first outline a spot is in wins. */
   waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  /** Water that is not fished, such as a stream. A bobber there is refused. */
+  stillWaters: readonly (readonly Corner[])[];
   /** Built things that can be walked on, off the land: docks, quays, steps. */
   walkways: readonly Placement[];
   /** Things that may stand in the way. Only models in `blocking` do. */

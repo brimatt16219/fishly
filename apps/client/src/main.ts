@@ -60,11 +60,12 @@ import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
+import { castNearView } from './scene/cells';
 import { buildDockScene } from './scene/dockScene';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
-import { createLampLevel } from './sky/lamps';
+import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { BagPanel } from './ui/BagPanel';
@@ -251,6 +252,8 @@ async function start(): Promise<void> {
   let notice = '';
   let benchText = '';
   let noticeUntil = 0;
+  /** Time since the lamp lights last moved to the lanterns nearest the player. */
+  let lampClock = 1;
 
   // --- Quality level ---
   // The player's own choice wins; without one the device picks, and frames
@@ -1346,6 +1349,13 @@ async function start(): Promise<void> {
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
     sun.update(rig.focus);
+    // A few times a second, the lamp lights move to the lanterns nearest the player.
+    lampClock += delta;
+    if (lampClock > 0.25) {
+      lampClock = 0;
+      lightNearest(lamps, rig.focus.x, rig.focus.z);
+      if (dock) castNearView(dock.cells, rig.camera);
+    }
     for (const shoal of shoals) shoal.update(seconds);
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);

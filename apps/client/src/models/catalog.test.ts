@@ -12,8 +12,11 @@ import colours from './palette.json';
 
 /** The most triangles one model may have. They are seen at 16 pixels a metre. */
 const MOST_TRIANGLES = 600;
-/** A piece of land is one large model, so it is allowed more. */
-const MOST_TRIANGLES_OF_LAND = 2500;
+/**
+ * A piece of land is one large model, so it is allowed more: the whole beach
+ * and sea floor of a 135 m island is a few thousand triangles.
+ */
+const MOST_TRIANGLES_OF_LAND = 6000;
 
 const folder = new URL('../../public/models/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('catalog.json', folder), 'utf8')) as Catalog;

@@ -141,7 +141,7 @@ export function buildGalleryScene(models: ModelLibrary, lampLevel: LampLevel): G
 
   return {
     scene,
-    lamps: { lights, level: lampLevel },
+    lamps: { lights, level: lampLevel, spots: [] },
     plants: [],
     labels,
     start: new THREE.Vector3(0, GROUND, -2.5),

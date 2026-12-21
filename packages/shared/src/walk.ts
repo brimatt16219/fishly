@@ -311,6 +311,8 @@ export class WalkMap {
     grid = 0.25,
     most = 80,
   ): { x: number; z: number }[] | undefined {
+    // Nowhere a player cannot stand can be walked to, so do not search the island for it.
+    if (!this.fits(to.x, to.z)) return undefined;
     const at = (i: number, j: number) => ({ x: from.x + i * grid, z: from.z + j * grid });
     const reach = Math.ceil(most / grid);
     const key = (i: number, j: number) => (i + reach) * (2 * reach + 1) + (j + reach);
@@ -382,11 +384,12 @@ export class WalkMap {
   }
 
   /**
-   * The habitat of the water at a spot, or nothing where it is not water:
-   * on land or on a walkway.
+   * The habitat of the water at a spot, or nothing where it is not water
+   * (on land or on a walkway) or where it is not fished.
    */
   waterAt(x: number, z: number): string | undefined {
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
+    if (this.map.stillWaters.some((outline) => inside(outline, x, z))) return undefined;
     return (
       this.map.waters.find((water) => inside(water.outline, x, z))?.habitat ?? this.map.openWater
     );

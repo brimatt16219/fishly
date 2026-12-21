@@ -752,6 +752,13 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
         );
       }
     }
+    map.stillWaters.forEach((outline, index) => {
+      if (outline.length < 3 || !cornersFinite(outline)) {
+        problems.push(
+          `${name}: still water ${index + 1} needs at least 3 corners, each two numbers.`,
+        );
+      }
+    });
     for (const [model, share] of Object.entries(map.blocking)) {
       if (!(share > 0 && share <= 1)) {
         problems.push(

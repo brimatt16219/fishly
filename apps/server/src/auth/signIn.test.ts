@@ -281,7 +281,10 @@ describe('the character', () => {
     });
   });
 
-  it('changes clothes only at the wardrobe, never the body, and keeps the change', async () => {
+  // The wardrobe is in the market square, a walk of a few seconds from where players arrive.
+  it('changes clothes only at the wardrobe, never the body, and keeps the change', {
+    timeout: 20_000,
+  }, async () => {
     const page = browser();
     await page.signIn('dresser@example.test');
     await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1992-05-05', name: 'Net_Dresser' });

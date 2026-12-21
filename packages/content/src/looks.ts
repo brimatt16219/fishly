@@ -83,6 +83,7 @@ export const LOOKS: LookCatalogue = {
     back: 'basket',
     backColor: 0xb98a4e,
   },
-  wardrobes: [{ area: 'lanternquay', x: -3.2, z: 3.4 }],
+  // In the market square, beside the tall house on its north side.
+  wardrobes: [{ area: 'lanternquay', x: 22.3, z: -2.6 }],
   wardrobeReach: 2.5,
 };
