@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "pnpm build",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "src": "^/assets/(.*)$",
+      "headers": { "Cache-Control": "public, max-age=31536000, immutable" },
+      "continue": true
+    },
+    {
+      "src": "^/game/(auth|account)/(.*)$",
+      "dest": "${FISHLY_GAME_SERVER}/game/$1/$2",
+      "env": ["FISHLY_GAME_SERVER"]
+    },
+    {
+      "src": "^/game/errors$",
+      "dest": "${FISHLY_GAME_SERVER}/game/errors",
+      "env": ["FISHLY_GAME_SERVER"]
+    },
+    {
+      "src": "^/game/(.*)$",
+      "dest": "${FISHLY_GAME_SERVER}/$1",
+      "env": ["FISHLY_GAME_SERVER"]
+    }
+  ]
+}

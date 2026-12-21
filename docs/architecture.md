@@ -241,7 +241,7 @@ Budget: 25 to 100 US dollars a month. Chosen in task 1.16; `docs/hosting.md` has
 
 | Part          | Where                                                                                                      |
 | ------------- | ---------------------------------------------------------------------------------------------------------- |
-| Client files  | Vercel, which also passes requests under `/game` on to the game server (`apps/client/vercel.mjs`)          |
+| Client files  | Vercel, which also passes requests under `/game` on to the game server (`apps/client/vercel.json`)         |
 | Game server   | Railway, North America: `node apps/server/src/serve.ts`, set up by `railway.json`                          |
 | Database      | Supabase's managed PostgreSQL, which keeps the backups, through `postgres` (postgres.js)                   |
 | Test copy     | A second Railway environment following `main`, with Railway's own PostgreSQL; players' copy follows `live` |
