@@ -123,6 +123,8 @@ export class FishingHud {
   /** What is drawn now, so a frame that changes nothing costs nothing. */
   private drawn = '';
   private markBright: boolean | undefined;
+  /** The bite mark stays lit instead of blinking, for players who want less flashing. */
+  steady = false;
 
   constructor() {
     this.element.id = 'fishing';
@@ -155,7 +157,7 @@ export class FishingHud {
    * screen points. It blinks, so `seconds` counts from the bite.
    */
   showHookNow(seconds: number, x: number, y: number): void {
-    const bright = Math.floor(seconds * 6) % 2 === 0;
+    const bright = this.steady || Math.floor(seconds * 6) % 2 === 0;
     if (bright !== this.markBright) {
       this.markBright = bright;
       paint(this.mark, drawHookNow(bright), PALETTE, this.pixel, this.devicePixelRatio);

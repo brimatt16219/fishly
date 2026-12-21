@@ -735,6 +735,13 @@ Full detail is in `docs/rendering.md`.
 - Text size is an accessibility option, offered as whole-number steps.
 - English only at launch. A pixel font limits which languages can be added later.
 
+**Decided (2026-12-21, task 1.14):**
+
+- **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
+- **Pixel icon buttons** open the bag, chat and settings: square buttons drawn in the game's style, top right on a computer and in a row along the top on a phone, clear of the thumbs.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume comes with the sounds in task 1.15.
+- **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is.
+
 ### Accessibility
 
 **Decided:** at launch. Rarity is shown by shape and label as well as colour. Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
