@@ -48,7 +48,7 @@ Then run `node tools/models/footprints.mjs`, which copies what each model covers
 
 ## Placing models in the game
 
-A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayTown.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
+A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayIsland.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
 
 ## Adding a model
 

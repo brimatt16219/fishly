@@ -9,8 +9,8 @@ import footprintsData from './footprints.json' with { type: 'json' };
 import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 
+export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
-export { EAST_STAIRS, TOWN_PATHS, WEST_STAIRS } from './lanternquayTown.ts';
 
 /**
  * Models that stand in a player's way, and how much of the box each covers
