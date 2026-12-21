@@ -6,11 +6,15 @@ import {
   type BagProblem,
   type BagRequest,
   type CharacterLook,
+  type ChatMessage,
+  type ChatProblem,
+  type ChatRequest,
   CLOSE_REPLACED,
   type LookAnswer,
   onlyWornChanged,
   ROOM,
   readBagRequest,
+  readChatRequest,
   readLook,
   type ServerMessage,
   type Shown,
@@ -19,7 +23,8 @@ import {
   withinReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
-import type { PlayerStore, SavedPlayer } from '../db/PlayerStore.ts';
+import { ChatLog } from '../chat/ChatLog.ts';
+import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag } from './Bag.ts';
 import { demoHabitat } from './demoWater.ts';
@@ -77,6 +82,8 @@ interface Seat {
   replaced?: boolean;
   /** A development stand-in, whose look may change anywhere and in every part. */
   standIn: boolean;
+  /** The players this one has blocked. Neither sees the other's chat. */
+  blocks: SavedBlock[];
   /** Settled once the player has left the room. */
   gone: Promise<void>;
   leave: () => void;
@@ -110,6 +117,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   override maxMessagesPerSecond = MOST_MESSAGES_PER_SECOND;
   override state = new IslandState();
   private readonly seats = new Map<string, Seat>();
+  /** The last few minutes of chat, in memory only, for reports. */
+  private readonly chat = new ChatLog(() => Date.now());
 
   override onCreate(): void {
     this.clock.setInterval(() => this.turnClock(CLOCK_WRITE_MS / 1000), CLOCK_WRITE_MS);
@@ -119,6 +128,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.move, (client, message: unknown) => this.move(client, message));
     this.onMessage(ROOM.look, (client, message: unknown) => this.setLook(client, message));
     this.onMessage(ROOM.bag, (client, message: unknown) => this.bagRequest(client, message));
+    this.onMessage(ROOM.chat, (client, message: unknown) => this.chatRequest(client, message));
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
@@ -212,12 +222,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       placed: { ...SPAWN, at: performance.now() },
       saving: Promise.resolve(),
       standIn,
+      blocks: saved ? [...saved.blocks] : [],
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
     host.start();
     this.sendBag(seat);
+    this.sendBlocked(seat);
   }
 
   /**
@@ -316,6 +328,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     delete seat.held;
     seat.host.start();
     this.sendBag(seat);
+    this.sendBlocked(seat);
   }
 
   override onLeave(client: Client): void {
@@ -390,6 +403,101 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Tells a player what they carry. */
   private sendBag(seat: Seat): void {
     this.tell(seat, { type: 'bag', bag: seat.bag.view() });
+  }
+
+  private chatRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readChatRequest(raw);
+    if (!seat || !request) return;
+    const problem = this.handleChat(seat, request);
+    if (problem) this.tellChat(seat, { type: 'refused', problem });
+  }
+
+  /**
+   * Chat, decided here: what is said goes through the filter and out to
+   * everyone not blocked either way; reports and blocks are saved.
+   */
+  private handleChat(seat: Seat, request: ChatRequest): ChatProblem | undefined {
+    switch (request.type) {
+      case 'say': {
+        const name = this.state.players.get(seat.id)?.name ?? '';
+        const speaker = { id: seat.id, name, ...(seat.playerId && { playerId: seat.playerId }) };
+        const said = this.chat.say(speaker, request.text);
+        if ('problem' in said) return said.problem;
+        for (const other of this.seats.values()) {
+          if (!this.apart(seat, other)) this.tellChat(other, { type: 'line', line: said.line });
+        }
+        return undefined;
+      }
+      case 'report': {
+        if (!seat.playerId || !islandSettings.store) return 'unsaved';
+        const found = this.chat.report(seat.playerId, request.lineId);
+        if ('problem' in found) return found.problem;
+        const { line, around } = found;
+        const reportedId = line.playerId;
+        if (!reportedId) return 'gone';
+        this.write(seat, (store, reporterId) =>
+          store.report({
+            reporterId,
+            reportedId,
+            reason: request.reason,
+            said: line.said,
+            shown: line.shown,
+            context: around.map((kept) => ({
+              name: kept.name,
+              playerId: kept.playerId ?? null,
+              text: kept.shown,
+              at: new Date(kept.at).toISOString(),
+            })),
+          }),
+        );
+        this.tellChat(seat, { type: 'reported' });
+        return undefined;
+      }
+      case 'block': {
+        if (!seat.playerId || !islandSettings.store) return 'unsaved';
+        const other = this.seats.get(request.playerId);
+        if (!other) return 'gone';
+        const blockedId = other.playerId;
+        if (blockedId === seat.playerId) return 'self';
+        if (!blockedId) return 'unsaved';
+        if (!seat.blocks.some((block) => block.playerId === blockedId)) {
+          const blockId = randomUUID();
+          const name = this.state.players.get(other.id)?.name ?? null;
+          seat.blocks.push({ id: blockId, playerId: blockedId, name });
+          this.write(seat, (store, playerId) => store.block(playerId, blockedId, blockId));
+        }
+        this.sendBlocked(seat);
+        return undefined;
+      }
+      case 'unblock': {
+        const at = seat.blocks.findIndex((block) => block.id === request.blockId);
+        if (at >= 0) {
+          seat.blocks.splice(at, 1);
+          this.write(seat, (store, playerId) => store.unblock(playerId, request.blockId));
+        }
+        this.sendBlocked(seat);
+        return undefined;
+      }
+    }
+  }
+
+  /** Whether one of two players has blocked the other. */
+  private apart(a: Seat, b: Seat): boolean {
+    const blocked = (by: Seat, who: Seat): boolean =>
+      who.playerId !== undefined && by.blocks.some((block) => block.playerId === who.playerId);
+    return blocked(a, b) || blocked(b, a);
+  }
+
+  private sendBlocked(seat: Seat): void {
+    this.tellChat(seat, {
+      type: 'blocked',
+      list: seat.blocks.map((block) => ({ id: block.id, name: block.name ?? 'Unnamed player' })),
+    });
+  }
+
+  private tellChat(seat: Seat, message: ChatMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.chat, message);
   }
 
   private tell(seat: Seat, message: BagMessage): void {
