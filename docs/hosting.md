@@ -4,13 +4,13 @@ How the game runs online (task 1.16), and the steps that need the owner's accoun
 
 ## How it fits together
 
-| Part          | Where                                                    | What it does                                                                                                                                      |
-| ------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The page      | Vercel, at its free `vercel.app` address                 | Serves the built game. Passes every request under `/game` on to the game server (`apps/client/vercel.mjs`), so sign-in cookies are the page's own |
-| Game server   | Railway, North America                                   | `node apps/server/src/serve.ts`, set up by `railway.json`. Rooms, sign-in, saving, error reports                                                  |
-| Database      | Supabase (players' copy), Railway PostgreSQL (test copy) | PostgreSQL. The game server brings its tables up to date each time it starts                                                                      |
-| Email         | Resend                                                   | Sends sign-in codes                                                                                                                               |
-| Error reports | The game's own database                                  | Read with `pnpm errors`                                                                                                                           |
+| Part          | Where                                                    | What it does                                                                                                                                       |
+| ------------- | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The page      | Vercel, at its free `vercel.app` address                 | Serves the built game. Passes every request under `/game` on to the game server (`apps/client/vercel.json`), so sign-in cookies are the page's own |
+| Game server   | Railway, North America                                   | `node apps/server/src/serve.ts`, set up by `railway.json`. Rooms, sign-in, saving, error reports                                                   |
+| Database      | Supabase (players' copy), Railway PostgreSQL (test copy) | PostgreSQL. The game server brings its tables up to date each time it starts                                                                       |
+| Email         | Resend                                                   | Sends sign-in codes                                                                                                                                |
+| Error reports | The game's own database                                  | Read with `pnpm errors`                                                                                                                            |
 
 Joining a room has two steps. The page books a seat with an ordinary request, which goes through Vercel with the sign-in cookie. The live game connection then goes straight to the game server's own Railway address, which the server gives the page with the seat: Vercel cannot carry live connections. `apps/server/src/hosting.test.ts` plays this whole path on one computer.
 
@@ -50,10 +50,10 @@ Railway and Vercel can only follow a branch that exists. The owner tells Claude 
 
 ### 4. Vercel: the page
 
-1. Import the repository and set the project's **Root Directory** to `apps/client`. `apps/client/vercel.mjs` holds the rest.
+1. Import the repository and set the project's **Root Directory** to `apps/client`. `apps/client/vercel.json` holds the rest: how to build, and where requests go. Sign-in, the account and error reports keep their whole path on the game server; the rest of `/game` goes to the game server's root, which is where Colyseus answers a page joining a room. Vercel reads `FISHLY_GAME_SERVER` as each request arrives, so changing it needs a redeploy but no change to the file. It is a plain JSON file on purpose: Vercel checks the file before it builds, without the project's settings, so a `vercel.mjs` that built the address from a setting failed that check.
 2. Under Git, set the **Production Branch** to `live`.
 3. Set `FISHLY_GAME_SERVER` twice:
-   - for Production: `https://` and the `production` game server's Railway domain;
+   - for Production: `https://` and the `production` game server's Railway domain, with no `/` at the end;
    - for Preview, on the branch `main`: `https://` and the `test` game server's Railway domain.
 4. The players' page is the project's `vercel.app` address. The test page is the address Vercel keeps for the `main` branch, ending `-git-main-....vercel.app`. Vercel asks for a Vercel sign-in on that one, which keeps it to the owner.
 

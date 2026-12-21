@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import { createServer as createNetServer } from 'node:net';
 import { Client } from '@colyseus/sdk';
@@ -40,22 +41,51 @@ async function freePort(): Promise<number> {
   return address.port;
 }
 
+interface PageRoute {
+  src: string;
+  dest?: string;
+  env?: string[];
+}
+
+/** The routes Vercel is given, read from the file it is given. */
+const PAGE_ROUTES = (
+  JSON.parse(readFileSync(new URL('../../client/vercel.json', import.meta.url), 'utf8')) as {
+    routes: PageRoute[];
+  }
+).routes;
+
 /**
- * Stands in for Vercel's rewrites in `apps/client/vercel.mjs`: sign-in, the
- * account and error reports keep their path, and the rest of /game goes to
- * the game server's root. Live connections are refused.
+ * Where Vercel sends a request, by the routes in `apps/client/vercel.json`:
+ * the first whose pattern matches the path, with its captures and the named
+ * settings put into its destination, and the query kept. Undefined for one
+ * that no route passes on.
+ */
+function pageTarget(url: string, settings: Record<string, string>): string | undefined {
+  const [path = '/', query] = url.split('?');
+  for (const route of PAGE_ROUTES) {
+    if (!route.dest) continue;
+    const found = new RegExp(route.src).exec(path);
+    if (!found) continue;
+    let target = route.dest.replace(/\$(\d)/g, (_all, n: string) => found[Number(n)] ?? '');
+    for (const name of route.env ?? []) {
+      target = target.replaceAll(`\${${name}}`, settings[name] ?? '');
+    }
+    return query === undefined ? target : `${target}?${query}`;
+  }
+  return undefined;
+}
+
+/**
+ * Stands in for Vercel in front of the page: requests go where
+ * `apps/client/vercel.json` sends them. Live connections are refused.
  */
 function startPageHost(gameServer: string, port: number): Promise<Server> {
   const host = createServer(async (request, response) => {
-    const path = request.url ?? '/';
-    const keep = ['/game/auth/', '/game/account/', '/game/errors'].some((start) =>
-      path.startsWith(start),
-    );
-    if (!path.startsWith('/game/')) {
+    const target = pageTarget(request.url ?? '/', { FISHLY_GAME_SERVER: gameServer });
+    if (!target) {
       response.writeHead(404).end();
       return;
     }
-    const target = `${gameServer}${keep ? path : path.slice('/game'.length)}`;
     const chunks: Buffer[] = [];
     for await (const chunk of request) chunks.push(chunk as Buffer);
     const headers = new Headers();
@@ -211,3 +241,29 @@ describe('the hosted game', () => {
 function socketlessAddress(): string {
   return `127.0.0.1:${server.port}`;
 }
+
+describe("the page host's routes", () => {
+  const settings = { FISHLY_GAME_SERVER: 'https://game.example.test' };
+
+  it('passes sign-in, the account and error reports on with their whole path and query', () => {
+    expect(pageTarget('/game/auth/callback/google?code=abc&state=x', settings)).toBe(
+      'https://game.example.test/game/auth/callback/google?code=abc&state=x',
+    );
+    expect(pageTarget('/game/account/name', settings)).toBe(
+      'https://game.example.test/game/account/name',
+    );
+    expect(pageTarget('/game/errors', settings)).toBe('https://game.example.test/game/errors');
+  });
+
+  it("sends the rest of /game to the game server's root", () => {
+    expect(pageTarget('/game/matchmake/joinOrCreate/island', settings)).toBe(
+      'https://game.example.test/matchmake/joinOrCreate/island',
+    );
+  });
+
+  it('leaves the page itself to Vercel', () => {
+    expect(pageTarget('/', settings)).toBeUndefined();
+    expect(pageTarget('/assets/index-abc.js', settings)).toBeUndefined();
+    expect(pageTarget('/gamer', settings)).toBeUndefined();
+  });
+});
