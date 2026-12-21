@@ -273,6 +273,31 @@ describe('bad data is refused in plain words', () => {
     );
   });
 
+  it('refuses two townsfolk of one name, a long greeting and someone with nothing to say', () => {
+    const problems = changed((content) => {
+      const [first, second] = content.townsfolk.people;
+      if (!first || !second) throw new Error('Too few townsfolk');
+      second.id = first.id;
+      first.greeting = 'A greeting far too long to fit in a bubble on a phone.';
+      first.lines = [];
+      first.reach = content.townsfolk.greetReach;
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Townsfolk: two people are called hattie.',
+        'Townsfolk hattie: the greeting must have 1 to 32 letters.',
+        'Townsfolk hattie: must have 1 to 6 lines.',
+        'Townsfolk hattie: reach must be more than 0 and less than greetReach.',
+      ]),
+    );
+  });
+
+  it('has a shipwright by the boat dock, who will bring out boats', () => {
+    const shipwright = CONTENT.townsfolk.people.find((person) => person.role === 'Shipwright');
+    expect(shipwright).toBeDefined();
+    expect(Math.hypot((shipwright?.x ?? 0) - 21, (shipwright?.z ?? 0) - 8.4)).toBeLessThan(6);
+  });
+
   it('refuses a map with deep wading, waters the area lacks, and a model with no footprint', () => {
     const problems = changed((content) => {
       const [map] = content.maps;

@@ -9,6 +9,8 @@ import {
   type Place,
   RODS,
   SHOPS,
+  TOWNSFOLK,
+  type Townsperson,
   WORLD_RULES,
 } from '@fishly/content';
 import {
@@ -65,6 +67,7 @@ import { castNearView } from './scene/cells';
 import { buildDockScene } from './scene/dockScene';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
+import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
@@ -196,6 +199,16 @@ async function start(): Promise<void> {
     pipeline.unreflected,
   );
   scene.add(others.group);
+  // The people of the island, each in their own spot. The gallery has none.
+  const townsfolk = dock
+    ? new Townsfolk(
+        models,
+        TOWNSFOLK.people.filter((person) => person.area === 'lanternquay'),
+        TOWNSFOLK.greetReach,
+        others.names,
+      )
+    : undefined;
+  if (townsfolk) scene.add(townsfolk.group);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -681,6 +694,12 @@ async function start(): Promise<void> {
     loop.walk();
     noticePanel.open(title, lines);
   };
+  /** A townsperson's lines, as said rather than pinned up. */
+  const talkTo = (person: Townsperson): void => {
+    if (loop.busy) return;
+    loop.walk();
+    noticePanel.open(person.name, person.lines, person.role);
+  };
 
   // --- Chat ---
   // The room filters and delivers every line; muting is this page's alone.
@@ -730,7 +749,24 @@ async function start(): Promise<void> {
       places: [door],
       use: () => readNotices(door.name, [door.note]),
     })),
+    ...TOWNSFOLK.people.map((person) => ({
+      label: `Talk to ${person.name}`,
+      places: [person],
+      use: () => talkTo(person),
+    })),
   ];
+  /** Of places the player stands at, the one whose spot is nearest. */
+  const nearest = <T extends { places: readonly Place[] }>(
+    entries: readonly T[],
+    at: { x: number; z: number },
+  ): T | undefined => {
+    const distance = (entry: T): number =>
+      Math.min(...entry.places.map((place) => Math.hypot(place.x - at.x, place.z - at.z)));
+    return entries.reduce<T | undefined>(
+      (best, entry) => (best === undefined || distance(entry) < distance(best) ? entry : best),
+      undefined,
+    );
+  };
   /** A little inside the room's reach, so a player at the edge is not refused. */
   const nearer = (places: readonly Place[]): Place[] =>
     places.map((place) => ({ ...place, reach: place.reach - 0.3 }));
@@ -958,6 +994,7 @@ async function start(): Promise<void> {
       hud,
       aim,
       others,
+      townsfolk,
       connection: link,
     });
   }
@@ -1334,10 +1371,19 @@ async function start(): Promise<void> {
     }
 
     // The button for a place the player stands at, with the line in and no panel open.
+    // Where two places reach over each other, the nearer one is used.
     const here =
       island !== undefined && !panelOpen && !loop.busy
-        ? placesToUse.find((entry) =>
-            withinReach(nearer(entry.places), 'lanternquay', player.position.x, player.position.z),
+        ? nearest(
+            placesToUse.filter((entry) =>
+              withinReach(
+                nearer(entry.places),
+                'lanternquay',
+                player.position.x,
+                player.position.z,
+              ),
+            ),
+            player.position,
           )
         : undefined;
     if (here !== placeHere) {
@@ -1368,6 +1414,7 @@ async function start(): Promise<void> {
     rig.update(delta);
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
+    townsfolk?.update(delta, pageSeconds(), player.position, rig.camera, pipeline.canvas);
     sun.update(rig.focus);
     // A few times a second, the lamp lights move to the lanterns nearest the player.
     lampClock += delta;

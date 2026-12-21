@@ -45,6 +45,7 @@ export function validate(content: Content): string[] {
   checkWorld(content, problems);
   checkLooks(content, problems);
   checkShops(content, problems);
+  checkTownsfolk(content, problems);
   checkMaps(content, problems);
   return problems;
 }
@@ -802,5 +803,50 @@ function checkShops({ shops, areas, rarities }: Content, problems: string[]): vo
   }
   if (!rarities.some((rarity) => rarity.id === shops.askBeforeSelling)) {
     problems.push(`Shops: askBeforeSelling is ${shops.askBeforeSelling}, which is not a rarity.`);
+  }
+}
+
+/** Longest line a townsperson says over their head, to fit a bubble on a phone. */
+export const LONGEST_GREETING = 32;
+/** Longest line in their talk, to fit a few lines in the panel on a phone. */
+export const LONGEST_TALK_LINE = 110;
+
+function checkTownsfolk({ townsfolk, areas }: Content, problems: string[]): void {
+  if (!(townsfolk.greetReach > 0 && townsfolk.greetReach <= 12)) {
+    problems.push('Townsfolk: greetReach must be more than 0 and at most 12 metres.');
+  }
+  const twice = repeated(townsfolk.people.map((person) => person.id));
+  if (twice) problems.push(`Townsfolk: two people are called ${twice}.`);
+  for (const person of townsfolk.people) {
+    const who = `Townsfolk ${person.id}`;
+    if (!/^[a-z][a-z0-9-]*$/.test(person.id)) {
+      problems.push(`${who}: the id must be lower-case letters, digits and dashes.`);
+    }
+    if (!areas.some((area) => area.id === person.area)) {
+      problems.push(`${who}: stands in area ${person.area}, which does not exist.`);
+    }
+    if (![person.x, person.y, person.z, person.turn].every(Number.isFinite)) {
+      problems.push(`${who}: has no proper place.`);
+    }
+    if (!(person.reach > 0 && person.reach < townsfolk.greetReach)) {
+      problems.push(`${who}: reach must be more than 0 and less than greetReach.`);
+    }
+    if (!person.name || person.name.length > LONGEST_NAME) {
+      problems.push(`${who}: the name must have 1 to ${LONGEST_NAME} letters.`);
+    }
+    if (!person.role || person.role.length > LONGEST_NAME) {
+      problems.push(`${who}: the role must have 1 to ${LONGEST_NAME} letters.`);
+    }
+    if (!person.greeting || person.greeting.length > LONGEST_GREETING) {
+      problems.push(`${who}: the greeting must have 1 to ${LONGEST_GREETING} letters.`);
+    }
+    if (person.lines.length === 0 || person.lines.length > 6) {
+      problems.push(`${who}: must have 1 to 6 lines.`);
+    }
+    for (const line of person.lines) {
+      if (!line || line.length > LONGEST_TALK_LINE) {
+        problems.push(`${who}: a line must have 1 to ${LONGEST_TALK_LINE} letters: "${line}".`);
+      }
+    }
   }
 }

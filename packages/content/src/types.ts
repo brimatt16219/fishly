@@ -403,6 +403,7 @@ export interface Content {
   world: WorldRules;
   looks: LookCatalogue;
   shops: ShopRules;
+  townsfolk: TownsfolkRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
 }
@@ -551,4 +552,35 @@ export interface NoticeRules {
   /** Tips pinned to every board, one a line. Weekly tasks join them later. */
   tips: readonly string[];
   doors: readonly ShutDoor[];
+}
+
+// ---------------------------------------------------------------- townsfolk
+
+/**
+ * Someone who lives on an island and stands in one spot, like the quest
+ * givers of older role-playing games. Standing within `reach` lets a player
+ * talk to them. They decide nothing of value, so the page alone shows them.
+ */
+export interface Townsperson extends Place {
+  /** A short word, unique, that also names the models: `townsfolk-<id>`. */
+  id: string;
+  /** Their name, as the talk panel heads it. */
+  name: string;
+  /** What they do, a word or two: "Shipwright". */
+  role: string;
+  /** Height of the ground they stand on, in metres above the sea. */
+  y: number;
+  /** Which way they face, in degrees: 0 faces +z, 90 faces +x. */
+  turn: number;
+  /** What the bubble over their head says when a player comes near. */
+  greeting: string;
+  /** What they say when talked to, a line each. */
+  lines: readonly string[];
+}
+
+/** Every island's townsfolk, and how near a player comes before they speak. */
+export interface TownsfolkRules {
+  /** Metres within which a townsperson greets a player and turns to look. */
+  greetReach: number;
+  people: readonly Townsperson[];
 }

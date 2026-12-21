@@ -46,5 +46,21 @@
   "lanternUnlit": "#9a8f78",
   "eye": "#2a2018",
   "blush": "#e0887a",
-  "freckle": "#a8683e"
+  "freckle": "#a8683e",
+  "skinLight": "#f0c8a0",
+  "skinMid": "#d9a878",
+  "skinTan": "#b07a50",
+  "skinDark": "#6e4630",
+  "hairDark": "#2a2018",
+  "hairBrown": "#5a3a26",
+  "hairGinger": "#b8482e",
+  "hairGrey": "#d8d4cc",
+  "hairBlond": "#e2c878",
+  "clothNavy": "#2f3a52",
+  "clothTeal": "#2f8f8a",
+  "clothPurple": "#7a4f9a",
+  "clothMustard": "#d8a838",
+  "clothGrey": "#4a505c",
+  "clothGreen": "#3f7a3a",
+  "brass": "#c8a040"
 }
