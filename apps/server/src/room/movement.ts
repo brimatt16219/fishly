@@ -13,7 +13,7 @@ export const LATE_SECONDS = 0.3;
 /** The longest gap between two reports that counts as walking time. */
 export const MOST_GAP_SECONDS = 1;
 /** Nobody walks farther than this from the middle of the island, in metres. */
-export const ISLAND_REACH = 80;
+export const ISLAND_REACH = 120;
 /** Where a player arrives. */
 export const SPAWN: Move = { x: 2, z: 12, facing: 0 };
 

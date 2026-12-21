@@ -10,6 +10,7 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 
 export * from './lanternquayLayout.ts';
+export { EAST_STAIRS, WEST_STAIRS } from './lanternquayTown.ts';
 
 /**
  * Models that stand in a player's way, and how much of the box each covers
@@ -55,6 +56,7 @@ export const LANTERNQUAY_MAP: IslandMap = {
   land: shape.land as unknown as Readonly<Record<string, Outline>>,
   walls: shape.walls as unknown as readonly Outline[],
   waters: shape.waters as unknown as IslandMap['waters'],
+  stillWaters: shape.still as unknown as readonly Outline[],
   walkways: WALKWAYS,
   // Boats afloat and the like are in the water already, where no one walks.
   obstacles: [...LAMPS, ...BUILDINGS, ...PROPS, ...NATURE, ...AFLOAT].filter(

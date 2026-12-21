@@ -32,8 +32,30 @@ export function footprints(
       maxZ: version.max[2] * part,
     };
   });
+  // Each box is filed under every 4 m square it may reach into, so a spot is
+  // only tested against the few boxes near it.
+  const SQUARE = 4;
+  const squares = new Map<string, typeof boxes>();
+  for (const box of boxes) {
+    const reach = Math.max(-box.minX, box.maxX, -box.minZ, box.maxZ, 0) * Math.SQRT2 * box.scale;
+    for (
+      let i = Math.floor((box.x - reach) / SQUARE);
+      i <= Math.floor((box.x + reach) / SQUARE);
+      i++
+    ) {
+      for (
+        let j = Math.floor((box.z - reach) / SQUARE);
+        j <= Math.floor((box.z + reach) / SQUARE);
+        j++
+      ) {
+        const list = squares.get(`${i},${j}`) ?? [];
+        list.push(box);
+        squares.set(`${i},${j}`, list);
+      }
+    }
+  }
   return (x, z) =>
-    boxes.some((box) => {
+    (squares.get(`${Math.floor(x / SQUARE)},${Math.floor(z / SQUARE)}`) ?? []).some((box) => {
       // The spot as the model sees it: moved, turned back and scaled back.
       const dx = (x - box.x) / box.scale;
       const dz = (z - box.z) / box.scale;

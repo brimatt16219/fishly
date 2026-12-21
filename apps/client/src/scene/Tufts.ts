@@ -140,8 +140,10 @@ export function buildTufts(
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   mesh.receiveShadow = true;
-  // Tufts move in the shader, so the usual "is it on screen" test is wrong.
-  mesh.frustumCulled = false;
+  // Tufts move in the shader, so the ball they are tested against for being
+  // on screen is grown by how far they can bend.
+  mesh.computeBoundingSphere();
+  if (mesh.boundingSphere) mesh.boundingSphere.radius += style.maxHeight + style.lean;
   // Drawn after everything solid, so grass that leaves no depth still sits
   // behind whatever is in front of it.
   mesh.renderOrder = 1;
@@ -154,6 +156,8 @@ export interface ScatterOptions {
   /** Says whether something stands on a spot, so that nothing grows there. */
   taken?: (x: number, z: number) => boolean;
   count: number;
+  /** How many places to try before giving up. Twenty for each spot wanted, unless given. */
+  tries?: number;
   /** Gives a place to try, as x and z. */
   sample: () => readonly [x: number, z: number];
   /** Ground must be at least this flat: 1 is level, 0 is a wall. */
@@ -178,7 +182,8 @@ export function scatter(options: ScatterOptions): THREE.Vector3[] {
   const down = new THREE.Vector3(0, -1, 0);
   const spots: THREE.Vector3[] = [];
   // Give up after a fair number of misses rather than loop for ever.
-  for (let tries = 0; spots.length < count && tries < count * 20; tries++) {
+  const most = options.tries ?? count * 20;
+  for (let tries = 0; spots.length < count && tries < most; tries++) {
     const [x, z] = sample();
     if (taken?.(x, z)) continue;
     raycaster.set(from.set(x, 60, z), down);
