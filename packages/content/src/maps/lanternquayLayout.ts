@@ -1,11 +1,11 @@
-import { LOOKS } from '@fishly/content';
-import type { Placement } from '../models/ModelLibrary';
+import { LOOKS } from '../looks.ts';
+import type { Placement } from '../types.ts';
 
 /**
- * Where everything stands in the demo scene: a corner of Lanternquay with a
- * dock, a tackle shop on a rise, a few houses and a lighthouse. This file is
- * only a list. The models come from the library and the scene is put together
- * in `dockScene.ts`.
+ * Where everything stands on Lanternquay: a dock, a tackle shop on a rise, a
+ * few houses and a lighthouse. This file is only a list. It is game data so
+ * that the room can tell where players may walk (see `lanternquay.ts`); the
+ * page builds the scene from it in `apps/client/src/scene/dockScene.ts`.
  *
  * x runs to the right and z towards the viewer; the dock leaves the island at
  * x = 2 and runs towards +z. Turns are in degrees: 0 faces +z, the open sea,

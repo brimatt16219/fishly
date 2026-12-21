@@ -1,6 +1,6 @@
 # Fishly design bible
 
-Version 0.14, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. Fish go into a bag of 30, are sold at the fish stall for coins, and rods are bought at the tackle shop. Players chat, with a filter, mute, block and report. This document records what has been decided, what is proposed, and what is still open.
+Version 0.15, 2026-12-20. The visual demo is built apart from measurements on a real phone and laptop. The game data has its first fish and rods. Players share an island room on a development game server: they see each other walk and fish, and fishing is decided by the room. Players sign in with an emailed code, Google or Discord, pass an age check, choose a name, make their character, and have their look, catches, XP and rod saved in a database. Clothes change at a wardrobe. Fish go into a bag of 30, are sold at the fish stall for coins, and rods are bought at the tackle shop. Players chat, with a filter, mute, block and report. Lanternquay is being built out to a large island; walls, deep water and dock edges now stop players. This document records what has been decided, what is proposed, and what is still open.
 
 How to read it:
 
@@ -157,7 +157,7 @@ Proposed numbers for the cast and the bite, first-pass and to be tuned by the ow
 - The splash has three sizes: under 400 grams, up to 3 kilograms, and heavier.
 - Walking away calls off a cast or a wait. It does not let go of a fish that has bitten.
 
-On the demo island the water is the Harbour off the end of the dock, the Rocks to the east and the Shallows everywhere else. This map is a stand-in until Lanternquay is built (task 1.12).
+Which water a bobber lands in comes from the island's map in the game data (`packages/content/src/maps`): outlines of Harbour and Rocks water, and Shallows everywhere else. A bobber that lands on land or on a dock is refused. On the island as it stands, the Harbour is around the dock, the Rocks are to the east, and the Shallows are everywhere else.
 
 ### The fish bag
 
@@ -469,6 +469,16 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 | 8   | The Godsdeep     | Trench where a sea god sleeps                 | Group feat  | Take part in defeating the Stormcrown boss, plus level 235  |
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
+
+### Lanternquay
+
+**Decided (task 1.12):**
+
+- **Large.** About 150 metres across, nearly a minute's walk from end to end, with parts of the island hidden at a distance so phones keep 30 frames a second.
+- **Where players can walk.** Buildings, fences and large props block. A player can wade into the shallows up to the knees but stops before deep water and at the edges of docks and piers. The room checks the same map, so nobody stands on the sea or inside a wall.
+- **The waters follow how the water looks.** The harbour is around the docks and boats, the rocks under the lighthouse and on the reefs, and the shallows off the beaches. The map of waters is game data that the room and the page share.
+- **Built (task 1.12, part 1):** the map of where players may walk and which water is where is game data that the page, the room and the Blender ground script all read. Players wade up to 1.2 m past the edge of the land and keep 20 cm back from the edge of a dock. The room allows 15 cm more than the page, so a rounding difference never stops anyone, and a cast must start within 1.5 m of where the room has the player.
+- **The town has, besides the fish stall, tackle shop, wardrobe and lighthouse:** the aquarium hall, with its door shut until the aquarium comes (milestone 2); townsfolk standing about or walking short paths, with a greeting (their quests come in milestone 3); a harbourmaster's hut and a boat dock with berths, ready for boats (milestone 2); and a notice board in the square, with tips now and weekly tasks later.
 
 Rules:
 

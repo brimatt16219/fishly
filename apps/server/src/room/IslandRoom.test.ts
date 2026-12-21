@@ -1,12 +1,13 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS } from '@fishly/content';
+import { LANTERNQUAY_MAP, LOOKS } from '@fishly/content';
 import {
   type ClientMessage,
   ROOM,
   ROOM_NAME,
   type ServerMessage,
   type Shown,
+  WalkMap,
 } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Sight } from '../fishing/FishingHost.ts';
@@ -124,12 +125,21 @@ describe('the island room', () => {
 
   it('stops a move farther than walking allows, and tells the browser where it is', async () => {
     const player = await join();
-    player.room.send(ROOM.move, { x: 40, z: 12, facing: 0 });
+    // Along the dock, out to sea.
+    player.room.send(ROOM.move, { x: 2, z: 40, facing: 0 });
     await until(() => player.moved.length > 0);
     const corrected = player.moved[0] as { x: number; z: number };
-    expect(corrected.x).toBeGreaterThan(2);
-    expect(corrected.x).toBeLessThan(5);
-    await until(() => Math.abs(player.me().x - corrected.x) < 0.001);
+    expect(corrected.z).toBeGreaterThan(12);
+    expect(corrected.z).toBeLessThan(15);
+    await until(() => Math.abs(player.me().z - corrected.z) < 0.001);
+    await player.room.leave();
+  });
+
+  it('keeps a player on the dock rather than the sea beside it', async () => {
+    const player = await join();
+    player.room.send(ROOM.move, { x: 3.8, z: 12, facing: 0 });
+    await until(() => player.moved.length > 0);
+    expect(player.moved[0]).toEqual({ x: 2, z: 12, facing: 0 });
     await player.room.leave();
   });
 
@@ -156,13 +166,13 @@ describe('the island room', () => {
   it('shows another player’s bobber on the water, and the line coming in', async () => {
     const fisher = await join();
     const watcher = await join();
-    // From the end of the dock, out to sea.
-    fisher.send({ type: 'cast', x: 2, z: 12, facing: 0, power: 1 });
+    // From the side of the dock, out to sea.
+    fisher.send({ type: 'cast', x: 2, z: 12, facing: Math.PI / 2, power: 1 });
     await until(() => fisher.fishing.some((message) => message.type === 'fishing'));
     await until(() => watcher.state().players.get(fisher.room.sessionId)?.line === 'out');
     const seen = watcher.state().players.get(fisher.room.sessionId);
-    expect(seen?.bobberX).toBeCloseTo(2, 3);
-    expect(seen?.bobberZ).toBeCloseTo(21, 3);
+    expect(seen?.bobberX).toBeCloseTo(11, 3);
+    expect(seen?.bobberZ).toBeCloseTo(12, 3);
     expect(seen?.casts).toBe(1);
     fisher.send({ type: 'cancel' });
     await until(() => watcher.state().players.get(fisher.room.sessionId)?.line === 'stowed');
@@ -203,7 +213,7 @@ describe('the island room', () => {
     // will reconnect; a test has no time for that.
     fisher.room.reconnection.minUptime = 0;
     fisher.room.send(ROOM.move, { x: 2.4, z: 12.5, facing: 0.5 });
-    fisher.send({ type: 'cast', x: 2.4, z: 12.5, facing: 0, power: 1 });
+    fisher.send({ type: 'cast', x: 2.4, z: 12.5, facing: Math.PI / 2, power: 1 });
     const seen = () => watcher.state().players.get(fisher.room.sessionId);
     await until(() => seen()?.line === 'out');
     const name = seen()?.name;
@@ -332,6 +342,25 @@ describe('a move', () => {
     const { placed } = acceptMove(from, { x: 2, z: 60, facing: 0 }, 60_000, 3.2);
     // 3.2 × 1.25 × (1 + 0.3) = 5.2 metres.
     expect(placed.z).toBeCloseTo(17.2, 6);
+  });
+
+  it('stays put rather than walk into deep water, a building or through a wall', () => {
+    const walk = new WalkMap(LANTERNQUAY_MAP);
+    const step = (x: number, z: number, toX: number, toZ: number) =>
+      acceptMove({ x, z, facing: 0, at: 0 }, { x: toX, z: toZ, facing: 0 }, 300, 3.2, walk);
+    // Off the side of the dock.
+    expect(step(2, 12, 3.8, 12)).toEqual({
+      placed: { x: 2, z: 12, facing: 0, at: 300 },
+      corrected: true,
+    });
+    // Into the tackle shop.
+    expect(step(-3.9, -1.5, -3.9, -2.4).corrected).toBe(true);
+    // Up the bank beside the steps, which has a wall along its top.
+    expect(step(-1, 0, -1, -1.4).corrected).toBe(true);
+    // Up the steps is fine.
+    expect(step(-3.4, 0.6, -3.4, -0.4).corrected).toBe(false);
+    // A little past where the page would stop is fine too.
+    expect(step(2, 12, 3.05, 12).corrected).toBe(false);
   });
 
   it('keeps everyone within reach of the island, and the facing within one turn', () => {

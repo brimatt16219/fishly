@@ -273,6 +273,50 @@ describe('bad data is refused in plain words', () => {
     );
   });
 
+  it('refuses a map with deep wading, waters the area lacks, and a model with no footprint', () => {
+    const problems = changed((content) => {
+      const [map] = content.maps;
+      if (!map) throw new Error('No map');
+      content.maps = [
+        {
+          ...map,
+          wade: 5,
+          openWater: 'lava',
+          walls: [[[0, 0]]],
+          waters: [
+            {
+              habitat: 'sky',
+              outline: [
+                [0, 0],
+                [1, 0],
+                [1, 1],
+              ],
+            },
+          ],
+          obstacles: [{ model: 'castle', x: 0, y: 0, z: 0 }],
+          blocking: { ...map.blocking, castle: 2 },
+        },
+      ];
+    });
+    expect(problems).toEqual(
+      expect.arrayContaining([
+        'Map of lanternquay: wade is 5 but must be from 0 to 3 metres.',
+        'Map of lanternquay: openWater is lava, which is not a habitat of the area.',
+        'Map of lanternquay: wall 1 needs at least 2 corners, each two numbers.',
+        'Map of lanternquay: water sky is not a habitat of the area.',
+        'Map of lanternquay: castle blocks 2 of its box, but must block more than 0 and at most 1.',
+        'Map of lanternquay: castle (version 0) has no footprint. Run pnpm models.',
+      ]),
+    );
+  });
+
+  it('asks for a map of every area that has waters', () => {
+    const problems = changed((content) => {
+      content.maps = [];
+    });
+    expect(problems).toContain('Maps: area lanternquay has no map.');
+  });
+
   it('refuses a wait that is upside down, and a level cap the areas do not reach', () => {
     const problems = changed((content) => {
       content.rules.wait = { least: 30, most: 20, floor: 3 };

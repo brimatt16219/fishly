@@ -1,4 +1,4 @@
-import type { Move } from '@fishly/shared';
+import { BODY, type Move, ROOM_SLACK, type WalkMap } from '@fishly/shared';
 
 /**
  * Where players are is told by their browser, and the room checks it. The
@@ -44,12 +44,15 @@ export function readMove(value: unknown): Move | undefined {
  * Where a reported move puts the player. A move farther than walking allows
  * since the last one stops where walking would have got to, and the room
  * then tells the browser so (`corrected`). Nobody leaves the island's reach.
+ * With a walk map, a move onto deep water, into something that blocks or
+ * through a wall leaves the player where they were.
  */
 export function acceptMove(
   from: Placed,
   to: Move,
   now: number,
   walkSpeed: number,
+  walk?: WalkMap,
 ): { placed: Placed; corrected: boolean } {
   // A player who stood still has not saved up walking: the browser reports
   // several times a second while moving, so a second covers any gap.
@@ -74,5 +77,20 @@ export function acceptMove(
   }
   // Facing is drawn only, so any angle is fine once it is brought into one turn.
   const facing = Math.atan2(Math.sin(to.facing), Math.cos(to.facing));
+  if (walk && !walkable(walk, from, x, z)) {
+    return { placed: { x: from.x, z: from.z, facing, at: now }, corrected: true };
+  }
   return { placed: { x, z, facing, at: now }, corrected };
+}
+
+/**
+ * Whether the walk map allows a move, with the room's slack. A player who is
+ * somewhere they should not be may move anywhere that fits, so nobody is
+ * ever stuck.
+ */
+function walkable(walk: WalkMap, from: Placed, x: number, z: number): boolean {
+  if (!walk.fits(x, z, ROOM_SLACK)) return !walk.fits(from.x, from.z, ROOM_SLACK);
+  // Two reports a fraction of a second apart can cut the corner round the
+  // end of a wall that the walk itself went round.
+  return !walk.crossesWall(from.x, from.z, x, z, BODY + ROOM_SLACK);
 }

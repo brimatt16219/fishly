@@ -403,6 +403,8 @@ export interface Content {
   world: WorldRules;
   looks: LookCatalogue;
   shops: ShopRules;
+  /** Each island's walk map and waters. */
+  maps: readonly IslandMap[];
 }
 
 // ---------------------------------------------------------------- looks
@@ -443,6 +445,59 @@ export interface Place {
   z: number;
   /** Metres from the spot within which it can be used. */
   reach: number;
+}
+
+/** A corner of an outline on an island: [x, z] in metres. */
+export type Corner = readonly [x: number, z: number];
+
+/** A model standing somewhere on an island. */
+export interface Placement {
+  model: string;
+  variant?: number;
+  x: number;
+  y: number;
+  z: number;
+  /** Turned about the upright axis, in radians. */
+  turn?: number;
+  /** Its size, where 1 is as built. */
+  scale?: number;
+  /** Tipped over sideways, in radians, as a boat pulled up a beach is. */
+  lean?: number;
+}
+
+/**
+ * The ground each model covers seen from above, for each of its versions:
+ * [lowest x, lowest z, highest x, highest z] in metres, before it is turned or
+ * scaled. Written by `pnpm models` from the model catalogue.
+ */
+export type Footprints = Readonly<
+  Record<string, readonly (readonly [number, number, number, number])[]>
+>;
+
+/**
+ * Where players may walk on an island, and which water is where. The room
+ * and the page both read it, so a player the page lets through is not
+ * stopped by the room.
+ */
+export interface IslandMap {
+  area: AreaId;
+  /** How far past the edge of the land a player may wade, in metres. */
+  wade: number;
+  /** The habitat of water no outline in `waters` covers. */
+  openWater: string;
+  /** Outlines of the land, by name. Together they are the ground; Blender builds it from them. */
+  land: Readonly<Record<string, readonly Corner[]>>;
+  /** Lines no one may cross, such as the edge of a raised terrace. */
+  walls: readonly (readonly Corner[])[];
+  /** Water by habitat. The first outline a spot is in wins. */
+  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  /** Built things that can be walked on, off the land: docks, quays, steps. */
+  walkways: readonly Placement[];
+  /** Things that may stand in the way. Only models in `blocking` do. */
+  obstacles: readonly Placement[];
+  /** Models that block, and how much of the box each fits in counts, from 0 to 1. */
+  blocking: Readonly<Record<string, number>>;
+  footprints: Footprints;
 }
 
 /** Selling fish, buying rods and the fish bag. */

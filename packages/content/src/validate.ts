@@ -3,6 +3,7 @@ import {
   BEHAVIOURS,
   type ByTempo,
   type Content,
+  type Corner,
   FIN_SHAPES,
   type FinLook,
   type FishLook,
@@ -44,6 +45,7 @@ export function validate(content: Content): string[] {
   checkWorld(content, problems);
   checkLooks(content, problems);
   checkShops(content, problems);
+  checkMaps(content, problems);
   return problems;
 }
 
@@ -690,6 +692,81 @@ function checkLooks({ looks, areas }: Content, problems: string[]): void {
   }
   if (!(looks.wardrobeReach > 0 && looks.wardrobeReach <= 5)) {
     problems.push('The wardrobe reach must be more than 0 and at most 5 metres');
+  }
+}
+
+/** Whether every corner of a line or outline is a real place. */
+function cornersFinite(corners: readonly Corner[]): boolean {
+  return corners.every(
+    (corner) => corner.length === 2 && Number.isFinite(corner[0]) && Number.isFinite(corner[1]),
+  );
+}
+
+/**
+ * Each island map: in a real area, with land, sensible wading, waters whose
+ * habitats the area has, and every model it places with a known footprint.
+ */
+function checkMaps({ maps, areas }: Content, problems: string[]): void {
+  // An area is fished once it has waters, and from then on it needs a map.
+  for (const area of areas) {
+    if (area.habitats.length > 0 && !maps.some((map) => map.area === area.id)) {
+      problems.push(`Maps: area ${area.id} has no map.`);
+    }
+  }
+  for (const map of maps) {
+    const name = `Map of ${map.area}`;
+    const area = areas.find((entry) => entry.id === map.area);
+    if (!area) {
+      problems.push(`${name}: there is no such area.`);
+      continue;
+    }
+    if (maps.filter((other) => other.area === map.area).length > 1) {
+      problems.push(`${name}: the area has more than one map.`);
+    }
+    if (!(map.wade >= 0 && map.wade <= 3)) {
+      problems.push(`${name}: wade is ${map.wade} but must be from 0 to 3 metres.`);
+    }
+    const habitats = new Set(area.habitats.map((habitat) => habitat.id));
+    if (!habitats.has(map.openWater)) {
+      problems.push(`${name}: openWater is ${map.openWater}, which is not a habitat of the area.`);
+    }
+    const outlines = Object.entries(map.land);
+    if (outlines.length === 0) problems.push(`${name}: there is no land.`);
+    for (const [land, outline] of outlines) {
+      if (outline.length < 3 || !cornersFinite(outline)) {
+        problems.push(`${name}: land ${land} needs at least 3 corners, each two numbers.`);
+      }
+    }
+    map.walls.forEach((wall, index) => {
+      if (wall.length < 2 || !cornersFinite(wall)) {
+        problems.push(`${name}: wall ${index + 1} needs at least 2 corners, each two numbers.`);
+      }
+    });
+    for (const water of map.waters) {
+      if (!habitats.has(water.habitat)) {
+        problems.push(`${name}: water ${water.habitat} is not a habitat of the area.`);
+      }
+      if (water.outline.length < 3 || !cornersFinite(water.outline)) {
+        problems.push(
+          `${name}: water ${water.habitat} needs at least 3 corners, each two numbers.`,
+        );
+      }
+    }
+    for (const [model, share] of Object.entries(map.blocking)) {
+      if (!(share > 0 && share <= 1)) {
+        problems.push(
+          `${name}: ${model} blocks ${share} of its box, but must block more than 0 and at most 1.`,
+        );
+      }
+    }
+    for (const spot of [...map.walkways, ...map.obstacles]) {
+      const boxes = map.footprints[spot.model];
+      if (!boxes?.[spot.variant ?? 0]) {
+        problems.push(
+          `${name}: ${spot.model} (version ${spot.variant ?? 0}) has no footprint. Run pnpm models.`,
+        );
+      }
+    }
   }
 }
 

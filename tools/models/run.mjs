@@ -80,3 +80,5 @@ if (!/^DONE$/m.test(log)) {
   if (!/^FAILED$/m.test(log)) console.error('Blender did not finish in time.');
   process.exit(1);
 }
+// The ground each model covers, for the walk map in the game data.
+await import('./footprints.mjs');

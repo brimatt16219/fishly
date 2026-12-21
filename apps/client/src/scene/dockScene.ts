@@ -1,10 +1,3 @@
-import * as THREE from 'three/webgpu';
-import { footprints } from '../models/footprint';
-import type { ModelLibrary } from '../models/ModelLibrary';
-import { PALETTE } from '../models/palette';
-import type { LampLevel, Lamps } from '../sky/lamps';
-import { createRandom } from '../util/random';
-import type { Wind } from '../wind/Wind';
 import {
   AFLOAT,
   BUILDINGS,
@@ -15,7 +8,14 @@ import {
   PROPS,
   SHORE,
   WALKWAYS,
-} from './dockLayout';
+} from '@fishly/content/lanternquay';
+import * as THREE from 'three/webgpu';
+import { footprints } from '../models/footprint';
+import type { ModelLibrary } from '../models/ModelLibrary';
+import { PALETTE } from '../models/palette';
+import type { LampLevel, Lamps } from '../sky/lamps';
+import { createRandom } from '../util/random';
+import type { Wind } from '../wind/Wind';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
 
 /**
