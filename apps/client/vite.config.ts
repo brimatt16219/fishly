@@ -100,5 +100,12 @@ export default defineConfig(({ mode }) => {
       },
     },
     build: { target: 'es2022' },
+    define: {
+      // Which version of the game this is, for its error reports: the commit
+      // Vercel builds, or 'local'.
+      __FISHLY_VERSION__: JSON.stringify(
+        (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 12),
+      ),
+    },
   };
 });

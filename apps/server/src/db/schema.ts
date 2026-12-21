@@ -279,3 +279,33 @@ export const reports = pgTable(
     index('reports_reported').on(table.reportedId),
   ],
 );
+
+/**
+ * Errors from the page and the game server (task 1.16), kept here rather
+ * than sent to an outside service. Only the message, where in the code it
+ * happened and the game's version are kept, cleaned of addresses and
+ * numbers that could name someone; no player, IP address or browser. The
+ * same error from the same version is one row with a count. Rows are
+ * deleted 30 days after they were last seen.
+ */
+export const errorReports = pgTable(
+  'error_reports',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** 'page' or 'server'. */
+    source: text('source').notNull(),
+    message: text('message').notNull(),
+    /** The top of the stack, with no query strings. */
+    place: text('place').notNull(),
+    version: text('version').notNull(),
+    /** A hash of the four above, so the same error adds to one row. */
+    fingerprint: text('fingerprint').notNull(),
+    count: integer('count').notNull().default(1),
+    firstSeen: created(),
+    lastSeen: timestamp('last_seen', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('error_reports_fingerprint').on(table.fingerprint),
+    index('error_reports_last_seen').on(table.lastSeen),
+  ],
+);

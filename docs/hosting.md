@@ -1,0 +1,92 @@
+# Hosting
+
+How the game runs online (task 1.16), and the steps that need the owner's accounts. Claude wrote the code and settings; creating accounts, paying, and pasting secrets into each host's settings are the owner's.
+
+## How it fits together
+
+| Part          | Where                                                    | What it does                                                                                                                                      |
+| ------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The page      | Vercel, at its free `vercel.app` address                 | Serves the built game. Passes every request under `/game` on to the game server (`apps/client/vercel.mjs`), so sign-in cookies are the page's own |
+| Game server   | Railway, North America                                   | `node apps/server/src/serve.ts`, set up by `railway.json`. Rooms, sign-in, saving, error reports                                                  |
+| Database      | Supabase (players' copy), Railway PostgreSQL (test copy) | PostgreSQL. The game server brings its tables up to date each time it starts                                                                      |
+| Email         | Resend                                                   | Sends sign-in codes                                                                                                                               |
+| Error reports | The game's own database                                  | Read with `pnpm errors`                                                                                                                           |
+
+Joining a room has two steps. The page books a seat with an ordinary request, which goes through Vercel with the sign-in cookie. The live game connection then goes straight to the game server's own Railway address, which the server gives the page with the seat: Vercel cannot carry live connections. `apps/server/src/hosting.test.ts` plays this whole path on one computer.
+
+## Two copies
+
+- **Test copy:** follows `main`. Every merged pull request goes here first.
+- **Players' copy:** follows the `live` branch. `pnpm release` pushes `main` to `live`, which releases what is on the test copy. Claude runs it only when the owner says.
+
+## Setting it up
+
+### 1. Supabase: the players' database
+
+1. Make a project in a North American region, for example East US.
+2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it.
+3. Daily backups come with Supabase's paid plans. Check that the project's plan includes them.
+
+### 2. Railway: the game server
+
+1. Make a project from the GitHub repository. Railway reads `railway.json` for how to start and check the server.
+2. Make two environments, `production` and `test`. In each, the game server's source branch is:
+   - `live` in `production`;
+   - `main` in `test`.
+3. In `test`, add a PostgreSQL database from Railway's own templates. It is the test copy's database, so the players' data is never touched by a test.
+4. In each environment, under Networking, generate a public domain. Railway gives the server its own address in `RAILWAY_PUBLIC_DOMAIN`; nothing more to set for that.
+5. Set the variables below in each environment.
+
+### 3. Resend: sign-in emails
+
+1. Make an API key with permission to send only.
+2. **Until a domain of the game's own is added and verified, Resend delivers only to the address the Resend account was made with, from `onboarding@resend.dev`.** So on the free address, other players sign in with Google or Discord, and emailed codes reach only the owner. Buying a domain and verifying it with Resend lifts this.
+
+### 4. Vercel: the page
+
+1. Import the repository and set the project's **Root Directory** to `apps/client`. `apps/client/vercel.mjs` holds the rest.
+2. Under Git, set the **Production Branch** to `live`.
+3. Set `FISHLY_GAME_SERVER` twice:
+   - for Production: `https://` and the `production` game server's Railway domain;
+   - for Preview, on the branch `main`: `https://` and the `test` game server's Railway domain.
+4. The players' page is the project's `vercel.app` address. The test page is the address Vercel keeps for the `main` branch, ending `-git-main-....vercel.app`. Vercel asks for a Vercel sign-in on that one, which keeps it to the owner.
+
+### 5. Google and Discord
+
+Add a redirect address for each page, players' and test:
+
+- Google: `https://<page address>/game/auth/callback/google`
+- Discord: `https://<page address>/game/auth/callback/discord`
+
+### Game server variables (Railway)
+
+Set them per environment. Never put their values in the repository or in chat.
+
+| Variable                                     | What it is                                                                                                                                                                                  |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                               | Production: the Supabase session pooler string. Test: Railway's own, `${{Postgres.DATABASE_URL}}`                                                                                           |
+| `FISHLY_PUBLIC_URL`                          | The page's address exactly, such as `https://fishly.vercel.app`, with no slash at the end                                                                                                   |
+| `FISHLY_AUTH_SECRET`                         | 32 or more random characters, different in each environment. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Changing it signs everyone out |
+| `RESEND_API_KEY`                             | The Resend sending key                                                                                                                                                                      |
+| `FISHLY_EMAIL_FROM`                          | `Fishly <onboarding@resend.dev>` until a domain is verified; then an address on that domain                                                                                                 |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | Optional: Google sign-in is on once both are set                                                                                                                                            |
+| `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional: Discord sign-in, the same                                                                                                                                                         |
+| `FISHLY_PUBLIC_ADDRESS`                      | Only on a host other than Railway: the server's own address, such as `game.example.com`                                                                                                     |
+
+The server will not start without the first five. It says which are missing, never their values.
+
+## Running it
+
+- **Health:** Railway calls `/health` after each start and keeps the old version running until the new one answers.
+- **Error reports:** `pnpm errors` prints the latest. It reads `DATABASE_URL` from the environment or from `apps/server/.env.production`, which git ignores. `pnpm errors 100` prints more. A report keeps the message, where in the code it happened and the version, cleaned of email addresses, query strings and long numbers; no player, IP address or browser. Reports are deleted 30 days after they were last seen.
+- **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
+
+## Costs
+
+The owner already pays for Railway and Supabase. The game adds:
+
+- the game server on each copy;
+- the test copy's small database;
+- on Supabase, the players' database, which may fit in the plan's included compute.
+
+Check each dashboard's usage after the first week.

@@ -5,11 +5,34 @@ import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 import { ACCOUNT_PATH, addAccountRoutes } from './auth/accountRoutes.ts';
 import { AUTH_PATH, type Auth, type SignInMethods } from './auth/auth.ts';
+import type { ErrorLog, ErrorReport } from './db/ErrorLog.ts';
 import type { PlayerStore } from './db/PlayerStore.ts';
+import { addErrorRoutes } from './errorRoutes.ts';
 import { IslandRoom, islandSettings } from './room/IslandRoom.ts';
 
 /** The port the game server listens on in development. The page reaches it through Vite. */
 export const GAME_PORT = 2567;
+
+/** What the game server's own version is, for its error reports. */
+export const serverVersion = (): string =>
+  (process.env.RAILWAY_GIT_COMMIT_SHA ?? 'local').slice(0, 12);
+
+/** An error on the server, as the error log keeps it. */
+export function serverReport(error: unknown, place: string): ErrorReport {
+  const message = error instanceof Error ? error.message : String(error);
+  const stack = error instanceof Error ? (error.stack ?? '') : '';
+  // The stack starts with the message again; keep only the lines below it.
+  const lines = stack.split('\n').filter((line) => line.trim().startsWith('at '));
+  return {
+    source: 'server',
+    message,
+    place: [place, ...lines].join('\n'),
+    version: serverVersion(),
+  };
+}
+
+/** Answers while the server is up, for the host's health check. */
+export const HEALTH_PATH = '/health';
 
 export interface GameServer {
   port: number;
@@ -24,7 +47,11 @@ export interface GameServer {
  *
  * With `signIn`, sign-in answers on the same server and only signed-in
  * players may join (and, with `devTools`, stand-ins). Without it the room is
- * open to anyone, for tests.
+ * open to anyone, for tests. With `errors`, the page's error reports are kept.
+ *
+ * `publicAddress` is the server's own address, such as
+ * `game.example.com`, when the page reaches the rest of it through another
+ * address: browsers then open the live game connection straight to it.
  */
 export async function startGameServer(options: {
   port: number;
@@ -32,19 +59,32 @@ export async function startGameServer(options: {
   devTools?: boolean;
   store?: PlayerStore;
   signIn?: { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean };
+  errors?: ErrorLog;
+  publicAddress?: string;
 }): Promise<GameServer> {
   islandSettings.devTools = options.devTools === true;
   islandSettings.store = options.store;
   islandSettings.signIn = options.signIn;
+  const { errors: log } = options;
+  islandSettings.reportError = log
+    ? (error, place) => {
+        log.record(serverReport(error, place)).catch(() => {});
+      }
+    : undefined;
   const transport = new WebSocketTransport();
-  const { signIn, store } = options;
+  const { signIn, store, errors } = options;
   const server = new Server({
     transport,
     greet: false,
     gracefullyShutdown: false,
+    ...(options.publicAddress && { publicAddress: options.publicAddress }),
     ...(signIn &&
       store && {
         express: (app: express.Application) => {
+          app.get(HEALTH_PATH, (_request, response) => {
+            response.type('text').send('ok');
+          });
+          if (errors) addErrorRoutes(app, { log: errors, trusts: signIn.trusts });
           // Better Auth reads the request itself, so it comes before any body parser.
           app.all(`${AUTH_PATH}/{*rest}`, toNodeHandler(signIn.auth));
           app.use(ACCOUNT_PATH, express.json({ limit: '2kb' }));

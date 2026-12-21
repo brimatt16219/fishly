@@ -14,7 +14,9 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "pacing": "node tools/balance/pacing.mjs",
     "reel": "node tools/balance/reel.mjs",
-    "models": "node tools/models/run.mjs"
+    "models": "node tools/models/run.mjs",
+    "errors": "node apps/server/src/showErrors.ts",
+    "release": "git push origin main:live"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",

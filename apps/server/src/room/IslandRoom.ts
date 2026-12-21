@@ -63,6 +63,8 @@ export const islandSettings = {
   store: undefined as PlayerStore | undefined,
   /** Sign-in. With it, only signed-in players join, besides stand-ins in development. */
   signIn: undefined as { auth: Auth; methods: SignInMethods } | undefined,
+  /** Told of errors worth keeping, such as a save that failed. */
+  reportError: undefined as ((error: unknown, place: string) => void) | undefined,
 };
 
 /** The walk map of the island the room is on. */
@@ -322,7 +324,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!store || !playerId) return;
     seat.saving = seat.saving
       .then(() => run(store, playerId))
-      .catch((error: unknown) => console.error(`Saving player ${playerId} failed:`, error));
+      .catch((error: unknown) => {
+        console.error(`Saving player ${playerId} failed:`, error);
+        islandSettings.reportError?.(error, 'saving a player');
+      });
   }
 
   /** Every write still on its way, for a server that is shutting down. */
