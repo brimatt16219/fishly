@@ -2,6 +2,7 @@ import type {
   AreaId,
   BookRules,
   FishSpecies,
+  RarityId,
   RodStats,
   Season,
   TimeOfDay,
@@ -53,15 +54,28 @@ export interface BookEntry extends BookRecord {
 /** Room to browser: the player's whole book. */
 export interface BookMessage {
   entries: BookEntry[];
+  /** The title they wear; left out when they wear none. */
+  title?: string;
 }
 
-/** Browser to room: send the book again, as when it is opened. */
-export type BookRequest = { type: 'open' };
+/**
+ * Browser to room: send the book again, as when it is opened, or wear a
+ * title, where nothing takes the one worn off.
+ */
+export type BookRequest = { type: 'open' } | { type: 'title'; title: string | null };
+
+/** The longest title id taken from a browser. */
+const LONGEST_TITLE = 64;
 
 /** A book request from a browser, or nothing if it is not one. */
 export function readBookRequest(value: unknown): BookRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  return (value as { type?: unknown }).type === 'open' ? { type: 'open' } : undefined;
+  const { type, title } = value as { type?: unknown; title?: unknown };
+  if (type === 'open') return { type };
+  if (type !== 'title') return undefined;
+  if (title === null) return { type, title };
+  if (typeof title !== 'string' || title.length > LONGEST_TITLE) return undefined;
+  return { type, title };
 }
 
 /** The mastery tier reached with this many catches, from 0. */
@@ -72,6 +86,17 @@ export function masteryTier(catches: number, rules: BookRules): number {
     tier += 1;
   }
   return tier;
+}
+
+/** Whether a hooked fish is landed at once, after this many catches of it before. */
+export function quickReels(rarity: RarityId, catches: number, rules: BookRules): boolean {
+  const { tier, rarities } = rules.quickReel;
+  return rarities.includes(rarity) && masteryTier(catches, rules) >= tier;
+}
+
+/** What mastery multiplies a species' sale value by, for `saleValue`. */
+export function masterySale(catches: number, rules: BookRules): number[] {
+  return masteryTier(catches, rules) >= rules.sale.tier ? [rules.sale.multiplier] : [];
 }
 
 /** The record after one more catch of its species. */

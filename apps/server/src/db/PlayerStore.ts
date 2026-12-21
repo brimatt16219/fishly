@@ -22,8 +22,6 @@ export interface SavedPlayer {
   xp: number;
   coins: number;
   rodId: string;
-  /** Every species they have caught. */
-  species: string[];
   /** Their book: what they have caught of each species, by fish id. */
   book: BookRecord[];
   /** Their look as saved, unchecked; nothing until they have made their character. */
@@ -36,6 +34,8 @@ export interface SavedPlayer {
   blocks: SavedBlock[];
   /** Where they are in the guided first catch. */
   guideStep: number;
+  /** The id of the title they wear, unchecked, if any. */
+  title: string | null;
 }
 
 /** A player someone has blocked: the block's id, and who. */
@@ -165,7 +165,6 @@ export class PlayerStore {
       xp: player.xp,
       coins: player.coins,
       rodId: player.rodId,
-      species: caught.map((row) => row.fishId),
       book: caught,
       look: player.look ?? null,
       fish: owned
@@ -181,6 +180,7 @@ export class PlayerStore {
       rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
       blocks: blocked,
       guideStep: player.guideStep,
+      title: player.title,
     };
   }
 
@@ -290,6 +290,11 @@ export class PlayerStore {
   /** Keeps where a player is in the guided first catch. */
   async setGuideStep(playerId: string, guideStep: number): Promise<void> {
     await this.db.update(players).set({ guideStep }).where(eq(players.id, playerId));
+  }
+
+  /** Keeps the title a player wears, or none. The room checks it was earned. */
+  async setTitle(playerId: string, title: string | null): Promise<void> {
+    await this.db.update(players).set({ title }).where(eq(players.id, playerId));
   }
 
   /**

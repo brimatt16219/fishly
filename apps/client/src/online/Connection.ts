@@ -32,6 +32,8 @@ const RECONNECT_MOST_DELAY_MS = 2000;
 /** One player, as the room's shared state gives it. */
 export interface PlayerView {
   name: string;
+  /** The id of the title they wear, or empty. */
+  title: string;
   /** JSON of a CharacterLook. */
   look: string;
   x: number;
@@ -168,6 +170,11 @@ export class Connection implements FishingLink {
   /** Says something, reports a line, or blocks or unblocks a player. */
   askChat(request: ChatRequest): void {
     if (this.available) this.room?.send(ROOM.chat, request);
+  }
+
+  /** Asks to wear a title, or none. The room answers with the book. */
+  wearTitle(title: string | null): void {
+    if (this.available) this.room?.send(ROOM.book, { type: 'title', title });
   }
 
   /** Asks the room for the book again, as when it is opened. */

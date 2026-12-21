@@ -80,6 +80,8 @@ export const players = pgTable(
      * guide came start with it finished.
      */
     guideStep: smallint('guide_step').notNull().default(0),
+    /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
+    title: text('title'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },

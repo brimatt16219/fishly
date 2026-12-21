@@ -23,7 +23,8 @@ const TOO_SLOW = 'Too slow. It took the bait and left.';
  * flying     the bobber is in the air
  * waiting    the bobber floats
  * bite       the bobber is under: press now
- * hooking    pressed in time; waiting for the fight to arrive
+ * hooking    pressed in time; waiting for the fight to arrive, or for a mastered
+ *            fish to be landed at once
  * fighting   the reel bar
  * finishing  the bar is done; waiting for the server to say how it ended
  * returning  the line is coming back, with or without a fish
@@ -271,7 +272,8 @@ export class FishingLoop {
         }
         break;
       case 'result':
-        if (this.stage !== 'finishing' && this.stage !== 'fighting') break;
+        // Straight from the hook, with no fight, is a fish the player has mastered.
+        if (!['hooking', 'fighting', 'finishing'].includes(this.stage)) break;
         this.reel = undefined;
         if (message.outcome === 'landed') {
           this.enter('returning');

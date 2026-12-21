@@ -140,7 +140,7 @@ describe('a saved player in the room', () => {
     });
     await second.server.saved();
     const saved = await store.devPlayer('saving-two-tabs', 'driftwood-rod');
-    expect(saved.species).toEqual(['dock-sprat', 'pier-darter']);
+    expect(saved.book.map((record) => record.fishId)).toEqual(['dock-sprat', 'pier-darter']);
     await second.room.leave();
   });
 });

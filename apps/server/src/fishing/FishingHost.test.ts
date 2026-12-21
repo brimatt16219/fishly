@@ -5,6 +5,7 @@ import {
   type ReelSetup,
   rollCatch,
   type ServerMessage,
+  saleValue,
   startFight,
   startReel,
   stepReel,
@@ -87,6 +88,9 @@ function world(
   const cast = (): void => host.receive({ type: 'cast', x: 2, z: 12, facing: 0, power: 0.5 });
   return { host, sent, sights, order, advance, types, last, cast, timers: () => tasks.length };
 }
+
+/** A saved book with this many catches of each of these fish. */
+const caught = (fishIds: string[], catches = 1) => fishIds.map((fishId) => ({ fishId, catches }));
 
 /** The catch the host will roll for a seed, worked out the way the host does. */
 function rolled(seed: number) {
@@ -293,7 +297,7 @@ describe('saved progress', () => {
       now: () => 0,
       seed: () => 7,
       waterAt: () => HARBOUR,
-      progress: { xp: 200, species: ['dock-sprat', 'pier-darter'], rodId: rod.id },
+      progress: { xp: 200, book: caught(['dock-sprat', 'pier-darter']), rodId: rod.id },
       save: (change) => changes.push(change),
     });
     host.start();
@@ -314,10 +318,100 @@ describe('saved progress', () => {
       now: () => 0,
       seed: () => 7,
       waterAt: () => HARBOUR,
-      progress: { xp: 0, species: [], rodId: 'a-rod-no-longer-sold' },
+      progress: { xp: 0, book: [], rodId: 'a-rod-no-longer-sold' },
     });
     host.start();
     expect(sent[0]).toMatchObject({ rodId: 'driftwood-rod' });
+  });
+});
+
+describe('mastery', () => {
+  const rarityOf = (fishId: string) => CONTENT.fish.find((fish) => fish.id === fishId)?.rarity;
+  /** The first seed whose catch is of one of these rarities. */
+  const seedOf = (rarities: string[]): number => {
+    for (let seed = 1; seed < 5000; seed++) {
+      if (rarities.includes(rarityOf(rolled(seed).fish.fishId) ?? '')) return seed;
+    }
+    throw new Error('No such catch');
+  };
+  /** Hooks the fish of a seed, for a player who has caught this many of it. */
+  const hook = (seed: number, catches: number) => {
+    const { fish, rod } = rolled(seed);
+    const saved: Change[] = [];
+    const game = world(seed, () => HARBOUR, {
+      progress: { xp: 0, book: caught([fish.fishId], catches), rodId: rod.id },
+      save: (change) => saved.push(change),
+    });
+    game.cast();
+    game.advance(FLIGHT + fish.waitMs);
+    const before = game.types();
+    game.host.receive({ type: 'hook' });
+    return { game, fish, saved, before };
+  };
+
+  it('lands a Common or Uncommon fish at once from 200 catches, as a clean catch', () => {
+    for (const rarity of ['common', 'uncommon']) {
+      const { game, fish, saved, before } = hook(seedOf([rarity]), 200);
+      // Nothing said which fish it was before the press.
+      expect(before).not.toContain('result');
+      expect(game.types()).not.toContain('fight');
+      expect(game.last()).toMatchObject({
+        type: 'result',
+        outcome: 'landed',
+        fish: { fishId: fish.fishId, clean: true, quick: true, xp: fish.cleanXp, isNew: false },
+      });
+      expect(saved).toHaveLength(1);
+      expect(game.sights.map((sight) => sight.type)).toEqual(['out', 'bite', 'stowed', 'landed']);
+      expect(game.timers()).toBe(0);
+      // One press, one fish.
+      const sent = game.sent.length;
+      game.host.receive({ type: 'hook' });
+      game.host.receive({ type: 'done' });
+      expect(game.sent).toHaveLength(sent);
+    }
+  });
+
+  it('still fights a fish caught 199 times, and a Rare or better however often caught', () => {
+    expect(hook(seedOf(['common']), 199).game.last().type).toBe('fight');
+    expect(hook(seedOf(['rare', 'epic', 'legendary']), 5000).game.last().type).toBe('fight');
+  });
+
+  it('gives nothing for a press before the bite', () => {
+    const seed = seedOf(['common']);
+    const { fish, rod } = rolled(seed);
+    const game = world(seed, () => HARBOUR, {
+      progress: { xp: 0, book: caught([fish.fishId], 200), rodId: rod.id },
+    });
+    game.cast();
+    game.advance(FLIGHT + fish.waitMs - 1);
+    game.host.receive({ type: 'hook' });
+    expect(game.types()).not.toContain('result');
+  });
+
+  it('says when a catch raises the tier, and prices the fish by it', () => {
+    const seed = seedOf(['common']);
+    const land = (catches: number) => {
+      const { game } = hook(seed, catches);
+      if (game.last().type === 'fight') {
+        playFight(game, chase);
+        game.host.receive({ type: 'done' });
+      }
+      const result = game.last();
+      if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+      return result.fish;
+    };
+    const { fish } = rolled(seed);
+    const price = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.pricePerKg ?? 0;
+    expect(land(8).tier).toBeUndefined();
+    expect(land(9).tier).toBe(1);
+    expect(land(10).tier).toBeUndefined();
+    expect(land(198)).toMatchObject({ value: fish.value });
+    // The 200th is still fought, and is the first to sell for more.
+    const at200 = land(199);
+    expect(at200.tier).toBe(3);
+    expect(at200.quick).toBeUndefined();
+    expect(at200.value).toBe(saleValue(price, fish.grams, CONTENT.rules, [1.05]));
+    expect(land(2499).tier).toBe(5);
   });
 });
 
@@ -415,7 +509,7 @@ describe('the fight', () => {
     const rod = CONTENT.rods[0];
     if (!rod) throw new Error('Need a rod');
     // One XP short of level 2.
-    const game = world(7, () => HARBOUR, { progress: { xp: 135, species: [], rodId: rod.id } });
+    const game = world(7, () => HARBOUR, { progress: { xp: 135, book: [], rodId: rod.id } });
     game.cast();
     game.advance(FLIGHT + rolled(7).fish.waitMs);
     game.host.receive({ type: 'hook' });
@@ -435,7 +529,8 @@ describe('the fight', () => {
       (fish) => fish.area === 'lanternquay' && fish.id !== landedId,
     );
     const land = (species: string[]) => {
-      const game = world(7, () => HARBOUR, { progress: { xp: 0, species, rodId: rod.id } });
+      const progress = { xp: 0, book: caught(species), rodId: rod.id };
+      const game = world(7, () => HARBOUR, { progress });
       game.cast();
       game.advance(FLIGHT + rolled(7).fish.waitMs);
       game.host.receive({ type: 'hook' });

@@ -63,7 +63,8 @@ describe.each([
         xp: 0,
         coins: 0,
         rodId: 'driftwood-rod',
-        species: [],
+        book: [],
+        title: null,
       });
       const again = await store.devPlayer('key-first-use', 'a-different-first-rod');
       expect(again.id).toBe(made.id);
@@ -163,7 +164,10 @@ describe.each([
 
       const saved = await store.load(player.id);
       expect(saved.xp).toBe(27);
-      expect(saved.species).toEqual(['dock-sprat', 'pier-darter']);
+      expect(saved.book.map((record) => [record.fishId, record.catches])).toEqual([
+        ['dock-sprat', 3],
+        ['pier-darter', 1],
+      ]);
       const owned = await database.db.select().from(items).where(eq(items.playerId, player.id));
       expect(owned).toHaveLength(4);
       expect(new Set(owned.map((item) => item.id)).size).toBe(4);

@@ -29,6 +29,7 @@ import {
   type Shown,
   settledGuide,
   timeOfDay,
+  titleEarned,
   WalkMap,
   wardrobeDistance,
   withinReach,
@@ -159,7 +160,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.guide, (client, message: unknown) => this.guideRequest(client, message));
     this.onMessage(ROOM.book, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat && readBookRequest(message)) this.sendBook(seat);
+      const request = readBookRequest(message);
+      if (!seat || !request) return;
+      if (request.type === 'title') this.wearTitle(seat, request.title ?? '');
+      this.sendBook(seat);
     });
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
@@ -218,7 +222,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // reconnection it is a new one. While dropped there is none, and nothing is sent.
     const id = client.sessionId;
     const content = islandSettings.content;
-    const bag = new Bag(content, saved);
+    const book = new Map((saved?.book ?? []).map((record) => [record.fishId, record]));
+    const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
+    if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
+    const bag = new Bag(content, saved, catchesOf);
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
     const progress = saved && {
@@ -261,7 +268,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       standIn,
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
-      book: new Map((saved?.book ?? []).map((record) => [record.fishId, record])),
+      book,
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
@@ -462,6 +469,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
    * are for now: the room's time of day and the rod in hand.
    */
   private sendBook(seat: Seat): void {
+    const title = this.state.players.get(seat.id)?.title;
     const now = {
       time: timeOfDay(this.state.hour),
       weather: 'clear',
@@ -471,8 +479,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const content = islandSettings.content;
     const message: BookMessage = {
       entries: [...seat.book.values()].map((record) => bookEntry(content, record, now)),
+      ...(title && { title }),
     };
     this.clients.getById(seat.id)?.send(ROOM.book, message);
+  }
+
+  /** Puts on a title the player has earned, or with none takes it off. */
+  private wearTitle(seat: Seat, title: string): void {
+    const player = this.state.players.get(seat.id);
+    if (!player || player.title === title) return;
+    const catchesOf = (fishId: string): number => seat.book.get(fishId)?.catches ?? 0;
+    if (title && !titleEarned(title, islandSettings.content, catchesOf)) return;
+    player.title = title;
+    this.write(seat, (store, playerId) => store.setTitle(playerId, title || null));
   }
 
   private chatRequest(client: Client, raw: unknown): void {

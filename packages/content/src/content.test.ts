@@ -400,6 +400,19 @@ describe('bad data is refused in plain words', () => {
       'Book: mastery[2] is 50 but must be above the tier before it.',
       'Book: mastery[3] is 0.5 but must be a whole number from 1 to 1000000.',
       'Book: reveal.odds is 5 but must be a whole number from 0 to 4.',
+      'Book: title is 5 but must be a whole number from 1 to 4.',
+    ]);
+  });
+
+  it('refuses mastery rewards at no tier, for no such rarity, or past the sale limit', () => {
+    const problems = changed((content) => {
+      content.book.quickReel = { tier: 0, rarities: ['common', 'golden' as 'common'] };
+      content.book.sale = { tier: 3, multiplier: 26 };
+    });
+    expect(problems).toEqual([
+      'Book: quickReel.tier is 0 but must be a whole number from 1 to 5.',
+      'Book: quickReel.rarities names golden, which is not a rarity.',
+      'Book: sale.multiplier is 26 but must be from 1 to 25.',
     ]);
   });
 

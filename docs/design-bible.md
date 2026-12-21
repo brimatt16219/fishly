@@ -188,6 +188,7 @@ Which water a bobber lands in comes from the island's map in the game data (`pac
 - Any fish gets away if progress empties. There is no floor. Common and Uncommon fish are the easiest to land: slow, and quick to fill.
 - A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is.
 - A **clean catch** forgives a moment outside the bar. It gives 1.5 times XP and a small boost to variant odds.
+- **Quick-reel (decided with task 2.3).** From mastery tier 3, a Common or Uncommon fish is landed the moment it is hooked, with no reel fight, and counts as a clean catch. It is always on once earned, with no switch. Rarer fish are always fought. The bite and the press stay: the player learns it was a mastered fish only when it comes in.
 
 **Proposed numbers,** first-pass and to be tuned by hand once the fight can be played:
 
@@ -201,7 +202,6 @@ Which water a bobber lands in comes from the island's map in the game data (`pac
 **Proposed rules:**
 
 - Beginners start with a wide bar. Stardew Valley's creator has said its fishing starts too hard; Fishly starts easy and tightens by species.
-- After a species reaches mastery tier 3, the player may **quick-reel** it: an instant catch at normal quality, with no clean bonus. This applies to Common and Uncommon fish only.
 - An accessibility option switches between holding and tapping to toggle.
 
 **Behaviours.** Each species combines one to three of these with its own tempo and stamina.
@@ -345,11 +345,16 @@ From `tools/balance/pacing.mjs`, for active play only:
 
 The script also plays the fish that are written through the real catch rules, 20,000 casts for each rod in each water at each time of day, in clear weather. For Lanternquay's 12 fish:
 
-| Rod             | XP a cast | Coins a cast | Landed | Clean | Casts an hour | Coins an hour |
-| --------------- | --------- | ------------ | ------ | ----- | ------------- | ------------- |
-| Driftwood Rod   | 31.1      | 15.1         | 100%   | 75%   | 117           | 1,764         |
-| Quayside Rod    | 32.8      | 17.2         | 100%   | 80%   | 125           | 2,146         |
-| Lamplighter Rod | 34.4      | 18.8         | 100%   | 83%   | 134           | 2,523         |
+| Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
+| ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
+| Driftwood Rod                 | 31.1      | 15.1         | 100%   | 75%   | 117           | 3,630      | 1,764         |
+| Driftwood Rod, all mastered   | 33.4      | 15.9         | 100%   | 94%   | 138           | 4,604      | 2,191         |
+| Quayside Rod                  | 32.8      | 17.2         | 100%   | 80%   | 125           | 4,095      | 2,146         |
+| Quayside Rod, all mastered    | 34.5      | 18.0         | 100%   | 94%   | 149           | 5,141      | 2,685         |
+| Lamplighter Rod               | 34.4      | 18.8         | 100%   | 83%   | 134           | 4,602      | 2,523         |
+| Lamplighter Rod, all mastered | 35.7      | 19.8         | 100%   | 93%   | 161           | 5,759      | 3,191         |
+
+"All mastered" is a player with quick-reel on every Common and Uncommon fish and the 5% better price on all.
 
 The targets are 30 XP and 18 coins a catch and 110 catches an hour. Variants are not built and will add to coins. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
 
@@ -427,7 +432,7 @@ Every species gains mastery as it is caught.
 | Tier | Catches | Reward                                                                          |
 | ---- | ------- | ------------------------------------------------------------------------------- |
 | 1    | 10      | The book shows its preferred time and weather                                   |
-| 2    | 50      | The book shows its preferred bait and season. Its bite tell becomes clearer     |
+| 2    | 50      | The book shows its preferred bait and season                                    |
 | 3    | 200     | The book shows exact odds. Quick-reel (Common and Uncommon). 5% more sale value |
 | 4    | 750     | Higher aquarium income for this species                                         |
 | 5    | 2,500   | Golden book entry, a title, and an aquarium ornament                            |
@@ -435,6 +440,15 @@ Every species gains mastery as it is caught.
 Tier 3 on every launch species is about 30,000 catches, roughly 190 hours, and is reached naturally during the main climb. Tier 5 on everything is 380,000 catches, more than 2,000 hours. That is the completionist goal and nothing requires it.
 
 Odds behind any guarantee, such as the Shiny counter, are always shown, whatever the mastery tier.
+
+**Decided (task 2.3):**
+
+- **The bite never says which fish it is.** An earlier plan made the bite of a well-known fish clearer at tier 2. It was dropped: any mark for a known fish hints at the species before the reveal.
+- **A new tier is a stamp on the catch card,** such as "Mastery 3", with the same sparks and thump as a new species. No banner. The highest tier adds a gold flash.
+- **The highest tier gives a title now,** such as "Kelp Wrasse Master". The player chooses in the book which title to wear, or none, and everyone nearby sees it in gold under their name. The entry turns gold. The aquarium ornament, and tier 4's income, come with the aquarium.
+- The better price counts for every fish of that species sold from then on, including those already in the bag.
+
+A player who has mastered all of Lanternquay's fish earns about a quarter more XP and coins an hour there than one who has mastered none, by `pnpm pacing`: most of it is the time the fights took.
 
 ### Enchanting and crafting
 
@@ -618,7 +632,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 - Emotes include waving, cheering and dancing. Players can sit on docks and benches.
 - A player can hold up their latest catch so others nearby see its size and variant.
-- Titles are earned from mastery, bosses and collection milestones and appear by the player's name.
+- Titles are earned from mastery (built, task 2.3), bosses and collection milestones and appear under the player's name.
 
 ### Boss events
 
@@ -689,7 +703,7 @@ Appeals go by email. Bans for cheating are reviewed by a person and issued in ba
 There is no official idle fishing and no idle kick, so macros will be tempting. Accepted, with these defences:
 
 - The server decides every catch. The client is never told the species before the reveal.
-- Quick-reel removes the most repetitive catches for honest players.
+- Quick-reel removes the most repetitive catches for honest players. It also leaves a macro only the bite to press on those fish, so the scoring of unnatural input must watch the timing of that press, not the reel alone.
 - Drifting shoals make unattended fishing pay less over time.
 - The server quietly scores unnatural input. Scores first limit trading and leaderboards.
 - No pop-up tests in the middle of fishing. RuneScape's were hated and macros solved them anyway.

@@ -162,6 +162,24 @@
       #book .fish-grid .fish.caught {
         border-color: #f4ead0;
       }
+      /* Mastered: a gold frame on a darker gold page. */
+      #book .fish-grid .fish.golden {
+        color: #ffd84a;
+        background: #5a4420;
+        border-color: #ffd84a;
+      }
+      #book .title-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px 12px;
+        margin: 8px 0;
+      }
+      #book .title-words {
+        margin: 0;
+        color: #ffd84a;
+      }
       #book canvas {
         display: block;
         image-rendering: pixelated;
@@ -169,6 +187,10 @@
       #book canvas.big {
         margin: 0 auto 6px;
         background: #2f4a63;
+      }
+      #book canvas.big.golden {
+        background: #5a4420;
+        outline: 3px solid #ffd84a;
       }
       #book .fish-name {
         margin: 0;
@@ -680,6 +702,9 @@
         text-shadow: 0 0 2px #000, 0 1px 2px #000;
         text-align: center;
         white-space: pre;
+      }
+      #names .worn-title {
+        color: #ffd84a;
       }
       #names .name-tag[hidden] {
         display: none;

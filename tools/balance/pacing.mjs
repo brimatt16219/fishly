@@ -3,11 +3,18 @@
 // It answers one question: do the XP curve, coin income and price ladder
 // add up to the 500 to 1,000 hour goal in docs/design-bible.md?
 
-import { AREAS as CONTENT_AREAS, FISH, LEVELS, RODS } from '../../packages/content/src/index.ts';
+import {
+  BOOK,
+  AREAS as CONTENT_AREAS,
+  FISH,
+  LEVELS,
+  RODS,
+} from '../../packages/content/src/index.ts';
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import {
   DAY_PARTS,
   hoursIn,
+  quickReels,
   rollCatch,
   xpToNext as sharedXpToNext,
 } from '../../packages/shared/src/index.ts';
@@ -45,7 +52,7 @@ export const ROD_PRICES = [
 ];
 
 // Species mastery: catches of one species needed for each tier.
-export const MASTERY_TIERS = [10, 50, 200, 750, 2500];
+export const MASTERY_TIERS = BOOK.mastery;
 export const SPECIES_AT_LAUNCH = 152;
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
@@ -114,6 +121,33 @@ const PLAYER = PLAYERS.find((player) => player.name === 'steady');
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 const OTHER_SECONDS = 5;
 const CASTS = 20_000;
+/** A quick-reeled fish: no fight, always landed, always clean. */
+const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
+
+const newTally = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0 });
+
+function count(tally, weight, result, fight, price) {
+  tally.busy += weight * (result.waitMs / 1000 + fight.seconds);
+  tally.landed += weight * fight.landed;
+  tally.clean += weight * fight.clean;
+  tally.xp += weight * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
+  tally.coins += weight * fight.landed * result.value * price;
+}
+
+function rowOf(rod, tally, hours) {
+  const seconds = tally.busy / hours + OTHER_SECONDS;
+  return {
+    rod,
+    xpPerCast: (tally.xp / hours).toFixed(1),
+    coinsPerCast: (tally.coins / hours).toFixed(1),
+    landed: `${((100 * tally.landed) / hours).toFixed(1)}%`,
+    clean: `${Math.round((100 * tally.clean) / hours)}%`,
+    secondsPerCast: seconds.toFixed(1),
+    castsPerHour: Math.round(3600 / seconds),
+    xpPerHour: Math.round(((tally.xp / hours) * 3600) / seconds),
+    coinsPerHour: Math.round(((tally.coins / hours) * 3600) / seconds),
+  };
+}
 
 for (const area of CONTENT_AREAS) {
   const local = FISH.filter((species) => species.area === area.id);
@@ -124,12 +158,12 @@ for (const area of CONTENT_AREAS) {
     const fights = new Map(
       local.map((species) => [species.id, reelStats(species.id, rod, PLAYER.reactionSteps)]),
     );
+    const rarityOf = new Map(local.map((species) => [species.id, species.rarity]));
+    // The same casts twice over: for a player who has mastered nothing, and for
+    // one with quick-reel and the better price on every species that can have them.
+    const fresh = newTally();
+    const mastered = newTally();
     let hours = 0;
-    let xp = 0;
-    let coins = 0;
-    let landed = 0;
-    let clean = 0;
-    let busy = 0;
     let seed = 0;
     for (const habitat of area.habitats) {
       for (const part of DAY_PARTS) {
@@ -146,27 +180,15 @@ for (const area of CONTENT_AREAS) {
           const result = rollCatch(CONTENT, conditions, seed++);
           // Nothing in this water that the rod can hook: no catch at all.
           if (!result) continue;
-          const fight = fights.get(result.fishId);
           hours += weight;
-          busy += weight * (result.waitMs / 1000 + fight.seconds);
-          landed += weight * fight.landed;
-          clean += weight * fight.clean;
-          xp += weight * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
-          coins += weight * fight.landed * result.value;
+          const fight = fights.get(result.fishId);
+          count(fresh, weight, result, fight, 1);
+          const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
+          count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier);
         }
       }
     }
-    const seconds = busy / hours + OTHER_SECONDS;
-    rows.push({
-      rod: rod.name,
-      xpPerCast: (xp / hours).toFixed(1),
-      coinsPerCast: (coins / hours).toFixed(1),
-      landed: `${((100 * landed) / hours).toFixed(1)}%`,
-      clean: `${Math.round((100 * clean) / hours)}%`,
-      secondsPerCast: seconds.toFixed(1),
-      castsPerHour: Math.round(3600 / seconds),
-      coinsPerHour: Math.round(((coins / hours) * 3600) / seconds),
-    });
+    rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
   }
   console.log(
     `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,

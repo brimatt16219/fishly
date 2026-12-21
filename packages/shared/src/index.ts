@@ -21,8 +21,10 @@ export {
   type BookRecord,
   type BookRequest,
   bookEntry,
+  masterySale,
   masteryTier,
   pageFinished,
+  quickReels,
   readBookRequest,
 } from './book.ts';
 export { castDistance, castLanding, chargeAfter } from './cast.ts';
@@ -105,5 +107,6 @@ export {
   xpToReach,
 } from './reward.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
+export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export { BODY, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

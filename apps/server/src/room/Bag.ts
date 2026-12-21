@@ -1,5 +1,11 @@
 import type { Content } from '@fishly/content/secret';
-import { type BagProblem, type BagView, type CaughtFish, saleValue } from '@fishly/shared';
+import {
+  type BagProblem,
+  type BagView,
+  type CaughtFish,
+  masterySale,
+  saleValue,
+} from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
 
 /** What a player brings to the room: from the database, or nothing for a new stand-in. */
@@ -28,10 +34,17 @@ export class Bag {
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
+  private readonly catchesOf: (fishId: string) => number;
   private coinsHeld: number;
 
-  constructor(content: Content, carried?: Carried) {
+  /** `catchesOf`: how many of a species the player has caught, for what mastery adds to its price. */
+  constructor(
+    content: Content,
+    carried?: Carried,
+    catchesOf: (fishId: string) => number = () => 0,
+  ) {
     this.content = content;
+    this.catchesOf = catchesOf;
     this.coinsHeld = carried?.coins ?? 0;
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
@@ -68,12 +81,21 @@ export class Bag {
     });
   }
 
-  /** What the merchant pays for a fish: the game data's price, as every merchant pays. */
+  /**
+   * What the merchant pays for a fish: the game data's price, as every
+   * merchant pays, and a little more for a species the player has mastered.
+   */
   valueOf(fish: SavedFish): number {
     const species = this.content.fish.find((entry) => entry.id === fish.fishId);
     // A species since taken out of the game still sells for something.
     if (!species) return 1;
-    return saleValue(species.pricePerKg, fish.grams, this.content.rules);
+    const { rules, book } = this.content;
+    return saleValue(
+      species.pricePerKg,
+      fish.grams,
+      rules,
+      masterySale(this.catchesOf(species.id), book),
+    );
   }
 
   sell(itemId: string): Sale {

@@ -1,6 +1,7 @@
 import {
   AREAS,
   type AreaId,
+  BOOK,
   CAST_RULES,
   type CharacterLook,
   FISH,
@@ -55,7 +56,7 @@ import { Shoal } from './fish/shoal';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
-import { catchLines, standingLine } from './fishing/format';
+import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { TouchControls } from './input/TouchControls';
@@ -316,6 +317,7 @@ async function start(): Promise<void> {
   const shelf = new PortraitShelf(pipeline.renderer);
   const bookPanel = new BookPanel({
     refresh: () => link.askBook(),
+    wear: (title) => link.wearTitle(title),
     portrait: (species) => shelf.get(species),
   });
   document.body.append(bookPanel.element);
@@ -641,7 +643,7 @@ async function start(): Promise<void> {
         book: bookPanel,
         shelf,
         /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
-        newToBook: () => stampNew(),
+        newToBook: () => stampCard(),
         feel,
         banner,
         /** Marks a new level as a catch would, without the catch: for looking at the banner and burst. */
@@ -1151,11 +1153,16 @@ async function start(): Promise<void> {
       },
     );
   };
-  /** A fish new to the book: the stamp lands on the card with sparks, a jolt and a thump. */
-  const stampNew = (): void => {
+  /**
+   * The stamp lands on the card, for a fish new to the book or a new mastery
+   * tier: sparks, a jolt and a thump, and a gold flash for the highest tier.
+   */
+  const stampCard = (tier?: number): void => {
     newSpeciesBurst(sparks, player.position.x, player.position.y, player.position.z);
     sound.play('stamp');
-    if (!settings.lessFlashing) feel.shake(1, 0.2);
+    if (settings.lessFlashing) return;
+    feel.shake(1, 0.2);
+    if (tier !== undefined && tier >= BOOK.title) feel.flash('gold');
   };
   const say = (words: string): void => {
     noteElement.textContent = words;
@@ -1227,6 +1234,8 @@ async function start(): Promise<void> {
         scene.add(hooked.root);
         water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
+        // Landed from the hook, with no fight in between to say it was hooked.
+        if (fish.quick) sound.play('hook');
         sound.play('landed');
         bringLineIn(true);
       },
@@ -1313,16 +1322,12 @@ async function start(): Promise<void> {
     if (!hooked) return;
     sound.play('reveal');
     const fresh = landed;
-    showCard(
-      hooked.design,
-      hooked.shiny,
-      fresh ? [...catchLines(fresh), ...bagLine()] : [],
-      fresh?.isNew ? 'New to your book' : undefined,
-    );
+    const stamp = fresh && catchStamp(fresh);
+    showCard(hooked.design, hooked.shiny, fresh ? [...catchLines(fresh), ...bagLine()] : [], stamp);
     feel.freeze(0.07);
     if (!settings.lessFlashing) feel.shake(1, 0.15);
     // The stamp's own landing comes a third of a second in, as its steps do.
-    if (fresh?.isNew) setTimeout(stampNew, STAMP_LANDS_MS);
+    if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
     if (levelDue) markLevel();
     const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
     if (fresh?.pageDone && area) markPage(area);

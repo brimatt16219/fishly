@@ -551,7 +551,7 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   });
 }
 
-function checkBook({ book }: Content, problems: string[]): void {
+function checkBook({ book, rarities, rules }: Content, problems: string[]): void {
   const entry = new Entry('Book', problems);
   let before = 0;
   book.mastery.forEach((catches, index) => {
@@ -564,6 +564,19 @@ function checkBook({ book }: Content, problems: string[]): void {
   if (book.mastery.length === 0) entry.fail('mastery has no tiers.');
   for (const [label, tier] of Object.entries(book.reveal)) {
     entry.whole(`reveal.${label}`, tier, 0, book.mastery.length);
+  }
+  // These are rewards: never handed out before any mastery.
+  entry.whole('quickReel.tier', book.quickReel.tier, 1, book.mastery.length);
+  entry.whole('sale.tier', book.sale.tier, 1, book.mastery.length);
+  entry.whole('title', book.title, 1, book.mastery.length);
+  for (const id of book.quickReel.rarities) {
+    if (!rarities.some((rarity) => rarity.id === id)) {
+      entry.fail(`quickReel.rarities names ${id}, which is not a rarity.`);
+    }
+  }
+  const most = rules.mostSaleMultiplier;
+  if (!(book.sale.multiplier >= 1 && book.sale.multiplier <= most)) {
+    entry.fail(`sale.multiplier is ${book.sale.multiplier} but must be from 1 to ${most}.`);
   }
 }
 
