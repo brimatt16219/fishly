@@ -4,6 +4,7 @@ import {
   type CharacterLook,
   FISH,
   GUIDE,
+  ISLAND_PATHS,
   LANTERNQUAY_MAP,
   LOOKS,
   NOTICES,
@@ -26,6 +27,9 @@ import {
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { EFFECTS } from './audio/recipes';
+import { measureEffect, type ReelSound, Sound } from './audio/Sound';
+import { surfaceAt } from './audio/surface';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
@@ -109,6 +113,8 @@ const BEND_STRAINED = 0.3;
 const MARK_HEIGHT = 0.5;
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
+/** Metres between footsteps. */
+const STRIDE = 0.65;
 /** How much faster the day runs while T is held. */
 const FAST_FORWARD = 60;
 /** Glow settings the B key steps through. */
@@ -168,6 +174,16 @@ function writeStored(key: string, value: string): void {
 async function start(): Promise<void> {
   // What the player chose on the Settings screen.
   let settings: Settings = readSettings(readStored(SETTINGS_STORE));
+  // Sound starts on the first key or press, as browsers require.
+  const sound = new Sound(settings);
+  for (const type of ['keydown', 'pointerdown'] as const) {
+    window.addEventListener(type, () => sound.unlock(), { capture: true });
+  }
+  // A soft click for every button on the interface.
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    if (target instanceof Element && target.closest('button, .steps')) sound.play('button');
+  });
   // Our own pixel font, built from its glyphs, for every HTML screen.
   setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
@@ -222,6 +238,7 @@ async function start(): Promise<void> {
       ripple: (x, z) => water.addRipple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
+      sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
     },
     CAST_RULES.flightSeconds,
     pipeline.unreflected,
@@ -450,6 +467,7 @@ async function start(): Promise<void> {
       const resized = next.textSize !== settings.textSize;
       settings = next;
       writeStored(SETTINGS_STORE, settingsText(settings));
+      sound.setVolumes(settings);
       hud.steady = settings.lessFlashing;
       if (resized) resize();
     },
@@ -584,6 +602,10 @@ async function start(): Promise<void> {
         bench,
         results,
         models,
+        /** Sound, and a way to draw one effect offline and measure it. */
+        sound,
+        effects: EFFECTS,
+        measureEffect,
         /** The quality level in use, and a way to pick one (nothing for automatic). */
         quality: () => quality,
         chooseQuality: chooseLevel,
@@ -633,6 +655,8 @@ async function start(): Promise<void> {
   let nextThrash = 0;
   let rodName = '';
   let standingText = '';
+  /** The level last shown, to hear a chime when it goes up. */
+  let shownLevel: number | undefined;
   let habitatShown: string | undefined;
   let moveSentAt = 0;
   const moveSent = { x: Number.NaN, z: Number.NaN, facing: Number.NaN };
@@ -976,12 +1000,14 @@ async function start(): Promise<void> {
           showBag();
           break;
         case 'sold':
+          sound.play('coin');
           bagPanel.say(
             `Sold ${message.count} fish for ${message.coins.toLocaleString('en-GB')} coins.`,
           );
           break;
         case 'bought': {
           const rod = RODS.find((entry) => entry.id === message.rodId);
+          sound.play('coin');
           bagPanel.say(`Bought the ${rod?.name ?? 'rod'}. Take it up from your bag.`);
           break;
         }
@@ -1060,19 +1086,28 @@ async function start(): Promise<void> {
         character.startCast(true);
       },
       lower: () => character.cancelCast(),
-      throwLine: () => character.throwCast(),
+      throwLine: () => {
+        sound.play('cast', { size: 1 + loop.charge * 2 });
+        character.throwCast();
+      },
       nibble: () => {
         nibbleAt = seconds;
+        sound.play('nibble');
         water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
       },
       bite: (tell) => {
         biteAt = seconds;
+        sound.play('bite', { size: tell.splash });
         const { droplets, power, rings } = biteSplash(tell.splash);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, droplets, power);
         for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
       },
-      hooked: () => character.startReel(),
+      hooked: () => {
+        sound.play('hook');
+        character.startReel();
+      },
       pullIn: () => bringLineIn(false),
+      escaped: () => sound.play('escape'),
       land: (fish) => {
         const species = FISH.find((entry) => entry.id === fish.fishId);
         if (!species) {
@@ -1090,6 +1125,7 @@ async function start(): Promise<void> {
         scene.add(hooked.root);
         water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
+        sound.play('landed');
         bringLineIn(true);
       },
       note: say,
@@ -1098,6 +1134,9 @@ async function start(): Promise<void> {
         topBar.rod(rodName);
         bagPanel.refresh();
         if (standing) {
+          // A chime for a new level, but not for the standing that comes on joining.
+          if (shownLevel !== undefined && standing.level > shownLevel) sound.play('level');
+          shownLevel = standing.level;
           standingText = standingLine(standing, FISH.length);
           topBar.standing(standing);
         }
@@ -1156,6 +1195,7 @@ async function start(): Promise<void> {
     loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
+    sound.play('plunk');
     water.addRipple(x, z);
     splashes.burst(x, z, 7);
     loop.lineLanded();
@@ -1164,6 +1204,7 @@ async function start(): Promise<void> {
     character.finishFishing();
     loop.lineBack();
     if (!hooked) return;
+    sound.play('reveal');
     showCard(hooked.design, hooked.shiny, landed ? [...catchLines(landed), ...bagLine()] : []);
     scene.remove(hooked.root);
     hooked.dispose();
@@ -1172,6 +1213,9 @@ async function start(): Promise<void> {
   };
 
   let wasDressing = false;
+  let lastProgress = 0;
+  const lastFoot = new THREE.Vector3(player.position.x, 0, player.position.z);
+  let strideLeft = STRIDE / 2;
   pipeline.renderer.setAnimationLoop(() => {
     timer.update();
     const frameSeconds = timer.getDelta();
@@ -1221,6 +1265,14 @@ async function start(): Promise<void> {
     // Walking away calls a cast off and brings the line in, but not with a fish on.
     if (wantsToMove) loop.walk();
     loop.update(delta);
+    // The reel clicks quickly while the fish is in the bar and line comes in, slowly while it pulls.
+    let reelSound: ReelSound = 'off';
+    const progress = loop.reel?.state.progress;
+    if (loop.stage === 'fighting' && progress !== undefined) {
+      reelSound = progress >= lastProgress ? 'fast' : 'slow';
+    }
+    lastProgress = progress ?? 0;
+    sound.reel(reelSound);
     // The next rod the player owns.
     if (import.meta.env.DEV && keys.wasPressed('Backquote')) {
       readoutWanted = overlayElement.hidden === true;
@@ -1449,6 +1501,7 @@ async function start(): Promise<void> {
       const z = 20 + Math.sin(angle) * distance;
       water.addRipple(x, z);
       splashes.burst(x, z, 4, 0.6);
+      if (Math.random() < 0.3) sound.playAt('plunk', x, z);
     }
     splashes.update(delta, seconds);
 
@@ -1545,6 +1598,24 @@ async function start(): Promise<void> {
       if (here) here.use();
       else chatPanel.show();
     }
+
+    // Footsteps, one every stride, on whatever is underfoot.
+    const stepped = Math.hypot(player.position.x - lastFoot.x, player.position.z - lastFoot.z);
+    lastFoot.set(player.position.x, 0, player.position.z);
+    if (stepped > 0 && stepped < 1) {
+      strideLeft -= stepped;
+      if (strideLeft <= 0) {
+        strideLeft = STRIDE;
+        if (walk) {
+          const surface = surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z);
+          sound.play('step', { surface });
+        }
+      }
+    } else if (stepped === 0) {
+      strideLeft = STRIDE / 2;
+    }
+    sound.setListener(player.position.x, player.position.z, right.x, right.z);
+    sound.update(sky.hour, wind.pushAt(player.position.x, player.position.z));
 
     rig.focus.copy(player.position);
     if (dressing) {

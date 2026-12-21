@@ -79,6 +79,8 @@ export interface OthersWorld {
   groundAt(x: number, feet: number, z: number): number | undefined;
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
+  /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
+  sound?: (name: 'cast' | 'plunk' | 'bite' | 'landed', x: number, z: number, size?: number) => void;
 }
 
 interface Held {
@@ -131,10 +133,13 @@ class Other {
     this.bubbleTag = built.bubble;
     this.nameTag = built.name;
     this.character.onRelease = () => {
+      const at = this.character.root.position;
+      world.sound?.('cast', at.x, at.z);
       this.character.rodTip(this.tip);
       this.line.cast(this.tip, this.bobber.x, this.bobber.z);
     };
     this.line.onLand = (x, z) => {
+      world.sound?.('plunk', x, z);
       world.ripple(x, z);
       world.splash(x, z, 7, 1);
     };
@@ -288,6 +293,7 @@ class Other {
     );
     this.world.splash(x, z, droplets, power);
     for (let i = 0; i < rings; i++) this.world.ripple(x, z);
+    this.world.sound?.('bite', x, z, view.splash);
   }
 
   private pullIn(): void {
@@ -300,6 +306,7 @@ class Other {
       const { x, z } = this.line.bobberPosition;
       this.world.ripple(x, z);
       this.world.splash(x, z, 16, 1.5);
+      this.world.sound?.('landed', x, z);
     }
     this.line.reel(this.held !== undefined);
   }

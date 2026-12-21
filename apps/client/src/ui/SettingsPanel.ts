@@ -1,4 +1,10 @@
-import type { Reeling, Settings, TextSize } from './settings';
+import {
+  type Reeling,
+  type Settings,
+  type TextSize,
+  VOLUME_TOP,
+  type VolumeName,
+} from './settings';
 
 /** Quality as the Settings screen offers it: automatic, or a level the player picks. */
 export type QualityChoice = 'auto' | 'low' | 'medium' | 'high';
@@ -29,6 +35,12 @@ const REEL_CHOICES: Choice<Reeling>[] = [
   { value: 'hold', label: 'Hold' },
   { value: 'toggle', label: 'Tap on, tap off' },
 ];
+const VOLUME_LABELS: Record<VolumeName, string> = {
+  master: 'Volume',
+  effects: 'Effects',
+  ambience: 'Sea and island',
+};
+
 const FLASH_CHOICES: Choice<boolean>[] = [
   { value: false, label: 'Blinks' },
   { value: true, label: 'Stays lit' },
@@ -132,13 +144,91 @@ export class SettingsPanel {
         change({ lessFlashing }),
       ),
     ];
+    const sound = document.createElement('h2');
+    sound.textContent = 'Sound';
+    rows.push(sound);
+    for (const name of ['master', 'effects', 'ambience'] as const) {
+      rows.push(
+        volumeRow(VOLUME_LABELS[name], this.settings[name], (value) => change({ [name]: value })),
+      );
+    }
     if (this.account) {
       const heading = document.createElement('h2');
       heading.textContent = 'Account';
       rows.push(heading, this.account);
     }
+    // Keep the keyboard on the control it was on, as the rows are drawn afresh.
+    const focused = document.activeElement;
+    const label =
+      focused instanceof HTMLElement && this.body.contains(focused)
+        ? focused.getAttribute('aria-label')
+        : null;
     this.body.replaceChildren(...rows);
+    if (label) {
+      for (const element of this.body.querySelectorAll<HTMLElement>('[aria-label]')) {
+        if (element.getAttribute('aria-label') === label && element.tabIndex >= 0) {
+          element.focus();
+          break;
+        }
+      }
+    }
   }
+}
+
+/**
+ * A volume in whole steps: a lower and a higher button either side of a bar
+ * of steps, any of which can be pressed. The arrow keys work on the bar.
+ */
+function volumeRow(label: string, current: number, pick: (value: number) => void): HTMLElement {
+  const element = document.createElement('div');
+  element.className = 'row volume';
+  const name = document.createElement('div');
+  name.className = 'label';
+  name.textContent = label;
+  const set = (value: number): void => {
+    const next = Math.max(0, Math.min(VOLUME_TOP, value));
+    if (next !== current) pick(next);
+  };
+  const step = (text: string, words: string, by: number): HTMLButtonElement => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'step';
+    button.textContent = text;
+    button.setAttribute('aria-label', `${words} ${label.toLowerCase()}`);
+    button.disabled = by < 0 ? current === 0 : current === VOLUME_TOP;
+    button.addEventListener('click', () => set(current + by));
+    return button;
+  };
+  const bar = document.createElement('div');
+  bar.className = 'steps';
+  bar.tabIndex = 0;
+  bar.setAttribute('role', 'slider');
+  bar.setAttribute('aria-label', label);
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', String(VOLUME_TOP));
+  bar.setAttribute('aria-valuenow', String(current));
+  bar.setAttribute('aria-valuetext', current === 0 ? 'Off' : `${current * 10}%`);
+  bar.addEventListener('keydown', (event) => {
+    const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+    if (by === undefined) return;
+    event.preventDefault();
+    set(current + by);
+  });
+  for (let value = 1; value <= VOLUME_TOP; value++) {
+    const cell = document.createElement('span');
+    if (value <= current) cell.className = 'on';
+    // Pressing the step that is already the top one turns the sound off.
+    cell.addEventListener('click', () => set(value === current ? 0 : value));
+    bar.append(cell);
+  }
+  const shown = document.createElement('span');
+  shown.className = 'amount';
+  shown.textContent = current === 0 ? 'Off' : `${current * 10}%`;
+  const group = document.createElement('div');
+  group.className = 'meter';
+  group.append(step('-', 'Lower', -1), bar, step('+', 'Raise', 1), shown);
+  element.append(name, group);
+  return element;
 }
 
 function row<T>(

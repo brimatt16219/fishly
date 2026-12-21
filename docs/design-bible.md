@@ -30,7 +30,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Characters       | Customisable humans built from parts: build, skin, face, hair, hat, top, bottom, shoes, back item, coloured by swatch |
 | Interface        | Fully pixel art, including text                                                                                       |
 | Art source       | Everything is built in code. Fish from adjustable shapes and palettes; scenery as models built by scripts in Blender  |
-| Sound            | Licensed sound and music packs first, with a few commissioned signature tracks before launch                          |
+| Sound            | Effects made in code (changed by the owner in task 1.15); licensed music packs, and a few commissioned tracks         |
 | Extras at launch | Accessibility options and a photo mode. No controller support and English only at launch                              |
 
 ### Fishing and progression
@@ -739,7 +739,7 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, chat and settings: square buttons drawn in the game's style, top right on a computer and in a row along the top on a phone, clear of the thumbs.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume comes with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is.
 
 ### Accessibility
@@ -760,7 +760,14 @@ Full detail is in `docs/rendering.md`.
 
 ### Sound
 
-**Decided:** licensed packs first, with a few commissioned signature tracks before launch. **Proposed direction:** calm layered music that changes with area, time and weather, strong water and line sounds, and a distinct bite sound per rarity tier. Every pack's licence is recorded in the repository.
+**Decided:** licensed music packs first, with a few commissioned signature tracks before launch. **Proposed direction:** calm layered music that changes with area, time and weather, and strong water and line sounds. Every pack's licence is recorded in the repository.
+
+**Decided (2026-12-21, task 1.15, changed by the owner):**
+
+- **Sound effects are made in code,** with the browser's own audio tools, from noise and tones, the way the font and icons are drawn in code. There is no licence to track and nothing to download. Packs remain the plan for music. If the effects fall short, a licensed pack can replace some before the closed test.
+- **The bite sound follows the splash:** three bites, for a small, medium and big fish, matching the splash players already see. It does not tell the rarity, which stays a surprise until the catch card. (This replaces the proposed bite sound per rarity tier.)
+- **What plays:** the sea, the cast, the line landing, nibbles, the bite, the hook, the reel, the catch and a fish that gets away; other players' fishing nearby, quieter with distance; soft interface clicks, a coin sound on a sale and a chime on a new level; footsteps that change between boards, stone, grass, sand and shallow water; and the island's ambience: wind in the trees, gulls by day and crickets at night.
+- **Volume:** master, effects and ambience sliders on the Settings screen in steps of 10%, with room for music later. Sound starts on the first tap or key press, as browsers require.
 
 ### Onboarding
 
