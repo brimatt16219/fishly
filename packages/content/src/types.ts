@@ -408,6 +408,18 @@ export interface LevelUnlock {
   words: string;
 }
 
+/** The collection book: when mastery rises, and what each tier shows. */
+export interface BookRules {
+  /** Catches of one species that reach each mastery tier, from tier 1 up. */
+  mastery: readonly number[];
+  /** The tier at which the book shows each secret about a species. */
+  reveal: {
+    timeAndWeather: number;
+    season: number;
+    odds: number;
+  };
+}
+
 /** All the data, as the checker takes it. */
 export interface Content {
   rarities: readonly Rarity[];
@@ -418,6 +430,7 @@ export interface Content {
   odds: CatchOdds;
   rules: CatchRules;
   levels: Levels;
+  book: BookRules;
   reel: ReelRules;
   fight: FightRules;
   cast: CastRules;

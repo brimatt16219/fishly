@@ -1,5 +1,5 @@
 import type { CharacterLook } from '@fishly/content';
-import type { CaughtFish } from '@fishly/shared';
+import type { BookRecord, CaughtFish } from '@fishly/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
@@ -24,6 +24,8 @@ export interface SavedPlayer {
   rodId: string;
   /** Every species they have caught. */
   species: string[];
+  /** Their book: what they have caught of each species, by fish id. */
+  book: BookRecord[];
   /** Their look as saved, unchecked; nothing until they have made their character. */
   look: unknown;
   /** The fish in their bag, oldest first. */
@@ -136,9 +138,16 @@ export class PlayerStore {
     const [player] = await this.db.select().from(players).where(eq(players.id, playerId));
     if (!player) throw new Error(`No player ${playerId}`);
     const caught = await this.db
-      .select({ fishId: speciesProgress.fishId })
+      .select({
+        fishId: speciesProgress.fishId,
+        catches: speciesProgress.catches,
+        heaviestGrams: speciesProgress.heaviestGrams,
+        giant: speciesProgress.giant,
+        tiny: speciesProgress.tiny,
+      })
       .from(speciesProgress)
-      .where(eq(speciesProgress.playerId, playerId));
+      .where(eq(speciesProgress.playerId, playerId))
+      .orderBy(asc(speciesProgress.fishId));
     const owned = await this.db
       .select()
       .from(items)
@@ -156,7 +165,8 @@ export class PlayerStore {
       xp: player.xp,
       coins: player.coins,
       rodId: player.rodId,
-      species: caught.map((row) => row.fishId).sort(),
+      species: caught.map((row) => row.fishId),
+      book: caught,
       look: player.look ?? null,
       fish: owned
         .filter((item) => item.kind === 'fish')
@@ -299,12 +309,21 @@ export class PlayerStore {
       });
       await tx
         .insert(speciesProgress)
-        .values({ playerId, fishId: fish.fishId, catches: 1, heaviestGrams: fish.grams })
+        .values({
+          playerId,
+          fishId: fish.fishId,
+          catches: 1,
+          heaviestGrams: fish.grams,
+          giant: fish.size === 'giant',
+          tiny: fish.size === 'tiny',
+        })
         .onConflictDoUpdate({
           target: [speciesProgress.playerId, speciesProgress.fishId],
           set: {
             catches: sql`${speciesProgress.catches} + 1`,
             heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
+            ...(fish.size === 'giant' && { giant: true }),
+            ...(fish.size === 'tiny' && { tiny: true }),
           },
         });
       await tx

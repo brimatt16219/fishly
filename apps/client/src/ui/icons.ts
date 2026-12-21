@@ -14,6 +14,18 @@ export const BAG = [
   '.#######.',
 ] as const;
 
+/** A book lying open. */
+export const BOOK = [
+  '.##...##.',
+  '#..#.#..#',
+  '#.#.#.#.#',
+  '#...#...#',
+  '#.#.#.#.#',
+  '#...#...#',
+  '.###.###.',
+  '....#....',
+] as const;
+
 /** A speech bubble with three dots. */
 export const CHAT = [
   '.#######.',

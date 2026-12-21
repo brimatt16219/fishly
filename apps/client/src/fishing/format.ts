@@ -15,7 +15,6 @@ export function catchLines(fish: CaughtFish): string[] {
     `Worth ${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}   +${fish.xp} XP`,
   ];
   if (fish.clean) lines.push('Clean catch');
-  if (fish.isNew) lines.push('New to your book');
   return lines;
 }
 

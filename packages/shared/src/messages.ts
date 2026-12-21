@@ -34,6 +34,8 @@ export interface CaughtFish {
   clean: boolean;
   /** The first of its species for this player. */
   isNew: boolean;
+  /** This catch finished its area's page of the book. */
+  pageDone?: true;
 }
 
 /** Where the player stands after a catch. */
@@ -107,6 +109,8 @@ export const ROOM = {
   chat: 'chat',
   /** Browser to room: a GuideRequest. Room to browser: a GuideMessage. */
   guide: 'guide',
+  /** Browser to room: a BookRequest. Room to browser: a BookMessage. */
+  book: 'book',
 } as const;
 
 /** Where the player is. `facing` is in radians. */

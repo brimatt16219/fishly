@@ -135,6 +135,8 @@ export type Effect =
   | 'button'
   | 'coin'
   | 'level'
+  | 'stamp'
+  | 'page'
   | 'step';
 
 export interface EffectOptions {
@@ -300,6 +302,15 @@ const RECIPES: Record<Effect, Recipe> = {
     }),
   coin: (kit, out, when) => notes(kit, out, when, [B5, E6], 0.07, 'square', 0.1, 0.22),
   level: (kit, out, when) => notes(kit, out, when, [G5, B5, D6, G6], 0.11, 'sine', 0.25, 0.6),
+  // A rubber stamp coming down on the card, and a bright double note.
+  stamp: (kit, out, when) => {
+    hiss(kit, out, when, { filter: 'lowpass', from: 900, peak: 0.5, attack: 0.001, decay: 0.07 });
+    tone(kit, out, when, { from: 160, to: 70, glide: 0.08, peak: 0.35, decay: 0.12 });
+    return notes(kit, out, when + 0.1, [E6, G6], 0.06, 'square', 0.08, 0.2);
+  },
+  // A page of the book finished: a rising run, landing on a held chord note.
+  page: (kit, out, when) =>
+    notes(kit, out, when, [C5, E5, G5, C6, E6, G6], 0.09, 'triangle', 0.2, 0.7),
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
 };
 

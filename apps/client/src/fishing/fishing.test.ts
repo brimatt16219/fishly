@@ -64,7 +64,7 @@ describe('the catch card', () => {
     expect(formatWeight(31_500)).toBe('31.5 kg');
   });
 
-  it('lists weight, worth and XP, and says clean, new, Tiny and Giant only when they are true', () => {
+  it('lists weight, worth and XP, and says clean, Tiny and Giant only when they are true; new is the stamp on the card', () => {
     const plain = {
       fishId: 'dock-sprat',
       grams: 80,
@@ -83,7 +83,6 @@ describe('the catch card', () => {
     expect(catchLines({ ...plain, size: 'tiny', isNew: true })).toEqual([
       'Tiny  80 g',
       'Worth 1 coin   +19 XP',
-      'New to your book',
     ]);
   });
 

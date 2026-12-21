@@ -1,4 +1,4 @@
-import type { AreaId, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { AreaId, Rod, RodStats, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
@@ -7,6 +7,7 @@ import {
   castLanding,
   type Fight,
   levelAt,
+  pageFinished,
   type ReelResult,
   type ReelSetup,
   replayReel,
@@ -358,6 +359,9 @@ export class FishingHost {
     this.caught.add(fish.fishId);
     this.totalXp += xp;
     this.reset();
+    const species = content.fish.find((entry) => entry.id === fish.fishId);
+    const pageDone =
+      isNew && species && pageFinished(content.fish, species.area, (id) => this.caught.has(id));
     const caught: CaughtFish = {
       fishId: fish.fishId,
       grams: fish.grams,
@@ -366,6 +370,7 @@ export class FishingHost {
       xp,
       clean: result.clean,
       isNew,
+      ...(pageDone && { pageDone: true }),
     };
     this.options.save?.({ type: 'catch', fish: caught });
     const standing = this.standing();
@@ -400,6 +405,11 @@ export class FishingHost {
     this.rod = rod;
     this.options.save?.({ type: 'rod', rodId: rod.id });
     this.options.send({ type: 'equipped', rodId: rod.id });
+  }
+
+  /** The stats of the rod in hand. */
+  get rodStats(): RodStats {
+    return this.rod.stats;
   }
 
   /** The player's level now. */

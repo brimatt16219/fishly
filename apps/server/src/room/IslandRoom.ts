@@ -2,9 +2,13 @@ import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
+  addToBook,
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  type BookMessage,
+  type BookRecord,
+  bookEntry,
   type CharacterLook,
   type ChatMessage,
   type ChatProblem,
@@ -17,6 +21,7 @@ import {
   onlyWornChanged,
   ROOM,
   readBagRequest,
+  readBookRequest,
   readChatRequest,
   readGuideRequest,
   readLook,
@@ -100,6 +105,8 @@ interface Seat {
   blocks: SavedBlock[];
   /** Where the player is in the guided first catch. */
   guideStep: number;
+  /** The player's book, by fish id. */
+  book: Map<string, BookRecord>;
   /** Settled once the player has left the room. */
   gone: Promise<void>;
   leave: () => void;
@@ -150,6 +157,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bag, (client, message: unknown) => this.bagRequest(client, message));
     this.onMessage(ROOM.chat, (client, message: unknown) => this.chatRequest(client, message));
     this.onMessage(ROOM.guide, (client, message: unknown) => this.guideRequest(client, message));
+    this.onMessage(ROOM.book, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat && readBookRequest(message)) this.sendBook(seat);
+    });
     this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
   }
 
@@ -250,12 +261,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       standIn,
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
+      book: new Map((saved?.book ?? []).map((record) => [record.fishId, record])),
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
     host.start();
     this.sendBag(seat);
+    this.sendBook(seat);
     this.sendBlocked(seat);
     this.sendGuide(seat);
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
@@ -307,9 +320,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       // Into the bag now; the browser hears of the bag after the reveal (see `show`).
       const itemId = randomUUID();
       seat.bag.add(itemId, change.fish);
+      // In the book now; the browser is sent it after the reveal, with the bag.
+      seat.book.set(change.fish.fishId, addToBook(seat.book.get(change.fish.fishId), change.fish));
       this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish, itemId));
     } else {
       this.write(seat, (store, playerId) => store.setRod(playerId, change.rodId));
+      // The odds the book shows are for the rod in hand.
+      this.sendBook(seat);
     }
   }
 
@@ -360,6 +377,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     delete seat.held;
     seat.host.start();
     this.sendBag(seat);
+    this.sendBook(seat);
     this.sendBlocked(seat);
     this.sendGuide(seat);
   }
@@ -437,6 +455,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Tells a player what they carry. */
   private sendBag(seat: Seat): void {
     this.tell(seat, { type: 'bag', bag: seat.bag.view() });
+  }
+
+  /**
+   * The player's book, with what each species' mastery has earned. The odds
+   * are for now: the room's time of day and the rod in hand.
+   */
+  private sendBook(seat: Seat): void {
+    const now = {
+      time: timeOfDay(this.state.hour),
+      weather: 'clear',
+      season: 'summer',
+      rod: seat.host.rodStats,
+    } as const;
+    const content = islandSettings.content;
+    const message: BookMessage = {
+      entries: [...seat.book.values()].map((record) => bookEntry(content, record, now)),
+    };
+    this.clients.getById(seat.id)?.send(ROOM.book, message);
   }
 
   private chatRequest(client: Client, raw: unknown): void {
@@ -675,6 +711,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const seat = this.seats.get(id);
         if (seat) {
           this.sendBag(seat);
+          this.sendBook(seat);
           this.guide(seat, { type: 'landed' });
         }
         break;

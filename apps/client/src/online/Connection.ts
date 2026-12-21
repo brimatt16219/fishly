@@ -2,6 +2,7 @@ import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import {
   type BagMessage,
   type BagRequest,
+  type BookMessage,
   type CharacterLook,
   type ChatMessage,
   type ChatRequest,
@@ -84,6 +85,7 @@ export interface RoomEvents {
   lookAnswered(answer: LookAnswer): void;
   /** What the player carries, and the answers to selling and buying. */
   bag(message: BagMessage): void;
+  book(message: BookMessage): void;
   /** Chat lines, refusals, and the list of blocked players. */
   chat(message: ChatMessage): void;
   /** Where the player is in the guided first catch. */
@@ -168,6 +170,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.chat, request);
   }
 
+  /** Asks the room for the book again, as when it is opened. */
+  askBook(): void {
+    if (this.available) this.room?.send(ROOM.book, { type: 'open' });
+  }
+
   /** Tells the room the player talked to the guide, or skips the guide. */
   askGuide(request: GuideRequest): void {
     if (this.available) this.room?.send(ROOM.guide, request);
@@ -218,6 +225,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.shown, (shown: Shown) => this.events.shown(shown));
     room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
     room.onMessage(ROOM.bag, (message: BagMessage) => this.events.bag(message));
+    room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     $.onAdd('players', (player, id) => {

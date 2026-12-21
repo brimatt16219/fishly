@@ -61,3 +61,33 @@ export function finishSprite(
   }
   return out;
 }
+
+/**
+ * A sprite as a silhouette: its shape alone, filled with `body`, with a
+ * one-pixel rim of `rim` wherever it meets empty space. For the book, which
+ * shows the shape of a fish not yet caught but nothing of its colours.
+ */
+export function silhouette(
+  sprite: ArrayLike<number>,
+  width: number,
+  height: number,
+  body: Rgb,
+  rim: Rgb,
+): Uint8ClampedArray<ArrayBuffer> {
+  const out = new Uint8ClampedArray(width * height * 4);
+  const solid = (x: number, y: number): boolean =>
+    x >= 0 && y >= 0 && x < width && y < height && (sprite[(y * width + x) * 4 + 3] ?? 0) > 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (!solid(x, y)) continue;
+      const edge = !solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1);
+      const color = edge ? rim : body;
+      const to = (y * width + x) * 4;
+      out[to] = color[0];
+      out[to + 1] = color[1];
+      out[to + 2] = color[2];
+      out[to + 3] = 255;
+    }
+  }
+  return out;
+}

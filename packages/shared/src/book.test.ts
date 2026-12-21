@@ -1,0 +1,108 @@
+import type { RodStats } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import { describe, expect, it } from 'vitest';
+import {
+  addToBook,
+  type BookConditions,
+  type BookRecord,
+  bookEntry,
+  masteryTier,
+  pageFinished,
+  readBookRequest,
+} from './book.ts';
+import { catchTable } from './catch.ts';
+
+const STARTER: RodStats = { lure: 0, luck: 0, control: 0, calm: 0, strength: 5 };
+const NOW: BookConditions = { time: 'day', weather: 'clear', season: 'summer', rod: STARTER };
+
+const record = (fishId: string, catches: number): BookRecord => ({
+  fishId,
+  catches,
+  heaviestGrams: 500,
+  giant: false,
+  tiny: false,
+});
+
+describe('the collection book', () => {
+  it('raises mastery at 10, 50, 200, 750 and 2,500 catches', () => {
+    const tiers = [0, 1, 9, 10, 49, 50, 199, 200, 749, 750, 2499, 2500, 99_999].map((catches) =>
+      masteryTier(catches, CONTENT.book),
+    );
+    expect(tiers).toEqual([0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5]);
+  });
+
+  it('counts a catch, keeps the heaviest and remembers a Giant or a Tiny', () => {
+    let book = addToBook(undefined, { fishId: 'dock-sprat', grams: 40, size: 'normal' });
+    expect(book).toEqual({
+      fishId: 'dock-sprat',
+      catches: 1,
+      heaviestGrams: 40,
+      giant: false,
+      tiny: false,
+    });
+    book = addToBook(book, { fishId: 'dock-sprat', grams: 12, size: 'tiny' });
+    book = addToBook(book, { fishId: 'dock-sprat', grams: 90, size: 'giant' });
+    book = addToBook(book, { fishId: 'dock-sprat', grams: 50, size: 'normal' });
+    expect(book).toEqual({
+      fishId: 'dock-sprat',
+      catches: 4,
+      heaviestGrams: 90,
+      giant: true,
+      tiny: true,
+    });
+  });
+
+  it('shows nothing secret before the first tier', () => {
+    const entry = bookEntry(CONTENT, record('lantern-bream', 9), NOW);
+    expect(entry).toEqual({ ...record('lantern-bream', 9), tier: 0, nextTier: 10 });
+  });
+
+  it('shows the time and weather at tier 1, an empty list meaning no preference', () => {
+    const entry = bookEntry(CONTENT, record('lantern-bream', 10), NOW);
+    expect(entry.tier).toBe(1);
+    expect(entry.nextTier).toBe(50);
+    expect(entry.prefers).toEqual({ time: ['dusk', 'night'], weather: [] });
+    expect(entry.odds).toBeUndefined();
+  });
+
+  it('adds the season at tier 2', () => {
+    const entry = bookEntry(CONTENT, record('rain-mullet', 50), NOW);
+    expect(entry.prefers).toEqual({ time: [], weather: ['rain', 'fog', 'storm'], season: [] });
+    expect(entry.odds).toBeUndefined();
+  });
+
+  it('shows the exact chance in every water at tier 3, as the catch rules give it', () => {
+    const entry = bookEntry(CONTENT, record('kelp-wrasse', 200), NOW);
+    const secret = CONTENT.secrets['kelp-wrasse'];
+    expect(entry.odds?.map((row) => row.habitat)).toEqual(secret?.habitats);
+    for (const row of entry.odds ?? []) {
+      const table = catchTable(CONTENT, { area: 'lanternquay', habitat: row.habitat, ...NOW });
+      expect(row.chance).toBe(table.find((chance) => chance.fish.id === 'kelp-wrasse')?.chance);
+      expect(row.chance).toBeGreaterThan(0);
+    }
+  });
+
+  it('gives a chance of nothing where the rod is too weak to hook it', () => {
+    const weak = { ...NOW, rod: { ...STARTER, strength: 0.01 } };
+    const entry = bookEntry(CONTENT, record('tidewarden', 2500), weak);
+    expect(entry.tier).toBe(5);
+    expect(entry.nextTier).toBeUndefined();
+    expect(entry.odds?.every((row) => row.chance === 0)).toBe(true);
+  });
+
+  it('finishes a page only when every fish of the area is caught', () => {
+    const all = new Set(CONTENT.fish.map((fish) => fish.id));
+    expect(pageFinished(CONTENT.fish, 'lanternquay', (id) => all.has(id))).toBe(true);
+    all.delete('tidewarden');
+    expect(pageFinished(CONTENT.fish, 'lanternquay', (id) => all.has(id))).toBe(false);
+    // An area with no fish yet has no page.
+    expect(pageFinished(CONTENT.fish, 'coral-steps', () => true)).toBe(false);
+  });
+
+  it('reads only a real book request', () => {
+    expect(readBookRequest({ type: 'open' })).toEqual({ type: 'open' });
+    for (const junk of [undefined, null, 'open', { type: 'close' }, {}]) {
+      expect(readBookRequest(junk)).toBeUndefined();
+    }
+  });
+});

@@ -13,6 +13,18 @@ export {
   withinReach,
 } from './bag.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
+export {
+  addToBook,
+  type BookConditions,
+  type BookEntry,
+  type BookMessage,
+  type BookRecord,
+  type BookRequest,
+  bookEntry,
+  masteryTier,
+  pageFinished,
+  readBookRequest,
+} from './book.ts';
 export { castDistance, castLanding, chargeAfter } from './cast.ts';
 export {
   type Catch,

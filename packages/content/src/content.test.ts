@@ -391,6 +391,18 @@ describe('bad data is refused in plain words', () => {
     ]);
   });
 
+  it('refuses mastery tiers out of order, and reveals at a tier that does not exist', () => {
+    const problems = changed((content) => {
+      content.book.mastery = [10, 50, 50, 0.5];
+      content.book.reveal.odds = 5;
+    });
+    expect(problems).toEqual([
+      'Book: mastery[2] is 50 but must be above the tier before it.',
+      'Book: mastery[3] is 0.5 but must be a whole number from 1 to 1000000.',
+      'Book: reveal.odds is 5 but must be a whole number from 0 to 4.',
+    ]);
+  });
+
   it('refuses preferences that are empty, repeated or list everything', () => {
     const problems = changed((content) => {
       secret(content, 'lantern-bream').prefers = { time: [] };

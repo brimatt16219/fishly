@@ -1,0 +1,145 @@
+import type {
+  AreaId,
+  BookRules,
+  FishSpecies,
+  RodStats,
+  Season,
+  TimeOfDay,
+  Weather,
+} from '@fishly/content';
+import type { Content } from '@fishly/content/secret';
+import { catchTable } from './catch.ts';
+import type { FishSize } from './weight.ts';
+
+/**
+ * The collection book: what a player has caught of each species, and what
+ * their mastery of it lets the book show.
+ *
+ * Only species the player has caught are ever sent. A species' secrets (when
+ * it bites best, and the odds) come from the server, a little at each
+ * mastery tier, so a browser never holds more than the player has earned.
+ */
+
+/** What the server keeps about one species for one player. */
+export interface BookRecord {
+  fishId: string;
+  catches: number;
+  /** The heaviest one caught, in grams. */
+  heaviestGrams: number;
+  /** Whether a Giant one, or a Tiny one, has been caught. */
+  giant: boolean;
+  tiny: boolean;
+}
+
+/** One species in the book as the browser is sent it. */
+export interface BookEntry extends BookRecord {
+  /** The mastery tier, from 0 before the first. */
+  tier: number;
+  /** The catches that reach the next tier; left out at the top tier. */
+  nextTier?: number;
+  /**
+   * When it bites best, once mastery shows it. An empty list means it has no
+   * preference; a list left out is not shown yet.
+   */
+  prefers?: {
+    time?: readonly TimeOfDay[];
+    weather?: readonly Weather[];
+    season?: readonly Season[];
+  };
+  /** Its chance in each water it lives in, now, with the rod in hand. */
+  odds?: { habitat: string; chance: number }[];
+}
+
+/** Room to browser: the player's whole book. */
+export interface BookMessage {
+  entries: BookEntry[];
+}
+
+/** Browser to room: send the book again, as when it is opened. */
+export type BookRequest = { type: 'open' };
+
+/** A book request from a browser, or nothing if it is not one. */
+export function readBookRequest(value: unknown): BookRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  return (value as { type?: unknown }).type === 'open' ? { type: 'open' } : undefined;
+}
+
+/** The mastery tier reached with this many catches, from 0. */
+export function masteryTier(catches: number, rules: BookRules): number {
+  let tier = 0;
+  for (const needed of rules.mastery) {
+    if (catches < needed) break;
+    tier += 1;
+  }
+  return tier;
+}
+
+/** The record after one more catch of its species. */
+export function addToBook(
+  record: BookRecord | undefined,
+  fish: { fishId: string; grams: number; size: FishSize },
+): BookRecord {
+  return {
+    fishId: fish.fishId,
+    catches: (record?.catches ?? 0) + 1,
+    heaviestGrams: Math.max(record?.heaviestGrams ?? 0, fish.grams),
+    giant: (record?.giant ?? false) || fish.size === 'giant',
+    tiny: (record?.tiny ?? false) || fish.size === 'tiny',
+  };
+}
+
+/** What changes the odds the book shows. */
+export interface BookConditions {
+  time: TimeOfDay;
+  weather: Weather;
+  season: Season;
+  rod: RodStats;
+}
+
+/**
+ * One species' entry, showing what its mastery tier has earned. Runs on the
+ * server: it needs the secret half of the game data.
+ */
+export function bookEntry(content: Content, record: BookRecord, now: BookConditions): BookEntry {
+  const rules = content.book;
+  const tier = masteryTier(record.catches, rules);
+  const entry: BookEntry = { ...record, tier };
+  const next = rules.mastery[tier];
+  if (next !== undefined) entry.nextTier = next;
+
+  const species = content.fish.find((fish) => fish.id === record.fishId);
+  const secret = content.secrets[record.fishId];
+  if (!species || !secret) return entry;
+
+  const { reveal } = rules;
+  if (tier >= reveal.timeAndWeather || tier >= reveal.season) {
+    const prefers: NonNullable<BookEntry['prefers']> = {};
+    if (tier >= reveal.timeAndWeather) {
+      prefers.time = secret.prefers.time ?? [];
+      prefers.weather = secret.prefers.weather ?? [];
+    }
+    if (tier >= reveal.season) prefers.season = secret.prefers.season ?? [];
+    entry.prefers = prefers;
+  }
+  if (tier >= reveal.odds) {
+    entry.odds = secret.habitats.map((habitat) => {
+      const table = catchTable(content, { area: species.area, habitat, ...now });
+      const chance = table.find((row) => row.fish.id === species.id)?.chance ?? 0;
+      return { habitat, chance };
+    });
+  }
+  return entry;
+}
+
+/**
+ * Whether every species of an area has been caught: its page of the book is
+ * finished. An area with no fish yet has no page to finish.
+ */
+export function pageFinished(
+  fish: readonly FishSpecies[],
+  area: AreaId,
+  caught: (fishId: string) => boolean,
+): boolean {
+  const page = fish.filter((species) => species.area === area);
+  return page.length > 0 && page.every((species) => caught(species.id));
+}

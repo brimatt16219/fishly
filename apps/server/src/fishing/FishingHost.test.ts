@@ -427,6 +427,32 @@ describe('the fight', () => {
     expect(game.sights.at(-1)).toMatchObject({ type: 'landed', level: 2 });
   });
 
+  it('says when a new species finishes its page of the book, and only then', () => {
+    const rod = CONTENT.rods[0];
+    if (!rod) throw new Error('Need a rod');
+    const landedId = rolled(7).fish.fishId;
+    const others = CONTENT.fish.filter(
+      (fish) => fish.area === 'lanternquay' && fish.id !== landedId,
+    );
+    const land = (species: string[]) => {
+      const game = world(7, () => HARBOUR, { progress: { xp: 0, species, rodId: rod.id } });
+      game.cast();
+      game.advance(FLIGHT + rolled(7).fish.waitMs);
+      game.host.receive({ type: 'hook' });
+      playFight(game, chase);
+      game.host.receive({ type: 'done' });
+      const result = game.last();
+      if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+      return result.fish;
+    };
+    // Every other fish of the island is already in the book: this one finishes the page.
+    expect(land(others.map((fish) => fish.id)).pageDone).toBe(true);
+    // One still missing: not finished.
+    expect(land(others.slice(1).map((fish) => fish.id)).pageDone).toBeUndefined();
+    // Already caught: the page was finished before, not by this catch.
+    expect(land([landedId, ...others.map((fish) => fish.id)]).pageDone).toBeUndefined();
+  });
+
   it('shows bystanders only the line coming in when the fish gets away', () => {
     const game = toFight();
     playFight(game, () => false);
