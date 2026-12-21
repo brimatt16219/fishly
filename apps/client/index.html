@@ -10,7 +10,7 @@
     <style>
       /* The character creator, the wardrobe and the bag: beside the character
          on a computer, below it on a phone held upright. */
-      :is(#looks, #bag) {
+      :is(#looks, #bag, #notice) {
         position: fixed;
         z-index: 30;
         top: 50%;
@@ -20,13 +20,13 @@
         max-height: calc(100vh - 24px);
         overflow-y: auto;
       }
-      :is(#looks, #bag)[hidden],
+      :is(#looks, #bag, #notice)[hidden],
       #place[hidden],
       #bag[hidden] {
         display: none;
       }
       @media (max-aspect-ratio: 1/1) {
-        :is(#looks, #bag) {
+        :is(#looks, #bag, #notice) {
           top: auto;
           right: 0;
           bottom: 0;
@@ -36,7 +36,7 @@
           max-height: 50vh;
         }
       }
-      :is(#looks, #bag) .panel {
+      :is(#looks, #bag, #notice) .panel {
         box-sizing: border-box;
         padding: 12px 14px;
         font: var(--text) / 1.3 Fishly, monospace;
@@ -44,15 +44,15 @@
         background: #1c2a3a;
         border: 3px solid #f4ead0;
       }
-      :is(#looks, #bag) h1 {
+      :is(#looks, #bag, #notice) h1 {
         margin: 0 0 8px;
         font-size: var(--title);
         font-weight: normal;
       }
-      :is(#looks, #bag) p {
+      :is(#looks, #bag, #notice) p {
         margin: 6px 0;
       }
-      :is(#looks, #bag) button {
+      :is(#looks, #bag, #notice) button {
         min-height: 40px;
         padding: 0 10px;
         font: inherit;
@@ -61,64 +61,71 @@
         border: 2px solid #f4ead0;
         cursor: pointer;
       }
-      :is(#looks, #bag) :disabled {
+      :is(#looks, #bag, #notice) :disabled {
         opacity: 0.6;
       }
-      :is(#looks, #bag) .tabs {
+      :is(#looks, #bag, #notice) .tabs {
         display: flex;
         flex-wrap: wrap;
         gap: 4px;
         margin-bottom: 6px;
       }
-      :is(#looks, #bag) .tabs > * {
+      :is(#looks, #bag, #notice) .tabs > * {
         flex: 1 1 auto;
       }
-      :is(#looks, #bag) [aria-selected='true'],
-      :is(#looks, #bag) .go {
+      :is(#looks, #bag, #notice) [aria-selected='true'],
+      :is(#looks, #bag, #notice) .go {
         color: #1c2a3a;
         background: #e8c25a;
       }
-      :is(#looks, #bag) .row {
+      :is(#looks, #bag, #notice) .row {
         margin: 8px 0;
       }
-      :is(#looks, #bag) .label {
+      :is(#looks, #bag, #notice) .label {
         margin-bottom: 4px;
         color: #b9c8d4;
       }
-      :is(#looks, #bag) .stepper {
+      :is(#looks, #bag, #notice) .stepper {
         display: grid;
         grid-template-columns: 48px 1fr 48px;
         align-items: center;
         gap: 6px;
         text-align: center;
       }
-      :is(#looks, #bag) .swatches {
+      :is(#looks, #bag, #notice) .swatches {
         display: flex;
         flex-wrap: wrap;
         gap: 5px;
       }
-      :is(#looks, #bag) .swatch {
+      :is(#looks, #bag, #notice) .swatch {
         width: 34px;
         min-height: 34px;
         height: 34px;
         padding: 0;
         border: 2px solid #0e1620;
       }
-      :is(#looks, #bag) .swatch[aria-checked='true'] {
+      :is(#looks, #bag, #notice) .swatch[aria-checked='true'] {
         border: 3px solid #f4ead0;
         box-shadow: 0 0 0 2px #0e1620;
       }
-      :is(#looks, #bag) .actions {
+      :is(#looks, #bag, #notice) .actions {
         display: flex;
         flex-wrap: wrap;
         gap: 6px;
         margin-top: 10px;
       }
-      :is(#looks, #bag) .actions > * {
+      :is(#looks, #bag, #notice) .actions > * {
         flex: 1 1 auto;
       }
-      :is(#looks, #bag) .warning {
+      :is(#looks, #bag, #notice) .warning {
         color: #ffcf8a;
+      }
+      #notice .notes {
+        margin: 0;
+        padding: 0 0 0 1.1em;
+      }
+      #notice .notes li {
+        margin: 0 0 8px;
       }
       #bag .summary,
       #bag .hint {

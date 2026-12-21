@@ -167,8 +167,10 @@ export interface DockScene {
   lamps: Lamps;
   /** Grass and reeds. Each is scattered in random order, so drawing fewer thins it evenly. */
   plants: THREE.InstancedMesh[];
-  /** What the character can stand on: the land, the dock, the quay and steps. */
+  /** The land the character stands on: the shore, the cliffs and the green. */
   ground: THREE.Object3D[];
+  /** Docks, the quay, steps, stairs and bridges, which a wading player can climb onto. */
+  decks: THREE.Object3D[];
   /** Everything else, joined cell by cell. Only cells near the view cast shadows. */
   cells: Cell[];
 }
@@ -229,7 +231,8 @@ export function buildDockScene(wind: Wind, lampLevel: LampLevel, models: ModelLi
     scene,
     lamps: { lights, level: lampLevel, spots },
     plants,
-    ground: [shore.group, cliffs.group, green.group, walkways.group],
+    ground: [shore.group, cliffs.group, green.group],
+    decks: [walkways.group],
     cells,
   };
 }

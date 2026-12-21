@@ -5,6 +5,12 @@ const STEP_UP = 0.9;
 /** How far below the feet ground still counts, so a step down is found. */
 const STEP_DOWN = 1.6;
 /**
+ * How far above the feet a deck is felt for. The walk map lets a player wade
+ * beside a dock, and where the shore drops steeply the deck stands higher
+ * above the feet than any step: stepping onto it from there climbs up.
+ */
+const DECK_UP = 3;
+/**
  * Half the width of a pair of feet. The ground is felt for at the middle and
  * at four places round it, and the highest wins, so that a foot does not drop
  * through the gap between two planks.
@@ -29,20 +35,38 @@ export class Footing {
   private readonly from = new THREE.Vector3();
   private readonly down = new THREE.Vector3(0, -1, 0);
   private readonly surfaces: THREE.Object3D[];
+  private readonly decks: THREE.Object3D[];
 
-  constructor(surfaces: readonly THREE.Object3D[]) {
+  /** `decks` are docks, stairs and bridges: felt for from higher up than the land. */
+  constructor(surfaces: readonly THREE.Object3D[], decks: readonly THREE.Object3D[] = []) {
     this.surfaces = [...surfaces];
-    this.ray.far = STEP_UP + STEP_DOWN;
+    this.decks = [...decks];
   }
 
   /** The ground's height under a spot, or `undefined` where there is none. */
   heightAt(x: number, feet: number, z: number): number | undefined {
     let highest: number | undefined;
     for (const [dx, dz] of FEELERS) {
-      this.ray.set(this.from.set(x + dx, feet + STEP_UP, z + dz), this.down);
-      const height = this.ray.intersectObjects(this.surfaces, true)[0]?.point.y;
-      if (height !== undefined && (highest === undefined || height > highest)) highest = height;
+      for (const height of [
+        this.feel(x + dx, feet, z + dz, STEP_UP, this.surfaces),
+        this.feel(x + dx, feet, z + dz, DECK_UP, this.decks),
+      ]) {
+        if (height !== undefined && (highest === undefined || height > highest)) highest = height;
+      }
     }
     return highest;
+  }
+
+  private feel(
+    x: number,
+    feet: number,
+    z: number,
+    up: number,
+    surfaces: THREE.Object3D[],
+  ): number | undefined {
+    if (surfaces.length === 0) return undefined;
+    this.ray.far = up + STEP_DOWN;
+    this.ray.set(this.from.set(x, feet + up, z), this.down);
+    return this.ray.intersectObjects(surfaces, true)[0]?.point.y;
   }
 }

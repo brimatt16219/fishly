@@ -1,5 +1,5 @@
-import { CAST_RULES, LANTERNQUAY_MAP, LOOKS, SHOPS } from '@fishly/content';
-import { EAST_STAIRS, WEST_STAIRS } from '@fishly/content/lanternquay';
+import { CAST_RULES, LANTERNQUAY_MAP, LOOKS, NOTICES, SHOPS } from '@fishly/content';
+import { EAST_STAIRS, TOWN_PATHS, WEST_STAIRS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
 import { ROOM_SLACK, WalkMap } from './walk.ts';
@@ -55,10 +55,15 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.fits(SPAWN.x, SPAWN.z)).toBe(true);
   });
 
-  it('can walk from the dock to the fish stall, the rod shop and the wardrobe', {
+  it('can walk from the dock to the shops, the wardrobe, the notice board and the shut doors', {
     timeout: 30_000,
   }, () => {
-    for (const place of [...SHOPS.merchants, ...SHOPS.rodShops]) {
+    for (const place of [
+      ...SHOPS.merchants,
+      ...SHOPS.rodShops,
+      ...NOTICES.boards,
+      ...NOTICES.doors,
+    ]) {
       expect(canReach(place.x, place.z, place.reach), `${place.x}, ${place.z}`).toBe(true);
     }
     for (const wardrobe of LOOKS.wardrobes) {
@@ -197,5 +202,57 @@ describe('the walk map of Lanternquay', () => {
   it('lands a cast from the end of the dock in the harbour', () => {
     const spot = castLanding(2, 24.5, 0, 0.6, CAST_RULES);
     expect(walk.waterAt(spot.x, spot.z)).toBe('harbour');
+  });
+});
+
+describe('the paths of Lanternquay', () => {
+  /** The old quay's paving: quay to the well, on to the shop's steps, and to the hut's door. */
+  const OLD_QUAY = [
+    [
+      [2, 5.3],
+      [1.9, 2.5],
+      [-0.9, 2.2],
+      [-2.9, 1.1],
+      [-3.4, 0.6],
+    ],
+    [
+      [1.9, 2.5],
+      [3.9, 0.3],
+      [4.0, -1.0],
+    ],
+  ] as const;
+
+  it('can all be walked from end to end without stopping', () => {
+    for (const path of [...TOWN_PATHS, ...OLD_QUAY]) {
+      const [first] = path;
+      if (!first) continue;
+      let at = { x: first[0], z: first[1] };
+      expect(walk.fits(at.x, at.z), `${at.x}, ${at.z}`).toBe(true);
+      for (const [x, z] of path.slice(1)) {
+        const steps = Math.ceil(Math.hypot(x - at.x, z - at.z) / 0.1);
+        const from = at;
+        for (let k = 1; k <= steps; k++) {
+          const to = {
+            x: from.x + ((x - from.x) * k) / steps,
+            z: from.z + ((z - from.z) * k) / steps,
+          };
+          at = walk.step(at.x, at.z, to.x, to.z);
+          expect(
+            Math.hypot(at.x - to.x, at.z - to.z),
+            `stopped near ${to.x.toFixed(1)}, ${to.z.toFixed(1)}`,
+          ).toBeLessThan(0.05);
+        }
+      }
+    }
+  });
+
+  it('can walk out along the boat dock to its end and both berths', { timeout: 30_000 }, () => {
+    for (const goal of [
+      { x: 13.8, z: 12 },
+      { x: 23.9, z: 18.6 },
+      { x: 20.3, z: 18.6 },
+    ]) {
+      expect(walk.route(SPAWN, goal), `${goal.x}, ${goal.z}`).toBeDefined();
+    }
   });
 });

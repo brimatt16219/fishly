@@ -535,3 +535,20 @@ export interface LookCatalogue {
   /** How near a wardrobe a player must stand to use it, in metres. */
   wardrobeReach: number;
 }
+
+/** A shut door: standing at it says why it is shut. */
+export interface ShutDoor extends Place {
+  /** What the button says, such as "Aquarium". */
+  name: string;
+  /** Why it is shut, in a line or two. */
+  note: string;
+}
+
+/** What notice boards say, and doors that are shut for now. */
+export interface NoticeRules {
+  /** Where notice boards are read. */
+  boards: readonly Place[];
+  /** Tips pinned to every board, one a line. Weekly tasks join them later. */
+  tips: readonly string[];
+  doors: readonly ShutDoor[];
+}

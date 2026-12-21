@@ -164,3 +164,27 @@ def dock_post(m, v):
     m.cylinder(0.16, 0.9, 6, top=0.14).paint("post")
     m.cylinder(0.19, 0.14, 6).at(0, 0.48, 0).paint("rope")
     m.cylinder(0.17, 0.05, 6).at(0, 0.9, 0).paint("plankDark")
+
+
+@model("dock-berth", "dock", sits="water")
+def dock_berth(m, v):
+    """
+    A finger of the boat dock, 1.6 m wide and 6 m long along z, where a boat
+    ties up. Its deck is 0.8 m above the sea, level with the dock's.
+    """
+    length, width = 6.0, 1.6
+    for i in range(10):
+        m.box(width, 0.16, 0.57).at(m.between(-0.03, 0.03), 0.64, -2.7 + i * 0.6).paint(
+            m.pick(("plank", "plankDark"))
+        )
+    for x in (-0.62, 0.62):
+        m.box(0.12, 0.16, length).at(x, 0.48, 0).paint("post")
+    for z in (-2.6, 0, 2.6):
+        for x in (-0.75, 0.75):
+            m.cylinder(0.15, 2.4, 6, top=0.13).at(x, -1.3, z).paint("post")
+    # Bollards to tie up to, and a number board at the far end.
+    for z in (-1.3, 2.2):
+        m.cylinder(0.12, 0.35, 6).at(0.55, 0.8, z).paint("iron")
+        m.cylinder(0.16, 0.06, 6).at(0.55, 1.12, z).paint("iron")
+    m.box(0.08, 0.9, 0.08).at(-0.62, 0.8, 2.85).paint("post")
+    m.box(0.5, 0.36, 0.05).at(-0.62, 1.5, 2.9).paint("paintWhite")

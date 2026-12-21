@@ -4,6 +4,7 @@ import footprints from './footprints.json' with { type: 'json' };
 import shape from './lanternquay.json' with { type: 'json' };
 import {
   SQUARE,
+  TOWN_AFLOAT,
   TOWN_BUILDINGS,
   TOWN_LAMPS,
   TOWN_PATHS,
@@ -93,7 +94,8 @@ export const LAMPS = placements([
 
 export const BUILDINGS = placements([
   ['tackle-shop', -3.9, TERRACE, -4.0],
-  ['hut', 5.3, LAWN, -3.5, -35],
+  // Set back from the green, so the road to the town passes its front.
+  ['hut', 4.6, LAWN, -4.4, -35],
   ['shack', -6.3, LAWN, 2.2, 25, 0],
   ['shack', 2.2, LAWN, -7.2, 8, 1],
   ['well', 1.1, LAWN, 0.9, 20],
@@ -132,13 +134,13 @@ export const PROPS = placements([
   ['bench', -1.2, LAWN, 4.8],
   // Where clothes are changed. Its place is game data: the server checks players stand by it.
   [...wardrobeRow()],
-  ['bench', -0.5, LAWN, 1.3, 90],
+  ['bench', -0.6, LAWN, 0.9, 90],
   ['barrel', 4.6, LAWN, 3.9],
   ['fish-crate', 4.5, LAWN, 2.2, -80],
   ['crate', 6.4, LAWN, 1.3, 40, 1],
   ['fence', 7.2, LAWN, 0.2, 80],
   ['fence', 6.9, LAWN, 4.6, 55],
-  ['log-pile', 7.5, LAWN, -2.0, 60],
+  ['log-pile', 8.4, LAWN, -5.2, 60],
   ['stump', 6.9, LAWN, -5.7],
   ['bucket', 1.9, LAWN, 0.5, 10],
   // The rise where the tackle shop stands.
@@ -175,6 +177,7 @@ export const PATHS = placements([
   ['flagstone', 3.9, LAWN, 0.3, 40, 0],
   ['flagstone', 4.0, LAWN, -0.9, 110, 1],
   ['flagstone', 4.2, LAWN, -1.9, 10, 2],
+  ['flagstone', 3.9, LAWN, -2.8, 150, 0],
   ['flagstone', 4.1, LAWN, 3.0, 280, 1],
   ['flagstone', -3.5, TERRACE, -1.5, 60, 0],
   ['flagstone', -3.8, TERRACE, -1.95, 190, 2],
@@ -201,15 +204,15 @@ const PLACED_NATURE = placements([
   ['bush', 3.1, LAWN, 4.7, 30, 1],
   ['bush', 6.3, LAWN, 4.0, 200, 2],
   ['bush', -2.7, LAWN, 3.1, 120, 0],
-  ['bush', 8.0, LAWN, -2.5, 60, 2],
+  ['bush', 9.6, LAWN, -0.4, 60, 2],
   ['bush', -8.7, LAWN, -4.2, 10, 1],
-  ['bush', 2.5, LAWN, -4.6, 250, 0],
+  ['bush', 1.5, LAWN, -4.4, 250, 0],
   ['bush', -5.6, LAWN, -9.0, 100, 2],
   ['flowers', 0.2, LAWN, 0.3, 0, 0],
   ['flowers', 2.0, LAWN, 1.6, 50, 2],
   ['flowers', -1.9, LAWN, 2.6, 0, 1],
   ['flowers', 3.3, LAWN, -2.6, 90, 0],
-  ['flowers', 6.6, LAWN, -1.2, 10, 2],
+  ['flowers', 8.4, LAWN, 0.9, 10, 2],
   ['flowers', 5.2, LAWN, 4.9, 0, 1],
   ['flowers', -5.3, TERRACE, -1.3, 0, 2],
   ['flowers', -1.7, TERRACE, -1.3, 70, 0],
@@ -244,6 +247,7 @@ export const AFLOAT = placements([
   ['buoy', -5.8, 0, 27.6],
   ['buoy', 9.8, 0, 14.8],
   ['buoy', -4.6, 0, 15.2],
+  ...TOWN_AFLOAT,
 ]);
 
 /** Everything that stands before the wilds are scattered round it. */
