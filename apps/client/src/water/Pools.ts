@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
+import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 /**
  * Water that lies above the sea: pools on the land, and the falls between
@@ -54,6 +55,19 @@ export function runPools(time: number): void {
   seconds.value = time;
 }
 
+/** The most rings from bobbers and splashes drawn at once: x, z and when each began. */
+const MOST_RIPPLES = 6;
+const ripples = uniformArray(
+  Array.from({ length: MOST_RIPPLES }, () => new THREE.Vector3(0, 0, -1000)),
+);
+let nextRipple = 0;
+
+/** Starts a ring spreading over a pool, as `Water.addRipple` does over the sea. */
+export function ripplePool(x: number, z: number): void {
+  (ripples.array[nextRipple] as THREE.Vector3).set(x, z, seconds.value);
+  nextRipple = (nextRipple + 1) % MOST_RIPPLES;
+}
+
 /** Shared by every place: made once, when the first pool is built. */
 let materials: { pool: ToonMaterial; fall: ToonMaterial } | undefined;
 /** Where falls land: x, z, and half the width of the fall. Unused ones lie far off. */
@@ -79,6 +93,14 @@ function poolMaterial(): ToonMaterial {
     const wave = fract(away.mul(1.25).sub(t.mul(0.55)).add(drift.mul(0.25)));
     ring = ring.max(step(wave, 0.12).mul(step(away, 1.9)).mul(step(0.35, away)));
     churn = churn.max(step(away, float(0.3).add(drift.mul(0.22))));
+  }
+  for (let i = 0; i < MOST_RIPPLES; i++) {
+    const ripple = ripples.element(i) as unknown as Vec3Node;
+    const age = t.sub(ripple.z);
+    const alive = step(0, age).mul(step(age, RIPPLE_SECONDS));
+    const width = float(0.08).mul(float(1).sub(age.div(RIPPLE_SECONDS)));
+    const off = abs(length(xz.sub(ripple.xy)).sub(age.mul(RIPPLE_SPEED)));
+    ring = ring.max(step(off, width).mul(alive));
   }
   const patch = step(
     0.3,

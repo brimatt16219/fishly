@@ -308,9 +308,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       now: () => performance.now(),
       seed: newSeed,
-      waterAt: (x, z) => {
+      waterAt: (x, z, from) => {
         const water = this.walk.waterAt(x, z);
-        if (!water) return undefined;
+        if (!water || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;

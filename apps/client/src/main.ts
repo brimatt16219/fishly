@@ -84,7 +84,7 @@ import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
-import { HeldFish, holdSeconds, shownScale } from './fish/HeldFish';
+import { HeldFish, hangFrom, holdSeconds, shownScale } from './fish/HeldFish';
 import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { Shoal } from './fish/shoal';
@@ -151,7 +151,8 @@ import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
 import { createRandom } from './util/random';
-import { runPools } from './water/Pools';
+import { poolLevel } from './water/level';
+import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { WeatherShow } from './weather/WeatherShow';
@@ -332,22 +333,28 @@ async function start(): Promise<void> {
     thunder: (near) => sound.thunder(near),
     starDown: (x, z) => {
       if (!walk?.waterAt(x, z)) return;
-      water.addRipple(x, z);
+      ripple(x, z);
       splashes.burst(x, z, 5, 0.8);
       sound.playAt('plunk', x, z);
     },
-    isWater: (x, z) => walk?.waterAt(x, z) !== undefined,
+    // The sea alone: rain on a pool up on the land would land under it.
+    isWater: (x, z) => walk?.waterAt(x, z) !== undefined && poolLevel(x, z) === undefined,
   });
   scene.add(weatherShow.group);
 
   const water = new Water();
+  /** Starts a ring spreading over the sea, or the pool at that spot. */
+  const ripple = (x: number, z: number): void => {
+    if (poolLevel(x, z) === undefined) water.addRipple(x, z);
+    else ripplePool(x, z);
+  };
   water.setCameraPitch(CAMERA_PITCH);
   scene.add(water.mesh);
 
   /** Every boat on the water. */
   const boats = new Boats({
     models,
-    ripple: (x, z) => water.addRipple(x, z),
+    ripple: (x, z) => ripple(x, z),
     splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
   });
   scene.add(boats.group);
@@ -355,7 +362,7 @@ async function start(): Promise<void> {
   /** Gulls and splashes over the shoals of the open sea, where the room has them. */
   const seaShoals = new SeaShoals({
     models,
-    ripple: (x, z) => water.addRipple(x, z),
+    ripple: (x, z) => ripple(x, z),
     splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
     sound: (name, x, z) => sound.playAt(name, x, z),
   });
@@ -363,7 +370,7 @@ async function start(): Promise<void> {
   const seaFinds = new SeaFinds({
     models,
     sparks,
-    ripple: (x, z) => water.addRipple(x, z),
+    ripple: (x, z) => ripple(x, z),
     splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
     groundAt: (x, z) => footing?.landAt(x, z),
     opened: () => chestOpened(),
@@ -380,7 +387,7 @@ async function start(): Promise<void> {
     {
       parts: models,
       bobbers,
-      ripple: (x, z) => water.addRipple(x, z),
+      ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
@@ -894,6 +901,7 @@ async function start(): Promise<void> {
   let aimChecked = Number.NEGATIVE_INFINITY;
   /** The height of the ground under the aim mark, or nothing over water. */
   let aimGround: number | undefined;
+  let aimOpen = false;
   let rodBend = 0;
   let lastFish = 0.5;
   let nextThrash = 0;
@@ -1025,7 +1033,15 @@ async function start(): Promise<void> {
     }
     return found.sort((a, b) => a.away - b.away);
   };
-  const isOpenWater = (x: number, z: number): boolean => groundAt(x, z) === undefined;
+  /** Whether a line thrown from where the player stands would land in water here. */
+  const isOpenWater = (x: number, z: number): boolean => {
+    const level = poolLevel(x, z);
+    const ground = groundAt(x, z);
+    if (level === undefined) return ground === undefined;
+    const { x: fromX, z: fromZ } = player.position;
+    // Nothing may stand in the pool there, and it may not be on a step over the player's.
+    return (ground ?? level) <= level + 0.06 && walk?.castReaches(fromX, fromZ, x, z) === true;
+  };
 
   // --- Fishing ---
   // Nothing is decided here. The game sends what the player did to the
@@ -1828,7 +1844,7 @@ async function start(): Promise<void> {
       nibble: () => {
         nibbleAt = seconds;
         sound.play('nibble');
-        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+        ripple(line.bobberPosition.x, line.bobberPosition.z);
       },
       bite: (tell) => {
         biteAt = seconds;
@@ -1854,12 +1870,12 @@ async function start(): Promise<void> {
         landed = fish;
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
-        hooked.root.scale.setScalar(shownScale(design, 1, SMALLEST_SHOWN));
+        hooked.root.scale.setScalar(shownScale(hooked, 1, SMALLEST_SHOWN));
         // Nose up, hanging from the line. The order lets it twist about the line.
         hooked.root.rotation.order = 'YXZ';
         hooked.root.rotation.x = -Math.PI / 2;
         scene.add(hooked.root);
-        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+        ripple(line.bobberPosition.x, line.bobberPosition.z);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 16, 1.5);
         // Landed from the hook, with no fight in between to say it was hooked.
         if (fish.quick) sound.play('hook');
@@ -1945,7 +1961,7 @@ async function start(): Promise<void> {
   };
   line.onLand = (x, z) => {
     sound.play('plunk');
-    water.addRipple(x, z);
+    ripple(x, z);
     splashes.burst(x, z, 7);
     loop.lineLanded();
   };
@@ -2126,10 +2142,11 @@ async function start(): Promise<void> {
       if (seconds - aimChecked >= AIM_CHECK_EVERY) {
         aimChecked = seconds;
         aimGround = groundAt(spot.x, spot.z);
+        aimOpen = isOpenWater(spot.x, spot.z);
       }
       // Over ground the mark lies on the ground, so it is not hidden under it.
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
-      aim.show(spot.x, height + 0.06, spot.z, aimGround === undefined);
+      aim.show(spot.x, height + 0.06, spot.z, aimOpen);
     } else {
       aim.hide();
       aimChecked = Number.NEGATIVE_INFINITY;
@@ -2149,13 +2166,13 @@ async function start(): Promise<void> {
     line.drag.y += (right.z * pull.side - line.drag.y) * Math.min(1, delta * 14);
     while ((ringsDue[0] ?? Number.POSITIVE_INFINITY) <= seconds) {
       ringsDue.shift();
-      if (line.state === 'floating') water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+      if (line.state === 'floating') ripple(line.bobberPosition.x, line.bobberPosition.z);
     }
     // A fish that moves fast breaks the surface.
     if (reel && line.state === 'floating') {
       const speed = Math.abs(reel.fish - lastFish) / Math.max(delta, 0.001);
       if (seconds >= nextThrash) {
-        water.addRipple(line.bobberPosition.x, line.bobberPosition.z);
+        ripple(line.bobberPosition.x, line.bobberPosition.z);
         if (speed > 0.5) splashes.burst(line.bobberPosition.x, line.bobberPosition.z, 4, 0.7);
         nextThrash = seconds + (speed > 0.5 ? 0.3 : 0.7);
       }
@@ -2303,13 +2320,7 @@ async function start(): Promise<void> {
     }
     const shine = shineAt(seconds);
     if (hooked) {
-      // It hangs nose up, just under the bobber.
-      const half = (hooked.design.length * hooked.root.scale.x) / 2;
-      hooked.root.position.copy(line.bobberPosition);
-      hooked.root.position.y -= half + 0.05;
-      // It twists on the line, so every side shows as it comes in.
-      hooked.root.rotation.y = seconds * 5;
-      hooked.setSwim(seconds * 28, 0.12);
+      hangFrom(hooked, line.bobberPosition, seconds);
       hooked.setShine(shine);
     }
     if (cardDue) {
@@ -2419,7 +2430,7 @@ async function start(): Promise<void> {
       const distance = 6 + ((seconds * 7.3) % 9);
       const x = 2 + Math.cos(angle) * distance;
       const z = 20 + Math.sin(angle) * distance;
-      water.addRipple(x, z);
+      ripple(x, z);
       splashes.burst(x, z, 4, 0.6);
       if (Math.random() < 0.3) sound.playAt('plunk', x, z);
     }

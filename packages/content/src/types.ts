@@ -53,9 +53,10 @@ export const BEHAVIOURS = [
 ] as const;
 export type Behaviour = (typeof BEHAVIOURS)[number];
 
-export const TAIL_SHAPES = ['fork', 'fan', 'point'] as const;
-export const FIN_SHAPES = ['sail', 'spikes', 'low'] as const;
-export const PATTERN_KINDS = ['none', 'stripe', 'bars', 'spots'] as const;
+export const TAIL_SHAPES = ['fork', 'fan', 'point', 'lyre', 'three'] as const;
+export const FIN_SHAPES = ['sail', 'spikes', 'low', 'streamer', 'rays', 'steps'] as const;
+export const SIDE_FIN_SHAPES = ['blade', 'fan', 'rays', 'lobed', 'wings'] as const;
+export const PATTERN_KINDS = ['none', 'stripe', 'bars', 'spots', 'dots', 'net'] as const;
 
 export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss'] as const;
 export type RodPath = (typeof ROD_PATHS)[number];
@@ -113,15 +114,25 @@ export interface FishLook {
     length: number;
     /** How far each half of the tail reaches above and below the centre line. */
     spread: number;
+    /** A colour of its own for its outer end, if it has one. */
+    edge?: number;
   };
   /** The fin along the back. */
   dorsal: FinLook | null;
+  /** A second fin along the back, for the few fish that have two. */
+  secondDorsal?: FinLook;
   /** The fin under the body, near the tail. */
   anal: FinLook | null;
   /** Length of the side fins behind the head. 0 leaves them off. */
   pectoral: number;
   /** Length of the fin under the belly. 0 leaves it off. */
   pelvic: number;
+  /**
+   * What the side fins and the fins under the belly are like. A blade, for
+   * most fish, if left out. Fans are round, rays are long separate spines,
+   * lobed fins stand on fleshy stalks, and wings are a ray's.
+   */
+  sideFins?: { shape: (typeof SIDE_FIN_SHAPES)[number]; edge?: number };
   /** Eye size as a share of the tallest height. */
   eye: number;
   colors: FishColors;
@@ -130,7 +141,45 @@ export interface FishLook {
     color: number;
     /** How many bars, or how thickly spotted from 0 to 1. Unused by the others. */
     amount: number;
+    /** The first and last row spots, dots and nets keep to: 0 is the back and 4 the belly. */
+    rows?: readonly [number, number];
+    /** For dots on a ray's wings: a colour round each one. */
+    ring?: number;
   };
+  // ---- What only a few fish have. Each is left out by the rest.
+  /** Bands of paint over the pattern: a beak, a saddle, the marks by a tail. */
+  marks?: readonly PaintedBand[];
+  /** Where the eyes are, if not low on the head just behind the nose. `up` is a share of the height over the centre line. */
+  eyesAt?: { along: number; up: number };
+  /** How square the body is across, from 0, round, to 1, a box. */
+  boxy?: number;
+  /** A body that `peak`, `snout` and `stalk` cannot draw: how tall it is at places along it, as shares of its tallest. */
+  profile?: readonly Corner[];
+  /** A bump on the forehead: where, how high as a share of the tallest height, and how far it reaches each way. */
+  hump?: { at: number; height: number; reach: number };
+  /** A horn pointing forward from the forehead, as shares of the length. */
+  horn?: { at: number; length: number };
+  /** Spines all over the body, as a share of the length. */
+  quills?: { length: number; color: number };
+  /**
+   * The line a body follows if it is not straight, from the nose to the base
+   * of the tail, seen from the side: corners of a curve, each forward and up.
+   * Any scale does, for `length` is measured along the curve.
+   */
+  spine?: readonly Corner[];
+  /** Eight arms in place of a tail, as a share of the length, and the colour of their undersides. */
+  arms?: { length: number; under: number };
+  /** Degrees it leans towards whoever looks at it from the side, to show its back. */
+  lean?: number;
+}
+
+/** Paint over part of the body, from one place along it to another. */
+export interface PaintedBand {
+  color: number;
+  from: number;
+  to: number;
+  /** The first and last of the five rows it covers: 0 is the back and 4 the belly. All, if left out. */
+  rows?: readonly [number, number];
 }
 
 export interface FinLook {
@@ -139,6 +188,8 @@ export interface FinLook {
   from: number;
   to: number;
   height: number;
+  /** A colour of its own for its outer edge, if it has one. */
+  edge?: number;
 }
 
 /** Colours are written as 0xRRGGBB. */
@@ -842,6 +893,10 @@ export interface IslandMap {
   walls: readonly (readonly Corner[])[];
   /** Water by habitat. The first outline a spot is in wins. `area` is the map's own if left out. */
   waters: readonly { habitat: string; area?: AreaId; outline: readonly Corner[] }[];
+  /** Water lying on the land, over the sea, that is fished: `y` is how high its surface is. */
+  pools?: readonly { habitat: string; area?: AreaId; y: number; outline: readonly Corner[] }[];
+  /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
+  terraces?: readonly { y: number; outline: readonly Corner[] }[];
   /** The sea past the area's own water, if the map has any. */
   beyond?: WatersBeyond;
   /** Water that is not fished, such as a stream. A bobber there is refused. */

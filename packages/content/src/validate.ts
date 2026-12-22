@@ -30,6 +30,7 @@ import {
   type Rod,
   SEASONS,
   type SeaPlace,
+  SIDE_FIN_SHAPES,
   type Span,
   type StatChange,
   TAIL_SHAPES,
@@ -290,18 +291,25 @@ function checkSpecies(species: FishSpecies, entry: Entry): void {
 function checkLook(look: FishLook, entry: Entry): void {
   entry.range('look.length', look.length, 0.03, 8);
   entry.range('look.depth', look.depth, 0.05, 1.2);
-  entry.range('look.girth', look.girth, 0.1, 1.2);
+  entry.range('look.girth', look.girth, 0.1, 2.5);
   entry.range('look.peak', look.peak, 0.15, 0.75);
   entry.range('look.snout', look.snout, 0, 1);
   entry.range('look.stalk', look.stalk, 0.05, 0.8);
   entry.range('look.belly', look.belly, 0.25, 0.75);
   entry.oneOf('look.tail.shape', look.tail.shape, TAIL_SHAPES);
-  entry.range('look.tail.length', look.tail.length, 0.02, 0.6);
+  entry.range('look.tail.length', look.tail.length, 0.02, 1.2);
   entry.range('look.tail.spread', look.tail.spread, 0.02, 0.5);
   if (look.dorsal) checkFin('look.dorsal', look.dorsal, entry);
+  if (look.secondDorsal) checkFin('look.secondDorsal', look.secondDorsal, entry);
   if (look.anal) checkFin('look.anal', look.anal, entry);
-  entry.range('look.pectoral', look.pectoral, 0, 0.4);
+  entry.range('look.pectoral', look.pectoral, 0, 0.8);
   entry.range('look.pelvic', look.pelvic, 0, 0.3);
+  if (look.tail.edge !== undefined) entry.color('look.tail.edge', look.tail.edge);
+  if (look.sideFins) {
+    entry.oneOf('look.sideFins.shape', look.sideFins.shape, SIDE_FIN_SHAPES);
+    if (look.sideFins.edge !== undefined) entry.color('look.sideFins.edge', look.sideFins.edge);
+  }
+  checkRareParts(look, entry);
   entry.range('look.eye', look.eye, 0.04, 0.5);
   for (const [part, color] of Object.entries(look.colors))
     entry.color(`look.colors.${part}`, color);
@@ -313,6 +321,58 @@ function checkLook(look: FishLook, entry: Entry): void {
   else if (pattern.kind === 'spots') {
     entry.range('look.pattern.amount (spots)', pattern.amount, 0.05, 1);
   } else entry.range('look.pattern.amount', pattern.amount, 0, 1);
+  if (pattern.ring !== undefined) entry.color('look.pattern.ring', pattern.ring);
+  for (const row of pattern.rows ?? []) entry.whole('look.pattern.rows', row, 0, 4);
+}
+
+/** The parts of a look only a few fish have. */
+function checkRareParts(look: FishLook, entry: Entry): void {
+  for (const [index, band] of (look.marks ?? []).entries()) {
+    const label = `look.marks[${index}]`;
+    entry.color(`${label}.color`, band.color);
+    entry.range(`${label}.from`, band.from, 0, 1);
+    entry.range(`${label}.to`, band.to, 0, 1);
+    if (band.from >= band.to) {
+      entry.fail(`${label}.from (${band.from}) must be below ${label}.to (${band.to}).`);
+    }
+    for (const row of band.rows ?? []) entry.whole(`${label}.rows`, row, 0, 4);
+  }
+  if (look.eyesAt) {
+    entry.range('look.eyesAt.along', look.eyesAt.along, 0.02, 0.98);
+    entry.range('look.eyesAt.up', look.eyesAt.up, -1, 1.2);
+  }
+  if (look.boxy !== undefined) entry.range('look.boxy', look.boxy, 0, 1);
+  if (look.profile) {
+    const along = look.profile.map(([at]) => at);
+    if (along[0] !== 0 || along.at(-1) !== 1) {
+      entry.fail('look.profile must run from 0, the nose, to 1, the base of the tail.');
+    }
+    if (along.some((at, index) => index > 0 && at <= (along[index - 1] ?? 0))) {
+      entry.fail('look.profile must list its places in order, from nose to tail.');
+    }
+    for (const [, tall] of look.profile) entry.range('look.profile height', tall, 0.01, 1);
+  }
+  if (look.hump) {
+    entry.range('look.hump.at', look.hump.at, 0, 1);
+    entry.range('look.hump.height', look.hump.height, 0.01, 1);
+    entry.range('look.hump.reach', look.hump.reach, 0.01, 0.5);
+  }
+  if (look.horn) {
+    entry.range('look.horn.at', look.horn.at, 0, 0.5);
+    entry.range('look.horn.length', look.horn.length, 0.01, 0.6);
+  }
+  if (look.quills) {
+    entry.range('look.quills.length', look.quills.length, 0.01, 0.4);
+    entry.color('look.quills.color', look.quills.color);
+  }
+  if (look.spine && look.spine.length < 3) {
+    entry.fail('look.spine needs at least 3 corners. Leave it out for a straight fish.');
+  }
+  if (look.arms) {
+    entry.range('look.arms.length', look.arms.length, 0.1, 3);
+    entry.color('look.arms.under', look.arms.under);
+  }
+  if (look.lean !== undefined) entry.range('look.lean', look.lean, 0, 80);
 }
 
 function checkFin(label: string, fin: FinLook, entry: Entry): void {
@@ -322,7 +382,8 @@ function checkFin(label: string, fin: FinLook, entry: Entry): void {
   if (placed && fin.from >= fin.to) {
     entry.fail(`${label}.from (${fin.from}) must be below ${label}.to (${fin.to}).`);
   }
-  entry.range(`${label}.height`, fin.height, 0.01, 0.5);
+  entry.range(`${label}.height`, fin.height, 0.01, 0.6);
+  if (fin.edge !== undefined) entry.color(`${label}.edge`, fin.edge);
 }
 
 // ---------------------------------------------------------------- loadout
@@ -1142,7 +1203,12 @@ function cornersFinite(corners: readonly Corner[]): boolean {
 function checkMaps({ maps, areas }: Content, problems: string[]): void {
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
-    const mapped = maps.some((map) => map.area === area.id || map.beyond?.area === area.id);
+    const mapped = maps.some(
+      (map) =>
+        map.area === area.id ||
+        map.beyond?.area === area.id ||
+        map.waters.some((water) => water.area === area.id),
+    );
     if (area.habitats.length > 0 && !mapped) {
       problems.push(`Maps: area ${area.id} has no map.`);
     }
@@ -1193,6 +1259,20 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
           `${name}: water ${water.habitat} needs at least 3 corners, each two numbers.`,
         );
       }
+    }
+    for (const pool of map.pools ?? []) {
+      if (!has(pool.area ?? map.area, pool.habitat)) {
+        problems.push(`${name}: a pool's ${pool.habitat} is not a habitat of the area.`);
+      }
+      if (pool.outline.length < 3 || !cornersFinite(pool.outline) || !(pool.y > 0)) {
+        problems.push(
+          `${name}: a pool needs at least 3 corners, each two numbers, and a height above the sea.`,
+        );
+      }
+    }
+    const heights = (map.terraces ?? []).map(({ y }) => y);
+    if (heights.some((y, index) => index > 0 && y > (heights[index - 1] ?? y))) {
+      problems.push(`${name}: its terraces must be listed from the highest down.`);
     }
     map.stillWaters.forEach((outline, index) => {
       if (outline.length < 3 || !cornersFinite(outline)) {

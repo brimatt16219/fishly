@@ -33,6 +33,32 @@ Research for task 2.10, done on 2026-12-22 because the owner asked for an area t
 - **Inferred:** one main cluster on each terrace, each with an accent colour of its own, then 5 to 8 m of nearly bare stone.
 - **Inferred, on giant things:** the camera never looks up, so size has to come from small things touching big ones: ladders, doors, washing lines, and stairs for people cut into a stair for a giant.
 
+## The animals behind the fish
+
+Each of the 17 starts from a real animal of reefs, tide pools or deep slopes, chosen so that no two share an outline. The shape is what was taken; the names, colours and stories are Fishly's own.
+
+| Fish               | Drawn from                   | What makes its outline                                |
+| ------------------ | ---------------------------- | ----------------------------------------------------- |
+| Stepskipper        | Mudskipper                   | Eyes on top of the head, a sail of a back fin         |
+| Clingcap           | Clingfish                    | A broad flat head on a thin tail                      |
+| Masonbeak          | Parrotfish                   | A pale beak, a tail with long tips                    |
+| Sunbrick           | Boxfish                      | A squared body                                        |
+| Newelnose          | Unicornfish                  | A horn before the eyes                                |
+| Tessera Dragonet   | Mandarinfish                 | A tall first fin, fans at its sides, a net of colour  |
+| Baluster Eel       | Garden eel                   | Stands upright, hooked over at the top                |
+| Templebanner       | Moorish idol                 | A long white streamer                                 |
+| Caltrop Puffer     | Porcupinefish                | Quills all round                                      |
+| Keystone Trigger   | Triggerfish                  | A diamond, with fins set far back                     |
+| Volute Seahorse    | Seahorse                     | A tail curled like the top of a pillar                |
+| Sunspoke           | Lionfish                     | Fins like the rays of a sun                           |
+| Undertread         | Coelacanth                   | Fins on stalks, a tail in three parts                 |
+| Loosestone Octopus | Octopus                      | Eight arms                                            |
+| Dreambrow          | Humphead wrasse              | A great bump on the brow                              |
+| Noonshadow Ray     | Eagle ray                    | Wings and a whip of a tail                            |
+| Godsash            | Oarfish                      | A ribbon with a red crest                             |
+
+Sizes come from the animals' Wikipedia pages, FishBase (coelacanth and oarfish) and the Florida Museum (eagle ray). The weights of the clingfish, unicornfish and octopus were not found in a source and are guesses. Every weight range was then fitted to the game's rods.
+
 ## Fisch's places
 
 What its pages say, and what is worth taking as an idea. No names or wording are taken.

@@ -76,11 +76,16 @@ export function mixColor(from: number, to: number, share: number): number {
 /** How much of a coat's colour a Shiny fish takes: some of its own turned hue still shows. */
 const SHINY_SHOWS_THROUGH = 0.8;
 
+/** How much of a coat's colour a fish's own painted bands take, as a share of what its skin does. */
+const MARKINGS_COVERED = 0.85;
+
 /** Everything `FishModel` needs to know to draw one fish as its variant. */
 export interface Dressed {
   colors: FishColors;
   /** Colour of the stripe, bars or spots. */
   mark: number;
+  /** What becomes of any other colour of the fish's own, such as a painted band's. */
+  paint: (hex: number) => number;
   patches: NonNullable<VariantLook['patches']>[];
   glow?: NonNullable<VariantLook['glow']>;
   shimmer?: NonNullable<VariantLook['shimmer']>;
@@ -105,7 +110,13 @@ export function looksOf(variant: FishVariant): VariantLook[] {
 export function dress(design: FishDesign, variant: FishVariant): Dressed {
   let colors = variant.shiny ? shinyColors(design.colors) : design.colors;
   let mark = variant.shiny ? shinyColor(design.pattern.color) : design.pattern.color;
-  const dressed: Dressed = { colors, mark, patches: [], seeThrough: 0 };
+  const coverings: { color: number; blend: number }[] = [];
+  const paint = (hex: number): number =>
+    coverings.reduce(
+      (color, over) => mixColor(color, over.color, over.blend),
+      variant.shiny ? shinyColor(hex) : hex,
+    );
+  const dressed: Dressed = { colors, mark, paint, patches: [], seeThrough: 0 };
   for (const look of looksOf(variant)) {
     const blend = look.blend * (variant.shiny ? SHINY_SHOWS_THROUGH : 1);
     colors = {
@@ -116,6 +127,8 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
       eye: colors.eye,
     };
     mark = look.mark ?? mixColor(mark, look.colors.back, blend);
+    // Some of the fish's own markings show through even a coat that covers its skin.
+    coverings.push({ color: look.mark ?? look.colors.fin, blend: blend * MARKINGS_COVERED });
     // The last look laid on shows on top, so its patches are tried first.
     if (look.patches) dressed.patches.unshift(look.patches);
     if (look.glow) dressed.glow = look.glow;

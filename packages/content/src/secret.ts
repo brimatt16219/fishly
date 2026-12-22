@@ -25,6 +25,7 @@ import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
+import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
@@ -64,6 +65,7 @@ export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 /** The secret half of every species, by fish id. A new area adds its list here. */
 export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
+  ...CORAL_STEPS_SECRETS,
   ...OPEN_SEA_SECRETS,
 };
 

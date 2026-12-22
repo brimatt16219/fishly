@@ -35,8 +35,8 @@ import { WAVES } from './waves';
 const SIZE = 96;
 const CELL = 0.5;
 const MAX_RIPPLES = 8;
-const RIPPLE_SECONDS = 2.6;
-const RIPPLE_SPEED = 1.1;
+export const RIPPLE_SECONDS = 2.6;
+export const RIPPLE_SPEED = 1.1;
 /** The most fish shadows the water can draw at once. */
 export const MAX_FISH_SHADOWS = 16;
 /** How much darker the water is over a fish. */

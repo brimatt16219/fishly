@@ -9,7 +9,7 @@ import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
-import { HeldFish, holdSeconds, shownScale } from '../fish/HeldFish';
+import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
@@ -253,7 +253,7 @@ class Other {
     this.dropHeld();
     const design = designOf(species);
     const model = new FishModel(design, variantOf(shown), true);
-    model.root.scale.setScalar(shownScale(design, 1, SMALLEST_SHOWN));
+    model.root.scale.setScalar(shownScale(model, 1, SMALLEST_SHOWN));
     model.root.rotation.order = 'YXZ';
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
@@ -326,12 +326,7 @@ class Other {
     if (held) {
       const fish = held.model;
       if (held.left === undefined) {
-        // Hanging nose up under the bobber as it comes in.
-        const half = (fish.design.length * fish.root.scale.x) / 2;
-        fish.root.position.copy(line.bobberPosition);
-        fish.root.position.y -= half + 0.05;
-        fish.root.rotation.set(-Math.PI / 2, seconds * 5, 0);
-        fish.setSwim(seconds * 28, 0.12);
+        hangFrom(fish, line.bobberPosition, seconds);
       } else if (held.left > 0) {
         held.left -= delta;
         // Held up over their head, side on to the camera, swaying a little.

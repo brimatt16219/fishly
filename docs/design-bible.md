@@ -244,7 +244,7 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 **Typical lengths:** Common 4 to 8 seconds, Rare 10 to 20, Legendary 20 to 40.
 
-`pnpm reel` plays every fish with stand-in players that steer toward the fish and differ only in how late they see it. With the Quayside Rod, one that sees the fish a quarter of a second late takes 3 to 5 seconds on a Common fish, 6 to 8 on an Uncommon, 15 to 17 on a Rare, 20 on the Wickfish and 50 on the Tidewarden, and lands all of them. One that sees it 0.4 seconds late lands every Common and Uncommon fish and about a third of Tidewardens. A player who never steers lands at most 3 in 100 of any fish. These are a guide to which fish are harder than which, not to what a person will score.
+`pnpm reel` plays every fish with stand-in players that steer toward the fish and differ only in how late they see it. With the Quayside Rod, one that sees the fish a quarter of a second late takes 3 to 5 seconds on a Common fish, 6 to 8 on an Uncommon, 15 to 17 on a Rare, 20 on the Wickfish and 50 on the Tidewarden, and lands all of them. One that sees it 0.4 seconds late lands every Common and Uncommon fish and about a third of Tidewardens. A player who never steers lands at most 3 in 100 of any fish. At Coral Steps the one a quarter of a second late takes 5 to 8 seconds on a Common fish, 7 to 14 on an Uncommon, 13 to 18 on a Rare, 24 and 31 on the two Epics and 32 on the Noonshadow Ray. The Godsash, with the Lamplighter Rod, takes 37. These are a guide to which fish are harder than which, not to what a person will score.
 
 ## 6. Fish
 
@@ -274,13 +274,14 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
 
-When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, and the open sea's 22. A catch whose reel progress never drops pays one and a half times the XP.
+When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, the open sea's 22 and Coral Steps' 26. A catch whose reel progress never drops pays one and a half times the XP.
 
 ### How a fish is drawn
 
 Proposed, and built as a first version in the visual demo.
 
-- Every fish is a 3D model built in code from one entry of data: body length, height, thickness, where it is tallest, how blunt the head is, the tail shape, the fins, four colours and a pattern (plain, stripe, bars or spots). A new species needs no modelling.
+- Every fish is a 3D model built in code from one entry of data: body length, height, thickness, where it is tallest, how blunt the head is, the tail shape, the fins, four colours and a pattern (plain, stripe, bars, spots, dots or net). A new species needs no modelling.
+- A species may also have what most do not: a height drawn point by point, a bump on its brow, a horn, quills, a squared body, a curved body, eyes set high, a second back fin, fans, rays or wings for side fins, painted bands, or eight arms (added with task 2.10).
 - The catch card, the book and the bag show a **portrait**: the model drawn by itself as a small pixel picture with a one-pixel dark outline, under fixed lighting, so it looks the same at any time of day. Every portrait fills the same frame whatever the real size of the fish; the weight says how big it is.
 - A fish on the line is drawn at least 0.8 metres long so that small fish can be seen at all. This is larger than life.
 - **Shiny look:** every colour is turned to the opposite hue, a band of light runs down the fish every couple of seconds, and it sparkles. The card also says "Shiny" in words, so it never depends on colour alone.
@@ -341,6 +342,32 @@ The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholder
 | Isleback           | Mythic    | 1,000 to 3,400 | 2.6          | Deep           | Dawn, day           | Sulker, diver, drifter  |
 
 The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It waits for a rod from Coral Steps, whose Strength must be 1,000 kg or more. A fish that would be longer than a boat is drawn no more than 3.75 m long, tail and all, when it is held up.
+
+### The fish of Coral Steps
+
+**Decided (task 2.10):** 17, on a page of their own, each with an outline no other fish has. Each is drawn from a real animal, listed in `docs/research/coral-steps.md`. Names are placeholders, and what each prefers and how it fights are proposed.
+
+| Fish               | Tier      | Weight, kg   | Coins per kg | Water            | Prefers             | Fights as              |
+| ------------------ | --------- | ------------ | ------------ | ---------------- | ------------------- | ---------------------- |
+| Stepskipper        | Common    | 0.02 to 0.12 | 133          | Pools            |                     | Darter                 |
+| Clingcap           | Common    | 0.01 to 0.08 | 210          | Pools            |                     | Sulker                 |
+| Masonbeak          | Common    | 0.5 to 4     | 4.7          | Lagoon           |                     | Drifter                |
+| Sunbrick           | Common    | 0.1 to 1.2   | 16           | Lagoon           | Day                 | Drifter                |
+| Newelnose          | Common    | 0.6 to 4.5   | 4.3          | Drop-off, lagoon |                     | Drifter, darter        |
+| Tessera Dragonet   | Uncommon  | 0.01 to 0.04 | 910          | Pools            | Day                 | Drifter                |
+| Baluster Eel       | Uncommon  | 0.05 to 0.4  | 105          | Lagoon           | Day, wind           | Sulker, diver          |
+| Templebanner       | Uncommon  | 0.1 to 0.6   | 67           | Lagoon           | Clear, summer       | Drifter                |
+| Caltrop Puffer     | Uncommon  | 0.3 to 2.5   | 17           | Lagoon           | Night               | Sulker                 |
+| Keystone Trigger   | Uncommon  | 0.4 to 2.4   | 17           | Drop-off, lagoon | Dawn, day           | Sulker, darter         |
+| Volute Seahorse    | Rare      | 0.03 to 0.2  | 770          | Pools            | Dawn, clear, spring | Drifter, sulker        |
+| Sunspoke           | Rare      | 0.3 to 1.6   | 91           | Lagoon, drop-off | Dusk, night         | Sulker, drifter        |
+| Undertread         | Rare      | 12 to 95     | 1.66         | Drop-off         | Night, fog          | Diver, sulker          |
+| Loosestone Octopus | Epic      | 1 to 8       | 61           | Pools            | Dusk, rain, storm   | Sulker, darter, diver  |
+| Dreambrow          | Epic      | 30 to 190    | 2.45         | Drop-off, lagoon | Day, summer         | Diver, sulker, drifter |
+| Noonshadow Ray     | Legendary | 40 to 230    | 7.2          | Drop-off         | Day, clear          | Darter, diver, drifter |
+| Godsash            | Mythic    | 120 to 270   | 27.8         | Drop-off         | Dawn, autumn        | Sulker, diver, drifter |
+
+The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
 ### Weight and variants
 
@@ -462,6 +489,19 @@ The script also plays the fish that are written through the real catch rules, fo
 | Quayside Rod, all mastered    | 34.6      | 23.1         | 100%   | 95%   | 152           | 5,264      | 3,513         |
 | Lamplighter Rod               | 34.6      | 24.0         | 100%   | 86%   | 136           | 4,711      | 3,271         |
 | Lamplighter Rod, all mastered | 35.7      | 25.3         | 100%   | 95%   | 166           | 5,917      | 4,195         |
+
+For Coral Steps' 17, over its three waters:
+
+| Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
+| ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
+| Driftwood Rod                 | 38.4      | 20.0         | 100%   | 42%   | 109           | 4,167      | 2,170         |
+| Driftwood Rod, all mastered   | 46.1      | 21.4         | 100%   | 95%   | 141           | 6,502      | 3,012         |
+| Quayside Rod                  | 41.4      | 23.8         | 100%   | 49%   | 116           | 4,813      | 2,767         |
+| Quayside Rod, all mastered    | 48.4      | 25.4         | 100%   | 95%   | 152           | 7,336      | 3,846         |
+| Lamplighter Rod               | 44.8      | 27.2         | 100%   | 57%   | 125           | 5,587      | 3,398         |
+| Lamplighter Rod, all mastered | 50.8      | 28.9         | 100%   | 95%   | 164           | 8,338      | 4,754         |
+
+The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there with the best rod sold now. Coins are not, at about 27: they wait for Coral Steps' own five rods, and must be looked at again with them.
 
 And for the open sea's 12, over its three waters:
 
@@ -767,7 +807,10 @@ Rules:
   - The top, at 10 m, has the jug the stream runs from, the keeper's shrine and a stone pillow.
   - One stream runs down the middle. Each step is crossed by a little bridge, and the stairs lie to either side, so the way up winds back and forth past everything.
   - The six people are Marisol Quill, who buys fish; Corin Vask, a rod maker with nothing ready to sell yet; Odalys Fenn, who grows coral; Keeper Ilo at the shrine; Tobias Wren, a painter; and Fig, a child who knows about puddles. Names are placeholders.
-  - Until part two, all the water round it is fished as the sea's reef, and the pools cannot be fished.
+- **As built in part two (proposed):**
+  - A pool is fished from its own step or a higher one. A line can be let down to a lower pool, the lagoon or the sea, but never thrown up to a higher step.
+  - The bobber floats, splashes and rings at the pool's own height. In a small pool a hooked fish pulls it less far to each side, so that it stays in the water.
+  - All eight pools have the same five fish.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
 ### Hazards

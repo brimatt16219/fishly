@@ -545,7 +545,16 @@ export const CORAL_STEPS = {
   afloat: spotsOf(AFLOAT),
   land,
   walls,
-  waters: shape.waters as unknown as readonly { habitat: string; outline: Outline }[],
+  /** The lagoon first: the drop-off is all the water round it, and round the island. */
+  waters: [
+    { habitat: 'lagoon', outline: shape.lagoon as unknown as Outline },
+    ...(shape.waters as unknown as readonly { habitat: string; outline: Outline }[]),
+  ],
+  /** The steps as raised ground, the highest first. */
+  terraces: (['summit', 'step3', 'step2', 'step1'] as const).map((name) => ({
+    y: STEPS[name],
+    outline: land[name],
+  })),
   /** The surface of each pool, and the water falling between them. */
   pools: [
     ...Object.entries(

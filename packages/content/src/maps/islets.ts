@@ -190,6 +190,8 @@ export interface Islet {
   waters: IslandMap['waters'];
   /** Water lying on the land, over the sea, and falling from one level to the next. */
   pools?: readonly Pool[];
+  /** Its raised ground and how high it is, the highest first. */
+  terraces?: IslandMap['terraces'];
   falls?: readonly Fall[];
 }
 
@@ -256,12 +258,12 @@ function coralSteps(): Islet {
       Object.entries(CORAL_STEPS.land).map(([name, outline]) => [name, line(outline)]),
     ),
     walls: CORAL_STEPS.walls.map(line),
-    // Its own waters and fish come with them; until then it is reef.
     waters: CORAL_STEPS.waters.map(({ habitat, outline }) => ({
       habitat,
-      area: 'open-sea',
+      area: 'coral-steps',
       outline: line(outline),
     })),
+    terraces: CORAL_STEPS.terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
     pools: CORAL_STEPS.pools.map((pool) => ({ ...pool, outline: line(pool.outline) })),
     falls: move(falls),
   };
