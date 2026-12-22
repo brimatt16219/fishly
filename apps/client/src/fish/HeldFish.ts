@@ -44,6 +44,8 @@ export class HeldFish {
   private readonly aura: HeldAura | undefined;
   /** How far its middle is over its catcher's feet. */
   private readonly height: number;
+  /** Its body's middle is this far ahead of the middle of the whole fish, tail and all. */
+  private readonly ahead: number;
 
   constructor(
     readonly model: FishModel,
@@ -53,6 +55,7 @@ export class HeldFish {
     root.scale.setScalar(shownScale(design, HELD_GROWTH, SMALLEST_HELD));
     const deepest = Math.max(...[0.2, 0.35, 0.5].map((t) => bodySection(design, t).bottom));
     this.height = Math.max(SHOWN_HEIGHT, OVER_HEAD + deepest * root.scale.x);
+    this.ahead = (design.length * design.tail.length * root.scale.x) / 2;
     const aura = auraOf(variant);
     this.aura = aura && auras.add(aura, design, root.scale.x);
   }
@@ -62,10 +65,11 @@ export class HeldFish {
     const { root } = this.model;
     root.position.copy(feet);
     root.position.y += this.height;
+    this.aura?.at.copy(root.position);
+    root.position.addScaledVector(right, this.ahead);
     root.rotation.set(0, Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25, 0);
     this.model.setSwim(seconds * 6, 0.05);
     this.model.setShine(shineAt(seconds));
-    this.aura?.at.copy(root.position);
     this.aura?.feet.copy(feet);
   }
 

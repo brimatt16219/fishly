@@ -74,7 +74,7 @@ export function earnWords(earn: Earn): string {
   const number = (count: number): string => count.toLocaleString('en-GB');
   switch (earn.by) {
     case 'page':
-      return `Catch every fish of ${AREAS.find((area) => area.id === earn.area)?.name ?? 'an area'}`;
+      return `Catch every fish on the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
     case 'mastery': {
       const catches = number(BOOK.mastery[earn.tier - 1] ?? 0);
       return earn.species === 1

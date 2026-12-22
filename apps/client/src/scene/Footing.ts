@@ -16,6 +16,8 @@ const DECK_UP = 3;
  * through the gap between two planks.
  */
 const FOOT = 0.14;
+/** No land a player can stand on is higher than this. */
+const HIGHEST_LAND = 8;
 const FEELERS: readonly (readonly [number, number])[] = [
   [0, 0],
   [FOOT, 0],
@@ -55,6 +57,15 @@ export class Footing {
       }
     }
     return highest;
+  }
+
+  /** The height of the land at a spot, however high it is, or `undefined` where there is none. */
+  landAt(x: number, z: number): number | undefined {
+    for (let feet = HIGHEST_LAND; feet > -STEP_DOWN; feet -= STEP_UP + STEP_DOWN) {
+      const height = this.feel(x, feet, z, STEP_UP, this.surfaces);
+      if (height !== undefined) return height;
+    }
+    return undefined;
   }
 
   private feel(

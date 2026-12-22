@@ -196,7 +196,7 @@ class Other {
       world.ripple(x, z);
       world.splash(x, z, 7, 1);
     };
-    this.line.onSpout = (x, z) => world.splash(x, z, 3, 0.45);
+    this.line.onSpout = (x, z) => world.splash(x, z, 5, 0.8);
     this.line.onStowed = () => {
       this.character.finishFishing();
       this.raiseHeld();

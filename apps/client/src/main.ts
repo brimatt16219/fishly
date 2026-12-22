@@ -362,7 +362,7 @@ async function start(): Promise<void> {
     sparks,
     ripple: (x, z) => water.addRipple(x, z),
     splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-    groundAt: (x, z) => footing?.heightAt(x, 3, z),
+    groundAt: (x, z) => footing?.landAt(x, z),
     opened: () => chestOpened(),
   });
   scene.add(seaShoals.group, seaFinds.group);
@@ -1938,7 +1938,7 @@ async function start(): Promise<void> {
     splashes.burst(x, z, 7);
     loop.lineLanded();
   };
-  line.onSpout = (x, z) => splashes.burst(x, z, 3, 0.45);
+  line.onSpout = (x, z) => splashes.burst(x, z, 5, 0.8);
   line.onStowed = () => {
     character.finishFishing();
     loop.lineBack();
@@ -2622,13 +2622,15 @@ async function start(): Promise<void> {
     guideBar.goal(fishingNow ? undefined : goal, !seeking);
     const mapSpot =
       digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
-    const going =
-      panelOpen || card.visible ? undefined : guiding ? guidePlace() : (mapSpot ?? undefined);
+    const going = panelOpen || card.visible ? undefined : guiding ? guidePlace() : mapSpot;
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     if (going && !arrived) {
       // Over a townsperson, above their name; elsewhere about a stall's roof.
-      const ground = footing?.heightAt(going.x, 3, going.z) ?? player.position.y;
+      const ground =
+        footing?.heightAt(going.x, 3, going.z) ??
+        footing?.landAt(going.x, going.z) ??
+        player.position.y;
       guideTarget.set(going.x, ground + (going === guidePerson ? 3.5 : 2.6), going.z);
     }
     guideBar.update(
