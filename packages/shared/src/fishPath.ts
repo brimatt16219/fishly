@@ -16,13 +16,33 @@ import { type Random, stream } from './random.ts';
  * about whether the fish was inside the bar. A test checks.
  */
 export interface FishPath {
-  /** From 0 at the left end of the track to 1 at the right. */
+  /**
+   * From 0 at the left end of the track to 1 at the right. A fish in the air
+   * is `IN_THE_AIR` more than the place where it will land.
+   */
   readonly position: number;
   /** Moves one step on and gives the new position. */
   next(): number;
 }
 
 export type FishFight = FishSecret['fight'];
+
+/**
+ * Added to the landing place while a leaper is out of the water, so that one
+ * number a step says all there is to know. A power of two, so that adding it
+ * and taking it away loses as little as can be; both sides lose the same.
+ */
+export const IN_THE_AIR = 2;
+
+/** True for a step in which the fish is out of the water. */
+export function isInTheAir(position: number): boolean {
+  return position > 1;
+}
+
+/** Where to have the bar: the fish itself, or the mark where it will land. */
+export function markOf(position: number): number {
+  return isInTheAir(position) ? position - IN_THE_AIR : position;
+}
 
 /** The marker's middle never comes nearer an end of the track than this. */
 const EDGE = 0.04;
@@ -48,8 +68,11 @@ interface Move {
   /** Steps the journey takes, and how many are done. */
   steps: number;
   done: number;
-  /** A dart sets off at full speed and settles; a glide eases in and out. */
-  dart: boolean;
+  /**
+   * A dart sets off at full speed and settles; a glide eases in and out; a
+   * leap is out of the water until it lands; a shake is a glide that trembles.
+   */
+  way: 'dart' | 'glide' | 'leap' | 'shake';
 }
 
 export function createFishPath(
@@ -77,6 +100,14 @@ export function createFishPath(
   let spellLeft = stepsFor(between(rules.spell.least, rules.spell.most));
   /** Which end a diver is pulling for: -1 left, 1 right. */
   let diverEnd = random() < 0.5 ? -1 : 1;
+  /** Where a feinter is really going, while it makes its false start. */
+  let feinting: number | undefined;
+  /** A circler's middle and the side it swings to next, and the swings it has made. */
+  let circle: { middle: number; side: number; swings: number } | undefined;
+  /** Whether a leaper's next move is the leap itself. */
+  let leapNext = false;
+  /** Steps in one shake, there and back on both sides. */
+  const shakeSteps = Math.max(4, Math.round(stepsPerSecond / rules.shake.perSecond));
   let move = nextMove();
 
   function rulesOf(which: Behaviour): MoveRules {
@@ -85,11 +116,11 @@ export function createFishPath(
     return found;
   }
 
-  function journey(to: number, speed: number, wait: number, dart: boolean): Move {
+  function journey(to: number, speed: number, wait: number, way: Move['way']): Move {
     const target = Math.min(1 - EDGE, Math.max(EDGE, to));
     const distance = Math.abs(target - position);
     const steps = Math.max(1, Math.ceil((distance / speed) * stepsPerSecond));
-    return { wait, from: position, to: target, steps, done: 0, dart };
+    return { wait, from: position, to: target, steps, done: 0, way };
   }
 
   /** A spot `distance` away, on whichever side has the room. */
@@ -116,22 +147,74 @@ export function createFishPath(
           // It has reached its end: rest there, then pull for the other one.
           diverEnd = -diverEnd;
           const rest = stepsFor(at(rules.diverRest) * between(0.7, 1.3));
-          return journey(position + diverEnd * reach * between(0.7, 1.3), speed, rest, false);
+          return journey(position + diverEnd * reach * between(0.7, 1.3), speed, rest, 'glide');
         }
         const wait = stepsFor(pause * between(0.5, 1.5));
-        return journey(position + diverEnd * reach * between(0.7, 1.3), speed, wait, false);
+        return journey(position + diverEnd * reach * between(0.7, 1.3), speed, wait, 'glide');
+      }
+      case 'feinter': {
+        if (feinting !== undefined) {
+          const to = feinting;
+          feinting = undefined;
+          return journey(to, speed, 0, 'dart');
+        }
+        const wait = stepsFor(pause * between(0.6, 1.4));
+        const to = away(reach * between(0.7, 1.2));
+        if (random() >= rules.feint.share) return journey(to, speed, wait, 'dart');
+        feinting = to;
+        return journey(position + (position - to) * rules.feint.reach, speed, wait, 'glide');
+      }
+      case 'circler': {
+        let wait = 0;
+        if (!circle || circle.swings >= rules.circle.swings) {
+          // It gathers itself, and swings about a middle that keeps it on the track.
+          circle = {
+            middle: between(0.42, 0.58),
+            side: position < START ? 1 : -1,
+            swings: 0,
+          };
+          wait = stepsFor(pause * between(0.7, 1.3));
+        }
+        const to = circle.middle + (circle.side * reach) / 2;
+        const quicker = 1 + circle.swings * rules.circle.quicken;
+        circle.side = -circle.side;
+        circle.swings++;
+        return journey(to, speed * quicker, wait, 'glide');
+      }
+      case 'leaper': {
+        leapNext = !leapNext;
+        if (leapNext) {
+          // It swims a little way, which says where it will leap from.
+          const wait = stepsFor((pause / 2) * between(0.5, 1.5));
+          return journey(away(reach * between(0.2, 0.4)), speed, wait, 'glide');
+        }
+        const leap = journey(away(reach * between(0.7, 1.2)), 1, 0, 'leap');
+        return { ...leap, steps: Math.max(1, stepsFor(at(rules.leapSeconds))) };
+      }
+      case 'thrasher': {
+        const wait = stepsFor(pause * between(0.5, 1.5));
+        const drift = journey(away(reach * between(0.5, 1.2)), speed, wait, 'shake');
+        // Whole shakes only, so that each move ends where the next begins.
+        return { ...drift, steps: Math.ceil(drift.steps / shakeSteps) * shakeSteps };
       }
       case 'darter':
       case 'sulker': {
         const wait = stepsFor(pause * between(0.6, 1.4));
-        return journey(away(reach * between(0.6, 1.2)), speed, wait, true);
+        return journey(away(reach * between(0.6, 1.2)), speed, wait, 'dart');
       }
       default: {
         // The drifter, and the plain way to move.
         const wait = stepsFor(pause * between(0.5, 1.5));
-        return journey(away(reach * between(0.5, 1.2)), speed, wait, false);
+        return journey(away(reach * between(0.5, 1.2)), speed, wait, 'glide');
       }
     }
+  }
+
+  /** How far to the side a thrasher is, `done` steps into its move: out, back, out the other way. */
+  function shake(done: number): number {
+    const share = (done % shakeSteps) / shakeSteps;
+    const swing = share < 0.25 ? share : share < 0.75 ? 0.5 - share : share - 1;
+    return swing * 4 * at(rules.shake.reach) * movement;
   }
 
   function next(): number {
@@ -142,15 +225,27 @@ export function createFishPath(
     }
     move.done++;
     const share = move.done / move.steps;
-    const eased = move.dart ? share * (2 - share) : share * share * (3 - 2 * share);
-    position = move.done >= move.steps ? move.to : move.from + (move.to - move.from) * eased;
-    if (move.done >= move.steps) {
-      if (spellLeft === 0 && fight.behaviours.length > 1) {
-        behaviour = chooseBehaviour(fight.behaviours, behaviour, random);
-        spellLeft = stepsFor(between(rules.spell.least, rules.spell.most));
+    const eased = move.way === 'dart' ? share * (2 - share) : share * share * (3 - 2 * share);
+    if (move.done < move.steps) {
+      if (move.way === 'leap') {
+        position = move.to + IN_THE_AIR;
+      } else {
+        position = move.from + (move.to - move.from) * eased;
+        if (move.way === 'shake') {
+          position = Math.min(1 - EDGE, Math.max(EDGE, position + shake(move.done)));
+        }
       }
-      move = nextMove();
+      return position;
     }
+    position = move.to;
+    // A false start is never left without the move it hides, nor a run without its leap.
+    const midway = feinting !== undefined || leapNext;
+    if (spellLeft === 0 && !midway && fight.behaviours.length > 1) {
+      behaviour = chooseBehaviour(fight.behaviours, behaviour, random);
+      spellLeft = stepsFor(between(rules.spell.least, rules.spell.most));
+      circle = undefined;
+    }
+    move = nextMove();
     return position;
   }
 

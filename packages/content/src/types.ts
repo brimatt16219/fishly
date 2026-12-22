@@ -636,6 +636,20 @@ export interface FightRules {
   moves: Readonly<Partial<Record<Behaviour, MoveRules>>>;
   /** Seconds a diver rests at one end before pulling for the other. */
   diverRest: ByTempo;
+  /**
+   * A feinter's false start: the share of its moves that begin with one, and
+   * how far it goes the wrong way, as a share of the move that follows.
+   */
+  feint: { share: number; reach: number };
+  /**
+   * A circler's swings: each is this much quicker than the one before, for
+   * this many swings. Then it rests and begins slowly again.
+   */
+  circle: { quicken: number; swings: number };
+  /** Seconds a leaper is out of the water, where no bar can hold it. */
+  leapSeconds: ByTempo;
+  /** A thrasher's shakes: how far to each side, and how many a second. */
+  shake: { reach: ByTempo; perSecond: number };
 }
 
 /** XP from level L to L+1 is `scale * (L + L * L / 100)`, rounded. */

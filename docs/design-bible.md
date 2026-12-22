@@ -233,10 +233,17 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 | Sulker    | Sits still, then bursts away                                 |
 | Feinter   | Starts one way and reverses                                  |
 | Circler   | Steady back-and-forth rhythm that speeds up                  |
-| Leaper    | Vanishes for a moment and lands at a marked spot             |
+| Leaper    | Leaves the water for about half a second and lands at a mark |
 | Thrasher  | Rapid small shakes that make the edges of the bar unreliable |
 
-Drifter, Darter, Diver and Sulker are built; Lanternquay's 12 fish use only those. A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
+All eight are built (the last four in task 2.11). **Decided (2026-12-22):**
+
+- **Who has the new four:** fish of Rare and up in every place, each given the way that suits it. Common and Uncommon fish keep the first four, so the early game plays as it did.
+- **A leap neither wins nor loses.** Progress stands still while the fish is in the air. Arrowheads on the track show where it will land, and the test is to have the bar there in time.
+
+Proposed details: about two in three of a Feinter's moves begin with a false start; a Circler makes six swings, each quicker, then gathers itself; the bobber is pulled out of the water when a fish leaps. The bite shows each in its own way, as it does the first four.
+
+A fish with several behaviours keeps to one for 2.5 to 5 seconds, then changes. A wandering fish turns back toward the middle of the track, because a bar left alone rests against an end and a fish that lingered there would be landed by a player who is not playing.
 
 Experts should be able to name the fish from its movement before the reveal. The same behaviour drives how that species swims in the aquarium.
 
@@ -244,7 +251,7 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 **Typical lengths:** Common 4 to 8 seconds, Rare 10 to 20, Legendary 20 to 40.
 
-`pnpm reel` plays every fish with stand-in players that steer toward the fish and differ only in how late they see it. With the Quayside Rod, one that sees the fish a quarter of a second late takes 3 to 5 seconds on a Common fish, 6 to 8 on an Uncommon, 15 to 17 on a Rare, 20 on the Wickfish and 50 on the Tidewarden, and lands all of them. One that sees it 0.4 seconds late lands every Common and Uncommon fish and about a third of Tidewardens. A player who never steers lands at most 3 in 100 of any fish. At Coral Steps the one a quarter of a second late takes 5 to 8 seconds on a Common fish, 7 to 14 on an Uncommon, 13 to 18 on a Rare, 24 and 31 on the two Epics and 32 on the Noonshadow Ray. The Godsash, with the Lamplighter Rod, takes 37. These are a guide to which fish are harder than which, not to what a person will score.
+`pnpm reel` plays every fish with stand-in players that steer toward the fish and differ only in how late they see it. With the Quayside Rod, one that sees the fish a quarter of a second late takes 3 to 5 seconds on a Common fish, 6 to 8 on an Uncommon, 14 on a Rare, 16 on the Wickfish and 33 on the Tidewarden, and lands all of them. One that sees it 0.4 seconds late lands them all as well, but takes 80 seconds over a Tidewarden. A player who never steers lands at most 3 in 100 of any fish. At Coral Steps the one a quarter of a second late takes 5 to 8 seconds on a Common fish, 7 to 14 on an Uncommon, 12 to 18 on a Rare, 25 and 30 on the two Epics and 37 on the Noonshadow Ray. The Godsash, with the Lamplighter Rod, takes 35. These are a guide to which fish are harder than which, not to what a person will score.
 
 ## 6. Fish
 
@@ -286,6 +293,8 @@ Proposed, and built as a first version in the visual demo.
 - A fish on the line is drawn at least 0.8 metres long so that small fish can be seen at all. This is larger than life.
 - **Shiny look:** every colour is turned to the opposite hue, a band of light runs down the fish every couple of seconds, and it sparkles. The card also says "Shiny" in words, so it never depends on colour alone.
 
+**Decided (2026-12-22, for task 2.12):** the generator learns to draw every kind of sea creature in Fisch's list of fish, in Fishly's own designs: sharks, whales, turtles and other reptiles, jellies, squid and nautilus, crabs and shrimp, shells and snails, stars and urchins, upright seahorses, and worms. The five fish Lanternquay still lacks, its Mythic among them, are written with it. A player who has already finished that page keeps its charm and bobber.
+
 ### What defines a species
 
 A species is one entry of data in `packages/content`, in two halves.
@@ -303,7 +312,7 @@ Preferences shift odds; they do not lock fish out. A fish at the wrong time of d
 
 ### The first fish
 
-The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholders. The other five, its Mythic among them, have no task yet: the owner chose to give Coral Steps its own 17 first (2026-12-22).
+The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholders. The other five, its Mythic among them, come with task 2.12 (decided 2026-12-22).
 
 | Fish          | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as               |
 | ------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ----------------------- |
@@ -485,33 +494,37 @@ The script also plays the fish that are written through the real catch rules, fo
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.8      | 20.5         | 100%   | 78%   | 118           | 3,752      | 2,416         |
-| Driftwood Rod, all mastered   | 33.8      | 21.6         | 100%   | 95%   | 141           | 4,748      | 3,040         |
-| Quayside Rod                  | 33.0      | 21.9         | 100%   | 82%   | 127           | 4,184      | 2,769         |
-| Quayside Rod, all mastered    | 34.6      | 23.1         | 100%   | 95%   | 152           | 5,264      | 3,513         |
-| Lamplighter Rod               | 34.6      | 24.0         | 100%   | 86%   | 136           | 4,711      | 3,271         |
-| Lamplighter Rod, all mastered | 35.7      | 25.3         | 100%   | 95%   | 166           | 5,917      | 4,195         |
+| Driftwood Rod                 | 31.8      | 20.5         | 100%   | 78%   | 119           | 3,771      | 2,427         |
+| Driftwood Rod, all mastered   | 33.8      | 21.6         | 100%   | 95%   | 141           | 4,776      | 3,057         |
+| Quayside Rod                  | 33.2      | 21.9         | 100%   | 83%   | 127           | 4,225      | 2,787         |
+| Quayside Rod, all mastered    | 34.7      | 23.1         | 100%   | 96%   | 153           | 5,319      | 3,538         |
+| Lamplighter Rod               | 35.1      | 24.1         | 100%   | 87%   | 137           | 4,792      | 3,299         |
+| Lamplighter Rod, all mastered | 36.2      | 25.4         | 100%   | 96%   | 167           | 6,023      | 4,235         |
+| Stairwright Rod               | 36.5      | 25.8         | 100%   | 90%   | 148           | 5,398      | 3,812         |
+| Stairwright Rod, all mastered | 37.3      | 27.2         | 100%   | 96%   | 183           | 6,816      | 4,966         |
+| Reefheart Rod                 | 39.5      | 35.4         | 100%   | 93%   | 163           | 6,416      | 5,752         |
+| Reefheart Rod, all mastered   | 39.8      | 37.2         | 100%   | 96%   | 206           | 8,194      | 7,655         |
 
 For Coral Steps' 17, over its three waters:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 38.4      | 20.1         | 100%   | 42%   | 109           | 4,167      | 2,186         |
-| Driftwood Rod, all mastered   | 46.1      | 21.5         | 100%   | 95%   | 141           | 6,502      | 3,037         |
-| Quayside Rod                  | 41.4      | 24.0         | 100%   | 49%   | 116           | 4,813      | 2,788         |
-| Quayside Rod, all mastered    | 48.4      | 25.6         | 100%   | 95%   | 152           | 7,336      | 3,877         |
-| Lamplighter Rod               | 44.8      | 27.5         | 100%   | 57%   | 125           | 5,587      | 3,425         |
-| Lamplighter Rod, all mastered | 50.8      | 29.2         | 100%   | 95%   | 164           | 8,338      | 4,793         |
-| Buttress Rod                  | 49.2      | 27.8         | 100%   | 82%   | 100           | 4,897      | 2,772         |
-| Buttress Rod, all mastered    | 52.0      | 29.4         | 100%   | 98%   | 121           | 6,273      | 3,549         |
-| Stairwright Rod               | 47.3      | 29.3         | 100%   | 65%   | 135           | 6,365      | 3,941         |
-| Stairwright Rod, all mastered | 52.4      | 31.0         | 100%   | 95%   | 180           | 9,427      | 5,586         |
-| Wishribbon Rod                | 47.9      | 37.6         | 100%   | 36%   | 115           | 5,506      | 4,328         |
-| Wishribbon Rod, all mastered  | 56.2      | 40.0         | 100%   | 87%   | 156           | 8,749      | 6,224         |
-| Spillway Rod                  | 44.1      | 27.4         | 100%   | 54%   | 164           | 7,222      | 4,484         |
-| Spillway Rod, all mastered    | 50.6      | 29.1         | 100%   | 95%   | 241           | 12,188     | 7,026         |
-| Reefheart Rod                 | 52.6      | 39.8         | 100%   | 75%   | 148           | 7,775      | 5,878         |
-| Reefheart Rod, all mastered   | 56.5      | 42.2         | 100%   | 96%   | 201           | 11,357     | 8,487         |
+| Driftwood Rod                 | 38.1      | 20.1         | 100%   | 41%   | 108           | 4,124      | 2,175         |
+| Driftwood Rod, all mastered   | 45.8      | 21.5         | 100%   | 94%   | 140           | 6,437      | 3,020         |
+| Quayside Rod                  | 40.9      | 23.9         | 100%   | 47%   | 116           | 4,741      | 2,773         |
+| Quayside Rod, all mastered    | 47.9      | 25.5         | 100%   | 94%   | 151           | 7,235      | 3,853         |
+| Lamplighter Rod               | 44.1      | 27.4         | 100%   | 56%   | 124           | 5,484      | 3,405         |
+| Lamplighter Rod, all mastered | 50.0      | 29.1         | 100%   | 93%   | 164           | 8,192      | 4,761         |
+| Buttress Rod                  | 48.6      | 27.8         | 100%   | 80%   | 100           | 4,843      | 2,765         |
+| Buttress Rod, all mastered    | 51.5      | 29.3         | 100%   | 96%   | 121           | 6,207      | 3,539         |
+| Stairwright Rod               | 46.5      | 29.2         | 100%   | 63%   | 134           | 6,243      | 3,918         |
+| Stairwright Rod, all mastered | 51.6      | 30.9         | 100%   | 93%   | 179           | 9,254      | 5,549         |
+| Wishribbon Rod                | 47.5      | 37.6         | 100%   | 35%   | 114           | 5,420      | 4,288         |
+| Wishribbon Rod, all mastered  | 55.9      | 40.0         | 100%   | 87%   | 154           | 8,599      | 6,149         |
+| Spillway Rod                  | 43.5      | 27.3         | 100%   | 52%   | 163           | 7,091      | 4,454         |
+| Spillway Rod, all mastered    | 49.9      | 29.1         | 100%   | 93%   | 240           | 11,969     | 6,966         |
+| Reefheart Rod                 | 51.8      | 39.6         | 100%   | 72%   | 148           | 7,642      | 5,845         |
+| Reefheart Rod, all mastered   | 55.7      | 42.0         | 100%   | 94%   | 201           | 11,167     | 8,434         |
 
 The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there from the Lamplighter up. Coins start at about 27 with the Lamplighter and reach 40 with the Reefheart, the best rod the island sells, so its prices were left alone. The Wishribbon comes close on coins for a third of the price, but its small bar is hard to keep clean. The Buttress earns least in an hour: it is bought for the giants nothing else can lift.
 
@@ -519,20 +532,24 @@ And for the open sea's 12, over its three waters:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.5      | 18.7         | 100%   | 41%   | 113           | 3,553      | 2,105         |
-| Driftwood Rod, all mastered   | 38.3      | 20.0         | 100%   | 97%   | 142           | 5,452      | 2,852         |
-| Quayside Rod                  | 35.0      | 24.9         | 100%   | 49%   | 119           | 4,159      | 2,954         |
-| Quayside Rod, all mastered    | 40.5      | 26.5         | 100%   | 93%   | 151           | 6,105      | 3,991         |
-| Lamplighter Rod               | 38.5      | 28.9         | 100%   | 62%   | 128           | 4,911      | 3,683         |
-| Lamplighter Rod, all mastered | 42.4      | 30.6         | 100%   | 92%   | 164           | 6,938      | 5,005         |
+| Driftwood Rod                 | 31.5      | 18.7         | 100%   | 41%   | 113           | 3,548      | 2,102         |
+| Driftwood Rod, all mastered   | 38.3      | 20.0         | 100%   | 97%   | 142           | 5,442      | 2,847         |
+| Quayside Rod                  | 35.5      | 24.9         | 100%   | 50%   | 119           | 4,221      | 2,971         |
+| Quayside Rod, all mastered    | 40.9      | 26.6         | 100%   | 94%   | 151           | 6,190      | 4,017         |
+| Lamplighter Rod               | 39.4      | 29.0         | 100%   | 64%   | 128           | 5,045      | 3,713         |
+| Lamplighter Rod, all mastered | 43.3      | 30.7         | 100%   | 95%   | 164           | 7,116      | 5,049         |
+| Stairwright Rod               | 42.1      | 30.9         | 100%   | 76%   | 138           | 5,826      | 4,278         |
+| Stairwright Rod, all mastered | 44.6      | 32.6         | 100%   | 95%   | 180           | 8,053      | 5,890         |
+| Reefheart Rod                 | 47.3      | 47.1         | 100%   | 87%   | 152           | 7,193      | 7,150         |
+| Reefheart Rod, all mastered   | 48.3      | 49.5         | 100%   | 95%   | 203           | 9,787      | 10,031        |
 
 With the Lamplighter Rod, each of its waters alone, and inside a shoal:
 
 | Water        | Coins an hour | In a shoal |
 | ------------ | ------------- | ---------- |
-| The channels | 3,587         | 4,634      |
-| The reef     | 3,434         | 4,392      |
-| The deep     | 4,045         | 5,202      |
+| The channels | 6,375         | 7,925      |
+| The reef     | 5,721         | 7,024      |
+| The deep     | 9,345         | 11,524     |
 
 So the sea pays a little less than the quay with the first rod, and about an eighth more with the third. Sailing out is not counted.
 
@@ -942,6 +959,17 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **Decided:** the signature feature. It is the player's home, their offline income, and their visible collection. Income is collected in person.
 
+**Decided (2026-12-22, before tasks 2.13 and 2.14):**
+
+- **A grand hall that grows.** It starts as one lamplit room with one tank. Buying more opens new wings, so a room becomes a palace over time.
+- **It opens at level 8, free,** with a small moment with the hall's keeper. The first tank is a gift.
+- **Fish are shown at their real size,** and a tank must be big enough for the fish. The smallest are enlarged just enough to be seen.
+- **Tanks, habitats and set places to decorate.** Each tank has a habitat and set spots for plants, ornaments and lights, which the player fills as they like. Everything costs coins.
+- **Fish go from the bag into a tank and back.** Placing one frees its place in the bag, and taking it out needs a free one. There is no store room.
+- **It earns as Fisch's personal aquarium does:** each fish brings in coins, XP and items by the hour, a second of the same species earns less than the first, and food raises it for a while. Unlike Fisch's, it earns the same whether the player is online or away. The rates are settled with the economy numbers in task 2.14.
+- **Anyone can visit, even while the owner is offline,** by choosing a player or from a list of halls. The owner can shut the doors, and someone they have blocked can never enter.
+- **The guest book takes stickers only,** one a day from each visitor, with their name and the date. Nothing is typed, so nothing needs moderating.
+
 **Proposed design:**
 
 - Each player owns an aquarium hall, entered from Lanternquay. It is a separate small space, so it loads quickly and can be drawn at full quality on phones.
@@ -1194,6 +1222,8 @@ Full detail is in `docs/rendering.md`.
 - **The body is chosen once,** at sign-up: build, skin, face and hair. The creator says so before the player confirms.
 - **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
 - Looks are kept by the server and shown to everyone in the room.
+- **The full creator (decided 2026-12-22, for task 2.16):** several styles of top, bottom and shoes; about twice the faces, hair, hats and back items, and more builds; new places to wear things, such as glasses, beards, earrings, scarves and gloves; and a second colour on clothes for trims and patterns. All of it is modelled in Blender. Nearly everything is free, and a few showpieces are earned by finished pages, mastery and feats.
+- **Hair will change as freely as clothes (decided 2026-12-22, for task 2.16).** Its style and colour, and beards, move to the wardrobe. Build, skin and face stay as chosen at sign-up. Players who already have a character get one free chance to choose again.
 - **Built (task 1.9):** 2 builds, 6 faces, 8 hair styles, 8 hats and 6 back items (counting "none"), with 8 skin, 10 hair, 17 cloth and 8 shoe swatches. The creator has tabs for body, face, hair, hat, clothes and what is carried, Turn and Random buttons, and asks once more before keeping the body. It sits beside the character on a computer and below it on a phone, with the character lifted clear of it. The wardrobe is a cabinet on the green behind the quay; a "Change clothes" button shows within reach of it (Enter on a keyboard). Development stand-ins may still change anything with `C`.
 
 ## 14. Technology

@@ -12,6 +12,7 @@ export const NOTICES: NoticeRules = {
     "Hold to charge a cast and let go to throw it. A full second's hold throws furthest.",
     'Wait for the bobber to go right under. Pressing early, or walking off, pulls the line in.',
     'When a fish is on, hold and let go to keep the bar over it until it is landed.',
+    'A fish that leaps leaves a mark where it will land. Nothing is lost while it is in the air.',
     'Some fish bite more at dawn or dusk, some by day and some by night.',
     'The weather turns at every dawn and dusk. Now and then it turns to something nobody forecast.',
     'Some coats are found only in one kind of weather, or only in one season.',

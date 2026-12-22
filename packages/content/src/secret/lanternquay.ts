@@ -63,24 +63,24 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['harbour', 'rocks'],
     share: 1,
     prefers: { time: ['night'], season: ['winter'], bait: ['glow-grub', 'eel-strip'] },
-    fight: { behaviours: ['sulker', 'darter'], tempo: 0.6, stamina: 0.5 },
+    fight: { behaviours: ['feinter', 'sulker'], tempo: 0.55, stamina: 0.5 },
   },
   'brass-gurnard': {
     habitats: ['rocks', 'shallows'],
     share: 1,
     prefers: { time: ['dawn', 'dusk'], season: ['autumn'], bait: ['peeler-crab', 'eel-strip'] },
-    fight: { behaviours: ['diver', 'sulker'], tempo: 0.5, stamina: 0.6 },
+    fight: { behaviours: ['thrasher', 'diver'], tempo: 0.5, stamina: 0.6 },
   },
   wickfish: {
     habitats: ['harbour'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
-    fight: { behaviours: ['darter', 'sulker', 'drifter'], tempo: 0.7, stamina: 0.6 },
+    fight: { behaviours: ['circler', 'darter', 'drifter'], tempo: 0.6, stamina: 0.6 },
   },
   tidewarden: {
     habitats: ['rocks'],
     share: 1,
     prefers: { time: ['dawn', 'night'], bait: ['eel-strip'] },
-    fight: { behaviours: ['diver', 'sulker', 'darter'], tempo: 0.75, stamina: 0.85 },
+    fight: { behaviours: ['circler', 'diver', 'sulker'], tempo: 0.72, stamina: 0.85 },
   },
 };

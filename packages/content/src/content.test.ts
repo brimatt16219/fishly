@@ -441,10 +441,11 @@ describe('bad data is refused in plain words', () => {
   it('refuses a fish whose behaviour is not built yet', () => {
     const problems = changed((content) => {
       secret(content, 'pier-darter').fight.behaviours = ['leaper', 'darter'];
+      delete (content.fight.moves as Partial<Record<string, unknown>>).leaper;
     });
-    expect(problems).toEqual([
-      'Fish "pier-darter": behaviour "leaper" is not built yet. The built ones are: drifter, darter, diver, sulker.',
-    ]);
+    expect(problems).toContain(
+      'Fish "pier-darter": behaviour "leaper" is not built yet. The built ones are: drifter, darter, diver, sulker, feinter, circler, thrasher.',
+    );
   });
 
   it('refuses a reel bar wider than 60% of the track, and Calm that would stop a fish', () => {

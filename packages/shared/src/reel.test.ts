@@ -1,10 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { RodStats } from '@fishly/content';
-import { CONTENT } from '@fishly/content/secret';
+import { BEHAVIOURS, CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { startFight } from './fight.ts';
-import { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
+import {
+  createFishPath,
+  type FishFight,
+  type FishPath,
+  IN_THE_AIR,
+  isInTheAir,
+  markOf,
+  movementLeft,
+} from './fishPath.ts';
 import {
   barWidth,
   fillSeconds,
@@ -69,7 +77,7 @@ function stills(positions: readonly number[]): number[] {
 function travelled(positions: readonly number[]): number {
   let sum = 0;
   for (let i = 1; i < positions.length; i++) {
-    sum += Math.abs((positions[i] ?? 0) - (positions[i - 1] ?? 0));
+    sum += Math.abs(markOf(positions[i] ?? 0) - markOf(positions[i - 1] ?? 0));
   }
   return sum;
 }
@@ -239,6 +247,23 @@ describe('progress', () => {
     expect(reelResult(state, rules).seconds).toBe(RULES.mostSeconds);
   });
 
+  it('stands still while the fish is in the air, wherever the bar is', () => {
+    const rules = setup();
+    const state = startReel(rules);
+    follow(state, rules, rules.graceSteps + 10);
+    const before = { ...state };
+    play(state, rules, 12, IN_THE_AIR + 0.95, true);
+    expect(state.progress).toBe(before.progress);
+    expect(state.outsideSteps).toBe(before.outsideSteps);
+    expect(state.step).toBe(before.step + 12);
+    // The bar can still be moved, and it lights up over the mark.
+    expect(state.bar).not.toBe(before.bar);
+    expect(state.inside).toBe(false);
+    stepReel(state, rules, IN_THE_AIR + state.bar, false);
+    expect(state.inside).toBe(true);
+    expect(state.progress).toBe(before.progress);
+  });
+
   it('stops for good once the fight is over', () => {
     const rules = setup();
     const state = startReel(rules);
@@ -336,8 +361,9 @@ describe('the fish’s path', () => {
       for (let seed = 0; seed < 20; seed++) {
         const positions = walk(fight, seed, 60);
         expect(positions[0]).toBe(0.5);
-        expect(Math.min(...positions)).toBeGreaterThanOrEqual(0.04);
-        expect(Math.max(...positions)).toBeLessThanOrEqual(0.96);
+        const marks = positions.map(markOf);
+        expect(Math.min(...marks)).toBeGreaterThanOrEqual(0.04 - 1e-12);
+        expect(Math.max(...marks)).toBeLessThanOrEqual(0.96 + 1e-12);
       }
     }
   });
@@ -355,7 +381,8 @@ describe('the fish’s path', () => {
   });
 
   it('refuses a behaviour that is not built yet', () => {
-    expect(() => createFishPath(1, only('leaper'), 0, FIGHT, RATE)).toThrow(
+    const { leaper: _, ...moves } = FIGHT.moves;
+    expect(() => createFishPath(1, only('leaper'), 0, { ...FIGHT, moves }, RATE)).toThrow(
       /leaper is not built yet/,
     );
     expect(() => createFishPath(1, { ...only('drifter'), behaviours: [] }, 0, FIGHT, RATE)).toThrow(
@@ -409,10 +436,97 @@ describe('the fish’s path', () => {
         expect(longestPull(positions)).toBeGreaterThan(0.85);
       }
     });
+
+    it('feinter: most moves start the wrong way, then reverse and go further', () => {
+      let feints = 0;
+      let moves = 0;
+      for (let seed = 0; seed < 20; seed++) {
+        // Every run of steps between two rests is one move, false start and all.
+        let run: number[] = [];
+        for (const at of walk(only('feinter'), seed, 60)) {
+          if (at !== run.at(-1)) {
+            run.push(at);
+            continue;
+          }
+          const start = run[0] ?? at;
+          const end = run.at(-1) ?? at;
+          if (run.length > 3) {
+            moves++;
+            const way = Math.sign(end - start);
+            const wrong = Math.max(...run.map((x) => (start - x) * way));
+            if (wrong > 0.01) {
+              feints++;
+              expect(Math.abs(end - start)).toBeGreaterThan(wrong);
+            }
+          }
+          run = [at];
+        }
+      }
+      expect(moves).toBeGreaterThan(200);
+      expect(feints / moves).toBeGreaterThan(FIGHT.feint.share - 0.1);
+      expect(feints / moves).toBeLessThan(FIGHT.feint.share + 0.1);
+    });
+
+    it('circler: swings to and fro about the middle, each swing quicker than the last', () => {
+      for (let seed = 0; seed < 10; seed++) {
+        const positions = walk(only('circler'), seed, 40);
+        // The steps at which it turned round.
+        const turns: number[] = [];
+        for (let i = 2; i < positions.length; i++) {
+          const before = (positions[i - 1] ?? 0) - (positions[i - 2] ?? 0);
+          const after = (positions[i] ?? 0) - (positions[i - 1] ?? 0);
+          if (before * after < 0) turns.push(i);
+        }
+        expect(turns.length).toBeGreaterThan(10);
+        const swings = turns.slice(1).map((step, i) => step - (turns[i] ?? 0));
+        const quicker = swings.slice(1).filter((length, i) => length < (swings[i] ?? 0)).length;
+        expect(quicker / swings.length).toBeGreaterThan(0.6);
+        expect(Math.min(...positions)).toBeGreaterThan(0.2);
+        expect(Math.max(...positions)).toBeLessThan(0.8);
+      }
+    });
+
+    it('leaper: goes into the air with its landing marked, and comes down there', () => {
+      for (let seed = 0; seed < 10; seed++) {
+        const positions = walk(only('leaper'), seed, 60);
+        let leaps = 0;
+        let air = 0;
+        for (let i = 1; i < positions.length; i++) {
+          const now = positions[i] ?? 0;
+          const before = positions[i - 1] ?? 0;
+          if (isInTheAir(now)) {
+            air++;
+            if (isInTheAir(before)) expect(now).toBe(before);
+          } else if (isInTheAir(before)) {
+            leaps++;
+            expect(now).toBeCloseTo(before - IN_THE_AIR, 12);
+          }
+        }
+        expect(leaps).toBeGreaterThan(10);
+        // Over half a second to reach the mark, and most of the fight is in the water.
+        expect(air / leaps / RATE).toBeGreaterThan(0.5);
+        expect(air / positions.length).toBeLessThan(0.5);
+      }
+    });
+
+    it('thrasher: shakes many times a second, always about where it drifts', () => {
+      for (let seed = 0; seed < 10; seed++) {
+        const positions = walk(only('thrasher'), seed, 40);
+        let turns = 0;
+        for (let i = 2; i < positions.length; i++) {
+          const before = (positions[i - 1] ?? 0) - (positions[i - 2] ?? 0);
+          const after = (positions[i] ?? 0) - (positions[i - 1] ?? 0);
+          if (before * after < 0) turns++;
+        }
+        // Two turns to a shake.
+        expect(turns / 40).toBeGreaterThan(FIGHT.shake.perSecond * 1.5);
+        expect(longestPull(positions)).toBeLessThan(0.6);
+      }
+    });
   });
 
   it('moves more at a higher tempo, whatever the behaviour', () => {
-    for (const behaviour of ['drifter', 'darter', 'diver', 'sulker'] as const) {
+    for (const behaviour of BEHAVIOURS) {
       const at = (tempo: number): number =>
         average(
           [0, 1, 2, 3, 4, 5, 6, 7].map((seed) => travelled(walk(only(behaviour, tempo), seed, 60))),
@@ -440,7 +554,7 @@ describe('the fish’s path', () => {
     // Less than none, as in a storm, stirs it up, within a limit.
     expect(movementLeft(-16, FIGHT)).toBeCloseTo(1.08, 12);
     expect(movementLeft(-500, FIGHT)).toBe(FIGHT.calm.most);
-    for (const behaviour of ['drifter', 'darter', 'diver', 'sulker'] as const) {
+    for (const behaviour of BEHAVIOURS) {
       const at = (calm: number): number =>
         average(
           [0, 1, 2, 3, 4, 5, 6, 7].map((seed) => travelled(walk(only(behaviour), seed, 60, calm))),
@@ -490,8 +604,8 @@ describe('a whole fight', () => {
           11,
         ],
         "outcome": "landed",
-        "presses": 239,
-        "steps": 861,
+        "presses": 245,
+        "steps": 871,
       }
     `);
   });
@@ -533,7 +647,7 @@ describe('a whole fight', () => {
       let sum = 0;
       let last = path.position;
       for (let i = 0; i < 1800; i++) {
-        const now = path.next();
+        const now = markOf(path.next());
         sum += Math.abs(now - last);
         last = now;
       }
@@ -568,28 +682,25 @@ describe('the fish in the game data', () => {
   const hookable = (rod: RodStats) =>
     CONTENT.fish.filter((species) => canHook(species, rod.strength));
 
-  it('are almost never landed by a player who does not steer', () => {
-    for (const rod of RODS) {
-      // A steadier rod's wider bar catches an easy fish by luck a little more often.
-      const most = rod.stats.control > 10 ? 0.12 : 0.06;
-      for (const species of hookable(rod.stats)) {
-        for (const holding of [false, true]) {
-          let landed = 0;
-          for (let seed = 0; seed < FIGHTS; seed++) {
-            const { setup: rules, path } = startFight(CONTENT, species.id, rod.stats, seed);
-            if (playWithoutSteering(rules, path, holding).outcome === 'landed') landed++;
-          }
-          expect(landed / FIGHTS, `${species.id} on ${rod.id}`).toBeLessThanOrEqual(most);
+  // One test to a rod, so that no single test runs long.
+  it.each(RODS)('are almost never landed on the $name by a player who does not steer', (rod) => {
+    // A steadier rod's wider bar catches an easy fish by luck a little more often.
+    const most = rod.stats.control > 10 ? 0.12 : 0.06;
+    for (const species of hookable(rod.stats)) {
+      for (const holding of [false, true]) {
+        let landed = 0;
+        for (let seed = 0; seed < FIGHTS; seed++) {
+          const { setup: rules, path } = startFight(CONTENT, species.id, rod.stats, seed);
+          if (playWithoutSteering(rules, path, holding).outcome === 'landed') landed++;
         }
+        expect(landed / FIGHTS, species.id).toBeLessThanOrEqual(most);
       }
     }
   });
 
-  it('can all be landed by a player who sees the fish a quarter of a second late', () => {
-    for (const rod of RODS) {
-      for (const species of hookable(rod.stats)) {
-        expect(record(species.id, rod.stats, 15).landed, `${species.id} on ${rod.id}`).toBe(1);
-      }
+  it.each(RODS)('can all be landed on the $name a quarter of a second late', (rod) => {
+    for (const species of hookable(rod.stats)) {
+      expect(record(species.id, rod.stats, 15).landed, species.id).toBe(1);
     }
   });
 
