@@ -70,6 +70,8 @@ The server decides everything of value. The client draws and sends inputs.
 
 A player's **sea chart** is a list of place ids on their row in `players`. The room adds a place when it has the player standing on it, saves it, and sends the whole list with the new one named. The page never says where it has been.
 
+**Shoals and finds (task 2.9).** The room keeps the shoals of the open sea (`apps/server/src/room/Shoals.ts`): each follows a course worked out from a seed by `packages/shared/src/shoals.ts`, and its place is in the shared state, written once a second. A bobber's water is asked of the room, which adds the shorter wait if a shoal covers it. What floats is each player's own and is sent to them alone (`Finds.ts`). The room floats something ahead of a boat that is under way, takes it up when the boat's side comes within 3 m, and rolls what was in it; the page only shows it. The page asks to dig, and the room checks that the player stands at their map's spot. Coins go through the ledger like any others. The hour's count, the map and the chests dug are on the player's row, saved before the page is told.
+
 ## 4. The reel over the network
 
 Goals: feel instant, never reveal the answer early, and be checkable by the server.

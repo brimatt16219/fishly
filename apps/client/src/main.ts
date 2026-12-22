@@ -191,6 +191,8 @@ const GULLS_SEEN = 180;
 const BY_PLACE = 25;
 /** Seconds between looks at which water the boat is on. */
 const WATER_CHECK_EVERY = 0.5;
+/** Seconds of moving that put a catch's card away. */
+const CARD_CLOSES_AFTER = 0.3;
 /** Metres between footsteps. */
 const STRIDE = 0.65;
 /** How much faster the day runs while T is held. */
@@ -955,6 +957,10 @@ async function start(): Promise<void> {
   const hideCard = (): void => {
     cardDue = undefined;
     putAway();
+    closeCard();
+  };
+  /** Closes the card alone: a fish still held up stays up for its time. */
+  const closeCard = (): void => {
     card.hide();
     portraits.setFish(undefined);
     shown?.dispose();
@@ -1972,6 +1978,8 @@ async function start(): Promise<void> {
   let lastProgress = 0;
   const lastFoot = new THREE.Vector3(player.position.x, 0, player.position.z);
   let strideLeft = STRIDE / 2;
+  /** Seconds the player has been moving with a catch's card up. */
+  let movedWithCard = 0;
   /** Which of the sea's waters the boat was last over, to say when it comes to the deep. */
   let waterOver: string | undefined;
   let waterChecked = 0;
@@ -2048,6 +2056,9 @@ async function start(): Promise<void> {
     }
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
+    // Walking or sailing off puts a catch's card away. A brush of the stick does not.
+    movedWithCard = card.visible && push > 0 ? movedWithCard + delta : 0;
+    if (movedWithCard >= CARD_CLOSES_AFTER) closeCard();
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
@@ -2523,11 +2534,12 @@ async function start(): Promise<void> {
       : Number.POSITIVE_INFINITY;
     const here = usable && boatHere && boatHere.away < placeAway ? boatHere : place;
     placeHere = here;
-    placePrompt.hidden = !here;
+    // A catch's card lies where these buttons do, so they wait until it is put away.
+    placePrompt.hidden = !here || card.visible;
     if (here && placePrompt.textContent !== here.label) placePrompt.textContent = here.label;
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
-    helmPrompt.hidden = !helmHere;
+    helmPrompt.hidden = !helmHere || card.visible;
     const helmLabel = crew.atHelm ? 'Leave the helm' : 'Take the helm';
     if (helmHere && helmPrompt.textContent !== helmLabel) helmPrompt.textContent = helmLabel;
     if (helmHere && keys.wasPressed('KeyH')) changeHelm();

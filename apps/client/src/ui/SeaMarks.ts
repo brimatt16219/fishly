@@ -92,9 +92,11 @@ export class SeaMarks {
       used += 1;
       this.write(mark, name, metresAway(away));
       const edge = toEdge(frame, x, y);
-      const spot = clearOf(placed, boxAt(frame, edge.x, edge.y, mark.width, mark.height), frame);
-      placed.push(spot);
       const middle = (canvas.left + canvas.right) / 2;
+      const box = boxAt(frame, edge.x, edge.y, mark.width, mark.height);
+      const seen = besidePlayer(box, frame, middle, (canvas.top + canvas.bottom) / 2);
+      const spot = clearOf(placed, seen, frame);
+      placed.push(spot);
       // The arrow stands on the side nearer the screen's edge.
       mark.element.classList.toggle('from-right', edge.x > middle);
       mark.element.style.transform = `translate(${Math.round(spot.left)}px, ${Math.round(spot.top)}px)`;
@@ -142,6 +144,25 @@ function boxAt(frame: Frame, x: number, y: number, width: number, height: number
   const left = Math.max(frame.left, Math.min(frame.right - width, x - width / 2));
   const top = Math.max(frame.top, Math.min(frame.bottom - height, y - height / 2));
   return { left, right: left + width, top, bottom: top + height };
+}
+
+/** Room kept round the player, who is in the middle of the screen, for them and a small boat. */
+const PLAYER = { aside: 56, above: 60, below: 48 };
+
+/**
+ * The box moved to the side of the frame it leans to if it would lie over the
+ * player, as one below them can on a phone. The middle of the screen is `x, y`.
+ */
+export function besidePlayer(box: Frame, frame: Frame, x: number, y: number): Frame {
+  const over =
+    box.left < x + PLAYER.aside &&
+    box.right > x - PLAYER.aside &&
+    box.top < y + PLAYER.below &&
+    box.bottom > y - PLAYER.above;
+  if (!over) return box;
+  const width = box.right - box.left;
+  const left = box.left + width / 2 < x ? frame.left : frame.right - width;
+  return { ...box, left, right: left + width };
 }
 
 /** The box moved up or down, whichever has room, until it lies over none of those placed. */

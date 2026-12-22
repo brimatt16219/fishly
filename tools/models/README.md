@@ -10,6 +10,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `islets.py`                                         | The four islets of the open sea and what stands only there                    |
+| `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `fleet.py`                                          | The boats players own and sail                                                |
 | `bobbers.py`                                        | What floats at the end of a player's line                                     |
@@ -39,7 +40,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "boats", "fleet", "character", "townsfolk", "bobbers", "flotsam", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -91,7 +92,11 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 ## Bobbers
 
-`bobbers.py` builds the ten bobbers a player can fish with (task 2.5), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water.
+`bobbers.py` builds the twelve bobbers a player can fish with (tasks 2.5 and 2.9), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water.
+
+## Things of the sea
+
+`flotsam.py` builds what is met at sea (task 2.9). A gull is three models, a body and two wings whose origins are its shoulders, so the page can beat them. The crate and bottle sit on the water like bobbers. The chest stands on the ground and its lid is apart, with its origin at the hinge; `apps/client/src/scene/SeaFinds.ts` knows where that is.
 
 ## Players' boats
 
