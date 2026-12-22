@@ -15,8 +15,11 @@ import {
   titleWords,
   variantWords,
 } from '@fishly/shared';
+import { AuraPicture } from '../aura/AuraPicture';
+import type { Aura } from '../aura/painter';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
+import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
 
 export interface BookPanelOptions {
@@ -151,6 +154,8 @@ export class BookPanel {
   private chosen: string | undefined;
   /** Which of the looks caught the chosen fish is shown in. */
   private look: FishVariant = {};
+  /** Draws the aura on the page shown, as it is at a moment. */
+  private moving: ((seconds: number, calm: boolean) => void) | undefined;
 
   constructor(options: BookPanelOptions) {
     this.options = options;
@@ -230,7 +235,13 @@ export class BookPanel {
     this.panel.querySelector<HTMLButtonElement>('button')?.focus();
   }
 
+  /** Call every frame while the book is open: moves the aura of the fish shown, if it has one. */
+  animate(seconds: number, calm: boolean): void {
+    this.moving?.(seconds, calm);
+  }
+
   private render(): void {
+    this.moving = undefined;
     this.panel.replaceChildren();
     const title = document.createElement('h1');
     title.textContent = 'Book';
@@ -304,7 +315,10 @@ export class BookPanel {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((entry) => entry.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
-    const picture = this.portrait(species, Boolean(entry), scale, this.look);
+    const aura = entry && auraOf(species.id, this.look);
+    const picture = aura
+      ? this.surrounded(species, aura, scale)
+      : this.portrait(species, Boolean(entry), scale, this.look);
     picture.classList.add('big');
     const golden = entry !== undefined && entry.tier >= BOOK.title;
     if (golden) picture.classList.add('golden');
@@ -361,6 +375,27 @@ export class BookPanel {
       this.button(worn ? 'Take off' : 'Wear title', () => this.options.wear(worn ? null : title)),
     );
     return row;
+  }
+
+  /** A canvas that shows the species in the look chosen, inside its aura. `animate` moves it. */
+  private surrounded(species: FishSpecies, aura: Aura, scale: number): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    const picture = new AuraPicture(aura);
+    canvas.width = picture.width;
+    canvas.height = picture.height;
+    canvas.style.width = `${picture.width * scale}px`;
+    canvas.style.height = `${picture.height * scale}px`;
+    canvas.setAttribute('aria-hidden', 'true');
+    const context = canvas.getContext('2d');
+    void this.options.portrait(species, this.look).then((image) => {
+      // By the time it is drawn, another fish or look may have been chosen.
+      if (!image || !context || !canvas.isConnected) return;
+      this.moving = (seconds, calm) => {
+        const drawn = picture.draw(image, seconds, calm);
+        if (drawn) context.putImageData(drawn, 0, 0);
+      };
+    });
+    return canvas;
   }
 
   /** A canvas that shows the species' portrait, or its silhouette, once it is drawn. */

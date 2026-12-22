@@ -45,7 +45,7 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 
 ## Adding a coat
 
-1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, and a look made of the parts in `VariantLook`.
+1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.
 2. Add its chance, and the parts of the day it keeps to if any, to `variants.coats` in `src/secret/rules.ts`.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 

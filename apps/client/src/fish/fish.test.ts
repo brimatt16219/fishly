@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { DEMO_FISH } from './demoFish';
 import { bodySection, finHeight } from './shape';
 import { finishSprite } from './sprite';
-import { dress, driftsLight, mixColor, shinyColor, shinyColors, sparkColors } from './variant';
+import { auraOf, dress, mixColor, shinyColor, shinyColors, sparkColors } from './variant';
 
 describe('bodySection', () => {
   it.each(DEMO_FISH)('$name is tallest at its peak and smaller at both ends', (design) => {
@@ -81,8 +81,26 @@ describe('variants', () => {
     expect(both.patches).toHaveLength(2);
     expect(both.patches[0]?.glows).toBe(true);
     expect(both.colors.eye).toBe(wrasse.colors.eye);
-    expect(driftsLight(wrasse.id, { blessed: true })).toBe(true);
-    expect(driftsLight(wrasse.id, { coat: 'mossback' })).toBe(false);
+  });
+
+  it('gives every special fish an aura that reaches further the more it sells for', () => {
+    expect(auraOf(wrasse.id, {})).toBeUndefined();
+    expect(auraOf(wrasse.id, { coat: 'mossback' })?.power).toBe(1);
+    expect(auraOf(wrasse.id, { shiny: true })?.power).toBe(2);
+    expect(auraOf(wrasse.id, { blessed: true })?.power).toBe(3);
+    for (const { id } of VARIANTS.coats) expect(auraOf(wrasse.id, { coat: id })).toBeDefined();
+  });
+
+  it('gives a fish that is several things at once all they bring, but one halo, from the best', () => {
+    const aura = auraOf(wrasse.id, { shiny: true, blessed: true, coat: 'electric' });
+    const hazes = aura?.layers.filter((layer) => layer.kind === 'haze');
+    expect(hazes).toEqual(
+      VARIANTS.blessed.looks.lanternquay?.aura.filter((layer) => layer.kind === 'haze'),
+    );
+    const kinds = aura?.layers.map((layer) => layer.kind);
+    expect(kinds).toEqual(expect.arrayContaining(['bolts', 'glints', 'orbit', 'rays']));
+    expect(kinds?.[0]).toBe('rays');
+    expect(aura?.power).toBe(3);
   });
 
   it('mixes two colours by a share', () => {

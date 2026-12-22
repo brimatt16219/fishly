@@ -2,7 +2,6 @@ import type { FishVariant } from '@fishly/shared';
 import {
   abs,
   attribute,
-  color,
   float,
   floor,
   fract,
@@ -124,6 +123,8 @@ export class FishModel {
   private readonly shine = uniform(-1);
   private readonly material: ToonMaterial;
   private readonly geometry: THREE.BufferGeometry;
+  /** For eyes that are lit. */
+  private readonly lamp: ToonMaterial | undefined;
 
   constructor(
     readonly design: FishDesign,
@@ -328,43 +329,41 @@ export class FishModel {
     this.material = new ToonMaterial({ side: THREE.DoubleSide });
     this.material.vertexColors = true;
     // 0 at the nose, 1 at the tip of the tail.
-    const along = float(noseZ).sub(positionLocal.z).div(fullLength);
+    // Read as numbers, not written into the shader, so all species share one.
+    const nose = uniform(noseZ);
+    const whole = uniform(fullLength);
+    const along = nose.sub(positionLocal.z).div(whole);
     const sway = sin(this.swimPhase.sub(along.mul(3)))
       .mul(along.mul(along))
       .mul(this.swimAmount)
-      .mul(fullLength);
+      .mul(whole);
     this.material.positionNode = positionLocal.add(vec3(sway, 0, 0));
-    const slanted = along.add(positionLocal.y.div(fullLength).mul(0.6));
-    const lights: THREE.Node<'vec3'>[] = [];
-    if (variant.shiny) {
-      // A band of light runs down it.
-      const band = step(abs(slanted.sub(this.shine)), 0.05);
-      lights.push(vec3(1, 0.98, 0.88).mul(band).mul(0.85));
-    }
-    if (dressed.patches.some((patch) => patch.glows)) {
-      // Rises and falls in four steps, as a lamp breathes, never a smooth fade.
-      const breath = floor(sin(time.mul(2.2)).mul(0.5).add(0.5).mul(3.99)).div(3);
-      const strength = breath.mul(PATCH_BREATH).add(PATCH_GLOW);
-      lights.push(vertexColor().rgb.mul(attribute<'float'>('lit', 'float')).mul(strength));
-    }
-    if (dressed.glow) lights.push(color(dressed.glow.color).rgb.mul(dressed.glow.strength));
-    const [firstLight, ...moreLights] = lights;
-    if (firstLight) {
-      const light = moreLights.reduce((sum, next) => sum.add(next), firstLight);
-      this.material.emissiveNode = light;
-      if (inWorld) glows(this.material, light);
-    }
-    if (dressed.shimmer) {
-      // Three colours in turn, sliding slowly along the body in hard-edged bands.
-      const [first, second, third] = dressed.shimmer;
-      const turn = floor(fract(slanted.mul(2.2).sub(time.mul(0.12))).mul(3));
-      const pearl = select(
-        turn.lessThan(1),
-        color(first).rgb,
-        select(turn.lessThan(2), color(second).rgb, color(third).rgb),
-      );
-      this.material.colorNode = mix(vec3(1), pearl, SHIMMER_STRENGTH);
-    }
+    const slanted = along.add(positionLocal.y.div(whole).mul(0.6));
+    // Every fish has the same shader, with what its variant lacks turned off by
+    // numbers: a shader of its own would have to be built at the moment of the
+    // reveal, and the picture would stop for it.
+    // A band of light runs down a Shiny one.
+    const band = step(abs(slanted.sub(this.shine)), 0.05);
+    const sheen = vec3(1, 0.98, 0.88)
+      .mul(band)
+      .mul(uniform(variant.shiny ? 0.85 : 0));
+    // Glowing patches rise and fall in four steps, as a lamp breathes, never a smooth fade.
+    const breath = floor(sin(time.mul(2.2)).mul(0.5).add(0.5).mul(3.99)).div(3);
+    const patchLight = vertexColor()
+      .rgb.mul(attribute<'float'>('lit', 'float'))
+      .mul(breath.mul(PATCH_BREATH).add(PATCH_GLOW));
+    const { glow } = dressed;
+    const wholeGlow = new THREE.Color(glow?.color ?? 0).multiplyScalar(glow?.strength ?? 0);
+    const light = sheen.add(patchLight).add(uniform(wholeGlow).rgb);
+    this.material.emissiveNode = light;
+    if (inWorld) glows(this.material, light);
+    // Mother of pearl: three colours in turn, sliding slowly along the body in hard-edged bands.
+    const [first, second, third] = (dressed.shimmer ?? [0xffffff, 0xffffff, 0xffffff]).map(
+      (paint) => uniform(new THREE.Color(paint)).rgb,
+    ) as [THREE.Node<'vec3'>, THREE.Node<'vec3'>, THREE.Node<'vec3'>];
+    const turn = floor(fract(slanted.mul(2.2).sub(time.mul(0.12))).mul(3));
+    const pearl = select(turn.lessThan(1), first, select(turn.lessThan(2), second, third));
+    this.material.colorNode = mix(vec3(1), pearl, uniform(dressed.shimmer ? SHIMMER_STRENGTH : 0));
     if (dressed.seeThrough > 0) {
       this.material.transparent = true;
       if (inWorld) {
@@ -374,7 +373,7 @@ export class FishModel {
       } else {
         // A portrait has nothing behind it: gaps in a fixed pattern are marked
         // by their solidness, and `finishSprite` makes them see-through.
-        const there = bayerThreshold().greaterThan(dressed.seeThrough);
+        const there = bayerThreshold().greaterThan(uniform(dressed.seeThrough));
         this.material.blending = THREE.NoBlending;
         this.material.opacityNode = select(there, float(1), float(GAP_IN_PORTRAIT));
       }
@@ -389,12 +388,21 @@ export class FishModel {
     const eyeSize = design.eye * length * design.depth;
     const iris = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize, eyeSize));
     const pupil = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize * 0.55, eyeSize * 0.55));
+    let lamp: ToonMaterial | undefined;
+    if (dressed.eye !== undefined) {
+      const light = uniform(new THREE.Color(dressed.eye)).rgb;
+      lamp = new ToonMaterial({ color: dressed.eye });
+      lamp.emissiveNode = light;
+      if (inWorld) glows(lamp, light);
+      this.lamp = lamp;
+    }
     for (const sign of [1, -1]) {
       const x = sign * head.halfWidth * 0.85;
       const y = head.top * 0.3;
-      const white = new THREE.Mesh(iris, toon(IRIS_COLOR));
+      const white = new THREE.Mesh(iris, lamp ?? toon(IRIS_COLOR));
       white.position.set(x, y, zAt(eyeT));
-      const dark = new THREE.Mesh(pupil, toon(palette.eye));
+      // A lit eye is light all through, with no pupil.
+      const dark = new THREE.Mesh(pupil, lamp ?? toon(palette.eye));
       dark.position.set(x + sign * eyeSize * 0.12, y, zAt(eyeT) + eyeSize * 0.08);
       this.root.add(white, dark);
     }
@@ -420,6 +428,7 @@ export class FishModel {
   dispose(): void {
     this.geometry.dispose();
     this.material.dispose();
+    this.lamp?.dispose();
   }
 }
 

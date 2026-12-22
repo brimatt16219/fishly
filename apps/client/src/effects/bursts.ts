@@ -125,27 +125,6 @@ export function specialBurst(
   }
 }
 
-/** One mote drifting up off a glowing fish held at `x, y, z`. */
-export function drift(
-  sparks: Sparks,
-  x: number,
-  y: number,
-  z: number,
-  colors: readonly number[],
-): void {
-  if (sparks.howMany(10) < 10 && random() < 0.5) return;
-  sparks.add({
-    x: x + between(-0.45, 0.45),
-    y: y + between(-0.1, 0.15),
-    z: z + between(-0.45, 0.45),
-    vx: between(-0.12, 0.12),
-    vy: between(0.35, 0.7),
-    life: between(0.9, 1.4),
-    ramp: rampOf(colors),
-    shapes: ['plus', 'dot', 'dot'],
-  });
-}
-
 /**
  * Light bursting from a player who has reached a new level: a ring running
  * out from their feet, motes rising round them, and a star over their head.

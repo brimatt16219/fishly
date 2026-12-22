@@ -1,5 +1,7 @@
 import {
   AREA_IDS,
+  type AuraKind,
+  type AuraLayer,
   BEHAVIOURS,
   type ByTempo,
   type Content,
@@ -615,6 +617,7 @@ function checkVariants({ variants, rules, areas }: Content, problems: string[]):
       all.fail(`blessed.looks names ${area}, which is not an area.`);
     checkVariantLook(new Entry(`Blessed look of ${area}`, problems), look);
   }
+  checkAura(all, shiny.aura);
 
   const ids = new Set<string>();
   for (const coat of coats) {
@@ -657,7 +660,9 @@ function checkVariantLook(entry: Entry, look: VariantLook): void {
     ...(look.shimmer ?? []),
     ...(look.mark === undefined ? [] : [look.mark]),
     ...(look.glow ? [look.glow.color] : []),
+    ...(look.eye === undefined ? [] : [look.eye]),
   ];
+  checkAura(entry, look.aura);
   for (const color of colors) {
     if (!Number.isInteger(color) || color < 0 || color > MOST_COLOR) {
       entry.fail(`${color} is not a colour from 0x000000 to 0xffffff.`);
@@ -676,6 +681,39 @@ function checkVariantLook(entry: Entry, look: VariantLook): void {
   // Past this the outline has too few pixels left to read as a fish.
   if (look.seeThrough !== undefined && !(look.seeThrough > 0 && look.seeThrough <= 0.6)) {
     entry.fail(`seeThrough is ${look.seeThrough} but must be above 0 and at most 0.6.`);
+  }
+}
+
+/** The most of one thing an aura may hold, so that drawing it stays cheap. */
+const MOST_IN_AURA = 12;
+/** Kinds that need more than one colour, and how many. */
+const AURA_COLORS: Partial<Record<AuraKind, number>> = {
+  haze: 3,
+  flames: 3,
+  flares: 2,
+  bolts: 2,
+  curtain: 2,
+  tendrils: 2,
+  halo: 2,
+  stars: 2,
+};
+
+function checkAura(entry: Entry, aura: readonly AuraLayer[]): void {
+  if (aura.length === 0) entry.fail('aura is empty: every special fish has one.');
+  for (const { kind, colors, count, shape } of aura) {
+    const least = AURA_COLORS[kind] ?? 1;
+    if (colors.length < least) {
+      entry.fail(`aura ${kind} has ${colors.length} colours but needs at least ${least}.`);
+    }
+    for (const color of colors) {
+      if (!Number.isInteger(color) || color < 0 || color > MOST_COLOR) {
+        entry.fail(`aura ${kind}: ${color} is not a colour from 0x000000 to 0xffffff.`);
+      }
+    }
+    if (count !== undefined) entry.whole(`aura ${kind} count`, count, 1, MOST_IN_AURA);
+    if ((kind === 'motes' || kind === 'orbit') !== (shape !== undefined)) {
+      entry.fail(`aura ${kind}: motes and orbit need a shape, and nothing else has one.`);
+    }
   }
 }
 

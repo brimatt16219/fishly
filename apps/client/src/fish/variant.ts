@@ -1,5 +1,6 @@
 import { type AreaId, FISH, VARIANTS, type VariantLook } from '@fishly/content';
 import type { FishVariant } from '@fishly/shared';
+import type { Aura, AuraPower } from '../aura/painter';
 import type { FishColors, FishDesign } from './design';
 
 interface Hsl {
@@ -85,6 +86,8 @@ export interface Dressed {
   shimmer?: NonNullable<VariantLook['shimmer']>;
   /** Share of the fish seen through, 0 for a solid one. */
   seeThrough: number;
+  /** The colour its eyes are lit in, if they are. */
+  eye?: number;
 }
 
 /** The looks a variant lays over a fish, first to last. Shiny is not one: it turns the fish's own colours. */
@@ -118,6 +121,7 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
     if (look.patches) dressed.patches.unshift(look.patches);
     if (look.glow) dressed.glow = look.glow;
     if (look.shimmer) dressed.shimmer = look.shimmer;
+    if (look.eye !== undefined) dressed.eye = look.eye;
     dressed.seeThrough = Math.max(dressed.seeThrough, look.seeThrough ?? 0);
   }
   return { ...dressed, colors, mark };
@@ -135,9 +139,34 @@ export function sparkColors(
   return looks[looks.length - 1]?.sparks ?? (variant.shiny ? SHINY_SPARKS : undefined);
 }
 
-/** Whether motes drift off it for as long as it is seen: only from a fish that glows. */
-export function driftsLight(fishId: string, variant: FishVariant): boolean {
-  return looksOf(fishId, variant).some((look) => look.glow || look.patches?.glows);
+/** What a variant must sell for to have a full aura, and the greatest one. */
+const FULL_FROM = 3;
+const GREATEST_FROM = 7;
+
+/**
+ * What surrounds a special fish, or nothing for a plain one. It reaches
+ * further the more its best variant sells for. A fish that is several things
+ * at once has everything each brings, but only one halo and one set of beams,
+ * from the variant worth most: two would only muddy each other.
+ */
+export function auraOf(fishId: string, variant: FishVariant): Aura | undefined {
+  const area: AreaId = FISH.find((fish) => fish.id === fishId)?.area ?? 'lanternquay';
+  const coat = VARIANTS.coats.find((entry) => entry.id === variant.coat);
+  const blessed = variant.blessed ? VARIANTS.blessed.looks[area] : undefined;
+  const parts = [
+    ...(variant.shiny ? [VARIANTS.shiny] : []),
+    ...(blessed ? [{ price: VARIANTS.blessed.price, aura: blessed.aura }] : []),
+    ...(coat ? [{ price: coat.price, aura: coat.look.aura }] : []),
+  ].sort((a, b) => b.price - a.price);
+  const best = parts[0];
+  if (!best) return undefined;
+  const layers = parts.flatMap(({ aura }, index) =>
+    aura.filter(({ kind }) => index === 0 || (kind !== 'haze' && kind !== 'rays')),
+  );
+  const power: AuraPower = best.price >= GREATEST_FROM ? 3 : best.price >= FULL_FROM ? 2 : 1;
+  // Beams lie furthest back, then the halo, then the rest.
+  const depth = (kind: string): number => (kind === 'rays' ? 0 : kind === 'haze' ? 1 : 2);
+  return { layers: layers.sort((a, b) => depth(a.kind) - depth(b.kind)), power };
 }
 
 /** A Shiny fish's band of light crosses it once in this many seconds. */

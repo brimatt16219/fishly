@@ -441,6 +441,72 @@ export interface BookRules {
  * How a variant changes the look of any fish, made of parts that each may be
  * left out. Colours are written as 0xRRGGBB.
  */
+/**
+ * The parts an aura is made of. Each is drawn pixel by pixel round the fish by
+ * `apps/client/src/aura/painter.ts`, on the catch card, in the book and in
+ * the world.
+ *
+ * - haze: a living halo that hugs the fish and licks upward. Three colours, inside to out.
+ * - flames: fire off the back, hottest colour first.
+ * - flares: loops of fire that rise off the edge and fall back.
+ * - bolts: lightning along the edge: the core's colour, then its light.
+ * - smoke: soft puffs that pour up or down.
+ * - motes: small shapes that leave the fish and drift up or down.
+ * - orbit: shapes that circle the fish, before it and behind it.
+ * - rays: turning beams of light behind it.
+ * - curtain: waves of light hanging above it, bottom colour first.
+ * - tendrils: curling arms: the arm's colour, then its rim.
+ * - halo: a ring over the head.
+ * - echo: pale copies of the fish trailing behind it.
+ * - glints: flashes on its edge.
+ * - stars: a night sky inside the body: a cloud's colour, then the stars'.
+ * - lights: spots on the body that blink on and off.
+ */
+export const AURA_KINDS = [
+  'haze',
+  'flames',
+  'flares',
+  'bolts',
+  'smoke',
+  'motes',
+  'orbit',
+  'rays',
+  'curtain',
+  'tendrils',
+  'halo',
+  'echo',
+  'glints',
+  'stars',
+  'lights',
+] as const;
+export type AuraKind = (typeof AURA_KINDS)[number];
+
+/** The small shapes that drift off a fish or circle it. */
+export const AURA_SHAPES = [
+  'dot',
+  'plus',
+  'star',
+  'flake',
+  'bubble',
+  'drip',
+  'feather',
+  'shard',
+  'rune',
+  'wisp',
+] as const;
+export type AuraShape = (typeof AURA_SHAPES)[number];
+
+export interface AuraLayer {
+  kind: AuraKind;
+  colors: readonly number[];
+  /** How many of the thing there are at once, where it is made of things. */
+  count?: number;
+  /** For motes and orbit. */
+  shape?: AuraShape;
+  /** For motes and smoke: which way it goes. Up if left out. */
+  drift?: 'up' | 'down';
+}
+
 export interface VariantLook {
   /** Colours laid over the species' own. */
   colors: Omit<FishColors, 'eye'>;
@@ -462,8 +528,12 @@ export interface VariantLook {
   shimmer?: readonly [number, number, number];
   /** The share of the fish that can be seen through, as a pattern of gaps. */
   seeThrough?: number;
+  /** The colour its eyes are lit in, if they are. */
+  eye?: number;
   /** Colours of its sparks, from first to last. */
   sparks: readonly [number, number, number];
+  /** What surrounds it, drawn first to last. How far it reaches comes from the price. */
+  aura: readonly AuraLayer[];
 }
 
 /** A coat: one fish wears one at most. */
@@ -479,7 +549,13 @@ export interface Coat {
 
 export interface VariantRules {
   /** `guarantee`: the most catches of one species there can be without a Shiny one. */
-  shiny: { name: string; price: number; chance: number; guarantee: number };
+  shiny: {
+    name: string;
+    price: number;
+    chance: number;
+    guarantee: number;
+    aura: readonly AuraLayer[];
+  };
   /** Its look belongs to the area the fish lives in. */
   blessed: {
     name: string;

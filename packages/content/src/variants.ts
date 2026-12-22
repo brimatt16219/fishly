@@ -8,10 +8,21 @@ import type { VariantRules } from './types.ts';
  * chance is here because the book always shows the odds behind a guarantee.
  *
  * A new coat needs an entry here and its odds. Its look is made of the parts
- * in `VariantLook`, so it needs no new code.
+ * in `VariantLook` and its aura of the kinds in `AURA_KINDS`, so it needs no
+ * new code. An aura reaches further the more the variant sells for.
  */
 export const VARIANTS: VariantRules = {
-  shiny: { name: 'Shiny', price: 5, chance: 0.01, guarantee: 300 },
+  shiny: {
+    name: 'Shiny',
+    price: 5,
+    chance: 0.01,
+    guarantee: 300,
+    aura: [
+      { kind: 'haze', colors: [0xfff6c8, 0xffcf3a, 0xe08a1a] },
+      { kind: 'glints', colors: [0xffffff, 0xfff2b0, 0xffd84a], count: 5 },
+      { kind: 'motes', colors: [0xffffff, 0xfff2b0, 0xffd84a], shape: 'star', count: 5 },
+    ],
+  },
   blessed: {
     name: 'Blessed',
     price: 8,
@@ -28,6 +39,12 @@ export const VARIANTS: VariantRules = {
           glows: true,
         },
         sparks: [0xfff0c0, 0xffb347, 0xd9622a],
+        aura: [
+          { kind: 'rays', colors: [0xffc860, 0xe8872a], count: 8 },
+          { kind: 'haze', colors: [0xffe08a, 0xf09030, 0xa84818] },
+          { kind: 'orbit', colors: [0xfff6d0, 0xffb347, 0xd9622a], shape: 'wisp', count: 3 },
+          { kind: 'motes', colors: [0xfff0c0, 0xffb347, 0xd9622a], shape: 'plus', count: 8 },
+        ],
       },
     },
   },
@@ -42,6 +59,10 @@ export const VARIANTS: VariantRules = {
         blend: 0.7,
         patches: { colors: [0x86b84f, 0x3f6330], amount: 0.5, where: 'back' },
         sparks: [0xd6f0a0, 0x86b84f, 0x4f7a3a],
+        aura: [
+          { kind: 'haze', colors: [0xa8d468, 0x6fa040, 0x3f6330] },
+          { kind: 'motes', colors: [0xe6f8b0, 0xa8d468, 0x6fa040], shape: 'dot', count: 5 },
+        ],
       },
     },
     {
@@ -53,6 +74,16 @@ export const VARIANTS: VariantRules = {
         blend: 0.75,
         patches: { colors: [0xe08a3c, 0x4a2a20], amount: 0.34, where: 'all' },
         sparks: [0xffd9a0, 0xe08a3c, 0x98593a],
+        aura: [
+          { kind: 'haze', colors: [0xe08a3c, 0xa8552c, 0x6b3a26] },
+          {
+            kind: 'motes',
+            colors: [0xffc070, 0xe08a3c, 0x98593a],
+            shape: 'dot',
+            drift: 'down',
+            count: 6,
+          },
+        ],
       },
     },
     {
@@ -64,6 +95,10 @@ export const VARIANTS: VariantRules = {
         blend: 0.95,
         mark: 0x4a567e,
         sparks: [0xb8c2e8, 0x4a567e, 0x1b2136],
+        aura: [
+          { kind: 'haze', colors: [0x4a567e, 0x2f3752, 0x1b2136] },
+          { kind: 'smoke', colors: [0x3a4468, 0x2a3350, 0x1b2136], drift: 'down', count: 6 },
+        ],
       },
     },
     {
@@ -76,6 +111,10 @@ export const VARIANTS: VariantRules = {
         mark: 0x2f5fb3,
         patches: { colors: [0x2f5fb3], amount: 0.14, where: 'all' },
         sparks: [0xffffff, 0xa9c6f0, 0x4f7fc4],
+        aura: [
+          { kind: 'haze', colors: [0xffffff, 0xa9c6f0, 0x4f7fc4] },
+          { kind: 'glints', colors: [0xffffff, 0xcfe0fa], count: 2 },
+        ],
       },
     },
     {
@@ -91,6 +130,10 @@ export const VARIANTS: VariantRules = {
           where: 'all',
         },
         sparks: [0xfff0c0, 0xe8c25a, 0xd9534f],
+        aura: [
+          { kind: 'haze', colors: [0xffe08a, 0xe8785a, 0x7a5fa8] },
+          { kind: 'motes', colors: [0xe8c25a, 0xd9534f, 0x4f9fb0], shape: 'plus', count: 6 },
+        ],
       },
     },
     {
@@ -103,6 +146,11 @@ export const VARIANTS: VariantRules = {
         mark: 0xffffff,
         seeThrough: 0.45,
         sparks: [0xffffff, 0xc9f0f4, 0x7fc8d8],
+        aura: [
+          { kind: 'haze', colors: [0xe6fbfc, 0x9fdce6, 0x5fb0c4] },
+          { kind: 'glints', colors: [0xffffff, 0xc9f0f4], count: 5 },
+          { kind: 'motes', colors: [0xffffff, 0xc9f0f4], shape: 'shard', count: 3 },
+        ],
       },
     },
     {
@@ -114,6 +162,11 @@ export const VARIANTS: VariantRules = {
         blend: 0.85,
         shimmer: [0xff9fc8, 0x9fd0ff, 0xb8f0b0],
         sparks: [0xffffff, 0xffd0e4, 0xb8d8ff],
+        aura: [
+          { kind: 'haze', colors: [0xffd0e4, 0xc8c0ff, 0x9fd0ff] },
+          { kind: 'motes', colors: [0xffffff, 0xffd0e4, 0xb8d8ff], shape: 'bubble', count: 6 },
+          { kind: 'glints', colors: [0xffffff, 0xffe4f0], count: 3 },
+        ],
       },
     },
     // ---- Each in its own part of the day
@@ -126,6 +179,10 @@ export const VARIANTS: VariantRules = {
         blend: 0.8,
         patches: { colors: [0x7a3018], amount: 0.2, where: 'all' },
         sparks: [0xfff0c0, 0xf3b45a, 0xc4622f],
+        aura: [
+          { kind: 'haze', colors: [0xffc060, 0xe8803a, 0xb5532a] },
+          { kind: 'motes', colors: [0xfff0c0, 0xf3b45a, 0xc4622f], shape: 'dot', count: 6 },
+        ],
       },
     },
     {
@@ -137,6 +194,11 @@ export const VARIANTS: VariantRules = {
         blend: 0.88,
         glow: { color: 0xffa070, strength: 0.18 },
         sparks: [0xffffff, 0xffd9a0, 0xff8f9a],
+        aura: [
+          { kind: 'rays', colors: [0xffd9a0, 0xff9f9a], count: 7 },
+          { kind: 'haze', colors: [0xfff0c0, 0xffb48a, 0xf07a94] },
+          { kind: 'motes', colors: [0xffffff, 0xffd9a0, 0xff8f9a], shape: 'plus', count: 6 },
+        ],
       },
     },
     {
@@ -148,6 +210,11 @@ export const VARIANTS: VariantRules = {
         blend: 0.92,
         patches: { colors: [0xffe9b0], amount: 0.1, where: 'all', glows: true },
         sparks: [0xffe9b0, 0xb08ae0, 0x4b3480],
+        aura: [
+          { kind: 'haze', colors: [0xb08ae0, 0x7a52b8, 0x4b3480] },
+          { kind: 'smoke', colors: [0x8a5fae, 0x5c3f94, 0x35266a], drift: 'down', count: 7 },
+          { kind: 'motes', colors: [0xfff6d8, 0xffe9b0, 0xb08ae0], shape: 'star', count: 5 },
+        ],
       },
     },
     {
@@ -159,9 +226,266 @@ export const VARIANTS: VariantRules = {
         blend: 0.88,
         glow: { color: 0x9fc4ff, strength: 0.3 },
         sparks: [0xffffff, 0xc4d8f4, 0x6f8fc8],
+        aura: [
+          { kind: 'haze', colors: [0xf2f7ff, 0x9fc4ff, 0x5f7fc8] },
+          { kind: 'orbit', colors: [0xffffff, 0xc4d8f4, 0x6f8fc8], shape: 'star', count: 4 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xc4d8f4, 0x6f8fc8],
+            shape: 'dot',
+            drift: 'down',
+            count: 6,
+          },
+        ],
       },
     },
-    // ---- The rare one
+    // ---- Elements
+    {
+      id: 'electric',
+      name: 'Electric',
+      price: 5,
+      look: {
+        colors: { back: 0x2a4f9a, side: 0x4f8ae0, belly: 0xc8ecff, fin: 0xffe45a },
+        blend: 0.9,
+        mark: 0xfff6a0,
+        glow: { color: 0x5fb0ff, strength: 0.2 },
+        eye: 0xffffff,
+        sparks: [0xffffff, 0xa8e4ff, 0x4f9aff],
+        aura: [
+          { kind: 'haze', colors: [0xa8e4ff, 0x4f9aff, 0x2a4fc0] },
+          { kind: 'bolts', colors: [0xffffff, 0x7fd0ff], count: 5 },
+          { kind: 'glints', colors: [0xffffff, 0xfff6a0], count: 3 },
+        ],
+      },
+    },
+    {
+      id: 'ember',
+      name: 'Ember',
+      price: 5,
+      look: {
+        colors: { back: 0x2a1412, side: 0x5a2018, belly: 0xa83a1c, fin: 0xff7a2a },
+        blend: 0.92,
+        mark: 0xff9a3a,
+        patches: { colors: [0xff6a1e, 0xffa03a, 0xe0401a], amount: 0.3, where: 'all', glows: true },
+        eye: 0xffd05a,
+        sparks: [0xfff0b0, 0xff9a3a, 0xd93a1a],
+        aura: [
+          { kind: 'haze', colors: [0xffa03a, 0xe0501e, 0x8a2414] },
+          { kind: 'flames', colors: [0xfff0a0, 0xffb03a, 0xf0641e, 0xa82a18] },
+          { kind: 'motes', colors: [0xfff0a0, 0xff9a3a, 0xd93a1a], shape: 'dot', count: 10 },
+        ],
+      },
+    },
+    {
+      id: 'frozen',
+      name: 'Frozen',
+      price: 4,
+      look: {
+        colors: { back: 0x5fa8dc, side: 0xa8dcf4, belly: 0xeefaff, fin: 0xc8ecfa },
+        blend: 0.9,
+        mark: 0xffffff,
+        patches: { colors: [0xffffff, 0xd8f4ff, 0x7fc4ec], amount: 0.36, where: 'all' },
+        glow: { color: 0x7fc8ff, strength: 0.12 },
+        sparks: [0xffffff, 0xc8ecfa, 0x6fb8e8],
+        aura: [
+          { kind: 'haze', colors: [0xe8faff, 0x9fdcf8, 0x4f9ad8] },
+          { kind: 'smoke', colors: [0xf4fcff, 0xc8e8f8, 0x8fc4e4], drift: 'down', count: 9 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xe0f6ff, 0xa8dcf4],
+            shape: 'flake',
+            drift: 'down',
+            count: 6,
+          },
+          { kind: 'glints', colors: [0xffffff], count: 2 },
+        ],
+      },
+    },
+    {
+      id: 'toxic',
+      name: 'Toxic',
+      price: 4,
+      look: {
+        colors: { back: 0x2f5a1a, side: 0x5fae1e, belly: 0xc8f04a, fin: 0x7ad01e },
+        blend: 0.9,
+        patches: { colors: [0xb8ff3a, 0x8ae81e], amount: 0.28, where: 'all', glows: true },
+        eye: 0xe8ff6a,
+        sparks: [0xf0ffb0, 0xa8f02a, 0x4f9a1a],
+        aura: [
+          { kind: 'haze', colors: [0xc8ff4a, 0x7ad01e, 0x3a7a1a] },
+          { kind: 'smoke', colors: [0x9ae83a, 0x5fae1e, 0x3a6a1a], count: 6 },
+          {
+            kind: 'motes',
+            colors: [0xd8ff6a, 0xa8f02a, 0x6fc01e],
+            shape: 'drip',
+            drift: 'down',
+            count: 6,
+          },
+          { kind: 'motes', colors: [0xe8ffa0, 0xb8f83a], shape: 'bubble', count: 5 },
+        ],
+      },
+    },
+    // ---- Sky and light
+    {
+      id: 'galaxy',
+      name: 'Galaxy',
+      price: 8,
+      announce: true,
+      look: {
+        colors: { back: 0x120c2e, side: 0x24164f, belly: 0x4a2a80, fin: 0x6a3fb0 },
+        blend: 0.97,
+        mark: 0x5a34a0,
+        glow: { color: 0x6a3fd0, strength: 0.14 },
+        eye: 0xffffff,
+        sparks: [0xffffff, 0xd0a0ff, 0x6a4fe0],
+        aura: [
+          { kind: 'haze', colors: [0xc08aff, 0x6a3fd0, 0x2f1f80] },
+          { kind: 'stars', colors: [0xb04fd8, 0xffffff, 0xa8d8ff, 0xffd8f4], count: 12 },
+          { kind: 'orbit', colors: [0xffffff, 0xa8d8ff, 0xd070e8], shape: 'star', count: 8 },
+          { kind: 'motes', colors: [0xffffff, 0xd0a0ff, 0x6a4fe0], shape: 'dot', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'aurora',
+      name: 'Aurora',
+      price: 6,
+      look: {
+        colors: { back: 0x14384a, side: 0x1f7a70, belly: 0x8af0c0, fin: 0x9a6ae0 },
+        blend: 0.9,
+        shimmer: [0x6fffb8, 0x5fd0ff, 0xd08aff],
+        glow: { color: 0x4fe0a8, strength: 0.16 },
+        sparks: [0xe8fff4, 0x6fffb8, 0xb07aff],
+        aura: [
+          { kind: 'curtain', colors: [0x7affc0, 0x4fd8d0, 0x8a7af0, 0xe07ad8] },
+          { kind: 'haze', colors: [0xa8ffd8, 0x4fc8b0, 0x5a4fb0] },
+          { kind: 'motes', colors: [0xffffff, 0x8affd0, 0xb07aff], shape: 'plus', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'solar',
+      name: 'Solar',
+      price: 7,
+      announce: true,
+      look: {
+        colors: { back: 0xf08a1e, side: 0xffc03a, belly: 0xfff4b0, fin: 0xff6a1e },
+        blend: 0.94,
+        mark: 0xffffff,
+        patches: { colors: [0xfff8c8, 0xffe070], amount: 0.34, where: 'all', glows: true },
+        glow: { color: 0xffa020, strength: 0.35 },
+        eye: 0xffffff,
+        sparks: [0xffffff, 0xffe070, 0xff8a1e],
+        aura: [
+          { kind: 'rays', colors: [0xffe88a, 0xffa83a], count: 11 },
+          { kind: 'haze', colors: [0xfff4b0, 0xffc03a, 0xf0701e] },
+          { kind: 'flares', colors: [0xfff4b0, 0xffb03a, 0xf0641e], count: 5 },
+          { kind: 'motes', colors: [0xffffff, 0xffe070, 0xff8a1e], shape: 'plus', count: 7 },
+        ],
+      },
+    },
+    {
+      id: 'angelic',
+      name: 'Angelic',
+      price: 10,
+      announce: true,
+      look: {
+        colors: { back: 0xffe9a8, side: 0xfff4d8, belly: 0xffffff, fin: 0xffd45a },
+        blend: 0.94,
+        mark: 0xffd45a,
+        glow: { color: 0xfff0c0, strength: 0.3 },
+        sparks: [0xffffff, 0xfff0b8, 0xffcf4a],
+        aura: [
+          { kind: 'rays', colors: [0xffffff, 0xffe9a0], count: 9 },
+          { kind: 'haze', colors: [0xffffff, 0xffe9a0, 0xf0b840] },
+          { kind: 'halo', colors: [0xfff8d0, 0xffcf4a] },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xfff8e8, 0xf0e4c8],
+            shape: 'feather',
+            drift: 'down',
+            count: 7,
+          },
+          { kind: 'glints', colors: [0xffffff, 0xffe070], count: 3 },
+        ],
+      },
+    },
+    // ---- Dark and deep
+    {
+      id: 'abyssal',
+      name: 'Abyssal',
+      price: 6,
+      look: {
+        colors: { back: 0x060a18, side: 0x0c1830, belly: 0x16305a, fin: 0x0a1428 },
+        blend: 0.97,
+        mark: 0x1a3a6a,
+        eye: 0x7af0ff,
+        sparks: [0xc8ffff, 0x3fb8e0, 0x16407a],
+        aura: [
+          { kind: 'haze', colors: [0x2a6ab0, 0x16407a, 0x0a1e44] },
+          { kind: 'tendrils', colors: [0x0a1630, 0x3f8ad0], count: 7 },
+          { kind: 'lights', colors: [0xe0ffff, 0x5fe8ff, 0x2a8ac0], count: 6 },
+          { kind: 'motes', colors: [0xa8f4ff, 0x4fb8e0], shape: 'bubble', count: 5 },
+        ],
+      },
+    },
+    {
+      id: 'spectral',
+      name: 'Spectral',
+      price: 7,
+      announce: true,
+      look: {
+        colors: { back: 0x9ab8d8, side: 0xd0e4f4, belly: 0xf4faff, fin: 0xb0c8e8 },
+        blend: 0.95,
+        glow: { color: 0xa0c8ff, strength: 0.3 },
+        seeThrough: 0.4,
+        eye: 0xffffff,
+        sparks: [0xffffff, 0xc0dcff, 0x7a9ad8],
+        aura: [
+          { kind: 'echo', colors: [0xc0dcff, 0x8aaee8, 0x5a7ac8] },
+          { kind: 'haze', colors: [0xe8f4ff, 0x9ac0f0, 0x5a7ac8] },
+          { kind: 'orbit', colors: [0xffffff, 0xc0dcff, 0x7a9ad8], shape: 'wisp', count: 5 },
+          { kind: 'smoke', colors: [0xd8e8fa, 0xa0bce8, 0x6a86c8], drift: 'down', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'cursed',
+      name: 'Cursed',
+      price: 6,
+      look: {
+        colors: { back: 0x1a0c24, side: 0x34184a, belly: 0x5a2a74, fin: 0x240f34 },
+        blend: 0.95,
+        mark: 0xc03ae0,
+        patches: { colors: [0xd04af0, 0xa02ad0], amount: 0.12, where: 'all', glows: true },
+        eye: 0xff4a6a,
+        sparks: [0xffb0f4, 0xc83ae8, 0x5a1f80],
+        aura: [
+          { kind: 'haze', colors: [0xc04ae8, 0x7a24a8, 0x3a1258] },
+          { kind: 'smoke', colors: [0x6a2a90, 0x40185c, 0x240f34], count: 11 },
+          { kind: 'orbit', colors: [0xffa8ff, 0xe04af0, 0x8a24b0], shape: 'rune', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'crystalline',
+      name: 'Crystalline',
+      price: 5,
+      look: {
+        colors: { back: 0x7a5ae0, side: 0xc09aff, belly: 0xf4e4ff, fin: 0x9adcff },
+        blend: 0.9,
+        mark: 0xffffff,
+        patches: { colors: [0xe0c8ff, 0x9a7af0, 0xb0ecff, 0xffc0f0], amount: 0.6, where: 'all' },
+        shimmer: [0xffb0e8, 0xa8f0ff, 0xd8b0ff],
+        sparks: [0xffffff, 0xe0b8ff, 0x8ad8ff],
+        aura: [
+          { kind: 'haze', colors: [0xf0d8ff, 0xb08af8, 0x5f6ad8] },
+          { kind: 'orbit', colors: [0xf4e8ff, 0xc09aff, 0x9adcff], shape: 'shard', count: 6 },
+          { kind: 'glints', colors: [0xffffff, 0xffa8d8, 0xa8f4ff, 0xfff4a0], count: 6 },
+        ],
+      },
+    },
+    // ---- The rarest
     {
       id: 'hollow',
       name: 'Hollow',
@@ -174,6 +498,12 @@ export const VARIANTS: VariantRules = {
         patches: { colors: [0x6fffe0], amount: 0.14, where: 'all', glows: true },
         seeThrough: 0.3,
         sparks: [0xe0fff8, 0x6fffe0, 0x1f7f78],
+        aura: [
+          { kind: 'haze', colors: [0x6fffe0, 0x1f9f90, 0x0f4a50] },
+          { kind: 'echo', colors: [0x3fc8b4, 0x1f7f78, 0x12464c] },
+          { kind: 'smoke', colors: [0x1f7f78, 0x12464c, 0x0b2a30], count: 8 },
+          { kind: 'orbit', colors: [0xe0fff8, 0x6fffe0, 0x1f7f78], shape: 'wisp', count: 4 },
+        ],
       },
     },
   ],

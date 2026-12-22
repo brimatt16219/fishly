@@ -24,6 +24,9 @@ export { TOWNSFOLK } from './townsfolk.ts';
 export type {
   Area,
   AreaId,
+  AuraKind,
+  AuraLayer,
+  AuraShape,
   Behaviour,
   BookRules,
   CastRules,
@@ -70,6 +73,8 @@ export type {
 } from './types.ts';
 export {
   AREA_IDS,
+  AURA_KINDS,
+  AURA_SHAPES,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   RARITY_IDS,
