@@ -1,5 +1,5 @@
 /**
- * The islets between the big islands: what stands on each, the shape of its
+ * The islets between the big islands, and Coral Steps (`coralSteps.ts`): what stands on each, the shape of its
  * land and its waters (`islets.json`, which Blender also reads to build the
  * ground). Each is written round its own middle and moved to its place in the
  * sea (`sea.ts`), so it can be moved without rewriting it.
@@ -10,6 +10,7 @@
 
 import { SEA } from '../sea.ts';
 import type { Corner, IslandMap, Placement, SeaPlace } from '../types.ts';
+import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
 
@@ -165,7 +166,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
   },
 };
 
-const placeOf = (id: IsletId): SeaPlace => {
+const placeOf = (id: string): SeaPlace => {
   const place = SEA.places.find((one) => one.id === id);
   if (!place) throw new Error(`The islet ${id} has no place in the sea`);
   return place;
@@ -177,6 +178,9 @@ export interface Islet {
   /** The model group its ground and buildings are in, loaded when a player comes near. */
   pack: string;
   ground: readonly Placement[];
+  /** Ground tall enough to cast shadows, and ground with grass all over it, where it has any. */
+  cliffs?: readonly Placement[];
+  lawn?: readonly Placement[];
   walkways: readonly Placement[];
   lamps: readonly Placement[];
   things: readonly Placement[];
@@ -184,6 +188,18 @@ export interface Islet {
   land: Readonly<Record<string, readonly Corner[]>>;
   walls: readonly (readonly Corner[])[];
   waters: IslandMap['waters'];
+  /** Water lying on the land, over the sea, and falling from one level to the next. */
+  pools?: readonly Pool[];
+  falls?: readonly Fall[];
+}
+
+/** The surface of a pool. */
+export interface Pool {
+  outline: readonly Corner[];
+  /** Its height above the sea, in metres. */
+  y: number;
+  /** Fed by a warm spring: tinted, with steam over it. */
+  warm: boolean;
 }
 
 function islet(id: IsletId): Islet {
@@ -218,7 +234,43 @@ function islet(id: IsletId): Islet {
   };
 }
 
-export const ISLETS: readonly Islet[] = (Object.keys(shapes) as IsletId[]).map(islet);
+/** Coral Steps, which is written in a file of its own and is far more than an islet. */
+function coralSteps(): Islet {
+  const { x, z } = placeOf(CORAL_STEPS.id);
+  const move = <T extends { x: number; z: number }>(list: readonly T[]): T[] =>
+    list.map((spot) => ({ ...spot, x: spot.x + x, z: spot.z + z }));
+  const line = (corners: readonly Corner[]): Corner[] =>
+    corners.map(([cx, cz]) => [cx + x, cz + z] as const);
+  const { shore, cliffs, lawn, walkways, lamps, things, afloat, falls } = CORAL_STEPS;
+  return {
+    id: CORAL_STEPS.id,
+    pack: `islet-${CORAL_STEPS.id}`,
+    ground: move(placements(shore)),
+    cliffs: move(placements(cliffs)),
+    lawn: move(placements(lawn)),
+    walkways: move(walkways),
+    lamps: move(lamps),
+    things: move(things),
+    afloat: move(afloat),
+    land: Object.fromEntries(
+      Object.entries(CORAL_STEPS.land).map(([name, outline]) => [name, line(outline)]),
+    ),
+    walls: CORAL_STEPS.walls.map(line),
+    // Its own waters and fish come with them; until then it is reef.
+    waters: CORAL_STEPS.waters.map(({ habitat, outline }) => ({
+      habitat,
+      area: 'open-sea',
+      outline: line(outline),
+    })),
+    pools: CORAL_STEPS.pools.map((pool) => ({ ...pool, outline: line(pool.outline) })),
+    falls: move(falls),
+  };
+}
+
+export const ISLETS: readonly Islet[] = [
+  ...(Object.keys(shapes) as IsletId[]).map(islet),
+  coralSteps(),
+];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
 export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
@@ -230,4 +282,5 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-mast': 0.8,
   'wreck-bow': 0.9,
   driftwood: 0.6,
+  ...CORAL_STEPS_BLOCKING,
 };

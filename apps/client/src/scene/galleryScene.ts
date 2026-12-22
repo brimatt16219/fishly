@@ -57,8 +57,8 @@ export function buildGalleryScene(models: ModelLibrary, lampLevel: LampLevel): G
     let group = '';
     for (const entry of models.catalog.models) {
       // Pieces of land are far too large for a row; they are seen in the dock scene.
-      // Character parts hang from a joint; here they stand on the ground with the land.
-      const row = entry.sits === 'joint' ? 'ground' : entry.sits;
+      // Character parts hang from a joint and house fronts on a wall; here they stand on the ground.
+      const row = entry.sits === 'water' ? 'water' : 'ground';
       if (row !== sits || entry.group === 'terrain' || entry.name.startsWith('isle-')) continue;
       // Each group starts a row of its own.
       const newGroup = entry.group !== group && group !== '';

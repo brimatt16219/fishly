@@ -162,7 +162,7 @@ export function buildTufts(
 }
 
 /** Tries between one stop and the next. */
-const TRIES_A_STEP = 200;
+const TRIES_A_STEP = 50;
 
 export interface ScatterOptions {
   /** Plants only grow on these. */

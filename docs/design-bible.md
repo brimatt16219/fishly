@@ -761,6 +761,13 @@ Rules:
 - **Five rods,** after the way Fisch's ladder widens on its second island: see Rods in section 7.
 - **Gate:** a boat to get there, from level 5. Nothing else stops a player.
 - **Made in three parts:** the island and its people; the fish and their waters; the rods, the shop and what its page earns.
+- **As built in part one (proposed):**
+  - The beach has the dock, the god's bronze buckle to walk through, a lost marble, coral nurseries and the lagoon. A narrow wading ledge under the lowest falls leads to a small cove.
+  - The first step, 2.2 m up, is the village, with a footprint full of rain and, to the far side, the broken edge over the drop-off. The second and third, 4.8 and 7.4 m up, are homes, gardens, a painter and a warm orange pool.
+  - The top, at 10 m, has the jug the stream runs from, the keeper's shrine and a stone pillow.
+  - One stream runs down the middle. Each step is crossed by a little bridge, and the stairs lie to either side, so the way up winds back and forth past everything.
+  - The six people are Marisol Quill, who buys fish; Corin Vask, a rod maker with nothing ready to sell yet; Odalys Fenn, who grows coral; Keeper Ilo at the shrine; Tobias Wren, a painter; and Fig, a child who knows about puddles. Names are placeholders.
+  - Until part two, all the water round it is fished as the sea's reef, and the pools cannot be fished.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
 ### Hazards

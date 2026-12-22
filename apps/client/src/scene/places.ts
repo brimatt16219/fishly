@@ -4,6 +4,7 @@ import {
   BUILDINGS,
   CLIFF,
   CLIFF_FACES,
+  type Fall,
   GREEN,
   ISLETS,
   type Islet,
@@ -12,6 +13,7 @@ import {
   LAWN,
   NATURE,
   PATHS,
+  type Pool,
   PROPS,
   SHORE,
   WALKWAYS,
@@ -21,6 +23,7 @@ import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { createRandom } from '../util/random';
+import { buildPools } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
 import { byCell, CELL, type Cell, surfacesByCell } from './cells';
 import { buildTufts, GRASS, REEDS, scatter } from './Tufts';
@@ -65,6 +68,9 @@ export interface PlaceParts {
   things: readonly Placement[];
   afloat: readonly Placement[];
   land: Readonly<Record<string, readonly Corner[]>>;
+  /** Water lying on the land, and falling from one level to the next. */
+  pools?: readonly Pool[];
+  falls?: readonly Fall[];
 }
 
 const LANTERNQUAY: PlaceParts = {
@@ -86,13 +92,15 @@ const isletParts = (islet: Islet): PlaceParts => ({
   id: islet.id,
   pack: islet.pack,
   shore: islet.ground,
-  cliffs: [],
-  lawn: [],
+  cliffs: islet.cliffs ?? [],
+  lawn: islet.lawn ?? [],
   ...('lawn' in islet.land && { grassAbove: LAWN - 0.1 }),
   walkways: islet.walkways,
   things: [...islet.lamps, ...islet.things],
   afloat: islet.afloat,
   land: islet.land,
+  ...(islet.pools && { pools: islet.pools }),
+  ...(islet.falls && { falls: islet.falls }),
 });
 
 /** Every place in the sea that can be drawn, home first. */
@@ -264,16 +272,16 @@ export function* buildPlace(
 ): Generator<void, BuiltPlace> {
   const group = new THREE.Group();
   group.name = place.id;
-  const shore = models.place(place.shore);
+  const shore = yield* models.placeSlowly(place.shore);
   yield;
   // The flat shore would only shade itself, over the whole shadow box: the
   // cliffs, the green and the walkways cast the shadows that show.
   shore.group.traverse((part) => {
     part.castShadow = false;
   });
-  const cliffs = models.place(place.cliffs);
-  const lawn = models.place(place.lawn);
-  const walkways = models.place(place.walkways);
+  const cliffs = yield* models.placeSlowly(place.cliffs);
+  const lawn = yield* models.placeSlowly(place.lawn);
+  const walkways = yield* models.placeSlowly(place.walkways);
   group.add(shore.group, cliffs.group, lawn.group, walkways.group);
   yield;
   // Everything else is joined cell by cell: one cell's things are drawn
@@ -281,10 +289,14 @@ export function* buildPlace(
   const spots: THREE.Vector3[] = [];
   const cells: Cell[] = [];
   for (const placements of byCell([...place.things, ...place.afloat]).values()) {
-    const cell = models.place(placements);
+    const cell = yield* models.placeSlowly(placements);
     group.add(cell.group);
     spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
+    yield;
+  }
+  if (place.pools) {
+    group.add(yield* buildPools(place.pools, place.falls ?? []));
     yield;
   }
   const land = [shore.group, cliffs.group, lawn.group];

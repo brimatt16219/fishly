@@ -8,7 +8,7 @@ import {
   SHOPS,
   TOWNSFOLK,
 } from '@fishly/content';
-import { BOAT_DOCK, ISLAND_PATHS, STAIRS } from '@fishly/content/lanternquay';
+import { BOAT_DOCK, CORAL_STEPS, ISLAND_PATHS, STAIRS, stepAt } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
 import { placeAt } from './chart.ts';
@@ -331,5 +331,72 @@ describe('the islets', () => {
     if (!reef || !knoll) throw new Error('No reef or knoll');
     expect(canReach(reef.x, reef.z - 5.5, 0.6)).toBe(true);
     expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
+  });
+});
+
+describe('Coral Steps', () => {
+  const place = SEA.places.find((one) => one.id === 'coral-steps');
+  if (!place) throw new Error('No Coral Steps');
+  const landing = startFor(place);
+
+  it('can be climbed to the top, on both sides of its stream, and the cove behind it reached', () => {
+    // A spot on each step to either side of the stream, and the far beach.
+    for (const [x, z] of [
+      [-10, 10],
+      [28, 6],
+      [-10, -3],
+      [22, -3],
+      [-22, -14],
+      [24, -13],
+      [-8, -22],
+      [20, -23],
+      [21, 17],
+    ] as const) {
+      expect(canReach(place.x + x, place.z + z, 1.5), `${x}, ${z}`).toBe(true);
+    }
+  });
+
+  it('is climbed only by its stairs', () => {
+    const spots = everywhere(landing);
+    for (const spot of spots) {
+      const [i = 0, j = 0] = spot.split(',').map(Number);
+      const [x, z] = [i * STEP - place.x, j * STEP - place.z];
+      const here = stepAt(x, z);
+      for (const [di, dj] of [
+        [1, 0],
+        [0, 1],
+      ] as const) {
+        if (!spots.has(`${i + di},${j + dj}`) || stepAt(x + di * STEP, z + dj * STEP) === here) {
+          continue;
+        }
+        const to = walk.step(i * STEP, j * STEP, (i + di) * STEP, (j + dj) * STEP);
+        if (to.x !== (i + di) * STEP || to.z !== (j + dj) * STEP) continue;
+        const flight = CORAL_STEPS.flights.some(
+          (one) => Math.abs(x - one.x) < 1.3 && Math.abs(z - one.z) < 1.3,
+        );
+        expect(flight, `${x}, ${z}`).toBe(true);
+      }
+    }
+  });
+
+  it('has fish to cast for from its dock, its beach and its broken edge', () => {
+    for (const [x, z, facing] of [
+      [-28, 40, 0],
+      [0, 24, 0],
+      [50, 10, Math.PI / 2],
+    ] as const) {
+      const spot = castLanding(place.x + x, place.z + z, facing, 0.8, CAST_RULES);
+      expect(walk.waterAt(spot.x, spot.z)?.habitat, `${x}, ${z}`).toBe('reef');
+    }
+  });
+
+  it('keeps players out of its pools', () => {
+    for (const pool of CORAL_STEPS.pools) {
+      const middle = [0, 1].map(
+        (axis) => pool.outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / pool.outline.length,
+      );
+      const [x = 0, z = 0] = middle;
+      expect(canReach(place.x + x, place.z + z, 1)).toBe(false);
+    }
   });
 });

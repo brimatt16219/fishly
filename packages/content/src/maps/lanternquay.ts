@@ -14,7 +14,9 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
-export { ISLETS, type Islet } from './islets.ts';
+export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
+export { edgeWalls, sideWalls } from './edges.ts';
+export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
 

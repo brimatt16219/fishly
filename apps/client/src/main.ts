@@ -151,6 +151,7 @@ import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
 import { createRandom } from './util/random';
+import { runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
 import { WeatherShow } from './weather/WeatherShow';
@@ -386,6 +387,10 @@ async function start(): Promise<void> {
       auras,
       news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
+      highestAt: (x, feet, z) => {
+        const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
+        return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
+      },
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
     },
@@ -2690,6 +2695,7 @@ async function start(): Promise<void> {
     const swimming = seaShoals.shadows(player.position.x, player.position.z);
     water.setFishShadows(swimming.length > 0 ? swimming : shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);
+    runPools(seconds);
     // Drawing the frame several times over is only for measuring what it costs.
     pipeline.render(rig.offset);
     for (let i = 1; i < rendersPerFrame; i++) {

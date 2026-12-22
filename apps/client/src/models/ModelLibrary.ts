@@ -57,10 +57,10 @@ export interface ModelEntry {
   name: string;
   group: string;
   /**
-   * Stands on a surface, has its origin at the sea's surface, or hangs from
-   * a character's joint.
+   * Stands on a surface, has its origin at the sea's surface, hangs from a
+   * character's joint, or is fixed to a wall behind it.
    */
-  sits: 'ground' | 'water' | 'joint';
+  sits: 'ground' | 'water' | 'joint' | 'wall';
   variants: ModelVariant[];
 }
 
@@ -179,7 +179,10 @@ interface Part {
  * `bases`, every corner also carries the spot its own copy stands on, which
  * is how a leaf knows which tree it belongs to.
  */
-function join(parts: readonly Part[], bases: boolean): THREE.BufferGeometry {
+/** Corners joined between two pauses, about a millisecond of work. */
+const CORNERS_A_STEP = 1500;
+
+function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.BufferGeometry> {
   let corners = 0;
   let indices = 0;
   for (const { geometry } of parts) {
@@ -196,7 +199,12 @@ function join(parts: readonly Part[], bases: boolean): THREE.BufferGeometry {
   const point = new THREE.Vector3();
   let corner = 0;
   let next = 0;
+  let rested = 0;
   for (const { geometry, matrix } of parts) {
+    if (corner - rested > CORNERS_A_STEP) {
+      rested = corner;
+      yield;
+    }
     const position = geometry.getAttribute('position');
     const normal = geometry.getAttribute('normal');
     const colour = geometry.getAttribute('color');
@@ -331,6 +339,15 @@ export class ModelLibrary {
    * anything that has to move on its own.
    */
   place(placements: readonly Placement[]): Placed {
+    const steps = this.placeSlowly(placements);
+    for (;;) {
+      const step = steps.next();
+      if (step.done) return step.value;
+    }
+  }
+
+  /** The same, a little at a time, for building while the game is drawn. */
+  *placeSlowly(placements: readonly Placement[]): Generator<void, Placed> {
     const parts = new Map<Slot, Part[]>();
     const lights: THREE.Vector3[] = [];
     const position = new THREE.Vector3();
@@ -362,7 +379,7 @@ export class ModelLibrary {
       if (!list) continue;
       const leafy = slot === 'leaves';
       const mesh = new THREE.Mesh(
-        join(list, leafy),
+        yield* join(list, leafy),
         leafy ? this.materials.leavesTogether : this.materials[slot],
       );
       mesh.name = slot;

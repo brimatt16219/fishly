@@ -100,9 +100,9 @@ describe('the places in the sea', () => {
   it('are few at once, wherever a player is', () => {
     for (let x = -SEA.reach; x <= SEA.reach; x += 20) {
       for (let z = -SEA.reach; z <= SEA.reach; z += 20) {
-        // At most three to build, and one more still standing after a turn about.
+        // At most three to build, and two more still standing after a turn about.
         expect(placesWanted(SEA.places, none, x, z).length).toBeLessThanOrEqual(3);
-        expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(4);
+        expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(5);
       }
     }
   });

@@ -124,7 +124,7 @@ describe('the sea', () => {
     );
     expect(
       changed((content) => {
-        const bar = content.sea.places.at(-1);
+        const bar = content.sea.places.find((place) => place.id === 'gullwing-bar');
         if (bar) bar.z = 560;
       }),
     ).toContain('Place "gullwing-bar": it is too near the edge of the sea to sail round.');

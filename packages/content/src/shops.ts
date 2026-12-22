@@ -10,6 +10,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
     // Out at sea, at the counter of the hut on Pedlar's Stack.
     { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
+    // The blue stall in the village on Coral Steps.
+    { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [{ area: 'lanternquay', x: -3.9, z: -1.6, reach: 2.5 }],

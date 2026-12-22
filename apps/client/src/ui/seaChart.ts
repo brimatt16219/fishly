@@ -28,6 +28,8 @@ const FAINT = 10;
 const GOLD = 11;
 const RED = 12;
 const DEEP = 13;
+const PALE = 14;
+const STONE = 15;
 
 export const CHART_COLORS: readonly string[] = [
   '',
@@ -44,6 +46,8 @@ export const CHART_COLORS: readonly string[] = [
   '#ffd84a',
   '#e8604c',
   '#1a3d56',
+  '#efe6d3',
+  '#c6b49c',
 ];
 
 export interface ChartFrame {
@@ -107,6 +111,9 @@ export function withCross(sea: SeaRules, chart: Sprite, spot: { x: number; z: nu
 function landColour(names: readonly string[]): number {
   const has = (word: string) => names.some((name) => name === word || name.endsWith(`:${word}`));
   if (has('cliff') || has('rock')) return ROCK;
+  // The steps of Coral Steps, turn about, so that the stair shows.
+  if (has('summit') || has('step2')) return PALE;
+  if (has('step3') || has('step1')) return STONE;
   if (has('terrace')) return HIGH;
   if (has('lawn')) return GRASS;
   return SAND;
@@ -179,7 +186,8 @@ export function drawChart(
     const top = (lowest.get(place.id) ?? middle.y + 5) + 5;
     label(picture, place.name, middle.x, top, been ? PAPER : FAINT);
   }
-  label(picture, 'The Deep', width - 26, height - 30, FAINT);
+  // In the dark water between the two southern places.
+  label(picture, 'The Deep', Math.round(width * 0.46), height - 22, FAINT);
   return picture;
 }
 

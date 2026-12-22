@@ -393,4 +393,17 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { x: -282, z: 406.6, turn: -90, length: 15, beam: 4.7 },
     ],
   },
+  {
+    area: 'lanternquay',
+    x: 102.2,
+    z: 409.8,
+    reach: 2.4,
+    name: 'Coral Steps',
+    sells: false,
+    ferry: true,
+    moorings: [
+      { x: 95.9, z: 417.6, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 100, z: 424.4, turn: -90, length: 15, beam: 4.7 },
+    ],
+  },
 ];

@@ -10,6 +10,8 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `islets.py`                                         | The four islets of the open sea and what stands only there                    |
+| `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns           |
+| `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `fleet.py`                                          | The boats players own and sail                                                |
@@ -40,7 +42,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "boats", "fleet", "character", "townsfolk", "bobbers", "flotsam", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "townsfolk", "bobbers", "flotsam", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -73,6 +75,8 @@ def barrel(m, v):
 - `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, `.use("flame")` makes it glow by day as well, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
 - `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
 - `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
+- `sits="wall"` is for things fixed to a wall, such as the homes of Coral Steps: their backs are at z = 0 and their fronts face +z.
+- Pool beds are painted in bands of depth by the model, in palette colours. The page draws only the moving foam and glints over them (`apps/client/src/water/Pools.ts`).
 - Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.
 - Shapes also have Blender's tools behind them: `.bevel(width)`, `.roughen(amount)` and `.cut_below(height)`. More can be added to `kit.py` as models need them.
 
