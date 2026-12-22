@@ -654,6 +654,7 @@ export interface Content {
   baits: readonly Bait[];
   charms: readonly Charm[];
   bobbers: readonly Bobber[];
+  bags: readonly BagSize[];
   secrets: Readonly<Record<string, FishSecret>>;
   odds: CatchOdds;
   rules: CatchRules;
@@ -767,10 +768,20 @@ export interface IslandMap {
   footprints: Footprints;
 }
 
-/** Selling fish, buying rods and the fish bag. */
+/** One size of fish bag. Bought in order, and the largest bought is the one in use. */
+export interface BagSize {
+  id: string;
+  name: string;
+  /** How many fish it holds. */
+  holds: number;
+  /** In coins. The first is free, and everyone's. */
+  price: number;
+  /** The level it can be bought from. */
+  level: number;
+}
+
+/** Selling fish and buying rods and other gear. */
 export interface ShopRules {
-  /** How many fish a bag holds. */
-  bagSize: number;
   /** Where fish are sold. Every merchant pays the same. */
   merchants: readonly Place[];
   /** Where rods are bought. */

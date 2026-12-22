@@ -654,7 +654,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'sell':
       case 'sellAll': {
         if (!at(shops.merchants)) return 'away';
-        const sale = request.type === 'sell' ? bag.sell(request.itemId) : bag.sellAll();
+        const sale = request.type === 'sell' ? bag.sell(request.itemId) : bag.sellAll(request.upTo);
         if (!sale.ok) return sale.problem;
         this.write(seat, (store, playerId) =>
           store.sellFish(playerId, sale.itemIds, sale.coins).then(() => {}),
@@ -678,13 +678,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       }
       case 'buy':
-      case 'buyBobber': {
+      case 'buyBobber':
+      case 'buyBag': {
         if (!at(shops.rodShops)) return 'away';
-        const kind = request.type === 'buy' ? 'rod' : 'bobber';
-        const bought =
+        const { level } = seat.host;
+        const [kind, bought] =
           request.type === 'buy'
-            ? bag.buy(request.rodId, seat.host.level)
-            : bag.buyBobber(request.bobberId);
+            ? (['rod', bag.buy(request.rodId, level)] as const)
+            : request.type === 'buyBag'
+              ? (['bag', bag.buyBag(request.bagId, level)] as const)
+              : (['bobber', bag.buyBobber(request.bobberId)] as const);
         if (!bought.ok) return bought.problem;
         this.write(seat, (store, playerId) =>
           store.buyItem(playerId, kind, bought.id, bought.price).then(() => {}),

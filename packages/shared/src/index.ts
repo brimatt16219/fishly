@@ -12,6 +12,7 @@ export {
   type BagView,
   MOST_BAIT,
   readBagRequest,
+  sellable,
   type Thing,
   type ThingKind,
   withinReach,

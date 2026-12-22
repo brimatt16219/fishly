@@ -121,7 +121,8 @@ describe('the bag in the room', () => {
     const page = await join('shop-join');
     expect(page.latest()).toMatchObject({
       coins: 12,
-      capacity: SHOPS.bagSize,
+      bagId: 'old-satchel',
+      capacity: 30,
       fish: [{ id: itemId, fishId: 'dock-sprat', grams: 500, favourite: false }],
       rods: ['driftwood-rod'],
     });
@@ -172,6 +173,42 @@ describe('the bag in the room', () => {
     expect(saved.fish.map((fish) => fish.id)).toEqual([ids[0]]);
     await page.room.leave();
   }, 30_000);
+
+  it('sells a larger bag at the shop, sells fish by rarity, and saves both', async () => {
+    const player = await store.devPlayer('shop-bags', 'driftwood-rod');
+    await store.changeCoins(player.id, 250, 'test');
+    const ids = [randomUUID(), randomUUID()] as const;
+    await store.recordCatch(player.id, sprat(1000), ids[0]);
+    await store.recordCatch(player.id, { ...sprat(1000), fishId: 'kelp-wrasse' }, ids[1]);
+    const page = await join('shop-bags');
+    const buy = { type: 'buyBag', bagId: 'wicker-creel' } as const;
+    expect((await page.ask(buy))[0]).toEqual({ type: 'refused', problem: 'away' });
+
+    await page.walkTo(inFront(SHOPS.merchants[0]));
+    expect((await page.ask({ type: 'sellAll', upTo: 'common' }))[0]).toMatchObject({
+      type: 'sold',
+      count: 1,
+    });
+    expect(page.latest().fish.map((fish) => fish.id)).toEqual([ids[1]]);
+
+    await page.walkTo(inFront(SHOPS.rodShops[0]));
+    expect((await page.ask(buy))[0]).toEqual({
+      type: 'bought',
+      kind: 'bag',
+      id: 'wicker-creel',
+      count: 1,
+    });
+    expect(page.latest()).toMatchObject({ bagId: 'wicker-creel', capacity: 40 });
+    expect((await page.ask(buy))[0]).toEqual({ type: 'refused', problem: 'owned' });
+    await page.server.saved();
+    const { coins } = page.latest();
+    expect(await store.load(player.id)).toMatchObject({ coins, bags: ['wicker-creel'] });
+    await page.room.leave();
+
+    const again = await join('shop-bags');
+    expect(again.latest()).toMatchObject({ coins, capacity: 40 });
+    await again.room.leave();
+  }, 60_000);
 
   it('sells a rod only at the rod shop, for coins, and then lets the player take it up', async () => {
     const player = await store.devPlayer('shop-rod', 'driftwood-rod');

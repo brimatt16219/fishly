@@ -1,5 +1,6 @@
+import { FISH, RARITIES } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
-import { readBagRequest, withinReach } from './bag';
+import { readBagRequest, sellable, withinReach } from './bag';
 
 const ITEM = '0f8fad5b-d9cb-469f-a165-70867728950e';
 
@@ -23,6 +24,14 @@ describe('readBagRequest', () => {
       type: 'buy',
       rodId: 'quayside-rod',
     });
+    expect(readBagRequest({ type: 'sellAll', upTo: 'common' })).toEqual({
+      type: 'sellAll',
+      upTo: 'common',
+    });
+    expect(readBagRequest({ type: 'buyBag', bagId: 'wicker-creel', price: 0 })).toEqual({
+      type: 'buyBag',
+      bagId: 'wicker-creel',
+    });
   });
 
   it('refuses anything else', () => {
@@ -40,11 +49,38 @@ describe('readBagRequest', () => {
       { type: 'favourite', itemId: ITEM },
       { type: 'favourite', itemId: ITEM, on: 'yes' },
       { type: 'buy' },
+      { type: 'sellAll', upTo: null },
+      { type: 'sellAll', upTo: 3 },
+      { type: 'buyBag' },
       { type: 'buy', rodId: 'Quayside Rod' },
       { type: 'buy', rodId: 'x'.repeat(41) },
     ]) {
       expect(readBagRequest(junk)).toBeUndefined();
     }
+  });
+});
+
+describe('sellable', () => {
+  const content = { fish: FISH, rarities: RARITIES };
+  const carried = [
+    { fishId: 'dock-sprat', favourite: false }, // Common
+    { fishId: 'dock-sprat', favourite: true },
+    { fishId: 'kelp-wrasse', favourite: false }, // Uncommon
+    { fishId: 'wickfish', favourite: false }, // Epic
+    { fishId: 'long-gone', favourite: false },
+  ];
+  const sold = (upTo?: string): string[] =>
+    sellable(carried, upTo, content).map((fish) => fish.fishId);
+
+  it('takes everything but favourites, or only up to a rarity', () => {
+    expect(sold()).toEqual(['dock-sprat', 'kelp-wrasse', 'wickfish', 'long-gone']);
+    expect(sold('common')).toEqual(['dock-sprat']);
+    expect(sold('rare')).toEqual(['dock-sprat', 'kelp-wrasse']);
+    expect(sold('mythic')).toEqual(['dock-sprat', 'kelp-wrasse', 'wickfish']);
+  });
+
+  it('takes nothing for a rarity there is none of', () => {
+    expect(sold('priceless')).toEqual([]);
   });
 });
 

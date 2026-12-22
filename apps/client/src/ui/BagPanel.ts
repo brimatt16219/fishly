@@ -1,5 +1,7 @@
 import {
+  BAGS,
   BAITS,
+  type BagSize,
   type Bait,
   BOBBERS,
   BOOK,
@@ -27,9 +29,11 @@ import {
   isNews,
   MOST_BAIT,
   fishName as nameOf,
+  sellable,
 } from '@fishly/shared';
 import { BOBBER_PICTURE } from '../character/BobberPortraits';
 import { formatWeight } from '../fishing/format';
+import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { baitWords, charmWords, earnWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 import { paint } from './pixelArt';
@@ -40,14 +44,14 @@ import { paint } from './pixelArt';
  * at a tackle shop, to buy.
  */
 export type BagMode = 'bag' | 'merchant' | 'shop';
-type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms';
+type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'bags';
 
 const TITLES: Record<BagMode, string> = { bag: 'Bag', merchant: 'Merchant', shop: 'Tackle shop' };
 /** The first of each is what opens. */
 const TABS: Record<BagMode, readonly Tab[]> = {
   bag: ['fish', 'rods', 'bait', 'bobbers', 'charms'],
   merchant: ['fish'],
-  shop: ['rods', 'bait', 'bobbers'],
+  shop: ['rods', 'bait', 'bobbers', 'bags'],
 };
 const TAB_NAMES: Record<Tab, string> = {
   fish: 'Fish',
@@ -55,6 +59,7 @@ const TAB_NAMES: Record<Tab, string> = {
   bait: 'Bait',
   bobbers: 'Bobbers',
   charms: 'Charms',
+  bags: 'Bags',
 };
 /** CSS pixels to each pixel of a bait's or charm's picture, and of a bobber's. */
 const ICON_SCALE = 3;
@@ -73,6 +78,9 @@ export interface BagPanelOptions {
   book: () => Iterable<BookRecord>;
   /** A small picture of a bobber. */
   bobber: (id: string) => Promise<ImageData>;
+  /** The order the fish are shown in, as the player left it, and keeping a new one. */
+  sort: Sort;
+  sorted: (sort: Sort) => void;
   closed?: () => void;
 }
 
@@ -83,9 +91,10 @@ const PROBLEMS: Record<BagProblem, string> = {
   level: 'Your level is too low for that.',
   owned: 'You already have that.',
   unknown: 'That is not here any more.',
-  empty: 'Nothing to sell: every fish is a favourite.',
+  empty: 'Nothing to sell there: favourites are kept.',
   full: `You can hold ${MOST_BAIT} of one bait.`,
   slots: 'No charm slot is free. Take one off first.',
+  order: 'Buy the smaller bag first.',
 };
 
 /** Rarity names by fish id, and whether selling one asks first. */
@@ -145,9 +154,13 @@ export class BagPanel {
   private bag: BagView | undefined;
   private note = '';
   private asking: Asking | undefined;
+  private sort: Sort;
+  /** How far Sell all reaches: a rarity and those below it, or everything. */
+  private upTo: string | undefined;
 
   constructor(options: BagPanelOptions) {
     this.options = options;
+    this.sort = options.sort;
     this.element.id = 'bag';
     this.element.hidden = true;
     this.panel.className = 'panel';
@@ -176,6 +189,7 @@ export class BagPanel {
     this.drawn = undefined;
     this.note = '';
     this.asking = undefined;
+    this.upTo = undefined;
     this.element.hidden = false;
     this.element.dataset.mode = mode;
     this.render();
@@ -231,12 +245,16 @@ export class BagPanel {
     this.panel.replaceChildren();
     const title = document.createElement('h1');
     title.textContent = TITLES[this.mode];
-    this.panel.append(title);
+    const top = document.createElement('div');
+    top.className = 'top';
+    top.append(title);
+    this.panel.append(top);
     if (!bag) {
       this.panel.append(this.text('Not connected to the game server.'));
       this.panel.append(this.actions(this.button('Close', () => this.close())));
       return;
     }
+    if (this.tab === 'fish' && bag.fish.length > 1 && !this.asking) top.append(this.sortButton());
     this.panel.append(
       this.text(`${bag.fish.length} of ${bag.capacity} fish   ${coins(bag.coins)}`, 'summary'),
     );
@@ -283,21 +301,25 @@ export class BagPanel {
     }
     this.panel.append(list);
     const hint = this.hint(bag);
-    if (hint) this.panel.append(this.text(hint, 'hint'));
+    if (hint && !this.note) this.panel.append(this.text(hint, 'hint'));
     if (this.note) this.panel.append(this.text(this.note, 'warning'));
 
     const buttons: HTMLButtonElement[] = [];
     if (this.mode === 'merchant') {
-      const selling = bag.fish.filter((fish) => !fish.favourite);
+      if (bag.fish.length > 0) this.panel.append(this.reachStepper());
+      const { upTo } = this;
+      const selling = sellable(bag.fish, upTo, { fish: FISH, rarities: RARITIES });
       const total = selling.reduce((sum, fish) => sum + fish.value, 0);
       const all = this.button(
-        selling.length > 0 ? `Sell all for ${coins(total)}` : 'Sell all',
+        selling.length > 0 ? `Sell ${selling.length} for ${coins(total)}` : 'Nothing to sell',
         () => {
-          const go = (): void => this.options.request({ type: 'sellAll' });
-          const rare = selling.filter(asksFirst);
+          const go = (): void =>
+            this.options.request(upTo ? { type: 'sellAll', upTo } : { type: 'sellAll' });
+          // The dearest are the ones named.
+          const rare = sorted(selling.filter(asksFirst), 'value');
           if (rare.length === 0) return go();
           this.asking = {
-            question: `Sell ${selling.length} fish, including ${rare.map(fishName).join(', ')}, for ${coins(total)}?`,
+            question: `Sell ${selling.length} fish, including ${someOf(rare.map(fishName))}, for ${coins(total)}?`,
             yes: go,
           };
           this.render();
@@ -309,6 +331,38 @@ export class BagPanel {
     }
     buttons.push(this.button('Close', () => this.close()));
     this.panel.append(this.actions(...buttons));
+  }
+
+  /** Steps the list through its orders, starting again from the top. */
+  private sortButton(): HTMLElement {
+    const button = this.button(`Sort: ${SORT_NAMES[this.sort]}`, () => {
+      this.sort = nextSort(this.sort);
+      this.options.sorted(this.sort);
+      this.drawn = undefined;
+      this.render();
+      this.panel.querySelector<HTMLButtonElement>('.sort')?.focus({ preventScroll: true });
+    });
+    button.classList.add('sort');
+    return button;
+  }
+
+  /** Chooses which fish the Sell button takes. */
+  private reachStepper(): HTMLElement {
+    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
+      const button = this.button(by < 0 ? '<' : '>', () => {
+        this.upTo = stepReach(this.upTo, by);
+        this.note = '';
+        this.render();
+      });
+      button.setAttribute('aria-label', words);
+      return button;
+    };
+    const box = document.createElement('div');
+    box.className = 'stepper';
+    const words = this.text(reachWords(this.upTo));
+    words.setAttribute('aria-live', 'polite');
+    box.append(step(-1, 'Sell the choice before'), words, step(1, 'Sell the next choice'));
+    return box;
   }
 
   private fishRow(fish: BagFish): HTMLElement {
@@ -357,10 +411,9 @@ export class BagPanel {
     const inShop = this.mode === 'shop';
     switch (this.tab) {
       case 'fish':
-        // Newest first: the fish just caught is at the top.
         return bag.fish.length === 0
           ? [this.text('No fish yet.')]
-          : [...bag.fish].reverse().map((fish) => this.fishRow(fish));
+          : sorted(bag.fish, this.sort).map((fish) => this.fishRow(fish));
       case 'rods':
         return RODS.filter((rod) => (inShop ? rod.soldIn !== null : bag.rods.includes(rod.id))).map(
           (rod) => this.rodRow(rod, bag),
@@ -384,6 +437,8 @@ export class BagPanel {
         ).map((bobber) => this.bobberRow(bobber, bag));
       case 'charms':
         return CHARMS.map((charm) => this.charmRow(charm, bag));
+      case 'bags':
+        return this.bagRows(bag);
     }
   }
 
@@ -391,14 +446,16 @@ export class BagPanel {
   private hint(bag: BagView): string | undefined {
     switch (this.tab) {
       case 'fish':
-        if (bag.fish.length === 0) return undefined;
-        return this.mode === 'merchant'
-          ? 'Favourites are never sold by Sell all.'
+        // At a merchant, the choice of what to sell says it.
+        return bag.fish.length === 0 || this.mode === 'merchant'
+          ? undefined
           : 'Mark a fish as a favourite to keep it from being sold.';
       case 'bait':
         return 'A bite takes one piece. Pulling in before a bite keeps it.';
       case 'bobbers':
         return 'A bobber is only for looks. Others see it too.';
+      case 'bags':
+        return 'Your fish move over by themselves.';
       default:
         return undefined;
     }
@@ -512,6 +569,39 @@ export class BagPanel {
       [],
       this.buyButton('Buy', bobber.name, bobber.price, () =>
         this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
+      ),
+    );
+  }
+
+  /** The bag in use, the next to buy, and those after it. Outgrown ones are left out. */
+  private bagRows(bag: BagView): HTMLElement[] {
+    const mine = BAGS.findIndex((size) => size.id === bag.bagId);
+    return BAGS.slice(Math.max(mine, 0)).map((size, ahead, sizes) =>
+      ahead === 0
+        ? this.row(undefined, size.name, [`Holds ${size.holds} fish   In use`])
+        : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
+    );
+  }
+
+  /** A bag not bought yet. `after`: another that has to be bought before it. */
+  private largerBagRow(size: BagSize, after: BagSize | undefined): HTMLElement {
+    const holds = `Holds ${size.holds} fish`;
+    const name = `${size.name}   ${coins(size.price)}`;
+    const waits =
+      this.options.level() < size.level
+        ? `Opens at level ${size.level}`
+        : after && `After the ${after.name}`;
+    if (waits) {
+      const row = this.row(undefined, name, [holds, waits]);
+      row.classList.add('locked');
+      return row;
+    }
+    return this.row(
+      undefined,
+      name,
+      [holds],
+      this.buyButton('Buy', size.name, size.price, () =>
+        this.options.request({ type: 'buyBag', bagId: size.id }),
       ),
     );
   }

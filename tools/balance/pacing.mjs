@@ -4,6 +4,7 @@
 // add up to the 500 to 1,000 hour goal in docs/design-bible.md?
 
 import {
+  BAGS,
   BOOK,
   AREAS as CONTENT_AREAS,
   FISH,
@@ -244,6 +245,24 @@ function play(area, rod, casts, loadout = NOTHING) {
   }
   return { fresh, mastered, hours };
 }
+
+// Each larger bag: what it costs in hours of fishing where its level is
+// reached, and how long it takes to fill there. The first is free.
+console.log('\nFish bags. Hours are of the target income of the area for that level.');
+console.table(
+  BAGS.map((bag) => {
+    const area = AREAS.find((entry) => bag.level < entry.to) ?? AREAS.at(-1);
+    return {
+      bag: bag.name,
+      holds: bag.holds,
+      price: bag.price,
+      level: bag.level,
+      area: area.name,
+      hoursToBuy: (bag.price / (area.catchesPerHour * area.coinsPerCatch)).toFixed(1),
+      minutesToFill: Math.round((bag.holds / area.catchesPerHour) * 60),
+    };
+  }),
+);
 
 for (const area of CONTENT_AREAS) {
   const local = FISH.filter((species) => species.area === area.id);

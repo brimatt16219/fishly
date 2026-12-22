@@ -55,6 +55,7 @@ export function validate(content: Content): string[] {
   checkCast(content, problems);
   checkWorld(content, problems);
   checkLooks(content, problems);
+  checkBags(content, problems);
   checkShops(content, problems);
   checkTownsfolk(content, problems);
   checkGuide(content, problems);
@@ -1118,11 +1119,32 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
   }
 }
 
-/** Every merchant and rod shop stands in a real area, and the bag holds a sensible number. */
-function checkShops({ shops, areas, rarities }: Content, problems: string[]): void {
-  if (!Number.isInteger(shops.bagSize) || shops.bagSize < 1 || shops.bagSize > 1000) {
-    problems.push(`Shops: bagSize is ${shops.bagSize} but must be a whole number from 1 to 1000.`);
+/** The bags grow, and cost and ask more, from a free first one. */
+function checkBags({ bags, levels }: Content, problems: string[]): void {
+  const list = new Entry('Bags', problems);
+  const twice = repeated(bags.map((bag) => bag.id));
+  if (twice) list.fail(`two have the id "${twice}".`);
+  const first = bags[0];
+  if (first?.price !== 0 || first.level !== 1) {
+    list.fail('the first must be the one everyone starts with: free, from level 1.');
   }
+  bags.forEach((bag, index) => {
+    const entry = new Entry(`Bag ${show(bag.id)}`, problems);
+    entry.id('id', bag.id);
+    entry.text('name', bag.name, LONGEST_NAME);
+    entry.whole('holds', bag.holds, 1, 1000);
+    entry.whole('price', bag.price, index === 0 ? 0 : 1, 1_000_000_000);
+    entry.whole('level', bag.level, 1, levels.cap);
+    const before = bags[index - 1];
+    if (!before) return;
+    if (bag.holds <= before.holds) entry.fail('must hold more than the one before it.');
+    if (bag.price <= before.price) entry.fail('must cost more than the one before it.');
+    if (bag.level < before.level) entry.fail('must not open before the one before it.');
+  });
+}
+
+/** Every merchant and rod shop stands in a real area. */
+function checkShops({ shops, areas, rarities }: Content, problems: string[]): void {
   if (shops.merchants.length === 0) problems.push('Shops: there is no merchant to sell fish to.');
   if (shops.rodShops.length === 0) problems.push('Shops: there is no rod shop.');
   for (const [kind, places] of [

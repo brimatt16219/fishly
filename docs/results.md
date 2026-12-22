@@ -155,6 +155,8 @@ One room of 20 costs the server a few percent of one processor core. The single 
 
 Taken again for one minute after task 2.3 added a title to what the room sends of each player: busy 1.9% typical and 4.3% at most, event loop delay 38 ms at worst, no bite missed and no fish lost as late. Traffic was 0.6 kB a second to each player; a run this short spreads the cost of joining over less time. The slow-connection run was not repeated, because the reel did not change.
 
+And for one minute after tasks 2.5 and 2.6 added the bobber to what the room sends of each player, and gear and the bag size to what it sends its owner: busy 2.6% typical and 4% at most, event loop delay 80 ms at worst, traffic still 0.6 kB a second, no bite missed and no fish lost as late.
+
 Taken again for one minute after task 2.4 added variants to a landed fish: busy 1.8% typical and 3.7% at most, event loop delay 35 ms at worst, no bite missed and no fish lost as late, 0.6 kB a second to each player. The slow-connection run was not repeated, because the reel did not change.
 
 ### The reel on slow connections

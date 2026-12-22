@@ -19,6 +19,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/areas.ts`         | The eight areas, their level bands, base XP and waters                                         |
 | `src/rarities.ts`      | The six rarities and their XP multipliers                                                      |
 | `src/rods.ts`          | Rods                                                                                           |
+| `src/bags.ts`          | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
 | `src/baits.ts`         | Baits: price, level and what each does. Which fish like one is secret                          |
 | `src/bobbers.ts`       | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
 | `src/charms.ts`        | Charms: what earns each and what it does                                                       |
