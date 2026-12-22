@@ -88,16 +88,10 @@ function tuftGeometry(style: TuftStyle): THREE.BufferGeometry {
   return geometry;
 }
 
-/**
- * Plants one tuft at each spot, all drawn together in a single call, bending
- * with the wind.
- */
-export function buildTufts(
-  spots: readonly THREE.Vector3[],
-  style: TuftStyle,
-  wind: Wind,
-  random: () => number,
-): THREE.InstancedMesh {
+/** One material for each kind of plant, however many cells of it there are. */
+const materials = new WeakMap<Wind, Map<TuftStyle, THREE.Material>>();
+
+function tuftMaterial(style: TuftStyle, wind: Wind): THREE.Material {
   const material = new ToonMaterial({ side: THREE.DoubleSide });
   material.vertexColors = true;
   material.depthWrite = style.outlined;
@@ -123,6 +117,23 @@ export function buildTufts(
   // A lighter band rolls across the field with each gust.
   const shine = step(0.8, wind.gustNode(place)).mul(wind.strength.mul(2).min(1)).mul(GUST_SHINE);
   material.colorNode = vec3(float(1).add(shine));
+  return material;
+}
+
+/**
+ * Plants one tuft at each spot, all drawn together in a single call, bending
+ * with the wind.
+ */
+export function buildTufts(
+  spots: readonly THREE.Vector3[],
+  style: TuftStyle,
+  wind: Wind,
+  random: () => number,
+): THREE.InstancedMesh {
+  const kept = materials.get(wind) ?? new Map<TuftStyle, THREE.Material>();
+  materials.set(wind, kept);
+  const material = kept.get(style) ?? tuftMaterial(style, wind);
+  kept.set(style, material);
 
   const mesh = new THREE.InstancedMesh(tuftGeometry(style), material, spots.length);
   const matrix = new THREE.Matrix4();
@@ -150,6 +161,9 @@ export function buildTufts(
   return mesh;
 }
 
+/** Tries between one stop and the next. */
+const TRIES_A_STEP = 200;
+
 export interface ScatterOptions {
   /** Plants only grow on these. */
   surfaces: readonly THREE.Object3D[];
@@ -169,9 +183,10 @@ export interface ScatterOptions {
 /**
  * Finds spots for plants by dropping a line straight down onto the surfaces
  * at each place tried. Places that are `taken` are skipped first, so nothing
- * grows through a floor, a paving stone or the dock.
+ * grows through a floor, a paving stone or the dock. It stops for breath every
+ * so many tries, so that an island can be planted without holding up a frame.
  */
-export function scatter(options: ScatterOptions): THREE.Vector3[] {
+export function* scatter(options: ScatterOptions): Generator<void, THREE.Vector3[]> {
   const { count, sample, minUp, taken } = options;
   const surfaces = [...options.surfaces];
   const minY = options.minY ?? Number.NEGATIVE_INFINITY;
@@ -184,6 +199,7 @@ export function scatter(options: ScatterOptions): THREE.Vector3[] {
   // Give up after a fair number of misses rather than loop for ever.
   const most = options.tries ?? count * 20;
   for (let tries = 0; spots.length < count && tries < most; tries++) {
+    if (tries % TRIES_A_STEP === TRIES_A_STEP - 1) yield;
     const [x, z] = sample();
     if (taken?.(x, z)) continue;
     raycaster.set(from.set(x, 60, z), down);

@@ -19,7 +19,8 @@ const round = (value) => Math.round(value * 1000) / 1000;
 const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
 const footprints = {};
 for (const model of [...catalog.models].sort((a, b) => a.name.localeCompare(b.name))) {
-  if (model.sits === 'joint' || model.group === 'terrain' || model.group === 'bobbers') continue;
+  const ground = model.name.startsWith('isle-');
+  if (model.sits === 'joint' || ground || model.group === 'bobbers') continue;
   // What stands at body height, where the catalogue says; otherwise the whole box.
   footprints[model.name] = model.variants.map((version) =>
     (version.feet ?? [version.min[0], version.min[2], version.max[0], version.max[2]]).map(round),

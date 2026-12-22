@@ -1,4 +1,4 @@
-import { CLIFF, DECK, LAWN, SAND } from './maps/rows.ts';
+import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
@@ -157,6 +157,25 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I am fishing the pond. Nothing has bitten yet.',
         'Grandad says the pond is too still for fish. I think they are just shy.',
         'When I am bigger I will fish off the end of the old quay.',
+      ],
+    },
+    {
+      id: 'tamsin',
+      name: 'Tamsin Rook',
+      role: 'Sea trader',
+      area: 'lanternquay',
+      // On Pedlar's Stack, out at sea, between the hut and the jetty.
+      x: 98.6,
+      y: ROCK,
+      z: 189.6,
+      turn: -30,
+      reach: 2.0,
+      greeting: 'A sail! Come and trade.',
+      lines: [
+        'Bag full? I pay what the stall on Lanternquay pays, and it saves you the sail home.',
+        'I keep bait in the barrel at the other end of the hut. Rods and bobbers you must buy in town.',
+        'Every islet has a landing bell. Ring it and your boat comes round, wherever you left it.',
+        'No boat of your own? Ring it all the same, and someone will take you home.',
       ],
     },
   ],

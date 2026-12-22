@@ -1,6 +1,6 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LANTERNQUAY_MAP, LOOKS, RARE_WEATHERS } from '@fishly/content';
+import { LOOKS, RARE_WEATHERS, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type ClientMessage,
@@ -21,7 +21,7 @@ import {
   MAX_PLAYERS,
   RECONNECT_SECONDS,
 } from './IslandRoom.ts';
-import { acceptMove, ISLAND_REACH, readMove, SPAWN } from './movement.ts';
+import { acceptMove, readMove, SPAWN } from './movement.ts';
 import { NAME_FIRST, NAME_SECOND, pickName } from './names.ts';
 
 /**
@@ -394,7 +394,7 @@ describe('a move', () => {
   });
 
   it('stays put rather than walk into deep water, a building or through a wall', () => {
-    const walk = new WalkMap(LANTERNQUAY_MAP);
+    const walk = new WalkMap(SEA_MAP);
     const step = (x: number, z: number, toX: number, toZ: number) =>
       acceptMove({ x, z, facing: 0, at: 0 }, { x: toX, z: toZ, facing: 0 }, 300, 3.2, walk);
     // Off the side of the dock.
@@ -412,16 +412,9 @@ describe('a move', () => {
     expect(step(2, 12, 3.05, 12).corrected).toBe(false);
   });
 
-  it('keeps everyone within reach of the island, and the facing within one turn', () => {
-    const edge = { x: ISLAND_REACH - 0.5, z: 0, facing: 0, at: 0 };
-    const { placed, corrected } = acceptMove(
-      edge,
-      { x: ISLAND_REACH + 1, z: 0, facing: 7 },
-      1000,
-      3.2,
-    );
-    expect(corrected).toBe(true);
-    expect(Math.hypot(placed.x, placed.z)).toBeCloseTo(ISLAND_REACH, 6);
+  it('keeps the facing within one turn', () => {
+    const from = { x: 0, z: 0, facing: 0, at: 0 };
+    const { placed } = acceptMove(from, { x: 1, z: 0, facing: 7 }, 1000, 3.2);
     expect(placed.facing).toBeCloseTo(7 - Math.PI * 2, 6);
   });
 });

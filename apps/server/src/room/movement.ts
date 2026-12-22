@@ -13,8 +13,6 @@ export const SPEED_SLACK = 1.25;
 export const LATE_SECONDS = 0.3;
 /** The longest gap between two reports that counts as walking time. */
 export const MOST_GAP_SECONDS = 1;
-/** Nobody walks farther than this from the middle of the island, in metres. */
-export const ISLAND_REACH = 120;
 /** Where a player arrives. */
 export const SPAWN: Move = { x: 2, z: 12, facing: 0 };
 
@@ -59,7 +57,7 @@ export function acceptDeckMove(
 /**
  * Where a reported move puts the player. A move farther than walking allows
  * since the last one stops where walking would have got to, and the room
- * then tells the browser so (`corrected`). Nobody leaves the island's reach.
+ * then tells the browser so (`corrected`).
  * With a walk map, a move onto deep water, into something that blocks or
  * through a wall leaves the player where they were.
  */
@@ -83,12 +81,6 @@ export function acceptMove(
   if (distance > allowed) {
     x = from.x + (dx / distance) * allowed;
     z = from.z + (dz / distance) * allowed;
-    corrected = true;
-  }
-  const reach = Math.hypot(x, z);
-  if (reach > ISLAND_REACH) {
-    x = (x / reach) * ISLAND_REACH;
-    z = (z / reach) * ISLAND_REACH;
     corrected = true;
   }
   // Facing is drawn only, so any angle is fine once it is brought into one turn.

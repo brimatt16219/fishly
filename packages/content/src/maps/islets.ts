@@ -1,0 +1,229 @@
+/**
+ * The islets between the big islands: what stands on each, the shape of its
+ * land and its waters (`islets.json`, which Blender also reads to build the
+ * ground). Each is written round its own middle and moved to its place in the
+ * sea (`sea.ts`), so it can be moved without rewriting it.
+ *
+ * +z is the side a boat lands on: each has a landing bell there, which calls a
+ * player's boat, and fronts face it.
+ */
+
+import { SEA } from '../sea.ts';
+import type { Corner, IslandMap, Placement, SeaPlace } from '../types.ts';
+import shapes from './islets.json' with { type: 'json' };
+import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
+
+/** The top of the reef's ridge, over its sand. */
+const RIDGE = 1.15;
+
+/** What stands on an islet, round its own middle. */
+interface IsletRows {
+  walkways: readonly Row[];
+  lamps: readonly Row[];
+  /** Buildings, people's things, rocks and plants: everything else on land. */
+  things: readonly Row[];
+  afloat: readonly Row[];
+}
+
+type IsletId = keyof typeof shapes;
+
+const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
+  // A flat rock with a hut under a tall stack, and a short jetty.
+  'pedlars-stack': {
+    walkways: [
+      ['dock-straight', 3, 0, 8.4],
+      ['dock-straight', 3, 0, 11.4],
+      ['dock-end', 3, 0, 14.7],
+    ],
+    lamps: [
+      ['lantern-post', 1.9, DECK, 10.4],
+      ['lantern-post', 4.2, DECK, 15.8],
+      ['lantern-post', -5.6, ROCK, 3.6],
+    ],
+    things: [
+      ['landing-bell', 6.2, ROCK, 5.0, -20],
+      ['pedlar-hut', -1.6, ROCK, -0.6],
+      ['sea-stack', -2.4, ROCK - 0.1, -6.4],
+      ['sea-stack', 7.6, ROCK - 0.1, -4.6, 140, 0, 0.55],
+      ['net-rack', -7.8, ROCK, 0.4, 70],
+      ['fish-crate', 2.2, ROCK, 1.6, 15],
+      ['fish-crate', 2.4, ROCK, 0.6, -10],
+      ['barrel', -5.0, ROCK, 1.4],
+      ['crate', 2.6, ROCK, -1.4, 25, 1],
+      ['crab-trap', -6.6, ROCK, 5.0, 30],
+      ['rope-coil', 5.4, ROCK, 2.6],
+      ['bucket', 0.9, ROCK, 5.6, 40],
+      ['signpost', 4.9, ROCK, 6.0, 20],
+      ['rock', -9.6, ROCK, 4.0, 0, 1],
+      ['rock', 9.2, ROCK, 1.0, 60, 3],
+      ['boulder', -9.4, ROCK, -4.6, 30, 1],
+      ['gull', -8.9, ROCK, 2.8, 120],
+      ['gull', 9.4, ROCK, 3.0, -40],
+    ],
+    afloat: [
+      ['buoy', 15, 0, 13],
+      ['rock', -14.6, -0.3, 4.6, 0, 3, 1.6],
+      ['rock', 15.2, -0.3, -3.6, 80, 1, 1.8],
+    ],
+  },
+  // The stern of a ship on a sandy reef, a plank up to its deck, and its bow
+  // out in the water.
+  'brokenback-reef': {
+    walkways: [
+      ['wreck-stern', 0, SAND, -3.75],
+      ['wreck-plank', 0, SAND, -0.5],
+    ],
+    lamps: [['lantern-post', 6.2, SAND, 4.6]],
+    things: [
+      ['landing-bell', 3.6, SAND, 6.6, -10],
+      ['wreck-ribs', 5.6, SAND, -3.4, 12],
+      ['wreck-mast', -6.2, SAND, 3.4, 64],
+      ['driftwood', 8.6, SAND, 1.2, 40],
+      ['driftwood', -3.6, SAND, 6.4, -25, 1],
+      ['crate', 3.4, SAND, -0.6, 32, 1],
+      ['barrel', 2.9, SAND, 0.9],
+      ['barrel', -3.4, SAND, 0.6],
+      ['anchor', -2.6, SAND, 3.4, 30],
+      ['shells', 6.6, SAND, 6.6, 0],
+      ['shells', -9.4, SAND, 5.4, 50, 1],
+      ['boulder', -9.2, RIDGE, -5.0, 20],
+      ['rock', -11.0, RIDGE, -2.2, 0, 3],
+      ['rock', 10.6, SAND, -3.4, 70, 1],
+      ['rock', 12.2, SAND, 2.4, 10, 0],
+      ['gull', -8.0, RIDGE, -2.6, 60],
+      ['gull', 9.6, SAND, 4.6, -120],
+    ],
+    afloat: [
+      ['wreck-bow', 17.5, 0, -11.5, 38],
+      ['boulder', -19.5, -0.7, 3, 0, 1, 1.3],
+      ['boulder', -14.5, -0.6, -13, 70, 0, 1.3],
+      ['rock', 20.5, -0.3, 1, 0, 3, 1.9],
+      ['rock', 8, -0.3, -15.5, 40, 1, 2],
+    ],
+  },
+  // A grassy knoll with a shrine on top.
+  'tidelight-knoll': {
+    walkways: [],
+    lamps: [
+      ['tide-shrine', 0, TERRACE, -3.2],
+      ['lantern-post', -2.6, LAWN, 4.6],
+      ['lantern-post', 2.6, LAWN, 4.6],
+    ],
+    things: [
+      ['landing-bell', 5.4, SAND, 8.4, -15],
+      ['flagstone', 0.1, LAWN, 5.6, 10],
+      ['flagstone', -0.1, LAWN, 4.5, 40],
+      ['flagstone', 0.1, LAWN, 3.4, -20],
+      ['flagstone', 0, LAWN, 2.4, 70],
+      ['flagstone', 0, TERRACE, 0.9, 25],
+      ['tree-pine', -8.4, LAWN, -3.0, 0, 1],
+      ['tree-pine', -6.8, LAWN, -6.0, 0, 0],
+      ['tree-round', 8.6, LAWN, -2.2, 0, 2],
+      ['tree-round', 6.6, LAWN, -6.8, 0, 0],
+      ['bush', -9.4, LAWN, 1.2, 0, 1],
+      ['bush', 9.0, LAWN, 1.8, 0, 2],
+      ['bush', 3.0, LAWN, -8.4, 0, 0],
+      ['flowers', -4.4, LAWN, 3.2, 0, 0],
+      ['flowers', 4.6, LAWN, 3.0, 0, 1],
+      ['flowers', -3.6, TERRACE, -0.6, 0, 2],
+      ['flowers', 3.7, TERRACE, -0.6, 0, 0],
+      ['rock', -13.0, SAND, 2.0, 0, 1],
+      ['rock', 13.6, SAND, -3.0, 90, 3],
+      ['bench', -4.8, LAWN, 5.0, 160],
+      ['driftwood', -9.6, SAND, 7.0, 15, 1],
+      ['shells', 9.6, SAND, 7.6, 0],
+      ['gull', 12.4, SAND, 4.6, 200],
+    ],
+    afloat: [['rock', -18.4, -0.3, -6, 0, 1, 1.7]],
+  },
+  // A long bar of bare sand, bent like a wing.
+  'gullwing-bar': {
+    walkways: [],
+    lamps: [['lantern-post', 1.8, SAND, 0.6]],
+    things: [
+      ['landing-bell', 0, SAND, 2.4],
+      ['driftwood', -9.4, SAND, 0.4, 20],
+      ['driftwood', 12.6, SAND, 1.0, -35, 1],
+      ['driftwood', -21.4, SAND, 5.0, 60, 1],
+      ['wreck-mast', 5.6, SAND, -3.0, 100, 0, 0.8],
+      ['shells', -5.4, SAND, -2.6, 0],
+      ['shells', 8.2, SAND, 2.6, 80, 1],
+      ['shells', 21.4, SAND, 5.0, 30],
+      ['shells', -16.0, SAND, 1.6, 140, 1],
+      ['rock', -13.4, SAND, -1.6, 0, 0],
+      ['rock', 17.6, SAND, 1.4, 50, 2],
+      ['gull', -3.2, SAND, 0.4, 30],
+      ['gull', -4.4, SAND, 1.6, 110],
+      ['gull', 10.2, SAND, -1.6, -60],
+      ['gull', 23.6, SAND, 5.6, 170],
+      ['gull', -24.6, SAND, 6.0, 80],
+    ],
+    afloat: [
+      ['buoy', 6, 0, 15],
+      ['rock', -31.5, -0.3, 2, 0, 3, 1.5],
+    ],
+  },
+};
+
+const placeOf = (id: IsletId): SeaPlace => {
+  const place = SEA.places.find((one) => one.id === id);
+  if (!place) throw new Error(`The islet ${id} has no place in the sea`);
+  return place;
+};
+
+/** An islet as it stands in the sea. */
+export interface Islet {
+  id: string;
+  /** The model group its ground and buildings are in, loaded when a player comes near. */
+  pack: string;
+  ground: readonly Placement[];
+  walkways: readonly Placement[];
+  lamps: readonly Placement[];
+  things: readonly Placement[];
+  afloat: readonly Placement[];
+  land: Readonly<Record<string, readonly Corner[]>>;
+  walls: readonly (readonly Corner[])[];
+  waters: IslandMap['waters'];
+}
+
+function islet(id: IsletId): Islet {
+  const { x, z } = placeOf(id);
+  const rows = ISLET_ROWS[id];
+  const shape = shapes[id] as unknown as {
+    land: Record<string, Corner[]>;
+    walls: Corner[][];
+    waters: { habitat: string; outline: Corner[] }[];
+  };
+  const placed = (list: readonly Row[]): Placement[] =>
+    placements(list).map((spot) => ({ ...spot, x: spot.x + x, z: spot.z + z }));
+  const line = (corners: readonly Corner[]): Corner[] =>
+    corners.map(([cx, cz]) => [cx + x, cz + z] as const);
+  return {
+    id,
+    pack: `islet-${id}`,
+    ground: placed([[`isle-${id}`, 0, 0, 0]]),
+    walkways: placed(rows.walkways),
+    lamps: placed(rows.lamps),
+    things: placed(rows.things),
+    afloat: placed(rows.afloat),
+    land: Object.fromEntries(
+      Object.entries(shape.land).map(([name, outline]) => [name, line(outline)]),
+    ),
+    walls: shape.walls.map(line),
+    waters: shape.waters.map(({ habitat, outline }) => ({ habitat, outline: line(outline) })),
+  };
+}
+
+export const ISLETS: readonly Islet[] = (Object.keys(shapes) as IsletId[]).map(islet);
+
+/** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
+export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
+  'landing-bell': 0.7,
+  'pedlar-hut': 1,
+  'sea-stack': 0.8,
+  'tide-shrine': 1,
+  'wreck-ribs': 0.8,
+  'wreck-mast': 0.8,
+  'wreck-bow': 0.9,
+  driftwood: 0.6,
+};

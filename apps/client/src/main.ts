@@ -13,12 +13,12 @@ import {
   FISH,
   GUIDE,
   ISLAND_PATHS,
-  LANTERNQUAY_MAP,
   LEVELS,
   LOOKS,
   NOTICES,
   type Place,
   RODS,
+  SEA_MAP,
   type Season,
   SHOPS,
   TOWNSFOLK,
@@ -115,9 +115,10 @@ import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
 import { Sun } from './render/Sun';
 import { castNearView } from './scene/cells';
-import { buildDockScene } from './scene/dockScene';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
+import { grassAt } from './scene/places';
+import { SeaScene } from './scene/SeaScene';
 import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
@@ -271,16 +272,18 @@ async function start(): Promise<void> {
 
   const wind = new Wind();
   const lampLevel = createLampLevel();
-  const models = await ModelLibrary.load(wind, lampLevel);
-  // `?gallery` shows every model in rows instead of the dock.
+  const models = await ModelLibrary.load(wind, lampLevel, params.has('gallery'));
+  // `?gallery` shows every model in rows instead of the sea and its islands.
   const gallery = params.has('gallery') ? buildGalleryScene(models, lampLevel) : undefined;
-  const dock = gallery ? undefined : buildDockScene(wind, lampLevel, models);
-  const { scene, lamps, plants } = gallery ?? dock ?? buildDockScene(wind, lampLevel, models);
+  const world = gallery ? undefined : new SeaScene(models, wind, lampLevel, { x: 2, z: 12 });
+  const drawn = gallery ?? world;
+  if (!drawn) throw new Error('There is nothing to draw');
+  const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = dock ? new Footing(dock.ground, dock.decks) : undefined;
+  const footing = world ? new Footing(world.ground, world.decks) : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
-  const walk = dock ? new WalkMap(LANTERNQUAY_MAP) : undefined;
+  const walk = world ? new WalkMap(SEA_MAP) : undefined;
   const lookRandom = createRandom(Date.now());
   let look = gallery ? DEFAULT_LOOK : randomLook(lookRandom);
   const character = new Character(look, models);
@@ -354,14 +357,9 @@ async function start(): Promise<void> {
     pipeline.unreflected,
   );
   scene.add(others.group);
-  // The people of the island, each in their own spot. The gallery has none.
-  const townsfolk = dock
-    ? new Townsfolk(
-        models,
-        TOWNSFOLK.people.filter((person) => person.area === 'lanternquay'),
-        TOWNSFOLK.greetReach,
-        others.names,
-      )
+  // The people of every island, each in their own spot. The gallery has none.
+  const townsfolk = world
+    ? new Townsfolk(models, TOWNSFOLK.people, TOWNSFOLK.greetReach, others.names)
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -517,7 +515,14 @@ async function start(): Promise<void> {
   let quality: QualityLevel = chosen ?? suggested;
   let glowStyle: Exclude<GlowMode, 'off'> = 'soft';
   const frameWatch = new FrameWatch();
-  const fullPlants = plants.map((plant) => plant.count);
+  /** Draws a share of the grass and reeds for the quality level. Each keeps how many it has in all. */
+  const thinPlants = (some: readonly THREE.InstancedMesh[]): void => {
+    for (const plant of some) {
+      plant.userData.all ??= plant.count;
+      plant.count = Math.max(1, Math.round(plant.userData.all * QUALITY[quality].detail));
+    }
+  };
+  if (world) world.onPlants = thinPlants;
   const showInfo = (): void => {
     const lines = [
       sizeText,
@@ -598,9 +603,7 @@ async function start(): Promise<void> {
     others.setBlobShadows(settings.shadowMapSize === 0);
     water.setRefraction(settings.refraction);
     setReflections(settings.reflections);
-    plants.forEach((plant, index) => {
-      plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
-    });
+    thinPlants(plants);
     splashes.share = settings.detail;
     weatherShow.share = settings.detail;
     sparks.share = Math.max(0.5, settings.detail);
@@ -941,7 +944,7 @@ async function start(): Promise<void> {
     ownId: () => link.id,
     boat: (ownerId) => boats.of(ownerId),
     ask: (request) => link.askBoat(request),
-    sea: new SeaMap(LANTERNQUAY_MAP, walk ?? new WalkMap(LANTERNQUAY_MAP)),
+    sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
     walkSpeed: WALK_SPEED,
   });
   /** The jump between shore and deck, and where on the shore it goes. */
@@ -1728,6 +1731,7 @@ async function start(): Promise<void> {
       connection: link,
       boats,
       crew,
+      world,
     });
   }
 
@@ -2360,8 +2364,10 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
-    sound.update(sky.hour, weatherShow.look.rain);
+    sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
 
+    // Islands ahead are built and those far behind taken down.
+    world?.update(player.position.x, player.position.z);
     rig.focus.copy(player.position);
     // A fast boat is shown more of what lies ahead, and the picture does not bob with the waves.
     const { x: wayX, z: wayZ } = crew.way;
@@ -2433,7 +2439,7 @@ async function start(): Promise<void> {
     if (lampClock > 0.25) {
       lampClock = 0;
       lightNearest(lamps, rig.focus.x, rig.focus.z);
-      if (dock) castNearView(dock.cells, rig.camera);
+      if (world) castNearView(world.cells, rig.camera);
     }
     for (const shoal of shoals) shoal.update(seconds);
     water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));

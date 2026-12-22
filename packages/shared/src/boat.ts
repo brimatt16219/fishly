@@ -11,6 +11,8 @@ export type BoatRequest =
   /** Step onto a boat, named by its owner's id in the room. */
   | { type: 'board'; ownerId: string }
   | { type: 'ashore' }
+  /** From a landing out at sea, for a player who owns no boat: be taken back to the boatyard. */
+  | { type: 'home' }
   /** Take the helm of the player's own boat, standing near it. Boarding their own puts them there too. */
   | { type: 'helm' }
   /** Where the player's own boat has sailed to, with them aboard. */
@@ -49,6 +51,7 @@ export function readBoatRequest(value: unknown): BoatRequest | undefined {
         ? { type: 'board', ownerId: message.ownerId }
         : undefined;
     case 'ashore':
+    case 'home':
     case 'helm':
       return { type: message.type };
     case 'sail': {

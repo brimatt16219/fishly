@@ -38,7 +38,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -68,7 +68,7 @@ def barrel(m, v):
 - Directions are the game's: x right, y up, z towards the viewer. Doors face +z.
 - Every shape starts standing on the ground at the model's middle. `.at()`, `.turn()`, `.tilt()` and `.scale()` place it, always in the order scale, tilt, turn, move.
 - `.paint()` takes a palette name. A colour that is not in the palette is an error.
-- `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
+- `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, `.use("flame")` makes it glow by day as well, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
 - `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
 - `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
 - Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.

@@ -19,10 +19,11 @@ import { GUIDE } from './guide.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
-import { LANTERNQUAY_MAP } from './maps/lanternquay.ts';
+import { SEA_MAP } from './maps/lanternquay.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
+import { SEA } from './sea.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
@@ -85,5 +86,6 @@ export const CONTENT: Content = {
   shops: SHOPS,
   townsfolk: TOWNSFOLK,
   guide: GUIDE,
-  maps: [LANTERNQUAY_MAP],
+  maps: [SEA_MAP],
+  sea: SEA,
 };

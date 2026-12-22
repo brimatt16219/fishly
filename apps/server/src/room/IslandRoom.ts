@@ -14,10 +14,12 @@ import {
   type BookRecord,
   bookEntry,
   type CharacterLook,
+  type ChartMessage,
   type ChatMessage,
   type ChatProblem,
   type ChatRequest,
   CLOSE_REPLACED,
+  chartOf,
   type GuideEvent,
   type GuideMessage,
   guideAfter,
@@ -29,6 +31,7 @@ import {
   type Move,
   nearestDeck,
   onlyWornChanged,
+  placeAt,
   ROOM,
   readBagRequest,
   readBoatRequest,
@@ -95,7 +98,7 @@ export const islandSettings = {
   reportError: undefined as ((error: unknown, place: string) => void) | undefined,
 };
 
-/** The walk map of the island the room is on. */
+/** The walk map of the sea the room is on, with every island in it. */
 function walkMapOf(content: Content): WalkMap {
   const map = content.maps.find((one) => one.area === 'lanternquay');
   if (!map) throw new Error('The game data has no map of Lanternquay');
@@ -133,6 +136,8 @@ interface Seat {
   blocks: SavedBlock[];
   /** Where the player is in the guided first catch. */
   guideStep: number;
+  /** The places in the sea they have landed on, by id, home first. */
+  visited: string[];
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
   /** Settled once the player has left the room. */
@@ -322,6 +327,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
+      visited: chartOf(content.sea, saved?.visited ?? []),
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
@@ -332,6 +338,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBook(seat);
     this.sendBlocked(seat);
     this.sendGuide(seat);
+    this.sendChart(seat);
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
 
@@ -441,6 +448,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBook(seat);
     this.sendBlocked(seat);
     this.sendGuide(seat);
+    this.sendChart(seat);
   }
 
   override onLeave(client: Client): void {
@@ -506,12 +514,28 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (aboard) {
       const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
       if (there) seat.placed = { ...there, at: performance.now() };
-    }
+    } else this.landed(seat);
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
     player.x = shown.x;
     player.z = shown.z;
     player.facing = shown.facing;
+  }
+
+  /** Adds the place a player is standing on to their chart, the first time. */
+  private landed(seat: Seat): void {
+    const { sea } = islandSettings.content;
+    const place = placeAt(sea, seat.placed.x, seat.placed.z);
+    if (!place || seat.visited.includes(place.id)) return;
+    const visited = chartOf(sea, [...seat.visited, place.id]);
+    seat.visited = visited;
+    this.write(seat, (store, playerId) => store.setVisited(playerId, visited.slice(1)));
+    this.sendChart(seat, place.id);
+  }
+
+  private sendChart(seat: Seat, found?: string): void {
+    const message: ChartMessage = { visited: seat.visited, ...(found && { found }) };
+    this.clients.getById(seat.id)?.send(ROOM.chart, message);
   }
 
   /** Tells a player's page where the room has them, which it takes as it is. */
@@ -605,6 +629,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const spot = this.fleet.ashore(seat.aboard.ownerId, seat.aboard.on);
         if (!spot) return 'away';
         this.putAshore(seat, spot);
+        return undefined;
+      }
+      case 'home': {
+        if (seat.aboard) return 'aboard';
+        // Only from a landing out at sea, and only for a player who cannot sail back.
+        const { home } = this.fleet;
+        if (!home || !this.fleet.dockAt(seat.placed.x, seat.placed.z)?.ferry) return 'away';
+        if (seat.bag.ownsBoat) return 'unknown';
+        if (seat.host.busy) return 'fishing';
+        this.putAshore(seat, home);
         return undefined;
       }
       case 'helm': {
@@ -951,7 +985,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       }
       case 'buyBait': {
-        if (!at(shops.rodShops)) return 'away';
+        if (!at([...shops.rodShops, ...shops.baitShops])) return 'away';
         const bought = bag.buyBait(request.baitId, request.count, seat.host.level);
         if (!bought.ok) return bought.problem;
         const { id, count, price } = bought;

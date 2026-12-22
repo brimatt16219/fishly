@@ -1,11 +1,12 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { BOAT_DOCKS, BOATS, LANTERNQUAY_MAP, LOOKS, WORLD_RULES } from '@fishly/content';
+import { BAITS, BOAT_DOCKS, BOATS, LOOKS, SEA_MAP, SHOPS, WORLD_RULES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type BagMessage,
   type BoatMessage,
   type CaughtFish,
+  type ChartMessage,
   type Move,
   ROOM,
   ROOM_NAME,
@@ -80,6 +81,8 @@ async function join(devKey: string, boats: string[] = [], coins = 0) {
   const boat: BoatMessage[] = [];
   const moves: Move[] = [];
   const fishing: ServerMessage[] = [];
+  const charts: ChartMessage[] = [];
+  room.onMessage(ROOM.chart, (message: ChartMessage) => charts.push(message));
   room.onMessage(ROOM.bag, (message: BagMessage) => bag.push(message));
   room.onMessage(ROOM.boat, (message: BoatMessage) => boat.push(message));
   room.onMessage(ROOM.move, (message: Move) => moves.push(message));
@@ -106,8 +109,20 @@ async function join(devKey: string, boats: string[] = [], coins = 0) {
     if (!player) throw new Error('Not in the room');
     return player;
   };
-  const inside = matchMaker.getLocalRoomById(room.roomId) as unknown as { saved(): Promise<void> };
-  return { saved, room, bag, boat, moves, fishing, walkTo, ask, me, inside };
+  const inside = matchMaker.getLocalRoomById(room.roomId) as unknown as {
+    saved(): Promise<void>;
+    seats: Map<string, { placed: Move & { at: number } }>;
+  };
+  /** Stands the player somewhere far off, as if they had sailed there, and takes a step. */
+  const landAt = async (to: { x: number; z: number }): Promise<void> => {
+    const seat = inside.seats.get(room.sessionId);
+    if (!seat) throw new Error('No seat');
+    seat.placed = { x: to.x, z: to.z, facing: 0, at: performance.now() };
+    at = { x: to.x, z: to.z };
+    room.send(ROOM.move, { ...at, facing: 0 });
+    await until(() => Math.hypot(me().x - to.x, me().z - to.z) < 0.01);
+  };
+  return { saved, room, bag, boat, moves, fishing, charts, walkTo, landAt, ask, me, inside };
 }
 
 describe('boats in the room', () => {
@@ -240,8 +255,69 @@ describe('boats in the room', () => {
   }, 20_000);
 });
 
+describe('the islets', () => {
+  const stack = BOAT_DOCKS.find((dock) => dock.name === "Pedlar's Stack");
+  if (!stack) throw new Error('No landing');
+
+  it('go on the chart when landed on, once, and stay there', async () => {
+    const page = await join('islet-lander');
+    await until(() => page.charts.length > 0);
+    expect(page.charts[0]).toEqual({ visited: ['lanternquay'] });
+    await page.landAt(stack);
+    await until(() => page.charts.length > 1);
+    const visited = ['lanternquay', 'pedlars-stack'];
+    expect(page.charts[1]).toEqual({ visited, found: 'pedlars-stack' });
+    await page.walkTo({ x: stack.x + 1, z: stack.z + 1 });
+    expect(page.charts).toHaveLength(2);
+    await page.inside.saved();
+    expect((await store.load(page.saved.id)).visited).toEqual(['pedlars-stack']);
+    await page.room.leave();
+    const again = await join('islet-lander');
+    await until(() => again.charts.length > 0);
+    expect(again.charts[0]).toEqual({ visited });
+    await again.room.leave();
+  }, 20_000);
+
+  it('send home a player who owns no boat, and nobody else', async () => {
+    const page = await join('islet-stranded');
+    // Not from home, where there is nothing to be taken from.
+    expect(await page.ask({ type: 'home' })).toMatchObject({ problem: 'away' });
+    await page.walkTo(spotNear(QUAY, QUAY.reach));
+    expect(await page.ask({ type: 'home' })).toMatchObject({ problem: 'away' });
+    await page.landAt(stack);
+    expect(await page.ask({ type: 'home' })).toMatchObject({ x: YARD.x, z: YARD.z });
+    await page.room.leave();
+    const owner = await join('islet-owner', ['rowboat']);
+    await owner.landAt(stack);
+    expect(await owner.ask({ type: 'home' })).toMatchObject({ problem: 'unknown' });
+    expect(await owner.ask({ type: 'call', boatId: 'rowboat' })).toMatchObject({ type: 'called' });
+    await owner.room.leave();
+  }, 20_000);
+
+  it('sell bait at the trader, and no other gear', async () => {
+    const page = await join('islet-shopper', [], 5000);
+    const [shop] = SHOPS.baitShops;
+    if (!shop) throw new Error('No bait shop');
+    await page.landAt(spotNear(shop, shop.reach));
+    const buy = async (request: unknown): Promise<BagMessage | undefined> => {
+      const from = page.bag.length;
+      page.room.send(ROOM.bag, request);
+      await until(() => page.bag.slice(from).some((message) => message.type === 'bag'));
+      return page.bag[from];
+    };
+    const bait = BAITS.find((one) => one.soldIn !== null && one.level <= 5);
+    if (!bait) throw new Error('No bait');
+    expect(await buy({ type: 'buyBait', baitId: bait.id, count: 1 })).toMatchObject({
+      type: 'bought',
+      kind: 'bait',
+    });
+    expect(await buy({ type: 'buy', rodId: 'quayside-rod' })).toMatchObject({ problem: 'away' });
+    await page.room.leave();
+  }, 20_000);
+});
+
 describe('the fleet', () => {
-  const map = CONTENT.maps.find((one) => one.area === LANTERNQUAY_MAP.area) ?? LANTERNQUAY_MAP;
+  const map = SEA_MAP;
   const skiff = BOATS.find((boat) => boat.id === 'sailing-skiff');
   if (!skiff) throw new Error('No skiff');
   const set = () => {

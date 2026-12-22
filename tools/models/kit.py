@@ -24,7 +24,7 @@ from mathutils import Matrix, Vector
 # lamp glass and windows light up at dusk.
 # Character parts: `tint` takes the colour the player chose for the part, `skin`
 # and `hair` take those colours, and `crown` is hair that a hat hides.
-SLOTS = ("solid", "leaves", "lamp", "window", "tint", "skin", "hair", "crown")
+SLOTS = ("solid", "leaves", "lamp", "flame", "window", "tint", "skin", "hair", "crown")
 
 MODELS = []
 

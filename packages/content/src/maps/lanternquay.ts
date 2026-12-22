@@ -5,13 +5,16 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { SEA } from '../sea.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
 import type { Corner, Footprints, IslandMap } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
+import { ISLET_BLOCKING, ISLETS } from './islets.ts';
 import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
+export { ISLETS, type Islet } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
 
@@ -57,23 +60,23 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   bush: 0.5,
   'tree-round': 1,
   'tree-pine': 0.2,
+  ...ISLET_BLOCKING,
   // Townsfolk are narrower than their boxes, which take in their tools.
   ...Object.fromEntries(TOWNSFOLK.people.map((person) => [`townsfolk-${person.id}`, 0.7])),
 };
 
-/** Where the townsfolk of Lanternquay stand, as models in the way. */
+/** Where the townsfolk stand, on every island, as models in the way. */
 export const TOWNSFOLK_PLACED = placements(
-  TOWNSFOLK.people
-    .filter((person) => person.area === 'lanternquay')
-    .map(
-      (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
-    ),
+  TOWNSFOLK.people.map(
+    (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
+  ),
 );
 
 type Outline = readonly Corner[];
 
 export const LANTERNQUAY_MAP: IslandMap = {
   area: 'lanternquay',
+  reach: 120,
   wade: shape.wade,
   openWater: shape.openWater,
   land: shape.land as unknown as Readonly<Record<string, Outline>>,
@@ -88,4 +91,32 @@ export const LANTERNQUAY_MAP: IslandMap = {
   afloat: [...AFLOAT, ...LAMPS.filter((spot) => spot.model === 'fishing-boat')],
   blocking: BLOCKING,
   footprints: footprintsData as unknown as Footprints,
+};
+
+/**
+ * The whole sea as one map: Lanternquay and every islet, each where it stands.
+ * The page and the room both walk, sail and fish by this one. The sea between
+ * is Lanternquay's own open water until the sea has fish of its own.
+ */
+export const SEA_MAP: IslandMap = {
+  ...LANTERNQUAY_MAP,
+  reach: SEA.reach,
+  land: {
+    ...LANTERNQUAY_MAP.land,
+    ...Object.fromEntries(
+      ISLETS.flatMap(({ id, land }) =>
+        Object.entries(land).map(([name, outline]) => [`${id}:${name}`, outline]),
+      ),
+    ),
+  },
+  walls: [...LANTERNQUAY_MAP.walls, ...ISLETS.flatMap(({ walls }) => walls)],
+  waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
+  walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
+  obstacles: [
+    ...LANTERNQUAY_MAP.obstacles,
+    ...ISLETS.flatMap(({ lamps, things }) => [...lamps, ...things]).filter(
+      (spot) => spot.model in BLOCKING,
+    ),
+  ],
+  afloat: [...LANTERNQUAY_MAP.afloat, ...ISLETS.flatMap(({ afloat }) => afloat)],
 };
