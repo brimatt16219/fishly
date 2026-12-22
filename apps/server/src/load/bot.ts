@@ -147,6 +147,8 @@ export class Bot {
       events,
     );
     this.loop = loop;
+    // Taken as a page takes it, so its cost is counted; a stand-in has no chart to draw.
+    room.onMessage(ROOM.chart, () => {});
     room.onMessage(ROOM.fishing, (message: ServerMessage) => {
       this.count(message);
       loop.receive(message);

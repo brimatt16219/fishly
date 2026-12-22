@@ -18,6 +18,7 @@ import {
   NOTICES,
   type Place,
   RODS,
+  SEA,
   SEA_MAP,
   type Season,
   SHOPS,
@@ -128,16 +129,18 @@ import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
+import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { GuideBar } from './ui/GuideBar';
 import { thingWords } from './ui/gear';
-import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
+import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { SampleMenu } from './ui/SampleMenu';
+import { placesAhead, SeaMarks } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
@@ -155,6 +158,8 @@ const TURN_RATE = 14;
 const NOTE_SECONDS = 3;
 /** How to steer takes longer to read. */
 const HELM_NOTE_SECONDS = 7;
+/** CSS pixels from the bottom of a phone's screen to over the helm's button. */
+const HELM_CLEARANCE = 364;
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
 /** With a fish on, the rod bends this far while the fish is in the bar, and this far while it is out. */
@@ -422,12 +427,19 @@ async function start(): Promise<void> {
   const feel = new Feel(flashElement);
   document.body.append(hud.element, hud.mark, others.names);
   // Along the top: the player panel, and buttons for the bag, the book, chat and settings.
+  const chartPanel = new ChartPanel({
+    sea: SEA,
+    landAt: (x, z) => walk?.landAt(x, z) ?? [],
+  });
+  const seaMarks = new SeaMarks();
+  document.body.append(chartPanel.element, seaMarks.element);
   const topBar = new TopBar({
     bag: () => {
       if (bagPanel.isOpen) bagPanel.close();
       else if (bagPanel.view) openBag('bag');
     },
     book: () => toggleBook(),
+    chart: () => toggleChart(),
     chat: () => {
       if (island) chatPanel.toggle();
     },
@@ -561,6 +573,10 @@ async function start(): Promise<void> {
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
+    chartPanel.setPixel(
+      chooseInterfacePixel(window.devicePixelRatio, TEXT_POINTS),
+      window.devicePixelRatio,
+    );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
     hud.setScreen(
       window.innerWidth,
@@ -723,7 +739,7 @@ async function start(): Promise<void> {
     ['Wind', () => keys.press('KeyV')],
     ['Weather', () => keys.press('KeyY')],
     ['Season', () => keys.press('KeyU')],
-    ['Menu', () => keys.press('KeyM')],
+    ['Menu', () => keys.press('KeyO')],
     ['Measure', () => keys.press('KeyK')],
     [
       'Readout',
@@ -1160,6 +1176,7 @@ async function start(): Promise<void> {
     if (loop.busy) return;
     loop.walk();
     bookPanel.close();
+    chartPanel.close();
     // How near the charms are to being earned is read from the book.
     link.askBook();
     bagPanel.open(mode);
@@ -1173,8 +1190,28 @@ async function start(): Promise<void> {
     if (loop.busy) return;
     loop.walk();
     bagPanel.close();
+    chartPanel.close();
     bookPanel.open();
   };
+  /** The sea chart opens anywhere, with the player's own mark on it. */
+  const toggleChart = (): void => {
+    if (chartPanel.isOpen) {
+      chartPanel.close();
+      return;
+    }
+    if (loop.busy || !island || !walk) return;
+    loop.walk();
+    bagPanel.close();
+    bookPanel.close();
+    topBar.setLook('chart', { alert: false });
+    chartPanel.open(onSea());
+  };
+  /** Where the player is and the way they face, or the way their boat points. */
+  const onSea = (): { x: number; z: number; facing: number } => ({
+    x: player.position.x,
+    z: player.position.z,
+    facing: (crew.aboard && boats.of(crew.aboard.ownerId)?.at.facing) ?? facing,
+  });
   const showBag = (): void => {
     const bag = bagPanel.view;
     if (!bag) return;
@@ -1202,15 +1239,26 @@ async function start(): Promise<void> {
     places: readonly Place[];
     use: () => void;
   }
+  const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
     ...BOAT_DOCKS.map((dock) => ({
-      label: dock.sells ? 'Boatyard' : 'Call a boat',
+      // Out at a landing, a player who came on another's boat and owns none can be taken home.
+      get label() {
+        if (dock.sells) return 'Boatyard';
+        return dock.ferry && ownsNoBoat() ? 'Ride home' : 'Call a boat';
+      },
       places: [dock],
-      use: () => openBag(dock.sells ? 'boatyard' : 'dock'),
+      use: () => {
+        if (dock.ferry && ownsNoBoat()) {
+          loop.walk();
+          link.askBoat({ type: 'home' });
+        } else openBag(dock.sells ? 'boatyard' : 'dock');
+      },
     })),
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     { label: 'Tackle shop', places: SHOPS.rodShops, use: () => openBag('shop') },
+    { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
     {
       label: 'Notice board',
       places: NOTICES.boards,
@@ -1417,6 +1465,14 @@ async function start(): Promise<void> {
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
+    chart: ({ visited, found }) => {
+      chartPanel.setVisited(visited);
+      const place = SEA.places.find((entry) => entry.id === found);
+      if (!place) return;
+      say(`${place.name} is on your chart now.`);
+      sound.play('stamp');
+      topBar.setLook('chart', { alert: true });
+    },
     book: (message) => {
       bookPanel.update(message);
       bagPanel.refresh();
@@ -1829,6 +1885,7 @@ async function start(): Promise<void> {
       dressing ||
       bagPanel.isOpen ||
       bookPanel.isOpen ||
+      chartPanel.isOpen ||
       chatPanel.isOpen ||
       noticePanel.isOpen ||
       settingsPanel.isOpen;
@@ -1836,6 +1893,7 @@ async function start(): Promise<void> {
     if (panelOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
     topBar.setLook('book', { open: bookPanel.isOpen });
+    topBar.setLook('chart', { open: chartPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
@@ -1911,6 +1969,7 @@ async function start(): Promise<void> {
     }
     if (keys.wasPressed('Slash') && !dressing && !bagPanel.isOpen && island) chatPanel.show();
     if (keys.wasPressed('KeyJ') && !dressing && island) toggleBook();
+    if (keys.wasPressed('KeyM') && !dressing) toggleChart();
     if (keys.wasPressed('KeyI') && !dressing) {
       if (bagPanel.isOpen) bagPanel.close();
       else if (island) openBag('bag');
@@ -2273,7 +2332,7 @@ async function start(): Promise<void> {
     }
 
     // --- Sample menu ---
-    if (keys.wasPressed('KeyM')) menu.toggle();
+    if (keys.wasPressed('KeyO')) menu.toggle();
     if (keys.wasPressed('KeyN')) menu.nextFont();
     if (keys.wasPressed('Minus')) menu.nextSize();
     if (menu.visible && keys.wasPressed('ArrowDown')) menu.select(1);
@@ -2432,6 +2491,26 @@ async function start(): Promise<void> {
       seconds,
       rig.camera,
       pipeline.canvas,
+    );
+    // Aboard, arrows at the edge of the screen point to the places near.
+    chartPanel.update(onSea());
+    const lookout =
+      crew.aboard &&
+      !(touch.visible && helmTip) &&
+      !panelOpen &&
+      !card.visible &&
+      loop.stage === 'idle';
+    seaMarks.update(
+      lookout ? placesAhead(SEA, player.position.x, player.position.z, touch.visible ? 2 : 4) : [],
+      rig.camera,
+      pipeline.canvas.getBoundingClientRect(),
+      {
+        left: 8,
+        right: window.innerWidth - 8,
+        top: topBar.bottom + 8,
+        // On a phone, above the button for the helm.
+        bottom: window.innerHeight - (touch.visible ? HELM_CLEARANCE : 8),
+      },
     );
     sun.update(rig.focus);
     // A few times a second, the lamp lights move to the lanterns nearest the player.
