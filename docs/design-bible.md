@@ -35,36 +35,37 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Fishing and progression
 
-| Topic           | Decision                                                                                                                                                    |
-| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                                     |
-| Casting         | Hold to charge, let go to throw. A longer hold throws farther, and where the bobber lands decides which water is fished                                     |
-| Waiting         | Nibbles: the bobber may twitch once or twice before the real bite. Pressing on a nibble pulls the line in empty. Nibbles do not change how long the wait is |
-| The bite        | Press to hook: the bobber goes under and the player has about a second and a half to press, or the fish leaves with the bait                                |
-| The tell        | Size and style: a bigger splash for a heavier fish, and the bobber moves the way the fish fights. Rarity stays a surprise until the reveal                  |
-| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                            |
-| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                     |
-| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                  |
-| Visible fish    | Shoals and big fish show as shadows in the water                                                                                                            |
-| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                      |
-| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                      |
-| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                     |
-| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                   |
-| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                 |
-| Loadout         | Rod, bait, bobber and charms                                                                                                                                |
-| Rods            | About 25 at launch                                                                                                                                          |
-| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                      |
-| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                  |
-| Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                               |
-| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                              |
-| Enchants        | One slot per rod; a second slot unlocked late                                                                                                               |
-| Appraisal       | None. A catch cannot be rerolled                                                                                                                            |
-| Fish bag        | Limited and upgradeable                                                                                                                                     |
-| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                                         |
-| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                                             |
-| Selling         | Fixed prices at any merchant                                                                                                                                |
-| Quests          | Area questlines, repeatable fish requests, and a weekly pool of tasks with no streaks                                                                       |
-| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                                            |
+| Topic           | Decision                                                                                                                                                                                   |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Reeling         | Fisch-style horizontal bar, with a different behaviour for each species                                                                                                                    |
+| Casting         | Hold to charge, let go to throw. A longer hold throws farther, and where the bobber lands decides which water is fished                                                                    |
+| Waiting         | Nibbles: the bobber may twitch once or twice before the real bite. Pressing on a nibble pulls the line in empty. Nibbles do not change how long the wait is                                |
+| The bite        | Press to hook: the bobber goes under and the player has about a second and a half to press, or the fish leaves with the bait                                                               |
+| The tell        | Size and style: a bigger splash for a heavier fish, and the bobber moves the way the fish fights. Rarity stays a surprise until the reveal                                                 |
+| Failure         | Any fish can be lost if reel progress runs out. Common and Uncommon fish are the easiest to land                                                                                           |
+| Clean catch     | Forgives a moment outside the bar: about a third of a second on the quickest fish, more in a long fight                                                                                    |
+| Fight shape     | A fish moves the same from the first second of a fight to the last. Its stamina sets how long the fight is                                                                                 |
+| Visible fish    | Shoals and big fish show as shadows in the water                                                                                                                                           |
+| Information     | The book reveals a fish's conditions and odds as the player masters it                                                                                                                     |
+| Hidden facts    | Where, when and how often a fish bites, and how it fights, stay on the server and out of the files a browser downloads                                                                     |
+| Fish style      | Stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the gods                                                    |
+| Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                                                  |
+| Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                                                |
+| Loadout         | Rod, bait, bobber and charms                                                                                                                                                               |
+| Rods            | About 25 at launch                                                                                                                                                                         |
+| First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                                                     |
+| Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                                                 |
+| Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                                                              |
+| Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                                                             |
+| Enchants        | One slot per rod; a second slot unlocked late                                                                                                                                              |
+| Appraisal       | None. A catch cannot be rerolled                                                                                                                                                           |
+| Fish bag        | Limited and upgradeable                                                                                                                                                                    |
+| Other methods   | Crab traps and boat nets. No spearfishing at launch                                                                                                                                        |
+| Idle play       | No automatic fishing. Offline income only, through the aquarium                                                                                                                            |
+| Selling         | Fixed prices at any merchant                                                                                                                                                               |
+| Quests          | Short and long, in the manner of Fisch: errands, chains, a main quest for an area, a long riddle chain across the islands, repeatable requests, and a weekly pool of tasks with no streaks |
+| Puzzles         | Mechanisms, riddles of sky and weather, and hidden places. What a player solves stays open for them                                                                                        |
+| Hazards         | Mild. Being knocked out sends the player to the nearest shrine with nothing lost                                                                                                           |
 
 ### World
 
@@ -85,22 +86,22 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### Online and social
 
-| Topic            | Decision                                                                                                                                                              |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Servers          | Public shared servers of about 20 players. Progress is saved to the account                                                                                           |
-| Idle players     | Not removed                                                                                                                                                           |
-| Accounts         | Sign in before playing. No guest play                                                                                                                                 |
-| Age              | 13 and over only                                                                                                                                                      |
-| Chat             | Typed text chat for every player                                                                                                                                      |
-| Trading          | At launch, behind a level requirement, with no tax. Items only; coins cannot be traded                                                                                |
-| Groups at launch | Friends with join-a-friend, leaderboards, and guilds. No private servers                                                                                              |
-| Guilds           | Shared weekly goals, guild chat, a guild ranking, and a shared guild aquarium hall                                                                                    |
-| Leaderboards     | Heaviest catch per species, collection completion, guild rankings                                                                                                     |
-| Social actions   | Emotes and sitting, showing off a catch, titles and name badges. No gifting                                                                                           |
-| Seeing others    | Walking, the cast, line and bobber, the bite splash and the fight. A landed fish is held up over its catcher's head for a few seconds, after the catcher's own reveal |
-| Bumping          | Players walk through each other                                                                                                                                       |
-| Display names    | Chosen at sign-up. 3 to 16 letters, numbers or underscores, unique ignoring capitals, through the word filter. One free change, then one every 30 days                |
-| Enforcement      | Warnings first, then escalating mutes, suspensions and bans, with appeals                                                                                             |
+| Topic            | Decision                                                                                                                                                                                                         |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Servers          | Public shared servers of about 20 players. Progress is saved to the account                                                                                                                                      |
+| Idle players     | Not removed                                                                                                                                                                                                      |
+| Accounts         | Sign in before playing. No guest play                                                                                                                                                                            |
+| Age              | 13 and over only                                                                                                                                                                                                 |
+| Chat             | Typed text chat for every player                                                                                                                                                                                 |
+| Trading          | At launch, behind a level requirement, with no tax. Items only; coins cannot be traded                                                                                                                           |
+| Groups at launch | Friends with join-a-friend, leaderboards, and guilds. No private servers                                                                                                                                         |
+| Guilds           | In the manner of Fisch's crews: rating, a monthly season with a ranking, a bounty fish at set hours, growth to 50 members, and guild gear; with shared weekly goals, guild chat and a shared guild aquarium hall |
+| Leaderboards     | Heaviest catch per species, collection completion, guild rankings                                                                                                                                                |
+| Social actions   | Emotes and sitting, showing off a catch, titles and name badges. No gifting                                                                                                                                      |
+| Seeing others    | Walking, the cast, line and bobber, the bite splash and the fight. A landed fish is held up over its catcher's head for a few seconds, after the catcher's own reveal                                            |
+| Bumping          | Players walk through each other                                                                                                                                                                                  |
+| Display names    | Chosen at sign-up. 3 to 16 letters, numbers or underscores, unique ignoring capitals, through the word filter. One free change, then one every 30 days                                                           |
+| Enforcement      | Warnings first, then escalating mutes, suspensions and bans, with appeals                                                                                                                                        |
 
 ### Business and process
 
@@ -757,15 +758,28 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 
 - An enchant is a random bonus on a rod, rolled at an altar from a relic. Relics are caught while fishing or bought.
 - **Decided:** each rod has one enchant slot. A late-game relic opens a second.
+- **Decided (2026-12-22):** the set of enchants follows Fisch's: about 29 plain ones from a common relic, 8 stronger ones from a rare relic, 8 small ones for the second slot from a very rare relic, and 7 with a price attached from a strange relic. Their names are Fishly's own. Their luck is set to Fishly's own scale when they are built.
+- **Proposed:** the altar lies under the shrine islet and wakes at night. The first enchant is at level 30.
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
 
 ### Quests and tasks
 
-**Decided:** area questlines, repeatable requests, and a weekly task pool.
+**Decided (2026-12-22):** the shape follows Fisch's (`docs/research/bosses-quests-places.md`), and the stories are light flavour only.
 
-- **Area questlines (proposed).** Each area has three to five characters and a short storyline that leads to its gate, its best rod or its shrine. Together they tell the story of the sleeping gods.
-- **Repeatable requests (proposed).** Townsfolk ask for a specific fish and pay more than a merchant. The fish they ask for gets rarer as the player completes more.
+| Kind                | About how many now | What it is                                                                                                                                 |
+| ------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Errand              | 10                 | One step, one small favour from a townsperson                                                                                              |
+| Chain               | 6                  | 3 to 5 steps from one character, for a tool, a place, a bobber or a charm                                                                  |
+| Area main quest     | 1, in the Fen      | Several characters share one line that ends at the boss's lair and opens it for good                                                       |
+| Long chain          | 1                  | About 10 steps of riddles across every island and the sea. It ends in a rod nothing else gives, a secret pool, a title and an outfit piece |
+| Repeatable requests | No end             | Townsfolk ask for a specific fish and pay more than a merchant. What they ask for gets rarer as the player completes more                  |
+
+- **Each quest is a small tale of its own.** No plot runs through the areas, and none needs another to be understood. The sleeping gods stay a mystery in the background.
+- **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
+- **Quest prizes never weaken the rods sold in shops.**
+- **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
+- **Puzzles (decided):** mechanisms (pillars, mirrors, levers), riddles that turn on the hour or the weather, and hidden places with a small tell. The room decides what is solved, and a way once opened stays open for that player.
 - **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing. Proposed: 9 tasks, 3 rerolls, and rewards worth no more than about 5% of a week's fishing income, plus relics, bait and cosmetic pieces.
 
 ### Bad-luck protection
@@ -792,10 +806,10 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 | --- | ---------------- | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
 | 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
 | 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins       | Buy a first boat                                            |
-| 3   | Mistmere Fen     | Spirit marsh                                  | Collection  | 75% of the first two book pages                             |
+| 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest       | A short tale that gives a spirit lantern (decided)          |
 | 4   | Emberjaw Caldera | Volcano with lava fishing                     | Gear        | A crafted heat-proof line                                   |
 | 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat        | An ice-breaking hull, plus warm clothing                    |
-| 6   | Stormcrown Isles | Islands inside a permanent storm              | Quest       | Light three beacons across earlier areas                    |
+| 6   | Stormcrown Isles | Islands inside a permanent storm              | Collection  | 75% of the first four book pages                            |
 | 7   | The Sunken Choir | Drowned temple city                           | Crafted key | Diving gear and a key made from Caldera and Frostspire fish |
 | 8   | The Godsdeep     | Trench where a sea god sleeps                 | Group feat  | Take part in defeating the Stormcrown boss, plus level 235  |
 
@@ -871,6 +885,15 @@ Rules:
   - The island's own coat is Reefgrown: see Variants in section 6.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
+### Mistmere Fen
+
+**Decided (2026-12-22):**
+
+- **A drowned village in a spirit marsh,** eerie and beautiful: teal water, violet mist at dusk, warm paper lamps, leaning shrines, half-sunk roofs, giant roots and glowing reeds. Haunting, never gory. Every model is built through the Blender MCP server, as many as it needs.
+- **The spirit bell** is what the place is remembered by. Ringing the old bell shows the village as it was for a minute or two: ghostly houses and townsfolk, bridges that can be walked on, and fish that bite only then. Its puzzles and quests are built round it.
+- **The way in is a quest.** A short tale gives a spirit lantern that leads a boat through the mist. Without it the mist gently turns the boat round. No level or book page is asked for; the tale says plainly which levels the place is made for (35 to 60).
+- **Its boss** is Ithmere, below.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
@@ -916,6 +939,8 @@ Rules:
 
 **Decided:** players can change the world for everyone on their server.
 
+**Decided (2026-12-22):** offerings at the Fen's shrine also fill the meter that wakes its boss.
+
 **Proposed form:** each area's shrine accepts an offering of coins or specific fish. An offering can set the weather, skip to night or day, call a rare weather, or raise the boss meter. Each effect has a cooldown shared by the server, and the same effect cannot be stacked. The server announces who made the offering. Offerings are a main coin sink, and the buyer is seen as generous.
 
 Prices must be set against real income data. Fisch cut some of its equivalent prices by about 97% after a year.
@@ -955,11 +980,26 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **Decided:** three landmark bosses at launch. **Proposed placement:**
 
-| Boss   | Area             | Role                                                  |
-| ------ | ---------------- | ----------------------------------------------------- |
-| First  | Mistmere Fen     | Teaches boss fights. Its parts make an early boss rod |
-| Second | Stormcrown Isles | Taking part opens The Godsdeep                        |
-| Third  | The Godsdeep     | The final fish of the launch game                     |
+| Boss   | Area             | Role                                                                                    |
+| ------ | ---------------- | --------------------------------------------------------------------------------------- |
+| First  | Mistmere Fen     | Ithmere, the three-masked serpent. Teaches boss fights. Its mask shards make a boss rod |
+| Second | Stormcrown Isles | Taking part opens The Godsdeep                                                          |
+| Third  | The Godsdeep     | The final fish of the launch game                                                       |
+
+**Bosses are mythical, strange and grand (decided 2026-12-22),** not big ordinary fish. Fisch's were studied for this (`docs/research/bosses-quests-places.md`).
+
+**How a fight goes (decided 2026-12-22):**
+
+- **Reel and dodge by turns.** While the boss is hooked, every player reels against it and all of them drain one stamina, dodging marked attacks on the reel bar. Then it breaks free and strikes at the walkways, and players step out of the marked places until it can be hooked again.
+- **Every attack is marked before it lands,** for about a second or more, by its shape as well as its colour. No fast full-screen flashing, and the setting for less flashing covers the whole fight.
+- **Knocked out, a player wakes at the shrine beside the arena** after a few seconds, loses nothing and runs back.
+- **Out of time, the boss sinks.** Everyone who helped gets a small reward, and the meter starts again a third full.
+- **It grows with the number of players fighting,** so one skilled player can win and twenty still have a fight.
+- **It is woken by a meter everyone can see.** Every catch in the area adds to it and offerings add more. When it fills the whole server is told and has a few minutes to get there.
+
+**Ithmere, the Three-Masked (decided; name proposed):** a colossal serpent of black water and moonlight that wears three porcelain masks. Each phase is a mask with a magic of its own: whirlpools, then beams of light, then spirit hands in the dark. Each mask shatters, and the bare face at the end uses all three.
+
+**What a win gives (decided):** each player their own: mask shards every time, enough for a serpent rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
 ## 9. The aquarium
 
@@ -1050,7 +1090,14 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Decided:** friends with join-a-friend, guilds and leaderboards at launch. No private servers.
 
 - **Friends:** a friend list, online status, and joining a friend's server if it has room.
-- **Guilds (proposed detail):** up to 30 members. Creating one needs level 50 and a coin fee. A guild has a name and tag, a chat channel, weekly group goals, and a shared aquarium hall that members stock together. Guilds are ranked by their weekly goals. There are no guild-against-guild contests.
+- **Guilds (decided 2026-12-22):** after Fisch's crews, with the goals and hall already decided. Numbers are proposed.
+  - Creating one needs level 50 and 50,000 coins. It has a name, a short tag shown by a member's name, a crest, a chat channel, and three ranks: founder, officer, member. It is open, by request or closed.
+  - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for rating and coins.
+  - **Rating** comes from great catches, weekly tasks and bosses. It counts for a season of one calendar month, and leaves with a member who leaves.
+  - **Rating unlocks** a guild bobber, lamp, rod and boat colours to buy with coins, and small gifts for everyone at set marks. The rod is a match for others of its price, never better.
+  - **Ranking:** four statues, for rating, catches, rarest catch and heaviest fish. The first 50 of a season get trophies with their place and the month on them: looks only.
+  - **Bounty:** one fish a day is worth many times the rating for one hour in every four.
+  - **Weekly goals** everyone adds to, and a **shared aquarium hall** that members stock and decorate together.
 - **Leaderboards:** the heaviest catch of each species, collection completion, and guild rankings. Records come from the server's own catch log. Accounts flagged for cheating are left off.
 
 ### Social actions
@@ -1081,6 +1128,7 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 **Proposed rules:**
 
 - Both players at level 20 or above with accounts at least 3 days old.
+- **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards.
 - Tradeable: fish, crafting parts, bait, cosmetics. Not tradeable: coins, rods, enchants, charms, offerings.
 - A two-step confirm screen showing exactly what changes hands.
 - The server performs each trade as one indivisible database operation and writes it to a permanent log.
@@ -1339,7 +1387,7 @@ Few remain. None blocks the visual demo.
 1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** Whether players may pick a server freely, and whether a short wait should stop hopping in search of rare weather.
-4. **Story.** The gods, their names, and the plot the area questlines tell.
+4. **The gods.** Their names, and how much of them is ever told. The stories are light flavour only (decided 2026-12-22).
 5. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
 6. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
 
