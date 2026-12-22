@@ -14,6 +14,19 @@ const CHARGE_HEIGHT = 7;
 /** The fish marker, nose to the right. */
 const FISH = ['#...###..', '##.#####.', '#########', '##.#####.', '#...###..'] as const;
 
+/** Where a fish out of the water will come down: arrowheads from above and below. */
+const LANDING = [
+  '#####',
+  '.###.',
+  '..#..',
+  '.....',
+  '.....',
+  '.....',
+  '..#..',
+  '.###.',
+  '#####',
+] as const;
+
 /** Shown while the bobber is under: press now. */
 const HOOK_NOW = [
   '.###.',
@@ -51,6 +64,8 @@ export interface ReelPicture {
   fish: number;
   progress: number;
   inside: boolean;
+  /** The fish is out of the water, and `fish` is where it will land. */
+  inTheAir?: boolean;
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. */
@@ -74,7 +89,7 @@ export function drawReel(width: number, picture: ReelPicture): Sprite {
   fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
   fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
 
-  const fish = shape(FISH, picture.inside ? DARK : GOLD);
+  const fish = shape(picture.inTheAir ? LANDING : FISH, picture.inside ? DARK : GOLD);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
@@ -186,6 +201,7 @@ export class FishingHud {
       Math.round(picture.fish * room),
       Math.round(picture.progress * room),
       picture.inside,
+      picture.inTheAir === true,
     ].join(' ');
     this.show(key, () => drawReel(width, picture));
   }

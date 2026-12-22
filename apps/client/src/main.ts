@@ -918,6 +918,8 @@ async function start(): Promise<void> {
   let aimOpen = false;
   let rodBend = 0;
   let lastFish = 0.5;
+  /** Whether the fish on the line was out of the water last frame. */
+  let wasLeaping = false;
   let nextThrash = 0;
   let rodName = '';
   let standingText = '';
@@ -2191,7 +2193,7 @@ async function start(): Promise<void> {
     // The bobber shows what the fish is doing: a nibble, the bite, the fight.
     const reel = loop.reel;
     let pull = { sink: 0, side: 0 };
-    if (reel) pull = fightPull(reel.fish);
+    if (reel) pull = fightPull(reel.fish, reel.inTheAir);
     else if ((loop.stage === 'bite' || loop.stage === 'hooking') && loop.tell) {
       pull = bitePull(loop.tell.motion, seconds - biteAt);
     } else if (loop.stage === 'waiting') pull = nibblePull(seconds - nibbleAt);
@@ -2204,8 +2206,18 @@ async function start(): Promise<void> {
       ringsDue.shift();
       if (line.state === 'floating') ripple(line.bobberPosition.x, line.bobberPosition.z);
     }
+    // A leaping fish throws water where it leaves and more where it comes down.
+    const leaping = reel?.inTheAir === true;
+    if (leaping !== wasLeaping && line.state === 'floating') {
+      const { x, z } = line.bobberPosition;
+      splashes.burst(x, z, leaping ? 12 : 22, leaping ? 1.4 : 1.8);
+      ripple(x, z);
+      sound.playAt('plunk', x, z);
+      if (reel) lastFish = reel.fish;
+    }
+    wasLeaping = leaping;
     // A fish that moves fast breaks the surface.
-    if (reel && line.state === 'floating') {
+    if (reel && !leaping && line.state === 'floating') {
       const speed = Math.abs(reel.fish - lastFish) / Math.max(delta, 0.001);
       if (seconds >= nextThrash) {
         ripple(line.bobberPosition.x, line.bobberPosition.z);
@@ -2248,6 +2260,7 @@ async function start(): Promise<void> {
         fish: reel.fish,
         progress: reel.state.progress,
         inside: reel.state.inside,
+        inTheAir: reel.inTheAir,
       });
     } else hud.hide();
 

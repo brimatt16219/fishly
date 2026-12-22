@@ -6,7 +6,7 @@ import type { Behaviour } from '@fishly/content';
  */
 
 export interface BobberPull {
-  /** Metres pulled under the surface. */
+  /** Metres pulled under the surface. Below zero is out of the water. */
   sink: number;
   /** Metres dragged sideways, across the line. Above zero is to the player's right. */
   side: number;
@@ -53,14 +53,39 @@ export function bitePull(motion: Behaviour, seconds: number): BobberPull {
     case 'sulker':
       // One hard yank, then it sits.
       return { sink: t < 0.22 ? plunge * 0.3 : 0.12, side: 0 };
-    default:
-      return { sink: plunge * 0.12, side: 0 };
+    case 'feinter': {
+      // A nudge one way, then a hard pull the other, over and over.
+      const beat = t % 0.7;
+      return { sink: plunge * 0.12, side: beat < 0.25 ? -0.08 : 0.24 };
+    }
+    case 'circler': {
+      // Side to side in a rhythm that quickens.
+      const quicker = 0.8 + Math.min(1.4, t);
+      return { sink: plunge * 0.11, side: 0.2 * Math.sin(t * TURN * quicker) };
+    }
+    case 'leaper': {
+      // Down, then tossed clear of the water, then down again.
+      const beat = t % 0.8;
+      return { sink: beat < 0.45 ? plunge * 0.2 : -0.14, side: 0 };
+    }
+    case 'thrasher':
+      // A quick tremble that never lets up.
+      return {
+        sink: plunge * (0.12 + 0.02 * Math.sin(t * TURN * 5)),
+        side: 0.09 * Math.sign(Math.sin(t * TURN * 6)),
+      };
   }
 }
 
-/** During the fight the bobber stays under and follows the fish marker across the track. */
-export function fightPull(fish: number): BobberPull {
-  return { sink: 0.14, side: (fish - 0.5) * 2 * FIGHT_SWING };
+/** How high a leaping fish pulls the bobber clear of the water, in metres. */
+const LEAP_HEIGHT = 0.5;
+
+/**
+ * During the fight the bobber stays under and follows the fish marker across
+ * the track. A fish that leaps takes it into the air, toward where it lands.
+ */
+export function fightPull(fish: number, inTheAir = false): BobberPull {
+  return { sink: inTheAir ? -LEAP_HEIGHT : 0.14, side: (fish - 0.5) * 2 * FIGHT_SWING };
 }
 
 /** How many droplets a bite throws and how hard, for the server's splash size of 1 to 3. */

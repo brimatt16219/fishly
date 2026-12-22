@@ -1088,6 +1088,15 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
     pair(`moves.${behaviour}.pause`, move.pause, 0, 30);
   }
   pair('diverRest', fight.diverRest, 0, 30);
+  entry.range('feint.share', fight.feint.share, 0, 1);
+  // A false start longer than the real move would be the real move.
+  entry.range('feint.reach', fight.feint.reach, 0.05, 0.9);
+  entry.range('circle.quicken', fight.circle.quicken, 0, 1);
+  entry.whole('circle.swings', fight.circle.swings, 1, 50);
+  // Long enough to bring the bar to the mark, and never a rest from the fight.
+  pair('leapSeconds', fight.leapSeconds, 0.3, 1.5);
+  pair('shake.reach', fight.shake.reach, 0.01, 0.2);
+  entry.range('shake.perSecond', fight.shake.perSecond, 1, 10);
 
   for (const species of fish) {
     for (const behaviour of secrets[species.id]?.fight.behaviours ?? []) {

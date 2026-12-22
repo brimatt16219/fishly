@@ -33,6 +33,31 @@ export const FIGHT_RULES: FightRules = {
       reach: { slow: 0.2, fast: 0.45 },
       pause: { slow: 3, fast: 1.4 },
     },
+    feinter: {
+      speed: { slow: 0.6, fast: 1.1 },
+      reach: { slow: 0.14, fast: 0.32 },
+      pause: { slow: 1.9, fast: 1 },
+    },
+    circler: {
+      speed: { slow: 0.17, fast: 0.38 },
+      reach: { slow: 0.2, fast: 0.42 },
+      pause: { slow: 0.8, fast: 0.4 },
+    },
+    leaper: {
+      // Its speed counts only in the water, where it glides a little before each leap.
+      speed: { slow: 0.15, fast: 0.4 },
+      reach: { slow: 0.3, fast: 0.6 },
+      pause: { slow: 1.4, fast: 0.7 },
+    },
+    thrasher: {
+      speed: { slow: 0.12, fast: 0.4 },
+      reach: { slow: 0.14, fast: 0.36 },
+      pause: { slow: 0, fast: 0 },
+    },
   },
   diverRest: { slow: 0.5, fast: 0.2 },
+  feint: { share: 0.65, reach: 0.35 },
+  circle: { quicken: 0.16, swings: 6 },
+  leapSeconds: { slow: 0.7, fast: 0.45 },
+  shake: { reach: { slow: 0.06, fast: 0.16 }, perSecond: 5 },
 };

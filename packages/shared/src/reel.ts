@@ -1,5 +1,5 @@
 import type { ReelRules, RodStats } from '@fishly/content';
-import type { FishPath } from './fishPath.ts';
+import { type FishPath, isInTheAir, markOf } from './fishPath.ts';
 
 /**
  * The reel fight: a bar the player steers along a track, a fish marker that
@@ -53,7 +53,7 @@ export interface ReelState {
   barSpeed: number;
   /** From 0 to 1. */
   progress: number;
-  /** Whether the fish was inside the bar on the last step. */
+  /** Whether the bar was over the fish on the last step, or over the mark where a leaper will land. */
   inside: boolean;
   /** Steps the fish has spent outside the bar since the grace ended. */
   outsideSteps: number;
@@ -124,7 +124,8 @@ export function startReel(setup: ReelSetup): ReelState {
 /**
  * Plays one step: moves the bar, then scores the fish against it. `fish` is
  * where the marker is on this step and `holding` whether the input is down.
- * Does nothing once the fight is over.
+ * While the fish is in the air progress stands still: the bar has that long
+ * to reach the mark where it will land. Does nothing once the fight is over.
  */
 export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holding: boolean): void {
   if (state.outcome !== 'fighting') return;
@@ -145,9 +146,11 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
   state.bar = bar;
   state.barSpeed = speed;
 
-  const inside = Math.abs(fish - bar) <= half;
+  const inside = Math.abs(markOf(fish) - bar) <= half;
   state.inside = inside;
-  if (inside) {
+  if (isInTheAir(fish)) {
+    // Nothing is won or lost (design bible, section 5).
+  } else if (inside) {
     state.progress += setup.fill;
   } else if (state.step >= setup.graceSteps) {
     state.progress -= setup.drain;

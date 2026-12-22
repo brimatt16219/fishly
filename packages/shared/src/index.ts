@@ -61,7 +61,15 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type Fight, startFight } from './fight.ts';
-export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
+export {
+  createFishPath,
+  type FishFight,
+  type FishPath,
+  IN_THE_AIR,
+  isInTheAir,
+  markOf,
+  movementLeft,
+} from './fishPath.ts';
 export {
   burialAt,
   countFind,

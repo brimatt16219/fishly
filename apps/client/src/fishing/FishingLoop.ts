@@ -3,6 +3,8 @@ import {
   type CaughtFish,
   type ClientMessage,
   chargeAfter,
+  isInTheAir,
+  markOf,
   type ReelSetup,
   type ReelState,
   type ServerMessage,
@@ -71,8 +73,10 @@ export interface FishingEvents {
 export interface Reel {
   setup: ReelSetup;
   state: ReelState;
-  /** Where the fish marker is, from 0 to 1 along the track. */
+  /** Where the fish marker is, from 0 to 1 along the track. In the air, where it will land. */
   fish: number;
+  /** Whether the fish is out of the water. */
+  inTheAir: boolean;
 }
 
 /** What goes out through the link. */
@@ -260,7 +264,12 @@ export class FishingLoop {
       case 'fight':
         if (this.stage !== 'hooking') break;
         this.path = [...message.path];
-        this.reel = { setup: message.setup, state: startReel(message.setup), fish: 0.5 };
+        this.reel = {
+          setup: message.setup,
+          state: startReel(message.setup),
+          fish: 0.5,
+          inTheAir: false,
+        };
         this.owed = 0;
         this.told = false;
         this.enter('fighting');
@@ -333,7 +342,8 @@ export class FishingLoop {
         this.send({ type: 'input', step: reel.state.step });
       }
       stepReel(reel.state, reel.setup, fish, this.holding);
-      reel.fish = fish;
+      reel.fish = markOf(fish);
+      reel.inTheAir = isInTheAir(fish);
       this.owed -= stepSeconds;
       played++;
       if (reel.state.outcome !== 'fighting') {

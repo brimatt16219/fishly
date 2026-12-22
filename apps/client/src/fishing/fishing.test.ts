@@ -1,3 +1,4 @@
+import { BEHAVIOURS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { drawCharge, drawHookNow, drawReel } from '../ui/FishingHud';
 import { DARK, GOLD, GREEN, LIFT } from '../ui/palette';
@@ -23,7 +24,7 @@ describe('the bobber', () => {
 
   it('goes under further at a bite than at a nibble, whatever the fish', () => {
     const nibble = nibblePull(NIBBLE_SECONDS / 2).sink;
-    for (const motion of ['drifter', 'darter', 'diver', 'sulker', 'leaper'] as const) {
+    for (const motion of BEHAVIOURS) {
       expect(bitePull(motion, 0.3).sink, motion).toBeGreaterThan(nibble);
     }
   });
@@ -45,6 +46,11 @@ describe('the bobber', () => {
     expect(fightPull(1).side).toBeCloseTo(FIGHT_SWING);
     expect(fightPull(0).side).toBeCloseTo(-FIGHT_SWING);
     expect(fightPull(0.5).sink).toBeGreaterThan(0);
+  });
+
+  it('is pulled clear of the water by a fish that leaps, toward where it will land', () => {
+    expect(fightPull(0.8, true).sink).toBeLessThan(0);
+    expect(fightPull(0.8, true).side).toBeCloseTo(fightPull(0.8).side);
   });
 
   it('splashes harder for a heavier fish', () => {
@@ -132,6 +138,23 @@ describe('the reel bar', () => {
     const middle = empty(0.5);
     expect(middle[0]).toBeGreaterThan(50);
     expect(middle.at(-1)).toBeLessThan(70);
+  });
+
+  it('shows a mark in place of a fish that is in the air', () => {
+    const swimming = drawReel(120, { ...picture, fish: 0.9, inside: false, progress: 0 });
+    const leaping = drawReel(120, {
+      ...picture,
+      fish: 0.9,
+      inside: false,
+      progress: 0,
+      inTheAir: true,
+    });
+    const middle = (sprite: Sprite): number => {
+      const gold = columns(sprite, GOLD);
+      return ((gold[0] ?? 0) + (gold.at(-1) ?? 0)) / 2;
+    };
+    expect(count(leaping, GOLD)).not.toBe(count(swimming, GOLD));
+    expect(Math.abs(middle(leaping) - middle(swimming))).toBeLessThanOrEqual(1);
   });
 
   it('fills the meter with progress', () => {
