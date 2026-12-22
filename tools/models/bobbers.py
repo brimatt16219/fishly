@@ -1,0 +1,160 @@
+"""
+Bobbers: what floats at the end of a player's line (task 2.5). Each is named
+`bobber-<id>` with the id from packages/content/src/bobbers.ts, and a test
+fails if one there has no model. They sit on the water: the origin is where
+the sea's surface crosses them, and the line is tied to the top. They face +z.
+
+At 16 pixels a metre a bobber is only five or six pixels wide, so each is a
+simple shape in two or three strong colours, larger than a real one.
+"""
+
+import math
+
+from kit import model
+
+
+def bobber(name):
+    return model("bobber-" + name, "bobbers", sits="water")
+
+
+@bobber("red-cap")
+def red_cap(m, v):
+    m.lathe([(0.06, -0.12), (0.15, -0.04), (0.16, 0.04)], 8).paint("paintWhite")
+    m.lathe([(0.16, 0.04), (0.13, 0.14), (0.05, 0.19)], 8).paint("paintRed")
+    m.cylinder(0.03, 0.09, 5).at(0, 0.18, 0).paint("eye")
+
+
+@bobber("striped-quill")
+def striped_quill(m, v):
+    m.lathe([(0.03, -0.14), (0.1, -0.02), (0.1, 0.04), (0.05, 0.1)], 8).paint("woodPale")
+    for i in range(4):
+        m.cylinder(0.055 - i * 0.006, 0.11, 6, top=0.05 - i * 0.006).at(0, 0.09 + i * 0.11, 0).paint(
+            "paintWhite" if i % 2 else "paintBlue"
+        )
+    m.ball(0.05).at(0, 0.51, 0).paint("canvasRed")
+
+
+@bobber("bath-duck")
+def bath_duck(m, v):
+    m.ball(0.17, 2).scale(1, 0.75, 1.3).at(0, -0.08, 0).paint("windowLit")
+    # A tail turned up behind.
+    m.pyramid(0.16, 0.14, 0.12).tilt(x=-35).at(0, 0.08, -0.17).paint("windowLit")
+    m.ball(0.12, 2).at(0, 0.13, 0.1).paint("windowLit")
+    m.box(0.11, 0.045, 0.1).at(0, 0.21, 0.24).paint("canvasRed")
+    for x in (-0.085, 0.085):
+        m.box(0.04, 0.05, 0.04).at(x, 0.26, 0.18).paint("eye")
+        m.ball(0.09).scale(0.4, 0.6, 1.1).at(x * 1.8, 0.0, -0.03).paint("clothMustard")
+
+
+@bobber("little-buoy")
+def little_buoy(m, v):
+    m.cylinder(0.19, 0.12, 8).at(0, -0.08, 0).paint("paintRed")
+    m.lathe([(0.17, 0.04), (0.12, 0.17)], 8).paint("paintWhite")
+    m.lathe([(0.12, 0.17), (0.08, 0.29)], 8).paint("paintRed")
+    m.cylinder(0.025, 0.16, 5).at(0, 0.29, 0).paint("iron")
+    # The crossed plates that make a buoy easy to see.
+    for turn in (45, -45):
+        m.box(0.16, 0.12, 0.03).turn(turn).at(0, 0.36, 0).paint("iron")
+
+
+@bobber("paper-boat")
+def paper_boat(m, v):
+    # Folded from one sheet: a hull with its ends turned up, and the point of
+    # the fold standing in the middle like a sail.
+    def hull(long, wide, ends, sides):
+        return [(-long, ends, 0), (0, sides, wide), (long, ends, 0), (0, sides, -wide)]
+
+    with m.group() as boat:
+        m.loft([hull(0.13, 0.06, -0.07, -0.07), hull(0.22, 0.12, 0.04, 0.02)]).paint("canvasBlue")
+        m.loft([hull(0.22, 0.12, 0.04, 0.02), hull(0.32, 0.17, 0.2, 0.1)]).paint("paintWhite")
+        m.prism(0.34, 0.36, 0.05).at(0, 0.06, 0).paint("canvas")
+        m.box(0.1, 0.1, 0.07).at(0, 0.14, 0).paint("canvasRed")
+    boat.turn(-20)
+
+
+@bobber("sleepy-turtle")
+def sleepy_turtle(m, v):
+    with m.group() as shell:
+        m.lathe([(0.2, -0.02), (0.21, 0.03), (0.15, 0.13), (0.06, 0.18)], 8).paint("leaves")
+        m.cylinder(0.215, 0.035, 8).at(0, -0.02, 0).paint("woodPale")
+        m.box(0.12, 0.03, 0.12).at(0, 0.165, 0).paint("clothMustard")
+        for i in range(4):
+            angle = math.radians(45 + i * 90)
+            m.box(0.08, 0.06, 0.08).at(0.14 * math.sin(angle), 0.07, 0.14 * math.cos(angle)).paint(
+                "clothMustard"
+            )
+    shell.at(0, 0, -0.03)
+    m.ball(0.1, 2).at(0, -0.01, 0.23).paint("leavesLight")
+    # Shut eyes.
+    for x in (-0.05, 0.05):
+        m.box(0.05, 0.02, 0.02).at(x, 0.1, 0.325).paint("eye")
+    for x in (-1, 1):
+        m.box(0.14, 0.04, 0.09).turn(x * 25).at(x * 0.22, -0.02, 0.11).paint("leavesLight")
+        m.box(0.09, 0.04, 0.07).turn(x * -30).at(x * 0.17, -0.02, -0.2).paint("leavesLight")
+
+
+@bobber("quay-lantern")
+def quay_lantern(m, v):
+    # A float of quay planks with a harbour lantern stood on it, lit at dusk.
+    m.cylinder(0.17, 0.08, 8).at(0, -0.05, 0).paint("plankDark")
+    m.box(0.22, 0.04, 0.22).at(0, 0.03, 0).paint("iron")
+    m.box(0.17, 0.2, 0.17).at(0, 0.07, 0).paint("lantern").use("lamp")
+    for x in (-0.09, 0.09):
+        for z in (-0.09, 0.09):
+            m.box(0.03, 0.2, 0.03).at(x, 0.07, z).paint("iron")
+    m.pyramid(0.28, 0.12, 0.28).at(0, 0.27, 0).paint("iron")
+    m.light(0, 0.17, 0)
+
+
+@bobber("fallen-star")
+def fallen_star(m, v):
+    def star(radius, z):
+        ring = []
+        for i in range(10):
+            reach = radius if i % 2 == 0 else radius * 0.48
+            angle = math.tau * i / 10
+            ring.append((reach * math.sin(angle), 0.16 + reach * math.cos(angle), z))
+        return ring
+
+    with m.group() as whole:
+        middle = [(0, 0.16, 0.11)] * 10
+        back = [(0, 0.16, -0.11)] * 10
+        m.loft([back, star(0.25, 0.0), middle]).paint("windowLit")
+        for x in (-0.05, 0.05):
+            m.box(0.035, 0.07, 0.04).at(x, 0.13, 0.07).paint("eye")
+    # It landed a little crooked.
+    whole.tilt(z=12)
+
+
+@bobber("paint-pot")
+def paint_pot(m, v):
+    m.cylinder(0.15, 0.26, 8).at(0, -0.06, 0).paint("canvas")
+    m.cylinder(0.165, 0.035, 8).at(0, 0.19, 0).paint("iron")
+    m.cylinder(0.13, 0.02, 8).at(0, 0.215, 0).paint("clothPurple")
+    # Every colour that ever went in it has run down the side.
+    colours = ("paintRed", "clothMustard", "leavesLight", "paintBlue", "clothPurple", "clothTeal")
+    for i, colour in enumerate(colours):
+        angle = math.tau * (i + 0.5) / len(colours)
+        long = 0.12 + 0.05 * (i % 3)
+        m.box(0.1, long, 0.04).turn(math.degrees(angle)).at(
+            0.145 * math.sin(angle), 0.2 - long, 0.145 * math.cos(angle)
+        ).paint(colour)
+    with m.group() as brush:
+        m.cylinder(0.02, 0.24, 5).paint("woodPale")
+        m.box(0.06, 0.05, 0.04).at(0, -0.02, 0).paint("iron")
+    brush.tilt(z=-22).at(0.02, 0.22, 0)
+
+
+@bobber("golden-float")
+def golden_float(m, v):
+    m.lathe([(0.06, -0.12), (0.17, -0.03), (0.18, 0.04)], 8).paint("brass")
+    m.cylinder(0.19, 0.04, 8).at(0, 0.03, 0).paint("paintWhite")
+    m.lathe([(0.17, 0.07), (0.14, 0.16), (0.09, 0.2)], 8).paint("windowLit")
+    # A crown for a species mastered to the end.
+    m.cylinder(0.1, 0.05, 6, top=0.11).at(0, 0.19, 0).paint("brass")
+    for i in range(5):
+        angle = math.tau * i / 5
+        m.pyramid(0.07, 0.12, 0.05).turn(math.degrees(angle)).at(
+            0.09 * math.sin(angle), 0.23, 0.09 * math.cos(angle)
+        ).paint("lantern")
+    m.ball(0.045).at(0, 0.22, 0).paint("canvasRed")

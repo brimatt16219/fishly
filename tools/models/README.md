@@ -10,6 +10,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
+| `bobbers.py`                                        | What floats at the end of a player's line                                     |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
 | `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
 | `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
@@ -36,7 +37,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "character", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "character", "townsfolk", "bobbers", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -85,6 +86,10 @@ def barrel(m, v):
    Then install the MCP add-on in Blender from the same repository (`addon/blender_mcp_addon`), and in Blender turn on Preferences, System, Network, Allow Online Access. The add-on only opens a connection on this computer, but Blender requires that setting before any add-on may use the network. Then press Start MCP Bridge Server in the add-on's own preferences; until that is pressed nothing can connect. `.mcp.json` already points at the server.
 
 The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/mcp-server/>. It is only needed for working in Blender's window. `pnpm models` does not use it.
+
+## Bobbers
+
+`bobbers.py` builds the ten bobbers a player can fish with (task 2.5), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water.
 
 ## Character parts
 

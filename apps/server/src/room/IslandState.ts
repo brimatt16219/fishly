@@ -14,6 +14,8 @@ export const PlayerState = schema(
     title: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
+    /** The id of the bobber on their line. */
+    bobber: t.string().default(''),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),

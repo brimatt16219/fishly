@@ -3,6 +3,7 @@ import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@
 import * as THREE from 'three/webgpu';
 import type { WorldAuras } from '../aura/WorldAuras';
 import { buildBlobShadow } from '../character/BlobShadow';
+import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
@@ -98,6 +99,7 @@ export interface OthersWorld {
   ) => void;
   /** They hold up a special fish: light in its colours, more of it for a `big` one. */
   special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
+  bobbers: Bobbers;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
   /** Called as they hold up a fish the whole island hears of. */
@@ -153,7 +155,7 @@ class Other {
     flightSeconds: number,
   ) {
     this.character = new Character(LOOKS.starting, world.parts);
-    this.line = new FishingLine(flightSeconds);
+    this.line = new FishingLine(flightSeconds, world.bobbers);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
     const built = buildTag();
@@ -186,6 +188,7 @@ class Other {
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
     this.title = titleWords(view.title, FISH) ?? '';
+    this.line.setBobber(view.bobber);
     this.glide.push(now, { x: view.x, z: view.z, facing: view.facing });
     if (view.look !== this.lookText) {
       this.lookText = view.look;

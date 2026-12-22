@@ -39,6 +39,7 @@ export class TopBar {
   private readonly coinsText = document.createElement('span');
   private readonly bagText = document.createElement('span');
   private readonly rodText = document.createElement('span');
+  private readonly baitText = document.createElement('span');
   private readonly statusText = document.createElement('p');
   private readonly icons: Record<IconName, IconEntry>;
   private pixel = 3;
@@ -56,6 +57,7 @@ export class TopBar {
     this.xpText.className = 'xp';
     this.bagText.className = 'bag-count';
     this.rodText.className = 'rod';
+    this.baitText.className = 'bait';
     this.statusText.className = 'status';
     this.statusText.setAttribute('role', 'status');
     this.statusText.hidden = true;
@@ -70,7 +72,7 @@ export class TopBar {
       line('who', this.nameText, this.clockText),
       line('standing', this.levelText, this.xpCanvas, this.xpText),
       line('things', money, this.bagText),
-      line('gear', this.rodText),
+      line('gear', this.rodText, this.baitText),
       this.statusText,
     );
 
@@ -166,6 +168,11 @@ export class TopBar {
 
   rod(name: string): void {
     this.rodText.textContent = name;
+  }
+
+  /** The bait on the hook and how much of it is left, or nothing. */
+  bait(name: string, count: number): void {
+    this.baitText.textContent = name ? `${name} ${count}` : '';
   }
 
   /** A line about the connection, or nothing when all is well. */

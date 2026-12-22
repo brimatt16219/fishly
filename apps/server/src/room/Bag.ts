@@ -1,10 +1,17 @@
+import type { Bait, Bobber } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BagProblem,
   type BagView,
+  type BookRecord,
   type CaughtFish,
+  charmSlots,
+  isEarned,
+  type Loadout,
+  MOST_BAIT,
   masterySale,
   saleValue,
+  type Thing,
   variantOf,
   variantPrices,
 } from '@fishly/shared';
@@ -15,6 +22,14 @@ export interface Carried {
   coins: number;
   fish: readonly SavedFish[];
   rods: readonly string[];
+  /** Gear besides the rod. Left out for a player who has none. */
+  baits?: Readonly<Record<string, number>>;
+  bobbers?: readonly string[];
+  charms?: readonly string[];
+  /** What was in use, unchecked: whatever is no longer theirs is dropped. */
+  bait?: string | null;
+  bobber?: string | null;
+  worn?: readonly string[];
 }
 
 /** A sale the bag agreed to: these fish go, for these coins. */
@@ -22,12 +37,12 @@ export type Sale =
   { ok: true; itemIds: string[]; coins: number } | { ok: false; problem: BagProblem };
 
 export type Purchase =
-  { ok: true; rodId: string; price: number } | { ok: false; problem: BagProblem };
+  { ok: true; id: string; count: number; price: number } | { ok: false; problem: BagProblem };
 
 export type Done = { ok: true } | { ok: false; problem: BagProblem };
 
 /**
- * One player's fish bag, coins and rods, as the room keeps them while they
+ * One player's fish bag, coins and gear, as the room keeps them while they
  * play. It decides whether a sale, a release or a purchase may happen and
  * changes itself at once; the room writes the same change to the database,
  * in order. Where a player must stand is the room's to check.
@@ -36,6 +51,13 @@ export class Bag {
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
+  private readonly baits = new Map<string, number>();
+  private readonly bobbers = new Set<string>();
+  private readonly charms = new Set<string>();
+  /** In use: the bait for the next cast, the bobber, and the charms in the order put on. */
+  private baitId: string | null = null;
+  private bobberId: string;
+  private worn: string[] = [];
   private readonly catchesOf: (fishId: string) => number;
   private coinsHeld: number;
 
@@ -50,6 +72,16 @@ export class Bag {
     this.coinsHeld = carried?.coins ?? 0;
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
+    for (const [id, count] of Object.entries(carried?.baits ?? {})) this.baits.set(id, count);
+    for (const id of carried?.bobbers ?? []) this.bobbers.add(id);
+    for (const id of carried?.charms ?? []) this.charms.add(id);
+    const first = content.bobbers[0];
+    if (!first) throw new Error('The game data has no bobbers');
+    this.bobberId = first.id;
+    if (carried?.bobber) this.useBobber(carried.bobber);
+    if (carried?.bait) this.useBait(carried.bait);
+    // Slots only ever open, so what was worn may still be, if it is still in the game.
+    this.worn = (carried?.worn ?? []).filter((id) => this.charmOf(id) && this.charms.has(id));
   }
 
   get coins(): number {
@@ -139,7 +171,110 @@ export class Bag {
     if (this.coinsHeld < rod.price) return { ok: false, problem: 'coins' };
     this.coinsHeld -= rod.price;
     this.rods.add(rod.id);
-    return { ok: true, rodId: rod.id, price: rod.price };
+    return { ok: true, id: rod.id, count: 1, price: rod.price };
+  }
+
+  buyBait(baitId: string, count: number, level: number): Purchase {
+    const bait = this.baitOf(baitId);
+    if (!bait) return { ok: false, problem: 'unknown' };
+    if (level < bait.level) return { ok: false, problem: 'level' };
+    const held = this.baits.get(bait.id) ?? 0;
+    if (held + count > MOST_BAIT) return { ok: false, problem: 'full' };
+    const price = bait.price * count;
+    if (this.coinsHeld < price) return { ok: false, problem: 'coins' };
+    this.coinsHeld -= price;
+    this.baits.set(bait.id, held + count);
+    return { ok: true, id: bait.id, count, price };
+  }
+
+  buyBobber(bobberId: string): Purchase {
+    const bobber = this.bobberOf(bobberId);
+    if (!bobber) return { ok: false, problem: 'unknown' };
+    if (this.ownsBobber(bobber)) return { ok: false, problem: 'owned' };
+    if (bobber.soldIn === null) return { ok: false, problem: 'unknown' };
+    if (this.coinsHeld < bobber.price) return { ok: false, problem: 'coins' };
+    this.coinsHeld -= bobber.price;
+    this.bobbers.add(bobber.id);
+    return { ok: true, id: bobber.id, count: 1, price: bobber.price };
+  }
+
+  /** Puts a bait on the hook from the next cast, or none. */
+  useBait(baitId: string | null): Done {
+    if (baitId !== null && !(this.baitOf(baitId) && (this.baits.get(baitId) ?? 0) > 0)) {
+      return { ok: false, problem: 'unknown' };
+    }
+    this.baitId = baitId;
+    return { ok: true };
+  }
+
+  useBobber(bobberId: string): Done {
+    const bobber = this.bobberOf(bobberId);
+    if (!bobber || !this.ownsBobber(bobber)) return { ok: false, problem: 'unknown' };
+    this.bobberId = bobber.id;
+    return { ok: true };
+  }
+
+  /** Puts a charm on, if a slot is free at this level, or takes it off. */
+  wearCharm(charmId: string, on: boolean, level: number): Done {
+    if (!this.charmOf(charmId) || !this.charms.has(charmId)) {
+      return { ok: false, problem: 'unknown' };
+    }
+    const others = this.worn.filter((id) => id !== charmId);
+    if (on && others.length >= charmSlots(level, this.content.levels)) {
+      return { ok: false, problem: 'slots' };
+    }
+    this.worn = on ? [...others, charmId] : others;
+    return { ok: true };
+  }
+
+  /** What the next cast is made with, besides the rod. */
+  get loadout(): Loadout {
+    const bait = this.baitId === null ? undefined : this.baitOf(this.baitId);
+    return {
+      ...(bait && { bait }),
+      charms: this.worn.flatMap((id) => this.charmOf(id) ?? []),
+    };
+  }
+
+  /** What is in use, for the database. */
+  get gear(): { bait: string | null; bobber: string; worn: readonly string[] } {
+    return { bait: this.baitId, bobber: this.bobberId, worn: this.worn };
+  }
+
+  /**
+   * A bite took a piece of this bait. With the last one gone the hook is
+   * bare from the next cast. Says whether the gear in use changed.
+   */
+  spendBait(baitId: string): { spent: boolean; bare: boolean } {
+    const held = this.baits.get(baitId) ?? 0;
+    if (held === 0) return { spent: false, bare: false };
+    this.baits.set(baitId, held - 1);
+    const bare = held === 1 && this.baitId === baitId;
+    if (bare) this.baitId = null;
+    return { spent: true, bare };
+  }
+
+  /**
+   * Gives every charm and bobber this book has earned that the player does
+   * not have yet, and says which. They are then the player's for good, even
+   * if more fish are added to a page they finished.
+   */
+  earn(book: Iterable<BookRecord>): Thing[] {
+    const records = [...book];
+    const { charms, bobbers } = this.content;
+    const things: Thing[] = [];
+    for (const charm of charms) {
+      if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records)) continue;
+      this.charms.add(charm.id);
+      things.push({ kind: 'charm', id: charm.id });
+    }
+    for (const bobber of bobbers) {
+      if (!bobber.earn || this.bobbers.has(bobber.id)) continue;
+      if (!isEarned(bobber.earn, this.content, records)) continue;
+      this.bobbers.add(bobber.id);
+      things.push({ kind: 'bobber', id: bobber.id });
+    }
+    return things;
   }
 
   view(): BagView {
@@ -156,7 +291,34 @@ export class Bag {
         ...variantOf(fish),
       })),
       rods: this.content.rods.filter((rod) => this.owns(rod.id)).map((rod) => rod.id),
+      baits: this.content.baits
+        .map(({ id }) => ({ id, count: this.baits.get(id) ?? 0 }))
+        .filter(({ count }) => count > 0),
+      bait: this.baitId,
+      bobbers: this.content.bobbers
+        .filter((bobber) => this.ownsBobber(bobber))
+        .map((bobber) => bobber.id),
+      bobber: this.bobberId,
+      charms: this.content.charms.map(({ id }) => id).filter((id) => this.charms.has(id)),
+      worn: [...this.worn],
     };
+  }
+
+  private baitOf(id: string): Bait | undefined {
+    return this.content.baits.find((entry) => entry.id === id);
+  }
+
+  private bobberOf(id: string): Bobber | undefined {
+    return this.content.bobbers.find((entry) => entry.id === id);
+  }
+
+  private charmOf(id: string) {
+    return this.content.charms.find((entry) => entry.id === id);
+  }
+
+  /** Everyone has the bobbers that are neither sold nor earned. */
+  private ownsBobber(bobber: Bobber): boolean {
+    return (bobber.soldIn === null && !bobber.earn) || this.bobbers.has(bobber.id);
   }
 
   private take(selling: readonly SavedFish[]): Sale {

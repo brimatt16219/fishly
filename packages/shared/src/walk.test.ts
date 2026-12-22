@@ -252,20 +252,20 @@ describe('the paths of Lanternquay', () => {
     }
   });
 
-  it('can walk up to every townsperson, who stands in the way', { timeout: 30_000 }, () => {
-    for (const person of TOWNSFOLK.people) {
-      expect(walk.fits(person.x, person.z), person.id).toBe(false);
+  // One test for each, as the search for a way takes seconds on a busy computer.
+  it.each(TOWNSFOLK.people)(
+    'can walk up to $name, who stands in the way',
+    { timeout: 30_000 },
+    (person) => {
+      expect(walk.fits(person.x, person.z)).toBe(false);
       // Some spot within talking reach can be walked to from the spawn.
       const near = Array.from({ length: 16 }, (_, i) => ({
         x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
         z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
       })).filter((spot) => walk.fits(spot.x, spot.z));
-      expect(
-        near.some((spot) => walk.route(SPAWN, spot) !== undefined),
-        person.id,
-      ).toBe(true);
-    }
-  });
+      expect(near.some((spot) => walk.route(SPAWN, spot) !== undefined)).toBe(true);
+    },
+  );
 
   it('can walk out along the boat dock to its end and both berths', { timeout: 30_000 }, () => {
     for (const goal of [

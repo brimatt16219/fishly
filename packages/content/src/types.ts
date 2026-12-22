@@ -192,6 +192,78 @@ export interface Rod {
   stats: RodStats;
 }
 
+// ---------------------------------------------------------------- loadout
+
+/** The rod stats that bait and charms can push up or down. Strength is the rod's alone. */
+export type StatChange = Partial<Record<'lure' | 'luck' | 'control' | 'calm', number>>;
+
+/**
+ * Bait: optional, bought by the piece, and used up when a fish bites. Which
+ * fish prefer a bait is the server's to know (`FishSecret.prefers.bait`).
+ */
+export interface Bait {
+  id: string;
+  name: string;
+  description: string;
+  soldIn: AreaId;
+  /** Coins for one piece. */
+  price: number;
+  /** The level needed to buy it. */
+  level: number;
+  /** Added to the rod's stats while it is on the hook. */
+  stats?: StatChange;
+  /** Percent likelier that a fish that prefers it bites, at most 100: twice as likely. */
+  draw?: number;
+  /** Times likelier that a fish wears one of the ordinary coats. */
+  coats?: number;
+  /** A coat this bait can give, found no other way, and its chance. */
+  coat?: { id: string; chance: number };
+}
+
+/**
+ * What earns a charm or a bobber. The room gives the thing the moment this
+ * is met, and it is then the player's for good.
+ */
+export type Earn =
+  /** Every species of an area caught. */
+  | { by: 'page'; area: AreaId }
+  /** So many species at a mastery tier. */
+  | { by: 'mastery'; tier: number; species: number }
+  /** A species of this rarity, or a rarer one, caught. */
+  | { by: 'rarity'; rarity: RarityId }
+  /** So many fish landed, of any kind. */
+  | { by: 'catches'; catches: number }
+  /** So many species caught as a Giant, or as a Shiny. */
+  | { by: 'giant'; species: number }
+  | { by: 'shiny'; species: number }
+  /** So many different coats seen on caught fish. */
+  | { by: 'coats'; coats: number };
+
+/** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
+export interface Charm {
+  id: string;
+  name: string;
+  description: string;
+  earn: Earn;
+  stats?: StatChange;
+  /** The parts of the day its stats count in; always if left out. */
+  time?: readonly TimeOfDay[];
+  /** Times likelier that a fish wears one of the ordinary coats. */
+  coats?: number;
+  /** The chance that a bite leaves the bait on the hook. */
+  keepsBait?: number;
+}
+
+/** A bobber: only a look. Its model is `bobber-<id>`, built in Blender. */
+export type Bobber = {
+  id: string;
+  name: string;
+} & (
+  | { soldIn: AreaId; price: number; earn?: undefined }
+  /** Earned, or everyone's from the start with no `earn`. */
+  | { soldIn: null; price: 0; earn?: Earn }
+);
+
 // ---------------------------------------------------------------- secret
 
 /** The half of a species that only the server knows. */
@@ -208,6 +280,8 @@ export interface FishSecret {
     time?: readonly TimeOfDay[];
     weather?: readonly Weather[];
     season?: readonly Season[];
+    /** Baits, by id. These only help: a fish bites as ever on any other, or on none. */
+    bait?: readonly string[];
   };
   fight: {
     /** One to three, combined. */
@@ -260,7 +334,10 @@ export interface CatchRules {
     blessed: number;
     /** A clean catch multiplies every variant's chance by this. */
     clean: number;
-    /** Each coat's chance, by its id, and the parts of the day it comes in; every part if left out. */
+    /**
+     * Each ordinary coat's chance, by its id, and the parts of the day it comes
+     * in; every part if left out. A coat that only a bait gives is not here.
+     */
     coats: Readonly<Record<string, { chance: number; time?: readonly TimeOfDay[] }>>;
   };
   bite: {
@@ -408,6 +485,8 @@ export interface Levels {
    * List only what is built, so the banner never promises what is not there.
    */
   unlocks: readonly LevelUnlock[];
+  /** The levels that each open one more place for a charm. */
+  charmSlots: readonly number[];
 }
 
 /** Something a level opens, in the words the level-up banner shows. */
@@ -424,7 +503,8 @@ export interface BookRules {
   /** The tier at which the book shows each secret about a species. */
   reveal: {
     timeAndWeather: number;
-    season: number;
+    /** The season it prefers, and its baits. */
+    seasonAndBait: number;
     odds: number;
   };
   /** From this tier a hooked fish of these rarities is landed at once, as a clean catch. */
@@ -571,6 +651,9 @@ export interface Content {
   areas: readonly Area[];
   fish: readonly FishSpecies[];
   rods: readonly Rod[];
+  baits: readonly Bait[];
+  charms: readonly Charm[];
+  bobbers: readonly Bobber[];
   secrets: Readonly<Record<string, FishSecret>>;
   odds: CatchOdds;
   rules: CatchRules;

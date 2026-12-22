@@ -1,6 +1,7 @@
 import {
   AREAS,
   type AreaId,
+  BAITS,
   BOOK,
   FISH,
   type FishSpecies,
@@ -105,8 +106,13 @@ export function entryLines(entry: BookEntry): string[] {
   } else {
     lines.push(`When it bites best: shown at ${at(reveal.timeAndWeather)} caught`);
   }
-  if (prefers?.season) lines.push(`In season: ${either(prefers.season, 'all year')}`);
-  else lines.push(`Its season: shown at ${at(reveal.season)} caught`);
+  if (prefers?.season && prefers.bait) {
+    const liked = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
+    lines.push(`In season: ${either(prefers.season, 'all year')}`);
+    lines.push(`Likes: ${either(liked, 'no bait above another')}`);
+  } else {
+    lines.push(`Its season and bait: shown at ${at(reveal.seasonAndBait)} caught`);
+  }
   if (entry.odds) {
     const area = AREAS.find(
       (place) => FISH.find((fish) => fish.id === entry.fishId)?.area === place.id,
@@ -116,7 +122,7 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    lines.push(`Chance now, with your rod: ${waters.join(', ')}`);
+    lines.push(`Chance now, with your gear: ${waters.join(', ')}`);
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }
@@ -183,6 +189,11 @@ export class BookPanel {
   /** The species the room has said are caught, for tests. */
   get caught(): string[] {
     return [...(this.book?.keys() ?? [])];
+  }
+
+  /** The player's records, as the room last sent them. */
+  get records(): BookEntry[] {
+    return [...(this.book?.values() ?? [])];
   }
 
   /** Whether every fish of an area is in the book. */

@@ -7,7 +7,8 @@
   "dock": "dock.glb",
   "terrain": "terrain.glb",
   "character": "character.glb",
-  "townsfolk": "townsfolk.glb"
+  "townsfolk": "townsfolk.glb",
+  "bobbers": "bobbers.glb"
  },
  "models": [
   {
@@ -3348,6 +3349,292 @@
       -0.39,
       0.27,
       0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-red-cap",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-red-cap__0",
+     "triangles": 104,
+     "min": [
+      -0.148,
+      -0.12,
+      -0.148
+     ],
+     "max": [
+      0.148,
+      0.27,
+      0.148
+     ],
+     "lights": [],
+     "feet": [
+      -0.148,
+      -0.148,
+      0.148,
+      0.148
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-striped-quill",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-striped-quill__0",
+     "triangles": 160,
+     "min": [
+      -0.092,
+      -0.14,
+      -0.092
+     ],
+     "max": [
+      0.092,
+      0.61,
+      0.092
+     ],
+     "lights": [],
+     "feet": [
+      -0.092,
+      -0.092,
+      0.092,
+      0.092
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-bath-duck",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-bath-duck__0",
+     "triangles": 242,
+     "min": [
+      -0.185,
+      -0.08,
+      -0.25
+     ],
+     "max": [
+      0.185,
+      0.37,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.185,
+      -0.25,
+      0.185,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-little-buoy",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-little-buoy__0",
+     "triangles": 124,
+     "min": [
+      -0.176,
+      -0.08,
+      -0.176
+     ],
+     "max": [
+      0.176,
+      0.48,
+      0.176
+     ],
+     "lights": [],
+     "feet": [
+      -0.176,
+      -0.176,
+      0.176,
+      0.176
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-paper-boat",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-paper-boat__0",
+     "triangles": 44,
+     "min": [
+      -0.301,
+      -0.07,
+      -0.16
+     ],
+     "max": [
+      0.301,
+      0.42,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.301,
+      -0.16,
+      0.301,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-sleepy-turtle",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-sleepy-turtle__0",
+     "triangles": 300,
+     "min": [
+      -0.302,
+      -0.02,
+      -0.253
+     ],
+     "max": [
+      0.302,
+      0.195,
+      0.335
+     ],
+     "lights": [],
+     "feet": [
+      -0.302,
+      -0.253,
+      0.302,
+      0.335
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-quay-lantern",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-quay-lantern__0",
+     "triangles": 106,
+     "min": [
+      -0.157,
+      -0.05,
+      -0.157
+     ],
+     "max": [
+      0.157,
+      0.39,
+      0.157
+     ],
+     "lights": [
+      [
+       0.0,
+       0.17,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.157,
+      -0.157,
+      0.157,
+      0.157
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-fallen-star",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-fallen-star__0",
+     "triangles": 44,
+     "min": [
+      -0.282,
+      -0.072,
+      -0.11
+     ],
+     "max": [
+      0.183,
+      0.401,
+      0.11
+     ],
+     "lights": [],
+     "feet": [
+      -0.282,
+      -0.11,
+      0.183,
+      0.11
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-paint-pot",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-paint-pot__0",
+     "triangles": 184,
+     "min": [
+      -0.165,
+      -0.06,
+      -0.168
+     ],
+     "max": [
+      0.165,
+      0.45,
+      0.168
+     ],
+     "lights": [],
+     "feet": [
+      -0.165,
+      -0.168,
+      0.165,
+      0.168
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-golden-float",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-golden-float__0",
+     "triangles": 186,
+     "min": [
+      -0.176,
+      -0.12,
+      -0.176
+     ],
+     "max": [
+      0.176,
+      0.35,
+      0.176
+     ],
+     "lights": [],
+     "feet": [
+      -0.176,
+      -0.176,
+      0.176,
+      0.176
      ]
     }
    ]

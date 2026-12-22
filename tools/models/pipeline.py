@@ -23,7 +23,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.normpath(os.path.join(HERE, "..", ".."))
 PALETTE_PATH = os.path.join(REPO, "apps", "client", "src", "models", "palette.json")
 OUT_DIR = os.path.join(REPO, "apps", "client", "public", "models")
-MODULES = ("props", "nature", "buildings", "boats", "terrain", "character", "townsfolk")
+MODULES = ("props", "nature", "buildings", "boats", "terrain", "character", "townsfolk", "bobbers")
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.
 GAP = 1.0

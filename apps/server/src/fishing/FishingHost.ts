@@ -1,12 +1,16 @@
 import type { AreaId, Rod, RodStats, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
+  baitKept,
   type Catch,
   type CaughtFish,
   type ClientMessage,
   castLanding,
+  coatBoost,
   type Fight,
+  type Loadout,
   levelAt,
+  loadoutStats,
   masterySale,
   masteryTier,
   pageFinished,
@@ -21,6 +25,7 @@ import {
   type Standing,
   saleValue,
   startFight,
+  stream,
   type Tell,
   tellOf,
   variantPrices,
@@ -98,6 +103,10 @@ export interface HostOptions {
   save?: (change: Change) => void;
   /** Whether the fish bag has no room: a cast is refused until it has. */
   bagFull?: () => boolean;
+  /** The bait and charms in use now, taken at each cast. Without this, none. */
+  loadout?: () => Loadout;
+  /** Told that a bite has taken a piece of this bait. */
+  baitTaken?: (baitId: string) => void;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -124,6 +133,9 @@ interface Hooked {
   fish: Catch;
   /** The water and the hour it was cast in. */
   water: Water;
+  /** The bait and charms it was cast with, and the rod's stats with theirs added. */
+  loadout: Loadout;
+  stats: RodStats;
 }
 
 interface Fighting {
@@ -246,12 +258,15 @@ export class FishingHost {
       return;
     }
     const seed = this.options.seed();
-    const fish = rollCatch(content, { ...water, rod: this.rod.stats }, seed);
+    const loadout = this.options.loadout?.() ?? { charms: [] };
+    const stats = loadoutStats(this.rod.stats, loadout, water.time);
+    const bait = loadout.bait?.id;
+    const fish = rollCatch(content, { ...water, rod: stats, ...(bait && { bait }) }, seed);
     if (!fish) {
       send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
       return;
     }
-    this.hooked = { seed, fish, water };
+    this.hooked = { seed, fish, water, loadout, stats };
     this.stage = 'waiting';
     send({ type: 'fishing', habitat: water.habitat });
     this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
@@ -275,6 +290,11 @@ export class FishingHost {
     const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
     send({ type: 'bite', tell });
     this.options.show?.({ type: 'bite', tell });
+    // The bite takes the bait, whatever becomes of the fish. Pulled in before this, it is kept.
+    const { bait } = hooked.loadout;
+    if (bait && stream(hooked.seed, 'bait kept')() >= baitKept(hooked.loadout)) {
+      this.options.baitTaken?.(bait.id);
+    }
     // The player's window on their own screen, and time for the connection both ways.
     this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
       this.reset();
@@ -295,7 +315,7 @@ export class FishingHost {
     const hooked = this.hooked;
     if (!hooked) return;
     this.clearTimers();
-    const { setup, path } = startFight(content, hooked.fish.fishId, this.rod.stats, hooked.seed);
+    const { setup, path } = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed);
     const fighting: Fighting = { setup, stream: path, sent: 0, startedAt: now(), toggles: [] };
     this.fighting = fighting;
     this.stage = 'fighting';
@@ -358,7 +378,7 @@ export class FishingHost {
     if (!hooked || !fighting) return;
     const { setup } = fighting;
     // A fresh path from the same seed: the one sent to the browser has moved on.
-    const fresh = startFight(content, hooked.fish.fishId, this.rod.stats, hooked.seed).path;
+    const fresh = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed).path;
     let result: ReelResult;
     try {
       result = replayReel(setup, fresh, fighting.toggles);
@@ -383,11 +403,18 @@ export class FishingHost {
   private land(clean: boolean, quick: boolean): void {
     const { content, send } = this.options;
     if (!this.hooked) return;
-    const { fish, seed, water } = this.hooked;
+    const { fish, seed, water, loadout } = this.hooked;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
     const variant = rollVariant(
       content,
-      { area: water.area, time: water.time, clean, sinceShiny },
+      {
+        area: water.area,
+        time: water.time,
+        clean,
+        sinceShiny,
+        coatBoost: coatBoost(loadout),
+        ...(loadout.bait?.coat && { baitCoat: loadout.bait.coat }),
+      },
       seed,
     );
     this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);

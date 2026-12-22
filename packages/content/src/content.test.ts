@@ -53,6 +53,95 @@ describe('the shipped data', () => {
   });
 });
 
+describe('bait, charms and bobbers', () => {
+  const at = <T extends { id: string }>(list: T[], id: string): T => {
+    const found = list.find((entry) => entry.id === id);
+    if (!found) throw new Error(`No ${id}`);
+    return found;
+  };
+
+  it('are as many as the owner asked for', () => {
+    expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
+    expect(CONTENT.charms).toHaveLength(6);
+    expect(CONTENT.bobbers).toHaveLength(10);
+    expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
+  });
+
+  it('gives every fish a bait it likes, and says so nowhere a browser can read', () => {
+    for (const species of FISH) {
+      expect(CONTENT.secrets[species.id]?.prefers.bait?.length, species.id).toBeGreaterThan(0);
+      expect(JSON.stringify(species)).not.toContain('bait');
+    }
+  });
+
+  it('refuses a bait that does nothing, or draws nothing', () => {
+    expect(changed((content) => delete at(content.baits, 'bread-crust').stats)).toContain(
+      'Bait "bread-crust": it does nothing.',
+    );
+    expect(changed((content) => (at(content.baits, 'bread-crust').draw = 50))).toContain(
+      'Bait "bread-crust": it has a draw, but no fish prefers it.',
+    );
+    expect(changed((content) => (at(content.baits, 'lugworm').draw = 150))).toContain(
+      'Bait "lugworm": draw is 150 but must be from 1 to 100.',
+    );
+  });
+
+  it('refuses a fish that prefers a bait there is none of', () => {
+    expect(
+      changed((content) => (secret(content, 'wickfish').prefers.bait = ['moon-cheese'])),
+    ).toContain('Loadout: a fish prefers the bait "moon-cheese", which does not exist.');
+  });
+
+  it("refuses a bait's coat that is worth too much, is missing, or comes without it", () => {
+    expect(
+      changed((content) => {
+        const { coat } = at(content.baits, 'bloodmoon-leech');
+        if (coat) coat.chance = 0.1;
+      }),
+    ).toContain(
+      'Bait "bloodmoon-leech": its coat adds 70% to the average price but may add at most 15%.',
+    );
+    expect(
+      changed((content) => (at(content.baits, 'glowpaste').coat = { id: 'velvet', chance: 0.01 })),
+    ).toEqual([
+      'Bait "glowpaste": its coat "velvet" does not exist.',
+      'Coat neon: has no odds, and no bait gives it.',
+    ]);
+    expect(changed((content) => (content.rules.variants.coats.neon = { chance: 0.001 }))).toContain(
+      'Bait "glowpaste": its coat "neon" also comes without bait.',
+    );
+  });
+
+  it('refuses a charm that is more than a small bonus, or can never be earned', () => {
+    expect(
+      changed((content) => (at(content.charms, 'worn-cork').stats = { control: 40 })),
+    ).toContain(
+      'Charm "worn-cork": stats.control is 40 but must be up to 20 either way, and not 0.',
+    );
+    expect(
+      changed(
+        (content) => (at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' }),
+      ),
+    ).toContain(
+      'Charm "moth-jar": earn needs a fish of rarity mythic or rarer, and there is none.',
+    );
+    expect(
+      changed(
+        (content) => (at(content.charms, 'harbour-knot').earn = { by: 'page', area: 'godsdeep' }),
+      ),
+    ).toContain('Charm "harbour-knot": earn names the page of godsdeep, which has no fish.');
+  });
+
+  it('refuses no starting bobber, and a charm slot that no level-up announces', () => {
+    expect(changed((content) => content.bobbers.reverse())).toContain(
+      'Loadout: the first bobber must be the one everyone starts with: not sold, not earned.',
+    );
+    expect(changed((content) => (content.levels.charmSlots = [10, 45, 100]))).toContain(
+      'Loadout: a charm slot opens at level 45, but no unlock says so.',
+    );
+  });
+});
+
 describe('variants that do not add up are refused', () => {
   const first = <T>(list: T[]): T => {
     const [entry] = list;
@@ -417,7 +506,7 @@ describe('bad data is refused in plain words', () => {
         { level: 40, words: 'A charm slot, and a great deal more besides that' },
       ];
     });
-    expect(problems).toEqual([
+    expect(problems.filter((problem) => !problem.startsWith('Loadout'))).toEqual([
       'Levels: unlocks[1].level is 20 but must not be below the one before it.',
       'Levels: unlocks[2].level is 301 but must be a whole number from 2 to 300.',
       'Levels: unlocks[3].words must be 1 to 32 letters, to fit the banner.',
@@ -429,7 +518,7 @@ describe('bad data is refused in plain words', () => {
       content.book.mastery = [10, 50, 50, 0.5];
       content.book.reveal.odds = 5;
     });
-    expect(problems).toEqual([
+    expect(problems.filter((problem) => !problem.startsWith('Bobber'))).toEqual([
       'Book: mastery[2] is 50 but must be above the tier before it.',
       'Book: mastery[3] is 0.5 but must be a whole number from 1 to 1000000.',
       'Book: reveal.odds is 5 but must be a whole number from 0 to 4.',

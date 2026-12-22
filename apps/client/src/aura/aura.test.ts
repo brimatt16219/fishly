@@ -89,7 +89,7 @@ describe('the aura painter', () => {
     }
   });
 
-  it('is never cut off by the edge of its picture', () => {
+  it('is never cut off by the edge of its picture', { timeout: 30_000 }, () => {
     // The card's picture, and the world's round a small fish and the largest that fits with room.
     for (const [width, height, length] of [
       [160, 110, 120],

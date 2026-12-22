@@ -45,7 +45,7 @@ describe('the book', () => {
       `Coats: 0 of ${VARIANTS.coats.length}`,
       `Mastery 0 of 5. Next at 10 caught`,
       `When it bites best: shown at ${BOOK.mastery[0]} caught`,
-      `Its season: shown at ${BOOK.mastery[1]} caught`,
+      `Its season and bait: shown at ${BOOK.mastery[1]} caught`,
       `Exact odds: shown at ${BOOK.mastery[2]} caught`,
       `Quick-reel: at ${BOOK.mastery[2]} caught`,
       `Sells for 5% more: at ${BOOK.mastery[2]} caught`,
@@ -93,7 +93,12 @@ describe('the book', () => {
         catches: 2500,
         tier: 5,
         nextTier: undefined,
-        prefers: { time: ['dawn', 'dusk'], weather: [], season: [] },
+        prefers: {
+          time: ['dawn', 'dusk'],
+          weather: [],
+          season: [],
+          bait: ['lugworm', 'eel-strip'],
+        },
         odds: [
           { habitat: 'rocks', chance: 0.0612 },
           { habitat: 'shallows', chance: 0 },
@@ -105,7 +110,8 @@ describe('the book', () => {
       'Bites best: dawn or dusk',
       'In weather: any',
       'In season: all year',
-      'Chance now, with your rod: Rocks 6.1%, Shallows none',
+      'Likes: Lugworm or Eel Strip',
+      'Chance now, with your gear: Rocks 6.1%, Shallows none',
       'Quick-reel: lands at once, as a clean catch',
       'Sells for 5% more',
     ]);

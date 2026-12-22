@@ -1,6 +1,8 @@
 import {
   AREAS,
   type AreaId,
+  BAITS,
+  BOBBERS,
   BOOK,
   CAST_RULES,
   type CharacterLook,
@@ -31,6 +33,7 @@ import {
   isSpecial,
   type LookAnswer,
   readLook,
+  type Thing,
   unlocksReached,
   variantOf,
   WalkMap,
@@ -42,6 +45,8 @@ import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
 import { buildBlobShadow } from './character/BlobShadow';
+import { BobberPortraits } from './character/BobberPortraits';
+import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
@@ -106,6 +111,7 @@ import { CatchCard } from './ui/CatchCard';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { GuideBar } from './ui/GuideBar';
+import { thingWords } from './ui/gear';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
@@ -244,7 +250,8 @@ async function start(): Promise<void> {
   const blobShadow = buildBlobShadow();
   player.add(blobShadow);
 
-  const line = new FishingLine(CAST_RULES.flightSeconds);
+  const bobbers = new Bobbers(models);
+  const line = new FishingLine(CAST_RULES.flightSeconds, bobbers);
   scene.add(line.object);
   const aim = new AimMark();
   scene.add(aim.mesh);
@@ -270,6 +277,7 @@ async function start(): Promise<void> {
   const others = new OtherPlayers(
     {
       parts: models,
+      bobbers,
       ripple: (x, z) => water.addRipple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
@@ -753,6 +761,10 @@ async function start(): Promise<void> {
   let shownLevel: number | undefined;
   /** A new level from a catch, marked when the fish is revealed: from and to. */
   let levelDue: { from: number; to: number } | undefined;
+  /** Charms and bobbers earned and not yet announced. */
+  const earnedDue: Thing[] = [];
+  /** The name of a bait whose last piece a bite has just taken. Said once the line is in. */
+  let baitGone: string | undefined;
   let habitatShown: string | undefined;
   let moveSentAt = 0;
   const moveSent = { x: Number.NaN, z: Number.NaN, facing: Number.NaN };
@@ -906,12 +918,16 @@ async function start(): Promise<void> {
       };
       lookMaker.open('create', randomLook(lookRandom));
     });
-  // --- The bag, the merchant and the rod shop ---
+  // --- The bag, the merchant and the tackle shop ---
   // The room decides every sale and purchase; the panel asks and shows.
+  const bobberPortraits = new BobberPortraits(pipeline.renderer, bobbers);
   const bagPanel = new BagPanel({
     request: (request) => link.askBag(request),
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
+    level: () => shownLevel ?? 1,
+    book: () => bookPanel.records,
+    bobber: (id) => bobberPortraits.get(id),
   });
   document.body.append(bagPanel.element);
   // The notice board's tips, and why a door is shut: reading only.
@@ -986,6 +1002,8 @@ async function start(): Promise<void> {
     if (loop.busy) return;
     loop.walk();
     bookPanel.close();
+    // How near the charms are to being earned is read from the book.
+    link.askBook();
     bagPanel.open(mode);
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
@@ -1003,6 +1021,9 @@ async function start(): Promise<void> {
     const bag = bagPanel.view;
     if (!bag) return;
     topBar.bag({ count: bag.fish.length, capacity: bag.capacity, coins: bag.coins });
+    const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
+    topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
+    line.setBobber(bag.bobber);
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
   const bagLine = (): string[] => {
@@ -1021,7 +1042,7 @@ async function start(): Promise<void> {
   const placesToUse = [
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
-    { label: 'Rod shop', places: SHOPS.rodShops, use: () => openBag('shop') },
+    { label: 'Tackle shop', places: SHOPS.rodShops, use: () => openBag('shop') },
     {
       label: 'Notice board',
       places: NOTICES.boards,
@@ -1126,13 +1147,22 @@ async function start(): Promise<void> {
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
-    book: (message) => bookPanel.update(message),
+    book: (message) => {
+      bookPanel.update(message);
+      bagPanel.refresh();
+    },
     bag: (message) => {
       switch (message.type) {
-        case 'bag':
+        case 'bag': {
+          // The last piece of a bait went at a bite, rather than being put away.
+          const was = bagPanel.view?.bait;
+          if (was && !message.bag.bait && !message.bag.baits.some((entry) => entry.id === was)) {
+            baitGone = BAITS.find((entry) => entry.id === was)?.name;
+          }
           bagPanel.update(message.bag);
           showBag();
           break;
+        }
         case 'sold':
           sound.play('coin');
           bagPanel.say(
@@ -1140,11 +1170,18 @@ async function start(): Promise<void> {
           );
           break;
         case 'bought': {
-          const rod = RODS.find((entry) => entry.id === message.rodId);
+          const { kind, id, count } = message;
+          const list = kind === 'rod' ? RODS : kind === 'bait' ? BAITS : BOBBERS;
+          const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
-          bagPanel.say(`Bought the ${rod?.name ?? 'rod'}. Take it up from your bag.`);
+          bagPanel.say(kind === 'bait' ? `Bought ${count} ${name}.` : `Bought the ${name}.`);
           break;
         }
+        case 'earned':
+          earnedDue.push(...message.things);
+          // What a catch earned waits for its fish to be shown.
+          if (!loop.busy && !cardDue) markEarned();
+          break;
         case 'refused':
           bagPanel.refused(message.problem);
           break;
@@ -1195,7 +1232,10 @@ async function start(): Promise<void> {
     const due = levelDue;
     levelDue = undefined;
     if (!due) return;
-    banner.show(due.to, unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS }));
+    banner.show(
+      due.to,
+      unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS, baits: BAITS }),
+    );
     levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);
     sound.play('level');
     if (!settings.lessFlashing) {
@@ -1203,14 +1243,37 @@ async function start(): Promise<void> {
       feel.shake(2, 0.3);
     }
   };
-  /** Every fish of an area caught: a banner and a fanfare. Its reward comes with bobbers. */
+  /** Charms and bobbers just earned: a banner that names them and says where they are. */
+  const markEarned = (): void => {
+    const things = earnedDue.splice(0);
+    const [first] = things;
+    if (!first) return;
+    const several = things.length > 1;
+    // More than a few at once, as for an old player's first visit since there were any.
+    const listed = things.slice(0, 4).map(thingWords);
+    const rest = things.length - listed.length;
+    banner.announce(
+      'Earned',
+      several ? `${things.length} new things` : thingWords(first),
+      [
+        ...(several ? listed : []),
+        ...(rest > 0 ? [`and ${rest} more`] : []),
+        several ? 'They are in your bag' : 'It is in your bag',
+      ],
+      () => {
+        sound.play('stamp');
+        if (!settings.lessFlashing) feel.flash('gold');
+      },
+    );
+  };
+  /** Every fish of an area caught: a banner and a fanfare. What it earns has a banner of its own. */
   const markPage = (area: AreaId): void => {
     const place = AREAS.find((entry) => entry.id === area);
     const count = FISH.filter((fish) => fish.area === area).length;
     banner.announce(
       'Page finished',
       place?.name ?? 'A page of the book',
-      [`All ${count} fish caught`, 'Its reward comes with bobbers'],
+      [`All ${count} fish caught`],
       () => {
         sound.play('page');
         if (!settings.lessFlashing) feel.flash('gold');
@@ -1339,6 +1402,7 @@ async function start(): Promise<void> {
             if (loop.stage !== 'returning') markLevel();
           }
           shownLevel = standing.level;
+          bagPanel.refresh();
           standingText = standingLine(standing, FISH.length);
           topBar.standing(standing);
         }
@@ -1423,6 +1487,7 @@ async function start(): Promise<void> {
       if (levelDue) markLevel();
       const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
       if (fresh?.pageDone && area) markPage(area);
+      markEarned();
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
     if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
@@ -1440,6 +1505,11 @@ async function start(): Promise<void> {
     seconds = timer.getElapsed();
     /** Seconds what is drawn moves this frame: none while a moment holds still. */
     const drawnDelta = feel.update(seconds, delta);
+
+    if (baitGone && loop.stage === 'idle') {
+      say(`Out of ${baitGone}. Your hook is bare.`);
+      baitGone = undefined;
+    }
 
     if (keys.wasPressed('KeyQ')) rig.turn(-1);
     if (keys.wasPressed('KeyE')) rig.turn(1);

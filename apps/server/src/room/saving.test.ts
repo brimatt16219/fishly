@@ -80,7 +80,7 @@ describe('a saved player in the room', () => {
     // A rod is taken up only once bought.
     const player = await store.devPlayer('saving-test-key', 'driftwood-rod');
     await store.changeCoins(player.id, 500, 'test');
-    await store.buyRod(player.id, 'quayside-rod', 500);
+    await store.buyItem(player.id, 'rod', 'quayside-rod', 500);
     const first = await join('saving-test-key');
     expect(first.welcome.standing).toMatchObject({ level: 1, species: 0 });
     const name = first.name();

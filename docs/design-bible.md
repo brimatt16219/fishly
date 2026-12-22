@@ -271,7 +271,7 @@ Proposed, and built as a first version in the visual demo.
 A species is one entry of data in `packages/content`, in two halves.
 
 - **Public,** which the browser downloads: name, area, rarity, the hint the book shows before it is caught, weight range, price per kilogram and look.
-- **Secret,** which only the server reads: which of its area's waters it lives in, its share of catches among fish of the same tier, its preferences for time of day, weather and season, and how it fights (one to three behaviours, a tempo and a stamina). Bait preferences join these when bait is built.
+- **Secret,** which only the server reads: which of its area's waters it lives in, its share of catches among fish of the same tier, its preferences for time of day, weather and season, and how it fights (one to three behaviours, a tempo and a stamina). It also holds which baits it likes.
 
 **Decided:** the secret half stays on the server. The book is meant to reveal a fish's conditions and odds as the player masters it, and that only works if the answers are not in the game's files for anyone to read. The server sends each player what their mastery has earned.
 
@@ -308,7 +308,7 @@ Weather is not built until milestone 3, so until then the Rain Mullet is always 
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times: a look of its own in each area, from that area's sleeping god. Lanternquay's is lantern-lit: darkened scales with warm amber light glowing between them, and embers drifting off. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has twenty-four, below; their odds and prices are proposed. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has thirty: the twenty-four below, whose odds and prices are proposed, and six that only a bait can give (see "Bait" in section 7). The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -348,7 +348,6 @@ Weather is not built until milestone 3, so until then the Rain Mullet is always 
 | -------------- | -------------------- | --------------------------------------------------------------------------------------- |
 | Weather        | Task 2.7             | Rainglazed, Fogwoven, Stormglass, Windcombed                                            |
 | Seasons        | Task 2.7             | Petalfall, Harvestgilt, Snowdusted, and one for summer                                  |
-| Bait           | Task 2.5             | Peppered, and one for each special bait, such as a sweet one and a salted one           |
 | Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game                  |
 | Areas          | Each area            | Reefgrown (Coral Steps), Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others |
 | Areas, Blessed | Each area            | One look for each sleeping god, such as ember-scaled in the volcano                     |
@@ -401,13 +400,13 @@ The script also plays the fish that are written through the real catch rules, 20
 
 "All mastered" is a player with quick-reel on every Common and Uncommon fish and the 5% better price on all.
 
-The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins include variants, which add about 20% to the average fish's price and 25% on a clean catch: Shiny and Blessed give about 8% and the twenty-four coats the rest. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
+The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins include variants, which add about 20% to the average fish's price and 25% on a clean catch: Shiny and Blessed give about 8% and the ordinary coats the rest. This is without bait. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
 ### What levels unlock
 
-Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 40, 100 and 180, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
+Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
 
 **Decided (task 2.1):**
 
@@ -421,9 +420,75 @@ Levels unlock tools and social features, not places: trading at 20, the first en
 **Decided:** rod, bait, bobber and charms.
 
 - **Rod:** the main tool. See below.
-- **Bait:** optional and used up per catch. A bait favours a group of fish or trades one stat for another. A steady small coin sink.
-- **Bobber:** a visible cosmetic. Rare bobbers come from finished book pages and bosses.
-- **Charms (proposed):** up to three small passive bonuses, such as better odds at night or a wider bar in storms. Earned from bosses, book pages, mastery and guild goals. Not tradeable. They let a player build a style without more rods.
+- **Bait:** optional and used up. See below.
+- **Bobber:** only for looks, and seen by everyone on the water. See below.
+- **Charms:** small bonuses that are earned and never bought, so a player can build a style without more rods. See below.
+
+A cast fishes with what was on the line when it was thrown. Changing gear while the bobber is out counts from the next cast.
+
+### Bait
+
+**Decided (task 2.5):** sixteen baits, sold by 1, 10 or 50 at the tackle shop.
+
+- **The bite takes the bait.** Landed, lost or missed, one piece is gone. Pulling in before a bite keeps it. When the last piece goes, the hook is bare and the player is told.
+- **Some baits draw certain fish.** The shop hints at which; the book names a species' favourites at mastery tier 2. A drawn fish counts for up to twice its usual share. That can bring rare fish more often too, but no rarity can pass the same ceiling that holds for luck.
+- **Some trade one stat for another.**
+- **Some give coats, and six coats come only from bait.** The owner asked for this. A fish that already has an ordinary coat keeps it.
+
+| Bait            | Coins | Level | What it does                                   |
+| --------------- | ----- | ----- | ---------------------------------------------- |
+| Lugworm         | 2     | 1     | Fish that like it bite 60% more                |
+| Shore Shrimp    | 3     | 1     | Fish that like it bite 80% more                |
+| Peeler Crab     | 5     | 3     | Fish that like it bite 80% more                |
+| Glow Grub       | 7     | 5     | Fish that like it bite 80% more                |
+| Eel Strip       | 10    | 9     | Fish that like it bite twice as often. Calm -8 |
+| Bread Crust     | 1     | 1     | Lure +12, Luck -10                             |
+| Dancing Midge   | 6     | 4     | Lure +20, Control -6                           |
+| Lead Dough      | 6     | 6     | Calm +18, Lure -15                             |
+| Silver Minnow   | 9     | 7     | Luck +30, Lure -12                             |
+| Peppered Prawn  | 4     | 2     | 8% chance of Peppered, which sells for 2 times |
+| Sugared Fly     | 6     | 6     | 6% chance of Candied, 2.5 times                |
+| Salted Roe      | 8     | 8     | 5% chance of Saltcrusted, 3 times              |
+| Changeling Grub | 10    | 11    | Ordinary coats twice as often                  |
+| Glowpaste       | 12    | 12    | 4% chance of Neon, 4 times                     |
+| Goldleaf Minnow | 18    | 15    | 2.5% chance of Gilded, 6 times. Luck +10       |
+| Bloodmoon Leech | 25    | 18    | 2% chance of Bloodmoon, 8 times. Lure -10      |
+
+The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
+
+### Bobbers
+
+**Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
+
+| Bobber        | How to get it                                  |
+| ------------- | ---------------------------------------------- |
+| Red Cap       | Everyone starts with it                        |
+| Striped Quill | 60 coins                                       |
+| Bath Duck     | 250 coins                                      |
+| Little Buoy   | 500 coins                                      |
+| Paper Boat    | 900 coins                                      |
+| Sleepy Turtle | 2,000 coins                                    |
+| Quay Lantern  | Finish the Lanternquay page. It glows at night |
+| Fallen Star   | A Shiny of 3 species                           |
+| Paint Pot     | Fish in 10 different coats                     |
+| Golden Float  | One species at the highest mastery tier        |
+
+More come with areas and bosses.
+
+### Charms
+
+**Decided (task 2.5):** six to begin with. One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
+
+| Charm        | How to earn it                     | What it does                         |
+| ------------ | ---------------------------------- | ------------------------------------ |
+| Harbour Knot | Finish the Lanternquay page        | Lure +6                              |
+| Worn Cork    | Land 300 fish                      | Control +4                           |
+| Moth Jar     | Catch a fish that is Epic or rarer | Luck +15 at dusk and night           |
+| Smooth Stone | 3 species at mastery tier 3        | Calm +6                              |
+| Bait Tin     | A Giant of 4 species               | Keeps the bait a quarter of the time |
+| Bright Scale | A Shiny of any species             | Ordinary coats 20% more often        |
+
+Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
 ### Rods
 
@@ -467,7 +532,7 @@ One page per area. **Decided:** information is revealed as the player masters ea
 
 - **A book button and a grid of portraits.** A book icon sits beside the bag, chat and settings. Each area's page is a grid of fish portraits; choosing one opens its full entry. The same on a phone and a computer.
 - **An uncaught fish is its own dark silhouette,** drawn from its model in one dark colour, with its hint underneath. The shape is a clue; the name stays hidden.
-- **A finished page is marked now and rewarded later.** It gets a gold stamp and a banner when finished. Its cosmetic arrives with bobbers (task 2.5), and players who finished the page before then receive it.
+- **A finished page is marked and rewarded.** It gets a gold stamp and a banner when finished, and a charm and a bobber of its own (task 2.5): the Harbour Knot and the Quay Lantern for Lanternquay.
 - **A new species lands a stamp.** The catch card shows a "New to your book" stamp that lands with a small burst of sparks, a jolt and a sound of its own.
 
 ### Species mastery

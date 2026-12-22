@@ -7,7 +7,7 @@ import type { VariantRules } from './types.ts';
  * Blessed and of each coat are the server's (`secret/rules.ts`). Shiny's
  * chance is here because the book always shows the odds behind a guarantee.
  *
- * A new coat needs an entry here and its odds. Its look is made of the parts
+ * A new coat needs an entry here and its odds, or a bait that gives it. Its look is made of the parts
  * in `VariantLook` and its aura of the kinds in `AURA_KINDS`, so it needs no
  * new code. An aura reaches further the more the variant sells for.
  */
@@ -503,6 +503,129 @@ export const VARIANTS: VariantRules = {
           { kind: 'echo', colors: [0x3fc8b4, 0x1f7f78, 0x12464c] },
           { kind: 'smoke', colors: [0x1f7f78, 0x12464c, 0x0b2a30], count: 8 },
           { kind: 'orbit', colors: [0xe0fff8, 0x6fffe0, 0x1f7f78], shape: 'wisp', count: 4 },
+        ],
+      },
+    },
+    // ---- Only on a bait (`baits.ts` gives the chance)
+    {
+      id: 'peppered',
+      name: 'Peppered',
+      price: 2,
+      look: {
+        colors: { back: 0x8f8472, side: 0xc4b89c, belly: 0xefe6cc, fin: 0xa39678 },
+        blend: 0.7,
+        patches: { colors: [0x2a2420, 0x4a3a30, 0x7a2f22], amount: 0.34, where: 'all' },
+        sparks: [0xf4ead0, 0x9a8a70, 0x3a302a],
+        aura: [
+          { kind: 'haze', colors: [0xe8d8b0, 0xa88f68, 0x5a4a3a] },
+          { kind: 'motes', colors: [0x3a302a, 0x6a5a48], shape: 'dot', count: 10, drift: 'down' },
+          { kind: 'motes', colors: [0xff7a3a, 0xc0482a], shape: 'dot', count: 3 },
+        ],
+      },
+    },
+    {
+      id: 'candied',
+      name: 'Candied',
+      price: 2.5,
+      look: {
+        colors: { back: 0xff5f9a, side: 0xffa8cc, belly: 0xfff0f6, fin: 0xff7ab4 },
+        blend: 0.88,
+        mark: 0xffffff,
+        patches: { colors: [0xffffff, 0x8ae8e0, 0xffd86a], amount: 0.3, where: 'all' },
+        sparks: [0xffffff, 0xffa8cc, 0x8ae8e0],
+        aura: [
+          { kind: 'haze', colors: [0xffe4f0, 0xff9ac8, 0x9a7ae0] },
+          { kind: 'motes', colors: [0xffffff, 0xffd86a, 0xff7ab4], shape: 'plus', count: 6 },
+          { kind: 'orbit', colors: [0xffffff, 0xff7ab4, 0x8ae8e0], shape: 'dot', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'saltcrusted',
+      name: 'Saltcrusted',
+      price: 3,
+      look: {
+        colors: { back: 0x9ab0b8, side: 0xc8d8dc, belly: 0xf4faf8, fin: 0xaac4cc },
+        blend: 0.75,
+        patches: { colors: [0xffffff, 0xe4f0f0, 0xf4d8d0], amount: 0.6, where: 'back' },
+        sparks: [0xffffff, 0xd8ecf0, 0x9ab8c4],
+        aura: [
+          { kind: 'haze', colors: [0xf4fcff, 0xb8d4dc, 0x6a8a98] },
+          { kind: 'orbit', colors: [0xffffff, 0xe0eef0, 0xf4c8bc], shape: 'shard', count: 5 },
+          { kind: 'motes', colors: [0xffffff, 0xd8ecf0], shape: 'dot', count: 8, drift: 'down' },
+          { kind: 'glints', colors: [0xffffff, 0xd8f4ff], count: 4 },
+        ],
+      },
+    },
+    {
+      id: 'neon',
+      name: 'Neon',
+      price: 4,
+      look: {
+        colors: { back: 0x120a2a, side: 0x1c1040, belly: 0x2a1658, fin: 0x1a0c38 },
+        blend: 0.95,
+        mark: 0x3affe0,
+        patches: { colors: [0xff2ab0, 0x3affe0, 0xd8ff3a], amount: 0.4, where: 'all', glows: true },
+        eye: 0xd8ff3a,
+        sparks: [0xffffff, 0xff2ab0, 0x3affe0],
+        aura: [
+          { kind: 'haze', colors: [0xff6ad0, 0xc01ae0, 0x3a1a9a] },
+          { kind: 'bolts', colors: [0xffffff, 0x3affe0], count: 2 },
+          { kind: 'orbit', colors: [0xffffff, 0x3affe0, 0xff2ab0], shape: 'wisp', count: 4 },
+          { kind: 'motes', colors: [0xd8ff3a, 0x3affe0, 0xff2ab0], shape: 'plus', count: 6 },
+        ],
+      },
+    },
+    {
+      id: 'gilded',
+      name: 'Gilded',
+      price: 6,
+      look: {
+        colors: { back: 0xb87a14, side: 0xf0b830, belly: 0xffe890, fin: 0xd89a20 },
+        blend: 1,
+        mark: 0xfff6c8,
+        shimmer: [0xffe27a, 0xd8901a, 0xfff8d0],
+        glow: { color: 0xffc840, strength: 0.25 },
+        sparks: [0xffffff, 0xffe27a, 0xe0a020],
+        aura: [
+          { kind: 'rays', colors: [0xffe890, 0xe0a020], count: 10 },
+          { kind: 'haze', colors: [0xfff6c0, 0xffc832, 0xa86410] },
+          {
+            kind: 'motes',
+            colors: [0xfff8d0, 0xffd84a, 0xd89a20],
+            shape: 'dot',
+            count: 8,
+            drift: 'down',
+          },
+          { kind: 'glints', colors: [0xffffff, 0xfff0a0], count: 8 },
+        ],
+      },
+    },
+    {
+      id: 'bloodmoon',
+      name: 'Bloodmoon',
+      // Not told to the island: anyone with coins for the bait meets one soon.
+      price: 8,
+      look: {
+        colors: { back: 0x180408, side: 0x3a0a12, belly: 0x7a1420, fin: 0x240608 },
+        blend: 0.96,
+        mark: 0xff3a3a,
+        patches: { colors: [0xff2a2a, 0xc01020], amount: 0.2, where: 'all', glows: true },
+        glow: { color: 0xc01020, strength: 0.2 },
+        eye: 0xffe0a0,
+        sparks: [0xffd8c0, 0xff3a3a, 0x7a0c18],
+        aura: [
+          { kind: 'rays', colors: [0xff4a3a, 0x8a0c1c], count: 6 },
+          { kind: 'haze', colors: [0xff6a4a, 0xc01424, 0x4a0814] },
+          { kind: 'smoke', colors: [0x7a1420, 0x4a0a14, 0x240608], count: 9 },
+          { kind: 'orbit', colors: [0xffe8c0, 0xff5a3a, 0xa01020], shape: 'wisp', count: 5 },
+          {
+            kind: 'motes',
+            colors: [0xffb090, 0xff3a3a, 0x8a0c1c],
+            shape: 'drip',
+            count: 4,
+            drift: 'down',
+          },
         ],
       },
     },

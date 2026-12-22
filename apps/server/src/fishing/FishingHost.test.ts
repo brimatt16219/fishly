@@ -2,8 +2,11 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { CONTENT } from '@fishly/content/secret';
 import {
+  type Loadout,
+  loadoutStats,
   type ReelSetup,
   rollCatch,
+  rollVariant,
   type ServerMessage,
   saleValue,
   startFight,
@@ -772,5 +775,110 @@ describe('the server', () => {
     expect(files.filter((file) => readFileSync(file, 'utf8').includes('@fishly/server'))).toEqual(
       [],
     );
+  });
+});
+
+describe('bait and charms', () => {
+  const bait = (id: string) => {
+    const found = CONTENT.baits.find((entry) => entry.id === id);
+    if (!found) throw new Error(`No bait ${id}`);
+    return found;
+  };
+  const charm = (id: string) => {
+    const found = CONTENT.charms.find((entry) => entry.id === id);
+    if (!found) throw new Error(`No charm ${id}`);
+    return found;
+  };
+  /** A host whose player fishes with this, and a list of the bait bites have taken. */
+  const baited = (loadout: Loadout, seed = 7) => {
+    const taken: string[] = [];
+    const game = world(seed, () => HARBOUR, {
+      loadout: () => loadout,
+      baitTaken: (id) => taken.push(id),
+    });
+    return { game, taken };
+  };
+  const toBite = (game: ReturnType<typeof world>): void => {
+    game.cast();
+    for (let i = 0; i < 400 && !game.types().includes('bite'); i++) game.advance(100);
+    expect(game.types()).toContain('bite');
+  };
+
+  it('lose the bait at the bite, once, whether or not the fish is hooked', () => {
+    const { game, taken } = baited({ bait: bait('lugworm'), charms: [] });
+    toBite(game);
+    expect(taken).toEqual(['lugworm']);
+    game.advance(HOOK + 1);
+    expect(game.types()).toContain('missed');
+    expect(taken).toEqual(['lugworm']);
+  });
+
+  it('keep the bait when the line is pulled in before the bite', () => {
+    const { game, taken } = baited({ bait: bait('lugworm'), charms: [] });
+    game.cast();
+    game.advance(FLIGHT + 1000);
+    game.host.receive({ type: 'cancel' });
+    game.advance(60_000);
+    expect(taken).toEqual([]);
+  });
+
+  it('keep the bait about a quarter of the time with the Bait Tin', () => {
+    let kept = 0;
+    const seeds = 400;
+    for (let seed = 0; seed < seeds; seed++) {
+      const { game, taken } = baited({ bait: bait('lugworm'), charms: [charm('bait-tin')] }, seed);
+      toBite(game);
+      if (taken.length === 0) kept++;
+    }
+    expect(kept / seeds).toBeGreaterThan(0.18);
+    expect(kept / seeds).toBeLessThan(0.32);
+  });
+
+  it('change what is rolled just as the shared rules say', () => {
+    const loadout: Loadout = { bait: bait('silver-minnow'), charms: [charm('harbour-knot')] };
+    const { rod } = rolled(7);
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { game } = baited(loadout, seed);
+      const stats = loadoutStats(rod.stats, loadout, HARBOUR.time);
+      const fish = rollCatch(CONTENT, { ...HARBOUR, rod: stats, bait: 'silver-minnow' }, seed);
+      if (!fish) throw new Error('Nothing hookable');
+      game.cast();
+      game.advance(FLIGHT + fish.waitMs - 1);
+      expect(game.types()).not.toContain('bite');
+      game.advance(1);
+      expect(game.types()).toContain('bite');
+    }
+  });
+
+  it('are those of the cast, whatever is put on while the bobber is out', () => {
+    let loadout: Loadout = { bait: bait('peppered-prawn'), charms: [] };
+    const taken: string[] = [];
+    // A seed whose fish takes the prawn's own coat on a clean catch.
+    const own = bait('peppered-prawn').coat;
+    if (!own) throw new Error('No coat');
+    const seedOf = (): number => {
+      for (let seed = 0; seed < 5000; seed++) {
+        const at = { area: HARBOUR.area, time: HARBOUR.time, clean: true, sinceShiny: 200 };
+        const { fish } = rolled(seed);
+        const common = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.rarity === 'common';
+        if (common && rollVariant(CONTENT, { ...at, baitCoat: own }, seed).coat === own.id) {
+          return seed;
+        }
+      }
+      throw new Error('No such seed');
+    };
+    // Every species mastered, so a common fish is landed at once and cleanly.
+    const fishIds = CONTENT.fish.map((fish) => fish.id);
+    const game = world(seedOf(), () => HARBOUR, {
+      loadout: () => loadout,
+      baitTaken: (id) => taken.push(id),
+      progress: { xp: 0, book: caught(fishIds, 200), rodId: 'driftwood-rod' },
+    });
+    game.cast();
+    loadout = { bait: bait('eel-strip'), charms: [] };
+    for (let i = 0; i < 400 && !game.types().includes('bite'); i++) game.advance(100);
+    expect(taken).toEqual(['peppered-prawn']);
+    game.host.receive({ type: 'hook' });
+    expect(game.last()).toMatchObject({ type: 'result', fish: { coat: 'peppered', quick: true } });
   });
 });

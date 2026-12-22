@@ -33,6 +33,8 @@ export interface CatchConditions {
   rod: RodStats;
   /** Luck from weather, offerings and events, as a multiplier. 1 or left out for none. */
   temporaryLuck?: number;
+  /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
+  bait?: string;
 }
 
 export interface CatchChance {
@@ -66,6 +68,10 @@ export interface Catch {
  * way, or by a rarity with no fish here, goes to all the other fish in
  * proportion, so the table always adds up to 1.
  *
+ * A bait then draws the fish that prefer it: each is up to twice as likely,
+ * though a rarity as a whole is never drawn past the ceiling luck has. The
+ * other fish are as likely as ever beside each other.
+ *
  * A species whose lightest fish is heavier than the rod's strength is left
  * out before any of this, as if it did not live here. If that leaves
  * nothing the table is empty: this rod cannot catch any fish in this water.
@@ -97,6 +103,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     const whole = (tiers[species.rarity] * share) / (tierShare.get(species.rarity) ?? 1);
     return whole * inSeason(content, species, conditions);
   });
+  drawWithBait(content, conditions.bait, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   return local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
 }
@@ -167,6 +174,32 @@ function inSeason(content: Content, species: FishSpecies, conditions: CatchCondi
     kept *= content.odds.offPreference;
   }
   return kept;
+}
+
+/** Raises the parts of the fish that prefer the bait, in place. */
+function drawWithBait(
+  content: Content,
+  baitId: string | undefined,
+  local: readonly FishSpecies[],
+  parts: number[],
+): void {
+  const bait = content.baits.find((entry) => entry.id === baitId);
+  if (!bait?.draw) return;
+  const drawn = local.map((species, index) => {
+    const likes = secretOf(content, species).prefers.bait?.includes(bait.id) ?? false;
+    return (parts[index] ?? 0) * (likes ? 1 + (bait.draw ?? 0) / 100 : 1);
+  });
+  for (const rarity of new Set(local.map((species) => species.rarity))) {
+    const sum = (from: readonly number[]): number =>
+      from.reduce((total, part, i) => (local[i]?.rarity === rarity ? total + part : total), 0);
+    const before = sum(parts);
+    const after = sum(drawn);
+    const most = Math.max(before, content.odds.tiers[rarity].most);
+    const held = after > most ? most / after : 1;
+    local.forEach((species, i) => {
+      if (species.rarity === rarity) parts[i] = (drawn[i] ?? 0) * held;
+    });
+  }
 }
 
 /** The fish at a point from 0 to 1 along the table's chances laid end to end. */

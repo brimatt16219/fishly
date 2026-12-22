@@ -330,23 +330,28 @@ describe('rewards', () => {
     expect(levelAt(-5, levels).level).toBe(1);
   });
 
-  it('names what a level-up opened, rods and unlocks, lowest level first', () => {
+  it('names what a level-up opened, rods, baits and unlocks, lowest level first', () => {
     const rods = CONTENT.rods.map((rod, index) => ({ ...rod, level: [1, 8, 12][index] ?? 1 }));
     const content = {
       rods,
+      baits: CONTENT.baits.slice(0, 1).map((bait) => ({ ...bait, level: 11 })),
       levels: { ...levels, unlocks: [{ level: 10, words: 'Something new' }] },
     };
     expect(unlocksReached(1, 2, content)).toEqual([]);
-    expect(unlocksReached(7, 8, content)).toEqual(['Quayside Rod in the rod shop']);
+    expect(unlocksReached(7, 8, content)).toEqual(['Quayside Rod at the shop']);
     expect(unlocksReached(7, 12, content)).toEqual([
-      'Quayside Rod in the rod shop',
+      'Quayside Rod at the shop',
       'Something new',
-      'Lamplighter Rod in the rod shop',
+      'Lugworm bait',
+      'Lamplighter Rod at the shop',
     ]);
     // The level already held is not opened again.
     expect(unlocksReached(8, 9, content)).toEqual([]);
-    // With the game data as it stands, no level opens anything yet.
-    expect(unlocksReached(1, levels.cap, CONTENT)).toEqual([]);
+    // With the game data as it stands.
+    expect(unlocksReached(9, 11, CONTENT)).toEqual([
+      'Your first charm slot',
+      'Changeling Grub bait',
+    ]);
   });
 });
 
