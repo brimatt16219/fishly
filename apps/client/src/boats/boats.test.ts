@@ -32,6 +32,9 @@ const run = (crew: Crew, seconds: number, push?: { x: number; z: number }): numb
   for (let t = 0; t < seconds; t += 1 / 60) walked += crew.step(1 / 60, push, 14);
   return walked;
 };
+const steer = (crew: Crew, seconds: number, ahead: number, turn = 0): void => {
+  for (let t = 0; t < seconds; t += 1 / 60) crew.step(1 / 60, undefined, 14, { ahead, turn });
+};
 
 describe('the page aboard a boat', () => {
   it('takes the helm on boarding its own boat, sails, reports, and stops', () => {
@@ -40,16 +43,30 @@ describe('the page aboard a boat', () => {
     expect(crew.atHelm).toBe(true);
     crew.report();
     expect(asked).toEqual([]);
-    expect(run(crew, 3, { x: 0, z: 1 })).toBe(0);
+    steer(crew, 3, 1);
     expect(Math.hypot(crew.way.x, crew.way.z)).toBeGreaterThan(boat.speed * 0.8);
     crew.report();
     expect(asked.at(-1)).toMatchObject({ type: 'sail' });
-    run(crew, 8);
+    run(crew, 10);
     expect(crew.way).toEqual({ x: 0, z: 0 });
     crew.report();
     const count = asked.length;
     crew.report();
     expect(asked).toHaveLength(count);
+  });
+
+  it('stops when slowed, lies still a moment, and then backs', () => {
+    const { crew, boat } = crewOf('rowboat', OUT);
+    crew.placed({ ...boat.helm, facing: 0, aboard: 'me' });
+    steer(crew, 3, 1);
+    steer(crew, 1.2, -1);
+    expect(crew.way).toEqual({ x: 0, z: 0 });
+    steer(crew, 1.2, -1);
+    expect(crew.way.z).toBeLessThan(-0.5);
+    // Lying still already, it backs at once.
+    run(crew, 3);
+    steer(crew, 0.3, -1);
+    expect(crew.way.z).toBeLessThan(-0.3);
   });
 
   it('walks the deck once the helm is left, and takes it again from near by', () => {
@@ -78,11 +95,11 @@ describe('the page aboard a boat', () => {
   it('stays where the room puts the boat, and waits when it may not set off', () => {
     const { crew, boat } = crewOf('rowboat', OUT);
     crew.placed({ ...boat.helm, facing: 0, aboard: 'me' });
-    run(crew, 1, { x: 0, z: 1 });
+    steer(crew, 1, 1);
     crew.corrected(OUT);
     expect(crew.own?.at).toMatchObject(OUT);
     crew.held();
-    run(crew, 0.5, { x: 0, z: 1 });
+    steer(crew, 0.5, 1);
     expect(crew.own?.at).toMatchObject(OUT);
     crew.placed({ x: 2, z: 25, facing: 0 });
     expect(crew.aboard).toBeUndefined();

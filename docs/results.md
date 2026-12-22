@@ -173,7 +173,7 @@ Taken again for one minute after task 2.8 added boats, 2026-12-22: with everyone
 | Traffic per player            | 2.6 kB a second to the player, 0.5 kB a second back     |
 | Sailed                        | 255 m a boat on average; the room put none of them back |
 
-This is the most a room can be asked for: every player sailing at once.
+This is the most a room can be asked for: every player sailing at once. Taken again the same day, after the steering changed to speeding up, turning and slowing down: 2.7% typical and 3.7% at most, 35 ms event loop delay at worst, the same traffic and distance, and again no boat put back.
 
 ### The reel on slow connections
 

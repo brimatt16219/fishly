@@ -4,6 +4,7 @@ import {
   type BoatMessage,
   type ClientMessage,
   type Move,
+  oneTurn,
   ROOM,
   ROOM_NAME,
   type Sailing,
@@ -248,7 +249,7 @@ export class Bot {
       if (message.type === 'refused') return;
       if (message.type === 'sail') this.tally.corrected++;
       const facing = message.type === 'sail' ? message.facing : 0;
-      at = { x: message.x, z: message.z, facing, vx: 0, vz: 0 };
+      at = { x: message.x, z: message.z, facing, vx: 0, vz: 0, spin: 0 };
     });
     room.onMessage(ROOM.move, (message: Move) => {
       answered = true;
@@ -317,7 +318,12 @@ export class Bot {
       const dx = (clear ? middle.x + Math.sin(from) * ring : 14) - at.x;
       const dz = (clear ? middle.z + Math.cos(from) * ring : 34) - at.z;
       const far = Math.max(1e-6, Math.hypot(dx, dz));
-      const there = sail(boat, at, { x: dx / far, z: dz / far }, (now - last) / 1000, sea);
+      const off = oneTurn(at.facing - Math.atan2(dx, dz));
+      const steer = {
+        ahead: far > 0.5 && Math.abs(off) < 1.2 ? 1 : 0,
+        turn: Math.max(-1, Math.min(1, off * 3)),
+      };
+      const there = sail(boat, at, steer, (now - last) / 1000, sea);
       last = now;
       put(there);
       if (now - sent < MOVE_EVERY_MS) continue;

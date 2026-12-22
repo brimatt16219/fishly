@@ -91,6 +91,7 @@ import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
+import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import { accountApi, explain } from './online/account';
@@ -151,6 +152,8 @@ const WALK_SPEED = WORLD_RULES.walkSpeed;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
+/** How to steer takes longer to read. */
+const HELM_NOTE_SECONDS = 7;
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
 /** With a fish on, the rod bends this far while the fish is in the bar, and this far while it is out. */
@@ -1282,6 +1285,9 @@ async function start(): Promise<void> {
     if (crew.atHelm) crew.leaveHelm();
     else crew.takeHelm();
   };
+  /** How to steer is said once a visit, the first time at the helm. */
+  let toldHelm = false;
+  let helmTip: string | null = null;
   helmPrompt.addEventListener('click', changeHelm);
   document.body.append(helmPrompt);
   let placeHere: Use | undefined;
@@ -1597,10 +1603,10 @@ async function start(): Promise<void> {
       chatPanel.news(`You caught a ${name}`);
     }
   };
-  const say = (words: string): void => {
+  const say = (words: string, lasts = NOTE_SECONDS): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
-    noteUntil = seconds + NOTE_SECONDS;
+    noteUntil = seconds + lasts;
   };
   const bringLineIn = (withFish: boolean): void => {
     character.startReel();
@@ -1829,6 +1835,31 @@ async function start(): Promise<void> {
     topBar.setLook('chat', { open: chatPanel.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
+    // At the helm the same keys and stick are the boat's own: ahead, slower, left and right.
+    const helm = stickSteer(panelOpen ? { x: 0, y: 0 } : touch.move);
+    if (!panelOpen) {
+      if (keys.isHeld('KeyW')) helm.ahead += 1;
+      if (keys.isHeld('KeyS')) helm.ahead -= 1;
+      if (keys.isHeld('KeyD')) helm.turn += 1;
+      if (keys.isHeld('KeyA')) helm.turn -= 1;
+      helm.ahead = Math.max(-1, Math.min(1, helm.ahead));
+      helm.turn = Math.max(-1, Math.min(1, helm.turn));
+    }
+    if (crew.atHelm && !toldHelm) {
+      toldHelm = true;
+      say(
+        touch.visible
+          ? 'Stick up: faster. Down: slower. Sideways: turn.'
+          : 'W: faster. S: slower. A and D: turn.',
+        HELM_NOTE_SECONDS,
+      );
+      helmTip = noteElement.textContent;
+    }
+    // Once they steer they have it, and on a phone it lies over the boat.
+    if (helmTip && crew.atHelm && (helm.ahead !== 0 || helm.turn !== 0)) {
+      if (noteElement.textContent === helmTip) noteUntil = Math.min(noteUntil, seconds + 1);
+      helmTip = null;
+    }
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
@@ -1979,6 +2010,7 @@ async function start(): Promise<void> {
           ? { x: (move.x / move.length()) * push, z: (move.z / move.length()) * push }
           : undefined,
         TURN_RATE,
+        free ? helm : undefined,
       );
     } else if (wantsToMove && character.action === 'free' && !hop.going) {
       move.normalize();

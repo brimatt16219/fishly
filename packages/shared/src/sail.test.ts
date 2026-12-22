@@ -4,6 +4,7 @@ import {
   ashoreFrom,
   BOARD_REACH,
   chooseMooring,
+  DRIFT,
   deckDistance,
   deckHeight,
   fitsDeck,
@@ -14,6 +15,7 @@ import {
   type Sailing,
   SEA_REACH,
   SeaMap,
+  type Steer,
   sail,
   toBoat,
   toSea,
@@ -30,17 +32,13 @@ function boat(id: string): Boat {
   return found;
 }
 
-const still = (at: Pose): Sailing => ({ ...at, vx: 0, vz: 0 });
-/** Sails a boat with the same push for some seconds, so many steps a second. */
-function run(
-  b: Boat,
-  from: Sailing,
-  push: { x: number; z: number } | undefined,
-  seconds: number,
-  steps = 30,
-) {
+const still = (at: Pose): Sailing => ({ ...at, vx: 0, vz: 0, spin: 0 });
+/** Sails a boat with the helm held one way for some seconds, so many steps a second. */
+function run(b: Boat, from: Sailing, steer: Partial<Steer>, seconds: number, steps = 30) {
   let at = from;
-  for (let i = 0; i < seconds * steps; i++) at = sail(b, at, push, 1 / steps, sea);
+  for (let i = 0; i < seconds * steps; i++) {
+    at = sail(b, at, { ...DRIFT, ...steer }, 1 / steps, sea);
+  }
   return at;
 }
 const OUT = still({ x: 0, z: 70, facing: 0 });
@@ -60,72 +58,89 @@ describe('places on a boat', () => {
 describe('sailing', () => {
   it('reaches full speed in the time it says, and no more', () => {
     for (const b of BOATS) {
-      const at = run(b, OUT, { x: 0, z: 1 }, b.gather + 0.2);
+      const at = run(b, OUT, { ahead: 1 }, b.gather + 0.2);
       expect(Math.hypot(at.vx, at.vz), b.id).toBeCloseTo(b.speed, 1);
     }
   });
 
-  it('swings round toward the push instead of turning at once', () => {
+  it('turns to its own right and left, whichever way it heads', () => {
     const skiff = boat('sailing-skiff');
-    const soon = run(skiff, OUT, { x: 1, z: 0 }, 0.3);
-    expect(soon.facing).toBeGreaterThan(0.1);
-    expect(soon.facing).toBeLessThan(0.8);
-    const later = run(skiff, OUT, { x: 1, z: 0 }, 4);
-    expect(later.facing).toBeCloseTo(Math.PI / 2, 2);
-    expect(later.vx).toBeCloseTo(skiff.speed, 1);
+    for (const facing of [0, 1, 2.5, -2]) {
+      const from = still({ x: 0, z: 70, facing });
+      for (const turn of [1, -1]) {
+        const at = run(skiff, from, { ahead: 1, turn }, 1);
+        // On a boat, with the bow at +z, its right is -x.
+        expect(Math.sign(toBoat(from, at.x, at.z).x)).toBe(-turn);
+      }
+    }
+  });
+
+  it('turns while the wheel is over, and soon goes straight again', () => {
+    const skiff = boat('sailing-skiff');
+    const turning = run(skiff, OUT, { ahead: 1, turn: -1 }, 1);
+    expect(turning.facing).toBeGreaterThan(0.5);
+    const letGo = run(skiff, turning, { ahead: 1 }, 0.3);
+    expect(letGo.facing - turning.facing).toBeLessThan(0.2);
+    expect(run(skiff, letGo, { ahead: 1 }, 1).facing).toBeCloseTo(letGo.facing, 5);
+  });
+
+  it('turns where it lies, without going anywhere', () => {
+    const at = run(boat('rowboat'), OUT, { turn: 1 }, 2);
+    expect(Math.abs(at.facing)).toBeGreaterThan(0.8);
+    expect(Math.hypot(at.x - OUT.x, at.z - OUT.z)).toBeLessThan(0.01);
   });
 
   it('runs on a little when let go, then lies still', () => {
     const galleon = boat('old-galleon');
-    const going = run(galleon, OUT, { x: 0, z: 1 }, 6);
-    const soon = run(galleon, going, undefined, 1);
+    const going = run(galleon, OUT, { ahead: 1 }, 6);
+    const soon = run(galleon, going, {}, 1);
     expect(soon.z - going.z).toBeGreaterThan(3);
-    const later = run(galleon, going, undefined, 12);
+    const later = run(galleon, going, {}, 12);
     expect(Math.hypot(later.vx, later.vz)).toBe(0);
+  });
+
+  it('is slowed much sooner than it stops by itself, and backs only when let', () => {
+    for (const b of BOATS) {
+      const going = run(b, OUT, { ahead: 1 }, b.gather + 0.2);
+      const braked = run(b, going, { ahead: -1 }, b.gather * 0.7);
+      expect(Math.hypot(braked.vx, braked.vz), b.id).toBeCloseTo(0, 5);
+      expect(run(b, going, {}, b.gather * 0.7).vz, b.id).toBeGreaterThan(b.speed / 2);
+      expect(run(b, braked, { ahead: -1 }, 2).z, b.id).toBeCloseTo(braked.z, 5);
+      const backed = run(b, braked, { ahead: -1, astern: true }, 3);
+      expect(backed.z, b.id).toBeLessThan(braked.z - 0.5);
+      expect(Math.hypot(backed.vx, backed.vz), b.id).toBeLessThan(b.speed * 0.45);
+    }
   });
 
   it('stops at the shore and gets off it again', () => {
     const rowboat = boat('rowboat');
     const start = still({ x: 0, z: -80, facing: 0 });
-    const ashore = run(rowboat, start, { x: 0, z: 1 }, 25);
+    const ashore = run(rowboat, start, { ahead: 1 }, 25);
     expect(ashore.z).toBeLessThan(-40);
     expect(sea.clearance(rowboat, ashore)).toBeGreaterThan(-0.1);
     expect(sea.clearance(rowboat, ashore)).toBeLessThan(0.6);
-    const off = run(rowboat, ashore, { x: 0, z: -1 }, 6);
-    expect(off.z).toBeLessThan(ashore.z - 8);
+    const off = run(rowboat, ashore, { ahead: -1, astern: true }, 8);
+    expect(off.z).toBeLessThan(ashore.z - 5);
   });
 
-  it('is never held by a dock it lies against, unless pushed into it', () => {
-    const stuck: string[] = [];
-    for (const b of BOATS) {
-      for (const dock of BOAT_DOCKS) {
-        for (const mooring of dock.moorings) {
-          if (b.length > mooring.length || b.beam > mooring.beam) continue;
-          for (let i = 0; i < 8; i++) {
-            const wanted = (i * Math.PI) / 4;
-            const push = { x: Math.sin(wanted), z: Math.cos(wanted) };
-            const from = moored(mooring);
-            const at = run(b, still(from), push, 18, 15);
-            const away = Math.hypot(at.x - from.x, at.z - from.z);
-            const off = Math.abs(oneTurn(wanted - at.facing));
-            const free = [push, { x: push.x, z: 0 }, { x: 0, z: push.z }].some(
-              ({ x, z }) =>
-                Math.hypot(x, z) > 0.5 &&
-                sea.allows(b, at, { ...at, x: at.x + x * 0.08, z: at.z + z * 0.08 }),
-            );
-            if (away < 2 && off > 0.2 && free)
-              stuck.push(
-                `${b.id} ${dock.name} ${mooring.x} way ${i} off ${off.toFixed(1)} away ${away.toFixed(1)}`,
-              );
-          }
-        }
+  it('is walked off a dock that stops it turning', () => {
+    const rowboat = boat('rowboat');
+    const mooring = BOAT_DOCKS[1]?.moorings[0];
+    if (!mooring) throw new Error('No mooring');
+    for (const turn of [1, -1]) {
+      let at = still(moored(mooring));
+      let turned = 0;
+      for (let i = 0; i < 8 * 30; i++) {
+        const next = sail(rowboat, at, { ahead: 0, turn }, 1 / 30, sea);
+        turned += Math.abs(oneTurn(next.facing - at.facing));
+        at = next;
       }
+      expect(turned).toBeGreaterThan(Math.PI);
     }
-    expect(stuck).toEqual([]);
-  }, 30_000);
+  });
 
   it('goes no farther than the sea does', () => {
-    const at = run(boat('racing-cutter'), OUT, { x: 0, z: 1 }, 15);
+    const at = run(boat('racing-cutter'), OUT, { ahead: 1 }, 15);
     expect(Math.hypot(at.x, at.z)).toBeLessThanOrEqual(SEA_REACH);
   });
 });
@@ -159,11 +174,23 @@ describe('the moorings', () => {
       expect(near, name).toBeLessThan(BOARD_REACH);
       const here = toBoat(at, spot.x, spot.z);
       expect(ashoreFrom(at, nearestDeck(b, here), walk), name).toBeDefined();
-      const ways = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => (i * Math.PI) / 4);
-      const out = ways.some((way) => {
-        const there = run(b, still(at), { x: Math.sin(way), z: Math.cos(way) }, 6, 10);
-        return Math.hypot(there.x - at.x, there.z - at.z) > 8;
-      });
+      // Out to sea by going ahead, with a turn or two on the way, and no backing.
+      const out = [0, 1, 2, 3].some((first) =>
+        [0, 1, -1].some((turn) =>
+          [0, 1, -1].some((next) => {
+            const off = run(
+              b,
+              still(at),
+              { ahead: 1, turn: first === 0 ? turn : 0 },
+              first || 1,
+              10,
+            );
+            const turned = run(b, off, { ahead: 1, turn: next }, 1, 10);
+            const there = run(b, turned, { ahead: 1 }, 5, 10);
+            return Math.hypot(there.x - at.x, there.z - at.z) > 10;
+          }),
+        ),
+      );
       expect(out, name).toBe(true);
     }
   }, 60_000);

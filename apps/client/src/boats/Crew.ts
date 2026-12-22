@@ -1,12 +1,14 @@
 import type { Boat } from '@fishly/content';
 import {
   type BoatRequest,
+  DRIFT,
   HELM_REACH,
   type Move,
   oneTurn,
   type Pose,
   type Sailing,
   type SeaMap,
+  type Steer,
   sail,
   walkDeck,
 } from '@fishly/shared';
@@ -15,6 +17,8 @@ import {
 const STOPS_UNDER = 0.08;
 /** After the room says a boat may not set off, seconds before it is asked again. */
 const HELD_SECONDS = 1;
+/** Slowed to a stop, a boat lies still this long before it backs, so that stopping to fish is easy. */
+const BACKS_AFTER = 0.6;
 
 export interface CrewWorld {
   ownId(): string | undefined;
@@ -39,6 +43,8 @@ export class Crew {
   private sent: Pose | undefined;
   private wantsHelm = false;
   private heldFor = 0;
+  /** Seconds since the boat last went ahead. */
+  private rested = BACKS_AFTER;
 
   constructor(private readonly world: CrewWorld) {}
 
@@ -72,7 +78,7 @@ export class Crew {
 
   /** The room has the player's boat elsewhere. It stops there. */
   corrected(at: Pose): void {
-    if (this.sailing) this.sailing = { ...at, vx: 0, vz: 0 };
+    if (this.sailing) this.sailing = { ...at, vx: 0, vz: 0, spin: 0 };
     this.sent = { ...at };
   }
 
@@ -107,10 +113,16 @@ export class Crew {
   }
 
   /**
-   * One frame. `push` is the way the player pushes over the island, up to 1
-   * long, or nothing. Gives how far they walked.
+   * One frame. On deck, `push` is the way the player pushes over the island,
+   * up to 1 long, or nothing; at the helm, `steer` is what they ask of the
+   * boat. Gives how far they walked.
    */
-  step(delta: number, push: { x: number; z: number } | undefined, turnRate: number): number {
+  step(
+    delta: number,
+    push: { x: number; z: number } | undefined,
+    turnRate: number,
+    steer: Steer = DRIFT,
+  ): number {
     const { aboard } = this;
     if (!aboard) return 0;
     this.heldFor = Math.max(0, this.heldFor - delta);
@@ -119,10 +131,16 @@ export class Crew {
     if (!found) return 0;
     const { boat } = found;
     if (this.sailing) {
-      const steer = this.atHelm && this.heldFor === 0 ? push : undefined;
-      this.sailing = sail(boat, this.sailing, steer, delta, this.world.sea);
-      const { vx, vz } = this.sailing;
-      if (!steer && Math.hypot(vx, vz) < STOPS_UNDER) Object.assign(this.sailing, { vx: 0, vz: 0 });
+      const asked = this.atHelm && this.heldFor === 0 ? steer : DRIFT;
+      const astern = this.rested >= BACKS_AFTER;
+      this.sailing = sail(boat, this.sailing, { ...asked, astern }, delta, this.world.sea);
+      const { vx, vz, facing } = this.sailing;
+      const goingAhead = vx * Math.sin(facing) + vz * Math.cos(facing) > STOPS_UNDER;
+      this.rested = goingAhead ? 0 : this.rested + delta;
+      const stopping = asked.ahead === 0 || (asked.ahead < 0 && !astern);
+      if (stopping && Math.hypot(vx, vz) < STOPS_UNDER) {
+        Object.assign(this.sailing, { vx: 0, vz: 0 });
+      }
     }
     if (this.atHelm || !push) return 0;
     // Pushed across the island; the deck is turned as the boat is.
@@ -170,7 +188,8 @@ export class Crew {
     const found = this.world.boat(aboard.ownerId);
     if (!found) return;
     const { x, z, facing } = found.at;
-    this.sailing = { x, z, facing, vx: 0, vz: 0 };
+    this.sailing = { x, z, facing, vx: 0, vz: 0, spin: 0 };
+    this.rested = BACKS_AFTER;
     this.sent = { x, z, facing };
     // The boat may have been heard of only after the player was put on it.
     if (this.isHelm(aboard.x, aboard.z)) this.atHelm = true;

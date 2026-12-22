@@ -926,6 +926,19 @@
       body.touch #note {
         bottom: calc(262px + env(safe-area-inset-bottom));
       }
+      /* Over the buttons for a place and for the helm, never behind them. */
+      body:has(#place:not([hidden])) #note {
+        bottom: 152px;
+      }
+      body:has(#helm:not([hidden])) #note {
+        bottom: 204px;
+      }
+      body.touch:has(#place:not([hidden])) #note {
+        bottom: calc(316px + env(safe-area-inset-bottom));
+      }
+      body.touch:has(#helm:not([hidden])) #note {
+        bottom: calc(368px + env(safe-area-inset-bottom));
+      }
       /* The mark at the bite. Code moves it over the bobber. */
       #hook-now {
         position: fixed;

@@ -29,13 +29,18 @@ const TURN_AT_REST = 0.45;
 /** How quickly a boat stops slipping sideways, as a share each second. */
 const GRIP = 2.2;
 /** A boat left to itself slows this many times slower than it gathers way. */
-const COAST = 1.6;
+const COAST = 2.2;
+/** Braking takes way off this many times quicker than it is gathered. */
+const BRAKE = 1.8;
+/** How fast a boat backs, as a share of its speed ahead. */
+const ASTERN = 0.4;
+/** How quickly the wheel goes over and comes back, as shares of the whole way each second. */
+const WHEEL_OVER = 4;
+const WHEEL_BACK = 6;
 /** A boat slower than this, in metres a second, is walked off a dock that stops it turning. */
 const FENDS_UNDER = 0.5;
 /** How fast it is walked off. */
 const FEND_SPEED = 1.2;
-/** A push this far off the bow or more turns the boat without driving it. */
-const DEAD_ASTERN = 0.15;
 
 export interface Pose {
   x: number;
@@ -47,7 +52,22 @@ export interface Pose {
 export interface Sailing extends Pose {
   vx: number;
   vz: number;
+  /** How far over the wheel is: 1 turns the boat to its right as fast as it can, -1 to its left. */
+  spin: number;
 }
+
+/** What the player at the helm asks of a boat. */
+export interface Steer {
+  /** Up to 1 to speed up, down to -1 to slow down, 0 to let it run on. */
+  ahead: number;
+  /** Up to 1 to turn to its right, down to -1 to its left. */
+  turn: number;
+  /** Whether slowing goes on to back the boat, instead of ending when it lies still. */
+  astern?: boolean;
+}
+
+/** Nobody steering: the boat runs on and stops. */
+export const DRIFT: Steer = { ahead: 0, turn: 0 };
 
 interface Spot {
   x: number;
@@ -238,93 +258,92 @@ export class SeaMap {
 }
 
 /**
- * One moment of sailing. `push` is the way the player pushes, as a length up
- * to 1 over the sea, or nothing to let the boat run on and stop. The bow
- * swings round toward the push, sails drive it the way the bow points, and
- * it slips a little sideways as it turns.
+ * One moment of sailing. The boat gathers way while driven ahead, runs on and
+ * slows by itself when not, and swings its bow as the wheel is turned. It is
+ * carried the way its bow points, slipping a little sideways as it turns.
  */
-export function sail(
-  boat: Boat,
-  at: Sailing,
-  push: Spot | undefined,
-  seconds: number,
-  sea: SeaMap,
-): Sailing {
-  const strength = push ? Math.min(1, Math.hypot(push.x, push.z)) : 0;
+export function sail(boat: Boat, at: Sailing, steer: Steer, seconds: number, sea: SeaMap): Sailing {
+  const { ahead, turn, astern = false } = steer;
   const speedNow = Math.hypot(at.vx, at.vz);
-  let facing = at.facing;
-  let drive = 0;
-  if (push && strength > 0) {
-    const wanted = Math.atan2(push.x, push.z);
-    const off = oneTurn(wanted - at.facing);
-    const share = TURN_AT_REST + (1 - TURN_AT_REST) * Math.min(1, speedNow / (boat.speed / 2));
-    const most = ((boat.turn * Math.PI) / 180) * share * seconds;
-    facing = oneTurn(at.facing + Math.max(-most, Math.min(most, off)));
-    const ahead = Math.cos(oneTurn(wanted - facing));
-    drive = ahead > DEAD_ASTERN ? strength * ahead * boat.speed : 0;
-  }
+  // The wheel takes a moment to go over, and comes back quicker.
+  const over = turn - at.spin;
+  const easing = Math.abs(turn) < Math.abs(at.spin) ? WHEEL_BACK : WHEEL_OVER;
+  const spin = at.spin + Math.max(-easing * seconds, Math.min(easing * seconds, over));
+  const share = TURN_AT_REST + (1 - TURN_AT_REST) * Math.min(1, speedNow / (boat.speed / 2));
+  // With the bow at +z, a boat turning to its right turns its heading down.
+  const facing = oneTurn(at.facing - ((boat.turn * Math.PI) / 180) * share * spin * seconds);
   const headX = Math.sin(facing);
   const headZ = Math.cos(facing);
   let forward = at.vx * headX + at.vz * headZ;
   let aside = at.vx * headZ - at.vz * headX;
   const gain = (boat.speed / boat.gather) * seconds;
-  forward =
-    forward < drive ? Math.min(drive, forward + gain) : Math.max(drive, forward - gain / COAST);
+  const drive = (ahead > 0 ? ahead : astern ? ahead * ASTERN : 0) * boat.speed;
+  if (forward < drive) forward = Math.min(drive, forward + gain);
+  else {
+    const loss = ahead < 0 ? (forward > 0 ? gain * BRAKE * -ahead : gain) : gain / COAST;
+    // A braked boat comes to rest before it backs.
+    forward = Math.max(forward > 0 ? Math.max(0, drive) : drive, forward - loss);
+  }
   aside *= Math.max(0, 1 - GRIP * seconds);
   const vx = headX * forward + headZ * aside;
   const vz = headZ * forward - headX * aside;
   const dx = vx * seconds;
   const dz = vz * seconds;
 
-  const whole: Sailing = { x: at.x + dx, z: at.z + dz, facing, vx, vz };
+  const whole: Sailing = { x: at.x + dx, z: at.z + dz, facing, vx, vz, spin };
   if (sea.allows(boat, at, whole)) return whole;
   // Up against something: slide along it if it lets the boat, and lose way.
   const slow = Math.max(0, 1 - 2.5 * seconds);
   const tries: Sailing[] = [
-    { x: at.x + dx, z: at.z, facing, vx: vx * slow, vz: 0 },
-    { x: at.x, z: at.z + dz, facing, vx: 0, vz: vz * slow },
+    { x: at.x + dx, z: at.z, facing, vx: vx * slow, vz: 0, spin },
+    { x: at.x, z: at.z + dz, facing, vx: 0, vz: vz * slow, spin },
   ];
   if (Math.abs(dz) > Math.abs(dx)) tries.reverse();
-  const straight: Sailing = { x: at.x + dx, z: at.z + dz, facing: at.facing, vx, vz };
-  const spun: Sailing = { x: at.x, z: at.z, facing, vx: 0, vz: 0 };
+  const straight: Sailing = { x: at.x + dx, z: at.z + dz, facing: at.facing, vx, vz, spin };
+  const spun: Sailing = { x: at.x, z: at.z, facing, vx: 0, vz: 0, spin };
   // With way on, a boat runs on along the dock it cannot turn into.
   const running = Math.hypot(vx, vz) > FENDS_UNDER;
   tries.push(...(running ? [straight, spun] : [spun]));
   for (const there of tries) if (sea.allows(boat, at, there)) return there;
-  if (push) {
-    const clear = fendOff(boat, at, facing, push, seconds, sea);
+  if (turn !== 0) {
+    const clear = fendOff(boat, at, whole, seconds, sea);
     if (clear) return clear;
   }
-  return sea.allows(boat, at, straight) ? straight : { ...at, vx: 0, vz: 0 };
+  return sea.allows(boat, at, straight) ? straight : { ...at, vx: 0, vz: 0, spin: 0 };
 }
 
 /**
- * A boat with a dock in the way of its turn is walked off, whole, the way the
- * player pushes, until it has room to turn. So nobody is held in a berth
- * unless they push it into the dock.
+ * A boat with a dock in the way of its turn is walked off it, whole, to
+ * whichever side or end has most water, until it has room to turn. So nobody
+ * is held in a berth.
  */
 function fendOff(
   boat: Boat,
   at: Sailing,
-  facing: number,
-  push: Spot,
+  wanted: Sailing,
   seconds: number,
   sea: SeaMap,
 ): Sailing | undefined {
-  const dx = push.x * FEND_SPEED * seconds;
-  const dz = push.z * FEND_SPEED * seconds;
-  const ways = [
-    [dx, dz],
-    [dx, 0],
-    [0, dz],
-  ] as const;
-  for (const turned of [facing, at.facing]) {
-    for (const [x, z] of ways) {
-      const there: Sailing = { x: at.x + x, z: at.z + z, facing: turned, vx: 0, vz: 0 };
-      // A push nearly square to the dock gets nowhere worth having along it.
-      if (Math.hypot(x, z) < 0.3 * Math.hypot(dx, dz)) continue;
-      if (sea.allows(boat, at, there)) return there;
+  const step = FEND_SPEED * seconds;
+  const now = sea.clearance(boat, at);
+  for (const facing of [wanted.facing, at.facing]) {
+    let best: Sailing | undefined;
+    // Only toward more water, or it would go to and fro between two docks.
+    let most = now;
+    for (const [side, on] of [
+      [step, 0],
+      [-step, 0],
+      [0, step],
+      [0, -step],
+    ] as const) {
+      const spot = toSea({ ...at, facing }, side, on);
+      const there: Sailing = { ...spot, facing, vx: 0, vz: 0, spin: wanted.spin };
+      const room = sea.clearance(boat, there);
+      if (room <= most || !sea.allows(boat, at, there, room)) continue;
+      best = there;
+      most = room;
     }
+    if (best) return best;
   }
   return undefined;
 }

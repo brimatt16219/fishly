@@ -101,7 +101,7 @@ export function boatWords(boat: Boat): string {
     words[edges.filter((edge) => value >= edge).length] ?? '';
   return [
     step(boat.speed, [5, 7, 9], ['Slow', 'Steady', 'Fast', 'Very fast']),
-    step(boat.turn, [70, 100], ['turns slowly', 'turns well', 'turns sharply']),
+    step(boat.turn, [55, 80], ['turns slowly', 'turns well', 'turns sharply']),
     boat.places === 1 ? 'room for one' : `room for ${boat.places}`,
   ].join(', ');
 }

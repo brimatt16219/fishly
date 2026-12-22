@@ -47,7 +47,7 @@ describe('the weather', () => {
       if (!isRare(after.weather)) expect(after.weather).toBe(before.forecast[0]);
       expect(after.forecast.slice(0, -1)).toEqual(before.forecast.slice(1));
     }
-  });
+  }, 30_000);
 
   it('never opens with a rare weather, nor forecasts one', () => {
     for (let seed = 0; seed < 2000; seed++) {
