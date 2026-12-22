@@ -8,8 +8,9 @@ export const CHARMS: readonly Charm[] = [
   {
     id: 'harbour-knot',
     name: 'Harbour Knot',
-    description: 'Tied by everyone who has met every fish in the bay.',
-    earn: { by: 'page', area: 'lanternquay' },
+    description: 'Tied by everyone who knows the fish of the bay.',
+    // The 12 fish the page had when players set out to earn it, though it holds 17 now.
+    earn: { by: 'page', area: 'lanternquay', share: 0.7 },
     stats: { lure: 6 },
   },
   {

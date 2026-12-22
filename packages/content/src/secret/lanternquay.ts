@@ -35,6 +35,12 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { bait: ['shore-shrimp', 'peeler-crab'] },
     fight: { behaviours: ['diver'], tempo: 0.3, stamina: 0.25 },
   },
+  'bollard-crab': {
+    habitats: ['rocks', 'harbour'],
+    share: 0.8,
+    prefers: { bait: ['shore-shrimp'] },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.25, stamina: 0.2 },
+  },
   'lantern-bream': {
     habitats: ['harbour'],
     share: 1,
@@ -59,6 +65,12 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { weather: ['rain', 'fog', 'storm'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['diver'], tempo: 0.45, stamina: 0.4 },
   },
+  'lampshade-jelly': {
+    habitats: ['harbour', 'rocks'],
+    share: 1,
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
+    fight: { behaviours: ['drifter'], tempo: 0.45, stamina: 0.4 },
+  },
   'moonscale-gar': {
     habitats: ['harbour', 'rocks'],
     share: 1,
@@ -71,16 +83,34 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { time: ['dawn', 'dusk'], season: ['autumn'], bait: ['peeler-crab', 'eel-strip'] },
     fight: { behaviours: ['thrasher', 'diver'], tempo: 0.5, stamina: 0.6 },
   },
+  'bellback-turtle': {
+    habitats: ['shallows'],
+    share: 1,
+    prefers: { time: ['dawn', 'day'], bait: ['peeler-crab', 'shore-shrimp'] },
+    fight: { behaviours: ['circler', 'diver'], tempo: 0.45, stamina: 0.6 },
+  },
   wickfish: {
     habitats: ['harbour'],
     share: 1,
     prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     fight: { behaviours: ['circler', 'darter', 'drifter'], tempo: 0.6, stamina: 0.6 },
   },
+  'vesper-nautilus': {
+    habitats: ['rocks'],
+    share: 1,
+    prefers: { time: ['dusk'], bait: ['glow-grub', 'eel-strip'] },
+    fight: { behaviours: ['feinter', 'drifter'], tempo: 0.55, stamina: 0.65 },
+  },
   tidewarden: {
     habitats: ['rocks'],
     share: 1,
     prefers: { time: ['dawn', 'night'], bait: ['eel-strip'] },
     fight: { behaviours: ['circler', 'diver', 'sulker'], tempo: 0.72, stamina: 0.85 },
+  },
+  harbourlight: {
+    habitats: ['harbour'],
+    share: 1,
+    prefers: { time: ['night'], weather: ['fog'], bait: ['eel-strip'] },
+    fight: { behaviours: ['leaper', 'diver', 'sulker'], tempo: 0.6, stamina: 0.95 },
   },
 };

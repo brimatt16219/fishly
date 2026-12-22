@@ -288,7 +288,8 @@ export const BOATS: readonly Boat[] = [
     soldIn: null,
     price: 0,
     level: 1,
-    earn: { by: 'page', area: 'lanternquay' },
+    // As many fish as the page had when this was first written: 12 of its 17.
+    earn: { by: 'page', area: 'lanternquay', share: 0.7 },
     places: 2,
     speed: 5,
     turn: 105,

@@ -34,7 +34,7 @@ const hung = new THREE.Vector3();
 export function hangFrom(model: FishModel, from: THREE.Vector3, seconds: number): void {
   const { root, nose } = model;
   root.rotation.order = 'YXZ';
-  root.rotation.set(-Math.PI / 2, seconds * 5, 0);
+  root.rotation.set(-Math.PI / 2 + model.rise, seconds * 5, 0);
   model.leanToward(0);
   root.position
     .copy(from)

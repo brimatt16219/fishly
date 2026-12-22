@@ -847,6 +847,7 @@ async function start(): Promise<void> {
         shelf,
         /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
         newToBook: () => stampCard(),
+        menagerie: async () => (await import('./debug/menagerieSheet')).showMenagerie(shelf),
         /** Shows a fish as a variant with its reveal, such as `special('kelp-wrasse', { shiny: true })`. */
         special: (fishId: string, variant: FishVariant) => {
           const design = DEMO_FISH.find((fish) => fish.id === fishId);

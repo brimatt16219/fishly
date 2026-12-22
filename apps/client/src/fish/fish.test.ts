@@ -1,10 +1,13 @@
-import { VARIANTS } from '@fishly/content';
+import { BILL_SHAPES, SHELL_SHAPES, VARIANTS } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { buildFish } from './build';
 import { DEMO_FISH } from './demoFish';
+import { designOf, type FishDesign } from './design';
+import { FishModel } from './FishModel';
+import { MENAGERIE } from './menagerie';
 import { SideView } from './SideView';
-import { bodySection, finHeight, Spine, skinAt } from './shape';
+import { bodySection, eyeSpots, finHeight, Spine, skinAt } from './shape';
 import { finishSprite } from './sprite';
 import { auraOf, dress, mixColor, shinyColor, shinyColors, sparkColors } from './variant';
 
@@ -80,6 +83,7 @@ describe('a curved body', () => {
     expect(curved.map(({ id }) => id).sort()).toEqual([
       'baluster-eel',
       'godsash',
+      'lampshade-jelly',
       'loosestone-octopus',
       'volute-seahorse',
     ]);
@@ -118,19 +122,23 @@ describe('skinAt', () => {
 });
 
 describe('every fish as it is built', () => {
-  it.each(DEMO_FISH)('$name has no broken corners, and is cheap enough to draw', (design) => {
-    const geometry = buildFish(design, dress(design, {}), new Spine(design)).toGeometry();
-    const at = geometry.getAttribute('position');
-    expect(Array.from(at.array).every(Number.isFinite)).toBe(true);
-    expect(at.count / 3).toBeLessThan(4000);
-    // Its outline from the side, which the aura follows, is there all along it.
-    const view = new SideView(geometry, new THREE.Matrix4());
-    expect(view.length).toBeGreaterThan(design.length * 0.2);
-    for (let i = 0; i <= 20; i++) {
-      const { top, bottom } = view.heightAt(i / 20);
-      expect(top + bottom).toBeGreaterThanOrEqual(0);
-    }
-  });
+  // Those in the game, and one of every other body the generator knows.
+  it.each([...DEMO_FISH, ...MENAGERIE.map(designOf)])(
+    '$name has no broken corners, and is cheap enough to draw',
+    (design) => {
+      const geometry = buildFish(design, dress(design, {}), new Spine(design)).toGeometry();
+      const at = geometry.getAttribute('position');
+      expect(Array.from(at.array).every(Number.isFinite)).toBe(true);
+      expect(at.count / 3).toBeLessThan(4000);
+      // Its outline from the side, which the aura follows, is there all along it.
+      const view = new SideView(geometry, new THREE.Matrix4());
+      expect(view.length).toBeGreaterThan(design.length * 0.2);
+      for (let i = 0; i <= 20; i++) {
+        const { top, bottom } = view.heightAt(i / 20);
+        expect(top + bottom).toBeGreaterThanOrEqual(0);
+      }
+    },
+  );
 });
 
 describe('variants', () => {
@@ -265,5 +273,66 @@ describe('finishSprite', () => {
     expect(out[4 + 3]).toBe(255);
     expect(Array.from(out.slice(4, 7))).toEqual([255, 255, 255]);
     expect(Array.from(out.slice(0, 3))).toEqual([10, 20, 30]);
+  });
+});
+
+describe('animals that are not fish', () => {
+  const sample = (name: string): FishDesign => {
+    const found = MENAGERIE.find((species) => species.name === name);
+    if (!found) throw new Error(`No sample ${name}`);
+    return designOf(found);
+  };
+  const model = (name: string): FishModel => new FishModel(sample(name));
+
+  it('uses every part, tail and way of swimming at least once', () => {
+    const looks = MENAGERIE.map(({ look }) => look);
+    const parts = looks.flatMap(({ parts = [] }) => parts);
+    expect(new Set(parts.map(({ part }) => part)).size).toBe(11);
+    for (const shape of BILL_SHAPES) {
+      expect(parts.some((part) => part.part === 'bill' && part.shape === shape)).toBe(true);
+    }
+    for (const shape of SHELL_SHAPES) {
+      expect(parts.some((part) => part.part === 'shell' && part.shape === shape)).toBe(true);
+    }
+  });
+
+  it('hangs a jellyfish by its top, though it is built upright', () => {
+    expect(model('Shark').rise).toBeCloseTo(0);
+    expect(model('Jellyfish').rise).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('gives an animal without eyes none, and a flatfish both on one side', () => {
+    expect(eyeSpots(sample('Starfish'))).toEqual([]);
+    expect(eyeSpots(sample('Shark')).map(({ side }) => side)).toEqual([1, -1]);
+    expect(eyeSpots(sample('Flatfish')).map(({ side }) => side)).toEqual([1, 1]);
+  });
+
+  it('beats a whale’s tail up and down, and holds a crab still', () => {
+    const furthest = (name: string): { sway: number; flap: number } => {
+      const design = sample(name);
+      const motion = buildFish(design, dress(design, {}), new Spine(design))
+        .toGeometry()
+        .getAttribute('motion');
+      let [sway, flap] = [0, 0];
+      for (let i = 0; i < motion.count; i++) {
+        sway = Math.max(sway, motion.getY(i));
+        flap = Math.max(flap, motion.getZ(i));
+      }
+      return { sway, flap };
+    };
+    expect(furthest('Whale').sway).toBe(0);
+    expect(furthest('Whale').flap).toBeGreaterThan(0.5);
+    expect(furthest('Crab')).toEqual({ sway: 0, flap: 0 });
+    expect(furthest('Shark').sway).toBeGreaterThan(0.9);
+    // A jellyfish trails what hangs from it.
+    expect(furthest('Jellyfish').sway).toBeGreaterThan(0.5);
+  });
+
+  it('turns a crab’s face to whoever looks at it', () => {
+    const crab = model('Crab');
+    const shown = crab.size.z;
+    crab.leanToward(0);
+    // Its legs reach further across than its body is long.
+    expect(shown).toBeGreaterThan(crab.size.z);
   });
 });

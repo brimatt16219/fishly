@@ -3,8 +3,9 @@ import type { FishSpecies } from '../types.ts';
 const DARK_EYE = 0x1a2028;
 
 /**
- * The first twelve fish of Lanternquay; seven more come in milestone 2.
- * Names are placeholders.
+ * The seventeen fish of Lanternquay. The last of each tier but the Legendary
+ * came with the parts that draw what is not a fish: a crab, a jellyfish, a
+ * turtle, a nautilus and a whale. Names are placeholders.
  *
  * The rule for every area: Common fish are plausible fish with invented
  * names, and the rarer a fish is, the more it shows the touch of the
@@ -118,7 +119,40 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'bars', color: 0x3c4634, amount: 4 },
     },
   },
-
+  {
+    id: 'bollard-crab',
+    name: 'Bollard Crab',
+    area: 'lanternquay',
+    rarity: 'common',
+    hint: 'Goes round every stone of the quay, sideways.',
+    weight: { min: 0.06, max: 0.4 },
+    pricePerKg: 38,
+    look: {
+      length: 0.13,
+      depth: 0.46,
+      girth: 2.7,
+      peak: 0.45,
+      snout: 0.95,
+      stalk: 0.5,
+      belly: 0.45,
+      tail: { shape: 'none', length: 0.02, spread: 0.02 },
+      dorsal: null,
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.26,
+      eyesAt: { along: 0.12, up: 0.7, stalk: 0.12 },
+      swim: 'still',
+      turn: 62,
+      lean: 16,
+      colors: { back: 0x3f6a63, side: 0x5d8f80, belly: 0xe8dcb4, fin: 0x34544f, eye: DARK_EYE },
+      pattern: { kind: 'spots', color: 0x34544f, amount: 0.35 },
+      parts: [
+        { part: 'legs', pairs: 4, from: 0.3, to: 0.85, length: 0.95, color: 0x5d8f80 },
+        { part: 'claws', at: 0.2, length: 0.55, size: 0.6, color: 0xc87a48 },
+      ],
+    },
+  },
   // ---- Uncommon
   {
     id: 'lantern-bream',
@@ -224,7 +258,50 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'spots', color: 0xdfe9f2, amount: 0.25 },
     },
   },
-
+  {
+    id: 'lampshade-jelly',
+    name: 'Lampshade Jelly',
+    area: 'lanternquay',
+    rarity: 'uncommon',
+    hint: 'Hangs in the harbour like a lamp nobody lit.',
+    weight: { min: 0.3, max: 1.8 },
+    pricePerKg: 23,
+    look: {
+      length: 0.24,
+      depth: 1.2,
+      girth: 1,
+      peak: 0.4,
+      snout: 0.5,
+      stalk: 0.2,
+      belly: 0.5,
+      profile: [
+        [0, 0.36],
+        [0.14, 0.56],
+        [0.6, 0.86],
+        [0.92, 1],
+        [1, 0.94],
+      ],
+      spine: [
+        [0, 1],
+        [0, 0.5],
+        [0, 0],
+      ],
+      tail: { shape: 'none', length: 0.02, spread: 0.02 },
+      dorsal: null,
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0,
+      swim: 'still',
+      colors: { back: 0xe8a868, side: 0xf6d2a0, belly: 0xe8a868, fin: 0xd08848, eye: DARK_EYE },
+      pattern: { kind: 'ribs', color: 0xe08a50, amount: 0 },
+      marks: [{ color: 0xb8603c, from: 0.88, to: 1 }],
+      parts: [
+        { part: 'tentacles', from: 'end', count: 10, length: 1.5, thick: 0.03, color: 0xf8dcb4 },
+        { part: 'tentacles', from: 'end', count: 4, length: 0.9, thick: 0.1, color: 0xfff0d0 },
+      ],
+    },
+  },
   // ---- Rare
   {
     id: 'moonscale-gar',
@@ -278,7 +355,55 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'bars', color: 0x6a4c18, amount: 2 },
     },
   },
-
+  {
+    id: 'bellback-turtle',
+    name: 'Bellback Turtle',
+    area: 'lanternquay',
+    rarity: 'rare',
+    hint: 'On still mornings its shell can be heard to ring.',
+    weight: { min: 2.5, max: 9 },
+    pricePerKg: 14,
+    look: {
+      length: 0.62,
+      depth: 0.34,
+      girth: 1.5,
+      peak: 0.4,
+      snout: 0.5,
+      stalk: 0.2,
+      belly: 0.42,
+      profile: [
+        [0, 0.24],
+        [0.09, 0.44],
+        [0.22, 0.4],
+        [0.34, 0.72],
+        [0.6, 0.86],
+        [1, 0.14],
+      ],
+      tail: { shape: 'point', length: 0.06, spread: 0.02 },
+      dorsal: null,
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.13,
+      eyesAt: { along: 0.09, up: 0.45 },
+      lean: 34,
+      colors: { back: 0x3f6f78, side: 0x6aa0a0, belly: 0xf0e4b0, fin: 0x3f6f78, eye: DARK_EYE },
+      pattern: { kind: 'spots', color: 0x2f5560, amount: 0.4 },
+      parts: [
+        {
+          part: 'shell',
+          shape: 'dome',
+          at: 0.62,
+          size: 0.76,
+          width: 0.84,
+          color: 0xe0ac48,
+          mark: 0xa86c2c,
+        },
+        { part: 'flippers', at: 0.36, length: 0.42, width: 0.14, color: 0x3f6f78 },
+        { part: 'flippers', at: 0.86, length: 0.2, width: 0.1, color: 0x3f6f78 },
+      ],
+    },
+  },
   // ---- Epic
   {
     id: 'wickfish',
@@ -306,7 +431,56 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'stripe', color: 0xff7a2a, amount: 1 },
     },
   },
-
+  {
+    id: 'vesper-nautilus',
+    name: 'Vesper Nautilus',
+    area: 'lanternquay',
+    rarity: 'epic',
+    hint: 'Rises as the lamps are lit, wound round a light of its own.',
+    weight: { min: 1.2, max: 5 },
+    pricePerKg: 88,
+    look: {
+      length: 0.4,
+      depth: 0.34,
+      girth: 0.9,
+      peak: 0.4,
+      snout: 0.5,
+      stalk: 0.7,
+      belly: 0.5,
+      tail: { shape: 'none', length: 0.02, spread: 0.02 },
+      dorsal: null,
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.26,
+      eyesAt: { along: 0.24, up: 0.1 },
+      swim: 'still',
+      colors: { back: 0xe8943c, side: 0xf4bc6c, belly: 0xffe8b0, fin: 0xe8943c, eye: DARK_EYE },
+      pattern: { kind: 'none', color: 0xe8943c, amount: 0 },
+      parts: [
+        {
+          part: 'shell',
+          shape: 'spiral',
+          at: 0.72,
+          size: 1.3,
+          width: 0.5,
+          color: 0x2c2f6c,
+          mark: 0xffd35c,
+        },
+        {
+          part: 'feelers',
+          at: 0.04,
+          up: -0.1,
+          way: 'forward',
+          pairs: 4,
+          length: 0.42,
+          thick: 0.03,
+          color: 0xffdf90,
+          bend: 70,
+        },
+      ],
+    },
+  },
   // ---- Legendary
   {
     id: 'tidewarden',
@@ -332,6 +506,41 @@ export const LANTERNQUAY_FISH: readonly FishSpecies[] = [
       eye: 0.12,
       colors: { back: 0x12305e, side: 0x2f6fb8, belly: 0xe8d28a, fin: 0xf0c040, eye: 0xfff2c0 },
       pattern: { kind: 'bars', color: 0xf0c040, amount: 5 },
+    },
+  },
+  // ---- Mythic
+  {
+    id: 'harbourlight',
+    name: 'Harbourlight',
+    area: 'lanternquay',
+    rarity: 'mythic',
+    hint: 'The lighthouse was built to answer it.',
+    weight: { min: 110, max: 280 },
+    pricePerKg: 28.5,
+    look: {
+      length: 2.6,
+      depth: 0.38,
+      girth: 0.95,
+      peak: 0.34,
+      snout: 0.95,
+      stalk: 0.14,
+      belly: 0.54,
+      tail: { shape: 'flukes', length: 0.22, spread: 0.32, edge: 0xffd35c },
+      dorsal: { shape: 'steps', from: 0.4, to: 0.86, height: 0.08, edge: 0xffd35c },
+      anal: null,
+      pectoral: 0,
+      pelvic: 0,
+      eye: 0.07,
+      eyesAt: { along: 0.19, up: -0.05 },
+      swim: 'up',
+      colors: { back: 0x14203e, side: 0x24407a, belly: 0xf0d890, fin: 0x1a2a52, eye: 0xfff2c0 },
+      pattern: { kind: 'dots', color: 0xffe08a, amount: 1, rows: [1, 3] },
+      // Its jaw, lit from inside.
+      marks: [{ color: 0xffd35c, from: 0.04, to: 0.24, rows: [3, 3] }],
+      parts: [
+        { part: 'lure', at: 0.12, length: 0.4, color: 0xffe9a0 },
+        { part: 'flippers', at: 0.3, length: 0.34, width: 0.13, color: 0x1a2a52 },
+      ],
     },
   },
 ];

@@ -1,14 +1,17 @@
 import * as THREE from 'three/webgpu';
 import { createRandom } from '../util/random';
+import { addExtras, addEyeStalks } from './creatures';
 import type { FinDesign, FishDesign } from './design';
 import { addArms, addDots, addHorn, addQuills, addSideFins, addWings } from './parts';
 import {
   bodySection,
+  eyeSpots,
   FIN_INSET,
   finHeight,
   type Point,
   type Spine,
   skinAt,
+  trailing,
   wholeLength,
 } from './shape';
 import { Surface } from './surface';
@@ -39,6 +42,9 @@ const PATCHES_START = 0.17;
 /** Where eight arms begin, along the body. */
 const ARMS_FROM = 0.86;
 
+/** How far a whale's tail beats, as a share of a ray's wing. */
+const WHALE_BEAT = 0.7;
+
 /** What every part of a fish is built with. */
 export interface Making {
   design: FishDesign;
@@ -61,11 +67,16 @@ export function buildFish(design: FishDesign, dressed: Dressed, spine: Spine): S
     (point) => spine.place(point),
     ([x, , z]) => {
       const back = (noseZ - z) / whole;
-      // An octopus holds its body still and trails its arms.
-      const still = design.arms ? (ARMS_FROM * length) / whole : 0;
+      // An octopus holds its body still and trails its arms, and a jellyfish its tentacles.
+      const trails = trailing(design) > 0 ? 1 : design.arms ? ARMS_FROM : 0;
+      const still = (trails * length) / whole;
       const along = still > 0 ? Math.max(0, (back - still) / (1 - still)) : back;
       const out = reach > 0 ? Math.max(0, Math.abs(x) / reach - 0.2) : 0;
-      return { along: back, sway: along * along, flap: out * out };
+      const swing = along * along;
+      // A whale's tail beats up and down. What walks or drifts is held still, all but what it trails.
+      if (design.swim === 'up') return { along: back, sway: 0, flap: swing * WHALE_BEAT };
+      const held = design.swim === 'still' && trails === 0;
+      return { along: back, sway: held ? 0 : swing, flap: out * out };
     },
   );
   const palette = dressed.colors;
@@ -93,6 +104,12 @@ export function buildFish(design: FishDesign, dressed: Dressed, spine: Spine): S
   else addSideFins(making);
   if (design.horn) addHorn(making);
   if (design.quills) addQuills(making);
+  addExtras(making);
+  addEyeStalks(
+    making,
+    eyeSpots(design).map(({ at }) => at),
+    colors.side,
+  );
   return surface;
 }
 
@@ -124,6 +141,8 @@ function addBody({ design, surface, zAt, colors, paint }: Making, dressed: Dress
     }
     const { kind, amount } = design.pattern;
     if (kind === 'stripe' && zone === 2 && t > 0.12) return mark;
+    // Lines from the nose to the tail, all round it.
+    if (kind === 'ribs' && zone % 2 === 0) return mark;
     if (t >= PATTERN_START) {
       if (kind === 'bars' && zone <= 3) {
         const slot = Math.floor(((t - PATTERN_START) / (0.94 - PATTERN_START)) * (amount * 2 + 1));
@@ -210,6 +229,34 @@ function addTail({ design, surface, zAt, colors: { fin }, paint }: Making): void
   const rootBottom: Point = [0, -stalk.bottom, tailZ + length * 0.03];
   /** A place on the tail: up in halves of its spread, back in lengths of it. */
   const at = (up: number, back: number): Point => [0, up * spread, tailZ - back * reach];
+  if (tail.shape === 'none') return;
+  if (tail.shape === 'sickle') {
+    // A shark's: the upper half long and swept back, the lower short.
+    surface.fan([rootTop, at(1, 1), at(0.62, 0.78), at(0.1, 0.34)], fin);
+    surface.fan([rootTop, at(0.1, 0.34), at(-0.62, 0.5), rootBottom], fin);
+    if (tail.edge !== undefined) surface.fan([at(1, 1), at(0.62, 0.78), at(0.72, 0.62)], edge);
+    return;
+  }
+  if (tail.shape === 'flukes') {
+    // Flat, as a whale's is, with its two halves lifted a little so that they show from the side.
+    for (const side of [1, -1]) {
+      const out = (x: number, up: number, back: number): Point => [
+        side * x * spread,
+        up * spread,
+        tailZ - back * reach,
+      ];
+      const root: Point = [0, stalk.top, tailZ + length * 0.03];
+      const under: Point = [0, -stalk.bottom, tailZ + length * 0.03];
+      for (const face of [root, under]) {
+        surface.fan([face, out(0.5, 0.18, 0.4), out(1, 0.42, 1), out(0.45, 0.16, 0.86)], fin);
+        surface.fan([face, out(0.45, 0.16, 0.86), out(0, 0, 0.7)], fin);
+      }
+      if (tail.edge !== undefined) {
+        surface.fan([out(1, 0.43, 1), out(0.45, 0.17, 0.86), out(0.55, 0.22, 0.74)], edge);
+      }
+    }
+    return;
+  }
   if (tail.shape === 'fork') {
     const notch = at(0, 0.4);
     surface.fan([rootTop, at(1, 1), notch], fin);

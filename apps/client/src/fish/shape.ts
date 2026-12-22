@@ -21,7 +21,37 @@ const ARMS_REACH = 0.62;
 
 /** Nose to the tip of the tail, or of the arms, along the body, in metres. */
 export function wholeLength(design: FishDesign): number {
-  return design.length * (1 + (design.arms ? design.arms.length * ARMS_REACH : design.tail.length));
+  const behind = design.arms ? design.arms.length * ARMS_REACH : design.tail.length;
+  return design.length * (1 + Math.max(behind, trailing(design)));
+}
+
+/** How far tentacles hang behind the end of the body, as a share of its length. */
+export function trailing(design: FishDesign): number {
+  let far = 0;
+  for (const part of design.parts ?? []) {
+    if (part.part === 'tentacles' && part.from === 'end') far = Math.max(far, part.length);
+  }
+  return far;
+}
+
+const EYES_AT: NonNullable<FishDesign['eyesAt']> = { along: 0.13, up: 0.3 };
+
+/** Where the middle of each eye is on a straight fish, and which side of the head it is on. */
+export function eyeSpots(design: FishDesign): { at: Point; side: 1 | -1 }[] {
+  if (design.eye === 0) return [];
+  // Low on the head, just behind the nose, for most fish.
+  const { along, up, out = 0, stalk = 0, oneSide = false } = design.eyesAt ?? EYES_AT;
+  const spot = (t: number, high: number, side: 1 | -1): { at: Point; side: 1 | -1 } => {
+    const head = bodySection(design, t);
+    // Where the head is as wide as at its middle line, or nearer in towards its top.
+    const reach =
+      head.halfWidth * 0.85 * Math.sqrt(Math.max(0.12, 1 - Math.max(0, high - 0.3) ** 2));
+    const [x, y] = [reach + out * design.length, head.top * high + stalk * design.length];
+    return { at: [side * x, y, design.length * (0.5 - t)], side };
+  };
+  // A flatfish has both on the side that faces up.
+  if (oneSide) return [spot(along, up, 1), spot(along + 0.08, up + 0.42, 1)];
+  return [spot(along, up, 1), spot(along, up, -1)];
 }
 
 function ease(x: number): number {

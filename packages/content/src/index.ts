@@ -52,6 +52,7 @@ export type {
   DeckPiece,
   DeckPost,
   Earn,
+  ExtraPart,
   FinLook,
   FishColors,
   FishLook,
@@ -109,6 +110,7 @@ export {
   AURA_KINDS,
   AURA_SHAPES,
   BEHAVIOURS,
+  BILL_SHAPES,
   BOAT_FLEETS,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
@@ -116,6 +118,7 @@ export {
   RARE_WEATHERS,
   RARITY_IDS,
   SEASONS,
+  SHELL_SHAPES,
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';

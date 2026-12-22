@@ -154,13 +154,20 @@ describe('catch table', () => {
   it('only offers fish that live in that water', () => {
     const ids = catchTable(CONTENT, cast({ habitat: 'shallows' })).map((entry) => entry.fish.id);
     expect(ids.sort()).toEqual(
-      ['brass-gurnard', 'pebble-perch', 'rain-mullet', 'reed-lancer', 'tide-gudgeon'].sort(),
+      [
+        'bellback-turtle',
+        'brass-gurnard',
+        'pebble-perch',
+        'rain-mullet',
+        'reed-lancer',
+        'tide-gudgeon',
+      ].sort(),
     );
   });
 
   it('gives a missing rarity’s chance to the others', () => {
-    // The shallows have no Epic or Legendary fish. At dawn in the rain in spring every fish there
-    // is in season but the Brass Gurnard, alone in Rare, which keeps six tenths.
+    // The shallows have no fish above Rare. At dawn in the rain in spring every fish there
+    // is in season but the Brass Gurnard, half of Rare, which keeps six tenths.
     const table = catchTable(
       CONTENT,
       cast({ habitat: 'shallows', time: 'dawn', weather: 'rain', season: 'spring' }),
@@ -168,27 +175,30 @@ describe('catch table', () => {
     const common = total(
       table.filter((entry) => entry.fish.rarity === 'common').map((entry) => entry.chance),
     );
-    expect(common).toBeCloseTo(0.6 / (0.6 + 0.28 + 0.09 * 0.6), 12);
+    expect(common).toBeCloseTo(0.6 / (0.6 + 0.28 + 0.045 * 1.6), 12);
   });
 
   it('makes a fish outside its preferred time much rarer, never impossible', () => {
-    // Uncommon in the harbour: Lantern Bream (dusk, night) and Rain Mullet (wet weather).
+    // Uncommon in the harbour: Lantern Bream and Lampshade Jelly (dusk, night) and Rain Mullet
+    // (wet weather).
     const night = chanceOf(cast({ time: 'night', season: 'winter' }), 'lantern-bream');
     const day = chanceOf(cast({ time: 'day', season: 'winter' }), 'lantern-bream');
     expect(day).toBeGreaterThan(0);
     expect(night).toBeGreaterThan(day * 2);
-    // Night, clear: the bream keeps its half of Uncommon (0.14); the Rain Mullet keeps a
-    // quarter of its half (0.035); Common 0.6, Moonscale Gar 0.09 and Wickfish 0.024 are whole.
-    expect(night).toBeCloseTo(0.14 / (0.6 + 0.14 + 0.035 + 0.09 + 0.024), 12);
-    // Day, clear: bream, mullet, gar and Wickfish each keep a quarter.
-    expect(day).toBeCloseTo(0.035 / (0.6 + 0.035 + 0.035 + 0.0225 + 0.006), 12);
+    // Night, clear: bream and jelly keep their thirds of Uncommon and the mullet a quarter of
+    // its own. Common 0.6, Moonscale Gar 0.09 and Wickfish 0.024 are whole.
+    const third = 0.28 / 3;
+    expect(night).toBeCloseTo(third / (0.6 + third * 2.25 + 0.09 + 0.024), 12);
+    // Day, clear: all of those keep a quarter, but the Common fish.
+    expect(day).toBeCloseTo(third / 4 / (0.6 + third * 0.75 + 0.0225 + 0.006), 12);
   });
 
   it('applies a preference even to a fish that is alone in its rarity', () => {
-    // The Wickfish is the harbour's only Epic.
+    // The Wickfish is the harbour's only Epic. All the chances of the test above add to 0.924 by
+    // night and 0.6985 by day.
     const night = chanceOf(cast({ time: 'night', season: 'winter' }), 'wickfish');
     const day = chanceOf(cast({ time: 'day', season: 'winter' }), 'wickfish');
-    expect(night).toBeCloseTo(0.024 / 0.889, 12);
+    expect(night).toBeCloseTo(0.024 / 0.924, 12);
     expect(day).toBeCloseTo(0.006 / 0.6985, 12);
   });
 
@@ -198,8 +208,8 @@ describe('catch table', () => {
       cast({ weather: 'clear', time: 'night', season: 'winter' }),
       'rain-mullet',
     );
-    expect(wet).toBeCloseTo(0.14 / 0.994, 12);
-    expect(dry).toBeCloseTo(0.035 / 0.889, 12);
+    expect(wet).toBeCloseTo(0.28 / 3 / 0.994, 12);
+    expect(dry).toBeCloseTo(0.07 / 3 / 0.924, 12);
   });
 
   it('gives more rare fish to a luckier rod, and more still in lucky weather', () => {

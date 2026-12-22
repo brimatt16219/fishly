@@ -289,11 +289,12 @@ Proposed, and built as a first version in the visual demo.
 
 - Every fish is a 3D model built in code from one entry of data: body length, height, thickness, where it is tallest, how blunt the head is, the tail shape, the fins, four colours and a pattern (plain, stripe, bars, spots, dots or net). A new species needs no modelling.
 - A species may also have what most do not: a height drawn point by point, a bump on its brow, a horn, quills, a squared body, a curved body, eyes set high, a second back fin, fans, rays or wings for side fins, painted bands, or eight arms (added with task 2.10).
+- An animal that is not a fish is made of **parts** laid on a body, in any mix (added with task 2.12): a bill (sword, saw, hammer or a curl of teeth), flippers, legs, claws, feelers (whiskers, horns and tusks too), feathery gills, a shell (dome, spiral, turret or fan), a wavy hem, tentacles, a star's arms and a lit lure. It may also have flukes or a shark's tail, eyes on stalks, on a hammer's ends or both on one side, beat its tail up and down, hold still, or turn its face to whoever looks. There is a sample of each of 39 kinds of animal to start from.
 - The catch card, the book and the bag show a **portrait**: the model drawn by itself as a small pixel picture with a one-pixel dark outline, under fixed lighting, so it looks the same at any time of day. Every portrait fills the same frame whatever the real size of the fish; the weight says how big it is.
 - A fish on the line is drawn at least 0.8 metres long so that small fish can be seen at all. This is larger than life.
 - **Shiny look:** every colour is turned to the opposite hue, a band of light runs down the fish every couple of seconds, and it sparkles. The card also says "Shiny" in words, so it never depends on colour alone.
 
-**Decided (2026-12-22, for task 2.12):** the generator learns to draw every kind of sea creature in Fisch's list of fish, in Fishly's own designs: sharks, whales, turtles and other reptiles, jellies, squid and nautilus, crabs and shrimp, shells and snails, stars and urchins, upright seahorses, and worms. The five fish Lanternquay still lacks, its Mythic among them, are written with it. A player who has already finished that page keeps its charm and bobber.
+**Decided (2026-12-22), and built in task 2.12:** the generator draws every kind of sea creature in Fisch's list of fish, in Fishly's own designs: sharks, whales, turtles and other reptiles, jellies, squid and nautilus, crabs and shrimp, shells and snails, stars and urchins, upright seahorses, and worms. The five fish Lanternquay still lacks, its Mythic among them, were written with it. A player who has already finished that page keeps its charm and bobber.
 
 ### What defines a species
 
@@ -312,22 +313,27 @@ Preferences shift odds; they do not lock fish out. A fish at the wrong time of d
 
 ### The first fish
 
-The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholders. The other five, its Mythic among them, come with task 2.12 (decided 2026-12-22).
+Lanternquay's 17: 12 written for milestone 1, and five with task 2.12, a crab, a jellyfish, a turtle, a nautilus and a whale. Names are placeholders. The charm and the boat that this page earns still ask for 12 fish, as before, so nobody who was on the way to them has further to go. The bobber asks for all 17.
 
-| Fish          | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as               |
-| ------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ----------------------- |
-| Pier Darter   | Common    | 0.05 to 0.3  | 45           | Harbour           |                  | Darter                  |
-| Dock Sprat    | Common    | 0.02 to 0.12 | 68           | Harbour           |                  | Drifter                 |
-| Tide Gudgeon  | Common    | 0.04 to 0.25 | 54           | Shallows          |                  | Sulker                  |
-| Pebble Perch  | Common    | 0.15 to 0.9  | 24           | Rocks, shallows   |                  | Diver                   |
-| Lantern Bream | Uncommon  | 0.3 to 1.6   | 26           | Harbour           | Dusk, night      | Drifter, sulker         |
-| Reed Lancer   | Uncommon  | 0.4 to 2.4   | 17           | Shallows          | Dawn, day        | Darter, diver           |
-| Kelp Wrasse   | Uncommon  | 0.25 to 1.4  | 29           | Rocks             | Day              | Drifter, darter         |
-| Rain Mullet   | Uncommon  | 0.5 to 2.8   | 14           | Shallows, harbour | Rain, fog, storm | Diver                   |
-| Moonscale Gar | Rare      | 1.2 to 6     | 24           | Harbour, rocks    | Night            | Sulker, darter          |
-| Brass Gurnard | Rare      | 0.8 to 3.6   | 36           | Rocks, shallows   | Dawn, dusk       | Diver, sulker           |
-| Wickfish      | Epic      | 1.5 to 7     | 60           | Harbour           | Dusk, night      | Darter, sulker, drifter |
-| Tidewarden    | Legendary | 9 to 32      | 42           | Rocks             | Dawn, night      | Diver, sulker, darter   |
+| Fish            | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as                |
+| --------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ------------------------ |
+| Pier Darter     | Common    | 0.05 to 0.3  | 45           | Harbour           |                  | Darter                   |
+| Dock Sprat      | Common    | 0.02 to 0.12 | 68           | Harbour           |                  | Drifter                  |
+| Tide Gudgeon    | Common    | 0.04 to 0.25 | 54           | Shallows          |                  | Sulker                   |
+| Pebble Perch    | Common    | 0.15 to 0.9  | 24           | Rocks, shallows   |                  | Diver                    |
+| Bollard Crab    | Common    | 0.06 to 0.4  | 38           | Rocks, harbour    |                  | Sulker, drifter          |
+| Lantern Bream   | Uncommon  | 0.3 to 1.6   | 26           | Harbour           | Dusk, night      | Drifter, sulker          |
+| Reed Lancer     | Uncommon  | 0.4 to 2.4   | 17           | Shallows          | Dawn, day        | Darter, diver            |
+| Kelp Wrasse     | Uncommon  | 0.25 to 1.4  | 29           | Rocks             | Day              | Drifter, darter          |
+| Rain Mullet     | Uncommon  | 0.5 to 2.8   | 14           | Shallows, harbour | Rain, fog, storm | Diver                    |
+| Lampshade Jelly | Uncommon  | 0.3 to 1.8   | 23           | Harbour, rocks    | Dusk, night      | Drifter                  |
+| Moonscale Gar   | Rare      | 1.2 to 6     | 24           | Harbour, rocks    | Night            | Feinter, sulker          |
+| Brass Gurnard   | Rare      | 0.8 to 3.6   | 36           | Rocks, shallows   | Dawn, dusk       | Thrasher, diver          |
+| Bellback Turtle | Rare      | 2.5 to 9     | 14           | Shallows          | Dawn, day        | Circler, diver           |
+| Wickfish        | Epic      | 1.5 to 7     | 60           | Harbour           | Dusk, night      | Circler, darter, drifter |
+| Vesper Nautilus | Epic      | 1.2 to 5     | 88           | Rocks             | Dusk             | Feinter, drifter         |
+| Tidewarden      | Legendary | 9 to 32      | 42           | Rocks             | Dawn, night      | Circler, diver, sulker   |
+| Harbourlight    | Mythic    | 110 to 280   | 28.5         | Harbour           | Night, fog       | Leaper, diver, sulker    |
 
 **Decided:** four of them also have a season, gently: Reed Lancer in spring, Kelp Wrasse in summer, Brass Gurnard in autumn and Moonscale Gar in winter. Out of its season a fish keeps 60% of its chance, not the quarter a missed time or weather leaves, so a season never spoils a session.
 
@@ -335,20 +341,20 @@ The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholder
 
 **Decided (task 2.9):** 12, on a page of their own. Names are placeholders. Some have a season too, at the same gentle 60%.
 
-| Fish               | Tier      | Weight, kg     | Coins per kg | Water          | Prefers             | Fights as               |
-| ------------------ | --------- | -------------- | ------------ | -------------- | ------------------- | ----------------------- |
-| Wake Herring       | Common    | 0.1 to 0.6     | 30           | Channels       |                     | Darter                  |
-| Ropeback Mackerel  | Common    | 0.4 to 2.4     | 7.4          | Channels, deep |                     | Drifter, darter         |
-| Hullhead Cod       | Common    | 0.8 to 5       | 3.7          | Reef, deep     |                     | Sulker                  |
-| Spindrift Flyer    | Uncommon  | 0.2 to 1.3     | 34           | Channels       | Wind, clear, storm  | Darter                  |
-| Anchor Grouper     | Uncommon  | 8 to 60        | 0.76         | Reef           |                     | Sulker, diver           |
-| Longhaul Tuna      | Uncommon  | 14 to 90       | 0.5          | Channels, deep | Dawn, day, summer   | Drifter, darter         |
-| Fathom Eel         | Uncommon  | 2 to 14        | 3.1          | Reef, deep     | Dusk, night         | Diver                   |
-| Sabrejaw Barracuda | Rare      | 6 to 42        | 3.9          | Channels, reef | Dawn, dusk          | Darter, sulker          |
-| Sailmaker Marlin   | Rare      | 60 to 280      | 0.56         | Channels, deep | Wind, clear, spring | Darter, diver           |
-| Moonbell Opah      | Epic      | 30 to 150      | 3.1          | All three      | Night, winter       | Drifter, sulker, darter |
-| Nightwake Shark    | Legendary | 160 to 640     | 2.6          | Deep           | Dusk, night, autumn | Diver, darter, sulker   |
-| Isleback           | Mythic    | 1,000 to 3,400 | 2.6          | Deep           | Dawn, day           | Sulker, diver, drifter  |
+| Fish               | Tier      | Weight, kg     | Coins per kg | Water          | Prefers             | Fights as                |
+| ------------------ | --------- | -------------- | ------------ | -------------- | ------------------- | ------------------------ |
+| Wake Herring       | Common    | 0.1 to 0.6     | 30           | Channels       |                     | Darter                   |
+| Ropeback Mackerel  | Common    | 0.4 to 2.4     | 7.4          | Channels, deep |                     | Drifter, darter          |
+| Hullhead Cod       | Common    | 0.8 to 5       | 3.7          | Reef, deep     |                     | Sulker                   |
+| Spindrift Flyer    | Uncommon  | 0.2 to 1.3     | 34           | Channels       | Wind, clear, storm  | Darter                   |
+| Anchor Grouper     | Uncommon  | 8 to 60        | 0.76         | Reef           |                     | Sulker, diver            |
+| Longhaul Tuna      | Uncommon  | 14 to 90       | 0.5          | Channels, deep | Dawn, day, summer   | Drifter, darter          |
+| Fathom Eel         | Uncommon  | 2 to 14        | 3.1          | Reef, deep     | Dusk, night         | Diver                    |
+| Sabrejaw Barracuda | Rare      | 6 to 42        | 3.9          | Channels, reef | Dawn, dusk          | Darter, feinter          |
+| Sailmaker Marlin   | Rare      | 60 to 280      | 0.56         | Channels, deep | Wind, clear, spring | Leaper, diver            |
+| Moonbell Opah      | Epic      | 30 to 150      | 3.1          | All three      | Night, winter       | Circler, drifter, sulker |
+| Nightwake Shark    | Legendary | 160 to 640     | 2.6          | Deep           | Dusk, night, autumn | Thrasher, diver, darter  |
+| Isleback           | Mythic    | 1,000 to 3,400 | 2.6          | Deep           | Dawn, day           | Sulker, diver, thrasher  |
 
 The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It waits for a rod from Coral Steps, whose Strength must be 1,000 kg or more. A fish that would be longer than a boat is drawn no more than 3.75 m long, tail and all, when it is held up.
 
@@ -356,25 +362,25 @@ The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It wai
 
 **Decided (task 2.10):** 17, on a page of their own, each with an outline no other fish has. Each is drawn from a real animal, listed in `docs/research/coral-steps.md`. Names are placeholders, and what each prefers and how it fights are proposed.
 
-| Fish               | Tier      | Weight, kg   | Coins per kg | Water            | Prefers             | Fights as              |
-| ------------------ | --------- | ------------ | ------------ | ---------------- | ------------------- | ---------------------- |
-| Stepskipper        | Common    | 0.02 to 0.12 | 133          | Pools            |                     | Darter                 |
-| Clingcap           | Common    | 0.01 to 0.08 | 210          | Pools            |                     | Sulker                 |
-| Masonbeak          | Common    | 0.5 to 4     | 4.7          | Lagoon           |                     | Drifter                |
-| Sunbrick           | Common    | 0.1 to 1.2   | 16           | Lagoon           | Day                 | Drifter                |
-| Newelnose          | Common    | 0.6 to 4.5   | 4.3          | Drop-off, lagoon |                     | Drifter, darter        |
-| Tessera Dragonet   | Uncommon  | 0.01 to 0.04 | 910          | Pools            | Day                 | Drifter                |
-| Baluster Eel       | Uncommon  | 0.05 to 0.4  | 105          | Lagoon           | Day, wind           | Sulker, diver          |
-| Templebanner       | Uncommon  | 0.1 to 0.6   | 67           | Lagoon           | Clear, summer       | Drifter                |
-| Caltrop Puffer     | Uncommon  | 0.3 to 2.5   | 17           | Lagoon           | Night               | Sulker                 |
-| Keystone Trigger   | Uncommon  | 0.4 to 2.4   | 17           | Drop-off, lagoon | Dawn, day           | Sulker, darter         |
-| Volute Seahorse    | Rare      | 0.03 to 0.2  | 770          | Pools            | Dawn, clear, spring | Drifter, sulker        |
-| Sunspoke           | Rare      | 0.3 to 1.6   | 91           | Lagoon, drop-off | Dusk, night         | Sulker, drifter        |
-| Undertread         | Rare      | 12 to 95     | 1.66         | Drop-off         | Night, fog          | Diver, sulker          |
-| Loosestone Octopus | Epic      | 1 to 8       | 61           | Pools            | Dusk, rain, storm   | Sulker, darter, diver  |
-| Dreambrow          | Epic      | 30 to 190    | 2.45         | Drop-off, lagoon | Day, summer         | Diver, sulker, drifter |
-| Noonshadow Ray     | Legendary | 40 to 230    | 7.2          | Drop-off         | Day, clear          | Darter, diver, drifter |
-| Godsash            | Mythic    | 120 to 270   | 27.8         | Drop-off         | Dawn, autumn        | Sulker, diver, drifter |
+| Fish               | Tier      | Weight, kg   | Coins per kg | Water            | Prefers             | Fights as                |
+| ------------------ | --------- | ------------ | ------------ | ---------------- | ------------------- | ------------------------ |
+| Stepskipper        | Common    | 0.02 to 0.12 | 133          | Pools            |                     | Darter                   |
+| Clingcap           | Common    | 0.01 to 0.08 | 210          | Pools            |                     | Sulker                   |
+| Masonbeak          | Common    | 0.5 to 4     | 4.7          | Lagoon           |                     | Drifter                  |
+| Sunbrick           | Common    | 0.1 to 1.2   | 16           | Lagoon           | Day                 | Drifter                  |
+| Newelnose          | Common    | 0.6 to 4.5   | 4.3          | Drop-off, lagoon |                     | Drifter, darter          |
+| Tessera Dragonet   | Uncommon  | 0.01 to 0.04 | 910          | Pools            | Day                 | Drifter                  |
+| Baluster Eel       | Uncommon  | 0.05 to 0.4  | 105          | Lagoon           | Day, wind           | Sulker, diver            |
+| Templebanner       | Uncommon  | 0.1 to 0.6   | 67           | Lagoon           | Clear, summer       | Drifter                  |
+| Caltrop Puffer     | Uncommon  | 0.3 to 2.5   | 17           | Lagoon           | Night               | Sulker                   |
+| Keystone Trigger   | Uncommon  | 0.4 to 2.4   | 17           | Drop-off, lagoon | Dawn, day           | Sulker, darter           |
+| Volute Seahorse    | Rare      | 0.03 to 0.2  | 770          | Pools            | Dawn, clear, spring | Circler, drifter         |
+| Sunspoke           | Rare      | 0.3 to 1.6   | 91           | Lagoon, drop-off | Dusk, night         | Feinter, sulker          |
+| Undertread         | Rare      | 12 to 95     | 1.66         | Drop-off         | Night, fog          | Diver, sulker            |
+| Loosestone Octopus | Epic      | 1 to 8       | 61           | Pools            | Dusk, rain, storm   | Feinter, darter, sulker  |
+| Dreambrow          | Epic      | 30 to 190    | 2.45         | Drop-off, lagoon | Day, summer         | Feinter, circler, diver  |
+| Noonshadow Ray     | Legendary | 40 to 230    | 7.2          | Drop-off         | Day, clear          | Leaper, darter, drifter  |
+| Godsash            | Mythic    | 120 to 270   | 27.8         | Drop-off         | Dawn, autumn        | Circler, thrasher, diver |
 
 The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
@@ -490,20 +496,20 @@ From `tools/balance/pacing.mjs`, for active play only:
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
-The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. For Lanternquay's 12 fish:
+The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. For Lanternquay's 17 fish:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.8      | 20.5         | 100%   | 78%   | 119           | 3,771      | 2,427         |
-| Driftwood Rod, all mastered   | 33.8      | 21.6         | 100%   | 95%   | 141           | 4,776      | 3,057         |
-| Quayside Rod                  | 33.2      | 21.9         | 100%   | 83%   | 127           | 4,225      | 2,787         |
-| Quayside Rod, all mastered    | 34.7      | 23.1         | 100%   | 96%   | 153           | 5,319      | 3,538         |
-| Lamplighter Rod               | 35.1      | 24.1         | 100%   | 87%   | 137           | 4,792      | 3,299         |
-| Lamplighter Rod, all mastered | 36.2      | 25.4         | 100%   | 96%   | 167           | 6,023      | 4,235         |
-| Stairwright Rod               | 36.5      | 25.8         | 100%   | 90%   | 148           | 5,398      | 3,812         |
-| Stairwright Rod, all mastered | 37.3      | 27.2         | 100%   | 96%   | 183           | 6,816      | 4,966         |
-| Reefheart Rod                 | 39.5      | 35.4         | 100%   | 93%   | 163           | 6,416      | 5,752         |
-| Reefheart Rod, all mastered   | 39.8      | 37.2         | 100%   | 96%   | 206           | 8,194      | 7,655         |
+| Driftwood Rod                 | 33.0      | 21.7         | 100%   | 81%   | 118           | 3,911      | 2,574         |
+| Driftwood Rod, all mastered   | 34.7      | 22.9         | 100%   | 96%   | 141           | 4,893      | 3,231         |
+| Quayside Rod                  | 34.5      | 23.3         | 100%   | 85%   | 127           | 4,376      | 2,958         |
+| Quayside Rod, all mastered    | 35.8      | 24.6         | 100%   | 96%   | 152           | 5,454      | 3,746         |
+| Lamplighter Rod               | 36.5      | 26.5         | 100%   | 89%   | 136           | 4,965      | 3,600         |
+| Lamplighter Rod, all mastered | 37.4      | 27.9         | 100%   | 96%   | 166           | 6,192      | 4,613         |
+| Stairwright Rod               | 38.0      | 28.3         | 100%   | 91%   | 147           | 5,580      | 4,160         |
+| Stairwright Rod, all mastered | 38.6      | 29.8         | 100%   | 96%   | 182           | 7,008      | 5,411         |
+| Reefheart Rod                 | 41.1      | 38.7         | 100%   | 94%   | 161           | 6,623      | 6,236         |
+| Reefheart Rod, all mastered   | 41.4      | 40.7         | 100%   | 96%   | 204           | 8,437      | 8,293         |
 
 For Coral Steps' 17, over its three waters:
 
