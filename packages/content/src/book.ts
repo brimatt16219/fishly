@@ -19,7 +19,7 @@ export const BOOK: BookRules = {
   // Tier 3: no reel fight for the everyday fish, and a little more for each one sold.
   quickReel: { tier: 3, rarities: ['common', 'uncommon'] },
   sale: { tier: 3, multiplier: 1.05 },
-  // Tier 4 is for the aquarium's income, which comes with the aquarium (task 2.14).
+  // Tier 4 is for what a species earns in the aquarium (`income` in aquarium.ts).
   // Tier 5: a golden entry, and a title to wear under the player's name.
   title: 5,
 };

@@ -1608,6 +1608,7 @@ function checkAquarium(content: Content, problems: string[]): void {
     if (tank.level < before.level) entry.fail('must not open before the one before it.');
   });
 
+  checkIncome(content, problems);
   if (habitats[0]?.price !== 0) all.fail('its first habitat must be free.');
   habitats.forEach((habitat, index) => {
     const entry = new Entry(`Tank habitat ${show(habitat.id)}`, problems);
@@ -1632,6 +1633,56 @@ function checkAquarium(content: Content, problems: string[]): void {
     if ((one.kind === 'light') !== (one.tint !== undefined)) {
       entry.fail('a light must have a tint, and nothing else may.');
     }
+  }
+}
+
+/** What fish earn in a hall, the food for them, and the guest book. */
+function checkIncome({ aquarium, baits, book }: Content, problems: string[]): void {
+  const { income, guestBook, rooms } = aquarium;
+  const entry = new Entry('Aquarium income', problems);
+  entry.whole('earners', income.earners, 1, 50);
+  // More than a quarter of a fish's price an hour would leave fishing behind.
+  for (const share of ['coins', 'xp', 'special', 'weight'] as const) {
+    entry.range(share, income[share], 0, 0.25);
+  }
+  entry.range('duplicate', income.duplicate, 0.1, 1);
+  entry.range('habitat', income.habitat, 1, 2);
+  entry.whole('mastery.tier', income.mastery.tier, 1, book.mastery.length);
+  entry.range('mastery.multiplier', income.mastery.multiplier, 1, 2);
+  entry.whole('hours.first', income.hours.first, 1, 24);
+  entry.whole('hours.wing', income.hours.wing, 0, 24);
+  if (income.hours.first + income.hours.wing * (rooms.length - 1) > 24) {
+    entry.fail('earnings must not wait for more than a day.');
+  }
+  for (const rarity of RARITY_IDS) {
+    const { hourly, kinds } = income.bait[rarity];
+    entry.range(`bait.${rarity}.hourly`, hourly, 0, 10);
+    if (kinds.length === 0) entry.fail(`a ${rarity} fish brings no kind of bait.`);
+    for (const id of kinds) {
+      if (!baits.some((bait) => bait.id === id)) entry.fail(`its bait ${id} does not exist.`);
+    }
+  }
+  income.foods.forEach((food, index) => {
+    const one = new Entry(`Fish food ${show(food.id)}`, problems);
+    one.id('id', food.id);
+    one.text('name', food.name, LONGEST_NAME);
+    one.text('description', food.description, LONGEST_TANK_LINE);
+    one.whole('price', food.price, 1, 1_000_000_000);
+    one.range('multiplier', food.multiplier, 1, 2);
+    one.whole('hours', food.hours, 1, 24);
+    const before = income.foods[index - 1];
+    if (!before) return;
+    if (food.price <= before.price) one.fail('must cost more than the one before it.');
+    if (food.multiplier <= before.multiplier) one.fail('must do more than the one before it.');
+  });
+  const stickers = new Entry('Guest book', problems);
+  if (guestBook.stickers.length === 0) stickers.fail('it has no stickers.');
+  const twice =
+    repeated(income.foods.map(({ id }) => id)) ?? repeated(guestBook.stickers.map(({ id }) => id));
+  if (twice) stickers.fail(`two foods or stickers are called "${twice}".`);
+  for (const { id, name } of guestBook.stickers) {
+    stickers.id('id', id);
+    stickers.text('name', name, LONGEST_NAME);
   }
 }
 

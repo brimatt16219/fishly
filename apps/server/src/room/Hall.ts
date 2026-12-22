@@ -3,26 +3,44 @@ import type { DecorKind, Tank } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BookRecord,
+  emptyOut,
+  emptyStore,
   fishLength,
+  foodNow,
   type HallProblem,
+  type HallStore,
   type HallView,
+  hallRates,
   hallWalkMap,
+  hoursKept,
+  type IncomeView,
   isEarned,
   masteryTier,
   placesIn,
+  type Rate,
+  settleStore,
   shutBefore,
   statueFish,
   statueOf,
   type TankPlaces,
   type Thing,
+  totalRate,
   variantOf,
   type WalkMap,
 } from '@fishly/shared';
-import type { SavedFish, SavedHall, SavedTank } from '../db/PlayerStore.ts';
+import {
+  GUESTS_SHOWN,
+  type SavedFish,
+  type SavedHall,
+  type SavedSticker,
+  type SavedTank,
+} from '../db/PlayerStore.ts';
 
 export type HallDone = { ok: true } | { ok: false; problem: HallProblem };
 /** A purchase the hall would allow, before the coins are looked at. */
 export type Offer = { ok: true; id: string; price: number } | { ok: false; problem: HallProblem };
+
+const HOUR = 3_600_000;
 
 const no = (problem: HallProblem): { ok: false; problem: HallProblem } => ({ ok: false, problem });
 
@@ -43,6 +61,11 @@ export class Hall {
   private readonly decor = new Map<string, number>();
   private readonly catchesOf: (fishId: string) => number;
   private walkMap: WalkMap | undefined;
+  private store: HallStore;
+  /** Newest first. */
+  private readonly stickers: SavedSticker[];
+  /** Whether visitors may come in. */
+  open: boolean;
 
   constructor(
     content: Content,
@@ -51,6 +74,9 @@ export class Hall {
   ) {
     this.content = content;
     this.catchesOf = catchesOf;
+    this.open = saved?.open ?? true;
+    this.store = saved?.store ?? emptyStore(Date.now());
+    this.stickers = [...(saved?.guests ?? [])];
     for (const id of saved?.habitats ?? []) this.habitats.add(id);
     for (const id of saved?.decor ?? []) this.decor.set(id, (this.decor.get(id) ?? 0) + 1);
     for (const tank of saved?.tanks ?? []) {
@@ -160,6 +186,112 @@ export class Hall {
     return { ok: true };
   }
 
+  /**
+   * Works out what the fish have earned up to now. To be called before
+   * anything that changes what they earn, so the time before counts as it was.
+   */
+  settle(now: number): void {
+    const most = hoursKept(this.rules, this.tanks.keys());
+    this.store = settleStore(this.store, totalRate(this.rates().values()), most, this.rules, now);
+  }
+
+  /** What waits, for the database. */
+  get waiting(): HallStore {
+    return { ...this.store, bait: { ...this.store.bait } };
+  }
+
+  /** Takes everything that waits, in whole numbers. */
+  collect(now: number): { ok: true; taken: Rate } | { ok: false; problem: HallProblem } {
+    this.settle(now);
+    const { taken, left } = emptyOut(this.store);
+    if (taken.coins <= 0 && taken.xp <= 0 && Object.keys(taken.bait).length === 0) {
+      return no('nothing');
+    }
+    this.store = left;
+    return { ok: true, taken };
+  }
+
+  /** Food is not sold while the fish have some as good. */
+  offerFood(foodId: string, now: number): Offer {
+    const food = this.rules.income.foods.find((entry) => entry.id === foodId);
+    if (!food) return no('unknown');
+    if ((foodNow(this.store, this.rules, now)?.multiplier ?? 0) >= food.multiplier)
+      return no('fed');
+    return { ok: true, id: food.id, price: food.price };
+  }
+
+  feed(foodId: string, now: number): void {
+    this.settle(now);
+    const hours = this.rules.income.foods.find((entry) => entry.id === foodId)?.hours ?? 0;
+    this.store = { ...this.store, food: foodId, fedUntil: now + hours * HOUR };
+  }
+
+  /** For development: as though the hall was last seen to this long ago. */
+  wait(hours: number): void {
+    const { at, fedUntil } = this.store;
+    this.store = { ...this.store, at: at - hours * HOUR, fedUntil: fedUntil - hours * HOUR };
+  }
+
+  /** Whether a visitor has yet to leave a sticker today. */
+  maySign(visitorId: string, day: string): boolean {
+    return !this.stickers.some((one) => one.visitorId === visitorId && one.day === day);
+  }
+
+  sign(sticker: SavedSticker): void {
+    this.stickers.unshift(sticker);
+    this.stickers.length = Math.min(this.stickers.length, GUESTS_SHOWN);
+  }
+
+  /** The guest book, without those `hidden` picks out. */
+  guests(hidden: (visitorId: string) => boolean): SavedSticker[] {
+    return this.stickers.filter(({ visitorId }) => !hidden(visitorId));
+  }
+
+  get fishCount(): number {
+    return this.fish.size;
+  }
+
+  /** What each earning fish brings an hour, before any food. */
+  private rates(): Map<string, Rate> {
+    const fish = [...this.fish.values()].map(({ tankId, fish: one }) => ({
+      ...variantOf(one),
+      id: one.id,
+      fishId: one.fishId,
+      grams: one.grams,
+      habitat: this.tanks.get(tankId)?.habitat ?? '',
+    }));
+    return hallRates(fish, this.content, this.catchesOf);
+  }
+
+  /** What waits and what comes in, for the owner, as of the last `settle`. */
+  private income(): IncomeView {
+    const { store, rules } = this;
+    const rates = this.rates();
+    const food = foodNow(store, rules, store.at);
+    const by = food?.multiplier ?? 1;
+    const all = totalRate(rates.values());
+    const pieces = Object.values(all.bait).reduce((sum, count) => sum + count, 0);
+    return {
+      coins: Math.floor(store.coins),
+      xp: Math.floor(store.xp),
+      bait: this.content.baits.flatMap(({ id }) => {
+        const count = Math.floor(store.bait[id] ?? 0);
+        return count > 0 ? [{ id, count }] : [];
+      }),
+      hours: store.hours,
+      most: hoursKept(rules, this.tanks.keys()),
+      hourly: {
+        coins: Math.round(all.coins * by),
+        xp: Math.round(all.xp * by),
+        bait: Math.round(pieces * by),
+      },
+      food: food ? { id: food.id, hours: (store.fedUntil - store.at) / HOUR } : null,
+      each: Object.fromEntries(
+        [...rates].map(([id, rate]) => [id, Math.max(1, Math.round(rate.coins * by))]),
+      ),
+    };
+  }
+
   /** A tank as it is to be saved. */
   saved(tankId: string): SavedTank | undefined {
     const tank = this.tanks.get(tankId);
@@ -178,7 +310,11 @@ export class Hall {
     return things;
   }
 
-  view(owner: string, mine: boolean, worth: (fish: SavedFish) => number): HallView {
+  view(
+    owner: string,
+    mine: boolean,
+    worth: (fish: SavedFish) => number,
+  ): Omit<HallView, 'about' | 'guests' | 'maySign'> {
     const decor: Record<string, number> = {};
     if (mine) {
       for (const [id, count] of this.decor) decor[id] = count;
@@ -213,6 +349,7 @@ export class Hall {
         ? this.rules.habitats.filter(({ id }) => this.hasHabitat(id)).map(({ id }) => id)
         : [],
       decor,
+      ...(mine && { income: this.income() }),
     };
   }
 

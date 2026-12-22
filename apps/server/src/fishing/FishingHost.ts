@@ -522,6 +522,13 @@ export class FishingHost {
     return this.rod.stats;
   }
 
+  /** XP from something other than a catch. The room saves it. */
+  gainXp(xp: number): void {
+    if (xp <= 0) return;
+    this.totalXp += xp;
+    this.options.send({ type: 'standing', standing: this.standing() });
+  }
+
   /** The player's level now. */
   get level(): number {
     return this.standing().level;

@@ -38,9 +38,8 @@ import { BOAT_PICTURE, BOBBER_PICTURE, ROD_PICTURE } from '../character/ModelPor
 import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { baitWords, boatWords, charmWords, earnWords, rodCoatWords } from './gear';
-import { GEAR_COLORS, gearIcon } from './gearIcons';
+import { gearIcon } from './gearIcons';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
-import { paint } from './pixelArt';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
@@ -77,8 +76,6 @@ const TAB_NAMES: Record<Tab, string> = {
   bags: 'Bags',
   boats: 'Boats',
 };
-/** CSS pixels to each pixel of a bait's or charm's picture. */
-const ICON_SCALE = 3;
 
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
@@ -617,13 +614,6 @@ export class BagPanel extends ListPanel {
   }
 
   private icon(id: string): HTMLCanvasElement | undefined {
-    const sprite = gearIcon(id);
-    if (!sprite) return undefined;
-    const canvas = document.createElement('canvas');
-    canvas.className = 'picture';
-    canvas.setAttribute('aria-hidden', 'true');
-    const ratio = window.devicePixelRatio;
-    paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
-    return canvas;
+    return this.iconPicture(gearIcon(id));
   }
 }

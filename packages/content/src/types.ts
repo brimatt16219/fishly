@@ -1419,6 +1419,46 @@ export interface Decor {
   tint?: number;
 }
 
+/** Food for the whole hall: for some hours everything it earns is more. */
+export interface FishFood {
+  id: string;
+  name: string;
+  description: string;
+  /** In coins. */
+  price: number;
+  /** What it multiplies the hall's coins, XP and bait by. */
+  multiplier: number;
+  hours: number;
+}
+
+/**
+ * What fish earn by living in a hall. It is the same whether their owner is
+ * playing or away, and waits in the hall until they collect it.
+ */
+export interface AquariumIncome {
+  /** Only this many of its fish earn, the best first. The rest are for show. */
+  earners: number;
+  /** Each hour, this share of what a usual fish of the species sells for. */
+  coins: number;
+  /** And this share of the XP its catch gives. */
+  xp: number;
+  /** Each further fish of a species already earning brings this much of the one before. */
+  duplicate: number;
+  /** How much of a special fish's higher price counts, and of a fish's weight over the usual. */
+  special: number;
+  weight: number;
+  /** A species at this mastery tier earns more. */
+  mastery: { tier: number; multiplier: number };
+  /** So does a fish in a habitat made after its own area. */
+  habitat: number;
+  /** The hours of earnings that wait before no more come, and how many more each wing adds. */
+  hours: { first: number; wing: number };
+  /** The pieces of bait a fish of each rarity finds an hour, and the kinds: each species has one of them. */
+  bait: Record<RarityId, { hourly: number; kinds: readonly string[] }>;
+  /** From the least to the richest. */
+  foods: readonly FishFood[];
+}
+
 /** Everything about players' own aquarium halls. */
 export interface AquariumRules {
   /** The level the doors open to a player from. */
@@ -1436,6 +1476,14 @@ export interface AquariumRules {
   /** The first comes with every tank. */
   habitats: readonly TankHabitat[];
   decor: readonly Decor[];
+  income: AquariumIncome;
+  /** The guest book: where it stands, and the stickers a visitor chooses from. */
+  guestBook: {
+    x: number;
+    z: number;
+    reach: number;
+    stickers: readonly { id: string; name: string }[];
+  };
   /** The keeper, inside. */
   keeper: {
     person: string;

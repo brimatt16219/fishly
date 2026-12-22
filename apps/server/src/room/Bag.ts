@@ -11,6 +11,7 @@ import {
   type Loadout,
   MOST_BAIT,
   masterySale,
+  type Rate,
   saleValue,
   sellable,
   type Thing,
@@ -374,6 +375,16 @@ export class Bag {
     this.coinsHeld += coins;
     if (count > 0) this.baits.set(bait.id, held + count);
     return { coins, bait: { id: bait.id, count } };
+  }
+
+  /** Puts in what the aquarium earned. Gives what went in: a full bait box takes no more. */
+  collect({ coins, xp, bait }: Rate): Rate {
+    const kept: Record<string, number> = {};
+    for (const [id, count] of Object.entries(bait)) {
+      kept[id] = this.keep({ coins: 0, bait: { id, count } }).bait.count;
+    }
+    this.coinsHeld += coins;
+    return { coins, xp, bait: kept };
   }
 
   /** Gives a bobber found at sea, if the player has not got it. */

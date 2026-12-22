@@ -1,4 +1,4 @@
-import { type AquariumRules, FISH, type Tank, VARIANTS } from '@fishly/content';
+import { type AquariumRules, BAITS, FISH, type Tank, VARIANTS } from '@fishly/content';
 import {
   type BagFish,
   fishLength,
@@ -8,6 +8,7 @@ import {
   shutBefore,
   statueFish,
 } from '@fishly/shared';
+import { KEPT_SPACE } from './ListPanel';
 
 /** What the page says about aquarium halls, in words. */
 
@@ -23,10 +24,36 @@ export const HALL_PROBLEMS: Record<HallProblem, string> = {
   bag: 'Your bag is full. Sell some fish first.',
   size: 'That fish is too long for this tank.',
   none: 'Every one of those is already set out.',
+  nothing: 'Nothing to collect yet.',
+  fed: 'They still have food as good as that.',
+  shut: 'That aquarium is shut to visitors.',
+  signed: 'You left a sticker here today. Come back tomorrow.',
 };
 
 export const metres = (length: number): string =>
   length < 1 ? `${Math.round(length * 100)} cm` : `${length.toFixed(1)} m`;
+
+/** What was found, such as "Lugworm x12, Glow Grub x3". */
+export const baitList = (bait: readonly { id: string; count: number }[]): string =>
+  bait
+    .map(({ id, count }) => `${BAITS.find((entry) => entry.id === id)?.name ?? id} x${count}`)
+    .join(', ');
+
+/** A stretch of hours, such as "7 h 20 min", rounded down to a minute. */
+export function hoursLong(hours: number): string {
+  const minutes = Math.floor(hours * 60 + 0.001);
+  const parts = [Math.floor(minutes / 60), minutes % 60];
+  const [whole, rest] = [`${parts[0]}${KEPT_SPACE}h`, `${parts[1]}${KEPT_SPACE}min`];
+  if (parts[0] === 0) return rest;
+  return parts[1] === 0 ? whole : `${whole} ${rest}`;
+}
+
+/** A day as the room writes it, such as "2026-12-22", in words: "22 December". */
+export function dayWords(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`);
+  if (Number.isNaN(date.getTime())) return day;
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+}
 
 /** What a tank takes, such as "Holds 6 fish up to 1.6 m". */
 export const tankWords = (tank: Tank): string =>

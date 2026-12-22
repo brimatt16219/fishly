@@ -13,37 +13,37 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 ## Files
 
-| File                    | Holds                                                                                          |
-| ----------------------- | ---------------------------------------------------------------------------------------------- |
-| `src/types.ts`          | The shape of every entry, with a note on each field                                            |
-| `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                        |
-| `src/rarities.ts`       | The six rarities and their XP multipliers                                                      |
-| `src/rods.ts`           | Rods. Each needs a model of the same name as its id                                            |
-| `src/shops.ts`          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                  |
-| `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
-| `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                          |
-| `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
-| `src/charms.ts`         | Charms: what earns each and what it does                                                       |
-| `src/fish/<area>.ts`    | The public half of each fish in an area                                                        |
-| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices         |
-| `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length      |
-| `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                       |
-| `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                            |
-| `src/secret/odds.ts`    | The chance of each rarity and its ceiling under luck                                           |
-| `src/secret/rules.ts`   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
-| `src/cast.ts`           | How far a cast goes, how long it charges and flies. Public                                     |
-| `src/world.ts`          | The length of a game day and how fast a player walks. Public                                   |
-| `src/levels.ts`         | The level cap and the scale of the XP curve                                                    |
-| `src/reel.ts`           | How the reel bar moves and scores. Public                                                      |
-| `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                     |
-| `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size    |
-| `src/aquarium.ts`       | Aquarium halls: rooms, tanks, habitats, decorations, the keeper and what each costs or asks    |
-| `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it          |
-| `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                         |
-| `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                  |
-| `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public            |
-| `src/validate.ts`       | The checker: every rule the data must keep                                                     |
-| `src/check.ts`          | Runs the checker for `pnpm build`                                                              |
+| File                    | Holds                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`          | The shape of every entry, with a note on each field                                                     |
+| `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                                 |
+| `src/rarities.ts`       | The six rarities and their XP multipliers                                                               |
+| `src/rods.ts`           | Rods. Each needs a model of the same name as its id                                                     |
+| `src/shops.ts`          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
+| `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
+| `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                                   |
+| `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
+| `src/charms.ts`         | Charms: what earns each and what it does                                                                |
+| `src/fish/<area>.ts`    | The public half of each fish in an area                                                                 |
+| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
+| `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length               |
+| `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                                |
+| `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                                     |
+| `src/secret/odds.ts`    | The chance of each rarity and its ceiling under luck                                                    |
+| `src/secret/rules.ts`   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes          |
+| `src/cast.ts`           | How far a cast goes, how long it charges and flies. Public                                              |
+| `src/world.ts`          | The length of a game day and how fast a player walks. Public                                            |
+| `src/levels.ts`         | The level cap and the scale of the XP curve                                                             |
+| `src/reel.ts`           | How the reel bar moves and scores. Public                                                               |
+| `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                              |
+| `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size             |
+| `src/aquarium.ts`       | Aquarium halls: rooms, tanks, habitats, decorations, what each costs, what fish earn, food and stickers |
+| `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
+| `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                                  |
+| `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
+| `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
+| `src/validate.ts`       | The checker: every rule the data must keep                                                              |
+| `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
 
 ## Adding a fish
 

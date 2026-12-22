@@ -1,9 +1,15 @@
+import { GEAR_COLORS } from './gearIcons';
+import { paint, type Sprite } from './pixelArt';
+
 /** A space that no line is broken at. */
 export const KEPT_SPACE = '\u00a0';
 
 export function coins(amount: number): string {
   return `${amount.toLocaleString('en-GB')}${KEPT_SPACE}${amount === 1 ? 'coin' : 'coins'}`;
 }
+
+/** The same for a small picture drawn in letters (`gearIcons.ts`). */
+const ICON_SCALE = 3;
 
 /** Screen pixels, in CSS terms, to each pixel of a model's or a fish's picture. */
 const PICTURE_SCALE = 2;
@@ -207,6 +213,17 @@ export abstract class ListPanel {
     if (short > 0) button.title = `${coins(short)} more needed`;
     button.setAttribute('aria-label', `Buy ${name} for ${coins(price)}`);
     return button;
+  }
+
+  /** A small picture drawn in letters, at the screen's own pixels. */
+  protected iconPicture(sprite: Sprite | undefined): HTMLCanvasElement | undefined {
+    if (!sprite) return undefined;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'picture';
+    canvas.setAttribute('aria-hidden', 'true');
+    const ratio = window.devicePixelRatio;
+    paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
+    return canvas;
   }
 
   /** A canvas for a small picture that is still being drawn. */

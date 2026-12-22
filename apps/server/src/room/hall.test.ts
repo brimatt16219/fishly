@@ -128,6 +128,35 @@ describe('a hall', () => {
     expect(hall.earn(page)).toEqual([]);
   });
 
+  it('earns by the hour, keeps it until asked, and earns more on food', () => {
+    const HOUR = 3_600_000;
+    const hall = withFirst();
+    const now = Date.now() + HOUR;
+    expect(hall.collect(now)).toEqual({ ok: false, problem: 'nothing' });
+    hall.put('first-light', fishOf('tidewarden', 15_000));
+    hall.settle(now + 4 * HOUR);
+    const { income } = hall.view('A', true, () => 1);
+    expect(income?.hours).toBeCloseTo(4);
+    expect(income?.coins).toBeGreaterThan(400);
+    // A dearer fish put in now earns only from now.
+    hall.put('first-light', fishOf('harbourlight', 60_000));
+    hall.settle(now + 4 * HOUR);
+    expect(hall.view('A', true, () => 1).income?.coins).toBe(income?.coins);
+
+    expect(hall.offerFood('kelp-cakes', now + 4 * HOUR)).toMatchObject({ ok: true });
+    hall.feed('kelp-cakes', now + 4 * HOUR);
+    expect(hall.offerFood('quay-flakes', now + 5 * HOUR)).toEqual({ ok: false, problem: 'fed' });
+    expect(hall.offerFood('keepers-supper', now + 5 * HOUR)).toMatchObject({ ok: true });
+    expect(hall.offerFood('quay-flakes', now + 17 * HOUR)).toMatchObject({ ok: true });
+
+    const collected = hall.collect(now + 100 * HOUR);
+    if (!collected.ok) throw new Error('Nothing to collect');
+    expect(collected.taken.coins).toBeGreaterThan(income?.coins ?? 0);
+    expect(hall.waiting.hours).toBe(0);
+    expect(hall.collect(now + 100 * HOUR)).toMatchObject({ ok: false });
+    expect(hall.view('A', false, () => 1)).not.toHaveProperty('income');
+  });
+
   it('tells visitors nothing of what is put away', () => {
     const hall = withFirst();
     hall.addDecor('eelgrass');

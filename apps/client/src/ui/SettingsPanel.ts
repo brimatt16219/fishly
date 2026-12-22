@@ -13,6 +13,8 @@ export interface SettingsActions {
   /** A setting changed; the game applies it and keeps it. */
   changed: (settings: Settings) => void;
   quality: (choice: QualityChoice) => void;
+  /** The player's aquarium opens to visitors, or shuts. The room keeps it. */
+  doors: (open: boolean) => void;
 }
 
 interface Choice<T> {
@@ -46,6 +48,11 @@ const FLASH_CHOICES: Choice<boolean>[] = [
   { value: true, label: 'Stays lit' },
 ];
 
+const DOOR_CHOICES: Choice<boolean>[] = [
+  { value: true, label: 'Open to visitors' },
+  { value: false, label: 'Shut' },
+];
+
 /**
  * The Settings screen: text size, quality, how the reel is worked, whether
  * the bite mark blinks, and the account. Settings are kept in this browser;
@@ -58,6 +65,8 @@ export class SettingsPanel {
   private settings: Settings;
   private quality: QualityChoice = 'auto';
   private account: HTMLElement | undefined;
+  /** Whether visitors may enter the player's aquarium, once the room has said. */
+  private doorsOpen: boolean | undefined;
   /** Called when the panel opens or shuts. */
   shown: ((open: boolean) => void) | undefined;
 
@@ -99,6 +108,12 @@ export class SettingsPanel {
   /** The account part, shown under the settings once the player is in. */
   setAccount(account: HTMLElement): void {
     this.account = account;
+    if (this.isOpen) this.render();
+  }
+
+  /** Whether the player's aquarium takes visitors, as the room has it. */
+  setDoors(open: boolean): void {
+    this.doorsOpen = open;
     if (this.isOpen) this.render();
   }
 
@@ -144,6 +159,11 @@ export class SettingsPanel {
         change({ lessFlashing }),
       ),
     ];
+    if (this.doorsOpen !== undefined) {
+      rows.push(
+        row('Your aquarium', DOOR_CHOICES, this.doorsOpen, (open) => this.actions.doors(open)),
+      );
+    }
     const sound = document.createElement('h2');
     sound.textContent = 'Sound';
     rows.push(sound);

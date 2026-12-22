@@ -13,15 +13,18 @@ import {
 } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
+  averageGrams,
   coatBoost,
   coatChances,
   DAY_PARTS,
+  hallRates,
   hoursIn,
   loadoutStats,
   quickReels,
   rollCatch,
   xpToNext as sharedXpToNext,
   startWeather,
+  totalRate,
   turnWeather,
   weatherKind,
 } from '../../packages/shared/src/index.ts';
@@ -318,6 +321,53 @@ console.table(
       minutesToFill: Math.round((bag.holds / area.catchesPerHour) * 60),
     };
   }),
+);
+
+// What an aquarium earns with plain fish of the usual weight, one of each
+// species in tanks of any habitat, for a player who has mastered nothing.
+// Later areas are left out until their fish are written.
+const written = CONTENT_AREAS.filter((area) => FISH.some((species) => species.area === area.id));
+const { income: INCOME } = CONTENT.aquarium;
+const hallOf = (areas, withMythics) => {
+  const fish = FISH.filter(
+    (species) =>
+      areas.some((area) => area.id === species.area) &&
+      (withMythics || species.rarity !== 'mythic'),
+  ).map((species) => ({
+    id: species.id,
+    fishId: species.id,
+    grams: averageGrams(species, CONTENT.rules),
+    habitat: '',
+  }));
+  return totalRate(hallRates(fish, CONTENT, () => 0).values());
+};
+console.log(
+  `\nThe aquarium: what the best ${INCOME.earners} fish earn, the same while the player is away. Hours of fishing are at the target income of the area, or of the furthest one.`,
+);
+console.table(
+  [
+    ...written.filter((area) => area.levels).map((area) => [area]),
+    ...(written.length > 1 ? [written] : []),
+  ].flatMap((areas) =>
+    [false, true].map((withMythics) => {
+      const { coins, xp } = hallOf(areas, withMythics);
+      const { catchesPerHour, coinsPerCatch } =
+        TARGETS[areas.filter((area) => area.levels).at(-1).id];
+      return {
+        fish: `${areas.length > 1 ? 'every area' : areas[0].name}${withMythics ? '' : ', no Mythics'}`,
+        coinsPerHour: Math.round(coins),
+        xpPerHour: Math.round(xp),
+        coinsKept: fmt(coins * INCOME.hours.first),
+        hoursOfFishing: ((coins * INCOME.hours.first) / (catchesPerHour * coinsPerCatch)).toFixed(
+          1,
+        ),
+        foodPays: INCOME.foods
+          .filter((food) => coins * food.hours * (food.multiplier - 1) > food.price)
+          .map((food) => food.name)
+          .join(', '),
+      };
+    }),
+  ),
 );
 
 // `node pacing.mjs open-sea` plays that area alone.

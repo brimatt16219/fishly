@@ -9656,6 +9656,34 @@
    ]
   },
   {
+   "name": "hall-guest-book",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-guest-book__0",
+     "triangles": 164,
+     "min": [
+      -0.39,
+      0.0,
+      -0.26
+     ],
+     "max": [
+      0.39,
+      1.28,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.26,
+      0.39,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
    "name": "hall-rug",
    "group": "aquarium",
    "sits": "ground",

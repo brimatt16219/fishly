@@ -44,7 +44,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "townsfolk", "bobbers", "rods", "flotsam", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "townsfolk", "bobbers", "rods", "flotsam", "aquarium", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -105,6 +105,8 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 `rods.py` builds the eight rods (task 2.10), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
 
 ## Things of the sea
+
+`aquarium.py` builds the aquarium halls (task 2.13), from the rooms and tank sizes in `packages/content/src/maps/aquariumHall.json`, which the page and the room read too. Each room is a floor and four walls, `hall-<room>-back` and so on, so the page can leave out the walls in front of the camera. A tank is its frame alone: the page draws its water and its fish. A habitat's pieces are three variants of `habitat-<id>` about a metre high, and a decoration is `decor-<id>`, both scaled to the tank.
 
 `flotsam.py` builds what is met at sea (task 2.9). A gull is three models, a body and two wings whose origins are its shoulders, so the page can beat them. The crate and bottle sit on the water like bobbers. The chest stands on the ground and its lid is apart, with its origin at the hinge; `apps/client/src/scene/SeaFinds.ts` knows where that is.
 

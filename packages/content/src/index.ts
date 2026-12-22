@@ -59,6 +59,7 @@ export type {
   ExtraPart,
   FinLook,
   FishColors,
+  FishFood,
   FishLook,
   FishSpecies,
   FloorRect,

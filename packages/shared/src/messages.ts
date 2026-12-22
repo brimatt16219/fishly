@@ -71,6 +71,8 @@ export type ServerMessage =
   /** More of the fish marker's path, starting at step `from`. */
   | { type: 'path'; from: number; path: number[] }
   | { type: 'result'; outcome: 'landed'; fish: CaughtFish; standing: Standing }
+  /** The player's XP changed by something other than a catch. */
+  | { type: 'standing'; standing: Standing }
   /** `late`: the player's reel presses arrived too long after they were due. */
   | { type: 'result'; outcome: 'escaped'; late?: true }
   | { type: 'equipped'; rodId: string };
@@ -151,6 +153,8 @@ export interface ClockChange {
   /** Moves a shoal to just ahead of the player, or sends them a find at once. */
   shoal?: true;
   find?: 'crate' | 'bottle';
+  /** Lets this many hours go by in the player's own aquarium hall. */
+  hall?: number;
 }
 
 /**

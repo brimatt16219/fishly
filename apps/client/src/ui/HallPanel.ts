@@ -24,9 +24,11 @@ import { formatWeight } from '../fishing/format';
 import { sorted } from './bagList';
 import { earnWords } from './gear';
 import {
+  baitList,
   choicesFor,
   decorName,
   HALL_PROBLEMS,
+  hoursLong,
   lengthOf,
   metres,
   nameOfFish,
@@ -36,18 +38,19 @@ import {
 } from './hallWords';
 import { coins, ListPanel } from './ListPanel';
 
-type Tab = 'fish' | 'decorate' | 'water' | 'tanks' | 'habitats' | 'decor';
+type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
 
 const TAB_NAMES: Record<Tab, string> = {
   fish: 'Fish',
   decorate: 'Decorate',
   water: 'Habitat',
+  earnings: 'Earnings',
   tanks: 'Tanks',
   habitats: 'Habitats',
   decor: 'Decor',
 };
 const TANK_TABS = ['fish', 'decorate', 'water'] as const;
-const KEEPER_TABS = ['tanks', 'habitats', 'decor'] as const;
+const KEEPER_TABS = ['earnings', 'tanks', 'habitats', 'decor'] as const;
 const KIND_NAMES: Record<DecorKind, string> = {
   plant: 'Plant',
   ornament: 'Ornament',
@@ -73,7 +76,8 @@ export interface HallPanelOptions {
 /**
  * The panel of a player's own aquarium hall, in two modes: at a tank, to put
  * fish in and out, set things out and choose its habitat, and at the
- * keeper's, to buy tanks, habitats and decorations. In somebody else's hall
+ * keeper's, to collect what the fish earned, feed them, and buy tanks,
+ * habitats and decorations. In somebody else's hall
  * it only lists a tank's fish. The room decides everything.
  */
 export class HallPanel extends ListPanel {
@@ -102,14 +106,18 @@ export class HallPanel extends ListPanel {
 
   openTank(tankId: string): void {
     this.tankId = tankId;
+    this.element.dataset.mode = 'tank';
     this.tab = 'fish';
     this.show();
   }
 
-  openKeeper(tab: (typeof KEEPER_TABS)[number] = 'tanks'): void {
+  openKeeper(tab: (typeof KEEPER_TABS)[number] = 'earnings'): void {
     this.tankId = undefined;
+    this.element.dataset.mode = 'keeper';
     this.tab = tab;
     this.show();
+    // What the fish have earned since the room last said.
+    this.options.request({ type: 'look' });
   }
 
   /** The hall as the room last gave it, or nothing once the player is out of it. */
@@ -128,7 +136,7 @@ export class HallPanel extends ListPanel {
     const { rules } = this.options;
     const tank = rules.tanks.find((entry) => entry.id === this.tankId);
     const view = hall?.tanks.find((entry) => entry.id === this.tankId);
-    this.panel.append(this.heading(tank?.name ?? 'Tanks and decor'));
+    this.panel.append(this.heading(tank?.name ?? 'Your aquarium'));
     const done = this.actions(this.button('Close', () => this.close()));
     if (!hall || (tank && !view)) {
       this.panel.append(this.text('Not connected to the game server.'), done);
@@ -166,6 +174,9 @@ export class HallPanel extends ListPanel {
   private hint(hall: HallView): string | undefined {
     if (!hall.mine) return undefined;
     if (this.tab === 'fish') return 'A fish in a tank takes no room in your bag.';
+    if (this.tab === 'earnings') {
+      return 'They earn the same while you are away.';
+    }
     if (this.tab === 'decorate') return 'The keeper sells more of these.';
     if (this.tab === 'habitats') return 'A habitat you have can go in every tank.';
     return undefined;
@@ -192,7 +203,14 @@ export class HallPanel extends ListPanel {
         this.options.request({ type: 'take', itemId: fish.id }),
       );
       out.setAttribute('aria-label', `Take ${name} out`);
-      return this.row(undefined, name, [line(fish)], ...(hall.mine ? [out] : []));
+      const each = hall.income?.each[fish.id];
+      const earns = each ? `Earns ${coins(each)} an hour` : 'Here for show';
+      return this.row(
+        undefined,
+        name,
+        [line(fish), ...(hall.mine ? [earns] : [])],
+        ...(hall.mine ? [out] : []),
+      );
     });
     const rows = [
       this.text('In the tank', 'label'),
@@ -250,6 +268,7 @@ export class HallPanel extends ListPanel {
 
   private wares(hall: HallView): HTMLElement[] {
     const { rules } = this.options;
+    if (this.tab === 'earnings') return this.earnings(hall);
     if (this.tab === 'habitats') {
       return rules.habitats.map((habitat) => this.habitatRow(hall, habitat));
     }
@@ -259,6 +278,60 @@ export class HallPanel extends ListPanel {
     return [...rules.tanks.filter((tank) => !has(tank)), ...rules.tanks.filter(has)].map((tank) =>
       this.tankRow(hall, tank, has(tank)),
     );
+  }
+
+  /** What waits to be collected, what an hour brings, and food for the fish. */
+  private earnings(hall: HallView): HTMLElement[] {
+    const { income } = hall;
+    if (!income) return [];
+    const { rules, request } = this.options;
+    const { coins: ready, xp, bait, hours, most, hourly, food } = income;
+    const collect = this.button('Collect', () => request({ type: 'collect' }));
+    collect.className = 'go';
+    collect.disabled = ready === 0 && xp === 0 && bait.length === 0;
+    const full = hours >= most - 0.001;
+    const kept = full
+      ? `Full: ${hoursLong(most)} of earnings. Collect to earn more`
+      : `${hoursLong(hours)} of earnings. It keeps up to ${hoursLong(most)}`;
+    const waiting = this.row(
+      undefined,
+      `${coins(ready)}   ${xp.toLocaleString('en-GB')} XP`,
+      [...(bait.length > 0 ? [baitList(bait)] : []), kept],
+      collect,
+    );
+    const { earners, hours: keeps } = rules.income;
+    const earning = Object.keys(income.each).length;
+    const pace = this.row(undefined, `An hour brings ${coins(hourly.coins)}`, [
+      `${hourly.xp.toLocaleString('en-GB')} XP and ${hourly.bait} bait`,
+      `${earning} of ${earners} fish earning. The best ${earners} in the hall count, and a second of one kind earns less`,
+      `Each wing you open keeps ${keeps.wing} more hours`,
+    ]);
+    const foods = rules.income.foods.map(
+      ({ id, name, description, price, multiplier, hours: lasts }) => {
+        const more = `${Math.round((multiplier - 1) * 100)}% more of everything for ${lasts} hours`;
+        const now = food?.id === id;
+        const better = rules.income.foods.find((one) => one.id === food?.id);
+        const details = [description, more, ...(now ? [`${hoursLong(food.hours)} left`] : [])];
+        if (now || (better && better.multiplier >= multiplier)) {
+          const fed = this.button(now ? 'Fed' : 'Feed', () => {});
+          fed.disabled = true;
+          return this.row(undefined, name, details, fed);
+        }
+        const feed = this.buyButton('Feed', name, price, () => {
+          const go = (): void => request({ type: 'feed', foodId: id });
+          if (price <= ASK_OVER) go();
+          else this.ask(`Buy ${name} for ${coins(price)}?`, go);
+        });
+        return this.row(undefined, `${name}   ${coins(price)}`, details, feed);
+      },
+    );
+    return [
+      this.text('Ready to collect', 'label'),
+      waiting,
+      pace,
+      this.text('Fish food', 'label'),
+      ...foods,
+    ];
   }
 
   private buy(name: string, price: number, request: HallRequest): HTMLButtonElement {
