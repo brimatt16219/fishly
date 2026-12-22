@@ -10,6 +10,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
+| `fleet.py`                                          | The boats players own and sail                                                |
 | `bobbers.py`                                        | What floats at the end of a player's line                                     |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
 | `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
@@ -26,7 +27,7 @@ The catalogue also gives, for each model, the ground covered by its parts below 
 pnpm models
 ```
 
-This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles (6,000 for land), stands on the ground and is painted only in palette colours.
+This starts Blender without a window, builds everything and prints a summary. Then look at the result in the game at `http://localhost:5173/?gallery`, which stands every model in rows under the game's own camera and lighting. `pnpm test` checks the built files: every model is present, has at most 600 triangles (1,000 for a player's boat, 6,000 for land), stands on the ground and is painted only in palette colours.
 
 To look at the models in Blender itself, open `tools/models/out/models.blend`.
 
@@ -37,7 +38,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "character", "townsfolk", "bobbers", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -90,6 +91,12 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 ## Bobbers
 
 `bobbers.py` builds the ten bobbers a player can fish with (task 2.5), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water.
+
+## Players' boats
+
+`fleet.py` builds the twelve boats players own (task 2.8), each named `boat-<id>` with the id from `packages/content/src/boats.ts`. The bow points to +z and the origin is at the sea's surface, in the middle of the boat, which is what it turns about. A boat with sails has two more models laid over it, `-set` and `-furled`, and the page shows one of them. The scenery boats in `boats.py` are separate.
+
+The decks in the game data say where players walk and at what height. After changing a hull or a deck, look down on it in Blender with the deck's rectangles in mind: the planks must be flat there, at that height, and clear up to head height.
 
 ## Character parts
 

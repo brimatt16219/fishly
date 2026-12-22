@@ -257,11 +257,7 @@ export const ISLAND_PROPS: readonly Row[] = [
 
 /** Afloat off the docks and round the coast. */
 export const ISLAND_AFLOAT: readonly Row[] = [
-  // Tied up at the boat dock until boats come.
-  ['rowboat', 16.8, 0, 13.9, 90, 2],
-  ['fishing-boat', 24.2, 0, 14.6, 0],
-  ['buoy', 10.6, 0, 17.0],
-  ['buoy', 27.0, 0, 23.0],
+  ['buoy', 31.0, 0, 24.0],
   ['buoy', -13.6, 0, 14.0],
   ['buoy', -30.0, 0, 13.0],
   ['buoy', 36.0, 0, 16.0],

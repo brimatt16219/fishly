@@ -238,10 +238,8 @@ const PLACED_NATURE = placements([
 /** Boats and buoys, afloat. */
 export const AFLOAT = placements([
   ['rowboat', 0.05, 0, 13.6, 0, 0],
-  ['rowboat', 4.0, 0, 18.9, 180, 2],
-  ['buoy', 7.2, 0, 22.5],
-  ['buoy', -5.8, 0, 27.6],
-  ['buoy', 9.8, 0, 14.8],
+  ['buoy', 11.0, 0, 27.5],
+  ['buoy', -8.4, 0, 25.6],
   ['buoy', -4.6, 0, 15.2],
   ...ISLAND_AFLOAT,
 ]);

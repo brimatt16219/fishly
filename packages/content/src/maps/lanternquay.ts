@@ -85,6 +85,7 @@ export const LANTERNQUAY_MAP: IslandMap = {
   obstacles: [...LAMPS, ...BUILDINGS, ...PROPS, ...NATURE, ...AFLOAT, ...TOWNSFOLK_PLACED].filter(
     (spot) => spot.model in BLOCKING,
   ),
+  afloat: [...AFLOAT, ...LAMPS.filter((spot) => spot.model === 'fishing-boat')],
   blocking: BLOCKING,
   footprints: footprintsData as unknown as Footprints,
 };
