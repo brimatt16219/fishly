@@ -1,6 +1,14 @@
-import type { AreaId, FishSpecies, TimeOfDay, VariantRules } from '@fishly/content';
+import type {
+  AreaId,
+  FishSpecies,
+  Season,
+  TimeOfDay,
+  VariantRules,
+  Weather,
+} from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { stream } from './random.ts';
+import { weatherKind } from './weather.ts';
 
 /**
  * What can be special about one fish: Shiny, Blessed, and one coat, in any
@@ -36,6 +44,8 @@ export interface VariantConditions {
   /** The area the fish lives in: Blessed is a look of its own in each. */
   area: AreaId;
   time: TimeOfDay;
+  weather: Weather;
+  season: Season;
   clean: boolean;
   /** Catches of this species since the last Shiny one, before this one. */
   sinceShiny: number;
@@ -57,30 +67,50 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
   const { shiny, blessed } = content.variants;
   const odds = content.rules.variants;
   const boost = at.clean ? odds.clean : 1;
+  const { effects } = weatherKind(content.weather, at.weather);
   const fromBait = at.baitCoat;
   const coat =
-    rollCoat(content, at.time, boost * (at.coatBoost ?? 1), stream(seed, 'coat')()) ??
+    rollCoat(content, at, stream(seed, 'coat')()) ??
     (fromBait && stream(seed, 'bait coat')() < fromBait.chance * boost ? fromBait.id : undefined);
   return variantOf({
-    shiny: at.sinceShiny + 1 >= shiny.guarantee || stream(seed, 'shiny')() < shiny.chance * boost,
+    shiny:
+      at.sinceShiny + 1 >= shiny.guarantee ||
+      stream(seed, 'shiny')() < shiny.chance * boost * (effects.shiny ?? 1),
     blessed:
       blessed.looks[at.area] !== undefined && stream(seed, 'blessed')() < odds.blessed * boost,
     coat,
   });
 }
 
-/** The coat at a point from 0 to 1 along the chances of those that come at this hour. */
-function rollCoat(
+/** What changes how likely the ordinary coats are. */
+export type CoatConditions = Pick<
+  VariantConditions,
+  'time' | 'weather' | 'season' | 'clean' | 'coatBoost'
+>;
+
+/** The chance of each ordinary coat that can come now. Those a bait gives are not among them. */
+export function coatChances(
   content: Content,
-  time: TimeOfDay,
-  boost: number,
-  roll: number,
-): string | undefined {
+  at: CoatConditions,
+): { id: string; chance: number }[] {
+  const odds = content.rules.variants;
+  const { effects } = weatherKind(content.weather, at.weather);
+  const boost = (at.clean ? odds.clean : 1) * (at.coatBoost ?? 1) * (effects.coats ?? 1);
+  return content.variants.coats.flatMap(({ id }) => {
+    const coat = odds.coats[id];
+    if (!coat) return [];
+    if (coat.time && !coat.time.includes(at.time)) return [];
+    if (coat.weather && !coat.weather.includes(at.weather)) return [];
+    if (coat.season && !coat.season.includes(at.season)) return [];
+    return [{ id, chance: coat.chance * boost * (coat.favours?.[at.weather] ?? 1) }];
+  });
+}
+
+/** The coat at a point from 0 to 1 along the chances of those that can come now. */
+function rollCoat(content: Content, at: CoatConditions, roll: number): string | undefined {
   let passed = 0;
-  for (const { id } of content.variants.coats) {
-    const odds = content.rules.variants.coats[id];
-    if (!odds || (odds.time && !odds.time.includes(time))) continue;
-    passed += odds.chance * boost;
+  for (const { id, chance } of coatChances(content, at)) {
+    passed += chance;
     if (roll < passed) return id;
   }
   return undefined;

@@ -1,4 +1,5 @@
 import { type SchemaType, schema, t } from '@colyseus/schema';
+import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
 
 /**
@@ -40,6 +41,13 @@ export const IslandState = schema(
     /** Development tools: a stopped clock, and a clock running fast. */
     paused: t.boolean().default(false),
     speed: t.float32().default(1),
+    /** The weather over the whole island, until the next dawn or dusk. */
+    weather: t.string<Weather>().default('clear'),
+    /** The weathers forecast, soonest first. Never says that a rare one is coming. */
+    forecast: t.array('string'),
+    season: t.string<Season>().default('spring'),
+    /** Whole minutes of real time until the season turns. */
+    seasonMinutes: t.uint16().default(0),
   },
   'IslandState',
 );

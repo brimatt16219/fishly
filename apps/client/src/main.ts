@@ -17,10 +17,14 @@ import {
   NOTICES,
   type Place,
   RODS,
+  type Season,
   SHOPS,
   TOWNSFOLK,
   type Townsperson,
   VARIANTS,
+  WEATHER,
+  WEATHERS,
+  type Weather,
   WORLD_RULES,
 } from '@fishly/content';
 import {
@@ -39,6 +43,7 @@ import {
   unlocksReached,
   variantOf,
   WalkMap,
+  weatherKind,
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -113,6 +118,7 @@ import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
+import { forecastElement, forecastLines } from './ui/forecast';
 import { GuideBar } from './ui/GuideBar';
 import { thingWords } from './ui/gear';
 import { loadInterfaceFont, setTextSizes } from './ui/interfaceFont';
@@ -127,6 +133,7 @@ import { TopBar } from './ui/TopBar';
 import { createRandom } from './util/random';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
+import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
 
 const WALK_SPEED = WORLD_RULES.walkSpeed;
@@ -161,8 +168,9 @@ const QUALITY_KEYS: readonly (readonly [string, QualityLevel])[] = [
   ['Digit2', 'medium'],
   ['Digit3', 'high'],
 ];
-/** Wind strengths the V key steps through. */
+/** Wind strengths the V key steps through, from whatever the weather brings. */
 const WINDS = [
+  { name: 'by the weather', strength: undefined },
   { name: 'breeze', strength: 0.5 },
   { name: 'strong', strength: 1 },
   { name: 'calm', strength: 0.12 },
@@ -266,6 +274,18 @@ async function start(): Promise<void> {
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
   scene.add(auras.group);
+  /** Rain, fog, lightning, drifting petals and the rest of what is seen of the sky's moods. */
+  const weatherShow = new WeatherShow({
+    thunder: (near) => sound.thunder(near),
+    starDown: (x, z) => {
+      if (!walk?.waterAt(x, z)) return;
+      water.addRipple(x, z);
+      splashes.burst(x, z, 5, 0.8);
+      sound.playAt('plunk', x, z);
+    },
+    isWater: (x, z) => walk?.waterAt(x, z) !== undefined,
+  });
+  scene.add(weatherShow.group);
 
   const water = new Water();
   water.setCameraPitch(CAMERA_PITCH);
@@ -304,7 +324,7 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
-  pipeline.unreflected.push(sparks.mesh, auras.group);
+  pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -355,6 +375,7 @@ async function start(): Promise<void> {
   document.body.append(bookPanel.element);
   auras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
+  weatherShow.calm = settings.lessFlashing;
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   const bannerElement = document.getElementById('level-banner');
@@ -407,7 +428,16 @@ async function start(): Promise<void> {
   let sizeText = '';
   let pictureText = '';
   let clockText = '';
+  /** The room's shared state, while joined. */
+  let island: IslandView | undefined;
   let windIndex = 0;
+  /** Weather and season shown on this page alone, for looking at them: the Y and U keys. */
+  const lookAs: { weather?: Weather | undefined; season?: Season | undefined } = {};
+  /** The room's weather as last heard, to notice when it turns. */
+  let roomWeather: Weather | undefined;
+  const weatherSeen = (): Weather => lookAs.weather ?? island?.weather ?? roomWeather ?? 'clear';
+  const seasonSeen = (): Season => lookAs.season ?? island?.season ?? 'spring';
+  let skyShown = '';
   let rendersPerFrame = 1;
   /** False if drawing a frame several times over turns out not to be possible. */
   let repeatsWork = true;
@@ -451,7 +481,7 @@ async function start(): Promise<void> {
   const showInfo = (): void => {
     const lines = [
       sizeText,
-      `Time ${clockText}   Wind ${WINDS[windIndex]?.name}`,
+      `Time ${clockText}   Weather ${weatherSeen()}${lookAs.weather ? ' (this page)' : ''}   Season ${seasonSeen()}${lookAs.season ? ' (this page)' : ''}   Wind ${WINDS[windIndex]?.name}`,
       `Quality ${quality}${chosen ? '' : ' (auto)'}   Glow ${pipeline.glow}   Light shafts ${pipeline.shafts ? 'on' : 'off'}   Reflections ${pipeline.reflections ? 'on' : 'off'}`,
       fishingInfo(),
     ];
@@ -460,7 +490,8 @@ async function start(): Promise<void> {
         'WASD move  Q/E turn camera',
         'Hold Space or the mouse to cast, press at the bite, hold to reel',
         'R next rod  C new look  F next fish  G next variant',
-        '[ ] change hour  P pause time  hold T fast  V wind  (for everyone in the room)',
+        '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
+        'Y weather  U season  V wind  (this page only)',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
         'M sample menu  N font  - text size  arrows pick',
@@ -481,6 +512,7 @@ async function start(): Promise<void> {
     water.setPictureSize(size.width, size.height);
     sparks.setPictureSize(size.width, size.height);
     auras.setPictureSize(size.width, size.height);
+    weatherShow.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
@@ -528,6 +560,7 @@ async function start(): Promise<void> {
       plant.count = Math.max(1, Math.round((fullPlants[index] ?? plant.count) * settings.detail));
     });
     splashes.share = settings.detail;
+    weatherShow.share = settings.detail;
     sparks.share = Math.max(0.5, settings.detail);
     const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
@@ -553,6 +586,7 @@ async function start(): Promise<void> {
       hud.steady = settings.lessFlashing;
       auras.calm = settings.lessFlashing;
       card.calm = settings.lessFlashing;
+      weatherShow.calm = settings.lessFlashing;
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -641,6 +675,8 @@ async function start(): Promise<void> {
     ['Look', () => keys.press('KeyC')],
     ['Fish card', () => keys.press('KeyF')],
     ['Wind', () => keys.press('KeyV')],
+    ['Weather', () => keys.press('KeyY')],
+    ['Season', () => keys.press('KeyU')],
     ['Menu', () => keys.press('KeyM')],
     ['Measure', () => keys.press('KeyK')],
     [
@@ -683,6 +719,12 @@ async function start(): Promise<void> {
         splashes,
         sparks,
         auras,
+        weather: weatherShow,
+        /** Shows a weather or season on this page alone; nothing goes back to the room's. */
+        look: (weather?: Weather, season?: Season) => {
+          lookAs.weather = weather;
+          lookAs.season = season;
+        },
         book: bookPanel,
         shelf,
         /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
@@ -851,8 +893,6 @@ async function start(): Promise<void> {
   // --- Fishing ---
   // Nothing is decided here. The game sends what the player did to the
   // server and draws what comes back; the fish is known only at the reveal.
-  /** The room's shared state, while joined. */
-  let island: IslandView | undefined;
   let myName = '';
   /** The room's hour as last written, and when it arrived, for running the clock between. */
   let roomHour = Number.NaN;
@@ -938,10 +978,26 @@ async function start(): Promise<void> {
   // The notice board's tips, and why a door is shut: reading only.
   const noticePanel = new NoticePanel();
   document.body.append(noticePanel.element);
-  const readNotices = (title: string, lines: readonly string[]): void => {
+  const readNotices = (title: string, lines: readonly string[], above?: HTMLElement): void => {
     if (loop.busy) return;
     loop.walk();
-    noticePanel.open(title, lines);
+    noticePanel.open(title, lines, undefined, above);
+  };
+  /** The weather to come and the season, for the top of the notice board. */
+  const forecast = (): HTMLElement | undefined => {
+    if (!island) return undefined;
+    const news = {
+      hour: sky.hour,
+      weather: island.weather,
+      forecast: [...island.forecast] as Weather[],
+      season: island.season,
+      seasonMinutes: island.seasonMinutes,
+    };
+    return forecastElement(
+      forecastLines(news, WEATHER),
+      chooseInterfacePixel(window.devicePixelRatio),
+      window.devicePixelRatio,
+    );
   };
   // --- The guided first catch ---
   // The room keeps the step; the page shows the goal, a marker, and the guide's lines.
@@ -1051,7 +1107,7 @@ async function start(): Promise<void> {
     {
       label: 'Notice board',
       places: NOTICES.boards,
-      use: () => readNotices('Notice board', NOTICES.tips),
+      use: () => readNotices('Notice board', NOTICES.tips, forecast()),
     },
     ...NOTICES.doors.map((door) => ({
       label: door.name,
@@ -1805,7 +1861,41 @@ async function start(): Promise<void> {
       if (keys.wasPressed('KeyP')) sky.paused = !sky.paused;
       sky.speed = keys.isHeld('KeyT') ? FAST_FORWARD : 1;
     }
+    // On joining, the weather is simply there; after that it turns slowly.
+    weatherShow.show(weatherSeen(), seasonSeen(), roomWeather === undefined);
+    sky.weather = weatherShow.look;
+    sky.season = weatherShow.season;
+    sky.flash = weatherShow.flash;
     sky.update(delta, seconds);
+    pipeline.fogCentre.value.set(player.position.x, player.position.z);
+    const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
+    if (skyNow !== skyShown) {
+      skyShown = skyNow;
+      const kind = weatherKind(WEATHER, weatherSeen());
+      const season = WEATHER.seasons.find((entry) => entry.id === seasonSeen());
+      topBar.weather(
+        island && {
+          weather: weatherSeen(),
+          season: seasonSeen(),
+          words: `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
+        },
+      );
+      showInfo();
+    }
+    // A rare weather is news: a banner as it begins, and a line in chat for whoever comes later.
+    if (island && island.weather !== roomWeather) {
+      const was = roomWeather;
+      roomWeather = island.weather;
+      const kind = weatherKind(WEATHER, roomWeather);
+      if (kind.rare) {
+        chatPanel.news(`${kind.rare} ${kind.note}`);
+        if (was) {
+          banner.announce('Rare weather', kind.name, [kind.rare, kind.note], () =>
+            sound.play('page'),
+          );
+        }
+      }
+    }
     const clock = `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
     if (clock !== clockText) {
       clockText = clock;
@@ -1829,10 +1919,17 @@ async function start(): Promise<void> {
     // --- Wind ---
     if (keys.wasPressed('KeyV')) {
       windIndex = (windIndex + 1) % WINDS.length;
-      wind.strength.value = WINDS[windIndex]?.strength ?? 0.5;
-      water.ruffle.value = wind.strength.value;
       showInfo();
     }
+    if (keys.wasPressed('KeyY')) {
+      lookAs.weather = WEATHERS[(WEATHERS.indexOf(weatherSeen()) + 1) % WEATHERS.length];
+    }
+    if (keys.wasPressed('KeyU')) {
+      const at = WEATHER.seasons.findIndex((entry) => entry.id === seasonSeen());
+      lookAs.season = WEATHER.seasons[(at + 1) % WEATHER.seasons.length]?.id;
+    }
+    wind.strength.value = WINDS[windIndex]?.strength ?? weatherShow.look.wind;
+    water.ruffle.value = wind.strength.value;
     wind.update(seconds);
 
     // --- Quality ---
@@ -1936,7 +2033,7 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
-    sound.update(sky.hour);
+    sound.update(sky.hour, weatherShow.look.rain);
 
     rig.focus.copy(player.position);
     if (dressing) {
@@ -1955,6 +2052,16 @@ async function start(): Promise<void> {
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    weatherShow.update({
+      delta: drawnDelta,
+      seconds,
+      camera: rig.camera,
+      focus: rig.focus,
+      pixelsPerMetre: rig.pixelsPerMetre,
+      wind: wind.direction.value,
+      light: sky.airLight,
+      dark: sky.dark,
+    });
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
     standBy.update(player.position);

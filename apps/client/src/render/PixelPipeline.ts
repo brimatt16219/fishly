@@ -19,6 +19,7 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { bayerThreshold } from '../effects/dither';
 import { Reflection } from './Reflection';
 import { chooseInternalSize, type InternalSize, PAD } from './resolution';
 
@@ -79,6 +80,19 @@ const BEAM_HAZE = 0.25;
 /** Specks of dust that catch the light inside a ray: how many pixels in a thousand, and how bright. */
 const MOTES_PER_THOUSAND = 3.5;
 const MOTE_LIGHT = 1.3;
+/**
+ * Fog is clear for this many metres round the player, so that a cast and its
+ * bobber can always be seen, and at its thickest this far off. It comes on in
+ * this many flat steps, with the dot pattern between them.
+ */
+const FOG_CLEAR = 6.5;
+const FOG_FULL = 19;
+const FOG_STEPS = 7;
+/** The most of what is behind that fog hides. */
+const FOG_MOST = 0.86;
+/** Rain patters: how many pixels in a thousand flash at once, and how often they change. */
+const PATTER_PER_THOUSAND = 7;
+const PATTER_RATE = 11;
 /** Game pixels in a metre. */
 const PIXELS_PER_METRE = 16;
 
@@ -116,6 +130,12 @@ export class PixelPipeline {
   readonly mistFloor = uniform(0.1);
   /** Mist is gone above this height. */
   readonly mistCeiling = uniform(1.5);
+  /** How thick the fog is away from the player, 0 to 1, and what it is thick round. */
+  readonly fogAmount = uniform(0);
+  readonly fogColor = uniform(new THREE.Color(1, 1, 1));
+  readonly fogCentre = uniform(new THREE.Vector2());
+  /** How hard it rains on whatever faces the sky, 0 to 1. */
+  readonly rain = uniform(0);
   /** Running game time, for drifting the mist. */
   readonly seconds = uniform(0);
 
@@ -156,6 +176,8 @@ export class PixelPipeline {
   private readonly viewMetres = uniform(new THREE.Vector2(1, 1));
   /** Where the camera is and which way it faces. */
   private readonly cameraWorld = uniform(new THREE.Matrix4());
+  /** Straight up in the world, as the camera sees it. */
+  private readonly skyward = uniform(new THREE.Vector3(0, 1, 0));
   /** Which way rays travel across the picture: x to the right, y up. */
   private readonly shaftAlong = uniform(new THREE.Vector2(0.5, -0.87));
   /** Slides the rays sideways so they stay put in the world as the camera moves. */
@@ -290,6 +312,7 @@ export class PixelPipeline {
     this.depthRange.value = this.camera.far - this.camera.near;
     this.cameraNear.value = this.camera.near;
     this.cameraWorld.value.copy(this.camera.matrixWorld);
+    this.skyward.value.set(0, 1, 0).transformDirection(this.camera.matrixWorldInverse);
     this.viewMetres.value.set(
       this.camera.right - this.camera.left,
       this.camera.top - this.camera.bottom,
@@ -451,6 +474,37 @@ export class PixelPipeline {
       const mist = layers.mul(patches).mul(this.mistAmount);
       const misted = mix(color.rgb, this.mistColor, mist);
 
+      // --- Rain ---
+      // Single pixels flash where drops land, on ground, roofs and sea alike.
+      // Each belongs to the world, so they hold still as the camera moves.
+      const drop = viewPosition.xy.add(this.cameraPlace).mul(PIXELS_PER_METRE).add(0.25).floor();
+      const patter = drop
+        .dot(vec2(12.9898, 78.233))
+        .add(this.seconds.mul(PATTER_RATE).floor().mod(97).mul(37.719))
+        .sin()
+        .mul(43758.5453)
+        .fract();
+      const lands = step(patter, this.rain.mul(PATTER_PER_THOUSAND / 1000)).mul(
+        step(0.85, dot(normal, this.skyward)),
+      );
+
+      // --- Fog ---
+      const billow = mx_noise_float(
+        vec3(world.xz.mul(0.12).add(this.seconds.mul(vec2(0.03, 0.02))), this.seconds.mul(0.02)),
+      );
+      const away = world.xz.sub(this.fogCentre).length().add(billow.mul(3));
+      const thick = away
+        .sub(FOG_CLEAR)
+        .div(FOG_FULL - FOG_CLEAR)
+        .clamp(0, 1)
+        .mul(FOG_STEPS)
+        .add(bayerThreshold())
+        .floor()
+        .div(FOG_STEPS)
+        .clamp(0, 1)
+        .mul(this.fogAmount)
+        .mul(FOG_MOST);
+
       // --- Light shafts ---
       let shaft: THREE.Node<'vec3'> = vec3(0, 0, 0);
       let lift: THREE.Node<'vec3'> = vec3(1, 1, 1);
@@ -523,7 +577,8 @@ export class PixelPipeline {
       }
 
       // --- Colour wash for the time of day ---
-      const lit = misted.mul(brightness).mul(lift).add(shaft);
+      const wet = misted.mul(brightness).add(lands.mul(misted.mul(0.9).add(0.12)));
+      const lit = mix(wet, this.fogColor, thick).mul(lift).add(shaft);
       const grey = dot(lit, vec3(0.2126, 0.7152, 0.0722));
       const graded = mix(vec3(grey, grey, grey), lit, this.saturation).mul(this.tint);
       return vec4(graded, color.a);

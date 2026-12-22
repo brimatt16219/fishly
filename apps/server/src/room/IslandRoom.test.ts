@@ -1,12 +1,14 @@
 import { CloseCode, matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LANTERNQUAY_MAP, LOOKS } from '@fishly/content';
+import { LANTERNQUAY_MAP, LOOKS, RARE_WEATHERS } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
 import {
   type ClientMessage,
   ROOM,
   ROOM_NAME,
   type ServerMessage,
   type Shown,
+  seasonAt,
   WalkMap,
 } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -57,6 +59,10 @@ interface IslandView {
   hour: number;
   paused: boolean;
   speed: number;
+  weather: string;
+  forecast: string[];
+  season: string;
+  seasonMinutes: number;
 }
 
 /** Joins the island as a new browser, keeping everything it is sent. */
@@ -269,6 +275,38 @@ describe('the island room', () => {
     expect(second.state().hour).toBeGreaterThanOrEqual(19.5);
     await first.room.leave();
     await second.room.leave();
+  });
+
+  it('changes the weather at dawn and dusk to the one it forecast, or a rare one', async () => {
+    const first = await join();
+    const second = await join();
+    const sky = () => ({ weather: second.state().weather, forecast: [...second.state().forecast] });
+    first.room.send(ROOM.clock, { hour: 12, weather: 'fog', paused: true });
+    await until(() => sky().weather === 'fog' && second.state().paused);
+    expect(sky().forecast).toHaveLength(CONTENT.weather.forecast);
+    const before = sky();
+    // On to dusk at 18:00, a few seconds away at the fast pace.
+    first.room.send(ROOM.clock, { hour: 17.5, paused: false, fast: true });
+    await until(() => sky().forecast.join() !== before.forecast.join(), 6000);
+    const after = sky();
+    expect(after.forecast.slice(0, 2)).toEqual(before.forecast.slice(1));
+    expect([before.forecast[0], ...RARE_WEATHERS]).toContain(after.weather);
+    first.room.send(ROOM.clock, { hour: 12, fast: false });
+    await first.room.leave();
+    await second.room.leave();
+  });
+
+  it('keeps the season of real time, which development tools can hold', async () => {
+    const player = await join();
+    const real = seasonAt(Date.now(), CONTENT.weather);
+    expect(player.state().season).toBe(real.season);
+    expect(Math.abs(player.state().seasonMinutes - real.secondsLeft / 60)).toBeLessThan(2);
+    player.room.send(ROOM.clock, { season: 'winter' });
+    await until(() => player.state().season === 'winter');
+    player.room.send(ROOM.clock, { season: 'monsoon', weather: 'locusts' });
+    await until(() => player.state().season === real.season);
+    player.room.send(ROOM.clock, { season: null });
+    await player.room.leave();
   });
 
   it('lets nobody touch the clock on a public server', async () => {

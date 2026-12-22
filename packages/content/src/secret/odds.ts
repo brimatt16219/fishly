@@ -17,4 +17,5 @@ export const CATCH_ODDS: CatchOdds = {
     mythic: { chance: 0.001, most: 0.004 },
   },
   offPreference: 0.25,
+  offSeason: 0.6,
 };

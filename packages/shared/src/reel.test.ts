@@ -437,7 +437,9 @@ describe('the fish’s path', () => {
     expect(movementLeft(20, FIGHT)).toBeCloseTo(0.9, 12);
     expect(movementLeft(100, FIGHT)).toBe(0.5);
     expect(movementLeft(5000, FIGHT)).toBe(FIGHT.calm.least);
-    expect(movementLeft(-50, FIGHT)).toBe(1);
+    // Less than none, as in a storm, stirs it up, within a limit.
+    expect(movementLeft(-16, FIGHT)).toBeCloseTo(1.08, 12);
+    expect(movementLeft(-500, FIGHT)).toBe(FIGHT.calm.most);
     for (const behaviour of ['drifter', 'darter', 'diver', 'sulker'] as const) {
       const at = (calm: number): number =>
         average(

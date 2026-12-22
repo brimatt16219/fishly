@@ -17,7 +17,9 @@ import {
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   type LookPart,
+  ORDINARY_WEATHERS,
   PATTERN_KINDS,
+  RARE_WEATHERS,
   RARITY_IDS,
   type RarityId,
   ROD_PATHS,
@@ -54,6 +56,7 @@ export function validate(content: Content): string[] {
   checkFight(content, problems);
   checkCast(content, problems);
   checkWorld(content, problems);
+  checkWeather(content, problems);
   checkLooks(content, problems);
   checkBags(content, problems);
   checkShops(content, problems);
@@ -628,6 +631,9 @@ function checkOdds({ odds }: Content, problems: string[]): void {
   if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
     entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
   }
+  if (!(odds.offSeason >= odds.offPreference && odds.offSeason < 1)) {
+    entry.fail(`offSeason is ${show(odds.offSeason)} but must be from offPreference to under 1.`);
+  }
 }
 
 // ---------------------------------------------------------------- rules
@@ -731,7 +737,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, areas, baits, charms }: Content,
+  { variants, rules, areas, baits, charms, weather }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -781,7 +787,19 @@ function checkVariants(
       }
     } else {
       share(entry, 'chance', chance.chance);
-      if (chance.time?.length === 0) entry.fail('time is empty: leave it out for every hour.');
+      for (const [label, chosen, known] of [
+        ['time', chance.time, TIMES_OF_DAY],
+        ['weather', chance.weather, WEATHERS],
+        ['season', chance.season, SEASONS],
+        ['favours', chance.favours && Object.keys(chance.favours), WEATHERS],
+      ] as const) {
+        if (!chosen) continue;
+        if (chosen.length === 0) entry.fail(`${label} is empty: leave it out for any.`);
+        entry.choices(label, chosen, known);
+      }
+      for (const times of Object.values(chance.favours ?? {})) {
+        entry.range('favours', times, 1.01, 50);
+      }
     }
   }
   for (const id of Object.keys(odds.coats)) {
@@ -795,17 +813,29 @@ function checkVariants(
       .sort((a, b) => b - a)
       .slice(0, 3)
       .reduce((product, one) => product * one, 1);
+  // In the best season for it, with the bait and charms that help most.
   for (const time of TIMES_OF_DAY) {
-    const together = Object.values(odds.coats)
-      .filter((entry) => !entry.time || entry.time.includes(time))
-      .reduce((sum, entry) => sum + entry.chance, 0);
-    if (together * odds.clean * mostBoost > 0.25) {
-      all.fail(
-        `coats come on ${Math.round(together * odds.clean * mostBoost * 100)}% of clean catches at ${time}: at most 25%, or none is special.`,
+    for (const sky of WEATHERS) {
+      const inSeason = SEASONS.map((season) =>
+        Object.values(odds.coats)
+          .filter((entry) => !entry.time || entry.time.includes(time))
+          .filter((entry) => !entry.weather || entry.weather.includes(sky))
+          .filter((entry) => !entry.season || entry.season.includes(season))
+          .reduce((sum, entry) => sum + entry.chance * (entry.favours?.[sky] ?? 1), 0),
       );
+      const boost = weather.kinds.find((kind) => kind.id === sky)?.effects.coats ?? 1;
+      const share = Math.max(...inSeason) * odds.clean * mostBoost * boost;
+      if (share > MOST_COATS) {
+        all.fail(
+          `coats come on ${Math.round(share * 100)}% of clean catches at ${time} in ${sky}: at most ${MOST_COATS * 100}%, or none is special.`,
+        );
+      }
     }
   }
 }
+
+/** The largest share of clean catches that may wear a coat, with the best of everything. */
+const MOST_COATS = 0.3;
 
 function checkVariantLook(entry: Entry, look: VariantLook): void {
   const colors = [
@@ -919,6 +949,7 @@ function checkFight({ fight, fish, secrets }: Content, problems: string[]): void
   entry.range('calm.perPoint', fight.calm.perPoint, 0, 0.05);
   // Calm makes a fish move less; it never stops one.
   entry.range('calm.least', fight.calm.least, 0.3, 1);
+  entry.range('calm.most', fight.calm.most, 1, 1.5);
   const spell =
     entry.range('spell.least', fight.spell.least, 0.5, 60) &&
     entry.range('spell.most', fight.spell.most, 0.5, 60);
@@ -967,6 +998,51 @@ function checkWorld({ world }: Content, problems: string[]): void {
   const entry = new Entry('World rules', problems);
   entry.range('dayLengthSeconds', world.dayLengthSeconds, 60, 24 * 60 * 60);
   entry.range('walkSpeed', world.walkSpeed, 0.5, 20);
+}
+
+/** Longest effect of a weather that fits two lines of the notice board on a phone. */
+const LONGEST_WEATHER_NOTE = 50;
+
+function checkWeather({ weather, weatherOdds, rules }: Content, problems: string[]): void {
+  const entry = new Entry('Weather', problems);
+  const ids = weather.kinds.map((kind) => kind.id);
+  if (!sameList(ids, WEATHERS)) {
+    entry.fail(`kinds must be, in order: ${WEATHERS.join(', ')}.`);
+  }
+  const seasons = weather.seasons.map((season) => season.id);
+  if (!sameList(seasons, SEASONS)) entry.fail(`seasons must be, in order: ${SEASONS.join(', ')}.`);
+  for (const season of weather.seasons) entry.text(`season ${season.id}`, season.name, 12);
+  entry.whole('forecast', weather.forecast, 1, 6);
+  entry.range('seasonSeconds', weather.seasonSeconds, 60 * 60, 7 * 24 * 60 * 60);
+
+  for (const kind of weather.kinds) {
+    const one = new Entry(`Weather ${show(kind.id)}`, problems);
+    one.text('name', kind.name, 16);
+    one.text('note', kind.note, LONGEST_WEATHER_NOTE);
+    const rare = RARE_WEATHERS.some((id) => id === kind.id);
+    if (rare) one.text('rare', kind.rare, LONGEST_WEATHER_NOTE);
+    else if (kind.rare !== undefined)
+      one.fail('it is an ordinary weather, so it is not announced.');
+    const { lure, calm, luck, coats, giants, shiny } = kind.effects;
+    if (Object.keys(kind.effects).length === 0) one.fail('it does nothing.');
+    // Weather is for everyone and cannot be chosen, so no kind may spoil fishing.
+    if (lure !== undefined) one.range('lure', lure, -20, 30);
+    if (calm !== undefined) one.range('calm', calm, -30, 30);
+    if (luck !== undefined) one.range('luck', luck, 1, rules.mostTemporaryLuck);
+    if (coats !== undefined) one.range('coats', coats, 1, 2);
+    if (giants !== undefined) one.range('giants', giants, 1, 3);
+    if (shiny !== undefined) one.range('shiny', shiny, 1, 3);
+  }
+
+  const odds = new Entry('Weather odds', problems);
+  for (const id of ORDINARY_WEATHERS)
+    odds.range(`ordinary.${id}`, weatherOdds.ordinary[id], 1, 100);
+  for (const id of RARE_WEATHERS) {
+    const { chance, half, after } = weatherOdds.rare[id];
+    odds.range(`rare.${id}.chance`, chance, 0.001, 0.25);
+    odds.oneOf(`rare.${id}.half`, half, ['day', 'night']);
+    if (after) odds.choices(`rare.${id}.after`, after, WEATHERS);
+  }
 }
 
 // ---------------------------------------------------------------- looks

@@ -92,6 +92,15 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - **Still to settle with the font.** The thumb controls use 3-point pixels while menus may use 2 or 1.5, so two pixel sizes share the screen. Once the owner picks the text size, the buttons should be redrawn to match. The real interface is planned as HTML; the likely way to keep text crisp there is to let HTML do the layout and draw each run of text onto its own small canvas with this code.
 - **What is off costs nothing.** Switching glow or shafts rebuilds the last step of the frame, so their passes are not drawn at all when off. On the development desktop one frame costs between 0.12 and 0.18 ms to draw from one run to the next, and neither effect changed that by more than the noise. A weaker graphics card has not been measured.
 
+**Weather and seasons (task 2.7).** All of it is in `apps/client/src/weather`, and `looks.ts` holds the numbers for each.
+
+- _Falling things_ (rain, petals, seeds, leaves, snow) are one instanced draw each. The graphics card places every one from its number and the time, in a box fixed to the screen that slides with the world, on whole game pixels.
+- _Rain landing_ is rings on the sea in the water's own shader, and single pixels that flash on whatever faces up, in the outline pass.
+- _Fog_ is clear for 6.5 m round the player, so a cast can be seen, and thickens to 19 m in seven flat steps with the dot pattern between them. No light shafts are drawn in fog or rain.
+- _The sky's sights_ cannot be in the sky, which the camera never sees. The rainbow, northern lights and lightning are drawn on an upright sheet a few metres beyond the player, so nearer things stand in front of them.
+- _Lightning_ lights the scene in two short steps, 9 to 24 seconds apart, and a bolt is drawn only where it strikes sea. "Less flashing" in Settings turns off both and leaves the thunder.
+- _Sparks_ are now drawn after the sea. Before, the sea was painted over any spark in front of it.
+
 ### How scenery is modelled
 
 Decided by the owner on 2026-12-19: scenery is built in code, in Blender, with no asset packs. The aim is hundreds of models, and in time thousands.

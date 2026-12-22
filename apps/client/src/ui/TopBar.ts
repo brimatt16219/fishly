@@ -1,7 +1,9 @@
+import type { Season, Weather } from '@fishly/content';
 import type { Standing } from '@fishly/shared';
 import { BAG, BOOK, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
+import { seasonIcon, weatherIcon } from './weatherIcons';
 
 interface IconEntry {
   button: HTMLButtonElement;
@@ -32,6 +34,10 @@ export class TopBar {
   private readonly panel = document.createElement('div');
   private readonly nameText = document.createElement('b');
   private readonly clockText = document.createElement('span');
+  private readonly weatherCanvas = document.createElement('canvas');
+  private readonly seasonCanvas = document.createElement('canvas');
+  private readonly skyIcons: HTMLElement;
+  private sky: { weather: Weather; season: Season } | undefined;
   private readonly levelText = document.createElement('span');
   private readonly xpCanvas = document.createElement('canvas');
   private readonly xpText = document.createElement('span');
@@ -67,9 +73,12 @@ export class TopBar {
       element.append(...parts);
       return element;
     };
+    this.skyIcons = line('sky', this.weatherCanvas, this.seasonCanvas);
+    this.skyIcons.setAttribute('role', 'img');
+    this.skyIcons.hidden = true;
     const money = line('money', this.coinCanvas, this.coinsText);
     this.panel.append(
-      line('who', this.nameText, this.clockText),
+      line('who', this.nameText, line('when', this.skyIcons, this.clockText)),
       line('standing', this.levelText, this.xpCanvas, this.xpText),
       line('things', money, this.bagText),
       line('gear', this.rodText, this.baitText),
@@ -124,6 +133,7 @@ export class TopBar {
     for (const entry of Object.values(this.icons)) this.paintIcon(entry);
     this.paint(this.coinCanvas, coin());
     this.paint(this.xpCanvas, xpBar(this.xpShare));
+    this.paintSky();
   }
 
   name(name: string): void {
@@ -132,6 +142,15 @@ export class TopBar {
 
   clock(text: string): void {
     this.clockText.textContent = text;
+  }
+
+  /** Pictures of the weather and the season beside the time, or none while not connected. */
+  weather(sky: { weather: Weather; season: Season; words: string } | undefined): void {
+    this.sky = sky;
+    this.skyIcons.hidden = !sky;
+    this.skyIcons.title = sky?.words ?? '';
+    this.skyIcons.setAttribute('aria-label', sky?.words ?? '');
+    this.paintSky();
   }
 
   standing(standing: Standing | undefined): void {
@@ -204,6 +223,12 @@ export class TopBar {
     button.setAttribute('aria-label', label);
     button.title = label;
     this.setLook('chat', { alert: count > 0 });
+  }
+
+  private paintSky(): void {
+    if (!this.sky) return;
+    this.paint(this.weatherCanvas, weatherIcon(this.sky.weather));
+    this.paint(this.seasonCanvas, seasonIcon(this.sky.season));
   }
 
   private paintIcon(entry: IconEntry): void {

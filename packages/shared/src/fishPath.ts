@@ -34,10 +34,10 @@ const EDGE = 0.04;
 const BAND = { from: 0.32, to: 0.68 };
 const START = 0.5;
 
-/** How much of its movement a fish keeps against a rod's Calm. Never below the least. */
+/** How much of its movement a fish keeps against a rod's Calm, between the least and the most. */
 export function movementLeft(calm: number, rules: FightRules): number {
   const left = 1 - calm * rules.calm.perPoint;
-  return Math.min(1, Math.max(rules.calm.least, left));
+  return Math.min(rules.calm.most, Math.max(rules.calm.least, left));
 }
 
 interface Move {

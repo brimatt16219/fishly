@@ -171,7 +171,7 @@ describe('variants that do not add up are refused', () => {
       const odds = content.rules.variants.coats.glass;
       if (odds) odds.chance = 0.3;
     });
-    expect(problems.join()).toContain('at most 25%');
+    expect(problems.join()).toContain('at most 30%');
   });
 });
 

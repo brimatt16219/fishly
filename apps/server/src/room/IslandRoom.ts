@@ -1,5 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
+import { SEASONS, type Season, WEATHERS } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
@@ -17,6 +18,7 @@ import {
   type GuideEvent,
   type GuideMessage,
   guideAfter,
+  halfDay,
   isNews,
   type LookAnswer,
   loadoutStats,
@@ -29,13 +31,18 @@ import {
   readLook,
   type ServerMessage,
   type Shown,
+  seasonAt,
   settledGuide,
+  startWeather,
   type Thing,
   timeOfDay,
   titleEarned,
+  turnWeather,
   variantOf,
   WalkMap,
+  type WeatherNow,
   wardrobeDistance,
+  weatherKind,
   withinReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
@@ -148,11 +155,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The last few minutes of chat, in memory only, for reports. */
   private readonly chat = new ChatLog(() => Date.now());
 
+  /** The weather and what is forecast. The shared state shows the same. */
+  private sky: WeatherNow = { weather: 'clear', forecast: [] };
+
+  /** A developer's choice of season, instead of the real one. */
+  private heldSeason: Season | undefined;
+
   /** Where players may walk, and which water is where. */
   private walk = walkMapOf(islandSettings.content);
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
+    this.setWeather(startWeather(islandSettings.content, newSeed()));
+    this.turnSeason();
     this.clock.setInterval(() => this.turnClock(CLOCK_WRITE_MS / 1000), CLOCK_WRITE_MS);
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
@@ -247,7 +262,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return () => clearTimeout(timer);
       },
       now: () => performance.now(),
-      seed: () => randomInt(0, 2 ** 32),
+      seed: newSeed,
       waterAt: (x, z) => {
         const habitat = this.walk.waterAt(x, z);
         if (habitat === undefined) return undefined;
@@ -255,8 +270,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           area: this.walk.map.area,
           habitat,
           time: timeOfDay(this.state.hour),
-          weather: 'clear',
-          season: 'summer',
+          weather: this.state.weather,
+          season: this.state.season,
         };
       },
       show: (sight) => this.show(id, sight),
@@ -499,20 +514,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /**
    * The player's book, with what each species' mastery has earned. The odds
-   * are for now: the room's time of day and the rod, bait and charms in use.
+   * are for now: the room's time of day, weather and season, and the rod, bait
+   * and charms in use.
    */
   private sendBook(seat: Seat): void {
     const title = this.state.players.get(seat.id)?.title;
     const time = timeOfDay(this.state.hour);
     const { loadout } = seat.bag;
+    const content = islandSettings.content;
     const now = {
       time,
-      weather: 'clear',
-      season: 'summer',
-      rod: loadoutStats(seat.host.rodStats, loadout, time),
+      weather: this.state.weather,
+      season: this.state.season,
+      rod: loadoutStats(
+        seat.host.rodStats,
+        loadout,
+        time,
+        weatherKind(content.weather, this.state.weather),
+      ),
       ...(loadout.bait && { bait: loadout.bait.id }),
     } as const;
-    const content = islandSettings.content;
     const message: BookMessage = {
       entries: [...seat.book.values()].map((record) => bookEntry(content, record, now)),
       ...(title && { title }),
@@ -818,19 +839,48 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   private turnClock(seconds: number): void {
+    this.turnSeason();
     if (this.state.paused) return;
     const hours = (seconds * this.state.speed * 24) / islandSettings.content.world.dayLengthSeconds;
+    const before = halfDay(this.state.hour);
     this.state.hour = wrapHour(this.state.hour + hours);
+    // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
+    const half = halfDay(this.state.hour);
+    if (half === before) return;
+    this.setWeather(turnWeather(islandSettings.content, this.sky, half, newSeed()));
+  }
+
+  private setWeather(sky: WeatherNow): void {
+    this.sky = sky;
+    this.state.weather = sky.weather;
+    this.state.forecast.splice(0, this.state.forecast.length, ...sky.forecast);
+  }
+
+  /** The season follows real time, so every island agrees without asking another. */
+  private turnSeason(): void {
+    const { season, secondsLeft } = seasonAt(Date.now(), islandSettings.content.weather);
+    this.state.season = this.heldSeason ?? season;
+    this.state.seasonMinutes = Math.ceil(secondsLeft / 60);
   }
 
   private changeClock(raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast } = raw as Record<string, unknown>;
+    const { hour, paused, fast, weather, season } = raw as Record<string, unknown>;
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof paused === 'boolean') this.state.paused = paused;
     if (typeof fast === 'boolean') this.state.speed = fast ? FAST_CLOCK : 1;
+    const sky = WEATHERS.find((id) => id === weather);
+    if (sky) this.setWeather({ ...this.sky, weather: sky });
+    if (season === undefined) return;
+    this.heldSeason = SEASONS.find((id) => id === season);
+    this.turnSeason();
   }
+}
+
+/** A fresh whole-number seed from real randomness. */
+function newSeed(): number {
+  return randomInt(0, 2 ** 32);
 }
 
 function wrapHour(hour: number): number {

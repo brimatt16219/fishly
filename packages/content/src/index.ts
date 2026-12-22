@@ -61,8 +61,10 @@ export type {
   LookStyle,
   LookStylePart,
   NoticeRules,
+  OrdinaryWeather,
   Place,
   Placement,
+  RareWeather,
   Rarity,
   RarityId,
   ReelRules,
@@ -79,6 +81,9 @@ export type {
   VariantLook,
   VariantRules,
   Weather,
+  WeatherEffects,
+  WeatherKind,
+  WeatherRules,
   WorldRules,
 } from './types.ts';
 export {
@@ -87,12 +92,15 @@ export {
   AURA_SHAPES,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
+  ORDINARY_WEATHERS,
+  RARE_WEATHERS,
   RARITY_IDS,
   SEASONS,
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
+export { WEATHER } from './weather.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */

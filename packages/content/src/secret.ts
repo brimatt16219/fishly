@@ -26,10 +26,12 @@ import { FIGHT_RULES } from './secret/fight.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { WEATHER_ODDS } from './secret/weather.ts';
 import { SHOPS } from './shops.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
+import { WEATHER } from './weather.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type {
@@ -37,6 +39,7 @@ export type {
   ByTempo,
   CatchOdds,
   CatchRules,
+  CoatOdds,
   Content,
   FightRules,
   FishSecret,
@@ -44,6 +47,7 @@ export type {
   Season,
   TimeOfDay,
   Weather,
+  WeatherOdds,
 } from './types.ts';
 export { BEHAVIOURS, SEASONS, TIMES_OF_DAY, WEATHERS } from './types.ts';
 export { validate } from './validate.ts';
@@ -72,6 +76,8 @@ export const CONTENT: Content = {
   fight: FIGHT_RULES,
   cast: CAST_RULES,
   world: WORLD_RULES,
+  weather: WEATHER,
+  weatherOdds: WEATHER_ODDS,
   looks: LOOKS,
   shops: SHOPS,
   townsfolk: TOWNSFOLK,

@@ -64,6 +64,9 @@ const REFLECTION_WOBBLE_WIND = 3;
 const REFLECTION_GAPS = -0.8;
 const REFLECTION_GAPS_WIND = 1.15;
 
+/** Metres between the rings that rain makes on the sea. */
+const RAIN_RING_SPACING = 0.75;
+
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
 
@@ -94,6 +97,8 @@ export class Water {
 
   /** How ruffled the surface is: 0 is a mirror, 1 a strong wind. */
   readonly ruffle = uniform(0.5);
+  /** How hard it rains on the sea, 0 to 1: rings where the drops land. */
+  readonly rain = uniform(0);
 
   private readonly material = new ToonMaterial();
   private refraction = true;
@@ -356,7 +361,26 @@ export class Water {
       ring = ring.max(onRing.mul(alive));
     }
 
-    const foam = edgeFoam.max(lapping).max(ring).max(glint.mul(0.75)).clamp(0, 1);
+    // Small rings where rain lands, one at a time in each square of the sea.
+    const square = xz.div(RAIN_RING_SPACING);
+    const corner = floor(square);
+    const chance = (salt: number): FloatNode =>
+      fract(sin(corner.x.mul(12.9898).add(corner.y.mul(78.233)).add(salt)).mul(43758.5453));
+    const life = fract(t.mul(1.3).add(chance(0)));
+    const from = square
+      .sub(corner)
+      .sub(vec2(chance(3.1), chance(7.7)).mul(0.4).add(0.3))
+      .mul(RAIN_RING_SPACING);
+    const rainRing = step(abs(length(from).sub(life.mul(0.26))), 0.032)
+      .mul(step(chance(11.3), this.rain))
+      .mul(step(0.05, life));
+
+    const foam = edgeFoam
+      .max(lapping)
+      .max(ring)
+      .max(glint.mul(0.75))
+      .max(rainRing.mul(0.45))
+      .clamp(0, 1);
 
     // --- The world mirrored in the surface ---
     let reflected: THREE.Node<'vec3'> = vec3(0);

@@ -248,6 +248,31 @@
           animation: none;
         }
       }
+      #notice .forecast {
+        margin: 0 0 10px;
+        padding: 0 0 4px;
+        list-style: none;
+        border-bottom: 2px solid #2f4a63;
+      }
+      #notice .forecast li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 0 0 8px;
+      }
+      #notice .picture {
+        flex: none;
+        margin-top: 2px;
+        image-rendering: pixelated;
+      }
+      #notice .forecast b {
+        display: block;
+        font-weight: normal;
+        color: #ffd84a;
+      }
+      #notice .forecast span {
+        color: #b9c8d4;
+      }
       #notice .notes {
         margin: 0;
         padding: 0 0 0 1.1em;
@@ -1185,6 +1210,18 @@
       }
       #player .who {
         justify-content: space-between;
+      }
+      #player .when,
+      #player .sky {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--px) * 2);
+      }
+      #player .sky {
+        pointer-events: auto;
+      }
+      #player .sky[hidden] {
+        display: none;
       }
       #player .money {
         display: flex;
