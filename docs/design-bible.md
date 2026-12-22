@@ -492,7 +492,7 @@ From `tools/balance/pacing.mjs`, for active play only:
 | The Godsdeep     | 235 to 300 | 218           | 645         | 810,000        |
 
 - The last area opens at about 430 hours.
-- The level cap of 300 arrives at about 645 hours.
+- The level cap of 300 arrives at about 645 hours for a player who only fishes. The aquarium's XP shortens that a great deal: see the economy script in section 11.
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
@@ -991,7 +991,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Proposed: a special fish's price counts only in part.** A fish that sells for 5 times the price earns 2 times, a quarter of the extra. Counted in full, one Shiny Mythic would earn more by the hour than fishing does.
 - **Earnings wait for the player:** 12 hours of them, and 3 more for every wing opened, up to 24. They are collected in person from Ambrose, the hall's keeper, and nothing more is earned once they are full.
 - **Fish food:** Quay Flakes, Kelp Cakes and Keeper's Supper, for 300, 2,500 and 12,000 coins, raise coins, XP and bait by 15, 30 and 50% for 12 hours. A dearer one pays only in a better hall.
-- **What it comes to** (`pnpm pacing` prints it): Lanternquay's best ten earn about 390 coins an hour without its Mythic and 1,660 with it; the best ten of every place so far about 980, and 4,700 with all three Mythics, which is near what fishing at Coral Steps pays. This is more than the first proposal below.
+- **What it comes to** (`pnpm pacing` prints it): Lanternquay's best ten earn about 390 coins an hour without its Mythic and 1,660 with it; the best ten of every place so far about 980, and 4,700 with all three Mythics, which is near what fishing at Coral Steps pays. This is more than the first proposal below. Section 11 has what it does to the whole climb; the owner saw that and kept the rates.
 - **Visiting:** the aquarium's doors have a second button, "Visit others", with a list of open halls and a search by name. A visitor walks about, looks, and may leave one of ten stickers a day in the guest book by the door, with their name and the date. The book also shows the owner's title, their rarest catch and how much of the collection book is filled. Shutting the doors, a setting, sends any visitor back outside.
 
 **Proposed design:**
@@ -1154,9 +1154,31 @@ One currency: coins. No second currency. Coins cannot be traded.
 
 Rules:
 
-- Decide the price curve before the closed test and check it in the pacing script.
+- Decide the price curve before the closed test and check it in the pacing and economy scripts.
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
+
+### What the economy script shows (task 2.17)
+
+`pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. Areas with no fish yet use their targets, with fish like those of Coral Steps. This is one who plays 2 hours a day and buys one of everything. Coins are for each hour in the game:
+
+| Area             | Hours | From fish | From the aquarium | Aquarium's share | Spent     |
+| ---------------- | ----- | --------- | ----------------- | ---------------- | --------- |
+| Lanternquay      | 3.3   | 3,009     | 735               | 20%              | 3,488     |
+| Coral Steps      | 12.4  | 3,177     | 2,723             | 46%              | 5,916     |
+| Mistmere Fen     | 20.1  | 10,530    | 11,443            | 52%              | 21,025    |
+| Emberjaw Caldera | 33.7  | 25,200    | 33,834            | 57%              | 53,754    |
+| Frostspire Reach | 42.1  | 60,750    | 122,726           | 67%              | 162,979   |
+| Stormcrown Isles | 46.1  | 144,000   | 611,445           | 81%              | 634,740   |
+| The Sunken Choir | 58.6  | 336,600   | 1,850,494         | 85%              | 1,667,481 |
+| The Godsdeep     | 78.5  | 729,000   | 4,592,637         | 86%              | 12,203    |
+
+- **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
+  - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
+  - Its XP brings level 300 at about 295 hours for 2 hours a day, 220 for 1 hour a day and 400 for 4 hours a day, not 645. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 450 of 590 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
+- **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
+- **The first 20 hours,** in the two islands that exist: every hour ends with something to save for. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
 
 ## 12. Money
 
