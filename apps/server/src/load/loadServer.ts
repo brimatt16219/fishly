@@ -10,12 +10,22 @@ import { startGameServer } from '../gameServer.ts';
  * database in memory, so saving costs what it does. Every few seconds it
  * prints a line of JSON with what it is costing: how late its event loop
  * runs (the delay every message waits behind), processor time and memory.
+ * With `boats` after the port, every stand-in owns a rowboat.
  */
 const port = Number(process.argv[2] ?? 2610);
 const EVERY_MS = 5000;
 
+class BoatOwners extends PlayerStore {
+  override async devPlayer(...asked: Parameters<PlayerStore['devPlayer']>) {
+    const { id } = await super.devPlayer(...asked);
+    await this.give(id, [{ kind: 'boat', id: 'rowboat' }]);
+    return super.devPlayer(...asked);
+  }
+}
+
 const database = await openDatabase();
-const server = await startGameServer({ port, devTools: true, store: new PlayerStore(database.db) });
+const store = new (process.argv[3] === 'boats' ? BoatOwners : PlayerStore)(database.db);
+const server = await startGameServer({ port, devTools: true, store });
 const delay = monitorEventLoopDelay({ resolution: 10 });
 delay.enable();
 let cpu = process.cpuUsage();
