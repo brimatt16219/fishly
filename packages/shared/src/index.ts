@@ -4,12 +4,16 @@
  * no clock.
  */
 export {
+  BAIT_PACKS,
   type BagFish,
   type BagMessage,
   type BagProblem,
   type BagRequest,
   type BagView,
+  MOST_BAIT,
   readBagRequest,
+  type Thing,
+  type ThingKind,
   withinReach,
 } from './bag.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
@@ -61,6 +65,16 @@ export {
   readGuideRequest,
   settled as settledGuide,
 } from './guide.ts';
+export {
+  baitKept,
+  charmSlots,
+  coatBoost,
+  type EarnRules,
+  earnProgress,
+  isEarned,
+  type Loadout,
+  loadoutStats,
+} from './loadout.ts';
 export {
   type CharacterLook,
   changedParts,

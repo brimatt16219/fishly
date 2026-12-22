@@ -74,6 +74,10 @@ export const players = pgTable(
     coins: bigint('coins', { mode: 'number' }).notNull().default(0),
     /** The rod in hand. */
     rodId: text('rod_id').notNull(),
+    /** The bait that goes on the hook, if any; the bobber in use, or empty for the first; and the charms worn. */
+    baitId: text('bait_id'),
+    bobberId: text('bobber_id'),
+    charms: text('charms').array().notNull().default(sql`'{}'::text[]`),
     /**
      * The step of the guided first catch the player is on, or 999 once they
      * have finished or skipped it (`GUIDE_FINISHED`). Players saved before the
@@ -94,8 +98,7 @@ export const players = pgTable(
 
 /**
  * Everything a player owns, each with its own id, so a duplicated item shows
- * up as one id in two places. Only caught fish so far; rods come with the
- * shop (task 1.10).
+ * up as one id in two places. Bait is only counted (`bait`).
  */
 export const items = pgTable(
   'items',
@@ -104,9 +107,9 @@ export const items = pgTable(
     playerId: uuid('player_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** 'fish' in the bag, or 'rod' owned. */
+    /** 'fish' in the bag, or a 'rod', 'bobber' or 'charm' owned. */
     kind: text('kind').notNull(),
-    /** The fish's or rod's id in the game data. */
+    /** The fish's, rod's, bobber's or charm's id in the game data. */
     contentId: text('content_id').notNull(),
     /** For a fish: its weight, size class and whether it was a clean catch. */
     grams: integer('grams'),
@@ -121,6 +124,22 @@ export const items = pgTable(
     createdAt: created(),
   },
   (table) => [index('items_player').on(table.playerId)],
+);
+
+/** How many pieces of each bait a player has. */
+export const bait = pgTable(
+  'bait',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    baitId: text('bait_id').notNull(),
+    count: integer('count').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.baitId] }),
+    check('bait_count_not_negative', sql`${table.count} >= 0`),
+  ],
 );
 
 /** Per player and species, for the book: how many, the heaviest, Giant and Tiny, and when the first came. */

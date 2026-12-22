@@ -1,4 +1,4 @@
-import type { Levels, Rod } from '@fishly/content';
+import type { Bait, Levels, Rod } from '@fishly/content';
 import type { CatchRules } from '@fishly/content/secret';
 
 /**
@@ -62,19 +62,24 @@ export function levelAt(totalXp: number, levels: Levels): LevelProgress {
 
 /**
  * What going from level `from` up to level `to` opened, in the words the
- * level-up banner shows: rods that need one of those levels, and the unlocks
- * in the game data, lowest level first. Empty when nothing opened.
+ * level-up banner shows: rods and baits that need one of those levels, and
+ * the unlocks in the game data, lowest level first. Empty when nothing opened.
  */
 export function unlocksReached(
   from: number,
   to: number,
-  content: { levels: Levels; rods: readonly Rod[] },
+  content: { levels: Levels; rods: readonly Rod[]; baits: readonly Bait[] },
 ): string[] {
   const reached: { level: number; words: string }[] = [];
   for (const rod of content.rods) {
     if (rod.level > from && rod.level <= to) {
-      const words = rod.soldIn ? `${rod.name} in the rod shop` : rod.name;
+      const words = rod.soldIn ? `${rod.name} at the shop` : rod.name;
       reached.push({ level: rod.level, words });
+    }
+  }
+  for (const bait of content.baits) {
+    if (bait.level > from && bait.level <= to) {
+      reached.push({ level: bait.level, words: `${bait.name} bait` });
     }
   }
   for (const unlock of content.levels.unlocks) {

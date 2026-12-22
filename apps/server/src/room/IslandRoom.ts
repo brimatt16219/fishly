@@ -19,6 +19,7 @@ import {
   guideAfter,
   isNews,
   type LookAnswer,
+  loadoutStats,
   onlyWornChanged,
   ROOM,
   readBagRequest,
@@ -29,6 +30,7 @@ import {
   type ServerMessage,
   type Shown,
   settledGuide,
+  type Thing,
   timeOfDay,
   titleEarned,
   variantOf,
@@ -228,6 +230,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
     if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
     const bag = new Bag(content, saved, catchesOf);
+    // Charms and bobbers earned before there were any, or before a change to what earns them.
+    const earned = bag.earn(book.values());
+    player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
     const progress = saved && {
@@ -258,6 +263,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bagFull: () => bag.full,
       standing: () => this.seats.get(id)?.placed ?? SPAWN,
       owns: (rodId) => bag.owns(rodId),
+      loadout: () => bag.loadout,
+      baitTaken: (baitId) => this.baitTaken(id, baitId),
       save: (change: Change) => this.save(id, change),
       ...(progress && { progress }),
     });
@@ -276,6 +283,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.seats.set(id, seat);
     host.start();
+    this.give(seat, earned);
     this.sendBag(seat);
     this.sendBook(seat);
     this.sendBlocked(seat);
@@ -461,6 +469,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     answer({ ok: true });
   }
 
+  /** A bite took a piece of bait. */
+  private baitTaken(id: string, baitId: string): void {
+    const seat = this.seats.get(id);
+    if (!seat) return;
+    const { spent, bare } = seat.bag.spendBait(baitId);
+    if (!spent) return;
+    this.write(seat, (store, playerId) => store.useBait(playerId, baitId));
+    if (bare) this.saveGear(seat);
+    this.sendBag(seat);
+  }
+
+  /** Saves charms and bobbers just earned, and tells the player of them. */
+  private give(seat: Seat, things: readonly Thing[]): void {
+    if (things.length === 0) return;
+    this.write(seat, (store, playerId) => store.give(playerId, things));
+    this.tell(seat, { type: 'earned', things: [...things] });
+  }
+
+  private saveGear(seat: Seat): void {
+    const gear = { ...seat.bag.gear, worn: [...seat.bag.gear.worn] };
+    this.write(seat, (store, playerId) => store.setGear(playerId, gear));
+  }
+
   /** Tells a player what they carry. */
   private sendBag(seat: Seat): void {
     this.tell(seat, { type: 'bag', bag: seat.bag.view() });
@@ -468,15 +499,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /**
    * The player's book, with what each species' mastery has earned. The odds
-   * are for now: the room's time of day and the rod in hand.
+   * are for now: the room's time of day and the rod, bait and charms in use.
    */
   private sendBook(seat: Seat): void {
     const title = this.state.players.get(seat.id)?.title;
+    const time = timeOfDay(this.state.hour);
+    const { loadout } = seat.bag;
     const now = {
-      time: timeOfDay(this.state.hour),
+      time,
       weather: 'clear',
       season: 'summer',
-      rod: seat.host.rodStats,
+      rod: loadoutStats(seat.host.rodStats, loadout, time),
+      ...(loadout.bait && { bait: loadout.bait.id }),
     } as const;
     const content = islandSettings.content;
     const message: BookMessage = {
@@ -596,9 +630,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /**
-   * Selling, letting go, marking a favourite and buying a rod. The bag
-   * decides; fish are sold only at a merchant and rods bought only at a rod
-   * shop, by where the room last put the player. Each change is written to
+   * Selling, letting go, marking a favourite, buying gear and choosing what
+   * to use. The bag decides; fish are sold only at a merchant and gear bought
+   * only at a rod shop, by where the room last put the player. Each change is written to
    * the database in order with the player's other writes.
    */
   private bagRequest(client: Client, raw: unknown): void {
@@ -643,15 +677,48 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         );
         break;
       }
-      case 'buy': {
+      case 'buy':
+      case 'buyBobber': {
         if (!at(shops.rodShops)) return 'away';
-        const bought = bag.buy(request.rodId, seat.host.level);
+        const kind = request.type === 'buy' ? 'rod' : 'bobber';
+        const bought =
+          request.type === 'buy'
+            ? bag.buy(request.rodId, seat.host.level)
+            : bag.buyBobber(request.bobberId);
         if (!bought.ok) return bought.problem;
         this.write(seat, (store, playerId) =>
-          store.buyRod(playerId, bought.rodId, bought.price).then(() => {}),
+          store.buyItem(playerId, kind, bought.id, bought.price).then(() => {}),
         );
-        this.tell(seat, { type: 'bought', rodId: bought.rodId });
-        this.guide(seat, { type: 'bought', rodId: bought.rodId });
+        this.tell(seat, { type: 'bought', kind, id: bought.id, count: 1 });
+        if (kind === 'rod') this.guide(seat, { type: 'bought', rodId: bought.id });
+        break;
+      }
+      case 'buyBait': {
+        if (!at(shops.rodShops)) return 'away';
+        const bought = bag.buyBait(request.baitId, request.count, seat.host.level);
+        if (!bought.ok) return bought.problem;
+        const { id, count, price } = bought;
+        this.write(seat, (store, playerId) =>
+          store.buyBait(playerId, id, count, price).then(() => {}),
+        );
+        this.tell(seat, { type: 'bought', kind: 'bait', id, count });
+        break;
+      }
+      case 'bait':
+      case 'bobber':
+      case 'charm': {
+        const done =
+          request.type === 'bait'
+            ? bag.useBait(request.baitId)
+            : request.type === 'bobber'
+              ? bag.useBobber(request.bobberId)
+              : bag.wearCharm(request.charmId, request.on, seat.host.level);
+        if (!done.ok) return done.problem;
+        this.saveGear(seat);
+        const player = this.state.players.get(seat.id);
+        if (player) player.bobber = bag.gear.bobber;
+        // The odds the book shows are for the gear in use.
+        if (request.type !== 'bobber') this.sendBook(seat);
         break;
       }
     }
@@ -737,6 +804,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
+          this.give(seat, seat.bag.earn(seat.book.values()));
           this.sendBag(seat);
           this.sendBook(seat);
           this.guide(seat, { type: 'landed' });

@@ -6,6 +6,7 @@ import {
   type ByTempo,
   type Content,
   type Corner,
+  type Earn,
   FIN_SHAPES,
   type FinLook,
   type FishLook,
@@ -18,9 +19,11 @@ import {
   type LookPart,
   PATTERN_KINDS,
   RARITY_IDS,
+  type RarityId,
   ROD_PATHS,
   type Rod,
   SEASONS,
+  type StatChange,
   TAIL_SHAPES,
   TIMES_OF_DAY,
   type VariantLook,
@@ -41,6 +44,7 @@ export function validate(content: Content): string[] {
   checkAreas(content, problems);
   checkFish(content, problems);
   checkRods(content, problems);
+  checkLoadout(content, problems);
   checkSecrets(content, problems);
   checkOdds(content, problems);
   checkRules(content, problems);
@@ -306,6 +310,141 @@ function checkFin(label: string, fin: FinLook, entry: Entry): void {
   entry.range(`${label}.height`, fin.height, 0.01, 0.5);
 }
 
+// ---------------------------------------------------------------- loadout
+
+/** Bait's luck is a small push beside a rod's, and never stacks into a luck event. */
+const MOST_BAIT_LUCK = 50;
+/** A charm is a small bonus: no stat of its moves by more than this. */
+const MOST_CHARM_STAT = 20;
+/**
+ * The most a bait's own coat may add to the average fish's price. Bait costs
+ * the same everywhere while fish are worth far more later, so a bait that
+ * added more than this would be a must.
+ */
+const MOST_BAIT_WORTH = 0.15;
+
+function checkStats(entry: Entry, stats: StatChange | undefined, most: number): void {
+  for (const [name, value] of Object.entries(stats ?? {})) {
+    if (!(value !== 0 && Math.abs(value) <= most)) {
+      entry.fail(`stats.${name} is ${value} but must be up to ${most} either way, and not 0.`);
+    }
+  }
+}
+
+function checkEarn(entry: Entry, earn: Earn, content: Content): void {
+  switch (earn.by) {
+    case 'page':
+      if (!content.fish.some((fish) => fish.area === earn.area)) {
+        entry.fail(`earn names the page of ${earn.area}, which has no fish.`);
+      }
+      break;
+    case 'mastery':
+      entry.whole('earn.tier', earn.tier, 1, content.book.mastery.length);
+      entry.whole('earn.species', earn.species, 1, content.fish.length);
+      break;
+    case 'rarity':
+      if (!content.fish.some((fish) => atLeastAsRare(fish.rarity, earn.rarity))) {
+        entry.fail(`earn needs a fish of rarity ${earn.rarity} or rarer, and there is none.`);
+      }
+      break;
+    case 'catches':
+      entry.whole('earn.catches', earn.catches, 1, 1_000_000);
+      break;
+    case 'giant':
+    case 'shiny':
+      entry.whole('earn.species', earn.species, 1, content.fish.length);
+      break;
+    case 'coats':
+      entry.whole('earn.coats', earn.coats, 1, content.variants.coats.length);
+      break;
+  }
+}
+
+const atLeastAsRare = (rarity: RarityId, than: RarityId): boolean =>
+  RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
+
+function checkLoadout(content: Content, problems: string[]): void {
+  const { baits, charms, bobbers, levels, variants, secrets, rules } = content;
+  const list = new Entry('Loadout', problems);
+  const things = [...baits, ...charms, ...bobbers];
+  const twice = repeated(things.map((thing) => thing.id));
+  if (twice !== undefined) list.fail(`the id ${show(twice)} is used twice.`);
+  const twiceName = repeated(things.map((thing) => thing.name));
+  if (twiceName !== undefined) list.fail(`two things are both named ${show(twiceName)}.`);
+
+  const drawn = new Set(Object.values(secrets).flatMap((secret) => secret.prefers.bait ?? []));
+  for (const id of drawn) {
+    const bait = baits.find((entry) => entry.id === id);
+    if (!bait) list.fail(`a fish prefers the bait ${show(id)}, which does not exist.`);
+    else if (!bait.draw) list.fail(`a fish prefers ${show(id)}, but that bait has no draw.`);
+  }
+  for (const bait of baits) {
+    const entry = new Entry(`Bait ${show(bait.id)}`, problems);
+    entry.id('id', bait.id);
+    entry.text('name', bait.name, LONGEST_NAME);
+    entry.text('description', bait.description, LONGEST_DESCRIPTION);
+    entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    entry.whole('price', bait.price, 1, 1_000_000);
+    entry.whole('level', bait.level, 1, levels.cap);
+    checkStats(entry, bait.stats, MOST_BAIT_LUCK);
+    if (bait.draw !== undefined) {
+      entry.range('draw', bait.draw, 1, 100);
+      if (!drawn.has(bait.id)) entry.fail('it has a draw, but no fish prefers it.');
+    }
+    if (bait.coats !== undefined) entry.range('coats', bait.coats, 1.01, 2);
+    if (bait.coat) {
+      const { id, chance } = bait.coat;
+      const coat = variants.coats.find((one) => one.id === id);
+      if (!coat) entry.fail(`its coat ${show(id)} does not exist.`);
+      else if (!(chance > 0 && chance * (coat.price - 1) <= MOST_BAIT_WORTH + 1e-9)) {
+        entry.fail(
+          `its coat adds ${Math.round(chance * (coat.price - 1) * 100)}% to the average price but may add at most ${MOST_BAIT_WORTH * 100}%.`,
+        );
+      }
+      if (rules.variants.coats[id]) entry.fail(`its coat ${show(id)} also comes without bait.`);
+    }
+    if (!bait.stats && !bait.draw && !bait.coats && !bait.coat) entry.fail('it does nothing.');
+  }
+
+  for (const charm of charms) {
+    const entry = new Entry(`Charm ${show(charm.id)}`, problems);
+    entry.id('id', charm.id);
+    entry.text('name', charm.name, LONGEST_NAME);
+    entry.text('description', charm.description, LONGEST_DESCRIPTION);
+    checkEarn(entry, charm.earn, content);
+    checkStats(entry, charm.stats, MOST_CHARM_STAT);
+    if (charm.time?.length === 0) entry.fail('time is empty: leave it out for every hour.');
+    if (charm.coats !== undefined) entry.range('coats', charm.coats, 1.01, 1.5);
+    if (charm.keepsBait !== undefined) entry.range('keepsBait', charm.keepsBait, 0.01, 0.5);
+    if (!charm.stats && !charm.coats && !charm.keepsBait) entry.fail('it does nothing.');
+  }
+
+  const first = bobbers[0];
+  if (!first || first.soldIn !== null || first.earn) {
+    list.fail('the first bobber must be the one everyone starts with: not sold, not earned.');
+  }
+  for (const bobber of bobbers) {
+    const entry = new Entry(`Bobber ${show(bobber.id)}`, problems);
+    entry.id('id', bobber.id);
+    entry.text('name', bobber.name, LONGEST_NAME);
+    if (bobber.soldIn !== null) {
+      entry.oneOf('soldIn', bobber.soldIn, AREA_IDS);
+      entry.whole('price', bobber.price, 1, 1_000_000_000);
+    }
+    if (bobber.earn) checkEarn(entry, bobber.earn, content);
+  }
+
+  let before = 1;
+  levels.charmSlots.forEach((level, index) => {
+    if (!list.whole(`charmSlots[${index}]`, level, 1, levels.cap)) return;
+    if (level < before) list.fail('charmSlots must rise.');
+    before = level;
+    if (level > 1 && !levels.unlocks.some((unlock) => unlock.level === level)) {
+      list.fail(`a charm slot opens at level ${level}, but no unlock says so.`);
+    }
+  });
+}
+
 // ---------------------------------------------------------------- rods
 
 function checkRods({ rods, levels }: Content, problems: string[]): void {
@@ -418,7 +557,8 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
         return (
           species.rarity === 'common' &&
           secret?.habitats.includes(habitat.id) &&
-          Object.keys(secret.prefers).length === 0 &&
+          // Bait only ever helps, so liking one does not count.
+          Object.keys(secret.prefers).every((key) => key === 'bait') &&
           species.weight.min <= weakest
         );
       });
@@ -589,7 +729,10 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 /** The longest name of a coat: with two more words, it must fit a phone's catch card. */
 const LONGEST_COAT = 12;
 
-function checkVariants({ variants, rules, areas }: Content, problems: string[]): void {
+function checkVariants(
+  { variants, rules, areas, baits, charms }: Content,
+  problems: string[],
+): void {
   const most = rules.mostSaleMultiplier;
   const { shiny, blessed, coats } = variants;
   const odds = rules.variants;
@@ -631,8 +774,11 @@ function checkVariants({ variants, rules, areas }: Content, problems: string[]):
     price(entry, 'price', coat.price);
     checkVariantLook(entry, coat.look);
     const chance = odds.coats[coat.id];
-    if (!chance) entry.fail('has no odds.');
-    else {
+    if (!chance) {
+      if (!baits.some((bait) => bait.coat?.id === coat.id)) {
+        entry.fail('has no odds, and no bait gives it.');
+      }
+    } else {
       share(entry, 'chance', chance.chance);
       if (chance.time?.length === 0) entry.fail('time is empty: leave it out for every hour.');
     }
@@ -640,13 +786,21 @@ function checkVariants({ variants, rules, areas }: Content, problems: string[]):
   for (const id of Object.keys(odds.coats)) {
     if (!ids.has(id)) all.fail(`there are odds for ${id}, which is not a coat.`);
   }
+  // The most that a bait and three charms can multiply the ordinary coats by.
+  const mostBoost =
+    Math.max(1, ...baits.map((bait) => bait.coats ?? 1)) *
+    charms
+      .map((charm) => charm.coats ?? 1)
+      .sort((a, b) => b - a)
+      .slice(0, 3)
+      .reduce((product, one) => product * one, 1);
   for (const time of TIMES_OF_DAY) {
     const together = Object.values(odds.coats)
       .filter((entry) => !entry.time || entry.time.includes(time))
       .reduce((sum, entry) => sum + entry.chance, 0);
-    if (together * odds.clean > 0.25) {
+    if (together * odds.clean * mostBoost > 0.25) {
       all.fail(
-        `coats come on ${Math.round(together * odds.clean * 100)}% of clean catches at ${time}: at most 25%, or none is special.`,
+        `coats come on ${Math.round(together * odds.clean * mostBoost * 100)}% of clean catches at ${time}: at most 25%, or none is special.`,
       );
     }
   }

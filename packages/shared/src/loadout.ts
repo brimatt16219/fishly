@@ -1,0 +1,140 @@
+import type {
+  AreaId,
+  Bait,
+  BookRules,
+  Charm,
+  Earn,
+  FishSpecies,
+  Levels,
+  RarityId,
+  RodStats,
+  TimeOfDay,
+} from '@fishly/content';
+import { RARITY_IDS } from '@fishly/content';
+import { type BookRecord, masteryTier } from './book.ts';
+
+/**
+ * What a player fishes with besides the rod: one bait and up to three
+ * charms. The room fixes it at the cast, so changing it while the bobber is
+ * out counts from the next one.
+ */
+export interface Loadout {
+  bait?: Bait;
+  charms: readonly Charm[];
+}
+
+/** Past these a stat would run away: a bite at once, or a fish that hardly moves. */
+const MOST = { lure: 90, calm: 90 } as const;
+
+/** The charms whose stats count at this hour. */
+const awake = (charm: Charm, time: TimeOfDay): boolean =>
+  charm.time === undefined || charm.time.includes(time);
+
+/** The rod's stats with the bait's and charms' added. Strength is the rod's alone. */
+export function loadoutStats(rod: RodStats, loadout: Loadout, time: TimeOfDay): RodStats {
+  const total = { ...rod };
+  const changes = [
+    loadout.bait?.stats,
+    ...loadout.charms.filter((charm) => awake(charm, time)).map((charm) => charm.stats),
+  ];
+  for (const change of changes) {
+    total.lure += change?.lure ?? 0;
+    total.luck += change?.luck ?? 0;
+    total.control += change?.control ?? 0;
+    total.calm += change?.calm ?? 0;
+  }
+  // A rod already past a limit keeps what it has.
+  total.lure = Math.min(total.lure, Math.max(MOST.lure, rod.lure));
+  total.calm = Math.min(total.calm, Math.max(MOST.calm, rod.calm));
+  return total;
+}
+
+/** How many times likelier the ordinary coats are. */
+export function coatBoost(loadout: Loadout): number {
+  return loadout.charms.reduce(
+    (product, charm) => product * (charm.coats ?? 1),
+    loadout.bait?.coats ?? 1,
+  );
+}
+
+/** The chance that a bite leaves the bait on the hook. */
+export function baitKept(loadout: Loadout): number {
+  return 1 - loadout.charms.reduce((spent, charm) => spent * (1 - (charm.keepsBait ?? 0)), 1);
+}
+
+/** How many charms a player of this level may wear at once. */
+export function charmSlots(level: number, levels: Levels): number {
+  return levels.charmSlots.filter((needed) => level >= needed).length;
+}
+
+/** The game data that earning a thing is measured by. All of it public. */
+export interface EarnRules {
+  fish: readonly FishSpecies[];
+  book: BookRules;
+}
+
+/**
+ * How far a player's book has come toward earning something: `have` of
+ * `need`, and earned when they are equal. The room decides by it, and the
+ * browser shows it.
+ */
+export function earnProgress(
+  earn: Earn,
+  rules: EarnRules,
+  book: Iterable<BookRecord>,
+): { have: number; need: number } {
+  const records = [...book];
+  const out = (have: number, need: number) => ({ have: Math.min(have, need), need });
+  const some = (test: (record: BookRecord) => boolean): number => records.filter(test).length;
+  switch (earn.by) {
+    case 'page':
+      return ofPage(earn.area, rules.fish, records);
+    case 'mastery':
+      return out(
+        some((record) => masteryTier(record.catches, rules.book) >= earn.tier),
+        earn.species,
+      );
+    case 'rarity': {
+      const rare = new Set(
+        rules.fish.filter((fish) => atLeast(fish.rarity, earn.rarity)).map((fish) => fish.id),
+      );
+      return out(
+        some((record) => record.catches > 0 && rare.has(record.fishId)),
+        1,
+      );
+    }
+    case 'catches':
+      return out(
+        records.reduce((sum, record) => sum + record.catches, 0),
+        earn.catches,
+      );
+    case 'giant':
+      return out(
+        some((record) => record.giant),
+        earn.species,
+      );
+    case 'shiny':
+      return out(
+        some((record) => record.shiny),
+        earn.species,
+      );
+    case 'coats':
+      return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
+  }
+}
+
+export function isEarned(earn: Earn, rules: EarnRules, book: Iterable<BookRecord>): boolean {
+  const { have, need } = earnProgress(earn, rules, book);
+  return need > 0 && have >= need;
+}
+
+const atLeast = (rarity: RarityId, than: RarityId): boolean =>
+  RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
+
+function ofPage(area: AreaId, fish: readonly FishSpecies[], records: readonly BookRecord[]) {
+  const page = fish.filter((species) => species.area === area);
+  const caught = new Set(
+    records.filter((record) => record.catches > 0).map((record) => record.fishId),
+  );
+  return { have: page.filter((species) => caught.has(species.id)).length, need: page.length };
+}

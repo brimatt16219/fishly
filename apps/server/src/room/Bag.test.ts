@@ -1,5 +1,5 @@
 import { CONTENT } from '@fishly/content/secret';
-import { type CaughtFish, saleValue } from '@fishly/shared';
+import { type BookRecord, type CaughtFish, MOST_BAIT, saleValue } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { Bag } from './Bag.ts';
 
@@ -97,7 +97,12 @@ describe('the fish bag', () => {
     expect(bag.buy('golden-rod', 1)).toEqual({ ok: false, problem: 'unknown' });
     expect(bag.buy('lamplighter-rod', 1)).toEqual({ ok: false, problem: 'coins' });
     expect(bag.owns('quayside-rod')).toBe(false);
-    expect(bag.buy('quayside-rod', 1)).toEqual({ ok: true, rodId: 'quayside-rod', price: 500 });
+    expect(bag.buy('quayside-rod', 1)).toEqual({
+      ok: true,
+      id: 'quayside-rod',
+      count: 1,
+      price: 500,
+    });
     expect(bag.coins).toBe(100);
     expect(bag.owns('quayside-rod')).toBe(true);
     expect(bag.buy('quayside-rod', 1)).toEqual({ ok: false, problem: 'owned' });
@@ -144,6 +149,123 @@ describe('the fish bag', () => {
         },
       ],
       rods: ['driftwood-rod', 'lamplighter-rod'],
+      baits: [],
+      bait: null,
+      bobbers: ['red-cap'],
+      bobber: 'red-cap',
+      charms: [],
+      worn: [],
     });
+  });
+});
+
+describe('gear', () => {
+  const record = (fishId: string, change: Partial<BookRecord> = {}): BookRecord => ({
+    fishId,
+    catches: 1,
+    heaviestGrams: 100,
+    giant: false,
+    tiny: false,
+    shiny: false,
+    blessed: false,
+    coats: [],
+    sinceShiny: 1,
+    ...change,
+  });
+  const rich = { coins: 10_000, fish: [], rods: [] };
+
+  it('sells bait by the piece, to players of its level, up to the most that can be held', () => {
+    const bag = new Bag(CONTENT, rich);
+    expect(bag.buyBait('lugworm', 10, 1)).toEqual({
+      ok: true,
+      id: 'lugworm',
+      count: 10,
+      price: 20,
+    });
+    expect(bag.coins).toBe(9980);
+    expect(bag.view().baits).toEqual([{ id: 'lugworm', count: 10 }]);
+    expect(bag.buyBait('bloodmoon-leech', 1, 17)).toEqual({ ok: false, problem: 'level' });
+    expect(bag.buyBait('bloodmoon-leech', 1, 18)).toMatchObject({ ok: true, price: 25 });
+    expect(bag.buyBait('moon-cheese', 1, 99)).toEqual({ ok: false, problem: 'unknown' });
+    expect(new Bag(CONTENT).buyBait('lugworm', 1, 1)).toEqual({ ok: false, problem: 'coins' });
+    const full = new Bag(CONTENT, { ...rich, baits: { lugworm: MOST_BAIT - 5 } });
+    expect(full.buyBait('lugworm', 10, 1)).toEqual({ ok: false, problem: 'full' });
+    expect(full.coins).toBe(rich.coins);
+  });
+
+  it('puts on the hook only bait the player has, and leaves it bare when the last is gone', () => {
+    const bag = new Bag(CONTENT, { ...rich, baits: { lugworm: 2 } });
+    expect(bag.useBait('eel-strip')).toEqual({ ok: false, problem: 'unknown' });
+    expect(bag.useBait('lugworm')).toEqual({ ok: true });
+    expect(bag.loadout.bait?.id).toBe('lugworm');
+    expect(bag.spendBait('lugworm')).toEqual({ spent: true, bare: false });
+    expect(bag.spendBait('lugworm')).toEqual({ spent: true, bare: true });
+    expect(bag.spendBait('lugworm')).toEqual({ spent: false, bare: false });
+    expect(bag.loadout.bait).toBeUndefined();
+    expect(bag.view()).toMatchObject({ bait: null, baits: [] });
+    expect(bag.useBait('lugworm')).toEqual({ ok: false, problem: 'unknown' });
+  });
+
+  it('sells bobbers once, and never an earned one', () => {
+    const bag = new Bag(CONTENT, rich);
+    expect(bag.view()).toMatchObject({ bobbers: ['red-cap'], bobber: 'red-cap' });
+    expect(bag.useBobber('bath-duck')).toEqual({ ok: false, problem: 'unknown' });
+    expect(bag.buyBobber('bath-duck')).toMatchObject({ ok: true, price: 250 });
+    expect(bag.buyBobber('bath-duck')).toEqual({ ok: false, problem: 'owned' });
+    expect(bag.buyBobber('red-cap')).toEqual({ ok: false, problem: 'owned' });
+    expect(bag.buyBobber('golden-float')).toEqual({ ok: false, problem: 'unknown' });
+    expect(bag.useBobber('bath-duck')).toEqual({ ok: true });
+    expect(bag.gear.bobber).toBe('bath-duck');
+  });
+
+  it('wears as many charms as the level has slots for, and only earned ones', () => {
+    const charms = ['worn-cork', 'moth-jar', 'smooth-stone', 'bait-tin'];
+    const bag = new Bag(CONTENT, { ...rich, charms });
+    expect(bag.wearCharm('worn-cork', true, 9)).toEqual({ ok: false, problem: 'slots' });
+    expect(bag.wearCharm('worn-cork', true, 10)).toEqual({ ok: true });
+    // Putting on what is worn changes nothing, and does not count twice.
+    expect(bag.wearCharm('worn-cork', true, 10)).toEqual({ ok: true });
+    expect(bag.wearCharm('moth-jar', true, 39)).toEqual({ ok: false, problem: 'slots' });
+    expect(bag.wearCharm('moth-jar', true, 40)).toEqual({ ok: true });
+    expect(bag.wearCharm('bright-scale', true, 300)).toEqual({ ok: false, problem: 'unknown' });
+    expect(bag.view().worn).toEqual(['worn-cork', 'moth-jar']);
+    expect(bag.loadout.charms.map((charm) => charm.id)).toEqual(['worn-cork', 'moth-jar']);
+    expect(bag.wearCharm('worn-cork', false, 10)).toEqual({ ok: true });
+    expect(bag.view().worn).toEqual(['moth-jar']);
+  });
+
+  it('gives what the book has earned, once', () => {
+    const bag = new Bag(CONTENT, rich);
+    expect(bag.earn([record('pier-darter')])).toEqual([]);
+    const all = CONTENT.fish.map((fish) => record(fish.id));
+    expect(bag.earn(all)).toEqual([
+      { kind: 'charm', id: 'harbour-knot' },
+      { kind: 'charm', id: 'moth-jar' },
+      { kind: 'bobber', id: 'quay-lantern' },
+    ]);
+    expect(bag.earn(all)).toEqual([]);
+    expect(bag.useBobber('quay-lantern')).toEqual({ ok: true });
+    // Still theirs when the page is no longer finished, as when fish are added to it.
+    expect(bag.earn(all.slice(1))).toEqual([]);
+    expect(bag.view().charms).toEqual(['harbour-knot', 'moth-jar']);
+  });
+
+  it('comes back as it was, and drops what is not theirs', () => {
+    const saved = {
+      ...rich,
+      baits: { lugworm: 3 },
+      bobbers: ['bath-duck'],
+      charms: ['worn-cork'],
+      bait: 'lugworm',
+      bobber: 'bath-duck',
+      worn: ['worn-cork', 'moth-jar'],
+    };
+    expect(new Bag(CONTENT, saved).gear).toEqual({
+      bait: 'lugworm',
+      bobber: 'bath-duck',
+      worn: ['worn-cork'],
+    });
+    const gone = { ...saved, bait: 'eel-strip', bobber: 'golden-float', worn: [] };
+    expect(new Bag(CONTENT, gone).gear).toEqual({ bait: null, bobber: 'red-cap', worn: [] });
   });
 });

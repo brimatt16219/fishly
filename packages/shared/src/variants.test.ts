@@ -38,6 +38,7 @@ describe('what makes a fish special', () => {
     expect(byDay.get('shiny')).toBeCloseTo(VARIANTS.shiny.chance, 2.5);
     expect(byDay.get('blessed')).toBeCloseTo(odds.blessed, 3);
     for (const coat of VARIANTS.coats) {
+      // A coat that only a bait gives has no odds, and never comes without it.
       const { chance, time } = odds.coats[coat.id] ?? { chance: 0 };
       const expected = !time || time.includes('day') ? chance : 0;
       expect(Math.abs((byDay.get(coat.id) ?? 0) - expected), coat.id).toBeLessThan(0.0012);

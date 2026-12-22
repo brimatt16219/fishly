@@ -19,6 +19,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/areas.ts`         | The eight areas, their level bands, base XP and waters                                         |
 | `src/rarities.ts`      | The six rarities and their XP multipliers                                                      |
 | `src/rods.ts`          | Rods                                                                                           |
+| `src/baits.ts`         | Baits: price, level and what each does. Which fish like one is secret                          |
+| `src/bobbers.ts`       | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
+| `src/charms.ts`        | Charms: what earns each and what it does                                                       |
 | `src/fish/<area>.ts`   | The public half of each fish in an area                                                        |
 | `src/variants.ts`      | What can be special about a fish: Shiny, Blessed by area, and the coats, with looks and prices |
 | `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id                                            |
@@ -50,6 +53,13 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
 In the game, `F` shows a fish and `G` steps it through every look.
+
+## Adding a bait, bobber or charm
+
+1. Add it to `src/baits.ts`, `src/bobbers.ts` or `src/charms.ts`.
+2. A bait or charm needs a picture of 10 by 10 letters in `apps/client/src/ui/gearIcons.ts`; a bobber needs a model in `tools/models/bobbers.py`. A test fails without them.
+3. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
+4. Run `pnpm pacing`: it prints what each bait costs and brings in.
 
 ## Rules worth knowing
 

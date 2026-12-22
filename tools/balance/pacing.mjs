@@ -12,8 +12,10 @@ import {
 } from '../../packages/content/src/index.ts';
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import {
+  coatBoost,
   DAY_PARTS,
   hoursIn,
+  loadoutStats,
   quickReels,
   rollCatch,
   xpToNext as sharedXpToNext,
@@ -121,21 +123,35 @@ const PLAYER = PLAYERS.find((player) => player.name === 'steady');
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 const OTHER_SECONDS = 5;
 const CASTS = 20_000;
+/** Casts for each bait, which needs less care than the main table. */
+const BAIT_CASTS = 6_000;
+const NOTHING = { charms: [] };
 /** How often a fish is Shiny over many catches of a species, with the guarantee counted in. */
 function shinyRate(chance, guarantee) {
   return chance / (1 - (1 - chance) ** guarantee);
 }
 
-/** What variants multiply the average fish's price by at one time of day, up to the limit. */
-function variantWorth(time, clean) {
+/**
+ * What variants multiply the average fish's price by at one time of day, up
+ * to the limit, with a bait and charms.
+ */
+function variantWorth(time, clean, loadout = NOTHING) {
   const { shiny, blessed, coats } = CONTENT.variants;
   const { rules } = CONTENT;
   const boost = clean ? rules.variants.clean : 1;
   const chances = coats
     .map((coat) => ({ price: coat.price, ...rules.variants.coats[coat.id] }))
-    .filter((coat) => !coat.time || coat.time.includes(time))
-    .map((coat) => ({ price: coat.price, chance: coat.chance * boost }));
-  const none = 1 - chances.reduce((sum, coat) => sum + coat.chance, 0);
+    // A coat with no chance here comes only from its bait.
+    .filter((coat) => coat.chance && (!coat.time || coat.time.includes(time)))
+    .map((coat) => ({ price: coat.price, chance: coat.chance * boost * coatBoost(loadout) }));
+  let none = 1 - chances.reduce((sum, coat) => sum + coat.chance, 0);
+  const own = loadout.bait?.coat;
+  if (own) {
+    // Rolled only for a fish with no ordinary coat.
+    const chance = none * own.chance * boost;
+    chances.push({ price: coats.find((coat) => coat.id === own.id).price, chance });
+    none -= chance;
+  }
   const pairs = (chance, price) => [
     { chance, price },
     { chance: 1 - chance, price: 1 },
@@ -181,49 +197,61 @@ function rowOf(rod, tally, hours) {
   };
 }
 
+/**
+ * Plays `casts` casts in every water and part of the day of an area with one
+ * rod, bait and charms: for a player who has mastered nothing, and for one
+ * with quick-reel and the better price on every species that can have them.
+ */
+function play(area, rod, casts, loadout = NOTHING) {
+  const local = FISH.filter((species) => species.area === area.id);
+  const rarityOf = new Map(local.map((species) => [species.id, species.rarity]));
+  // The same fight for every hour: no charm that wakes at night changes one.
+  const held = { ...rod, stats: loadoutStats(rod.stats, loadout, 'day') };
+  const fights = new Map(
+    local.map((species) => [species.id, reelStats(species.id, held, PLAYER.reactionSteps)]),
+  );
+  const fresh = newTally();
+  const mastered = newTally();
+  let hours = 0;
+  let seed = 0;
+  for (const habitat of area.habitats) {
+    for (const part of DAY_PARTS) {
+      const weight = hoursIn(part.id);
+      const worth = {
+        plain: variantWorth(part.id, false, loadout),
+        clean: variantWorth(part.id, true, loadout),
+      };
+      const conditions = {
+        area: area.id,
+        habitat: habitat.id,
+        time: part.id,
+        weather: 'clear',
+        season: 'summer',
+        rod: loadoutStats(rod.stats, loadout, part.id),
+        bait: loadout.bait?.id,
+      };
+      for (let i = 0; i < casts; i++) {
+        const result = rollCatch(CONTENT, conditions, seed++);
+        // Nothing in this water that the rod can hook: no catch at all.
+        if (!result) continue;
+        hours += weight;
+        const fight = fights.get(result.fishId);
+        count(fresh, weight, result, fight, 1, worth);
+        const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
+        count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth);
+      }
+    }
+  }
+  return { fresh, mastered, hours };
+}
+
 for (const area of CONTENT_AREAS) {
   const local = FISH.filter((species) => species.area === area.id);
   if (local.length === 0) continue;
   const target = TARGETS[area.id];
   const rows = [];
   for (const rod of RODS.filter((entry) => entry.path === 'main')) {
-    const fights = new Map(
-      local.map((species) => [species.id, reelStats(species.id, rod, PLAYER.reactionSteps)]),
-    );
-    const rarityOf = new Map(local.map((species) => [species.id, species.rarity]));
-    // The same casts twice over: for a player who has mastered nothing, and for
-    // one with quick-reel and the better price on every species that can have them.
-    const fresh = newTally();
-    const mastered = newTally();
-    let hours = 0;
-    let seed = 0;
-    for (const habitat of area.habitats) {
-      for (const part of DAY_PARTS) {
-        const weight = hoursIn(part.id);
-        const worth = {
-          plain: variantWorth(part.id, false),
-          clean: variantWorth(part.id, true),
-        };
-        const conditions = {
-          area: area.id,
-          habitat: habitat.id,
-          time: part.id,
-          weather: 'clear',
-          season: 'summer',
-          rod: rod.stats,
-        };
-        for (let i = 0; i < CASTS; i++) {
-          const result = rollCatch(CONTENT, conditions, seed++);
-          // Nothing in this water that the rod can hook: no catch at all.
-          if (!result) continue;
-          hours += weight;
-          const fight = fights.get(result.fishId);
-          count(fresh, weight, result, fight, 1, worth);
-          const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
-          count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth);
-        }
-      }
-    }
+    const { fresh, mastered, hours } = play(area, rod, CASTS);
     rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
   }
   console.log(
@@ -241,4 +269,26 @@ for (const area of CONTENT_AREAS) {
   console.log(
     `Variants are in the coins above. They add ${((day(false) - 1) * 100).toFixed(1)}% to the average fish's price, ${((day(true) - 1) * 100).toFixed(1)}% on a clean catch.`,
   );
+
+  // Each bait beside none, with every main-path rod but the first. Coins are
+  // after paying for the bait, a piece for each cast.
+  for (const rod of RODS.filter((entry) => entry.path === 'main').slice(1)) {
+    const table = [undefined, ...CONTENT.baits].map((bait) => {
+      const loadout = bait ? { bait, charms: [] } : NOTHING;
+      const { fresh, hours } = play(area, rod, BAIT_CASTS, loadout);
+      const seconds = fresh.busy / hours + OTHER_SECONDS;
+      const perHour = 3600 / seconds;
+      const coins = fresh.coins / hours - (bait?.price ?? 0);
+      return {
+        bait: bait?.name ?? 'none',
+        price: bait?.price ?? 0,
+        coinsPerCast: (fresh.coins / hours).toFixed(1),
+        castsPerHour: Math.round(perHour),
+        xpPerHour: Math.round((fresh.xp / hours) * perHour),
+        coinsPerHour: Math.round(coins * perHour),
+      };
+    });
+    console.log(`\nBait with the ${rod.name}, in ${area.name}. Coins are after paying for it.`);
+    console.table(table);
+  }
 }

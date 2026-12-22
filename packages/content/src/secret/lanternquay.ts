@@ -5,80 +5,81 @@ import type { FishSecret } from '../types.ts';
  * this to a player as they master each fish, so it must not be in anything a
  * browser downloads.
  *
- * Every water has at least one Common fish with no preference, so a cast
- * always has something to catch.
+ * Every water has at least one Common fish with no preference for an hour or
+ * weather, so a cast always has something to catch. Each fish likes a bait or
+ * two, and each bait meant for fish is liked by three or more.
  */
 export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'pier-darter': {
     habitats: ['harbour'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['darter'], tempo: 0.35, stamina: 0.2 },
   },
   'dock-sprat': {
     habitats: ['harbour'],
     share: 1.2,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['drifter'], tempo: 0.3, stamina: 0.1 },
   },
   'tide-gudgeon': {
     habitats: ['shallows'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['lugworm'] },
     fight: { behaviours: ['sulker'], tempo: 0.2, stamina: 0.2 },
   },
   'pebble-perch': {
     habitats: ['rocks', 'shallows'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['shore-shrimp', 'peeler-crab'] },
     fight: { behaviours: ['diver'], tempo: 0.3, stamina: 0.25 },
   },
   'lantern-bream': {
     habitats: ['harbour'],
     share: 1,
-    prefers: { time: ['dusk', 'night'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     fight: { behaviours: ['drifter', 'sulker'], tempo: 0.4, stamina: 0.35 },
   },
   'reed-lancer': {
     habitats: ['shallows'],
     share: 1,
-    prefers: { time: ['dawn', 'day'] },
+    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter', 'diver'], tempo: 0.5, stamina: 0.35 },
   },
   'kelp-wrasse': {
     habitats: ['rocks'],
     share: 1,
-    prefers: { time: ['day'] },
+    prefers: { time: ['day'], bait: ['peeler-crab'] },
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.45, stamina: 0.3 },
   },
   'rain-mullet': {
     habitats: ['shallows', 'harbour'],
     share: 1,
-    prefers: { weather: ['rain', 'fog', 'storm'] },
+    prefers: { weather: ['rain', 'fog', 'storm'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['diver'], tempo: 0.45, stamina: 0.4 },
   },
   'moonscale-gar': {
     habitats: ['harbour', 'rocks'],
     share: 1,
-    prefers: { time: ['night'] },
+    prefers: { time: ['night'], bait: ['glow-grub', 'eel-strip'] },
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.6, stamina: 0.5 },
   },
   'brass-gurnard': {
     habitats: ['rocks', 'shallows'],
     share: 1,
-    prefers: { time: ['dawn', 'dusk'] },
+    prefers: { time: ['dawn', 'dusk'], bait: ['peeler-crab', 'eel-strip'] },
     fight: { behaviours: ['diver', 'sulker'], tempo: 0.5, stamina: 0.6 },
   },
   wickfish: {
     habitats: ['harbour'],
     share: 1,
-    prefers: { time: ['dusk', 'night'] },
+    prefers: { time: ['dusk', 'night'], bait: ['glow-grub'] },
     fight: { behaviours: ['darter', 'sulker', 'drifter'], tempo: 0.7, stamina: 0.6 },
   },
   tidewarden: {
     habitats: ['rocks'],
     share: 1,
-    prefers: { time: ['dawn', 'night'] },
+    prefers: { time: ['dawn', 'night'], bait: ['eel-strip'] },
     fight: { behaviours: ['diver', 'sulker', 'darter'], tempo: 0.75, stamina: 0.85 },
   },
 };

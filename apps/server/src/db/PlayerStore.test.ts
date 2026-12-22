@@ -298,7 +298,7 @@ describe.each([
       await store.recordCatch(player.id, fish('pier-darter', 300), second);
       await store.setFavourite(player.id, second, true);
       await store.changeCoins(player.id, 500, 'test');
-      await store.buyRod(player.id, 'quayside-rod', 500);
+      await store.buyItem(player.id, 'rod', 'quayside-rod', 500);
       const saved = await store.load(player.id);
       expect(saved.fish.map((one) => [one.id, one.fishId, one.favourite])).toEqual([
         [first, 'dock-sprat', false],
@@ -338,13 +338,51 @@ describe.each([
       );
     });
 
+    it('counts bait, and never below nothing', async () => {
+      const player = await store.devPlayer('key-bait', 'driftwood-rod');
+      await store.changeCoins(player.id, 30, 'test');
+      expect(await store.buyBait(player.id, 'lugworm', 1, 2)).toBe(28);
+      expect(await store.buyBait(player.id, 'lugworm', 10, 20)).toBe(8);
+      await expect(store.buyBait(player.id, 'lugworm', 10, 20)).rejects.toThrow(NotEnoughCoins);
+      expect((await store.load(player.id)).baits).toEqual({ lugworm: 11 });
+      for (let i = 0; i < 11; i++) await store.useBait(player.id, 'lugworm');
+      await expect(store.useBait(player.id, 'lugworm')).rejects.toThrow();
+      expect((await store.load(player.id)).baits).toEqual({ lugworm: 0 });
+      const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
+      expect(lines.map((line) => line.reason)).toEqual([
+        'test',
+        'bought 1 lugworm',
+        'bought 10 lugworm',
+      ]);
+    });
+
+    it('keeps what was earned and what is in use', async () => {
+      const player = await store.devPlayer('key-gear', 'driftwood-rod');
+      expect(player).toMatchObject({ bait: null, bobber: null, worn: [], bobbers: [], charms: [] });
+      await store.give(player.id, []);
+      await store.give(player.id, [
+        { kind: 'charm', id: 'moth-jar' },
+        { kind: 'bobber', id: 'quay-lantern' },
+      ]);
+      const gear = { bait: 'lugworm', bobber: 'quay-lantern', worn: ['moth-jar'] };
+      await store.setGear(player.id, gear);
+      expect(await store.load(player.id)).toMatchObject({
+        ...gear,
+        bobbers: ['quay-lantern'],
+        charms: ['moth-jar'],
+        rods: [],
+      });
+    });
+
     it('buys a rod only with the coins for it, writing the ledger', async () => {
       const player = await store.devPlayer('key-buy', 'driftwood-rod');
       await store.changeCoins(player.id, 400, 'test');
-      await expect(store.buyRod(player.id, 'quayside-rod', 500)).rejects.toThrow(NotEnoughCoins);
+      await expect(store.buyItem(player.id, 'rod', 'quayside-rod', 500)).rejects.toThrow(
+        NotEnoughCoins,
+      );
       expect((await store.load(player.id)).rods).toEqual([]);
       await store.changeCoins(player.id, 100, 'test');
-      expect(await store.buyRod(player.id, 'quayside-rod', 500)).toBe(0);
+      expect(await store.buyItem(player.id, 'rod', 'quayside-rod', 500)).toBe(0);
       const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
       expect(lines.at(-1)).toMatchObject({
         change: -500,

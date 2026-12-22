@@ -9,8 +9,11 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
+export { BAITS } from './baits.ts';
+export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
 export { CAST_RULES } from './cast.ts';
+export { CHARMS } from './charms.ts';
 export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
@@ -27,12 +30,16 @@ export type {
   AuraKind,
   AuraLayer,
   AuraShape,
+  Bait,
   Behaviour,
+  Bobber,
   BookRules,
   CastRules,
   CharacterLook,
+  Charm,
   Coat,
   Corner,
+  Earn,
   FinLook,
   FishColors,
   FishLook,
@@ -63,6 +70,7 @@ export type {
   Season,
   ShopRules,
   ShutDoor,
+  StatChange,
   TimeOfDay,
   TownsfolkRules,
   Townsperson,

@@ -1,11 +1,18 @@
 import type { CharacterLook } from '@fishly/content';
-import { type BookRecord, type CaughtFish, type FishVariant, variantOf } from '@fishly/shared';
+import {
+  type BookRecord,
+  type CaughtFish,
+  type FishVariant,
+  type Thing,
+  variantOf,
+} from '@fishly/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
 import {
   accounts,
   authUser,
+  bait,
   blocks,
   items,
   ledger,
@@ -30,6 +37,15 @@ export interface SavedPlayer {
   fish: SavedFish[];
   /** The rods they have bought. The first rod is everyone's and is not listed. */
   rods: string[];
+  /** How many of each bait they have, by id. */
+  baits: Record<string, number>;
+  /** The bobbers and charms they own, by id. The first bobber is everyone's and is not listed. */
+  bobbers: string[];
+  charms: string[];
+  /** The bait for the hook and the bobber in use, if chosen, and the charms worn, all unchecked. */
+  bait: string | null;
+  bobber: string | null;
+  worn: string[];
   /** The players they have blocked, oldest first. */
   blocks: SavedBlock[];
   /** Where they are in the guided first catch. */
@@ -157,6 +173,12 @@ export class PlayerStore {
       .from(items)
       .where(eq(items.playerId, playerId))
       .orderBy(asc(items.createdAt), asc(items.id));
+    const baits = await this.db
+      .select({ id: bait.baitId, count: bait.count })
+      .from(bait)
+      .where(eq(bait.playerId, playerId));
+    const ownedOf = (kind: string): string[] =>
+      owned.filter((item) => item.kind === kind).map((item) => item.contentId);
     const blocked = await this.db
       .select({ id: blocks.id, playerId: blocks.blockedId, name: players.name })
       .from(blocks)
@@ -182,7 +204,13 @@ export class PlayerStore {
           favourite: item.favourite,
           ...variantOf(item),
         })),
-      rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
+      rods: ownedOf('rod'),
+      baits: Object.fromEntries(baits.map(({ id, count }) => [id, count])),
+      bobbers: ownedOf('bobber'),
+      charms: ownedOf('charm'),
+      bait: player.baitId,
+      bobber: player.bobberId,
+      worn: player.charms,
       blocks: blocked,
       guideStep: player.guideStep,
       title: player.title,
@@ -290,6 +318,48 @@ export class PlayerStore {
 
   async setRod(playerId: string, rodId: string): Promise<void> {
     await this.db.update(players).set({ rodId }).where(eq(players.id, playerId));
+  }
+
+  /** Keeps the bait for the hook, the bobber in use and the charms worn. The room checks them. */
+  async setGear(
+    playerId: string,
+    gear: { bait: string | null; bobber: string; worn: readonly string[] },
+  ): Promise<void> {
+    await this.db
+      .update(players)
+      .set({ baitId: gear.bait, bobberId: gear.bobber, charms: [...gear.worn] })
+      .where(eq(players.id, playerId));
+  }
+
+  /** Buys bait: the coins go, with a ledger line, and the pieces are added. */
+  async buyBait(playerId: string, baitId: string, count: number, price: number): Promise<number> {
+    return this.db.transaction(async (tx) => {
+      const coins = await coinsChange(tx, playerId, -price, `bought ${count} ${baitId}`);
+      await tx
+        .insert(bait)
+        .values({ playerId, baitId, count })
+        .onConflictDoUpdate({
+          target: [bait.playerId, bait.baitId],
+          set: { count: sql`${bait.count} + ${count}` },
+        });
+      return coins;
+    });
+  }
+
+  /** A bite took one piece of bait. */
+  async useBait(playerId: string, baitId: string): Promise<void> {
+    await this.db
+      .update(bait)
+      .set({ count: sql`${bait.count} - 1` })
+      .where(and(eq(bait.playerId, playerId), eq(bait.baitId, baitId)));
+  }
+
+  /** Gives a player charms and bobbers they have earned, for good. */
+  async give(playerId: string, things: readonly Thing[]): Promise<void> {
+    if (things.length === 0) return;
+    await this.db
+      .insert(items)
+      .values(things.map(({ kind, id }) => ({ playerId, kind, contentId: id })));
   }
 
   /** Keeps where a player is in the guided first catch. */
@@ -416,7 +486,6 @@ export class PlayerStore {
       .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')));
   }
 
-  /** Buys a rod: the coins go, with a ledger line, and the rod is the player's for good. */
   /** Blocks a player, under the given id. Blocking them again changes nothing. */
   async block(blockerId: string, blockedId: string, blockId: string): Promise<void> {
     await this.db
@@ -437,10 +506,17 @@ export class PlayerStore {
     await this.db.insert(reports).values(report);
   }
 
-  async buyRod(playerId: string, rodId: string, price: number): Promise<number> {
+  /** Buys a rod or a bobber: the coins go, with a ledger line, and it is the player's for good. */
+  async buyItem(
+    playerId: string,
+    kind: 'rod' | 'bobber',
+    contentId: string,
+    price: number,
+  ): Promise<number> {
     return this.db.transaction(async (tx) => {
-      const coins = price > 0 ? await coinsChange(tx, playerId, -price, `bought ${rodId}`) : null;
-      await tx.insert(items).values({ playerId, kind: 'rod', contentId: rodId });
+      const coins =
+        price > 0 ? await coinsChange(tx, playerId, -price, `bought ${contentId}`) : null;
+      await tx.insert(items).values({ playerId, kind, contentId });
       if (coins !== null) return coins;
       const [player] = await tx
         .select({ coins: players.coins })

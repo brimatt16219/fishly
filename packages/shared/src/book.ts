@@ -54,8 +54,10 @@ export interface BookEntry extends BookRecord {
     time?: readonly TimeOfDay[];
     weather?: readonly Weather[];
     season?: readonly Season[];
+    /** The ids of its baits. */
+    bait?: readonly string[];
   };
-  /** Its chance in each water it lives in, now, with the rod in hand. */
+  /** Its chance in each water it lives in, now, with the rod, bait and charms in use. */
   odds?: { habitat: string; chance: number }[];
 }
 
@@ -131,7 +133,9 @@ export interface BookConditions {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
+  /** The rod's stats with the bait's and charms' added. */
   rod: RodStats;
+  bait?: string;
 }
 
 /**
@@ -150,13 +154,16 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
   if (!species || !secret) return entry;
 
   const { reveal } = rules;
-  if (tier >= reveal.timeAndWeather || tier >= reveal.season) {
+  if (tier >= reveal.timeAndWeather || tier >= reveal.seasonAndBait) {
     const prefers: NonNullable<BookEntry['prefers']> = {};
     if (tier >= reveal.timeAndWeather) {
       prefers.time = secret.prefers.time ?? [];
       prefers.weather = secret.prefers.weather ?? [];
     }
-    if (tier >= reveal.season) prefers.season = secret.prefers.season ?? [];
+    if (tier >= reveal.seasonAndBait) {
+      prefers.season = secret.prefers.season ?? [];
+      prefers.bait = secret.prefers.bait ?? [];
+    }
     entry.prefers = prefers;
   }
   if (tier >= reveal.odds) {

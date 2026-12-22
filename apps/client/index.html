@@ -273,13 +273,20 @@
         max-height: min(46vh, 420px);
         overflow-y: auto;
         margin: 6px 0;
+        scrollbar-color: #93a7b8 #10202b;
       }
       @media (max-aspect-ratio: 1/1) {
         #bag .list {
           max-height: 30vh;
         }
       }
+      /* The bag's five tabs stand three and two. */
+      #bag .tabs > * {
+        flex-basis: 30%;
+      }
+      /* Room for a phone's scrollbar, which lies over the list. */
       #bag .item {
+        margin-right: 8px;
         display: flex;
         align-items: center;
         gap: 6px;
@@ -297,8 +304,39 @@
       #bag .words > * {
         margin: 0;
       }
+      #bag .summary,
+      #bag .hint,
+      #bag .words > * {
+        white-space: pre-wrap;
+      }
       #bag .detail {
         color: #b9c8d4;
+      }
+      #bag .picture {
+        align-self: flex-start;
+        image-rendering: pixelated;
+      }
+      /* Bait's buttons take a line of their own, so its words keep their room. */
+      #bag .item:has(.packs) {
+        flex-wrap: wrap;
+      }
+      #bag .item:has(.packs) .words {
+        flex: 1 1 60%;
+      }
+      #bag .packs {
+        display: flex;
+        flex-basis: 100%;
+        gap: 6px;
+      }
+      #bag .packs > * {
+        flex: 1 1 0;
+        padding: 0 4px;
+      }
+      #bag .locked {
+        color: #b9c8d4;
+      }
+      #bag .locked .picture {
+        opacity: 0.45;
       }
       #bag [aria-pressed='true'] {
         color: #1c2a3a;
@@ -1118,6 +1156,9 @@
         display: flex;
         align-items: center;
         gap: calc(var(--px) * 2);
+      }
+      #player .bait {
+        color: #93a7b8;
       }
       #player .bag-count.full {
         color: #ffd84a;

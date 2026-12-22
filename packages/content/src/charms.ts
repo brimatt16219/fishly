@@ -1,0 +1,51 @@
+import type { Charm } from './types.ts';
+
+/**
+ * Charms: small bonuses worn while fishing, in the places `LEVELS.charmSlots`
+ * opens. All are earned. More come with bosses and guilds in milestone 3.
+ */
+export const CHARMS: readonly Charm[] = [
+  {
+    id: 'harbour-knot',
+    name: 'Harbour Knot',
+    description: 'Tied by everyone who has met every fish in the bay.',
+    earn: { by: 'page', area: 'lanternquay' },
+    stats: { lure: 6 },
+  },
+  {
+    id: 'worn-cork',
+    name: 'Worn Cork',
+    description: 'Shaped to your thumb by a few hundred fish.',
+    earn: { by: 'catches', catches: 300 },
+    stats: { control: 4 },
+  },
+  {
+    id: 'moth-jar',
+    name: 'Moth Jar',
+    description: 'Shake it gently. It only wakes when the sun is down.',
+    earn: { by: 'rarity', rarity: 'epic' },
+    stats: { luck: 15 },
+    time: ['dusk', 'night'],
+  },
+  {
+    id: 'smooth-stone',
+    name: 'Smooth Stone',
+    description: 'For steady hands, from someone who has been patient.',
+    earn: { by: 'mastery', tier: 3, species: 3 },
+    stats: { calm: 6 },
+  },
+  {
+    id: 'bait-tin',
+    name: 'Bait Tin',
+    description: 'A tight lid. Sometimes the hook comes back with the bait still on.',
+    earn: { by: 'giant', species: 4 },
+    keepsBait: 0.25,
+  },
+  {
+    id: 'bright-scale',
+    name: 'Bright Scale',
+    description: 'It changes colour when you are not looking.',
+    earn: { by: 'shiny', species: 1 },
+    coats: 1.2,
+  },
+];

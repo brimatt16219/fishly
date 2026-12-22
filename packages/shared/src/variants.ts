@@ -39,18 +39,28 @@ export interface VariantConditions {
   clean: boolean;
   /** Catches of this species since the last Shiny one, before this one. */
   sinceShiny: number;
+  /** Times likelier each ordinary coat is, from bait and charms. 1 if left out. */
+  coatBoost?: number;
+  /** The coat the bait can give, and its chance. */
+  baitCoat?: { id: string; chance: number };
 }
 
 /**
  * The variant of one landed fish, decided by the seed of its cast. Shiny is
  * certain once a species has gone the guaranteed number of catches without
  * one. Luck plays no part: it changes only which fish bites.
+ *
+ * A bait's own coat is rolled only for a fish with no ordinary coat, so it
+ * never takes the place of one.
  */
 export function rollVariant(content: Content, at: VariantConditions, seed: number): FishVariant {
   const { shiny, blessed } = content.variants;
   const odds = content.rules.variants;
   const boost = at.clean ? odds.clean : 1;
-  const coat = rollCoat(content, at.time, boost, stream(seed, 'coat')());
+  const fromBait = at.baitCoat;
+  const coat =
+    rollCoat(content, at.time, boost * (at.coatBoost ?? 1), stream(seed, 'coat')()) ??
+    (fromBait && stream(seed, 'bait coat')() < fromBait.chance * boost ? fromBait.id : undefined);
   return variantOf({
     shiny: at.sinceShiny + 1 >= shiny.guarantee || stream(seed, 'shiny')() < shiny.chance * boost,
     blessed:

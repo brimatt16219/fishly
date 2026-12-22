@@ -138,7 +138,7 @@ describe('the guided first catch in the room', () => {
   it('passes over saving up for a rod the player already owns', async () => {
     const player = await store.devPlayer('guide-owns', 'driftwood-rod');
     await store.changeCoins(player.id, 500, 'test');
-    await store.buyRod(player.id, GUIDE.rod, 500);
+    await store.buyItem(player.id, 'rod', GUIDE.rod, 500);
     await store.setGuideStep(player.id, at('save'));
     const page = await join('guide-owns');
     expect(page.step()).toBe(GUIDE_FINISHED);

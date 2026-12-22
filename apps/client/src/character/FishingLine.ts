@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
-import { faceted, toon } from '../render/toon';
 import { waveHeight } from '../water/waves';
+import type { Bobbers } from './Bobbers';
 
 const LINE_POINTS = 12;
 const RETURN_SECONDS = 0.45;
@@ -11,6 +11,8 @@ const LANDING_ARC = 1.7;
 /** How high the bobber arcs above a straight throw, in metres. */
 const FLIGHT_ARC = 1.6;
 const LINE_COLOR = 0xf4f4ee;
+/** Bobbers are drawn larger than their models, so that a player can tell which one it is. */
+const BOBBER_SCALE = 1.5;
 
 export type LineState = 'stowed' | 'flying' | 'floating' | 'returning';
 
@@ -35,6 +37,10 @@ export class FishingLine {
 
   private readonly line: THREE.Line;
   private readonly bobber = new THREE.Group();
+  /** The id of the bobber on the line, and how far above the water its top is. */
+  private bobberId = '';
+  private bobberTop = 0;
+  private readonly tied = new THREE.Vector3();
   private readonly from = new THREE.Vector3();
   private readonly to = new THREE.Vector3();
   private readonly point = new THREE.Vector3();
@@ -43,12 +49,12 @@ export class FishingLine {
   private readonly flightSeconds: number;
 
   /** `flightSeconds` is how long a cast is in the air, which the game data sets. */
-  constructor(flightSeconds: number) {
+  constructor(
+    flightSeconds: number,
+    private readonly bobbers: Bobbers,
+  ) {
     this.flightSeconds = flightSeconds;
-    const white = new THREE.Mesh(faceted(new THREE.BoxGeometry(0.14, 0.08, 0.14)), toon(0xf4f4ee));
-    const red = new THREE.Mesh(faceted(new THREE.BoxGeometry(0.1, 0.1, 0.1)), toon(0xd8483a));
-    red.position.y = 0.08;
-    this.bobber.add(white, red);
+    this.setBobber('');
 
     const geometry = new THREE.BufferGeometry();
     const normals = new Float32Array(LINE_POINTS * 3);
@@ -63,6 +69,17 @@ export class FishingLine {
 
     this.object.add(this.line, this.bobber);
     this.object.visible = false;
+  }
+
+  /** Ties on a bobber, by its id. */
+  setBobber(id: string): void {
+    if (id === this.bobberId && this.bobber.children.length > 0) return;
+    this.bobberId = id;
+    const { object, top } = this.bobbers.make(id);
+    this.bobber.clear();
+    object.scale.setScalar(BOBBER_SCALE);
+    this.bobber.add(object);
+    this.bobberTop = top * BOBBER_SCALE;
   }
 
   /** Where the bobber is now, in the world. */
@@ -125,11 +142,17 @@ export class FishingLine {
       }
     }
 
-    // The line hangs in a shallow curve between the rod tip and the bobber.
+    // It faces whoever is fishing, and swings a little as it floats.
+    const swing = this.state === 'floating' ? Math.sin(seconds * 0.9) * 0.35 : 0;
+    this.bobber.rotation.y = Math.atan2(rodTip.x - bobber.x, rodTip.z - bobber.z) + swing;
+
+    // The line hangs in a shallow curve between the rod tip and the top of the bobber.
+    this.tied.copy(bobber);
+    this.tied.y += this.bobberTop;
     const positions = this.line.geometry.getAttribute('position');
     for (let i = 0; i < LINE_POINTS; i++) {
       const along = i / (LINE_POINTS - 1);
-      this.point.lerpVectors(rodTip, bobber, along);
+      this.point.lerpVectors(rodTip, this.tied, along);
       this.point.y -= slack * 4 * along * (1 - along);
       positions.setXYZ(i, this.point.x, this.point.y, this.point.z);
     }

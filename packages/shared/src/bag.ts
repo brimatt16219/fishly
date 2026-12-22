@@ -3,7 +3,7 @@ import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
 /**
- * The fish bag, coins and rods, as the room tells one player about them.
+ * The fish bag, coins and gear, as the room tells one player about them.
  * The room decides every sale and purchase; the browser asks and shows.
  */
 
@@ -29,7 +29,28 @@ export interface BagView {
   fish: BagFish[];
   /** Ids of the rods the player owns, in the game data's order. */
   rods: string[];
+  /** The baits the player has any of, in the game data's order. */
+  baits: { id: string; count: number }[];
+  /** The bait that goes on the hook, if any. */
+  bait: string | null;
+  /** Ids of the bobbers the player owns, and the one in use. */
+  bobbers: string[];
+  bobber: string;
+  /** Ids of the charms the player has earned, and those worn. */
+  charms: string[];
+  worn: string[];
 }
+
+/** What a purchase or a reward was. */
+export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm';
+export interface Thing {
+  kind: ThingKind;
+  id: string;
+}
+
+/** How many pieces of bait may be bought at once, and held of one kind. */
+export const BAIT_PACKS = [1, 10, 50] as const;
+export const MOST_BAIT = 999;
 
 /** From the browser. */
 export type BagRequest =
@@ -39,15 +60,23 @@ export type BagRequest =
   /** Let a fish go for nothing, to make room. */
   | { type: 'release'; itemId: string }
   | { type: 'favourite'; itemId: string; on: boolean }
-  | { type: 'buy'; rodId: string };
+  | { type: 'buy'; rodId: string }
+  | { type: 'buyBait'; baitId: string; count: number }
+  | { type: 'buyBobber'; bobberId: string }
+  /** Put a bait on the hook from the next cast, or with null fish with none. */
+  | { type: 'bait'; baitId: string | null }
+  | { type: 'bobber'; bobberId: string }
+  | { type: 'charm'; charmId: string; on: boolean };
 
 /**
  * Why a request was turned down. `away`: not at a merchant or rod shop.
  * `favourite`: a favourite cannot be sold or let go. `coins`: not enough.
- * `level`: the rod needs a higher level. `owned`: already the player's.
- * `unknown`: no such fish or rod.
+ * `level`: it needs a higher level. `owned`: already the player's.
+ * `unknown`: no such thing, or not theirs. `full`: no more of a bait can be
+ * held. `slots`: every charm slot is taken, or none is open yet.
  */
-export type BagProblem = 'away' | 'favourite' | 'coins' | 'level' | 'owned' | 'unknown' | 'empty';
+export type BagProblem =
+  'away' | 'favourite' | 'coins' | 'level' | 'owned' | 'unknown' | 'empty' | 'full' | 'slots';
 
 /** From the room. */
 export type BagMessage =
@@ -55,8 +84,10 @@ export type BagMessage =
   | { type: 'bag'; bag: BagView }
   /** Fish sold, and the coins they brought. Followed by the new bag. */
   | { type: 'sold'; count: number; coins: number }
-  /** A rod bought. Followed by the new bag. */
-  | { type: 'bought'; rodId: string }
+  /** Something bought, and how many. Followed by the new bag. */
+  | ({ type: 'bought'; count: number } & Thing)
+  /** Charms and bobbers earned, by a catch or before they existed. Followed by the new bag. */
+  | { type: 'earned'; things: Thing[] }
   | { type: 'refused'; problem: BagProblem };
 
 const ITEM_ID = /^[0-9a-f-]{36}$/;
@@ -66,6 +97,7 @@ const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
 export function readBagRequest(value: unknown): BagRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const message = value as Record<string, unknown>;
+  const isId = (id: unknown): id is string => typeof id === 'string' && CONTENT_ID.test(id);
   const itemId = typeof message.itemId === 'string' && ITEM_ID.test(message.itemId);
   switch (message.type) {
     case 'sellAll':
@@ -78,8 +110,23 @@ export function readBagRequest(value: unknown): BagRequest | undefined {
         ? { type: 'favourite', itemId: message.itemId as string, on: message.on }
         : undefined;
     case 'buy':
-      return typeof message.rodId === 'string' && CONTENT_ID.test(message.rodId)
-        ? { type: 'buy', rodId: message.rodId }
+      return isId(message.rodId) ? { type: 'buy', rodId: message.rodId } : undefined;
+    case 'buyBait':
+      return isId(message.baitId) && BAIT_PACKS.some((pack) => pack === message.count)
+        ? { type: 'buyBait', baitId: message.baitId, count: message.count as number }
+        : undefined;
+    case 'buyBobber':
+    case 'bobber':
+      return isId(message.bobberId)
+        ? { type: message.type, bobberId: message.bobberId }
+        : undefined;
+    case 'bait':
+      return isId(message.baitId) || message.baitId === null
+        ? { type: 'bait', baitId: message.baitId }
+        : undefined;
+    case 'charm':
+      return isId(message.charmId) && typeof message.on === 'boolean'
+        ? { type: 'charm', charmId: message.charmId, on: message.on }
         : undefined;
     default:
       return undefined;

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, type Place, SHOPS, WORLD_RULES } from '@fishly/content';
+import { FISH, LOOKS, type Place, SHOPS, WORLD_RULES } from '@fishly/content';
 import {
   type BagMessage,
   type BagView,
@@ -100,6 +100,7 @@ async function join(devKey: string) {
   const server = matchMaker.getLocalRoomById(room.roomId) as unknown as {
     save(id: string, change: Change): void;
     show(id: string, sight: Sight): void;
+    baitTaken(id: string, baitId: string): void;
     saved(): Promise<void>;
   };
   return { room, bag, fishing, order, latest, ask, walkTo, server };
@@ -187,7 +188,9 @@ describe('the bag in the room', () => {
     await page.walkTo(inFront(SHOPS.rodShops[0]));
     expect((await page.ask({ type: 'buy', rodId: 'quayside-rod' }))[0]).toEqual({
       type: 'bought',
-      rodId: 'quayside-rod',
+      kind: 'rod',
+      id: 'quayside-rod',
+      count: 1,
     });
     expect(page.latest()).toMatchObject({ coins: 20, rods: ['driftwood-rod', 'quayside-rod'] });
     expect((await page.ask({ type: 'buy', rodId: 'lamplighter-rod' }))[0]).toEqual({
@@ -200,6 +203,79 @@ describe('the bag in the room', () => {
     const saved = await store.load(player.id);
     expect(saved).toMatchObject({ coins: 20, rods: ['quayside-rod'], rodId: 'quayside-rod' });
     await page.room.leave();
+  }, 60_000);
+
+  it('sells bait and bobbers there too, spends bait at a bite, and saves it all', async () => {
+    const player = await store.devPlayer('shop-gear', 'driftwood-rod');
+    await store.changeCoins(player.id, 300, 'test');
+    // Every Lanternquay fish caught before there were charms or bobbers to earn.
+    for (const fish of FISH) {
+      await store.recordCatch(player.id, { ...sprat(100), fishId: fish.id }, randomUUID());
+    }
+    const page = await join('shop-gear');
+    expect(page.bag.find((message) => message.type === 'earned')).toEqual({
+      type: 'earned',
+      things: [
+        { kind: 'charm', id: 'harbour-knot' },
+        { kind: 'charm', id: 'moth-jar' },
+        { kind: 'bobber', id: 'quay-lantern' },
+      ],
+    });
+    const refused = async (request: unknown) => (await page.ask(request))[0];
+    expect(await refused({ type: 'buyBait', baitId: 'lugworm', count: 10 })).toEqual({
+      type: 'refused',
+      problem: 'away',
+    });
+    expect(await refused({ type: 'bait', baitId: 'lugworm' })).toMatchObject({
+      problem: 'unknown',
+    });
+    // Level 1 has no charm slot yet.
+    expect(await refused({ type: 'charm', charmId: 'moth-jar', on: true })).toMatchObject({
+      problem: 'slots',
+    });
+
+    await page.walkTo(inFront(SHOPS.rodShops[0]));
+    expect((await page.ask({ type: 'buyBait', baitId: 'lugworm', count: 10 }))[0]).toEqual({
+      type: 'bought',
+      kind: 'bait',
+      id: 'lugworm',
+      count: 10,
+    });
+    await page.ask({ type: 'buyBobber', bobberId: 'bath-duck' });
+    await page.ask({ type: 'bait', baitId: 'lugworm' });
+    await page.ask({ type: 'bobber', bobberId: 'bath-duck' });
+    expect(page.latest()).toMatchObject({
+      coins: 30,
+      baits: [{ id: 'lugworm', count: 10 }],
+      bait: 'lugworm',
+      bobbers: ['red-cap', 'bath-duck', 'quay-lantern'],
+      bobber: 'bath-duck',
+    });
+    // Everyone sees the bobber.
+    const state = page.room.state as { players: Map<string, { bobber: string }> };
+    await until(() => state.players.get(page.room.sessionId)?.bobber === 'bath-duck');
+
+    page.server.baitTaken(page.room.sessionId, 'lugworm');
+    await until(() => page.latest().baits[0]?.count === 9);
+    await page.server.saved();
+    expect(await store.load(player.id)).toMatchObject({
+      coins: 30,
+      baits: { lugworm: 9 },
+      bait: 'lugworm',
+      bobber: 'bath-duck',
+    });
+    // The database gives them in no fixed order; the bag puts them in the game data's.
+    expect((await store.load(player.id)).charms.sort()).toEqual(['harbour-knot', 'moth-jar']);
+    await page.room.leave();
+    // Back again: all as it was, and nothing is earned twice.
+    const again = await join('shop-gear');
+    expect(again.latest()).toMatchObject({
+      bait: 'lugworm',
+      bobber: 'bath-duck',
+      charms: ['harbour-knot', 'moth-jar'],
+    });
+    expect(again.bag.some((message) => message.type === 'earned')).toBe(false);
+    await again.room.leave();
   }, 60_000);
 
   it('ignores a request that is not one', async () => {

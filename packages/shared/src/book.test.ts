@@ -94,9 +94,14 @@ describe('the collection book', () => {
     expect(entry.odds).toBeUndefined();
   });
 
-  it('adds the season at tier 2', () => {
+  it('adds the season and its baits at tier 2', () => {
     const entry = bookEntry(CONTENT, record('rain-mullet', 50), NOW);
-    expect(entry.prefers).toEqual({ time: [], weather: ['rain', 'fog', 'storm'], season: [] });
+    expect(entry.prefers).toEqual({
+      time: [],
+      weather: ['rain', 'fog', 'storm'],
+      season: [],
+      bait: ['shore-shrimp'],
+    });
     expect(entry.odds).toBeUndefined();
   });
 

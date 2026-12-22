@@ -5,7 +5,7 @@
 // For each model, and each of its versions, the box that the parts of it a
 // person could bump into fit in, seen from above: [lowest x, lowest z,
 // highest x, highest z], in metres, before it is turned or scaled. Roofs and
-// treetops overhead are left out, and so are character parts and the ground.
+// treetops overhead are left out, and so are character parts, bobbers and the ground.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ const round = (value) => Math.round(value * 1000) / 1000;
 const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
 const footprints = {};
 for (const model of [...catalog.models].sort((a, b) => a.name.localeCompare(b.name))) {
-  if (model.sits === 'joint' || model.group === 'terrain') continue;
+  if (model.sits === 'joint' || model.group === 'terrain' || model.group === 'bobbers') continue;
   // What stands at body height, where the catalogue says; otherwise the whole box.
   footprints[model.name] = model.variants.map((version) =>
     (version.feet ?? [version.min[0], version.min[2], version.max[0], version.max[2]]).map(round),
