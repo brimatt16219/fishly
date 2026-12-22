@@ -958,16 +958,38 @@ export interface Content {
 // ---------------------------------------------------------------- looks
 
 /** Parts of a look with several shapes to choose from. */
-export const LOOK_STYLE_PARTS = ['build', 'face', 'hairStyle', 'hat', 'back'] as const;
+export const LOOK_STYLE_PARTS = [
+  'build',
+  'face',
+  'hairStyle',
+  'beard',
+  'hat',
+  'glasses',
+  'ears',
+  'neck',
+  'topStyle',
+  'bottomStyle',
+  'shoeStyle',
+  'hands',
+  'back',
+] as const;
 export type LookStylePart = (typeof LOOK_STYLE_PARTS)[number];
 /** Parts of a look that are a colour, picked from a row of swatches. */
 export const LOOK_COLOUR_PARTS = [
   'skin',
+  'eyes',
   'hair',
   'hatColor',
+  'hatTrim',
+  'glassesColor',
+  'earsColor',
+  'neckColor',
   'top',
+  'topTrim',
   'bottom',
+  'bottomTrim',
   'shoes',
+  'handsColor',
   'backColor',
 ] as const;
 export type LookColourPart = (typeof LOOK_COLOUR_PARTS)[number];
@@ -983,6 +1005,12 @@ export interface LookStyle {
   id: string;
   /** Shown in the creator. */
   name: string;
+  /** What earns it. Left out, it is everyone's from the start. */
+  earn?: Earn;
+  /** A top that hangs outside the trousers and hides their belt, or the bib of overalls as well. */
+  over?: 'belt' | 'bib';
+  /** A hat that sits in the hair instead of covering the top of it. */
+  showsHair?: true;
 }
 
 /** A spot on an island where players do something, and how near they must stand. */
@@ -1251,10 +1279,14 @@ export interface Wardrobe {
 }
 
 export interface LookCatalogue {
-  /** Shapes for each styled part. A style other than `none` is a Blender model named `<part>-<id>`. */
+  /**
+   * Shapes for each styled part. A style other than `none` is a Blender model
+   * named `<part>-<id>`; tops, trousers and shoes are several, one for each
+   * joint they cover, named `<part>-<id>-<joint>`.
+   */
   styles: Record<LookStylePart, readonly LookStyle[]>;
   swatches: Record<LookColourPart, readonly number[]>;
-  /** Chosen once, at sign-up. */
+  /** Chosen once, at sign-up; and once more by players from before there was so much to choose. */
   body: readonly LookPart[];
   /** Changed at a wardrobe. */
   worn: readonly LookPart[];

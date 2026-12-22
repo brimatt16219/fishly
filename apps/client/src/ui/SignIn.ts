@@ -9,6 +9,8 @@ export type Entry =
       nextNameChange: string | null;
       /** Nothing until the character is made, which comes next. */
       look: CharacterLook | null;
+      /** Whether the body may be chosen once more, at the wardrobe. */
+      canRemake: boolean;
     }
   /** Development only: a stand-in saved under a key this browser keeps. */
   | { mode: 'stand-in' };
@@ -78,6 +80,7 @@ export class SignIn {
         name: me.name,
         nextNameChange: me.nextNameChange,
         look: me.look,
+        canRemake: me.canRemake,
       });
     }
   }

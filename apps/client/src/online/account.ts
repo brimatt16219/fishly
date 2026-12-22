@@ -27,6 +27,8 @@ export type Me =
       nextNameChange: string | null;
       /** Nothing until the character is made. */
       look: CharacterLook | null;
+      /** Whether the body may be chosen once more, at the wardrobe. */
+      canRemake: boolean;
     };
 
 /** Why the server refused something, for the page to explain. */

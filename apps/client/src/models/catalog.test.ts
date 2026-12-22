@@ -75,6 +75,13 @@ const inPalette = (r: number, g: number, b: number): boolean =>
       Math.abs(pr - r) < 0.002 && Math.abs(pg - g) < 0.002 && Math.abs(pb - b) < 0.002,
   );
 
+/** The joints every top, pair of trousers and pair of shoes has a model for. */
+const WORN_ON: Partial<Record<string, readonly string[]>> = {
+  topStyle: ['-torso', '-upper', '-lower'],
+  bottomStyle: ['-waist', '-thigh', '-shin'],
+  shoeStyle: ['-shin'],
+};
+
 describe('the model files', () => {
   it('have a catalogue with models in it', () => {
     expect(catalog.models.length).toBeGreaterThan(20);
@@ -84,11 +91,14 @@ describe('the model files', () => {
   it('have a model for every style a character can wear', () => {
     const names = new Set(catalog.models.map((model) => model.name));
     for (const part of LOOK_STYLE_PARTS) {
-      // A build is the body's boxes, made in code; "none" is nothing to wear.
+      // A build stretches what is worn; "none" is nothing to wear.
       if (part === 'build') continue;
       for (const style of LOOKS.styles[part]) {
         if (style.id === 'none') continue;
-        expect(names, `${part}-${style.id}`).toContain(`${part}-${style.id}`);
+        const joints = WORN_ON[part] ?? [''];
+        for (const joint of joints) {
+          expect(names).toContain(`${part}-${style.id}${joint}`);
+        }
       }
     }
   });

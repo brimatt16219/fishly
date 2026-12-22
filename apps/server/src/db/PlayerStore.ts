@@ -41,6 +41,8 @@ export interface SavedPlayer {
   book: BookRecord[];
   /** Their look as saved, unchecked; nothing until they have made their character. */
   look: unknown;
+  /** Whether they may choose their body once more. */
+  canRemake: boolean;
   /** The fish in their bag, oldest first. */
   fish: SavedFish[];
   /** The rods they have bought. The first rod is everyone's and is not listed. */
@@ -299,6 +301,7 @@ export class PlayerStore {
       rodId: player.rodId,
       book: caught,
       look: player.look ?? null,
+      canRemake: player.canRemake,
       fish: fish.filter(({ tankId }) => tankId === null).map((held) => held.fish),
       rods: ownedOf('rod'),
       baits: Object.fromEntries(baits.map(({ id, count }) => [id, count])),
@@ -342,9 +345,12 @@ export class PlayerStore {
     };
   }
 
-  /** Keeps a player's look. The room and the account routes check it first. */
-  async setLook(playerId: string, look: CharacterLook): Promise<void> {
-    await this.db.update(players).set({ look }).where(eq(players.id, playerId));
+  /** Keeps a player's look. The room and the account routes check it first. `remade` uses up a second choice of body. */
+  async setLook(playerId: string, look: CharacterLook, remade = false): Promise<void> {
+    await this.db
+      .update(players)
+      .set({ look, ...(remade && { canRemake: false }) })
+      .where(eq(players.id, playerId));
   }
 
   /** Where a signed-in person, by their sign-in id, stands. */

@@ -4,7 +4,10 @@ import {
   LOOK_STYLE_PARTS,
   type LookCatalogue,
   type LookPart,
+  type LookStylePart,
 } from '@fishly/content';
+import type { BookRecord } from './book.ts';
+import { type EarnRules, isEarned } from './loadout.ts';
 
 export type { CharacterLook };
 
@@ -29,6 +32,31 @@ export function readLook(value: unknown, looks: LookCatalogue): CharacterLook | 
   return look as CharacterLook;
 }
 
+/**
+ * Reads a look kept in the database. One saved before some part existed is
+ * given the starting look's for it, so that nobody has to begin again.
+ */
+export function savedLook(value: unknown, looks: LookCatalogue): CharacterLook | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
+  if (Object.keys(value).length === 0) return undefined;
+  return readLook({ ...looks.starting, ...value }, looks);
+}
+
+/** The parts of a look in a style that has to be earned, and has not been. */
+export function unearnedParts(
+  look: CharacterLook,
+  looks: LookCatalogue,
+  rules: EarnRules,
+  book: Iterable<BookRecord>,
+  chests = 0,
+): LookStylePart[] {
+  const records = [...book];
+  return LOOK_STYLE_PARTS.filter((part) => {
+    const earn = looks.styles[part].find((style) => style.id === look[part])?.earn;
+    return earn !== undefined && !isEarned(earn, rules, records, chests);
+  });
+}
+
 /** The parts in which two looks differ. */
 export function changedParts(from: CharacterLook, to: CharacterLook): LookPart[] {
   return [...LOOK_STYLE_PARTS, ...LOOK_COLOUR_PARTS].filter((part) => from[part] !== to[part]);
@@ -36,7 +64,7 @@ export function changedParts(from: CharacterLook, to: CharacterLook): LookPart[]
 
 /**
  * Whether a wardrobe may turn one look into the other: only worn parts may
- * differ. The body is chosen once, at sign-up.
+ * differ. The body is chosen at sign-up.
  */
 export function onlyWornChanged(
   from: CharacterLook,

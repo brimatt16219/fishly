@@ -152,6 +152,8 @@ export {
   changedParts,
   onlyWornChanged,
   readLook,
+  savedLook,
+  unearnedParts,
   wardrobeDistance,
 } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';

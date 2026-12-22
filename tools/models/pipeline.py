@@ -35,6 +35,7 @@ MODULES = (
     "corals",
     "stair_village",
     "character",
+    "clothes",
     "townsfolk",
     "bobbers",
     "rods",

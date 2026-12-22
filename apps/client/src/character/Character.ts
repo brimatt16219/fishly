@@ -1,7 +1,6 @@
 import { RODS } from '@fishly/content';
 import * as THREE from 'three/webgpu';
-import type { CharacterSlot, Piece } from '../models/ModelLibrary';
-import { faceted, ToonMaterial, toon } from '../render/toon';
+import { ToonMaterial } from '../render/toon';
 import {
   CAST_RELEASE,
   CAST_SECONDS,
@@ -12,13 +11,13 @@ import {
   WIND_UP_ENDS,
   walkPose,
 } from './animations';
+import { buildOf, dress, type Limb, type WornLibrary } from './dress';
 import type { CharacterLook } from './look';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
 
 const THIGH = 0.34;
 const SHIN = 0.32;
 const TORSO = 0.6;
-const HEAD = 0.46;
 const UPPER_ARM = 0.3;
 const FOREARM = 0.3;
 /** From the hand to the tip, as every rod is built in `tools/models/rods.py`. */
@@ -29,14 +28,12 @@ const CHANGE_SECONDS = 0.18;
 export type CharacterAction = 'free' | 'casting' | 'fishing' | 'reeling';
 
 /** Where a character's worn and body parts come from: the Blender-built models. */
-export interface PartLibrary {
-  has(name: string): boolean;
-  partsOf(name: string): readonly Piece[];
+export interface PartLibrary extends WornLibrary {
   /** A new copy of a model, in the materials the world uses. */
   spawn(name: string): THREE.Group;
 }
 
-/** Model surfaces painted in Blender, for the fixed colours of a part. */
+/** Every surface of a character: its colours are painted into its shapes. */
 const painted = new ToonMaterial({ vertexColors: true });
 
 function joint(parent: THREE.Object3D): THREE.Group {
@@ -51,8 +48,8 @@ function smooth(t: number): number {
 }
 
 /**
- * A person built from boxes hung on joints, about 1.8 metres tall and facing
- * along +Z. The joints never change; a look only swaps the boxes, so every
+ * A person built from shapes hung on joints, about 1.8 metres tall and facing
+ * along +Z. The joints never change; a look only swaps the shapes, so every
  * outfit and body shape shares one set of animations.
  */
 export class Character {
@@ -64,7 +61,6 @@ export class Character {
   private readonly hips = joint(this.root);
   private readonly torso = joint(this.hips);
   private readonly head = joint(this.torso);
-  private readonly backMount = joint(this.torso);
   private readonly shoulderL = joint(this.torso);
   private readonly elbowL = joint(this.shoulderL);
   private readonly shoulderR = joint(this.torso);
@@ -77,10 +73,19 @@ export class Character {
   private rodId = '';
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
-  /** Boxes made for the current look, whose shapes are thrown away with it. */
-  private readonly parts: THREE.Mesh[] = [];
-  /** Copies of model parts, whose shapes belong to the model library. */
+  /** The joints each limb's shape hangs from. */
+  private readonly limbs: Record<Limb, readonly THREE.Object3D[]> = {
+    torso: [this.torso],
+    hips: [this.hips],
+    head: [this.head],
+    upper: [this.shoulderL, this.shoulderR],
+    lower: [this.elbowL, this.elbowR],
+    thigh: [this.hipL, this.hipR],
+    shin: [this.kneeL, this.kneeR],
+  };
+  /** What is drawn for the current look, and its shapes, which are thrown away with it. */
   private readonly worn: THREE.Mesh[] = [];
+  private readonly shapes: THREE.BufferGeometry[] = [];
 
   private readonly target = restPose();
   private readonly shown = restPose();
@@ -113,93 +118,34 @@ export class Character {
     this.applyPose(this.shown);
   }
 
-  /** Swaps the body parts and colours. The joints and the current pose stay. */
+  /** Swaps the body and clothes. The joints and the current pose stay. */
   setLook(look: CharacterLook): void {
-    for (const part of this.parts) {
-      part.removeFromParent();
-      part.geometry.dispose();
-    }
-    this.parts.length = 0;
-    for (const part of this.worn) part.removeFromParent();
-    this.worn.length = 0;
-
-    const sturdy = look.build === 'sturdy';
-    const torsoWidth = sturdy ? 0.6 : 0.5;
-    const torsoDepth = sturdy ? 0.34 : 0.3;
-    const arm = sturdy ? 0.17 : 0.15;
-    const leg = sturdy ? 0.21 : 0.19;
-
-    const shoulderX = torsoWidth / 2 + arm / 2;
+    this.undress();
+    const { width, arm, leg } = buildOf(look);
+    const shoulderX = width / 2 + arm / 2;
     this.shoulderL.position.set(shoulderX, TORSO - 0.06, 0);
     this.shoulderR.position.set(-shoulderX, TORSO - 0.06, 0);
     const hipX = leg / 2 + 0.03;
     this.hipL.position.set(hipX, 0, 0);
     this.hipR.position.set(-hipX, 0, 0);
 
-    // Body
-    this.part(this.torso, torsoWidth, TORSO, torsoDepth, look.top, 0, TORSO / 2, 0);
-    this.part(this.torso, torsoWidth + 0.02, 0.14, torsoDepth + 0.02, look.bottom, 0, 0.07, 0);
-
-    // Head; the face, hair and hat are models hung from the neck.
-    this.part(this.head, 0.46, HEAD, 0.42, look.skin, 0, HEAD / 2 + 0.02, 0);
-    const colours: Record<CharacterSlot, number | undefined> = {
-      tint: undefined,
-      skin: look.skin,
-      hair: look.hair,
-      // A hat hides the top of the hair.
-      crown: look.hat === 'none' ? look.hair : undefined,
-    };
-    this.wear(this.head, `face-${look.face}`, colours);
-    this.wear(this.head, `hairStyle-${look.hairStyle}`, { ...colours, tint: look.hair });
-    this.wear(this.head, `hat-${look.hat}`, { ...colours, tint: look.hatColor });
-
-    // Arms: sleeve above the elbow, bare forearm below
-    for (const [shoulder, elbow] of [
-      [this.shoulderL, this.elbowL],
-      [this.shoulderR, this.elbowR],
-    ] as const) {
-      this.part(shoulder, arm, UPPER_ARM, arm, look.top, 0, -UPPER_ARM / 2, 0);
-      this.part(elbow, arm - 0.02, FOREARM, arm - 0.02, look.skin, 0, -FOREARM / 2, 0);
+    for (const [limb, shape] of dress(look, this.library)) {
+      this.shapes.push(shape);
+      for (const joint of this.limbs[limb]) {
+        const mesh = new THREE.Mesh(shape, painted);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        joint.add(mesh);
+        this.worn.push(mesh);
+      }
     }
-
-    // Legs and shoes
-    for (const [hip, knee] of [
-      [this.hipL, this.kneeL],
-      [this.hipR, this.kneeR],
-    ] as const) {
-      this.part(hip, leg, THIGH, leg, look.bottom, 0, -THIGH / 2, 0);
-      this.part(knee, leg - 0.02, SHIN - 0.08, leg - 0.02, look.bottom, 0, -(SHIN - 0.08) / 2, 0);
-      this.part(knee, leg, 0.1, leg + 0.08, look.shoes, 0, -SHIN + 0.05, 0.04);
-    }
-
-    // Something carried on the back, hung from the back's surface.
-    this.backMount.position.z = -torsoDepth / 2;
-    this.wear(this.backMount, `back-${look.back}`, { ...colours, tint: look.backColor });
   }
 
-  /**
-   * Hangs a model part from a joint, its surfaces in the look's colours. A
-   * surface with no colour given is left off. `none` styles have no model.
-   */
-  private wear(
-    joint: THREE.Object3D,
-    model: string,
-    colours: Record<CharacterSlot, number | undefined>,
-  ): void {
-    if (!this.library.has(model)) return;
-    for (const { slot, geometry } of this.library.partsOf(model)) {
-      let material: THREE.Material = painted;
-      if (slot === 'tint' || slot === 'skin' || slot === 'hair' || slot === 'crown') {
-        const colour = colours[slot];
-        if (colour === undefined) continue;
-        material = toon(colour);
-      }
-      const mesh = new THREE.Mesh(geometry, material);
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
-      joint.add(mesh);
-      this.worn.push(mesh);
-    }
+  private undress(): void {
+    for (const part of this.worn) part.removeFromParent();
+    for (const shape of this.shapes) shape.dispose();
+    this.worn.length = 0;
+    this.shapes.length = 0;
   }
 
   /**
@@ -306,7 +252,7 @@ export class Character {
 
   /** Frees what is this character's alone. The models themselves are shared. */
   dispose(): void {
-    for (const part of this.parts) part.geometry.dispose();
+    this.undress();
     for (const { geometry } of this.rodSurfaces) geometry.dispose();
   }
 
@@ -370,23 +316,5 @@ export class Character {
     this.hipR.rotation.x = -pose.legRSwing;
     this.kneeR.rotation.x = pose.legRKnee;
     this.rod.rotation.x = -pose.rodTilt;
-  }
-
-  private part(
-    parent: THREE.Object3D,
-    width: number,
-    height: number,
-    depth: number,
-    color: number,
-    x: number,
-    y: number,
-    z: number,
-  ): void {
-    const mesh = new THREE.Mesh(faceted(new THREE.BoxGeometry(width, height, depth)), toon(color));
-    mesh.position.set(x, y, z);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    parent.add(mesh);
-    this.parts.push(mesh);
   }
 }

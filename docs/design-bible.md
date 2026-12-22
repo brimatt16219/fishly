@@ -1241,14 +1241,30 @@ Full detail is in `docs/rendering.md`.
 **Decided (task 1.9):**
 
 - After choosing a name, a new player makes their character before joining the island. The camera closes in on them, three times nearer, so the face can be seen.
-- **Parts.** Body: build, skin, face, hair style and hair colour. Worn: hat, top, bottom, shoes and back item, each with a colour. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
+- **Parts.** Body: build, skin, face and eyes. Worn: hair, beard, hat, glasses, earrings, something round the neck, top, bottom, shoes, gloves and back item, each with a colour, and hats, tops and bottoms with a second one. Faces, hair styles, hats and back items come in several styles, built as Blender models by script like the scenery.
 - **Colours are swatches:** a fixed row per part, chosen to suit the palette. No free colour picker, so every look fits the world and later colours can be rewards or cosmetics.
-- **The body is chosen once,** at sign-up: build, skin, face and hair. The creator says so before the player confirms.
+- **The body is chosen once,** at sign-up: build, skin, face and eyes. The creator says so before the player confirms.
 - **Worn things change at a wardrobe in town,** free, as often as the player likes. Until the town exists (task 1.12) the wardrobe stands on the dock. The server accepts a change only from a player standing at it.
 - Looks are kept by the server and shown to everyone in the room.
 - **The full creator (decided 2026-12-22, for task 2.16):** several styles of top, bottom and shoes; about twice the faces, hair, hats and back items, and more builds; new places to wear things, such as glasses, beards, earrings, scarves and gloves; and a second colour on clothes for trims and patterns. All of it is modelled in Blender. Nearly everything is free, and a few showpieces are earned by finished pages, mastery and feats.
-- **Hair will change as freely as clothes (decided 2026-12-22, for task 2.16).** Its style and colour, and beards, move to the wardrobe. Build, skin and face stay as chosen at sign-up. Players who already have a character get one free chance to choose again.
+- **Hair changes as freely as clothes (decided 2026-12-22, task 2.16).** Its style and colour, and beards, change at the wardrobe. Build, skin and face stay as chosen at sign-up. Players who already have a character get one free chance to choose again.
 - **Built (task 1.9):** 2 builds, 6 faces, 8 hair styles, 8 hats and 6 back items (counting "none"), with 8 skin, 10 hair, 17 cloth and 8 shoe swatches. The creator has tabs for body, face, hair, hat, clothes and what is carried, Turn and Random buttons, and asks once more before keeping the body. It sits beside the character on a computer and below it on a phone, with the character lifted clear of it. The wardrobe is a cabinet on the green behind the quay; a "Change clothes" button shows within reach of it (Enter on a keyboard). Development stand-ins may still change anything with `C`.
+- **Built (task 2.16):** 5 builds, 14 faces, 18 hair styles, 8 beards, 22 hats, 8 pairs of glasses, 6 earrings, 9 things for the neck, 20 tops, 12 trousers and skirts, 10 shoes, 6 things for the hands and 14 back items; 10 skin, 8 eye, 14 hair, 25 cloth and 14 shoe swatches. A dress takes the place of a skirt, a coat covers the belt and the bib of overalls, and a hat covers the top of the hair unless it sits in it. A character made before is given plain clothes in its old colours, and may choose its body once more at the wardrobe. While dressing, the camera swings round so that the wardrobe is behind the player, and the player panel is hidden.
+- **Showpieces (proposed, task 2.16).** Eleven of these are earned, never sold. The wardrobe shows them to everyone, lets a player try them on, and says what earns them and how far they have come; the room refuses one not yet earned. New players are not shown them at sign-up.
+
+| Showpiece    | Worn as | Earned by                             |
+| ------------ | ------- | ------------------------------------- |
+| Lantern hat  | Hat     | 100 fish landed                       |
+| Crab         | Hat     | A Giant of 2 species                  |
+| Octopus      | Hat     | Half of the Coral Steps page          |
+| Shell tiara  | Hat     | All of the Coral Steps page           |
+| Gold crown   | Hat     | A Shiny of 10 species                 |
+| Medal        | Neck    | 1,000 fish landed                     |
+| Captain's    | Top     | Half of the open sea's page           |
+| Scale mail   | Top     | Fish in 15 different coats            |
+| Turtle shell | Back    | One species at mastery 3 (200 caught) |
+| Big catch    | Back    | A Giant of 10 species                 |
+| Ray wings    | Back    | A Mythic fish                         |
 
 ## 14. Technology
 

@@ -95,9 +95,11 @@ export const CLOSE_REPLACED = 4100;
 
 /**
  * The room's answer to a change of look. `body`: only worn things may change
- * after sign-up. `away`: clothes are changed at a wardrobe.
+ * after sign-up. `away`: clothes are changed at a wardrobe. `unearned`: it
+ * has something on that the player has not earned.
  */
-export type LookAnswer = { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' };
+export type LookAnswer =
+  { ok: true } | { ok: false; problem: 'not-a-look' | 'body' | 'away' | 'unearned' };
 
 /** Room message names. */
 export const ROOM = {

@@ -93,6 +93,39 @@
         gap: 6px;
         text-align: center;
       }
+      #looks .stepper small {
+        display: block;
+        color: #b9c8d4;
+        font: inherit;
+      }
+      /* While dressing, only the character and the choices are on screen. */
+      body:has(#looks:not([hidden])) #top {
+        visibility: hidden;
+      }
+      /* On a phone the choices scroll between the tabs and the buttons, which stay in place. */
+      @media (max-aspect-ratio: 1/1) {
+        #looks {
+          overflow: hidden;
+        }
+        #looks .panel {
+          display: flex;
+          flex-direction: column;
+          max-height: 50vh;
+          padding: 8px 12px;
+        }
+        #looks[data-mode='wardrobe'] .panel:has(.tabs) h1 {
+          display: none;
+        }
+        #looks .rows {
+          flex: 0 1 auto;
+          min-height: 0;
+          overflow-y: auto;
+        }
+        #looks .tabs button {
+          min-height: 36px;
+          padding: 0 7px;
+        }
+      }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits) .swatches {
         display: flex;
         flex-wrap: wrap;

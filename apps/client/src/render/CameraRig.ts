@@ -94,8 +94,29 @@ export class CameraRig {
     this.setViewSize(this.viewWidth, this.viewHeight);
   }
 
-  /** Turns one step. `direction` is 1 for clockwise seen from above, -1 for the other way. */
-  turn(direction: 1 | -1): void {
+  /**
+   * Swings round until as little as may be stands between the camera and what
+   * it looks at: `block` is where the thing in the way is, seen from there.
+   * Gives the steps turned, to turn back by afterwards.
+   */
+  turnClearOf(block: { x: number; z: number }): number {
+    let best = 0;
+    let most = Number.NEGATIVE_INFINITY;
+    // The nearest side wins when two are as clear.
+    for (const steps of [0, 1, -1, 2, -2, 3, -3, 4]) {
+      const yaw = (this.yawIndex + steps) * YAW_STEP;
+      const clear = -(Math.sin(yaw) * block.x + Math.cos(yaw) * block.z);
+      if (clear > most + 1e-6) {
+        most = clear;
+        best = steps;
+      }
+    }
+    this.turn(best);
+    return best;
+  }
+
+  /** Turns this many steps: 1 for clockwise seen from above, -1 for the other way. */
+  turn(direction: number): void {
     this.yawIndex += direction;
     this.turnFrom = this.yaw;
     this.turnTo = this.yawIndex * YAW_STEP;
