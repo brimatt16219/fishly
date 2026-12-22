@@ -1,11 +1,4 @@
-import type {
-  AreaId,
-  FishSpecies,
-  Season,
-  TimeOfDay,
-  VariantRules,
-  Weather,
-} from '@fishly/content';
+import type { FishSpecies, Season, TimeOfDay, VariantRules, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { stream } from './random.ts';
 import { weatherKind } from './weather.ts';
@@ -41,8 +34,6 @@ export function isSpecial(fish: FishVariant): boolean {
 }
 
 export interface VariantConditions {
-  /** The area the fish lives in: Blessed is a look of its own in each. */
-  area: AreaId;
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -64,7 +55,7 @@ export interface VariantConditions {
  * never takes the place of one.
  */
 export function rollVariant(content: Content, at: VariantConditions, seed: number): FishVariant {
-  const { shiny, blessed } = content.variants;
+  const { shiny } = content.variants;
   const odds = content.rules.variants;
   const boost = at.clean ? odds.clean : 1;
   const { effects } = weatherKind(content.weather, at.weather);
@@ -76,8 +67,7 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
     shiny:
       at.sinceShiny + 1 >= shiny.guarantee ||
       stream(seed, 'shiny')() < shiny.chance * boost * (effects.shiny ?? 1),
-    blessed:
-      blessed.looks[at.area] !== undefined && stream(seed, 'blessed')() < odds.blessed * boost,
+    blessed: stream(seed, 'blessed')() < odds.blessed * boost,
     coat,
   });
 }

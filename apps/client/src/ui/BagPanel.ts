@@ -99,6 +99,8 @@ export interface BagPanelOptions {
   /** The boat the player has out on the water, if any. */
   boatOut: () => string | undefined;
   /** The order the fish are shown in, as the player left it, and keeping a new one. */
+  /** How many buried chests the player has dug up. */
+  chests: () => number;
   sort: Sort;
   sorted: (sort: Sort) => void;
   closed?: () => void;
@@ -701,7 +703,12 @@ export class BagPanel {
     details: readonly string[],
     earn: Earn,
   ): HTMLElement {
-    const { have, need } = earnProgress(earn, { fish: FISH, book: BOOK }, this.options.book());
+    const { have, need } = earnProgress(
+      earn,
+      { fish: FISH, book: BOOK },
+      this.options.book(),
+      this.options.chests(),
+    );
     const so =
       need > 1 ? `: ${have.toLocaleString('en-GB')} of ${need.toLocaleString('en-GB')}` : '';
     const row = this.row(picture, name, [...details, `To earn: ${earnWords(earn)}${so}`]);

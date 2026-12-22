@@ -2,7 +2,7 @@ import { SEA, SEA_MAP } from '@fishly/content';
 import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { toEdge } from './edge';
-import { clearOf, metresAway, placesAhead } from './SeaMarks';
+import { besidePlayer, clearOf, metresAway, placesAhead } from './SeaMarks';
 import { arrowhead, CHART_COLORS, chartFrame, drawChart, onChart, withPlayer } from './seaChart';
 
 const walk = new WalkMap(SEA_MAP);
@@ -58,6 +58,17 @@ describe('the sea chart', () => {
 });
 
 describe('the arrows to the islands near', () => {
+  it('stand to one side rather than over the player on a phone', () => {
+    const frame = { left: 8, right: 367, top: 190, bottom: 450 };
+    const [x, y] = [187, 406];
+    const box = { left: 130, right: 300, top: 392, bottom: 450 };
+    expect(besidePlayer(box, frame, x, y)).toEqual({ ...box, left: 197, right: 367 });
+    const leaning = { ...box, left: 60, right: 230 };
+    expect(besidePlayer(leaning, frame, x, y)).toEqual({ ...box, left: 8, right: 178 });
+    const above = { ...box, top: 200, bottom: 258 };
+    expect(besidePlayer(above, frame, x, y)).toEqual(above);
+  });
+
   it('always show the way home, however far', () => {
     for (const [x, z] of [
       [0, 80],
@@ -67,8 +78,13 @@ describe('the arrows to the islands near', () => {
     ] as const) {
       const ahead = placesAhead(SEA, x, z, 3);
       expect(ahead.length).toBeLessThanOrEqual(3);
-      expect(ahead.map(({ place }) => place.id)).toContain('lanternquay');
+      expect(ahead.map(({ name }) => name)).toContain('Lanternquay');
     }
+  });
+
+  it("always show where the player's map leads, too", () => {
+    const names = placesAhead(SEA, 560, 0, 2, 'gullwing-bar').map(({ name }) => name);
+    expect(names.sort()).toEqual(['Gullwing Bar', 'Lanternquay']);
   });
 
   it('are put away alongside a place', () => {

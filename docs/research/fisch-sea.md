@@ -42,6 +42,15 @@ Sources: https://fischipedia.org/wiki/Fish , https://fischipedia.org/wiki/Locati
 - A temporary one comes about every 37 to 53 minutes, lasts 5 and is announced to the server.
 - Fish also swim about in sight. A bobber close to one is likelier to catch that kind, and catching it removes it.
 
+## What its fish and rods are worth
+
+Read from Fischipedia's Fish and Fishing Rods pages on 2026-12-22, for the values of task 2.9. Numbers only, and approximate.
+
+- **Rarity sets a fish's value, not its place.** The usual price is about 33 for a Common, 74 Uncommon, 145 Unusual, 253 Rare, 1,470 Legendary and 2,000 to 9,700 Mythical, wherever it lives.
+- **Sea fish are heavier for the same rarity:** a Common about 1.75 kg, an Uncommon 7, Rares 22 to 50, Legendaries 110 to 175 and Mythicals 200 to 950, with one of 12,500.
+- **Rods open the sea by weight.** The first carries about 10 kg, one for 750 coins 100 kg, and one for 2,000 coins 600 kg.
+- **Blessed has one look everywhere** and sells for 8.5 times.
+
 ## Things found at sea
 
 - About 1 catch in 200 brings a treasure map. Someone on one island completes it for a fee, then an arrow points to a chest that only its owner can open. Fixed rewards come at 50 and 150 chests.

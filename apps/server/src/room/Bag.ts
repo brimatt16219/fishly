@@ -6,6 +6,7 @@ import {
   type BookRecord,
   type CaughtFish,
   charmSlots,
+  type Findings,
   isEarned,
   type Loadout,
   MOST_BAIT,
@@ -311,30 +312,49 @@ export class Bag {
   /**
    * Gives every charm, bobber and boat this book has earned that the player does
    * not have yet, and says which. They are then the player's for good, even
-   * if more fish are added to a page they finished.
+   * if more fish are added to a page they finished. `chests` is how many
+   * buried ones they have dug up.
    */
-  earn(book: Iterable<BookRecord>): Thing[] {
+  earn(book: Iterable<BookRecord>, chests = 0): Thing[] {
     const records = [...book];
     const { charms, bobbers, boats } = this.content;
     const things: Thing[] = [];
     for (const charm of charms) {
-      if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records)) continue;
+      if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records, chests))
+        continue;
       this.charms.add(charm.id);
       things.push({ kind: 'charm', id: charm.id });
     }
     for (const bobber of bobbers) {
       if (!bobber.earn || this.bobbers.has(bobber.id)) continue;
-      if (!isEarned(bobber.earn, this.content, records)) continue;
+      if (!isEarned(bobber.earn, this.content, records, chests)) continue;
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
     }
     for (const boat of boats) {
       if (!boat.earn || this.boats.has(boat.id)) continue;
-      if (!isEarned(boat.earn, this.content, records)) continue;
+      if (!isEarned(boat.earn, this.content, records, chests)) continue;
       this.boats.add(boat.id);
       things.push({ kind: 'boat', id: boat.id });
     }
     return things;
+  }
+
+  /** Puts in coins and bait found at sea. Gives what went in: a full bait box takes no more. */
+  keep({ coins, bait }: Findings): Findings {
+    const held = this.baits.get(bait.id) ?? 0;
+    const count = Math.max(0, Math.min(bait.count, MOST_BAIT - held));
+    this.coinsHeld += coins;
+    if (count > 0) this.baits.set(bait.id, held + count);
+    return { coins, bait: { id: bait.id, count } };
+  }
+
+  /** Gives a bobber found at sea, if the player has not got it. */
+  findBobber(bobberId: string): Thing[] {
+    const bobber = this.bobberOf(bobberId);
+    if (!bobber || this.ownsBobber(bobber)) return [];
+    this.bobbers.add(bobber.id);
+    return [{ kind: 'bobber', id: bobber.id }];
   }
 
   view(): BagView {

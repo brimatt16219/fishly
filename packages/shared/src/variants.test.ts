@@ -15,7 +15,6 @@ import {
 } from './variants.ts';
 
 const AT: VariantConditions = {
-  area: 'lanternquay',
   time: 'day',
   weather: 'clear',
   season: 'summer',
@@ -86,14 +85,6 @@ describe('what makes a fish special', () => {
       expect(rollVariant(CONTENT, { ...AT, sinceShiny: 298 }, seed).shiny).toBeUndefined();
       expect(rollVariant(CONTENT, { ...AT, sinceShiny: 299 }, seed).shiny).toBe(true);
       expect(rollVariant(CONTENT, { ...AT, sinceShiny: 4000 }, seed).shiny).toBe(true);
-    }
-  });
-
-  it('is never Blessed where an area has no look for it', () => {
-    const bare = structuredClone(CONTENT) as { variants: { blessed: { looks: object } } };
-    bare.variants.blessed.looks = {};
-    for (let seed = 0; seed < 5000; seed++) {
-      expect(rollVariant(bare as typeof CONTENT, AT, seed).blessed).toBeUndefined();
     }
   });
 

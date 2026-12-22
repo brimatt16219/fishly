@@ -1,4 +1,4 @@
-import type { Corner, IslandMap, Placement } from '@fishly/content';
+import type { AreaId, Corner, IslandMap, Placement } from '@fishly/content';
 
 /**
  * Where players may stand on an island, and what water is where. The page
@@ -420,14 +420,24 @@ export class WalkMap {
   }
 
   /**
-   * The habitat of the water at a spot, or nothing where it is not water
-   * (on land or on a walkway) or where it is not fished.
+   * Whose water is at a spot and which of its habitats, or nothing where it
+   * is not water (on land or on a walkway) or where it is not fished.
    */
-  waterAt(x: number, z: number): string | undefined {
+  waterAt(x: number, z: number): { area: AreaId; habitat: string } | undefined {
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
     if (this.map.stillWaters.some((outline) => inside(outline, x, z))) return undefined;
-    return (
-      this.map.waters.find((water) => inside(water.outline, x, z))?.habitat ?? this.map.openWater
-    );
+    const { area, waters, openWater, beyond } = this.map;
+    const named = waters.find((water) => inside(water.outline, x, z));
+    const out = Math.hypot(x, z);
+    if (!beyond || out < beyond.from) {
+      return { area: named?.area ?? area, habitat: named?.habitat ?? openWater };
+    }
+    // An island's own waters reach no farther than its sea does.
+    if (named?.area) return { area: named.area, habitat: named.habitat };
+    const { near, deep, places } = beyond;
+    const far =
+      out >= deep.from &&
+      places.every((place) => Math.hypot(x - place.x, z - place.z) >= place.radius + deep.clear);
+    return { area: beyond.area, habitat: far ? deep.habitat : near };
   }
 }

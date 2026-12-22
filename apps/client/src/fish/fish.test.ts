@@ -61,7 +61,7 @@ describe('variants', () => {
       patches: [],
       seeThrough: 0,
     });
-    expect(sparkColors(wrasse.id, {})).toBeUndefined();
+    expect(sparkColors({})).toBeUndefined();
   });
 
   it('gives every variant colours of its own on every fish', () => {
@@ -84,19 +84,17 @@ describe('variants', () => {
   });
 
   it('gives every special fish an aura that reaches further the more it sells for', () => {
-    expect(auraOf(wrasse.id, {})).toBeUndefined();
-    expect(auraOf(wrasse.id, { coat: 'mossback' })?.power).toBe(1);
-    expect(auraOf(wrasse.id, { shiny: true })?.power).toBe(2);
-    expect(auraOf(wrasse.id, { blessed: true })?.power).toBe(3);
-    for (const { id } of VARIANTS.coats) expect(auraOf(wrasse.id, { coat: id })).toBeDefined();
+    expect(auraOf({})).toBeUndefined();
+    expect(auraOf({ coat: 'mossback' })?.power).toBe(1);
+    expect(auraOf({ shiny: true })?.power).toBe(2);
+    expect(auraOf({ blessed: true })?.power).toBe(3);
+    for (const { id } of VARIANTS.coats) expect(auraOf({ coat: id })).toBeDefined();
   });
 
   it('gives a fish that is several things at once all they bring, but one halo, from the best', () => {
-    const aura = auraOf(wrasse.id, { shiny: true, blessed: true, coat: 'electric' });
+    const aura = auraOf({ shiny: true, blessed: true, coat: 'electric' });
     const hazes = aura?.layers.filter((layer) => layer.kind === 'haze');
-    expect(hazes).toEqual(
-      VARIANTS.blessed.looks.lanternquay?.aura.filter((layer) => layer.kind === 'haze'),
-    );
+    expect(hazes).toEqual(VARIANTS.blessed.look.aura.filter((layer) => layer.kind === 'haze'));
     const kinds = aura?.layers.map((layer) => layer.kind);
     expect(kinds).toEqual(expect.arrayContaining(['bolts', 'glints', 'orbit', 'rays']));
     expect(kinds?.[0]).toBe('rays');

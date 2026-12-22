@@ -35,6 +35,8 @@ export interface CatchConditions {
   rod: RodStats;
   /** Luck from offerings and events, as a multiplier. 1 or left out for none. The weather's is added here. */
   temporaryLuck?: number;
+  /** What the wait is multiplied by, such as in a shoal. 1 if left out. */
+  wait?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
 }
@@ -147,18 +149,19 @@ export function rollCatch(
     value: saleValue(fish.pricePerKg, grams, content.rules),
     xp: catchXp(area.baseXp, rarity.xp, false, content.rules),
     cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules),
-    waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules),
+    waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules, conditions.wait),
   };
 }
 
 /**
  * How long until the bite. A rod's lure takes a percentage off, and the
- * wait never drops below the floor in the rules.
+ * wait never drops below the floor in the rules. `times` shortens or lengthens
+ * what is left, as a shoal does.
  */
-export function rollWait(roll: number, lure: number, rules: CatchRules): number {
+export function rollWait(roll: number, lure: number, rules: CatchRules, times = 1): number {
   const { least, most, floor } = rules.wait;
   const plain = least + (most - least) * roll;
-  return Math.round(Math.max(floor, plain * (1 - lure / 100)) * 1000);
+  return Math.round(Math.max(floor, plain * (1 - lure / 100) * times) * 1000);
 }
 
 function secretOf(content: Content, species: FishSpecies): FishSecret {

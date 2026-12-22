@@ -1,9 +1,10 @@
 import type { Area } from './types.ts';
 
 /**
- * The eight launch areas in the order a player reaches them. Names and order
- * are decided. An area gets its base XP and its waters when its fish are
- * written; until then both are empty.
+ * The eight launch areas in the order a player reaches them, and the open sea
+ * between them, which is for every level. Names and order are decided. An
+ * area gets its base XP and its waters when its fish are written; until then
+ * both are empty.
  */
 export const AREAS: readonly Area[] = [
   {
@@ -54,4 +55,15 @@ export const AREAS: readonly Area[] = [
     habitats: [],
   },
   { id: 'godsdeep', name: 'The Godsdeep', levels: { from: 235, to: 300 }, baseXp: 0, habitats: [] },
+  {
+    id: 'open-sea',
+    name: 'Open Sea',
+    levels: null,
+    baseXp: 22,
+    habitats: [
+      { id: 'channels', name: 'Channels' },
+      { id: 'reef', name: 'Reef' },
+      { id: 'deep', name: 'The Deep' },
+    ],
+  },
 ];

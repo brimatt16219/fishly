@@ -55,6 +55,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Rods            | About 25 at launch                                                                                                                                          |
 | First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                      |
 | Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                  |
+| Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                               |
 | Variants        | Arrive in milestone 2, and many of them, in the manner of Fisch's mutations, with Fishly's own names and looks                                              |
 | Enchants        | One slot per rod; a second slot unlocked late                                                                                                               |
 | Appraisal       | None. A catch cannot be rerolled                                                                                                                            |
@@ -273,7 +274,7 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
 
-When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19. A catch whose reel progress never drops pays one and a half times the XP.
+When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, and the open sea's 22. A catch whose reel progress never drops pays one and a half times the XP.
 
 ### How a fish is drawn
 
@@ -320,12 +321,33 @@ The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholder
 
 **Decided:** four of them also have a season, gently: Reed Lancer in spring, Kelp Wrasse in summer, Brass Gurnard in autumn and Moonscale Gar in winter. Out of its season a fish keeps 60% of its chance, not the quarter a missed time or weather leaves, so a season never spoils a session.
 
+### The fish of the open sea
+
+**Decided (task 2.9):** 12, on a page of their own. Names are placeholders. Some have a season too, at the same gentle 60%.
+
+| Fish               | Tier      | Weight, kg     | Coins per kg | Water          | Prefers             | Fights as               |
+| ------------------ | --------- | -------------- | ------------ | -------------- | ------------------- | ----------------------- |
+| Wake Herring       | Common    | 0.1 to 0.6     | 30           | Channels       |                     | Darter                  |
+| Ropeback Mackerel  | Common    | 0.4 to 2.4     | 7.4          | Channels, deep |                     | Drifter, darter         |
+| Hullhead Cod       | Common    | 0.8 to 5       | 3.7          | Reef, deep     |                     | Sulker                  |
+| Spindrift Flyer    | Uncommon  | 0.2 to 1.3     | 34           | Channels       | Wind, clear, storm  | Darter                  |
+| Anchor Grouper     | Uncommon  | 8 to 60        | 0.76         | Reef           |                     | Sulker, diver           |
+| Longhaul Tuna      | Uncommon  | 14 to 90       | 0.5          | Channels, deep | Dawn, day, summer   | Drifter, darter         |
+| Fathom Eel         | Uncommon  | 2 to 14        | 3.1          | Reef, deep     | Dusk, night         | Diver                   |
+| Sabrejaw Barracuda | Rare      | 6 to 42        | 3.9          | Channels, reef | Dawn, dusk          | Darter, sulker          |
+| Sailmaker Marlin   | Rare      | 60 to 280      | 0.56         | Channels, deep | Wind, clear, spring | Darter, diver           |
+| Moonbell Opah      | Epic      | 30 to 150      | 3.1          | All three      | Night, winter       | Drifter, sulker, darter |
+| Nightwake Shark    | Legendary | 160 to 640     | 2.6          | Deep           | Dusk, night, autumn | Diver, darter, sulker   |
+| Isleback           | Mythic    | 1,000 to 3,400 | 2.6          | Deep           | Dawn, day           | Sulker, diver, drifter  |
+
+The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It waits for a rod from Coral Steps, whose Strength must be 1,000 kg or more. A fish that would be longer than a boat is drawn no more than 3.75 m long, tail and all, when it is held up.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
-- **Decided: Blessed,** about 1 in 200, sells for 8 times: a look of its own in each area, from that area's sleeping god. Lanternquay's is lantern-lit: darkened scales with warm amber light glowing between them, and embers drifting off. Some rods and enchants will raise the chance.
+- **Decided: Blessed,** about 1 in 200, sells for 8 times. **Decided (2026-12-22):** it has one look, one aura and one set of effects wherever the fish is caught, as in Fisch: darkened scales with warm amber light glowing between them, and embers drifting off. An earlier plan gave each area a look of its own. Some rods and enchants will raise the chance.
 - **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, and six that only a bait can give (see "Bait" in section 7). The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
@@ -381,7 +403,6 @@ The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholder
 | -------------- | -------------------- | --------------------------------------------------------------------------------------- |
 | Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game                  |
 | Areas          | Each area            | Reefgrown (Coral Steps), Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others |
-| Areas, Blessed | Each area            | One look for each sleeping god, such as ember-scaled in the volcano                     |
 | Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                      |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
@@ -389,6 +410,19 @@ Lessons kept from Fisch: natural variants stay modest and the strong ones belong
 ### Sale value
 
 `value = price per kg × weight × variant multipliers`, with the combined multiplier capped at 25 times. **Decided:** every merchant pays the same fixed price.
+
+**Decided (task 2.9): rarity sets a fish's value, not the place it comes from,** after Fisch's own list of fish. A heavy fish has a low price per kilogram. An average fish sells for about this much:
+
+| Tier      | Coins      |
+| --------- | ---------- |
+| Common    | 7 to 10    |
+| Uncommon  | 20         |
+| Rare      | 72 to 78   |
+| Epic      | 222 to 240 |
+| Legendary | 764 to 900 |
+| Mythic    | 5,000      |
+
+So a new water earns more only by holding more of the big, rare fish. How the later areas reach the coins an hour in section 7 under this rule is open until each is written: better rods, more casts an hour and more rare fish all count toward it.
 
 Fisch let three independent multipliers stack and later cut its top mutations by more than 40%. The cap is set before launch so that cut is never needed.
 
@@ -422,12 +456,33 @@ The script also plays the fish that are written through the real catch rules, fo
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.4      | 18.9         | 100%   | 78%   | 118           | 3,715      | 2,243         |
-| Driftwood Rod, all mastered   | 33.4      | 20.0         | 100%   | 96%   | 141           | 4,709      | 2,826         |
+| Driftwood Rod                 | 31.8      | 20.5         | 100%   | 78%   | 118           | 3,752      | 2,416         |
+| Driftwood Rod, all mastered   | 33.8      | 21.6         | 100%   | 95%   | 141           | 4,748      | 3,040         |
 | Quayside Rod                  | 33.0      | 21.9         | 100%   | 82%   | 127           | 4,184      | 2,769         |
 | Quayside Rod, all mastered    | 34.6      | 23.1         | 100%   | 95%   | 152           | 5,264      | 3,513         |
 | Lamplighter Rod               | 34.6      | 24.0         | 100%   | 86%   | 136           | 4,711      | 3,271         |
 | Lamplighter Rod, all mastered | 35.7      | 25.3         | 100%   | 95%   | 166           | 5,917      | 4,195         |
+
+And for the open sea's 12, over its three waters:
+
+| Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
+| ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
+| Driftwood Rod                 | 31.5      | 18.7         | 100%   | 41%   | 113           | 3,553      | 2,105         |
+| Driftwood Rod, all mastered   | 38.3      | 20.0         | 100%   | 97%   | 142           | 5,452      | 2,852         |
+| Quayside Rod                  | 35.0      | 24.9         | 100%   | 49%   | 119           | 4,159      | 2,954         |
+| Quayside Rod, all mastered    | 40.5      | 26.5         | 100%   | 93%   | 151           | 6,105      | 3,991         |
+| Lamplighter Rod               | 38.5      | 28.9         | 100%   | 62%   | 128           | 4,911      | 3,683         |
+| Lamplighter Rod, all mastered | 42.4      | 30.6         | 100%   | 92%   | 164           | 6,938      | 5,005         |
+
+With the Lamplighter Rod, each of its waters alone, and inside a shoal:
+
+| Water        | Coins an hour | In a shoal |
+| ------------ | ------------- | ---------- |
+| The channels | 3,587         | 4,634      |
+| The reef     | 3,434         | 4,392      |
+| The deep     | 4,045         | 5,202      |
+
+So the sea pays a little less than the quay with the first rod, and about an eighth more with the third. Sailing out is not counted.
 
 "All mastered" is a player with quick-reel on every Common and Uncommon fish and the 5% better price on all.
 
@@ -491,24 +546,26 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 
 **Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
 
-| Bobber        | How to get it                                  |
-| ------------- | ---------------------------------------------- |
-| Red Cap       | Everyone starts with it                        |
-| Striped Quill | 60 coins                                       |
-| Bath Duck     | 250 coins                                      |
-| Little Buoy   | 500 coins                                      |
-| Paper Boat    | 900 coins                                      |
-| Sleepy Turtle | 2,000 coins                                    |
-| Quay Lantern  | Finish the Lanternquay page. It glows at night |
-| Fallen Star   | A Shiny of 3 species                           |
-| Paint Pot     | Fish in 10 different coats                     |
-| Golden Float  | One species at the highest mastery tier        |
+| Bobber        | How to get it                                    |
+| ------------- | ------------------------------------------------ |
+| Red Cap       | Everyone starts with it                          |
+| Striped Quill | 60 coins                                         |
+| Bath Duck     | 250 coins                                        |
+| Little Buoy   | 500 coins                                        |
+| Paper Boat    | 900 coins                                        |
+| Sleepy Turtle | 2,000 coins                                      |
+| Quay Lantern  | Finish the Lanternquay page. It glows at night   |
+| Fallen Star   | A Shiny of 3 species                             |
+| Paint Pot     | Fish in 10 different coats                       |
+| Golden Float  | One species at the highest mastery tier          |
+| Little Whale  | Finish the Open Sea page. It spouts now and then |
+| Bottled Ship  | By luck in a buried chest, certain by the 25th   |
 
 More come with areas and bosses.
 
 ### Charms
 
-**Decided (task 2.5):** six to begin with. One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
+**Decided (task 2.5):** six to begin with, and a seventh with the open sea (task 2.9). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
 
 | Charm        | How to earn it                     | What it does                         |
 | ------------ | ---------------------------------- | ------------------------------------ |
@@ -518,6 +575,7 @@ More come with areas and bosses.
 | Smooth Stone | 3 species at mastery tier 3        | Calm +6                              |
 | Bait Tin     | A Giant of 4 species               | Keeps the bait a quarter of the time |
 | Bright Scale | A Shiny of any species             | Ordinary coats 20% more often        |
+| Salt Compass | Finish the Open Sea page           | Lure +12 in the open sea             |
 
 Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
@@ -549,11 +607,11 @@ Rules for the ladder:
 
 | Rod             | Coins | Lure | Luck | Control | Calm | Strength |
 | --------------- | ----- | ---- | ---- | ------- | ---- | -------- |
-| Driftwood Rod   | Free  | 0    | 0    | 0       | 0    | 5 kg     |
-| Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 15 kg    |
-| Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 40 kg    |
+| Driftwood Rod   | Free  | 0    | 0    | 0       | 0    | 10 kg    |
+| Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 100 kg   |
+| Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 600 kg   |
 
-At the coins an hour in section 7's table, the second rod is about 17 minutes away and the third about 70 minutes after it. The Tidewarden weighs 9 kg or more, so the 5 kg starter rod never hooks it. The Quayside Rod, at 15 kg, is the first that can.
+At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
 ### Collection book
 
@@ -563,7 +621,7 @@ One page per area. **Decided:** information is revealed as the player masters ea
 
 - **A book button and a grid of portraits.** A book icon sits beside the bag, chat and settings. Each area's page is a grid of fish portraits; choosing one opens its full entry. The same on a phone and a computer.
 - **An uncaught fish is its own dark silhouette,** drawn from its model in one dark colour, with its hint underneath. The shape is a clue; the name stays hidden.
-- **A finished page is marked and rewarded.** It gets a gold stamp and a banner when finished, and a charm and a bobber of its own (task 2.5): the Harbour Knot and the Quay Lantern for Lanternquay.
+- **A finished page is marked and rewarded.** It gets a gold stamp and a banner when finished, and a charm and a bobber of its own (task 2.5): the Harbour Knot and the Quay Lantern for Lanternquay, the Salt Compass and the Little Whale for the open sea.
 - **A new species lands a stamp.** The catch card shows a "New to your book" stamp that lands with a small burst of sparks, a jolt and a sound of its own.
 
 ### Species mastery
@@ -659,7 +717,7 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 Rules:
 
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
-- Shoals drift, and a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
+- Shoals drift about the open sea (task 2.9). Proposed: a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
 
 ### The open sea
 
@@ -672,15 +730,15 @@ Rules:
 | Islet           | What it is                                                                                                             |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------- |
 | Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                                |
-| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water will be good for particular fish                                 |
+| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                      |
 | Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story and fast travel |
 | Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water    |
 
 - **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) shows a ring for every place not yet landed on, and draws a place as it is, with what it is good for, once the player has stood on it. The room keeps which those are.
 - **Landings (proposed):** a boat can be called at every islet's landing. A player who came aboard someone else's boat and owns none is offered a ride home there, so nobody is stranded.
-- **Fish of the open sea (decided, part two):** 12, on an Open Sea page of their own in the book, beside the eight areas' pages. Two waters: near the islands, and the deep far out, with the biggest and rarest. Lanternquay's page does not open again.
-- **Shoals (decided, part two):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. Fish bite sooner there until it moves on.
-- **Things afloat (decided, part two):** each player sees and takes their own. Crates give bait and a few coins, up to an hourly limit. Now and then a bottle holds a map to a chest buried on an islet, and a special bobber is certain by the 25th chest.
+- **Fish of the open sea (decided):** 12, on an Open Sea page of their own in the book, beside the eight areas' pages. Within 115 m of the middle the water is Lanternquay's own. Beyond it are the **channels**; the **reef** round Brokenback Reef; and the **deep**, 380 m or more from the middle and clear of every islet, darker on the chart, with the biggest and rarest. A boat's player is told when they come over the deep. Lanternquay's page does not open again.
+- **Shoals (decided):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. A bite takes 40% less time there. Proposed numbers: three at once, one always over the deep; each 13 m from middle to edge, lasting 6 to 10 minutes, with another soon after somewhere else. Aboard, "Gulls" joins the arrows within 180 m of one.
+- **Things afloat (decided):** each player sees and takes their own, by sailing up to it. Finds come only while the boat is under way, and at most 12 an hour. A **crate** holds 6 to 24 coins and a little bait. About one find in seven is a **bottle** with a map: a red cross on the sea chart and on the ground of one islet. Digging there brings up a **chest** with 120 to 320 coins and good bait, and the Bottled Ship bobber: 4% in each chest, certain by the 25th, with the count shown in the bag. One map at a time, kept until it is dug. An hour of finds is worth about a quarter of an hour's fishing.
 
 ### Hazards
 
@@ -922,7 +980,7 @@ There is no official idle fishing and no idle kick, so macros will be tempting. 
 
 One currency: coins. No second currency. Coins cannot be traded.
 
-**Sources:** selling fish, aquarium income, requests, weekly tasks, book rewards.
+**Sources:** selling fish, crates and chests found at sea, aquarium income, requests, weekly tasks, book rewards.
 
 **Sinks:**
 
@@ -977,7 +1035,7 @@ Full detail is in `docs/rendering.md`.
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. With the chart they became five, which squeezed the player panel on a phone held upright, so there they stand in two rows.
 - **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
-- **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is.
+- **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility
 

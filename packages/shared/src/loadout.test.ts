@@ -122,7 +122,6 @@ describe('what a bait draws', () => {
 
 describe('what a bait can turn a fish into', () => {
   const at: VariantConditions = {
-    area: 'lanternquay',
     time: 'day',
     weather: 'clear',
     season: 'summer',

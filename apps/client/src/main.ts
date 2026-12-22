@@ -11,6 +11,7 @@ import {
   CHARMS,
   type CharacterLook,
   FISH,
+  FLOTSAM,
   GUIDE,
   ISLAND_PATHS,
   LEVELS,
@@ -37,6 +38,8 @@ import {
   type CaughtFish,
   castLanding,
   deckDistance,
+  type Findings,
+  type FindsMessage,
   type FishVariant,
   fishName,
   GUIDE_FINISHED,
@@ -81,7 +84,7 @@ import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
-import { HeldFish, holdSeconds } from './fish/HeldFish';
+import { HeldFish, holdSeconds, shownScale } from './fish/HeldFish';
 import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { Shoal } from './fish/shoal';
@@ -119,7 +122,9 @@ import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
 import { grassAt } from './scene/places';
+import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
+import { SeaShoals } from './scene/SeaShoals';
 import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
@@ -180,6 +185,14 @@ const LOOK_AHEAD_MOST = 3;
 const SHORE_HEIGHT = 0.8;
 /** Stands for the height of the player's own deck where a cast would land on it. */
 const DECK_IN_THE_WAY = 0.9;
+/** Gulls over a shoal are pointed to from a boat within this many metres of it. */
+const GULLS_SEEN = 180;
+/** How far round an islet its buried chest is spoken of as here. */
+const BY_PLACE = 25;
+/** Seconds between looks at which water the boat is on. */
+const WATER_CHECK_EVERY = 0.5;
+/** Seconds of moving that put a catch's card away. */
+const CARD_CLOSES_AFTER = 0.3;
 /** Metres between footsteps. */
 const STRIDE = 0.65;
 /** How much faster the day runs while T is held. */
@@ -338,6 +351,24 @@ async function start(): Promise<void> {
   });
   scene.add(boats.group);
 
+  /** Gulls and splashes over the shoals of the open sea, where the room has them. */
+  const seaShoals = new SeaShoals({
+    models,
+    ripple: (x, z) => water.addRipple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    sound: (name, x, z) => sound.playAt(name, x, z),
+  });
+  /** What this player alone finds: crates and bottles afloat, and buried chests. */
+  const seaFinds = new SeaFinds({
+    models,
+    sparks,
+    ripple: (x, z) => water.addRipple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    groundAt: (x, z) => footing?.landAt(x, z),
+    opened: () => chestOpened(),
+  });
+  scene.add(seaShoals.group, seaFinds.group);
+
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
@@ -471,7 +502,6 @@ async function start(): Promise<void> {
   };
   const noteElement = document.getElementById('note');
   if (!noteElement) throw new Error('Missing #note element');
-  const lanternquay = AREAS.find((area) => area.id === 'lanternquay');
   /** The readout's line about the rod, the player's standing and the water. Set once fishing is wired up. */
   let fishingInfo = (): string => '';
 
@@ -909,7 +939,7 @@ async function start(): Promise<void> {
     shown?.dispose();
     shown = new FishModel(design, variant);
     portraits.setFish(shown);
-    const aura = auraOf(design.id, variant);
+    const aura = auraOf(variant);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura);
   };
   const putAway = (): void => {
@@ -927,6 +957,10 @@ async function start(): Promise<void> {
   const hideCard = (): void => {
     cardDue = undefined;
     putAway();
+    closeCard();
+  };
+  /** Closes the card alone: a fish still held up stays up for its time. */
+  const closeCard = (): void => {
     card.hide();
     portraits.setFish(undefined);
     shown?.dispose();
@@ -942,6 +976,8 @@ async function start(): Promise<void> {
         child !== player &&
         child !== others.group &&
         child !== boats.group &&
+        child !== seaShoals.group &&
+        child !== seaFinds.group &&
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
@@ -1084,6 +1120,7 @@ async function start(): Promise<void> {
     boat: (id) => boatPortraits.get(id),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
+    chests: () => chestsDug,
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
   });
@@ -1229,6 +1266,76 @@ async function start(): Promise<void> {
       : [`In your bag: ${bag.fish.length}/${bag.capacity}`];
   };
 
+  // --- Things found at sea ---
+  // The room keeps what floats for this player, their map and their chests.
+  let map: Extract<FindsMessage, { type: 'finds' }>['map'] = null;
+  let chestsDug = 0;
+  /** What was in the chest that is coming up, told once its lid is open. */
+  let chestHolds: Findings | undefined;
+  const baitWords = ({ bait }: Findings): string | undefined =>
+    bait.count > 0
+      ? `${bait.count} ${BAITS.find((entry) => entry.id === bait.id)?.name ?? 'bait'}`
+      : undefined;
+  const placeName = (id: string): string =>
+    SEA.places.find((place) => place.id === id)?.name ?? 'an islet';
+  const foundAtSea = (message: FindsMessage): void => {
+    if (message.type === 'finds') {
+      const mapped = message.map !== null && map === null && bottleTaken;
+      map = message.map;
+      chestsDug = message.chests;
+      seaFinds.set(message.afloat);
+      seaFinds.setMap(map ?? undefined);
+      chartPanel.setMap(map);
+      if (bagPanel.isOpen) bagPanel.refresh();
+      if (mapped && map) {
+        say(`A map in a bottle! A chest is buried on ${placeName(map.place)}.`, HELM_NOTE_SECONDS);
+        topBar.setLook('chart', { alert: true });
+      }
+      bottleTaken = false;
+      return;
+    }
+    const { from, x, z, held } = message;
+    if (from === 'chest') {
+      chestHolds = held;
+      sound.play('dig');
+      seaFinds.dugUp(x, z, rig.yawAngle);
+      return;
+    }
+    seaFinds.taken(x, z);
+    sound.play('haul');
+    if (from === 'bottle') bottleTaken = true;
+    else if (held) {
+      const bait = baitWords(held);
+      say(`A crate: ${held.coins} coins${bait ? ` and ${bait}` : ''}.`);
+    }
+  };
+  /** A bottle has just been taken: the map it held comes in the next message. */
+  let bottleTaken = false;
+  const chestOpened = (): void => {
+    sound.play('chest');
+    if (!settings.lessFlashing) {
+      feel.flash('gold');
+      feel.shake(1, 0.2);
+    }
+    const held = chestHolds;
+    chestHolds = undefined;
+    if (held) {
+      const bait = baitWords(held);
+      banner.announce('Buried chest', `${held.coins} coins`, [
+        ...(bait ? [bait] : []),
+        `Chests dug up: ${chestsDug}`,
+      ]);
+    }
+    markEarned();
+  };
+  /** The place on the player's map, once they are on or by it. */
+  const mapHere = (): boolean => {
+    const place = SEA.places.find((entry) => entry.id === map?.place);
+    if (!place) return false;
+    const away = Math.hypot(place.x - player.position.x, place.z - player.position.z);
+    return away <= place.radius + BY_PLACE;
+  };
+
   /** Places a player can use by standing at them, and the button that says so. */
   const wardrobes: Place[] = LOOKS.wardrobes.map((wardrobe) => ({
     ...wardrobe,
@@ -1259,6 +1366,16 @@ async function start(): Promise<void> {
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     { label: 'Tackle shop', places: SHOPS.rodShops, use: () => openBag('shop') },
     { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
+    {
+      label: 'Dig here',
+      get places(): readonly Place[] {
+        return map ? [{ area: 'lanternquay', x: map.x, z: map.z, reach: FLOTSAM.digReach }] : [];
+      },
+      use: () => {
+        loop.walk();
+        link.dig();
+      },
+    },
     {
       label: 'Notice board',
       places: NOTICES.boards,
@@ -1371,6 +1488,10 @@ async function start(): Promise<void> {
     crew.leave();
     boats.cutAway(undefined);
     boats.clear();
+    seaShoals.clear();
+    seaFinds.clear();
+    map = null;
+    chartPanel.setMap(null);
   };
   const link = new Connection(look, {
     joined: (_id, name, state) => {
@@ -1412,6 +1533,9 @@ async function start(): Promise<void> {
     },
     boatSeen: (ownerId, view) => boats.apply(ownerId, view, pageSeconds()),
     boatGone: (ownerId) => boats.depart(ownerId),
+    shoalSeen: (id, shoal) => seaShoals.apply(id, shoal),
+    shoalGone: (id) => seaShoals.remove(id),
+    finds: (message) => foundAtSea(message),
     boat: (message) => {
       switch (message.type) {
         case 'called':
@@ -1512,8 +1636,8 @@ async function start(): Promise<void> {
         }
         case 'earned':
           earnedDue.push(...message.things);
-          // What a catch earned waits for its fish to be shown.
-          if (!loop.busy && !cardDue) markEarned();
+          // What a catch earned waits for its fish to be shown, and what a chest held for its lid.
+          if (!loop.busy && !cardDue && !chestHolds) markEarned();
           break;
         case 'refused':
           bagPanel.refused(message.problem);
@@ -1646,7 +1770,7 @@ async function start(): Promise<void> {
    * for a moment, jolts it and flashes, and is news in chat.
    */
   const markSpecial = (fishId: string, variant: FishVariant): void => {
-    const colors = sparkColors(fishId, variant);
+    const colors = sparkColors(variant);
     if (!colors) return;
     const big = isNews(variant, VARIANTS);
     const { x, y, z } = player.position;
@@ -1725,7 +1849,7 @@ async function start(): Promise<void> {
         landed = fish;
         const design = designOf(species);
         hooked = new FishModel(design, variantOf(fish), true);
-        hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
+        hooked.root.scale.setScalar(shownScale(design, 1, SMALLEST_SHOWN));
         // Nose up, hanging from the line. The order lets it twist about the line.
         hooked.root.rotation.order = 'YXZ';
         hooked.root.rotation.x = -Math.PI / 2;
@@ -1768,7 +1892,7 @@ async function start(): Promise<void> {
   fishingInfo = (): string => {
     if (!link.joining) return 'Sign in to join the island';
     if (!link.available) return 'Not connected to the game server. Trying again';
-    const habitat = lanternquay?.habitats.find((entry) => entry.id === loop.habitat);
+    const habitat = AREAS.flatMap((area) => area.habitats).find(({ id }) => id === loop.habitat);
     const here = others.count === 1 ? '1 other here' : `${others.count} others here`;
     return [
       `You are ${myName}   ${here}`,
@@ -1788,6 +1912,8 @@ async function start(): Promise<void> {
       boats,
       crew,
       world,
+      seaShoals,
+      seaFinds,
     });
   }
 
@@ -1818,6 +1944,7 @@ async function start(): Promise<void> {
     splashes.burst(x, z, 7);
     loop.lineLanded();
   };
+  line.onSpout = (x, z) => splashes.burst(x, z, 5, 0.8);
   line.onStowed = () => {
     character.finishFishing();
     loop.lineBack();
@@ -1851,6 +1978,11 @@ async function start(): Promise<void> {
   let lastProgress = 0;
   const lastFoot = new THREE.Vector3(player.position.x, 0, player.position.z);
   let strideLeft = STRIDE / 2;
+  /** Seconds the player has been moving with a catch's card up. */
+  let movedWithCard = 0;
+  /** Which of the sea's waters the boat was last over, to say when it comes to the deep. */
+  let waterOver: string | undefined;
+  let waterChecked = 0;
   pipeline.renderer.setAnimationLoop((frameTime: number) => {
     // The time the frame is for, not when its work began: that wanders by some
     // milliseconds, which shows as a stutter in anything moving steadily.
@@ -1924,6 +2056,9 @@ async function start(): Promise<void> {
     }
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
+    // Walking or sailing off puts a catch's card away. A brush of the stick does not.
+    movedWithCard = card.visible && push > 0 ? movedWithCard + delta : 0;
+    if (movedWithCard >= CARD_CLOSES_AFTER) closeCard();
     const wantsToMove = push > 0;
 
     // --- Casting and reeling ---
@@ -2284,6 +2419,16 @@ async function start(): Promise<void> {
       if (Math.random() < 0.3) sound.playAt('plunk', x, z);
     }
     splashes.update(drawnDelta, seconds);
+    seaShoals.update(drawnDelta, seconds, player.position.x, player.position.z);
+    seaFinds.update(seconds, player.position.x, player.position.z);
+    if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
+      waterChecked = seconds;
+      const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
+      if (over === 'deep' && waterOver !== undefined && waterOver !== 'deep') {
+        say('You are over the Deep. The biggest fish are out here.');
+      }
+      waterOver = over ?? waterOver;
+    }
 
     // --- Wind ---
     if (keys.wasPressed('KeyV')) {
@@ -2389,11 +2534,12 @@ async function start(): Promise<void> {
       : Number.POSITIVE_INFINITY;
     const here = usable && boatHere && boatHere.away < placeAway ? boatHere : place;
     placeHere = here;
-    placePrompt.hidden = !here;
+    // A catch's card lies where these buttons do, so they wait until it is put away.
+    placePrompt.hidden = !here || card.visible;
     if (here && placePrompt.textContent !== here.label) placePrompt.textContent = here.label;
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
-    helmPrompt.hidden = !helmHere;
+    helmPrompt.hidden = !helmHere || card.visible;
     const helmLabel = crew.atHelm ? 'Leave the helm' : 'Take the helm';
     if (helmHere && helmPrompt.textContent !== helmLabel) helmPrompt.textContent = helmLabel;
     if (helmHere && keys.wasPressed('KeyH')) changeHelm();
@@ -2475,15 +2621,28 @@ async function start(): Promise<void> {
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
     // On a phone the goal line, the reel bar and a tall catch card share the space above the thumbs.
     const fishingNow = touch.visible && (loop.stage !== 'idle' || card.visible);
-    guideBar.goal(
-      guiding && !fishingNow ? goalLine(guiding, coinsLeft, guideRod?.name ?? '') : undefined,
-    );
-    const going = guiding && !panelOpen && !card.visible ? guidePlace() : undefined;
+    // Out at sea with a map, and the guide done, the goal is where it leads.
+    const digging = !guiding && map !== null && mapHere();
+    const seeking = !guiding && map !== null && (digging || crew.aboard !== undefined);
+    const goal = guiding
+      ? goalLine(guiding, coinsLeft, guideRod?.name ?? '')
+      : seeking && map
+        ? digging
+          ? 'Your map: dig at the red cross'
+          : `Your map: a chest on ${placeName(map.place)}`
+        : undefined;
+    guideBar.goal(fishingNow ? undefined : goal, !seeking);
+    const mapSpot =
+      digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
+    const going = panelOpen || card.visible ? undefined : guiding ? guidePlace() : mapSpot;
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     if (going && !arrived) {
       // Over a townsperson, above their name; elsewhere about a stall's roof.
-      const ground = footing?.heightAt(going.x, 3, going.z) ?? player.position.y;
+      const ground =
+        footing?.heightAt(going.x, 3, going.z) ??
+        footing?.landAt(going.x, going.z) ??
+        player.position.y;
       guideTarget.set(going.x, ground + (going === guidePerson ? 3.5 : 2.6), going.z);
     }
     guideBar.update(
@@ -2500,8 +2659,15 @@ async function start(): Promise<void> {
       !panelOpen &&
       !card.visible &&
       loop.stage === 'idle';
+    const { x: atX, z: atZ } = player.position;
+    const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     seaMarks.update(
-      lookout ? placesAhead(SEA, player.position.x, player.position.z, touch.visible ? 2 : 4) : [],
+      lookout
+        ? [
+            ...placesAhead(SEA, atX, atZ, touch.visible ? 2 : 4, map?.place),
+            ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
+          ]
+        : [],
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
       {
@@ -2521,7 +2687,8 @@ async function start(): Promise<void> {
       if (world) castNearView(world.cells, rig.camera);
     }
     for (const shoal of shoals) shoal.update(seconds);
-    water.setFishShadows(shoals.flatMap((shoal) => shoal.fish));
+    const swimming = seaShoals.shadows(player.position.x, player.position.z);
+    water.setFishShadows(swimming.length > 0 ? swimming : shoals.flatMap((shoal) => shoal.fish));
     water.update(rig.focus, seconds);
     // Drawing the frame several times over is only for measuring what it costs.
     pipeline.render(rig.offset);

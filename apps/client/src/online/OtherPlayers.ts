@@ -9,7 +9,7 @@ import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
-import { HeldFish, holdSeconds } from '../fish/HeldFish';
+import { HeldFish, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
@@ -196,6 +196,7 @@ class Other {
       world.ripple(x, z);
       world.splash(x, z, 7, 1);
     };
+    this.line.onSpout = (x, z) => world.splash(x, z, 5, 0.8);
     this.line.onStowed = () => {
       this.character.finishFishing();
       this.raiseHeld();
@@ -248,7 +249,7 @@ class Other {
     this.dropHeld();
     const design = designOf(species);
     const model = new FishModel(design, variantOf(shown), true);
-    model.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
+    model.root.scale.setScalar(shownScale(design, 1, SMALLEST_SHOWN));
     model.root.rotation.order = 'YXZ';
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
@@ -343,7 +344,7 @@ class Other {
 
   /** A special fish goes up: light in its colours, its sound, and word of it if it is news. */
   private revealSpecial(shown: Shown): void {
-    const colors = sparkColors(shown.fishId, shown);
+    const colors = sparkColors(shown);
     if (!colors) return;
     const { x, y, z } = this.character.root.position;
     const big = isNews(shown, VARIANTS);

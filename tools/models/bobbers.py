@@ -158,3 +158,44 @@ def golden_float(m, v):
             0.09 * math.sin(angle), 0.23, 0.09 * math.cos(angle)
         ).paint("lantern")
     m.ball(0.045).at(0, 0.22, 0).paint("canvasRed")
+
+
+@bobber("little-whale")
+def little_whale(m, v):
+    # Awake and pleased with itself. The game gives it a spout.
+    m.ball(0.2, 2).scale(1, 0.85, 1.25).at(0, -0.12, 0.03).paint("fishBlue")
+    m.box(0.24, 0.05, 0.2).at(0, -0.04, 0.17).paint("paintWhite")
+    with m.group() as tail:
+        m.box(0.08, 0.07, 0.2).at(0, 0, -0.08).paint("fishBlue")
+        for x in (-1, 1):
+            m.box(0.17, 0.05, 0.1).turn(x * 28).at(x * 0.09, 0.02, -0.19).paint("fishBlue")
+    tail.tilt(x=38).at(0, 0.05, -0.2)
+    for x in (-0.135, 0.135):
+        m.box(0.045, 0.06, 0.05).at(x, 0.08, 0.17).paint("eye")
+        m.box(0.12, 0.03, 0.08).turn(x * -120).at(x * 1.45, -0.03, 0.02).paint("fishBlue")
+    m.cylinder(0.035, 0.03, 6).at(0, 0.21, 0.02).paint("sparkWhite")
+
+
+@bobber("bottled-ship")
+def bottled_ship(m, v):
+    # A bottle on its side, cut open along the top so that the ship inside
+    # shows. It lies across the screen as the game first shows it.
+    def deck(long, wide, y):
+        return [(-long, y, 0), (-long * 0.6, y, wide), (long * 0.7, y, wide), (long, y, 0)] + [
+            (long * 0.7, y, -wide),
+            (-long * 0.6, y, -wide),
+        ]
+
+    with m.group() as whole:
+        with m.group() as bottle:
+            m.cylinder(0.15, 0.46, 8).at(0, -0.27, 0).paint("sparkAqua")
+            m.lathe([(0.15, 0.19), (0.065, 0.27), (0.06, 0.34)], 8).paint("sparkAqua")
+            m.cylinder(0.05, 0.08, 6).at(0, 0.33, 0).paint("woodPale")
+        bottle.tilt(z=-90).at(0, -0.03, 0)
+        m.loft([deck(0.13, 0.05, 0.07), deck(0.2, 0.09, 0.2)]).at(-0.04, 0, 0).paint("plankDark")
+        m.box(0.03, 0.32, 0.03).at(-0.04, 0.2, 0).paint("trunk")
+        # A mainsail behind the mast and a jib before it, and a small flag.
+        m.prism(0.17, 0.25, 0.03).at(-0.14, 0.24, 0).paint("paintWhite")
+        m.prism(0.13, 0.2, 0.03).at(0.05, 0.24, 0).paint("canvas")
+        m.box(0.1, 0.05, 0.03).at(0.02, 0.48, 0).paint("canvasRed")
+    whole.turn(45)

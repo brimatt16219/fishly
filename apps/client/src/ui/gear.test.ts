@@ -41,7 +41,9 @@ describe('gear on the page', () => {
 
   it('says how each is earned', () => {
     expect(earnWords({ by: 'catches', catches: 300 })).toBe('Land 300 fish');
-    expect(earnWords({ by: 'page', area: 'lanternquay' })).toBe('Catch every fish of Lanternquay');
+    expect(earnWords({ by: 'page', area: 'lanternquay' })).toBe(
+      'Catch every fish on the Lanternquay page of the book',
+    );
     expect(earnWords({ by: 'mastery', tier: 5, species: 1 })).toBe('Catch one species 2,500 times');
     expect(thingWords({ kind: 'charm', id: 'moth-jar' })).toBe('Moth Jar charm');
     expect(thingWords({ kind: 'boat', id: 'paper-ship' })).toBe('Paper Ship');

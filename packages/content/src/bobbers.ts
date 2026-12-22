@@ -34,4 +34,18 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'mastery', tier: 5, species: 1 },
   },
+  {
+    id: 'little-whale',
+    name: 'Little Whale',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'page', area: 'open-sea' },
+  },
+  {
+    id: 'bottled-ship',
+    name: 'Bottled Ship',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'chests', chests: 25 },
+  },
 ];

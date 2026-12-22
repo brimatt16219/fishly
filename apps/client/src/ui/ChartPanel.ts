@@ -1,6 +1,6 @@
 import type { SeaRules } from '@fishly/content';
 import { paint, type Sprite } from './pixelArt';
-import { CHART_COLORS, drawChart, withPlayer } from './seaChart';
+import { CHART_COLORS, drawChart, withCross, withPlayer } from './seaChart';
 
 export interface ChartPanelOptions {
   sea: SeaRules;
@@ -24,7 +24,9 @@ export class ChartPanel {
   private readonly count = document.createElement('p');
   private readonly list = document.createElement('ul');
   private readonly done = document.createElement('button');
+  private readonly map = document.createElement('p');
   private visited: readonly string[] = [];
+  private spot: { x: number; z: number } | undefined;
   private chart: Sprite | undefined;
   private shown = '';
   private pixel = 2;
@@ -41,6 +43,8 @@ export class ChartPanel {
     heading.textContent = 'Sea chart';
     this.canvas.setAttribute('aria-hidden', 'true');
     this.count.className = 'label';
+    this.map.className = 'map';
+    this.map.hidden = true;
     this.done.type = 'button';
     this.done.className = 'go';
     this.done.textContent = 'Close';
@@ -48,7 +52,7 @@ export class ChartPanel {
     const actions = document.createElement('div');
     actions.className = 'actions';
     actions.append(this.done);
-    panel.append(heading, this.canvas, this.count, this.list, actions);
+    panel.append(heading, this.canvas, this.map, this.count, this.list, actions);
     this.element.append(panel);
     // Keys pressed here are for the panel, not for walking or fishing.
     for (const type of ['keydown', 'keyup'] as const) {
@@ -94,6 +98,15 @@ export class ChartPanel {
     );
   }
 
+  /** Where the player's map says to dig, or nowhere without one. */
+  setMap(map: { place: string; x: number; z: number } | null): void {
+    this.spot = map ?? undefined;
+    this.shown = '';
+    this.map.hidden = !map;
+    const place = this.options.sea.places.find((entry) => entry.id === map?.place);
+    this.map.textContent = `Your map: a chest is buried at the cross, on ${place?.name ?? 'an islet'}.`;
+  }
+
   open(at: Spot): void {
     this.element.hidden = false;
     this.element.scrollTop = 0;
@@ -114,12 +127,8 @@ export class ChartPanel {
     const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}`;
     if (key === this.shown) return;
     this.shown = key;
-    paint(
-      this.canvas,
-      withPlayer(this.options.sea, this.chart, at),
-      CHART_COLORS,
-      this.pixel,
-      this.devicePixelRatio,
-    );
+    const { sea } = this.options;
+    const chart = this.spot ? withCross(sea, this.chart, this.spot) : this.chart;
+    paint(this.canvas, withPlayer(sea, chart, at), CHART_COLORS, this.pixel, this.devicePixelRatio);
   }
 }

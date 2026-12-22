@@ -15,6 +15,7 @@ import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
@@ -25,9 +26,12 @@ import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
+import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
+import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { SHOPS } from './shops.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
@@ -45,8 +49,10 @@ export type {
   Content,
   FightRules,
   FishSecret,
+  FlotsamOdds,
   MoveRules,
   Season,
+  ShoalRules,
   TimeOfDay,
   Weather,
   WeatherOdds,
@@ -56,7 +62,10 @@ export { validate } from './validate.ts';
 export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 
 /** The secret half of every species, by fish id. A new area adds its list here. */
-export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = { ...LANTERNQUAY_SECRETS };
+export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
+  ...LANTERNQUAY_SECRETS,
+  ...OPEN_SEA_SECRETS,
+};
 
 /** Everything, as the checker and the server take it. */
 export const CONTENT: Content = {
@@ -88,4 +97,7 @@ export const CONTENT: Content = {
   guide: GUIDE,
   maps: [SEA_MAP],
   sea: SEA,
+  flotsam: FLOTSAM,
+  flotsamOdds: FLOTSAM_ODDS,
+  shoals: SHOAL_RULES,
 };

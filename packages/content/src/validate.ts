@@ -30,6 +30,7 @@ import {
   type Rod,
   SEASONS,
   type SeaPlace,
+  type Span,
   type StatChange,
   TAIL_SHAPES,
   TIMES_OF_DAY,
@@ -70,6 +71,7 @@ export function validate(content: Content): string[] {
   checkGuide(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
+  checkFlotsam(content, problems);
   return problems;
 }
 
@@ -226,8 +228,10 @@ function checkAreas({ areas, fish, levels }: Content, problems: string[]): void 
   for (const area of areas) {
     const entry = new Entry(`Area ${show(area.id)}`, problems);
     entry.text('name', area.name, LONGEST_NAME);
-    const { from, to } = area.levels;
+    // The sea is no stop on the way, so it has no band.
+    const { from, to } = area.levels ?? { from: reached, to: 0 };
     const levelsSound =
+      area.levels !== null &&
       entry.whole('levels.from', from, 1, levels.cap) &&
       entry.whole('levels.to', to, 1, levels.cap);
     if (levelsSound) {
@@ -368,6 +372,11 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'coats':
       entry.whole('earn.coats', earn.coats, 1, content.variants.coats.length);
       break;
+    case 'chests':
+      if (earn.chests !== content.flotsam.prize.chests) {
+        entry.fail('earn.chests must be the chest its prize is certain by.');
+      }
+      break;
   }
 }
 
@@ -425,6 +434,9 @@ function checkLoadout(content: Content, problems: string[]): void {
     checkEarn(entry, charm.earn, content);
     checkStats(entry, charm.stats, MOST_CHARM_STAT);
     if (charm.time?.length === 0) entry.fail('time is empty: leave it out for every hour.');
+    if (charm.area !== undefined && !content.fish.some((fish) => fish.area === charm.area)) {
+      entry.fail(`area is ${charm.area}, which has no fish.`);
+    }
     if (charm.coats !== undefined) entry.range('coats', charm.coats, 1.01, 1.5);
     if (charm.keepsBait !== undefined) entry.range('keepsBait', charm.keepsBait, 0.01, 0.5);
     if (!charm.stats && !charm.coats && !charm.keepsBait) entry.fail('it does nothing.');
@@ -690,9 +702,9 @@ function checkRules({ rules, levels, areas }: Content, problems: string[]): void
   const level = new Entry('Levels', problems);
   level.whole('cap', levels.cap, 2, 10_000);
   level.range('scale', levels.scale, 1, 1_000_000);
-  const last = areas[areas.length - 1];
-  if (last && last.levels.to !== levels.cap) {
-    level.fail(`cap is ${levels.cap} but the last area ends at level ${last.levels.to}.`);
+  const ends = Math.max(0, ...areas.map((area) => area.levels?.to ?? 0));
+  if (ends !== levels.cap) {
+    level.fail(`cap is ${levels.cap} but the last area ends at level ${ends}.`);
   }
   let before = 1;
   levels.unlocks.forEach((unlock, index) => {
@@ -744,7 +756,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, areas, baits, charms, weather }: Content,
+  { variants, rules, baits, charms, weather }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -769,11 +781,7 @@ function checkVariants(
   if (!(odds.clean >= 1 && odds.clean <= 2)) {
     all.fail(`clean is ${odds.clean} but must be from 1 to 2: a small boost.`);
   }
-  for (const [area, look] of Object.entries(blessed.looks)) {
-    if (!areas.some((entry) => entry.id === area))
-      all.fail(`blessed.looks names ${area}, which is not an area.`);
-    checkVariantLook(new Entry(`Blessed look of ${area}`, problems), look);
-  }
+  checkVariantLook(new Entry('Blessed look', problems), blessed.look);
   checkAura(all, shiny.aura);
 
   const ids = new Set<string>();
@@ -1134,7 +1142,8 @@ function cornersFinite(corners: readonly Corner[]): boolean {
 function checkMaps({ maps, areas }: Content, problems: string[]): void {
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
-    if (area.habitats.length > 0 && !maps.some((map) => map.area === area.id)) {
+    const mapped = maps.some((map) => map.area === area.id || map.beyond?.area === area.id);
+    if (area.habitats.length > 0 && !mapped) {
       problems.push(`Maps: area ${area.id} has no map.`);
     }
   }
@@ -1167,8 +1176,16 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
         problems.push(`${name}: wall ${index + 1} needs at least 2 corners, each two numbers.`);
       }
     });
+    const has = (id: string, habitat: string): boolean =>
+      areas.some((one) => one.id === id && one.habitats.some((entry) => entry.id === habitat));
+    const { beyond } = map;
+    for (const habitat of beyond ? [beyond.near, beyond.deep.habitat] : []) {
+      if (beyond && !has(beyond.area, habitat)) {
+        problems.push(`${name}: beyond it is ${habitat}, not a habitat of ${beyond.area}.`);
+      }
+    }
     for (const water of map.waters) {
-      if (!habitats.has(water.habitat)) {
+      if (!has(water.area ?? map.area, water.habitat)) {
         problems.push(`${name}: water ${water.habitat} is not a habitat of the area.`);
       }
       if (water.outline.length < 3 || !cornersFinite(water.outline)) {
@@ -1244,6 +1261,62 @@ function checkSea(content: Content, problems: string[]): void {
 
 function holdsSpot(place: SeaPlace, { x, z }: { x: number; z: number }): boolean {
   return Math.hypot(x - place.x, z - place.z) <= place.radius;
+}
+
+/** Finds and shoals: sound numbers, in waters and on places that exist, with the prize a real bobber. */
+function checkFlotsam(content: Content, problems: string[]): void {
+  const { flotsam, flotsamOdds: odds, shoals, bobbers, sea, areas } = content;
+  const entry = new Entry('Flotsam', problems);
+  const span = (on: Entry, label: string, { least, most }: Span, low: number, high: number) => {
+    const sound = on.range(`${label}.least`, least, low, high);
+    if (on.range(`${label}.most`, most, low, high) && sound && least > most) {
+      on.fail(`${label}.least must not be above ${label}.most.`);
+    }
+  };
+  entry.range('reach', flotsam.reach, 1, 10);
+  entry.whole('hourly', flotsam.hourly, 1, 100);
+  entry.range('digReach', flotsam.digReach, 0.5, 5);
+  entry.range('prize.chance', flotsam.prize.chance, 0.001, 0.5);
+  entry.whole('prize.chests', flotsam.prize.chests, 2, 200);
+  const prize = bobbers.find((bobber) => bobber.id === flotsam.prize.bobber);
+  if (prize?.earn?.by !== 'chests') entry.fail('its prize must be a bobber earned by chests.');
+  span(entry, 'every', odds.every, 5, 600);
+  span(entry, 'ahead', odds.ahead, 10, 60);
+  entry.range('aside', odds.aside, 0, 30);
+  entry.range('lasts', odds.lasts, 10, 600);
+  entry.range('bottle', odds.bottle, 0.01, 0.5);
+  for (const [label, held] of [
+    ['crate', odds.crate],
+    ['chest', odds.chest],
+  ] as const) {
+    span(entry, `${label}.coins`, held.coins, 1, 10_000);
+    entry.range(`${label}.baitWorth`, held.baitWorth, 1, 1000);
+  }
+  entry.whole('mostBait', odds.mostBait, 1, 100);
+  const spots = Object.entries(odds.spots);
+  if (spots.length === 0) entry.fail('there is nowhere for a chest to be buried.');
+  for (const [id, list] of spots) {
+    const place = sea.places.find((one) => one.id === id);
+    if (!place) entry.fail(`spots names ${id}, which is not a place in the sea.`);
+    else if (list.some(([x, z]) => Math.hypot(x, z) > place.radius)) {
+      entry.fail(`a chest of ${id} is buried off it.`);
+    }
+  }
+
+  const shoal = new Entry('Shoals', problems);
+  const habitats = areas.find((area) => area.id === 'open-sea')?.habitats ?? [];
+  shoal.choices(
+    'waters',
+    [...new Set(shoals.waters)],
+    habitats.map((habitat) => habitat.id),
+  );
+  shoal.range('radius', shoals.radius, 5, 40);
+  shoal.range('wait', shoals.wait, 0.3, 0.95);
+  span(shoal, 'lasts', shoals.lasts, 30, 7200);
+  span(shoal, 'rest', shoals.rest, 0, 7200);
+  span(shoal, 'drift', shoals.drift, 0, 1);
+  shoal.range('fromPlaces', shoals.fromPlaces, shoals.radius, 200);
+  shoal.range('fromEdge', shoals.fromEdge, shoals.radius, 300);
 }
 
 /** The bags grow, and cost and ask more, from a free first one. */

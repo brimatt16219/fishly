@@ -26,26 +26,24 @@ export const VARIANTS: VariantRules = {
   blessed: {
     name: 'Blessed',
     price: 8,
-    // The touch of the sleeping god of each area. An area with none has no Blessed fish.
-    looks: {
-      // Lantern-lit: darkened scales with lamplight showing between them, and embers drifting off.
-      lanternquay: {
-        colors: { back: 0x1f1a1c, side: 0x3a2a20, belly: 0x5a3a1e, fin: 0x2a1c18 },
-        blend: 0.72,
-        patches: {
-          colors: [0xe8771a, 0xf0982c, 0xc9540f],
-          amount: 0.36,
-          where: 'all',
-          glows: true,
-        },
-        sparks: [0xfff0c0, 0xffb347, 0xd9622a],
-        aura: [
-          { kind: 'rays', colors: [0xffc860, 0xe8872a], count: 8 },
-          { kind: 'haze', colors: [0xffe08a, 0xf09030, 0xa84818] },
-          { kind: 'orbit', colors: [0xfff6d0, 0xffb347, 0xd9622a], shape: 'wisp', count: 3 },
-          { kind: 'motes', colors: [0xfff0c0, 0xffb347, 0xd9622a], shape: 'plus', count: 8 },
-        ],
+    // The touch of the sleeping gods, the same wherever the fish lives: darkened scales
+    // with warm light showing between them, and embers drifting off.
+    look: {
+      colors: { back: 0x1f1a1c, side: 0x3a2a20, belly: 0x5a3a1e, fin: 0x2a1c18 },
+      blend: 0.72,
+      patches: {
+        colors: [0xe8771a, 0xf0982c, 0xc9540f],
+        amount: 0.36,
+        where: 'all',
+        glows: true,
       },
+      sparks: [0xfff0c0, 0xffb347, 0xd9622a],
+      aura: [
+        { kind: 'rays', colors: [0xffc860, 0xe8872a], count: 8 },
+        { kind: 'haze', colors: [0xffe08a, 0xf09030, 0xa84818] },
+        { kind: 'orbit', colors: [0xfff6d0, 0xffb347, 0xd9622a], shape: 'wisp', count: 3 },
+        { kind: 'motes', colors: [0xfff0c0, 0xffb347, 0xd9622a], shape: 'plus', count: 8 },
+      ],
     },
   },
   coats: [

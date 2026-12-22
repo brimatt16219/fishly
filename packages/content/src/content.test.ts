@@ -39,12 +39,25 @@ describe('the shipped data', () => {
   it('has the twelve Lanternquay fish of milestone 1, mostly common', () => {
     const count = (rarity: string): number =>
       FISH.filter((species) => species.area === 'lanternquay' && species.rarity === rarity).length;
-    expect(FISH).toHaveLength(12);
+    expect(FISH.filter((species) => species.area === 'lanternquay')).toHaveLength(12);
     expect(count('common')).toBe(4);
     expect(count('uncommon')).toBe(4);
     expect(count('rare')).toBe(2);
     expect(count('epic')).toBe(1);
     expect(count('legendary')).toBe(1);
+  });
+
+  it('has twelve fish of the open sea on a page of their own, down to one Mythic', () => {
+    const sea = FISH.filter((species) => species.area === 'open-sea');
+    expect(sea).toHaveLength(12);
+    expect(sea.filter((species) => species.rarity === 'mythic')).toHaveLength(1);
+    const land = CONTENT.areas.filter((area) => area.levels);
+    expect(land).toHaveLength(8);
+    // One is too heavy for every rod sold so far. The best of them can hook the rest.
+    const best = Math.max(...CONTENT.rods.map((rod) => rod.stats.strength));
+    expect(sea.filter((species) => species.weight.min > best).map(({ id }) => id)).toEqual([
+      'isleback',
+    ]);
   });
 
   it('has a three-step rod ladder', () => {
@@ -127,8 +140,8 @@ describe('bait, charms and bobbers', () => {
 
   it('are as many as the owner asked for', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
-    expect(CONTENT.charms).toHaveLength(6);
-    expect(CONTENT.bobbers).toHaveLength(10);
+    expect(CONTENT.charms).toHaveLength(7);
+    expect(CONTENT.bobbers).toHaveLength(12);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
   });
 
@@ -184,9 +197,10 @@ describe('bait, charms and bobbers', () => {
       'Charm "worn-cork": stats.control is 40 but must be up to 20 either way, and not 0.',
     );
     expect(
-      changed(
-        (content) => (at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' }),
-      ),
+      changed((content) => {
+        fish(content, 'isleback').rarity = 'legendary';
+        at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
+      }),
     ).toContain(
       'Charm "moth-jar": earn needs a fish of rarity mythic or rarer, and there is none.',
     );
@@ -340,18 +354,18 @@ describe('bad data is refused in plain words', () => {
       secret(content, 'pebble-perch').habitats = ['shallows'];
     });
     expect(problems).toEqual([
-      'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences that the weakest rod (5 kg) can hook, so a cast there always has something to catch.',
+      'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences that the weakest rod (10 kg) can hook, so a cast there always has something to catch.',
     ]);
   });
 
   it('refuses a water where the weakest rod can hook nothing certain', () => {
-    // The harbour's two Common fish, both made too heavy for the 5 kg starter rod.
+    // The harbour's two Common fish, both made too heavy for the 10 kg starter rod.
     const problems = changed((content) => {
-      fish(content, 'pier-darter').weight = { min: 6, max: 8 };
-      fish(content, 'dock-sprat').weight = { min: 6, max: 8 };
+      fish(content, 'pier-darter').weight = { min: 11, max: 14 };
+      fish(content, 'dock-sprat').weight = { min: 11, max: 14 };
     });
     expect(problems).toEqual([
-      'Area "lanternquay": habitat "harbour" needs a Common fish with no preferences that the weakest rod (5 kg) can hook, so a cast there always has something to catch.',
+      'Area "lanternquay": habitat "harbour" needs a Common fish with no preferences that the weakest rod (10 kg) can hook, so a cast there always has something to catch.',
     ]);
   });
 
@@ -688,7 +702,7 @@ describe('bad data is refused in plain words', () => {
   it('refuses an area list with a gap in its levels, or fish in an area with no water', () => {
     const problems = changed((content) => {
       const coral = content.areas[1];
-      if (coral) coral.levels.from = 20;
+      if (coral?.levels) coral.levels.from = 20;
       fish(content, 'tidewarden').area = 'godsdeep';
     });
     expect(problems).toContain(

@@ -6,6 +6,7 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
@@ -16,6 +17,7 @@ export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
+export { FLOTSAM } from './flotsam.ts';
 export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
@@ -53,6 +55,7 @@ export type {
   FishColors,
   FishLook,
   FishSpecies,
+  FlotsamRules,
   Footprints,
   GuideDoneBy,
   GuideMarker,
@@ -84,6 +87,7 @@ export type {
   Season,
   ShopRules,
   ShutDoor,
+  Span,
   StatChange,
   TimeOfDay,
   TownsfolkRules,
@@ -115,4 +119,4 @@ export { WEATHER } from './weather.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
-export const FISH: readonly FishSpecies[] = [...LANTERNQUAY_FISH];
+export const FISH: readonly FishSpecies[] = [...LANTERNQUAY_FISH, ...OPEN_SEA_FISH];

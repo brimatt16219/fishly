@@ -48,4 +48,12 @@ export const CHARMS: readonly Charm[] = [
     earn: { by: 'shiny', species: 1 },
     coats: 1.2,
   },
+  {
+    id: 'salt-compass',
+    name: 'Salt Compass',
+    description: 'It does not point north. It points at fish, but only out at sea.',
+    earn: { by: 'page', area: 'open-sea' },
+    stats: { lure: 12 },
+    area: 'open-sea',
+  },
 ];

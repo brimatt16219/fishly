@@ -63,6 +63,23 @@ export {
 export { type Fight, startFight } from './fight.ts';
 export { createFishPath, type FishFight, type FishPath, movementLeft } from './fishPath.ts';
 export {
+  burialAt,
+  countFind,
+  type Find,
+  type FindCount,
+  type Findings,
+  type FindKind,
+  type FindsMessage,
+  type FindsRequest,
+  readFindsRequest,
+  rollBurial,
+  rollFindings,
+  rollFindKind,
+  rollFindSpot,
+  rollFindWait,
+  rollPrize,
+} from './flotsam.ts';
+export {
   GUIDE_FINISHED,
   type GuideEvent,
   type GuideMessage,
@@ -151,6 +168,7 @@ export {
   toSea,
   walkDeck,
 } from './sail.ts';
+export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

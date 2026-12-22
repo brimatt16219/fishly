@@ -48,11 +48,20 @@ export const BoatState = schema(
 );
 export type BoatState = SchemaType<typeof BoatState>;
 
+/** A shoal: busy water where fish bite sooner. Where it is, and nothing of how long it stays. */
+export const ShoalState = schema(
+  { x: t.float32().default(0), z: t.float32().default(0), radius: t.float32().default(0) },
+  'ShoalState',
+);
+export type ShoalState = SchemaType<typeof ShoalState>;
+
 export const IslandState = schema(
   {
     players: t.map(PlayerState),
     /** Every boat out, by its owner's id. */
     boats: t.map(BoatState),
+    /** The shoals about now. A new one always has a new id. */
+    shoals: t.map(ShoalState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

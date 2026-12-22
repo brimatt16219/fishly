@@ -100,9 +100,7 @@ describe('the aura painter', () => {
       const body = oval(width, height, length);
       const looks: [string, readonly AuraLayer[]][] = [
         ['shiny', VARIANTS.shiny.aura],
-        ...Object.entries(VARIANTS.blessed.looks).map(
-          ([area, look]): [string, readonly AuraLayer[]] => [`blessed ${area}`, look.aura],
-        ),
+        ['blessed', VARIANTS.blessed.look.aura],
         ...VARIANTS.coats.map(({ id, look }): [string, readonly AuraLayer[]] => [id, look.aura]),
       ];
       for (const [name, layers] of looks) {

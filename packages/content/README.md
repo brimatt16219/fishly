@@ -16,7 +16,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | File                    | Holds                                                                                          |
 | ----------------------- | ---------------------------------------------------------------------------------------------- |
 | `src/types.ts`          | The shape of every entry, with a note on each field                                            |
-| `src/areas.ts`          | The eight areas, their level bands, base XP and waters                                         |
+| `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                        |
 | `src/rarities.ts`       | The six rarities and their XP multipliers                                                      |
 | `src/rods.ts`           | Rods                                                                                           |
 | `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
@@ -24,7 +24,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
 | `src/charms.ts`         | Charms: what earns each and what it does                                                       |
 | `src/fish/<area>.ts`    | The public half of each fish in an area                                                        |
-| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed by area, and the coats, with looks and prices |
+| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices         |
 | `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length      |
 | `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                       |
 | `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                            |
@@ -36,6 +36,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/reel.ts`           | How the reel bar moves and scores. Public                                                      |
 | `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                     |
 | `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size    |
+| `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it          |
+| `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                         |
+| `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                  |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public            |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                     |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                              |
@@ -46,7 +49,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 2. Add its secret half to `src/secret/<area>.ts` under the same id.
 3. Run `pnpm check`. If a rule is broken the build stops and says which entry and why.
 4. Run `pnpm dev` and press `F` until its card comes up, to see it.
-5. Run `pnpm pacing` and compare the area's XP and coins with its targets. Copy changed numbers into section 7 of the design bible.
+5. Run `pnpm pacing` (or `pnpm pacing open-sea` for another area) and compare the area's XP and coins with its targets. Copy changed numbers into section 7 of the design bible.
+
+Price a fish by its rarity, not its area: section 6 of the design bible has the value of an average fish of each tier. Divide it by the usual weight for the price per kilogram.
 
 A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SECRETS` in `src/secret.ts`, and its base XP and waters in `src/areas.ts`.
 

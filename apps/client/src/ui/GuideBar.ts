@@ -59,8 +59,8 @@ export class GuideBar {
     this.skip.hidden = on;
   }
 
-  /** Shows a goal, or nothing once the guide is over. */
-  goal(line: string | undefined): void {
+  /** Shows a goal, or nothing. Only the guide's own can be skipped. */
+  goal(line: string | undefined, skippable = true): void {
     if (line === this.shown) return;
     this.shown = line;
     if (line === undefined) {
@@ -71,7 +71,8 @@ export class GuideBar {
     this.doneUntil = 0;
     this.element.classList.remove('done');
     this.text.textContent = line;
-    this.skip.hidden = !this.sure.hidden;
+    this.skip.hidden = !skippable || !this.sure.hidden;
+    this.element.classList.toggle('told', !skippable);
     this.element.hidden = false;
   }
 

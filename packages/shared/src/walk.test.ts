@@ -209,14 +209,25 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.step(2, 40, 2, 39.5)).toEqual({ x: 2, z: 39.5 });
   });
 
+  it('knows whose water is where, out to the deep', () => {
+    expect(walk.waterAt(0, 100)).toEqual({ area: 'lanternquay', habitat: 'shallows' });
+    expect(walk.waterAt(0, -130)).toEqual({ area: 'open-sea', habitat: 'channels' });
+    expect(walk.waterAt(0, -379)).toEqual({ area: 'open-sea', habitat: 'channels' });
+    expect(walk.waterAt(0, -381)).toEqual({ area: 'open-sea', habitat: 'deep' });
+    // The reef lies round the wreck, and shallower water round the farthest islet.
+    expect(walk.waterAt(-216 + 24, 142 + 4)).toEqual({ area: 'open-sea', habitat: 'reef' });
+    expect(walk.waterAt(-282, 398 + 40)).toEqual({ area: 'open-sea', habitat: 'channels' });
+    expect(walk.waterAt(-282, 398 + 90)).toEqual({ area: 'open-sea', habitat: 'deep' });
+  });
+
   it('knows the waters by how they look', () => {
-    expect(walk.waterAt(2, 30)).toBe('harbour');
-    expect(walk.waterAt(-1, 18)).toBe('harbour');
+    expect(walk.waterAt(2, 30)?.habitat).toBe('harbour');
+    expect(walk.waterAt(-1, 18)?.habitat).toBe('harbour');
     // Off the cliff and down the east coast, and the open sea round the rest.
-    expect(walk.waterAt(36, 16)).toBe('rocks');
-    expect(walk.waterAt(46, -20)).toBe('rocks');
-    expect(walk.waterAt(0, -60)).toBe('shallows');
-    expect(walk.waterAt(-60, 0)).toBe('shallows');
+    expect(walk.waterAt(36, 16)?.habitat).toBe('rocks');
+    expect(walk.waterAt(46, -20)?.habitat).toBe('rocks');
+    expect(walk.waterAt(0, -60)?.habitat).toBe('shallows');
+    expect(walk.waterAt(-60, 0)?.habitat).toBe('shallows');
     // Land and the dock are not water.
     expect(walk.waterAt(0, 0)).toBeUndefined();
     expect(walk.waterAt(2, 16)).toBeUndefined();
@@ -224,7 +235,7 @@ describe('the walk map of Lanternquay', () => {
 
   it('lands a cast from the end of the dock in the harbour', () => {
     const spot = castLanding(2, 24.5, 0, 0.6, CAST_RULES);
-    expect(walk.waterAt(spot.x, spot.z)).toBe('harbour');
+    expect(walk.waterAt(spot.x, spot.z)?.habitat).toBe('harbour');
   });
 });
 

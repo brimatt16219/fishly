@@ -181,3 +181,59 @@ export function levelUpBurst(sparks: Sparks, x: number, y: number, z: number): v
     shapes: ['star', 'burst', 'burst', 'ring'],
   });
 }
+
+/** One twinkle over something afloat, so that it is noticed on the water. */
+export function glint(sparks: Sparks, x: number, y: number, z: number): void {
+  sparks.add({ x, y, z, life: 0.6, ramp: GOLD, shapes: ['dot', 'plus', 'star', 'plus', 'dot'] });
+}
+
+/** Something hauled in over the side: a few sparks going up with it. */
+export function findBurst(sparks: Sparks, x: number, y: number, z: number): void {
+  const count = sparks.howMany(12);
+  for (let i = 0; i < count; i++) {
+    const angle = (i / count) * Math.PI * 2;
+    sparks.add({
+      x: x + Math.cos(angle) * 0.4,
+      y,
+      z: z + Math.sin(angle) * 0.4,
+      vx: Math.cos(angle) * 0.7,
+      vy: between(1.4, 2.6),
+      vz: Math.sin(angle) * 0.7,
+      gravity: 1.5,
+      life: between(0.6, 1),
+      ramp: GOLD,
+      shapes: random() < 0.4 ? ['star', 'plus', 'dot'] : ['plus', 'dot'],
+    });
+  }
+}
+
+/** A chest's lid thrown back: a fountain of gold out of it, and a star. `x, y, z` is its top. */
+export function chestBurst(sparks: Sparks, x: number, y: number, z: number): void {
+  const fountain = sparks.howMany(34);
+  for (let i = 0; i < fountain; i++) {
+    const angle = random() * Math.PI * 2;
+    const speed = between(0.4, 1.7);
+    sparks.add({
+      x: x + Math.cos(angle) * 0.3,
+      y,
+      z: z + Math.sin(angle) * 0.2,
+      vx: Math.cos(angle) * speed,
+      vy: between(2.6, 4.8),
+      vz: Math.sin(angle) * speed,
+      gravity: 5.5,
+      drag: 0.5,
+      life: between(0.9, 1.6),
+      delay: between(0, 0.5),
+      ramp: GOLD,
+      shapes: random() < 0.5 ? ['star', 'plus', 'dot', 'plus', 'dot'] : ['plus', 'dot', 'plus'],
+    });
+  }
+  sparks.add({
+    x,
+    y: y + 0.7,
+    z,
+    life: 0.7,
+    ramp: GOLD,
+    shapes: ['star', 'burst', 'burst', 'ring'],
+  });
+}

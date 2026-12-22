@@ -58,6 +58,8 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
+  /** In a shoal: what the wait for a bite is multiplied by. */
+  wait?: number;
 }
 
 /**
@@ -284,7 +286,7 @@ export class FishingHost {
     const seed = this.options.seed();
     const loadout = this.options.loadout?.() ?? { charms: [] };
     const sky = weatherKind(content.weather, water.weather);
-    const stats = loadoutStats(this.rod.stats, loadout, water.time, sky);
+    const stats = loadoutStats(this.rod.stats, loadout, water.time, sky, water.area);
     const bait = loadout.bait?.id;
     const fish = rollCatch(content, { ...water, rod: stats, ...(bait && { bait }) }, seed);
     if (!fish) {
@@ -293,7 +295,8 @@ export class FishingHost {
     }
     this.hooked = { seed, fish, water, loadout, stats };
     this.stage = 'waiting';
-    send({ type: 'fishing', habitat: water.habitat });
+    const shoal = water.wait !== undefined;
+    send({ type: 'fishing', habitat: water.habitat, ...(shoal && { shoal }) });
     this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
 
     // The wait starts when the bobber lands.
@@ -433,7 +436,6 @@ export class FishingHost {
     const variant = rollVariant(
       content,
       {
-        area: water.area,
         time: water.time,
         weather: water.weather,
         season: water.season,

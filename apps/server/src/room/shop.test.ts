@@ -255,7 +255,9 @@ describe('the bag in the room', () => {
       things: [
         { kind: 'charm', id: 'harbour-knot' },
         { kind: 'charm', id: 'moth-jar' },
+        { kind: 'charm', id: 'salt-compass' },
         { kind: 'bobber', id: 'quay-lantern' },
+        { kind: 'bobber', id: 'little-whale' },
         { kind: 'boat', id: 'paper-ship' },
       ],
     });
@@ -286,7 +288,7 @@ describe('the bag in the room', () => {
       coins: 30,
       baits: [{ id: 'lugworm', count: 10 }],
       bait: 'lugworm',
-      bobbers: ['red-cap', 'bath-duck', 'quay-lantern'],
+      bobbers: ['red-cap', 'bath-duck', 'quay-lantern', 'little-whale'],
       bobber: 'bath-duck',
     });
     // Everyone sees the bobber.
@@ -303,14 +305,18 @@ describe('the bag in the room', () => {
       bobber: 'bath-duck',
     });
     // The database gives them in no fixed order; the bag puts them in the game data's.
-    expect((await store.load(player.id)).charms.sort()).toEqual(['harbour-knot', 'moth-jar']);
+    expect((await store.load(player.id)).charms.sort()).toEqual([
+      'harbour-knot',
+      'moth-jar',
+      'salt-compass',
+    ]);
     await page.room.leave();
     // Back again: all as it was, and nothing is earned twice.
     const again = await join('shop-gear');
     expect(again.latest()).toMatchObject({
       bait: 'lugworm',
       bobber: 'bath-duck',
-      charms: ['harbour-knot', 'moth-jar'],
+      charms: ['harbour-knot', 'moth-jar', 'salt-compass'],
     });
     expect(again.bag.some((message) => message.type === 'earned')).toBe(false);
     await again.room.leave();
