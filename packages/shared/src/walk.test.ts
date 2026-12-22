@@ -379,15 +379,53 @@ describe('Coral Steps', () => {
     }
   });
 
-  it('has fish to cast for from its dock, its beach and its broken edge', () => {
-    for (const [x, z, facing] of [
-      [-28, 40, 0],
-      [0, 24, 0],
-      [50, 10, Math.PI / 2],
+  it('has a lagoon off its beach and a drop-off all round, from the dock and the broken edge', () => {
+    for (const [x, z, facing, habitat] of [
+      [-28, 40, 0, 'drop-off'],
+      [-10, 20, 0, 'lagoon'],
+      [0, 24, 0, 'lagoon'],
+      [44, 8, Math.PI / 2, 'drop-off'],
     ] as const) {
       const spot = castLanding(place.x + x, place.z + z, facing, 0.8, CAST_RULES);
-      expect(walk.waterAt(spot.x, spot.z)?.habitat, `${x}, ${z}`).toBe('reef');
+      expect(walk.waterAt(spot.x, spot.z), `${x}, ${z}`).toEqual({ area: 'coral-steps', habitat });
     }
+  });
+
+  it('has pools to fish at their own heights, each from beside it', () => {
+    const spots = [...everywhere(landing)].map((spot) => {
+      const [i = 0, j = 0] = spot.split(',').map(Number);
+      return { x: i * STEP, z: j * STEP };
+    });
+    for (const pool of SEA_MAP.pools ?? []) {
+      const { outline, y } = pool;
+      const [x, z] = [0, 1].map(
+        (axis) => outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / outline.length,
+      ) as [number, number];
+      const near = (spot: { x: number; z: number }) => Math.hypot(spot.x - x, spot.z - z) < 9;
+      // Some place a player can stand, from which some cast lands in it.
+      const fished = spots.filter(near).some((from) =>
+        Array.from({ length: 16 }, (_, i) => (i * Math.PI) / 8).some((facing) => {
+          const at = castLanding(from.x, from.z, facing, 0.2, CAST_RULES);
+          return walk.poolAt(at.x, at.z) === pool && walk.castReaches(from.x, from.z, at.x, at.z);
+        }),
+      );
+      expect(fished, `the pool ${y} m up`).toBe(true);
+    }
+  });
+
+  it('lets a line down to a lower pool or the sea, and never up to a higher one', () => {
+    const at = (x: number, z: number) => [place.x + x, place.z + z] as const;
+    const [low, broad, sea] = [at(7, 10), at(7, -2), at(-28, 46)];
+    expect(walk.waterAt(...low)).toEqual({ area: 'coral-steps', habitat: 'pools' });
+    expect(walk.waterAt(...broad)).toEqual({ area: 'coral-steps', habitat: 'pools' });
+    expect(walk.castReaches(...at(12, 0), ...low)).toBe(true);
+    expect(walk.castReaches(...at(12, 5), ...broad)).toBe(false);
+    expect(walk.castReaches(...at(-28, 40), ...sea)).toBe(true);
+    expect(walk.castReaches(...at(-28, 40), ...low)).toBe(false);
+  });
+
+  it('has no fishing from a bridge into the bridge itself', () => {
+    expect(walk.waterAt(place.x + 7, place.z + 6.55)).toBeUndefined();
   });
 
   it('keeps players out of its pools', () => {

@@ -5,6 +5,7 @@
  * Nothing reachable from this file may import from `./secret`. A test checks
  * that, and that the client never asks for `@fishly/content/secret`.
  */
+import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
@@ -119,4 +120,8 @@ export { WEATHER } from './weather.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
-export const FISH: readonly FishSpecies[] = [...LANTERNQUAY_FISH, ...OPEN_SEA_FISH];
+export const FISH: readonly FishSpecies[] = [
+  ...LANTERNQUAY_FISH,
+  ...CORAL_STEPS_FISH,
+  ...OPEN_SEA_FISH,
+];

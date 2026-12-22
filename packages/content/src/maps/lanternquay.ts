@@ -113,6 +113,10 @@ export const SEA_MAP: IslandMap = {
   },
   walls: [...LANTERNQUAY_MAP.walls, ...ISLETS.flatMap(({ walls }) => walls)],
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
+  pools: ISLETS.flatMap(({ pools = [] }) =>
+    pools.map(({ y, outline }) => ({ habitat: 'pools', area: 'coral-steps', y, outline })),
+  ),
+  terraces: ISLETS.flatMap(({ terraces = [] }) => terraces),
   beyond: {
     area: 'open-sea',
     from: SEA.waters.home,

@@ -1,8 +1,7 @@
 import { texture, uv, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { snapAlong } from '../effects/Sparks';
-import type { FishDesign } from '../fish/design';
-import { bodySection } from '../fish/shape';
+import type { SideView } from '../fish/SideView';
 import { PIXELS_PER_METRE } from '../render/CameraRig';
 import { glows } from '../render/glow';
 import { AURA_STEPS } from './AuraPicture';
@@ -76,19 +75,12 @@ export class WorldAuras {
     return [...this.live].filter(({ halves }) => halves[0].mesh.visible).length;
   }
 
-  /** Puts an aura round a fish drawn `scale` times its size. */
-  add(aura: Aura, design: FishDesign, scale: number): HeldAura {
-    const whole = 1 + design.tail.length;
+  /** Puts an aura round a fish of this outline, drawn `scale` times its size. */
+  add(aura: Aura, view: SideView, scale: number): HeldAura {
     const perMetre = scale * this.pixelsPerMetre;
-    const body = bodyOfFish(WIDTH, HEIGHT, design.length * whole * perMetre, (t) => {
-      const along = t * whole;
-      if (along <= 1) {
-        const { top, bottom } = bodySection(design, along);
-        return { top: top * perMetre * FLATTENED, bottom: bottom * perMetre * FLATTENED };
-      }
-      const spread =
-        (design.tail.spread * design.length * perMetre * (along - 1)) / design.tail.length;
-      return { top: spread * FLATTENED, bottom: spread * FLATTENED };
+    const body = bodyOfFish(WIDTH, HEIGHT, view.length * perMetre, (t) => {
+      const { top, bottom } = view.heightAt(t);
+      return { top: top * perMetre * FLATTENED, bottom: bottom * perMetre * FLATTENED };
     });
     const painter = new AuraPainter(WIDTH, HEIGHT);
     const live: Live = {

@@ -1,12 +1,17 @@
 import { VARIANTS } from '@fishly/content';
+import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
+import { buildFish } from './build';
 import { DEMO_FISH } from './demoFish';
-import { bodySection, finHeight } from './shape';
+import { SideView } from './SideView';
+import { bodySection, finHeight, Spine, skinAt } from './shape';
 import { finishSprite } from './sprite';
 import { auraOf, dress, mixColor, shinyColor, shinyColors, sparkColors } from './variant';
 
 describe('bodySection', () => {
-  it.each(DEMO_FISH)('$name is tallest at its peak and smaller at both ends', (design) => {
+  // One with a profile or a hump of its own has its shape written out instead.
+  const plain = DEMO_FISH.filter(({ profile, hump }) => !profile && !hump);
+  it.each(plain)('$name is tallest at its peak and smaller at both ends', (design) => {
     const height = (t: number): number => {
       const { top, bottom } = bodySection(design, t);
       return top + bottom;
@@ -25,6 +30,24 @@ describe('bodySection', () => {
     }
   });
 
+  it('follows a profile from corner to corner, and adds a hump on top alone', () => {
+    const [first] = DEMO_FISH;
+    if (!first) throw new Error('No fish');
+    const profile: [number, number][] = [
+      [0, 0.2],
+      [0.5, 1],
+      [1, 0.4],
+    ];
+    const design = { ...first, profile, belly: 0.5, hump: { at: 0.25, height: 0.3, reach: 0.1 } };
+    const tall = design.length * design.depth;
+    for (const [t, share] of profile) {
+      const { top, bottom } = bodySection(design, t);
+      expect(top + bottom).toBeCloseTo(tall * share, 6);
+    }
+    const { top, bottom } = bodySection(design, 0.25);
+    expect(top - bottom).toBeCloseTo(tall * 0.3, 6);
+  });
+
   it('splits the height above and below the centre line by the belly share', () => {
     const design = { ...DEMO_FISH[0], belly: 0.7 } as (typeof DEMO_FISH)[number];
     const { top, bottom } = bodySection(design, design.peak);
@@ -34,7 +57,7 @@ describe('bodySection', () => {
 
 describe('finHeight', () => {
   it('stays between nothing and full height for every shape', () => {
-    for (const shape of ['sail', 'spikes', 'low'] as const) {
+    for (const shape of ['sail', 'spikes', 'low', 'streamer', 'rays', 'steps'] as const) {
       for (let k = 0; k <= 6; k++) {
         const height = finHeight(shape, k / 6, k);
         expect(height).toBeGreaterThanOrEqual(0);
@@ -50,6 +73,66 @@ describe('finHeight', () => {
   });
 });
 
+describe('a curved body', () => {
+  const curved = DEMO_FISH.filter(({ spine }) => spine);
+
+  it('is what a few fish have, and leaves the rest where they are', () => {
+    expect(curved.map(({ id }) => id).sort()).toEqual([
+      'baluster-eel',
+      'godsash',
+      'loosestone-octopus',
+      'volute-seahorse',
+    ]);
+    const straight = DEMO_FISH.find(({ spine }) => !spine);
+    if (!straight) throw new Error('No straight fish');
+    const spine = new Spine(straight);
+    expect(spine.place([0.1, 0.2, 0.3])).toEqual([0.1, 0.2, 0.3]);
+    expect(spine.tilt(0.5)).toBe(0);
+  });
+
+  it.each(curved)('$name is as long along its curve as it would be straight', (design) => {
+    const spine = new Spine(design);
+    let long = 0;
+    let last = spine.place([0, 0, design.length / 2]);
+    for (let i = 1; i <= 200; i++) {
+      const next = spine.place([0, 0, design.length * (0.5 - i / 200)]);
+      long += Math.hypot(next[1] - last[1], next[2] - last[2]);
+      last = next;
+    }
+    expect(long / design.length).toBeGreaterThan(0.97);
+    expect(long / design.length).toBeLessThan(1.01);
+  });
+});
+
+describe('skinAt', () => {
+  it('takes a squared body out to the corners of its box', () => {
+    const [first] = DEMO_FISH;
+    if (!first) throw new Error('No fish');
+    const { top, halfWidth } = bodySection(first, 0.5);
+    const [x, y] = skinAt({ ...first, boxy: 1 }, 0.5, Math.PI / 4);
+    expect(x).toBeCloseTo(halfWidth, 6);
+    expect(y).toBeCloseTo(top, 6);
+    const [round] = skinAt({ ...first, boxy: 0 }, 0.5, Math.PI / 4);
+    expect(round).toBeCloseTo(halfWidth * Math.SQRT1_2, 6);
+  });
+});
+
+describe('every fish as it is built', () => {
+  it.each(DEMO_FISH)('$name has no broken corners, and is cheap enough to draw', (design) => {
+    const geometry = buildFish(design, dress(design, {}), new Spine(design)).toGeometry();
+    const at = geometry.getAttribute('position');
+    expect(Array.from(at.array).every(Number.isFinite)).toBe(true);
+    expect(at.count / 3).toBeLessThan(4000);
+    // Its outline from the side, which the aura follows, is there all along it.
+    const view = new SideView(geometry, new THREE.Matrix4());
+    expect(view.length).toBeGreaterThan(design.length * 0.2);
+    for (let i = 0; i <= 20; i++) {
+      const { top, bottom } = view.heightAt(i / 20);
+      expect(top + bottom).toBeGreaterThanOrEqual(0);
+    }
+  });
+});
+
 describe('variants', () => {
   const wrasse = DEMO_FISH.find((fish) => fish.id === 'kelp-wrasse');
   if (!wrasse) throw new Error('No kelp wrasse');
@@ -58,6 +141,7 @@ describe('variants', () => {
     expect(dress(wrasse, {})).toEqual({
       colors: wrasse.colors,
       mark: wrasse.pattern.color,
+      paint: expect.any(Function),
       patches: [],
       seeThrough: 0,
     });

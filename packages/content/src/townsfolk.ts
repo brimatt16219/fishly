@@ -195,7 +195,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       lines: [
         'I buy at this blue stall, and I pay what they pay on Lanternquay.',
         'A basket goes down to the boats by the rope lift. My knees thank whoever built it.',
-        'The bell on the beach calls your boat, and the pools on every step are for looking at, for now.',
+        'The bell on the beach calls your boat. For fish, try the pools: each step has its own.',
       ],
     },
     {

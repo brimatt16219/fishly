@@ -36,7 +36,7 @@ export class StandBy {
       root.scale.setScalar(TINY);
       auras.group.add(root);
     }
-    this.aura = auras.add({ layers: [], power: 3 }, design, 1);
+    this.aura = auras.add({ layers: [], power: 3 }, new FishModel(design).sideView(), 1);
   }
 
   /** Call when anything that changes shaders has changed, such as the quality level. */

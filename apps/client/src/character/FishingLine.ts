@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { waveHeight } from '../water/waves';
+import { poolLevel, waterLevel } from '../water/level';
 import type { Bobbers } from './Bobbers';
 
 const LINE_POINTS = 12;
@@ -18,6 +18,26 @@ export type LineState = 'stowed' | 'flying' | 'floating' | 'returning';
 
 /** Seconds between a spouting bobber's spouts. */
 const SPOUT_EVERY = 3.4;
+
+/** The farthest a fish drags a bobber to a side, with some to spare, in metres. */
+const MOST_DRAG = 1.6;
+
+/** How much of a fish's pull keeps a bobber in the water it landed in. In the sea, all of it. */
+export function roomToDrag(x: number, z: number): number {
+  const level = poolLevel(x, z);
+  if (level === undefined) return 1;
+  return (
+    [1, 0.6, 0.3].find((share) =>
+      Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4).every(
+        (way) =>
+          poolLevel(
+            x + Math.sin(way) * MOST_DRAG * share,
+            z + Math.cos(way) * MOST_DRAG * share,
+          ) === level,
+      ),
+    ) ?? 0
+  );
+}
 
 /**
  * The fishing line and its bobber. This is only the picture: where a cast
@@ -52,6 +72,8 @@ export class FishingLine {
   private readonly to = new THREE.Vector3();
   private readonly point = new THREE.Vector3();
   private progress = 0;
+  /** The share of a fish's pull there is room for: less near the rim of a pool. */
+  private room = 1;
   private landing = false;
   private readonly flightSeconds: number;
 
@@ -98,7 +120,8 @@ export class FishingLine {
   /** Throws the bobber from the rod tip to a point on the water. */
   cast(rodTip: THREE.Vector3, x: number, z: number): void {
     this.from.copy(rodTip);
-    this.to.set(x, 0, z);
+    this.to.set(x, poolLevel(x, z) ?? 0, z);
+    this.room = roomToDrag(x, z);
     this.progress = 0;
     this.sink = 0;
     this.drag.set(0, 0);
@@ -132,9 +155,9 @@ export class FishingLine {
       }
     } else if (this.state === 'floating') {
       // The bobber rides the same waves the water is drawn with.
-      const x = this.to.x + this.drag.x;
-      const z = this.to.z + this.drag.y;
-      bobber.set(x, waveHeight(x, z, seconds) + 0.03 - this.sink, z);
+      const x = this.to.x + this.drag.x * this.room;
+      const z = this.to.z + this.drag.y * this.room;
+      bobber.set(x, waterLevel(x, z, seconds) + 0.03 - this.sink, z);
       slack = this.taut ? 0.04 : 0.45;
       if (this.spouts && this.sink < 0.02 && seconds >= this.nextSpout) {
         if (this.nextSpout > 0) this.onSpout?.(x, z);

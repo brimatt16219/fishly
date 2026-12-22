@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
 import { createRandom } from '../util/random';
+import { poolLevel } from '../water/level';
 import { waveHeight } from '../water/waves';
 
 /** The most droplets in the air at once. Older ones are reused first. */
@@ -20,6 +21,8 @@ interface Droplet {
   velocity: THREE.Vector3;
   age: number;
   alive: boolean;
+  /** The surface of the pool it was thrown from, if not the sea. */
+  level: number | undefined;
 }
 
 /**
@@ -36,6 +39,7 @@ export class Splashes {
     velocity: new THREE.Vector3(),
     age: 0,
     alive: false,
+    level: undefined,
   }));
   private readonly random = createRandom(4321);
   private readonly matrix = new THREE.Matrix4();
@@ -60,6 +64,7 @@ export class Splashes {
    * `power` of 1 is a bobber landing; a fish breaking the surface is more.
    */
   burst(x: number, z: number, count: number, power = 1): void {
+    const level = poolLevel(x, z);
     const droplets = Math.max(1, Math.round(count * this.share));
     for (let i = 0; i < droplets; i++) {
       const droplet = this.droplets[this.next];
@@ -67,7 +72,8 @@ export class Splashes {
       if (!droplet) continue;
       const angle = this.random() * Math.PI * 2;
       const out = (0.5 + this.random() * 1.1) * power;
-      droplet.position.set(x, 0.05, z);
+      droplet.position.set(x, (level ?? 0) + 0.05, z);
+      droplet.level = level;
       droplet.velocity.set(
         Math.cos(angle) * out,
         (2.2 + this.random() * 1.8) * Math.sqrt(power),
@@ -89,8 +95,8 @@ export class Splashes {
       droplet.velocity.y -= GRAVITY * deltaSeconds;
       droplet.position.addScaledVector(droplet.velocity, deltaSeconds);
       const { x, y, z } = droplet.position;
-      // Gone once it falls back into the sea.
-      const landed = droplet.velocity.y < 0 && y < waveHeight(x, z, seconds);
+      // Gone once it falls back into the sea, or the pool it was thrown from.
+      const landed = droplet.velocity.y < 0 && y < (droplet.level ?? waveHeight(x, z, seconds));
       if (landed || droplet.age > LONGEST_LIFE) {
         droplet.alive = false;
         this.flying--;

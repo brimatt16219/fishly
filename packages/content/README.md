@@ -45,7 +45,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 ## Adding a fish
 
-1. Add its public half to `src/fish/<area>.ts`. Copy a fish of a similar shape and change the numbers.
+1. Add its public half to `src/fish/<area>.ts`. Copy a fish of a similar shape and change the numbers. The optional parts of a look, such as `spine`, `profile`, `horn`, `quills`, `sideFins` and `arms`, are explained in `src/types.ts`; `src/fish/coralSteps.ts` uses all of them.
 2. Add its secret half to `src/secret/<area>.ts` under the same id.
 3. Run `pnpm check`. If a rule is broken the build stops and says which entry and why.
 4. Run `pnpm dev` and press `F` until its card comes up, to see it.
@@ -80,5 +80,6 @@ In the game, `F` shows a fish and `G` steps it through every look.
 - A fish may use a behaviour only once it has an entry in `src/secret/fight.ts`. Four are built: drifter, darter, diver and sulker.
 - Tempo sets how fast a fish moves in a fight and stamina how long the fight is, both from 0 to 1. Run `pnpm reel` to see how a fish plays.
 - The splash at a bite has three sizes, split at the two weights in `splashGrams`. It tells the player roughly how heavy the fish is and nothing about how rare.
+- A map's `pools` are water above the sea, each with its height and habitat, and its `terraces` are its raised steps, highest first. A cast never reaches water on a higher step than the player's.
 - Nibbles are placed inside the wait and never change its length.
 - A rod never hooks a species whose lightest fish is heavier than its Strength. Every water needs a Common fish with no preferences that the weakest rod can hook; the checker insists on it.

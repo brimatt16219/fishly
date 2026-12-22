@@ -173,6 +173,10 @@ export class WalkMap {
     /** The box it fits in, so that a piece of another island is passed over at once. */
     bounds: readonly [number, number, number, number];
   }[];
+  private readonly pools: {
+    pool: NonNullable<IslandMap['pools']>[number];
+    bounds: readonly [number, number, number, number];
+  }[];
   private readonly walkways: Box[];
   private readonly obstacles = new Cells<Box>();
   private readonly walls = new Cells<Segment>();
@@ -186,6 +190,7 @@ export class WalkMap {
       edges: segmentsOf(outline, true),
       bounds: boundsOf(outline),
     }));
+    this.pools = (map.pools ?? []).map((pool) => ({ pool, bounds: boundsOf(pool.outline) }));
     const footprint = (spot: Placement): readonly number[] => {
       const box = map.footprints[spot.model]?.[spot.variant ?? 0];
       if (!box) throw new Error(`The map has no footprint for ${spot.model}`);
@@ -419,11 +424,32 @@ export class WalkMap {
     return true;
   }
 
+  /** The pool on raised ground a spot is in, if any, and how high its water lies. */
+  poolAt(x: number, z: number): NonNullable<IslandMap['pools']>[number] | undefined {
+    const pool = this.pools.find(
+      ({ bounds: [minX, minZ, maxX, maxZ], pool: { outline } }) =>
+        x >= minX && x <= maxX && z >= minZ && z <= maxZ && inside(outline, x, z),
+    )?.pool;
+    return pool && !this.onWalkway(x, z) ? pool : undefined;
+  }
+
+  /** How high the ground is at a spot, where it is raised beside a pool: 0 for the shore, a deck or the sea. */
+  private terraceAt(x: number, z: number): number {
+    return this.map.terraces?.find(({ outline }) => inside(outline, x, z))?.y ?? 0;
+  }
+
+  /** Whether a line thrown from one spot can land at another: not up onto a step higher than its thrower's. */
+  castReaches(fromX: number, fromZ: number, x: number, z: number): boolean {
+    return this.terraceAt(x, z) <= this.terraceAt(fromX, fromZ);
+  }
+
   /**
    * Whose water is at a spot and which of its habitats, or nothing where it
    * is not water (on land or on a walkway) or where it is not fished.
    */
   waterAt(x: number, z: number): { area: AreaId; habitat: string } | undefined {
+    const pool = this.poolAt(x, z);
+    if (pool) return { area: pool.area ?? this.map.area, habitat: pool.habitat };
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
     if (this.map.stillWaters.some((outline) => inside(outline, x, z))) return undefined;
     const { area, waters, openWater, beyond } = this.map;

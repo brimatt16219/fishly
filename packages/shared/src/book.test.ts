@@ -130,7 +130,7 @@ describe('the collection book', () => {
     all.delete('tidewarden');
     expect(pageFinished(CONTENT.fish, 'lanternquay', (id) => all.has(id))).toBe(false);
     // An area with no fish yet has no page.
-    expect(pageFinished(CONTENT.fish, 'coral-steps', () => true)).toBe(false);
+    expect(pageFinished(CONTENT.fish, 'mistmere-fen', () => true)).toBe(false);
   });
 
   it('quick-reels Common and Uncommon fish from tier 3, and no others', () => {

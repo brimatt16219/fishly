@@ -14,7 +14,7 @@ import {
   stepReel,
   weatherKind,
 } from '@fishly/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   BAG_FULL,
   CAST_REACH,
@@ -39,7 +39,7 @@ const HOOK = (CONTENT.cast.hookSeconds + CONTENT.rules.bite.lateSeconds) * 1000;
 /** A host with a clock that only moves when the test moves it. */
 function world(
   seed = 7,
-  waterAt: (x: number, z: number) => Water | undefined = () => HARBOUR,
+  waterAt: HostOptions['waterAt'] = () => HARBOUR,
   more: Partial<HostOptions> = {},
 ) {
   let now = 0;
@@ -162,6 +162,17 @@ describe('a cast', () => {
     const game = world();
     game.cast();
     expect(game.sent).toEqual([{ type: 'fishing', habitat: 'harbour' }]);
+  });
+
+  it('asks what water a cast reaches from where it is thrown', () => {
+    // A pool on a step above is water, but not to a player below it.
+    const reaches = vi.fn<HostOptions['waterAt']>((_x, _z, from) =>
+      from.z > 20 ? HARBOUR : undefined,
+    );
+    const game = world(7, reaches);
+    game.cast();
+    expect(reaches.mock.calls[0]?.[2]).toEqual({ x: 2, z: 12 });
+    expect(game.last().type).toBe('refused');
   });
 
   it('is refused on land', () => {

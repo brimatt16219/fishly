@@ -96,8 +96,8 @@ export interface HostOptions {
   now: () => number;
   /** A fresh whole-number seed from real randomness. */
   seed: () => number;
-  /** The water at a spot, or nothing where a bobber cannot be fished. */
-  waterAt: (x: number, z: number) => Water | undefined;
+  /** The water at a spot, or nothing where a bobber thrown from `from` cannot be fished. */
+  waterAt: (x: number, z: number, from: { x: number; z: number }) => Water | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
   /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
@@ -278,7 +278,7 @@ export class FishingHost {
       return;
     }
     const spot = castLanding(x, z, facing, power, content.cast);
-    const water = this.options.waterAt(spot.x, spot.z);
+    const water = this.options.waterAt(spot.x, spot.z, { x, z });
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
       return;

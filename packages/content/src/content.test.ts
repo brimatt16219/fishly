@@ -66,6 +66,42 @@ describe('the shipped data', () => {
   });
 });
 
+describe('the parts only some fish have', () => {
+  const godsash = (content: Mutable<Content>) => {
+    const found = content.fish.find((entry) => entry.id === 'godsash');
+    if (!found) throw new Error('No godsash');
+    return found.look;
+  };
+
+  it('refuses a profile out of order, a spine too short and a band back to front', () => {
+    expect(
+      changed(
+        (content) =>
+          (godsash(content).profile = [
+            [0, 0.5],
+            [0.6, 1],
+            [0.4, 1],
+            [1, 0.2],
+          ]),
+      ),
+    ).toContain('Fish "godsash": look.profile must list its places in order, from nose to tail.');
+    expect(
+      changed(
+        (content) =>
+          (godsash(content).spine = [
+            [0, 0],
+            [1, 0],
+          ]),
+      ),
+    ).toContain(
+      'Fish "godsash": look.spine needs at least 3 corners. Leave it out for a straight fish.',
+    );
+    expect(
+      changed((content) => (godsash(content).marks = [{ color: 0xffffff, from: 0.5, to: 0.2 }])),
+    ).toContain('Fish "godsash": look.marks[0].from (0.5) must be below look.marks[0].to (0.2).');
+  });
+});
+
 describe('boats', () => {
   const boat = (content: Mutable<Content>, id: string) => {
     const found = content.boats.find((entry) => entry.id === id);
@@ -198,7 +234,7 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        fish(content, 'isleback').rarity = 'legendary';
+        for (const mythic of ['isleback', 'godsash']) fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),
     ).toContain(
@@ -309,7 +345,7 @@ describe('bad data is refused in plain words', () => {
     });
     expect(problems).toEqual([
       'Fish "rain-mullet": rarity is "ultra" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
-      'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point.',
+      'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point, lyre, three.',
       'Fish "rain-mullet": look.pattern.color is 16777216 but must be a colour from 0x000000 to 0xffffff.',
       'Fish "rain-mullet": look.pattern.amount (bars) is 2.5 but must be a whole number from 1 to 8.',
     ]);

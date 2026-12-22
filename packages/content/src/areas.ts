@@ -18,7 +18,17 @@ export const AREAS: readonly Area[] = [
       { id: 'rocks', name: 'Rocks' },
     ],
   },
-  { id: 'coral-steps', name: 'Coral Steps', levels: { from: 15, to: 35 }, baseXp: 0, habitats: [] },
+  {
+    id: 'coral-steps',
+    name: 'Coral Steps',
+    levels: { from: 15, to: 35 },
+    baseXp: 26,
+    habitats: [
+      { id: 'pools', name: 'Tide Pools' },
+      { id: 'lagoon', name: 'Lagoon' },
+      { id: 'drop-off', name: 'Drop-off' },
+    ],
+  },
   {
     id: 'mistmere-fen',
     name: 'Mistmere Fen',
