@@ -235,6 +235,9 @@ export class FishingLoop {
         this.rodId = message.rodId;
         this.events.standing(message.rodId, undefined);
         break;
+      case 'standing':
+        this.events.standing(undefined, message.standing);
+        break;
       case 'fishing':
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');

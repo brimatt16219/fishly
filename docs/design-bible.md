@@ -748,7 +748,7 @@ Odds behind any guarantee, such as the Shiny counter, are always shown, whatever
 
 - **The bite never says which fish it is.** An earlier plan made the bite of a well-known fish clearer at tier 2. It was dropped: any mark for a known fish hints at the species before the reveal.
 - **A new tier is a stamp on the catch card,** such as "Mastery 3", with the same sparks and thump as a new species. No banner. The highest tier adds a gold flash.
-- **The highest tier gives a title now,** such as "Kelp Wrasse Master". The player chooses in the book which title to wear, or none, and everyone nearby sees it in gold under their name. The entry turns gold. The aquarium ornament, and tier 4's income, come with the aquarium.
+- **The highest tier gives a title now,** such as "Kelp Wrasse Master". The player chooses in the book which title to wear, or none, and everyone nearby sees it in gold under their name. The entry turns gold. The aquarium ornament, a statue in gold, and tier 4's income came with the aquarium.
 - The better price counts for every fish of that species sold from then on, including those already in the bag.
 
 A player who has mastered all of Lanternquay's fish earns about a quarter more XP and coins an hour there than one who has mastered none, by `pnpm pacing`: most of it is the time the fights took.
@@ -972,7 +972,8 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Fish are shown at their real size,** and a tank must be big enough for the fish. The smallest are enlarged just enough to be seen.
 - **Tanks, habitats and set places to decorate.** Each tank has a habitat and set spots for plants, ornaments and lights, which the player fills as they like. Everything costs coins.
 - **Fish go from the bag into a tank and back.** Placing one frees its place in the bag, and taking it out needs a free one. There is no store room.
-- **It earns as Fisch's personal aquarium does:** each fish brings in coins, XP and items by the hour, a second of the same species earns less than the first, and food raises it for a while. Unlike Fisch's, it earns the same whether the player is online or away. The rates are settled with the economy numbers in task 2.14.
+- **It earns as Fisch's personal aquarium does:** each fish brings in coins, XP and items by the hour, a second of the same species earns less than the first, and food raises it for a while. Unlike Fisch's, it earns the same whether the player is online or away. How much follows Fisch's page too (decided with task 2.14, after the owner was told that a higher rate would make staying away pay better than fishing).
+- **Fish food is bought, in three kinds,** and the items fish bring in are bait.
 - **Anyone can visit, even while the owner is offline,** by choosing a player or from a list of halls. The owner can shut the doors, and someone they have blocked can never enter.
 - **The guest book takes stickers only,** one a day from each visitor, with their name and the date. Nothing is typed, so nothing needs moderating.
 
@@ -984,11 +985,20 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Fish keep the ways of their fight:** a darter waits and dashes, a sulker lies on the sand, a circler goes round. Crabs and octopuses walk the bed, jellyfish drift, rays glide low.
 - **There is no weather indoors.** The light is the same at every hour, and only the sound of rain on the roof comes in.
 
+**Built (task 2.14):**
+
+- **The ten best fish in the hall earn,** and the rest are there to be seen. Each brings a quarter of its species' usual price an hour, a fifth of the XP of catching it, and one to four pieces of bait by its rarity. Each further fish of a species earns three quarters of the one before. A heavy fish earns a little more, a tank with the habitat of the fish's own area 10% more, and mastery tier 4 a quarter more coins.
+- **Proposed: a special fish's price counts only in part.** A fish that sells for 5 times the price earns 2 times, a quarter of the extra. Counted in full, one Shiny Mythic would earn more by the hour than fishing does.
+- **Earnings wait for the player:** 12 hours of them, and 3 more for every wing opened, up to 24. They are collected in person from Ambrose, the hall's keeper, and nothing more is earned once they are full.
+- **Fish food:** Quay Flakes, Kelp Cakes and Keeper's Supper, for 300, 2,500 and 12,000 coins, raise coins, XP and bait by 15, 30 and 50% for 12 hours. A dearer one pays only in a better hall.
+- **What it comes to** (`pnpm pacing` prints it): Lanternquay's best ten earn about 390 coins an hour without its Mythic and 1,660 with it; the best ten of every place so far about 980, and 4,700 with all three Mythics, which is near what fishing at Coral Steps pays. This is more than the first proposal below.
+- **Visiting:** the aquarium's doors have a second button, "Visit others", with a list of open halls and a search by name. A visitor walks about, looks, and may leave one of ten stickers a day in the guest book by the door, with their name and the date. The book also shows the owner's title, their rarest catch and how much of the collection book is filled. Shutting the doors, a setting, sends any visitor back outside.
+
 **Proposed design:**
 
 - Each player owns an aquarium hall, entered from Lanternquay. It is a separate small space, so it loads quickly and can be drawn at full quality on phones.
 - Fish that are kept instead of sold can be placed in tanks. A placed fish swims with its species behaviour and shows its real size and variant.
-- **Income:** each placed fish earns coins per hour, based on rarity, variant and mastery. Duplicates of a species earn less each. Income builds up while the player is away, up to a 12-hour cap that upgrades can extend to 24. The player walks in and collects it. Target: a full cap is worth 60 to 90 minutes of active fishing at the player's stage. It rewards coming back; it does not replace playing.
+- **Income:** built as above. The first target, a full cap worth 60 to 90 minutes of active fishing, gave way to Fisch's rates.
 - **Growth:** the hall starts with one tank of 6 fish. Players buy more tanks, larger tanks, and habitats themed on each area. A habitat raises income for fish from its area. This is the largest coin sink in the game.
 - **Decoration:** ornaments, plants, lighting and backdrops. Mastery, book pages and bosses award some. Cosmetics sold for real money mostly live here.
 - **Visiting:** any player on the server can walk in. Visitors can leave a sticker in a guest book. The hall shows the owner's title, rarest catch and book completion.

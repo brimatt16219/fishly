@@ -189,6 +189,7 @@
   "hall-great-front": [[-19, -0.4, 19, 0.24]],
   "hall-great-left": [[-10, -0.4, 10, 0.24]],
   "hall-great-right": [[-10, -0.4, 10, 0.24]],
+  "hall-guest-book": [[-0.39, -0.26, 0.39, 0.28]],
   "hall-harbour-back": [[-8, -0.4, 8, 0.24]],
   "hall-harbour-floor": [[-8.4, -6.4, 9.4, 6.4]],
   "hall-harbour-front": [[-8, -0.4, 8, 0.24]],

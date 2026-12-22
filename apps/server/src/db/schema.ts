@@ -3,6 +3,8 @@ import {
   bigint,
   boolean,
   check,
+  date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -102,6 +104,8 @@ export const players = pgTable(
   },
   (table) => [
     uniqueIndex('players_name_unique').on(sql`lower(${table.name})`),
+    // For the list of halls to visit, those played most lately first.
+    index('players_last_seen').on(table.lastSeenAt),
     check('players_xp_not_negative', sql`${table.xp} >= 0`),
     check('players_coins_not_negative', sql`${table.coins} >= 0`),
   ],
@@ -159,6 +163,53 @@ export const tanks = pgTable(
     createdAt: created(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.tankId] })],
+);
+
+/**
+ * A player's aquarium hall as a whole: whether visitors may come in, and what
+ * its fish have earned that waits to be collected (`income.ts` in
+ * packages/shared). A player with no row has an open hall and nothing waiting.
+ */
+export const halls = pgTable('halls', {
+  playerId: uuid('player_id')
+    .primaryKey()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  open: boolean('open').notNull().default(true),
+  /** What waits, in parts: coins, XP and each bait by its id; and the hours it took. */
+  coins: doublePrecision('coins').notNull().default(0),
+  xp: doublePrecision('xp').notNull().default(0),
+  bait: jsonb('bait').$type<Record<string, number>>().notNull().default({}),
+  hours: doublePrecision('hours').notNull().default(0),
+  /** When that was worked out. */
+  settledAt: timestamp('settled_at', { withTimezone: true }).notNull().defaultNow(),
+  /** The food the fish were last given, and until when it helps. */
+  food: text('food'),
+  fedUntil: timestamp('fed_until', { withTimezone: true }),
+});
+
+/**
+ * The guest books: a sticker each visitor may leave in a hall once a day, and
+ * nothing in words.
+ */
+export const guestStickers = pgTable(
+  'guest_stickers',
+  {
+    ownerId: uuid('owner_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    visitorId: uuid('visitor_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The day it was left, the same everywhere in the world. */
+    day: date('day').notNull(),
+    /** The sticker's id in the game data. */
+    sticker: text('sticker').notNull(),
+    createdAt: created(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.ownerId, table.visitorId, table.day] }),
+    index('guest_stickers_owner').on(table.ownerId, table.createdAt),
+  ],
 );
 
 /** How many pieces of each bait a player has. */

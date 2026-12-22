@@ -100,14 +100,18 @@ export {
 } from './guide.ts';
 export {
   fishLength,
+  type GuestSticker,
   growthOf,
   HALL_AT,
+  type HallListing,
   type HallMessage,
   type HallProblem,
   type HallRequest,
   type HallView,
   hallWalkMap,
+  type IncomeView,
   isInHall,
+  type OwnerView,
   openRooms,
   placesIn,
   readHallRequest,
@@ -121,6 +125,18 @@ export {
   type TankView,
   tankDistance,
 } from './hall.ts';
+export {
+  type EarningFish,
+  emptyOut,
+  emptyStore,
+  foodNow,
+  type HallStore,
+  hallRates,
+  hoursKept,
+  type Rate,
+  settleStore,
+  totalRate,
+} from './income.ts';
 export {
   baitKept,
   charmSlots,

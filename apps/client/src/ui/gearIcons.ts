@@ -318,12 +318,16 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
 const LETTERS = Object.keys(INKS);
 /** The colours of these pictures, for `paint`. 0 is empty, as always. */
 export const GEAR_COLORS: readonly string[] = ['', ...Object.values(INKS)];
-const RIM = LETTERS.indexOf('k') + 1;
 
 /** The picture of a bait or charm, with its dark line. Nothing for one with no picture. */
 export function gearIcon(id: string): Sprite | undefined {
   const rows = PICTURES[id];
-  if (!rows) return undefined;
+  return rows && drawnWith(rows, 'k');
+}
+
+/** A picture drawn in these letters, with a line round it in one of them. */
+export function drawnWith(rows: readonly string[], line: string): Sprite {
+  const rim = LETTERS.indexOf(line) + 1;
   const width = Math.max(...rows.map((row) => row.length)) + 2;
   const height = rows.length + 2;
   const sprite = blank(width, height);
@@ -333,7 +337,7 @@ export function gearIcon(id: string): Sprite | undefined {
       const letter = rows[y - 1]?.[x - 1] ?? '.';
       if (letter !== '.') sprite.cells[y * width + x] = LETTERS.indexOf(letter) + 1;
       else if (inked(x - 1, y) || inked(x + 1, y) || inked(x, y - 1) || inked(x, y + 1)) {
-        sprite.cells[y * width + x] = RIM;
+        sprite.cells[y * width + x] = rim;
       }
     }
   }

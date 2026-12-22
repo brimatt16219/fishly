@@ -2,13 +2,16 @@ import type { CharacterLook } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
+  emptyStore,
   type FindCount,
   type Findings,
   type FishVariant,
+  type HallStore,
+  type Rate,
   type Thing,
   variantOf,
 } from '@fishly/shared';
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
 import {
@@ -16,6 +19,8 @@ import {
   authUser,
   bait,
   blocks,
+  guestStickers,
+  halls,
   items,
   ledger,
   players,
@@ -81,6 +86,28 @@ export interface SavedHall {
   habitats: string[];
   decor: string[];
   fish: { tankId: string; fish: SavedFish }[];
+  /** Whether visitors may come in. */
+  open: boolean;
+  /** What its fish have earned and not been asked for yet. */
+  store: HallStore;
+  /** The latest stickers in its guest book, newest first. */
+  guests: SavedSticker[];
+}
+
+/** A sticker in a guest book, and who left it. */
+export interface SavedSticker {
+  visitorId: string;
+  name: string | null;
+  sticker: string;
+  /** Such as "2026-12-22". */
+  day: string;
+}
+
+/** A hall that visitors may enter. */
+export interface OpenHall {
+  playerId: string;
+  name: string;
+  fish: number;
 }
 
 /** What a player has found at sea (`flotsam.ts` in packages/shared). */
@@ -127,6 +154,11 @@ export type SignedIn = { state: 'new' } | { state: 'ready'; player: SavedPlayer 
 /** The result of changing a name. */
 export type NameChange =
   { ok: true } | { ok: false; problem: 'taken' } | { ok: false; problem: 'wait'; until: Date };
+
+/** The most stickers of a guest book that are shown. */
+export const GUESTS_SHOWN = 60;
+/** The most halls listed at once. */
+const HALLS_LISTED = 30;
 
 /** Whether an error is PostgreSQL refusing a second copy of a unique value. */
 function isDuplicate(error: unknown): boolean {
@@ -232,6 +264,19 @@ export class PlayerStore {
       })
       .from(tanks)
       .where(eq(tanks.playerId, playerId));
+    const [hall] = await this.db.select().from(halls).where(eq(halls.playerId, playerId));
+    const guests = await this.db
+      .select({
+        visitorId: guestStickers.visitorId,
+        name: players.name,
+        sticker: guestStickers.sticker,
+        day: guestStickers.day,
+      })
+      .from(guestStickers)
+      .innerJoin(players, eq(players.id, guestStickers.visitorId))
+      .where(eq(guestStickers.ownerId, playerId))
+      .orderBy(desc(guestStickers.createdAt))
+      .limit(GUESTS_SHOWN);
     const fish = owned
       .filter((item) => item.kind === 'fish')
       .map((item) => ({
@@ -280,6 +325,19 @@ export class PlayerStore {
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),
+        open: hall?.open ?? true,
+        store: hall
+          ? {
+              coins: hall.coins,
+              xp: hall.xp,
+              bait: hall.bait,
+              hours: hall.hours,
+              at: hall.settledAt.getTime(),
+              food: hall.food,
+              fedUntil: hall.fedUntil?.getTime() ?? 0,
+            }
+          : emptyStore(Date.now()),
+        guests,
       },
     };
   }
@@ -601,6 +659,90 @@ export class PlayerStore {
     if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
   }
 
+  /** Keeps what waits in a player's hall, as it was last worked out. */
+  async setHallStore(playerId: string, store: HallStore): Promise<void> {
+    await keepStore(this.db, playerId, store);
+  }
+
+  /** Buys food for the hall's fish. `store` says what they have now. */
+  async buyFood(playerId: string, foodId: string, price: number, store: HallStore): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await coinsChange(tx, playerId, -price, `bought ${foodId}`);
+      await keepStore(tx, playerId, store);
+    });
+  }
+
+  /** Takes what waited in the hall: the coins with a ledger line, the XP, the bait, and what is left. */
+  async collect(playerId: string, taken: Rate, left: HallStore): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await keepStore(tx, playerId, left);
+      if (taken.coins > 0) await coinsChange(tx, playerId, taken.coins, 'aquarium earnings');
+      if (taken.xp > 0) {
+        await tx
+          .update(players)
+          .set({ xp: sql`${players.xp} + ${taken.xp}` })
+          .where(eq(players.id, playerId));
+      }
+      for (const [id, count] of Object.entries(taken.bait)) {
+        if (count > 0) await addBait(tx, playerId, id, count);
+      }
+    });
+  }
+
+  /** Opens a player's hall to visitors, or shuts it. */
+  async setHallOpen(playerId: string, open: boolean): Promise<void> {
+    await this.db
+      .insert(halls)
+      .values({ playerId, open })
+      .onConflictDoUpdate({ target: halls.playerId, set: { open } });
+  }
+
+  /**
+   * Halls a player may visit: open, with fish in them, of nobody blocked
+   * either way, those whose owners played most lately first. With a name,
+   * only those of players whose name begins with it.
+   */
+  async openHalls(viewerId: string, name?: string): Promise<OpenHall[]> {
+    const fish = sql<number>`(
+      select count(*)::int from ${items}
+      where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+    )`;
+    const found = await this.db
+      .select({ playerId: players.id, name: players.name, fish })
+      .from(players)
+      .leftJoin(halls, eq(halls.playerId, players.id))
+      .where(
+        and(
+          ne(players.id, viewerId),
+          isNotNull(players.name),
+          sql`coalesce(${halls.open}, true)`,
+          sql`exists (
+            select 1 from ${items}
+            where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+          )`,
+          sql`not exists (
+            select 1 from ${blocks}
+            where (${blocks.blockerId} = ${players.id} and ${blocks.blockedId} = ${viewerId})
+              or (${blocks.blockerId} = ${viewerId} and ${blocks.blockedId} = ${players.id})
+          )`,
+          name === undefined ? undefined : sql`starts_with(lower(${players.name}), lower(${name}))`,
+        ),
+      )
+      .orderBy(desc(players.lastSeenAt))
+      .limit(HALLS_LISTED);
+    return found.flatMap((one) => (one.name === null ? [] : [{ ...one, name: one.name }]));
+  }
+
+  /** Leaves a sticker in a guest book. Says whether it was the visitor's first there that day. */
+  async sign(ownerId: string, visitorId: string, sticker: string, day: string): Promise<boolean> {
+    const left = await this.db
+      .insert(guestStickers)
+      .values({ ownerId, visitorId, sticker, day })
+      .onConflictDoNothing()
+      .returning({ day: guestStickers.day });
+    return left.length > 0;
+  }
+
   /** Blocks a player, under the given id. Blocking them again changes nothing. */
   async block(blockerId: string, blockedId: string, blockId: string): Promise<void> {
     await this.db
@@ -664,6 +806,27 @@ async function coinsChange(
   if (!player) throw new NotEnoughCoins(`Player ${playerId} cannot change coins by ${change}`);
   await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
   return player.coins;
+}
+
+/** Keeps what waits in a hall. */
+async function keepStore(
+  db: Database | Transaction,
+  playerId: string,
+  { coins, xp, bait: pieces, hours, at, food, fedUntil }: HallStore,
+): Promise<void> {
+  const set = {
+    coins,
+    xp,
+    bait: pieces,
+    hours,
+    settledAt: new Date(at),
+    food,
+    fedUntil: fedUntil > 0 ? new Date(fedUntil) : null,
+  };
+  await db
+    .insert(halls)
+    .values({ playerId, ...set })
+    .onConflictDoUpdate({ target: halls.playerId, set });
 }
 
 async function addBait(

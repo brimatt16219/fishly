@@ -199,29 +199,32 @@ Task 1.17 tried the reel at round trips up to 2.4 seconds with `pnpm load slow` 
 
 First sketch of tables:
 
-| Table            | Holds                                                                                         |
-| ---------------- | --------------------------------------------------------------------------------------------- |
-| accounts         | Sign-in identity, age information, status, created date                                       |
-| players          | Name, appearance, level, XP, coins, position, unlocked gates                                  |
-| items            | Every owned rod, fish, part, charm and cosmetic, each with a unique id                        |
-| bait             | How many of each bait a player has                                                            |
-| species_progress | Per player and species: catches, heaviest, variants and coats found, catches since last Shiny |
-| tanks            | Each aquarium tank owned, its habitat and decorations. Its fish are `items` with a `tank_id`  |
-| trades           | Permanent log of every trade: who, what, when                                                 |
-| ledger           | Permanent log of every coin change with a reason                                              |
-| traps            | Placed crab traps: owner, place, time set                                                     |
-| quests           | Questline progress, request counts, weekly task state                                         |
-| friends          | Friend links and requests                                                                     |
-| guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents                |
-| reports          | Chat reports and moderation actions                                                           |
-| events           | Anonymous gameplay events for balancing (section 11)                                          |
+| Table            | Holds                                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| accounts         | Sign-in identity, age information, status, created date                                           |
+| players          | Name, appearance, level, XP, coins, position, unlocked gates                                      |
+| items            | Every owned rod, fish, part, charm and cosmetic, each with a unique id                            |
+| bait             | How many of each bait a player has                                                                |
+| species_progress | Per player and species: catches, heaviest, variants and coats found, catches since last Shiny     |
+| tanks            | Each aquarium tank owned, its habitat and decorations. Its fish are `items` with a `tank_id`      |
+| halls            | Per player: whether the aquarium's doors are open, and the earnings waiting in it with their time |
+| guest_stickers   | One sticker for each visitor, hall and day in the aquariums' guest books                          |
+| trades           | Permanent log of every trade: who, what, when                                                     |
+| ledger           | Permanent log of every coin change with a reason                                                  |
+| traps            | Placed crab traps: owner, place, time set                                                         |
+| quests           | Questline progress, request counts, weekly task state                                             |
+| friends          | Friend links and requests                                                                         |
+| guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents                    |
+| reports          | Chat reports and moderation actions                                                               |
+| events           | Anonymous gameplay events for balancing (section 11)                                              |
 
 Rules:
 
 - Every fish and item has its own id, so duplication bugs can be found by searching for an id that appears twice.
 - A trade is one transaction: both inventories change or neither does.
 - The ledger makes it possible to measure total coins in the economy and to trace exploits.
-- Offline aquarium income is calculated when the player returns, from the stored collection time. Nothing runs while they are away.
+- Aquarium income is worked out from the time gone by (`packages/shared/src/income.ts`) whenever something that changes it happens or the keeper is asked: a fish moved, a habitat changed, food given. What was earned up to then is stored with its time in `halls`. Nothing runs while a player is away, and it earns the same.
+- The hall of a player who is not in the room can be visited: `apps/server/src/room/Halls.ts` loads it from the database, to look at only, and lets it go when the last visitor leaves. Pages know halls by a reference made up for the room, never by a player's id.
 - Daily automatic database backups from the first public build.
 - Leaderboards are computed from the server's own catch records, never from anything a client reports. Accounts flagged for cheating are left out.
 

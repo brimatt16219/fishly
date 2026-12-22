@@ -47,6 +47,47 @@ export interface TankView {
   fish: TankFish[];
 }
 
+/** What waits in a hall for its owner, and what it earns, in whole numbers. */
+export interface IncomeView {
+  coins: number;
+  xp: number;
+  bait: { id: string; count: number }[];
+  /** The hours of earnings waiting, and the most that can. */
+  hours: number;
+  most: number;
+  /** What an hour brings as things stand, food included. */
+  hourly: { coins: number; xp: number; bait: number };
+  /** The food in effect and the hours it has left. */
+  food: { id: string; hours: number } | null;
+  /** The coins each earning fish brings an hour, by its item id. */
+  each: Record<string, number>;
+}
+
+/** A sticker in a guest book: whose, which, and the day it was left, such as "2026-12-22". */
+export interface GuestSticker {
+  name: string;
+  sticker: string;
+  day: string;
+}
+
+/** What a hall says of its owner, by the guest book. */
+export interface OwnerView {
+  /** The id of the title they wear, if any. */
+  title: string | null;
+  /** How many species they have caught, and the rarest of them. */
+  species: number;
+  best: string | null;
+}
+
+/** A hall in the list at the doors. `ref` names it to the room. */
+export interface HallListing {
+  ref: string;
+  owner: string;
+  fish: number;
+  /** Its owner is on this island now. */
+  here: boolean;
+}
+
 /** One hall, as those inside it see it. */
 export interface HallView {
   /** Names the hall in the room, and says nothing about whose it is anywhere else. */
@@ -57,6 +98,13 @@ export interface HallView {
   /** For the owner: the habitats they have, and how many of each decoration, set out or not. */
   habitats: string[];
   decor: Record<string, number>;
+  /** For the owner. */
+  income?: IncomeView;
+  about: OwnerView;
+  /** The guest book, newest first. */
+  guests: GuestSticker[];
+  /** A visitor may leave one sticker a day. */
+  maySign: boolean;
 }
 
 /** From the browser. */
@@ -64,6 +112,17 @@ export type HallRequest =
   /** At the doors: go into the player's own hall. */
   | { type: 'enter' }
   | { type: 'leave' }
+  /** At the doors: the halls open to visitors, or those of players whose name begins so; and into one. */
+  | { type: 'halls'; name?: string }
+  | { type: 'visit'; ref: string }
+  /** In somebody else's hall: leave a sticker in the guest book. */
+  | { type: 'sign'; sticker: string }
+  /** Open the player's own hall to visitors, or shut it. */
+  | { type: 'open'; open: boolean }
+  /** In the player's own hall: see it afresh, take what has been earned, feed the fish. */
+  | { type: 'look' }
+  | { type: 'collect' }
+  | { type: 'feed'; foodId: string }
   | { type: 'buyTank'; tankId: string }
   | { type: 'buyHabitat'; habitatId: string }
   | { type: 'buyDecor'; decorId: string }
@@ -78,7 +137,9 @@ export type HallRequest =
  * Why a request was turned down. `away`: not at the doors, or not in the
  * player's own hall. `full`: the tank takes no more fish. `bag`: the bag has
  * no room. `size`: the fish is too long for the tank. `none`: every one of
- * that decoration is already set out.
+ * that decoration is already set out. `nothing`: nothing waits to be collected.
+ * `fed`: they already have food as good. `shut`: that hall takes no visitors.
+ * `signed`: a sticker was left there today.
  */
 export type HallProblem =
   | 'away'
@@ -91,34 +152,71 @@ export type HallProblem =
   | 'full'
   | 'bag'
   | 'size'
-  | 'none';
+  | 'none'
+  | 'nothing'
+  | 'fed'
+  | 'shut'
+  | 'signed';
 
 /** From the room. */
 export type HallMessage =
   /** The hall the player is in: on going in, and after every change. */
   | { type: 'hall'; hall: HallView; welcome?: true }
-  | { type: 'left' }
-  | { type: 'bought'; kind: 'tank' | 'habitat' | 'decor'; id: string }
+  /** Outside again. `shut`: because the hall's owner shut its doors. */
+  | { type: 'left'; shut?: true }
+  | { type: 'bought'; kind: 'tank' | 'habitat' | 'decor' | 'food'; id: string }
+  | { type: 'collected'; coins: number; xp: number; bait: { id: string; count: number }[] }
+  | { type: 'halls'; halls: HallListing[]; name?: string }
+  | { type: 'signed' }
+  /** Whether the player's own hall is open to visitors: on joining, and when it changes. */
+  | { type: 'doors'; open: boolean }
   | { type: 'refused'; problem: HallProblem };
 
 const CONTENT_ID = /^[a-z0-9:-]{1,60}$/;
 const ITEM_ID = /^[0-9a-f-]{36}$/;
+/** As much of a player's name as may be looked for. */
+const LONGEST_SEARCH = 24;
 /** More places than any tank has. */
 const MOST_PLACES = 40;
 
 /** A request from a browser, or nothing if it is not one. */
 export function readHallRequest(value: unknown): HallRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, tankId, habitatId, decorId, itemId, kind, place } = value as Record<
-    string,
-    unknown
-  >;
+  const {
+    type,
+    tankId,
+    habitatId,
+    decorId,
+    itemId,
+    kind,
+    place,
+    name,
+    ref,
+    sticker,
+    open,
+    foodId,
+  } = value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && CONTENT_ID.test(id);
   const isItem = (id: unknown): id is string => typeof id === 'string' && ITEM_ID.test(id);
   switch (type) {
     case 'enter':
     case 'leave':
+    case 'look':
+    case 'collect':
       return { type };
+    case 'halls': {
+      if (name === undefined) return { type };
+      if (typeof name !== 'string' || name.length > LONGEST_SEARCH) return undefined;
+      return name.trim() ? { type, name: name.trim() } : { type };
+    }
+    case 'visit':
+      return isItem(ref) ? { type, ref } : undefined;
+    case 'sign':
+      return isId(sticker) ? { type, sticker } : undefined;
+    case 'open':
+      return typeof open === 'boolean' ? { type, open } : undefined;
+    case 'feed':
+      return isId(foodId) ? { type, foodId } : undefined;
     case 'buyTank':
       return isId(tankId) ? { type, tankId } : undefined;
     case 'buyHabitat':

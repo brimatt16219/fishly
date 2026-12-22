@@ -305,6 +305,29 @@ def hall_desk(m, v):
     m.light(0.72, 1.4, 0.2)
 
 
+@piece("hall-guest-book")
+def hall_guest_book(m, v):
+    """A stand with the guest book open on it, some of its pages stuck with stickers."""
+    slab(m, -0.34, -0.26, 0.34, 0.26, 0, 0.08).paint("plankDark")
+    m.box(0.16, 0.9, 0.16).at(0, 0.08, 0).paint("door")
+    m.box(0.26, 0.08, 0.26).at(0, 0.9, 0).paint("brass")
+    # The top leans towards whoever reads it, who stands on the +z side.
+    m.box(0.78, 0.06, 0.56).tilt(24).at(0, 1.02, 0).paint("plankDark")
+    m.box(0.7, 0.05, 0.48).tilt(24).at(0, 1.07, 0).paint("roof")
+    for side in (-1, 1):
+        m.box(0.31, 0.05, 0.42).tilt(24).at(side * 0.165, 1.11, 0).paint("paintWhite")
+    for x, z, color in (
+        (-0.23, -0.09, "coralPink"),
+        (-0.1, 0.05, "brass"),
+        (-0.22, 0.1, "poolTurquoise"),
+        (0.12, -0.08, "clothTeal"),
+        (0.23, 0.02, "roof"),
+    ):
+        # On the page, which rises away from the reader.
+        m.box(0.08, 0.02, 0.08).tilt(24).at(x, 1.16 - z * 0.45, z).paint(color)
+    m.cylinder(0.05, 0.08, 6).at(0.3, 1.2, -0.17).paint("clothNavy")
+
+
 @piece("hall-rug")
 def hall_rug(m, v):
     slab(m, -2.6, -1.4, 2.6, 1.4, 0, 0.02).paint("clothNavy")

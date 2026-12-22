@@ -159,7 +159,7 @@ import { forecastElement, forecastLines } from './ui/forecast';
 import { GuideBar } from './ui/GuideBar';
 import { thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
-import { decorName, HALL_PROBLEMS } from './ui/hallWords';
+import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
@@ -170,6 +170,7 @@ import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
+import { VisitPanel } from './ui/VisitPanel';
 import { createRandom } from './util/random';
 import { poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
@@ -737,6 +738,7 @@ async function start(): Promise<void> {
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
+    doors: (open) => link.askHall({ type: 'open', open }),
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -1225,6 +1227,8 @@ async function start(): Promise<void> {
     decor: (id) => decorPortraits.get(id),
   });
   document.body.append(hallPanel.element);
+  const visitPanel = new VisitPanel(AQUARIUM, (request) => link.askHall(request));
+  document.body.append(visitPanel.element);
   /** Black over the picture while the player goes through the doors, then gone. */
   const fade = document.createElement('div');
   fade.id = 'fade';
@@ -1233,19 +1237,50 @@ async function start(): Promise<void> {
   let welcomeDue = false;
   const hallNews = (message: HallMessage): void => {
     switch (message.type) {
-      case 'hall':
+      case 'hall': {
+        const { key, mine, owner, income } = message.hall;
+        if (hall?.view?.key !== key) {
+          if (!mine) say(`Welcome to ${owner}'s aquarium.`);
+          else if (income && income.coins > 0) {
+            const ready = income.coins.toLocaleString('en-GB');
+            say(`Your fish have earned ${ready} coins. Collect them from ${curator?.name}.`);
+          }
+        }
         hall?.set(message.hall);
         hallPanel.update(message.hall);
+        visitPanel.update(message.hall);
         if (message.welcome) welcomeDue = true;
         break;
+      }
       case 'left':
         leaveHall();
+        if (message.shut) say('This aquarium has shut its doors to visitors.');
+        break;
+      case 'collected': {
+        const { coins, xp, bait } = message;
+        sound.play('coin');
+        const found = bait.length > 0 ? `. Bait: ${baitList(bait)}` : '';
+        hallPanel.say(
+          `Collected ${coins.toLocaleString('en-GB')} coins and ${xp.toLocaleString('en-GB')} XP${found}.`,
+        );
+        break;
+      }
+      case 'halls':
+        visitPanel.list(message.halls, message.name);
+        break;
+      case 'signed':
+        sound.play('stamp');
+        visitPanel.say('Your sticker is in the book.');
+        break;
+      case 'doors':
+        settingsPanel.setDoors(message.open);
         break;
       case 'bought': {
         const { kind, id } = message;
         const tank = AQUARIUM.tanks.find((entry) => entry.id === id);
         const habitat = AQUARIUM.habitats.find((entry) => entry.id === id);
-        const name = tank?.name ?? habitat?.name ?? decorName(AQUARIUM, id);
+        const food = AQUARIUM.income.foods.find((entry) => entry.id === id);
+        const name = tank?.name ?? habitat?.name ?? food?.name ?? decorName(AQUARIUM, id);
         sound.play('coin');
         hallPanel.say(`Bought ${name}.`);
         const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
@@ -1261,6 +1296,7 @@ async function start(): Promise<void> {
       }
       case 'refused':
         if (hallPanel.isOpen) hallPanel.refused(message.problem);
+        else if (visitPanel.isOpen) visitPanel.refused(message.problem);
         else say(HALL_PROBLEMS[message.problem]);
         break;
     }
@@ -1269,6 +1305,7 @@ async function start(): Promise<void> {
   const leaveHall = (): void => {
     hall?.set(undefined);
     hallPanel.update(undefined);
+    visitPanel.update(undefined);
     welcomeDue = false;
   };
   /** Shows the inside of the hall or the world outside, whichever the player is in. */
@@ -1503,6 +1540,8 @@ async function start(): Promise<void> {
     label: string;
     places: readonly Place[];
     use: () => void;
+    /** A second thing to do there, with a button of its own over the first. */
+    also?: { label: string; use: () => void };
   }
   const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
@@ -1556,6 +1595,14 @@ async function start(): Promise<void> {
         loop.walk();
         link.askHall({ type: 'enter' });
       },
+      also: {
+        label: 'Visit others',
+        use: () => {
+          if (loop.busy) return;
+          loop.walk();
+          visitPanel.openHalls();
+        },
+      },
     },
     ...TOWNSFOLK.people.map((person) => ({
       label: `Talk to ${person.name}`,
@@ -1581,19 +1628,23 @@ async function start(): Promise<void> {
         loop.walk();
         link.askHall({ type: 'leave' });
       });
-      add(from(keeper), keeper.reach, view.mine ? 'Tanks and decor' : 'Talk', () => {
+      add(from(keeper), keeper.reach, view.mine ? 'Earnings and tanks' : 'Talk', () => {
         if (view.mine) {
           link.askBook();
           hallPanel.openKeeper();
         } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
       });
     }
+    if (!room.from) {
+      const { guestBook } = AQUARIUM;
+      add(from(guestBook), guestBook.reach, 'Guest book', () => visitPanel.openBook());
+    }
     for (const tank of AQUARIUM.tanks) {
       if (tank.room !== room.id) continue;
       if (view.tanks.some(({ id }) => id === tank.id)) {
         add(tankDistance(tank, x, z), tankReach, tank.name, () => hallPanel.openTank(tank.id));
       } else if (view.mine) {
-        add(from(tank), 2, `${tank.name}: not here yet`, () => hallPanel.openKeeper());
+        add(from(tank), 2, `${tank.name}: not here yet`, () => hallPanel.openKeeper('tanks'));
       }
     }
     if (view.mine) {
@@ -1602,7 +1653,7 @@ async function start(): Promise<void> {
         room,
         view.tanks.map(({ id }) => id),
       )) {
-        add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper());
+        add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper('tanks'));
       }
     }
     return uses.sort((a, b) => a.away - b.away)[0];
@@ -1671,9 +1722,12 @@ async function start(): Promise<void> {
   /** How to steer is said once a visit, the first time at the helm. */
   let toldHelm = false;
   let helmTip: string | null = null;
-  helmPrompt.addEventListener('click', changeHelm);
+  helmPrompt.addEventListener('click', () => {
+    if (placeHere?.also) placeHere.also.use();
+    else changeHelm();
+  });
   document.body.append(helmPrompt);
-  let placeHere: Pick<Use, 'label' | 'use'> | undefined;
+  let placeHere: Pick<Use, 'label' | 'use' | 'also'> | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
   placePrompt.type = 'button';
@@ -2153,6 +2207,7 @@ async function start(): Promise<void> {
       world,
       hall,
       hallPanel,
+      visitPanel,
       bagPanel,
       seaShoals,
       seaFinds,
@@ -2260,6 +2315,7 @@ async function start(): Promise<void> {
       dressing ||
       bagPanel.isOpen ||
       hallPanel.isOpen ||
+      visitPanel.isOpen ||
       bookPanel.isOpen ||
       chartPanel.isOpen ||
       chatPanel.isOpen ||
@@ -2797,7 +2853,7 @@ async function start(): Promise<void> {
           ),
         )
       : Number.POSITIVE_INFINITY;
-    const here = inHall
+    const here: Pick<Use, 'label' | 'use' | 'also'> | undefined = inHall
       ? usable
         ? hallUse()
         : undefined
@@ -2810,10 +2866,17 @@ async function start(): Promise<void> {
     if (here && placePrompt.textContent !== here.label) placePrompt.textContent = here.label;
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
-    helmPrompt.hidden = !helmHere || card.visible;
-    const helmLabel = crew.atHelm ? 'Leave the helm' : 'Take the helm';
-    if (helmHere && helmPrompt.textContent !== helmLabel) helmPrompt.textContent = helmLabel;
-    if (helmHere && keys.wasPressed('KeyH')) changeHelm();
+    // Ashore, the same button is for the second thing to do at a place.
+    const also = here?.also;
+    helmPrompt.hidden = !(helmHere || also) || card.visible;
+    const helmLabel = also?.label ?? (crew.atHelm ? 'Leave the helm' : 'Take the helm');
+    if (!helmPrompt.hidden && helmPrompt.textContent !== helmLabel) {
+      helmPrompt.textContent = helmLabel;
+    }
+    if (keys.wasPressed('KeyH')) {
+      if (also) also.use();
+      else if (helmHere) changeHelm();
+    }
     // Enter uses the place the player stands at, or else opens chat.
     if (keys.wasPressed('Enter') && island && !panelOpen) {
       if (here) here.use();

@@ -745,6 +745,30 @@ describe('bad data is refused in plain words', () => {
     ]);
   });
 
+  it('refuses an aquarium that earns too much, or feeds and keeps what it cannot', () => {
+    const problems = changed((content) => {
+      const { income, guestBook } = content.aquarium;
+      content.aquarium.income = {
+        ...income,
+        coins: 0.3,
+        hours: { first: 12, wing: 4 },
+        bait: { ...income.bait, epic: { hourly: 2, kinds: ['gravel'] } },
+        foods: income.foods.map((food) =>
+          food.id === 'kelp-cakes' ? { ...food, multiplier: 1.1 } : food,
+        ),
+      };
+      const [first] = guestBook.stickers;
+      if (first) content.aquarium.guestBook = { ...guestBook, stickers: [first, first] };
+    });
+    expect(problems).toEqual([
+      'Aquarium income: coins is 0.3 but must be from 0 to 0.25.',
+      'Aquarium income: earnings must not wait for more than a day.',
+      'Aquarium income: its bait gravel does not exist.',
+      'Fish food "kelp-cakes": must do more than the one before it.',
+      'Guest book: two foods or stickers are called "heart".',
+    ]);
+  });
+
   it('refuses mastery tiers out of order, and reveals at a tier that does not exist', () => {
     const problems = changed((content) => {
       content.book.mastery = [10, 50, 50, 0.5];
