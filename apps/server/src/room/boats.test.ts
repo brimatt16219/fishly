@@ -314,6 +314,33 @@ describe('the islets', () => {
     expect(await buy({ type: 'buy', rodId: 'quayside-rod' })).toMatchObject({ problem: 'away' });
     await page.room.leave();
   }, 20_000);
+
+  it('sell what Coral Steps makes at its own stall: rods, bobbers and bait, but no bags', async () => {
+    const page = await join('steps-shopper', [], 60_000);
+    const shop = SHOPS.rodShops.find((one) => one.wares === 'coral-steps');
+    if (!shop) throw new Error('No shop at Coral Steps');
+    await page.landAt(spotNear(shop, shop.reach));
+    const buy = async (request: unknown): Promise<BagMessage | undefined> => {
+      const from = page.bag.length;
+      page.room.send(ROOM.bag, request);
+      await until(() => page.bag.slice(from).some((message) => message.type === 'bag'));
+      return page.bag[from];
+    };
+    const bought = { type: 'bought' };
+    expect(await buy({ type: 'buy', rodId: 'spillway-rod' })).toMatchObject(bought);
+    expect(await buy({ type: 'buyBobber', bobberId: 'pearl-clam' })).toMatchObject(bought);
+    expect(await buy({ type: 'buyBait', baitId: 'lugworm', count: 1 })).toMatchObject(bought);
+    // Half of the island's page has to be caught first.
+    expect(await buy({ type: 'buy', rodId: 'reefheart-rod' })).toMatchObject({ problem: 'needs' });
+    for (const other of [
+      { type: 'buy', rodId: 'quayside-rod' },
+      { type: 'buyBobber', bobberId: 'bath-duck' },
+      { type: 'buyBag', bagId: 'wicker-creel' },
+    ]) {
+      expect(await buy(other)).toMatchObject({ type: 'refused', problem: 'away' });
+    }
+    await page.room.leave();
+  }, 20_000);
 });
 
 describe('the fleet', () => {

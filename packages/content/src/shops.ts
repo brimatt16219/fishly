@@ -14,7 +14,27 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
   ],
   // In front of the tackle shop on the rise.
-  rodShops: [{ area: 'lanternquay', x: -3.9, z: -1.6, reach: 2.5 }],
+  rodShops: [
+    {
+      area: 'lanternquay',
+      x: -3.9,
+      z: -1.6,
+      reach: 2.5,
+      name: 'Tackle shop',
+      wares: 'lanternquay',
+      bags: true,
+    },
+    // Corin Vask's red stall in the village on Coral Steps.
+    {
+      area: 'lanternquay',
+      x: 119.4,
+      z: 387.8,
+      reach: 1.8,
+      name: "Corin's rods",
+      wares: 'coral-steps',
+      bags: false,
+    },
+  ],
   // The same hut's bait barrel, by its other side.
   baitShops: [{ area: 'lanternquay', x: 91.4, z: 188.4, reach: 1.7 }],
   askBeforeSelling: 'rare',

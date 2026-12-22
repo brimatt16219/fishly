@@ -211,9 +211,9 @@ export const TOWNSFOLK: TownsfolkRules = {
       reach: 2,
       greeting: 'Careful, that one is still wet.',
       lines: [
-        'I make rods. These on the stall are not finished, so do not ask me the price.',
-        'A rod must suit the hand. Some want strength, some want luck, some cannot sit still.',
-        'Until mine are done, the tackle shop on Lanternquay will see you right.',
+        'I make rods, and every one on the stall is for sale. A rod must suit the hand.',
+        'The Buttress will lift anything and hurry for nothing. The Spillway is the other way about.',
+        'The Reefheart I did not make. It goes to someone who knows half the fish of these steps.',
       ],
     },
     {

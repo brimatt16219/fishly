@@ -57,7 +57,7 @@ export const AREAS = CONTENT_AREAS.filter((area) => area.levels).map((area) => (
 
 // Main-path rod prices, one or two per area.
 export const ROD_PRICES = [
-  500, 2500, 8000, 25000, 75000, 200000, 600000, 1500000, 4000000, 10000000, 25000000, 60000000,
+  500, 2500, 10000, 30000, 75000, 200000, 600000, 1500000, 4000000, 10000000, 25000000, 60000000,
 ];
 
 // Species mastery: catches of one species needed for each tier.
@@ -129,9 +129,9 @@ console.log(
 const PLAYER = PLAYERS.find((player) => player.name === 'steady');
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 const OTHER_SECONDS = 5;
-const CASTS = 20_000;
+const CASTS = Number(process.env.CASTS ?? 20_000);
 /** Casts for each bait, which needs less care than the main table. */
-const BAIT_CASTS = 8_000;
+const BAIT_CASTS = Number(process.env.BAIT_CASTS ?? 8_000);
 const NOTHING = { charms: [] };
 /** How often a fish is Shiny over many catches of a species, with the guarantee counted in. */
 function shinyRate(chance, guarantee) {
@@ -158,20 +158,20 @@ const HALF_OF = { dawn: 'day', day: 'day', dusk: 'night', night: 'night' };
  * What variants multiply the average fish's price by at one time of day, in
  * one weather and season, up to the limit, with a bait and charms.
  */
-function variantWorth({ time, weather, season }, clean, loadout = NOTHING) {
+function variantWorth({ area, time, weather, season }, clean, loadout = NOTHING, rod = undefined) {
   const { shiny, blessed, coats } = CONTENT.variants;
   const { rules } = CONTENT;
   const boost = clean ? rules.variants.clean : 1;
   const shinyBoost = boost * (weatherKind(CONTENT.weather, weather).effects.shiny ?? 1);
-  const at = { time, weather, season, clean, coatBoost: coatBoost(loadout) };
+  const at = { area, time, weather, season, clean, coatBoost: coatBoost(loadout) };
   const chances = coatChances(CONTENT, at).map(({ id, chance }) => ({
     price: coats.find((coat) => coat.id === id).price,
     chance,
   }));
   let none = 1 - chances.reduce((sum, coat) => sum + coat.chance, 0);
-  const own = loadout.bait?.coat;
-  if (own) {
-    // Rolled only for a fish with no ordinary coat.
+  for (const own of [loadout.bait?.coat, rod?.coat]) {
+    if (!own) continue;
+    // Rolled only for a fish with no coat yet, the bait's before the rod's.
     const chance = none * own.chance * boost;
     chances.push({ price: coats.find((coat) => coat.id === own.id).price, chance });
     none -= chance;
@@ -193,13 +193,13 @@ function variantWorth({ time, weather, season }, clean, loadout = NOTHING) {
 }
 
 /** The same over every weather and season, as often as each comes. */
-function averageWorth(time, clean) {
+function averageWorth(area, time, clean) {
   const skies = SKIES[HALF_OF[time]];
   let sum = 0;
   for (const weather of new Set(skies)) {
     const share = skies.filter((entry) => entry === weather).length / skies.length;
     for (const season of SEASONS) {
-      sum += (share / SEASONS.length) * variantWorth({ time, weather, season }, clean);
+      sum += (share / SEASONS.length) * variantWorth({ area, time, weather, season }, clean);
     }
   }
   return sum;
@@ -258,8 +258,8 @@ function play(area, rod, casts, loadout = NOTHING, wait = 1, habitats = area.hab
     const key = `${now.time} ${now.weather} ${now.season}`;
     if (!worths.has(key)) {
       worths.set(key, {
-        plain: variantWorth(now, false, loadout),
-        clean: variantWorth(now, true, loadout),
+        plain: variantWorth({ area: area.id, ...now }, false, loadout, rod),
+        clean: variantWorth({ area: area.id, ...now }, true, loadout, rod),
       });
     }
     return worths.get(key);
@@ -338,7 +338,9 @@ for (const area of CONTENT_AREAS) {
       return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
     }),
   );
-  for (const rod of RODS.filter((entry) => entry.path === 'main')) {
+  // What this area sells, and the main path up to it.
+  const here = RODS.filter((entry) => entry.path === 'main' || entry.soldIn === area.id);
+  for (const rod of here) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
     rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
   }
@@ -355,7 +357,7 @@ for (const area of CONTENT_AREAS) {
   );
   const day = (clean) =>
     DAY_PARTS.reduce(
-      (sum, part) => sum + (hoursIn(part.id) / 24) * averageWorth(part.id, clean),
+      (sum, part) => sum + (hoursIn(part.id) / 24) * averageWorth(area.id, part.id, clean),
       0,
     );
   console.log(

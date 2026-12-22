@@ -40,6 +40,12 @@ describe('what bait and charms do to the rod', () => {
     });
   });
 
+  it('counts a charm of one island only there', () => {
+    const loadout = { charms: [charm('keepers-pebble')] };
+    expect(loadoutStats(ROD, loadout, 'day', undefined, 'coral-steps').luck).toBe(30);
+    expect(loadoutStats(ROD, loadout, 'day', undefined, 'lanternquay').luck).toBe(10);
+  });
+
   it('counts a charm of the night only then', () => {
     const loadout = { charms: [charm('moth-jar')] };
     expect(loadoutStats(ROD, loadout, 'day').luck).toBe(10);
@@ -195,6 +201,14 @@ describe('earning a charm or a bobber', () => {
     const all = CONTENT.fish.map((fish) => record(fish.id));
     expect(isEarned(page, CONTENT, all)).toBe(true);
     expect(isEarned(page, CONTENT, all.slice(1))).toBe(false);
+    // Half of a page of 17 is nine.
+    const half = { by: 'page', area: 'coral-steps', share: 0.5 } as const;
+    const steps = CONTENT.fish.filter((fish) => fish.area === 'coral-steps').map(({ id }) => id);
+    const some = (count: number) => steps.slice(0, count).map((id) => record(id));
+    expect(earnProgress(half, CONTENT, some(3))).toEqual({ have: 3, need: 9 });
+    expect(isEarned(half, CONTENT, some(8))).toBe(false);
+    expect(isEarned(half, CONTENT, some(9))).toBe(true);
+    expect(earnProgress(half, CONTENT, some(17))).toEqual({ have: 9, need: 9 });
     // An area with no fish written yet has nothing to finish.
     expect(isEarned({ by: 'page', area: 'godsdeep' }, CONTENT, all)).toBe(false);
   });

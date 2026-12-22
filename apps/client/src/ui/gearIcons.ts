@@ -241,6 +241,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '..ywwwwy..',
     '...yyyy...',
   ],
+  'keepers-pebble': [
+    '..........',
+    '...wwtt...',
+    '..wwtttt..',
+    '.wwtttttt.',
+    '.wtyyyytt.',
+    '.ttttttts.',
+    '.ttkttkts.',
+    '.tttttsss.',
+    '..tttsss..',
+    '..........',
+  ],
   'worn-cork': [
     '..........',
     '...tttt...',

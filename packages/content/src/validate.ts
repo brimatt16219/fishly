@@ -15,6 +15,8 @@ import {
   type FishLook,
   type FishSecret,
   type FishSpecies,
+  GEAR_EFFECTS,
+  type GearEffect,
   GUIDE_DONE_BY,
   GUIDE_MARKERS,
   LOOK_COLOUR_PARTS,
@@ -398,6 +400,19 @@ const MOST_CHARM_STAT = 20;
  * added more than this would be a must.
  */
 const MOST_BAIT_WORTH = 0.15;
+/** The same for a rod's own coat. Dearer rods will need it raised, on purpose. */
+const MOST_ROD_WORTH = 0.25;
+/** The most sparks a second that a rod or bobber gives off, so 20 players' stay cheap. */
+const MOST_EFFECT = { rate: 4, burst: 16 } as const;
+
+function checkEffect(entry: Entry, effect: GearEffect | undefined): void {
+  if (!effect) return;
+  entry.oneOf('effect.kind', effect.kind, GEAR_EFFECTS);
+  entry.range('effect.rate', effect.rate, 0.1, MOST_EFFECT.rate);
+  if (effect.burst !== undefined) entry.whole('effect.burst', effect.burst, 1, MOST_EFFECT.burst);
+  if (effect.colors.length === 0) entry.fail('effect has no colours.');
+  for (const color of effect.colors) entry.whole('effect colour', color, 0, MOST_COLOR);
+}
 
 function checkStats(entry: Entry, stats: StatChange | undefined, most: number): void {
   for (const [name, value] of Object.entries(stats ?? {})) {
@@ -413,6 +428,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       if (!content.fish.some((fish) => fish.area === earn.area)) {
         entry.fail(`earn names the page of ${earn.area}, which has no fish.`);
       }
+      if (earn.share !== undefined) entry.range('earn.share', earn.share, 0.05, 1);
       break;
     case 'mastery':
       entry.whole('earn.tier', earn.tier, 1, content.book.mastery.length);
@@ -516,6 +532,7 @@ function checkLoadout(content: Content, problems: string[]): void {
       entry.whole('price', bobber.price, 1, 1_000_000_000);
     }
     if (bobber.earn) checkEarn(entry, bobber.earn, content);
+    checkEffect(entry, bobber.effect);
   }
 
   let before = 1;
@@ -531,11 +548,32 @@ function checkLoadout(content: Content, problems: string[]): void {
 
 // ---------------------------------------------------------------- rods
 
-function checkRods({ rods, levels }: Content, problems: string[]): void {
+function checkRods(content: Content, problems: string[]): void {
+  const { rods, levels, variants, shops } = content;
   const list = new Entry('Rods', problems);
   const twiceName = repeated(rods.map((rod) => rod.name));
   if (twiceName !== undefined) list.fail(`two rods are both named ${show(twiceName)}.`);
-  for (const rod of rods) checkRod(rod, levels.cap, new Entry(`Rod ${show(rod.id)}`, problems));
+  const twice = repeated(rods.map((rod) => rod.id));
+  if (twice !== undefined) list.fail(`the id ${show(twice)} is used twice.`);
+  for (const rod of rods) {
+    const entry = new Entry(`Rod ${show(rod.id)}`, problems);
+    checkRod(rod, levels.cap, entry);
+    checkEffect(entry, rod.effect);
+    if (rod.needs) checkEarn(entry, rod.needs, content);
+    if (rod.soldIn !== null && !shops.rodShops.some((shop) => shop.wares === rod.soldIn)) {
+      entry.fail(`it is sold in ${rod.soldIn}, where no rod shop sells it.`);
+    }
+    if (rod.coat) {
+      const { id, chance } = rod.coat;
+      const coat = variants.coats.find((one) => one.id === id);
+      if (!coat) entry.fail(`its coat ${show(id)} does not exist.`);
+      else if (!(chance > 0 && chance * (coat.price - 1) <= MOST_ROD_WORTH + 1e-9)) {
+        entry.fail(
+          `its coat adds ${Math.round(chance * (coat.price - 1) * 100)}% to the average price but may add at most ${MOST_ROD_WORTH * 100}%.`,
+        );
+      }
+    }
+  }
   checkMainPath(rods, problems);
 }
 
@@ -817,7 +855,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, baits, charms, weather }: Content,
+  { variants, rules, baits, charms, weather, areas, rods }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -858,11 +896,18 @@ function checkVariants(
     checkVariantLook(entry, coat.look);
     const chance = odds.coats[coat.id];
     if (!chance) {
-      if (!baits.some((bait) => bait.coat?.id === coat.id)) {
-        entry.fail('has no odds, and no bait gives it.');
+      if (![...baits, ...rods].some((gear) => gear.coat?.id === coat.id)) {
+        entry.fail('has no odds, and no bait or rod gives it.');
       }
     } else {
       share(entry, 'chance', chance.chance);
+      if (chance.area) {
+        entry.oneOf(
+          'area',
+          chance.area,
+          areas.map((area) => area.id),
+        );
+      }
       for (const [label, chosen, known] of [
         ['time', chance.time, TIMES_OF_DAY],
         ['weather', chance.weather, WEATHERS],
@@ -910,8 +955,8 @@ function checkVariants(
   }
 }
 
-/** The largest share of clean catches that may wear a coat, with the best of everything. */
-const MOST_COATS = 0.3;
+/** The largest share of clean catches that may wear an ordinary coat, with the best of everything and in the area with one of its own. */
+const MOST_COATS = 0.33;
 
 function checkVariantLook(entry: Entry, look: VariantLook): void {
   const colors = [
@@ -1495,9 +1540,14 @@ function checkDeck(entry: Entry, boat: Boat): void {
 }
 
 /** Every merchant and rod shop stands in a real area. */
-function checkShops({ shops, areas, rarities }: Content, problems: string[]): void {
+function checkShops({ shops, areas, rarities, rods }: Content, problems: string[]): void {
   if (shops.merchants.length === 0) problems.push('Shops: there is no merchant to sell fish to.');
   if (shops.rodShops.length === 0) problems.push('Shops: there is no rod shop.');
+  for (const { name, wares } of shops.rodShops) {
+    if (!rods.some((rod) => rod.soldIn === wares)) {
+      problems.push(`Shops: "${name}" sells the rods of ${wares}, and there are none.`);
+    }
+  }
   for (const [kind, places] of [
     ['merchant', shops.merchants],
     ['rod shop', shops.rodShops],

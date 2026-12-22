@@ -49,7 +49,8 @@ describe('what makes a fish special', () => {
       const comes =
         (!entry?.time || entry.time.includes(AT.time)) &&
         (!entry?.weather || entry.weather.includes(AT.weather)) &&
-        (!entry?.season || entry.season.includes(AT.season));
+        (!entry?.season || entry.season.includes(AT.season)) &&
+        (!entry?.area || entry.area === AT.area);
       const expected = comes ? (entry?.chance ?? 0) : 0;
       expect(Math.abs((byDay.get(coat.id) ?? 0) - expected), coat.id).toBeLessThan(0.0012);
     }
@@ -61,6 +62,28 @@ describe('what makes a fish special', () => {
     const byNight = tally({ ...AT, time: 'night' });
     expect(byNight.has('sunbaked')).toBe(false);
     expect(byNight.has('nightsilver')).toBe(true);
+  });
+
+  it('keeps a coat of one area to its fish', () => {
+    expect(byDay.has('reefgrown')).toBe(false);
+    const here = tally({ ...AT, area: 'coral-steps' }).get('reefgrown') ?? 0;
+    expect(here).toBeCloseTo(odds.coats.reefgrown?.chance ?? 0, 2.5);
+  });
+
+  it('can come from the rod anywhere, but never in place of another coat', () => {
+    const rodCoat = { id: 'reefgrown', chance: 0.2 };
+    let given = 0;
+    for (let seed = 0; seed < 10_000; seed++) {
+      const without = rollVariant(CONTENT, AT, seed).coat;
+      const { coat } = rollVariant(CONTENT, { ...AT, rodCoat }, seed);
+      if (without) expect(coat).toBe(without);
+      else if (coat) given++;
+      const bait = rollVariant(CONTENT, { ...AT, baitCoat: { id: 'peppered', chance: 0.3 } }, seed);
+      const both = { ...AT, rodCoat, baitCoat: { id: 'peppered', chance: 0.3 } };
+      if (bait.coat) expect(rollVariant(CONTENT, both, seed).coat).toBe(bait.coat);
+    }
+    expect(given / 10_000).toBeGreaterThan(0.15);
+    expect(given / 10_000).toBeLessThan(0.21);
   });
 
   it('comes a little more often from a clean catch, never less', () => {

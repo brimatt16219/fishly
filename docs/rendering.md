@@ -375,6 +375,12 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 - **Kept out of the depth picture,** so the outline pass neither darkens sparks nor draws round them, and kept out of the water's mirror.
 - **Glow** comes from each spark's own colour, at 0.8 strength, through the glow picture.
 
+**Rods and what they give off (task 2.10).** The rod in a hand was a line one pixel wide. It is now a Blender model hung at the same joint.
+
+- **It bends on the processor.** Each character has its own copy of the rod's corner positions, moved only when the bend changes; colours and normals are shared with the model. The tip, where the line starts, is worked out by the same rule.
+- **No shadow.** It is too thin for one to be worth drawing.
+- **Sparks from gear** (`apps/client/src/effects/GearEffects.ts`) use the same pool of 160 sparks. A rod or bobber gives off at most four a second and sixteen at a bite, and lower quality throws fewer. Other players' are thrown only while they are on the screen.
+
 **The feel layer (task 2.1).** `apps/client/src/feel/Feel.ts` is one place for a moment's freeze, shake and flash. A freeze stops what is drawn from moving (the character, splashes and sparks), never the fishing, the reel or the clock. A shake moves the camera by whole game pixels only, 24 times a second, settling to nothing (`CameraRig.nudge`). A flash is a page element that steps through two levels of light in a quarter of a second. Every reveal freezes for 0.07 s and jolts one pixel; a new level adds a gold flash and a two-pixel shake. A player who chose the steady bite mark gets no flash or shake. The interface's own motion is CSS with `steps()` and whole-pixel moves only, and none of it plays for a player whose device asks for reduced motion.
 
 ### Game feel

@@ -624,6 +624,23 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    // ---- One area's own
+    {
+      id: 'reefgrown',
+      name: 'Reefgrown',
+      price: 2,
+      look: {
+        colors: { back: 0xd9596a, side: 0xf4998a, belly: 0xfbe6d0, fin: 0x37a7a4 },
+        blend: 0.76,
+        mark: 0xffd98a,
+        patches: { colors: [0xffb454, 0x4fc7bd, 0xfff1dc], amount: 0.34, where: 'back' },
+        sparks: [0xfff1dc, 0xff8f86, 0x37a7a4],
+        aura: [
+          { kind: 'haze', colors: [0xffe2c4, 0xff8f86, 0x2f8f92] },
+          { kind: 'motes', colors: [0xf0fffb, 0x9fe6de, 0x4fc7bd], shape: 'bubble', count: 7 },
+        ],
+      },
+    },
     // ---- Seasons
     {
       id: 'petalfall',

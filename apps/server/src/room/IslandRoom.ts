@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
-import { type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
+import { type AreaId, type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
@@ -299,6 +299,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...saved,
       rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
     };
+    player.rod = progress?.rodId ?? first?.id ?? '';
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => this.clients.getById(id)?.send(ROOM.fishing, message),
@@ -414,6 +415,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.book.set(change.fish.fishId, addToBook(seat.book.get(change.fish.fishId), change.fish));
       this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish, itemId));
     } else {
+      const player = this.state.players.get(id);
+      if (player) player.rod = change.rodId;
       this.write(seat, (store, playerId) => store.setRod(playerId, change.rodId));
       // The odds the book shows are for the rod in hand.
       this.sendBook(seat);
@@ -1076,11 +1079,25 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'buyBag':
       case 'buyBoat': {
         const yard = boatDocks.filter((dock) => dock.sells);
-        if (!at(request.type === 'buyBoat' ? yard : shops.rodShops)) return 'away';
+        const here = shops.rodShops.filter((shop) => at([shop]));
+        // Each tackle shop has its own rods and bobbers, and only some have bags.
+        const wares = (list: readonly { id: string; soldIn: AreaId | null }[], id: string) => {
+          const soldIn = list.find((entry) => entry.id === id)?.soldIn;
+          return here.some((shop) => !soldIn || shop.wares === soldIn);
+        };
+        const sold =
+          request.type === 'buyBoat'
+            ? at(yard)
+            : request.type === 'buyBag'
+              ? here.some((shop) => shop.bags)
+              : request.type === 'buy'
+                ? wares(islandSettings.content.rods, request.rodId)
+                : wares(islandSettings.content.bobbers, request.bobberId);
+        if (!sold) return 'away';
         const { level } = seat.host;
         const [kind, bought] =
           request.type === 'buy'
-            ? (['rod', bag.buy(request.rodId, level)] as const)
+            ? (['rod', bag.buy(request.rodId, level, seat.book.values())] as const)
             : request.type === 'buyBag'
               ? (['bag', bag.buyBag(request.bagId, level)] as const)
               : request.type === 'buyBoat'

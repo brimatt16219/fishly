@@ -5,6 +5,8 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 /** One bobber ready to put on a line. */
 export interface BobberModel {
   object: THREE.Object3D;
+  /** How it looks from a bite until the line is in, for one that changes. */
+  awake?: THREE.Object3D;
   /** How far above the water its top is, in metres: where the line is tied. */
   top: number;
   spouts: boolean;
@@ -22,15 +24,21 @@ export class Bobbers {
     const known = BOBBERS.find((bobber) => bobber.id === id) ?? BOBBERS[0];
     if (!known) throw new Error('The game data has no bobbers');
     const name = `bobber-${known.id}`;
-    const object = this.models.spawn(name);
-    // Too small for a shadow worth its cost.
-    object.traverse((child) => {
-      child.castShadow = false;
-    });
+    const { variants } = this.models.entry(name);
+    const make = (variant: number): THREE.Object3D => {
+      const object = this.models.spawn(name, variant);
+      // Too small for a shadow worth its cost.
+      object.traverse((child) => {
+        child.castShadow = false;
+      });
+      return object;
+    };
     return {
-      object,
+      object: make(0),
+      // A second version of a bobber's model is how it looks at a bite.
+      ...(variants.length > 1 && { awake: make(1) }),
       spouts: SPOUTING.has(known.id),
-      top: this.models.entry(name).variants[0]?.max[1] ?? 0,
+      top: variants[0]?.max[1] ?? 0,
     };
   }
 }

@@ -1,5 +1,6 @@
 import {
   AREAS,
+  type AreaId,
   type Bait,
   BOATS,
   BOBBERS,
@@ -8,7 +9,9 @@ import {
   CHARMS,
   type Charm,
   type Earn,
+  FISH,
   RARITIES,
+  type Rod,
   type StatChange,
   VARIANTS,
 } from '@fishly/content';
@@ -57,12 +60,24 @@ export function baitWords(bait: Bait): string {
   return words.join('. ');
 }
 
+/** Such as "at Coral Steps". The sea is the one place that is not a place name. */
+function placeWords(id: AreaId): string {
+  const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
+  return id === 'open-sea' ? `in the ${name}` : `at ${name}`;
+}
+
+/** What a rod does besides its numbers. Most do nothing more. */
+export function rodCoatWords({ coat }: Rod): string[] {
+  if (!coat) return [];
+  const name = VARIANTS.coats.find((entry) => entry.id === coat.id)?.name ?? 'its own coat';
+  return [`Turns ${percent(coat.chance)} of plain fish ${name}, wherever you fish`];
+}
+
 export function charmWords(charm: Charm): string {
   const words: string[] = [];
   if (charm.stats) {
     const when = charm.time ? ` at ${charm.time.join(' and ')}` : '';
-    const place = AREAS.find((area) => area.id === charm.area)?.name;
-    words.push(statWords(charm.stats) + when + (place ? ` in the ${place}` : ''));
+    words.push(statWords(charm.stats) + when + (charm.area ? ` ${placeWords(charm.area)}` : ''));
   }
   if (charm.coats) words.push(coatsWords(charm.coats));
   if (charm.keepsBait) words.push(`Keeps the bait ${percent(charm.keepsBait)} of the time`);
@@ -73,8 +88,12 @@ export function charmWords(charm: Charm): string {
 export function earnWords(earn: Earn): string {
   const number = (count: number): string => count.toLocaleString('en-GB');
   switch (earn.by) {
-    case 'page':
-      return `Catch every fish on the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
+    case 'page': {
+      const page = `the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
+      if (earn.share === undefined) return `Catch every fish on ${page}`;
+      const species = FISH.filter((fish) => fish.area === earn.area).length;
+      return `Catch ${Math.ceil(species * earn.share)} of the ${species} fish on ${page}`;
+    }
     case 'mastery': {
       const catches = number(BOOK.mastery[earn.tier - 1] ?? 0);
       return earn.species === 1

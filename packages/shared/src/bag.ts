@@ -92,7 +92,9 @@ export type BagProblem =
   | 'empty'
   | 'full'
   | 'slots'
-  | 'order';
+  | 'order'
+  /** Something has to be done first, as with a rod that needs part of a page. */
+  | 'needs';
 
 /** From the room. */
 export type BagMessage =

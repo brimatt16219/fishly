@@ -1,4 +1,11 @@
-import type { FishSpecies, Season, TimeOfDay, VariantRules, Weather } from '@fishly/content';
+import type {
+  AreaId,
+  FishSpecies,
+  Season,
+  TimeOfDay,
+  VariantRules,
+  Weather,
+} from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { stream } from './random.ts';
 import { weatherKind } from './weather.ts';
@@ -34,6 +41,8 @@ export function isSpecial(fish: FishVariant): boolean {
 }
 
 export interface VariantConditions {
+  /** Where the fish lives, for coats that belong to one area. */
+  area?: AreaId;
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -44,6 +53,8 @@ export interface VariantConditions {
   coatBoost?: number;
   /** The coat the bait can give, and its chance. */
   baitCoat?: { id: string; chance: number };
+  /** The same for the rod's own coat. */
+  rodCoat?: { id: string; chance: number };
 }
 
 /**
@@ -51,18 +62,20 @@ export interface VariantConditions {
  * certain once a species has gone the guaranteed number of catches without
  * one. Luck plays no part: it changes only which fish bites.
  *
- * A bait's own coat is rolled only for a fish with no ordinary coat, so it
- * never takes the place of one.
+ * A bait's own coat is rolled only for a fish with no ordinary coat, and the
+ * rod's only for one with neither, so none takes the place of another.
  */
 export function rollVariant(content: Content, at: VariantConditions, seed: number): FishVariant {
   const { shiny } = content.variants;
   const odds = content.rules.variants;
   const boost = at.clean ? odds.clean : 1;
   const { effects } = weatherKind(content.weather, at.weather);
-  const fromBait = at.baitCoat;
+  const given = (own: { id: string; chance: number } | undefined, roll: string) =>
+    own && stream(seed, roll)() < own.chance * boost ? own.id : undefined;
   const coat =
     rollCoat(content, at, stream(seed, 'coat')()) ??
-    (fromBait && stream(seed, 'bait coat')() < fromBait.chance * boost ? fromBait.id : undefined);
+    given(at.baitCoat, 'bait coat') ??
+    given(at.rodCoat, 'rod coat');
   return variantOf({
     shiny:
       at.sinceShiny + 1 >= shiny.guarantee ||
@@ -75,10 +88,10 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
 /** What changes how likely the ordinary coats are. */
 export type CoatConditions = Pick<
   VariantConditions,
-  'time' | 'weather' | 'season' | 'clean' | 'coatBoost'
+  'area' | 'time' | 'weather' | 'season' | 'clean' | 'coatBoost'
 >;
 
-/** The chance of each ordinary coat that can come now. Those a bait gives are not among them. */
+/** The chance of each ordinary coat that can come now. Those a bait or rod gives are not among them. */
 export function coatChances(
   content: Content,
   at: CoatConditions,
@@ -89,6 +102,7 @@ export function coatChances(
   return content.variants.coats.flatMap(({ id }) => {
     const coat = odds.coats[id];
     if (!coat) return [];
+    if (coat.area && coat.area !== at.area) return [];
     if (coat.time && !coat.time.includes(at.time)) return [];
     if (coat.weather && !coat.weather.includes(at.weather)) return [];
     if (coat.season && !coat.season.includes(at.season)) return [];

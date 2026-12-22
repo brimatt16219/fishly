@@ -1,3 +1,4 @@
+import { RODS } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { CharacterSlot, Piece } from '../models/ModelLibrary';
 import { faceted, ToonMaterial, toon } from '../render/toon';
@@ -20,11 +21,10 @@ const TORSO = 0.6;
 const HEAD = 0.46;
 const UPPER_ARM = 0.3;
 const FOREARM = 0.3;
+/** From the hand to the tip, as every rod is built in `tools/models/rods.py`. */
 const ROD_LENGTH = 1.9;
-const ROD_POINTS = 6;
 /** Seconds to ease from one action's pose into the next. */
 const CHANGE_SECONDS = 0.18;
-const ROD_COLOR = 0x3a2a1e;
 
 export type CharacterAction = 'free' | 'casting' | 'fishing' | 'reeling';
 
@@ -32,6 +32,8 @@ export type CharacterAction = 'free' | 'casting' | 'fishing' | 'reeling';
 export interface PartLibrary {
   has(name: string): boolean;
   partsOf(name: string): readonly Piece[];
+  /** A new copy of a model, in the materials the world uses. */
+  spawn(name: string): THREE.Group;
 }
 
 /** Model surfaces painted in Blender, for the fixed colours of a part. */
@@ -71,7 +73,10 @@ export class Character {
   private readonly kneeL = joint(this.hipL);
   private readonly hipR = joint(this.hips);
   private readonly kneeR = joint(this.hipR);
-  private readonly rod: THREE.Line;
+  private readonly rod = new THREE.Group();
+  private rodId = '';
+  /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
+  private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
   /** Boxes made for the current look, whose shapes are thrown away with it. */
   private readonly parts: THREE.Mesh[] = [];
   /** Copies of model parts, whose shapes belong to the model library. */
@@ -99,7 +104,7 @@ export class Character {
     this.kneeL.position.y = -THIGH;
     this.kneeR.position.y = -THIGH;
 
-    this.rod = this.buildRod();
+    this.setRod('');
     this.rod.position.y = -FOREARM;
     this.elbowR.add(this.rod);
 
@@ -235,18 +240,74 @@ export class Character {
   setRodBend(metres: number): void {
     if (metres === this.rodBend) return;
     this.rodBend = metres;
-    const positions = this.rod.geometry.getAttribute('position');
-    for (let i = 0; i < ROD_POINTS; i++) {
-      const along = i / (ROD_POINTS - 1);
-      positions.setXYZ(i, 0, -metres * along * along, along * ROD_LENGTH);
+    this.bendRod();
+  }
+
+  /** Puts a rod in the hand, by its id. An id this page does not know gives the first. */
+  setRod(id: string): void {
+    const known = RODS.find((rod) => rod.id === id) ?? RODS[0];
+    if (!known) throw new Error('The game data has no rods');
+    if (known.id === this.rodId) return;
+    this.rodId = known.id;
+    this.rod.clear();
+    for (const { geometry } of this.rodSurfaces) geometry.dispose();
+    this.rodSurfaces.length = 0;
+    const model = this.library.spawn(known.id);
+    model.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      // Too thin for a shadow worth its cost.
+      child.castShadow = false;
+      // Bent, it can reach past the box around the straight rod.
+      child.frustumCulled = false;
+      // Only the corners' places are this rod's own; the rest is shared with the model.
+      const shared: THREE.BufferGeometry = child.geometry;
+      const at = shared.getAttribute('position');
+      const rest = new Float32Array(at.count * 3);
+      for (let i = 0; i < at.count; i++) {
+        rest.set([at.getX(i), at.getY(i), at.getZ(i)], i * 3);
+      }
+      const geometry = new THREE.BufferGeometry();
+      geometry.setIndex(shared.index);
+      for (const [name, attribute] of Object.entries(shared.attributes)) {
+        if (name !== 'position') geometry.setAttribute(name, attribute);
+      }
+      geometry.setAttribute('position', new THREE.BufferAttribute(rest.slice(), 3));
+      child.geometry = geometry;
+      this.rodSurfaces.push({ geometry, rest });
+    });
+    this.rod.add(model);
+    this.bendRod();
+  }
+
+  /** Lowers everything in front of the hand, more the nearer it is to the tip. */
+  private bendRod(): void {
+    for (const { geometry, rest } of this.rodSurfaces) {
+      const positions = geometry.getAttribute('position');
+      for (let i = 0; i < positions.count; i++) {
+        const along = Math.max(0, rest[i * 3 + 2] ?? 0) / ROD_LENGTH;
+        positions.setY(i, (rest[i * 3 + 1] ?? 0) - this.rodBend * along * along);
+      }
+      positions.needsUpdate = true;
     }
-    positions.needsUpdate = true;
   }
 
   /** Where the tip of the rod is in the world. */
   rodTip(out: THREE.Vector3): THREE.Vector3 {
+    return this.rodPoint(1, out);
+  }
+
+  /** Where a spot on the rod is in the world: `along` is 0 at the hand and 1 at the tip. */
+  rodPoint(along: number, out: THREE.Vector3): THREE.Vector3 {
     this.rod.updateWorldMatrix(true, false);
-    return out.set(0, -this.rodBend, ROD_LENGTH).applyMatrix4(this.rod.matrixWorld);
+    return out
+      .set(0, -this.rodBend * along * along, ROD_LENGTH * along)
+      .applyMatrix4(this.rod.matrixWorld);
+  }
+
+  /** Frees what is this character's alone. The models themselves are shared. */
+  dispose(): void {
+    for (const part of this.parts) part.geometry.dispose();
+    for (const { geometry } of this.rodSurfaces) geometry.dispose();
   }
 
   /**
@@ -327,21 +388,5 @@ export class Character {
     mesh.receiveShadow = true;
     parent.add(mesh);
     this.parts.push(mesh);
-  }
-
-  /** The rod is a line one game pixel wide, so it never breaks up or thickens. */
-  private buildRod(): THREE.Line {
-    const positions = new Float32Array(ROD_POINTS * 3);
-    const normals = new Float32Array(ROD_POINTS * 3);
-    for (let i = 0; i < ROD_POINTS; i++) {
-      positions[i * 3 + 2] = (i / (ROD_POINTS - 1)) * ROD_LENGTH;
-      normals[i * 3 + 1] = 1;
-    }
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    const rod = new THREE.Line(geometry, new THREE.LineBasicNodeMaterial({ color: ROD_COLOR }));
-    rod.frustumCulled = false;
-    return rod;
   }
 }

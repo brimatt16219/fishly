@@ -66,6 +66,9 @@ export class FishingLine {
   private bobberId = '';
   private bobberTop = 0;
   private spouts = false;
+  /** How the bobber looks with nothing on the line, and with a fish, for one that changes. */
+  private asleep: THREE.Object3D | undefined;
+  private awake: THREE.Object3D | undefined;
   private nextSpout = 0;
   private readonly tied = new THREE.Vector3();
   private readonly from = new THREE.Vector3();
@@ -104,17 +107,35 @@ export class FishingLine {
   setBobber(id: string): void {
     if (id === this.bobberId && this.bobber.children.length > 0) return;
     this.bobberId = id;
-    const { object, top, spouts } = this.bobbers.make(id);
+    const { object, awake, top, spouts } = this.bobbers.make(id);
     this.spouts = spouts;
+    this.asleep = object;
+    this.awake = awake;
     this.bobber.clear();
-    object.scale.setScalar(BOBBER_SCALE);
-    this.bobber.add(object);
+    for (const look of awake ? [object, awake] : [object]) {
+      look.scale.setScalar(BOBBER_SCALE);
+      this.bobber.add(look);
+    }
+    this.showAwake();
     this.bobberTop = top * BOBBER_SCALE;
+  }
+
+  private showAwake(): void {
+    if (!this.awake || !this.asleep) return;
+    this.awake.visible = this.taut;
+    this.asleep.visible = !this.taut;
   }
 
   /** Where the bobber is now, in the world. */
   get bobberPosition(): THREE.Vector3 {
     return this.bobber.position;
+  }
+
+  /** A spot just over the bobber's rim, chosen by a number from 0 to 1, for what it gives off. */
+  aroundBobber(chosen: number, out: THREE.Vector3): THREE.Vector3 {
+    const angle = chosen * Math.PI * 2;
+    const { x, y, z } = this.bobber.position;
+    return out.set(x + Math.cos(angle) * 0.3, y + this.bobberTop * 0.7, z + Math.sin(angle) * 0.3);
   }
 
   /** Throws the bobber from the rod tip to a point on the water. */
@@ -141,6 +162,7 @@ export class FishingLine {
 
   update(deltaSeconds: number, seconds: number, rodTip: THREE.Vector3): void {
     if (this.state === 'stowed') return;
+    this.showAwake();
     const bobber = this.bobber.position;
     let slack = 0.15;
 

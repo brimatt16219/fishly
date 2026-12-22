@@ -37,6 +37,7 @@ MODULES = (
     "character",
     "townsfolk",
     "bobbers",
+    "rods",
     "flotsam",
 )
 COLLECTION = "Fishly models"

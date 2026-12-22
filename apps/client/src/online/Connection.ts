@@ -39,6 +39,8 @@ export interface PlayerView {
   name: string;
   /** The id of the title they wear, or empty. */
   title: string;
+  /** The id of the rod in their hand. */
+  rod: string;
   /** The id of the bobber on their line. */
   bobber: string;
   /** JSON of a CharacterLook. */

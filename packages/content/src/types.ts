@@ -247,7 +247,37 @@ export interface Rod {
   price: number;
   /** The level needed to use it. */
   level: number;
+  /** What a player must have done before it is sold to them, besides the coins. */
+  needs?: Earn;
   stats: RodStats;
+  /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
+  coat?: { id: string; chance: number };
+  /** What it gives off in the hand. Only a look. */
+  effect?: GearEffect;
+}
+
+/**
+ * The small lights that rods and bobbers give off, drawn by
+ * `apps/client/src/effects/GearEffects.ts`. The first tools a player has give
+ * off nothing, and each step up gives off a little more.
+ *
+ * - glint: a flash now and then, on the spot.
+ * - drip: drops that fall from it.
+ * - bubbles: rings that rise and wander.
+ * - petals: flecks that drift down slowly.
+ * - embers: sparks that rise.
+ */
+export const GEAR_EFFECTS = ['glint', 'drip', 'bubbles', 'petals', 'embers'] as const;
+export type GearEffectKind = (typeof GEAR_EFFECTS)[number];
+
+export interface GearEffect {
+  kind: GearEffectKind;
+  /** The colours a spark passes through, first to last. */
+  colors: readonly number[];
+  /** Sparks a second. */
+  rate: number;
+  /** Sparks thrown at once at a bite. None if left out. */
+  burst?: number;
 }
 
 // ---------------------------------------------------------------- loadout
@@ -283,8 +313,8 @@ export interface Bait {
  * is met, and it is then the player's for good.
  */
 export type Earn =
-  /** Every species of an area caught. */
-  | { by: 'page'; area: AreaId }
+  /** Every species of an area caught, or this share of them. */
+  | { by: 'page'; area: AreaId; share?: number }
   /** So many species at a mastery tier. */
   | { by: 'mastery'; tier: number; species: number }
   /** A species of this rarity, or a rarer one, caught. */
@@ -320,6 +350,8 @@ export interface Charm {
 export type Bobber = {
   id: string;
   name: string;
+  /** What it gives off on the water. */
+  effect?: GearEffect;
 } & (
   | { soldIn: AreaId; price: number; earn?: undefined }
   /** Earned, or everyone's from the start with no `earn`. */
@@ -370,6 +402,8 @@ export interface CatchOdds {
 /** When a coat comes and how often. A list left out means at any time. */
 export interface CoatOdds {
   chance: number;
+  /** The one area whose fish it comes on. */
+  area?: AreaId;
   time?: readonly TimeOfDay[];
   weather?: readonly Weather[];
   season?: readonly Season[];
@@ -1075,12 +1109,20 @@ export interface BoatDock extends Place {
   moorings: readonly Mooring[];
 }
 
+/** A tackle shop: it sells the rods and bobbers whose `soldIn` is its `wares`, and every bait. */
+export interface RodShop extends Place {
+  name: string;
+  wares: AreaId;
+  /** Whether larger bags are sold here too. */
+  bags: boolean;
+}
+
 /** Selling fish and buying rods and other gear. */
 export interface ShopRules {
   /** Where fish are sold. Every merchant pays the same. */
   merchants: readonly Place[];
-  /** Where rods are bought, with every other kind of gear. */
-  rodShops: readonly Place[];
+  /** Where rods are bought, with bait, bobbers and, at some, bags. */
+  rodShops: readonly RodShop[];
   /** Where bait is bought and nothing else. */
   baitShops: readonly Place[];
   /** Selling a fish of this rarity or rarer asks the player first. */
