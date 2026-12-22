@@ -174,12 +174,12 @@ Goal: a new player has clear goals for 20 hours.
 | 2.7  | Clocks: day and night, weather, seasons, and fish preferences    | L    |
 | 2.8  | Boats: buying, summoning at docks, sailing, floating on waves    | L    |
 | 2.9  | Open sea: loading and unloading islands while sailing            | L    |
-| 2.10 | Coral Steps with 19 species and its gate                         | L    |
+| 2.10 | Coral Steps with 17 species and five rods, in three parts        | L    |
 | 2.11 | Remaining four reel behaviours                                   | M    |
 | 2.12 | Fish generator, full version: all body shapes, fins and patterns | L    |
 | 2.13 | Aquarium hall: tanks, placing fish, swimming behaviours          | L    |
 | 2.14 | Aquarium income, collecting in person, visiting, guest book      | L    |
-| 2.15 | Rods up to eight, including the first-shop sidegrades            | M    |
+| 2.15 | Done with 2.10: rods up to eight, three of them specialists      |      |
 | 2.16 | Full character creator with parts and colours                    | L    |
 | 2.17 | Economy script: coins in and out per hour across the whole climb | M    |
 
@@ -198,7 +198,7 @@ Goal: a full server can summon and beat a boss.
 | 3.5  | Guild weekly goals, ranking and shared aquarium hall                  | L    |
 | 3.6  | Leaderboards: heaviest per species, collection completion             | M    |
 | 3.7  | Shrines and offerings with server-wide cooldowns                      | L    |
-| 3.8  | Mistmere Fen with 19 species and its collection gate                  | L    |
+| 3.8  | Mistmere Fen with 17 species and its collection gate                  | L    |
 | 3.9  | Boss system: Stir meter, shared stamina, rewards for all              | L    |
 | 3.10 | First boss with phases                                                | L    |
 | 3.11 | Enchanting: relics, altar, non-repeating pool, one slot               | M    |
@@ -219,7 +219,7 @@ Goal: invited players reach area 4 without getting stuck.
 
 | #   | Task                                                             | Size |
 | --- | ---------------------------------------------------------------- | ---- |
-| 4.1 | Emberjaw Caldera with 19 species, lava fishing and its gear gate | L    |
+| 4.1 | Emberjaw Caldera with 17 species, lava fishing and its gear gate | L    |
 | 4.2 | Moderation screen: reports, mute, suspend, ban, appeals record   | L    |
 | 4.3 | Anonymous gameplay events and a simple results page              | M    |
 | 4.4 | Balance pass using real catch and coin data                      | L    |
@@ -275,7 +275,7 @@ Every area repeats the same steps, so the eighth should go much faster than the 
 1. One-page theme sheet: mood, palette, landmark, patron god.
 2. Terrain and water type.
 3. Props and buildings, imported through the asset pipeline.
-4. Seventeen rod species and two trap species: data, generator settings, behaviours, preferences.
+4. Seventeen species: data, look, behaviours, preferences.
 5. A coat that belongs to the area. (Blessed has one look everywhere.)
 6. Rods, bait and charms that belong here.
 7. The gate that opens it, and the gate it sets for the next area.

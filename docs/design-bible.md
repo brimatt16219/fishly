@@ -195,7 +195,7 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 
 **Decided:** crab traps and boat nets.
 
-- **Crab traps (proposed).** A player places a few traps along shores and collects them later. Each area has two trap-only creatures. Traps fill over 20 to 60 minutes and keep filling while the player is offline, up to their capacity.
+- **Crab traps are another way to catch the same fish (decided 2026-12-22).** There are no trap-only creatures: whatever lives in a water can turn up in a trap there, as with Fisch's cages (`docs/research/coral-steps.md`). They come in milestone 3. Proposed: a trap is bought, put down by any water and emptied by hand; it takes a few minutes, keeps its catch while the player is away, gives half XP, holds up to a weight limit and is hardly moved by luck.
 - **Boat nets (proposed).** A boat fitted with a net can be steered through a visible shoal to catch several Common and Uncommon fish at once. Net catches give half XP, count toward mastery, and cannot be Shiny. Nets fill the bag fast, which is their limit.
 
 ## 5. The reel
@@ -250,18 +250,18 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 ### Rarity
 
-Proposed split for one launch area of 19 species:
+Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
-| Tier      | Rod species per area | Trap species per area |
-| --------- | -------------------- | --------------------- |
-| Common    | 5                    |                       |
-| Uncommon  | 5                    | 1                     |
-| Rare      | 3                    | 1                     |
-| Epic      | 2                    |                       |
-| Legendary | 1                    |                       |
-| Mythic    | 1                    |                       |
+| Tier      | Species per area |
+| --------- | ---------------- |
+| Common    | 5                |
+| Uncommon  | 5                |
+| Rare      | 3                |
+| Epic      | 2                |
+| Legendary | 1                |
+| Mythic    | 1                |
 
-Eight areas give 152 species. The three bosses are a seventh tier, Primordial, on top of that.
+Eight areas give 136 species, and the open sea has 12 more. The three bosses are a seventh tier, Primordial, on top of that.
 
 Proposed chance of each tier on a plain cast, and the most that luck can raise it to:
 
@@ -302,7 +302,7 @@ Preferences shift odds; they do not lock fish out. A fish at the wrong time of d
 
 ### The first fish
 
-The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholders. The Mythic, the trap creatures and five more come in milestone 2.
+The first 12 of Lanternquay's 17, written for milestone 1. Names are placeholders. The other five, its Mythic among them, have no task yet: the owner chose to give Coral Steps its own 17 first (2026-12-22).
 
 | Fish          | Tier      | Weight, kg   | Coins per kg | Water             | Prefers          | Fights as               |
 | ------------- | --------- | ------------ | ------------ | ----------------- | ---------------- | ----------------------- |
@@ -611,6 +611,16 @@ Rules for the ladder:
 | Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 100 kg   |
 | Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 600 kg   |
 
+**Decided (2026-12-22, task 2.10): Coral Steps sells five more,** which brings the game to eight. Three are specialists, each good at one thing and poor at another, and two are all-round. Numbers and names are proposals, settled with the balance tools when they are built.
+
+| Kind         | Coins  | Good at                         | Poor at  | Also needs                   |
+| ------------ | ------ | ------------------------------- | -------- | ---------------------------- |
+| Steady       | 7,000  | Strength far above any other    | Lure     |                              |
+| All-round    | 10,000 | A step up from the Lamplighter  | Nothing  |                              |
+| Lucky        | 11,000 | Luck                            | Control  |                              |
+| Quick        | 12,000 | Lure                            | Strength |                              |
+| Coral Steps' | 30,000 | The best of the eight all round | Nothing  | Half of the Coral Steps page |
+
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
 ### Collection book
@@ -724,7 +734,7 @@ Rules:
 **Decided (2026-12-22, task 2.9),** after a look at how Fisch fills its sea (`docs/research/fisch-sea.md`). It is delivered in two parts: first the sea itself, its islets and finding the way; then the fish, shoals and things afloat.
 
 - **Distance:** about 400 m from one big island to the next. A Rowboat takes about a minute and forty seconds, a Racing Cutter thirty-five seconds.
-- **Coral Steps** is neither shown nor marked until it comes in task 2.10. The sea is sized for it and its place is kept clear.
+- **Coral Steps** stands about 400 m from Lanternquay, in the place the sea kept clear for it: see below.
 - **Four islets**, each with one clear reason to stop. The owner chose what they are; their names and places are proposals, in `packages/content/src/sea.ts`.
 
 | Islet           | What it is                                                                                                             |
@@ -739,6 +749,19 @@ Rules:
 - **Fish of the open sea (decided):** 12, on an Open Sea page of their own in the book, beside the eight areas' pages. Within 115 m of the middle the water is Lanternquay's own. Beyond it are the **channels**; the **reef** round Brokenback Reef; and the **deep**, 380 m or more from the middle and clear of every islet, darker on the chart, with the biggest and rarest. A boat's player is told when they come over the deep. Lanternquay's page does not open again.
 - **Shoals (decided):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. A bite takes 40% less time there. Proposed numbers: three at once, one always over the deep; each 13 m from middle to edge, lasting 6 to 10 minutes, with another soon after somewhere else. Aboard, "Gulls" joins the arrows within 180 m of one.
 - **Things afloat (decided):** each player sees and takes their own, by sailing up to it. Finds come only while the boat is under way, and at most 12 an hour. A **crate** holds 6 to 24 coins and a little bait. About one find in seven is a **bottle** with a map: a red cross on the sea chart and on the ground of one islet. Digging there brings up a **chest** with 120 to 320 coins and good bait, and the Bottled Ship bobber: 4% in each chest, certain by the 25th, with the count shown in the bag. One map at a time, kept until it is dug. An hour of finds is worth about a quarter of an hour's fishing.
+
+### Coral Steps
+
+**Decided (2026-12-22, task 2.10),** after research into real terraces and reefs, level art and Fisch's places (`docs/research/coral-steps.md`). The owner asked for a place that looks beautiful, with a lot of detail.
+
+- **What it is:** a stair made for a sleeping god, fallen against the sea. Colossal steps of pale stone climb from a coral lagoon to a top terrace, about 100 m across in all. Pools lie on the steps and spill from one to the next; coral and flowers have grown over the stone.
+- **Its people:** a small village in the stair, homes with doors and lit windows cut into the giant risers, a landing with stalls, and about six people with things to say.
+- **Three waters:** the **pools** up on the terraces, the **lagoon** at the foot, and the **drop-off** where the lowest step falls away. Pools are fished like any other water.
+- **17 fish that live nowhere else,** each with an outline of its own. The fish drawing learns spines, horns, streamers, curved bodies, a ray's wings and an octopus's arms for them. Here the touch of the god is cut stone and stored sunlight: from Rare up, a fish shows stepped edges, marble and gold.
+- **Five rods,** after the way Fisch's ladder widens on its second island: see Rods in section 7.
+- **Gate:** a boat to get there, from level 5. Nothing else stops a player.
+- **Made in three parts:** the island and its people; the fish and their waters; the rods, the shop and what its page earns.
+- **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
 ### Hazards
 
