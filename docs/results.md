@@ -161,6 +161,20 @@ Taken again for one minute after task 2.4 added variants to a landed fish: busy 
 
 And after task 2.7 added the weather, the forecast and the season to what the room sends: for one minute, busy 1.8% typical and 3.7% at most, event loop delay 46 ms at worst, traffic still 0.6 kB a second, 58 bites with none missed, and no fish lost as late. The slow-connection run was taken again too, because the weather changes how fish fight; it is below the first one.
 
+Taken again for one minute after task 2.8 added boats, 2026-12-22: with everyone fishing nothing changed (busy 1.5% typical and 3.1% at most, event loop delay 35 ms at worst, 0.6 kB a second to each player, no bite missed and no fish lost as late). The slow-connection run was not repeated, because the reel did not change.
+
+`pnpm load boats` is new with task 2.8: 20 stand-ins each call a rowboat to the old quay, board it and sail round and round, all in one room.
+
+| 20 boats sailing for a minute | Result                                                  |
+| ----------------------------- | ------------------------------------------------------- |
+| Server busy (event loop)      | 2.6% of the time typical, 3.9% at most                  |
+| Processor                     | 2.2% typical, 8.1% at most                              |
+| Event loop delay              | 17 ms at the 99th percentile, 23 ms at worst            |
+| Traffic per player            | 2.6 kB a second to the player, 0.5 kB a second back     |
+| Sailed                        | 255 m a boat on average; the room put none of them back |
+
+This is the most a room can be asked for: every player sailing at once. Taken again the same day, after the steering changed to speeding up, turning and slowing down: 2.7% typical and 3.7% at most, 35 ms event loop delay at worst, the same traffic and distance, and again no boat put back.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.

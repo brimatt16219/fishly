@@ -3,6 +3,8 @@ import {
   type AreaId,
   BAGS,
   BAITS,
+  BOAT_DOCKS,
+  BOATS,
   BOBBERS,
   BOOK,
   CAST_RULES,
@@ -28,8 +30,12 @@ import {
   WORLD_RULES,
 } from '@fishly/content';
 import {
+  ashoreFrom,
+  BOARD_REACH,
+  type BoatProblem,
   type CaughtFish,
   castLanding,
+  deckDistance,
   type FishVariant,
   fishName,
   GUIDE_FINISHED,
@@ -39,6 +45,7 @@ import {
   isSpecial,
   type LookAnswer,
   readLook,
+  SeaMap,
   type Thing,
   unlocksReached,
   variantOf,
@@ -51,12 +58,15 @@ import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
+import { Boats } from './boats/Boats';
+import { Crew } from './boats/Crew';
+import { Hop } from './boats/Hop';
 import { buildBlobShadow } from './character/BlobShadow';
-import { BobberPortraits } from './character/BobberPortraits';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
+import { BOAT_PICTURE, BOBBER_PICTURE, ModelPortraits } from './character/ModelPortraits';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
@@ -81,6 +91,7 @@ import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
+import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import { accountApi, explain } from './online/account';
@@ -112,7 +123,7 @@ import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
-import { BagPanel } from './ui/BagPanel';
+import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
@@ -141,6 +152,8 @@ const WALK_SPEED = WORLD_RULES.walkSpeed;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
+/** How to steer takes longer to read. */
+const HELM_NOTE_SECONDS = 7;
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
 /** With a fish on, the rod bends this far while the fish is in the bar, and this far while it is out. */
@@ -154,6 +167,13 @@ const STAMP_LANDS_MS = 330;
 const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
 const SPLASH_EVERY = 1.7;
+/** How far ahead of a boat under way the camera looks: seconds of sailing, and metres at most. */
+const LOOK_AHEAD_SECONDS = 0.5;
+const LOOK_AHEAD_MOST = 3;
+/** About how high docks and beaches are, to look for the ground from when stepping ashore. */
+const SHORE_HEIGHT = 0.8;
+/** Stands for the height of the player's own deck where a cast would land on it. */
+const DECK_IN_THE_WAY = 0.9;
 /** Metres between footsteps. */
 const STRIDE = 0.65;
 /** How much faster the day runs while T is held. */
@@ -200,6 +220,17 @@ const STAND_IN = 'fishly.standIn';
 const DRESSING_ZOOM = 3;
 /** Share of the view's height the character is lifted by on a phone, clear of the panel. */
 const DRESSING_RAISE = 0.22;
+
+/** Why the room turned down something about a boat, in words. */
+const BOAT_PROBLEMS: Record<BoatProblem, string> = {
+  away: 'Too far away.',
+  full: 'There is no room left aboard.',
+  aboard: 'Step ashore first.',
+  fishing: 'Someone aboard has a fish on.',
+  apart: 'You cannot board that boat.',
+  gone: 'That boat has gone.',
+  unknown: 'That is not your boat.',
+};
 
 /** Something this browser keeps, or nothing if storage is switched off. */
 function readStored(key: string): string | null {
@@ -291,6 +322,14 @@ async function start(): Promise<void> {
   water.setCameraPitch(CAMERA_PITCH);
   scene.add(water.mesh);
 
+  /** Every boat on the water. */
+  const boats = new Boats({
+    models,
+    ripple: (x, z) => water.addRipple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+  });
+  scene.add(boats.group);
+
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
@@ -309,6 +348,7 @@ async function start(): Promise<void> {
       news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
+      deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
     },
     CAST_RULES.flightSeconds,
     pipeline.unreflected,
@@ -324,7 +364,7 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
-  pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group);
+  pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -564,6 +604,7 @@ async function start(): Promise<void> {
     splashes.share = settings.detail;
     weatherShow.share = settings.detail;
     sparks.share = Math.max(0.5, settings.detail);
+    boats.wake.share = Math.max(0.4, settings.detail);
     const lit = extraLights(settings, pipeline.backendName !== 'WebGPU');
     lamps.lights.forEach((light, index) => {
       light.visible = index < lit;
@@ -881,6 +922,7 @@ async function start(): Promise<void> {
         child !== water.mesh &&
         child !== player &&
         child !== others.group &&
+        child !== boats.group &&
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
@@ -888,7 +930,40 @@ async function start(): Promise<void> {
         child !== auras.group,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];
-    return hit && hit.point.y >= -0.05 ? hit.point.y : undefined;
+    if (hit && hit.point.y >= -0.05) return hit.point.y;
+    // The boat the player fishes from is in the way as land is. Others' are not, as in the room.
+    return crew.aboard && boats.covers(crew.aboard.ownerId, x, z) ? DECK_IN_THE_WAY : undefined;
+  };
+  // --- Boats ---
+  // The room keeps where every boat is and who is aboard. This page sails its
+  // own player's boat and walks them about the deck, and tells the room.
+  const crew = new Crew({
+    ownId: () => link.id,
+    boat: (ownerId) => boats.of(ownerId),
+    ask: (request) => link.askBoat(request),
+    sea: new SeaMap(LANTERNQUAY_MAP, walk ?? new WalkMap(LANTERNQUAY_MAP)),
+    walkSpeed: WALK_SPEED,
+  });
+  /** The jump between shore and deck, and where on the shore it goes. */
+  const hop = new Hop();
+  const hopTo = new THREE.Vector3();
+  /** Where the camera looks, from the player, and how high the deck is under a still sea. */
+  const lookAhead = new THREE.Vector2();
+  let deckFocus = 0;
+  /** Boats the player ashore could step onto. */
+  const boardable = (): { ownerId: string; away: number }[] => {
+    if (crew.aboard) return [];
+    const { x, z } = player.position;
+    const found: { ownerId: string; away: number }[] = [];
+    for (const { ownerId, boat, at } of boats.nearby(x, z, BOARD_REACH)) {
+      const mine = ownerId === link.id;
+      // The owner's place is always kept.
+      const guests = others.aboard(ownerId) - (island?.players.get(ownerId)?.aboard ? 1 : 0);
+      if (!mine && guests >= boat.places - 1) continue;
+      const away = deckDistance(boat, at, x, z);
+      if (away <= BOARD_REACH) found.push({ ownerId, away });
+    }
+    return found.sort((a, b) => a.away - b.away);
   };
   const isOpenWater = (x: number, z: number): boolean => groundAt(x, z) === undefined;
 
@@ -965,7 +1040,21 @@ async function start(): Promise<void> {
     });
   // --- The bag, the merchant and the tackle shop ---
   // The room decides every sale and purchase; the panel asks and shows.
-  const bobberPortraits = new BobberPortraits(pipeline.renderer, bobbers);
+  const bobberPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => bobbers.make(id).object,
+    BOBBER_PICTURE,
+  );
+  const boatPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => {
+      const boat = new THREE.Group();
+      boat.add(models.spawn(`boat-${id}`));
+      if (models.has(`boat-${id}-set`)) boat.add(models.spawn(`boat-${id}-set`));
+      return boat;
+    },
+    BOAT_PICTURE,
+  );
   const bagPanel = new BagPanel({
     request: (request) => link.askBag(request),
     equip: (rodId) => loop.equip(rodId),
@@ -973,6 +1062,9 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
     bobber: (id) => bobberPortraits.get(id),
+    boat: (id) => boatPortraits.get(id),
+    callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
+    boatOut: () => boats.of(link.id ?? '')?.boat.id,
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
   });
@@ -1061,7 +1153,7 @@ async function start(): Promise<void> {
   document.body.append(chatPanel.element);
   others.followOwn(player.position);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
-  const openBag = (mode: 'bag' | 'merchant' | 'shop'): void => {
+  const openBag = (mode: BagMode): void => {
     if (loop.busy) return;
     loop.walk();
     bookPanel.close();
@@ -1102,7 +1194,17 @@ async function start(): Promise<void> {
     ...wardrobe,
     reach: LOOKS.wardrobeReach,
   }));
-  const placesToUse = [
+  interface Use {
+    label: string;
+    places: readonly Place[];
+    use: () => void;
+  }
+  const placesToUse: Use[] = [
+    ...BOAT_DOCKS.map((dock) => ({
+      label: dock.sells ? 'Boatyard' : 'Call a boat',
+      places: [dock],
+      use: () => openBag(dock.sells ? 'boatyard' : 'dock'),
+    })),
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     { label: 'Tackle shop', places: SHOPS.rodShops, use: () => openBag('shop') },
@@ -1137,7 +1239,58 @@ async function start(): Promise<void> {
   /** A little inside the room's reach, so a player at the edge is not refused. */
   const nearer = (places: readonly Place[]): Place[] =>
     places.map((place) => ({ ...place, reach: place.reach - 0.3 }));
-  let placeHere: (typeof placesToUse)[number] | undefined;
+  /** What the button offers about boats: stepping aboard one, or back ashore. */
+  const boatUse = (): (Use & { away: number }) | undefined => {
+    const { aboard } = crew;
+    if (aboard) {
+      const found = boats.of(aboard.ownerId);
+      if (!found || !walk || boats.underWay(aboard.ownerId)) return undefined;
+      if (!ashoreFrom(found.at, aboard, walk)) return undefined;
+      return {
+        label: 'Step ashore',
+        places: [],
+        away: 0,
+        use: () => {
+          loop.walk();
+          link.askBoat({ type: 'ashore' });
+        },
+      };
+    }
+    const [boat] = boardable();
+    if (!boat) return undefined;
+    const { ownerId, away } = boat;
+    const owner = others.nameOf(ownerId);
+    const theirs = owner ? `Board ${owner}'s boat` : 'Board this boat';
+    return {
+      label: ownerId === link.id ? 'Board your boat' : theirs,
+      places: [],
+      away,
+      use: () => {
+        loop.walk();
+        link.askBoat({ type: 'board', ownerId });
+      },
+    };
+  };
+  /** The boat's button is worked out a few times a second: it looks round the shore. */
+  let boatHere: ReturnType<typeof boatUse>;
+  let boatLookedAt = 0;
+  /** At the helm or not, aboard the player's own boat. */
+  const helmPrompt = document.createElement('button');
+  helmPrompt.id = 'helm';
+  helmPrompt.type = 'button';
+  helmPrompt.hidden = true;
+  const changeHelm = (): void => {
+    if (loop.busy) return;
+    loop.walk();
+    if (crew.atHelm) crew.leaveHelm();
+    else crew.takeHelm();
+  };
+  /** How to steer is said once a visit, the first time at the helm. */
+  let toldHelm = false;
+  let helmTip: string | null = null;
+  helmPrompt.addEventListener('click', changeHelm);
+  document.body.append(helmPrompt);
+  let placeHere: Use | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
   placePrompt.type = 'button';
@@ -1151,6 +1304,23 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** Puts the player ashore at a spot, after the little jump there. */
+  const landAt = (x: number, z: number): void => {
+    // Looked for from a dock's height, not from up on a deck.
+    const height =
+      footing?.heightAt(x, SHORE_HEIGHT, z) ?? footing?.heightAt(x, SHORE_HEIGHT + 2, z);
+    hopTo.set(x, height ?? SHORE_HEIGHT, z);
+  };
+  /** The connection is gone, and every boat with it. The room starts everyone at the quay. */
+  const abandonShip = (): void => {
+    if (crew.aboard) {
+      hop.start(player.position);
+      landAt(2, 12);
+    }
+    crew.leave();
+    boats.cutAway(undefined);
+    boats.clear();
+  };
   const link = new Connection(look, {
     joined: (_id, name, state) => {
       island = state;
@@ -1160,7 +1330,7 @@ async function start(): Promise<void> {
       // A start hour in the address sets the room's clock, for everyone in it.
       if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
       // The room puts every arrival at the same spot; say where this one really is.
-      link.move({ x: player.position.x, z: player.position.z, facing });
+      if (!crew.aboard) link.move({ x: player.position.x, z: player.position.z, facing });
       showInfo();
     },
     dropped: () => {
@@ -1169,13 +1339,14 @@ async function start(): Promise<void> {
     },
     reconnected: () => {
       // The room kept this player where they were; say where they are now.
-      link.move({ x: player.position.x, z: player.position.z, facing });
+      if (!crew.aboard) link.move({ x: player.position.x, z: player.position.z, facing });
       showInfo();
     },
     left: () => {
       island = undefined;
       myName = '';
       others.clear();
+      abandonShip();
       chatPanel.clear();
       showInfo();
     },
@@ -1188,9 +1359,42 @@ async function start(): Promise<void> {
       others.depart(id);
       showInfo();
     },
+    boatSeen: (ownerId, view) => boats.apply(ownerId, view, pageSeconds()),
+    boatGone: (ownerId) => boats.depart(ownerId),
+    boat: (message) => {
+      switch (message.type) {
+        case 'called':
+          sound.play('bell');
+          bagPanel.close();
+          say(`Your ${BOATS.find((boat) => boat.id === message.boatId)?.name ?? 'boat'} is here.`);
+          break;
+        case 'sail':
+          crew.corrected(message);
+          break;
+        case 'refused': {
+          if (message.problem === 'fishing') crew.held();
+          const words = BOAT_PROBLEMS[message.problem];
+          if (bagPanel.isOpen) bagPanel.say(words);
+          else say(words);
+          break;
+        }
+      }
+    },
     corrected: (move) => {
-      player.position.x = move.x;
-      player.position.z = move.z;
+      const was = crew.aboard?.ownerId;
+      crew.placed(move);
+      if (was !== move.aboard) {
+        hop.start(player.position);
+        boats.cutAway(move.aboard);
+        strideLeft = 0;
+        moveSent.x = Number.NaN;
+      }
+      if (move.aboard) return;
+      if (was) landAt(move.x, move.z);
+      else {
+        player.position.x = move.x;
+        player.position.z = move.z;
+      }
       facing = move.facing;
       player.rotation.y = facing;
     },
@@ -1234,7 +1438,14 @@ async function start(): Promise<void> {
           break;
         case 'bought': {
           const { kind, id, count } = message;
-          const list = { rod: RODS, bait: BAITS, bobber: BOBBERS, charm: CHARMS, bag: BAGS }[kind];
+          const list = {
+            rod: RODS,
+            bait: BAITS,
+            bobber: BOBBERS,
+            charm: CHARMS,
+            bag: BAGS,
+            boat: BOATS,
+          }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
           bagPanel.say(kind === 'bait' ? `Bought ${count} ${name}.` : `Bought the ${name}.`);
@@ -1254,6 +1465,7 @@ async function start(): Promise<void> {
       loop.connectionLost();
       island = undefined;
       others.clear();
+      abandonShip();
       showInfo();
       signIn.stopped('You are playing in another window', 'Play here', () =>
         window.location.reload(),
@@ -1297,7 +1509,13 @@ async function start(): Promise<void> {
     if (!due) return;
     banner.show(
       due.to,
-      unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS, baits: BAITS, bags: BAGS }),
+      unlocksReached(due.from, due.to, {
+        levels: LEVELS,
+        rods: RODS,
+        baits: BAITS,
+        bags: BAGS,
+        boats: BOATS,
+      }),
     );
     levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);
     sound.play('level');
@@ -1305,6 +1523,15 @@ async function start(): Promise<void> {
       feel.flash('gold');
       feel.shake(2, 0.3);
     }
+  };
+  /** Where to find what was earned: a boat is called to a dock, the rest is in the bag. */
+  const whereEarned = (things: readonly Thing[]): string[] => {
+    const afloat = things.some((thing) => thing.kind === 'boat');
+    const carried = things.filter((thing) => thing.kind !== 'boat').length;
+    return [
+      ...(carried > 0 ? [carried > 1 ? 'They are in your bag' : 'It is in your bag'] : []),
+      ...(afloat ? ['Call the boat from any dock'] : []),
+    ];
   };
   /** Charms and bobbers just earned: a banner that names them and says where they are. */
   const markEarned = (): void => {
@@ -1321,7 +1548,7 @@ async function start(): Promise<void> {
       [
         ...(several ? listed : []),
         ...(rest > 0 ? [`and ${rest} more`] : []),
-        several ? 'They are in your bag' : 'It is in your bag',
+        ...whereEarned(things),
       ],
       () => {
         sound.play('stamp');
@@ -1376,10 +1603,10 @@ async function start(): Promise<void> {
       chatPanel.news(`You caught a ${name}`);
     }
   };
-  const say = (words: string): void => {
+  const say = (words: string, lasts = NOTE_SECONDS): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
-    noteUntil = seconds + NOTE_SECONDS;
+    noteUntil = seconds + lasts;
   };
   const bringLineIn = (withFish: boolean): void => {
     character.startReel();
@@ -1499,6 +1726,8 @@ async function start(): Promise<void> {
       townsfolk,
       guide: { bar: guideBar, step: () => guideAt },
       connection: link,
+      boats,
+      crew,
     });
   }
 
@@ -1557,13 +1786,18 @@ async function start(): Promise<void> {
     else reveal();
   };
 
+  const toCamera = new THREE.Vector3();
   let wasDressing = false;
   let lastProgress = 0;
   const lastFoot = new THREE.Vector3(player.position.x, 0, player.position.z);
   let strideLeft = STRIDE / 2;
-  pipeline.renderer.setAnimationLoop(() => {
-    timer.update();
-    const frameSeconds = timer.getDelta();
+  pipeline.renderer.setAnimationLoop((frameTime: number) => {
+    // The time the frame is for, not when its work began: that wanders by some
+    // milliseconds, which shows as a stutter in anything moving steadily.
+    timer.update(frameTime);
+    /** The same moment on the clock `pageSeconds` reads. */
+    const frameNow = frameTime / 1000;
+    const frameSeconds = Math.max(0, timer.getDelta());
     const delta = Math.min(frameSeconds, 0.1);
     seconds = timer.getElapsed();
     /** Seconds what is drawn moves this frame: none while a moment holds still. */
@@ -1601,6 +1835,31 @@ async function start(): Promise<void> {
     topBar.setLook('chat', { open: chatPanel.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
+    // At the helm the same keys and stick are the boat's own: ahead, slower, left and right.
+    const helm = stickSteer(panelOpen ? { x: 0, y: 0 } : touch.move);
+    if (!panelOpen) {
+      if (keys.isHeld('KeyW')) helm.ahead += 1;
+      if (keys.isHeld('KeyS')) helm.ahead -= 1;
+      if (keys.isHeld('KeyD')) helm.turn += 1;
+      if (keys.isHeld('KeyA')) helm.turn -= 1;
+      helm.ahead = Math.max(-1, Math.min(1, helm.ahead));
+      helm.turn = Math.max(-1, Math.min(1, helm.turn));
+    }
+    if (crew.atHelm && !toldHelm) {
+      toldHelm = true;
+      say(
+        touch.visible
+          ? 'Stick up: faster. Down: slower. Sideways: turn.'
+          : 'W: faster. S: slower. A and D: turn.',
+        HELM_NOTE_SECONDS,
+      );
+      helmTip = noteElement.textContent;
+    }
+    // Once they steer they have it, and on a phone it lies over the boat.
+    if (helmTip && crew.atHelm && (helm.ahead !== 0 || helm.turn !== 0)) {
+      if (noteElement.textContent === helmTip) noteUntil = Math.min(noteUntil, seconds + 1);
+      helmTip = null;
+    }
     // Keys push fully; the stick can push part of the way, for a slower walk.
     const push = Math.min(1, move.length());
     const wantsToMove = push > 0;
@@ -1611,7 +1870,12 @@ async function start(): Promise<void> {
     const tapped = !panelOpen && !down && keys.wasPressed('Space');
     const reeling = loop.stage === 'hooking' || loop.stage === 'fighting';
     const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
-    if (actionHeld && !actionWasHeld) {
+    // Nobody casts from a moving deck: the room would refuse it.
+    const rocking =
+      crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
+    if (rocking && !actionWasHeld && (actionHeld || tapped)) {
+      say('Wait for the boat to stop before you cast.');
+    } else if (actionHeld && !actionWasHeld) {
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
       loop.release();
@@ -1738,7 +2002,17 @@ async function start(): Promise<void> {
 
     // --- Walking ---
     let moved = 0;
-    if (wantsToMove && character.action === 'free') {
+    if (crew.aboard) {
+      const free = wantsToMove && character.action === 'free' && !hop.going;
+      moved = crew.step(
+        delta,
+        free
+          ? { x: (move.x / move.length()) * push, z: (move.z / move.length()) * push }
+          : undefined,
+        TURN_RATE,
+        free ? helm : undefined,
+      );
+    } else if (wantsToMove && character.action === 'free' && !hop.going) {
       move.normalize();
       const stride = WALK_SPEED * push * delta;
       const fromX = player.position.x;
@@ -1758,18 +2032,44 @@ async function start(): Promise<void> {
     // Feet follow the ground, quickly but not in one jump. Over open water
     // there is no ground, and the character keeps the height it had.
     // The room hears where the player is a few times a second while it changes.
+    boats.update(delta, seconds, frameNow, crew.own);
+    if (crew.aboard) {
+      const { ownerId, x, z } = crew.aboard;
+      const way = boats.deckAt(ownerId, x, z, crew.aboard.facing, player.position);
+      if (way !== undefined) facing = way;
+      player.rotation.y = facing;
+      const { boat } = boats.of(ownerId) ?? {};
+      if (boat) {
+        const deck = boats.deckOver(boat, x, z);
+        deckFocus += (deck - deckFocus) * Math.min(1, delta * FOOTING_RATE);
+      }
+    } else if (hop.going) {
+      player.position.copy(hopTo);
+    }
+    hop.apply(player.position, delta);
+    if (crew.aboard && link.available && seconds - moveSentAt >= MOVE_EVERY) {
+      crew.report();
+      const { ownerId, x, z, facing: way } = crew.aboard;
+      const strolled = x !== moveSent.x || z !== moveSent.z || way !== moveSent.facing;
+      if (strolled) link.move({ x, z, facing: way, aboard: ownerId });
+      Object.assign(moveSent, { x, z, facing: way });
+      moveSentAt = seconds;
+    }
     const changed =
       player.position.x !== moveSent.x ||
       player.position.z !== moveSent.z ||
       facing !== moveSent.facing;
-    if (changed && link.available && seconds - moveSentAt >= MOVE_EVERY) {
+    const ashore = !crew.aboard && !hop.going;
+    if (ashore && changed && link.available && seconds - moveSentAt >= MOVE_EVERY) {
       moveSentAt = seconds;
       moveSent.x = player.position.x;
       moveSent.z = player.position.z;
       moveSent.facing = facing;
       link.move({ ...moveSent });
     }
-    const floor = footing?.heightAt(player.position.x, player.position.y, player.position.z);
+    const floor = ashore
+      ? footing?.heightAt(player.position.x, player.position.y, player.position.z)
+      : undefined;
     if (floor !== undefined) {
       player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
@@ -1998,8 +2298,13 @@ async function start(): Promise<void> {
 
     // The button for a place the player stands at, with the line in and no panel open.
     // Where two places reach over each other, the nearer one is used.
-    const here =
-      island !== undefined && !panelOpen && !loop.busy
+    if (seconds - boatLookedAt > 0.15) {
+      boatLookedAt = seconds;
+      boatHere = boatUse();
+    }
+    const usable = island !== undefined && !panelOpen && !loop.busy;
+    const place =
+      usable && !crew.aboard
         ? nearest(
             placesToUse.filter((entry) =>
               withinReach(
@@ -2012,11 +2317,23 @@ async function start(): Promise<void> {
             player.position,
           )
         : undefined;
-    if (here !== placeHere) {
-      placeHere = here;
-      placePrompt.hidden = !here;
-      if (here) placePrompt.textContent = here.label;
-    }
+    const placeAway = place
+      ? Math.min(
+          ...place.places.map(({ x, z }) =>
+            Math.hypot(x - player.position.x, z - player.position.z),
+          ),
+        )
+      : Number.POSITIVE_INFINITY;
+    const here = usable && boatHere && boatHere.away < placeAway ? boatHere : place;
+    placeHere = here;
+    placePrompt.hidden = !here;
+    if (here && placePrompt.textContent !== here.label) placePrompt.textContent = here.label;
+    // Taking the helm of the player's own boat, or leaving it to walk the deck.
+    const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
+    helmPrompt.hidden = !helmHere;
+    const helmLabel = crew.atHelm ? 'Leave the helm' : 'Take the helm';
+    if (helmHere && helmPrompt.textContent !== helmLabel) helmPrompt.textContent = helmLabel;
+    if (helmHere && keys.wasPressed('KeyH')) changeHelm();
     // Enter uses the place the player stands at, or else opens chat.
     if (keys.wasPressed('Enter') && island && !panelOpen) {
       if (here) here.use();
@@ -2024,14 +2341,18 @@ async function start(): Promise<void> {
     }
 
     // Footsteps, one every stride, on whatever is underfoot.
-    const stepped = Math.hypot(player.position.x - lastFoot.x, player.position.z - lastFoot.z);
+    // Aboard, only their own steps count, not the way the boat makes.
+    const travelled = Math.hypot(player.position.x - lastFoot.x, player.position.z - lastFoot.z);
+    const stepped = ashore ? travelled : moved;
     lastFoot.set(player.position.x, 0, player.position.z);
     if (stepped > 0 && stepped < 1) {
       strideLeft -= stepped;
       if (strideLeft <= 0) {
         strideLeft = STRIDE;
         if (walk) {
-          const surface = surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z);
+          const surface = ashore
+            ? surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z)
+            : 'boards';
           sound.play('step', { surface });
         }
       }
@@ -2042,6 +2363,16 @@ async function start(): Promise<void> {
     sound.update(sky.hour, weatherShow.look.rain);
 
     rig.focus.copy(player.position);
+    // A fast boat is shown more of what lies ahead, and the picture does not bob with the waves.
+    const { x: wayX, z: wayZ } = crew.way;
+    const wayOn = Math.hypot(wayX, wayZ);
+    const ahead = wayOn > 0 ? Math.min(LOOK_AHEAD_MOST / wayOn, LOOK_AHEAD_SECONDS) : 0;
+    const settle = Math.min(1, delta * 1.6);
+    lookAhead.x += (wayX * ahead - lookAhead.x) * settle;
+    lookAhead.y += (wayZ * ahead - lookAhead.y) * settle;
+    rig.focus.x += lookAhead.x;
+    rig.focus.z += lookAhead.y;
+    if (crew.aboard && !hop.going) rig.focus.y = deckFocus;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
       rig.setZoom(DRESSING_ZOOM);
@@ -2057,6 +2388,7 @@ async function start(): Promise<void> {
     }
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     weatherShow.update({
       delta: drawnDelta,
@@ -2069,10 +2401,10 @@ async function start(): Promise<void> {
       dark: sky.dark,
     });
     labels?.update(rig.camera, pipeline.canvas);
-    others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
+    others.update(delta, seconds, frameNow, right, rig.camera, pipeline.canvas);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
-    townsfolk?.update(delta, pageSeconds(), player.position, rig.camera, pipeline.canvas);
+    townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
     const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);

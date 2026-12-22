@@ -256,6 +256,7 @@ describe('the bag in the room', () => {
         { kind: 'charm', id: 'harbour-knot' },
         { kind: 'charm', id: 'moth-jar' },
         { kind: 'bobber', id: 'quay-lantern' },
+        { kind: 'boat', id: 'paper-ship' },
       ],
     });
     const refused = async (request: unknown) => (await page.ask(request))[0];

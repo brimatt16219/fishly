@@ -139,6 +139,7 @@ export type Effect =
   | 'coat'
   | 'special'
   | 'page'
+  | 'bell'
   | 'step';
 
 export interface EffectOptions {
@@ -322,6 +323,20 @@ const RECIPES: Record<Effect, Recipe> = {
   // A page of the book finished: a rising run, landing on a held chord note.
   page: (kit, out, when) =>
     notes(kit, out, when, [C5, E5, G5, C6, E6, G6], 0.09, 'triangle', 0.2, 0.7),
+  // A ship's bell, struck twice: a boat has come round to the dock.
+  bell: (kit, out, when) => {
+    let end = when;
+    for (const [after, peak] of [
+      [0, 0.2],
+      [0.24, 0.15],
+    ] as const) {
+      // The upper notes of a bell are not whole steps of the lowest.
+      tone(kit, out, when + after, { from: 1244, peak, attack: 0.002, decay: 0.9 });
+      tone(kit, out, when + after, { from: 2986, peak: peak * 0.4, attack: 0.001, decay: 0.35 });
+      end = tone(kit, out, when + after, { from: 5240, peak: peak * 0.15, decay: 0.12 });
+    }
+    return Math.max(end, when + 1.15);
+  },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
 };
 

@@ -17,6 +17,8 @@ export const PlayerState = schema(
     look: t.string().default(''),
     /** The id of the bobber on their line. */
     bobber: t.string().default(''),
+    /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */
+    aboard: t.string().default(''),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),
@@ -33,9 +35,24 @@ export const PlayerState = schema(
 );
 export type PlayerState = SchemaType<typeof PlayerState>;
 
+/** A boat on the water. */
+export const BoatState = schema(
+  {
+    /** Its id in the game data. */
+    kind: t.string().default(''),
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    facing: t.float32().default(0),
+  },
+  'BoatState',
+);
+export type BoatState = SchemaType<typeof BoatState>;
+
 export const IslandState = schema(
   {
     players: t.map(PlayerState),
+    /** Every boat out, by its owner's id. */
+    boats: t.map(BoatState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

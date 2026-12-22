@@ -277,18 +277,18 @@ Verdicts:
 
 ### Water
 
-| Items                                           | Verdict | Notes                                                          |
-| ----------------------------------------------- | ------- | -------------------------------------------------------------- |
-| Gerstner waves                                  | Use     | Three or four waves. The same formula floats boats and bobbers |
-| Depth-based water colour, foam, shoreline waves | Use     | Stepped bands of colour and foam from water depth              |
-| Ripples                                         | Use     | Rings from bobbers, boats, rain and jumping fish               |
-| Water caustics                                  | Use     | A scrolling pattern projected on the seabed in shallows        |
-| Underwater fog                                  | Use     | For The Sunken Choir                                           |
-| Refraction                                      | Use     | Off on low quality                                             |
-| Water reflections                               | High    | See Reflections                                                |
-| Flow maps                                       | Later   | Rivers and lava                                                |
-| Wet surfaces                                    | Later   | With the rain wetness work                                     |
-| FFT ocean                                       | Skip    | Realistic open-ocean detail that the pixel grid cannot show    |
+| Items                                           | Verdict | Notes                                                                                                                                                       |
+| ----------------------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Gerstner waves                                  | Use     | Three or four waves. The same formula floats boats and bobbers. A boat takes the height at its bow, stern and sides, so it pitches and rolls with the swell |
+| Depth-based water colour, foam, shoreline waves | Use     | Stepped bands of colour and foam from water depth                                                                                                           |
+| Ripples                                         | Use     | Rings from bobbers, boats, rain and jumping fish                                                                                                            |
+| Water caustics                                  | Use     | A scrolling pattern projected on the seabed in shallows                                                                                                     |
+| Underwater fog                                  | Use     | For The Sunken Choir                                                                                                                                        |
+| Refraction                                      | Use     | Off on low quality                                                                                                                                          |
+| Water reflections                               | High    | See Reflections                                                                                                                                             |
+| Flow maps                                       | Later   | Rivers and lava                                                                                                                                             |
+| Wet surfaces                                    | Later   | With the rain wetness work                                                                                                                                  |
+| FFT ocean                                       | Skip    | Realistic open-ocean detail that the pixel grid cannot show                                                                                                 |
 
 ### Foliage and nature
 

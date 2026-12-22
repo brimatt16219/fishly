@@ -44,6 +44,8 @@ export interface SavedPlayer {
   charms: string[];
   /** The bags they have bought. The first is everyone's and is not listed. */
   bags: string[];
+  /** The boats they have bought or earned. */
+  boats: string[];
   /** The bait for the hook and the bobber in use, if chosen, and the charms worn, all unchecked. */
   bait: string | null;
   bobber: string | null;
@@ -211,6 +213,7 @@ export class PlayerStore {
       bobbers: ownedOf('bobber'),
       charms: ownedOf('charm'),
       bags: ownedOf('bag'),
+      boats: ownedOf('boat'),
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -357,7 +360,7 @@ export class PlayerStore {
       .where(and(eq(bait.playerId, playerId), eq(bait.baitId, baitId)));
   }
 
-  /** Gives a player charms and bobbers they have earned, for good. */
+  /** Gives a player charms, bobbers and boats they have earned, for good. */
   async give(playerId: string, things: readonly Thing[]): Promise<void> {
     if (things.length === 0) return;
     await this.db
@@ -509,10 +512,10 @@ export class PlayerStore {
     await this.db.insert(reports).values(report);
   }
 
-  /** Buys a rod, a bobber or a bag: the coins go, with a ledger line, and it is the player's for good. */
+  /** Buys a rod, a bobber, a bag or a boat: the coins go, with a ledger line, and it is the player's for good. */
   async buyItem(
     playerId: string,
-    kind: 'rod' | 'bobber' | 'bag',
+    kind: 'rod' | 'bobber' | 'bag' | 'boat',
     contentId: string,
     price: number,
   ): Promise<number> {

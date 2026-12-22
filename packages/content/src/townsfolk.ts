@@ -28,8 +28,9 @@ export const TOWNSFOLK: TownsfolkRules = {
       greeting: 'Mind the shavings!',
       lines: [
         'I build the boats on this island, and mend what the sea sends back.',
-        'There are no boats to hand out yet. When there are, talk to me and I will bring yours round to the dock.',
-        'Until then, the end of the old quay is as far out as anyone casts.',
+        'Step onto the boat dock, just here, and I will show you what is for sale. A rowboat is not much money.',
+        'Once it is yours it is yours for good. Call it from here or from the end of the old quay, and it comes round.',
+        'Friends can hop aboard and fish from the deck, as long as you hold her still.',
       ],
     },
     {

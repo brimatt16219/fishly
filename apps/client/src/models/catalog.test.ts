@@ -17,6 +17,12 @@ const MOST_TRIANGLES = 600;
  * and sea floor of a 135 m island is a few thousand triangles.
  */
 const MOST_TRIANGLES_OF_LAND = 6000;
+/** Players walk about on the big boats, which are up to 15 m long, and few are out at once. */
+const MOST_TRIANGLES_OF_A_BOAT = 1000;
+const MOST_BY_GROUP: Readonly<Record<string, number>> = {
+  terrain: MOST_TRIANGLES_OF_LAND,
+  fleet: MOST_TRIANGLES_OF_A_BOAT,
+};
 
 const folder = new URL('../../public/models/', import.meta.url);
 const catalog = JSON.parse(readFileSync(new URL('catalog.json', folder), 'utf8')) as Catalog;
@@ -113,9 +119,7 @@ describe('the model files', () => {
             0,
           );
           expect(triangles).toBe(version.triangles);
-          expect(triangles).toBeLessThanOrEqual(
-            model.group === 'terrain' ? MOST_TRIANGLES_OF_LAND : MOST_TRIANGLES,
-          );
+          expect(triangles).toBeLessThanOrEqual(MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES);
         });
 
         it(`${version.node} is painted only in palette colours`, () => {

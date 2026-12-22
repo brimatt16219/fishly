@@ -22,6 +22,25 @@ export function stickPush(dx: number, dy: number, reach: number, deadZone = DEAD
   return { x: (dx / distance) * strength || 0, y: (-dy / distance) * strength || 0 };
 }
 
+/** A stick pushed this little across the way it mostly points, as a share, goes straight. */
+const STRAIGHT = 0.25;
+
+/**
+ * What a push on the stick asks of a boat: up speeds it up, down slows it,
+ * sideways turns it. Pushed into a corner it does both in full, as two keys
+ * do, and a thumb a little off straight up still sails straight.
+ */
+export function stickSteer({ x, y }: Push): { ahead: number; turn: number } {
+  const longest = Math.max(Math.abs(x), Math.abs(y));
+  if (longest === 0) return { ahead: 0, turn: 0 };
+  const strength = Math.min(1, Math.hypot(x, y));
+  const along = (value: number): number => {
+    const share = Math.max(0, (Math.abs(value) / longest - STRAIGHT) / (1 - STRAIGHT));
+    return share === 0 ? 0 : Math.sign(value) * share * strength;
+  };
+  return { ahead: along(y), turn: along(x) };
+}
+
 /** Where to draw the stick's knob: under the thumb, but never further out than its reach. */
 export function knobOffset(dx: number, dy: number, reach: number): { x: number; y: number } {
   const distance = Math.hypot(dx, dy);

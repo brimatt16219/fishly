@@ -19,6 +19,12 @@ export {
 } from './bag.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
+  type BoatMessage,
+  type BoatProblem,
+  type BoatRequest,
+  readBoatRequest,
+} from './boat.ts';
+export {
   addToBook,
   type BookConditions,
   type BookEntry,
@@ -121,6 +127,30 @@ export {
   xpToNext,
   xpToReach,
 } from './reward.ts';
+export {
+  ASHORE_REACH,
+  ashoreFrom,
+  BOARD_REACH,
+  chooseMooring,
+  DRIFT,
+  deckDistance,
+  deckHeight,
+  fitsDeck,
+  HELM_REACH,
+  HULL_SLACK,
+  moored,
+  nearestDeck,
+  oneTurn,
+  type Pose,
+  type Sailing,
+  SEA_REACH,
+  SeaMap,
+  type Steer,
+  sail,
+  toBoat,
+  toSea,
+  walkDeck,
+} from './sail.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

@@ -1,6 +1,18 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { CAST_RULES, LOOKS, WORLD_RULES } from '@fishly/content';
-import { type ClientMessage, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
+import { BOATS, CAST_RULES, LANTERNQUAY_MAP, LOOKS, WORLD_RULES } from '@fishly/content';
+import {
+  type BoatMessage,
+  type ClientMessage,
+  type Move,
+  oneTurn,
+  ROOM,
+  ROOM_NAME,
+  type Sailing,
+  SeaMap,
+  type ServerMessage,
+  sail,
+  WalkMap,
+} from '@fishly/shared';
 import { type FishingEvents, FishingLoop } from '../../../client/src/fishing/FishingLoop.ts';
 import { SPAWN } from '../room/movement.ts';
 import { spotNear, walkSteps } from '../room/testWalk.ts';
@@ -11,7 +23,8 @@ import { spotNear, walkSteps } from '../room/testWalk.ts';
  * so every message is the one a real page sends. It strikes at a bite after
  * a human's reaction time and steers the reel bar from what it sees on its
  * own screen, as a player does; it never knows the server's clock. Now and
- * then it says something in chat.
+ * then it says something in chat. With a boat, it calls it to the old quay,
+ * boards, and sails rounds off the dock instead of fishing.
  */
 
 /** What one bot saw happen, counted. */
@@ -27,6 +40,10 @@ export interface Tally {
   chats: number;
   /** Joins that failed and were tried again, as the page does. */
   joinRetries: number;
+  /** Times the room put this bot's boat somewhere else than it said. */
+  corrected: number;
+  /** Metres this bot's boat has come, as the room shows it. */
+  sailed: number;
   /** Seconds from the bite on this bot's screen to the fight starting, for each hooked fish. */
   hookSeconds: number[];
 }
@@ -42,11 +59,17 @@ export interface BotOptions {
   reaction?: number;
   /** Whether to chat now and then. */
   chat?: boolean;
+  /** Sail a boat instead of fishing. */
+  boat?: boolean;
 }
 
 const FRAME_MS = 1000 / 30;
 const MOVE_EVERY_MS = 100;
 const CHAT_LINES = ['Anything biting?', 'Nice one!', 'The tide is good today', 'Off to sell soon'];
+
+/** Where a bot calls its boat: the end of the old quay. */
+const QUAY = { x: 2, z: 24.4 };
+const sea = new SeaMap(LANTERNQUAY_MAP, new WalkMap(LANTERNQUAY_MAP));
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const between = (low: number, high: number) => low + Math.random() * (high - low);
@@ -57,6 +80,14 @@ function spotFor(index: number): { x: number; z: number; facing: number } {
   const wanted = { x: 2 + side * 0.6, z: 13 + Math.floor(index / 2) * 1.1 };
   // The nearest place a player can really stand.
   return { ...spotNear(wanted, 1.5), facing: (side * Math.PI) / 2 };
+}
+
+/** The bot's own boat, as the room shows it to everyone. */
+function boatInRoom(room: Room): { x: number; z: number; facing: number } | undefined {
+  const { boats } = room.state as {
+    boats?: { get(id: string): { x: number; z: number; facing: number } | undefined };
+  };
+  return boats?.get(room.sessionId);
 }
 
 export class Bot {
@@ -71,8 +102,12 @@ export class Bot {
     late: 0,
     chats: 0,
     joinRetries: 0,
+    corrected: 0,
+    sailed: 0,
     hookSeconds: [],
   };
+  /** Done once a bot with a boat is sailing it; at once for one that fishes. */
+  afloat: Promise<void> = Promise.resolve();
   private room: Room | undefined;
   private loop: FishingLoop | undefined;
   private running = false;
@@ -118,7 +153,7 @@ export class Bot {
     });
     for (const type of [
       ROOM.shown,
-      ROOM.move,
+      ...(this.options.boat ? [] : [ROOM.move, ROOM.boat]),
       ROOM.chat,
       ROOM.bag,
       ROOM.guide,
@@ -128,6 +163,10 @@ export class Bot {
       room.onMessage(type, () => {});
     }
     this.running = true;
+    if (this.options.boat) {
+      this.afloat = this.embark(room);
+      return;
+    }
     void this.frames();
     await this.walkToSpot();
     void this.fish();
@@ -198,6 +237,102 @@ export class Bot {
     }
     this.spot = target;
     this.room?.send(ROOM.move, { x: target.x, z: target.z, facing: target.facing });
+  }
+
+  /** Walks to the quay, calls the boat, boards, and sails until stopped. */
+  private async embark(room: Room): Promise<void> {
+    let at: Sailing | undefined;
+    let aboard = false;
+    let answered = false;
+    room.onMessage(ROOM.boat, (message: BoatMessage) => {
+      answered = true;
+      if (message.type === 'refused') return;
+      if (message.type === 'sail') this.tally.corrected++;
+      const facing = message.type === 'sail' ? message.facing : 0;
+      at = { x: message.x, z: message.z, facing, vx: 0, vz: 0, spin: 0 };
+    });
+    room.onMessage(ROOM.move, (message: Move) => {
+      answered = true;
+      aboard = message.aboard !== undefined;
+    });
+    const ask = async (request: object): Promise<void> => {
+      answered = false;
+      room.send(ROOM.boat, request);
+      for (let i = 0; i < 40 && !answered; i++) await pause(50);
+    };
+    const boat = BOATS.find(({ id }) => id === 'rowboat');
+    if (!boat) throw new Error('No rowboat');
+    let stand = { x: SPAWN.x, z: SPAWN.z };
+    const walkTo = async (to: { x: number; z: number }): Promise<void> => {
+      for (const step of walkSteps(stand, to, (WORLD_RULES.walkSpeed * MOVE_EVERY_MS) / 1000)) {
+        stand = step;
+        room.send(ROOM.move, { ...step, facing: 0 });
+        await pause(MOVE_EVERY_MS);
+      }
+    };
+    // Another bot's boat may lie in the berth, so it is tried until one is free.
+    while (this.running && !aboard) {
+      await walkTo(spotNear(QUAY, 1.5));
+      at = undefined;
+      await ask({ type: 'call', boatId: boat.id });
+      const lies = at as Sailing | undefined;
+      if (lies) {
+        await walkTo(spotNear(lies, 5));
+        await ask({ type: 'board', ownerId: room.sessionId });
+      }
+      if (!aboard) await pause(1000);
+    }
+    // The berth's heading is in the room's state, which the message leaves out.
+    const lying = boatInRoom(room);
+    if (at && lying) (at as Sailing).facing = lying.facing;
+    void this.sailRounds(
+      room,
+      boat,
+      () => at,
+      (there) => {
+        at = there;
+      },
+    );
+  }
+
+  /** Round and round off the quay, each bot on a ring of its own, reporting as a page does. */
+  private async sailRounds(
+    room: Room,
+    boat: (typeof BOATS)[number],
+    where: () => Sailing | undefined,
+    put: (at: Sailing) => void,
+  ): Promise<void> {
+    const ring = 5 + (this.options.index % 5) * 2;
+    const middle = { x: (this.options.index % 4) * 6 - 6, z: 48 };
+    let last = performance.now();
+    let sent = 0;
+    let shown: { x: number; z: number } | undefined;
+    while (this.running) {
+      await pause(FRAME_MS);
+      const now = performance.now();
+      const at = where();
+      if (!at) return;
+      const from = Math.atan2(at.x - middle.x, at.z - middle.z) + 0.6;
+      // Clear of the pier's wide head first, then round and round.
+      const clear = at.z > 32;
+      const dx = (clear ? middle.x + Math.sin(from) * ring : 14) - at.x;
+      const dz = (clear ? middle.z + Math.cos(from) * ring : 34) - at.z;
+      const far = Math.max(1e-6, Math.hypot(dx, dz));
+      const off = oneTurn(at.facing - Math.atan2(dx, dz));
+      const steer = {
+        ahead: far > 0.5 && Math.abs(off) < 1.2 ? 1 : 0,
+        turn: Math.max(-1, Math.min(1, off * 3)),
+      };
+      const there = sail(boat, at, steer, (now - last) / 1000, sea);
+      last = now;
+      put(there);
+      if (now - sent < MOVE_EVERY_MS) continue;
+      sent = now;
+      const mine = boatInRoom(room);
+      if (mine && shown) this.tally.sailed += Math.hypot(mine.x - shown.x, mine.z - shown.z);
+      if (mine) shown = { x: mine.x, z: mine.z };
+      room.send(ROOM.boat, { type: 'sail', x: there.x, z: there.z, facing: there.facing });
+    }
   }
 
   /** Cast, wait, strike, fight, bring the line in, and again. */

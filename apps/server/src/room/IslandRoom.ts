@@ -1,12 +1,15 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
-import { SEASONS, type Season, WEATHERS } from '@fishly/content';
+import { type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  type BoatMessage,
+  type BoatProblem,
+  type BoatRequest,
   type BookMessage,
   type BookRecord,
   bookEntry,
@@ -18,13 +21,17 @@ import {
   type GuideEvent,
   type GuideMessage,
   guideAfter,
+  HELM_REACH,
   halfDay,
   isNews,
   type LookAnswer,
   loadoutStats,
+  type Move,
+  nearestDeck,
   onlyWornChanged,
   ROOM,
   readBagRequest,
+  readBoatRequest,
   readBookRequest,
   readChatRequest,
   readGuideRequest,
@@ -37,6 +44,7 @@ import {
   type Thing,
   timeOfDay,
   titleEarned,
+  toBoat,
   turnWeather,
   variantOf,
   WalkMap,
@@ -50,8 +58,9 @@ import { ChatLog } from '../chat/ChatLog.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag } from './Bag.ts';
-import { IslandState, PlayerState } from './IslandState.ts';
-import { acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
+import { Fleet } from './Fleet.ts';
+import { BoatState, IslandState, PlayerState } from './IslandState.ts';
+import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
 
 /** One room is one game server, as the design bible sets it. */
@@ -61,6 +70,8 @@ export const MAX_PLAYERS = 20;
  * about ten a second and a fight about as many again; this leaves room.
  */
 export const MOST_MESSAGES_PER_SECOND = 60;
+/** A page that disagrees about whether its player is aboard is told again after this long. */
+const RETELL_MS = 1500;
 /** How often the room writes the hour into the shared state. */
 const CLOCK_WRITE_MS = 1000;
 /** How fast the clock runs while a developer holds the fast-forward key. */
@@ -102,7 +113,12 @@ interface Seat {
   host: FishingHost;
   /** Fish, coins and rods, as the room keeps them while the player is here. */
   bag: Bag;
+  /** Where they are on the island, or over the sea when aboard a boat. */
   placed: Placed;
+  /** The boat they are aboard, by its owner's id, and where on it. */
+  aboard?: { ownerId: string; on: Placed };
+  /** When the page was last told where the player is, on the room's clock. */
+  toldAt: number;
   /** The saved player, when there is one. */
   playerId?: string;
   /** The last write for this player: each waits for the one before, so they land in order. */
@@ -163,9 +179,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Where players may walk, and which water is where. */
   private walk = walkMapOf(islandSettings.content);
+  /** The boats out on the water. */
+  private fleet = new Fleet(islandSettings.content, this.walk);
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
+    this.fleet = new Fleet(islandSettings.content, this.walk);
     this.setWeather(startWeather(islandSettings.content, newSeed()));
     this.turnSeason();
     this.clock.setInterval(() => this.turnClock(CLOCK_WRITE_MS / 1000), CLOCK_WRITE_MS);
@@ -173,6 +192,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.seats.get(client.sessionId)?.host.receive(message),
     );
     this.onMessage(ROOM.move, (client, message: unknown) => this.move(client, message));
+    this.onMessage(ROOM.boat, (client, message: unknown) => this.boatRequest(client, message));
     this.onMessage(ROOM.look, (client, message: unknown) => this.setLook(client, message));
     this.onMessage(ROOM.bag, (client, message: unknown) => this.bagRequest(client, message));
     this.onMessage(ROOM.chat, (client, message: unknown) => this.chatRequest(client, message));
@@ -266,6 +286,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       waterAt: (x, z) => {
         const habitat = this.walk.waterAt(x, z);
         if (habitat === undefined) return undefined;
+        // A bobber on the deck of the boat it was cast from is not in the water.
+        const aboard = this.seats.get(id)?.aboard;
+        if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         return {
           area: this.walk.map.area,
           habitat,
@@ -276,6 +299,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       show: (sight) => this.show(id, sight),
       bagFull: () => bag.full,
+      held: () => {
+        const aboard = this.seats.get(id)?.aboard;
+        if (!aboard || !this.fleet.underWay(aboard.ownerId, performance.now())) return undefined;
+        return 'Wait for the boat to stop before you cast.';
+      },
       standing: () => this.seats.get(id)?.placed ?? SPAWN,
       owns: (rodId) => bag.owns(rodId),
       loadout: () => bag.loadout,
@@ -288,6 +316,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       host,
       bag,
       placed: { ...SPAWN, at: performance.now() },
+      toldAt: 0,
       saving: Promise.resolve(),
       standIn,
       blocks: saved ? [...saved.blocks] : [],
@@ -419,6 +448,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seats.delete(client.sessionId);
     seat?.host.close();
     this.state.players.delete(client.sessionId);
+    // Their boat goes with them, and whoever was aboard is put ashore.
+    this.putAway(client.sessionId);
     seat?.leave();
   }
 
@@ -434,6 +465,27 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const player = this.state.players.get(client.sessionId);
     const move = readMove(raw);
     if (!seat || !player || !move) return;
+    // Sent before the page heard that the player boarded or stepped ashore. If it
+    // still says so later, as after a dropped connection, it is told again.
+    if ((move.aboard ?? '') !== (seat.aboard?.ownerId ?? '')) {
+      if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
+      return;
+    }
+    if (seat.aboard) {
+      const afloat = this.fleet.of(seat.aboard.ownerId);
+      if (!afloat) return;
+      const { placed, corrected } = acceptDeckMove(
+        afloat.boat,
+        seat.aboard.on,
+        move,
+        performance.now(),
+        islandSettings.content.world.walkSpeed,
+      );
+      seat.aboard.on = placed;
+      this.showPlace(seat);
+      if (corrected) this.tellPlace(seat);
+      return;
+    }
     const { placed, corrected } = acceptMove(
       seat.placed,
       move,
@@ -442,10 +494,178 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.walk,
     );
     seat.placed = placed;
-    player.x = placed.x;
-    player.z = placed.z;
-    player.facing = placed.facing;
-    if (corrected) client.send(ROOM.move, { x: placed.x, z: placed.z, facing: placed.facing });
+    this.showPlace(seat);
+    if (corrected) this.tellPlace(seat);
+  }
+
+  /** Puts a player's place into the shared state, and works out where a deck has taken them. */
+  private showPlace(seat: Seat): void {
+    const player = this.state.players.get(seat.id);
+    if (!player) return;
+    const { aboard } = seat;
+    if (aboard) {
+      const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
+      if (there) seat.placed = { ...there, at: performance.now() };
+    }
+    const shown = aboard ? aboard.on : seat.placed;
+    player.aboard = aboard?.ownerId ?? '';
+    player.x = shown.x;
+    player.z = shown.z;
+    player.facing = shown.facing;
+  }
+
+  /** Tells a player's page where the room has them, which it takes as it is. */
+  private tellPlace(seat: Seat): void {
+    seat.toldAt = performance.now();
+    const { x, z, facing } = seat.aboard?.on ?? seat.placed;
+    const move: Move = { x, z, facing, ...(seat.aboard && { aboard: seat.aboard.ownerId }) };
+    this.clients.getById(seat.id)?.send(ROOM.move, move);
+  }
+
+  // ------------------------------------------------------------ boats
+
+  private boatRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readBoatRequest(raw);
+    if (!seat || !request) return;
+    const problem = this.handleBoat(seat, request);
+    if (problem) this.tellBoat(seat, { type: 'refused', problem });
+  }
+
+  private tellBoat(seat: Seat, message: BoatMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.boat, message);
+  }
+
+  /** Everyone aboard a boat, its owner too. */
+  private aboardOf(ownerId: string): Seat[] {
+    return [...this.seats.values()].filter((seat) => seat.aboard?.ownerId === ownerId);
+  }
+
+  /**
+   * Calling a boat, boarding, stepping ashore and sailing. The page of the
+   * owner sails; the room says whether a boat could have got there.
+   */
+  private handleBoat(seat: Seat, request: BoatRequest): BoatProblem | undefined {
+    const now = performance.now();
+    switch (request.type) {
+      case 'call': {
+        if (seat.aboard) return 'aboard';
+        const boat = seat.bag.boat(request.boatId);
+        if (!boat) return 'unknown';
+        const dock = this.fleet.dockAt(seat.placed.x, seat.placed.z);
+        if (!dock) return 'away';
+        const guests = this.aboardOf(seat.id);
+        if (guests.some((guest) => guest.host.busy)) return 'fishing';
+        // Called again, a boat brings those aboard along. Changed for another, it leaves them at the dock.
+        const same = this.fleet.of(seat.id)?.boat === boat;
+        const afloat = this.fleet.call(seat.id, boat, dock, now);
+        if (!afloat) return 'unknown';
+        const shown = new BoatState();
+        shown.kind = boat.id;
+        shown.x = afloat.at.x;
+        shown.z = afloat.at.z;
+        shown.facing = afloat.at.facing;
+        this.state.boats.set(seat.id, shown);
+        for (const guest of guests) {
+          guest.host.pullIn('The boat was called to the dock.');
+          if (same) this.showPlace(guest);
+          else this.putAshore(guest, dock);
+        }
+        this.tellBoat(seat, { type: 'called', boatId: boat.id, x: afloat.at.x, z: afloat.at.z });
+        return undefined;
+      }
+      case 'board': {
+        if (seat.aboard) return 'aboard';
+        const afloat = this.fleet.of(request.ownerId);
+        const owner = this.seats.get(request.ownerId);
+        if (!afloat || !owner) return 'gone';
+        if (owner !== seat && this.apart(owner, seat)) return 'apart';
+        const { x, z } = seat.placed;
+        const far = this.fleet.canReach(request.ownerId, x, z);
+        if (far) return far;
+        // The owner always has a place kept.
+        const guests = this.aboardOf(request.ownerId).filter((other) => other !== owner).length;
+        if (owner !== seat && guests >= afloat.boat.places - 1) return 'full';
+        seat.host.pullIn('You stepped aboard.');
+        const on: Placed =
+          owner === seat
+            ? { ...afloat.boat.helm, facing: 0, at: now }
+            : {
+                ...nearestDeck(afloat.boat, toBoat(afloat.at, x, z)),
+                facing: seat.placed.facing - afloat.at.facing,
+                at: now,
+              };
+        seat.aboard = { ownerId: request.ownerId, on };
+        this.showPlace(seat);
+        this.tellPlace(seat);
+        return undefined;
+      }
+      case 'ashore': {
+        if (!seat.aboard) return undefined;
+        const spot = this.fleet.ashore(seat.aboard.ownerId, seat.aboard.on);
+        if (!spot) return 'away';
+        this.putAshore(seat, spot);
+        return undefined;
+      }
+      case 'helm': {
+        const helm = this.fleet.of(seat.id)?.boat.helm;
+        if (!helm || seat.aboard?.ownerId !== seat.id) return 'gone';
+        const { on } = seat.aboard;
+        if (Math.hypot(on.x - helm.x, on.z - helm.z) > HELM_REACH) return 'away';
+        seat.aboard.on = { ...helm, facing: 0, at: now };
+        this.showPlace(seat);
+        this.tellPlace(seat);
+        return undefined;
+      }
+      case 'sail': {
+        // Only the owner sails, and only from aboard.
+        if (seat.aboard?.ownerId !== seat.id) return undefined;
+        const aboard = this.aboardOf(seat.id);
+        if (this.fleet.moves(seat.id, request) && aboard.some((one) => one.host.busy)) {
+          this.tellSail(seat);
+          return 'fishing';
+        }
+        const { corrected } = this.fleet.sail(seat.id, request, now);
+        const at = this.fleet.of(seat.id)?.at;
+        const shown = this.state.boats.get(seat.id);
+        if (!at || !shown) return undefined;
+        shown.x = at.x;
+        shown.z = at.z;
+        shown.facing = at.facing;
+        const moving = this.fleet.underWay(seat.id, now);
+        for (const one of aboard) {
+          if (moving) one.host.pullIn('The boat is under way.');
+          this.showPlace(one);
+        }
+        if (corrected) this.tellSail(seat);
+        return undefined;
+      }
+    }
+  }
+
+  private tellSail(seat: Seat): void {
+    const at = this.fleet.of(seat.id)?.at;
+    if (at) this.tellBoat(seat, { type: 'sail', ...at });
+  }
+
+  /** Takes a player off a boat and stands them at a spot on the island. */
+  private putAshore(seat: Seat, spot: { x: number; z: number }): void {
+    seat.host.pullIn('You stepped ashore.');
+    const { facing } = seat.placed;
+    delete seat.aboard;
+    seat.placed = { x: spot.x, z: spot.z, facing, at: performance.now() };
+    this.showPlace(seat);
+    this.tellPlace(seat);
+  }
+
+  /** Takes a player's boat off the water, and leaves whoever is aboard at the nearest dock. */
+  private putAway(ownerId: string): void {
+    for (const guest of this.aboardOf(ownerId)) {
+      const { x, z } = guest.placed;
+      this.putAshore(guest, this.fleet.nearestDock(x, z) ?? SPAWN);
+    }
+    this.fleet.remove(ownerId);
+    this.state.boats.delete(ownerId);
   }
 
   /**
@@ -495,7 +715,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBag(seat);
   }
 
-  /** Saves charms and bobbers just earned, and tells the player of them. */
+  /** Saves charms, bobbers and boats just earned, and tells the player of them. */
   private give(seat: Seat, things: readonly Thing[]): void {
     if (things.length === 0) return;
     this.write(seat, (store, playerId) => store.give(playerId, things));
@@ -612,6 +832,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const name = this.state.players.get(other.id)?.name ?? null;
           seat.blocks.push({ id: blockId, playerId: blockedId, name });
           this.write(seat, (store, playerId) => store.block(playerId, blockedId, blockId));
+          // Nobody shares a boat with someone they have blocked.
+          for (const [guest, owner] of [
+            [other, seat],
+            [seat, other],
+          ] as const) {
+            if (guest.aboard?.ownerId !== owner.id) continue;
+            const { x, z } = guest.placed;
+            this.putAshore(guest, this.fleet.nearestDock(x, z) ?? SPAWN);
+          }
         }
         this.sendBlocked(seat);
         return undefined;
@@ -653,7 +882,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /**
    * Selling, letting go, marking a favourite, buying gear and choosing what
    * to use. The bag decides; fish are sold only at a merchant and gear bought
-   * only at a rod shop, by where the room last put the player. Each change is written to
+   * only at a shop that sells it, by where the room last put the player. Each change is written to
    * the database in order with the player's other writes.
    */
   private bagRequest(client: Client, raw: unknown): void {
@@ -667,9 +896,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Does what a bag request asks, or gives the reason it cannot. */
   private handleBag(seat: Seat, request: BagRequest): BagProblem | undefined {
-    const { shops } = islandSettings.content;
+    const { shops, boatDocks } = islandSettings.content;
     const { bag } = seat;
-    const at = (places: typeof shops.merchants): boolean =>
+    const at = (places: readonly Place[]): boolean =>
       withinReach(places, 'lanternquay', seat.placed.x, seat.placed.z);
     switch (request.type) {
       case 'sell':
@@ -700,15 +929,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
       case 'buy':
       case 'buyBobber':
-      case 'buyBag': {
-        if (!at(shops.rodShops)) return 'away';
+      case 'buyBag':
+      case 'buyBoat': {
+        const yard = boatDocks.filter((dock) => dock.sells);
+        if (!at(request.type === 'buyBoat' ? yard : shops.rodShops)) return 'away';
         const { level } = seat.host;
         const [kind, bought] =
           request.type === 'buy'
             ? (['rod', bag.buy(request.rodId, level)] as const)
             : request.type === 'buyBag'
               ? (['bag', bag.buyBag(request.bagId, level)] as const)
-              : (['bobber', bag.buyBobber(request.bobberId)] as const);
+              : request.type === 'buyBoat'
+                ? (['boat', bag.buyBoat(request.boatId, level)] as const)
+                : (['bobber', bag.buyBobber(request.bobberId)] as const);
         if (!bought.ok) return bought.problem;
         this.write(seat, (store, playerId) =>
           store.buyItem(playerId, kind, bought.id, bought.price).then(() => {}),

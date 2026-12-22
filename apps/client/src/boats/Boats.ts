@@ -1,0 +1,277 @@
+import { BOATS, type Boat } from '@fishly/content';
+import { deckHeight, oneTurn, type Pose, toBoat, toSea } from '@fishly/shared';
+import * as THREE from 'three/webgpu';
+import type { ModelLibrary } from '../models/ModelLibrary';
+import type { BoatView } from '../online/Connection';
+import { Glide } from '../online/Glide';
+import { cutaway } from './cutaway';
+import { Follow } from './Follow';
+import { rideSwell } from './swell';
+import { Wake } from './Wake';
+
+/** A boat this much from where it was has been called somewhere, not sailed there. */
+const CALLED_FAR = 6;
+/** Sails go up over this speed, in metres a second, and come down under the lower one. */
+const SAILS_UP = 0.8;
+const SAILS_DOWN = 0.25;
+/** Over this speed a boat counts as under way. The room has its own say. */
+const UNDER_WAY = 0.12;
+/** Metres sailed between one patch of foam and the next. */
+const FOAM_EVERY = 0.4;
+/** Seconds a called boat takes to come up, and from how deep, in metres. */
+const RISE_SECONDS = 0.55;
+const RISE_FROM = 1.6;
+/** How far a boat with sails leans as it turns, in radians for each radian a second. */
+const HEEL = 0.09;
+
+export interface BoatsWorld {
+  models: ModelLibrary;
+  ripple(x: number, z: number): void;
+  splash(x: number, z: number, droplets: number, power: number): void;
+}
+
+/** One boat on the water, as drawn. */
+class Afloat {
+  readonly root = new THREE.Group();
+  readonly at: Pose = { x: 0, z: 0, facing: 0 };
+  glide = new Glide();
+  follow = new Follow();
+  boat: Boat;
+  /** Metres a second and radians a second, as drawn. */
+  speed = 0;
+  turning = 0;
+  /** Seconds since it was called. */
+  risen = 0;
+  heel = 0;
+  sinceFoam = 0;
+  placed = false;
+  private set: THREE.Object3D | undefined;
+  private furled: THREE.Object3D | undefined;
+
+  constructor(boat: Boat, models: ModelLibrary) {
+    this.boat = boat;
+    // Turned first, then tipped, so a boat pitches about its own beam.
+    this.root.rotation.order = 'YXZ';
+    this.root.add(models.spawn(`boat-${boat.id}`));
+    if (boat.sails) {
+      this.set = models.spawn(`boat-${boat.id}-set`);
+      this.furled = models.spawn(`boat-${boat.id}-furled`);
+      this.set.visible = false;
+      this.root.add(this.set, this.furled);
+    }
+  }
+
+  setSails(up: boolean): void {
+    if (!this.set || !this.furled) return;
+    this.set.visible = up;
+    this.furled.visible = !up;
+  }
+
+  get sailsUp(): boolean {
+    return this.set?.visible ?? false;
+  }
+}
+
+/**
+ * Every boat on the water, one for each player who has called one. Others'
+ * boats glide between the room's reports; the player's own, while they are
+ * aboard, is drawn where their own page has sailed it. Players on deck are
+ * placed by `deckAt`, so they go where the drawn boat goes.
+ */
+export class Boats {
+  readonly group = new THREE.Group();
+  readonly wake = new Wake();
+  private readonly boats = new Map<string, Afloat>();
+  /** The boat the player is aboard, seen through where it hides them. */
+  private seenThrough: string | undefined;
+  private readonly cut = cutaway();
+  private readonly point = new THREE.Vector3();
+  /** Where the room's reports put the boat being drawn. */
+  private readonly reported: Pose = { x: 0, z: 0, facing: 0 };
+
+  constructor(private readonly world: BoatsWorld) {
+    this.group.add(this.wake.mesh);
+  }
+
+  get list(): string[] {
+    return [...this.boats].map(([ownerId, { boat }]) => `${ownerId} ${boat.id}`);
+  }
+
+  /** Takes the room's latest word on a player's boat. */
+  apply(ownerId: string, view: BoatView, now: number): void {
+    let afloat = this.boats.get(ownerId);
+    if (afloat?.boat.id !== view.kind) {
+      this.depart(ownerId);
+      const boat = BOATS.find((entry) => entry.id === view.kind);
+      if (!boat) return;
+      afloat = new Afloat(boat, this.world.models);
+      this.boats.set(ownerId, afloat);
+      this.group.add(afloat.root);
+      if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
+    }
+    const { x, z, facing } = view;
+    if (afloat.placed && Math.hypot(x - afloat.at.x, z - afloat.at.z) > CALLED_FAR) {
+      afloat.glide = new Glide();
+      afloat.follow = new Follow();
+      afloat.placed = false;
+    }
+    afloat.glide.push(now, { x, z, facing });
+  }
+
+  depart(ownerId: string): void {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat) return;
+    this.group.remove(afloat.root);
+    this.boats.delete(ownerId);
+    this.world.splash(afloat.at.x, afloat.at.z, 12, 1.2);
+    this.world.ripple(afloat.at.x, afloat.at.z);
+  }
+
+  clear(): void {
+    for (const ownerId of [...this.boats.keys()]) this.depart(ownerId);
+  }
+
+  /** A player's boat and where it is drawn. */
+  of(ownerId: string): { boat: Boat; at: Pose } | undefined {
+    return this.boats.get(ownerId);
+  }
+
+  underWay(ownerId: string): boolean {
+    return (this.boats.get(ownerId)?.speed ?? 0) > UNDER_WAY;
+  }
+
+  /** Whether a spot on the sea is under a boat's hull, where no bobber can lie. As the room has it. */
+  covers(ownerId: string, x: number, z: number): boolean {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat) return false;
+    const spot = toBoat(afloat.at, x, z);
+    const { beam, length } = afloat.boat;
+    return Math.abs(spot.x) < beam / 2 && Math.abs(spot.z) < length / 2;
+  }
+
+  /**
+   * Where a spot on a deck is in the world, on the boat as it is drawn.
+   * Gives the way someone facing `facing` aboard faces, or nothing if there
+   * is no such boat.
+   */
+  deckAt(
+    ownerId: string,
+    x: number,
+    z: number,
+    facing: number,
+    out: THREE.Vector3,
+  ): number | undefined {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat?.placed) return undefined;
+    out.set(x, this.deckOver(afloat.boat, x, z), z).applyMatrix4(afloat.root.matrix);
+    return oneTurn(afloat.at.facing + facing);
+  }
+
+  /** How high a deck is over a still sea, for a camera that does not bob. */
+  deckOver(boat: Boat, x: number, z: number): number {
+    return deckHeight(boat, x, z, 0.3) ?? deckHeight(boat, boat.helm.x, boat.helm.z) ?? 0;
+  }
+
+  /** Names the boat the player is aboard, or none, which is cut away where it hides them. */
+  cutAway(ownerId: string | undefined): void {
+    if (ownerId === this.seenThrough) return;
+    const was = this.seenThrough && this.boats.get(this.seenThrough);
+    if (was) this.cut.apply(was.root, false);
+    this.seenThrough = ownerId;
+    const now = ownerId && this.boats.get(ownerId);
+    if (now) this.cut.apply(now.root, true);
+  }
+
+  /** Where the player is, for the cut. `toCamera` points from the island to the camera. */
+  cutRound(player: THREE.Vector3, toCamera: THREE.Vector3): void {
+    this.cut.round(player, toCamera);
+  }
+
+  /** `own`: the player's own boat, sailed by this page while they are aboard. */
+  update(delta: number, seconds: number, now: number, own?: { id: string; at: Pose }): void {
+    for (const [ownerId, afloat] of this.boats) {
+      const { at } = afloat;
+      const was = { ...at };
+      if (own?.id === ownerId) {
+        Object.assign(at, own.at);
+        if (afloat.placed) afloat.follow.take(was, at, delta);
+      } else {
+        if (!afloat.glide.at(now, this.reported)) continue;
+        if (afloat.placed) afloat.follow.step(at, this.reported, delta);
+        else Object.assign(at, this.reported);
+      }
+      if (!afloat.placed) this.arrive(afloat);
+      else if (delta > 0) {
+        const speed = Math.hypot(at.x - was.x, at.z - was.z) / delta;
+        const turning = oneTurn(at.facing - was.facing) / delta;
+        // Evened out: another player's reports do not come at even times.
+        afloat.speed += (speed - afloat.speed) * Math.min(1, delta * 10);
+        afloat.turning += (turning - afloat.turning) * Math.min(1, delta * 4);
+      }
+      if (afloat.speed > SAILS_UP) afloat.setSails(true);
+      else if (afloat.speed < SAILS_DOWN) afloat.setSails(false);
+      this.lay(afloat, delta, seconds);
+      this.leaveFoam(afloat, delta);
+    }
+    this.wake.update(delta, seconds);
+  }
+
+  private arrive(afloat: Afloat): void {
+    afloat.placed = true;
+    afloat.speed = 0;
+    afloat.turning = 0;
+    afloat.risen = 0;
+    const { boat, at } = afloat;
+    for (const share of [-0.4, 0, 0.4]) {
+      const spot = toSea(at, 0, boat.length * share);
+      this.world.splash(spot.x, spot.z, 8, 1.4);
+      this.world.ripple(spot.x, spot.z);
+    }
+  }
+
+  /** Puts a boat on the waves, tipped as they tip it. */
+  private lay(afloat: Afloat, delta: number, seconds: number): void {
+    const { boat, at, root } = afloat;
+    const swell = rideSwell(boat, at, seconds);
+    afloat.risen += delta;
+    const under = Math.max(0, 1 - afloat.risen / RISE_SECONDS);
+    root.position.set(at.x, swell.lift - under * under * RISE_FROM, at.z);
+    const lean = boat.sails ? afloat.turning * HEEL : 0;
+    afloat.heel += (lean - afloat.heel) * Math.min(1, delta * 3);
+    root.rotation.set(swell.pitch, at.facing, swell.roll + afloat.heel);
+    root.updateMatrix();
+  }
+
+  /** White water thrown aside at the bow and churned up astern. */
+  private leaveFoam(afloat: Afloat, delta: number): void {
+    const { boat, at, speed } = afloat;
+    if (speed < 0.6) return;
+    afloat.sinceFoam += speed * delta;
+    if (afloat.sinceFoam < FOAM_EVERY) return;
+    afloat.sinceFoam %= FOAM_EVERY;
+    const hard = Math.min(1, speed / 9);
+    const cos = Math.cos(at.facing);
+    const sin = Math.sin(at.facing);
+    for (const side of [-1, 1]) {
+      const bow = toSea(at, side * boat.beam * 0.24, boat.length * 0.34);
+      const out = side * (0.6 + speed * 0.16);
+      this.wake.add(bow.x, bow.z, cos * out, -sin * out, 0.4, 0.9 + hard * 0.5, 1.2 + hard * 0.8);
+      const spread = side * boat.beam * (0.12 + Math.random() * 0.16);
+      const stern = toSea(at, spread, -boat.length * 0.47);
+      this.wake.add(stern.x, stern.z, 0, 0, 0.6, 1 + hard * 0.8, 1.4 + hard * 1.4);
+    }
+  }
+
+  /** The boats a player ashore could step onto, with how far each deck is. For the page's button. */
+  *nearby(
+    x: number,
+    z: number,
+    reach: number,
+  ): Generator<{ ownerId: string; boat: Boat; at: Pose }> {
+    for (const [ownerId, { boat, at, placed }] of this.boats) {
+      if (!placed) continue;
+      this.point.set(at.x - x, 0, at.z - z);
+      if (this.point.length() < boat.length / 2 + reach) yield { ownerId, boat, at };
+    }
+  }
+}

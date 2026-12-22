@@ -1,0 +1,64 @@
+/**
+ * What the browser and the room say about boats. Where each boat is, and who
+ * is aboard which, is in the room's shared state; walking about on a deck is
+ * a `Move` that names the boat.
+ */
+
+/** From the browser. */
+export type BoatRequest =
+  /** Bring one of the player's boats round to the dock they stand at. */
+  | { type: 'call'; boatId: string }
+  /** Step onto a boat, named by its owner's id in the room. */
+  | { type: 'board'; ownerId: string }
+  | { type: 'ashore' }
+  /** Take the helm of the player's own boat, standing near it. Boarding their own puts them there too. */
+  | { type: 'helm' }
+  /** Where the player's own boat has sailed to, with them aboard. */
+  | { type: 'sail'; x: number; z: number; facing: number };
+
+/**
+ * Why a request was turned down. `away`: not at a dock, or too far from the
+ * boat or the shore. `full`: no place left aboard. `aboard`: step ashore
+ * first. `fishing`: someone aboard has a fish on. `apart`: one of the two has
+ * blocked the other. `gone`: no such boat out. `unknown`: not the player's.
+ */
+export type BoatProblem = 'away' | 'full' | 'aboard' | 'fishing' | 'apart' | 'gone' | 'unknown';
+
+/** From the room. Boarding and stepping ashore are answered with a `Move`. */
+export type BoatMessage =
+  /** The boat asked for lies here now. */
+  | { type: 'called'; boatId: string; x: number; z: number }
+  /** The room has the player's boat somewhere else than it was told. */
+  | { type: 'sail'; x: number; z: number; facing: number }
+  | { type: 'refused'; problem: BoatProblem };
+
+const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
+const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
+
+/** A request from a browser, or nothing if it is not one. */
+export function readBoatRequest(value: unknown): BoatRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const message = value as Record<string, unknown>;
+  switch (message.type) {
+    case 'call':
+      return typeof message.boatId === 'string' && CONTENT_ID.test(message.boatId)
+        ? { type: 'call', boatId: message.boatId }
+        : undefined;
+    case 'board':
+      return typeof message.ownerId === 'string' && ROOM_ID.test(message.ownerId)
+        ? { type: 'board', ownerId: message.ownerId }
+        : undefined;
+    case 'ashore':
+    case 'helm':
+      return { type: message.type };
+    case 'sail': {
+      const { x, z, facing } = message;
+      const fine = [x, z, facing].every((n) => typeof n === 'number' && Number.isFinite(n));
+      return fine
+        ? { type: 'sail', x: x as number, z: z as number, facing: facing as number }
+        : undefined;
+    }
+    default:
+      return undefined;
+  }
+}

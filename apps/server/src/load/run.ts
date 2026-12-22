@@ -10,6 +10,7 @@ import { startDelayProxy } from './delayProxy.ts';
  *
  *   pnpm load               20 bots fill one room for 5 minutes: the server's cost
  *   pnpm load 60            the same for 60 seconds
+ *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *
  * Write the numbers up in docs/results.md.
@@ -30,8 +31,8 @@ const PORT = 2610;
 const run = Date.now().toString(36);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function startServer(): Promise<{ child: ChildProcess; samples: Sample[] }> {
-  const child = spawn(process.execPath, [SERVER, String(PORT)], {
+async function startServer(boats = false): Promise<{ child: ChildProcess; samples: Sample[] }> {
+  const child = spawn(process.execPath, [SERVER, String(PORT), ...(boats ? ['boats'] : [])], {
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const samples: Sample[] = [];
@@ -63,6 +64,8 @@ function add(tallies: Tally[]): Tally {
     late: 0,
     chats: 0,
     joinRetries: 0,
+    corrected: 0,
+    sailed: 0,
     hookSeconds: [],
   };
   for (const tally of tallies) {
@@ -83,7 +86,13 @@ function median(values: number[]): number {
 }
 
 /** Plays `count` bots through a proxy with this delay for `seconds`, and gives their tallies. */
-async function play(count: number, seconds: number, oneWayMs: number, jitterMs: number) {
+async function play(
+  count: number,
+  seconds: number,
+  oneWayMs: number,
+  jitterMs: number,
+  boat = false,
+) {
   const proxy = await startDelayProxy({
     target: { host: '127.0.0.1', port: PORT },
     oneWayMs,
@@ -91,32 +100,38 @@ async function play(count: number, seconds: number, oneWayMs: number, jitterMs: 
   });
   const bots: Bot[] = [];
   for (let index = 0; index < count; index++) {
-    const bot = new Bot({ endpoint: proxy.endpoint, index, run: `${run}-${oneWayMs}` });
+    const bot = new Bot({ endpoint: proxy.endpoint, index, run: `${run}-${oneWayMs}`, boat });
     bots.push(bot);
     await bot
       .start()
       .catch((error: unknown) => console.error(`Bot ${index} could not join:`, error));
     await pause(300);
   }
+  await Promise.all(bots.map((bot) => bot.afloat));
+  const joining = { ...proxy.bytes };
   const started = Date.now();
   await pause(seconds * 1000);
   const elapsed = (Date.now() - started) / 1000;
   // Let fights already started finish before counting.
   await Promise.all(bots.map((bot) => bot.stop()));
-  const bytes = { ...proxy.bytes };
+  // Sailing is counted from when every boat is out; fishing from the start, as it always was.
+  const bytes = boat
+    ? { down: proxy.bytes.down - joining.down, up: proxy.bytes.up - joining.up }
+    : { ...proxy.bytes };
   await proxy.close();
   return { tally: add(bots.map((bot) => bot.tally)), bytes, elapsed };
 }
 
-async function crowd(seconds: number): Promise<void> {
-  const { child, samples } = await startServer();
+async function crowd(seconds: number, boats = false): Promise<void> {
+  const { child, samples } = await startServer(boats);
   try {
     const before = samples.length;
-    const { tally, bytes, elapsed } = await play(20, seconds, 0, 0);
-    const busy = samples.slice(before + 1);
+    const { tally, bytes, elapsed } = await play(20, seconds, 0, 0, boats);
+    // While every boat is out, or, fishing, from the first player's joining on.
+    const busy = boats ? samples.slice(-Math.floor(seconds / 5)) : samples.slice(before + 1);
     const most = (key: keyof Sample) => Math.max(...busy.map((sample) => sample[key]));
     const middle = (key: keyof Sample) => median(busy.map((sample) => sample[key]));
-    console.log(`\n20 bots for ${Math.round(elapsed)} s in one room`);
+    console.log(`\n20 bots ${boats ? 'sailing ' : ''}for ${Math.round(elapsed)} s in one room`);
     console.log(
       `Server: processor ${middle('cpuPercent')}% typical, ${most('cpuPercent')}% at most; memory ${middle('rssMB')} MB, at most ${most('rssMB')} MB`,
     );
@@ -129,7 +144,11 @@ async function crowd(seconds: number): Promise<void> {
     console.log(
       `Traffic: ${Math.round(bytes.down / 20 / elapsed / 100) / 10} kB/s down and ${Math.round(bytes.up / 20 / elapsed / 100) / 10} kB/s up per player`,
     );
-    report(tally);
+    if (boats)
+      console.log(
+        `Sailed ${Math.round(tally.sailed / 20)} m a boat on average; put back by the room ${tally.corrected} times`,
+      );
+    else report(tally);
   } finally {
     child.kill();
   }
@@ -164,5 +183,6 @@ function report(tally: Tally): void {
 
 const mode = process.argv[2];
 if (mode === 'slow') await slow();
+else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);

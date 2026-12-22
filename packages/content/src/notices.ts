@@ -18,6 +18,7 @@ export const NOTICES: NoticeRules = {
     'Sell your fish at the fish stall on the green by the old quay. The tackle shop has bigger bags.',
     'Mark a fish as a favourite in your bag and it is never sold or let go by mistake.',
     'Better rods are sold at the tackle shop on the rise behind the old quay.',
+    'Hattie sells boats at the boat dock. Stop anywhere on the water and cast from the deck.',
     'Change your clothes at the wardrobe here among the market stalls.',
   ],
   doors: [
