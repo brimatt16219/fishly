@@ -27,9 +27,10 @@ export interface Loadout {
 /** Past these a stat would run away: a bite at once, or a fish that hardly moves. */
 const MOST = { lure: 90, calm: 90 } as const;
 
-/** The charms whose stats count at this hour. */
-const awake = (charm: Charm, time: TimeOfDay): boolean =>
-  charm.time === undefined || charm.time.includes(time);
+/** Whether a charm's stats count at this hour, in the waters of this area. */
+const awake = (charm: Charm, time: TimeOfDay, area: AreaId | undefined): boolean =>
+  (charm.time === undefined || charm.time.includes(time)) &&
+  (charm.area === undefined || charm.area === area);
 
 /** The rod's stats with the bait's, the charms' and the weather's added. Strength is the rod's alone. */
 export function loadoutStats(
@@ -37,11 +38,12 @@ export function loadoutStats(
   loadout: Loadout,
   time: TimeOfDay,
   weather?: WeatherKind,
+  area?: AreaId,
 ): RodStats {
   const total = { ...rod };
   const changes = [
     loadout.bait?.stats,
-    ...loadout.charms.filter((charm) => awake(charm, time)).map((charm) => charm.stats),
+    ...loadout.charms.filter((charm) => awake(charm, time, area)).map((charm) => charm.stats),
   ];
   for (const change of changes) {
     total.lure += change?.lure ?? 0;
@@ -84,12 +86,13 @@ export interface EarnRules {
 /**
  * How far a player's book has come toward earning something: `have` of
  * `need`, and earned when they are equal. The room decides by it, and the
- * browser shows it.
+ * browser shows it. `chests` is how many buried ones the player has dug up.
  */
 export function earnProgress(
   earn: Earn,
   rules: EarnRules,
   book: Iterable<BookRecord>,
+  chests = 0,
 ): { have: number; need: number } {
   const records = [...book];
   const out = (have: number, need: number) => ({ have: Math.min(have, need), need });
@@ -128,11 +131,18 @@ export function earnProgress(
       );
     case 'coats':
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
+    case 'chests':
+      return out(chests, earn.chests);
   }
 }
 
-export function isEarned(earn: Earn, rules: EarnRules, book: Iterable<BookRecord>): boolean {
-  const { have, need } = earnProgress(earn, rules, book);
+export function isEarned(
+  earn: Earn,
+  rules: EarnRules,
+  book: Iterable<BookRecord>,
+  chests = 0,
+): boolean {
+  const { have, need } = earnProgress(earn, rules, book, chests);
   return need > 0 && have >= need;
 }
 

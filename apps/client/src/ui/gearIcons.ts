@@ -229,6 +229,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '..tt..tt..',
     '..........',
   ],
+  'salt-compass': [
+    '...yyyy...',
+    '..ywwwwy..',
+    '.ywwrwwwy.',
+    'ywwwrrwwwy',
+    'ywwwrrwwwy',
+    'ywwwbbwwwy',
+    'ywwwbbwwwy',
+    '.ywwwbwwy.',
+    '..ywwwwy..',
+    '...yyyy...',
+  ],
   'worn-cork': [
     '..........',
     '...tttt...',

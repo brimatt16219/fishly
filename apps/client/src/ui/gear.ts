@@ -61,7 +61,8 @@ export function charmWords(charm: Charm): string {
   const words: string[] = [];
   if (charm.stats) {
     const when = charm.time ? ` at ${charm.time.join(' and ')}` : '';
-    words.push(statWords(charm.stats) + when);
+    const place = AREAS.find((area) => area.id === charm.area)?.name;
+    words.push(statWords(charm.stats) + when + (place ? ` in the ${place}` : ''));
   }
   if (charm.coats) words.push(coatsWords(charm.coats));
   if (charm.keepsBait) words.push(`Keeps the bait ${percent(charm.keepsBait)} of the time`);
@@ -92,6 +93,8 @@ export function earnWords(earn: Earn): string {
       return earn.species === 1 ? 'Catch a Shiny fish' : `Catch a Shiny of ${earn.species} species`;
     case 'coats':
       return `Catch fish in ${earn.coats} different coats`;
+    case 'chests':
+      return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
   }
 }
 

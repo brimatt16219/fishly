@@ -78,6 +78,13 @@
       "when": 1797944174786,
       "tag": "0010_true_trauma",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797947391083,
+      "tag": "0011_wealthy_taskmaster",
+      "breakpoints": true
     }
   ]
 }

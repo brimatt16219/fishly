@@ -43,9 +43,11 @@ const TARGETS = {
   'stormcrown-isles': { catchesPerHour: 160, xpPerCatch: 150, coinsPerCatch: 1000 },
   'sunken-choir': { catchesPerHour: 170, xpPerCatch: 185, coinsPerCatch: 2200 },
   godsdeep: { catchesPerHour: 180, xpPerCatch: 220, coinsPerCatch: 4500 },
+  // Fished beside the areas and at any level, so it is no step of the ladder.
+  'open-sea': { catchesPerHour: 110, xpPerCatch: 36, coinsPerCatch: 25 },
 };
 
-export const AREAS = CONTENT_AREAS.map((area) => ({
+export const AREAS = CONTENT_AREAS.filter((area) => area.levels).map((area) => ({
   id: area.id,
   name: area.name,
   from: area.levels.from,
@@ -237,7 +239,7 @@ function rowOf(rod, tally, hours) {
  * rod, bait and charms: for a player who has mastered nothing, and for one
  * with quick-reel and the better price on every species that can have them.
  */
-function play(area, rod, casts, loadout = NOTHING) {
+function play(area, rod, casts, loadout = NOTHING, wait = 1, habitats = area.habitats) {
   const local = FISH.filter((species) => species.area === area.id);
   const rarityOf = new Map(local.map((species) => [species.id, species.rarity]));
   // The same fight for every hour: no charm that wakes at night changes one. A
@@ -266,7 +268,7 @@ function play(area, rod, casts, loadout = NOTHING) {
   const mastered = newTally();
   let hours = 0;
   let seed = 0;
-  for (const habitat of area.habitats) {
+  for (const habitat of habitats) {
     for (const part of DAY_PARTS) {
       const weight = hoursIn(part.id);
       const skies = SKIES[HALF_OF[part.id]];
@@ -283,6 +285,7 @@ function play(area, rod, casts, loadout = NOTHING) {
           ...now,
           rod: loadoutStats(rod.stats, loadout, part.id, sky),
           bait: loadout.bait?.id,
+          wait,
         };
         const result = rollCatch(CONTENT, conditions, seed++);
         // Nothing in this water that the rod can hook: no catch at all.
@@ -317,11 +320,24 @@ console.table(
   }),
 );
 
+// `node pacing.mjs open-sea` plays that area alone.
+const only = process.argv[2];
 for (const area of CONTENT_AREAS) {
+  if (only && area.id !== only) continue;
   const local = FISH.filter((species) => species.area === area.id);
   if (local.length === 0) continue;
   const target = TARGETS[area.id];
   const rows = [];
+  // The sea's waters are far apart, so each counts on its own, and with a shoal.
+  const best = RODS.filter((entry) => entry.path === 'main').at(-1);
+  const waters = area.levels ? [] : area.habitats;
+  const byWater = waters.flatMap((habitat) =>
+    [1, CONTENT.shoals.wait].map((wait) => {
+      const { fresh, hours } = play(area, best, CASTS, NOTHING, wait, [habitat]);
+      const { rod: water, ...numbers } = rowOf(habitat.name, fresh, hours);
+      return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
+    }),
+  );
   for (const rod of RODS.filter((entry) => entry.path === 'main')) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
     rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
@@ -330,6 +346,10 @@ for (const area of CONTENT_AREAS) {
     `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,
   );
   console.table(rows);
+  if (byWater.length > 0) {
+    console.log(`\nEach water with the ${best.name}.`);
+    console.table(byWater);
+  }
   console.log(
     `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
   );

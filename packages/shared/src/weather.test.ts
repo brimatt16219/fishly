@@ -168,12 +168,15 @@ describe('what the weather does to a catch', () => {
     expect(summer / winter).toBeLessThan(0.75);
   });
 
-  it('gives every season one fish of its own', () => {
+  it('gives every season one fish of its own on the island, and one at sea', () => {
     for (const season of SEASONS) {
-      const own = Object.values(CONTENT.secrets).filter((secret) =>
-        secret.prefers.season?.includes(season),
-      );
-      expect(own).toHaveLength(1);
+      for (const area of ['lanternquay', 'open-sea']) {
+        const own = CONTENT.fish.filter(
+          (fish) =>
+            fish.area === area && CONTENT.secrets[fish.id]?.prefers.season?.includes(season),
+        );
+        expect(own, `${season} ${area}`).toHaveLength(1);
+      }
     }
   });
 
@@ -211,7 +214,6 @@ describe('what the weather does to a catch', () => {
         const fish = rollVariant(
           CONTENT,
           {
-            area: 'lanternquay',
             time: 'day',
             weather,
             season: 'summer',

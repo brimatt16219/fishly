@@ -1,4 +1,4 @@
-import { type AreaId, FISH, VARIANTS, type VariantLook } from '@fishly/content';
+import { VARIANTS, type VariantLook } from '@fishly/content';
 import type { FishVariant } from '@fishly/shared';
 import type { Aura, AuraPower } from '../aura/painter';
 import type { FishColors, FishDesign } from './design';
@@ -91,10 +91,9 @@ export interface Dressed {
 }
 
 /** The looks a variant lays over a fish, first to last. Shiny is not one: it turns the fish's own colours. */
-export function looksOf(fishId: string, variant: FishVariant): VariantLook[] {
-  const area: AreaId = FISH.find((fish) => fish.id === fishId)?.area ?? 'lanternquay';
+export function looksOf(variant: FishVariant): VariantLook[] {
   const coat = VARIANTS.coats.find((entry) => entry.id === variant.coat)?.look;
-  const blessed = variant.blessed ? VARIANTS.blessed.looks[area] : undefined;
+  const blessed = variant.blessed ? VARIANTS.blessed.look : undefined;
   return [coat, blessed].filter((look) => look !== undefined);
 }
 
@@ -107,7 +106,7 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
   let colors = variant.shiny ? shinyColors(design.colors) : design.colors;
   let mark = variant.shiny ? shinyColor(design.pattern.color) : design.pattern.color;
   const dressed: Dressed = { colors, mark, patches: [], seeThrough: 0 };
-  for (const look of looksOf(design.id, variant)) {
+  for (const look of looksOf(variant)) {
     const blend = look.blend * (variant.shiny ? SHINY_SHOWS_THROUGH : 1);
     colors = {
       back: mixColor(colors.back, look.colors.back, blend),
@@ -131,11 +130,8 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
 const SHINY_SPARKS = [0xffffff, 0xfff2b0, 0xffd84a] as const;
 
 /** The colours of the sparks a special fish throws, first to last, or nothing for a plain one. */
-export function sparkColors(
-  fishId: string,
-  variant: FishVariant,
-): readonly [number, number, number] | undefined {
-  const looks = looksOf(fishId, variant);
+export function sparkColors(variant: FishVariant): readonly [number, number, number] | undefined {
+  const looks = looksOf(variant);
   return looks[looks.length - 1]?.sparks ?? (variant.shiny ? SHINY_SPARKS : undefined);
 }
 
@@ -149,10 +145,9 @@ const GREATEST_FROM = 7;
  * at once has everything each brings, but only one halo and one set of beams,
  * from the variant worth most: two would only muddy each other.
  */
-export function auraOf(fishId: string, variant: FishVariant): Aura | undefined {
-  const area: AreaId = FISH.find((fish) => fish.id === fishId)?.area ?? 'lanternquay';
+export function auraOf(variant: FishVariant): Aura | undefined {
   const coat = VARIANTS.coats.find((entry) => entry.id === variant.coat);
-  const blessed = variant.blessed ? VARIANTS.blessed.looks[area] : undefined;
+  const blessed = variant.blessed ? VARIANTS.blessed.look : undefined;
   const parts = [
     ...(variant.shiny ? [VARIANTS.shiny] : []),
     ...(blessed ? [{ price: VARIANTS.blessed.price, aura: blessed.aura }] : []),

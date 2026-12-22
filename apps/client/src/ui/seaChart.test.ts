@@ -67,8 +67,13 @@ describe('the arrows to the islands near', () => {
     ] as const) {
       const ahead = placesAhead(SEA, x, z, 3);
       expect(ahead.length).toBeLessThanOrEqual(3);
-      expect(ahead.map(({ place }) => place.id)).toContain('lanternquay');
+      expect(ahead.map(({ name }) => name)).toContain('Lanternquay');
     }
+  });
+
+  it("always show where the player's map leads, too", () => {
+    const names = placesAhead(SEA, 560, 0, 2, 'gullwing-bar').map(({ name }) => name);
+    expect(names.sort()).toEqual(['Gullwing Bar', 'Lanternquay']);
   });
 
   it('are put away alongside a place', () => {

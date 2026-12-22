@@ -21,6 +21,7 @@ export const AREA_IDS = [
   'stormcrown-isles',
   'sunken-choir',
   'godsdeep',
+  'open-sea',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -77,8 +78,8 @@ export interface Habitat {
 export interface Area {
   id: AreaId;
   name: string;
-  /** The level band a player is expected to spend here. */
-  levels: { from: number; to: number };
+  /** The level band a player is expected to spend here, or nothing for the sea between, which is for every level. */
+  levels: { from: number; to: number } | null;
   /** XP for catching a Common fish here. 0 until the area has fish. */
   baseXp: number;
   /** Empty until the area has fish. */
@@ -243,7 +244,9 @@ export type Earn =
   | { by: 'giant'; species: number }
   | { by: 'shiny'; species: number }
   /** So many different coats seen on caught fish. */
-  | { by: 'coats'; coats: number };
+  | { by: 'coats'; coats: number }
+  /** Buried chests dug up: certain by this many, and with luck sooner. */
+  | { by: 'chests'; chests: number };
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -254,6 +257,8 @@ export interface Charm {
   stats?: StatChange;
   /** The parts of the day its stats count in; always if left out. */
   time?: readonly TimeOfDay[];
+  /** The area whose waters its stats count in; everywhere if left out. */
+  area?: AreaId;
   /** Times likelier that a fish wears one of the ordinary coats. */
   coats?: number;
   /** The chance that a bite leaves the bait on the hook. */
@@ -709,12 +714,8 @@ export interface VariantRules {
     guarantee: number;
     aura: readonly AuraLayer[];
   };
-  /** Its look belongs to the area the fish lives in. */
-  blessed: {
-    name: string;
-    price: number;
-    looks: Readonly<Partial<Record<AreaId, VariantLook>>>;
-  };
+  /** The touch of the sleeping gods: one look, wherever the fish lives. */
+  blessed: { name: string; price: number; look: VariantLook };
   coats: readonly Coat[];
 }
 
@@ -750,6 +751,9 @@ export interface Content {
   maps: readonly IslandMap[];
   /** The sea they stand in: every place a boat can go. */
   sea: SeaRules;
+  flotsam: FlotsamRules;
+  flotsamOdds: FlotsamOdds;
+  shoals: ShoalRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -836,8 +840,10 @@ export interface IslandMap {
   land: Readonly<Record<string, readonly Corner[]>>;
   /** Lines no one may cross, such as the edge of a raised terrace. */
   walls: readonly (readonly Corner[])[];
-  /** Water by habitat. The first outline a spot is in wins. */
-  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  /** Water by habitat. The first outline a spot is in wins. `area` is the map's own if left out. */
+  waters: readonly { habitat: string; area?: AreaId; outline: readonly Corner[] }[];
+  /** The sea past the area's own water, if the map has any. */
+  beyond?: WatersBeyond;
   /** Water that is not fished, such as a stream. A bobber there is refused. */
   stillWaters: readonly (readonly Corner[])[];
   /** Built things that can be walked on, off the land: docks, quays, steps. */
@@ -849,6 +855,17 @@ export interface IslandMap {
   /** Models that block, and how much of the box each fits in counts, from 0 to 1. */
   blocking: Readonly<Record<string, number>>;
   footprints: Footprints;
+}
+
+/** The waters of the sea round an island, by how far out they are. */
+export interface WatersBeyond {
+  area: AreaId;
+  /** Within this of the middle, in metres, the water is still the island's own. */
+  from: number;
+  near: string;
+  /** Farther out than `from` it is deep, except within `clear` metres of a place's edge. */
+  deep: { habitat: string; from: number; clear: number };
+  places: readonly SeaPlace[];
 }
 
 /** One size of fish bag. Bought in order, and the largest bought is the one in use. */
@@ -884,6 +901,65 @@ export interface SeaRules {
   reach: number;
   /** Every place a player can land. The first is home. */
   places: readonly SeaPlace[];
+  /** Spots held for places still to be built: no shoal goes there. */
+  keptClear: readonly { x: number; z: number; radius: number }[];
+  /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */
+  waters: { home: number; deep: number; clear: number };
+}
+
+/** What a player is told of the things they find afloat. */
+export interface FlotsamRules {
+  /** A find is taken when the side of its player's boat comes this near, in metres. */
+  reach: number;
+  /** The most one player finds in an hour. */
+  hourly: number;
+  /** How near a buried chest a player digs from, in metres. */
+  digReach: number;
+  /** A bobber found only in chests: its chance in each, and the chest it is certain by. */
+  prize: { bobber: string; chance: number; chests: number };
+}
+
+/** From the least to the most of something. */
+export interface Span {
+  least: number;
+  most: number;
+}
+
+/** How finds come and what they hold. Server only. */
+export interface FlotsamOdds {
+  /** Seconds under way between one find and the next. */
+  every: Span;
+  /** How far ahead of the boat it is put, in metres, and how far to either side. */
+  ahead: Span;
+  aside: number;
+  /** Seconds before one nobody took sinks. */
+  lasts: number;
+  /** The chance that a find is a bottle with a map, for a player with none. */
+  bottle: number;
+  /** Coins, and bait worth about this many coins, though never more than `mostBait` pieces. */
+  crate: { coins: Span; baitWorth: number };
+  chest: { coins: Span; baitWorth: number };
+  mostBait: number;
+  /** Where chests are buried, by the place's id, in metres from its middle. */
+  spots: Readonly<Record<string, readonly Corner[]>>;
+}
+
+/** Patches of water where fish bite sooner, which drift and move on. Server only. */
+export interface ShoalRules {
+  /** One shoal for each, kept to this habitat of the sea. */
+  waters: readonly string[];
+  /** Metres from its middle to its edge. */
+  radius: number;
+  /** What the wait for a bite is multiplied by. */
+  wait: number;
+  /** Seconds one lasts, and seconds before the next in the same water. */
+  lasts: Span;
+  rest: Span;
+  /** Metres a second. */
+  drift: Span;
+  /** How far it keeps from the edge of every place, and from the edge of the sea. */
+  fromPlaces: number;
+  fromEdge: number;
 }
 
 // ---------------------------------------------------------------- boats

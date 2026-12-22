@@ -86,6 +86,15 @@ export const players = pgTable(
     guideStep: smallint('guide_step').notNull().default(0),
     /** The places in the sea they have landed on, by id, for their chart. Home is not listed. */
     visited: text('visited').array().notNull().default(sql`'{}'::text[]`),
+    /**
+     * Things found at sea: the hour, counted from 1970, that the player last
+     * took one in and how many in it; where their map says to dig, if they
+     * have one; and how many chests they have dug up.
+     */
+    findHour: integer('find_hour').notNull().default(0),
+    finds: smallint('finds').notNull().default(0),
+    burial: text('burial'),
+    chests: integer('chests').notNull().default(0),
     /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
     title: text('title'),
     createdAt: created(),

@@ -20,6 +20,7 @@ import {
   type ChatRequest,
   CLOSE_REPLACED,
   chartOf,
+  type FindsMessage,
   type GuideEvent,
   type GuideMessage,
   guideAfter,
@@ -37,6 +38,7 @@ import {
   readBoatRequest,
   readBookRequest,
   readChatRequest,
+  readFindsRequest,
   readGuideRequest,
   readLook,
   type ServerMessage,
@@ -61,10 +63,12 @@ import { ChatLog } from '../chat/ChatLog.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag } from './Bag.ts';
+import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
-import { BoatState, IslandState, PlayerState } from './IslandState.ts';
+import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
+import { Shoals } from './Shoals.ts';
 
 /** One room is one game server, as the design bible sets it. */
 export const MAX_PLAYERS = 20;
@@ -77,6 +81,8 @@ export const MOST_MESSAGES_PER_SECOND = 60;
 const RETELL_MS = 1500;
 /** How often the room writes the hour into the shared state. */
 const CLOCK_WRITE_MS = 1000;
+/** How far a shoal drifts before the shared state says so, in metres. The page glides between. */
+const SHOAL_STEP = 0.5;
 /** How fast the clock runs while a developer holds the fast-forward key. */
 export const FAST_CLOCK = 60;
 /**
@@ -138,6 +144,8 @@ interface Seat {
   guideStep: number;
   /** The places in the sea they have landed on, by id, home first. */
   visited: string[];
+  /** What is afloat for them, their map and their chests. */
+  finds: Finds;
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
   /** Settled once the player has left the room. */
@@ -186,13 +194,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private walk = walkMapOf(islandSettings.content);
   /** The boats out on the water. */
   private fleet = new Fleet(islandSettings.content, this.walk);
+  private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
+    this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
+    this.showShoals();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
     this.turnSeason();
-    this.clock.setInterval(() => this.turnClock(CLOCK_WRITE_MS / 1000), CLOCK_WRITE_MS);
+    this.clock.setInterval(() => {
+      this.turnClock(CLOCK_WRITE_MS / 1000);
+      this.showShoals();
+      for (const seat of this.seats.values()) this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
+    }, CLOCK_WRITE_MS);
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
     );
@@ -209,7 +224,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (request.type === 'title') this.wearTitle(seat, request.title ?? '');
       this.sendBook(seat);
     });
-    this.onMessage(ROOM.clock, (_client, message: unknown) => this.changeClock(message));
+    this.onMessage(ROOM.finds, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat && readFindsRequest(message)) this.dig(seat);
+    });
+    this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
 
   /**
@@ -271,7 +290,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
     const bag = new Bag(content, saved, catchesOf);
     // Charms and bobbers earned before there were any, or before a change to what earns them.
-    const earned = bag.earn(book.values());
+    const finds = new Finds(content, this.walk, newSeed, saved?.sea);
+    const earned = bag.earn(book.values(), finds.chests);
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
@@ -289,17 +309,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       now: () => performance.now(),
       seed: newSeed,
       waterAt: (x, z) => {
-        const habitat = this.walk.waterAt(x, z);
-        if (habitat === undefined) return undefined;
+        const water = this.walk.waterAt(x, z);
+        if (!water) return undefined;
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         return {
-          area: this.walk.map.area,
-          habitat,
+          ...water,
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
+          ...(this.shoals.covers(x, z, seconds()) && { wait: islandSettings.content.shoals.wait }),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -328,6 +348,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
       visited: chartOf(content.sea, saved?.visited ?? []),
+      finds,
       ...settledOnLeave(),
       ...(saved && { playerId: saved.id }),
     };
@@ -339,6 +360,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBlocked(seat);
     this.sendGuide(seat);
     this.sendChart(seat);
+    this.sendFinds(seat);
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
 
@@ -449,6 +471,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBlocked(seat);
     this.sendGuide(seat);
     this.sendChart(seat);
+    this.sendFinds(seat);
   }
 
   override onLeave(client: Client): void {
@@ -514,6 +537,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (aboard) {
       const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
       if (there) seat.placed = { ...there, at: performance.now() };
+      this.takeFinds(seat);
     } else this.landed(seat);
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
@@ -544,6 +568,92 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { x, z, facing } = seat.aboard?.on ?? seat.placed;
     const move: Move = { x, z, facing, ...(seat.aboard && { aboard: seat.aboard.ownerId }) };
     this.clients.getById(seat.id)?.send(ROOM.move, move);
+  }
+
+  // ------------------------------------------------------------ shoals and finds
+
+  /** Writes where the shoals are into the shared state, when they have come, gone or moved enough. */
+  private showShoals(): void {
+    const now = this.shoals.at(seconds());
+    const { shoals } = this.state;
+    for (const id of [...shoals.keys()]) {
+      if (!now.some((shoal) => shoal.id === id)) shoals.delete(id);
+    }
+    for (const { id, x, z } of now) {
+      const shown = shoals.get(id) ?? new ShoalState();
+      const isNew = !shoals.has(id);
+      if (!isNew && Math.hypot(shown.x - x, shown.z - z) < SHOAL_STEP) continue;
+      shown.x = x;
+      shown.z = z;
+      shown.radius = islandSettings.content.shoals.radius;
+      if (isNew) shoals.set(id, shown);
+    }
+  }
+
+  /** Time passes for what one player finds: nearer the next while their boat is under way. */
+  private passAtSea(seat: Seat, passed: number): void {
+    const ownerId = seat.aboard?.ownerId;
+    const moving = ownerId !== undefined && this.fleet.underWay(ownerId, performance.now());
+    const boat = moving ? this.fleet.of(ownerId)?.at : undefined;
+    if (seat.finds.pass(passed, boat, hourNow())) this.sendFinds(seat);
+  }
+
+  /** Takes in whatever of a player's own floats by the boat they are aboard. */
+  private takeFinds(seat: Seat): void {
+    const ownerId = seat.aboard?.ownerId;
+    if (ownerId === undefined) return;
+    const away = (x: number, z: number): number => this.fleet.fromHull(ownerId, x, z);
+    const taken = seat.finds.take(away, seat.host.level, hourNow());
+    for (const one of taken) this.keepFound(seat, one);
+  }
+
+  private dig(seat: Seat): void {
+    if (seat.aboard) return;
+    const taken = seat.finds.dig(seat.placed.x, seat.placed.z, seat.host.level);
+    // A page a moment behind is shown again where to dig.
+    if (taken) this.keepFound(seat, taken);
+    else this.sendFinds(seat);
+  }
+
+  /** Puts what a player found in their bag, saves it and tells their page. */
+  private keepFound(seat: Seat, { from, x, z, held, prize }: Taken): void {
+    const kept = held && seat.bag.keep(held);
+    const sea = seat.finds.saved;
+    this.write(seat, (store, playerId) =>
+      store.found(playerId, sea, kept && { ...kept, reason: `found a ${from}` }),
+    );
+    const message: FindsMessage = { type: 'found', from, x, z, ...(kept && { held: kept }) };
+    this.clients.getById(seat.id)?.send(ROOM.finds, message);
+    this.sendFinds(seat);
+    if (from !== 'chest') {
+      if (kept) this.sendBag(seat);
+      return;
+    }
+    const { bobber } = islandSettings.content.flotsam.prize;
+    const won = prize ? seat.bag.findBobber(bobber) : [];
+    this.give(seat, [...won, ...seat.bag.earn(seat.book.values(), sea.chests)]);
+    this.sendBag(seat);
+  }
+
+  private sendFinds(seat: Seat): void {
+    this.clients.getById(seat.id)?.send(ROOM.finds, seat.finds.view());
+  }
+
+  /** Development tools: a shoal, or a find, just ahead of a player. */
+  private bringToSea(seat: Seat | undefined, shoal: boolean, find: unknown): void {
+    if (!seat) return;
+    const at = (seat.aboard && this.fleet.of(seat.aboard.ownerId)?.at) ?? seat.placed;
+    if (shoal) {
+      const ahead = 22;
+      this.shoals.bring(
+        at.x + Math.sin(at.facing) * ahead,
+        at.z + Math.cos(at.facing) * ahead,
+        seconds(),
+      );
+      this.showShoals();
+    }
+    if (find !== 'crate' && find !== 'bottle') return;
+    if (seat.finds.float(at, find)) this.sendFinds(seat);
   }
 
   // ------------------------------------------------------------ boats
@@ -1095,7 +1205,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
-          this.give(seat, seat.bag.earn(seat.book.values()));
+          this.give(seat, seat.bag.earn(seat.book.values(), seat.finds.chests));
           this.sendBag(seat);
           this.sendBook(seat);
           this.guide(seat, { type: 'landed' });
@@ -1130,10 +1240,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.state.seasonMinutes = Math.ceil(secondsLeft / 60);
   }
 
-  private changeClock(raw: unknown): void {
+  private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season } = raw as Record<string, unknown>;
+    const { hour, paused, fast, weather, season, shoal, find } = raw as Record<string, unknown>;
+    this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof paused === 'boolean') this.state.paused = paused;
     if (typeof fast === 'boolean') this.state.speed = fast ? FAST_CLOCK : 1;
@@ -1143,6 +1254,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.heldSeason = SEASONS.find((id) => id === season);
     this.turnSeason();
   }
+}
+
+/** Seconds on a clock that only goes forward, for the shoals. */
+function seconds(): number {
+  return performance.now() / 1000;
 }
 
 /** A fresh whole-number seed from real randomness. */

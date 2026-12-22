@@ -243,14 +243,16 @@ describe('gear', () => {
     expect(bag.earn(all)).toEqual([
       { kind: 'charm', id: 'harbour-knot' },
       { kind: 'charm', id: 'moth-jar' },
+      { kind: 'charm', id: 'salt-compass' },
       { kind: 'bobber', id: 'quay-lantern' },
+      { kind: 'bobber', id: 'little-whale' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);
     expect(bag.useBobber('quay-lantern')).toEqual({ ok: true });
     // Still theirs when the page is no longer finished, as when fish are added to it.
     expect(bag.earn(all.slice(1))).toEqual([]);
-    expect(bag.view().charms).toEqual(['harbour-knot', 'moth-jar']);
+    expect(bag.view().charms).toEqual(['harbour-knot', 'moth-jar', 'salt-compass']);
   });
 
   it('comes back as it was, and drops what is not theirs', () => {

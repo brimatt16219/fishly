@@ -140,6 +140,10 @@ export type Effect =
   | 'special'
   | 'page'
   | 'bell'
+  | 'gull'
+  | 'haul'
+  | 'dig'
+  | 'chest'
   | 'step';
 
 export interface EffectOptions {
@@ -211,6 +215,43 @@ const RECIPES: Record<Effect, Recipe> = {
       attack: 0.06,
       decay: 0.28,
     }),
+  gull: (kit, out, when) => {
+    gull(kit, out, when, 1.6);
+    return when + 0.55;
+  },
+  // Something wet and wooden lifted over the side.
+  haul: (kit, out, when) => {
+    hiss(kit, out, when, { filter: 'bandpass', from: 900, to: 500, peak: 0.28, decay: 0.2 });
+    tone(kit, out, when + 0.12, { from: 210, to: 130, peak: 0.2, decay: 0.09 });
+    return notes(kit, out, when + 0.24, [G5, C6], 0.08, 'square', 0.08, 0.2);
+  },
+  // Three scoops of a shovel in sand, and a knock on wood.
+  dig: (kit, out, when) => {
+    for (let i = 0; i < 3; i++) {
+      hiss(kit, out, when + i * 0.17, {
+        filter: 'lowpass',
+        from: 1900,
+        to: 700,
+        peak: 0.3,
+        attack: 0.02,
+        decay: 0.12,
+      });
+    }
+    return tone(kit, out, when + 0.55, { from: 190, to: 120, peak: 0.3, decay: 0.12 });
+  },
+  // A lid creaking back, and what is inside catching the light.
+  chest: (kit, out, when) => {
+    tone(kit, out, when, {
+      wave: 'triangle',
+      from: 150,
+      to: 330,
+      glide: 0.25,
+      peak: 0.14,
+      attack: 0.04,
+      decay: 0.24,
+    });
+    return notes(kit, out, when + 0.25, [G5, C6, E6, G6], 0.08, 'square', 0.1, 0.4);
+  },
   // The bobber landing: a little bloop and a splash.
   plunk: (kit, out, when) => {
     tone(kit, out, when, { from: 620, to: 190, glide: 0.1, peak: 0.3, decay: 0.13 });

@@ -13,6 +13,7 @@ import {
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type FindsMessage,
   type GuideMessage,
   type GuideRequest,
   type LineSight,
@@ -67,12 +68,20 @@ export interface BoatView {
   facing: number;
 }
 
+/** A shoal in the open sea. A new one has a new id. */
+export interface ShoalView {
+  x: number;
+  z: number;
+  radius: number;
+}
+
 /** The room's shared state. */
 export interface IslandView {
   players: Map<string, PlayerView> & {
     forEach(callback: (player: PlayerView, id: string) => void): void;
   };
   boats: Map<string, BoatView>;
+  shoals: Map<string, ShoalView>;
   hour: number;
   paused: boolean;
   speed: number;
@@ -108,6 +117,11 @@ export interface RoomEvents {
   /** A player's boat came onto the water, moved, or was put away. */
   boatSeen(ownerId: string, boat: BoatView): void;
   boatGone(ownerId: string): void;
+  /** A shoal came or drifted, or broke up. */
+  shoalSeen(id: string, shoal: ShoalView): void;
+  shoalGone(id: string): void;
+  /** What the player finds afloat, their map, and what they took. */
+  finds(message: FindsMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -226,6 +240,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.guide, request);
   }
 
+  /** Digs where the player stands. The room checks that their map says so. */
+  dig(): void {
+    if (this.available) this.room?.send(ROOM.finds, { type: 'dig' });
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -276,6 +295,12 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
+    room.onMessage(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
+    $.onAdd('shoals', (shoal, id) => {
+      this.events.shoalSeen(id, shoal);
+      $.onChange(shoal, () => this.events.shoalSeen(id, shoal));
+    });
+    $.onRemove('shoals', (_shoal, id) => this.events.shoalGone(id));
     // Boats before players, so that those aboard have a deck to stand on.
     $.onAdd('boats', (boat, ownerId) => {
       this.events.boatSeen(ownerId, boat);
@@ -336,6 +361,7 @@ export class Connection implements FishingLink {
 interface Kept {
   players: PlayerView;
   boats: BoatView;
+  shoals: ShoalView;
 }
 
 /** The parts of Colyseus's state callbacks used here. */

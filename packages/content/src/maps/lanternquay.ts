@@ -96,7 +96,7 @@ export const LANTERNQUAY_MAP: IslandMap = {
 /**
  * The whole sea as one map: Lanternquay and every islet, each where it stands.
  * The page and the room both walk, sail and fish by this one. The sea between
- * is Lanternquay's own open water until the sea has fish of its own.
+ * is the open sea's, past the water that is Lanternquay's own.
  */
 export const SEA_MAP: IslandMap = {
   ...LANTERNQUAY_MAP,
@@ -111,6 +111,13 @@ export const SEA_MAP: IslandMap = {
   },
   walls: [...LANTERNQUAY_MAP.walls, ...ISLETS.flatMap(({ walls }) => walls)],
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
+  beyond: {
+    area: 'open-sea',
+    from: SEA.waters.home,
+    near: 'channels',
+    deep: { habitat: 'deep', from: SEA.waters.deep, clear: SEA.waters.clear },
+    places: SEA.places,
+  },
   walkways: [...LANTERNQUAY_MAP.walkways, ...ISLETS.flatMap(({ walkways }) => walkways)],
   obstacles: [
     ...LANTERNQUAY_MAP.obstacles,

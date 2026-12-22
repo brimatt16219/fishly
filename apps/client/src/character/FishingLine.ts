@@ -16,6 +16,9 @@ const BOBBER_SCALE = 1.5;
 
 export type LineState = 'stowed' | 'flying' | 'floating' | 'returning';
 
+/** Seconds between a spouting bobber's spouts. */
+const SPOUT_EVERY = 3.4;
+
 /**
  * The fishing line and its bobber. This is only the picture: where a cast
  * lands and what bites will be decided by the server.
@@ -28,6 +31,8 @@ export class FishingLine {
   onLand: ((x: number, z: number) => void) | undefined;
   /** Called once when the bobber is back at the rod. */
   onStowed: (() => void) | undefined;
+  /** Called when a floating bobber that spouts blows a little water up. */
+  onSpout: ((x: number, z: number) => void) | undefined;
   /** How far a fish has pulled the floating bobber under, in metres. */
   sink = 0;
   /** How far a fish has dragged the floating bobber from where it landed, in metres. */
@@ -40,6 +45,8 @@ export class FishingLine {
   /** The id of the bobber on the line, and how far above the water its top is. */
   private bobberId = '';
   private bobberTop = 0;
+  private spouts = false;
+  private nextSpout = 0;
   private readonly tied = new THREE.Vector3();
   private readonly from = new THREE.Vector3();
   private readonly to = new THREE.Vector3();
@@ -75,7 +82,8 @@ export class FishingLine {
   setBobber(id: string): void {
     if (id === this.bobberId && this.bobber.children.length > 0) return;
     this.bobberId = id;
-    const { object, top } = this.bobbers.make(id);
+    const { object, top, spouts } = this.bobbers.make(id);
+    this.spouts = spouts;
     this.bobber.clear();
     object.scale.setScalar(BOBBER_SCALE);
     this.bobber.add(object);
@@ -128,6 +136,10 @@ export class FishingLine {
       const z = this.to.z + this.drag.y;
       bobber.set(x, waveHeight(x, z, seconds) + 0.03 - this.sink, z);
       slack = this.taut ? 0.04 : 0.45;
+      if (this.spouts && this.sink < 0.02 && seconds >= this.nextSpout) {
+        if (this.nextSpout > 0) this.onSpout?.(x, z);
+        this.nextSpout = seconds + SPOUT_EVERY;
+      }
     } else {
       const duration = this.landing ? LANDING_SECONDS : RETURN_SECONDS;
       this.progress = Math.min(1, this.progress + deltaSeconds / duration);

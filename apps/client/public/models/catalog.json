@@ -13,7 +13,8 @@
   "islet-gullwing-bar": "islet-gullwing-bar.glb",
   "character": "character.glb",
   "townsfolk": "townsfolk.glb",
-  "bobbers": "bobbers.glb"
+  "bobbers": "bobbers.glb",
+  "flotsam": "flotsam.glb"
  },
  "models": [
   {
@@ -4838,6 +4839,286 @@
       -0.176,
       0.176,
       0.176
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-little-whale",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-little-whale__0",
+     "triangles": 196,
+     "min": [
+      -0.265,
+      -0.12,
+      -0.404
+     ],
+     "max": [
+      0.265,
+      0.274,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.265,
+      -0.404,
+      0.265,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-bottled-ship",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-bottled-ship__0",
+     "triangles": 156,
+     "min": [
+      -0.157,
+      -0.157,
+      -0.24
+     ],
+     "max": [
+      0.157,
+      0.56,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.157,
+      -0.24,
+      0.157,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flying-gull",
+   "group": "flotsam",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "flying-gull__0",
+     "triangles": 118,
+     "min": [
+      -0.13,
+      -0.1,
+      -0.61
+     ],
+     "max": [
+      0.13,
+      0.2,
+      0.64
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.61,
+      0.13,
+      0.64
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flying-gull-wing-right",
+   "group": "flotsam",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "flying-gull-wing-right__0",
+     "triangles": 36,
+     "min": [
+      0.0,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      1.14,
+      0.15,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      -0.19,
+      1.14,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flying-gull-wing-left",
+   "group": "flotsam",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "flying-gull-wing-left__0",
+     "triangles": 36,
+     "min": [
+      -1.14,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.0,
+      0.15,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -1.14,
+      -0.19,
+      0.0,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flotsam-crate",
+   "group": "flotsam",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flotsam-crate__0",
+     "triangles": 216,
+     "min": [
+      -0.465,
+      -0.51,
+      -0.487
+     ],
+     "max": [
+      0.65,
+      0.584,
+      0.606
+     ],
+     "lights": [],
+     "feet": [
+      -0.465,
+      -0.487,
+      0.65,
+      0.606
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flotsam-bottle",
+   "group": "flotsam",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "flotsam-bottle__0",
+     "triangles": 192,
+     "min": [
+      -0.274,
+      -0.317,
+      -0.554
+     ],
+     "max": [
+      0.274,
+      0.752,
+      0.679
+     ],
+     "lights": [],
+     "feet": [
+      -0.274,
+      -0.554,
+      0.274,
+      0.679
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chest",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "chest__0",
+     "triangles": 160,
+     "min": [
+      -0.63,
+      0.0,
+      -0.44
+     ],
+     "max": [
+      0.63,
+      0.66,
+      0.44
+     ],
+     "lights": [],
+     "feet": [
+      -0.63,
+      -0.44,
+      0.63,
+      0.44
+     ]
+    }
+   ]
+  },
+  {
+   "name": "chest-lid",
+   "group": "flotsam",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "chest-lid__0",
+     "triangles": 84,
+     "min": [
+      -0.6,
+      -0.12,
+      -0.032
+     ],
+     "max": [
+      0.6,
+      0.302,
+      0.89
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.032,
+      0.6,
+      0.89
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dig-mark",
+   "group": "flotsam",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dig-mark__0",
+     "triangles": 74,
+     "min": [
+      -0.95,
+      -0.1,
+      -0.795
+     ],
+     "max": [
+      0.893,
+      0.19,
+      0.795
+     ],
+     "lights": [],
+     "feet": [
+      -0.95,
+      -0.795,
+      0.893,
+      0.795
      ]
     }
    ]

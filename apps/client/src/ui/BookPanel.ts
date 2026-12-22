@@ -331,7 +331,7 @@ export class BookPanel {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((entry) => entry.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
-    const aura = entry && auraOf(species.id, this.look);
+    const aura = entry && auraOf(this.look);
     const picture = aura
       ? this.surrounded(species, aura, scale)
       : this.portrait(species, Boolean(entry), scale, this.look);

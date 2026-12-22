@@ -13,7 +13,7 @@ export const RODS: readonly Rod[] = [
     soldIn: null,
     price: 0,
     level: 1,
-    stats: { lure: 0, luck: 0, control: 0, calm: 0, strength: 5 },
+    stats: { lure: 0, luck: 0, control: 0, calm: 0, strength: 10 },
   },
   {
     id: 'quayside-rod',
@@ -23,7 +23,7 @@ export const RODS: readonly Rod[] = [
     soldIn: 'lanternquay',
     price: 500,
     level: 1,
-    stats: { lure: 10, luck: 10, control: 5, calm: 5, strength: 15 },
+    stats: { lure: 10, luck: 10, control: 5, calm: 5, strength: 100 },
   },
   {
     id: 'lamplighter-rod',
@@ -33,6 +33,6 @@ export const RODS: readonly Rod[] = [
     soldIn: 'lanternquay',
     price: 2500,
     level: 1,
-    stats: { lure: 20, luck: 25, control: 10, calm: 10, strength: 40 },
+    stats: { lure: 20, luck: 25, control: 10, calm: 10, strength: 600 },
   },
 ];

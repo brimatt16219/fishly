@@ -8,10 +8,14 @@ import type { SeaRules } from './types.ts';
  * About 400 m lies between one big island and the next: a Rowboat takes a
  * minute and forty seconds, a Racing Cutter thirty-five. Small islets lie
  * between, each with one clear reason to stop. Coral Steps comes in task
- * 2.10; `KEPT_CLEAR` holds its place.
+ * 2.10; `keptClear` holds its place.
  */
 export const SEA: SeaRules = {
   reach: 620,
+  // Past the home island's water come the channels, and past those the deep.
+  waters: { home: 115, deep: 380, clear: 45 },
+  // Where Coral Steps will stand.
+  keptClear: [{ x: 128, z: 380, radius: 90 }],
   places: [
     {
       id: 'lanternquay',
@@ -32,7 +36,7 @@ export const SEA: SeaRules = {
     {
       id: 'brokenback-reef',
       name: 'Brokenback Reef',
-      note: 'A wreck to climb, and rocky water all round.',
+      note: 'A wreck to climb, and reef fish all round it.',
       x: -216,
       z: 142,
       radius: 22,
@@ -55,6 +59,3 @@ export const SEA: SeaRules = {
     },
   ],
 };
-
-/** Where Coral Steps will stand, so that nothing else is put there. */
-export const KEPT_CLEAR = { x: 128, z: 380, radius: 90 } as const;

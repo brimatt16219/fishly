@@ -27,6 +27,7 @@ const PAPER = 9;
 const FAINT = 10;
 const GOLD = 11;
 const RED = 12;
+const DEEP = 13;
 
 export const CHART_COLORS: readonly string[] = [
   '',
@@ -42,6 +43,7 @@ export const CHART_COLORS: readonly string[] = [
   '#93a7b8',
   '#ffd84a',
   '#e8604c',
+  '#1a3d56',
 ];
 
 export interface ChartFrame {
@@ -74,6 +76,34 @@ export const onChart = (frame: ChartFrame, x: number, z: number): { x: number; y
   y: Math.round((z - frame.z) / METRES_PER_PIXEL - 0.5),
 });
 
+/** How many metres past the edge of the deep a spot is, by the rule `WalkMap.waterAt` keeps. */
+function intoDeep(sea: SeaRules, x: number, z: number): number {
+  const { deep, clear } = sea.waters;
+  return Math.min(
+    Math.hypot(x, z) - deep,
+    ...sea.places.map((place) => Math.hypot(place.x - x, place.z - z) - place.radius - clear),
+  );
+}
+
+/** The cross that says where to dig. */
+const CROSS = ['##...##', '###.###', '.#####.', '..###..', '.#####.', '###.###', '##...##'];
+
+/** The chart with a cross where the player's map says to dig. */
+export function withCross(sea: SeaRules, chart: Sprite, spot: { x: number; z: number }): Sprite {
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  const at = onChart(chartFrame(sea), spot.x, spot.z);
+  const cross = blank(9, 9);
+  for (let y = 0; y < 9; y++) {
+    for (let x = 0; x < 9; x++) {
+      const on = (dx: number, dy: number) => CROSS[y - 1 + dy]?.[x - 1 + dx] === '#';
+      if (on(0, 0)) cross.cells[y * 9 + x] = RED;
+      else if (on(1, 0) || on(-1, 0) || on(0, 1) || on(0, -1)) cross.cells[y * 9 + x] = INK;
+    }
+  }
+  overlay(picture, cross, at.x - 4, at.y - 4);
+  return picture;
+}
+
 function landColour(names: readonly string[]): number {
   const has = (word: string) => names.some((name) => name === word || name.endsWith(`:${word}`));
   if (has('cliff') || has('rock')) return ROCK;
@@ -92,6 +122,17 @@ export function drawChart(
   const picture = blank(frame.width, frame.height);
   picture.cells.fill(SEA);
   const { width, height, cells } = picture;
+  // The deep is darker, its edge broken up as a tint is in pixel art.
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const far = intoDeep(
+        sea,
+        frame.x + (x + 0.5) * METRES_PER_PIXEL,
+        frame.z + (y + 0.5) * METRES_PER_PIXEL,
+      );
+      if (far > 3 * METRES_PER_PIXEL || (far > 0 && (x + y) % 2 === 0)) cells[y * width + x] = DEEP;
+    }
+  }
   // Small waves, set out evenly with every other row moved along.
   for (let y = 5; y < height; y += 11) {
     for (let x = (y % 2) * 9 + 4; x + 3 < width; x += 18) {
@@ -138,6 +179,7 @@ export function drawChart(
     const top = (lowest.get(place.id) ?? middle.y + 5) + 5;
     label(picture, place.name, middle.x, top, been ? PAPER : FAINT);
   }
+  label(picture, 'The Deep', width - 26, height - 30, FAINT);
   return picture;
 }
 

@@ -158,3 +158,34 @@ def golden_float(m, v):
             0.09 * math.sin(angle), 0.23, 0.09 * math.cos(angle)
         ).paint("lantern")
     m.ball(0.045).at(0, 0.22, 0).paint("canvasRed")
+
+
+@bobber("little-whale")
+def little_whale(m, v):
+    # Awake and pleased with itself. The game gives it a spout.
+    m.ball(0.2, 2).scale(1, 0.85, 1.25).at(0, -0.12, 0.03).paint("fishBlue")
+    m.box(0.24, 0.05, 0.2).at(0, -0.04, 0.17).paint("paintWhite")
+    with m.group() as tail:
+        m.box(0.08, 0.07, 0.2).at(0, 0, -0.08).paint("fishBlue")
+        for x in (-1, 1):
+            m.box(0.17, 0.05, 0.1).turn(x * 28).at(x * 0.09, 0.02, -0.19).paint("fishBlue")
+    tail.tilt(x=38).at(0, 0.05, -0.2)
+    for x in (-0.135, 0.135):
+        m.box(0.045, 0.06, 0.05).at(x, 0.08, 0.17).paint("eye")
+        m.box(0.12, 0.03, 0.08).turn(x * -120).at(x * 1.45, -0.03, 0.02).paint("fishBlue")
+    m.cylinder(0.035, 0.03, 6).at(0, 0.21, 0.02).paint("sparkWhite")
+
+
+@bobber("bottled-ship")
+def bottled_ship(m, v):
+    # A bottle on its side, cut open along the top so that the ship inside shows.
+    with m.group() as bottle:
+        m.cylinder(0.17, 0.46, 8).at(0, -0.24, 0).paint("sparkAqua")
+        m.lathe([(0.17, 0.22), (0.07, 0.31), (0.065, 0.4)], 8).paint("sparkAqua")
+        m.cylinder(0.055, 0.09, 6).at(0, 0.39, 0).paint("woodPale")
+    bottle.tilt(x=90).at(0, 0.0, 0)
+    m.box(0.12, 0.08, 0.3).at(0, 0.13, -0.02).paint("plankDark")
+    m.box(0.13, 0.03, 0.32).at(0, 0.2, -0.02).paint("brass")
+    m.cylinder(0.02, 0.36, 5).at(0, 0.2, -0.02).paint("trunk")
+    m.box(0.26, 0.13, 0.04).at(0, 0.27, 0.0).paint("paintWhite")
+    m.box(0.2, 0.1, 0.04).at(0, 0.42, 0.0).paint("canvasRed")

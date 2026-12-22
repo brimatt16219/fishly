@@ -2,6 +2,8 @@ import type { CharacterLook } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
+  type FindCount,
+  type Findings,
   type FishVariant,
   type Thing,
   variantOf,
@@ -58,6 +60,15 @@ export interface SavedPlayer {
   title: string | null;
   /** The places in the sea they have landed on, unchecked. */
   visited: string[];
+  sea: SavedFinds;
+}
+
+/** What a player has found at sea (`flotsam.ts` in packages/shared). */
+export interface SavedFinds {
+  count: FindCount;
+  /** Where their map says to dig, or nothing without one. */
+  burial: string | null;
+  chests: number;
 }
 
 /** A player someone has blocked: the block's id, and who. */
@@ -223,6 +234,11 @@ export class PlayerStore {
       guideStep: player.guideStep,
       title: player.title,
       visited: player.visited,
+      sea: {
+        count: { hour: player.findHour, finds: player.finds },
+        burial: player.burial,
+        chests: player.chests,
+      },
     };
   }
 
@@ -344,13 +360,7 @@ export class PlayerStore {
   async buyBait(playerId: string, baitId: string, count: number, price: number): Promise<number> {
     return this.db.transaction(async (tx) => {
       const coins = await coinsChange(tx, playerId, -price, `bought ${count} ${baitId}`);
-      await tx
-        .insert(bait)
-        .values({ playerId, baitId, count })
-        .onConflictDoUpdate({
-          target: [bait.playerId, bait.baitId],
-          set: { count: sql`${bait.count} + ${count}` },
-        });
+      await addBait(tx, playerId, baitId, count);
       return coins;
     });
   }
@@ -379,6 +389,26 @@ export class PlayerStore {
   /** Keeps the places a player has landed on. */
   async setVisited(playerId: string, visited: string[]): Promise<void> {
     await this.db.update(players).set({ visited }).where(eq(players.id, playerId));
+  }
+
+  /**
+   * Keeps what a player took from the water or dug up: the coins with a
+   * ledger line, the bait, and where their finds now stand, all at once.
+   */
+  async found(
+    playerId: string,
+    { count, burial, chests }: SavedFinds,
+    held?: Findings & { reason: string },
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(players)
+        .set({ findHour: count.hour, finds: count.finds, burial, chests })
+        .where(eq(players.id, playerId));
+      if (!held) return;
+      await coinsChange(tx, playerId, held.coins, held.reason);
+      if (held.bait.count > 0) await addBait(tx, playerId, held.bait.id, held.bait.count);
+    });
   }
 
   /** Keeps the title a player wears, or none. The room checks it was earned. */
@@ -563,4 +593,19 @@ async function coinsChange(
   if (!player) throw new NotEnoughCoins(`Player ${playerId} cannot change coins by ${change}`);
   await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
   return player.coins;
+}
+
+async function addBait(
+  tx: Transaction,
+  playerId: string,
+  baitId: string,
+  count: number,
+): Promise<void> {
+  await tx
+    .insert(bait)
+    .values({ playerId, baitId, count })
+    .onConflictDoUpdate({
+      target: [bait.playerId, bait.baitId],
+      set: { count: sql`${bait.count} + ${count}` },
+    });
 }

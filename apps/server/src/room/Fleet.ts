@@ -182,6 +182,18 @@ export class Fleet {
     return Math.abs(spot.x) < beam / 2 && Math.abs(spot.z) < length / 2;
   }
 
+  /** How far a spot on the sea is from a boat's side, in metres: 0 under it. */
+  fromHull(ownerId: string, x: number, z: number): number {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat) return Number.POSITIVE_INFINITY;
+    const spot = toBoat(afloat.at, x, z);
+    const { beam, length } = afloat.boat;
+    return Math.hypot(
+      Math.max(0, Math.abs(spot.x) - beam / 2),
+      Math.max(0, Math.abs(spot.z) - length / 2),
+    );
+  }
+
   /** A place on a boat as a place on the island. */
   toIsland(ownerId: string, on: Pose): Pose | undefined {
     const at = this.boats.get(ownerId)?.at;

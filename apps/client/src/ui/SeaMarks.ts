@@ -1,5 +1,5 @@
 import type { SeaRules } from '@fishly/content';
-import { type Bearing, bearings } from '@fishly/shared';
+import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { type Frame, toEdge, within } from './edge';
 
@@ -7,24 +7,40 @@ import { type Frame, toEdge, within } from './edge';
 const MOST_AWAY = 450;
 /** With a shore this near the boat has arrived, and arrows would only hide the landing. */
 const IN_VIEW = 15;
+/** Something out at sea to be pointed to, and how far its edge is. */
+export interface SeaMark {
+  name: string;
+  x: number;
+  z: number;
+  away: number;
+}
+
 /** The arrow's box, in CSS pixels, and the least gap left between two marks. */
 const ARROW = 30;
 const GAP = 4;
 
 /**
  * The places a boat's crew are pointed to: the nearest `count` of them,
- * nearest first. Home is always among them, however far it is. Alongside a
- * place there are none.
+ * nearest first. Home is always among them, however far it is, and so is the
+ * place the player's map leads to, by its id. Alongside a place there are none.
  */
-export function placesAhead(sea: SeaRules, x: number, z: number, count: number): Bearing[] {
+export function placesAhead(
+  sea: SeaRules,
+  x: number,
+  z: number,
+  count: number,
+  wanted?: string,
+): SeaMark[] {
   const all = bearings(sea, x, z, Number.POSITIVE_INFINITY);
   // The place a boat is right at is left out of the bearings, so one fewer means arrived.
   if (all.length < sea.places.length || all.some(({ away }) => away <= IN_VIEW)) return [];
-  const near = all.filter(({ away }) => away <= MOST_AWAY).slice(0, count);
   const [home] = sea.places;
-  if (!home || near.some(({ place }) => place === home)) return near;
-  const back = all.find(({ place }) => place === home);
-  return back ? [...near.slice(0, count - 1), back] : near;
+  const musts = all.filter(({ place }) => place === home || place.id === wanted);
+  const others = all.filter((entry) => !musts.includes(entry) && entry.away <= MOST_AWAY);
+  const shown = [...musts, ...others.slice(0, Math.max(0, count - musts.length))];
+  return shown
+    .sort((a, b) => a.away - b.away)
+    .map(({ place, away }) => ({ name: place.name, x: place.x, z: place.z, away }));
 }
 
 /** A distance as a mark says it, in tens of metres so that it does not flicker. */
@@ -55,12 +71,12 @@ export class SeaMarks {
   }
 
   /** Shows the places given, kept inside `frame`, or none. One whose middle is in view has no arrow. */
-  update(places: readonly Bearing[], camera: THREE.Camera, canvas: DOMRect, frame: Frame): void {
+  update(places: readonly SeaMark[], camera: THREE.Camera, canvas: DOMRect, frame: Frame): void {
     this.element.hidden = places.length === 0;
     const placed: Frame[] = [];
     let used = 0;
-    for (const { place, away } of places) {
-      this.point.set(place.x, 0, place.z).project(camera);
+    for (const { name, x: seaX, z: seaZ, away } of places) {
+      this.point.set(seaX, 0, seaZ).project(camera);
       const x = canvas.left + (this.point.x * 0.5 + 0.5) * canvas.width;
       const y = canvas.top + (0.5 - this.point.y * 0.5) * canvas.height;
       if (
@@ -74,7 +90,7 @@ export class SeaMarks {
       }
       const mark = this.markAt(used);
       used += 1;
-      this.write(mark, place.name, metresAway(away));
+      this.write(mark, name, metresAway(away));
       const edge = toEdge(frame, x, y);
       const spot = clearOf(placed, boxAt(frame, edge.x, edge.y, mark.width, mark.height), frame);
       placed.push(spot);

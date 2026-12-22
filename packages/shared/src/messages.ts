@@ -59,8 +59,8 @@ export type ServerMessage =
   | { type: 'welcome'; rodId: string; standing: Standing }
   /** The cast cannot be fished: `reason` says why in words for the player. */
   | { type: 'refused'; reason: string }
-  /** The cast is good. `habitat` is the id of the water the bobber is in. */
-  | { type: 'fishing'; habitat: string }
+  /** The cast is good. `habitat` is the id of the water the bobber is in; `shoal`, that it is in one. */
+  | { type: 'fishing'; habitat: string; shoal?: true }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /** A fish has taken the bait. The player must hook it before `missed` comes. */
@@ -121,6 +121,8 @@ export const ROOM = {
   chart: 'chart',
   /** Browser to room: a BoatRequest. Room to browser: a BoatMessage. */
   boat: 'boat',
+  /** Browser to room: a FindsRequest. Room to browser: a FindsMessage. */
+  finds: 'finds',
 } as const;
 
 /**
@@ -144,6 +146,9 @@ export interface ClockChange {
   fast?: boolean;
   weather?: Weather;
   season?: Season | null;
+  /** Moves a shoal to just ahead of the player, or sends them a find at once. */
+  shoal?: true;
+  find?: 'crate' | 'bottle';
 }
 
 /**

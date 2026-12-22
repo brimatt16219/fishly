@@ -7,7 +7,11 @@ export interface BobberModel {
   object: THREE.Object3D;
   /** How far above the water its top is, in metres: where the line is tied. */
   top: number;
+  spouts: boolean;
 }
+
+/** Bobbers that blow a little water up now and then. For looks only. */
+const SPOUTING: ReadonlySet<string> = new Set(['little-whale']);
 
 /** The bobbers players fish with, each a Blender model named `bobber-<id>`. */
 export class Bobbers {
@@ -23,6 +27,10 @@ export class Bobbers {
     object.traverse((child) => {
       child.castShadow = false;
     });
-    return { object, top: this.models.entry(name).variants[0]?.max[1] ?? 0 };
+    return {
+      object,
+      spouts: SPOUTING.has(known.id),
+      top: this.models.entry(name).variants[0]?.max[1] ?? 0,
+    };
   }
 }

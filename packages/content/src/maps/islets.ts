@@ -210,7 +210,11 @@ function islet(id: IsletId): Islet {
       Object.entries(shape.land).map(([name, outline]) => [name, line(outline)]),
     ),
     walls: shape.walls.map(line),
-    waters: shape.waters.map(({ habitat, outline }) => ({ habitat, outline: line(outline) })),
+    waters: shape.waters.map(({ habitat, outline }) => ({
+      habitat,
+      area: 'open-sea',
+      outline: line(outline),
+    })),
   };
 }
 
