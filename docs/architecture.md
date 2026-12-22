@@ -53,16 +53,18 @@ Rules:
 
 The server decides everything of value. The client draws and sends inputs.
 
-| Thing                                    | Decided by                | Notes                                                         |
-| ---------------------------------------- | ------------------------- | ------------------------------------------------------------- |
-| Which fish bites, its weight and variant | Server                    | The client is not told until the reveal                       |
-| What the book shows about a fish         | Server                    | Sent as the player's mastery of that fish allows              |
-| Quick-reel, the mastery price and titles | Server                    | Worked out from the player's saved catches of the species     |
-| The reel fight                           | Server                    | See section 4                                                 |
-| Coins, XP, inventory, trades             | Server                    | Every change inside a database transaction                    |
-| Weather, time, shoals, boss meter        | Server                    | Synced to all clients in the room                             |
-| Player and boat position                 | Client, checked by server | The server rejects impossible speed and entry to locked areas |
-| Camera, effects, sound                   | Client                    |                                                               |
+| Thing                                    | Decided by                | Notes                                                                              |
+| ---------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------- |
+| Which fish bites, its weight and variant | Server                    | The client is not told until the reveal                                            |
+| What the book shows about a fish         | Server                    | Sent as the player's mastery of that fish allows                                   |
+| Quick-reel, the mastery price and titles | Server                    | Worked out from the player's saved catches of the species                          |
+| The reel fight                           | Server                    | See section 4                                                                      |
+| Coins, XP, inventory, trades             | Server                    | Every change inside a database transaction                                         |
+| Weather, time, shoals, boss meter        | Server                    | Synced to all clients in the room                                                  |
+| Player and boat position                 | Client, checked by server | The server rejects impossible speed and entry to locked areas. See below for boats |
+| Camera, effects, sound                   | Client                    |                                                                                    |
+
+**Boats (task 2.8).** A boat's place on the sea is in the room's shared state under its owner's id. A player aboard has their own place given on the boat, in metres from its middle with the bow at +z, so walking on a moving deck is the same check as walking on land. The owner's page runs the sailing rules (`packages/shared/src/sail.ts`) and reports about ten times a second; the room allows a little more than the boat's speed, looks along the whole way for docks and land, and sends the boat's place back when it disagrees. Calling, boarding, taking the helm and stepping ashore are decided by the room and answered with where the player now is. Every other page draws the boat on a spring that follows the reports, because a passenger sees any unevenness as the whole sea stuttering.
 
 ## 4. The reel over the network
 
