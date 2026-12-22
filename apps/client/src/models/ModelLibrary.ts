@@ -9,13 +9,15 @@ import { PALETTE } from './palette';
 
 /**
  * What a surface of a model does. Most are `solid`. Leaves sway in the wind;
- * lamp glass and windows light up with the lamps at dusk. The Blender scripts
+ * lamp glass and windows light up with the lamps at dusk; a flame burns by day
+ * as well. The Blender scripts
  * give each face one of these, as the name of its material.
  */
 export const SLOTS = [
   'solid',
   'leaves',
   'lamp',
+  'flame',
   'window',
   'tint',
   'skin',
@@ -91,8 +93,15 @@ export interface Placed {
   lights: THREE.Vector3[];
 }
 
+/** Surfaces that give light, which no shadow falls on or comes from. */
+const SHINES: ReadonlySet<Slot> = new Set(['lamp', 'flame']);
+
 /** How far the top of a tree moves in a full wind, for each metre of its height. */
 const LEAF_LEAN = 0.075;
+/** Groups named so hold what stands on one islet alone. */
+const ISLET_PACK = 'islet-';
+/** Milliseconds before a file that did not come is asked for again. */
+const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */
 const BASE = 'base';
 
@@ -130,6 +139,11 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   lamp.colorNode = mix(color(PALETTE.lanternUnlit), lit, lampLevel);
   glows(lamp, lit.mul(lampLevel));
 
+  // A flame shows its colour at every hour, and glows more in the dark.
+  const flame = new THREE.MeshBasicNodeMaterial();
+  flame.colorNode = lit;
+  glows(flame, lit.mul(lampLevel.mul(0.7).add(0.3)));
+
   const window = new ToonMaterial({ vertexColors: true });
   const windowLight = color(PALETTE.windowLit).mul(lampLevel);
   window.emissiveNode = windowLight.mul(0.9);
@@ -139,6 +153,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
     solid,
     leaves,
     lamp,
+    flame,
     window,
     tint: solid,
     skin: solid,
@@ -214,50 +229,83 @@ function join(parts: readonly Part[], bases: boolean): THREE.BufferGeometry {
 /**
  * Every scenery model, loaded once. The models are built in Blender by the
  * scripts in `tools/models` (`pnpm models`) and arrive as a few files, one per
- * group, with a catalogue of what is in them. Copies of a model share its
+ * group, with a catalogue of what is in them. An islet's own file comes later,
+ * when a boat nears it. Copies of a model share its
  * shape and its materials, so a hundred barrels cost little more than one.
  */
 export class ModelLibrary {
   private readonly pieces = new Map<string, Piece[]>();
   private readonly entries = new Map<string, ModelEntry>();
   private readonly materials: Materials;
+  private readonly loader = new GLTFLoader();
+  /** The groups whose files are here, and those sent for. */
+  private readonly held = new Set<string>();
+  private readonly asked = new Set<string>();
 
   private constructor(
     readonly catalog: Catalog,
-    files: readonly THREE.Object3D[],
+    private readonly base: string,
     wind: Wind,
     lampLevel: LampLevel,
   ) {
     this.materials = createMaterials(wind, lampLevel);
     for (const entry of catalog.models) this.entries.set(entry.name, entry);
-    for (const file of files) {
-      for (const node of file.children) {
-        const pieces: Piece[] = [];
-        node.traverse((child) => {
-          if (!(child instanceof THREE.Mesh)) return;
-          const name = (child.material as THREE.Material).name;
-          const slot = SLOTS.find((candidate) => candidate === name);
-          if (!slot) throw new Error(`Model ${node.name} has a surface of unknown kind "${name}"`);
-          pieces.push({ slot, geometry: child.geometry as THREE.BufferGeometry });
-        });
-        this.pieces.set(node.name, pieces);
-      }
-    }
   }
 
+  /** Takes in the models of one file. */
+  private add(group: string, file: THREE.Object3D): void {
+    for (const node of file.children) {
+      const pieces: Piece[] = [];
+      node.traverse((child) => {
+        if (!(child instanceof THREE.Mesh)) return;
+        const name = (child.material as THREE.Material).name;
+        const slot = SLOTS.find((candidate) => candidate === name);
+        if (!slot) throw new Error(`Model ${node.name} has a surface of unknown kind "${name}"`);
+        pieces.push({ slot, geometry: child.geometry as THREE.BufferGeometry });
+      });
+      this.pieces.set(node.name, pieces);
+    }
+    this.held.add(group);
+  }
+
+  /** Whether the models of a group are here. */
+  holds(group: string): boolean {
+    return this.held.has(group);
+  }
+
+  /**
+   * Sends for the models of a group, once. If they do not come, as when the
+   * connection drops at sea, asking again a little later tries again.
+   */
+  fetch(group: string): void {
+    const file = this.catalog.packs[group];
+    if (this.holds(group) || this.asked.has(group) || !file) return;
+    this.asked.add(group);
+    this.loader.loadAsync(this.base + file).then(
+      (loaded) => this.add(group, loaded.scene),
+      () => setTimeout(() => this.asked.delete(group), RETRY_MS),
+    );
+  }
+
+  /** Loads every model but the islets', whose files are fetched as a player nears them, unless `all`. */
   static async load(
     wind: Wind,
     lampLevel: LampLevel,
+    all = false,
     base = `${import.meta.env.BASE_URL}models/`,
   ): Promise<ModelLibrary> {
     const response = await fetch(`${base}catalog.json`);
     if (!response.ok) throw new Error('The model catalogue is missing. Run `pnpm models`.');
     const catalog = (await response.json()) as Catalog;
-    const loader = new GLTFLoader();
-    const files = await Promise.all(
-      Object.values(catalog.packs).map(async (file) => (await loader.loadAsync(base + file)).scene),
+    const library = new ModelLibrary(catalog, base, wind, lampLevel);
+    await Promise.all(
+      Object.entries(catalog.packs)
+        .filter(([group]) => all || !group.startsWith(ISLET_PACK))
+        .map(async ([group, file]) =>
+          library.add(group, (await library.loader.loadAsync(base + file)).scene),
+        ),
     );
-    return new ModelLibrary(catalog, files, wind, lampLevel);
+    return library;
   }
 
   /** What the catalogue says about a model. */
@@ -318,8 +366,8 @@ export class ModelLibrary {
         leafy ? this.materials.leavesTogether : this.materials[slot],
       );
       mesh.name = slot;
-      mesh.castShadow = slot !== 'lamp';
-      mesh.receiveShadow = slot !== 'lamp';
+      mesh.castShadow = !SHINES.has(slot);
+      mesh.receiveShadow = !SHINES.has(slot);
       group.add(mesh);
     }
     return { group, lights };
@@ -342,8 +390,8 @@ export class ModelLibrary {
     group.name = version.node;
     for (const { slot, geometry } of pieces) {
       const mesh = new THREE.Mesh(geometry, this.materials[slot]);
-      mesh.castShadow = slot !== 'lamp';
-      mesh.receiveShadow = slot !== 'lamp';
+      mesh.castShadow = !SHINES.has(slot);
+      mesh.receiveShadow = !SHINES.has(slot);
       group.add(mesh);
     }
     return group;

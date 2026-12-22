@@ -71,6 +71,13 @@
       "when": 1797908084431,
       "tag": "0009_gear",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797944174786,
+      "tag": "0010_true_trauma",
+      "breakpoints": true
     }
   ]
 }

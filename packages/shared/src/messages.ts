@@ -117,6 +117,8 @@ export const ROOM = {
   guide: 'guide',
   /** Browser to room: a BookRequest. Room to browser: a BookMessage. */
   book: 'book',
+  /** Room to browser: a ChartMessage, at the start and when the player lands somewhere new. */
+  chart: 'chart',
   /** Browser to room: a BoatRequest. Room to browser: a BoatMessage. */
   boat: 'boat',
 } as const;

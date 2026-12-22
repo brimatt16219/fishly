@@ -43,16 +43,17 @@ import { paint } from './pixelArt';
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
  * go or choose what to fish with. `merchant`: at a merchant, to sell. `shop`:
- * at a tackle shop, to buy. `boatyard`: at the shipwright's, to buy a boat or
+ * at a tackle shop, to buy. `bait`: at a trader who sells only bait. `boatyard`: at the shipwright's, to buy a boat or
  * call one. `dock`: at any other dock, to call one.
  */
-export type BagMode = 'bag' | 'merchant' | 'shop' | 'boatyard' | 'dock';
+export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock';
 type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'bags' | 'boats';
 
 const TITLES: Record<BagMode, string> = {
   bag: 'Bag',
   merchant: 'Merchant',
   shop: 'Tackle shop',
+  bait: 'Bait for sale',
   boatyard: 'Boatyard',
   dock: 'Your boats',
 };
@@ -61,6 +62,7 @@ const TABS: Record<BagMode, readonly Tab[]> = {
   bag: ['fish', 'rods', 'bait', 'bobbers', 'charms'],
   merchant: ['fish'],
   shop: ['rods', 'bait', 'bobbers', 'bags'],
+  bait: ['bait'],
   boatyard: ['boats'],
   dock: ['boats'],
 };
@@ -430,7 +432,7 @@ export class BagPanel {
 
   /** What the tab in hand lists. */
   private rows(bag: BagView): HTMLElement[] {
-    const inShop = this.mode === 'shop';
+    const inShop = this.mode === 'shop' || this.mode === 'bait';
     switch (this.tab) {
       case 'fish':
         return bag.fish.length === 0
@@ -556,7 +558,9 @@ export class BagPanel {
       this.options.request({ type: 'bait', baitId: bait.id }),
     );
     const picture = this.icon(bait.id);
-    if (this.mode !== 'shop') return this.row(picture, `${bait.name}${have}`, does, use);
+    if (this.mode !== 'shop' && this.mode !== 'bait') {
+      return this.row(picture, `${bait.name}${have}`, does, use);
+    }
     const name = `${bait.name}   ${coins(bait.price)}${have}`;
     if (this.options.level() < bait.level) {
       const row = this.row(picture, name, [...does, `Opens at level ${bait.level}`]);

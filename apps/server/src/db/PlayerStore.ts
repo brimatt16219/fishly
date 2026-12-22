@@ -56,6 +56,8 @@ export interface SavedPlayer {
   guideStep: number;
   /** The id of the title they wear, unchecked, if any. */
   title: string | null;
+  /** The places in the sea they have landed on, unchecked. */
+  visited: string[];
 }
 
 /** A player someone has blocked: the block's id, and who. */
@@ -220,6 +222,7 @@ export class PlayerStore {
       blocks: blocked,
       guideStep: player.guideStep,
       title: player.title,
+      visited: player.visited,
     };
   }
 
@@ -371,6 +374,11 @@ export class PlayerStore {
   /** Keeps where a player is in the guided first catch. */
   async setGuideStep(playerId: string, guideStep: number): Promise<void> {
     await this.db.update(players).set({ guideStep }).where(eq(players.id, playerId));
+  }
+
+  /** Keeps the places a player has landed on. */
+  async setVisited(playerId: string, visited: string[]): Promise<void> {
+    await this.db.update(players).set({ visited }).where(eq(players.id, playerId));
   }
 
   /** Keeps the title a player wears, or none. The room checks it was earned. */

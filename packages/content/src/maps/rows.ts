@@ -12,6 +12,8 @@ export const SAND = 0.5;
 export const LAWN = 0.95;
 export const TERRACE = 1.65;
 export const DECK = 0.8;
+/** The top of the flat rock Pedlar's Stack is made of. */
+export const ROCK = 0.6;
 /** The tops of the cliffs at the two tips of the horseshoe. */
 export const CLIFF = 2.35;
 

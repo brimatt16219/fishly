@@ -84,6 +84,8 @@ export const players = pgTable(
      * guide came start with it finished.
      */
     guideStep: smallint('guide_step').notNull().default(0),
+    /** The places in the sea they have landed on, by id, for their chart. Home is not listed. */
+    visited: text('visited').array().notNull().default(sql`'{}'::text[]`),
     /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
     title: text('title'),
     createdAt: created(),

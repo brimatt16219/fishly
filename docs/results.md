@@ -175,6 +175,8 @@ Taken again for one minute after task 2.8 added boats, 2026-12-22: with everyone
 
 This is the most a room can be asked for: every player sailing at once. Taken again the same day, after the steering changed to speeding up, turning and slowing down: 2.7% typical and 3.7% at most, 35 ms event loop delay at worst, the same traffic and distance, and again no boat put back.
 
+Taken again after task 2.9 made the sea ten times as wide, with four islets, and the room began sending each player's sea chart, 2026-12-22. Boats: busy 2.5% typical and 3.6% at most, event loop delay 32 ms at worst, the same traffic, 253 m a boat, none put back. One minute with everyone fishing: busy 1.5% typical and 5.2% at most, event loop delay 33 ms at worst, 0.6 kB a second to each player, 51 bites with none missed, and no fish lost as late. The slow-connection run was not repeated, because the reel did not change.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.

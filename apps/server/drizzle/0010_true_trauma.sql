@@ -1,0 +1,1 @@
+ALTER TABLE "players" ADD COLUMN "visited" text[] DEFAULT '{}'::text[] NOT NULL;

@@ -26,6 +26,17 @@ export const BOOK = [
   '....#....',
 ] as const;
 
+/** A chart unrolled between its two rods, with a cross on it. */
+export const CHART = [
+  '#########',
+  '.#.....#.',
+  '.#.#.#.#.',
+  '.#..#..#.',
+  '.#.#.#.#.',
+  '.#.....#.',
+  '#########',
+] as const;
+
 /** A speech bubble with three dots. */
 export const CHAT = [
   '.#######.',

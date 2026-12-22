@@ -1,4 +1,4 @@
-import { BOATS, type Boat, LANTERNQUAY_MAP } from '@fishly/content';
+import { BOATS, type Boat, SEA_MAP } from '@fishly/content';
 import { type BoatRequest, type Pose, SeaMap, WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { Glide } from '../online/Glide';
@@ -20,7 +20,7 @@ function crewOf(id: string, at: Pose, ownId = 'me') {
     ownId: () => ownId,
     boat: (ownerId) => (ownerId === 'me' ? { boat, at } : undefined),
     ask: (request) => asked.push(request),
-    sea: new SeaMap(LANTERNQUAY_MAP, new WalkMap(LANTERNQUAY_MAP)),
+    sea: new SeaMap(SEA_MAP, new WalkMap(SEA_MAP)),
     walkSpeed: 4,
   });
   return { crew, boat, asked };

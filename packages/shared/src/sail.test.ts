@@ -1,4 +1,4 @@
-import { BOAT_DOCKS, BOATS, type Boat, LANTERNQUAY_MAP } from '@fishly/content';
+import { BOAT_DOCKS, BOATS, type Boat, SEA_MAP } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   ashoreFrom,
@@ -13,7 +13,6 @@ import {
   oneTurn,
   type Pose,
   type Sailing,
-  SEA_REACH,
   SeaMap,
   type Steer,
   sail,
@@ -23,8 +22,8 @@ import {
 } from './sail.ts';
 import { WalkMap } from './walk.ts';
 
-const walk = new WalkMap(LANTERNQUAY_MAP);
-const sea = new SeaMap(LANTERNQUAY_MAP, walk);
+const walk = new WalkMap(SEA_MAP);
+const sea = new SeaMap(SEA_MAP, walk);
 
 function boat(id: string): Boat {
   const found = BOATS.find((entry) => entry.id === id);
@@ -140,8 +139,10 @@ describe('sailing', () => {
   });
 
   it('goes no farther than the sea does', () => {
-    const at = run(boat('racing-cutter'), OUT, { ahead: 1 }, 15);
-    expect(Math.hypot(at.x, at.z)).toBeLessThanOrEqual(SEA_REACH);
+    const near = still({ x: 0, z: SEA_MAP.reach - 60, facing: 0 });
+    const at = run(boat('racing-cutter'), near, { ahead: 1 }, 15);
+    expect(Math.hypot(at.x, at.z)).toBeLessThanOrEqual(SEA_MAP.reach);
+    expect(Math.hypot(at.x, at.z)).toBeGreaterThan(SEA_MAP.reach - 5);
   });
 });
 

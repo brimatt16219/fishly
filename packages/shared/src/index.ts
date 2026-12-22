@@ -47,6 +47,7 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
+export { type Bearing, bearings, type ChartMessage, chartOf, placeAt } from './chart.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,
@@ -143,7 +144,6 @@ export {
   oneTurn,
   type Pose,
   type Sailing,
-  SEA_REACH,
   SeaMap,
   type Steer,
   sail,

@@ -6,8 +6,14 @@ import type { ShopRules } from './types.ts';
  */
 export const SHOPS: ShopRules = {
   // The fish stall on the green behind the quay.
-  merchants: [{ area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 }],
+  merchants: [
+    { area: 'lanternquay', x: 5.6, z: 2.9, reach: 2.5 },
+    // Out at sea, at the counter of the hut on Pedlar's Stack.
+    { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
+  ],
   // In front of the tackle shop on the rise.
   rodShops: [{ area: 'lanternquay', x: -3.9, z: -1.6, reach: 2.5 }],
+  // The same hut's bait barrel, by its other side.
+  baitShops: [{ area: 'lanternquay', x: 91.4, z: 188.4, reach: 1.7 }],
   askBeforeSelling: 'rare',
 };

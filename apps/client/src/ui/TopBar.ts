@@ -1,6 +1,6 @@
 import type { Season, Weather } from '@fishly/content';
 import type { Standing } from '@fishly/shared';
-import { BAG, BOOK, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
+import { BAG, BOOK, CHART, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 import { seasonIcon, weatherIcon } from './weatherIcons';
@@ -12,11 +12,12 @@ interface IconEntry {
   look: IconLook;
 }
 
-type IconName = 'bag' | 'book' | 'chat' | 'settings';
+type IconName = 'bag' | 'book' | 'chart' | 'chat' | 'settings';
 
 export interface TopBarActions {
   bag: () => void;
   book: () => void;
+  chart: () => void;
   chat: () => void;
   settings: () => void;
 }
@@ -52,6 +53,7 @@ export class TopBar {
   private devicePixelRatio = 1;
   private xpShare = 0;
   private coins: number | undefined;
+  private panelBottom = 0;
 
   constructor(actions: TopBarActions) {
     this.element.id = 'top';
@@ -102,6 +104,7 @@ export class TopBar {
     this.icons = {
       bag: make('Bag', BAG, actions.bag),
       book: make('Book', BOOK, actions.book),
+      chart: make('Sea chart', CHART, actions.chart),
       chat: make('Chat', CHAT, actions.chat),
       settings: make('Settings', GEAR, actions.settings),
     };
@@ -114,6 +117,14 @@ export class TopBar {
     this.standing(undefined);
     this.bag(undefined);
     this.rod('');
+    new ResizeObserver(() => {
+      this.panelBottom = this.panel.getBoundingClientRect().bottom;
+    }).observe(this.panel);
+  }
+
+  /** Where the player panel ends, in CSS pixels down the screen. Measured when its size may have changed. */
+  get bottom(): number {
+    return this.panelBottom;
   }
 
   /** Puts a development tool under the player panel, or under the buttons. */

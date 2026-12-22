@@ -10,7 +10,6 @@ import {
   moored,
   oneTurn,
   type Pose,
-  SEA_REACH,
   SeaMap,
   toBoat,
   toSea,
@@ -133,7 +132,7 @@ export class Fleet {
   /** Whether the whole way is water, looked at often enough that no dock is jumped. */
   private clear(boat: Boat, from: Pose, to: Pose): boolean {
     const out = Math.hypot(to.x, to.z);
-    if (out > SEA_REACH + HULL_SLACK && out > Math.hypot(from.x, from.z)) return false;
+    if (out > this.sea.reach + HULL_SLACK && out > Math.hypot(from.x, from.z)) return false;
     const start = this.sea.clearance(boat, from);
     const turn = oneTurn(to.facing - from.facing);
     const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.5));
@@ -161,6 +160,11 @@ export class Fleet {
   ashore(ownerId: string, deck: { x: number; z: number }): { x: number; z: number } | undefined {
     const afloat = this.boats.get(ownerId);
     return afloat && ashoreFrom(afloat.at, deck, this.walk);
+  }
+
+  /** Where a player without a boat is taken home to: the boatyard. */
+  get home(): BoatDock | undefined {
+    return this.docks.find((dock) => dock.sells);
   }
 
   /** The spot at the dock nearest to a place, for a player whose boat has gone from under them. */

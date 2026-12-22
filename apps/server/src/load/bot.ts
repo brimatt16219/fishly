@@ -1,5 +1,5 @@
 import { Client, type Room } from '@colyseus/sdk';
-import { BOATS, CAST_RULES, LANTERNQUAY_MAP, LOOKS, WORLD_RULES } from '@fishly/content';
+import { BOATS, CAST_RULES, LOOKS, SEA_MAP, WORLD_RULES } from '@fishly/content';
 import {
   type BoatMessage,
   type ClientMessage,
@@ -69,7 +69,7 @@ const CHAT_LINES = ['Anything biting?', 'Nice one!', 'The tide is good today', '
 
 /** Where a bot calls its boat: the end of the old quay. */
 const QUAY = { x: 2, z: 24.4 };
-const sea = new SeaMap(LANTERNQUAY_MAP, new WalkMap(LANTERNQUAY_MAP));
+const sea = new SeaMap(SEA_MAP, new WalkMap(SEA_MAP));
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const between = (low: number, high: number) => low + Math.random() * (high - low);
@@ -147,6 +147,8 @@ export class Bot {
       events,
     );
     this.loop = loop;
+    // Taken as a page takes it, so its cost is counted; a stand-in has no chart to draw.
+    room.onMessage(ROOM.chart, () => {});
     room.onMessage(ROOM.fishing, (message: ServerMessage) => {
       this.count(message);
       loop.receive(message);

@@ -12,8 +12,6 @@ import { boxOf, distanceSquared, inside, type Segment, segmentsOf, type WalkMap 
  * sea's +z, as for players.
  */
 
-/** Nobody sails farther than this from the middle of the island, until the open sea comes (task 2.9). */
-export const SEA_REACH = 120;
 /** How far from a deck a player may step onto it, in metres. */
 export const BOARD_REACH = 3.5;
 /** How far from where they stand on deck a player may step ashore. */
@@ -151,6 +149,10 @@ interface Square {
   blocks: Block[];
 }
 
+/** Metres along the side of a wide square, by which open water is told from water near something. */
+const WIDE = 32;
+/** Farther than this from everything, more than half the longest boat, is open water. */
+const OPEN = 12;
 /** Metres along the side of a square, and from its middle to a corner. */
 const SQUARE = 2;
 const TO_CORNER = Math.SQRT1_2 * SQUARE;
@@ -164,8 +166,13 @@ export class SeaMap {
   private readonly shores: Shore[];
   private readonly blocks: Block[];
   private readonly squares = new Map<number, Square>();
+  /** How far the middle of each wide square is from anything. */
+  private readonly wide = new Map<number, number>();
+  /** Nobody sails farther than this from the middle of the sea. */
+  readonly reach: number;
 
   constructor(map: IslandMap, walk: WalkMap) {
+    this.reach = map.reach;
     this.shores = Object.values(map.land).map((outline) => ({
       outline,
       edges: segmentsOf(outline, true),
@@ -204,8 +211,27 @@ export class SeaMap {
     return least;
   }
 
-  /** How far a spot is from anything a boat runs up against; below nothing inside it. */
+  /**
+   * How far a spot is from anything a boat runs up against; below nothing
+   * inside it. Out on open water, which most of the sea is, it is at least
+   * that far, and no square is worked out or kept.
+   */
   private water(x: number, z: number): number {
+    const i = Math.floor(x / WIDE);
+    const j = Math.floor(z / WIDE);
+    const midX = (i + 0.5) * WIDE;
+    const midZ = (j + 0.5) * WIDE;
+    const key = i * 65_536 + j;
+    let nearest = this.wide.get(key);
+    if (nearest === undefined) {
+      nearest = Math.min(
+        ...this.shores.map((shore) => fromShore(shore, midX, midZ)),
+        ...this.blocks.map((block) => fromBlock(block, midX, midZ)),
+      );
+      this.wide.set(key, nearest);
+    }
+    const open = nearest - Math.hypot(x - midX, z - midZ);
+    if (open > OPEN) return open;
     const { shores, blocks } = this.square(Math.floor(x / SQUARE), Math.floor(z / SQUARE));
     let least = Number.POSITIVE_INFINITY;
     for (const shore of shores) least = Math.min(least, fromShore(shore, x, z));
@@ -250,9 +276,8 @@ export class SeaMap {
    * least no worse off. `there` is its clearance there, where already known.
    */
   allows(boat: Boat, from: Pose, to: Pose, there = this.clearance(boat, to)): boolean {
-    if (Math.hypot(to.x, to.z) > SEA_REACH && Math.hypot(to.x, to.z) > Math.hypot(from.x, from.z)) {
-      return false;
-    }
+    const out = Math.hypot(to.x, to.z);
+    if (out > this.reach && out > Math.hypot(from.x, from.z)) return false;
     return there >= 0 || there >= this.clearance(boat, from);
   }
 }

@@ -1,4 +1,4 @@
-import { ISLAND_PATHS, LANTERNQUAY_MAP, TOWNSFOLK } from '@fishly/content';
+import { ISLAND_PATHS, SEA_MAP, TOWNSFOLK } from '@fishly/content';
 import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { FAR, falloff, NEAR, panFor, stepGain } from './mix';
@@ -38,7 +38,7 @@ describe('the mix', () => {
 });
 
 describe('footstep surfaces on Lanternquay', () => {
-  const walk = new WalkMap(LANTERNQUAY_MAP);
+  const walk = new WalkMap(SEA_MAP);
   const at = (x: number, z: number) => surfaceAt(walk, ISLAND_PATHS, x, z);
 
   it('hears boards on the pier and stone on the quay', () => {

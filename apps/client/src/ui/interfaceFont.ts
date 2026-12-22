@@ -5,7 +5,7 @@ import { FONTS } from './fonts';
 /** The family name HTML text is set in. */
 export const FONT_FAMILY = 'Fishly';
 /** Screen points per font pixel for ordinary text, and for titles. */
-const TEXT_POINTS = 2;
+export const TEXT_POINTS = 2;
 const TITLE_POINTS = 3;
 
 /**

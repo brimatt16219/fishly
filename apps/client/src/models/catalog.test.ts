@@ -119,7 +119,11 @@ describe('the model files', () => {
             0,
           );
           expect(triangles).toBe(version.triangles);
-          expect(triangles).toBeLessThanOrEqual(MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES);
+          expect(triangles).toBeLessThanOrEqual(
+            model.name.startsWith('isle-')
+              ? MOST_TRIANGLES_OF_LAND
+              : (MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
+          );
         });
 
         it(`${version.node} is painted only in palette colours`, () => {

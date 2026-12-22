@@ -5,6 +5,7 @@ import {
   BEHAVIOURS,
   BOAT_FLEETS,
   type Boat,
+  type BoatDock,
   type ByTempo,
   type Content,
   type Corner,
@@ -21,12 +22,14 @@ import {
   type LookPart,
   ORDINARY_WEATHERS,
   PATTERN_KINDS,
+  type Place,
   RARE_WEATHERS,
   RARITY_IDS,
   type RarityId,
   ROD_PATHS,
   type Rod,
   SEASONS,
+  type SeaPlace,
   type StatChange,
   TAIL_SHAPES,
   TIMES_OF_DAY,
@@ -66,6 +69,7 @@ export function validate(content: Content): string[] {
   checkTownsfolk(content, problems);
   checkGuide(content, problems);
   checkMaps(content, problems);
+  checkSea(content, problems);
   return problems;
 }
 
@@ -1198,6 +1202,50 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
   }
 }
 
+/** The places in the sea are apart, inside it, and hold every dock, shop and person. */
+function checkSea(content: Content, problems: string[]): void {
+  const { sea, maps, boatDocks, shops, townsfolk } = content;
+  const list = new Entry('Sea', problems);
+  const twice = repeated(sea.places.map((p) => p.id)) ?? repeated(sea.places.map((p) => p.name));
+  if (twice) list.fail(`two places are called "${twice}".`);
+  if (sea.places.length === 0) list.fail('there is no place in it.');
+  for (const map of maps) {
+    if (map.reach !== sea.reach) list.fail(`the map of ${map.area} has a different reach.`);
+  }
+  sea.places.forEach((place, index) => {
+    const entry = new Entry(`Place ${show(place.id)}`, problems);
+    entry.id('id', place.id);
+    entry.text('name', place.name, LONGEST_NAME);
+    entry.text('note', place.note, LONGEST_DESCRIPTION);
+    entry.range('radius', place.radius, 5, 200);
+    if (Math.hypot(place.x, place.z) + place.radius > sea.reach - 40) {
+      entry.fail('it is too near the edge of the sea to sail round.');
+    }
+    for (const other of sea.places.slice(index + 1)) {
+      const apart = Math.hypot(place.x - other.x, place.z - other.z);
+      if (apart < place.radius + other.radius + 60) entry.fail(`it is too near ${other.name}.`);
+    }
+    const docks = boatDocks.filter((dock) => holdsSpot(place, dock));
+    if (docks.length === 0) entry.fail('no boat can be called there.');
+  });
+  const spots: [string, { x: number; z: number }][] = [
+    ...boatDocks.map((dock) => [`The ${dock.name}`, dock] as [string, BoatDock]),
+    ...[...shops.merchants, ...shops.rodShops, ...shops.baitShops].map(
+      (shop) => ['A shop', shop] as [string, Place],
+    ),
+    ...townsfolk.people.map((person) => [person.name, person] as [string, Place]),
+  ];
+  for (const [what, spot] of spots) {
+    if (!sea.places.some((place) => holdsSpot(place, spot))) {
+      list.fail(`${what} at ${spot.x}, ${spot.z} is in none of its places.`);
+    }
+  }
+}
+
+function holdsSpot(place: SeaPlace, { x, z }: { x: number; z: number }): boolean {
+  return Math.hypot(x - place.x, z - place.z) <= place.radius;
+}
+
 /** The bags grow, and cost and ask more, from a free first one. */
 function checkBags({ bags, levels }: Content, problems: string[]): void {
   const list = new Entry('Bags', problems);
@@ -1300,6 +1348,7 @@ function checkShops({ shops, areas, rarities }: Content, problems: string[]): vo
   for (const [kind, places] of [
     ['merchant', shops.merchants],
     ['rod shop', shops.rodShops],
+    ['bait shop', shops.baitShops],
   ] as const) {
     for (const place of places) {
       if (!areas.some((area) => area.id === place.area)) {

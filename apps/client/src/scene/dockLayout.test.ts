@@ -1,8 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ALL_PLACEMENTS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
+import { SEA } from '@fishly/content';
+import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
+import { PLACES } from './places';
+import { LOAD_WITHIN, placesWanted, UNLOAD_BEYOND } from './SeaScene';
 
 const catalog = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/models/catalog.json', import.meta.url)), 'utf8'),
@@ -11,7 +14,14 @@ const models = new Map(catalog.models.map((model) => [model.name, model]));
 
 describe('the dock scene layout', () => {
   it('only uses models and versions that are in the catalogue', () => {
-    for (const spot of ALL_PLACEMENTS) {
+    const islets = ISLETS.flatMap((islet) => [
+      ...islet.ground,
+      ...islet.walkways,
+      ...islet.lamps,
+      ...islet.things,
+      ...islet.afloat,
+    ]);
+    for (const spot of [...ALL_PLACEMENTS, ...islets]) {
       const model = models.get(spot.model);
       expect(model, spot.model).toBeDefined();
       expect(spot.variant ?? 0, spot.model).toBeLessThan(model?.variants.length ?? 0);
@@ -19,7 +29,7 @@ describe('the dock scene layout', () => {
   });
 
   it('lists only things with a lamp among the lamps', () => {
-    for (const spot of LAMPS) {
+    for (const spot of [...LAMPS, ...ISLETS.flatMap((islet) => islet.lamps)]) {
       const version = models.get(spot.model)?.variants[spot.variant ?? 0];
       expect(version?.lights.length, spot.model).toBeGreaterThan(0);
     }
@@ -47,6 +57,53 @@ describe('the dock scene layout', () => {
         // Neighbours meet, to within the width of a gap between planks.
         expect(Math.abs(start - end)).toBeLessThan(0.1);
       });
+    }
+  });
+});
+
+describe('the places in the sea', () => {
+  const none = () => false;
+
+  it('each have something to draw, and use only models that are loaded by then', () => {
+    expect(PLACES.map((place) => place.id)).toEqual(SEA.places.map((place) => place.id));
+    for (const place of PLACES) {
+      const spots = [
+        ...place.shore,
+        ...place.cliffs,
+        ...place.lawn,
+        ...place.walkways,
+        ...place.things,
+        ...place.afloat,
+      ];
+      expect(spots.length).toBeGreaterThan(5);
+      for (const spot of spots) {
+        const group = models.get(spot.model)?.group ?? '';
+        if (group.startsWith('islet-')) expect(group, spot.model).toBe(place.pack);
+      }
+    }
+  });
+
+  it('are built as a player nears them, nearest first, and kept until well behind', () => {
+    const [home, stack] = SEA.places;
+    if (!home || !stack) throw new Error('Two places are needed');
+    expect(placesWanted(SEA.places, none, 2, 12)).toEqual([home.id]);
+    expect(placesWanted(SEA.places, none, stack.x, stack.z)[0]).toBe(stack.id);
+    // Straight out to sea from home: built just inside one distance, kept until the other.
+    const at = (edge: number) => -(home.radius + edge);
+    const kept = (id: string) => id === home.id;
+    expect(placesWanted([home], none, 0, at(LOAD_WITHIN - 1))).toEqual([home.id]);
+    expect(placesWanted([home], none, 0, at(LOAD_WITHIN + 1))).toEqual([]);
+    expect(placesWanted([home], kept, 0, at(UNLOAD_BEYOND - 1))).toEqual([home.id]);
+    expect(placesWanted([home], kept, 0, at(UNLOAD_BEYOND + 1))).toEqual([]);
+  });
+
+  it('are few at once, wherever a player is', () => {
+    for (let x = -SEA.reach; x <= SEA.reach; x += 20) {
+      for (let z = -SEA.reach; z <= SEA.reach; z += 20) {
+        // At most three to build, and one more still standing after a turn about.
+        expect(placesWanted(SEA.places, none, x, z).length).toBeLessThanOrEqual(3);
+        expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(4);
+      }
     }
   });
 });

@@ -118,9 +118,10 @@ export class Sound {
    * Each frame: keeps the reel clicking and the island's creatures calling.
    * `hour` is the time of day and `rain` how hard it rains, 0 to 1. There is
    * no constant sea or wind: the owner found them too much, so the island is
-   * quiet between its sounds unless it rains.
+   * quiet between its sounds unless it rains. `grass` says whether there is
+   * grass about for crickets to sit in, which there is not out at sea.
    */
-  update(hour: number, rain = 0): void {
+  update(hour: number, rain = 0, grass = true): void {
     if (!this.kit || !this.effects || !this.ambience || !this.running) return;
     const { context } = this.kit;
     const now = context.currentTime;
@@ -156,7 +157,7 @@ export class Sound {
       if (this.nextGull > 0) gull(this.kit, this.panned(), now, 1);
       this.nextGull = now + 7 + Math.random() * 14;
     }
-    if (isNight(hour) && now >= this.nextCricket) {
+    if (grass && isNight(hour) && now >= this.nextCricket) {
       if (this.nextCricket > 0) cricket(this.kit, this.panned(), now, 1);
       this.nextCricket = now + 0.5 + Math.random() * 1.1;
     }

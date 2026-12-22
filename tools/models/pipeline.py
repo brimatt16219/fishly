@@ -30,6 +30,7 @@ MODULES = (
     "boats",
     "fleet",
     "terrain",
+    "islets",
     "character",
     "townsfolk",
     "bobbers",

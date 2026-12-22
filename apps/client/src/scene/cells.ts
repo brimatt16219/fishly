@@ -114,7 +114,8 @@ export function castNearView(cells: readonly Cell[], camera: THREE.Camera): void
     if (cell.group.userData.cast === cast) continue;
     cell.group.userData.cast = cast;
     cell.group.traverse((part) => {
-      if (part instanceof THREE.Mesh && part.name !== 'lamp') part.castShadow = cast;
+      if (part instanceof THREE.Mesh && part.name !== 'lamp' && part.name !== 'flame')
+        part.castShadow = cast;
     });
   }
 }

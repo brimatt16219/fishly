@@ -35,6 +35,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/levels.ts`         | The level cap and the scale of the XP curve                                                    |
 | `src/reel.ts`           | How the reel bar moves and scores. Public                                                      |
 | `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                     |
+| `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size    |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public            |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                     |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                              |

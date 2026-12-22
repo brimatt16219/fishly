@@ -1,5 +1,5 @@
 """
-The townsfolk of Lanternquay: people who stand in one spot and greet players,
+The townsfolk: people who stand in one spot and greet players,
 like the quest givers of older role-playing games. Each is two models:
 
 - `townsfolk-<id>`, the body, standing on the ground and facing +z;
@@ -377,3 +377,50 @@ def pip_head(m, v):
     m.box(0.36, 0.03, 0.18).at(0, 0.42, -0.3).paint("paintBlue")
     for x in (-0.16, 0.0, 0.16):
         m.box(0.1, 0.08, 0.1).at(x, 0.5, 0.14).paint("hairBrown")
+
+
+# --- Tamsin, on Pedlar's Stack ----------------------------------------------------
+
+
+@townsperson("tamsin")
+def tamsin(m, v):
+    """Tamsin Rook, sea trader: a long teal coat, a strap of pouches, a spyglass."""
+    legs(m, "clothNavy", "hairDark")
+    body(m, "paintWhite", belt="barrel")
+    # The coat, open at the front, down to the knee.
+    m.box(0.54, 0.62, 0.12).at(0, HIP, -0.12).paint("clothTeal")
+    for x in (-0.22, 0.22):
+        m.box(0.14, 0.62, 0.34).at(x, HIP, 0).paint("clothTeal")
+        m.box(0.16, 0.4, 0.32).at(x, HIP - 0.38, -0.02).paint("clothTeal")
+        m.box(0.03, 0.56, 0.02).at(x * 0.7, HIP + 0.02, 0.175).paint("brass")
+    m.box(0.5, 0.4, 0.1).at(0, HIP - 0.38, -0.13).paint("clothTeal")
+    # A strap of pouches across the chest.
+    m.box(0.08, 0.72, 0.03).at(0.16, HIP + 0.04, 0.165).tilt(z=30).paint("door")
+    m.box(0.16, 0.16, 0.1).at(-0.2, HIP - 0.06, 0.2).paint("crateDark")
+    # A red scarf.
+    m.box(0.4, 0.12, 0.36).at(0, HIP + TORSO - 0.04, 0).paint("canvasRed")
+    m.box(0.12, 0.3, 0.05).at(-0.1, HIP + TORSO - 0.3, 0.17).paint("canvasRed")
+    arm(m, 1, "clothTeal", "skinDark", out=8, bend=12)
+    hand = arm(m, -1, "clothTeal", "skinDark", forward=38, bend=52, out=4)
+    with hand, m.group() as glass:
+        m.cylinder(0.06, 0.24, 6).paint("brass")
+        m.cylinder(0.075, 0.24, 6).at(0, 0.24, 0).paint("barrel")
+        m.cylinder(0.085, 0.05, 6).at(0, 0.48, 0).paint("brass")
+    glass.at(0, -0.36, 0.02).tilt(x=84)
+
+
+@head_of("tamsin")
+def tamsin_head(m, v):
+    skull(m, "skinDark")
+    eyes(m, height=0.11)
+    hair_cap(m, "hairDark", back=0.34)
+    # A long plait over one shoulder, tied with brass.
+    for i in range(3):
+        m.box(0.13, 0.15, 0.13).at(0.2, -0.06 - i * 0.14, -0.14 + i * 0.05).paint("hairDark")
+    m.box(0.09, 0.06, 0.09).at(0.2, -0.4, 0.0).paint("brass")
+    # A captain's hat, its brim turned up at the front.
+    m.box(0.62, 0.05, 0.56).at(0, 0.44, 0).paint("clothNavy")
+    m.box(0.46, 0.2, 0.42).at(0, 0.48, -0.02).paint("clothNavy")
+    m.box(0.62, 0.2, 0.05).at(0, 0.46, 0.26).tilt(x=-8).paint("clothNavy")
+    m.box(0.48, 0.05, 0.44).at(0, 0.49, -0.02).paint("brass")
+    m.box(0.1, 0.1, 0.03).at(0, 0.52, 0.3).paint("canvasRed")

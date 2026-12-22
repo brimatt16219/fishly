@@ -7,6 +7,7 @@ import {
   type BoatRequest,
   type BookMessage,
   type CharacterLook,
+  type ChartMessage,
   type ChatMessage,
   type ChatRequest,
   CLOSE_REPLACED,
@@ -123,6 +124,8 @@ export interface RoomEvents {
   chat(message: ChatMessage): void;
   /** Where the player is in the guided first catch. */
   guide(message: GuideMessage): void;
+  /** The places on the player's sea chart. */
+  chart(message: ChartMessage): void;
 }
 
 /**
@@ -271,6 +274,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     // Boats before players, so that those aboard have a deck to stand on.
     $.onAdd('boats', (boat, ownerId) => {

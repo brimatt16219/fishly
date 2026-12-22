@@ -30,7 +30,7 @@ import {
  * the wood, meadows and rocks are scattered from a seed at the end of this
  * file. It is game data so that the room can tell where players may walk (see
  * `lanternquay.ts`); the page builds the scene from it in
- * `apps/client/src/scene/dockScene.ts`.
+ * `apps/client/src/scene/places.ts`.
  *
  * x runs to the right and z towards the viewer; the dock leaves the island at
  * x = 2 and runs towards +z. Turns are in degrees: 0 faces +z, the open sea,

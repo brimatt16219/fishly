@@ -232,6 +232,10 @@ export class Bag {
     return { ok: true, id: bag.id, count: 1, price: bag.price };
   }
 
+  get ownsBoat(): boolean {
+    return this.boats.size > 0;
+  }
+
   /** A boat of the player's, or nothing if they do not own it. */
   boat(boatId: string): Boat | undefined {
     return this.boats.has(boatId) ? this.boatOf(boatId) : undefined;

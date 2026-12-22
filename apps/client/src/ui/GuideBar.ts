@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { toEdge, within } from './edge';
 
 /**
  * The guided first catch on screen: a goal line at the top, with a button to
@@ -107,27 +108,22 @@ export class GuideBar {
     this.point.copy(target).project(camera);
     const x = box.left + (this.point.x * 0.5 + 0.5) * box.width;
     const y = box.top + (0.5 - this.point.y * 0.5) * box.height;
-    const left = box.left + EDGE;
-    const right = box.right - EDGE;
-    const top = box.top + EDGE * 2;
-    const bottom = box.bottom - EDGE;
-    const inside = x >= left && x <= right && y >= top && y <= bottom;
+    const frame = {
+      left: box.left + EDGE,
+      right: box.right - EDGE,
+      top: box.top + EDGE * 2,
+      bottom: box.bottom - EDGE,
+    };
+    const inside = within(frame, x, y);
     let placed: { x: number; y: number; turn: number };
     if (inside) {
       const bob = Math.round(Math.sin((now / BOB_SECONDS) * Math.PI * 2) * BOB);
       placed = { x, y: y + bob, turn: 0 };
     } else {
       // Out of view: on the edge, along the line from the middle of the screen.
-      const midX = (box.left + box.right) / 2;
-      const midY = (box.top + box.bottom) / 2;
-      const dx = x - midX;
-      const dy = y - midY;
-      const scale = Math.min(
-        dx === 0 ? Number.POSITIVE_INFINITY : (dx > 0 ? right - midX : left - midX) / dx,
-        dy === 0 ? Number.POSITIVE_INFINITY : (dy > 0 ? bottom - midY : top - midY) / dy,
-      );
+      const edge = toEdge(frame, x, y);
       // The arrow points down when still; turn it towards the place.
-      placed = { x: midX + dx * scale, y: midY + dy * scale, turn: Math.atan2(-dx, dy) };
+      placed = { ...edge, turn: Math.atan2(edge.x - x, y - edge.y) };
     }
     this.marker.hidden = false;
     this.marker.classList.toggle('edge', !inside);

@@ -1,0 +1,125 @@
+import type { SeaRules } from '@fishly/content';
+import { paint, type Sprite } from './pixelArt';
+import { CHART_COLORS, drawChart, withPlayer } from './seaChart';
+
+export interface ChartPanelOptions {
+  sea: SeaRules;
+  /** The names of the land at a spot, or none on water. */
+  landAt: (x: number, z: number) => readonly string[];
+}
+
+interface Spot {
+  x: number;
+  z: number;
+  facing: number;
+}
+
+/**
+ * The sea chart: the places the player has landed on, drawn as they are, and
+ * a ring for each still to find. The room says which have been landed on.
+ */
+export class ChartPanel {
+  readonly element = document.createElement('div');
+  private readonly canvas = document.createElement('canvas');
+  private readonly count = document.createElement('p');
+  private readonly list = document.createElement('ul');
+  private readonly done = document.createElement('button');
+  private visited: readonly string[] = [];
+  private chart: Sprite | undefined;
+  private shown = '';
+  private pixel = 2;
+  private devicePixelRatio = 1;
+
+  constructor(private readonly options: ChartPanelOptions) {
+    this.element.id = 'chart';
+    this.element.hidden = true;
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Sea chart');
+    const heading = document.createElement('h1');
+    heading.textContent = 'Sea chart';
+    this.canvas.setAttribute('aria-hidden', 'true');
+    this.count.className = 'label';
+    this.done.type = 'button';
+    this.done.className = 'go';
+    this.done.textContent = 'Close';
+    this.done.addEventListener('click', () => this.close());
+    const actions = document.createElement('div');
+    actions.className = 'actions';
+    actions.append(this.done);
+    panel.append(heading, this.canvas, this.count, this.list, actions);
+    this.element.append(panel);
+    // Keys pressed here are for the panel, not for walking or fishing.
+    for (const type of ['keydown', 'keyup'] as const) {
+      this.element.addEventListener(type, (event) => {
+        event.stopPropagation();
+        if (type === 'keydown' && ['Escape', 'm', 'M'].includes(event.key)) {
+          event.preventDefault();
+          this.close();
+        }
+      });
+    }
+  }
+
+  get isOpen(): boolean {
+    return !this.element.hidden;
+  }
+
+  setPixel(pixel: number, devicePixelRatio: number): void {
+    this.pixel = pixel;
+    this.devicePixelRatio = devicePixelRatio;
+    this.shown = '';
+  }
+
+  /** The places landed on, as the room has them. */
+  setVisited(visited: readonly string[]): void {
+    this.visited = visited;
+    this.chart = undefined;
+    this.shown = '';
+    const { places } = this.options.sea;
+    this.count.textContent = `${visited.length} of ${places.length} places landed on`;
+    this.list.replaceChildren(
+      ...places.map((place) => {
+        const been = visited.includes(place.id);
+        const item = document.createElement('li');
+        item.classList.toggle('been', been);
+        const name = document.createElement('b');
+        name.textContent = place.name;
+        const note = document.createElement('span');
+        note.textContent = been ? place.note : 'Not landed on yet.';
+        item.append(name, note);
+        return item;
+      }),
+    );
+  }
+
+  open(at: Spot): void {
+    this.element.hidden = false;
+    this.element.scrollTop = 0;
+    this.shown = '';
+    this.update(at);
+    this.done.focus({ preventScroll: true });
+  }
+
+  close(): void {
+    this.element.hidden = true;
+  }
+
+  /** Paints the chart again when the player has moved far enough to show. */
+  update(at: Spot): void {
+    if (!this.isOpen) return;
+    this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt);
+    const eighth = Math.round(at.facing / (Math.PI / 4));
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}`;
+    if (key === this.shown) return;
+    this.shown = key;
+    paint(
+      this.canvas,
+      withPlayer(this.options.sea, this.chart, at),
+      CHART_COLORS,
+      this.pixel,
+      this.devicePixelRatio,
+    );
+  }
+}

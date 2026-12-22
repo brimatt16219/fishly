@@ -76,6 +76,8 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Bosses               | Three landmark bosses at launch                                                                                                             |
 | Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                    |
 | Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                          |
+| The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                         |
+| Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                               |
 | World-changing items | Players can change weather and call events for the whole server, with shared limits                                                         |
 | Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                            |
 | Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                |
@@ -659,6 +661,27 @@ Rules:
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
 - Shoals drift, and a spot that is fished hard slowly gives less until it recovers. This spreads players out and makes standing still for hours pay less.
 
+### The open sea
+
+**Decided (2026-12-22, task 2.9),** after a look at how Fisch fills its sea (`docs/research/fisch-sea.md`). It is delivered in two parts: first the sea itself, its islets and finding the way; then the fish, shoals and things afloat.
+
+- **Distance:** about 400 m from one big island to the next. A Rowboat takes about a minute and forty seconds, a Racing Cutter thirty-five seconds.
+- **Coral Steps** is neither shown nor marked until it comes in task 2.10. The sea is sized for it and its place is kept clear.
+- **Four islets**, each with one clear reason to stop. The owner chose what they are; their names and places are proposals, in `packages/content/src/sea.ts`.
+
+| Islet           | What it is                                                                                                             |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                                |
+| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water will be good for particular fish                                 |
+| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story and fast travel |
+| Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water    |
+
+- **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) shows a ring for every place not yet landed on, and draws a place as it is, with what it is good for, once the player has stood on it. The room keeps which those are.
+- **Landings (proposed):** a boat can be called at every islet's landing. A player who came aboard someone else's boat and owns none is offered a ride home there, so nobody is stranded.
+- **Fish of the open sea (decided, part two):** 12, on an Open Sea page of their own in the book, beside the eight areas' pages. Two waters: near the islands, and the deep far out, with the biggest and rarest. Lanternquay's page does not open again.
+- **Shoals (decided, part two):** circling gulls and splashes mark a shoal that drifts, seen by everyone in the room. Fish bite sooner there until it moves on.
+- **Things afloat (decided, part two):** each player sees and takes their own. Crates give bait and a few coins, up to an hourly limit. Now and then a bottle holds a map to a chest buried on an islet, and a special bobber is certain by the 25th chest.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
@@ -730,12 +753,12 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Paper Ship      | Odd     | Earned: the Lanternquay page finished  | 5 m/s   | 2      |
 
 - **Getting one (decided):** coins at a set level from Hattie Oakum, the shipwright by the boat dock; the odd ones by feats and never for sale. Boats are never sold for real money.
-- **Calling one:** at the boat dock or the end of the old quay, which has a berth or two that takes each size. It comes up at the berth. A player has one boat out at a time.
+- **Calling one:** at the boat dock, the end of the old quay or the landing on any islet, which has a berth or two that takes each size. It comes up at the berth. A player has one boat out at a time.
 - **Steering (decided):** like a car, from the boat's own point of view: W speeds up, A and D turn it to its left and right, S slows it down. On a phone the stick does the same with one thumb: up, sideways and down. (Pushing the way to go was tried first and felt odd to the owner.) Let go of, a boat runs on and slowly stops, each to its own weight. Slowed to a stop, it lies still a moment and then, if S is still held, backs slowly. It can turn where it lies, only slower. A boat lying against a dock with no room to turn is walked off it. How to steer is shown the first time a player takes the helm on a visit.
 - **Aboard (decided):** the owner sails. Nearby players can hop on until it is full, and everyone walks about on deck, also while it sails. Anyone can fish from the deck once it lies still; a boat cannot set off while someone aboard has a fish on. Setting off pulls in every other line.
 - **Leaving it (decided):** it stays where it was left until its owner comes back, calls it to a dock or leaves the game. Others see it but cannot take it. A player whose boat is put away while they are aboard stands at the nearest dock.
 - A player who has blocked, or is blocked by, the owner cannot board.
-- **The edge of the sea** is 120 m from the middle of the island until the open sea comes (task 2.9).
+- **The edge of the sea** is 620 m from the middle of Lanternquay. It moves out as islands are added.
 - Fast travel returns to Lanternquay and to shrines already visited, for a fee. Sailing stays the way to reach somewhere new.
 - Diving gear, warm clothing and a fish finder are gear gates and coin sinks. The fish finder names the species under a shadow.
 
@@ -952,7 +975,7 @@ Full detail is in `docs/rendering.md`.
 **Decided (2026-12-21, task 1.14):**
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
-- **Pixel icon buttons** open the bag, chat and settings: square buttons drawn in the game's style, top right on a computer and in a row along the top on a phone, clear of the thumbs.
+- **Pixel icon buttons** open the bag, the book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. With the chart they became five, which squeezed the player panel on a phone held upright, so there they stand in two rows.
 - **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is.
 

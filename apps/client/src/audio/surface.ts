@@ -44,6 +44,9 @@ export function surfaceAt(
   const land = walk.landAt(x, z);
   if (land.length === 0) return 'water';
   if (onPath(paths, x, z)) return 'stone';
-  // Sand is the outermost piece; anything higher on the island is grass.
-  return land.every((name) => name === 'sand') ? 'sand' : 'grass';
+  // Sand is the outermost piece; bare rock is stone, and anything higher is
+  // grass. On an islet the name comes after the islet's own.
+  const kinds = land.map((name) => name.slice(name.indexOf(':') + 1));
+  if (kinds.includes('rock')) return 'stone';
+  return kinds.every((kind) => kind === 'sand') ? 'sand' : 'grass';
 }

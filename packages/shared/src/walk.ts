@@ -103,6 +103,13 @@ export function distanceSquared(segment: Segment, x: number, z: number): number 
   return px * px + pz * pz;
 }
 
+/** The box an outline fits in: [lowest x, lowest z, highest x, highest z]. */
+function boundsOf(outline: readonly Corner[]): readonly [number, number, number, number] {
+  const xs = outline.map(([x]) => x);
+  const zs = outline.map(([, z]) => z);
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
+}
+
 /** The edges of an outline, or of a line when it is not closed. */
 export function segmentsOf(corners: readonly Corner[], closed: boolean): Segment[] {
   const out: Segment[] = [];
@@ -159,7 +166,13 @@ const LOOK = 1;
 
 export class WalkMap {
   readonly map: IslandMap;
-  private readonly land: { name: string; outline: readonly Corner[]; edges: Segment[] }[];
+  private readonly land: {
+    name: string;
+    outline: readonly Corner[];
+    edges: Segment[];
+    /** The box it fits in, so that a piece of another island is passed over at once. */
+    bounds: readonly [number, number, number, number];
+  }[];
   private readonly walkways: Box[];
   private readonly obstacles = new Cells<Box>();
   private readonly walls = new Cells<Segment>();
@@ -171,6 +184,7 @@ export class WalkMap {
       name,
       outline,
       edges: segmentsOf(outline, true),
+      bounds: boundsOf(outline),
     }));
     const footprint = (spot: Placement): readonly number[] => {
       const box = map.footprints[spot.model]?.[spot.variant ?? 0];
@@ -197,14 +211,24 @@ export class WalkMap {
     }
   }
 
+  /** The pieces of land a spot could be on, or within `reach` metres of. */
+  private landNear(x: number, z: number, reach = 0): WalkMap['land'] {
+    return this.land.filter(
+      ({ bounds: [minX, minZ, maxX, maxZ] }) =>
+        x >= minX - reach && x <= maxX + reach && z >= minZ - reach && z <= maxZ + reach,
+    );
+  }
+
   /** Whether a spot is on the land itself, not in the water around it. */
   onLand(x: number, z: number): boolean {
-    return this.land.some((piece) => inside(piece.outline, x, z));
+    return this.landNear(x, z).some((piece) => inside(piece.outline, x, z));
   }
 
   /** The names of the pieces of land a spot is on, such as sand or lawn, in the map's order. */
   landAt(x: number, z: number): string[] {
-    return this.land.filter((piece) => inside(piece.outline, x, z)).map((piece) => piece.name);
+    return this.landNear(x, z)
+      .filter((piece) => inside(piece.outline, x, z))
+      .map((piece) => piece.name);
   }
 
   /** The walkway a spot is on, if any: the first listed. */
@@ -221,7 +245,7 @@ export class WalkMap {
   /** Whether a spot is on land, or in water shallow enough to wade, `reach` metres from it. */
   private nearLand(x: number, z: number, reach: number): boolean {
     const most = reach * reach;
-    return this.land.some(
+    return this.landNear(x, z, reach).some(
       (piece) =>
         inside(piece.outline, x, z) ||
         piece.edges.some((edge) => distanceSquared(edge, x, z) <= most),

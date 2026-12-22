@@ -9,6 +9,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock |
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
+| `islets.py`                                         | The four islets of the open sea and what stands only there                    |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `fleet.py`                                          | The boats players own and sail                                                |
 | `bobbers.py`                                        | What floats at the end of a player's line                                     |
@@ -38,7 +39,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "boats", "fleet", "character", "townsfolk", "bobbers", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -51,7 +52,7 @@ Then run `node tools/models/footprints.mjs`, which copies what each model covers
 
 ## Placing models in the game
 
-A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayIsland.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
+A scene is a list of which model stands where, in the game data: `packages/content/src/maps/lanternquayLayout.ts` and `lanternquayIsland.ts` for Lanternquay. Each row gives the model, its place in metres, the way it faces in degrees, and optionally a version, a size and a lean. Trees, bushes and rocks over large areas are scattered from a seed instead (`scatter` in `rows.ts`). The open sea's islets are in `islets.ts`, with their outlines in `islets.json`, which the Blender script reads as well; a model named in the script's `islet-<id>` group goes into a file of its own that the page fetches only near that islet. Things with a lantern go in `LAMPS`; the page has only a few lights and moves them to the lanterns nearest the player. Everything is joined into a few big shapes per 40 m cell when the game starts, so it cannot move afterwards.
 
 ## Adding a model
 
@@ -68,7 +69,7 @@ def barrel(m, v):
 - Directions are the game's: x right, y up, z towards the viewer. Doors face +z.
 - Every shape starts standing on the ground at the model's middle. `.at()`, `.turn()`, `.tilt()` and `.scale()` place it, always in the order scale, tilt, turn, move.
 - `.paint()` takes a palette name. A colour that is not in the palette is an error.
-- `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
+- `.use("leaves")` makes a shape sway in the wind, `.use("lamp")` makes it glow at dusk, `.use("flame")` makes it glow by day as well, and `.use("window")` makes it a lit window. `m.light(x, y, z)` marks where a lamp shines from.
 - `variants=3` gives a model three versions; the function gets the version number as `v`. `m.between()` and `m.pick()` give random choices that are the same on every build.
 - `sits="water"` is for things whose origin is at the sea's surface, such as boats and dock sections.
 - Land is made from an outline, a list of (x, z) corners going round. `m.land(outline, top, foot, spread)` makes a flat top at height `top` with sides sloping down to height `foot`, where the outline is `spread` metres wider. `m.uneven(outline)` adds corners and nudges them so a coast does not look ruled, the same way on every build, and `grow(outline, by)` widens an outline. Land goes in the `terrain` group, which the gallery leaves out.

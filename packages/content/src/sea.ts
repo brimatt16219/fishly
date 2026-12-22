@@ -1,0 +1,60 @@
+import type { SeaRules } from './types.ts';
+
+/**
+ * The one sea every island stands in. Places are metres from the middle of
+ * Lanternquay, in the same directions as on the island: its docks point to
+ * +z, which is down on the sea chart.
+ *
+ * About 400 m lies between one big island and the next: a Rowboat takes a
+ * minute and forty seconds, a Racing Cutter thirty-five. Small islets lie
+ * between, each with one clear reason to stop. Coral Steps comes in task
+ * 2.10; `KEPT_CLEAR` holds its place.
+ */
+export const SEA: SeaRules = {
+  reach: 620,
+  places: [
+    {
+      id: 'lanternquay',
+      name: 'Lanternquay',
+      note: 'The harbour town. Home.',
+      x: 0,
+      z: 0,
+      radius: 62,
+    },
+    {
+      id: 'pedlars-stack',
+      name: "Pedlar's Stack",
+      note: 'Tamsin Rook buys fish and sells bait here.',
+      x: 96,
+      z: 186,
+      radius: 20,
+    },
+    {
+      id: 'brokenback-reef',
+      name: 'Brokenback Reef',
+      note: 'A wreck to climb, and rocky water all round.',
+      x: -216,
+      z: 142,
+      radius: 22,
+    },
+    {
+      id: 'tidelight-knoll',
+      name: 'Tidelight Knoll',
+      note: 'A shrine whose lamp never goes out.',
+      x: 188,
+      z: -166,
+      radius: 22,
+    },
+    {
+      id: 'gullwing-bar',
+      name: 'Gullwing Bar',
+      note: 'Bare sand. The last place to land before the deep.',
+      x: -282,
+      z: 398,
+      radius: 34,
+    },
+  ],
+};
+
+/** Where Coral Steps will stand, so that nothing else is put there. */
+export const KEPT_CLEAR = { x: 128, z: 380, radius: 90 } as const;

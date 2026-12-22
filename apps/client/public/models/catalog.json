@@ -7,6 +7,10 @@
   "dock": "dock.glb",
   "fleet": "fleet.glb",
   "terrain": "terrain.glb",
+  "islet-pedlars-stack": "islet-pedlars-stack.glb",
+  "islet-brokenback-reef": "islet-brokenback-reef.glb",
+  "islet-tidelight-knoll": "islet-tidelight-knoll.glb",
+  "islet-gullwing-bar": "islet-gullwing-bar.glb",
   "character": "character.glb",
   "townsfolk": "townsfolk.glb",
   "bobbers": "bobbers.glb"
@@ -2869,6 +2873,486 @@
    ]
   },
   {
+   "name": "isle-pedlars-stack",
+   "group": "islet-pedlars-stack",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-pedlars-stack__0",
+     "triangles": 632,
+     "min": [
+      -26.976,
+      -6.5,
+      -24.813
+     ],
+     "max": [
+      26.642,
+      0.63,
+      22.335
+     ],
+     "lights": [],
+     "feet": [
+      -26.976,
+      -24.813,
+      26.642,
+      22.335
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pedlar-hut",
+   "group": "islet-pedlars-stack",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "pedlar-hut__0",
+     "triangles": 376,
+     "min": [
+      -2.75,
+      0.0,
+      -1.71
+     ],
+     "max": [
+      2.7,
+      4.0,
+      1.93
+     ],
+     "lights": [
+      [
+       2.3,
+       1.9,
+       1.8
+      ]
+     ],
+     "feet": [
+      -2.5,
+      -1.6,
+      2.5,
+      1.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sea-stack",
+   "group": "islet-pedlars-stack",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "sea-stack__0",
+     "triangles": 264,
+     "min": [
+      -3.504,
+      0.0,
+      -3.121
+     ],
+     "max": [
+      3.337,
+      7.55,
+      2.702
+     ],
+     "lights": [],
+     "feet": [
+      -3.504,
+      -3.121,
+      3.337,
+      2.702
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-brokenback-reef",
+   "group": "islet-brokenback-reef",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-brokenback-reef__0",
+     "triangles": 552,
+     "min": [
+      -35.503,
+      -6.5,
+      -27.204
+     ],
+     "max": [
+      34.232,
+      1.15,
+      26.077
+     ],
+     "lights": [],
+     "feet": [
+      -35.503,
+      -27.204,
+      34.232,
+      26.077
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-stern",
+   "group": "islet-brokenback-reef",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-stern__0",
+     "triangles": 520,
+     "min": [
+      -2.15,
+      0.0,
+      -3.35
+     ],
+     "max": [
+      2.15,
+      3.506,
+      3.426
+     ],
+     "lights": [
+      [
+       1.4,
+       2.78,
+       -3.2
+      ]
+     ],
+     "feet": [
+      -2.12,
+      -3.3,
+      2.12,
+      3.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-plank",
+   "group": "islet-brokenback-reef",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-plank__0",
+     "triangles": 132,
+     "min": [
+      -0.79,
+      -0.125,
+      -0.179
+     ],
+     "max": [
+      0.79,
+      1.644,
+      3.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.79,
+      0.355,
+      0.79,
+      3.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-bow",
+   "group": "islet-brokenback-reef",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "wreck-bow__0",
+     "triangles": 204,
+     "min": [
+      -2.973,
+      -2.175,
+      -3.171
+     ],
+     "max": [
+      2.516,
+      4.248,
+      5.148
+     ],
+     "lights": [],
+     "feet": [
+      -2.973,
+      -3.127,
+      2.516,
+      2.88
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-ribs",
+   "group": "islet-brokenback-reef",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-ribs__0",
+     "triangles": 228,
+     "min": [
+      -1.197,
+      0.0,
+      -2.5
+     ],
+     "max": [
+      1.197,
+      2.14,
+      2.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.075,
+      -2.5,
+      1.075,
+      2.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-tidelight-knoll",
+   "group": "islet-tidelight-knoll",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-tidelight-knoll__0",
+     "triangles": 712,
+     "min": [
+      -33.509,
+      -6.5,
+      -29.943
+     ],
+     "max": [
+      35.238,
+      1.65,
+      28.169
+     ],
+     "lights": [],
+     "feet": [
+      -33.509,
+      -29.943,
+      35.238,
+      28.169
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tide-shrine",
+   "group": "islet-tidelight-knoll",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tide-shrine__0",
+     "triangles": 562,
+     "min": [
+      -2.187,
+      0.0,
+      -2.3
+     ],
+     "max": [
+      2.187,
+      3.2,
+      2.3
+     ],
+     "lights": [
+      [
+       0.0,
+       2.0,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -2.187,
+      -2.3,
+      2.187,
+      2.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-gullwing-bar",
+   "group": "islet-gullwing-bar",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-gullwing-bar__0",
+     "triangles": 1024,
+     "min": [
+      -46.074,
+      -6.5,
+      -21.911
+     ],
+     "max": [
+      49.312,
+      0.68,
+      31.909
+     ],
+     "lights": [],
+     "feet": [
+      -46.074,
+      -21.911,
+      49.312,
+      31.909
+     ]
+    }
+   ]
+  },
+  {
+   "name": "landing-bell",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "landing-bell__0",
+     "triangles": 216,
+     "min": [
+      -0.85,
+      0.0,
+      -0.693
+     ],
+     "max": [
+      0.85,
+      2.51,
+      0.693
+     ],
+     "lights": [],
+     "feet": [
+      -0.693,
+      -0.693,
+      0.693,
+      0.693
+     ]
+    }
+   ]
+  },
+  {
+   "name": "driftwood",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "driftwood__0",
+     "triangles": 112,
+     "min": [
+      -1.503,
+      -0.008,
+      -0.649
+     ],
+     "max": [
+      1.94,
+      0.835,
+      0.728
+     ],
+     "lights": [],
+     "feet": [
+      -1.503,
+      -0.649,
+      1.94,
+      0.728
+     ]
+    },
+    {
+     "node": "driftwood__1",
+     "triangles": 52,
+     "min": [
+      -1.003,
+      -0.008,
+      -0.649
+     ],
+     "max": [
+      1.007,
+      0.835,
+      0.728
+     ],
+     "lights": [],
+     "feet": [
+      -1.003,
+      -0.649,
+      1.007,
+      0.728
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shells",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shells__0",
+     "triangles": 90,
+     "min": [
+      -0.663,
+      -0.03,
+      -0.489
+     ],
+     "max": [
+      0.673,
+      0.162,
+      0.737
+     ],
+     "lights": [],
+     "feet": [
+      -0.663,
+      -0.489,
+      0.673,
+      0.737
+     ]
+    },
+    {
+     "node": "shells__1",
+     "triangles": 90,
+     "min": [
+      -0.537,
+      -0.03,
+      -0.709
+     ],
+     "max": [
+      0.546,
+      0.174,
+      0.618
+     ],
+     "lights": [],
+     "feet": [
+      -0.537,
+      -0.709,
+      0.546,
+      0.618
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-mast",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-mast__0",
+     "triangles": 116,
+     "min": [
+      -3.3,
+      -0.03,
+      -1.507
+     ],
+     "max": [
+      3.306,
+      0.894,
+      1.755
+     ],
+     "lights": [],
+     "feet": [
+      -3.3,
+      -1.507,
+      3.306,
+      1.755
+     ]
+    }
+   ]
+  },
+  {
    "name": "face-calm",
    "group": "character",
    "sits": "joint",
@@ -4012,6 +4496,62 @@
       -0.39,
       0.27,
       0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tamsin",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-tamsin__0",
+     "triangles": 324,
+     "min": [
+      -0.427,
+      0.0,
+      -0.18
+     ],
+     "max": [
+      0.474,
+      1.52,
+      0.604
+     ],
+     "lights": [],
+     "feet": [
+      -0.427,
+      -0.18,
+      0.474,
+      0.604
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-tamsin-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-tamsin-head__0",
+     "triangles": 192,
+     "min": [
+      -0.31,
+      -0.4,
+      -0.28
+     ],
+     "max": [
+      0.31,
+      0.68,
+      0.315
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.28,
+      0.31,
+      0.315
      ]
     }
    ]

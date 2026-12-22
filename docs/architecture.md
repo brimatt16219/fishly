@@ -66,6 +66,10 @@ The server decides everything of value. The client draws and sends inputs.
 
 **Boats (task 2.8).** A boat's place on the sea is in the room's shared state under its owner's id. A player aboard has their own place given on the boat, in metres from its middle with the bow at +z, so walking on a moving deck is the same check as walking on land. The owner's page runs the sailing rules (`packages/shared/src/sail.ts`) and reports about ten times a second; the room allows a little more than the boat's speed, looks along the whole way for docks and land, and sends the boat's place back when it disagrees. Calling, boarding, taking the helm and stepping ashore are decided by the room and answered with where the player now is. Every other page draws the boat on a spring that follows the reports, because a passenger sees any unevenness as the whole sea stuttering.
 
+**One sea (task 2.9).** Every island stands in one sea with one set of coordinates, in metres from the middle of Lanternquay, and one joined walk map (`SEA_MAP` in `packages/content`) serves the page and the room. Joining the maps rather than changing room keeps a boat, its crew and the chat together all the way across. The map answers quickly however large it grows: each outline and walkway is tried only if its box holds the spot, and open water is passed over in 32 m squares. The room knows all of the sea all of the time. Only the page loads and unloads, because only drawing costs anything (see `docs/rendering.md`).
+
+A player's **sea chart** is a list of place ids on their row in `players`. The room adds a place when it has the player standing on it, saves it, and sends the whole list with the new one named. The page never says where it has been.
+
 ## 4. The reel over the network
 
 Goals: feel instant, never reveal the answer early, and be checkable by the server.

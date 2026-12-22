@@ -1,23 +1,43 @@
-import { CAST_RULES, LANTERNQUAY_MAP, LOOKS, NOTICES, SHOPS, TOWNSFOLK } from '@fishly/content';
+import {
+  BOAT_DOCKS,
+  CAST_RULES,
+  LOOKS,
+  NOTICES,
+  SEA,
+  SEA_MAP,
+  SHOPS,
+  TOWNSFOLK,
+} from '@fishly/content';
 import { BOAT_DOCK, ISLAND_PATHS, STAIRS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
+import { placeAt } from './chart.ts';
 import { ROOM_SLACK, WalkMap } from './walk.ts';
 
-const walk = new WalkMap(LANTERNQUAY_MAP);
+const walk = new WalkMap(SEA_MAP);
 /** Where a player arrives in the room. */
 const SPAWN = { x: 2, z: 12 };
+/** Where someone going to a spot sets out from: the spawn at home, the landing on an islet. */
+function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } {
+  const place = placeAt(SEA, x, z);
+  if (!place) throw new Error(`Nothing is at ${x}, ${z}`);
+  if (place === SEA.places[0]) return SPAWN;
+  const landing = BOAT_DOCKS.find((dock) => placeAt(SEA, dock.x, dock.z) === place);
+  if (!landing) throw new Error(`${place.name} has no landing`);
+  return { x: landing.x, z: landing.z };
+}
 /** The size of a step when walking the whole island, in metres. */
 const STEP = 0.5;
 
 /**
- * Every spot a player can walk to from the spawn, on a grid a step apart,
+ * Every spot a player can walk to from another, on a grid a step apart,
  * going one step at a time as the page does.
  */
-function reachable(): Set<string> {
+function reachable(from: { x: number; z: number }): Set<string> {
   const key = (i: number, j: number) => `${i},${j}`;
-  const seen = new Set([key(Math.round(SPAWN.x / STEP), Math.round(SPAWN.z / STEP))]);
-  const queue: [number, number][] = [[Math.round(SPAWN.x / STEP), Math.round(SPAWN.z / STEP)]];
+  const start: [number, number] = [Math.round(from.x / STEP), Math.round(from.z / STEP)];
+  const seen = new Set([key(...start)]);
+  const queue = [start];
   while (queue.length > 0) {
     const [i, j] = queue.pop() as [number, number];
     for (const [di, dj] of [
@@ -38,14 +58,16 @@ function reachable(): Set<string> {
   return seen;
 }
 
-/** Walking the whole island takes a few seconds, so it is done once, when first needed. */
-let walked: Set<string> | undefined;
-const everywhere = () => {
-  walked ??= reachable();
-  return walked;
+/** Walking a whole island takes a few seconds, so each is done once, when first needed. */
+const walked = new Map<string, Set<string>>();
+const everywhere = (from = SPAWN) => {
+  const start = `${from.x},${from.z}`;
+  const found = walked.get(start) ?? reachable(from);
+  walked.set(start, found);
+  return found;
 };
 const canReach = (x: number, z: number, reach: number) =>
-  [...everywhere()].some((spot) => {
+  [...everywhere(startFor({ x, z }))].some((spot) => {
     const [i = 0, j = 0] = spot.split(',').map(Number);
     return Math.hypot(i * STEP - x, j * STEP - z) <= reach - 0.3;
   });
@@ -61,6 +83,7 @@ describe('the walk map of Lanternquay', () => {
     for (const place of [
       ...SHOPS.merchants,
       ...SHOPS.rodShops,
+      ...SHOPS.baitShops,
       ...NOTICES.boards,
       ...NOTICES.doors,
     ]) {
@@ -172,7 +195,7 @@ describe('the walk map of Lanternquay', () => {
 
   it('glances off a post walked into head on', () => {
     // Walking straight along the dock's edge into a lantern post.
-    const lamp = LANTERNQUAY_MAP.obstacles.find(
+    const lamp = SEA_MAP.obstacles.find(
       (spot) => spot.model === 'lantern-post' && spot.z > 21 && spot.z < 22,
     );
     if (!lamp) throw new Error('No lantern post on the dock');
@@ -258,12 +281,12 @@ describe('the paths of Lanternquay', () => {
     { timeout: 30_000 },
     (person) => {
       expect(walk.fits(person.x, person.z)).toBe(false);
-      // Some spot within talking reach can be walked to from the spawn.
+      // Some spot within talking reach can be walked to from the spawn, or the islet's landing.
       const near = Array.from({ length: 16 }, (_, i) => ({
         x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
         z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
       })).filter((spot) => walk.fits(spot.x, spot.z));
-      expect(near.some((spot) => walk.route(SPAWN, spot) !== undefined)).toBe(true);
+      expect(near.some((spot) => walk.route(startFor(person), spot) !== undefined)).toBe(true);
     },
   );
 
@@ -275,5 +298,27 @@ describe('the paths of Lanternquay', () => {
     ]) {
       expect(walk.route(SPAWN, goal), `${goal.x}, ${goal.z}`).toBeDefined();
     }
+  });
+});
+
+describe('the islets', () => {
+  const islets = SEA.places.slice(1);
+
+  it.each(islets)('$name can be walked about from its landing, and not off it', (place) => {
+    const spots = [...everywhere(startFor(place))].map((spot) => spot.split(',').map(Number));
+    // Room to walk about: each spot is a quarter of a square metre.
+    expect(spots.length).toBeGreaterThan(400);
+    for (const [i = 0, j = 0] of spots) {
+      expect(placeAt(SEA, i * STEP, j * STEP)).toBe(place);
+    }
+  });
+
+  it('let a player climb onto the wreck by its plank, and up to the shrine', () => {
+    const [reef, knoll] = ['brokenback-reef', 'tidelight-knoll'].map((id) =>
+      islets.find((place) => place.id === id),
+    );
+    if (!reef || !knoll) throw new Error('No reef or knoll');
+    expect(canReach(reef.x, reef.z - 5.5, 0.6)).toBe(true);
+    expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
   });
 });

@@ -34,14 +34,14 @@ export class Footing {
   private readonly ray = new THREE.Raycaster();
   private readonly from = new THREE.Vector3();
   private readonly down = new THREE.Vector3(0, -1, 0);
-  private readonly surfaces: THREE.Object3D[];
-  private readonly decks: THREE.Object3D[];
-
-  /** `decks` are docks, stairs and bridges: felt for from higher up than the land. */
-  constructor(surfaces: readonly THREE.Object3D[], decks: readonly THREE.Object3D[] = []) {
-    this.surfaces = [...surfaces];
-    this.decks = [...decks];
-  }
+  /**
+   * `decks` are docks, stairs and bridges: felt for from higher up than the
+   * land. Both lists are read afresh each time, as islands come and go.
+   */
+  constructor(
+    private readonly surfaces: THREE.Object3D[],
+    private readonly decks: THREE.Object3D[] = [],
+  ) {}
 
   /** The ground's height under a spot, or `undefined` where there is none. */
   heightAt(x: number, feet: number, z: number): number | undefined {

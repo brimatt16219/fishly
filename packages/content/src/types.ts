@@ -748,6 +748,8 @@ export interface Content {
   guide: GuideRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
+  /** The sea they stand in: every place a boat can go. */
+  sea: SeaRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -824,6 +826,8 @@ export type Footprints = Readonly<
  */
 export interface IslandMap {
   area: AreaId;
+  /** Nobody goes farther than this from the middle, in metres. */
+  reach: number;
   /** How far past the edge of the land a player may wade, in metres. */
   wade: number;
   /** The habitat of water no outline in `waters` covers. */
@@ -857,6 +861,29 @@ export interface BagSize {
   price: number;
   /** The level it can be bought from. */
   level: number;
+}
+
+// ---------------------------------------------------------------- the sea
+
+/** An island or an islet in the sea. */
+export interface SeaPlace {
+  /** A short word, unique, that players' charts are saved with. Never change one. */
+  id: string;
+  name: string;
+  /** What it is good for, in a line on the sea chart. */
+  note: string;
+  /** Its middle, in metres from the middle of the sea. */
+  x: number;
+  z: number;
+  /** Everything on it is within this of its middle. */
+  radius: number;
+}
+
+export interface SeaRules {
+  /** Nobody sails farther than this from the middle, in metres. */
+  reach: number;
+  /** Every place a player can land. The first is home. */
+  places: readonly SeaPlace[];
 }
 
 // ---------------------------------------------------------------- boats
@@ -910,6 +937,8 @@ export interface Mooring {
 /** A spot on a dock where players call their boats. */
 export interface BoatDock extends Place {
   name: string;
+  /** A landing out at sea, where a player who owns no boat is taken home if they ask. */
+  ferry?: boolean;
   /** Whether boats are sold here too. */
   sells: boolean;
   moorings: readonly Mooring[];
@@ -919,8 +948,10 @@ export interface BoatDock extends Place {
 export interface ShopRules {
   /** Where fish are sold. Every merchant pays the same. */
   merchants: readonly Place[];
-  /** Where rods are bought. */
+  /** Where rods are bought, with every other kind of gear. */
   rodShops: readonly Place[];
+  /** Where bait is bought and nothing else. */
+  baitShops: readonly Place[];
   /** Selling a fish of this rarity or rarer asks the player first. */
   askBeforeSelling: RarityId;
 }
