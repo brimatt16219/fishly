@@ -21,6 +21,8 @@ export const PlayerState = schema(
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */
     aboard: t.string().default(''),
+    /** The aquarium hall they are in, by its key, or empty. Those in different ones do not meet. */
+    inside: t.string().default(''),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),

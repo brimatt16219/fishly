@@ -85,6 +85,13 @@
       "when": 1797947391083,
       "tag": "0011_wealthy_taskmaster",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797962988083,
+      "tag": "0012_lean_guardian",
+      "breakpoints": true
     }
   ]
 }

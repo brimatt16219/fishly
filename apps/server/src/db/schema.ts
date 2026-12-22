@@ -118,7 +118,10 @@ export const items = pgTable(
     playerId: uuid('player_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** 'fish' in the bag, or a 'rod', 'bobber', 'charm', 'boat' or (larger) 'bag' owned. */
+    /**
+     * 'fish' in the bag or a tank, a 'rod', 'bobber', 'charm', 'boat' or (larger)
+     * 'bag' owned, or for the aquarium a 'habitat' or a 'decor'.
+     */
     kind: text('kind').notNull(),
     /** The id of the fish, rod, bobber, charm, boat or bag in the game data. */
     contentId: text('content_id').notNull(),
@@ -132,9 +135,30 @@ export const items = pgTable(
     coat: text('coat'),
     /** A fish the player has marked to keep: Sell all leaves it. */
     favourite: boolean('favourite').notNull().default(false),
+    /** For a fish living in the player's aquarium: its tank. Empty for one in the bag. */
+    tankId: text('tank_id'),
     createdAt: created(),
   },
   (table) => [index('items_player').on(table.playerId)],
+);
+
+/** The tanks in a player's aquarium hall, and what each is made to look like. */
+export const tanks = pgTable(
+  'tanks',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The tank's id in the game data. */
+    tankId: text('tank_id').notNull(),
+    habitat: text('habitat').notNull(),
+    /** The decorations in its places, by id and in order. Empty words are empty places. */
+    plants: text('plants').array().notNull().default(sql`'{}'::text[]`),
+    ornaments: text('ornaments').array().notNull().default(sql`'{}'::text[]`),
+    light: text('light'),
+    createdAt: created(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.tankId] })],
 );
 
 /** How many pieces of each bait a player has. */

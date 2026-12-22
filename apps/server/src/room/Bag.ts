@@ -167,6 +167,27 @@ export class Bag {
     return this.take(selling);
   }
 
+  /** Pays for something the bag does not hold, such as a tank. Says whether the coins were there. */
+  spend(price: number): boolean {
+    if (this.coinsHeld < price) return false;
+    this.coinsHeld -= price;
+    return true;
+  }
+
+  /** A fish in the bag, by its item id. */
+  fishOf(itemId: string): SavedFish | undefined {
+    return this.fish.get(itemId);
+  }
+
+  /** Takes a fish out to live in a tank, and puts one back. */
+  moveOut(itemId: string): void {
+    this.fish.delete(itemId);
+  }
+
+  moveIn(fish: SavedFish): void {
+    this.fish.set(fish.id, fish);
+  }
+
   release(itemId: string): Done {
     const fish = this.fish.get(itemId);
     if (!fish) return { ok: false, problem: 'unknown' };

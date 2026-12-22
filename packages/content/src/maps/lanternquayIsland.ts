@@ -47,7 +47,7 @@ export const ISLAND_WALKWAYS: readonly Row[] = [
 
 /** The buildings away from the old quay. */
 export const ISLAND_BUILDINGS: readonly Row[] = [
-  // The aquarium hall, shut until the aquarium opens.
+  // The aquarium hall, whose doors lead to each player's own.
   ['aquarium-hall', AQUARIUM.x, LAWN, AQUARIUM.z, 0],
   // The harbour: the harbourmaster's counter faces the berths; the warehouse's doors the sea.
   ['harbourmaster', 16.2, LAWN, 3.2, 0],
@@ -113,7 +113,7 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['flowers', 14.4, LAWN, -11.6, 0, 0],
   ['signpost', 7.4, LAWN, -4.6, 30],
   ['bench', 15.6, LAWN, -18.6, 180],
-  // Before the aquarium's boarded doors.
+  // Before the aquarium's doors.
   ['flowers', 8.2, LAWN, -19.6, 0, 2],
   ['flowers', 12.8, LAWN, -19.6, 0, 1],
   ['crate', 15.6, LAWN, -20.6, 10, 1],

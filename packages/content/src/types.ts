@@ -952,6 +952,7 @@ export interface Content {
   flotsam: FlotsamRules;
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
+  aquarium: AquariumRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1347,4 +1348,122 @@ export interface GuideRules {
   /** The rod a new player is guided to save for, by id. */
   rod: string;
   steps: readonly GuideStep[];
+}
+
+// ---------------------------------------------------------------- the aquarium
+
+/** A flat rectangle on the floor: [lowest x, lowest z, highest x, highest z]. */
+export type FloorRect = readonly [minX: number, minZ: number, maxX: number, maxZ: number];
+
+/**
+ * A room of an aquarium hall. Places are metres from the middle of the first
+ * room; the way in is on its +z side. A room opens with the first tank
+ * bought for it.
+ */
+export interface HallRoom {
+  id: string;
+  name: string;
+  floor: FloorRect;
+  /** How high its walls are, in metres. */
+  height: number;
+  /** The room it is reached from and the gap in the wall between them. Left out for the first. */
+  from?: { room: string; doorway: FloorRect };
+}
+
+/** A tank, bought once and kept. Each has one place in the hall. */
+export interface Tank {
+  /** Saved with the player. Never change one. */
+  id: string;
+  name: string;
+  description: string;
+  room: string;
+  /** The middle of its foot, in the hall. Its long side runs along x. */
+  x: number;
+  z: number;
+  /** The water inside it, in metres: across, front to back, and how deep. */
+  size: readonly [width: number, depth: number, height: number];
+  /** Its frame: `tank-<frame>` in Blender, and how high over the floor its water begins. */
+  frame: string;
+  stand: number;
+  /** The most fish it takes. */
+  holds: number;
+  /** The longest fish it takes, in metres, tail and all. */
+  fits: number;
+  /** In coins. The first is a gift. */
+  price: number;
+  level: number;
+  /** How many places it has for plants and for ornaments. Every tank has one for a light. */
+  places: { plant: number; ornament: number };
+  /** How large plants and ornaments stand in it, where 1 is as built. */
+  decorSize: number;
+}
+
+/** What a tank is made to look like. Bought once, and then for every tank. */
+export interface TankHabitat {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  /** The area whose waters it is made after. */
+  area?: AreaId;
+  /** The bed's colour and its darker patches; the water at the top, the middle and the foot. */
+  colors: { bed: number; bedDark: number; water: readonly [number, number, number] };
+}
+
+export const DECOR_KINDS = ['plant', 'ornament', 'light'] as const;
+export type DecorKind = (typeof DECOR_KINDS)[number];
+
+/**
+ * Something to set in a tank. Each one bought is a thing of its own, so two
+ * tanks with the same plant need two. The model is `decor-<id>`.
+ */
+export interface Decor {
+  id: string;
+  name: string;
+  kind: DecorKind;
+  /** In coins. Nothing for one that is earned. */
+  price: number;
+  earn?: Earn;
+  /** For a light: the colour it gives the water. */
+  tint?: number;
+}
+
+/** Everything about players' own aquarium halls. */
+export interface AquariumRules {
+  /** The level the doors open to a player from. */
+  level: number;
+  /** Where on the island the doors are, and where the player stands on coming in. */
+  doors: Place;
+  entrance: { x: number; z: number; facing: number };
+  /** Standing within this of the entrance, a player can leave. */
+  exitReach: number;
+  /** How near a tank's glass a player stands to see to it. */
+  tankReach: number;
+  rooms: readonly HallRoom[];
+  /** The first is the gift. */
+  tanks: readonly Tank[];
+  /** The first comes with every tank. */
+  habitats: readonly TankHabitat[];
+  decor: readonly Decor[];
+  /** The keeper, inside. */
+  keeper: {
+    person: string;
+    x: number;
+    z: number;
+    turn: number;
+    reach: number;
+    /** Said on a player's first visit, and after that. */
+    welcome: readonly string[];
+    lines: readonly string[];
+  };
+  /** Other things standing on the floors, which a player walks round. */
+  furniture: readonly {
+    model: string;
+    room: string;
+    x: number;
+    z: number;
+    turn?: number;
+    /** Its foot, if it is in the way. */
+    foot?: FloorRect;
+  }[];
 }

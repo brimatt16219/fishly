@@ -45,7 +45,7 @@ export interface BagView {
 }
 
 /** What a purchase or a reward was. */
-export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag' | 'boat';
+export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag' | 'boat' | 'decor';
 export interface Thing {
   kind: ThingKind;
   id: string;

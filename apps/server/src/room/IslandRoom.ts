@@ -24,8 +24,13 @@ import {
   type GuideEvent,
   type GuideMessage,
   guideAfter,
+  HALL_AT,
+  type HallMessage,
+  type HallProblem,
+  type HallRequest,
   HELM_REACH,
   halfDay,
+  isInHall,
   isNews,
   type LookAnswer,
   loadoutStats,
@@ -40,6 +45,7 @@ import {
   readChatRequest,
   readFindsRequest,
   readGuideRequest,
+  readHallRequest,
   readLook,
   type ServerMessage,
   type Shown,
@@ -65,6 +71,7 @@ import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts'
 import { Bag } from './Bag.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
+import { Hall } from './Hall.ts';
 import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
@@ -126,6 +133,9 @@ interface Seat {
   placed: Placed;
   /** The boat they are aboard, by its owner's id, and where on it. */
   aboard?: { ownerId: string; on: Placed };
+  /** The player's own aquarium hall, and the one they are in now, if any. */
+  hall: Hall;
+  inside?: { hall: Hall; ownerId: string };
   /** When the page was last told where the player is, on the room's clock. */
   toldAt: number;
   /** The saved player, when there is one. */
@@ -228,6 +238,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat && readFindsRequest(message)) this.dig(seat);
     });
+    this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
 
@@ -291,7 +302,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const bag = new Bag(content, saved, catchesOf);
     // Charms and bobbers earned before there were any, or before a change to what earns them.
     const finds = new Finds(content, this.walk, newSeed, saved?.sea);
-    const earned = bag.earn(book.values(), finds.chests);
+    const hall = new Hall(content, saved?.hall, catchesOf);
+    const earned = [
+      ...bag.earn(book.values(), finds.chests),
+      ...hall.earn(book.values(), finds.chests),
+    ];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
@@ -326,6 +341,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       show: (sight) => this.show(id, sight),
       bagFull: () => bag.full,
       held: () => {
+        if (this.seats.get(id)?.inside) return 'There is nothing to cast into in here.';
         const aboard = this.seats.get(id)?.aboard;
         if (!aboard || !this.fleet.underWay(aboard.ownerId, performance.now())) return undefined;
         return 'Wait for the boat to stop before you cast.';
@@ -341,6 +357,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       id,
       host,
       bag,
+      hall,
       placed: { ...SPAWN, at: performance.now() },
       toldAt: 0,
       saving: Promise.resolve(),
@@ -475,6 +492,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendGuide(seat);
     this.sendChart(seat);
     this.sendFinds(seat);
+    if (seat.inside) {
+      this.sendHall(seat);
+      this.tellPlace(seat);
+    }
   }
 
   override onLeave(client: Client): void {
@@ -520,12 +541,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (corrected) this.tellPlace(seat);
       return;
     }
+    // The same for a move sent before the page heard that the player went into a hall or came out.
+    if (isInHall(move.z) !== (seat.inside !== undefined)) {
+      if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
+      return;
+    }
     const { placed, corrected } = acceptMove(
       seat.placed,
       move,
       performance.now(),
       islandSettings.content.world.walkSpeed,
-      this.walk,
+      seat.inside?.hall.walk ?? this.walk,
     );
     seat.placed = placed;
     this.showPlace(seat);
@@ -544,6 +570,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     } else this.landed(seat);
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
+    player.inside = seat.inside?.hall.key ?? '';
     player.x = shown.x;
     player.z = shown.z;
     player.facing = shown.facing;
@@ -634,7 +661,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const { bobber } = islandSettings.content.flotsam.prize;
     const won = prize ? seat.bag.findBobber(bobber) : [];
-    this.give(seat, [...won, ...seat.bag.earn(seat.book.values(), sea.chests)]);
+    this.give(seat, [
+      ...won,
+      ...seat.bag.earn(seat.book.values(), sea.chests),
+      ...seat.hall.earn(seat.book.values(), sea.chests),
+    ]);
     this.sendBag(seat);
   }
 
@@ -813,6 +844,144 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     this.fleet.remove(ownerId);
     this.state.boats.delete(ownerId);
+  }
+
+  // ------------------------------------------------------------ aquarium halls
+
+  private hallRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readHallRequest(raw);
+    if (!seat || !request) return;
+    const problem = this.handleHall(seat, request);
+    if (problem) this.tellHall(seat, { type: 'refused', problem });
+  }
+
+  private tellHall(seat: Seat, message: HallMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.hall, message);
+  }
+
+  /** Shows a player the hall they are in, as it is now. */
+  private sendHall(seat: Seat, welcome = false): void {
+    const { inside } = seat;
+    if (!inside) return;
+    const owner = this.state.players.get(inside.ownerId)?.name ?? '';
+    const mine = inside.hall === seat.hall;
+    const hall = inside.hall.view(owner, mine, (fish) => seat.bag.valueOf(fish));
+    this.tellHall(seat, { type: 'hall', hall, ...(welcome && { welcome: true }) });
+  }
+
+  /** Puts a player down in a hall, or with none back outside its doors. */
+  private moveBetween(seat: Seat, inside: Seat['inside'], welcome = false): void {
+    const { entrance, doors } = islandSettings.content.aquarium;
+    seat.host.pullIn(inside ? 'You went inside.' : 'You went outside.');
+    if (inside) seat.inside = inside;
+    else delete seat.inside;
+    seat.placed = {
+      x: inside ? HALL_AT.x + entrance.x : doors.x,
+      z: inside ? HALL_AT.z + entrance.z : doors.z,
+      facing: inside ? entrance.facing : 0,
+      at: performance.now(),
+    };
+    this.showPlace(seat);
+    if (inside) this.sendHall(seat, welcome);
+    else this.tellHall(seat, { type: 'left' });
+    this.tellPlace(seat);
+  }
+
+  /**
+   * Going into the player's own hall and out, buying what goes in it, moving
+   * fish between the bag and the tanks and setting things out. All but going
+   * in happens inside the hall. The hall decides, the bag pays, and each
+   * change is written in order with the player's other writes.
+   */
+  private handleHall(seat: Seat, request: HallRequest): HallProblem | undefined {
+    const { hall, bag } = seat;
+    const { aquarium } = islandSettings.content;
+    if (request.type === 'enter') {
+      if (seat.inside) return undefined;
+      if (seat.aboard) return 'aboard';
+      if (seat.host.busy) return 'fishing';
+      if (!withinReach([aquarium.doors], 'lanternquay', seat.placed.x, seat.placed.z))
+        return 'away';
+      if (seat.host.level < aquarium.level) return 'level';
+      const first = hall.isNew ? aquarium.tanks[0] : undefined;
+      if (first) {
+        hall.addTank(first.id);
+        const tank = hall.saved(first.id);
+        if (tank) this.write(seat, (store, playerId) => store.buyTank(playerId, tank, 0));
+      }
+      this.moveBetween(seat, { hall, ownerId: seat.id }, first !== undefined);
+      return undefined;
+    }
+    if (request.type === 'leave') {
+      if (seat.inside) this.moveBetween(seat, undefined);
+      return undefined;
+    }
+    // Everything else is done to the player's own hall, from inside it.
+    if (seat.inside?.hall !== hall) return 'away';
+    switch (request.type) {
+      case 'buyTank': {
+        const offer = hall.offerTank(request.tankId, seat.host.level);
+        if (!offer.ok) return offer.problem;
+        if (!bag.spend(offer.price)) return 'coins';
+        hall.addTank(offer.id);
+        const tank = hall.saved(offer.id);
+        if (tank) this.write(seat, (store, playerId) => store.buyTank(playerId, tank, offer.price));
+        this.tellHall(seat, { type: 'bought', kind: 'tank', id: offer.id });
+        break;
+      }
+      case 'buyHabitat':
+      case 'buyDecor': {
+        const kind = request.type === 'buyHabitat' ? 'habitat' : 'decor';
+        const offer =
+          request.type === 'buyHabitat'
+            ? hall.offerHabitat(request.habitatId)
+            : hall.offerDecor(request.decorId);
+        if (!offer.ok) return offer.problem;
+        if (!bag.spend(offer.price)) return 'coins';
+        if (kind === 'habitat') hall.addHabitat(offer.id);
+        else hall.addDecor(offer.id);
+        this.write(seat, (store, playerId) =>
+          store.buyItem(playerId, kind, offer.id, offer.price).then(() => {}),
+        );
+        this.tellHall(seat, { type: 'bought', kind, id: offer.id });
+        break;
+      }
+      case 'put': {
+        const { tankId, itemId } = request;
+        const fish = bag.fishOf(itemId);
+        const done = hall.accepts(tankId, fish);
+        if (!done.ok) return done.problem;
+        if (!fish) return 'unknown';
+        bag.moveOut(itemId);
+        hall.put(tankId, fish);
+        this.write(seat, (store, playerId) => store.moveFish(playerId, itemId, tankId));
+        break;
+      }
+      case 'take': {
+        const { itemId } = request;
+        if (!hall.holds(itemId)) return 'unknown';
+        if (bag.full) return 'bag';
+        const fish = hall.take(itemId);
+        if (fish) bag.moveIn(fish);
+        this.write(seat, (store, playerId) => store.moveFish(playerId, itemId, null));
+        break;
+      }
+      case 'habitat':
+      case 'place': {
+        const done =
+          request.type === 'habitat'
+            ? hall.useHabitat(request.tankId, request.habitatId)
+            : hall.place(request.tankId, request.kind, request.place, request.decorId);
+        if (!done.ok) return done.problem;
+        const tank = hall.saved(request.tankId);
+        if (tank) this.write(seat, (store, playerId) => store.setTank(playerId, tank));
+        break;
+      }
+    }
+    this.sendBag(seat);
+    for (const other of this.seats.values()) if (other.inside?.hall === hall) this.sendHall(other);
+    return undefined;
   }
 
   /**
@@ -1222,7 +1391,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
-          this.give(seat, seat.bag.earn(seat.book.values(), seat.finds.chests));
+          this.give(seat, [
+            ...seat.bag.earn(seat.book.values(), seat.finds.chests),
+            ...seat.hall.earn(seat.book.values(), seat.finds.chests),
+          ]);
           this.sendBag(seat);
           this.sendBook(seat);
           this.guide(seat, { type: 'landed' });

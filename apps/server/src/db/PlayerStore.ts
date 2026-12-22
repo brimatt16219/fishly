@@ -8,7 +8,7 @@ import {
   type Thing,
   variantOf,
 } from '@fishly/shared';
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
 import {
@@ -21,6 +21,7 @@ import {
   players,
   reports,
   speciesProgress,
+  tanks,
 } from './schema.ts';
 
 /** What the game needs of a saved player when they join. */
@@ -61,6 +62,25 @@ export interface SavedPlayer {
   /** The places in the sea they have landed on, unchecked. */
   visited: string[];
   sea: SavedFinds;
+  hall: SavedHall;
+}
+
+/** A tank in a player's aquarium hall. Its places are unchecked. */
+export interface SavedTank {
+  id: string;
+  habitat: string;
+  plants: string[];
+  ornaments: string[];
+  light: string | null;
+}
+
+/** A player's aquarium hall. */
+export interface SavedHall {
+  tanks: SavedTank[];
+  /** The habitats they have bought; and each decoration, once for every copy. */
+  habitats: string[];
+  decor: string[];
+  fish: { tankId: string; fish: SavedFish }[];
 }
 
 /** What a player has found at sea (`flotsam.ts` in packages/shared). */
@@ -202,6 +222,30 @@ export class PlayerStore {
       .innerJoin(players, eq(players.id, blocks.blockedId))
       .where(eq(blocks.blockerId, playerId))
       .orderBy(asc(blocks.createdAt), asc(blocks.id));
+    const hallTanks = await this.db
+      .select({
+        id: tanks.tankId,
+        habitat: tanks.habitat,
+        plants: tanks.plants,
+        ornaments: tanks.ornaments,
+        light: tanks.light,
+      })
+      .from(tanks)
+      .where(eq(tanks.playerId, playerId));
+    const fish = owned
+      .filter((item) => item.kind === 'fish')
+      .map((item) => ({
+        tankId: item.tankId,
+        fish: {
+          id: item.id,
+          fishId: item.contentId,
+          grams: item.grams ?? 0,
+          size: (item.size ?? 'normal') as CaughtFish['size'],
+          clean: item.clean ?? false,
+          favourite: item.favourite,
+          ...variantOf(item),
+        },
+      }));
     return {
       id: player.id,
       name: player.name,
@@ -210,17 +254,7 @@ export class PlayerStore {
       rodId: player.rodId,
       book: caught,
       look: player.look ?? null,
-      fish: owned
-        .filter((item) => item.kind === 'fish')
-        .map((item) => ({
-          id: item.id,
-          fishId: item.contentId,
-          grams: item.grams ?? 0,
-          size: (item.size ?? 'normal') as CaughtFish['size'],
-          clean: item.clean ?? false,
-          favourite: item.favourite,
-          ...variantOf(item),
-        })),
+      fish: fish.filter(({ tankId }) => tankId === null).map((held) => held.fish),
       rods: ownedOf('rod'),
       baits: Object.fromEntries(baits.map(({ id, count }) => [id, count])),
       bobbers: ownedOf('bobber'),
@@ -238,6 +272,14 @@ export class PlayerStore {
         count: { hour: player.findHour, finds: player.finds },
         burial: player.burial,
         chests: player.chests,
+      },
+      hall: {
+        tanks: hallTanks,
+        habitats: ownedOf('habitat'),
+        decor: ownedOf('decor'),
+        fish: fish.flatMap(({ tankId, fish: held }) =>
+          tankId === null ? [] : [{ tankId, fish: held }],
+        ),
       },
     };
   }
@@ -494,6 +536,7 @@ export class PlayerStore {
             eq(items.playerId, playerId),
             eq(items.kind, 'fish'),
             eq(items.favourite, false),
+            isNull(items.tankId),
             inArray(items.id, [...itemIds]),
           ),
         )
@@ -517,6 +560,7 @@ export class PlayerStore {
           eq(items.id, itemId),
           eq(items.kind, 'fish'),
           eq(items.favourite, false),
+          isNull(items.tankId),
         ),
       )
       .returning({ id: items.id });
@@ -528,6 +572,33 @@ export class PlayerStore {
       .update(items)
       .set({ favourite })
       .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')));
+  }
+
+  /** Buys a tank for the player's hall, or for nothing gives the first. */
+  async buyTank(playerId: string, tank: SavedTank, price: number): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      if (price > 0) await coinsChange(tx, playerId, -price, `bought tank ${tank.id}`);
+      const { id: tankId, ...look } = tank;
+      await tx.insert(tanks).values({ playerId, tankId, ...look });
+    });
+  }
+
+  /** Keeps a tank's habitat and what is set out in it. The room checks them. */
+  async setTank(playerId: string, { id, ...look }: SavedTank): Promise<void> {
+    await this.db
+      .update(tanks)
+      .set(look)
+      .where(and(eq(tanks.playerId, playerId), eq(tanks.tankId, id)));
+  }
+
+  /** Moves a fish from the bag into a tank, or with null back into the bag. */
+  async moveFish(playerId: string, itemId: string, tankId: string | null): Promise<void> {
+    const moved = await this.db
+      .update(items)
+      .set({ tankId })
+      .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')))
+      .returning({ id: items.id });
+    if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
   }
 
   /** Blocks a player, under the given id. Blocking them again changes nothing. */
@@ -550,10 +621,10 @@ export class PlayerStore {
     await this.db.insert(reports).values(report);
   }
 
-  /** Buys a rod, a bobber, a bag or a boat: the coins go, with a ledger line, and it is the player's for good. */
+  /** Buys a rod, a bobber, a bag, a boat or something for a tank: the coins go, with a ledger line, and it is the player's for good. */
   async buyItem(
     playerId: string,
-    kind: 'rod' | 'bobber' | 'bag' | 'boat',
+    kind: 'rod' | 'bobber' | 'bag' | 'boat' | 'habitat' | 'decor',
     contentId: string,
     price: number,
   ): Promise<number> {
