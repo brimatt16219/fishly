@@ -13,6 +13,8 @@ child, Pip, is shorter, with the same size of head. Where each stands and
 what each says is game data, in packages/content/src/townsfolk.ts.
 """
 
+import math
+
 from kit import model
 
 HIP = 0.66
@@ -424,3 +426,225 @@ def tamsin_head(m, v):
     m.box(0.62, 0.2, 0.05).at(0, 0.46, 0.26).tilt(x=-8).paint("clothNavy")
     m.box(0.48, 0.05, 0.44).at(0, 0.49, -0.02).paint("brass")
     m.box(0.1, 0.1, 0.03).at(0, 0.52, 0.3).paint("canvasRed")
+
+
+# --- The people of Coral Steps (task 2.10) ----------------------------------------
+
+
+@townsperson("marisol")
+def marisol(m, v):
+    """Marisol Quill, fish buyer: a bright layered skirt, a shawl, a slate for the sums."""
+    for x in (-0.12, 0.12):
+        m.box(0.18, 0.08, 0.26).at(x, 0, 0.04).paint("crateDark")
+    m.lathe([(0.34, 0.08), (0.3, 0.36), (0.25, HIP + 0.04)], 8).paint("coralOrange")
+    m.lathe([(0.345, 0), (0.335, 0.08)], 8).at(0, 0.1, 0).paint("sunGold")
+    m.lathe([(0.325, 0), (0.315, 0.06)], 8).at(0, 0.3, 0).paint("coralMagenta")
+    body(m, "paintWhite", width=0.5, depth=0.32, belt="coralMagenta")
+    # A shawl over both shoulders, knotted in front.
+    m.box(0.66, 0.2, 0.38).at(0, HIP + TORSO - 0.18, 0).paint("clothTeal")
+    m.box(0.3, 0.2, 0.06).tilt(z=45).at(0.05, HIP + 0.24, 0.18).paint("clothTeal")
+    m.ball(0.06).at(0, HIP + 0.3, 0.22).paint("sunGold")
+    arm(m, -1, "paintWhite", "skinTan", forward=10, bend=20, out=6)
+    hand = arm(m, 1, "paintWhite", "skinTan", forward=24, bend=70)
+    with hand, m.group() as slate:
+        m.box(0.3, 0.38, 0.04).paint("crate")
+        m.box(0.24, 0.32, 0.03).at(0, 0.03, 0.02).paint("clothNavy")
+        for i in range(3):
+            m.box(0.14 - i * 0.02, 0.025, 0.02).at(-0.02, 0.1 + i * 0.08, 0.035).paint("paintWhite")
+    slate.at(-0.05, -0.34, 0.08).tilt(x=60)
+
+
+@head_of("marisol")
+def marisol_head(m, v):
+    skull(m, "skinTan")
+    eyes(m)
+    hair_cap(m, "hairDark", back=0.36)
+    # Hair piled up in a cloth, with a flower, and gold rings in the ears.
+    m.box(HEAD + 0.07, 0.12, 0.49).at(0, 0.4, 0).paint("coralMagenta")
+    m.ball(0.17).scale(1.2, 0.9, 1.1).at(0, 0.48, -0.06).paint("coralMagenta")
+    m.ball(0.08).at(0.2, 0.42, 0.18).paint("coralYellow")
+    for x in (-0.26, 0.26):
+        m.box(0.03, 0.08, 0.08).at(x, 0.08, 0.02).paint("sunGold")
+    for x in (-0.12, 0.12):
+        m.box(0.08, 0.04, 0.03).at(x, 0.15, FRONT).paint("blush")
+
+
+@townsperson("corin")
+def corin(m, v):
+    """Corin Vask, rod maker: rolled sleeves, a long apron of tools, a rod blank being sighted along."""
+    legs(m, "clothGrey", "door")
+    body(m, "wallBlue", width=0.5, depth=0.3, belt="door")
+    m.box(0.42, 0.86, 0.04).at(0, 0.3, 0.17).paint("barrel")
+    m.box(0.36, 0.16, 0.05).at(0, 0.56, 0.19).paint("crateDark")
+    for x, colour in ((-0.12, "coralRed"), (-0.04, "bronze"), (0.04, "sunGold"), (0.12, "iron")):
+        m.box(0.04, 0.16, 0.03).at(x, 0.66, 0.2).paint(colour)
+    # Coils of line across the chest.
+    m.box(0.07, 0.7, 0.03).at(-0.16, HIP + 0.02, 0.175).tilt(z=-28).paint("rope")
+    left = arm(m, 1, "wallBlue", "skinLight", forward=52, bend=34, upper=0.28)
+    with left:
+        m.box(0.18, 0.08, 0.18).at(0, -0.04, 0).paint("wallBlue")
+    hand = arm(m, -1, "wallBlue", "skinLight", forward=40, bend=58, upper=0.28)
+    with hand, m.group() as blank:
+        m.cylinder(0.03, 1.7, 5, top=0.015).at(0, -0.5, 0).paint("coralRed")
+        for y in (-0.1, 0.35, 0.8):
+            m.box(0.06, 0.05, 0.06).at(0, y, 0).paint("sunGold")
+    blank.at(0, -0.3, 0).tilt(x=58, z=-20)
+
+
+@head_of("corin")
+def corin_head(m, v):
+    skull(m, "skinLight")
+    eyes(m)
+    hair_cap(m, "hairGinger", height=0.14, back=0.2)
+    m.box(0.3, 0.12, 0.1).at(-0.06, 0.45, 0.2).paint("hairGinger")
+    # Round lenses pushed up on the brow, and a pencil behind one ear.
+    for x in (-0.1, 0.1):
+        m.cylinder(0.08, 0.05, 8).tilt(x=90).at(x, 0.4, FRONT).paint("brass")
+        m.cylinder(0.055, 0.06, 8).tilt(x=90).at(x, 0.4, FRONT).paint("poolMint")
+    m.box(0.03, 0.03, 0.26).at(0.27, 0.32, 0.02).paint("coralYellow")
+    m.box(0.12, 0.05, 0.04).at(0, 0.08, FRONT).paint("hairGinger")
+
+
+@townsperson("odalys")
+def odalys(m, v):
+    """Odalys Fenn, coral gardener: a wetsuit to the elbow, a belt of cuttings, a coral in one hand."""
+    legs(m, "clothNavy", "coralOrange")
+    body(m, "clothNavy", belt="coralOrange")
+    m.box(0.08, 0.46, 0.02).at(0, HIP + 0.13, 0.155).paint("coralOrange")
+    for x in (-0.2, 0.2):
+        m.box(0.1, 0.5, 0.32).at(x, HIP + 0.1, 0).paint("clothTeal")
+    for i, colour in enumerate(("coralPink", "coralYellow", "coralLavender")):
+        m.box(0.1, 0.12, 0.08).at(-0.16 + i * 0.16, HIP - 0.04, 0.19).paint("rope")
+        m.cylinder(0.03, 0.14, 4).at(-0.16 + i * 0.16, HIP + 0.06, 0.19).paint(colour)
+    arm(m, 1, "clothNavy", "skinDark", out=10, bend=10)
+    hand = arm(m, -1, "clothNavy", "skinDark", forward=30, bend=70)
+    with hand, m.group() as cutting:
+        m.cylinder(0.09, 0.07, 6).paint("ivory")
+        for lean in (-34, 0, 32):
+            m.cylinder(0.035, 0.26, 5, top=0.02).tilt(z=lean).at(0, 0.06, 0).paint("coralPink")
+            m.box(0.05, 0.05, 0.05).at(-lean * 0.004, 0.29 - abs(lean) * 0.001, 0).paint("blossomLight")
+    cutting.at(0, -0.34, 0.06).tilt(x=100)
+
+
+@head_of("odalys")
+def odalys_head(m, v):
+    skull(m, "skinDark")
+    eyes(m, height=0.11)
+    # Short tight curls, and a diving mask pushed up over them.
+    for x, y, z, r in ((0, 0.4, -0.02, 0.24), (-0.17, 0.36, 0.05, 0.14), (0.17, 0.36, 0.05, 0.14), (0, 0.28, -0.2, 0.18), (-0.15, 0.26, -0.15, 0.14), (0.15, 0.26, -0.15, 0.14)):
+        m.ball(r).at(x, y - r * 0.4, z).paint("hairDark")
+    m.box(0.4, 0.17, 0.08).at(0, 0.42, 0.2).tilt(x=-24).paint("coralOrange")
+    m.box(0.32, 0.11, 0.05).at(0, 0.45, 0.24).tilt(x=-24).paint("poolTurquoise")
+    m.box(HEAD + 0.05, 0.06, 0.4).at(0, 0.42, -0.02).paint("clothNavy")
+
+
+@townsperson("ilo")
+def ilo(m, v):
+    """Keeper Ilo: long pale robes with a gold hem, a staff with a little sun on it."""
+    m.lathe([(0.33, 0), (0.3, 0.3), (0.26, HIP + 0.05)], 8).paint("ivoryLight")
+    m.lathe([(0.345, 0), (0.335, 0.09)], 8).paint("sunGold")
+    body(m, "ivoryLight", width=0.48, depth=0.3, belt="coralLavender")
+    # A stole down the front, lavender, with a sun at each end.
+    for x in (-0.13, 0.13):
+        m.box(0.1, 0.9, 0.03).at(x, 0.34, 0.2).tilt(x=-3).paint("coralLavender")
+        m.box(0.08, 0.08, 0.03).at(x, 0.4, 0.23).tilt(z=45).paint("sunGold")
+    m.box(0.56, 0.14, 0.36).at(0, HIP + TORSO - 0.1, 0).paint("ivory")
+    arm(m, 1, "ivoryLight", "skinMid", thick=0.18, forward=20, bend=60)
+    hand = arm(m, -1, "ivoryLight", "skinMid", thick=0.18, forward=16, bend=66)
+    with hand, m.group() as staff:
+        m.cylinder(0.03, 1.75, 5).at(0, -0.72, 0).paint("bronze")
+        m.cylinder(0.13, 0.05, 8).tilt(x=90).at(0, 1.1, -0.02).paint("sunGold")
+        for i in range(6):
+            m.pyramid(0.07, 0.1, 0.05).at(0, 1.1, 0).tilt(z=i * 60).paint("sunGold")
+            m.box(0.05, 0.09, 0.04).tilt(z=i * 60).at(-0.16 * math.sin(i * 1.0472), 1.1 + 0.16 * math.cos(i * 1.0472), 0).paint("sunGold")
+    staff.at(0, -0.3, 0).tilt(x=82)
+
+
+@head_of("ilo")
+def ilo_head(m, v):
+    skull(m, "skinMid")
+    # Eyes nearly closed: half asleep, as the shrine's sun is.
+    for x in (-0.11, 0.11):
+        m.box(0.11, 0.035, 0.03).at(x, 0.24, FRONT).paint("eye")
+    m.box(0.12, 0.035, 0.03).at(0, 0.1, FRONT).paint("blush")
+    # A shaved head under a round cap, and a cord with beads.
+    m.cylinder(0.27, 0.14, 10, top=0.22).at(0, 0.42, 0).paint("coralLavender")
+    m.cylinder(0.28, 0.05, 10).at(0, 0.41, 0).paint("sunGold")
+    m.ball(0.06).at(0, 0.54, 0).paint("sunGold")
+    for side in (-1, 1):
+        for i in range(3):
+            m.box(0.05, 0.05, 0.05).at(side * 0.26, 0.3 - i * 0.09, 0.02).paint(("sunGold", "coralPink", "sunGold")[i])
+
+
+@townsperson("tobias")
+def tobias(m, v):
+    """Tobias Wren, painter: a smock covered in paint, a palette on one arm."""
+    legs(m, "clothPurple", "barrel")
+    body(m, "ivoryLight", width=0.54, depth=0.34)
+    m.box(0.6, 0.26, 0.4).at(0, HIP - 0.2, 0).paint("ivoryLight")
+    for x, y, colour in ((-0.18, 0.62, "coralPink"), (0.12, 0.5, "poolTurquoise"), (0.2, 0.82, "sunGold"), (-0.08, 0.92, "paintBlue"), (0.02, 0.7, "coralOrange")):
+        m.box(0.09, 0.08, 0.03).at(x, y, 0.19).paint(colour)
+    m.box(0.26, 0.1, 0.06).at(0, HIP + TORSO - 0.08, 0.17).paint("coralRed")
+    for x in (-0.12, 0.12):
+        m.box(0.12, 0.14, 0.05).at(x, HIP + TORSO - 0.1, 0.19).tilt(z=20 if x > 0 else -20).paint("coralRed")
+    left = arm(m, 1, "ivoryLight", "skinLight", width=0.54, forward=34, bend=60)
+    with left, m.group() as board:
+        m.cylinder(0.24, 0.04, 9).paint("crate")
+        for i, colour in enumerate(("coralRed", "sunGold", "poolTurquoise", "paintBlue", "blossom")):
+            a = i * 0.9
+            m.box(0.07, 0.04, 0.07).at(0.15 * math.cos(a), 0.03, 0.15 * math.sin(a)).paint(colour)
+    board.at(0, -0.36, 0.06).tilt(x=96)
+    hand = arm(m, -1, "ivoryLight", "skinLight", width=0.54, forward=62, bend=36)
+    with hand, m.group() as brush:
+        m.box(0.03, 0.4, 0.03).paint("woodPale")
+        m.box(0.05, 0.09, 0.05).at(0, 0.38, 0).paint("poolTurquoise")
+    brush.at(0, -0.32, 0).tilt(x=120)
+
+
+@head_of("tobias")
+def tobias_head(m, v):
+    skull(m, "skinLight")
+    eyes(m)
+    hair_cap(m, "hairGrey", height=0.1, back=0.26)
+    # A soft hat pulled to one side, a pointed beard and a dab of blue on the nose.
+    m.cylinder(0.39, 0.12, 10, top=0.34).at(0.03, 0.46, -0.01).tilt(z=-6).paint("clothPurple")
+    m.box(0.05, 0.08, 0.05).at(0.04, 0.57, -0.02).paint("clothPurple")
+    m.pyramid(0.2, -0.2, 0.1).at(0, 0.1, FRONT - 0.02).paint("hairGrey")
+    m.box(0.26, 0.04, 0.04).at(0, 0.13, FRONT + 0.02).paint("hairGrey")
+    m.box(0.07, 0.07, 0.05).at(0, 0.18, FRONT + 0.01).paint("paintBlue")
+
+
+FIG_HIP = 0.42
+
+
+@townsperson("fig")
+def fig(m, v):
+    """Fig, a child: rolled trousers, bare wet feet, a net on a stick taller than they are."""
+    for side in (-1, 1):
+        m.box(0.15, FIG_HIP - 0.2, 0.15).at(side * 0.1, 0.2, 0).paint("clothTeal")
+        m.box(0.12, 0.2, 0.12).at(side * 0.1, 0.02, 0).paint("skinMid")
+        m.box(0.13, 0.05, 0.19).at(side * 0.1, 0, 0.04).paint("skinMid")
+    m.box(0.4, 0.42, 0.26).at(0, FIG_HIP, 0).paint("coralYellow")
+    for y in (0.5, 0.64, 0.78):
+        m.box(0.41, 0.05, 0.27).at(0, y, 0).paint("coralRed")
+    arm(m, 1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, out=130, upper=0.2, lower=0.2)
+    hand = arm(m, -1, "coralYellow", "skinMid", width=0.4, thick=0.13, neck=0.84, forward=10, bend=74, upper=0.2, lower=0.2)
+    with hand, m.group() as net:
+        m.cylinder(0.025, 1.5, 5).at(0, -0.55, 0).paint("woodPale")
+        m.cylinder(0.17, 0.05, 8).tilt(x=90).at(0, 1.08, -0.02).paint("coralRed")
+        m.cone(0.15, 0.3, 7).tilt(x=100).at(0, 1.08, 0).paint("net")
+    net.at(0, -0.2, 0).tilt(x=84)
+
+
+@head_of("fig")
+def fig_head(m, v):
+    skull(m, "skinMid")
+    eyes(m, height=0.12, width=0.1)
+    hair_cap(m, "hairBrown", height=0.14, back=0.24)
+    # Two bunches that stick straight out, tied with shells.
+    for side in (-1, 1):
+        m.ball(0.13).at(side * 0.33, 0.28, -0.04).paint("hairBrown")
+        m.box(0.06, 0.1, 0.1).at(side * 0.25, 0.36, -0.04).paint("blossomLight")
+    m.box(0.16, 0.06, 0.03).at(0, 0.09, FRONT).paint("paintWhite")
+    for x in (-0.15, 0.15):
+        m.box(0.08, 0.05, 0.03).at(x, 0.15, FRONT).paint("blush")

@@ -161,6 +161,12 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(1.2);
             }
+          } else if (model.sits === 'wall') {
+            // Against a wall as high as one step of the stair, a little let into it at most.
+            expect(lowY).toBeGreaterThanOrEqual(-0.01);
+            expect(highY).toBeLessThanOrEqual(2.8);
+            expect(lowZ).toBeGreaterThanOrEqual(-0.6);
+            expect(highZ).toBeGreaterThan(0);
           } else {
             // Partly under the sea's surface and partly above it.
             expect(lowY).toBeLessThan(0);

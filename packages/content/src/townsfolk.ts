@@ -1,8 +1,9 @@
+import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
- * The people of Lanternquay. Each stands in one spot all day and greets a
+ * The people of Lanternquay, Pedlar's Stack and Coral Steps. Each stands in one spot all day and greets a
  * player who comes near; talking to them shows their lines. Every line must be
  * true of the game as it is: change a line when the rule it speaks of changes.
  * Their quests come in milestone 3, and the shipwright brings out boats in
@@ -176,6 +177,115 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep bait in the barrel at the other end of the hut. Rods and bobbers you must buy in town.',
         'Every islet has a landing bell. Ring it and your boat comes round, wherever you left it.',
         'No boat of your own? Ring it all the same, and someone will take you home.',
+      ],
+    },
+    // The people of Coral Steps, out at sea.
+    {
+      id: 'marisol',
+      name: 'Marisol Quill',
+      role: 'Fish buyer',
+      area: 'lanternquay',
+      // Beside the blue stall in the village.
+      x: 112.7,
+      y: STEPS.step1,
+      z: 387.6,
+      turn: 30,
+      reach: 2,
+      greeting: 'What did the sea give you?',
+      lines: [
+        'I buy at this blue stall, and I pay what they pay on Lanternquay.',
+        'A basket goes down to the boats by the rope lift. My knees thank whoever built it.',
+        'The bell on the beach calls your boat, and the pools on every step are for looking at, for now.',
+      ],
+    },
+    {
+      id: 'corin',
+      name: 'Corin Vask',
+      role: 'Rod maker',
+      area: 'lanternquay',
+      // Beside the red stall.
+      x: 121.4,
+      y: STEPS.step1,
+      z: 387.8,
+      turn: -10,
+      reach: 2,
+      greeting: 'Careful, that one is still wet.',
+      lines: [
+        'I make rods. These on the stall are not finished, so do not ask me the price.',
+        'A rod must suit the hand. Some want strength, some want luck, some cannot sit still.',
+        'Until mine are done, the tackle shop on Lanternquay will see you right.',
+      ],
+    },
+    {
+      id: 'odalys',
+      name: 'Odalys Fenn',
+      role: 'Coral gardener',
+      area: 'lanternquay',
+      // Among the racks on the beach, by the lagoon.
+      x: 119.9,
+      y: SAND,
+      z: 397,
+      turn: 40,
+      reach: 2.2,
+      greeting: 'Mind the little ones!',
+      lines: [
+        'I grow coral from cuttings, and plant it out when it can stand up to the waves.',
+        'Here it grows out of the water too. Nobody told it that it should not.',
+        'Wade along under the lowest fall and you come to a cove. Someone left a marble there.',
+      ],
+    },
+    {
+      id: 'ilo',
+      name: 'Keeper Ilo',
+      role: 'Shrine keeper',
+      area: 'lanternquay',
+      // At the top, before the shrine.
+      x: 121.8,
+      y: STEPS.summit,
+      z: 358,
+      turn: 20,
+      reach: 2.2,
+      greeting: 'Softly. Someone slept here.',
+      lines: [
+        'This was a stair for a god who came down to bathe. One night it lay down here and slept.',
+        'When it woke it left its pillow, its jug and one sandal buckle. The jug has not run dry since.',
+        'People tie a ribbon to the rail for a dream they would like back.',
+      ],
+    },
+    {
+      id: 'tobias',
+      name: 'Tobias Wren',
+      role: 'Painter',
+      area: 'lanternquay',
+      // At an easel on the second step, over the village.
+      x: 124.2,
+      y: STEPS.step2,
+      z: 378.2,
+      turn: 20,
+      reach: 2.2,
+      greeting: 'Hold still, the light is good.',
+      lines: [
+        'Every step has its own colour of water. I have run out of blue twice this week.',
+        'Pale over the sand, green over the reef, and then all at once nearly black, where the stair breaks off.',
+        'Come back at dusk, when the windows light up in the stone.',
+      ],
+    },
+    {
+      id: 'fig',
+      name: 'Fig',
+      role: 'Puddle expert',
+      area: 'lanternquay',
+      // By the footprint, on the first step.
+      x: 101.6,
+      y: STEPS.step1,
+      z: 387.4,
+      turn: 60,
+      reach: 2,
+      greeting: 'It is a FOOT!',
+      lines: [
+        'This puddle is a footprint. Look, those are the toes!',
+        'I can lie down in the heel with my arms out. I measured.',
+        'Nobody has found the other foot. I think it is hopping.',
       ],
     },
   ],

@@ -17,7 +17,7 @@ const DECK_UP = 3;
  */
 const FOOT = 0.14;
 /** No land a player can stand on is higher than this. */
-const HIGHEST_LAND = 8;
+const HIGHEST_LAND = 12;
 const FEELERS: readonly (readonly [number, number])[] = [
   [0, 0],
   [FOOT, 0],

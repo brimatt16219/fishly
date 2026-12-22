@@ -91,6 +91,8 @@ export interface OthersWorld {
   levelUp?(x: number, y: number, z: number): void;
   /** The ground's height under a spot near `feet`, or nothing. */
   groundAt(x: number, feet: number, z: number): number | undefined;
+  /** The ground or deck there however high it is, for someone whose height is not known. */
+  highestAt(x: number, feet: number, z: number): number | undefined;
   /**
    * Where a spot on a player's boat is, put into `out`, and which way someone
    * facing `facing` on it faces. Nothing if that boat is not here.
@@ -167,6 +169,8 @@ class Other {
   private readonly tip = new THREE.Vector3();
   private readonly head = new THREE.Vector3();
   private placed = false;
+  /** Whether ground was found under them last time. */
+  private grounded = false;
   /** Just stepped aboard or ashore, so their height is found afresh. */
   private landing = false;
 
@@ -285,7 +289,11 @@ class Other {
         root.rotation.y = facing;
         // From a deck, the ground may be a long way below the feet.
         if (this.landing || this.hop.going) root.position.y = SHORE_HEIGHT;
-        const floor = this.world.groundAt(x, root.position.y, z);
+        // First seen, or while their island was not yet built, their feet may be
+        // far below where they stand, so all the land there is looked at.
+        const near = this.grounded ? this.world.groundAt(x, root.position.y, z) : undefined;
+        const floor = near ?? this.world.highestAt(x, SHORE_HEIGHT, z);
+        this.grounded = floor !== undefined;
         if (!this.placed || this.hop.going) {
           root.position.y = floor ?? SHORE_HEIGHT;
           this.placed = true;
