@@ -5,7 +5,7 @@ import { PALETTE, type Paint } from '../models/palette';
 import { createRandom } from '../util/random';
 import { Falling } from './Falling';
 import { blendLooks, SEASON_LOOKS, WEATHER_LOOKS, type WeatherLook } from './looks';
-import { Aurora, Bolt, Rainbow } from './sights';
+import { Bolt } from './sights';
 
 /** Seconds the picture takes to go from one weather to the next. */
 const TURN_SECONDS = 7;
@@ -65,7 +65,8 @@ export interface WeatherFrame {
 
 /**
  * Everything seen of the weather and the season, besides the light: rain,
- * what drifts in the air, lightning, and the sights of the rare weathers.
+ * what drifts in the air, lightning and falling stars. A rainbow is in the
+ * light shafts (`PixelPipeline`), and the northern lights in the sea (`Water`).
  * It turns slowly from one weather to the next. Only a picture: the room
  * decides the weather and what it does.
  */
@@ -87,8 +88,6 @@ export class WeatherShow {
   private turned = 1;
   private readonly rain = new Falling({ most: 1100, opacity: 0.5, streaks: true });
   private readonly drift = new Falling({ most: 900, opacity: 1 });
-  private readonly rainbow = new Rainbow();
-  private readonly aurora = new Aurora();
   private readonly bolt = new Bolt();
   /** Sparks of its own, so that falling stars never push out those of a catch. */
   private readonly stars = new Sparks();
@@ -107,14 +106,7 @@ export class WeatherShow {
   constructor(private readonly events: WeatherEvents) {
     this.rain.size.value.set(1, 9);
     this.rain.setColors([0xd8ecf8, 0xb4d4e8, 0xf4fbff]);
-    this.group.add(
-      this.rain.mesh,
-      this.drift.mesh,
-      this.rainbow.mesh,
-      this.aurora.mesh,
-      this.bolt.mesh,
-      this.stars.mesh,
-    );
+    this.group.add(this.rain.mesh, this.drift.mesh, this.bolt.mesh, this.stars.mesh);
   }
 
   /** What the reflection in the sea leaves out. */
@@ -174,15 +166,6 @@ export class WeatherShow {
     });
 
     this.right.setFromMatrixColumn(camera.matrixWorld, 0);
-    this.rainbow.update(look.rainbow, camera, distance);
-    this.aurora.update(
-      look.aurora * frame.dark,
-      seconds,
-      // Slower than the ground as the player walks, so that it looks far off.
-      frame.focus.dot(this.right) * 0.4,
-      camera,
-      distance,
-    );
     this.updateLightning(seconds, frame);
     this.updateStars(frame);
   }

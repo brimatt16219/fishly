@@ -689,6 +689,7 @@ Rules:
 
 - The four rare ones come once in two to three hours of play between them, last one day or one night, and are told to the island in chat and by a banner. They were chosen after Fisch's weathers; its luck of 7 to 9 times is above our limit of 2 and was not copied, nor was its rainbow making fish sell for more, because every merchant pays the same fixed price and players would hoard for it.
 - **Weather's luck is inside the 2 times limit** on temporary luck that offerings and events will share.
+- **Decided:** a rainbow is seen as light shafts in its colours, and the northern lights as their reflection in the sea. Nothing in the sky is drawn as a picture that follows the player.
 - **Forecast.** The player panel shows the weather and season beside the time. The notice board shows the next three changes, what each does, and when the season turns. A rare weather is never forecast.
 - **Sound.** Soft rain while it rains and thunder a few times in a storm, under the ambience volume. Fog and wind make no sound.
 - **Decided: seasons are a light touch.** Petals drift in spring, seeds in summer, leaves in autumn and snow in winter, with a faint tint to the light. The island is not recoloured and gets no seasonal props: each area to come has a theme of its own that such dressing could fight with, and the big dressing-up is kept for events of the real year (below).

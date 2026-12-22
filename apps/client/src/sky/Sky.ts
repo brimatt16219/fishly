@@ -37,6 +37,15 @@ const LANTERN_COLOR = 0xffa040;
 const LANTERN_STRENGTH = 7;
 /** How bright light shafts are at their best: a low sun through broken cloud. */
 const SHAFT_STRENGTH = 0.5;
+/** In a rainbow they are this bright at any hour of the day. */
+const RAINBOW_STRENGTH = 0.6;
+/**
+ * Under the northern lights the soft light on the land turns slowly between
+ * these colours, this far from its own, once in this many seconds.
+ */
+const AURORA_LIGHT = [new THREE.Color(0x3affa0), new THREE.Color(0xa070ff)] as const;
+const AURORA_SHARE = 0.34;
+const AURORA_SECONDS = 26;
 
 /** The share of sunlight that reaches the ground on average, with clouds passing. */
 const SUN_UNDER_CLOUD = 0.85;
@@ -148,10 +157,16 @@ export class Sky {
     this.pipeline.fogColor.value.lerpColors(FOG_COLORS.day, FOG_COLORS.night, this.dark);
     this.pipeline.rain.value = weather.rain;
     this.water.rain.value = weather.rain;
+    this.water.aurora.value = weather.aurora * this.dark;
 
     setColor(this.lightColor.value, sky.lightColor, sky.lightStrength);
     setColor(this.ambient.color, sky.skyColor);
     setColor(this.ambient.groundColor, sky.groundColor);
+    if (weather.aurora > 0) {
+      const turn = 0.5 + 0.5 * Math.sin((this.seconds.value / AURORA_SECONDS) * Math.PI * 2);
+      this.scratch.lerpColors(...AURORA_LIGHT, turn * 0.8);
+      this.ambient.color.lerp(this.scratch, AURORA_SHARE * weather.aurora * this.dark);
+    }
     this.ambient.color.lerp(FLASH_COLOR, this.flash);
     this.ambient.intensity = sky.ambientStrength + this.flash * FLASH_STRENGTH;
     this.lamps.level.value = sky.lanterns;
@@ -173,7 +188,10 @@ export class Sky {
     const cover = this.cloudCover.value;
     // Fog and rain have none: pale columns in a pale picture only hide it.
     const clear = (1 - weather.fog) * (1 - weather.rain);
-    this.pipeline.shaftStrength.value = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover) * clear;
+    const usual = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover) * clear;
+    const bow = weather.rainbow * (1 - this.dark);
+    this.pipeline.rainbow.value = bow;
+    this.pipeline.shaftStrength.value = usual + (RAINBOW_STRENGTH - usual) * bow;
     setColor(this.pipeline.shaftColor.value, sky.lightColor, Math.min(1, sky.lightStrength / 2));
 
     setColor(this.pipeline.tint.value, sky.tint);

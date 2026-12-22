@@ -24,7 +24,7 @@ export const WEATHER: WeatherRules = {
       id: 'rainbow',
       name: 'Rainbow',
       note: 'Good luck, and Shiny fish are twice as likely.',
-      rare: 'A rainbow stands over the bay.',
+      rare: 'The light is breaking into rainbows.',
       effects: { luck: 1.5, shiny: 2 },
     },
     {

@@ -77,6 +77,16 @@ const SHAFT_REST = 0.3;
  */
 const BEAM_LIGHT = 1.4;
 const BEAM_HAZE = 0.25;
+/**
+ * In a rainbow each ray is split as a prism splits light: wider by this much,
+ * in flat bands of these colours, lit for more of the time, and laid on more
+ * thickly so that the colours show on sand and grass alike.
+ */
+const RAINBOW = [0xff5a4a, 0xff9a3a, 0xffe04a, 0x5ae070, 0x4aa8ff, 0x9a70ff] as const;
+const RAINBOW_WIDER = 0.8;
+const RAINBOW_REST = -0.35;
+const RAINBOW_HAZE = 0.6;
+const RAINBOW_LIGHT = 0.65;
 /** Specks of dust that catch the light inside a ray: how many pixels in a thousand, and how bright. */
 const MOTES_PER_THOUSAND = 3.5;
 const MOTE_LIGHT = 1.3;
@@ -144,6 +154,8 @@ export class PixelPipeline {
   /** How bright light shafts are. The sky sets this for the hour and the clouds. */
   readonly shaftStrength = uniform(0);
   readonly shaftColor = uniform(new THREE.Color(1, 1, 1));
+  /** How far the shafts are split into the colours of a rainbow, 0 to 1. */
+  readonly rainbow = uniform(0);
   /** Points from the ground up at the sun or moon. The sky keeps it current. */
   readonly lightDirection = new THREE.Vector3(0.4, 0.8, 0.4);
 
@@ -354,12 +366,15 @@ export class PixelPipeline {
     const right = -(light.x * rx + light.y * ry + light.z * rz);
     const down = light.x * ux + light.y * uy + light.z * uz;
     const lean = Math.abs(Math.atan2(right, Math.max(down, 0.0001)));
-    if (lean > LEAN_FADE * 0.25) this.shaftSide = right >= 0 ? 1 : -1;
-    const tilt = this.shaftSide * Math.min(LEAN_MOST, Math.max(LEAN_LEAST, lean));
+    // A rainbow shows at noon too, so its rays keep to one side while it lasts.
+    const bow = this.rainbow.value;
+    if (lean > LEAN_FADE * 0.25 && bow === 0) this.shaftSide = right >= 0 ? 1 : -1;
+    const leaning = bow === 0 || Math.sign(right) === this.shaftSide ? lean : 0;
+    const tilt = this.shaftSide * Math.min(LEAN_MOST, Math.max(LEAN_LEAST, leaning));
     const alongX = Math.sin(tilt);
     const alongY = -Math.cos(tilt);
     this.shaftAlong.value.set(alongX, alongY);
-    this.shaftFade.value = Math.min(1, lean / LEAN_FADE);
+    this.shaftFade.value = Math.max(bow, Math.min(1, lean / LEAN_FADE));
 
     const placeX = (e[12] ?? 0) * rx + (e[13] ?? 0) * ry + (e[14] ?? 0) * rz;
     const placeY = (e[12] ?? 0) * ux + (e[13] ?? 0) * uy + (e[14] ?? 0) * uz;
@@ -518,7 +533,10 @@ export class PixelPipeline {
         // Rays start narrow at the edge they enter by and widen as they go.
         const across = sideways.div(along.mul(SHAFT_FAN).add(1)).add(this.shaftSlide);
 
-        /** One set of rays, at most one in each strip of the given width. */
+        /**
+         * One set of rays, at most one in each strip of the given width: how
+         * bright this pixel is, and the colour of its band in a rainbow.
+         */
         const rays = (strip: number, narrow: number, wide: number, salt: number) => {
           const place = across.div(strip);
           const index = place.floor();
@@ -529,13 +547,27 @@ export class PixelPipeline {
               .sin()
               .mul(43758.5453)
               .fract();
-          const half = mix(float(narrow), float(wide), random(1));
+          const half = mix(float(narrow), float(wide), random(1)).mul(
+            this.rainbow.mul(RAINBOW_WIDER).add(1),
+          );
           const centre = mix(half, half.negate().add(strip), random(2));
-          const off = place.fract().mul(strip).sub(centre).abs();
+          const aside = place.fract().mul(strip).sub(centre);
+          const off = aside.abs();
           // A bright core with a dimmer edge either side, so the ray looks soft.
           const core = step(off, half)
             .mul(0.5)
-            .add(step(off, half.mul(0.45)).mul(0.5));
+            .add(step(off, half.mul(0.45)).mul(0.5).max(this.rainbow.mul(0.35)))
+            .mul(step(off, half));
+          const band = aside
+            .div(half)
+            .add(1)
+            .mul(RAINBOW.length / 2)
+            .floor();
+          let hue: THREE.Node<'vec3'> = vec3(0, 0, 0);
+          RAINBOW.forEach((hex, n) => {
+            const { r, g, b } = new THREE.Color(hex);
+            hue = hue.add(vec3(r, g, b).mul(step(band.sub(n).abs(), 0.5)));
+          });
           // Brightest where it enters the picture, fading to nothing at its end.
           const end = mix(float(SHAFT_END_NEAR), float(SHAFT_END_FAR), random(3));
           const reach = end.sub(along).div(SHAFT_FADE).clamp(0, 1);
@@ -544,16 +576,19 @@ export class PixelPipeline {
             .mul(SHAFT_RATE)
             .add(random(4).mul(Math.PI * 2))
             .sin()
-            .sub(SHAFT_REST)
+            .sub(mix(float(SHAFT_REST), float(RAINBOW_REST), this.rainbow))
             .mul(3)
             .clamp(0, 1);
           // Four levels of brightness with hard edges, like the rest of the picture.
-          return core.mul(reach).mul(4).add(0.5).floor().div(4).mul(life);
+          return { light: core.mul(reach).mul(4).add(0.5).floor().div(4).mul(life), hue };
         };
-        const beam = rays(3.6, 0.3, 0.8, 0)
-          .add(rays(2.1, 0.1, 0.22, 31.7).mul(0.6))
-          .min(1)
-          .mul(this.shaftFade);
+        const broad = rays(3.6, 0.3, 0.8, 0);
+        const fine = rays(2.1, 0.1, 0.22, 31.7);
+        // The fine rays are too thin to split, and would muddy the bands.
+        const fineLight = fine.light.mul(0.6).mul(float(1).sub(this.rainbow));
+        const beam = broad.light.add(fineLight).min(1).mul(this.shaftFade);
+        const beamColor = mix(this.shaftColor, broad.hue, this.rainbow);
+        const haze = mix(float(BEAM_HAZE), float(RAINBOW_HAZE), this.rainbow);
 
         // Specks of dust twinkle inside the rays. Each belongs to one game
         // pixel of the world, so they hold still as the camera moves.
@@ -570,10 +605,12 @@ export class PixelPipeline {
           .mul(twinkle)
           .mul(step(0.2, beam));
 
-        shaft = this.shaftColor
-          .mul(beam.mul(BEAM_HAZE).add(mote.mul(MOTE_LIGHT)))
-          .mul(this.shaftStrength);
-        lift = this.shaftColor.mul(beam).mul(this.shaftStrength).mul(BEAM_LIGHT).add(1);
+        shaft = beamColor.mul(beam.mul(haze).add(mote.mul(MOTE_LIGHT))).mul(this.shaftStrength);
+        lift = beamColor
+          .mul(beam)
+          .mul(this.shaftStrength)
+          .mul(mix(float(BEAM_LIGHT), float(RAINBOW_LIGHT), this.rainbow))
+          .add(1);
       }
 
       // --- Colour wash for the time of day ---

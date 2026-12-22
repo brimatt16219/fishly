@@ -542,13 +542,15 @@ async function start(): Promise<void> {
   if (!firstFish) throw new Error('The game has no fish');
   /** Has the shaders for special fish built before one is caught. */
   const standBy = new StandBy(firstFish, auras);
+  /** A rainbow is made of light shafts, so they are drawn at every quality while one lasts. */
+  let rainbowSeen = false;
   const applyQuality = (level: QualityLevel): void => {
     quality = level;
     standBy.renew();
     const settings = QUALITY[level];
     pipeline.setEffects(
       settings.glow === 'off' ? 'off' : glowStyle,
-      settings.lightShafts,
+      settings.lightShafts || rainbowSeen,
       settings.glow === 'reduced' ? 'short' : 'full',
     );
     sun.setShadowMapSize(settings.shadowMapSize);
@@ -1866,6 +1868,10 @@ async function start(): Promise<void> {
     sky.weather = weatherShow.look;
     sky.season = weatherShow.season;
     sky.flash = weatherShow.flash;
+    if (weatherShow.look.rainbow > 0 !== rainbowSeen) {
+      rainbowSeen = !rainbowSeen;
+      pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
+    }
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
     const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';

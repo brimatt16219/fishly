@@ -26,6 +26,7 @@ import {
   viewportSharedTexture,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { bayerThreshold } from '../effects/dither';
 import type { FishShadow } from '../fish/shoal';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
@@ -64,6 +65,16 @@ const REFLECTION_WOBBLE_WIND = 3;
 const REFLECTION_GAPS = -0.8;
 const REFLECTION_GAPS_WIND = 1.15;
 
+/**
+ * The northern lights lie in the sea as curtains one below another, this many
+ * metres apart up the screen. A reflection hangs downward, so each is
+ * brightest along its upper edge and thins out toward the player.
+ */
+const AURORA_SPACING = 7.5;
+const AURORA_COLORS = { low: 0x5affa8, middle: 0x34d8c4, high: 0x9468f0 } as const;
+const AURORA_LIGHT = 0.42;
+const AURORA_GLOW = 0.2;
+
 /** Metres between the rings that rain makes on the sea. */
 const RAIN_RING_SPACING = 0.75;
 
@@ -99,6 +110,8 @@ export class Water {
   readonly ruffle = uniform(0.5);
   /** How hard it rains on the sea, 0 to 1: rings where the drops land. */
   readonly rain = uniform(0);
+  /** How strongly the northern lights show in the sea, 0 to 1. */
+  readonly aurora = uniform(0);
 
   private readonly material = new ToonMaterial();
   private refraction = true;
@@ -157,15 +170,26 @@ export class Water {
   }
 
   private applyColor(): void {
-    const { color, glint, reflected, reflectedGlow, share } = this.buildColor();
+    const { color, glint, reflected, reflectedGlow, share, aurora } = this.buildColor();
     // A reflection is light that has already been lit once, where it came
     // from. It replaces part of the water's own colour and is not lit again.
     const own = color.mul(float(1).sub(share));
     this.material.colorNode = own.mul(SUN_SHARE);
-    this.material.emissiveNode = own.mul(this.skyGlow).mul(SKY_SHARE).add(reflected.mul(share));
+    this.material.emissiveNode = own
+      .mul(this.skyGlow)
+      .mul(SKY_SHARE)
+      .add(reflected.mul(share))
+      .add(aurora.mul(float(1).sub(share)).mul(AURORA_LIGHT));
     // Glints sparkle by day and fade with the sky at night. A lit lantern's
     // reflection glows too.
-    glows(this.material, this.skyGlow.mul(glint).mul(GLINT_GLOW).add(reflectedGlow.mul(share)));
+    glows(
+      this.material,
+      this.skyGlow
+        .mul(glint)
+        .mul(GLINT_GLOW)
+        .add(reflectedGlow.mul(share))
+        .add(aurora.mul(AURORA_GLOW)),
+    );
   }
 
   /** Tells the water how steeply the camera looks down, in radians. */
@@ -418,6 +442,52 @@ export class Water {
       reflected,
       reflectedGlow,
       share,
+      aurora: this.buildAurora(xz).mul(float(1).sub(foam)),
     };
+  }
+
+  /**
+   * The northern lights as the sea mirrors them. The camera never sees the
+   * sky, so this is where they are seen. The pattern belongs to the world, as
+   * the ripples do, and stays put as the player walks.
+   */
+  private buildAurora(xz: Vec2Node): THREE.Node<'vec3'> {
+    const t = this.seconds;
+    const place = cameraViewMatrix.mul(vec4(xz.x, 0, xz.y, 0));
+    // Ripples push each row sideways, as they do the rest of a reflection.
+    const row = floor(place.y.mul(8)).div(8);
+    const shake = mx_noise_float(vec3(place.x.mul(0.4), row.mul(2.6), t.mul(0.7)));
+    const across = place.x.add(shake.mul(this.ruffle.mul(0.5).add(0.22)));
+    const wind = mx_noise_float(vec3(across.mul(0.11), t.mul(0.045), 3.1))
+      .mul(3.4)
+      .add(mx_noise_float(vec3(across.mul(0.42), t.mul(0.08), 8.7)));
+    const up = place.y.add(wind).div(AURORA_SPACING);
+    const curtain = floor(up);
+    // 0 along the upper edge of a curtain, 1 where the next begins.
+    const down = float(1).sub(up.sub(curtain));
+    const rays = mx_noise_float(vec3(across.mul(1.35), t.mul(0.16), curtain.mul(5.3)));
+    // Not every curtain is lit along its whole length.
+    const lit = mx_noise_float(vec3(across.mul(0.09), t.mul(0.05), curtain.mul(9.1).add(40)));
+    const strength = float(1)
+      .sub(down.mul(1.45))
+      .clamp(0, 1)
+      .mul(rays.mul(1.3).add(0.62).clamp(0.08, 1))
+      .mul(lit.mul(2.2).add(0.6).clamp(0, 1));
+    // Gaps lie across it where the surface tilts away.
+    const gaps = step(
+      this.ruffle.mul(0.9).sub(0.62),
+      mx_noise_float(vec3(place.x.mul(0.16), row.mul(3.2), t.mul(0.4))),
+    );
+    const level = floor(strength.mul(3.3).add(bayerThreshold())).div(3).clamp(0, 1);
+    const color = (hex: number): THREE.Node<'vec3'> => {
+      const { r, g, b } = new THREE.Color(hex);
+      return vec3(r, g, b);
+    };
+    const hue = mix(
+      mix(color(AURORA_COLORS.low), color(AURORA_COLORS.middle), step(0.2, down)),
+      color(AURORA_COLORS.high),
+      step(0.42, down),
+    );
+    return hue.mul(level).mul(gaps).mul(this.aurora);
   }
 }

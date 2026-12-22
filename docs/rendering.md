@@ -97,7 +97,8 @@ Unknown until the demo: whether moving characters and boats also need snapping, 
 - _Falling things_ (rain, petals, seeds, leaves, snow) are one instanced draw each. The graphics card places every one from its number and the time, in a box fixed to the screen that slides with the world, on whole game pixels.
 - _Rain landing_ is rings on the sea in the water's own shader, and single pixels that flash on whatever faces up, in the outline pass.
 - _Fog_ is clear for 6.5 m round the player, so a cast can be seen, and thickens to 19 m in seven flat steps with the dot pattern between them. No light shafts are drawn in fog or rain.
-- _The sky's sights_ cannot be in the sky, which the camera never sees. The rainbow, northern lights and lightning are drawn on an upright sheet a few metres beyond the player, so nearer things stand in front of them.
+- _The sky's sights_ cannot be in the sky, which the camera never sees, so each is shown by what it does to the world. A **rainbow** splits the light shafts into six flat bands, wider and lit for longer than usual, at any hour of the day and at every quality level: shafts are switched on for it at medium and low, and off again after. The **northern lights** lie in the sea as its reflection of them: curtains brightest along their upper edge, thinning toward the player by the dot pattern, pushed about by the ripples, with the soft light on the land turning slowly between green and violet. Both belong to the world and stay put as the player walks.
+- _A version that did not work:_ a bow and curtains painted on an upright sheet a few metres beyond the player. It was always in the middle of the picture and followed the player about. Only lightning, gone in a fifth of a second, is still drawn so.
 - _Lightning_ lights the scene in two short steps, 9 to 24 seconds apart, and a bolt is drawn only where it strikes sea. "Less flashing" in Settings turns off both and leaves the thunder.
 - _Sparks_ are now drawn after the sea. Before, the sea was painted over any spark in front of it.
 
@@ -127,14 +128,14 @@ Same art and same gameplay at every level.
 | Refraction          | Yes                    | Yes                 | No                                  |
 | Shadows             | Shadow map             | Shadow map, smaller | Round blob shadows under characters |
 | Ambient occlusion   | Baked plus screen pass | Baked               | Baked                               |
-| Light shafts        | Yes                    | No                  | No                                  |
+| Light shafts        | Yes                    | In a rainbow only   | In a rainbow only                   |
 | Glow                | Yes                    | Reduced             | No                                  |
 | Grass and particles | Full                   | Reduced             | Sparse                              |
 | Extra lights        | Up to 8 (4 on WebGL 2) | Up to 4             | Sun or moon only                    |
 
 **What the demo switches today.** Everything in the table except ambient occlusion, which is not built yet.
 
-- **Light shafts** are drawn on high only.
+- **Light shafts** are drawn on high only, except in a rainbow, which is made of them and is a rare weather nobody should miss.
 - **Water reflections** are drawn on high only (`X` switches them). Everything above the sea is drawn a second time by a camera that is the game camera mirrored in the surface: under the water, looking up. Without perspective, what that camera sees at a spot is exactly what the sea reflects at the same spot, flipped left to right, so the mirrored picture is the same size as the game picture and lines up with it pixel for pixel. Reflections are therefore as stable as the things they reflect.
   - The sea floor would be in the mirror camera's way. Depth in the mirrored picture is measured as height above the water instead of distance from the camera, which cuts away everything under the surface.
   - The water replaces a little over half of its own colour with the reflection where there is one. A reflection is already lit, so it is not lit again; a lit lantern's reflection glows like the lantern.

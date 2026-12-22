@@ -4,9 +4,7 @@ import {
   float,
   floor,
   hash,
-  length,
   mix,
-  mx_noise_float,
   positionGeometry,
   step,
   uniform,
@@ -16,7 +14,6 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
 import { CAMERA_PITCH } from '../render/CameraRig';
 import { glows } from '../render/glow';
 
@@ -28,10 +25,10 @@ const COS = Math.cos(CAMERA_PITCH);
 
 /**
  * A sheet standing upright in the world and filling the picture, some way
- * beyond the player: what the sky's sights are painted on. The camera looks
- * down and never sees the sky, so a rainbow stands over the island instead,
- * behind what is nearer and in front of what is farther. Like a real one, it
- * is always the same way off, however far the player walks.
+ * beyond the player, for lightning to be drawn on: behind what is nearer and
+ * in front of what is farther. It moves with the camera, so it suits only what
+ * is gone in a moment. A rainbow and northern lights drawn on one followed the
+ * player about, and the owner had them changed.
  */
 class Sheet {
   readonly mesh: THREE.Mesh;
@@ -86,104 +83,6 @@ const color = (hex: number): Vec3Node => {
   const c = new THREE.Color(hex);
   return vec3(c.r, c.g, c.b);
 };
-
-/** How tall the bow stands, in metres, and how wide for its height. */
-const BOW_HEIGHT = 8.2;
-const BOW_WIDE = 1.35;
-/** Metres each of its colours is across. */
-const BOW_BAND = 0.19;
-
-/** A bow of six flat colours standing over the bay, thinning toward its feet. */
-export class Rainbow extends Sheet {
-  private readonly amount = uniform(0);
-  private readonly tall = uniform(BOW_HEIGHT);
-  private readonly wide = uniform(BOW_WIDE);
-
-  constructor() {
-    super(4.5);
-    const from = length(vec2(this.across.div(this.wide), this.upward));
-    const place = this.tall.sub(from).div(BOW_BAND);
-    const band = floor(place);
-    const colors = [0xf4645a, 0xf8a04a, 0xf8e070, 0x7ad88a, 0x6ab0f4, 0xa88af0].map(color);
-    let shade: Vec3Node = vec3(0, 0, 0);
-    colors.forEach((one, index) => {
-      shade = shade.add(one.mul(step(abs(band.sub(index)), 0.5)));
-    });
-    const inside = step(0, place).mul(step(place, 5.999));
-    // The feet thin out by the dot pattern rather than fading.
-    const feet = this.upward.div(3).clamp(0, 1);
-    const kept = step(bayerThreshold(), feet.mul(this.amount));
-    this.paint(shade, inside.mul(kept).mul(0.55), 0.35);
-  }
-
-  update(amount: number, camera: THREE.OrthographicCamera, distance: number): void {
-    this.mesh.visible = amount > 0.02;
-    if (!this.mesh.visible) return;
-    this.fit(camera, distance);
-    this.amount.value = amount;
-    // Its top and both its feet stay in the picture on any screen: on a phone
-    // held upright it stands narrower than it is tall.
-    const { x, y } = this.half.value;
-    const reach = Math.min(BOW_HEIGHT * BOW_WIDE, x * 0.82);
-    this.tall.value = Math.min(BOW_HEIGHT, reach * 1.45, (y * 0.86 - 4.5 * SIN) / COS);
-    this.wide.value = Math.min(BOW_WIDE, reach / this.tall.value);
-  }
-}
-
-/** Curtains of green and violet light, moving slowly over the far side of the picture. */
-export class Aurora extends Sheet {
-  private readonly amount = uniform(0);
-  private readonly seconds = uniform(0);
-  private readonly slide = uniform(0);
-
-  constructor() {
-    super(3);
-    const t = this.seconds;
-    const x = this.across.add(this.slide);
-    let light: Vec3Node = vec3(0, 0, 0);
-    let share: FloatNode = float(0);
-    for (const [index, foot] of [2.4, 4.6].entries()) {
-      const salt = index * 17.3;
-      // The foot of the curtain winds; its folds bunch the light together.
-      const wind = mx_noise_float(vec3(x.mul(0.16), t.mul(0.06), salt)).mul(2.2);
-      const above = this.upward.sub(wind.add(foot));
-      const tall = mx_noise_float(vec3(x.mul(0.35), t.mul(0.09), salt + 5))
-        .mul(1.6)
-        .add(3.6);
-      const rise = above.div(tall);
-      const rays = mx_noise_float(vec3(x.mul(1.5), t.mul(0.22), salt + 9))
-        .mul(0.6)
-        .add(0.6);
-      const strength = step(0, above).mul(float(1).sub(rise).clamp(0, 1)).mul(rays.clamp(0.1, 1));
-      // Three levels of light with hard edges, and the pattern between them.
-      const level = floor(strength.mul(3.4).add(bayerThreshold())).div(3).clamp(0, 1);
-      const hue = mix(
-        mix(color(0x6affb0), color(0x3ad8c8), step(0.25, rise)),
-        color(0xa070f0),
-        step(0.55, rise),
-      );
-      light = light.add(hue.mul(level));
-      share = share.max(level);
-    }
-    this.material.blending = THREE.AdditiveBlending;
-    this.paint(light, share.mul(0.4).mul(this.amount), 0.5);
-  }
-
-  update(
-    amount: number,
-    seconds: number,
-    slide: number,
-    camera: THREE.OrthographicCamera,
-    distance: number,
-  ): void {
-    this.mesh.visible = amount > 0.02;
-    if (!this.mesh.visible) return;
-    this.fit(camera, distance);
-    this.amount.value = amount;
-    this.seconds.value = seconds % 7200;
-    this.slide.value = slide;
-  }
-}
 
 /** Seconds a bolt of lightning is seen. */
 const BOLT_SECONDS = 0.22;
