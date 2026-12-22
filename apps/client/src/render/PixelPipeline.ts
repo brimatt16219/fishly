@@ -499,9 +499,10 @@ export class PixelPipeline {
         .sin()
         .mul(43758.5453)
         .fract();
-      const lands = step(patter, this.rain.mul(PATTER_PER_THOUSAND / 1000)).mul(
-        step(0.85, dot(normal, this.skyward)),
-      );
+      // Strictly under, as some come out at exactly 0 and would land with no rain.
+      const lands = float(1)
+        .sub(step(this.rain.mul(PATTER_PER_THOUSAND / 1000), patter))
+        .mul(step(0.85, dot(normal, this.skyward)));
 
       // --- Fog ---
       const billow = mx_noise_float(

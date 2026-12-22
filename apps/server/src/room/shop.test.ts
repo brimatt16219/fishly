@@ -269,6 +269,9 @@ describe('the bag in the room', () => {
         { kind: 'bobber', id: 'little-whale' },
         { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'boat', id: 'paper-ship' },
+        { kind: 'decor', id: 'quay-in-a-bottle' },
+        { kind: 'decor', id: 'whale-bones' },
+        { kind: 'decor', id: 'tiny-stair' },
       ],
     });
     const refused = async (request: unknown) => (await page.ask(request))[0];

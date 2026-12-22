@@ -16,6 +16,8 @@ import {
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
+  type HallMessage,
+  type HallRequest,
   type LineSight,
   type LookAnswer,
   type Move,
@@ -59,6 +61,8 @@ export interface PlayerView {
    * `z` and `facing` are places on that boat.
    */
   aboard: string;
+  /** The key of the aquarium hall they are in, or empty. */
+  inside: string;
 }
 
 /** One boat on the water, under its owner's id. */
@@ -140,6 +144,8 @@ export interface RoomEvents {
   chat(message: ChatMessage): void;
   /** Where the player is in the guided first catch. */
   guide(message: GuideMessage): void;
+  /** The aquarium hall the player is in, and the answers to what they do there. */
+  hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
   chart(message: ChartMessage): void;
 }
@@ -222,6 +228,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.boat, request);
   }
 
+  /** Goes into the player's own aquarium hall or out, or changes something in it. */
+  askHall(request: HallRequest): void {
+    if (this.available) this.room?.send(ROOM.hall, request);
+  }
+
   /** Says something, reports a line, or blocks or unblocks a player. */
   askChat(request: ChatRequest): void {
     if (this.available) this.room?.send(ROOM.chat, request);
@@ -298,6 +309,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     room.onMessage(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
+    room.onMessage(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     $.onAdd('shoals', (shoal, id) => {
       this.events.shoalSeen(id, shoal);
       $.onChange(shoal, () => this.events.shoalSeen(id, shoal));

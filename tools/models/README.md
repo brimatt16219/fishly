@@ -12,6 +12,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `islets.py`                                         | The four islets of the open sea and what stands only there                    |
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns           |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
+| `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `fleet.py`                                          | The boats players own and sail                                                |

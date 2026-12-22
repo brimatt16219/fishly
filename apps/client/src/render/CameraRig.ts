@@ -80,6 +80,14 @@ export class CameraRig {
     return PIXELS_PER_METRE * this.zoom;
   }
 
+  /** How much of the world the picture spans at the usual view, in metres. */
+  get span(): { width: number; height: number } {
+    return {
+      width: this.viewWidth / PIXELS_PER_METRE,
+      height: this.viewHeight / PIXELS_PER_METRE,
+    };
+  }
+
   /** Brings the camera nearer by a whole number of times; 1 is the usual view. */
   setZoom(times: number): void {
     this.zoom = Math.max(1, Math.round(times));

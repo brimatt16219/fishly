@@ -1265,21 +1265,12 @@ export interface LookCatalogue {
   wardrobeReach: number;
 }
 
-/** A shut door: standing at it says why it is shut. */
-export interface ShutDoor extends Place {
-  /** What the button says, such as "Aquarium". */
-  name: string;
-  /** Why it is shut, in a line or two. */
-  note: string;
-}
-
-/** What notice boards say, and doors that are shut for now. */
+/** What notice boards say. */
 export interface NoticeRules {
   /** Where notice boards are read. */
   boards: readonly Place[];
   /** Tips pinned to every board, one a line. Weekly tasks join them later. */
   tips: readonly string[];
-  doors: readonly ShutDoor[];
 }
 
 // ---------------------------------------------------------------- townsfolk
@@ -1452,6 +1443,8 @@ export interface AquariumRules {
     z: number;
     turn: number;
     reach: number;
+    /** Over their head as a player comes near. */
+    greeting: string;
     /** Said on a player's first visit, and after that. */
     welcome: readonly string[];
     lines: readonly string[];

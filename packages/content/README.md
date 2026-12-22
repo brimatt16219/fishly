@@ -37,6 +37,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/reel.ts`           | How the reel bar moves and scores. Public                                                      |
 | `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                     |
 | `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size    |
+| `src/aquarium.ts`       | Aquarium halls: rooms, tanks, habitats, decorations, the keeper and what each costs or asks    |
 | `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it          |
 | `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                         |
 | `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                  |

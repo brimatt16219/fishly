@@ -24,7 +24,7 @@ export const AQUARIUM: AquariumRules = {
   doors: { area: 'lanternquay', x: 10.5, z: -19.2, reach: 2 },
   entrance: { x: 0, z: 4.9, facing: Math.PI },
   exitReach: 1.7,
-  tankReach: 1.6,
+  tankReach: 2,
   rooms: shape.rooms as unknown as readonly HallRoom[],
   tanks: [
     {
@@ -343,15 +343,14 @@ export const AQUARIUM: AquariumRules = {
     z: 3.4,
     turn: -120,
     reach: 2.2,
+    greeting: 'Good to see you.',
     welcome: [
       'Come in, come in. Mind the step. This hall is yours now.',
       'The room is bare, I know. Every aquarium starts with one good tank, so that one there is a gift.',
       'Stand by the glass and put a fish in from your bag. It will be glad of the room.',
       'When you want more tanks, come and see me. The hall grows as you fill it.',
     ],
-    lines: [
-      'Tanks, is it? Each one has its place waiting, and a new wing opens with the first tank in it.',
-    ],
+    lines: ['Fine company they make, do they not?', 'I could stand here all day. In fact I do.'],
   },
   furniture: [
     { model: 'hall-desk', room: 'lamplit', x: 6, z: 4.4, turn: 0, foot: [-1, -0.4, 1, 0.4] },

@@ -1,0 +1,407 @@
+import {
+  type AquariumRules,
+  FISH,
+  type HallRoom,
+  type Tank,
+  type Townsperson,
+} from '@fishly/content';
+import {
+  growthOf,
+  HALL_AT,
+  type HallView,
+  hallWalkMap,
+  openRooms,
+  roomAt,
+  statueFish,
+  type TankFish,
+  variantOf,
+  type WalkMap,
+} from '@fishly/shared';
+import * as THREE from 'three/webgpu';
+import { designOf, type FishDesign } from '../fish/design';
+import { FishModel } from '../fish/FishModel';
+import { shineAt } from '../fish/variant';
+import type { ModelLibrary, Placement } from '../models/ModelLibrary';
+import { Townsfolk } from '../scene/Townsfolk';
+import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
+import { gaitOf, Swimmer } from './swim';
+import { buildTankWater, runTanks } from './water';
+
+/** The group of models a hall is built from. Its file comes when a player first needs it. */
+export const HALL_PACK = 'aquarium';
+/** A fish is never drawn shorter than this, so that a sprat can be seen: longer in a longer tank. */
+const shortest = (tank: Tank): number => 0.35 + 0.035 * tank.size[0];
+/** Fish made in one frame at most, so that a full room does not hold the picture up. */
+const MADE_AT_ONCE = 3;
+/** How high a statue's fish hangs over its plinth's foot, and how long it is, in a small tank. */
+const STATUE = { height: 0.62, length: 0.72 } as const;
+/** How high a tank's rim stands over its water. */
+const RIM = 0.14;
+
+const degrees = (turn: number): number => (turn * Math.PI) / 180;
+
+/** The same fish cast in gold. */
+export function goldFish(design: FishDesign): FishDesign {
+  const { marks: _marks, ...rest } = design;
+  return {
+    ...rest,
+    colors: { back: 0xb07a20, side: 0xe0a830, belly: 0xf4d470, fin: 0xc89028, eye: 0x5a3a10 },
+    pattern: { ...design.pattern, kind: 'none' },
+  };
+}
+
+interface Kept {
+  tankId: string;
+  model: FishModel;
+  swimmer: Swimmer;
+  scale: number;
+  phase: number;
+}
+
+/** What stands in one room, as it was last built. */
+interface BuiltRoom {
+  room: HallRoom;
+  group: THREE.Group;
+  walls: { side: Side; group: THREE.Group }[];
+  statues: FishModel[];
+  /** Where its lamps shine from, in the world. */
+  spots: THREE.Vector3[];
+}
+
+/**
+ * The aquarium hall the player is in. Only the room they stand in is drawn,
+ * with the walls behind it, and the dark round it: a hall may be large, but
+ * a phone only ever draws one room. What is in it comes from the room on the
+ * server; how the fish swim is this page's own.
+ */
+export class HallScene {
+  readonly group = new THREE.Group();
+  /** Where players may walk in the hall, from its tanks. */
+  walk: WalkMap;
+  private shown: HallView | undefined;
+  private built: BuiltRoom | undefined;
+  /** What the hall looked like when its room was built, to know when to build it again. */
+  private stale = true;
+  private readonly fish = new Map<string, Kept>();
+  private keeper: Townsfolk | undefined;
+
+  constructor(
+    private readonly rules: AquariumRules,
+    private readonly models: ModelLibrary,
+    /** Who keeps the hall, as they are inside it. */
+    private readonly person: Townsperson,
+    private readonly greetReach: number,
+    private readonly names: HTMLElement,
+  ) {
+    this.group.position.set(HALL_AT.x, 0, HALL_AT.z);
+    this.group.name = 'hall';
+    this.walk = hallWalkMap(rules, []);
+  }
+
+  /** The hall as the server last gave it. */
+  get view(): HallView | undefined {
+    return this.shown;
+  }
+
+  /** The room drawn now. */
+  get room(): HallRoom | undefined {
+    return this.built?.room;
+  }
+
+  /** Whether there is a room to look at yet. */
+  get ready(): boolean {
+    return this.built !== undefined;
+  }
+
+  get spots(): readonly THREE.Vector3[] {
+    return this.built?.spots ?? [];
+  }
+
+  /** Fish in the room drawn now, for tests. */
+  get swimming(): number {
+    return this.fish.size;
+  }
+
+  /** Has the models sent for, as when a player nears the doors. */
+  prepare(): void {
+    this.models.fetch(HALL_PACK);
+  }
+
+  set(view: HallView | undefined): void {
+    const was = this.shown;
+    this.shown = view;
+    this.stale = true;
+    if (!view) {
+      this.clear();
+      return;
+    }
+    this.prepare();
+    const ids = view.tanks.map(({ id }) => id);
+    if (was?.key !== view.key || was.tanks.length !== ids.length) {
+      this.walk = hallWalkMap(this.rules, ids);
+    }
+  }
+
+  /** Whether someone at a spot can be seen by a player in this hall: in the same hall, and the same room. */
+  sees(inside: string, x: number, z: number): boolean {
+    if (!this.shown || inside !== this.shown.key) return false;
+    return this.roomAt(x, z)?.id === this.built?.room.id;
+  }
+
+  /** The room a spot is in, among those open. */
+  roomAt(x: number, z: number): HallRoom | undefined {
+    if (!this.shown) return undefined;
+    const open = openRooms(
+      this.rules,
+      this.shown.tanks.map(({ id }) => id),
+    );
+    return roomAt(open, x, z);
+  }
+
+  update(at: {
+    delta: number;
+    seconds: number;
+    now: number;
+    player: THREE.Vector3;
+    yaw: number;
+    camera: THREE.Camera;
+    canvas: HTMLCanvasElement;
+  }): void {
+    if (!this.shown || !this.models.holds(HALL_PACK)) return;
+    const room = this.roomAt(at.player.x, at.player.z) ?? this.built?.room ?? this.rules.rooms[0];
+    if (!room) return;
+    if (this.stale || room.id !== this.built?.room.id) this.build(room);
+    runTanks(at.seconds);
+    for (const { side, group } of this.built?.walls ?? []) group.visible = wallShows(side, at.yaw);
+    this.stock(room);
+    this.swim(at.delta, at.seconds);
+    this.keeper ??= this.makeKeeper();
+    const home = room.id === this.rules.rooms[0]?.id;
+    this.keeper.group.visible = home;
+    this.keeper.update(at.delta, at.now, home ? at.player : undefined, at.camera, at.canvas);
+  }
+
+  /** The tanks of a room that the owner has, with what is in them. */
+  private tanksIn(room: HallRoom) {
+    return (this.shown?.tanks ?? []).flatMap((view) => {
+      const tank = this.rules.tanks.find((entry) => entry.id === view.id);
+      return tank?.room === room.id ? [{ tank, view }] : [];
+    });
+  }
+
+  private build(room: HallRoom): void {
+    this.takeDown();
+    this.stale = false;
+    const { rules } = this;
+    const tanks = this.tanksIn(room);
+    const owned = (this.shown?.tanks ?? []).map(({ id }) => id);
+    const open = new Set(openRooms(rules, owned).map(({ id }) => id));
+    const [x0, z0, x1, z1] = room.floor;
+    const things: Placement[] = [
+      { model: `hall-${room.id}-floor`, x: (x0 + x1) / 2, y: 0, z: (z0 + z1) / 2 },
+    ];
+    if (!room.from) {
+      things.push({ model: 'hall-mat', x: rules.entrance.x, y: 0, z: rules.entrance.z + 0.2 });
+    }
+    for (const thing of rules.furniture) {
+      if (thing.room !== room.id) continue;
+      things.push({
+        model: thing.model,
+        x: thing.x,
+        y: 0,
+        z: thing.z,
+        turn: degrees(thing.turn ?? 0),
+      });
+    }
+    for (const tank of rules.tanks) {
+      if (tank.room !== room.id || owned.includes(tank.id)) continue;
+      things.push({ model: `tank-${tank.frame}-place`, x: tank.x, y: 0, z: tank.z });
+    }
+    const statues: FishModel[] = [];
+    const group = new THREE.Group();
+    for (const { tank, view } of tanks) {
+      const bed = tank.stand + BED;
+      things.push({ model: `tank-${tank.frame}`, x: tank.x, y: 0, z: tank.z });
+      for (const { variant, x, z, turn, scale } of tankScenery(tank)) {
+        things.push({
+          model: `habitat-${view.habitat}`,
+          variant,
+          x: tank.x + x,
+          y: bed,
+          z: tank.z + z,
+          turn,
+          scale,
+        });
+      }
+      const spots = tankSpots(tank);
+      for (const kind of ['plant', 'ornament', 'light'] as const) {
+        spots[kind].forEach((spot, index) => {
+          const id = view.places[kind][index];
+          if (!id) return;
+          const y = kind === 'light' ? tank.stand + tank.size[2] + RIM : bed;
+          const at = { x: tank.x + spot.x, y, z: tank.z + spot.z, turn: spot.turn };
+          const statue = statueFish(id);
+          const model = statue === undefined ? `decor-${id}` : 'decor-statue-plinth';
+          if (!this.models.has(model)) return;
+          things.push({ model, ...at, scale: tank.decorSize });
+          const cast = statue && this.castStatue(statue, tank, at);
+          if (cast) {
+            statues.push(cast);
+            group.add(cast.root);
+          }
+        });
+      }
+    }
+    const placed = this.models.place(things);
+    const lights = [...placed.lights];
+    group.add(placed.group);
+    if (tanks.length > 0) group.add(buildTankWater(rules, tanks));
+    const walls = SIDES.map((side) => {
+      const wall = this.models.place(wallPieces(rules, room, side, open));
+      lights.push(...wall.lights);
+      // The lamplight comes from over the walls, which are not to shade the room.
+      wall.group.traverse((part) => {
+        part.castShadow = false;
+      });
+      group.add(wall.group);
+      return { side, group: wall.group };
+    });
+    this.group.add(group);
+    const spots = lights.map((spot) => spot.add(this.group.position));
+    this.built = { room, group, walls, statues, spots };
+  }
+
+  /** A fish in gold over its plinth. */
+  private castStatue(
+    fishId: string,
+    tank: Tank,
+    at: { x: number; y: number; z: number },
+  ): FishModel | undefined {
+    const species = FISH.find((entry) => entry.id === fishId);
+    if (!species) return undefined;
+    const model = new FishModel(goldFish(designOf(species)));
+    const scale = (STATUE.length / Math.max(model.size.z, model.size.y * 1.2)) * tank.decorSize;
+    model.root.scale.setScalar(scale);
+    model.root.rotation.y = Math.PI / 2;
+    model.root.position.set(at.x, at.y + STATUE.height * tank.decorSize, at.z);
+    return model;
+  }
+
+  /** Makes the fish of the room's tanks, a few in each frame, and lets go of the others'. */
+  private stock(room: HallRoom): void {
+    const here = new Map<string, { tank: Tank; fish: TankFish }>();
+    for (const { tank, view } of this.tanksIn(room)) {
+      for (const fish of view.fish) here.set(fish.id, { tank, fish });
+    }
+    for (const [id, kept] of this.fish) {
+      if (here.get(id)?.tank.id === kept.tankId) continue;
+      this.group.remove(kept.model.root);
+      kept.model.dispose();
+      this.fish.delete(id);
+    }
+    let made = 0;
+    for (const [id, { tank, fish }] of here) {
+      if (this.fish.has(id)) continue;
+      if (++made > MADE_AT_ONCE) return;
+      this.release(id, tank, fish);
+    }
+  }
+
+  private release(id: string, tank: Tank, fish: TankFish): void {
+    const species = FISH.find((entry) => entry.id === fish.fishId);
+    if (!species) return;
+    const model = new FishModel(designOf(species), variantOf(fish), true);
+    model.leanToward(0);
+    // Real size, but for the smallest, and never longer than a tank can turn.
+    const [width, depth, height] = tank.size;
+    const long = Math.max(model.size.z, 0.01);
+    const scale = Math.min(
+      Math.max(growthOf(species, fish.grams), shortest(tank) / long),
+      (width * 0.8) / long,
+      (height * 0.9) / Math.max(model.size.y, 0.01),
+    );
+    model.root.scale.setScalar(scale);
+    model.root.rotation.order = 'YXZ';
+    model.root.traverse((part) => {
+      part.castShadow = false;
+    });
+    const swimmer = new Swimmer(
+      gaitOf(species.look),
+      fish.moves,
+      { length: long * scale, width: model.size.x * scale, height: model.size.y * scale },
+      {
+        halfX: width / 2 - 0.06,
+        halfZ: depth / 2 - 0.06,
+        low: tank.stand + BED,
+        high: tank.stand + height - 0.1,
+      },
+      Math.random,
+    );
+    this.group.add(model.root);
+    this.fish.set(id, { tankId: tank.id, model, swimmer, scale, phase: Math.random() * 10 });
+  }
+
+  private readonly offset = new THREE.Vector3();
+
+  private swim(delta: number, seconds: number): void {
+    const shine = shineAt(seconds);
+    for (const kept of this.fish.values()) {
+      const { model, swimmer, scale } = kept;
+      const tank = this.rules.tanks.find((entry) => entry.id === kept.tankId);
+      if (!tank) continue;
+      swimmer.update(delta);
+      const { root } = model;
+      // A crab goes sideways.
+      const sidles = model.design.parts?.some(({ part }) => part === 'claws') === true;
+      root.rotation.set(-swimmer.pitch, swimmer.heading + (sidles ? Math.PI / 2 : 0), 0);
+      // The middle of the whole fish, not of its body, is where the swimmer is.
+      this.offset.copy(model.centre).multiplyScalar(scale).applyEuler(root.rotation);
+      root.position.set(tank.x + swimmer.x, swimmer.y, tank.z + swimmer.z).sub(this.offset);
+      const quick = 9 / Math.sqrt(1 + model.size.z * scale * 3);
+      kept.phase += delta * quick * (0.25 + swimmer.effort);
+      model.setSwim(kept.phase, 0.02 + 0.035 * swimmer.effort);
+      model.setShine(shine);
+    }
+  }
+
+  private makeKeeper(): Townsfolk {
+    const { keeper } = this.rules;
+    const inside = {
+      ...this.person,
+      x: HALL_AT.x + keeper.x,
+      y: 0,
+      z: HALL_AT.z + keeper.z,
+      turn: keeper.turn,
+      greeting: keeper.greeting,
+    };
+    const townsfolk = new Townsfolk(this.models, [inside], this.greetReach, this.names);
+    // It stands in the world's own metres, beside the hall and not in it.
+    townsfolk.group.position.copy(this.group.position).negate();
+    this.group.add(townsfolk.group);
+    return townsfolk;
+  }
+
+  private takeDown(): void {
+    const { built } = this;
+    if (!built) return;
+    this.group.remove(built.group);
+    for (const statue of built.statues) {
+      built.group.remove(statue.root);
+      statue.dispose();
+    }
+    built.group.traverse((part) => {
+      if (part instanceof THREE.Mesh) part.geometry.dispose();
+    });
+    this.built = undefined;
+  }
+
+  private clear(): void {
+    this.takeDown();
+    for (const { model } of this.fish.values()) {
+      this.group.remove(model.root);
+      model.dispose();
+    }
+    this.fish.clear();
+    this.keeper?.update(0, 0, undefined, new THREE.Camera(), document.createElement('canvas'));
+  }
+}

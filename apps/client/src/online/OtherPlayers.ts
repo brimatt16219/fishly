@@ -130,6 +130,8 @@ export interface OthersWorld {
   sparks: Sparks;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
+  /** Whether a player inside this hall, or out in the world if empty, can be seen from where this one is. */
+  sees(inside: string, x: number, z: number): boolean;
   /** Called as they hold up a fish the whole island hears of. */
   news?(playerId: string, words: string): void;
 }
@@ -161,6 +163,8 @@ class Other {
   private glide = new Glide();
   /** Whose boat they are aboard, or empty. Their places are then places on it. */
   aboard = '';
+  /** The aquarium hall they are in, or empty. */
+  inside = '';
   private readonly hop = new Hop();
   /** Where they were last frame, on the island or on the boat. */
   private readonly last = { x: 0, z: 0 };
@@ -242,6 +246,13 @@ class Other {
       this.glide = new Glide();
       if (this.placed) this.hop.start(this.character.root.position);
       this.landing = true;
+    }
+    if (view.inside !== this.inside) {
+      // Through a door they are simply somewhere else.
+      this.inside = view.inside;
+      this.glide = new Glide();
+      this.placed = false;
+      this.grounded = false;
     }
     this.glide.push(now, { x: view.x, z: view.z, facing: view.facing });
     if (view.look !== this.lookText) {
@@ -325,6 +336,7 @@ class Other {
       this.landing = false;
       this.hop.apply(root.position, delta);
     }
+    root.visible = this.world.sees(this.inside, root.position.x, root.position.z);
     this.character.update(delta, seconds, moved);
 
     // The bobber shows what their fish is doing, as the player's own does.
@@ -616,7 +628,10 @@ export class OtherPlayers {
       }
       this.point.copy(at).project(camera);
       const seen =
-        Math.abs(this.point.x) < 1.05 && Math.abs(this.point.y) < 1.05 && this.point.z < 1;
+        other.character.root.visible &&
+        Math.abs(this.point.x) < 1.05 &&
+        Math.abs(this.point.y) < 1.05 &&
+        this.point.z < 1;
       other.tag.hidden = !seen;
       if (!seen) continue;
       other.size.measure(other.tag, [said ?? '', name, title, held].join('\n'));

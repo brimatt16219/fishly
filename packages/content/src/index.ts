@@ -97,7 +97,6 @@ export type {
   SeaRules,
   Season,
   ShopRules,
-  ShutDoor,
   Span,
   StatChange,
   Tank,
