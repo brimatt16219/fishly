@@ -227,7 +227,7 @@ export interface Bait {
 }
 
 /**
- * What earns a charm or a bobber. The room gives the thing the moment this
+ * What earns a charm, a bobber or a boat. The room gives the thing the moment this
  * is met, and it is then the player's for good.
  */
 export type Earn =
@@ -728,6 +728,8 @@ export interface Content {
   charms: readonly Charm[];
   bobbers: readonly Bobber[];
   bags: readonly BagSize[];
+  boats: readonly Boat[];
+  boatDocks: readonly BoatDock[];
   secrets: Readonly<Record<string, FishSecret>>;
   odds: CatchOdds;
   rules: CatchRules;
@@ -838,6 +840,8 @@ export interface IslandMap {
   walkways: readonly Placement[];
   /** Things that may stand in the way. Only models in `blocking` do. */
   obstacles: readonly Placement[];
+  /** Things afloat that a boat sails round, such as buoys. */
+  afloat: readonly Placement[];
   /** Models that block, and how much of the box each fits in counts, from 0 to 1. */
   blocking: Readonly<Record<string, number>>;
   footprints: Footprints;
@@ -853,6 +857,62 @@ export interface BagSize {
   price: number;
   /** The level it can be bought from. */
   level: number;
+}
+
+// ---------------------------------------------------------------- boats
+
+/** What a boat is for, which is how the boatyard sorts them. */
+export const BOAT_FLEETS = ['working', 'fast', 'deck', 'odd'] as const;
+export type BoatFleet = (typeof BOAT_FLEETS)[number];
+
+/** A flat piece of deck: [lowest x, lowest z, highest x, highest z, height over the sea], in metres. */
+export type DeckPiece = readonly [number, number, number, number, number];
+/** Something standing on a deck: [x, z, how near its middle a player gets]. */
+export type DeckPost = readonly [number, number, number];
+
+/** A boat. Its model is `boat-<id>`, built in Blender, with its bow at +z. */
+export type Boat = {
+  id: string;
+  name: string;
+  description: string;
+  fleet: BoatFleet;
+  /** The level needed to buy it. */
+  level: number;
+  /** How many may be aboard, its owner among them. */
+  places: number;
+  /** Metres a second with all sail set. Players walk at `WORLD_RULES.walkSpeed`. */
+  speed: number;
+  /** Degrees a second it swings round at speed. */
+  turn: number;
+  /** Seconds from lying still to full speed. */
+  gather: number;
+  /** The size of its hull on the water, in metres, for keeping it off land and docks. */
+  length: number;
+  beam: number;
+  /** Where the owner stands to sail it. */
+  helm: { x: number; z: number };
+  deck: readonly DeckPiece[];
+  posts: readonly DeckPost[];
+  /** It has sails: two more models, `-set` for under way and `-furled` for lying still. */
+  sails?: true;
+} & ({ soldIn: AreaId; price: number; earn?: undefined } | { soldIn: null; price: 0; earn: Earn });
+
+/** A place where a boat lies when it is called. `turn` is in degrees, 0 with its bow to +z. */
+export interface Mooring {
+  x: number;
+  z: number;
+  turn: number;
+  /** The longest and widest boat it takes. */
+  length: number;
+  beam: number;
+}
+
+/** A spot on a dock where players call their boats. */
+export interface BoatDock extends Place {
+  name: string;
+  /** Whether boats are sold here too. */
+  sells: boolean;
+  moorings: readonly Mooring[];
 }
 
 /** Selling fish and buying rods and other gear. */

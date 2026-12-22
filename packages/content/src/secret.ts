@@ -10,6 +10,7 @@
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
+import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { CAST_RULES } from './cast.ts';
@@ -66,6 +67,8 @@ export const CONTENT: Content = {
   charms: CHARMS,
   bobbers: BOBBERS,
   bags: BAGS,
+  boats: BOATS,
+  boatDocks: BOAT_DOCKS,
   secrets: FISH_SECRETS,
   odds: CATCH_ODDS,
   rules: CATCH_RULES,

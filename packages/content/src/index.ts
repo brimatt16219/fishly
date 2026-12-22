@@ -11,6 +11,7 @@ import type { FishSpecies } from './types.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
+export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
 export { CAST_RULES } from './cast.ts';
@@ -34,6 +35,9 @@ export type {
   BagSize,
   Bait,
   Behaviour,
+  Boat,
+  BoatDock,
+  BoatFleet,
   Bobber,
   BookRules,
   CastRules,
@@ -41,6 +45,8 @@ export type {
   Charm,
   Coat,
   Corner,
+  DeckPiece,
+  DeckPost,
   Earn,
   FinLook,
   FishColors,
@@ -60,6 +66,7 @@ export type {
   LookPart,
   LookStyle,
   LookStylePart,
+  Mooring,
   NoticeRules,
   OrdinaryWeather,
   Place,
@@ -90,6 +97,7 @@ export {
   AREA_IDS,
   AURA_KINDS,
   AURA_SHAPES,
+  BOAT_FLEETS,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   ORDINARY_WEATHERS,

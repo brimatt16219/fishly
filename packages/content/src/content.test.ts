@@ -53,6 +53,48 @@ describe('the shipped data', () => {
   });
 });
 
+describe('boats', () => {
+  const boat = (content: Mutable<Content>, id: string) => {
+    const found = content.boats.find((entry) => entry.id === id);
+    if (!found) throw new Error(`No boat ${id}`);
+    return found;
+  };
+
+  it('come in four fleets of three, the odd ones earned and the rest for coins', () => {
+    for (const fleet of ['working', 'fast', 'deck', 'odd']) {
+      expect(CONTENT.boats.filter((entry) => entry.fleet === fleet)).toHaveLength(3);
+    }
+    for (const entry of CONTENT.boats) expect(entry.soldIn === null).toBe(entry.fleet === 'odd');
+  });
+
+  it('refuses a helm off the deck, a deck in two parts or outside the hull', () => {
+    expect(changed((content) => (boat(content, 'rowboat').helm = { x: 0, z: 3 }))).toContain(
+      'Boat "rowboat": its helm is not on its deck.',
+    );
+    // Without the step, the forecastle is out of reach.
+    expect(
+      changed((content) => {
+        const galleon = boat(content, 'old-galleon');
+        galleon.deck = galleon.deck.filter((piece) => piece[0] !== -0.5);
+      }),
+    ).toContain('Boat "old-galleon": part of its deck cannot be walked to.');
+    expect(changed((content) => (boat(content, 'ketch').beam = 2))).toContain(
+      'Boat "ketch": a piece of its deck is outside its hull.',
+    );
+  });
+
+  it('refuses a boat that no mooring takes, or that is sold where no one sells', () => {
+    expect(changed((content) => (boat(content, 'old-galleon').length = 18))).toContain(
+      'Boat "old-galleon": no mooring at the Boatyard is large enough for it.',
+    );
+    expect(
+      changed((content) => {
+        for (const dock of content.boatDocks) dock.sells = false;
+      }),
+    ).toContain('Boat "rowboat": it is sold in lanternquay, where no dock sells boats.');
+  });
+});
+
 describe('bait, charms and bobbers', () => {
   const at = <T extends { id: string }>(list: T[], id: string): T => {
     const found = list.find((entry) => entry.id === id);

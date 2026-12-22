@@ -3,6 +3,8 @@ import {
   type AuraKind,
   type AuraLayer,
   BEHAVIOURS,
+  BOAT_FLEETS,
+  type Boat,
   type ByTempo,
   type Content,
   type Corner,
@@ -59,6 +61,7 @@ export function validate(content: Content): string[] {
   checkWeather(content, problems);
   checkLooks(content, problems);
   checkBags(content, problems);
+  checkBoats(content, problems);
   checkShops(content, problems);
   checkTownsfolk(content, problems);
   checkGuide(content, problems);
@@ -1217,6 +1220,77 @@ function checkBags({ bags, levels }: Content, problems: string[]): void {
     if (bag.price <= before.price) entry.fail('must cost more than the one before it.');
     if (bag.level < before.level) entry.fail('must not open before the one before it.');
   });
+}
+
+/** The fastest boat there may be, in metres a second, so that a phone can draw what comes into view. */
+export const FASTEST_BOAT = 12;
+
+function checkBoats(content: Content, problems: string[]): void {
+  const { boats, boatDocks, levels, areas } = content;
+  const list = new Entry('Boats', problems);
+  const twice = repeated(boats.map((boat) => boat.id)) ?? repeated(boats.map((boat) => boat.name));
+  if (twice) list.fail(`two are called "${twice}".`);
+  for (const boat of boats) {
+    const entry = new Entry(`Boat ${show(boat.id)}`, problems);
+    entry.id('id', boat.id);
+    entry.text('name', boat.name, LONGEST_NAME);
+    entry.text('description', boat.description, LONGEST_DESCRIPTION);
+    entry.oneOf('fleet', boat.fleet, BOAT_FLEETS);
+    entry.whole('level', boat.level, 1, levels.cap);
+    entry.whole('places', boat.places, 1, 20);
+    entry.range('speed', boat.speed, content.world.walkSpeed, FASTEST_BOAT);
+    entry.range('turn', boat.turn, 20, 270);
+    entry.range('gather', boat.gather, 0.3, 8);
+    entry.range('length', boat.length, 1, 20);
+    entry.range('beam', boat.beam, 0.5, boat.length);
+    if (boat.soldIn !== null) {
+      entry.whole('price', boat.price, 1, 1_000_000_000);
+      const sold = boatDocks.some((dock) => dock.sells && dock.area === boat.soldIn);
+      if (!sold) entry.fail(`it is sold in ${boat.soldIn}, where no dock sells boats.`);
+    } else {
+      checkEarn(entry, boat.earn, content);
+    }
+    checkDeck(entry, boat);
+    for (const dock of boatDocks) {
+      const fits = dock.moorings.some((m) => boat.length <= m.length && boat.beam <= m.beam);
+      if (!fits) entry.fail(`no mooring at the ${dock.name} is large enough for it.`);
+    }
+  }
+  if (boatDocks.length === 0) list.fail('there is no dock to call one to.');
+  for (const dock of boatDocks) {
+    const entry = new Entry(`Boat dock ${show(dock.name)}`, problems);
+    entry.text('name', dock.name, LONGEST_NAME);
+    if (!areas.some((area) => area.id === dock.area)) {
+      entry.fail(`it is in area ${dock.area}, which does not exist.`);
+    }
+    entry.range('reach', dock.reach, 0.5, 5);
+  }
+}
+
+/** A deck is in one piece, inside the hull, with the helm on it. */
+function checkDeck(entry: Entry, boat: Boat): void {
+  const { deck, helm } = boat;
+  const holds = (x: number, z: number): boolean =>
+    deck.some(([minX, minZ, maxX, maxZ]) => x >= minX && x <= maxX && z >= minZ && z <= maxZ);
+  if (!holds(helm.x, helm.z)) entry.fail('its helm is not on its deck.');
+  for (const [minX, minZ, maxX, maxZ, height] of deck) {
+    if (!(minX < maxX && minZ < maxZ)) entry.fail('a piece of its deck has no size.');
+    if (!(height > 0 && height < 5)) entry.fail('a piece of its deck is not above the sea.');
+    const wide = Math.max(-minX, maxX) > boat.beam / 2;
+    if (wide || Math.max(-minZ, maxZ) > boat.length / 2) {
+      entry.fail('a piece of its deck is outside its hull.');
+    }
+  }
+  // Every piece is reached from the first by steps between pieces that touch.
+  const reached = new Set(deck.slice(0, 1));
+  for (const at of reached) {
+    for (const piece of deck) {
+      const touch =
+        piece[0] <= at[2] && piece[2] >= at[0] && piece[1] <= at[3] && piece[3] >= at[1];
+      if (touch && Math.abs(piece[4] - at[4]) <= 0.4) reached.add(piece);
+    }
+  }
+  if (reached.size < deck.length) entry.fail('part of its deck cannot be walked to.');
 }
 
 /** Every merchant and rod shop stands in a real area. */
