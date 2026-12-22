@@ -1,4 +1,4 @@
-import type { BagSize, Bait, Bobber } from '@fishly/content';
+import type { BagSize, Bait, Boat, Bobber } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BagProblem,
@@ -27,6 +27,7 @@ export interface Carried {
   baits?: Readonly<Record<string, number>>;
   bobbers?: readonly string[];
   bags?: readonly string[];
+  boats?: readonly string[];
   charms?: readonly string[];
   /** What was in use, unchecked: whatever is no longer theirs is dropped. */
   bait?: string | null;
@@ -56,6 +57,7 @@ export class Bag {
   private readonly baits = new Map<string, number>();
   private readonly bobbers = new Set<string>();
   private readonly charms = new Set<string>();
+  private readonly boats = new Set<string>();
   /** The place of the largest bag owned in the game data's list. */
   private bagStep = 0;
   /** In use: the bait for the next cast, the bobber, and the charms in the order put on. */
@@ -79,6 +81,7 @@ export class Bag {
     for (const [id, count] of Object.entries(carried?.baits ?? {})) this.baits.set(id, count);
     for (const id of carried?.bobbers ?? []) this.bobbers.add(id);
     for (const id of carried?.charms ?? []) this.charms.add(id);
+    for (const id of carried?.boats ?? []) this.boats.add(id);
     for (const id of carried?.bags ?? []) {
       this.bagStep = Math.max(
         this.bagStep,
@@ -229,6 +232,22 @@ export class Bag {
     return { ok: true, id: bag.id, count: 1, price: bag.price };
   }
 
+  /** A boat of the player's, or nothing if they do not own it. */
+  boat(boatId: string): Boat | undefined {
+    return this.boats.has(boatId) ? this.boatOf(boatId) : undefined;
+  }
+
+  buyBoat(boatId: string, level: number): Purchase {
+    const boat = this.boatOf(boatId);
+    if (!boat || boat.soldIn === null) return { ok: false, problem: 'unknown' };
+    if (this.boats.has(boat.id)) return { ok: false, problem: 'owned' };
+    if (level < boat.level) return { ok: false, problem: 'level' };
+    if (this.coinsHeld < boat.price) return { ok: false, problem: 'coins' };
+    this.coinsHeld -= boat.price;
+    this.boats.add(boat.id);
+    return { ok: true, id: boat.id, count: 1, price: boat.price };
+  }
+
   /** Puts a bait on the hook from the next cast, or none. */
   useBait(baitId: string | null): Done {
     if (baitId !== null && !(this.baitOf(baitId) && (this.baits.get(baitId) ?? 0) > 0)) {
@@ -286,13 +305,13 @@ export class Bag {
   }
 
   /**
-   * Gives every charm and bobber this book has earned that the player does
+   * Gives every charm, bobber and boat this book has earned that the player does
    * not have yet, and says which. They are then the player's for good, even
    * if more fish are added to a page they finished.
    */
   earn(book: Iterable<BookRecord>): Thing[] {
     const records = [...book];
-    const { charms, bobbers } = this.content;
+    const { charms, bobbers, boats } = this.content;
     const things: Thing[] = [];
     for (const charm of charms) {
       if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records)) continue;
@@ -304,6 +323,12 @@ export class Bag {
       if (!isEarned(bobber.earn, this.content, records)) continue;
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
+    }
+    for (const boat of boats) {
+      if (!boat.earn || this.boats.has(boat.id)) continue;
+      if (!isEarned(boat.earn, this.content, records)) continue;
+      this.boats.add(boat.id);
+      things.push({ kind: 'boat', id: boat.id });
     }
     return things;
   }
@@ -333,6 +358,7 @@ export class Bag {
       bobber: this.bobberId,
       charms: this.content.charms.map(({ id }) => id).filter((id) => this.charms.has(id)),
       worn: [...this.worn],
+      boats: this.content.boats.map(({ id }) => id).filter((id) => this.boats.has(id)),
     };
   }
 
@@ -342,6 +368,10 @@ export class Bag {
 
   private bobberOf(id: string): Bobber | undefined {
     return this.content.bobbers.find((entry) => entry.id === id);
+  }
+
+  private boatOf(id: string): Boat | undefined {
+    return this.content.boats.find((entry) => entry.id === id);
   }
 
   private charmOf(id: string) {

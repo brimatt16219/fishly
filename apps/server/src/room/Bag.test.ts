@@ -156,6 +156,7 @@ describe('the fish bag', () => {
       bobber: 'red-cap',
       charms: [],
       worn: [],
+      boats: [],
     });
   });
 });
@@ -243,6 +244,7 @@ describe('gear', () => {
       { kind: 'charm', id: 'harbour-knot' },
       { kind: 'charm', id: 'moth-jar' },
       { kind: 'bobber', id: 'quay-lantern' },
+      { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);
     expect(bag.useBobber('quay-lantern')).toEqual({ ok: true });

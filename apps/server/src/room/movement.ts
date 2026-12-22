@@ -1,4 +1,5 @@
-import { BODY, type Move, ROOM_SLACK, type WalkMap } from '@fishly/shared';
+import type { Boat } from '@fishly/content';
+import { BODY, fitsDeck, type Move, ROOM_SLACK, type WalkMap } from '@fishly/shared';
 
 /**
  * Where players are is told by their browser, and the room checks it. The
@@ -26,18 +27,33 @@ export interface Placed {
 }
 
 /**
- * Reads a move, or gives nothing if it is not one: three finite numbers and
- * nothing else.
+ * Reads a move, or gives nothing if it is not one: three finite numbers, the
+ * boat it is on if any, and nothing else.
  */
 export function readMove(value: unknown): Move | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) return undefined;
   const move = value as Record<string, unknown>;
-  if (Object.keys(move).length !== 3) return undefined;
-  const { x, z, facing } = move;
+  const { x, z, facing, aboard } = move;
+  if (Object.keys(move).length !== (aboard === undefined ? 3 : 4)) return undefined;
+  if (aboard !== undefined && typeof aboard !== 'string') return undefined;
   if (typeof x !== 'number' || typeof z !== 'number' || typeof facing !== 'number')
     return undefined;
   if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(facing)) return undefined;
-  return { x, z, facing };
+  return { x, z, facing, ...(aboard && { aboard }) };
+}
+
+/** Where a reported move puts a player on a boat's deck, in the boat's own places. */
+export function acceptDeckMove(
+  boat: Boat,
+  from: Placed,
+  to: Move,
+  now: number,
+  walkSpeed: number,
+): { placed: Placed; corrected: boolean } {
+  // As on land, but nothing is in the way except the edge of the deck and its masts.
+  const { placed, corrected } = acceptMove(from, to, now, walkSpeed);
+  if (fitsDeck(boat, placed.x, placed.z, ROOM_SLACK)) return { placed, corrected };
+  return { placed: { ...placed, x: from.x, z: from.z }, corrected: true };
 }
 
 /**

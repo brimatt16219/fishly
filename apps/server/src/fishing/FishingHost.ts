@@ -108,6 +108,8 @@ export interface HostOptions {
   loadout?: () => Loadout;
   /** Told that a bite has taken a piece of this bait. */
   baitTaken?: (baitId: string) => void;
+  /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
+  held?: () => string | undefined;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -213,6 +215,22 @@ export class FishingHost {
     this.reset();
   }
 
+  /** A fish is at the hook or on the line: the player must not be moved under it. */
+  get busy(): boolean {
+    return this.stage === 'biting' || this.stage === 'fighting';
+  }
+
+  /** Brings the line in for a reason that is not the player's, and tells them. */
+  pullIn(reason: string): void {
+    const { stage } = this;
+    if (stage === 'idle') return;
+    this.reset();
+    // Each in the way the page already takes the end of that stage.
+    if (stage === 'fighting') this.options.send({ type: 'result', outcome: 'escaped' });
+    else if (stage === 'biting') this.options.send({ type: 'missed' });
+    else this.options.send({ type: 'refused', reason });
+  }
+
   private handle(message: ClientMessage): void {
     switch (message.type) {
       case 'cast':
@@ -245,6 +263,11 @@ export class FishingHost {
     const { content, send } = this.options;
     if (this.options.bagFull?.()) {
       send({ type: 'refused', reason: BAG_FULL });
+      return;
+    }
+    const held = this.options.held?.();
+    if (held) {
+      send({ type: 'refused', reason: held });
       return;
     }
     const standing = this.options.standing?.();
