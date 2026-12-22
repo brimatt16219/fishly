@@ -51,6 +51,101 @@ export function newSpeciesBurst(sparks: Sparks, x: number, y: number, z: number)
   sparks.add({ x, y: top, z, life: 0.7, ramp: NEW, shapes: ['star', 'burst', 'burst', 'ring'] });
 }
 
+/** A ramp of a special fish's own colours, which are game data, from white-hot. */
+const rampOf = (colors: readonly number[]): THREE.Color[] => [
+  new THREE.Color(PALETTE.sparkWhite),
+  ...colors.map((color) => new THREE.Color(color)),
+];
+
+/**
+ * A special fish revealed, over the head of whoever caught it, in the
+ * colours of its variant. A `big` one, a Shiny or a Blessed, throws two
+ * rings, a fountain and three stars; a coat throws one ring and a star.
+ * `x, y, z` is where their feet are.
+ */
+export function specialBurst(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  colors: readonly number[],
+  big: boolean,
+): void {
+  const ramp = rampOf(colors);
+  const top = y + 2.2;
+  for (let turn = 0; turn < (big ? 2 : 1); turn++) {
+    const ring = sparks.howMany(big ? 22 : 14);
+    for (let i = 0; i < ring; i++) {
+      const angle = ((i + turn / 2) / ring) * Math.PI * 2;
+      const speed = 4.6 - turn * 1.8;
+      sparks.add({
+        x,
+        y: top,
+        z,
+        vx: Math.cos(angle) * speed,
+        vy: 0.3 + turn * 0.8,
+        vz: Math.sin(angle) * speed,
+        drag: 2.6,
+        life: 0.9,
+        delay: turn * 0.14,
+        ramp,
+        shapes: ['star', 'plus', 'plus', 'dot'],
+      });
+    }
+  }
+  const fountain = big ? sparks.howMany(26) : 0;
+  for (let i = 0; i < fountain; i++) {
+    const angle = random() * Math.PI * 2;
+    const speed = between(0.4, 1.5);
+    sparks.add({
+      x,
+      y: top,
+      z,
+      vx: Math.cos(angle) * speed,
+      vy: between(2.6, 4.6),
+      vz: Math.sin(angle) * speed,
+      gravity: 5,
+      drag: 0.6,
+      life: between(1, 1.7),
+      delay: between(0.1, 0.5),
+      ramp,
+      shapes: random() < 0.5 ? ['star', 'plus', 'dot', 'plus', 'dot'] : ['plus', 'dot', 'plus'],
+    });
+  }
+  for (let i = 0; i < (big ? 3 : 1); i++) {
+    sparks.add({
+      x: x + (i === 0 ? 0 : i === 1 ? 0.5 : -0.5),
+      y: top + (i === 0 ? 0.2 : 0.55),
+      z,
+      life: 0.7,
+      delay: i * 0.12,
+      ramp,
+      shapes: ['star', 'burst', 'burst', 'ring'],
+    });
+  }
+}
+
+/** One mote drifting up off a glowing fish held at `x, y, z`. */
+export function drift(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  colors: readonly number[],
+): void {
+  if (sparks.howMany(10) < 10 && random() < 0.5) return;
+  sparks.add({
+    x: x + between(-0.45, 0.45),
+    y: y + between(-0.1, 0.15),
+    z: z + between(-0.45, 0.45),
+    vx: between(-0.12, 0.12),
+    vy: between(0.35, 0.7),
+    life: between(0.9, 1.4),
+    ramp: rampOf(colors),
+    shapes: ['plus', 'dot', 'dot'],
+  });
+}
+
 /**
  * Light bursting from a player who has reached a new level: a ring running
  * out from their feet, motes rising round them, and a star over their head.

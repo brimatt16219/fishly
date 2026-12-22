@@ -3,6 +3,13 @@
  * either fully there or not, and a one-pixel dark outline runs round it.
  */
 
+/**
+ * A pixel less solid than this, but still part of the model, is a gap in a
+ * see-through fish: whatever is behind the sprite shows through it.
+ */
+const SOLID_FROM = 230;
+const GAP_SOLIDNESS = 96;
+
 /** The renderer hands back linear light; screens want the sRGB curve. */
 const TO_SCREEN = new Uint8ClampedArray(256);
 for (let i = 0; i < 256; i++) {
@@ -31,12 +38,13 @@ export function finishSprite(
     const sourceRow = bottomUp ? height - 1 - y : y;
     for (let x = 0; x < width; x++) {
       const from = (sourceRow * width + x) * 4;
-      if ((source[from + 3] ?? 0) < 128) continue;
+      const solidness = source[from + 3] ?? 0;
+      if (solidness < 128) continue;
       const to = (y * width + x) * 4;
       out[to] = TO_SCREEN[source[from] ?? 0] ?? 0;
       out[to + 1] = TO_SCREEN[source[from + 1] ?? 0] ?? 0;
       out[to + 2] = TO_SCREEN[source[from + 2] ?? 0] ?? 0;
-      out[to + 3] = 255;
+      out[to + 3] = solidness < SOLID_FROM ? GAP_SOLIDNESS : 255;
       solid[y * width + x] = 1;
     }
   }

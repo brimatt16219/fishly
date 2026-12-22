@@ -136,6 +136,8 @@ export type Effect =
   | 'coin'
   | 'level'
   | 'stamp'
+  | 'coat'
+  | 'special'
   | 'page'
   | 'step';
 
@@ -307,6 +309,15 @@ const RECIPES: Record<Effect, Recipe> = {
     hiss(kit, out, when, { filter: 'lowpass', from: 900, peak: 0.5, attack: 0.001, decay: 0.07 });
     tone(kit, out, when, { from: 160, to: 70, glide: 0.08, peak: 0.35, decay: 0.12 });
     return notes(kit, out, when + 0.1, [E6, G6], 0.06, 'square', 0.08, 0.2);
+  },
+  // A fish in a coat: a quick glassy turn of notes over the reveal.
+  coat: (kit, out, when) => notes(kit, out, when, [E6, B5, G6], 0.09, 'sine', 0.16, 0.45),
+  // A Shiny or Blessed fish: a low swell under a long climbing run, then a held chord.
+  special: (kit, out, when) => {
+    tone(kit, out, when, { from: 130, to: 262, glide: 0.5, peak: 0.28, attack: 0.05, decay: 0.7 });
+    notes(kit, out, when, [G5, B5, D6, E6, G6], 0.08, 'triangle', 0.2, 0.35);
+    notes(kit, out, when + 0.42, [C6, E6, G6], 0.02, 'sine', 0.14, 1);
+    return notes(kit, out, when + 0.55, [G6, E6, G6], 0.12, 'square', 0.04, 0.3);
   },
   // A page of the book finished: a rising run, landing on a held chord note.
   page: (kit, out, when) =>

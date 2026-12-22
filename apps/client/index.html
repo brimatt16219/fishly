@@ -176,6 +176,17 @@
         gap: 6px 12px;
         margin: 8px 0;
       }
+      #book .look-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 4px;
+        margin: 6px 0;
+      }
+      #book [aria-pressed='true'] {
+        color: #1c2a3a;
+        background: #ffd84a;
+      }
       #book .title-words {
         margin: 0;
         color: #ffd84a;
@@ -748,6 +759,17 @@
       }
       #catch .catch-tag {
         color: #ffd84a;
+      }
+      #catch .catch-special {
+        color: #fff0c0;
+        font-size: var(--title);
+        line-height: 1.2;
+      }
+      body.touch #catch .catch-special {
+        font-size: var(--text);
+      }
+      #catch .catch-special:empty {
+        display: none;
       }
       #catch .catch-details {
         white-space: pre-line;

@@ -1,4 +1,5 @@
 import type { Place } from '@fishly/content';
+import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
 /**
@@ -7,7 +8,7 @@ import type { FishSize } from './weight.ts';
  */
 
 /** A fish in the bag. Its species is known: it was revealed when caught. */
-export interface BagFish {
+export interface BagFish extends FishVariant {
   /** The item's id, to name it in a request. */
   id: string;
   fishId: string;

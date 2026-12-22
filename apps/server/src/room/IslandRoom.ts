@@ -17,6 +17,7 @@ import {
   type GuideEvent,
   type GuideMessage,
   guideAfter,
+  isNews,
   type LookAnswer,
   onlyWornChanged,
   ROOM,
@@ -30,6 +31,7 @@ import {
   settledGuide,
   timeOfDay,
   titleEarned,
+  variantOf,
   WalkMap,
   wardrobeDistance,
   withinReach,
@@ -723,11 +725,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           grams: sight.fish.grams,
           size: sight.fish.size,
           ...(sight.level !== undefined && { level: sight.level }),
+          ...variantOf(sight.fish),
         };
-        const fisher = this.clients.getById(id);
-        this.broadcast(ROOM.shown, shown, fisher ? { except: fisher } : undefined);
-        // The fish is in the bag. Only now, after the reveal, may the bag show it.
         const seat = this.seats.get(id);
+        const news = isNews(sight.fish, islandSettings.content.variants);
+        for (const other of this.seats.values()) {
+          if (other.id === id) continue;
+          // Chat's word of a rare catch keeps to chat's blocks; the fish itself is seen by all.
+          const told = news && !(seat && this.apart(seat, other));
+          this.clients.getById(other.id)?.send(ROOM.shown, told ? { ...shown, news: true } : shown);
+        }
+        // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
           this.sendBag(seat);
           this.sendBook(seat);

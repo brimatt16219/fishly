@@ -188,21 +188,21 @@ Task 1.17 tried the reel at round trips up to 2.4 seconds with `pnpm load slow` 
 
 First sketch of tables:
 
-| Table            | Holds                                                                               |
-| ---------------- | ----------------------------------------------------------------------------------- |
-| accounts         | Sign-in identity, age information, status, created date                             |
-| players          | Name, appearance, level, XP, coins, position, unlocked gates                        |
-| items            | Every owned rod, fish, part, bait and cosmetic, each with a unique id               |
-| species_progress | Per player and species: catches, heaviest, variants found, catches since last Shiny |
-| aquarium         | Tanks, habitats, decor, placed fish, time of last income collection                 |
-| trades           | Permanent log of every trade: who, what, when                                       |
-| ledger           | Permanent log of every coin change with a reason                                    |
-| traps            | Placed crab traps: owner, place, time set                                           |
-| quests           | Questline progress, request counts, weekly task state                               |
-| friends          | Friend links and requests                                                           |
-| guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents      |
-| reports          | Chat reports and moderation actions                                                 |
-| events           | Anonymous gameplay events for balancing (section 11)                                |
+| Table            | Holds                                                                                         |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| accounts         | Sign-in identity, age information, status, created date                                       |
+| players          | Name, appearance, level, XP, coins, position, unlocked gates                                  |
+| items            | Every owned rod, fish, part, bait and cosmetic, each with a unique id                         |
+| species_progress | Per player and species: catches, heaviest, variants and coats found, catches since last Shiny |
+| aquarium         | Tanks, habitats, decor, placed fish, time of last income collection                           |
+| trades           | Permanent log of every trade: who, what, when                                                 |
+| ledger           | Permanent log of every coin change with a reason                                              |
+| traps            | Placed crab traps: owner, place, time set                                                     |
+| quests           | Questline progress, request counts, weekly task state                                         |
+| friends          | Friend links and requests                                                                     |
+| guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents                |
+| reports          | Chat reports and moderation actions                                                           |
+| events           | Anonymous gameplay events for balancing (section 11)                                          |
 
 Rules:
 

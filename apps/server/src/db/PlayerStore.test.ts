@@ -192,8 +192,45 @@ describe.each([
         randomUUID(),
       );
       expect((await store.load(player.id)).book).toEqual([
-        { fishId: 'dock-sprat', catches: 2, heaviestGrams: 70, giant: true, tiny: false },
-        { fishId: 'pier-darter', catches: 1, heaviestGrams: 90, giant: false, tiny: true },
+        {
+          fishId: 'dock-sprat',
+          catches: 2,
+          heaviestGrams: 70,
+          giant: true,
+          tiny: false,
+          shiny: false,
+          blessed: false,
+          coats: [],
+          sinceShiny: 2,
+        },
+        {
+          fishId: 'pier-darter',
+          catches: 1,
+          heaviestGrams: 90,
+          giant: false,
+          tiny: true,
+          shiny: false,
+          blessed: false,
+          coats: [],
+          sinceShiny: 1,
+        },
+      ]);
+    });
+
+    it('keeps what is special about a fish, in the bag and in the book', async () => {
+      const player = await store.devPlayer('key-variants', 'driftwood-rod');
+      const sprat = fish('dock-sprat', 70, 5);
+      await store.recordCatch(player.id, { ...sprat, coat: 'glass' }, randomUUID());
+      await store.recordCatch(player.id, { ...sprat, shiny: true, coat: 'mossback' }, randomUUID());
+      await store.recordCatch(player.id, { ...sprat, blessed: true, coat: 'glass' }, randomUUID());
+      const saved = await store.load(player.id);
+      expect(saved.book).toMatchObject([
+        { catches: 3, shiny: true, blessed: true, coats: ['glass', 'mossback'], sinceShiny: 1 },
+      ]);
+      expect(saved.fish.map(({ shiny, blessed, coat }) => ({ shiny, blessed, coat }))).toEqual([
+        { coat: 'glass' },
+        { shiny: true, coat: 'mossback' },
+        { blessed: true, coat: 'glass' },
       ]);
     });
 

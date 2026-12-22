@@ -24,6 +24,10 @@ const record = (fishId: string, catches: number): BookRecord => ({
   heaviestGrams: 500,
   giant: false,
   tiny: false,
+  shiny: false,
+  blessed: false,
+  coats: [],
+  sinceShiny: catches,
 });
 
 describe('the collection book', () => {
@@ -42,6 +46,10 @@ describe('the collection book', () => {
       heaviestGrams: 40,
       giant: false,
       tiny: false,
+      shiny: false,
+      blessed: false,
+      coats: [],
+      sinceShiny: 1,
     });
     book = addToBook(book, { fishId: 'dock-sprat', grams: 12, size: 'tiny' });
     book = addToBook(book, { fishId: 'dock-sprat', grams: 90, size: 'giant' });
@@ -52,6 +60,24 @@ describe('the collection book', () => {
       heaviestGrams: 90,
       giant: true,
       tiny: true,
+      shiny: false,
+      blessed: false,
+      coats: [],
+      sinceShiny: 4,
+    });
+  });
+
+  it('remembers each variant caught, and counts afresh from a Shiny one', () => {
+    const plain = { fishId: 'dock-sprat', grams: 40, size: 'normal' } as const;
+    let book = addToBook(undefined, { ...plain, coat: 'glass' });
+    book = addToBook(book, { ...plain, shiny: true, coat: 'mossback' });
+    book = addToBook(book, { ...plain, blessed: true, coat: 'glass' });
+    expect(book).toMatchObject({
+      catches: 3,
+      shiny: true,
+      blessed: true,
+      coats: ['glass', 'mossback'],
+      sinceShiny: 1,
     });
   });
 

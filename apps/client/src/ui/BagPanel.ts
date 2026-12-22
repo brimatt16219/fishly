@@ -1,5 +1,12 @@
-import { FISH, RARITIES, RODS, type Rod, SHOPS } from '@fishly/content';
-import type { BagFish, BagProblem, BagRequest, BagView } from '@fishly/shared';
+import { FISH, RARITIES, RODS, type Rod, SHOPS, VARIANTS } from '@fishly/content';
+import {
+  type BagFish,
+  type BagProblem,
+  type BagRequest,
+  type BagView,
+  isNews,
+  fishName as nameOf,
+} from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 
 /**
@@ -33,13 +40,15 @@ const PROBLEMS: Record<BagProblem, string> = {
 const RARITY_RANK = new Map(RARITIES.map((rarity, index) => [rarity.id, index]));
 const ASK_FROM = RARITY_RANK.get(SHOPS.askBeforeSelling) ?? Number.POSITIVE_INFINITY;
 
+/** Rare ones ask before they are sold, and so do Shiny, Blessed and the rarest coats. */
 function asksFirst(fish: BagFish): boolean {
+  if (isNews(fish, VARIANTS)) return true;
   const species = FISH.find((entry) => entry.id === fish.fishId);
   return (RARITY_RANK.get(species?.rarity ?? 'common') ?? 0) >= ASK_FROM;
 }
 
 function fishName(fish: BagFish): string {
-  return FISH.find((entry) => entry.id === fish.fishId)?.name ?? fish.fishId;
+  return nameOf(fish, { fish: FISH, variants: VARIANTS });
 }
 
 function coins(amount: number): string {

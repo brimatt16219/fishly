@@ -1,11 +1,29 @@
-import { abs, float, positionLocal, sin, step, uniform, vec3 } from 'three/tsl';
+import type { FishVariant } from '@fishly/shared';
+import {
+  abs,
+  attribute,
+  color,
+  float,
+  floor,
+  fract,
+  mix,
+  positionLocal,
+  select,
+  sin,
+  step,
+  time,
+  uniform,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import { bayerThreshold } from '../effects/dither';
 import { glows } from '../render/glow';
 import { faceted, ToonMaterial, toon } from '../render/toon';
 import { createRandom } from '../util/random';
 import type { FinDesign, FishDesign } from './design';
 import { bodySection, finHeight } from './shape';
-import { shinyColor, shinyColors } from './variant';
+import { dress } from './variant';
 
 type Point = readonly [x: number, y: number, z: number];
 
@@ -24,14 +42,25 @@ const FIN_STEPS = 6;
 /** How far fins sink into the body so no gap shows, as a share of body height there. */
 const FIN_INSET = 0.15;
 const IRIS_COLOR = 0xf2ead0;
+/** Patches of a variant start behind the eye, so a face always reads. */
+const PATCHES_START = 0.17;
+/** How brightly glowing patches shine, and how far that rises and falls. */
+const PATCH_GLOW = 0.7;
+const PATCH_BREATH = 0.3;
+/** How strongly mother-of-pearl colours show over the skin. */
+const SHIMMER_STRENGTH = 0.55;
+/** In a portrait, how solid the gaps of a see-through fish are drawn. */
+const GAP_IN_PORTRAIT = 0.6;
 
 /** Collects flat-coloured triangles. */
 class Surface {
   readonly positions: number[] = [];
   readonly colors: number[] = [];
+  /** 1 for each corner that gives off light, else 0. */
+  readonly lit: number[] = [];
 
   /** `outward` is roughly which way the triangle should face; it is turned to match. */
-  triangle(a: Point, b: Point, c: Point, color: THREE.Color, outward?: Point): void {
+  triangle(a: Point, b: Point, c: Point, color: THREE.Color, outward?: Point, lit = 0): void {
     let second = b;
     let third = c;
     if (outward) {
@@ -53,6 +82,7 @@ class Surface {
     for (const point of [a, second, third]) {
       this.positions.push(point[0], point[1], point[2]);
       this.colors.push(color.r, color.g, color.b);
+      this.lit.push(lit);
     }
   }
 
@@ -71,6 +101,7 @@ class Surface {
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(this.positions, 3));
     geometry.setAttribute('color', new THREE.Float32BufferAttribute(this.colors, 3));
+    geometry.setAttribute('lit', new THREE.Float32BufferAttribute(this.lit, 1));
     geometry.computeVertexNormals();
     geometry.computeBoundingBox();
     return geometry;
@@ -96,20 +127,22 @@ export class FishModel {
 
   constructor(
     readonly design: FishDesign,
-    readonly shiny = false,
-    /** True for a fish in the world, whose band of light should glow. Not for portraits. */
+    /** What is special about it. A plain fish has nothing here. */
+    readonly variant: FishVariant = {},
+    /** True for a fish in the world, whose light should glow. Not for portraits. */
     inWorld = false,
   ) {
     const length = design.length;
     const noseZ = length / 2;
     const fullLength = length * (1 + design.tail.length);
-    const palette = shiny ? shinyColors(design.colors) : design.colors;
+    const dressed = dress(design, variant);
+    const palette = dressed.colors;
     const back = new THREE.Color(palette.back);
     const side = new THREE.Color(palette.side);
     const belly = new THREE.Color(palette.belly);
     const fin = new THREE.Color(palette.fin);
     const lowerSide = side.clone().lerp(belly, 0.5);
-    const mark = new THREE.Color(shiny ? shinyColor(design.pattern.color) : design.pattern.color);
+    const mark = new THREE.Color(dressed.mark);
     const zoneColors = [back, side, side, lowerSide, belly];
     const surface = new Surface();
     const zAt = (t: number): number => noseZ - t * length;
@@ -149,6 +182,31 @@ export class FishModel {
       return zoneColors[zone] ?? side;
     };
 
+    // Patches of a variant's own colours, laid over all of that. A patch is
+    // two slices long, so it is more than a speck at the size of the world.
+    const patches = dressed.patches.map((patch) => {
+      const roll = createRandom(hash(`${design.id} ${patch.colors.join()}`));
+      const paints = patch.colors.map((paint) => new THREE.Color(paint));
+      const cells = Array.from({ length: STATIONS }, () =>
+        Array.from({ length: ZONES }, (_, zone) => {
+          const here = roll() < patch.amount && (patch.where === 'all' || zone <= 1);
+          const paint = paints[Math.floor(roll() * paints.length)];
+          return here ? paint : undefined;
+        }),
+      );
+      return { cells, lit: patch.glows ? 1 : 0 };
+    });
+    const skinAt = (station: number, zone: number): { color: THREE.Color; lit: number } => {
+      if ((station + 0.5) / (STATIONS - 1) >= PATCHES_START) {
+        for (const { cells, lit } of patches) {
+          // Light shows between scales, in smaller cells than a patch of paint.
+          const paint = cells[lit ? station : station >> 1]?.[zone];
+          if (paint) return { color: paint, lit };
+        }
+      }
+      return { color: colorAt(station, zone), lit: 0 };
+    };
+
     const corners = RING_DEGREES.length;
     for (let i = 0; i < STATIONS - 1; i++) {
       const near = rings[i];
@@ -161,10 +219,10 @@ export class FishModel {
         const d = far[(j + 1) % corners];
         if (!a || !b || !c || !d) continue;
         const zone = j < ZONES ? j : corners - 1 - j;
-        const color = colorAt(i, zone);
+        const { color, lit } = skinAt(i, zone);
         const outward: Point = [a[0] + b[0], a[1] + b[1], 0];
-        surface.triangle(a, b, c, color, outward);
-        surface.triangle(b, d, c, color, outward);
+        surface.triangle(a, b, c, color, outward, lit);
+        surface.triangle(b, d, c, color, outward, lit);
       }
     }
     // Close the nose and the tail end.
@@ -266,7 +324,7 @@ export class FishModel {
     this.geometry.boundingBox?.getSize(this.size);
     this.geometry.boundingBox?.getCenter(this.centre);
 
-    // --- Material: swims by bending, and a Shiny fish has a band of light run down it ---
+    // --- Material: swims by bending, and shows what its variant does with light ---
     this.material = new ToonMaterial({ side: THREE.DoubleSide });
     this.material.vertexColors = true;
     // 0 at the nose, 1 at the tip of the tail.
@@ -276,12 +334,50 @@ export class FishModel {
       .mul(this.swimAmount)
       .mul(fullLength);
     this.material.positionNode = positionLocal.add(vec3(sway, 0, 0));
-    if (shiny) {
-      const slanted = along.add(positionLocal.y.div(fullLength).mul(0.6));
+    const slanted = along.add(positionLocal.y.div(fullLength).mul(0.6));
+    const lights: THREE.Node<'vec3'>[] = [];
+    if (variant.shiny) {
+      // A band of light runs down it.
       const band = step(abs(slanted.sub(this.shine)), 0.05);
-      const light = vec3(1, 0.98, 0.88).mul(band);
-      this.material.emissiveNode = light.mul(0.85);
+      lights.push(vec3(1, 0.98, 0.88).mul(band).mul(0.85));
+    }
+    if (dressed.patches.some((patch) => patch.glows)) {
+      // Rises and falls in four steps, as a lamp breathes, never a smooth fade.
+      const breath = floor(sin(time.mul(2.2)).mul(0.5).add(0.5).mul(3.99)).div(3);
+      const strength = breath.mul(PATCH_BREATH).add(PATCH_GLOW);
+      lights.push(vertexColor().rgb.mul(attribute<'float'>('lit', 'float')).mul(strength));
+    }
+    if (dressed.glow) lights.push(color(dressed.glow.color).rgb.mul(dressed.glow.strength));
+    const [firstLight, ...moreLights] = lights;
+    if (firstLight) {
+      const light = moreLights.reduce((sum, next) => sum.add(next), firstLight);
+      this.material.emissiveNode = light;
       if (inWorld) glows(this.material, light);
+    }
+    if (dressed.shimmer) {
+      // Three colours in turn, sliding slowly along the body in hard-edged bands.
+      const [first, second, third] = dressed.shimmer;
+      const turn = floor(fract(slanted.mul(2.2).sub(time.mul(0.12))).mul(3));
+      const pearl = select(
+        turn.lessThan(1),
+        color(first).rgb,
+        select(turn.lessThan(2), color(second).rgb, color(third).rgb),
+      );
+      this.material.colorNode = mix(vec3(1), pearl, SHIMMER_STRENGTH);
+    }
+    if (dressed.seeThrough > 0) {
+      this.material.transparent = true;
+      if (inWorld) {
+        // A few pixels long out here, where a pattern of gaps only looks like
+        // noise: the world shows evenly through it, inside a whole outline.
+        this.material.opacity = 1 - dressed.seeThrough;
+      } else {
+        // A portrait has nothing behind it: gaps in a fixed pattern are marked
+        // by their solidness, and `finishSprite` makes them see-through.
+        const there = bayerThreshold().greaterThan(dressed.seeThrough);
+        this.material.blending = THREE.NoBlending;
+        this.material.opacityNode = select(there, float(1), float(GAP_IN_PORTRAIT));
+      }
     }
     const body = new THREE.Mesh(this.geometry, this.material);
     body.castShadow = true;
@@ -314,7 +410,7 @@ export class FishModel {
   }
 
   /**
-   * Shiny only. Where the band of light is: 0 at the nose, 1 at the tail.
+   * For a Shiny fish. Where the band of light is: 0 at the nose, 1 at the tail.
    * A value well outside that range hides it.
    */
   setShine(position: number): void {

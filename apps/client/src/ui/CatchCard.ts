@@ -1,15 +1,20 @@
+import { VARIANTS } from '@fishly/content';
+import { type FishVariant, variantWords } from '@fishly/shared';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 
 /** Seconds one sparkle lasts, from a dot to a small cross and back. */
 const SPARKLE_SECONDS = 0.8;
 const SPARKLES = 3;
+/** Motes rising off a fish that glows: how many at once, how long and how far each goes. */
+const MOTES = 5;
+const MOTE_SECONDS = 1.6;
+const MOTE_RISE = 18;
 /** Largest whole-number scale for the portrait. */
 const MAX_SCALE = 3;
 
 /**
  * The card shown when a fish is caught: its portrait, its name, its rarity,
- * whether it is Shiny, and what the server said about the catch. Its text is
- * a stand-in until the interface is drawn in the pixel font (task 1.14).
+ * what is special about it, and what the server said about the catch.
  */
 export class CatchCard {
   private readonly canvas = document.createElement('canvas');
@@ -18,7 +23,10 @@ export class CatchCard {
   private readonly tag = document.createElement('div');
   private readonly details = document.createElement('div');
   private readonly stamp = document.createElement('div');
+  private readonly special = document.createElement('div');
   private shiny = false;
+  /** Colours of the motes drifting off it, if it glows. */
+  private motes: readonly number[] | undefined;
 
   constructor(private readonly element: HTMLElement) {
     this.canvas.width = PORTRAIT_WIDTH;
@@ -28,10 +36,11 @@ export class CatchCard {
     this.context = context;
     this.title.className = 'catch-name';
     this.tag.className = 'catch-tag';
+    this.special.className = 'catch-special';
     this.details.className = 'catch-details';
     this.stamp.className = 'catch-stamp';
     this.stamp.hidden = true;
-    element.append(this.canvas, this.stamp, this.title, this.tag, this.details);
+    element.append(this.canvas, this.stamp, this.special, this.title, this.tag, this.details);
     window.addEventListener('resize', () => this.fit());
     this.fit();
     this.hide();
@@ -49,21 +58,26 @@ export class CatchCard {
   /**
    * `details` are further lines, such as the weight and what the fish is
    * worth. `stamp` lands on the card in steps, for a fish new to the book.
+   * `motes` are the colours of the light drifting off it, for one that glows.
    */
   show(
     name: string,
     rarity: string,
-    shiny: boolean,
+    variant: FishVariant,
     details: readonly string[] = [],
     stamp?: string,
+    motes?: readonly number[],
   ): void {
     this.stamp.hidden = !stamp;
     this.stamp.textContent = stamp ?? '';
-    this.shiny = shiny;
+    this.shiny = variant.shiny === true;
+    this.motes = motes;
+    // Said in words and with a mark, not by colour alone.
+    const words = variantWords(variant, VARIANTS).join(' ');
+    this.special.textContent = words ? `✦ ${words} ✦` : '';
     this.title.textContent = name;
     this.details.textContent = details.join('\n');
-    // Said in words and with a mark, not by colour alone.
-    this.tag.textContent = shiny ? `✦ Shiny ${rarity} ✦` : rarity;
+    this.tag.textContent = rarity;
     this.context.clearRect(0, 0, PORTRAIT_WIDTH, PORTRAIT_HEIGHT);
     this.element.hidden = false;
     // Rises into place in steps; started again for each fish.
@@ -76,8 +90,9 @@ export class CatchCard {
     this.element.hidden = true;
   }
 
-  /** Puts a new portrait on the card. A Shiny fish twinkles. */
+  /** Puts a new portrait on the card. A Shiny fish twinkles, and motes rise off a glowing one. */
   paint(image: ImageData, seconds: number): void {
+    if (this.motes) addMotes(image, seconds, this.motes);
     if (this.shiny) addSparkles(image, seconds);
     this.context.putImageData(image, 0, 0);
   }
@@ -122,6 +137,33 @@ function addSparkles(image: ImageData, seconds: number): void {
       }
       break;
     }
+  }
+}
+
+/** Draws motes that leave the fish, rise a pixel at a time, cool through `colors` and go out. */
+function addMotes(image: ImageData, seconds: number, colors: readonly number[]): void {
+  const { data, width, height } = image;
+  // Where the fish is, before any mote is drawn on it.
+  const onFish = (x: number, y: number): boolean => (data[(y * width + x) * 4 + 3] ?? 0) > 0;
+  const placed: { x: number; y: number; color: number }[] = [];
+  for (let i = 0; i < MOTES; i++) {
+    const clock = seconds / MOTE_SECONDS + i / MOTES;
+    const turn = Math.floor(clock);
+    const age = clock - turn;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const x = Math.floor(scatter(turn, i + 20, attempt * 2) * width);
+      const y = Math.floor(scatter(turn, i + 20, attempt * 2 + 1) * height);
+      if (!onFish(x, y)) continue;
+      const sway = Math.round(Math.sin(age * 7 + i * 2));
+      const color = colors[Math.min(colors.length - 1, Math.floor(age * colors.length))];
+      if (color !== undefined)
+        placed.push({ x: x + sway, y: y - Math.floor(age * MOTE_RISE), color });
+      break;
+    }
+  }
+  for (const { x, y, color } of placed) {
+    if (x < 0 || y < 0 || x >= width || y >= height) continue;
+    data.set([(color >> 16) & 255, (color >> 8) & 255, color & 255, 255], (y * width + x) * 4);
   }
 }
 

@@ -1,11 +1,13 @@
+import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
 import { LOOKS } from '@fishly/content';
-import { type ChatLine, type ChatMessage, ROOM, ROOM_NAME } from '@fishly/shared';
+import { type ChatLine, type ChatMessage, ROOM, ROOM_NAME, type Shown } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { reports } from '../db/schema.ts';
+import type { Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 
 /** Chat through real room connections, with blocks and reports saved in a database in memory. */
@@ -97,6 +99,26 @@ describe('chat in the room', () => {
     await pause(150);
     expect(wren.lines().map((line) => line.text)).toEqual(['only fern hears this']);
     expect(ash.lines().map((line) => line.text)).toEqual(['can anyone hear me']);
+
+    // A rare catch is seen by all, but is news only to those not blocked either way.
+    const seen = new Map<string, Shown[]>();
+    for (const page of [wren, fern]) {
+      page.room.onMessage(ROOM.shown, (shown: Shown) =>
+        seen.set(page.id, [...(seen.get(page.id) ?? []), shown]),
+      );
+    }
+    const local = matchMaker.getLocalRoomById(ash.room.roomId) as unknown as {
+      show(id: string, sight: Sight): void;
+    };
+    const fish = { fishId: 'dock-sprat', grams: 43, size: 'normal', shiny: true } as Extract<
+      Sight,
+      { type: 'landed' }
+    >['fish'];
+    local.show(ash.id, { type: 'landed', fish });
+    await until(() => seen.size === 2);
+    expect(seen.get(fern.id)).toMatchObject([{ shiny: true, news: true }]);
+    expect(seen.get(wren.id)).toMatchObject([{ shiny: true }]);
+    expect(seen.get(wren.id)?.[0]).not.toHaveProperty('news');
 
     // Kept for next time.
     await wren.room.leave();

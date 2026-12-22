@@ -58,6 +58,23 @@ describe('the fish bag', () => {
     expect(bag.sell(id(1))).toMatchObject({ ok: true, coins: more });
   });
 
+  it('pays more for a special fish, up to the limit, and says what is special in the view', () => {
+    const bag = new Bag(CONTENT, undefined, () => 200);
+    bag.add(id(1), { ...sprat, grams: 100_000 });
+    bag.add(id(2), { ...sprat, grams: 100_000, shiny: true });
+    bag.add(id(3), { ...sprat, grams: 100_000, shiny: true, blessed: true, coat: 'glass' });
+    const [plain, shiny, all] = bag.view().fish;
+    const species = CONTENT.fish.find((fish) => fish.id === 'dock-sprat');
+    const price = (times: number[]) =>
+      saleValue(species?.pricePerKg ?? 0, 100_000, CONTENT.rules, times);
+    expect(plain?.value).toBe(price([1.05]));
+    expect(shiny).toMatchObject({ value: price([5, 1.05]), shiny: true });
+    // Mastery's 5% does not go past the limit either.
+    expect(all).toMatchObject({ value: price([25]), shiny: true, blessed: true, coat: 'glass' });
+    expect(plain).not.toHaveProperty('shiny');
+    expect(bag.sell(id(2))).toMatchObject({ ok: true, coins: price([5, 1.05]) });
+  });
+
   it('keeps favourites from being sold or let go, and leaves them out of Sell all', () => {
     const bag = new Bag(CONTENT);
     bag.add(id(1), sprat);

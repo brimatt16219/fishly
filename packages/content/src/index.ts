@@ -28,6 +28,7 @@ export type {
   BookRules,
   CastRules,
   CharacterLook,
+  Coat,
   Corner,
   FinLook,
   FishColors,
@@ -62,6 +63,8 @@ export type {
   TimeOfDay,
   TownsfolkRules,
   Townsperson,
+  VariantLook,
+  VariantRules,
   Weather,
   WorldRules,
 } from './types.ts';
@@ -74,6 +77,7 @@ export {
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';
+export { VARIANTS } from './variants.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */

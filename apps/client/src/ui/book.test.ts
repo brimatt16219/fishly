@@ -1,9 +1,9 @@
-import { BOOK } from '@fishly/content';
+import { BOOK, VARIANTS } from '@fishly/content';
 import type { BookEntry, CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { silhouette } from '../fish/sprite';
 import { catchLines, catchStamp } from '../fishing/format';
-import { either, entryLines, percent } from './BookPanel';
+import { either, entryLines, looksCaught, percent } from './BookPanel';
 
 const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   fishId: 'kelp-wrasse',
@@ -11,6 +11,10 @@ const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
   heaviestGrams: 1250,
   giant: false,
   tiny: true,
+  shiny: false,
+  blessed: false,
+  coats: [],
+  sinceShiny: 3,
   tier: 0,
   nextTier: 10,
   ...change,
@@ -36,6 +40,9 @@ describe('the book', () => {
       'Caught 3',
       'Heaviest 1.25 kg',
       'Giant: not yet   Tiny: caught',
+      'Shiny: not yet   Blessed: not yet',
+      'Shiny is 1 in 100, and certain within 297 more',
+      `Coats: 0 of ${VARIANTS.coats.length}`,
       `Mastery 0 of 5. Next at 10 caught`,
       `When it bites best: shown at ${BOOK.mastery[0]} caught`,
       `Its season: shown at ${BOOK.mastery[1]} caught`,
@@ -48,6 +55,20 @@ describe('the book', () => {
 
   it('promises quick-reel only for fish that can have it', () => {
     expect(entryLines(entry({ fishId: 'tidewarden' })).join()).not.toContain('Quick-reel');
+  });
+
+  it('says which variants are caught, and offers to show each', () => {
+    const found = entry({ shiny: true, coats: ['glass', 'mossback'], sinceShiny: 299 });
+    expect(entryLines(found)).toContain('Shiny: caught   Blessed: not yet');
+    expect(entryLines(found)).toContain('Shiny is 1 in 100, and certain on the next one');
+    expect(entryLines(found)).toContain(`Coats: 2 of ${VARIANTS.coats.length}. Mossback, Glass`);
+    expect(looksCaught(found)).toEqual([
+      {},
+      { shiny: true },
+      { coat: 'mossback' },
+      { coat: 'glass' },
+    ]);
+    expect(looksCaught(entry())).toEqual([{}]);
   });
 
   it('stamps the catch card for a new fish or a new mastery tier', () => {
@@ -79,7 +100,7 @@ describe('the book', () => {
         ],
       }),
     );
-    expect(lines.slice(3)).toEqual([
+    expect(lines.slice(6)).toEqual([
       'Mastery 5 of 5, the highest',
       'Bites best: dawn or dusk',
       'In weather: any',

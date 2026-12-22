@@ -1,5 +1,20 @@
-import { AREAS, type AreaId, BOOK, FISH, type FishSpecies, RARITIES } from '@fishly/content';
-import { type BookEntry, type BookMessage, masterTitle, titleWords } from '@fishly/shared';
+import {
+  AREAS,
+  type AreaId,
+  BOOK,
+  FISH,
+  type FishSpecies,
+  RARITIES,
+  VARIANTS,
+} from '@fishly/content';
+import {
+  type BookEntry,
+  type BookMessage,
+  type FishVariant,
+  masterTitle,
+  titleWords,
+  variantWords,
+} from '@fishly/shared';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { formatWeight } from '../fishing/format';
@@ -8,7 +23,7 @@ export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
   refresh: () => void;
   /** A still portrait of a species. */
-  portrait: (species: FishSpecies) => Promise<ImageData | undefined>;
+  portrait: (species: FishSpecies, variant?: FishVariant) => Promise<ImageData | undefined>;
   /** Asks the room to put a title under the player's name, or to take it off. */
   wear: (title: string | null) => void;
   closed?: () => void;
@@ -38,6 +53,32 @@ export function percent(chance: number): string {
   return `${shown < 10 ? shown.toFixed(1) : Math.round(shown)}%`;
 }
 
+/** The looks a species can be shown in: plain, and each variant the player has caught. */
+export function looksCaught(entry: BookEntry): FishVariant[] {
+  return [
+    {},
+    ...(entry.shiny ? [{ shiny: true as const }] : []),
+    ...(entry.blessed ? [{ blessed: true as const }] : []),
+    ...VARIANTS.coats
+      .filter((coat) => entry.coats.includes(coat.id))
+      .map(({ id }) => ({ coat: id })),
+  ];
+}
+
+/** The Shiny odds and guarantee, the same whatever the mastery, and the coats caught. */
+function variantLines(entry: BookEntry): string[] {
+  const { shiny, coats } = VARIANTS;
+  const left = Math.max(1, shiny.guarantee - entry.sinceShiny);
+  const found = coats.filter((coat) => entry.coats.includes(coat.id)).map((coat) => coat.name);
+  return [
+    `Shiny: ${entry.shiny ? 'caught' : 'not yet'}   Blessed: ${entry.blessed ? 'caught' : 'not yet'}`,
+    `Shiny is 1 in ${Math.round(1 / shiny.chance)}, and certain ${
+      left === 1 ? 'on the next one' : `within ${left} more`
+    }`,
+    `Coats: ${found.length} of ${coats.length}${found.length > 0 ? `. ${found.join(', ')}` : ''}`,
+  ];
+}
+
 /**
  * What the book says of one caught species, line by line. What mastery has
  * not yet shown says how many catches will show it.
@@ -49,6 +90,7 @@ export function entryLines(entry: BookEntry): string[] {
     `Caught ${entry.catches.toLocaleString('en-GB')}`,
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
+    ...variantLines(entry),
     entry.nextTier === undefined
       ? `Mastery ${entry.tier} of ${mastery.length}, the highest`
       : `Mastery ${entry.tier} of ${mastery.length}. Next at ${entry.nextTier.toLocaleString('en-GB')} caught`,
@@ -107,6 +149,8 @@ export class BookPanel {
   private worn: string | undefined;
   private page: AreaId = PAGES[0]?.id ?? 'lanternquay';
   private chosen: string | undefined;
+  /** Which of the looks caught the chosen fish is shown in. */
+  private look: FishVariant = {};
 
   constructor(options: BookPanelOptions) {
     this.options = options;
@@ -144,6 +188,7 @@ export class BookPanel {
 
   open(fishId?: string): void {
     this.chosen = fishId;
+    this.look = {};
     const species = FISH.find((fish) => fish.id === fishId);
     if (species) this.page = species.area;
     this.element.hidden = false;
@@ -180,6 +225,7 @@ export class BookPanel {
 
   private choose(fishId: string | undefined): void {
     this.chosen = fishId;
+    this.look = {};
     this.render();
     this.panel.querySelector<HTMLButtonElement>('button')?.focus();
   }
@@ -258,7 +304,7 @@ export class BookPanel {
     const entry = this.book?.get(species.id);
     const rarity = RARITIES.find((entry) => entry.id === species.rarity)?.name ?? '';
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
-    const picture = this.portrait(species, Boolean(entry), scale);
+    const picture = this.portrait(species, Boolean(entry), scale, this.look);
     picture.classList.add('big');
     const golden = entry !== undefined && entry.tier >= BOOK.title;
     if (golden) picture.classList.add('golden');
@@ -268,6 +314,8 @@ export class BookPanel {
     this.panel.append(this.text(golden ? `${rarity}, golden entry` : rarity, 'label'));
     if (golden) this.panel.append(this.titleRow(species));
     if (entry) {
+      const looks = looksCaught(entry);
+      if (looks.length > 1) this.panel.append(this.lookRow(looks));
       const lines = document.createElement('div');
       lines.className = 'fish-lines';
       for (const words of entryLines(entry)) lines.append(this.text(words));
@@ -281,6 +329,25 @@ export class BookPanel {
         this.button('Close', () => this.close()),
       ),
     );
+  }
+
+  /** A button for each look the player has caught it in, to see it so again. */
+  private lookRow(looks: readonly FishVariant[]): HTMLDivElement {
+    const row = document.createElement('div');
+    row.className = 'look-row';
+    const shown = JSON.stringify(this.look);
+    for (const look of looks) {
+      const words = variantWords(look, VARIANTS).join(' ') || 'Plain';
+      const button = this.button(words, () => {
+        this.look = look;
+        this.render();
+        const buttons = [...this.panel.querySelectorAll('button')];
+        buttons.find((entry) => entry.textContent === words)?.focus();
+      });
+      button.setAttribute('aria-pressed', String(JSON.stringify(look) === shown));
+      row.append(button);
+    }
+    return row;
   }
 
   /** The title a golden entry gives, and a button to wear it or take it off. */
@@ -297,14 +364,19 @@ export class BookPanel {
   }
 
   /** A canvas that shows the species' portrait, or its silhouette, once it is drawn. */
-  private portrait(species: FishSpecies, caught: boolean, scale: number): HTMLCanvasElement {
+  private portrait(
+    species: FishSpecies,
+    caught: boolean,
+    scale: number,
+    look: FishVariant = {},
+  ): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.width = PORTRAIT_WIDTH;
     canvas.height = PORTRAIT_HEIGHT;
     canvas.style.width = `${PORTRAIT_WIDTH * scale}px`;
     canvas.style.height = `${PORTRAIT_HEIGHT * scale}px`;
     canvas.setAttribute('aria-hidden', 'true');
-    void this.options.portrait(species).then((image) => {
+    void this.options.portrait(species, look).then((image) => {
       const context = canvas.getContext('2d');
       if (!image || !context) return;
       const shown = caught

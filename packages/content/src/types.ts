@@ -254,6 +254,15 @@ export interface CatchRules {
   cleanXp: number;
   /** The most that variants together may multiply a sale by. */
   mostSaleMultiplier: number;
+  /** The chances of what makes one fish special, besides Shiny's, which is public. */
+  variants: {
+    /** Chance of a Blessed fish, in an area that has a Blessed look. */
+    blessed: number;
+    /** A clean catch multiplies every variant's chance by this. */
+    clean: number;
+    /** Each coat's chance, by its id, and the parts of the day it comes in; every part if left out. */
+    coats: Readonly<Record<string, { chance: number; time?: readonly TimeOfDay[] }>>;
+  };
   bite: {
     /**
      * Extra seconds the server allows, on top of the cast rules' `hookSeconds`,
@@ -426,6 +435,60 @@ export interface BookRules {
   title: number;
 }
 
+// ---------------------------------------------------------------- variants
+
+/**
+ * How a variant changes the look of any fish, made of parts that each may be
+ * left out. Colours are written as 0xRRGGBB.
+ */
+export interface VariantLook {
+  /** Colours laid over the species' own. */
+  colors: Omit<FishColors, 'eye'>;
+  /** How far the fish's colours go toward those, from 0 to 1. */
+  blend: number;
+  /** Colour of the stripe, bars or spots, if it is not blended like the rest. */
+  mark?: number;
+  /** Patches of skin in other colours: how much of the skin, and where. */
+  patches?: {
+    colors: readonly number[];
+    amount: number;
+    where: 'back' | 'all';
+    /** Whether they give off light. */
+    glows?: true;
+  };
+  /** Light given off by the whole skin. */
+  glow?: { color: number; strength: number };
+  /** Three colours that run along the body in turn, as on mother of pearl. */
+  shimmer?: readonly [number, number, number];
+  /** The share of the fish that can be seen through, as a pattern of gaps. */
+  seeThrough?: number;
+  /** Colours of its sparks, from first to last. */
+  sparks: readonly [number, number, number];
+}
+
+/** A coat: one fish wears one at most. */
+export interface Coat {
+  id: string;
+  name: string;
+  /** What it multiplies the sale value by. */
+  price: number;
+  look: VariantLook;
+  /** So rare that everyone on the island is told of a catch. */
+  announce?: true;
+}
+
+export interface VariantRules {
+  /** `guarantee`: the most catches of one species there can be without a Shiny one. */
+  shiny: { name: string; price: number; chance: number; guarantee: number };
+  /** Its look belongs to the area the fish lives in. */
+  blessed: {
+    name: string;
+    price: number;
+    looks: Readonly<Partial<Record<AreaId, VariantLook>>>;
+  };
+  coats: readonly Coat[];
+}
+
 /** All the data, as the checker takes it. */
 export interface Content {
   rarities: readonly Rarity[];
@@ -437,6 +500,7 @@ export interface Content {
   rules: CatchRules;
   levels: Levels;
   book: BookRules;
+  variants: VariantRules;
   reel: ReelRules;
   fight: FightRules;
   cast: CastRules;

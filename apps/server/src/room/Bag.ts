@@ -5,6 +5,8 @@ import {
   type CaughtFish,
   masterySale,
   saleValue,
+  variantOf,
+  variantPrices,
 } from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
 
@@ -78,24 +80,24 @@ export class Bag {
       size: caught.size,
       clean: caught.clean,
       favourite: false,
+      ...variantOf(caught),
     });
   }
 
   /**
    * What the merchant pays for a fish: the game data's price, as every
-   * merchant pays, and a little more for a species the player has mastered.
+   * merchant pays, times what its variant is worth, and a little more for a
+   * species the player has mastered.
    */
   valueOf(fish: SavedFish): number {
     const species = this.content.fish.find((entry) => entry.id === fish.fishId);
     // A species since taken out of the game still sells for something.
     if (!species) return 1;
-    const { rules, book } = this.content;
-    return saleValue(
-      species.pricePerKg,
-      fish.grams,
-      rules,
-      masterySale(this.catchesOf(species.id), book),
-    );
+    const { rules, book, variants } = this.content;
+    return saleValue(species.pricePerKg, fish.grams, rules, [
+      ...variantPrices(fish, variants),
+      ...masterySale(this.catchesOf(species.id), book),
+    ]);
   }
 
   sell(itemId: string): Sale {
@@ -151,6 +153,7 @@ export class Bag {
         size: fish.size,
         value: this.valueOf(fish),
         favourite: fish.favourite,
+        ...variantOf(fish),
       })),
       rods: this.content.rods.filter((rod) => this.owns(rod.id)).map((rod) => rod.id),
     };

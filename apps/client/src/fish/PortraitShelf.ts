@@ -1,4 +1,5 @@
 import type { FishSpecies } from '@fishly/content';
+import type { FishVariant } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
 import { designOf } from './design';
 import { FishModel } from './FishModel';
@@ -18,19 +19,20 @@ export class PortraitShelf {
     this.portraits = new FishPortraits(renderer);
   }
 
-  /** The portrait of a species, plain and still. Nothing if it could not be drawn. */
-  get(species: FishSpecies): Promise<ImageData | undefined> {
-    let found = this.kept.get(species.id);
+  /** The portrait of a species, still, plain or as a variant. Nothing if it could not be drawn. */
+  get(species: FishSpecies, variant: FishVariant = {}): Promise<ImageData | undefined> {
+    const key = JSON.stringify([species.id, variant.shiny, variant.blessed, variant.coat]);
+    let found = this.kept.get(key);
     if (!found) {
-      found = this.queue.then(() => this.draw(species));
+      found = this.queue.then(() => this.draw(species, variant));
       this.queue = found.catch(() => undefined);
-      this.kept.set(species.id, found);
+      this.kept.set(key, found);
     }
     return found;
   }
 
-  private async draw(species: FishSpecies): Promise<ImageData | undefined> {
-    const model = new FishModel(designOf(species));
+  private async draw(species: FishSpecies, variant: FishVariant): Promise<ImageData | undefined> {
+    const model = new FishModel(designOf(species), variant);
     try {
       this.portraits.setFish(model);
       return await this.portraits.capture();

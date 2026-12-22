@@ -1,11 +1,12 @@
-import { type Behaviour, FISH, LOOKS } from '@fishly/content';
-import { readLook, type Shown, titleWords } from '@fishly/shared';
+import { type Behaviour, FISH, LOOKS, VARIANTS } from '@fishly/content';
+import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from '../character/BlobShadow';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
+import { driftsLight, shineAt, sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
 import type { PlayerView } from './Connection';
@@ -26,6 +27,8 @@ const SMALLEST_SHOWN = 0.8;
  */
 const SMALLEST_HELD = 1.4;
 const HELD_GROWTH = 1.6;
+/** Seconds between motes leaving a glowing fish held up. */
+const MOTE_EVERY = 0.16;
 /** Space left between two tags stacked one above the other, in CSS pixels. */
 const TAG_GAP = 2;
 /** Seconds a chat bubble stays over its speaker's head. */
@@ -96,11 +99,25 @@ export interface OthersWorld {
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
-  sound?: (name: 'cast' | 'plunk' | 'bite' | 'landed', x: number, z: number, size?: number) => void;
+  sound?: (
+    name: 'cast' | 'plunk' | 'bite' | 'landed' | 'coat' | 'special',
+    x: number,
+    z: number,
+    size?: number,
+  ) => void;
+  /** They hold up a special fish: light in its colours, more of it for a `big` one. */
+  special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
+  /** One mote off a glowing fish held at this spot. */
+  drift?(x: number, y: number, z: number, colors: readonly number[]): void;
+  /** Called as they hold up a fish the whole island hears of. */
+  news?(playerId: string, words: string): void;
 }
 
 interface Held {
   model: FishModel;
+  shown: Shown;
+  /** When the next mote leaves a glowing fish, in seconds on the game's clock. */
+  nextMote?: number;
   words: string;
   /** Seconds, on the game's clock, when it stops being shown. Unset while it comes in on the line. */
   until?: number;
@@ -210,12 +227,13 @@ class Other {
     if (!species) return;
     this.dropHeld();
     const design = designOf(species);
-    const model = new FishModel(design, false, true);
+    const model = new FishModel(design, variantOf(shown), true);
     model.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
     model.root.rotation.order = 'YXZ';
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
-    this.held = { model, words: `${size}${species.name}  ${formatWeight(shown.grams)}` };
+    const name = fishName(shown, { fish: FISH, variants: VARIANTS });
+    this.held = { model, shown, words: `${size}${name}  ${formatWeight(shown.grams)}` };
     if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.
     if (this.line.state === 'stowed') this.held.until = this.seconds + SHOW_SECONDS;
@@ -277,14 +295,36 @@ class Other {
           if (held.level !== undefined) {
             this.world.levelUp?.(root.position.x, root.position.y, root.position.z);
           }
+          this.revealSpecial(held.shown);
         }
         fish.root.position.copy(root.position);
         fish.root.position.y += SHOWN_HEIGHT;
         fish.root.rotation.set(0, Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25, 0);
         fish.setSwim(seconds * 6, 0.05);
+        fish.setShine(shineAt(seconds));
+        if (driftsLight(held.shown.fishId, held.shown) && seconds >= (held.nextMote ?? 0)) {
+          held.nextMote = seconds + MOTE_EVERY;
+          const { x, y, z } = fish.root.position;
+          const colors = sparkColors(held.shown.fishId, held.shown);
+          if (colors) this.world.drift?.(x, y, z, colors);
+        }
       } else {
         this.dropHeld();
       }
+    }
+  }
+
+  /** A special fish goes up: light in its colours, its sound, and word of it if it is news. */
+  private revealSpecial(shown: Shown): void {
+    const colors = sparkColors(shown.fishId, shown);
+    if (!colors) return;
+    const { x, y, z } = this.character.root.position;
+    const big = isNews(shown, VARIANTS);
+    this.world.special?.(x, y, z, colors, big);
+    this.world.sound?.(big ? 'special' : 'coat', x, z);
+    if (shown.news) {
+      const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
+      this.world.news?.(shown.playerId, `${this.name} caught a ${fish}`);
     }
   }
 

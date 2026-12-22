@@ -20,6 +20,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/rarities.ts`      | The six rarities and their XP multipliers                                                      |
 | `src/rods.ts`          | Rods                                                                                           |
 | `src/fish/<area>.ts`   | The public half of each fish in an area                                                        |
+| `src/variants.ts`      | What can be special about a fish: Shiny, Blessed by area, and the coats, with looks and prices |
 | `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id                                            |
 | `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck                                           |
 | `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
@@ -41,6 +42,14 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 5. Run `pnpm pacing` and compare the area's XP and coins with its targets. Copy changed numbers into section 7 of the design bible.
 
 A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SECRETS` in `src/secret.ts`, and its base XP and waters in `src/areas.ts`.
+
+## Adding a coat
+
+1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, and a look made of the parts in `VariantLook`.
+2. Add its chance, and the parts of the day it keeps to if any, to `variants.coats` in `src/secret/rules.ts`.
+3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
+
+In the game, `F` shows a fish and `G` steps it through every look.
 
 ## Rules worth knowing
 

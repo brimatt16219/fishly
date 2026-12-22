@@ -84,6 +84,10 @@ describe('the book in the room', () => {
         catches: 1,
         heaviestGrams: 900,
         giant: true,
+        shiny: false,
+        blessed: false,
+        coats: [],
+        sinceShiny: 1,
         tiny: false,
         tier: 0,
         nextTier: 10,
@@ -92,7 +96,7 @@ describe('the book in the room', () => {
 
     await page.server.saved();
     const saved = await store.load(player.id);
-    expect(saved.book).toEqual([
+    expect(saved.book).toMatchObject([
       { fishId: 'lantern-bream', catches: 1, heaviestGrams: 900, giant: true, tiny: false },
     ]);
     await page.room.leave();
