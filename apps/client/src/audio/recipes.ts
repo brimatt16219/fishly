@@ -338,6 +338,80 @@ export function playEffect(
 
 export const EFFECTS = Object.keys(RECIPES) as Effect[];
 
+/** Loudness of the hardest rain: under everything else in the game. */
+const RAIN_PEAK = 0.075;
+
+/**
+ * Rain, for as long as it lasts: soft noise with the top and bottom taken
+ * off. Two layers run at different speeds, so that the two seconds of noise
+ * they are cut from are never heard going round. Gives the gain that says
+ * how hard it rains, and a way to stop it.
+ */
+export function rainBed(kit: Kit, out: AudioNode): { level: GainNode; stop: () => void } {
+  const { context, noise } = kit;
+  const level = context.createGain();
+  level.gain.value = 0;
+  const layers = [
+    { rate: 1, filter: 'bandpass', at: 1500, q: 0.45, gain: RAIN_PEAK },
+    { rate: 0.71, filter: 'lowpass', at: 520, q: 0.3, gain: RAIN_PEAK * 0.9 },
+  ] as const;
+  const sources = layers.map((layer) => {
+    const source = context.createBufferSource();
+    source.buffer = noise;
+    source.loop = true;
+    source.playbackRate.value = layer.rate;
+    const filter = context.createBiquadFilter();
+    filter.type = layer.filter;
+    filter.frequency.value = layer.at;
+    filter.Q.value = layer.q;
+    const gain = context.createGain();
+    gain.gain.value = layer.gain;
+    source.connect(filter).connect(gain).connect(level);
+    source.start(context.currentTime, Math.random());
+    return source;
+  });
+  level.connect(out);
+  return {
+    level,
+    stop: () => {
+      for (const source of sources) source.stop();
+      level.disconnect();
+    },
+  };
+}
+
+/** Thunder, rolling away. A `near` stroke, up to 1, opens with a crack and is louder. */
+export function thunder(kit: Kit, out: AudioNode, when: number, near: number): number {
+  const loud = 0.16 + 0.24 * near;
+  if (near > 0.6) {
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 1400,
+      to: 300,
+      glide: 0.3,
+      q: 0.5,
+      peak: loud * 0.7,
+      attack: 0.004,
+      decay: 0.35,
+    });
+  }
+  // A few rolls, each lower and quieter, running into one another.
+  let end = when;
+  for (let roll = 0; roll < 4; roll++) {
+    const at = when + 0.05 + roll * (0.38 + Math.random() * 0.25);
+    end = hiss(kit, out, at, {
+      filter: 'lowpass',
+      from: 260 - roll * 35,
+      to: 70,
+      glide: 0.9,
+      peak: loud * (1.5 - roll * 0.28),
+      attack: 0.06 + 0.1 * (1 - near),
+      decay: 0.8,
+    });
+  }
+  return end;
+}
+
 /** A gull's call: two falling cries. */
 export function gull(kit: Kit, out: AudioNode, when: number, loudness: number): void {
   const pitch = 1500 + Math.random() * 500;

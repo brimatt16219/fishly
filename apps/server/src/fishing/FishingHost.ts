@@ -29,6 +29,7 @@ import {
   type Tell,
   tellOf,
   variantPrices,
+  weatherKind,
 } from '@fishly/shared';
 import { readClientMessage } from './readMessage.ts';
 
@@ -131,9 +132,9 @@ type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
 interface Hooked {
   seed: number;
   fish: Catch;
-  /** The water and the hour it was cast in. */
+  /** The water, the hour and the weather it was cast in. */
   water: Water;
-  /** The bait and charms it was cast with, and the rod's stats with theirs added. */
+  /** The bait and charms it was cast with, and the rod's stats with theirs and the weather's added. */
   loadout: Loadout;
   stats: RodStats;
 }
@@ -259,7 +260,8 @@ export class FishingHost {
     }
     const seed = this.options.seed();
     const loadout = this.options.loadout?.() ?? { charms: [] };
-    const stats = loadoutStats(this.rod.stats, loadout, water.time);
+    const sky = weatherKind(content.weather, water.weather);
+    const stats = loadoutStats(this.rod.stats, loadout, water.time, sky);
     const bait = loadout.bait?.id;
     const fish = rollCatch(content, { ...water, rod: stats, ...(bait && { bait }) }, seed);
     if (!fish) {
@@ -410,6 +412,8 @@ export class FishingHost {
       {
         area: water.area,
         time: water.time,
+        weather: water.weather,
+        season: water.season,
         clean,
         sinceShiny,
         coatBoost: coatBoost(loadout),

@@ -1,4 +1,5 @@
 import { Callbacks, Client, type Room } from '@colyseus/sdk';
+import type { Season, Weather } from '@fishly/content';
 import {
   type BagMessage,
   type BagRequest,
@@ -57,6 +58,12 @@ export interface IslandView {
   hour: number;
   paused: boolean;
   speed: number;
+  weather: Weather;
+  /** The weathers to come, soonest first. A rare one is never among them. */
+  forecast: Iterable<string>;
+  season: Season;
+  /** Whole minutes of real time until the season turns. */
+  seasonMinutes: number;
 }
 
 /** What the game hears from the room, besides fishing. */

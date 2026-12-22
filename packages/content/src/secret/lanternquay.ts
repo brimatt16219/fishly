@@ -7,7 +7,8 @@ import type { FishSecret } from '../types.ts';
  *
  * Every water has at least one Common fish with no preference for an hour or
  * weather, so a cast always has something to catch. Each fish likes a bait or
- * two, and each bait meant for fish is liked by three or more.
+ * two, and each bait meant for fish is liked by three or more. Four have a
+ * season, one for each.
  */
 export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'pier-darter': {
@@ -43,13 +44,13 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'reed-lancer': {
     habitats: ['shallows'],
     share: 1,
-    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    prefers: { time: ['dawn', 'day'], season: ['spring'], bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter', 'diver'], tempo: 0.5, stamina: 0.35 },
   },
   'kelp-wrasse': {
     habitats: ['rocks'],
     share: 1,
-    prefers: { time: ['day'], bait: ['peeler-crab'] },
+    prefers: { time: ['day'], season: ['summer'], bait: ['peeler-crab'] },
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.45, stamina: 0.3 },
   },
   'rain-mullet': {
@@ -61,13 +62,13 @@ export const LANTERNQUAY_SECRETS: Readonly<Record<string, FishSecret>> = {
   'moonscale-gar': {
     habitats: ['harbour', 'rocks'],
     share: 1,
-    prefers: { time: ['night'], bait: ['glow-grub', 'eel-strip'] },
+    prefers: { time: ['night'], season: ['winter'], bait: ['glow-grub', 'eel-strip'] },
     fight: { behaviours: ['sulker', 'darter'], tempo: 0.6, stamina: 0.5 },
   },
   'brass-gurnard': {
     habitats: ['rocks', 'shallows'],
     share: 1,
-    prefers: { time: ['dawn', 'dusk'], bait: ['peeler-crab', 'eel-strip'] },
+    prefers: { time: ['dawn', 'dusk'], season: ['autumn'], bait: ['peeler-crab', 'eel-strip'] },
     fight: { behaviours: ['diver', 'sulker'], tempo: 0.5, stamina: 0.6 },
   },
   wickfish: {

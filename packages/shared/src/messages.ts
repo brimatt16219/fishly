@@ -1,3 +1,4 @@
+import type { Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { ReelSetup } from './reel.ts';
 import type { FishVariant } from './variants.ts';
@@ -125,11 +126,16 @@ export interface Move {
   facing: number;
 }
 
-/** A development tool: set the room's hour, pause it, or run it fast. */
+/**
+ * A development tool: set the room's hour, pause it, run it fast, or set the
+ * weather or season. A season of nothing goes back to the real one.
+ */
 export interface ClockChange {
   hour?: number;
   paused?: boolean;
   fast?: boolean;
+  weather?: Weather;
+  season?: Season | null;
 }
 
 /**

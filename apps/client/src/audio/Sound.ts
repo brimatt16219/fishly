@@ -7,6 +7,8 @@ import {
   type Kit,
   makeNoise,
   playEffect,
+  rainBed,
+  thunder,
 } from './recipes';
 
 /** Volume steps, 0 to 10, as the Settings screen holds them. */
@@ -51,6 +53,7 @@ export class Sound {
   private nextClick = 0;
   private nextGull = 0;
   private nextCricket = 0;
+  private rain: { level: GainNode; stop: () => void } | undefined;
 
   constructor(volumes: Volumes) {
     this.volumes = { ...volumes };
@@ -113,10 +116,11 @@ export class Sound {
 
   /**
    * Each frame: keeps the reel clicking and the island's creatures calling.
-   * `hour` is the time of day. There is no constant sea or wind: the owner
-   * found them too much, so the island is quiet between its sounds.
+   * `hour` is the time of day and `rain` how hard it rains, 0 to 1. There is
+   * no constant sea or wind: the owner found them too much, so the island is
+   * quiet between its sounds unless it rains.
    */
-  update(hour: number): void {
+  update(hour: number, rain = 0): void {
     if (!this.kit || !this.effects || !this.ambience || !this.running) return;
     const { context } = this.kit;
     const now = context.currentTime;
@@ -137,7 +141,17 @@ export class Sound {
       }
     }
 
-    // Gulls by day, crickets by night.
+    // The rain is only there while it falls, and nothing plays when it does not.
+    if (rain > 0) {
+      this.rain ??= rainBed(this.kit, this.ambience);
+      this.rain.level.gain.setTargetAtTime(rain, now, 0.4);
+    } else if (this.rain) {
+      this.rain.stop();
+      this.rain = undefined;
+    }
+
+    // Gulls by day, crickets by night. Both keep out of the rain.
+    if (rain > 0.2) return;
     if (isDay(hour) && now >= this.nextGull) {
       if (this.nextGull > 0) gull(this.kit, this.panned(), now, 1);
       this.nextGull = now + 7 + Math.random() * 14;
@@ -146,6 +160,12 @@ export class Sound {
       if (this.nextCricket > 0) cricket(this.kit, this.panned(), now, 1);
       this.nextCricket = now + 0.5 + Math.random() * 1.1;
     }
+  }
+
+  /** Thunder from somewhere about, from far off at 0 to close by at 1. */
+  thunder(near: number): void {
+    if (!this.kit || !this.ambience || !this.running) return;
+    thunder(this.kit, this.panned(6000), this.kit.context.currentTime, near);
   }
 
   private build(context: AudioContext): void {
@@ -168,13 +188,13 @@ export class Sound {
     this.ambience.gain.setTargetAtTime(stepGain(this.volumes.ambience), now, 0.05);
   }
 
-  /** A gain and pan to one side or the other, for a creature somewhere about. */
-  private panned(): AudioNode {
+  /** A pan to one side or the other, for a sound somewhere about that lasts up to `forMs`. */
+  private panned(forMs = 2000): AudioNode {
     const { context } = this.kitOrThrow();
     const pan = context.createStereoPanner();
     pan.pan.value = Math.random() * 1.2 - 0.6;
     pan.connect(this.ambienceOrThrow());
-    window.setTimeout(() => pan.disconnect(), 2000);
+    window.setTimeout(() => pan.disconnect(), forMs);
     return pan;
   }
 
@@ -189,14 +209,18 @@ export class Sound {
   }
 }
 
-/** Draws one effect offline and says how loud it is, to check it from a test page. */
+/** Draws one effect, or five seconds of the weather, offline and says how loud it is, to check it from a test page. */
 export async function measureEffect(
-  effect: Effect,
+  effect: Effect | 'rain' | 'thunder',
   options: EffectOptions = {},
 ): Promise<{ seconds: number; peak: number; rms: number }> {
-  const context = new OfflineAudioContext(1, 44100 * 2, 44100);
+  const long = effect === 'rain' || effect === 'thunder';
+  const context = new OfflineAudioContext(1, 44100 * (long ? 5 : 2), 44100);
   const kit = { context, noise: makeNoise(context) };
-  const end = playEffect(kit, context.destination, effect, 0.01, options);
+  let end = 5;
+  if (effect === 'rain') rainBed(kit, context.destination).level.gain.value = 1;
+  else if (effect === 'thunder') end = thunder(kit, context.destination, 0.01, 1);
+  else end = playEffect(kit, context.destination, effect, 0.01, options);
   const rendered = await context.startRendering();
   const data = rendered.getChannelData(0);
   let peak = 0;

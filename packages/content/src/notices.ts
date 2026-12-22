@@ -13,6 +13,8 @@ export const NOTICES: NoticeRules = {
     'Wait for the bobber to go right under. Pressing early, or walking off, pulls the line in.',
     'When a fish is on, hold and let go to keep the bar over it until it is landed.',
     'Some fish bite more at dawn or dusk, some by day and some by night.',
+    'The weather turns at every dawn and dusk. Now and then it turns to something nobody forecast.',
+    'Some coats are found only in one kind of weather, or only in one season.',
     'Sell your fish at the fish stall on the green by the old quay. The tackle shop has bigger bags.',
     'Mark a fish as a favourite in your bag and it is never sold or let go by mistake.',
     'Better rods are sold at the tackle shop on the rise behind the old quay.',

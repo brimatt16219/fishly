@@ -11,6 +11,7 @@ import type { CatchRules, Content, FishSecret } from '@fishly/content/secret';
 import { luckMultiplier, tierChances } from './luck.ts';
 import { stream } from './random.ts';
 import { catchXp, saleValue } from './reward.ts';
+import { weatherKind } from './weather.ts';
 import { canHook, type FishSize, rollWeight } from './weight.ts';
 
 /**
@@ -30,8 +31,9 @@ export interface CatchConditions {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
+  /** With the bait's, the charms' and the weather's changes in it: see `loadoutStats`. */
   rod: RodStats;
-  /** Luck from weather, offerings and events, as a multiplier. 1 or left out for none. */
+  /** Luck from offerings and events, as a multiplier. 1 or left out for none. The weather's is added here. */
   temporaryLuck?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
@@ -88,7 +90,9 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   const local = living.filter((species) => canHook(species, conditions.rod.strength));
   if (local.length === 0) return [];
 
-  const luck = luckMultiplier(conditions.rod.luck, conditions.temporaryLuck ?? 1, content.rules);
+  const { effects } = weatherKind(content.weather, conditions.weather);
+  const temporary = (conditions.temporaryLuck ?? 1) * (effects.luck ?? 1);
+  const luck = luckMultiplier(conditions.rod.luck, temporary, content.rules);
   const tiers = tierChances(content.odds, luck);
 
   // What each rarity's fish would share if every one of them were in season.
@@ -128,6 +132,7 @@ export function rollCatch(
     content.rules,
     stream(seed, 'size')(),
     stream(seed, 'weight')(),
+    weatherKind(content.weather, conditions.weather).effects.giants,
   );
 
   const rarity = content.rarities.find((entry) => entry.id === fish.rarity);
@@ -171,7 +176,7 @@ function inSeason(content: Content, species: FishSpecies, conditions: CatchCondi
     kept *= content.odds.offPreference;
   }
   if (prefers.season && !prefers.season.includes(conditions.season)) {
-    kept *= content.odds.offPreference;
+    kept *= content.odds.offSeason;
   }
   return kept;
 }

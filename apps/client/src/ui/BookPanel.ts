@@ -7,6 +7,7 @@ import {
   type FishSpecies,
   RARITIES,
   VARIANTS,
+  WEATHER,
 } from '@fishly/content';
 import {
   type BookEntry,
@@ -83,6 +84,10 @@ function variantLines(entry: BookEntry): string[] {
   ];
 }
 
+/** The names of the listed ids, in the order of the game data. */
+const namesOf = (all: readonly { id: string; name: string }[], ids: readonly string[]): string[] =>
+  all.filter((entry) => ids.includes(entry.id)).map((entry) => entry.name);
+
 /**
  * What the book says of one caught species, line by line. What mastery has
  * not yet shown says how many catches will show it.
@@ -102,13 +107,13 @@ export function entryLines(entry: BookEntry): string[] {
   const prefers = entry.prefers;
   if (prefers?.time && prefers.weather) {
     lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
-    lines.push(`In weather: ${either(prefers.weather, 'any')}`);
+    lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
     lines.push(`When it bites best: shown at ${at(reveal.timeAndWeather)} caught`);
   }
   if (prefers?.season && prefers.bait) {
     const liked = BAITS.filter((bait) => prefers.bait?.includes(bait.id)).map((bait) => bait.name);
-    lines.push(`In season: ${either(prefers.season, 'all year')}`);
+    lines.push(`In season: ${either(namesOf(WEATHER.seasons, prefers.season), 'all year')}`);
     lines.push(`Likes: ${either(liked, 'no bait above another')}`);
   } else {
     lines.push(`Its season and bait: shown at ${at(reveal.seasonAndBait)} caught`);

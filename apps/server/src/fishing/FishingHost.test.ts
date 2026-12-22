@@ -12,6 +12,7 @@ import {
   startFight,
   startReel,
   stepReel,
+  weatherKind,
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import {
@@ -100,9 +101,11 @@ const caught = (fishIds: string[], catches = 1) =>
 function rolled(seed: number) {
   const rod = CONTENT.rods[0];
   if (!rod) throw new Error('No rods');
-  const fish = rollCatch(CONTENT, { ...HARBOUR, rod: rod.stats }, seed);
+  const sky = weatherKind(CONTENT.weather, HARBOUR.weather);
+  const stats = loadoutStats(rod.stats, { charms: [] }, HARBOUR.time, sky);
+  const fish = rollCatch(CONTENT, { ...HARBOUR, rod: stats }, seed);
   if (!fish) throw new Error('Nothing hookable');
-  return { fish, rod };
+  return { fish, rod, stats };
 }
 
 /**
@@ -458,8 +461,8 @@ describe('the fight', () => {
 
   it('sends the path the seed gives, in order, staying ahead of the fight', () => {
     const game = toFight();
-    const { fish, rod } = rolled(7);
-    const expected = startFight(CONTENT, fish.fishId, rod.stats, 7).path;
+    const { fish, stats } = rolled(7);
+    const expected = startFight(CONTENT, fish.fishId, stats, 7).path;
     game.advance(3000);
     const steps: number[] = [];
     for (const message of game.sent) {
@@ -653,8 +656,8 @@ describe('the fight', () => {
   it('does not believe a browser that says it is done before the fish could be landed', () => {
     const game = toFight();
     // A perfect record, sent at once: the replay lands the fish, but no time has passed.
-    const { fish, rod } = rolled(7);
-    const { setup, path } = startFight(CONTENT, fish.fishId, rod.stats, 7);
+    const { fish, stats } = rolled(7);
+    const { setup, path } = startFight(CONTENT, fish.fishId, stats, 7);
     const state = startReel(setup);
     let holding = false;
     const toggles: number[] = [];
@@ -858,7 +861,8 @@ describe('bait and charms', () => {
     if (!own) throw new Error('No coat');
     const seedOf = (): number => {
       for (let seed = 0; seed < 5000; seed++) {
-        const at = { area: HARBOUR.area, time: HARBOUR.time, clean: true, sinceShiny: 200 };
+        const { area, time, weather, season } = HARBOUR;
+        const at = { area, time, weather, season, clean: true, sinceShiny: 200 };
         const { fish } = rolled(seed);
         const common = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.rarity === 'common';
         if (common && rollVariant(CONTENT, { ...at, baitCoat: own }, seed).coat === own.id) {

@@ -27,7 +27,13 @@ export type AreaId = (typeof AREA_IDS)[number];
 export const TIMES_OF_DAY = ['dawn', 'day', 'dusk', 'night'] as const;
 export type TimeOfDay = (typeof TIMES_OF_DAY)[number];
 
-export const WEATHERS = ['clear', 'rain', 'fog', 'wind', 'storm'] as const;
+/** The weathers that come all the time, and are forecast. */
+export const ORDINARY_WEATHERS = ['clear', 'rain', 'fog', 'wind', 'storm'] as const;
+export type OrdinaryWeather = (typeof ORDINARY_WEATHERS)[number];
+/** Spectacles that come seldom, bring luck, and are never forecast. */
+export const RARE_WEATHERS = ['rainbow', 'eclipse', 'stars', 'aurora'] as const;
+export type RareWeather = (typeof RARE_WEATHERS)[number];
+export const WEATHERS = [...ORDINARY_WEATHERS, ...RARE_WEATHERS] as const;
 export type Weather = (typeof WEATHERS)[number];
 
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const;
@@ -299,8 +305,39 @@ export interface CatchOdds {
    * raise it to. The plain chances add up to 1.
    */
   tiers: Readonly<Record<RarityId, { chance: number; most: number }>>;
-  /** A fish outside one of its preferences has its share multiplied by this. */
+  /** A fish outside its hours or its weather has its share multiplied by this, for each. */
   offPreference: number;
+  /** The same outside its season. Gentler, since a season is hours away and not minutes. */
+  offSeason: number;
+}
+
+/** When a coat comes and how often. A list left out means at any time. */
+export interface CoatOdds {
+  chance: number;
+  time?: readonly TimeOfDay[];
+  weather?: readonly Weather[];
+  season?: readonly Season[];
+  /** Weathers that make it this many times likelier. */
+  favours?: Readonly<Partial<Record<Weather, number>>>;
+}
+
+/** How often each weather comes. Server only: a rare one is always a surprise. */
+export interface WeatherOdds {
+  /** Shares of each other. */
+  ordinary: Readonly<Record<OrdinaryWeather, number>>;
+  /** The chance that each takes the place of the weather that was due. */
+  rare: Readonly<
+    Record<
+      RareWeather,
+      {
+        chance: number;
+        /** The half of the day it can come in. */
+        half: 'day' | 'night';
+        /** It comes only straight after one of these. */
+        after?: readonly Weather[];
+      }
+    >
+  >;
 }
 
 /**
@@ -335,10 +372,10 @@ export interface CatchRules {
     /** A clean catch multiplies every variant's chance by this. */
     clean: number;
     /**
-     * Each ordinary coat's chance, by its id, and the parts of the day it comes
-     * in; every part if left out. A coat that only a bait gives is not here.
+     * Each ordinary coat's chance, by its id, and when it comes. A coat that
+     * only a bait gives is not here.
      */
-    coats: Readonly<Record<string, { chance: number; time?: readonly TimeOfDay[] }>>;
+    coats: Readonly<Record<string, CoatOdds>>;
   };
   bite: {
     /**
@@ -383,6 +420,41 @@ export interface CastRules {
    * their own screen, before the fish leaves. Public: the browser keeps to it.
    */
   hookSeconds: number;
+}
+
+/** What a weather changes for everyone on the island. */
+export interface WeatherEffects {
+  /** Added to every rod's stats. */
+  lure?: number;
+  calm?: number;
+  /** Multiplies luck, inside the limit on temporary luck. */
+  luck?: number;
+  /** Times likelier each is. */
+  coats?: number;
+  giants?: number;
+  shiny?: number;
+}
+
+export interface WeatherKind {
+  id: Weather;
+  name: string;
+  /** What it does, for the notice board. */
+  note: string;
+  /** For a rare weather: what the island is told as it begins. */
+  rare?: string;
+  effects: WeatherEffects;
+}
+
+/** Weather and seasons, as far as players may know them. */
+export interface WeatherRules {
+  /** One for each of `WEATHERS`, in that order. */
+  kinds: readonly WeatherKind[];
+  /** How many coming changes of weather are forecast. */
+  forecast: number;
+  /** One for each of `SEASONS`, in that order. */
+  seasons: readonly { id: Season; name: string }[];
+  /** How long a season lasts, in real seconds. Every server keeps the same one. */
+  seasonSeconds: number;
 }
 
 /**
@@ -464,9 +536,10 @@ export interface MoveRules {
 export interface FightRules {
   /**
    * Each point of a rod's Calm takes this share off how far and how fast a
-   * fish moves, down to `least` of its movement.
+   * fish moves, down to `least` of its movement. Calm below nothing, as in a
+   * storm, adds to it, up to `most`.
    */
-  calm: { perPoint: number; least: number };
+  calm: { perPoint: number; least: number; most: number };
   /** Seconds a fish with several behaviours keeps to one before changing. */
   spell: { least: number; most: number };
   /** One entry for each behaviour that is built. */
@@ -665,6 +738,8 @@ export interface Content {
   fight: FightRules;
   cast: CastRules;
   world: WorldRules;
+  weather: WeatherRules;
+  weatherOdds: WeatherOdds;
   looks: LookCatalogue;
   shops: ShopRules;
   townsfolk: TownsfolkRules;

@@ -95,8 +95,8 @@ describe('the book', () => {
         nextTier: undefined,
         prefers: {
           time: ['dawn', 'dusk'],
-          weather: [],
-          season: [],
+          weather: ['storm', 'stars'],
+          season: ['autumn'],
           bait: ['lugworm', 'eel-strip'],
         },
         odds: [
@@ -108,8 +108,8 @@ describe('the book', () => {
     expect(lines.slice(6)).toEqual([
       'Mastery 5 of 5, the highest',
       'Bites best: dawn or dusk',
-      'In weather: any',
-      'In season: all year',
+      'In weather: Storm or Falling stars',
+      'In season: Autumn',
       'Likes: Lugworm or Eel Strip',
       'Chance now, with your gear: Rocks 6.1%, Shallows none',
       'Quick-reel: lands at once, as a clean catch',

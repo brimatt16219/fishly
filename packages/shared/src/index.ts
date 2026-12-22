@@ -124,6 +124,8 @@ export {
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {
+  type CoatConditions,
+  coatChances,
   type FishVariant,
   fishName,
   isNews,
@@ -135,4 +137,16 @@ export {
   variantWords,
 } from './variants.ts';
 export { BODY, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
+export {
+  DAWN_HOUR,
+  DUSK_HOUR,
+  type HalfDay,
+  halfDay,
+  type SeasonNow,
+  seasonAt,
+  startWeather,
+  turnWeather,
+  type WeatherNow,
+  weatherKind,
+} from './weather.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

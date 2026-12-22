@@ -15,6 +15,9 @@ export const LIFT = 7;
 export const MUTED = 8;
 export const GREEN = 9;
 export const BLUE = 10;
+export const PINK = 11;
+export const ORANGE = 12;
+export const VIOLET = 13;
 
 export const PALETTE: readonly string[] = [
   '',
@@ -28,4 +31,7 @@ export const PALETTE: readonly string[] = [
   '#93a7b8',
   '#86d67c',
   '#78bcff',
+  '#ffb0c8',
+  '#f08a3c',
+  '#b494f4',
 ];

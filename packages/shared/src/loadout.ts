@@ -9,6 +9,7 @@ import type {
   RarityId,
   RodStats,
   TimeOfDay,
+  WeatherKind,
 } from '@fishly/content';
 import { RARITY_IDS } from '@fishly/content';
 import { type BookRecord, masteryTier } from './book.ts';
@@ -30,8 +31,13 @@ const MOST = { lure: 90, calm: 90 } as const;
 const awake = (charm: Charm, time: TimeOfDay): boolean =>
   charm.time === undefined || charm.time.includes(time);
 
-/** The rod's stats with the bait's and charms' added. Strength is the rod's alone. */
-export function loadoutStats(rod: RodStats, loadout: Loadout, time: TimeOfDay): RodStats {
+/** The rod's stats with the bait's, the charms' and the weather's added. Strength is the rod's alone. */
+export function loadoutStats(
+  rod: RodStats,
+  loadout: Loadout,
+  time: TimeOfDay,
+  weather?: WeatherKind,
+): RodStats {
   const total = { ...rod };
   const changes = [
     loadout.bait?.stats,
@@ -43,6 +49,8 @@ export function loadoutStats(rod: RodStats, loadout: Loadout, time: TimeOfDay): 
     total.control += change?.control ?? 0;
     total.calm += change?.calm ?? 0;
   }
+  total.lure += weather?.effects.lure ?? 0;
+  total.calm += weather?.effects.calm ?? 0;
   // A rod already past a limit keeps what it has.
   total.lure = Math.min(total.lure, Math.max(MOST.lure, rod.lure));
   total.calm = Math.min(total.calm, Math.max(MOST.calm, rod.calm));

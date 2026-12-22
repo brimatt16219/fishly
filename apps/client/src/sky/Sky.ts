@@ -13,6 +13,7 @@ import * as THREE from 'three/webgpu';
 import type { PixelPipeline } from '../render/PixelPipeline';
 import type { Sun } from '../render/Sun';
 import type { Water } from '../water/Water';
+import { SEASON_LOOKS, WEATHER_LOOKS, type WeatherLook } from '../weather/looks';
 import {
   DAY_LENGTH_SECONDS,
   HOURS_PER_DAY,
@@ -36,9 +37,30 @@ const LANTERN_COLOR = 0xffa040;
 const LANTERN_STRENGTH = 7;
 /** How bright light shafts are at their best: a low sun through broken cloud. */
 const SHAFT_STRENGTH = 0.5;
+/** In a rainbow they are this bright at any hour of the day. */
+const RAINBOW_STRENGTH = 0.6;
+/**
+ * Under the northern lights the soft light on the land turns slowly between
+ * these colours, this far from its own, once in this many seconds.
+ */
+const AURORA_LIGHT = [new THREE.Color(0x3affa0), new THREE.Color(0xa070ff)] as const;
+const AURORA_SHARE = 0.34;
+const AURORA_SECONDS = 26;
 
 /** The share of sunlight that reaches the ground on average, with clouds passing. */
 const SUN_UNDER_CLOUD = 0.85;
+
+/** The light of a stroke of lightning, laid over the soft light of the sky. */
+const FLASH_COLOR = new THREE.Color(0xdce8ff);
+const FLASH_STRENGTH = 3.4;
+/** The light on fog and on small things in the air, by day and by night. */
+const FOG_COLORS = { day: new THREE.Color(0xc4cfd4), night: new THREE.Color(0x2c3a52) } as const;
+const AIR_LIGHT = { day: new THREE.Color(0xffffff), night: new THREE.Color(0x8494bc) } as const;
+/** By day in an eclipse the sun shines through the leaves as crescents this many metres apart. */
+const CRESCENT_SPACING = 1.2;
+const CRESCENT_SHARE = 0.4;
+
+const times = ([r, g, b]: Rgb, [x, y, z]: Rgb): Rgb => [r * x, g * y, b * z];
 
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
   target.setRGB(r, g, b, THREE.SRGBColorSpace).multiplyScalar(strength);
@@ -56,6 +78,17 @@ export class Sky {
   /** 1 is the real pace: one game day in 24 minutes. */
   speed = 1;
 
+  /** What the weather and the season do to the light. `WeatherShow` keeps them. */
+  weather: WeatherLook = WEATHER_LOOKS.clear;
+  season = SEASON_LOOKS.spring;
+  /** The light of a stroke of lightning now, 0 to 1. */
+  flash = 0;
+  /** How dark the hour is, whatever the weather: 0 by day to 1 by night. */
+  dark = 0;
+
+  /** The light that falls on rain, petals, leaves and snow. */
+  readonly airLight = new THREE.Color(1, 1, 1);
+
   /** Share of the ground under cloud shadow, 0 to 1. */
   readonly cloudCover = uniform(0.4).setGroup(renderGroup);
 
@@ -65,6 +98,8 @@ export class Sky {
   // them change.
   private readonly lightColor = uniform(new THREE.Color()).setGroup(renderGroup);
   private readonly seconds = uniform(0).setGroup(renderGroup);
+  /** How far the sun is covered in an eclipse, 0 to 1. */
+  private readonly eclipse = uniform(0).setGroup(renderGroup);
   private readonly direction = new THREE.Vector3();
   private readonly scratch = new THREE.Color();
   private lastDirectionStep = Number.NaN;
@@ -102,12 +137,38 @@ export class Sky {
   }
 
   private apply(): void {
-    const sky = skyAt(this.hour);
+    const { weather, season } = this;
+    const hour = skyAt(this.hour);
+    this.dark = hour.lanterns;
+    const sky = {
+      ...hour,
+      lightStrength: hour.lightStrength * weather.light,
+      ambientStrength: hour.ambientStrength * weather.ambient,
+      tint: times(times(hour.tint, weather.tint), season.tint),
+      saturation: hour.saturation * weather.saturation * season.saturation,
+      lanterns: Math.max(hour.lanterns, weather.lanterns),
+    };
+    this.cloudCover.value = weather.cover;
+    this.eclipse.value = weather.eclipse;
+    this.airLight
+      .lerpColors(AIR_LIGHT.day, AIR_LIGHT.night, this.dark)
+      .multiplyScalar(Math.min(1, 0.4 + 0.6 * weather.light) + this.flash * 0.5);
+    this.pipeline.fogAmount.value = weather.fog;
+    this.pipeline.fogColor.value.lerpColors(FOG_COLORS.day, FOG_COLORS.night, this.dark);
+    this.pipeline.rain.value = weather.rain;
+    this.water.rain.value = weather.rain;
+    this.water.aurora.value = weather.aurora * this.dark;
 
     setColor(this.lightColor.value, sky.lightColor, sky.lightStrength);
     setColor(this.ambient.color, sky.skyColor);
     setColor(this.ambient.groundColor, sky.groundColor);
-    this.ambient.intensity = sky.ambientStrength;
+    if (weather.aurora > 0) {
+      const turn = 0.5 + 0.5 * Math.sin((this.seconds.value / AURORA_SECONDS) * Math.PI * 2);
+      this.scratch.lerpColors(...AURORA_LIGHT, turn * 0.8);
+      this.ambient.color.lerp(this.scratch, AURORA_SHARE * weather.aurora * this.dark);
+    }
+    this.ambient.color.lerp(FLASH_COLOR, this.flash);
+    this.ambient.intensity = sky.ambientStrength + this.flash * FLASH_STRENGTH;
     this.lamps.level.value = sky.lanterns;
 
     const directionStep = Math.round(this.hour * DIRECTION_STEPS_PER_HOUR);
@@ -125,7 +186,12 @@ export class Sky {
     const height = (Math.asin(this.pipeline.lightDirection.y) * 180) / Math.PI;
     const lowLight = 1 - 0.85 * Math.min(1, Math.max(0, (height - MIN_LIGHT_HEIGHT) / 40));
     const cover = this.cloudCover.value;
-    this.pipeline.shaftStrength.value = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover);
+    // Fog and rain have none: pale columns in a pale picture only hide it.
+    const clear = (1 - weather.fog) * (1 - weather.rain);
+    const usual = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover) * clear;
+    const bow = weather.rainbow * (1 - this.dark);
+    this.pipeline.rainbow.value = bow;
+    this.pipeline.shaftStrength.value = usual + (RAINBOW_STRENGTH - usual) * bow;
     setColor(this.pipeline.shaftColor.value, sky.lightColor, Math.min(1, sky.lightStrength / 2));
 
     setColor(this.pipeline.tint.value, sky.tint);
@@ -151,7 +217,21 @@ export class Sky {
     );
     // More cover lowers the bar a patch of noise has to clear to count as cloud.
     const underCloud = step(mix(0.7, -0.7, this.cloudCover), cloud);
-    return this.lightColor.mul(mix(1, 0.6, underCloud));
+    // Gaps between leaves throw an image of the sun. In an eclipse each is a crescent.
+    const cell = positionWorld.xz.div(CRESCENT_SPACING);
+    const middle = cell.floor();
+    const jitter = vec2(
+      middle.x.mul(12.9898).add(middle.y.mul(78.233)).sin().mul(43758.5453).fract(),
+      middle.x.mul(39.346).add(middle.y.mul(11.135)).sin().mul(43758.5453).fract(),
+    );
+    const at = cell.sub(middle).sub(jitter.mul(0.3).add(0.35));
+    // Only some gaps have one, and none falls on the sea.
+    const crescent = step(length(at), 0.24)
+      .mul(step(0.21, length(at.sub(vec2(0.11, 0.07)))))
+      .mul(step(jitter.x.add(jitter.y).fract(), CRESCENT_SHARE))
+      .mul(step(0.15, positionWorld.y));
+    const covered = mix(0.35, 1.9, crescent);
+    return this.lightColor.mul(mix(1, 0.6, underCloud)).mul(mix(1, covered, this.eclipse));
   }
 
   /** A lantern lights the ground in three hard-edged rings instead of a soft fade. */

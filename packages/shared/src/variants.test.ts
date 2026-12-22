@@ -14,7 +14,14 @@ import {
   variantWords,
 } from './variants.ts';
 
-const AT: VariantConditions = { area: 'lanternquay', time: 'day', clean: false, sinceShiny: 0 };
+const AT: VariantConditions = {
+  area: 'lanternquay',
+  time: 'day',
+  weather: 'clear',
+  season: 'summer',
+  clean: false,
+  sinceShiny: 0,
+};
 const ROLLS = 60_000;
 
 /** How often each variant came in many rolls. */
@@ -39,8 +46,12 @@ describe('what makes a fish special', () => {
     expect(byDay.get('blessed')).toBeCloseTo(odds.blessed, 3);
     for (const coat of VARIANTS.coats) {
       // A coat that only a bait gives has no odds, and never comes without it.
-      const { chance, time } = odds.coats[coat.id] ?? { chance: 0 };
-      const expected = !time || time.includes('day') ? chance : 0;
+      const entry = odds.coats[coat.id];
+      const comes =
+        (!entry?.time || entry.time.includes(AT.time)) &&
+        (!entry?.weather || entry.weather.includes(AT.weather)) &&
+        (!entry?.season || entry.season.includes(AT.season));
+      const expected = comes ? (entry?.chance ?? 0) : 0;
       expect(Math.abs((byDay.get(coat.id) ?? 0) - expected), coat.id).toBeLessThan(0.0012);
     }
   });

@@ -33,9 +33,9 @@ export class NoticePanel {
   /**
    * Shows a title and its lines, with a button to put it away. With `role`
    * the lines are a townsperson's, said one after another under their name
-   * and what they do, rather than a list of notes.
+   * and what they do, rather than a list of notes. `above` goes over the lines.
    */
-  open(title: string, lines: readonly string[], role?: string): void {
+  open(title: string, lines: readonly string[], role?: string, above?: HTMLElement): void {
     const heading = document.createElement('h1');
     heading.textContent = title;
     const list = document.createElement(role === undefined ? 'ul' : 'div');
@@ -52,6 +52,7 @@ export class NoticePanel {
       what.textContent = role;
       header.push(what);
     }
+    if (above) header.push(above);
     const done = document.createElement('button');
     done.type = 'button';
     done.className = 'go';

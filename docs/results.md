@@ -159,6 +159,8 @@ And for one minute after tasks 2.5 and 2.6 added the bobber to what the room sen
 
 Taken again for one minute after task 2.4 added variants to a landed fish: busy 1.8% typical and 3.7% at most, event loop delay 35 ms at worst, no bite missed and no fish lost as late, 0.6 kB a second to each player. The slow-connection run was not repeated, because the reel did not change.
 
+And after task 2.7 added the weather, the forecast and the season to what the room sends: for one minute, busy 1.8% typical and 3.7% at most, event loop delay 46 ms at worst, traffic still 0.6 kB a second, 58 bites with none missed, and no fish lost as late. The slow-connection run was taken again too, because the weather changes how fish fight; it is below the first one.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.
@@ -173,6 +175,19 @@ Before task 1.17, the server allowed a quarter of a second on top of the 1.5-sec
 | 2400 ms    | 0      | -      | -       | -            | 26 of 27     | -                       |
 
 The bots fight about as well at a 1-second round trip as with none: the reel plays on the page and only the result waits for the server, so delay does not make the fight harder. The landed share moves by a few fights either way from run to run. A typical phone connection is 50 to 300 ms; 1.6 seconds is a very poor one, and there one fight in twenty was lost as late, when the random extra delay and a pause in the bot's own loop added up past 2 seconds. Past a 2-second round trip the game is not playable, as chosen in task 1.6. "Bite to fight on screen" is the time from the bobber going under on the bot's screen to its fight starting there: the reaction plus one round trip, which is what a player on that connection sees.
+
+Taken again after task 2.7, 2026-12-21, with the weather as it came:
+
+| Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| ---------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 0 ms       | 21     | 100%   | 0%      | 0%           | 0 of 21      | 0.43 s                  |
+| 200 ms     | 24     | 88%    | 0%      | 0%           | 0 of 24      | 0.61 s                  |
+| 500 ms     | 21     | 95%    | 0%      | 0%           | 0 of 21      | 0.95 s                  |
+| 1000 ms    | 19     | 100%   | 0%      | 0%           | 0 of 19      | 1.48 s                  |
+| 1600 ms    | 21     | 90%    | 5%      | 0%           | 0 of 22      | 2.14 s                  |
+| 2400 ms    | 0      | -      | -       | -            | 26 of 28     | -                       |
+
+The same picture as before: nothing is lost up to 1.6 seconds, and past 2 seconds the game is not playable. Three joins in the run needed a second try.
 
 Two things the slow runs showed, neither from the game's own code:
 

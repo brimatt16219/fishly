@@ -316,7 +316,7 @@ The first 12 of Lanternquay's 19, written for milestone 1. Names are placeholder
 | Wickfish      | Epic      | 1.5 to 7     | 60           | Harbour           | Dusk, night      | Darter, sulker, drifter |
 | Tidewarden    | Legendary | 9 to 32      | 42           | Rocks             | Dawn, night      | Diver, sulker, darter   |
 
-Weather is not built until milestone 3, so until then the Rain Mullet is always at a quarter of its share.
+**Decided:** four of them also have a season, gently: Reed Lancer in spring, Kelp Wrasse in summer, Brass Gurnard in autumn and Moonscale Gar in winter. Out of its season a fish keeps 60% of its chance, not the quarter a missed time or weather leaves, so a season never spoils a session.
 
 ### Weight and variants
 
@@ -324,7 +324,7 @@ Weather is not built until milestone 3, so until then the Rain Mullet is always 
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times: a look of its own in each area, from that area's sleeping god. Lanternquay's is lantern-lit: darkened scales with warm amber light glowing between them, and embers drifting off. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has thirty: the twenty-four below, whose odds and prices are proposed, and six that only a bait can give (see "Bait" in section 7). The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, and six that only a bait can give (see "Bait" in section 7). The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -358,12 +358,25 @@ Weather is not built until milestone 3, so until then the Rain Mullet is always 
 | Angelic     | Any time | 0.4 in 1,000 | 10 times  | White and gold, with a halo, beams and falling feathers |
 | Hollow      | Any time | 1 in 2,000   | 10 times  | Dark and see-through, with ghost light inside           |
 
+**Coats of the weather and the seasons (task 2.7, proposed numbers).** Each is found only while its weather or season lasts. Three older coats also come far more often in a weather that suits them: Electric 8 times in a storm, Aurora 10 times under the northern lights, Solar 20 times in an eclipse.
+
+| Coat        | Found in      | Chance      | Sells for | Look                                              |
+| ----------- | ------------- | ----------- | --------- | ------------------------------------------------- |
+| Rainglazed  | Rain          | 10 in 1,000 | 2 times   | Wet slate blue, dripping                          |
+| Windcombed  | Wind          | 10 in 1,000 | 2 times   | Pale green streaks, with feathers and gusts       |
+| Fogwoven    | Fog           | 10 in 1,000 | 2.5 times | Grey and soft at the edges, with mist rising      |
+| Stormglass  | Storm         | 8 in 1,000  | 4 times   | Dark glass with lightning inside, under a cloud   |
+| Rainbow     | Rainbow       | 30 in 1,000 | 8 times   | Every colour in turn, with coloured rays          |
+| Stardust    | Falling stars | 30 in 1,000 | 8 times   | Night blue, scattered with gold stars             |
+| Petalfall   | Spring        | 4 in 1,000  | 2.5 times | Blossom pink, dropping petals                     |
+| Highsummer  | Summer        | 4 in 1,000  | 2.5 times | Sea green and orange, glinting                    |
+| Harvestgilt | Autumn        | 4 in 1,000  | 3 times   | Rust and gold leaf, dropping leaves               |
+| Snowdusted  | Winter        | 4 in 1,000  | 3 times   | Frosted white along the back, with falling flakes |
+
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
 | Source         | With                 | Coats                                                                                   |
 | -------------- | -------------------- | --------------------------------------------------------------------------------------- |
-| Weather        | Task 2.7             | Rainglazed, Fogwoven, Stormglass, Windcombed                                            |
-| Seasons        | Task 2.7             | Petalfall, Harvestgilt, Snowdusted, and one for summer                                  |
 | Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game                  |
 | Areas          | Each area            | Reefgrown (Coral Steps), Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others |
 | Areas, Blessed | Each area            | One look for each sleeping god, such as ember-scaled in the volcano                     |
@@ -403,20 +416,20 @@ From `tools/balance/pacing.mjs`, for active play only:
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
-The script also plays the fish that are written through the real catch rules, 20,000 casts for each rod in each water at each time of day, in clear weather. For Lanternquay's 12 fish:
+The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. For Lanternquay's 12 fish:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.1      | 18.6         | 100%   | 75%   | 117           | 3,630      | 2,167         |
-| Driftwood Rod, all mastered   | 33.4      | 19.6         | 100%   | 94%   | 138           | 4,604      | 2,709         |
-| Quayside Rod                  | 32.8      | 21.1         | 100%   | 80%   | 125           | 4,095      | 2,638         |
-| Quayside Rod, all mastered    | 34.5      | 22.3         | 100%   | 94%   | 149           | 5,141      | 3,316         |
-| Lamplighter Rod               | 34.4      | 23.2         | 100%   | 83%   | 134           | 4,602      | 3,103         |
-| Lamplighter Rod, all mastered | 35.7      | 24.4         | 100%   | 93%   | 161           | 5,759      | 3,939         |
+| Driftwood Rod                 | 31.4      | 18.9         | 100%   | 78%   | 118           | 3,715      | 2,243         |
+| Driftwood Rod, all mastered   | 33.4      | 20.0         | 100%   | 96%   | 141           | 4,709      | 2,826         |
+| Quayside Rod                  | 33.0      | 21.9         | 100%   | 82%   | 127           | 4,184      | 2,769         |
+| Quayside Rod, all mastered    | 34.6      | 23.1         | 100%   | 95%   | 152           | 5,264      | 3,513         |
+| Lamplighter Rod               | 34.6      | 24.0         | 100%   | 86%   | 136           | 4,711      | 3,271         |
+| Lamplighter Rod, all mastered | 35.7      | 25.3         | 100%   | 95%   | 166           | 5,917      | 4,195         |
 
 "All mastered" is a player with quick-reel on every Common and Uncommon fish and the 5% better price on all.
 
-The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins include variants, which add about 20% to the average fish's price and 25% on a clean catch: Shiny and Blessed give about 8% and the ordinary coats the rest. This is without bait. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
+The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins include variants, which add about 24% to the average fish's price and 30% on a clean catch: Shiny and Blessed give about 8% and the coats the rest. The weathers raised coins an hour by 4 to 5% over all. This is without bait. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
@@ -652,17 +665,40 @@ Rules:
 
 ### Time, weather and seasons
 
-| Clock         | Proposed                                              | Scope                |
-| ------------- | ----------------------------------------------------- | -------------------- |
-| Day and night | 24 minutes                                            | Per server           |
-| Weather       | Rolled each day and each night                        | Per server           |
-| Season        | About 9 hours, so start times drift across time zones | Same on every server |
+**Decided** by the owner in task 2.7.
 
-Ordinary weather: clear, rain, fog, wind, storm. Rare weather gives a luck bonus inside the 2 times cap and is mostly a spectacle.
+| Clock         | Length                                                                                           | Scope                |
+| ------------- | ------------------------------------------------------------------------------------------------ | -------------------- |
+| Day and night | 24 minutes                                                                                       | Per server           |
+| Weather       | Changes at dawn (5:00) and dusk (18:00), about every 12 minutes                                  | Per server           |
+| Season        | 9 hours 40 minutes, so someone who plays at the same hour every day meets all four within 5 days | Same on every server |
+
+**Every weather does something,** to the whole island alike. Numbers are proposed.
+
+| Weather         | How often                       | What it does                                            |
+| --------------- | ------------------------------- | ------------------------------------------------------- |
+| Clear           | About a third of the time       | Fish fight a little calmer                              |
+| Rain            | A fifth                         | Bites come 10% sooner                                   |
+| Fog             | A sixth                         | Coats a quarter likelier                                |
+| Wind            | A sixth                         | Giants twice as likely                                  |
+| Storm           | A tenth                         | Luck 1.25 times, but fish fight harder                  |
+| Rainbow         | Some days after rain or a storm | Luck 1.5 times, Shiny twice as likely, the Rainbow coat |
+| Eclipse         | A rare day                      | Luck 1.5 times, Solar 20 times as likely                |
+| Falling stars   | A rare night                    | Luck 1.5 times, the Stardust coat                       |
+| Northern lights | A rare night                    | Luck 1.5 times, Aurora 10 times as likely               |
+
+- The four rare ones come once in two to three hours of play between them, last one day or one night, and are told to the island in chat and by a banner. They were chosen after Fisch's weathers; its luck of 7 to 9 times is above our limit of 2 and was not copied, nor was its rainbow making fish sell for more, because every merchant pays the same fixed price and players would hoard for it.
+- **Weather's luck is inside the 2 times limit** on temporary luck that offerings and events will share.
+- **Decided:** a rainbow is seen as light shafts in its colours, and the northern lights as their reflection in the sea. Nothing in the sky is drawn as a picture that follows the player.
+- **Forecast.** The player panel shows the weather and season beside the time. The notice board shows the next three changes, what each does, and when the season turns. A rare weather is never forecast.
+- **Sound.** Soft rain while it rains and thunder a few times in a storm, under the ambience volume. Fog and wind make no sound.
+- **Decided: seasons are a light touch.** Petals drift in spring, seeds in summer, leaves in autumn and snow in winter, with a faint tint to the light. The island is not recoloured and gets no seasonal props: each area to come has a theme of its own that such dressing could fight with, and the big dressing-up is kept for events of the real year (below).
 
 ### Festivals
 
 **Decided:** yearly events that return every year. **Proposed:** four festivals a year, each about two weeks, with their own fish and cosmetics. Anything missed can be earned the next year. The first festival comes after launch.
+
+**Decided:** there will be events that follow the real year, Christmas among them, and they are where the island is dressed up. The game's own season turns every 9 hours 40 minutes and would often disagree with one, so each such event may need to hold the season while it lasts; that is to be chosen when the first is built.
 
 ### Offerings
 
@@ -977,15 +1013,15 @@ Phaser and PixiJS are 2D engines. Fishly's world is 3D and its interface is HTML
 
 Each milestone ends in something playable. `docs/build-plan.md` breaks each one into tasks.
 
-| #   | Milestone          | Contains                                                                                                                                  | Done when                                                                                                         |
-| --- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| 0   | Visual demo        | One dock, the pixel pipeline, water, day and night, a character casting, quality levels, both animation styles                            | Stable pixels while moving; 60 frames a second on a mid-range laptop; 30 or more on a mid-range phone in portrait |
-| 1   | One island, online | Lanternquay, 12 fish, cast-reel-sell-upgrade with 3 rods, sign-in, 20-player servers, chat with filter, saved progress, a public address  | Two people on different networks can fish together and keep their progress                                        |
-| 2   | Progression core   | Levels, book, mastery, variants, loadout, bag, first boat, Coral Steps, aquarium with offline income                                      | A new player has clear goals for 20 hours                                                                         |
-| 3   | Social and economy | Trading, friends, guilds, leaderboards, offerings, weather, the first boss, enchanting, crafting, traps and nets, quests and weekly tasks | A full server can summon and beat a boss                                                                          |
-| 4   | Closed test        | Four areas, moderation screen, analytics, balance pass with real data                                                                     | Invited players reach area 4 without getting stuck                                                                |
-| 5   | Open beta          | Eight areas, about 150 fish, all three bosses, accessibility, photo mode, legal review done                                               | Open to everyone; progress carries into launch                                                                    |
-| 6   | Launch             | Cosmetics shop, signature music, phone polish                                                                                             | Public launch                                                                                                     |
+| #   | Milestone          | Contains                                                                                                                                 | Done when                                                                                                         |
+| --- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| 0   | Visual demo        | One dock, the pixel pipeline, water, day and night, a character casting, quality levels, both animation styles                           | Stable pixels while moving; 60 frames a second on a mid-range laptop; 30 or more on a mid-range phone in portrait |
+| 1   | One island, online | Lanternquay, 12 fish, cast-reel-sell-upgrade with 3 rods, sign-in, 20-player servers, chat with filter, saved progress, a public address | Two people on different networks can fish together and keep their progress                                        |
+| 2   | Progression core   | Levels, book, mastery, variants, loadout, bag, weather and seasons, first boat, Coral Steps, aquarium with offline income                | A new player has clear goals for 20 hours                                                                         |
+| 3   | Social and economy | Trading, friends, guilds, leaderboards, offerings, the first boss, enchanting, crafting, traps and nets, quests and weekly tasks         | A full server can summon and beat a boss                                                                          |
+| 4   | Closed test        | Four areas, moderation screen, analytics, balance pass with real data                                                                    | Invited players reach area 4 without getting stuck                                                                |
+| 5   | Open beta          | Eight areas, about 150 fish, all three bosses, accessibility, photo mode, legal review done                                              | Open to everyone; progress carries into launch                                                                    |
+| 6   | Launch             | Cosmetics shop, signature music, phone polish                                                                                            | Public launch                                                                                                     |
 
 After launch: a new area every 2 to 3 months, and four returning festivals a year.
 

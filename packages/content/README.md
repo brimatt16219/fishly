@@ -13,29 +13,31 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 ## Files
 
-| File                   | Holds                                                                                          |
-| ---------------------- | ---------------------------------------------------------------------------------------------- |
-| `src/types.ts`         | The shape of every entry, with a note on each field                                            |
-| `src/areas.ts`         | The eight areas, their level bands, base XP and waters                                         |
-| `src/rarities.ts`      | The six rarities and their XP multipliers                                                      |
-| `src/rods.ts`          | Rods                                                                                           |
-| `src/bags.ts`          | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
-| `src/baits.ts`         | Baits: price, level and what each does. Which fish like one is secret                          |
-| `src/bobbers.ts`       | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
-| `src/charms.ts`        | Charms: what earns each and what it does                                                       |
-| `src/fish/<area>.ts`   | The public half of each fish in an area                                                        |
-| `src/variants.ts`      | What can be special about a fish: Shiny, Blessed by area, and the coats, with looks and prices |
-| `src/secret/<area>.ts` | The secret half of each fish in an area, by fish id                                            |
-| `src/secret/odds.ts`   | The chance of each rarity and its ceiling under luck                                           |
-| `src/secret/rules.ts`  | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
-| `src/cast.ts`          | How far a cast goes, how long it charges and flies. Public                                     |
-| `src/world.ts`         | The length of a game day and how fast a player walks. Public                                   |
-| `src/levels.ts`        | The level cap and the scale of the XP curve                                                    |
-| `src/reel.ts`          | How the reel bar moves and scores. Public                                                      |
-| `src/secret/fight.ts`  | How each behaviour moves a fish in a fight                                                     |
-| `src/maps/`            | Each island: what stands where, the land, walls and waters, and what blocks. Public            |
-| `src/validate.ts`      | The checker: every rule the data must keep                                                     |
-| `src/check.ts`         | Runs the checker for `pnpm build`                                                              |
+| File                    | Holds                                                                                          |
+| ----------------------- | ---------------------------------------------------------------------------------------------- |
+| `src/types.ts`          | The shape of every entry, with a note on each field                                            |
+| `src/areas.ts`          | The eight areas, their level bands, base XP and waters                                         |
+| `src/rarities.ts`       | The six rarities and their XP multipliers                                                      |
+| `src/rods.ts`           | Rods                                                                                           |
+| `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
+| `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                          |
+| `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
+| `src/charms.ts`         | Charms: what earns each and what it does                                                       |
+| `src/fish/<area>.ts`    | The public half of each fish in an area                                                        |
+| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed by area, and the coats, with looks and prices |
+| `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length      |
+| `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                       |
+| `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                            |
+| `src/secret/odds.ts`    | The chance of each rarity and its ceiling under luck                                           |
+| `src/secret/rules.ts`   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes |
+| `src/cast.ts`           | How far a cast goes, how long it charges and flies. Public                                     |
+| `src/world.ts`          | The length of a game day and how fast a player walks. Public                                   |
+| `src/levels.ts`         | The level cap and the scale of the XP curve                                                    |
+| `src/reel.ts`           | How the reel bar moves and scores. Public                                                      |
+| `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                     |
+| `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public            |
+| `src/validate.ts`       | The checker: every rule the data must keep                                                     |
+| `src/check.ts`          | Runs the checker for `pnpm build`                                                              |
 
 ## Adding a fish
 
@@ -50,7 +52,7 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 ## Adding a coat
 
 1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.
-2. Add its chance, and the parts of the day it keeps to if any, to `variants.coats` in `src/secret/rules.ts`.
+2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats together pass 30% at any time, in any weather and season, with the best bait and charm.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
 In the game, `F` shows a fish and `G` steps it through every look.

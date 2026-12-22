@@ -10,7 +10,7 @@ import type { FightRules } from '../types.ts';
  * fish that uses it.
  */
 export const FIGHT_RULES: FightRules = {
-  calm: { perPoint: 0.005, least: 0.5 },
+  calm: { perPoint: 0.005, least: 0.5, most: 1.2 },
   spell: { least: 2.5, most: 5 },
   moves: {
     drifter: {

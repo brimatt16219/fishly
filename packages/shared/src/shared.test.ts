@@ -159,18 +159,22 @@ describe('catch table', () => {
   });
 
   it('gives a missing rarity’s chance to the others', () => {
-    // The shallows have no Epic or Legendary fish. At dawn in the rain every fish there is in season.
-    const table = catchTable(CONTENT, cast({ habitat: 'shallows', time: 'dawn', weather: 'rain' }));
+    // The shallows have no Epic or Legendary fish. At dawn in the rain in spring every fish there
+    // is in season but the Brass Gurnard, alone in Rare, which keeps six tenths.
+    const table = catchTable(
+      CONTENT,
+      cast({ habitat: 'shallows', time: 'dawn', weather: 'rain', season: 'spring' }),
+    );
     const common = total(
       table.filter((entry) => entry.fish.rarity === 'common').map((entry) => entry.chance),
     );
-    expect(common).toBeCloseTo(0.6 / (0.6 + 0.28 + 0.09), 12);
+    expect(common).toBeCloseTo(0.6 / (0.6 + 0.28 + 0.09 * 0.6), 12);
   });
 
   it('makes a fish outside its preferred time much rarer, never impossible', () => {
     // Uncommon in the harbour: Lantern Bream (dusk, night) and Rain Mullet (wet weather).
-    const night = chanceOf(cast({ time: 'night' }), 'lantern-bream');
-    const day = chanceOf(cast({ time: 'day' }), 'lantern-bream');
+    const night = chanceOf(cast({ time: 'night', season: 'winter' }), 'lantern-bream');
+    const day = chanceOf(cast({ time: 'day', season: 'winter' }), 'lantern-bream');
     expect(day).toBeGreaterThan(0);
     expect(night).toBeGreaterThan(day * 2);
     // Night, clear: the bream keeps its half of Uncommon (0.14); the Rain Mullet keeps a
@@ -182,15 +186,18 @@ describe('catch table', () => {
 
   it('applies a preference even to a fish that is alone in its rarity', () => {
     // The Wickfish is the harbour's only Epic.
-    const night = chanceOf(cast({ time: 'night' }), 'wickfish');
-    const day = chanceOf(cast({ time: 'day' }), 'wickfish');
+    const night = chanceOf(cast({ time: 'night', season: 'winter' }), 'wickfish');
+    const day = chanceOf(cast({ time: 'day', season: 'winter' }), 'wickfish');
     expect(night).toBeCloseTo(0.024 / 0.889, 12);
     expect(day).toBeCloseTo(0.006 / 0.6985, 12);
   });
 
   it('follows the weather too', () => {
-    const wet = chanceOf(cast({ weather: 'rain', time: 'night' }), 'rain-mullet');
-    const dry = chanceOf(cast({ weather: 'clear', time: 'night' }), 'rain-mullet');
+    const wet = chanceOf(cast({ weather: 'rain', time: 'night', season: 'winter' }), 'rain-mullet');
+    const dry = chanceOf(
+      cast({ weather: 'clear', time: 'night', season: 'winter' }),
+      'rain-mullet',
+    );
     expect(wet).toBeCloseTo(0.14 / 0.994, 12);
     expect(dry).toBeCloseTo(0.035 / 0.889, 12);
   });

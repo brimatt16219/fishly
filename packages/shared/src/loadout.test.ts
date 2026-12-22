@@ -121,7 +121,14 @@ describe('what a bait draws', () => {
 });
 
 describe('what a bait can turn a fish into', () => {
-  const at: VariantConditions = { area: 'lanternquay', time: 'day', clean: false, sinceShiny: 0 };
+  const at: VariantConditions = {
+    area: 'lanternquay',
+    time: 'day',
+    weather: 'clear',
+    season: 'summer',
+    clean: false,
+    sinceShiny: 0,
+  };
   const rolls = 40_000;
   const share = (conditions: VariantConditions, wanted: (coat: string) => boolean): number => {
     let count = 0;

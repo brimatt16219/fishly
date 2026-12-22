@@ -131,10 +131,12 @@ export class Sparks {
     const frames = float(SHAPES.length);
     const mask = texture(shapes, vec2(uv().x.add(frame).div(frames), uv().y)).a;
     material.colorNode = vec3(1);
-    material.opacityNode = mask.mul(left);
     // A pixel is drawn whole or not at all: the pattern decides which pixels
     // of a thinning spark are left.
-    material.alphaTestNode = bayerThreshold();
+    material.maskNode = mask.mul(left).greaterThan(bayerThreshold());
+    // Counted as see-through only so that it is drawn after the sea, which
+    // would otherwise be painted over every spark in front of it.
+    material.transparent = true;
     // Kept out of the depth picture, so the outline pass neither darkens the
     // sparks nor draws a line round them.
     material.depthWrite = false;
