@@ -40,10 +40,12 @@ export interface BagView {
   /** Ids of the charms the player has earned, and those worn. */
   charms: string[];
   worn: string[];
+  /** Ids of the boats the player owns, in the game data's order. */
+  boats: string[];
 }
 
 /** What a purchase or a reward was. */
-export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag';
+export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag' | 'boat';
 export interface Thing {
   kind: ThingKind;
   id: string;
@@ -66,13 +68,14 @@ export type BagRequest =
   | { type: 'buyBobber'; bobberId: string }
   /** The next larger bag. Named, so that pressing twice cannot buy two. */
   | { type: 'buyBag'; bagId: string }
+  | { type: 'buyBoat'; boatId: string }
   /** Put a bait on the hook from the next cast, or with null fish with none. */
   | { type: 'bait'; baitId: string | null }
   | { type: 'bobber'; bobberId: string }
   | { type: 'charm'; charmId: string; on: boolean };
 
 /**
- * Why a request was turned down. `away`: not at a merchant or rod shop.
+ * Why a request was turned down. `away`: not at the merchant or shop it needs.
  * `favourite`: a favourite cannot be sold or let go. `coins`: not enough.
  * `level`: it needs a higher level. `owned`: already the player's.
  * `unknown`: no such thing, or not theirs. `full`: no more of a bait can be
@@ -99,7 +102,7 @@ export type BagMessage =
   | { type: 'sold'; count: number; coins: number }
   /** Something bought, and how many. Followed by the new bag. */
   | ({ type: 'bought'; count: number } & Thing)
-  /** Charms and bobbers earned, by a catch or before they existed. Followed by the new bag. */
+  /** Charms, bobbers and boats earned, by a catch or before they existed. Followed by the new bag. */
   | { type: 'earned'; things: Thing[] }
   | { type: 'refused'; problem: BagProblem };
 
@@ -131,6 +134,8 @@ export function readBagRequest(value: unknown): BagRequest | undefined {
         : undefined;
     case 'buyBag':
       return isId(message.bagId) ? { type: 'buyBag', bagId: message.bagId } : undefined;
+    case 'buyBoat':
+      return isId(message.boatId) ? { type: 'buyBoat', boatId: message.boatId } : undefined;
     case 'buyBobber':
     case 'bobber':
       return isId(message.bobberId)

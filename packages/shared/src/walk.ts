@@ -22,7 +22,7 @@ const SMALL = 1.2;
 const CELL = 8;
 
 /** A model's footprint as placed: turned, moved and scaled. */
-interface Box {
+export interface Box {
   x: number;
   z: number;
   cos: number;
@@ -36,14 +36,14 @@ interface Box {
   radius: number;
 }
 
-interface Segment {
+export interface Segment {
   ax: number;
   az: number;
   bx: number;
   bz: number;
 }
 
-function boxOf(spot: Placement, footprint: readonly number[], share: number): Box {
+export function boxOf(spot: Placement, footprint: readonly number[], share: number): Box {
   const [minX = 0, minZ = 0, maxX = 0, maxZ = 0] = footprint;
   const scale = spot.scale ?? 1;
   const turn = spot.turn ?? 0;
@@ -81,7 +81,7 @@ function inBox(box: Box, x: number, z: number, grow: number): boolean {
 }
 
 /** Whether a spot is inside an outline, by counting how many edges a line to it crosses. */
-function inside(outline: readonly Corner[], x: number, z: number): boolean {
+export function inside(outline: readonly Corner[], x: number, z: number): boolean {
   let within = false;
   for (let i = 0, j = outline.length - 1; i < outline.length; j = i++) {
     const [xi, zi] = outline[i] as Corner;
@@ -92,7 +92,7 @@ function inside(outline: readonly Corner[], x: number, z: number): boolean {
 }
 
 /** The square of the distance from a spot to a line segment. */
-function distanceSquared(segment: Segment, x: number, z: number): number {
+export function distanceSquared(segment: Segment, x: number, z: number): number {
   const { ax, az, bx, bz } = segment;
   const dx = bx - ax;
   const dz = bz - az;
@@ -104,7 +104,7 @@ function distanceSquared(segment: Segment, x: number, z: number): number {
 }
 
 /** The edges of an outline, or of a line when it is not closed. */
-function segmentsOf(corners: readonly Corner[], closed: boolean): Segment[] {
+export function segmentsOf(corners: readonly Corner[], closed: boolean): Segment[] {
   const out: Segment[] = [];
   const count = closed ? corners.length : corners.length - 1;
   for (let i = 0; i < count; i++) {

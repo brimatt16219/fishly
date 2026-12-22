@@ -337,12 +337,13 @@ describe('rewards', () => {
     expect(levelAt(-5, levels).level).toBe(1);
   });
 
-  it('names what a level-up opened, rods, baits and unlocks, lowest level first', () => {
+  it('names what a level-up opened, rods, baits, boats and unlocks, lowest level first', () => {
     const rods = CONTENT.rods.map((rod, index) => ({ ...rod, level: [1, 8, 12][index] ?? 1 }));
     const content = {
       rods,
       baits: CONTENT.baits.slice(0, 1).map((bait) => ({ ...bait, level: 11 })),
       bags: CONTENT.bags.slice(0, 2).map((bag, index) => ({ ...bag, level: [1, 9][index] ?? 1 })),
+      boats: CONTENT.boats.filter((boat) => boat.id === 'sailing-skiff'),
       levels: { ...levels, unlocks: [{ level: 10, words: 'Something new' }] },
     };
     expect(unlocksReached(1, 2, content)).toEqual([]);
@@ -353,6 +354,7 @@ describe('rewards', () => {
       'Something new',
       'Lugworm bait',
       'Lamplighter Rod at the shop',
+      'Sailing Skiff at the boatyard',
     ]);
     // The level already held is not opened again.
     expect(unlocksReached(9, 9, content)).toEqual([]);

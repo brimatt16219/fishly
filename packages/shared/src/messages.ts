@@ -117,13 +117,19 @@ export const ROOM = {
   guide: 'guide',
   /** Browser to room: a BookRequest. Room to browser: a BookMessage. */
   book: 'book',
+  /** Browser to room: a BoatRequest. Room to browser: a BoatMessage. */
+  boat: 'boat',
 } as const;
 
-/** Where the player is. `facing` is in radians. */
+/**
+ * Where the player is. `facing` is in radians. Aboard a boat, all three are
+ * the boat's own, and `aboard` names it by its owner's id in the room.
+ */
 export interface Move {
   x: number;
   z: number;
   facing: number;
+  aboard?: string;
 }
 
 /**
