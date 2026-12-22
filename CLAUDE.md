@@ -66,6 +66,7 @@ pnpm check      Lint, typecheck, test and build. Run before every commit
 pnpm test       Unit tests only
 pnpm format     Apply lint and format fixes
 pnpm pacing     Print hours, XP and coins per area, and how the written fish compare (`pnpm pacing open-sea` for the sea's)
+pnpm economy    Play the whole climb and print coins in and out per hour, and the first 20 hours (`pnpm economy 1` for one hour a day)
 pnpm reel       Play every fish with stand-in players and print how each fight goes
 pnpm models     Build every scenery model in Blender and write the files the game loads
 pnpm load       20 stand-in players fish in one room for 5 minutes; `pnpm load slow` tries the reel at six connection delays and `pnpm load boats` sails 20 boats at once
@@ -74,6 +75,7 @@ pnpm release    Push main to live: the test copy's version goes to players. Only
 ```
 
 - Rerun `pnpm pacing` after changing XP, prices or catch rates, and copy the new table into section 7 of the design bible.
+- Rerun `pnpm economy` after changing a price, a level need, the XP curve or what the aquarium earns, and copy what changed into section 11 of the design bible. The owner chose to keep the aquarium at Fisch's rates, so price later areas against its income as well as fishing's.
 - Rerun `pnpm load` and `pnpm load slow` after changing what the room sends or how often, or the reel's late allowance, and write the numbers in section 6 of `docs/results.md`.
 - Rerun `pnpm reel` after changing the reel or fight numbers or a fish's tempo or stamina. Its players are stand-ins: they show which fish are harder than which, not how the reel feels.
 - Add `?gl` to the address to force WebGL 2 instead of WebGPU.
