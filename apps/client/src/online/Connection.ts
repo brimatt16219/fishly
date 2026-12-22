@@ -3,6 +3,8 @@ import type { Season, Weather } from '@fishly/content';
 import {
   type BagMessage,
   type BagRequest,
+  type BoatMessage,
+  type BoatRequest,
   type BookMessage,
   type CharacterLook,
   type ChatMessage,
@@ -48,6 +50,20 @@ export interface PlayerView {
   bobberZ: number;
   splash: number;
   motion: string;
+  /**
+   * The id of the player whose boat they are aboard, or empty. Aboard, `x`,
+   * `z` and `facing` are places on that boat.
+   */
+  aboard: string;
+}
+
+/** One boat on the water, under its owner's id. */
+export interface BoatView {
+  /** Which boat it is, as an id in the game data. */
+  kind: string;
+  x: number;
+  z: number;
+  facing: number;
 }
 
 /** The room's shared state. */
@@ -55,6 +71,7 @@ export interface IslandView {
   players: Map<string, PlayerView> & {
     forEach(callback: (player: PlayerView, id: string) => void): void;
   };
+  boats: Map<string, BoatView>;
   hour: number;
   paused: boolean;
   speed: number;
@@ -87,6 +104,11 @@ export interface RoomEvents {
   /** Called with the changed player, for any change to where they are or what they do. */
   changed(id: string, player: PlayerView): void;
   departed(id: string): void;
+  /** A player's boat came onto the water, moved, or was put away. */
+  boatSeen(ownerId: string, boat: BoatView): void;
+  boatGone(ownerId: string): void;
+  /** The room's answers about boats. */
+  boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
   corrected(move: Move): void;
   shown(shown: Shown): void;
@@ -176,6 +198,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bag, request);
   }
 
+  /** Calls, boards, leaves or sails a boat. */
+  askBoat(request: BoatRequest): void {
+    if (this.available) this.room?.send(ROOM.boat, request);
+  }
+
   /** Says something, reports a line, or blocks or unblocks a player. */
   askChat(request: ChatRequest): void {
     if (this.available) this.room?.send(ROOM.chat, request);
@@ -244,6 +271,13 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
+    // Boats before players, so that those aboard have a deck to stand on.
+    $.onAdd('boats', (boat, ownerId) => {
+      this.events.boatSeen(ownerId, boat);
+      $.onChange(boat, () => this.events.boatSeen(ownerId, boat));
+    });
+    $.onRemove('boats', (_boat, ownerId) => this.events.boatGone(ownerId));
     $.onAdd('players', (player, id) => {
       if (id === room.sessionId) {
         this.events.joined(id, player.name, state);
@@ -294,13 +328,22 @@ export class Connection implements FishingLink {
   }
 }
 
+/** The lists in the room's state that come and go. */
+interface Kept {
+  players: PlayerView;
+  boats: BoatView;
+}
+
 /** The parts of Colyseus's state callbacks used here. */
 interface RoomCallbacks {
-  onAdd(
-    property: 'players',
-    handler: (player: PlayerView, id: string) => void,
+  onAdd<K extends keyof Kept>(
+    property: K,
+    handler: (item: Kept[K], id: string) => void,
     immediate?: boolean,
   ): () => void;
-  onRemove(property: 'players', handler: (player: PlayerView, id: string) => void): () => void;
-  onChange(instance: PlayerView, handler: () => void): () => void;
+  onRemove<K extends keyof Kept>(
+    property: K,
+    handler: (item: Kept[K], id: string) => void,
+  ): () => void;
+  onChange(instance: Kept[keyof Kept], handler: () => void): () => void;
 }

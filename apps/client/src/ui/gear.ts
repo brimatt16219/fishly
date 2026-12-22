@@ -1,8 +1,10 @@
 import {
   AREAS,
   type Bait,
+  BOATS,
   BOBBERS,
   BOOK,
+  type Boat,
   CHARMS,
   type Charm,
   type Earn,
@@ -93,9 +95,22 @@ export function earnWords(earn: Earn): string {
   }
 }
 
+/** What a boat is like, such as "Fast, turns slowly, room for 3". */
+export function boatWords(boat: Boat): string {
+  const step = (value: number, edges: readonly number[], words: readonly string[]): string =>
+    words[edges.filter((edge) => value >= edge).length] ?? '';
+  return [
+    step(boat.speed, [5, 7, 9], ['Slow', 'Steady', 'Fast', 'Very fast']),
+    step(boat.turn, [70, 100], ['turns slowly', 'turns well', 'turns sharply']),
+    boat.places === 1 ? 'room for one' : `room for ${boat.places}`,
+  ].join(', ');
+}
+
 /** A thing earned, as the banner names it, such as "Moth Jar charm". */
 export function thingWords(thing: Thing): string {
-  const list: readonly { id: string; name: string }[] = thing.kind === 'charm' ? CHARMS : BOBBERS;
+  // Only these are ever earned.
+  const list: readonly { id: string; name: string }[] = [...CHARMS, ...BOBBERS, ...BOATS];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
-  return `${name} ${thing.kind}`;
+  // A boat's name says that it is one.
+  return thing.kind === 'boat' ? name : `${name} ${thing.kind}`;
 }

@@ -3,8 +3,10 @@ import {
   BAITS,
   type BagSize,
   type Bait,
+  BOATS,
   BOBBERS,
   BOOK,
+  type Boat,
   type Bobber,
   CHARMS,
   type Charm,
@@ -31,27 +33,36 @@ import {
   fishName as nameOf,
   sellable,
 } from '@fishly/shared';
-import { BOBBER_PICTURE } from '../character/BobberPortraits';
+import { BOAT_PICTURE, BOBBER_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
-import { baitWords, charmWords, earnWords } from './gear';
+import { baitWords, boatWords, charmWords, earnWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 import { paint } from './pixelArt';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
  * go or choose what to fish with. `merchant`: at a merchant, to sell. `shop`:
- * at a tackle shop, to buy.
+ * at a tackle shop, to buy. `boatyard`: at the shipwright's, to buy a boat or
+ * call one. `dock`: at any other dock, to call one.
  */
-export type BagMode = 'bag' | 'merchant' | 'shop';
-type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'bags';
+export type BagMode = 'bag' | 'merchant' | 'shop' | 'boatyard' | 'dock';
+type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'bags' | 'boats';
 
-const TITLES: Record<BagMode, string> = { bag: 'Bag', merchant: 'Merchant', shop: 'Tackle shop' };
+const TITLES: Record<BagMode, string> = {
+  bag: 'Bag',
+  merchant: 'Merchant',
+  shop: 'Tackle shop',
+  boatyard: 'Boatyard',
+  dock: 'Your boats',
+};
 /** The first of each is what opens. */
 const TABS: Record<BagMode, readonly Tab[]> = {
   bag: ['fish', 'rods', 'bait', 'bobbers', 'charms'],
   merchant: ['fish'],
   shop: ['rods', 'bait', 'bobbers', 'bags'],
+  boatyard: ['boats'],
+  dock: ['boats'],
 };
 const TAB_NAMES: Record<Tab, string> = {
   fish: 'Fish',
@@ -60,10 +71,11 @@ const TAB_NAMES: Record<Tab, string> = {
   bobbers: 'Bobbers',
   charms: 'Charms',
   bags: 'Bags',
+  boats: 'Boats',
 };
 /** CSS pixels to each pixel of a bait's or charm's picture, and of a bobber's. */
 const ICON_SCALE = 3;
-const BOBBER_SCALE = 2;
+const MODEL_SCALE = 2;
 
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
@@ -78,6 +90,12 @@ export interface BagPanelOptions {
   book: () => Iterable<BookRecord>;
   /** A small picture of a bobber. */
   bobber: (id: string) => Promise<ImageData>;
+  /** A small picture of a boat. */
+  boat: (id: string) => Promise<ImageData>;
+  /** Brings a boat round to the dock the player stands at. */
+  callBoat: (id: string) => void;
+  /** The boat the player has out on the water, if any. */
+  boatOut: () => string | undefined;
   /** The order the fish are shown in, as the player left it, and keeping a new one. */
   sort: Sort;
   sorted: (sort: Sort) => void;
@@ -255,8 +273,12 @@ export class BagPanel {
       return;
     }
     if (this.tab === 'fish' && bag.fish.length > 1 && !this.asking) top.append(this.sortButton());
+    const boats = this.tab === 'boats';
     this.panel.append(
-      this.text(`${bag.fish.length} of ${bag.capacity} fish   ${coins(bag.coins)}`, 'summary'),
+      this.text(
+        `${boats ? '' : `${bag.fish.length} of ${bag.capacity} fish   `}${coins(bag.coins)}`,
+        'summary',
+      ),
     );
     if (TABS[this.mode].length > 1) {
       const tabs = document.createElement('div');
@@ -439,6 +461,8 @@ export class BagPanel {
         return CHARMS.map((charm) => this.charmRow(charm, bag));
       case 'bags':
         return this.bagRows(bag);
+      case 'boats':
+        return this.boatRows(bag);
     }
   }
 
@@ -456,6 +480,8 @@ export class BagPanel {
         return 'A bobber is only for looks. Others see it too.';
       case 'bags':
         return 'Your fish move over by themselves.';
+      case 'boats':
+        return bag.boats.length > 0 ? 'A boat you call comes round to this dock.' : undefined;
       default:
         return undefined;
     }
@@ -551,7 +577,7 @@ export class BagPanel {
   }
 
   private bobberRow(bobber: Bobber, bag: BagView): HTMLElement {
-    const picture = this.bobberPicture(bobber.id);
+    const picture = this.modelPicture(this.options.bobber(bobber.id), BOBBER_PICTURE);
     if (bag.bobbers.includes(bobber.id)) {
       return this.row(
         picture,
@@ -571,6 +597,50 @@ export class BagPanel {
         this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
       ),
     );
+  }
+
+  /** The player's own boats first, then at a boatyard those for sale and those to earn. */
+  private boatRows(bag: BagView): HTMLElement[] {
+    const mine = BOATS.filter((boat) => bag.boats.includes(boat.id));
+    if (this.mode !== 'boatyard') {
+      return mine.length === 0
+        ? [this.text('You have no boat yet. Hattie sells them by the boat dock.')]
+        : mine.map((boat) => this.boatRow(boat, bag));
+    }
+    const others = BOATS.filter((boat) => !bag.boats.includes(boat.id));
+    const sold = others
+      .filter((boat) => boat.soldIn !== null)
+      .sort((a, b) => a.level - b.level || a.price - b.price);
+    return [...mine, ...sold, ...others.filter((boat) => boat.soldIn === null)].map((boat) =>
+      this.boatRow(boat, bag),
+    );
+  }
+
+  private boatRow(boat: Boat, bag: BagView): HTMLElement {
+    const picture = this.modelPicture(this.options.boat(boat.id), BOAT_PICTURE);
+    const does = [boat.description, boatWords(boat)];
+    if (bag.boats.includes(boat.id)) {
+      const out = this.options.boatOut() === boat.id;
+      const call = this.button(out ? 'Bring here' : 'Call', () => this.options.callBoat(boat.id));
+      call.setAttribute('aria-label', `Call the ${boat.name}`);
+      call.classList.add('go');
+      return this.row(picture, boat.name, does, call);
+    }
+    if (boat.earn) return this.toEarn(picture, boat.name, does, boat.earn);
+    const name = `${boat.name}   ${coins(boat.price)}`;
+    if (this.options.level() < boat.level) {
+      const row = this.row(picture, name, [...does, `Opens at level ${boat.level}`]);
+      row.classList.add('locked');
+      return row;
+    }
+    const buy = this.buyButton('Buy', boat.name, boat.price, () => {
+      this.asking = {
+        question: `Buy the ${boat.name} for ${coins(boat.price)}?`,
+        yes: () => this.options.request({ type: 'buyBoat', boatId: boat.id }),
+      };
+      this.render();
+    });
+    return this.row(picture, name, does, buy);
   }
 
   /** The bag in use, the next to buy, and those after it. Outgrown ones are left out. */
@@ -646,16 +716,19 @@ export class BagPanel {
     return canvas;
   }
 
-  private bobberPicture(id: string): HTMLCanvasElement {
+  private modelPicture(
+    picture: Promise<ImageData>,
+    { width, height }: { width: number; height: number },
+  ): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.className = 'picture';
     canvas.setAttribute('aria-hidden', 'true');
-    canvas.width = BOBBER_PICTURE;
-    canvas.height = BOBBER_PICTURE;
-    canvas.style.width = `${BOBBER_PICTURE * BOBBER_SCALE}px`;
-    canvas.style.height = canvas.style.width;
+    canvas.width = width;
+    canvas.height = height;
+    canvas.style.width = `${width * MODEL_SCALE}px`;
+    canvas.style.height = `${height * MODEL_SCALE}px`;
     // A picture that could not be drawn leaves its place empty.
-    this.options.bobber(id).then(
+    picture.then(
       (image) => canvas.getContext('2d')?.putImageData(image, 0, 0),
       () => undefined,
     );

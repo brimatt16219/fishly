@@ -2,6 +2,7 @@ import { type Behaviour, FISH, LOOKS, VARIANTS } from '@fishly/content';
 import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { WorldAuras } from '../aura/WorldAuras';
+import { Hop } from '../boats/Hop';
 import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
@@ -77,6 +78,8 @@ class TagSize {
 
 /** How quickly feet settle onto the ground, as for the player's own character. */
 const FOOTING_RATE = 12;
+/** About how high docks and beaches are, to look for the ground from. */
+const SHORE_HEIGHT = 0.8;
 const BEND_HELD = 0.14;
 const BEND_FIGHT = 0.3;
 
@@ -88,6 +91,17 @@ export interface OthersWorld {
   levelUp?(x: number, y: number, z: number): void;
   /** The ground's height under a spot near `feet`, or nothing. */
   groundAt(x: number, feet: number, z: number): number | undefined;
+  /**
+   * Where a spot on a player's boat is, put into `out`, and which way someone
+   * facing `facing` on it faces. Nothing if that boat is not here.
+   */
+  deckAt(
+    ownerId: string,
+    x: number,
+    z: number,
+    facing: number,
+    out: THREE.Vector3,
+  ): number | undefined;
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
@@ -130,7 +144,12 @@ class Other {
   readonly titleTag: HTMLDivElement;
   readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
-  readonly glide = new Glide();
+  private glide = new Glide();
+  /** Whose boat they are aboard, or empty. Their places are then places on it. */
+  aboard = '';
+  private readonly hop = new Hop();
+  /** Where they were last frame, on the island or on the boat. */
+  private readonly last = { x: 0, z: 0 };
   name = '';
   /** The title they wear, in words, or empty. */
   title = '';
@@ -148,6 +167,8 @@ class Other {
   private readonly tip = new THREE.Vector3();
   private readonly head = new THREE.Vector3();
   private placed = false;
+  /** Just stepped aboard or ashore, so their height is found afresh. */
+  private landing = false;
 
   constructor(
     private readonly group: THREE.Group,
@@ -189,6 +210,13 @@ class Other {
     this.name = view.name;
     this.title = titleWords(view.title, FISH) ?? '';
     this.line.setBobber(view.bobber);
+    if (view.aboard !== this.aboard) {
+      this.aboard = view.aboard;
+      // Places on a boat and places on the island are not to be mixed.
+      this.glide = new Glide();
+      if (this.placed) this.hop.start(this.character.root.position);
+      this.landing = true;
+    }
     this.glide.push(now, { x: view.x, z: view.z, facing: view.facing });
     if (view.look !== this.lookText) {
       this.lookText = view.look;
@@ -242,18 +270,30 @@ class Other {
     const root = this.character.root;
     let moved = 0;
     if (this.glide.at(now, this.spot)) {
-      if (this.placed)
-        moved = Math.hypot(this.spot.x - root.position.x, this.spot.z - root.position.z);
-      root.position.x = this.spot.x;
-      root.position.z = this.spot.z;
-      root.rotation.y = this.spot.facing;
-      const floor = this.world.groundAt(root.position.x, root.position.y, root.position.z);
-      if (!this.placed) {
-        root.position.y = floor ?? 0.8;
+      const { x, z, facing } = this.spot;
+      if (this.placed && !this.landing) moved = Math.hypot(x - this.last.x, z - this.last.z);
+      this.last.x = x;
+      this.last.z = z;
+      if (this.aboard) {
+        root.rotation.y =
+          this.world.deckAt(this.aboard, x, z, facing, root.position) ?? root.rotation.y;
         this.placed = true;
-      } else if (floor !== undefined) {
-        root.position.y += (floor - root.position.y) * Math.min(1, delta * FOOTING_RATE);
+      } else {
+        root.position.x = x;
+        root.position.z = z;
+        root.rotation.y = facing;
+        // From a deck, the ground may be a long way below the feet.
+        if (this.landing || this.hop.going) root.position.y = SHORE_HEIGHT;
+        const floor = this.world.groundAt(x, root.position.y, z);
+        if (!this.placed || this.hop.going) {
+          root.position.y = floor ?? SHORE_HEIGHT;
+          this.placed = true;
+        } else if (floor !== undefined) {
+          root.position.y += (floor - root.position.y) * Math.min(1, delta * FOOTING_RATE);
+        }
       }
+      this.landing = false;
+      this.hop.apply(root.position, delta);
     }
     this.character.update(delta, seconds, moved);
 
@@ -433,6 +473,16 @@ export class OtherPlayers {
 
   get count(): number {
     return this.others.size;
+  }
+
+  /** Another player's name, or nothing if they are not here. */
+  nameOf(id: string): string | undefined {
+    return this.others.get(id)?.name;
+  }
+
+  /** How many others are aboard a player's boat. */
+  aboard(ownerId: string): number {
+    return [...this.others.values()].filter((other) => other.aboard === ownerId).length;
   }
 
   /** The names of everyone else, for tests and the readout. */

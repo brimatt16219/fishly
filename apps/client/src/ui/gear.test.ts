@@ -44,6 +44,7 @@ describe('gear on the page', () => {
     expect(earnWords({ by: 'page', area: 'lanternquay' })).toBe('Catch every fish of Lanternquay');
     expect(earnWords({ by: 'mastery', tier: 5, species: 1 })).toBe('Catch one species 2,500 times');
     expect(thingWords({ kind: 'charm', id: 'moth-jar' })).toBe('Moth Jar charm');
+    expect(thingWords({ kind: 'boat', id: 'paper-ship' })).toBe('Paper Ship');
   });
 
   it('counts charm slots', () => {
