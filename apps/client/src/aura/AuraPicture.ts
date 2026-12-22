@@ -5,8 +5,8 @@ import { type Aura, AuraPainter, composeAura } from './painter';
 export const AURA_STEPS = 12;
 /** Pixels added round a portrait to make room for its aura. */
 const ROOM_ACROSS = 16;
-const ROOM_ABOVE = 16;
-const ROOM_BELOW = 6;
+const ROOM_ABOVE = 20;
+const ROOM_BELOW = 10;
 const WIDTH = 128 + ROOM_ACROSS * 2;
 const HEIGHT = 80 + ROOM_ABOVE + ROOM_BELOW;
 

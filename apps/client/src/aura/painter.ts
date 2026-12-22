@@ -13,6 +13,9 @@ import { shapeFrame } from './shapes';
  * It moves 12 steps a second, as the game's sparks do, and a step always
  * gives the same picture. Nothing here fades smoothly: halos are a few flat
  * bands, and what dies away thins out by a fixed pattern.
+ *
+ * Every kind keeps inside the picture: where the fish leaves little room, an
+ * aura is drawn smaller there, never cut off by the picture's edge.
  */
 
 /** How far an aura reaches: a light one, a full one, or the greatest. */
@@ -44,6 +47,8 @@ interface Scene {
   ay: number;
   /** How far from the fish the halo goes, in pixels. */
   reach: number;
+  /** Pixels between the fish and each edge of the picture, less one kept empty. */
+  room: { left: number; right: number; above: number; below: number };
   /** Sets layers of one kind apart, so two never move as one. */
   salt: number;
 }
@@ -94,6 +99,12 @@ export class AuraPainter {
       ax,
       ay: Math.max(1, (lowest - highest) / 2),
       reach: (large ? 5 : 3) + aura.power * (large ? 4 : 2),
+      room: {
+        left: Math.max(0, body.left - 1),
+        right: Math.max(0, this.width - 2 - body.right),
+        above: Math.max(0, highest - 1),
+        below: Math.max(0, this.height - 2 - lowest),
+      },
       salt: 0,
     };
     aura.layers.forEach((layer, index) => {
@@ -103,12 +114,30 @@ export class AuraPainter {
 
   // ---------------------------------------------------------------- pixels
 
+  /** 1 in most of the picture, falling to 0 over its last `soft` pixels, so a cloud closes before the edge. */
+  private clear(x: number, y: number, soft: number): number {
+    const edge = Math.min(x, y, this.width - 1 - x, this.height - 1 - y);
+    return edge >= soft ? 1 : Math.max(0, edge / soft);
+  }
+
+  /** Whether a spot is at least `by` pixels inside the picture. */
+  private within(x: number, y: number, by: number): boolean {
+    return x >= by && y >= by && x <= this.width - 1 - by && y <= this.height - 1 - by;
+  }
+
   /**
    * Works out how far every pixel of some rows is from the fish. Straight up
    * and down that is known from the outline; along a row it is the lowest of
-   * one curve for each column, which one sweep each way finds.
+   * one curve for each column, which one sweep each way finds. `across` and
+   * `upright` say how much a pixel counts for each way.
    */
-  private measure(body: AuraBody, top: number, bottom: number): void {
+  private measure(
+    body: AuraBody,
+    top: number,
+    bottom: number,
+    across: number,
+    upright: number,
+  ): void {
     const { width, away } = this;
     const { left, right } = body;
     // The columns whose curves are lowest somewhere, and where each takes over.
@@ -122,7 +151,8 @@ export class AuraPainter {
         const under = body.bottom[x] ?? 0;
         if (over > under) continue;
         const off = y < over ? over - y : y > under ? y - under : 0;
-        gap[x] = off * off;
+        // Kept as if `across` were 1, and scaled back when it is read.
+        gap[x] = ((off * upright) / across) ** 2;
         let meets = Number.NEGATIVE_INFINITY;
         while (last >= 0) {
           const other = owner[last] ?? 0;
@@ -139,7 +169,7 @@ export class AuraPainter {
       for (let x = 0; x < width; x++) {
         while (at < last && (from[at + 1] ?? 0) < x) at++;
         const column = owner[at] ?? 0;
-        away[y * width + x] = Math.sqrt((x - column) ** 2 + (gap[column] ?? 0));
+        away[y * width + x] = across * Math.sqrt((x - column) ** 2 + (gap[column] ?? 0));
       }
     }
   }
@@ -248,10 +278,15 @@ export class AuraPainter {
     return { x, y: (above ? body.top[x] : body.bottom[x]) ?? this.height / 2 };
   }
 
+  /** How many pixels the picture has above or below a spot, less one kept empty. */
+  private roomFrom(spot: Point, above: boolean): number {
+    return above ? spot.y - 1 : this.height - 2 - spot.y;
+  }
+
   // ---------------------------------------------------------------- kinds
 
   private haze({ colors }: AuraLayer, scene: Scene): void {
-    const { body, cy, reach, step, large, power, salt } = scene;
+    const { body, cy, ay, reach, step, large, power, salt, room } = scene;
     const grain = large ? 0.11 : 0.24;
     const time = step / 12;
     // It swells and settles about once in two seconds, in whole steps.
@@ -262,7 +297,12 @@ export class AuraPainter {
     const right = Math.min(this.width - 1, body.right + far);
     const top = Math.max(0, Math.floor(cy - scene.ay - far));
     const bottom = Math.min(this.height - 1, Math.ceil(cy + scene.ay + far));
-    this.measure(body, top, bottom);
+    // Where it could reach past the picture, distance counts for more, so the
+    // whole halo is smaller that way and keeps its shape.
+    const most = reach * 1.12 * 1.6;
+    const across = Math.max(1, most / Math.max(1, Math.min(room.left, room.right)));
+    const upright = Math.max(1, most / Math.max(1, Math.min(room.above, room.below)));
+    this.measure(body, top, bottom, across, upright);
     const rise = time * 1.6;
     this.sheet.prepare(
       left * grain,
@@ -272,12 +312,14 @@ export class AuraPainter {
       time * 0.5 + salt,
     );
     for (let y = top; y <= bottom; y++) {
+      // The edge licks upward: noise that climbs, stronger above than below. It
+      // changes over the fish's height, or it would step at the nose and tail.
+      const above = Math.min(1, Math.max(0, 0.5 + (cy - y) / (ay * 2 + reach)));
+      const lift = 0.45 + 0.55 * above * above * (3 - 2 * above);
       for (let x = left; x <= right; x++) {
         const away = this.away[y * this.width + x] ?? far + 1;
         if (away > far) continue;
-        // The edge licks upward: noise that climbs, stronger above than below.
         const climb = this.sheet.at(x * grain, y * grain + rise);
-        const lift = y < cy ? 1 : 0.45;
         const share = away / (reach * swell * (0.5 + 1.1 * climb * lift));
         if (share >= 1) continue;
         const band = share < 0.34 ? 0 : share < 0.68 ? 1 : 2;
@@ -306,7 +348,13 @@ export class AuraPainter {
         const taper = Math.sin(Math.PI * Math.min(1, Math.max(0.05, along))) ** 0.45;
         const tongue = noise(x * grain, step * 0.32 + pass * 9, salt + pass);
         const flick = noise(x * grain * 2.6, step * 0.7, salt + 7);
-        const height = tallest * share * taper * Math.max(0, tongue * 1.5 - 0.3 + flick * 0.35);
+        const most = tallest * share * 1.55;
+        const height =
+          tallest *
+          share *
+          taper *
+          Math.max(0, tongue * 1.5 - 0.3 + flick * 0.35) *
+          Math.min(1, Math.max(0, root - 2) / most);
         for (let up = 0; up < height; up++) {
           const age = up / height;
           const sway = Math.sin(up * 0.35 - step * 0.8 + x * 0.2) * age * (large ? 2.2 : 1);
@@ -327,8 +375,9 @@ export class AuraPainter {
       const above = i % 3 !== 2;
       const middle = 0.12 + 0.72 * scatter(turn, i, salt);
       const wide = (0.07 + 0.08 * scatter(turn, i, salt + 1)) * (scene.ax * 2);
-      const rise = Math.sin(age * Math.PI) * (large ? 13 : 6) * (0.8 + power * 0.2);
       const root = this.edge(scene, middle, above);
+      const most = (large ? 13 : 6) * (0.8 + power * 0.2);
+      const rise = Math.sin(age * Math.PI) * Math.min(most, this.roomFrom(root, above) - 1);
       const on = i % 2 === 0 ? this.back : this.front;
       const steps = Math.ceil(wide * 2 + rise * 2);
       for (let j = 0; j <= steps; j++) {
@@ -355,9 +404,15 @@ export class AuraPainter {
       const to = from + 0.2 + scatter(turn, i, salt + 3) * 0.18;
       const start = this.edge(scene, from, above);
       const end = this.edge(scene, to, above);
-      const out = (above ? -1 : 1) * reach * (0.45 + scatter(turn, i, salt + 4) * 0.75);
+      const far = reach * (0.45 + scatter(turn, i, salt + 4) * 0.75);
+      const branch = large ? 9 : 4;
+      const bend = large ? 4.5 : 2;
+      // All of it is drawn smaller where the fish leaves little room.
+      const room = Math.min(this.roomFrom(start, above), this.roomFrom(end, above));
+      const fits = Math.min(1, Math.max(0, room - 2) / (far + bend + branch));
+      const out = (above ? -1 : 1) * far * fits;
       const joints = large ? 8 : 5;
-      const jitter = large ? 4.5 : 2;
+      const jitter = bend * fits;
       const points: Point[] = [];
       for (let j = 0; j <= joints; j++) {
         const share = j / joints;
@@ -381,7 +436,7 @@ export class AuraPainter {
       // A short branch leaves it and dies outside.
       const fork = points[Math.floor(joints / 2)];
       if (fork) {
-        const reachOut = (above ? -1 : 1) * (large ? 9 : 4);
+        const reachOut = (above ? -1 : 1) * branch * fits;
         const side = (scatter(turn, i, salt + 7) - 0.5) * (large ? 18 : 8);
         const knee = { x: fork.x + side * 0.6, y: fork.y + reachOut * 0.4 };
         runs.push([fork, knee], [knee, { x: fork.x + side, y: fork.y + reachOut }]);
@@ -426,8 +481,9 @@ export class AuraPainter {
     this.sheet.prepare(0, flow, this.width * grain, this.height * grain + flow, salt + time * 0.4);
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
-        const thick = this.thick[y * this.width + x] ?? 0;
+        let thick = this.thick[y * this.width + x] ?? 0;
         if (thick < 0.12) continue;
+        thick = Math.min(thick, 1.6) * this.clear(x, y, large ? 10 : 5);
         const eaten = this.sheet.at(x * grain, y * grain + flow);
         const left = thick * (0.45 + eaten * 1.1);
         if (left < 0.3) continue;
@@ -477,6 +533,8 @@ export class AuraPainter {
       const sway = shape === 'drip' ? 0 : Math.sin(age * 7 + i * 2.1) * (large ? 4 : 1.5);
       const x = root.x + sway;
       const y = start + way * pace * travel;
+      // Not begun, or gone, rather than cut in half by the edge.
+      if (!this.within(x, y, large ? 6 : 3)) continue;
       // A bubble pops at the end: four specks where it was.
       if (shape === 'bubble' && age > 0.88) {
         const out = large ? 4 : 2;
@@ -512,9 +570,14 @@ export class AuraPainter {
 
   private orbit(layer: AuraLayer, scene: Scene): void {
     const { colors, count = 4, shape = 'star' } = layer;
-    const { step, large, cx, cy, ax, ay } = scene;
-    const wide = Math.min(ax * 1.18, this.width / 2 - (large ? 5 : 3));
-    const tall = Math.max(ay * 0.8, large ? 14 : 6);
+    const { step, large, cx, cy, ax, ay, room } = scene;
+    const size = large ? 6 : 3;
+    const wide = Math.min(ax * 1.18, ax + Math.min(room.left, room.right) - size);
+    const tall = Math.min(
+      Math.max(ay * 0.8, large ? 14 : 6),
+      // The tip of the ring makes it a tenth taller than this.
+      (ay + Math.min(room.above, room.below) - size) / 1.1,
+    );
     const speed = shape === 'rune' ? 0.05 : 0.085;
     const trail = shape === 'wisp' ? 7 : shape === 'star' ? 4 : 0;
     for (let i = 0; i < count; i++) {
@@ -555,14 +618,18 @@ export class AuraPainter {
   private rays({ colors, count = 8 }: AuraLayer, scene: Scene): void {
     const { cx, cy, ax, reach, step } = scene;
     const far = ax * 0.95 + reach;
+    // Longer to the sides than up and down, as far as the picture goes.
+    const across = Math.min(far, cx - 1, this.width - 2 - cx);
+    const up = Math.min(far, cy - 1);
+    const down = Math.min(far, this.height - 2 - cy);
     const turn = step * 0.01;
     for (let y = 0; y < this.height; y++) {
       for (let x = 0; x < this.width; x++) {
         const dx = x - cx;
         const dy = y - cy;
-        const square = dx * dx + dy * dy;
-        if (square >= far * far) continue;
-        const away = Math.sqrt(square) / far;
+        const square = (dx / across) ** 2 + (dy / (dy < 0 ? up : down)) ** 2;
+        if (square >= 1) continue;
+        const away = Math.sqrt(square);
         if (away < 0.06) continue;
         const spoke = (Math.atan2(dy, dx) / TURN + 0.5) * count + turn * count * 0.5;
         const slot = Math.floor(spoke);
@@ -581,9 +648,11 @@ export class AuraPainter {
   }
 
   private curtain({ colors }: AuraLayer, scene: Scene): void {
-    const { body, cy, ay, step, large, power, salt } = scene;
-    const tall = (large ? 20 : 9) + power * (large ? 5 : 3);
-    const over = large ? 10 : 5;
+    const { body, cy, ay, step, large, power, salt, room } = scene;
+    // The tallest fold is a third taller than this, and starts up to 15 pixels above the middle.
+    const highest = cy - ay * 0.35 - (large ? 15 : 7);
+    const tall = Math.min((large ? 20 : 9) + power * (large ? 5 : 3), highest / 1.3);
+    const over = Math.min(large ? 10 : 5, room.left, room.right);
     for (let fold = 0; fold < 2; fold++) {
       const time = step * (fold === 0 ? 0.045 : -0.035);
       for (let x = body.left - over; x <= body.right + over; x++) {
@@ -595,7 +664,7 @@ export class AuraPainter {
         const stripe = noise(x * 0.24 * scale, time * 6, salt + fold * 13);
         // Both ends hang lower and thinner, so it never stops at a straight edge.
         const fromEnd = Math.min(x - body.left + over, body.right + over - x);
-        const taper = Math.min(1, fromEnd / (over * 2.4)) ** 0.7;
+        const taper = Math.min(1, fromEnd / (large ? 24 : 12)) ** 0.7;
         const height = tall * (0.45 + stripe * 0.85) * taper;
         for (let up = 0; up < height; up++) {
           const share = up / height;
@@ -638,6 +707,20 @@ export class AuraPainter {
         x += Math.cos(angle) * (long / pieces);
         y += Math.sin(angle) * (long / pieces);
       }
+      // An arm that would leave the picture is drawn in toward its root.
+      const pad = large ? 5 : 2;
+      let fits = 1;
+      for (const point of points) {
+        fits = Math.min(
+          fits,
+          share(root.x, point.x, pad, this.width - 1 - pad),
+          share(root.y, point.y, pad, this.height - 1 - pad),
+        );
+      }
+      for (const point of points) {
+        point.x = root.x + (point.x - root.x) * fits;
+        point.y = root.y + (point.y - root.y) * fits;
+      }
       const on = large && i % 3 === 1 ? this.front : this.back;
       const thickness = (j: number): number => (1 - j / pieces) * (large ? 3.4 : 0.9);
       const rim = large ? 1 : 0.5;
@@ -655,9 +738,9 @@ export class AuraPainter {
     const x = body.nose < 0 ? body.left + ax * 0.34 : body.right - ax * 0.34;
     const over = body.top[Math.round(x)] ?? this.height / 2;
     const bob = Math.round(Math.sin(step * 0.2) * (large ? 1.5 : 0.8));
-    const y = over - (large ? 14 : 6) + bob;
     const wide = large ? 17 : 7;
     const tall = large ? 4 : 1.6;
+    const y = Math.max(tall + 1, over - (large ? 14 : 6) + bob);
     const steps = wide * 8;
     for (let i = 0; i < steps; i++) {
       const angle = (i / steps) * TURN;
@@ -676,14 +759,15 @@ export class AuraPainter {
   }
 
   private echo({ colors }: AuraLayer, scene: Scene): void {
-    const { body, step, large, power } = scene;
-    const apart = (large ? 9 : 4) + power * (large ? 1.5 : 0.5);
+    const { body, step, large, power, room } = scene;
+    // The furthest copy is almost three of these away, and must still fit.
+    const behind = body.nose < 0 ? room.right : room.left;
+    const apart = Math.min((large ? 9 : 4) + power * (large ? 1.5 : 0.5), behind / 2.85);
+    const climb = Math.min(large ? 5 : 1.6, Math.max(0, room.above - (large ? 3 : 1)) / 3);
     for (let copy = 3; copy >= 1; copy--) {
       const sway = 1 + 0.25 * Math.sin(step * 0.22 - copy * 0.8);
       const dx = Math.round(-body.nose * apart * copy * 0.75 * sway);
-      const dy = Math.round(
-        Math.sin(step * 0.2 - copy * 0.9) * (large ? 3 : 1) - copy * (large ? 5 : 1.6),
-      );
+      const dy = Math.round(Math.sin(step * 0.2 - copy * 0.9) * (large ? 3 : 1) - copy * climb);
       const alpha = [0, 190, 140, 90][copy] ?? 60;
       for (let x = body.left; x <= body.right; x++) {
         const top = body.top[x] ?? 1;
@@ -706,10 +790,11 @@ export class AuraPainter {
       const turn = Math.floor(clock);
       const age = clock - turn;
       // Each flash is a dot, a cross, a long cross, and back again.
-      const size = Math.round(Math.sin(Math.min(1, age * 1.6) * Math.PI) * (large ? 5 : 2));
       if (age > 0.62) continue;
       const along = 0.05 + 0.9 * scatter(turn, i, salt + 1);
       const root = this.edge(scene, along, scatter(turn, i, salt + 2) < 0.6);
+      const full = Math.round(Math.sin(Math.min(1, age * 1.6) * Math.PI) * (large ? 5 : 2));
+      const size = this.within(root.x, root.y, full + 1) ? full : 0;
       const color = pick(colors, (turn + i) % colors.length);
       for (let out = 1; out <= size; out++) {
         this.put(this.front, root.x + out, root.y, color);
@@ -805,6 +890,14 @@ export class AuraPainter {
 interface Point {
   x: number;
   y: number;
+}
+
+/** How much of the way from one place to another stays between two limits. */
+function share(from: number, to: number, least: number, most: number): number {
+  const limit = to > from ? most : least;
+  const inside = to > from ? to <= most : to >= least;
+  if (inside) return 1;
+  return Math.max(0, (limit - from) / (to - from));
 }
 
 /** A colour from a list, or its last if it runs short. */

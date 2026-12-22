@@ -19,6 +19,14 @@ const filled = (pixels: ArrayLike<number>): number => {
   return count;
 };
 
+/** Where a picture has anything in its outermost pixels, or nothing. */
+function touches(pixels: ArrayLike<number>, width: number, height: number): string {
+  const on = (x: number, y: number): boolean => !!pixels[(y * width + x) * 4 + 3];
+  for (let x = 0; x < width; x++) for (const y of [0, height - 1]) if (on(x, y)) return `${x},${y}`;
+  for (let y = 0; y < height; y++) for (const x of [0, width - 1]) if (on(x, y)) return `${x},${y}`;
+  return '';
+}
+
 function layerOf(kind: AuraLayer['kind']): AuraLayer {
   const colors = [0xffffff, 0xff8800, 0x3322aa];
   return kind === 'motes' || kind === 'orbit' ? { kind, colors, shape: 'star' } : { kind, colors };
@@ -78,6 +86,59 @@ describe('the aura painter', () => {
         if (least < 5) expect(alpha, `${x},${y}`).toBeGreaterThan(0);
         if (least > 24) expect(alpha, `${x},${y}`).toBe(0);
       }
+    }
+  });
+
+  it('is never cut off by the edge of its picture', () => {
+    // The card's picture, and the world's round a small fish and the largest that fits with room.
+    for (const [width, height, length] of [
+      [160, 110, 120],
+      [88, 80, 28],
+      [88, 80, 60],
+    ] as const) {
+      const painter = new AuraPainter(width, height);
+      const body = oval(width, height, length);
+      const looks: [string, readonly AuraLayer[]][] = [
+        ['shiny', VARIANTS.shiny.aura],
+        ...Object.entries(VARIANTS.blessed.looks).map(
+          ([area, look]): [string, readonly AuraLayer[]] => [`blessed ${area}`, look.aura],
+        ),
+        ...VARIANTS.coats.map(({ id, look }): [string, readonly AuraLayer[]] => [id, look.aura]),
+      ];
+      for (const [name, layers] of looks) {
+        for (const layer of layers) {
+          for (let step = 0; step < 90; step += 4) {
+            painter.paint({ layers: [layer], power: 3 }, body, step);
+            const at =
+              touches(painter.back, width, height) || touches(painter.front, width, height);
+            expect(at, `${name} ${layer.kind}, ${length} long, step ${step}`).toBe('');
+          }
+        }
+      }
+    }
+  });
+
+  it('has no step in its halo at the nose or the tail', () => {
+    const painter = new AuraPainter(160, 110);
+    const body = oval(160, 110, 100);
+    // How far out the halo goes in each row across the fish's middle. It
+    // wavers, so a step shows only in the average of many moments.
+    const reach = new Array<number>(21).fill(0);
+    const moments = 60;
+    for (let i = 0; i < moments; i++) {
+      painter.paint({ layers: [layerOf('haze')], power: 3 }, body, i * 11);
+      for (let row = 0; row < reach.length; row++) {
+        const y = 45 + row;
+        let left = 0;
+        let right = 159;
+        while (!painter.back[(y * 160 + left) * 4 + 3]) left++;
+        while (!painter.back[(y * 160 + right) * 4 + 3]) right--;
+        reach[row] = (reach[row] ?? 0) + (right - left) / 2 / moments;
+      }
+    }
+    for (let i = 1; i < reach.length; i++) {
+      const jump = Math.abs((reach[i] ?? 0) - (reach[i - 1] ?? 0));
+      expect(jump, `row ${45 + i}`).toBeLessThan(1);
     }
   });
 
