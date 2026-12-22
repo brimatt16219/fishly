@@ -152,8 +152,8 @@ def warehouse(m, v):
 @model("aquarium-hall", "buildings")
 def aquarium_hall(m, v):
     """
-    The aquarium, on the square's south side, its doors facing +z. Shut until
-    the aquarium opens: the doors are barred and a board hangs across them.
+    The aquarium, on the square's south side, its doors facing +z. They stand
+    a little open on a lit hall, and a player goes in by them.
     """
     width, depth, height = 9.0, 7.0, 4.6
     m.box(width + 0.6, 0.35, depth + 0.6).paint("rockDark")
@@ -171,12 +171,16 @@ def aquarium_hall(m, v):
     m.prism(depth + 0.8, 2.3, width + 0.8).turn(90).at(0, height + 0.6, 0).paint("roofBlue")
     m.box(3.2, 0.8, 1.2).at(0, height + 2.7, 0).paint("window").use("window")
     m.prism(1.4, 0.6, 3.4).turn(90).at(0, height + 3.5, 0).paint("roofDark")
-    # The doors, barred shut, and a board across them.
-    m.box(2.4, 2.8, 0.12).at(0, 0.35, depth / 2 + 0.02).paint("door")
-    m.box(0.06, 2.8, 0.16).at(0, 0.35, depth / 2 + 0.04).paint("plankDark")
-    for tilt in (14, -14):
-        m.box(2.9, 0.22, 0.08).turn(0).tilt(z=tilt).at(0, 1.5, depth / 2 + 0.14).paint("plank")
-    m.box(1.4, 0.5, 0.06).at(0, 2.35, depth / 2 + 0.2).paint("woodPale")
+    # The doorway, lit from inside, and its two doors folded back.
+    m.box(2.4, 2.8, 0.08).at(0, 0.35, depth / 2).paint("window").use("window")
+    m.box(2.0, 0.06, 0.9).at(0, 0.34, depth / 2 + 0.3).paint("roofDark")
+    for side in (-1, 1):
+        with m.group() as door:
+            m.box(1.15, 2.75, 0.1).at(side * -0.575, 0, 0).paint("door")
+            for y in (0.4, 1.9):
+                m.box(1.15, 0.14, 0.14).at(side * -0.575, y, 0).paint("iron")
+            m.ball(0.09, 1).at(side * -1.0, 1.15, 0.08).paint("brass")
+        door.turn(side * 62).at(side * 1.24, 0.35, depth / 2 + 0.06)
     # Tall windows either side, and a round one over the doors with a fish in it.
     for x in (-3.1, 3.1):
         m.box(1.0, 2.0, 0.12).at(x, 1.2, depth / 2 + 0.02).paint("window").use("window")

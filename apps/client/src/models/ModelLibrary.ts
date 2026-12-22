@@ -98,8 +98,8 @@ const SHINES: ReadonlySet<Slot> = new Set(['lamp', 'flame']);
 
 /** How far the top of a tree moves in a full wind, for each metre of its height. */
 const LEAF_LEAN = 0.075;
-/** Groups named so hold what stands on one islet alone. */
-const ISLET_PACK = 'islet-';
+/** Groups named so hold what stands on one islet alone, or in the aquarium halls: fetched when needed. */
+const LATER_PACKS = ['islet-', 'aquarium'];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */
@@ -238,7 +238,7 @@ function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.Bu
  * Every scenery model, loaded once. The models are built in Blender by the
  * scripts in `tools/models` (`pnpm models`) and arrive as a few files, one per
  * group, with a catalogue of what is in them. An islet's own file comes later,
- * when a boat nears it. Copies of a model share its
+ * when a boat nears it, and the aquarium halls' when a player nears their doors. Copies of a model share its
  * shape and its materials, so a hundred barrels cost little more than one.
  */
 export class ModelLibrary {
@@ -295,7 +295,7 @@ export class ModelLibrary {
     );
   }
 
-  /** Loads every model but the islets', whose files are fetched as a player nears them, unless `all`. */
+  /** Loads every model but the islets' and the halls', whose files are fetched as a player nears them, unless `all`. */
   static async load(
     wind: Wind,
     lampLevel: LampLevel,
@@ -308,7 +308,7 @@ export class ModelLibrary {
     const library = new ModelLibrary(catalog, base, wind, lampLevel);
     await Promise.all(
       Object.entries(catalog.packs)
-        .filter(([group]) => all || !group.startsWith(ISLET_PACK))
+        .filter(([group]) => all || !LATER_PACKS.some((later) => group.startsWith(later)))
         .map(async ([group, file]) =>
           library.add(group, (await library.loader.loadAsync(base + file)).scene),
         ),

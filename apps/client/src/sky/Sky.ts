@@ -60,6 +60,17 @@ const AIR_LIGHT = { day: new THREE.Color(0xffffff), night: new THREE.Color(0x849
 const CRESCENT_SPACING = 1.2;
 const CRESCENT_SHARE = 0.4;
 
+/** The light in an aquarium hall: lamps high overhead, and a soft warm light all round. */
+const INDOORS = {
+  light: 0xfff0dc,
+  strength: 1.5,
+  lamps: 0.2,
+  from: [0.28, 1, 0.34],
+  above: 0xd8ccc8,
+  below: 0x74646a,
+  ambient: 1.5,
+} as const;
+
 const times = ([r, g, b]: Rgb, [x, y, z]: Rgb): Rgb => [r * x, g * y, b * z];
 
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
@@ -85,6 +96,9 @@ export class Sky {
   flash = 0;
   /** How dark the hour is, whatever the weather: 0 by day to 1 by night. */
   dark = 0;
+
+  /** The player is in a room with no windows: the same lamplight at every hour. */
+  indoors = false;
 
   /** The light that falls on rain, petals, leaves and snow. */
   readonly airLight = new THREE.Color(1, 1, 1);
@@ -137,6 +151,10 @@ export class Sky {
   }
 
   private apply(): void {
+    if (this.indoors) {
+      this.applyIndoors();
+      return;
+    }
     const { weather, season } = this;
     const hour = skyAt(this.hour);
     this.dark = hour.lanterns;
@@ -206,6 +224,36 @@ export class Sky {
     setColor(this.scratch, sky.lightColor, (sky.lightStrength * SUN_UNDER_CLOUD) / Math.PI);
     setColor(floorLight, sky.skyColor, sky.ambientStrength / Math.PI);
     floorLight.add(this.scratch);
+  }
+
+  /** Lamplight from overhead, and nothing of the weather. The hour runs on outside. */
+  private applyIndoors(): void {
+    const { pipeline } = this;
+    this.dark = skyAt(this.hour).lanterns;
+    // Less than no cloud, so that none of its noise shows on the floor.
+    this.cloudCover.value = -1;
+    this.eclipse.value = 0;
+    this.airLight.set(0xffffff);
+    for (const none of [
+      pipeline.fogAmount,
+      pipeline.rain,
+      pipeline.mistAmount,
+      pipeline.shaftStrength,
+      pipeline.rainbow,
+    ]) {
+      none.value = 0;
+    }
+    this.lightColor.value.set(INDOORS.light).multiplyScalar(INDOORS.strength);
+    this.ambient.color.set(INDOORS.above);
+    this.ambient.groundColor.set(INDOORS.below);
+    this.ambient.intensity = INDOORS.ambient;
+    this.lamps.level.value = INDOORS.lamps;
+    this.sun.setDirection(this.direction.set(...INDOORS.from));
+    // Set afresh once outside again.
+    this.lastDirectionStep = Number.NaN;
+    pipeline.tint.value.set(0xffffff);
+    pipeline.saturation.value = 1;
+    pipeline.seconds.value = this.seconds.value;
   }
 
   /** Sunlight, dimmed in patches where clouds pass overhead. */

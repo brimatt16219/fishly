@@ -1,0 +1,275 @@
+import {
+  type AquariumRules,
+  type Behaviour,
+  DECOR_KINDS,
+  type DecorKind,
+  type FishSpecies,
+  type FloorRect,
+  type HallRoom,
+  type IslandMap,
+  type Placement,
+  type Tank,
+} from '@fishly/content';
+import type { BagFish } from './bag.ts';
+import { WalkMap } from './walk.ts';
+
+/**
+ * Players' own aquarium halls: what the page and the room say about them, and
+ * the rules both go by. A hall is part of the island room, as a boat's deck
+ * is, but stands far out beyond the sea, where no boat goes. Every hall is in
+ * the same place there; a player sees only the one they are in.
+ */
+
+/** Where the middle of a hall's first room is, in the sea's own metres. */
+export const HALL_AT = { x: 0, z: -2000 } as const;
+/** Anything farther out than this in that direction is inside a hall. */
+const HALL_FROM = -1000;
+
+export const isInHall = (z: number): boolean => z < HALL_FROM;
+
+/** How far a tank's frame stands out past its water, in metres. */
+export const TANK_RIM = 0.25;
+/** The side of a player who stands still to talk, for walking round. */
+const KEEPER_HALF = 0.35;
+
+/** A fish in a tank. `moves` is how it fights, which is also how it swims. */
+export interface TankFish extends BagFish {
+  moves: Behaviour;
+}
+
+/** What stands in a tank's places, by the ids of decorations. An empty place is null. */
+export type TankPlaces = Record<DecorKind, (string | null)[]>;
+
+export interface TankView {
+  id: string;
+  habitat: string;
+  places: TankPlaces;
+  fish: TankFish[];
+}
+
+/** One hall, as those inside it see it. */
+export interface HallView {
+  /** Names the hall in the room, and says nothing about whose it is anywhere else. */
+  key: string;
+  owner: string;
+  mine: boolean;
+  tanks: TankView[];
+  /** For the owner: the habitats they have, and how many of each decoration, set out or not. */
+  habitats: string[];
+  decor: Record<string, number>;
+}
+
+/** From the browser. */
+export type HallRequest =
+  /** At the doors: go into the player's own hall. */
+  | { type: 'enter' }
+  | { type: 'leave' }
+  | { type: 'buyTank'; tankId: string }
+  | { type: 'buyHabitat'; habitatId: string }
+  | { type: 'buyDecor'; decorId: string }
+  /** Put a fish from the bag into a tank, or take one back out. */
+  | { type: 'put'; tankId: string; itemId: string }
+  | { type: 'take'; itemId: string }
+  | { type: 'habitat'; tankId: string; habitatId: string }
+  /** Set a decoration in one of a tank's places, or with null clear it. */
+  | { type: 'place'; tankId: string; kind: DecorKind; place: number; decorId: string | null };
+
+/**
+ * Why a request was turned down. `away`: not at the doors, or not in the
+ * player's own hall. `full`: the tank takes no more fish. `bag`: the bag has
+ * no room. `size`: the fish is too long for the tank. `none`: every one of
+ * that decoration is already set out.
+ */
+export type HallProblem =
+  | 'away'
+  | 'aboard'
+  | 'fishing'
+  | 'level'
+  | 'coins'
+  | 'owned'
+  | 'unknown'
+  | 'full'
+  | 'bag'
+  | 'size'
+  | 'none';
+
+/** From the room. */
+export type HallMessage =
+  /** The hall the player is in: on going in, and after every change. */
+  | { type: 'hall'; hall: HallView; welcome?: true }
+  | { type: 'left' }
+  | { type: 'bought'; kind: 'tank' | 'habitat' | 'decor'; id: string }
+  | { type: 'refused'; problem: HallProblem };
+
+const CONTENT_ID = /^[a-z0-9:-]{1,60}$/;
+const ITEM_ID = /^[0-9a-f-]{36}$/;
+/** More places than any tank has. */
+const MOST_PLACES = 40;
+
+/** A request from a browser, or nothing if it is not one. */
+export function readHallRequest(value: unknown): HallRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { type, tankId, habitatId, decorId, itemId, kind, place } = value as Record<
+    string,
+    unknown
+  >;
+  const isId = (id: unknown): id is string => typeof id === 'string' && CONTENT_ID.test(id);
+  const isItem = (id: unknown): id is string => typeof id === 'string' && ITEM_ID.test(id);
+  switch (type) {
+    case 'enter':
+    case 'leave':
+      return { type };
+    case 'buyTank':
+      return isId(tankId) ? { type, tankId } : undefined;
+    case 'buyHabitat':
+      return isId(habitatId) ? { type, habitatId } : undefined;
+    case 'buyDecor':
+      return isId(decorId) ? { type, decorId } : undefined;
+    case 'put':
+      return isId(tankId) && isItem(itemId) ? { type, tankId, itemId } : undefined;
+    case 'take':
+      return isItem(itemId) ? { type, itemId } : undefined;
+    case 'habitat':
+      return isId(tankId) && isId(habitatId) ? { type, tankId, habitatId } : undefined;
+    case 'place': {
+      const known = DECOR_KINDS.find((one) => one === kind);
+      const at =
+        Number.isInteger(place) && (place as number) >= 0 && (place as number) < MOST_PLACES;
+      if (!isId(tankId) || !known || !at || !(decorId === null || isId(decorId))) return undefined;
+      return { type, tankId, kind: known, place: place as number, decorId };
+    }
+    default:
+      return undefined;
+  }
+}
+
+/** How many places a tank has for each kind of decoration. */
+export function placesIn(tank: Tank): Record<DecorKind, number> {
+  return { ...tank.places, light: 1 };
+}
+
+/** The rooms that are open to a hall with these tanks: the first, and any with a tank in it. */
+export function openRooms(rules: AquariumRules, tanks: Iterable<string>): HallRoom[] {
+  const owned = new Set(tanks);
+  const open = new Set(rules.tanks.filter((tank) => owned.has(tank.id)).map((tank) => tank.room));
+  return rules.rooms.filter((room, index) => index === 0 || open.has(room.id));
+}
+
+/**
+ * What must be there before a tank can be bought: the room its own is reached
+ * from has to be open. Gives the room still shut, if there is one.
+ */
+export function shutBefore(
+  rules: AquariumRules,
+  tank: Tank,
+  tanks: Iterable<string>,
+): HallRoom | undefined {
+  const open = openRooms(rules, tanks);
+  const from = rules.rooms.find((room) => room.id === tank.room)?.from?.room;
+  if (from === undefined || open.some((room) => room.id === from)) return undefined;
+  return rules.rooms.find((room) => room.id === from);
+}
+
+// ---------------------------------------------------------------- statues
+
+const STATUE = 'statue:';
+
+/** The gold statue given for mastering a species: a decoration made from the fish itself. */
+export const statueOf = (fishId: string): string => `${STATUE}${fishId}`;
+
+/** The species a decoration is a statue of, if it is one. */
+export function statueFish(decorId: string): string | undefined {
+  return decorId.startsWith(STATUE) ? decorId.slice(STATUE.length) : undefined;
+}
+
+// ---------------------------------------------------------------- how long a fish is
+
+/** A fish of one weight is this much longer or shorter than its species' usual length, at most. */
+const LENGTHS = { least: 0.5, most: 1.7 } as const;
+
+/** How much larger than its species' usual size a fish of this weight is. */
+export function growthOf(species: FishSpecies, grams: number): number {
+  const { min, max } = species.weight;
+  // Most fish are nearer the light end, so the usual one is a third of the way up.
+  const usual = (min + (max - min) / 3) * 1000;
+  return Math.max(LENGTHS.least, Math.min(LENGTHS.most, Math.cbrt(grams / usual)));
+}
+
+/** The length of a fish from nose to tail tip, in metres. */
+export function fishLength(species: FishSpecies, grams: number): number {
+  const { length, tail, arms } = species.look;
+  return length * (1 + (arms ? 0 : tail.length)) * growthOf(species, grams);
+}
+
+// ---------------------------------------------------------------- walking about
+
+const corners = ([minX, minZ, maxX, maxZ]: FloorRect) =>
+  [
+    [minX + HALL_AT.x, minZ + HALL_AT.z],
+    [maxX + HALL_AT.x, minZ + HALL_AT.z],
+    [maxX + HALL_AT.x, maxZ + HALL_AT.z],
+    [minX + HALL_AT.x, maxZ + HALL_AT.z],
+  ] as const;
+
+/** Where a player may walk in a hall with these tanks. The page and the room each build it. */
+export function hallWalkMap(rules: AquariumRules, tanks: Iterable<string>): WalkMap {
+  const owned = new Set(tanks);
+  const open = openRooms(rules, owned);
+  const land: Record<string, IslandMap['land'][string]> = {};
+  for (const room of open) {
+    land[room.id] = corners(room.floor);
+    if (room.from) land[`${room.id}-door`] = corners(room.from.doorway);
+  }
+  const obstacles: Placement[] = [];
+  const footprints: Record<string, readonly (readonly [number, number, number, number])[]> = {};
+  const block = (name: string, x: number, z: number, foot: FloorRect, turn = 0): void => {
+    footprints[name] = [foot];
+    obstacles.push({ model: name, x: x + HALL_AT.x, y: 0, z: z + HALL_AT.z, turn });
+  };
+  for (const tank of rules.tanks) {
+    if (!owned.has(tank.id)) continue;
+    const halfX = tank.size[0] / 2 + TANK_RIM;
+    const halfZ = tank.size[1] / 2 + TANK_RIM;
+    block(`tank:${tank.id}`, tank.x, tank.z, [-halfX, -halfZ, halfX, halfZ]);
+  }
+  rules.furniture.forEach((thing, index) => {
+    if (!thing.foot || !open.some((room) => room.id === thing.room)) return;
+    block(`thing:${index}`, thing.x, thing.z, thing.foot, ((thing.turn ?? 0) * Math.PI) / 180);
+  });
+  const half = KEEPER_HALF;
+  block('keeper', rules.keeper.x, rules.keeper.z, [-half, -half, half, half]);
+  return new WalkMap({
+    area: rules.doors.area,
+    reach: 100,
+    wade: 0,
+    openWater: '',
+    land,
+    walls: [],
+    waters: [],
+    stillWaters: [],
+    walkways: [],
+    obstacles,
+    afloat: [],
+    blocking: Object.fromEntries(obstacles.map(({ model }) => [model, 1])),
+    footprints: footprints as unknown as IslandMap['footprints'],
+  });
+}
+
+/** How far a spot is from a tank's frame, in metres: 0 against it. */
+export function tankDistance(tank: Tank, x: number, z: number): number {
+  const dx = Math.abs(x - HALL_AT.x - tank.x) - tank.size[0] / 2 - TANK_RIM;
+  const dz = Math.abs(z - HALL_AT.z - tank.z) - tank.size[1] / 2 - TANK_RIM;
+  return Math.hypot(Math.max(0, dx), Math.max(0, dz));
+}
+
+/** The room a spot is in, or whose doorway it is in, among those open. */
+export function roomAt(rooms: readonly HallRoom[], x: number, z: number): HallRoom | undefined {
+  const within = ([minX, minZ, maxX, maxZ]: FloorRect): boolean => {
+    const [hx, hz] = [x - HALL_AT.x, z - HALL_AT.z];
+    return hx >= minX && hx <= maxX && hz >= minZ && hz <= maxZ;
+  };
+  return (
+    rooms.find((room) => within(room.floor)) ??
+    rooms.find((room) => room.from && within(room.from.doorway))
+  );
+}

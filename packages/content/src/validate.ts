@@ -10,6 +10,7 @@ import {
   type ByTempo,
   type Content,
   type Corner,
+  DECOR_KINDS,
   type Earn,
   type ExtraPart,
   FEELER_WAYS,
@@ -18,6 +19,7 @@ import {
   type FishLook,
   type FishSecret,
   type FishSpecies,
+  type FloorRect,
   GEAR_EFFECTS,
   type GearEffect,
   GUIDE_DONE_BY,
@@ -80,6 +82,7 @@ export function validate(content: Content): string[] {
   checkMaps(content, problems);
   checkSea(content, problems);
   checkFlotsam(content, problems);
+  checkAquarium(content, problems);
   return problems;
 }
 
@@ -1504,6 +1507,132 @@ function checkFlotsam(content: Content, problems: string[]): void {
   span(shoal, 'drift', shoals.drift, 0, 1);
   shoal.range('fromPlaces', shoals.fromPlaces, shoals.radius, 200);
   shoal.range('fromEdge', shoals.fromEdge, shoals.radius, 300);
+}
+
+/** The longest line about a tank or a habitat, to fit two lines of a row on a phone. */
+const LONGEST_TANK_LINE = 80;
+
+/** Rooms that join up, tanks that stand in them clear of each other, and prices that rise. */
+function checkAquarium(content: Content, problems: string[]): void {
+  const { aquarium, levels, areas, townsfolk } = content;
+  const { rooms, tanks, habitats, decor, keeper, entrance } = aquarium;
+  const all = new Entry('Aquarium', problems);
+  all.whole('level', aquarium.level, 1, levels.cap);
+  all.range('exitReach', aquarium.exitReach, 0.5, 5);
+  all.range('tankReach', aquarium.tankReach, 0.5, 5);
+  if (!areas.some((area) => area.id === aquarium.doors.area)) all.fail('its doors are in no area.');
+  if (!levels.unlocks.some((unlock) => unlock.level === aquarium.level)) {
+    all.fail(`level ${aquarium.level} does not tell the player that it opens.`);
+  }
+  for (const [what, list] of [
+    ['rooms', rooms],
+    ['tanks', tanks],
+    ['habitats', habitats],
+    ['decorations', decor],
+  ] as const) {
+    const twice =
+      repeated(list.map((one: { id: string }) => one.id)) ??
+      repeated(list.map((one: { name: string }) => one.name));
+    if (twice) all.fail(`two ${what} are called "${twice}".`);
+  }
+  const holds = ([minX, minZ, maxX, maxZ]: FloorRect, x: number, z: number, edge = 0): boolean =>
+    x - edge >= minX && x + edge <= maxX && z - edge >= minZ && z + edge <= maxZ;
+  const meet = (a: FloorRect, b: FloorRect): boolean =>
+    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+  const first = rooms[0];
+  if (!first || first.from) all.fail('its first room must be the one players come in by.');
+  else if (!holds(first.floor, entrance.x, entrance.z, 0.5)) {
+    all.fail('players come in outside its first room.');
+  }
+  if (first && !holds(first.floor, keeper.x, keeper.z, 0.5)) {
+    all.fail('its keeper stands outside its first room.');
+  }
+  if (!townsfolk.people.some((person) => person.id === keeper.person)) {
+    all.fail(`its keeper ${keeper.person} is not one of the townsfolk.`);
+  }
+  for (const line of [...keeper.welcome, ...keeper.lines]) {
+    all.text('a line of its keeper', line, LONGEST_TALK_LINE);
+  }
+  rooms.forEach((room, index) => {
+    const entry = new Entry(`Aquarium room ${show(room.id)}`, problems);
+    entry.id('id', room.id);
+    entry.text('name', room.name, LONGEST_NAME);
+    if (rooms.slice(0, index).some((other) => meet(room.floor, other.floor))) {
+      entry.fail('its floor lies over another.');
+    }
+    if (index > 0) {
+      const from = rooms.slice(0, index).find((other) => other.id === room.from?.room);
+      if (!room.from || !from) entry.fail('it must be reached from a room before it.');
+      else if (!meet(room.from.doorway, room.floor) || !meet(room.from.doorway, from.floor)) {
+        entry.fail('its doorway does not join the two rooms.');
+      }
+      if (!tanks.some((tank) => tank.room === room.id)) entry.fail('it has no tank to open it.');
+    }
+  });
+
+  if (tanks[0]?.price !== 0 || tanks[0].room !== first?.id) {
+    all.fail('its first tank must be a gift, in the first room.');
+  }
+  const foot = (tank: (typeof tanks)[number]): FloorRect => {
+    const [width, depth] = tank.size;
+    return [tank.x - width / 2, tank.z - depth / 2, tank.x + width / 2, tank.z + depth / 2];
+  };
+  tanks.forEach((tank, index) => {
+    const entry = new Entry(`Tank ${show(tank.id)}`, problems);
+    entry.id('id', tank.id);
+    entry.text('name', tank.name, LONGEST_NAME);
+    entry.text('description', tank.description, LONGEST_TANK_LINE);
+    entry.whole('holds', tank.holds, 1, 12);
+    entry.whole('price', tank.price, index === 0 ? 0 : 1, 1_000_000_000);
+    entry.whole('level', tank.level, aquarium.level, levels.cap);
+    entry.whole('places.plant', tank.places.plant, 1, 12);
+    entry.whole('places.ornament', tank.places.ornament, 1, 12);
+    entry.range('decorSize', tank.decorSize, 0.5, 4);
+    const [width, depth, height] = tank.size;
+    // Room to turn round: across, a fish needs hardly more than its own length.
+    entry.range('fits', tank.fits, 0.2, Math.max(width, depth) * 0.7);
+    entry.range('size height', height, 0.5, 8);
+    const room = rooms.find((one) => one.id === tank.room);
+    const rect = foot(tank);
+    if (!room) entry.fail(`its room ${tank.room} does not exist.`);
+    else if (!holds(room.floor, rect[0], rect[1], 0) || !holds(room.floor, rect[2], rect[3], 0)) {
+      entry.fail('it does not stand inside its room.');
+    }
+    if (tanks.slice(0, index).some((other) => meet(rect, foot(other)))) {
+      entry.fail('it stands in another tank.');
+    }
+    const before = tanks[index - 1];
+    if (!before) return;
+    if (tank.price <= before.price) entry.fail('must cost more than the one before it.');
+    if (tank.level < before.level) entry.fail('must not open before the one before it.');
+  });
+
+  if (habitats[0]?.price !== 0) all.fail('its first habitat must be free.');
+  habitats.forEach((habitat, index) => {
+    const entry = new Entry(`Tank habitat ${show(habitat.id)}`, problems);
+    entry.id('id', habitat.id);
+    entry.text('name', habitat.name, LONGEST_NAME);
+    entry.text('description', habitat.description, LONGEST_TANK_LINE);
+    entry.whole('price', habitat.price, index === 0 ? 0 : 1, 1_000_000_000);
+    if (habitat.area && !areas.some((area) => area.id === habitat.area)) {
+      entry.fail(`its area ${habitat.area} does not exist.`);
+    }
+    for (const color of [habitat.colors.bed, habitat.colors.bedDark, ...habitat.colors.water]) {
+      entry.whole('a colour', color, 0, MOST_COLOR);
+    }
+  });
+  for (const one of decor) {
+    const entry = new Entry(`Decoration ${show(one.id)}`, problems);
+    entry.id('id', one.id);
+    entry.text('name', one.name, LONGEST_NAME);
+    entry.oneOf('kind', one.kind, DECOR_KINDS);
+    if (one.earn) checkEarn(entry, one.earn, content);
+    entry.whole('price', one.price, one.earn ? 0 : 1, one.earn ? 0 : 1_000_000_000);
+    if ((one.kind === 'light') !== (one.tint !== undefined)) {
+      entry.fail('a light must have a tint, and nothing else may.');
+    }
+  }
 }
 
 /** The bags grow, and cost and ask more, from a free first one. */

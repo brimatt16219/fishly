@@ -709,10 +709,39 @@ describe('bad data is refused in plain words', () => {
         { level: 40, words: 'A charm slot, and a great deal more besides that' },
       ];
     });
-    expect(problems.filter((problem) => !problem.startsWith('Loadout'))).toEqual([
+    expect(problems.filter((problem) => !/^(Loadout|Aquarium)/.test(problem))).toEqual([
       'Levels: unlocks[1].level is 20 but must not be below the one before it.',
       'Levels: unlocks[2].level is 301 but must be a whole number from 2 to 300.',
       'Levels: unlocks[3].words must be 1 to 32 letters, to fit the banner.',
+    ]);
+  });
+
+  it('refuses an aquarium whose rooms do not join, or whose tanks do not fit', () => {
+    const problems = changed((content) => {
+      const { rooms, tanks, habitats, decor } = content.aquarium;
+      content.aquarium.rooms = rooms.map((room) =>
+        room.from && room.id === 'reef'
+          ? { ...room, from: { room: 'harbour', doorway: room.from.doorway } }
+          : room,
+      );
+      content.aquarium.tanks = tanks.map((tank) => {
+        if (tank.id === 'hearthside') return { ...tank, x: -4, price: 0 };
+        return tank.id === 'long-water' ? { ...tank, fits: 9, z: -20 } : tank;
+      });
+      content.aquarium.habitats = habitats.map((habitat) => ({ ...habitat, price: 5 }));
+      content.aquarium.decor = decor.map((one) =>
+        one.id === 'eelgrass' ? { ...one, tint: 0xffffff } : one,
+      );
+    });
+    expect(problems).toEqual([
+      'Aquarium room "reef": its doorway does not join the two rooms.',
+      'Tank "hearthside": price is 0 but must be a whole number from 1 to 1000000000.',
+      'Tank "hearthside": it stands in another tank.',
+      'Tank "hearthside": must cost more than the one before it.',
+      'Tank "long-water": fits is 9 but must be from 0.2 to 6.72.',
+      'Tank "long-water": it does not stand inside its room.',
+      'Aquarium: its first habitat must be free.',
+      'Decoration "eelgrass": a light must have a tint, and nothing else may.',
     ]);
   });
 

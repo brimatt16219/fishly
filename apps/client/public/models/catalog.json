@@ -16,7 +16,8 @@
   "townsfolk": "townsfolk.glb",
   "bobbers": "bobbers.glb",
   "rods": "rods.glb",
-  "flotsam": "flotsam.glb"
+  "flotsam": "flotsam.glb",
+  "aquarium": "aquarium.glb"
  },
  "models": [
   {
@@ -1836,7 +1837,7 @@
    "variants": [
     {
      "node": "aquarium-hall__0",
-     "triangles": 444,
+     "triangles": 520,
      "min": [
       -4.9,
       0.0,
@@ -8227,6 +8228,2969 @@
       -0.795,
       0.893,
       0.795
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-lamplit-floor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-lamplit-floor__0",
+     "triangles": 300,
+     "min": [
+      -8.4,
+      -0.6,
+      -6.4
+     ],
+     "max": [
+      8.4,
+      0.0,
+      6.4
+     ],
+     "lights": [],
+     "feet": [
+      -8.4,
+      -6.4,
+      8.4,
+      6.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-lamplit-back",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-lamplit-back__0",
+     "triangles": 396,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-lamplit-front",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-lamplit-front__0",
+     "triangles": 396,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-lamplit-left",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-lamplit-left__0",
+     "triangles": 288,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-lamplit-right",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-lamplit-right__0",
+     "triangles": 288,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-harbour-floor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-harbour-floor__0",
+     "triangles": 312,
+     "min": [
+      -8.4,
+      -0.6,
+      -6.4
+     ],
+     "max": [
+      9.4,
+      0.01,
+      6.4
+     ],
+     "lights": [],
+     "feet": [
+      -8.4,
+      -6.4,
+      9.4,
+      6.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-harbour-back",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-harbour-back__0",
+     "triangles": 324,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-harbour-front",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-harbour-front__0",
+     "triangles": 324,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-harbour-left",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-harbour-left__0",
+     "triangles": 258,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       0.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-harbour-right",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-harbour-right__0",
+     "triangles": 288,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-gallery-floor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-gallery-floor__0",
+     "triangles": 576,
+     "min": [
+      -13.4,
+      -0.6,
+      -7.4
+     ],
+     "max": [
+      13.4,
+      0.01,
+      8.4
+     ],
+     "lights": [],
+     "feet": [
+      -13.4,
+      -7.4,
+      13.4,
+      8.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-gallery-back",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-gallery-back__0",
+     "triangles": 684,
+     "min": [
+      -13.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      13.0,
+      6.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -9.75,
+       3.4,
+       0.6
+      ],
+      [
+       -3.25,
+       3.4,
+       0.6
+      ],
+      [
+       3.25,
+       3.4,
+       0.6
+      ],
+      [
+       9.75,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -13.0,
+      -0.4,
+      13.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-gallery-front",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-gallery-front__0",
+     "triangles": 684,
+     "min": [
+      -13.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      13.0,
+      6.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -9.75,
+       3.4,
+       0.6
+      ],
+      [
+       -3.25,
+       3.4,
+       0.6
+      ],
+      [
+       3.25,
+       3.4,
+       0.6
+      ],
+      [
+       9.75,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -13.0,
+      -0.4,
+      13.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-gallery-left",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-gallery-left__0",
+     "triangles": 336,
+     "min": [
+      -7.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      7.0,
+      6.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -3.5,
+       3.4,
+       0.6
+      ],
+      [
+       3.5,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -7.0,
+      -0.4,
+      7.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-gallery-right",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-gallery-right__0",
+     "triangles": 336,
+     "min": [
+      -7.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      7.0,
+      6.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -3.5,
+       3.4,
+       0.6
+      ],
+      [
+       3.5,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -7.0,
+      -0.4,
+      7.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-great-floor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-great-floor__0",
+     "triangles": 300,
+     "min": [
+      -19.4,
+      -0.6,
+      -10.4
+     ],
+     "max": [
+      19.4,
+      0.01,
+      11.4
+     ],
+     "lights": [],
+     "feet": [
+      -19.4,
+      -10.4,
+      19.4,
+      11.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-great-back",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-great-back__0",
+     "triangles": 888,
+     "min": [
+      -19.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      19.0,
+      8.8,
+      0.46
+     ],
+     "lights": [
+      [
+       -15.833,
+       3.4,
+       0.6
+      ],
+      [
+       -9.5,
+       3.4,
+       0.6
+      ],
+      [
+       -3.167,
+       3.4,
+       0.6
+      ],
+      [
+       3.167,
+       3.4,
+       0.6
+      ],
+      [
+       9.5,
+       3.4,
+       0.6
+      ],
+      [
+       15.833,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -19.0,
+      -0.4,
+      19.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-great-front",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-great-front__0",
+     "triangles": 960,
+     "min": [
+      -19.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      19.0,
+      8.8,
+      0.46
+     ],
+     "lights": [
+      [
+       -15.833,
+       3.4,
+       0.6
+      ],
+      [
+       -9.5,
+       3.4,
+       0.6
+      ],
+      [
+       -3.167,
+       3.4,
+       0.6
+      ],
+      [
+       3.167,
+       3.4,
+       0.6
+      ],
+      [
+       9.5,
+       3.4,
+       0.6
+      ],
+      [
+       15.833,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -19.0,
+      -0.4,
+      19.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-great-left",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-great-left__0",
+     "triangles": 474,
+     "min": [
+      -10.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      10.0,
+      8.8,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.667,
+       3.4,
+       0.6
+      ],
+      [
+       0.0,
+       3.4,
+       0.6
+      ],
+      [
+       6.667,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -10.0,
+      -0.4,
+      10.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-great-right",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-great-right__0",
+     "triangles": 474,
+     "min": [
+      -10.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      10.0,
+      8.8,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.667,
+       3.4,
+       0.6
+      ],
+      [
+       0.0,
+       3.4,
+       0.6
+      ],
+      [
+       6.667,
+       3.4,
+       0.6
+      ]
+     ],
+     "feet": [
+      -10.0,
+      -0.4,
+      10.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-reef-floor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-reef-floor__0",
+     "triangles": 324,
+     "min": [
+      -9.4,
+      -0.6,
+      -6.4
+     ],
+     "max": [
+      8.4,
+      0.01,
+      6.4
+     ],
+     "lights": [],
+     "feet": [
+      -9.4,
+      -6.4,
+      8.4,
+      6.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-reef-back",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-reef-back__0",
+     "triangles": 324,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-reef-front",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-reef-front__0",
+     "triangles": 324,
+     "min": [
+      -8.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      8.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -6.0,
+       2.5,
+       0.6
+      ],
+      [
+       -2.0,
+       2.5,
+       0.6
+      ],
+      [
+       2.0,
+       2.5,
+       0.6
+      ],
+      [
+       6.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -8.0,
+      -0.4,
+      8.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-reef-left",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-reef-left__0",
+     "triangles": 288,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-reef-right",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-reef-right__0",
+     "triangles": 258,
+     "min": [
+      -6.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      6.0,
+      4.6,
+      0.46
+     ],
+     "lights": [
+      [
+       -4.0,
+       2.5,
+       0.6
+      ],
+      [
+       0.0,
+       2.5,
+       0.6
+      ],
+      [
+       4.0,
+       2.5,
+       0.6
+      ]
+     ],
+     "feet": [
+      -6.0,
+      -0.4,
+      6.0,
+      0.24
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-doors",
+   "group": "aquarium",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "hall-doors__0",
+     "triangles": 148,
+     "min": [
+      -1.2,
+      -0.02,
+      -0.3
+     ],
+     "max": [
+      1.2,
+      2.9,
+      0.057
+     ],
+     "lights": [],
+     "feet": [
+      -1.2,
+      -0.3,
+      1.2,
+      0.057
+     ]
+    },
+    {
+     "node": "hall-doors__1",
+     "triangles": 148,
+     "min": [
+      -1.6,
+      -0.02,
+      -0.3
+     ],
+     "max": [
+      1.6,
+      2.9,
+      0.057
+     ],
+     "lights": [],
+     "feet": [
+      -1.6,
+      -0.3,
+      1.6,
+      0.057
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-small",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-small__0",
+     "triangles": 332,
+     "min": [
+      -2.45,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      2.45,
+      2.77,
+      1.29
+     ],
+     "lights": [],
+     "feet": [
+      -2.45,
+      -1.25,
+      2.45,
+      1.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-medium",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-medium__0",
+     "triangles": 332,
+     "min": [
+      -2.85,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      2.85,
+      3.02,
+      1.49
+     ],
+     "lights": [],
+     "feet": [
+      -2.85,
+      -1.45,
+      2.85,
+      1.49
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-large",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-large__0",
+     "triangles": 404,
+     "min": [
+      -5.107,
+      0.0,
+      -2.797
+     ],
+     "max": [
+      5.107,
+      4.61,
+      2.797
+     ],
+     "lights": [],
+     "feet": [
+      -5.05,
+      -2.75,
+      5.05,
+      2.79
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-giant",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-giant__0",
+     "triangles": 572,
+     "min": [
+      -9.807,
+      0.0,
+      -4.797
+     ],
+     "max": [
+      9.807,
+      6.56,
+      4.797
+     ],
+     "lights": [],
+     "feet": [
+      -9.75,
+      -4.75,
+      9.75,
+      4.79
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-tower",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-tower__0",
+     "triangles": 356,
+     "min": [
+      -3.307,
+      0.0,
+      -2.797
+     ],
+     "max": [
+      3.307,
+      6.61,
+      2.797
+     ],
+     "lights": [],
+     "feet": [
+      -3.25,
+      -2.75,
+      3.25,
+      2.79
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-small-place",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-small-place__0",
+     "triangles": 168,
+     "min": [
+      -2.45,
+      0.0,
+      -1.25
+     ],
+     "max": [
+      2.45,
+      1.134,
+      1.25
+     ],
+     "lights": [],
+     "feet": [
+      -2.45,
+      -1.25,
+      2.45,
+      1.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-medium-place",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-medium-place__0",
+     "triangles": 168,
+     "min": [
+      -2.85,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      2.85,
+      1.134,
+      1.45
+     ],
+     "lights": [],
+     "feet": [
+      -2.85,
+      -1.45,
+      2.85,
+      1.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-large-place",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-large-place__0",
+     "triangles": 168,
+     "min": [
+      -5.05,
+      0.0,
+      -2.75
+     ],
+     "max": [
+      5.05,
+      1.134,
+      2.75
+     ],
+     "lights": [],
+     "feet": [
+      -5.05,
+      -2.75,
+      5.05,
+      2.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-giant-place",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-giant-place__0",
+     "triangles": 168,
+     "min": [
+      -9.75,
+      0.0,
+      -4.75
+     ],
+     "max": [
+      9.75,
+      1.134,
+      4.75
+     ],
+     "lights": [],
+     "feet": [
+      -9.75,
+      -4.75,
+      9.75,
+      4.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tank-tower-place",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tank-tower-place__0",
+     "triangles": 168,
+     "min": [
+      -3.25,
+      0.0,
+      -2.75
+     ],
+     "max": [
+      3.25,
+      1.134,
+      2.75
+     ],
+     "lights": [],
+     "feet": [
+      -3.25,
+      -2.75,
+      3.25,
+      2.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-desk",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-desk__0",
+     "triangles": 216,
+     "min": [
+      -1.0,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      1.0,
+      1.46,
+      0.4
+     ],
+     "lights": [
+      [
+       0.72,
+       1.4,
+       0.2
+      ]
+     ],
+     "feet": [
+      -1.0,
+      -0.4,
+      1.0,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-rug",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-rug__0",
+     "triangles": 188,
+     "min": [
+      -2.75,
+      0.0,
+      -1.4
+     ],
+     "max": [
+      2.75,
+      0.05,
+      1.4
+     ],
+     "lights": [],
+     "feet": [
+      -2.75,
+      -1.4,
+      2.75,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-mat",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-mat__0",
+     "triangles": 24,
+     "min": [
+      -1.1,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      1.1,
+      0.04,
+      0.6
+     ],
+     "lights": [],
+     "feet": [
+      -1.1,
+      -0.6,
+      1.1,
+      0.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-bench",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-bench__0",
+     "triangles": 48,
+     "min": [
+      -1.0,
+      0.0,
+      -0.28
+     ],
+     "max": [
+      1.0,
+      0.6,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -1.0,
+      -0.28,
+      1.0,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-barrels",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-barrels__0",
+     "triangles": 392,
+     "min": [
+      -0.72,
+      0.0,
+      -0.67
+     ],
+     "max": [
+      0.79,
+      0.95,
+      0.759
+     ],
+     "lights": [],
+     "feet": [
+      -0.72,
+      -0.67,
+      0.79,
+      0.759
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-statue",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-statue__0",
+     "triangles": 140,
+     "min": [
+      -0.65,
+      0.0,
+      -0.65
+     ],
+     "max": [
+      0.95,
+      2.55,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.65,
+      0.65,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hall-planter",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hall-planter__0",
+     "triangles": 132,
+     "min": [
+      -0.716,
+      0.0,
+      -0.827
+     ],
+     "max": [
+      0.716,
+      1.628,
+      0.827
+     ],
+     "lights": [],
+     "feet": [
+      -0.535,
+      -0.552,
+      0.535,
+      0.552
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-eelgrass",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-eelgrass__0",
+     "triangles": 308,
+     "min": [
+      -0.333,
+      0.0,
+      -0.348
+     ],
+     "max": [
+      0.434,
+      0.996,
+      0.388
+     ],
+     "lights": [],
+     "feet": [
+      -0.333,
+      -0.348,
+      0.434,
+      0.388
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-ribbon-kelp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-ribbon-kelp__0",
+     "triangles": 198,
+     "min": [
+      -0.656,
+      0.0,
+      -0.58
+     ],
+     "max": [
+      0.707,
+      1.52,
+      0.64
+     ],
+     "lights": [],
+     "feet": [
+      -0.656,
+      -0.58,
+      0.707,
+      0.64
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-bubble-weed",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-bubble-weed__0",
+     "triangles": 364,
+     "min": [
+      -0.253,
+      0.0,
+      -0.215
+     ],
+     "max": [
+      0.286,
+      1.041,
+      0.342
+     ],
+     "lights": [],
+     "feet": [
+      -0.253,
+      -0.215,
+      0.286,
+      0.342
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-red-fern",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-red-fern__0",
+     "triangles": 300,
+     "min": [
+      -0.788,
+      0.0,
+      -0.78
+     ],
+     "max": [
+      0.767,
+      0.95,
+      0.789
+     ],
+     "lights": [],
+     "feet": [
+      -0.788,
+      -0.78,
+      0.767,
+      0.789
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-sea-lettuce",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-sea-lettuce__0",
+     "triangles": 112,
+     "min": [
+      -0.48,
+      0.0,
+      -0.48
+     ],
+     "max": [
+      0.48,
+      0.52,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.48,
+      -0.48,
+      0.48,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-fan-coral",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-fan-coral__0",
+     "triangles": 368,
+     "min": [
+      -0.442,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      0.439,
+      0.895,
+      0.1
+     ],
+     "lights": [],
+     "feet": [
+      -0.442,
+      -0.1,
+      0.439,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-tube-sponge",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-tube-sponge__0",
+     "triangles": 360,
+     "min": [
+      -0.404,
+      0.0,
+      -0.373
+     ],
+     "max": [
+      0.414,
+      1.08,
+      0.392
+     ],
+     "lights": [],
+     "feet": [
+      -0.404,
+      -0.373,
+      0.414,
+      0.392
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-table-coral",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-table-coral__0",
+     "triangles": 204,
+     "min": [
+      -0.711,
+      0.0,
+      -0.511
+     ],
+     "max": [
+      0.616,
+      0.81,
+      0.488
+     ],
+     "lights": [],
+     "feet": [
+      -0.711,
+      -0.511,
+      0.616,
+      0.488
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-moon-lily",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-moon-lily__0",
+     "triangles": 456,
+     "min": [
+      -0.632,
+      0.0,
+      -0.606
+     ],
+     "max": [
+      0.632,
+      1.11,
+      0.606
+     ],
+     "lights": [],
+     "feet": [
+      -0.632,
+      -0.606,
+      0.632,
+      0.606
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-ember-anemone",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-ember-anemone__0",
+     "triangles": 590,
+     "min": [
+      -0.519,
+      0.0,
+      -0.54
+     ],
+     "max": [
+      0.545,
+      0.863,
+      0.534
+     ],
+     "lights": [],
+     "feet": [
+      -0.519,
+      -0.54,
+      0.545,
+      0.534
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-clay-jars",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-clay-jars__0",
+     "triangles": 284,
+     "min": [
+      -0.42,
+      0.0,
+      -0.344
+     ],
+     "max": [
+      0.607,
+      0.62,
+      0.53
+     ],
+     "lights": [],
+     "feet": [
+      -0.42,
+      -0.344,
+      0.607,
+      0.53
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-old-anchor",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-old-anchor__0",
+     "triangles": 160,
+     "min": [
+      -0.656,
+      -0.068,
+      -0.211
+     ],
+     "max": [
+      0.486,
+      1.19,
+      0.333
+     ],
+     "lights": [],
+     "feet": [
+      -0.656,
+      -0.211,
+      0.486,
+      0.333
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-stone-arch",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-stone-arch__0",
+     "triangles": 172,
+     "min": [
+      -0.65,
+      0.0,
+      -0.19
+     ],
+     "max": [
+      0.65,
+      1.24,
+      0.232
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.19,
+      0.65,
+      0.232
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-ships-wheel",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-ships-wheel__0",
+     "triangles": 232,
+     "min": [
+      -0.572,
+      -0.019,
+      -0.313
+     ],
+     "max": [
+      0.428,
+      0.985,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.572,
+      -0.313,
+      0.428,
+      0.215
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-little-lighthouse",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-little-lighthouse__0",
+     "triangles": 210,
+     "min": [
+      -0.484,
+      -0.0,
+      -0.411
+     ],
+     "max": [
+      0.355,
+      1.35,
+      0.405
+     ],
+     "lights": [],
+     "feet": [
+      -0.484,
+      -0.411,
+      0.355,
+      0.405
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-divers-helmet",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-divers-helmet__0",
+     "triangles": 424,
+     "min": [
+      -0.418,
+      0.0,
+      -0.44
+     ],
+     "max": [
+      0.418,
+      0.84,
+      0.44
+     ],
+     "lights": [],
+     "feet": [
+      -0.418,
+      -0.44,
+      0.418,
+      0.44
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-open-chest",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-open-chest__0",
+     "triangles": 284,
+     "min": [
+      -0.461,
+      0.0,
+      -0.614
+     ],
+     "max": [
+      0.561,
+      0.581,
+      0.51
+     ],
+     "lights": [],
+     "feet": [
+      -0.461,
+      -0.614,
+      0.561,
+      0.51
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-broken-hull",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-broken-hull__0",
+     "triangles": 180,
+     "min": [
+      -0.725,
+      -0.002,
+      -0.541
+     ],
+     "max": [
+      0.725,
+      1.037,
+      0.541
+     ],
+     "lights": [],
+     "feet": [
+      -0.725,
+      -0.541,
+      0.725,
+      0.541
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-bell-tower",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-bell-tower__0",
+     "triangles": 146,
+     "min": [
+      -0.36,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.36,
+      1.49,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.36,
+      0.36,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-sleeping-giant",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-sleeping-giant__0",
+     "triangles": 208,
+     "min": [
+      -0.668,
+      -0.191,
+      -0.512
+     ],
+     "max": [
+      0.632,
+      1.069,
+      0.444
+     ],
+     "lights": [],
+     "feet": [
+      -0.668,
+      -0.512,
+      0.632,
+      0.444
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-quay-in-a-bottle",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-quay-in-a-bottle__0",
+     "triangles": 292,
+     "min": [
+      -0.8,
+      0.0,
+      -0.27
+     ],
+     "max": [
+      0.55,
+      0.78,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -0.27,
+      0.55,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-whale-bones",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-whale-bones__0",
+     "triangles": 468,
+     "min": [
+      -0.7,
+      0.0,
+      -0.355
+     ],
+     "max": [
+      0.93,
+      0.773,
+      0.355
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.355,
+      0.93,
+      0.355
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-tiny-stair",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-tiny-stair__0",
+     "triangles": 192,
+     "min": [
+      -0.62,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.62,
+      1.0,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.4,
+      0.62,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-statue-plinth",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-statue-plinth__0",
+     "triangles": 56,
+     "min": [
+      -0.31,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      0.31,
+      0.52,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.31,
+      -0.25,
+      0.31,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-quay-lamp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-quay-lamp__0",
+     "triangles": 74,
+     "min": [
+      -0.191,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.191,
+      0.7,
+      0.74
+     ],
+     "lights": [],
+     "feet": [
+      -0.191,
+      -0.08,
+      0.191,
+      0.74
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-green-glass",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-green-glass__0",
+     "triangles": 156,
+     "min": [
+      -0.21,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.21,
+      0.7,
+      0.73
+     ],
+     "lights": [],
+     "feet": [
+      -0.21,
+      -0.08,
+      0.21,
+      0.73
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-moon-lamp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-moon-lamp__0",
+     "triangles": 120,
+     "min": [
+      -0.366,
+      -0.052,
+      -0.08
+     ],
+     "max": [
+      0.268,
+      0.7,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.366,
+      -0.08,
+      0.268,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-rose-lamp",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-rose-lamp__0",
+     "triangles": 156,
+     "min": [
+      -0.262,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.262,
+      0.7,
+      0.78
+     ],
+     "lights": [],
+     "feet": [
+      -0.262,
+      -0.08,
+      0.262,
+      0.78
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-sun-disc",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-sun-disc__0",
+     "triangles": 256,
+     "min": [
+      -0.48,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.48,
+      0.933,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -0.48,
+      -0.08,
+      0.48,
+      0.54
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-harbour-sand",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-harbour-sand__0",
+     "triangles": 84,
+     "min": [
+      -0.113,
+      -0.03,
+      -0.308
+     ],
+     "max": [
+      0.439,
+      0.327,
+      0.171
+     ],
+     "lights": [],
+     "feet": [
+      -0.113,
+      -0.308,
+      0.439,
+      0.171
+     ]
+    },
+    {
+     "node": "habitat-harbour-sand__1",
+     "triangles": 88,
+     "min": [
+      -0.373,
+      -0.03,
+      -0.305
+     ],
+     "max": [
+      0.321,
+      0.315,
+      0.407
+     ],
+     "lights": [],
+     "feet": [
+      -0.373,
+      -0.305,
+      0.321,
+      0.407
+     ]
+    },
+    {
+     "node": "habitat-harbour-sand__2",
+     "triangles": 112,
+     "min": [
+      -0.449,
+      -0.03,
+      -0.386
+     ],
+     "max": [
+      0.493,
+      0.418,
+      0.362
+     ],
+     "lights": [],
+     "feet": [
+      -0.449,
+      -0.386,
+      0.493,
+      0.362
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-kelp-forest",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-kelp-forest__0",
+     "triangles": 168,
+     "min": [
+      -0.317,
+      -0.05,
+      -0.307
+     ],
+     "max": [
+      0.31,
+      1.459,
+      0.297
+     ],
+     "lights": [],
+     "feet": [
+      -0.317,
+      -0.307,
+      0.31,
+      0.297
+     ]
+    },
+    {
+     "node": "habitat-kelp-forest__1",
+     "triangles": 224,
+     "min": [
+      -0.317,
+      -0.05,
+      -0.305
+     ],
+     "max": [
+      0.311,
+      1.207,
+      0.319
+     ],
+     "lights": [],
+     "feet": [
+      -0.317,
+      -0.305,
+      0.311,
+      0.319
+     ]
+    },
+    {
+     "node": "habitat-kelp-forest__2",
+     "triangles": 140,
+     "min": [
+      -0.243,
+      -0.05,
+      -0.305
+     ],
+     "max": [
+      0.335,
+      1.243,
+      0.34
+     ],
+     "lights": [],
+     "feet": [
+      -0.243,
+      -0.305,
+      0.335,
+      0.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-open-water",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-open-water__0",
+     "triangles": 52,
+     "min": [
+      -0.5,
+      -0.04,
+      -0.487
+     ],
+     "max": [
+      0.481,
+      0.216,
+      0.487
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.487,
+      0.481,
+      0.487
+     ]
+    },
+    {
+     "node": "habitat-open-water__1",
+     "triangles": 52,
+     "min": [
+      -0.36,
+      -0.04,
+      -0.351
+     ],
+     "max": [
+      0.557,
+      0.26,
+      0.351
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.351,
+      0.557,
+      0.351
+     ]
+    },
+    {
+     "node": "habitat-open-water__2",
+     "triangles": 52,
+     "min": [
+      -0.28,
+      -0.04,
+      -0.273
+     ],
+     "max": [
+      0.459,
+      0.46,
+      0.273
+     ],
+     "lights": [],
+     "feet": [
+      -0.28,
+      -0.273,
+      0.459,
+      0.273
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-coral-garden",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-coral-garden__0",
+     "triangles": 160,
+     "min": [
+      -0.4,
+      -0.02,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      0.455,
+      0.332
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.25,
+      0.4,
+      0.332
+     ]
+    },
+    {
+     "node": "habitat-coral-garden__1",
+     "triangles": 160,
+     "min": [
+      -0.444,
+      -0.02,
+      -0.25
+     ],
+     "max": [
+      0.4,
+      0.455,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.444,
+      -0.25,
+      0.4,
+      0.25
+     ]
+    },
+    {
+     "node": "habitat-coral-garden__2",
+     "triangles": 160,
+     "min": [
+      -0.4,
+      -0.02,
+      -0.25
+     ],
+     "max": [
+      0.466,
+      0.455,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.25,
+      0.466,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-wreck-dusk",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-wreck-dusk__0",
+     "triangles": 48,
+     "min": [
+      -0.506,
+      -0.062,
+      -0.06
+     ],
+     "max": [
+      0.576,
+      0.894,
+      0.13
+     ],
+     "lights": [],
+     "feet": [
+      -0.506,
+      -0.06,
+      0.576,
+      0.13
+     ]
+    },
+    {
+     "node": "habitat-wreck-dusk__1",
+     "triangles": 72,
+     "min": [
+      -0.202,
+      -0.01,
+      -0.327
+     ],
+     "max": [
+      0.563,
+      0.604,
+      0.554
+     ],
+     "lights": [],
+     "feet": [
+      -0.202,
+      -0.327,
+      0.563,
+      0.554
+     ]
+    },
+    {
+     "node": "habitat-wreck-dusk__2",
+     "triangles": 92,
+     "min": [
+      -0.39,
+      0.0,
+      -0.381
+     ],
+     "max": [
+      0.437,
+      0.29,
+      0.381
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.381,
+      0.437,
+      0.381
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-moonlit-deep",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-moonlit-deep__0",
+     "triangles": 156,
+     "min": [
+      -0.312,
+      -0.06,
+      -0.33
+     ],
+     "max": [
+      0.354,
+      0.511,
+      0.318
+     ],
+     "lights": [],
+     "feet": [
+      -0.312,
+      -0.33,
+      0.354,
+      0.318
+     ]
+    },
+    {
+     "node": "habitat-moonlit-deep__1",
+     "triangles": 220,
+     "min": [
+      -0.546,
+      -0.06,
+      -0.33
+     ],
+     "max": [
+      0.518,
+      0.474,
+      0.301
+     ],
+     "lights": [],
+     "feet": [
+      -0.546,
+      -0.33,
+      0.518,
+      0.301
+     ]
+    },
+    {
+     "node": "habitat-moonlit-deep__2",
+     "triangles": 188,
+     "min": [
+      -0.546,
+      -0.06,
+      -0.33
+     ],
+     "max": [
+      0.354,
+      0.5,
+      0.301
+     ],
+     "lights": [],
+     "feet": [
+      -0.546,
+      -0.33,
+      0.354,
+      0.301
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-sunken-temple",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-sunken-temple__0",
+     "triangles": 108,
+     "min": [
+      -0.26,
+      0.0,
+      -0.26
+     ],
+     "max": [
+      0.26,
+      1.49,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.26,
+      -0.26,
+      0.26,
+      0.26
+     ]
+    },
+    {
+     "node": "habitat-sunken-temple__1",
+     "triangles": 124,
+     "min": [
+      -0.26,
+      0.0,
+      -0.26
+     ],
+     "max": [
+      0.485,
+      0.67,
+      0.297
+     ],
+     "lights": [],
+     "feet": [
+      -0.26,
+      -0.26,
+      0.485,
+      0.297
+     ]
+    },
+    {
+     "node": "habitat-sunken-temple__2",
+     "triangles": 60,
+     "min": [
+      -0.288,
+      0.0,
+      -0.341
+     ],
+     "max": [
+      0.609,
+      0.5,
+      0.399
+     ],
+     "lights": [],
+     "feet": [
+      -0.288,
+      -0.341,
+      0.609,
+      0.399
+     ]
+    }
+   ]
+  },
+  {
+   "name": "habitat-ember-vents",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "habitat-ember-vents__0",
+     "triangles": 122,
+     "min": [
+      -0.4,
+      -0.03,
+      -0.535
+     ],
+     "max": [
+      0.6,
+      0.75,
+      0.535
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.535,
+      0.6,
+      0.535
+     ]
+    },
+    {
+     "node": "habitat-ember-vents__1",
+     "triangles": 122,
+     "min": [
+      -0.601,
+      -0.03,
+      -0.547
+     ],
+     "max": [
+      0.476,
+      0.45,
+      0.521
+     ],
+     "lights": [],
+     "feet": [
+      -0.601,
+      -0.547,
+      0.476,
+      0.521
+     ]
+    },
+    {
+     "node": "habitat-ember-vents__2",
+     "triangles": 122,
+     "min": [
+      -0.4,
+      -0.03,
+      -0.506
+     ],
+     "max": [
+      0.6,
+      0.3,
+      0.558
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.506,
+      0.6,
+      0.558
      ]
     }
    ]

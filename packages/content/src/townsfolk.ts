@@ -81,11 +81,11 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -19.6,
       turn: 90,
       reach: 2.2,
-      greeting: 'Not open yet, I am afraid.',
+      greeting: 'Open at last. Come and see!',
       lines: [
-        'This hall is to be the island aquarium, and I am to keep it.',
-        'The tanks are still being made ready, so the doors stay shut for now.',
-        'I mean to keep one of every fish these waters hold.',
+        'Every angler of level 8 has an aquarium hall of their own behind these doors, and I keep them all.',
+        'Bring your best fish in your bag. They live as long in a tank as you care to look at them.',
+        'I mean to see one of every fish these waters hold. Perhaps in your hall.',
       ],
     },
     {

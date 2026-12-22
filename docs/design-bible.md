@@ -976,6 +976,14 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Anyone can visit, even while the owner is offline,** by choosing a player or from a list of halls. The owner can shut the doors, and someone they have blocked can never enter.
 - **The guest book takes stickers only,** one a day from each visitor, with their name and the date. Nothing is typed, so nothing needs moderating.
 
+**Built (task 2.13):**
+
+- **Five rooms and 13 tanks.** The Lamplit Room has First Light, the gift, and a second small tank. Behind its shut doors lie the Harbour Wing, the Reef Wing and the Long Gallery, and beyond that the Great Hall with a basin 19 m long. The first tank bought for a wing opens it. Tanks have level needs from 10 up, and prices from 2,000 to 5 million coins.
+- **Eight habitats and 28 decorations,** with prices spread over the whole climb. Three of the decorations are earned, one for each finished page of the book so far. The 2,500th catch of a species gives its statue in gold.
+- **Looking after a tank** brings the camera close to it. Its panel has the fish in it and in the bag, the places to decorate, each with two arrows that step through what the player has, and the habitat. All of it shows in the tank at once.
+- **Fish keep the ways of their fight:** a darter waits and dashes, a sulker lies on the sand, a circler goes round. Crabs and octopuses walk the bed, jellyfish drift, rays glide low.
+- **There is no weather indoors.** The light is the same at every hour, and only the sound of rain on the roof comes in.
+
 **Proposed design:**
 
 - Each player owns an aquarium hall, entered from Lanternquay. It is a separate small space, so it loads quickly and can be drawn at full quality on phones.

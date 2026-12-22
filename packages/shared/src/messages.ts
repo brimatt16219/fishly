@@ -123,6 +123,8 @@ export const ROOM = {
   boat: 'boat',
   /** Browser to room: a FindsRequest. Room to browser: a FindsMessage. */
   finds: 'finds',
+  /** Browser to room: a HallRequest. Room to browser: a HallMessage. */
+  hall: 'hall',
 } as const;
 
 /**

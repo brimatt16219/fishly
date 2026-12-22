@@ -1,9 +1,8 @@
 import type { NoticeRules } from './types.ts';
 
 /**
- * What the notice board on the market lane says, and the doors that stay
- * shut until what is behind them is built. Every tip must be true of the
- * game as it is: change a tip when the rule it describes changes.
+ * What the notice board on the market lane says. Every tip must be true of
+ * the game as it is: change a tip when the rule it describes changes.
  */
 export const NOTICES: NoticeRules = {
   // In front of the board among the stalls on the lane's east side, which faces west.
@@ -20,16 +19,7 @@ export const NOTICES: NoticeRules = {
     'Mark a fish as a favourite in your bag and it is never sold or let go by mistake.',
     'Better rods are sold at the tackle shop on the rise behind the old quay, and better still at Coral Steps, out at sea.',
     'Hattie sells boats at the boat dock. Stop anywhere on the water and cast from the deck.',
+    'From level 8 the doors at the end of the market lane lead to an aquarium hall of your own, with its first tank as a gift.',
     'Change your clothes at the wardrobe here among the market stalls.',
-  ],
-  doors: [
-    {
-      area: 'lanternquay',
-      x: 10.5,
-      z: -19.2,
-      reach: 2,
-      name: 'Aquarium',
-      note: 'The aquarium hall is shut while its tanks are made ready. It opens with the aquarium.',
-    },
   ],
 };

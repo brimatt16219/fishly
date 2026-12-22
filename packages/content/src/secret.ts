@@ -7,6 +7,7 @@
  * the files a browser downloads.
  */
 
+import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
@@ -102,4 +103,5 @@ export const CONTENT: Content = {
   flotsam: FLOTSAM,
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
+  aquarium: AQUARIUM,
 };

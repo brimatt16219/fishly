@@ -39,6 +39,7 @@ import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { baitWords, boatWords, charmWords, earnWords, rodCoatWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
+import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
 import { paint } from './pixelArt';
 
 /**
@@ -76,9 +77,8 @@ const TAB_NAMES: Record<Tab, string> = {
   bags: 'Bags',
   boats: 'Boats',
 };
-/** CSS pixels to each pixel of a bait's or charm's picture, and of a bobber's. */
+/** CSS pixels to each pixel of a bait's or charm's picture. */
 const ICON_SCALE = 3;
-const MODEL_SCALE = 2;
 
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
@@ -138,13 +138,6 @@ function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
 }
 
-/** A space that no line is broken at. */
-const KEPT_SPACE = '\u00a0';
-
-function coins(amount: number): string {
-  return `${amount.toLocaleString('en-GB')}${KEPT_SPACE}${amount === 1 ? 'coin' : 'coins'}`;
-}
-
 function rodLine(rod: Rod): string {
   const { lure, luck, control, calm, strength } = rod.stats;
   // Each number stays on the line of its name.
@@ -159,9 +152,6 @@ function rodLine(rod: Rod): string {
     .join('  ');
 }
 
-const nameOfButton = (button: Element): string =>
-  button.getAttribute('aria-label') ?? button.textContent ?? '';
-
 /** How charms are worn at this level, and when the next slot opens. */
 export function slotWords(worn: number, level: number): string {
   const open = charmSlots(level, LEVELS);
@@ -170,53 +160,34 @@ export function slotWords(worn: number, level: number): string {
   return [...(open > 0 ? [`Worn ${worn} of ${open}`] : []), more].filter(Boolean).join('   ');
 }
 
-/** A question waiting for yes or no before a sale goes ahead. */
-interface Asking {
-  question: string;
-  yes: () => void;
-}
-
 /**
  * The bag, the merchant and the tackle shop: one panel in three modes.
  * Nothing is decided here; each button asks the room, and the panel shows
  * the bag the room sends back.
  */
-export class BagPanel {
-  readonly element = document.createElement('div');
-  private readonly panel = document.createElement('div');
+export class BagPanel extends ListPanel {
   private readonly options: BagPanelOptions;
   private mode: BagMode = 'bag';
   /** The shop the player stands at, in `shop` mode. */
   private shop: RodShop | undefined;
   private tab: Tab = 'fish';
-  /** The tab last drawn, so that drawing it again keeps its place in the list. */
-  private drawn: Tab | undefined;
   private bag: BagView | undefined;
-  private note = '';
-  private asking: Asking | undefined;
   private sort: Sort;
   /** How far Sell all reaches: a rarity and those below it, or everything. */
   private upTo: string | undefined;
 
   constructor(options: BagPanelOptions) {
+    super('bag');
     this.options = options;
     this.sort = options.sort;
-    this.element.id = 'bag';
-    this.element.hidden = true;
-    this.panel.className = 'panel';
-    this.panel.setAttribute('role', 'dialog');
-    this.element.append(this.panel);
-    // Keys pressed here are for the panel, not for walking or fishing.
-    for (const type of ['keydown', 'keyup'] as const) {
-      this.element.addEventListener(type, (event) => {
-        event.stopPropagation();
-        if (type === 'keydown' && event.key === 'Escape') this.close();
-      });
-    }
   }
 
-  get isOpen(): boolean {
-    return !this.element.hidden;
+  protected override get page(): string {
+    return this.tab;
+  }
+
+  protected override get purse(): number {
+    return this.bag?.coins ?? 0;
   }
 
   get view(): BagView | undefined {
@@ -228,68 +199,30 @@ export class BagPanel {
     this.mode = mode;
     this.shop = mode === 'shop' ? shop : undefined;
     this.tab = TABS[mode][0] ?? 'fish';
-    this.drawn = undefined;
-    this.note = '';
-    this.asking = undefined;
     this.upTo = undefined;
-    this.element.hidden = false;
     this.element.dataset.mode = mode;
-    this.render();
-    this.panel.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
+    this.show();
   }
 
-  close(): void {
-    if (this.element.hidden) return;
-    this.element.hidden = true;
+  override close(): void {
+    if (!this.isOpen) return;
+    super.close();
     this.options.closed?.();
   }
 
   /** The room's latest word on what the player carries. */
   update(bag: BagView): void {
     this.bag = bag;
-    if (this.isOpen) this.render();
-  }
-
-  /** Shows a short line, such as what a sale brought or why it was refused. */
-  say(words: string): void {
-    this.note = words;
-    if (this.isOpen) this.render();
+    this.refresh();
   }
 
   refused(problem: BagProblem): void {
     this.say(PROBLEMS[problem]);
   }
 
-  /** Re-draws, as after the rod in hand changes. */
-  refresh(): void {
-    if (this.isOpen) this.render();
-  }
-
-  private render(): void {
-    // Drawing the panel again must not lose the place in a long list, nor the
-    // button a keyboard was on.
-    const scrolled =
-      this.drawn === this.tab ? (this.panel.querySelector('.list')?.scrollTop ?? 0) : 0;
-    const active = this.panel.contains(document.activeElement) ? document.activeElement : null;
-    const focused = active && nameOfButton(active);
-    this.draw();
-    this.drawn = this.tab;
-    const list = this.panel.querySelector('.list');
-    if (list) list.scrollTop = scrolled;
-    if (!focused || this.asking) return;
-    const buttons = [...this.panel.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
-    const same = buttons.find((button) => nameOfButton(button) === focused) ?? buttons.at(-1);
-    same?.focus({ preventScroll: true });
-  }
-
-  private draw(): void {
+  protected override draw(): void {
     const bag = this.bag;
-    this.panel.replaceChildren();
-    const title = document.createElement('h1');
-    title.textContent = this.shop?.name ?? TITLES[this.mode];
-    const top = document.createElement('div');
-    top.className = 'top';
-    top.append(title);
+    const top = this.heading(this.shop?.name ?? TITLES[this.mode]);
     this.panel.append(top);
     if (!bag) {
       this.panel.append(this.text('Not connected to the game server.'));
@@ -307,37 +240,15 @@ export class BagPanel {
     // Not every tackle shop sells bags.
     const shown = TABS[this.mode].filter((id) => id !== 'bags' || this.shop?.bags);
     if (shown.length > 1) {
-      const tabs = document.createElement('div');
-      tabs.className = 'tabs';
-      tabs.setAttribute('role', 'tablist');
-      for (const id of shown) {
-        const tab = this.button(TAB_NAMES[id], () => {
+      this.panel.append(
+        this.tabs(shown, TAB_NAMES, this.tab, (id) => {
           this.tab = id;
-          this.asking = undefined;
-          this.note = '';
-          this.render();
-        });
-        tab.setAttribute('role', 'tab');
-        tab.setAttribute('aria-selected', String(this.tab === id));
-        tabs.append(tab);
-      }
-      this.panel.append(tabs);
+        }),
+      );
     }
 
     if (this.asking) {
-      const { question, yes } = this.asking;
-      const no = this.button('No', () => {
-        this.asking = undefined;
-        this.render();
-      });
-      const sure = this.button('Yes', () => {
-        this.asking = undefined;
-        yes();
-        this.render();
-      });
-      sure.className = 'go';
-      this.panel.append(this.text(question, 'warning'), this.actions(no, sure));
-      sure.focus();
+      this.drawAsking(this.asking);
       return;
     }
 
@@ -366,11 +277,10 @@ export class BagPanel {
           // The dearest are the ones named.
           const rare = sorted(selling.filter(asksFirst), 'value');
           if (rare.length === 0) return go();
-          this.asking = {
-            question: `Sell ${selling.length} fish, including ${someOf(rare.map(fishName))}, for ${coins(total)}?`,
-            yes: go,
-          };
-          this.render();
+          this.ask(
+            `Sell ${selling.length} fish, including ${someOf(rare.map(fishName))}, for ${coins(total)}?`,
+            go,
+          );
         },
       );
       all.className = 'go';
@@ -386,7 +296,7 @@ export class BagPanel {
     const button = this.button(`Sort: ${SORT_NAMES[this.sort]}`, () => {
       this.sort = nextSort(this.sort);
       this.options.sorted(this.sort);
-      this.drawn = undefined;
+      this.fromTop();
       this.render();
       this.panel.querySelector<HTMLButtonElement>('.sort')?.focus({ preventScroll: true });
     });
@@ -433,19 +343,16 @@ export class BagPanel {
       const sell = this.button('Sell', () => {
         const go = (): void => this.options.request({ type: 'sell', itemId: fish.id });
         if (!asksFirst(fish)) return go();
-        this.asking = { question: `Sell ${name} for ${coins(fish.value)}?`, yes: go };
-        this.render();
+        this.ask(`Sell ${name} for ${coins(fish.value)}?`, go);
       });
       sell.disabled = fish.favourite;
       sell.setAttribute('aria-label', `Sell ${name}`);
       row.append(sell);
     } else {
       const release = this.button('Let go', () => {
-        this.asking = {
-          question: `Let ${name} go? You get nothing for it.`,
-          yes: () => this.options.request({ type: 'release', itemId: fish.id }),
-        };
-        this.render();
+        this.ask(`Let ${name} go? You get nothing for it.`, () =>
+          this.options.request({ type: 'release', itemId: fish.id }),
+        );
       });
       release.disabled = fish.favourite;
       release.setAttribute('aria-label', `Let ${name} go`);
@@ -515,39 +422,6 @@ export class BagPanel {
     }
   }
 
-  /** A row with a picture, a name, lines under it and buttons. */
-  private row(
-    picture: HTMLElement | undefined,
-    name: string,
-    details: readonly string[],
-    ...buttons: HTMLElement[]
-  ): HTMLElement {
-    const row = document.createElement('div');
-    row.className = 'item';
-    const words = document.createElement('div');
-    words.className = 'words';
-    words.append(this.text(name, 'name'), ...details.map((line) => this.text(line, 'detail')));
-    row.append(...(picture ? [picture] : []), words, ...buttons);
-    return row;
-  }
-
-  /** The button that takes something up, or says it is in use. */
-  private useButton(name: string, inUse: boolean, use: () => void): HTMLButtonElement {
-    const button = this.button(inUse ? 'In use' : 'Use', use);
-    button.disabled = inUse;
-    button.setAttribute('aria-label', inUse ? `${name} in use` : `Use ${name}`);
-    return button;
-  }
-
-  private buyButton(label: string, name: string, price: number, buy: () => void) {
-    const button = this.button(label, buy);
-    const short = price - (this.bag?.coins ?? 0);
-    button.disabled = short > 0;
-    if (short > 0) button.title = `${coins(short)} more needed`;
-    button.setAttribute('aria-label', `Buy ${name} for ${coins(price)}`);
-    return button;
-  }
-
   private rodRow(rod: Rod, bag: BagView): HTMLElement {
     const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
     const does = [rod.description, rodLine(rod), ...rodCoatWords(rod)];
@@ -596,9 +470,7 @@ export class BagPanel {
     }
     const name = `${bait.name}   ${coins(bait.price)}${have}`;
     if (this.options.level() < bait.level) {
-      const row = this.row(picture, name, [...does, `Opens at level ${bait.level}`]);
-      row.classList.add('locked');
-      return row;
+      return this.lockedRow(picture, name, [...does, `Opens at level ${bait.level}`]);
     }
     const packs = document.createElement('div');
     packs.className = 'packs';
@@ -666,16 +538,12 @@ export class BagPanel {
     if (boat.earn) return this.toEarn(picture, boat.name, does, boat.earn);
     const name = `${boat.name}   ${coins(boat.price)}`;
     if (this.options.level() < boat.level) {
-      const row = this.row(picture, name, [...does, `Opens at level ${boat.level}`]);
-      row.classList.add('locked');
-      return row;
+      return this.lockedRow(picture, name, [...does, `Opens at level ${boat.level}`]);
     }
     const buy = this.buyButton('Buy', boat.name, boat.price, () => {
-      this.asking = {
-        question: `Buy the ${boat.name} for ${coins(boat.price)}?`,
-        yes: () => this.options.request({ type: 'buyBoat', boatId: boat.id }),
-      };
-      this.render();
+      this.ask(`Buy the ${boat.name} for ${coins(boat.price)}?`, () =>
+        this.options.request({ type: 'buyBoat', boatId: boat.id }),
+      );
     });
     return this.row(picture, name, does, buy);
   }
@@ -699,9 +567,7 @@ export class BagPanel {
         ? `Opens at level ${size.level}`
         : after && `After the ${after.name}`;
     if (waits) {
-      const row = this.row(undefined, name, [holds, waits]);
-      row.classList.add('locked');
-      return row;
+      return this.lockedRow(undefined, name, [holds, waits]);
     }
     return this.row(
       undefined,
@@ -747,9 +613,7 @@ export class BagPanel {
     const { have, need } = this.soFar(earn);
     const so =
       need > 1 ? `: ${have.toLocaleString('en-GB')} of ${need.toLocaleString('en-GB')}` : '';
-    const row = this.row(picture, name, [...details, `${label}: ${earnWords(earn)}${so}`]);
-    row.classList.add('locked');
-    return row;
+    return this.lockedRow(picture, name, [...details, `${label}: ${earnWords(earn)}${so}`]);
   }
 
   private icon(id: string): HTMLCanvasElement | undefined {
@@ -761,46 +625,5 @@ export class BagPanel {
     const ratio = window.devicePixelRatio;
     paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
     return canvas;
-  }
-
-  private modelPicture(
-    picture: Promise<ImageData>,
-    { width, height }: { width: number; height: number },
-  ): HTMLCanvasElement {
-    const canvas = document.createElement('canvas');
-    canvas.className = 'picture';
-    canvas.setAttribute('aria-hidden', 'true');
-    canvas.width = width;
-    canvas.height = height;
-    canvas.style.width = `${width * MODEL_SCALE}px`;
-    canvas.style.height = `${height * MODEL_SCALE}px`;
-    // A picture that could not be drawn leaves its place empty.
-    picture.then(
-      (image) => canvas.getContext('2d')?.putImageData(image, 0, 0),
-      () => undefined,
-    );
-    return canvas;
-  }
-
-  private actions(...buttons: HTMLButtonElement[]): HTMLElement {
-    const box = document.createElement('div');
-    box.className = 'actions';
-    box.append(...buttons);
-    return box;
-  }
-
-  private button(text: string, onPress: () => void): HTMLButtonElement {
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.textContent = text;
-    button.addEventListener('click', onPress);
-    return button;
-  }
-
-  private text(words: string, className?: string): HTMLParagraphElement {
-    const line = document.createElement('p');
-    line.textContent = words;
-    if (className) line.className = className;
-    return line;
   }
 }

@@ -119,9 +119,10 @@ export class Sound {
    * `hour` is the time of day and `rain` how hard it rains, 0 to 1. There is
    * no constant sea or wind: the owner found them too much, so the island is
    * quiet between its sounds unless it rains. `grass` says whether there is
-   * grass about for crickets to sit in, which there is not out at sea.
+   * grass about for crickets to sit in, which there is not out at sea, and
+   * `open` whether the player is out of doors at all.
    */
-  update(hour: number, rain = 0, grass = true): void {
+  update(hour: number, rain = 0, grass = true, open = true): void {
     if (!this.kit || !this.effects || !this.ambience || !this.running) return;
     const { context } = this.kit;
     const now = context.currentTime;
@@ -152,7 +153,7 @@ export class Sound {
     }
 
     // Gulls by day, crickets by night. Both keep out of the rain.
-    if (rain > 0.2) return;
+    if (rain > 0.2 || !open) return;
     if (isDay(hour) && now >= this.nextGull) {
       if (this.nextGull > 0) gull(this.kit, this.panned(), now, 1);
       this.nextGull = now + 7 + Math.random() * 14;

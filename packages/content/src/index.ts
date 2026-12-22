@@ -10,6 +10,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
 
+export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
@@ -31,6 +32,7 @@ export { SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type {
+  AquariumRules,
   Area,
   AreaId,
   AuraKind,
@@ -51,12 +53,15 @@ export type {
   Corner,
   DeckPiece,
   DeckPost,
+  Decor,
+  DecorKind,
   Earn,
   ExtraPart,
   FinLook,
   FishColors,
   FishLook,
   FishSpecies,
+  FloorRect,
   FlotsamRules,
   Footprints,
   GearEffect,
@@ -66,6 +71,7 @@ export type {
   GuideRules,
   GuideStep,
   Habitat,
+  HallRoom,
   IslandMap,
   Levels,
   LevelUnlock,
@@ -91,9 +97,10 @@ export type {
   SeaRules,
   Season,
   ShopRules,
-  ShutDoor,
   Span,
   StatChange,
+  Tank,
+  TankHabitat,
   TimeOfDay,
   TownsfolkRules,
   Townsperson,
@@ -112,6 +119,7 @@ export {
   BEHAVIOURS,
   BILL_SHAPES,
   BOAT_FLEETS,
+  DECOR_KINDS,
   LOOK_COLOUR_PARTS,
   LOOK_STYLE_PARTS,
   ORDINARY_WEATHERS,

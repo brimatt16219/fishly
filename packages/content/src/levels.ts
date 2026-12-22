@@ -11,6 +11,7 @@ export const LEVELS: Levels = {
   cap: 300,
   scale: 135,
   unlocks: [
+    { level: 8, words: 'Your own aquarium hall' },
     { level: 10, words: 'Your first charm slot' },
     { level: 40, words: 'A second charm slot' },
     { level: 100, words: 'A third charm slot' },

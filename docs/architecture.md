@@ -178,7 +178,7 @@ Task 1.17 tried the reel at round trips up to 2.4 seconds with `pnpm load slow` 
 - The page joins on load, and joins afresh after 1, 2, 4, 8 and then every 15 seconds if the server cannot be reached or the held place has run out.
 - A built copy of the client needs a game server at `/game` on the same address. In production Vercel passes those requests on (see section 8).
 - Room state holds players, boats, weather, time, shoals and the boss meter. Chat and one-off events are messages, not state.
-- Each player's aquarium hall is its own small room, so it loads fast and visitors do not burden the sea room.
+- **An aquarium hall is not a room of its own.** It is a floor 2 km from the island on the same map (`HALL_AT` in `packages/shared/src/hall.ts`), as a boat's deck is, so nobody leaves the room, chat goes on, and coming out is instant. `PlayerState.inside` holds the key of the hall a player is in; pages draw only those in the same hall and the same part of it. What a hall holds is sent only to those inside it, as messages (`ROOM.hall`: a `HallRequest` up, a `HallMessage` down). `apps/server/src/room/Hall.ts` decides every change, and moves are checked against the floor that the owner's tanks make (`hallWalkMap`). The page fetches the hall's models once the player is near its doors and draws one room of it at a time (`apps/client/src/hall`).
 - The season clock is derived from real time (`seasonAt` in `packages/shared/src/weather.ts`), so every room agrees without talking to the others. The weather is each room's own: `turnWeather` picks it from a seed whenever the clock passes dawn or dusk, and keeps the next three ordinary ones ready. State carries `weather`, `forecast`, `season` and `seasonMinutes`. A coming rare weather is not in the forecast, and nothing sent says that one is due. In development `changeClock` can also set the weather and season; the public server refuses it.
 - Matchmaking fills rooms that already have players, and puts friends together when asked.
 
@@ -206,7 +206,7 @@ First sketch of tables:
 | items            | Every owned rod, fish, part, charm and cosmetic, each with a unique id                        |
 | bait             | How many of each bait a player has                                                            |
 | species_progress | Per player and species: catches, heaviest, variants and coats found, catches since last Shiny |
-| aquarium         | Tanks, habitats, decor, placed fish, time of last income collection                           |
+| tanks            | Each aquarium tank owned, its habitat and decorations. Its fish are `items` with a `tank_id`  |
 | trades           | Permanent log of every trade: who, what, when                                                 |
 | ledger           | Permanent log of every coin change with a reason                                              |
 | traps            | Placed crab traps: owner, place, time set                                                     |

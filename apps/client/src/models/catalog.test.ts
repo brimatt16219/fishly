@@ -19,9 +19,12 @@ const MOST_TRIANGLES = 600;
 const MOST_TRIANGLES_OF_LAND = 6000;
 /** Players walk about on the big boats, which are up to 15 m long, and few are out at once. */
 const MOST_TRIANGLES_OF_A_BOAT = 1000;
+/** A wall of the Great Hall is 38 m long, and only one or two walls are seen at once. */
+const MOST_TRIANGLES_OF_A_HALL = 1000;
 const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   terrain: MOST_TRIANGLES_OF_LAND,
   fleet: MOST_TRIANGLES_OF_A_BOAT,
+  aquarium: MOST_TRIANGLES_OF_A_HALL,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -151,9 +154,12 @@ describe('the model files', () => {
         it(`${version.node} stands where it should`, () => {
           const [lowX, lowY, lowZ] = version.min;
           const [highX, highY, highZ] = version.max;
+          // An aquarium hall is made of rooms: floors as thick as a step, and
+          // walls and doors as high as the highest room and as deep as a doorway.
+          const ofHall = /^hall-(doors|.+-(floor|back|front|left|right))$/.test(model.name);
           if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are.
-            expect(lowY).toBeGreaterThanOrEqual(-0.2);
+            expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
             // Held at the origin, its tip exactly where the line leaves it.
@@ -170,8 +176,8 @@ describe('the model files', () => {
             }
           } else if (model.sits === 'wall') {
             // Against a wall as high as one step of the stair, a little let into it at most.
-            expect(lowY).toBeGreaterThanOrEqual(-0.01);
-            expect(highY).toBeLessThanOrEqual(2.8);
+            expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.05 : -0.01);
+            expect(highY).toBeLessThanOrEqual(ofHall ? 9 : 2.8);
             expect(lowZ).toBeGreaterThanOrEqual(-0.6);
             expect(highZ).toBeGreaterThan(0);
           } else {
@@ -185,7 +191,8 @@ describe('the model files', () => {
             expect(y).toBeGreaterThanOrEqual(lowY);
             expect(y).toBeLessThanOrEqual(highY);
             expect(z).toBeGreaterThanOrEqual(lowZ);
-            expect(z).toBeLessThanOrEqual(highZ);
+            // A sconce's light hangs just clear of the wall, so that it falls on it.
+            expect(z).toBeLessThanOrEqual(highZ + (ofHall ? 0.2 : 0));
           }
         });
       });

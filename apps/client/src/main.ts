@@ -1,4 +1,5 @@
 import {
+  AQUARIUM,
   AREAS,
   type AreaId,
   BAGS,
@@ -47,12 +48,17 @@ import {
   GUIDE_FINISHED,
   goalLine,
   guideStep,
+  HALL_AT,
+  type HallMessage,
+  isInHall,
   isNews,
   isSpecial,
   type LookAnswer,
   readLook,
   SeaMap,
+  statueFish,
   type Thing,
+  tankDistance,
   unlocksReached,
   variantOf,
   WalkMap,
@@ -75,6 +81,7 @@ import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
   BOBBER_PICTURE,
+  DECOR_PICTURE,
   ModelPortraits,
   ROD_PICTURE,
 } from './character/ModelPortraits';
@@ -101,11 +108,14 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { goldFish, HallScene } from './hall/HallScene';
+import { shutDoorways, tankZoom } from './hall/layout';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
+import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
 import { Connection, type IslandView } from './online/Connection';
 import { devKey } from './online/devKey';
@@ -148,6 +158,8 @@ import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { GuideBar } from './ui/GuideBar';
 import { thingWords } from './ui/gear';
+import { HallPanel } from './ui/HallPanel';
+import { decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
@@ -197,6 +209,8 @@ const SHORE_HEIGHT = 0.8;
 const DECK_IN_THE_WAY = 0.9;
 /** Gulls over a shoal are pointed to from a boat within this many metres of it. */
 const GULLS_SEEN = 180;
+/** The aquarium hall's models are sent for once its doors are this near, in metres. */
+const HALL_WITHIN = 45;
 /** How far round an islet its buried chest is spoken of as here. */
 const BY_PLACE = 25;
 /** Seconds between looks at which water the boat is on. */
@@ -249,6 +263,9 @@ const STAND_IN = 'fishly.standIn';
 const DRESSING_ZOOM = 3;
 /** Share of the view's height the character is lifted by on a phone, clear of the panel. */
 const DRESSING_RAISE = 0.22;
+
+/** Share of the view's width a tank is moved to the left by on a computer, clear of its panel. */
+const TANK_ASIDE = 0.15;
 
 /** Why the room turned down something about a boat, in words. */
 const BOAT_PROBLEMS: Record<BoatProblem, string> = {
@@ -407,13 +424,16 @@ async function start(): Promise<void> {
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
       news: (id, words) => chatPanel.news(words, id),
-      groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
+      groundAt: (x, feet, z) => (isInHall(z) ? 0 : footing?.heightAt(x, feet, z)),
       highestAt: (x, feet, z) => {
+        if (isInHall(z)) return 0;
         const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
         return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
       },
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
+      sees: (inside, x, z) =>
+        isInHall(player.position.z) ? hall?.sees(inside, x, z) === true : inside === '',
     },
     CAST_RULES.flightSeconds,
     pipeline.unreflected,
@@ -424,6 +444,15 @@ async function start(): Promise<void> {
     ? new Townsfolk(models, TOWNSFOLK.people, TOWNSFOLK.greetReach, others.names)
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
+  /** The aquarium hall the player is in, when they are in one. */
+  const curator = TOWNSFOLK.people.find((person) => person.id === AQUARIUM.keeper.person);
+  const hall =
+    world && curator
+      ? new HallScene(AQUARIUM, models, curator, TOWNSFOLK.greetReach, others.names)
+      : undefined;
+  if (hall) scene.add(hall.group);
+  const outside = scene.background;
+  const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
   await pipeline.init();
   pipeline.canvas.id = 'game';
@@ -674,7 +703,7 @@ async function start(): Promise<void> {
     blobShadow.visible = settings.shadowMapSize === 0;
     others.setBlobShadows(settings.shadowMapSize === 0);
     water.setRefraction(settings.refraction);
-    setReflections(settings.reflections);
+    setReflections(settings.reflections && !sky.indoors);
     thinPlants(plants);
     splashes.share = settings.detail;
     weatherShow.share = settings.detail;
@@ -1173,7 +1202,86 @@ async function start(): Promise<void> {
     sorted: (sort) => writeStored(SORT_STORE, sort),
   });
   document.body.append(bagPanel.element);
-  // The notice board's tips, and why a door is shut: reading only.
+  // --- The aquarium hall ---
+  // The room keeps the hall; the panel asks and shows, and `HallScene` draws it.
+  const decorPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => {
+      const fish = FISH.find((entry) => entry.id === statueFish(id));
+      if (!fish) return models.spawn(`decor-${id}`);
+      const statue = new FishModel(goldFish(designOf(fish)));
+      statue.root.rotation.y = Math.PI / 2;
+      return new THREE.Group().add(statue.root);
+    },
+    DECOR_PICTURE,
+  );
+  const hallPanel = new HallPanel({
+    rules: AQUARIUM,
+    request: (request) => link.askHall(request),
+    bag: () => bagPanel.view,
+    level: () => shownLevel ?? 1,
+    book: () => bookPanel.records,
+    chests: () => chestsDug,
+    decor: (id) => decorPortraits.get(id),
+  });
+  document.body.append(hallPanel.element);
+  /** Black over the picture while the player goes through the doors, then gone. */
+  const fade = document.createElement('div');
+  fade.id = 'fade';
+  document.body.append(fade);
+  /** The keeper is still to say the words for a first visit, once the hall can be seen. */
+  let welcomeDue = false;
+  const hallNews = (message: HallMessage): void => {
+    switch (message.type) {
+      case 'hall':
+        hall?.set(message.hall);
+        hallPanel.update(message.hall);
+        if (message.welcome) welcomeDue = true;
+        break;
+      case 'left':
+        leaveHall();
+        break;
+      case 'bought': {
+        const { kind, id } = message;
+        const tank = AQUARIUM.tanks.find((entry) => entry.id === id);
+        const habitat = AQUARIUM.habitats.find((entry) => entry.id === id);
+        const name = tank?.name ?? habitat?.name ?? decorName(AQUARIUM, id);
+        sound.play('coin');
+        hallPanel.say(`Bought ${name}.`);
+        const first = AQUARIUM.tanks.find((entry) => entry.room === tank?.room);
+        const wing = AQUARIUM.rooms.find((entry) => entry.id === tank?.room);
+        if (kind === 'tank' && wing?.from && first?.id === id) {
+          hallPanel.close();
+          banner.announce('A new wing is open', wing.name, [`${name} stands in it`], () => {
+            sound.play('page');
+            if (!settings.lessFlashing) feel.flash('gold');
+          });
+        }
+        break;
+      }
+      case 'refused':
+        if (hallPanel.isOpen) hallPanel.refused(message.problem);
+        else say(HALL_PROBLEMS[message.problem]);
+        break;
+    }
+  };
+  /** Out of the hall, by the doors or because the connection went. */
+  const leaveHall = (): void => {
+    hall?.set(undefined);
+    hallPanel.update(undefined);
+    welcomeDue = false;
+  };
+  /** Shows the inside of the hall or the world outside, whichever the player is in. */
+  const showIndoors = (inside: boolean): void => {
+    sky.indoors = inside;
+    scene.background = inside ? dark : outside;
+    water.mesh.visible = !inside;
+    weatherShow.group.visible = !inside;
+    setReflections(QUALITY[quality].reflections && !inside);
+    lampClock = 1;
+    fade.classList.add('dark');
+  };
+  // The notice board's tips: reading only.
   const noticePanel = new NoticePanel();
   document.body.append(noticePanel.element);
   const readNotices = (title: string, lines: readonly string[], above?: HTMLElement): void => {
@@ -1293,8 +1401,9 @@ async function start(): Promise<void> {
   };
   /** Where the player is and the way they face, or the way their boat points. */
   const onSea = (): { x: number; z: number; facing: number } => ({
-    x: player.position.x,
-    z: player.position.z,
+    // From inside the hall, its doors.
+    x: isInHall(player.position.z) ? AQUARIUM.doors.x : player.position.x,
+    z: isInHall(player.position.z) ? AQUARIUM.doors.z : player.position.z,
     facing: (crew.aboard && boats.of(crew.aboard.ownerId)?.at.facing) ?? facing,
   });
   const showBag = (): void => {
@@ -1434,17 +1543,70 @@ async function start(): Promise<void> {
       places: NOTICES.boards,
       use: () => readNotices('Notice board', NOTICES.tips, forecast()),
     },
-    ...NOTICES.doors.map((door) => ({
-      label: door.name,
-      places: [door],
-      use: () => readNotices(door.name, [door.note]),
-    })),
+    {
+      label: 'Your aquarium',
+      places: [AQUARIUM.doors],
+      use: () => {
+        if ((shownLevel ?? 1) < AQUARIUM.level) {
+          readNotices('Aquarium', [
+            `A hall of your own opens here at level ${AQUARIUM.level}, with its first tank as a gift.`,
+          ]);
+          return;
+        }
+        loop.walk();
+        link.askHall({ type: 'enter' });
+      },
+    },
     ...TOWNSFOLK.people.map((person) => ({
       label: `Talk to ${person.name}`,
       places: [person],
       use: () => talkTo(person),
     })),
   ];
+  /** What there is to do where the player stands in the hall, the nearest first. */
+  const hallUse = (): Use | undefined => {
+    const view = hall?.view;
+    const room = hall?.room;
+    if (!hall || !view || !room) return undefined;
+    const { x, z } = player.position;
+    const from = (at: { x: number; z: number }): number =>
+      Math.hypot(HALL_AT.x + at.x - x, HALL_AT.z + at.z - z);
+    const { entrance, exitReach, tankReach, keeper } = AQUARIUM;
+    const uses: (Use & { away: number })[] = [];
+    const add = (away: number, reach: number, label: string, use: () => void): void => {
+      if (away <= reach) uses.push({ label, places: [], use, away });
+    };
+    if (!room.from) {
+      add(from({ x: entrance.x, z: entrance.z + 0.6 }), exitReach, 'Go outside', () => {
+        loop.walk();
+        link.askHall({ type: 'leave' });
+      });
+      add(from(keeper), keeper.reach, view.mine ? 'Tanks and decor' : 'Talk', () => {
+        if (view.mine) {
+          link.askBook();
+          hallPanel.openKeeper();
+        } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
+      });
+    }
+    for (const tank of AQUARIUM.tanks) {
+      if (tank.room !== room.id) continue;
+      if (view.tanks.some(({ id }) => id === tank.id)) {
+        add(tankDistance(tank, x, z), tankReach, tank.name, () => hallPanel.openTank(tank.id));
+      } else if (view.mine) {
+        add(from(tank), 2, `${tank.name}: not here yet`, () => hallPanel.openKeeper());
+      }
+    }
+    if (view.mine) {
+      for (const door of shutDoorways(
+        AQUARIUM,
+        room,
+        view.tanks.map(({ id }) => id),
+      )) {
+        add(from(door), 2.6, `${door.room.name}: shut`, () => hallPanel.openKeeper());
+      }
+    }
+    return uses.sort((a, b) => a.away - b.away)[0];
+  };
   /** Of places the player stands at, the one whose spot is nearest. */
   const nearest = <T extends { places: readonly Place[] }>(
     entries: readonly T[],
@@ -1511,7 +1673,7 @@ async function start(): Promise<void> {
   let helmTip: string | null = null;
   helmPrompt.addEventListener('click', changeHelm);
   document.body.append(helmPrompt);
-  let placeHere: Use | undefined;
+  let placeHere: Pick<Use, 'label' | 'use'> | undefined;
   const placePrompt = document.createElement('button');
   placePrompt.id = 'place';
   placePrompt.type = 'button';
@@ -1525,12 +1687,14 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** How high the ground is, looked for from a dock's height and not from up on a deck. */
+  const landHeight = (x: number, z: number): number =>
+    footing?.heightAt(x, SHORE_HEIGHT, z) ??
+    footing?.heightAt(x, SHORE_HEIGHT + 2, z) ??
+    SHORE_HEIGHT;
   /** Puts the player ashore at a spot, after the little jump there. */
   const landAt = (x: number, z: number): void => {
-    // Looked for from a dock's height, not from up on a deck.
-    const height =
-      footing?.heightAt(x, SHORE_HEIGHT, z) ?? footing?.heightAt(x, SHORE_HEIGHT + 2, z);
-    hopTo.set(x, height ?? SHORE_HEIGHT, z);
+    hopTo.set(x, landHeight(x, z), z);
   };
   /** The connection is gone, and every boat with it. The room starts everyone at the quay. */
   const abandonShip = (): void => {
@@ -1545,6 +1709,11 @@ async function start(): Promise<void> {
     seaFinds.clear();
     map = null;
     chartPanel.setMap(null);
+    leaveHall();
+    if (isInHall(player.position.z)) {
+      const { x, z } = AQUARIUM.doors;
+      player.position.set(x, landHeight(x, z), z);
+    }
   };
   const link = new Connection(look, {
     joined: (_id, name, state) => {
@@ -1620,6 +1789,11 @@ async function start(): Promise<void> {
       if (move.aboard) return;
       if (was) landAt(move.x, move.z);
       else {
+        // Through the hall's doors, their feet are on another floor.
+        if (isInHall(move.z) !== isInHall(player.position.z)) {
+          player.position.y = isInHall(move.z) ? 0 : landHeight(move.x, move.z);
+          moveSent.x = Number.NaN;
+        }
         player.position.x = move.x;
         player.position.z = move.z;
       }
@@ -1642,6 +1816,7 @@ async function start(): Promise<void> {
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
+    hall: (message) => hallNews(message),
     chart: ({ visited, found }) => {
       chartPanel.setVisited(visited);
       const place = SEA.places.find((entry) => entry.id === found);
@@ -1664,6 +1839,7 @@ async function start(): Promise<void> {
           }
           bagPanel.update(message.bag);
           showBag();
+          hallPanel.refresh();
           break;
         }
         case 'sold':
@@ -1681,6 +1857,7 @@ async function start(): Promise<void> {
             charm: CHARMS,
             bag: BAGS,
             boat: BOATS,
+            decor: AQUARIUM.decor,
           }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
@@ -1763,10 +1940,12 @@ async function start(): Promise<void> {
   /** Where to find what was earned: a boat is called to a dock, the rest is in the bag. */
   const whereEarned = (things: readonly Thing[]): string[] => {
     const afloat = things.some((thing) => thing.kind === 'boat');
-    const carried = things.filter((thing) => thing.kind !== 'boat').length;
+    const forTanks = things.some((thing) => thing.kind === 'decor');
+    const carried = things.filter(({ kind }) => kind !== 'boat' && kind !== 'decor').length;
     return [
       ...(carried > 0 ? [carried > 1 ? 'They are in your bag' : 'It is in your bag'] : []),
       ...(afloat ? ['Call the boat from any dock'] : []),
+      ...(forTanks ? ['It waits in your aquarium hall'] : []),
     ];
   };
   /** Charms and bobbers just earned: a banner that names them and says where they are. */
@@ -1972,6 +2151,9 @@ async function start(): Promise<void> {
       boats,
       crew,
       world,
+      hall,
+      hallPanel,
+      bagPanel,
       seaShoals,
       seaFinds,
     });
@@ -2034,7 +2216,8 @@ async function start(): Promise<void> {
   };
 
   const toCamera = new THREE.Vector3();
-  let wasDressing = false;
+  /** The camera is close in on something: the character being dressed, or a tank. */
+  let closeUp = false;
   let lastProgress = 0;
   const lastFoot = new THREE.Vector3(player.position.x, 0, player.position.z);
   let strideLeft = STRIDE / 2;
@@ -2076,6 +2259,7 @@ async function start(): Promise<void> {
     const panelOpen =
       dressing ||
       bagPanel.isOpen ||
+      hallPanel.isOpen ||
       bookPanel.isOpen ||
       chartPanel.isOpen ||
       chatPanel.isOpen ||
@@ -2130,7 +2314,11 @@ async function start(): Promise<void> {
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
       crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
-    if (rocking && !actionWasHeld && (actionHeld || tapped)) {
+    const inHall = isInHall(player.position.z);
+    if (inHall !== sky.indoors) showIndoors(inHall);
+    if (inHall && !actionWasHeld && (actionHeld || tapped)) {
+      say('There is nothing to cast into in here.');
+    } else if (rocking && !actionWasHeld && (actionHeld || tapped)) {
       say('Wait for the boat to stop before you cast.');
     } else if (actionHeld && !actionWasHeld) {
       loop.press();
@@ -2289,7 +2477,8 @@ async function start(): Promise<void> {
       const fromZ = player.position.z;
       const toX = fromX + move.x * stride;
       const toZ = fromZ + move.z * stride;
-      const to = walk ? walk.step(fromX, fromZ, toX, toZ) : { x: toX, z: toZ };
+      const floorPlan = inHall ? hall?.walk : walk;
+      const to = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
       player.position.x = to.x;
       player.position.z = to.z;
       // Legs move as far as the player really went, so they stop against a wall.
@@ -2337,9 +2526,11 @@ async function start(): Promise<void> {
       moveSent.facing = facing;
       link.move({ ...moveSent });
     }
-    const floor = ashore
-      ? footing?.heightAt(player.position.x, player.position.y, player.position.z)
-      : undefined;
+    const floor = inHall
+      ? 0
+      : ashore
+        ? footing?.heightAt(player.position.x, player.position.y, player.position.z)
+        : undefined;
     if (floor !== undefined) {
       player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
@@ -2440,7 +2631,7 @@ async function start(): Promise<void> {
     sky.weather = weatherShow.look;
     sky.season = weatherShow.season;
     sky.flash = weatherShow.flash;
-    if (weatherShow.look.rainbow > 0 !== rainbowSeen) {
+    if ((weatherShow.look.rainbow > 0 && !inHall) !== rainbowSeen) {
       rainbowSeen = !rainbowSeen;
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
@@ -2482,7 +2673,7 @@ async function start(): Promise<void> {
     }
 
     // --- Water ---
-    if (seconds >= nextSplash) {
+    if (seconds >= nextSplash && !inHall) {
       nextSplash = seconds + SPLASH_EVERY;
       const angle = seconds * 2.4;
       const distance = 6 + ((seconds * 7.3) % 9);
@@ -2586,7 +2777,7 @@ async function start(): Promise<void> {
     }
     const usable = island !== undefined && !panelOpen && !loop.busy;
     const place =
-      usable && !crew.aboard
+      usable && !crew.aboard && !inHall
         ? nearest(
             placesToUse.filter((entry) =>
               withinReach(
@@ -2606,7 +2797,13 @@ async function start(): Promise<void> {
           ),
         )
       : Number.POSITIVE_INFINITY;
-    const here = usable && boatHere && boatHere.away < placeAway ? boatHere : place;
+    const here = inHall
+      ? usable
+        ? hallUse()
+        : undefined
+      : usable && boatHere && boatHere.away < placeAway
+        ? boatHere
+        : place;
     placeHere = here;
     // A catch's card lies where these buttons do, so they wait until it is put away.
     placePrompt.hidden = !here || card.visible;
@@ -2633,9 +2830,11 @@ async function start(): Promise<void> {
       if (strideLeft <= 0) {
         strideLeft = STRIDE;
         if (walk) {
-          const surface = ashore
-            ? surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z)
-            : 'boards';
+          const surface = inHall
+            ? 'boards'
+            : ashore
+              ? surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z)
+              : 'boards';
           sound.play('step', { surface });
         }
       }
@@ -2643,10 +2842,20 @@ async function start(): Promise<void> {
       strideLeft = STRIDE / 2;
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
-    sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
+    // In the hall the rain is on the roof, and no gulls or crickets are heard.
+    if (inHall) sound.update(sky.hour, weatherShow.look.rain * 0.25, false, false);
+    else {
+      sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
+    }
 
-    // Islands ahead are built and those far behind taken down.
-    world?.update(player.position.x, player.position.z);
+    // Islands ahead are built and those far behind taken down. From inside the
+    // hall the island is still there, just outside its doors.
+    const { doors } = AQUARIUM;
+    if (inHall) world?.update(doors.x, doors.z);
+    else world?.update(player.position.x, player.position.z);
+    if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
+      hall?.prepare();
+    }
     rig.focus.copy(player.position);
     // A fast boat is shown more of what lies ahead, and the picture does not bob with the waves.
     const { x: wayX, z: wayZ } = crew.way;
@@ -2658,19 +2867,37 @@ async function start(): Promise<void> {
     rig.focus.x += lookAhead.x;
     rig.focus.z += lookAhead.y;
     if (crew.aboard && !hop.going) rig.focus.y = deckFocus;
+    const tankSeen = inHall ? hallPanel.tank : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
       rig.setZoom(DRESSING_ZOOM);
       rig.raise = window.innerHeight > window.innerWidth ? DRESSING_RAISE : 0;
       rig.focus.y += 0.95;
       player.rotation.y = rig.yawAngle + dressTurn;
-      wasDressing = true;
-    } else if (wasDressing) {
+      closeUp = true;
+    } else if (tankSeen) {
+      // Close in on the tank, with nobody standing in front of it.
+      const { width, height } = rig.span;
+      const zoom = tankZoom(tankSeen, rig.span);
+      const upright = height > width;
+      rig.setZoom(zoom);
+      rig.raise = upright ? DRESSING_RAISE : 0;
+      rig.focus.set(
+        HALL_AT.x + tankSeen.x,
+        tankSeen.stand + tankSeen.size[2] / 2,
+        HALL_AT.z + tankSeen.z,
+      );
+      if (!upright) {
+        rig.focus.addScaledVector(rig.rightward(toCamera), (width * TANK_ASIDE) / zoom);
+      }
+      closeUp = true;
+    } else if (closeUp) {
       rig.setZoom(1);
       rig.raise = 0;
       player.rotation.y = facing;
-      wasDressing = false;
+      closeUp = false;
     }
+    player.visible = !tankSeen;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
@@ -2690,6 +2917,24 @@ async function start(): Promise<void> {
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
+    if (inHall) {
+      hall?.update({
+        delta: drawnDelta,
+        seconds,
+        now: frameNow,
+        player: player.position,
+        yaw: rig.yawAngle,
+        camera: rig.camera,
+        canvas: pipeline.canvas,
+      });
+      if (welcomeDue && hall?.ready && !fade.classList.contains('dark')) {
+        welcomeDue = false;
+        sound.play('page');
+        noticePanel.open(curator?.name ?? '', AQUARIUM.keeper.welcome, curator?.role);
+      }
+    }
+    // Once there is something to see, the dark over the doors lifts.
+    if (!inHall || hall?.ready) fade.classList.remove('dark');
     // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
     const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
@@ -2757,7 +3002,9 @@ async function start(): Promise<void> {
     lampClock += delta;
     if (lampClock > 0.25) {
       lampClock = 0;
-      lightNearest(lamps, rig.focus.x, rig.focus.z);
+      if (inHall && hall) {
+        lightNearest({ ...lamps, spots: hall.spots }, rig.focus.x, rig.focus.z);
+      } else lightNearest(lamps, rig.focus.x, rig.focus.z);
       if (world) castNearView(world.cells, rig.camera);
     }
     for (const shoal of shoals) shoal.update(seconds);

@@ -36,6 +36,13 @@ export const BOAT_PICTURE: PortraitShape = {
   scale: 'fit',
   from: [-7, 4.2, 4],
 };
+/** A tank decoration's picture. Each fills it. */
+export const DECOR_PICTURE: PortraitShape = {
+  width: 28,
+  height: 28,
+  scale: 'fit',
+  from: [3, 4, 8],
+};
 
 /** Small still pictures of models, for the shop and the bag. Each is drawn once. */
 export class ModelPortraits {

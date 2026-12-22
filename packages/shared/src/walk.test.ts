@@ -1,4 +1,5 @@
 import {
+  AQUARIUM,
   BOAT_DOCKS,
   CAST_RULES,
   LOOKS,
@@ -77,7 +78,7 @@ describe('the walk map of Lanternquay', () => {
     expect(walk.fits(SPAWN.x, SPAWN.z)).toBe(true);
   });
 
-  it('can walk from the dock to the shops, the wardrobe, the notice board and the shut doors', {
+  it('can walk from the dock to the shops, the wardrobe, the notice board and the aquarium', {
     timeout: 30_000,
   }, () => {
     for (const place of [
@@ -85,7 +86,7 @@ describe('the walk map of Lanternquay', () => {
       ...SHOPS.rodShops,
       ...SHOPS.baitShops,
       ...NOTICES.boards,
-      ...NOTICES.doors,
+      AQUARIUM.doors,
     ]) {
       expect(canReach(place.x, place.z, place.reach), `${place.x}, ${place.z}`).toBe(true);
     }

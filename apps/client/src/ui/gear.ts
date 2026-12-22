@@ -1,4 +1,5 @@
 import {
+  AQUARIUM,
   AREAS,
   type AreaId,
   type Bait,
@@ -131,8 +132,14 @@ export function boatWords(boat: Boat): string {
 /** A thing earned, as the banner names it, such as "Moth Jar charm". */
 export function thingWords(thing: Thing): string {
   // Only these are ever earned.
-  const list: readonly { id: string; name: string }[] = [...CHARMS, ...BOBBERS, ...BOATS];
+  const list: readonly { id: string; name: string }[] = [
+    ...CHARMS,
+    ...BOBBERS,
+    ...BOATS,
+    ...AQUARIUM.decor,
+  ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
   // A boat's name says that it is one.
+  if (thing.kind === 'decor') return `${name} for a tank`;
   return thing.kind === 'boat' ? name : `${name} ${thing.kind}`;
 }
