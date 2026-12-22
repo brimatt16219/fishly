@@ -22,7 +22,7 @@ import { faceted, ToonMaterial, toon } from '../render/toon';
 import { buildFish } from './build';
 import type { FishDesign } from './design';
 import { SideView } from './SideView';
-import { bodySection, Spine, wholeLength } from './shape';
+import { eyeSpots, Spine, wholeLength } from './shape';
 import { dress } from './variant';
 
 /** How brightly glowing patches shine, and how far that rises and falls. */
@@ -34,8 +34,6 @@ const SHIMMER_STRENGTH = 0.55;
 const GAP_IN_PORTRAIT = 0.6;
 
 const IRIS_COLOR = 0xf2ead0;
-/** Where the eyes of most fish are: low on the head, just behind the nose. */
-const EYES_AT = { along: 0.13, up: 0.3 };
 /** How far a wing beats up and down, as a share of what a tail swings. */
 const FLAP = 1.6;
 
@@ -55,6 +53,8 @@ export class FishModel {
 
   /** Holds all of it, turned about its own length for a fish that leans. */
   private readonly leaning = new THREE.Group();
+  /** How far its head is tipped up as it is built, in radians: a jellyfish's top is its nose. */
+  readonly rise: number;
   private readonly swimPhase = uniform(0);
   private readonly swimAmount = uniform(0);
   private readonly shine = uniform(-1);
@@ -76,6 +76,7 @@ export class FishModel {
     const zAt = (t: number): number => design.length * (0.5 - t);
     const surface = buildFish(design, dressed, spine);
     this.nose.set(...spine.place([0, 0, zAt(0)]));
+    this.rise = -spine.tilt(0);
     this.geometry = surface.toGeometry();
 
     // --- Material: swims by bending, and shows what its variant does with light ---
@@ -140,11 +141,6 @@ export class FishModel {
     this.root.add(this.leaning);
 
     // --- Eyes ---
-    const { along: eyeT, up: eyeUp } = design.eyesAt ?? EYES_AT;
-    const head = bodySection(design, eyeT);
-    // Where the head is as wide as at its middle line, or nearer in towards its top.
-    const eyeOut =
-      head.halfWidth * 0.85 * Math.sqrt(Math.max(0.12, 1 - Math.max(0, eyeUp - 0.3) ** 2));
     const eyeSize = design.eye * design.length * design.depth;
     const iris = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize, eyeSize));
     const pupil = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize * 0.55, eyeSize * 0.55));
@@ -156,16 +152,14 @@ export class FishModel {
       if (inWorld) glows(lamp, light);
       this.lamp = lamp;
     }
-    for (const sign of [1, -1]) {
-      const y = head.top * eyeUp;
+    for (const { at, side } of eyeSpots(design)) {
+      const [x, y, z] = at;
       const white = new THREE.Mesh(iris, lamp ?? toon(IRIS_COLOR));
-      white.position.set(...spine.place([sign * eyeOut, y, zAt(eyeT)]));
+      white.position.set(...spine.place(at));
       // A lit eye is light all through, with no pupil.
       const dark = new THREE.Mesh(pupil, lamp ?? toon(palette.eye));
-      dark.position.set(
-        ...spine.place([sign * (eyeOut + eyeSize * 0.12), y, zAt(eyeT) + eyeSize * 0.08]),
-      );
-      for (const part of [white, dark]) part.rotation.x = spine.tilt(eyeT);
+      dark.position.set(...spine.place([x + side * eyeSize * 0.12, y, z + eyeSize * 0.08]));
+      for (const part of [white, dark]) part.rotation.x = spine.tilt(0.5 - z / design.length);
       this.leaning.add(white, dark);
     }
     this.leanToward(1);
@@ -174,15 +168,18 @@ export class FishModel {
   /**
    * Leans a fish whose back is worth seeing, such as a ray, towards whoever
    * looks from its left (1, as portraits do) or its right (-1), or stands it
-   * straight (0). Other fish have no lean.
+   * straight (0). Other fish have no lean. One whose face is worth seeing, such
+   * as a crab, is turned the same way, and a flatfish shows the side its eyes are on.
    */
   leanToward(side: 1 | -1 | 0): void {
     const lean = ((this.design.lean ?? 0) * Math.PI) / 180;
-    this.leaning.rotation.z = -side * lean;
+    const turn = ((this.design.turn ?? 0) * Math.PI) / 180;
+    this.leaning.rotation.set(0, side * turn, -side * lean, 'ZYX');
+    this.leaning.scale.x = this.design.eyesAt?.oneSide && side < 0 ? -1 : 1;
     this.leaning.updateMatrix();
     const box = new THREE.Box3();
     if (this.geometry.boundingBox) {
-      if (lean === 0) box.copy(this.geometry.boundingBox);
+      if (lean === 0 && turn === 0) box.copy(this.geometry.boundingBox);
       else {
         const corner = new THREE.Vector3();
         const corners = this.geometry.getAttribute('position');

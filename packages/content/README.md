@@ -56,6 +56,8 @@ Price a fish by its rarity, not its area: section 6 of the design bible has the 
 
 A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SECRETS` in `src/secret.ts`, and its base XP and waters in `src/areas.ts`.
 
+An animal that is not a fish is a body with `parts` laid on it: legs, claws, a shell, flippers, tentacles and so on (`ExtraPart` in `src/types.ts`). Start from the nearest sample in `apps/client/src/fish/menagerie.ts`, which `await fishly.menagerie()` shows.
+
 ## Adding a coat
 
 1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.

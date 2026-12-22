@@ -53,10 +53,24 @@ export const BEHAVIOURS = [
 ] as const;
 export type Behaviour = (typeof BEHAVIOURS)[number];
 
-export const TAIL_SHAPES = ['fork', 'fan', 'point', 'lyre', 'three'] as const;
+export const TAIL_SHAPES = [
+  'fork',
+  'fan',
+  'point',
+  'lyre',
+  'three',
+  'sickle',
+  'flukes',
+  'none',
+] as const;
 export const FIN_SHAPES = ['sail', 'spikes', 'low', 'streamer', 'rays', 'steps'] as const;
 export const SIDE_FIN_SHAPES = ['blade', 'fan', 'rays', 'lobed', 'wings'] as const;
-export const PATTERN_KINDS = ['none', 'stripe', 'bars', 'spots', 'dots', 'net'] as const;
+export const PATTERN_KINDS = ['none', 'stripe', 'bars', 'spots', 'dots', 'net', 'ribs'] as const;
+/** What an animal's body does as it swims: swing its tail, beat it up and down as a whale does, or hold still. */
+export const SWIMS = ['side', 'up', 'still'] as const;
+export const BILL_SHAPES = ['sword', 'saw', 'hammer', 'whorl'] as const;
+export const SHELL_SHAPES = ['dome', 'spiral', 'turret', 'fan'] as const;
+export const FEELER_WAYS = ['forward', 'back', 'up', 'down', 'out'] as const;
 
 export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss'] as const;
 export type RodPath = (typeof ROD_PATHS)[number];
@@ -133,7 +147,7 @@ export interface FishLook {
    * lobed fins stand on fleshy stalks, and wings are a ray's.
    */
   sideFins?: { shape: (typeof SIDE_FIN_SHAPES)[number]; edge?: number };
-  /** Eye size as a share of the tallest height. */
+  /** Eye size as a share of the tallest height. 0 for an animal with none. */
   eye: number;
   colors: FishColors;
   pattern: {
@@ -150,7 +164,16 @@ export interface FishLook {
   /** Bands of paint over the pattern: a beak, a saddle, the marks by a tail. */
   marks?: readonly PaintedBand[];
   /** Where the eyes are, if not low on the head just behind the nose. `up` is a share of the height over the centre line. */
-  eyesAt?: { along: number; up: number };
+  eyesAt?: {
+    along: number;
+    up: number;
+    /** Further out than the head is wide, as a share of the length: the ends of a hammer. */
+    out?: number;
+    /** Raised on stalks this long, as a share of the length. */
+    stalk?: number;
+    /** Both on one side, as a flatfish has them. */
+    oneSide?: boolean;
+  };
   /** How square the body is across, from 0, round, to 1, a box. */
   boxy?: number;
   /** A body that `peak`, `snout` and `stalk` cannot draw: how tall it is at places along it, as shares of its tallest. */
@@ -168,10 +191,86 @@ export interface FishLook {
    */
   spine?: readonly Corner[];
   /** Eight arms in place of a tail, as a share of the length, and the colour of their undersides. */
-  arms?: { length: number; under: number };
+  arms?: {
+    length: number;
+    under: number;
+    /** How far they splay and curl: 1 for an octopus, which is meant if left out, and 0 for straight. */
+    curl?: number;
+  };
   /** Degrees it leans towards whoever looks at it from the side, to show its back. */
   lean?: number;
+  /** Degrees its face is turned towards whoever looks at it from the side. */
+  turn?: number;
+  /** A tail that swings from side to side, if left out. */
+  swim?: (typeof SWIMS)[number];
+  /** What animals that are not fish are made with: any number of these, in any mix. */
+  parts?: readonly ExtraPart[];
 }
+
+/**
+ * A part laid onto a body to make an animal that is not a plain fish. `at` is
+ * a place along the body, 0 the nose and 1 the base of the tail, and lengths
+ * and sizes are shares of the body's length. Paired parts grow on both sides.
+ */
+export type ExtraPart =
+  /** On the end of the snout: a sword, a saw, a hammer's head, or a curl of teeth under the jaw. */
+  | { part: 'bill'; shape: (typeof BILL_SHAPES)[number]; length: number; color: number }
+  /** A pair of broad paddles. */
+  | { part: 'flippers'; at: number; length: number; width: number; color: number }
+  /** Pairs of legs: thin with a high knee, or stumpy. */
+  | {
+      part: 'legs';
+      pairs: number;
+      from: number;
+      to: number;
+      length: number;
+      color: number;
+      stumpy?: boolean;
+    }
+  /** A pair of claws held out in front. */
+  | { part: 'claws'; at: number; length: number; size: number; color: number }
+  /** Whiskers, antennae, horns and tusks: `up` is where on the head, from -1, its underside, to 1, its top. */
+  | {
+      part: 'feelers';
+      at: number;
+      up: number;
+      way: (typeof FEELER_WAYS)[number];
+      pairs: number;
+      length: number;
+      thick: number;
+      color: number;
+      /** How far they bend along their length, in degrees. */
+      bend?: number;
+    }
+  /** Feathery gills: a tuft on each side. */
+  | { part: 'gills'; at: number; length: number; color: number }
+  /** A shell over the body, or in place of most of it. */
+  | {
+      part: 'shell';
+      shape: (typeof SHELL_SHAPES)[number];
+      at: number;
+      size: number;
+      /** A dome's width against its length, or how thick any other is. */
+      width: number;
+      color: number;
+      mark: number;
+    }
+  /** A wavy hem along both sides. */
+  | { part: 'skirt'; from: number; to: number; width: number; color: number }
+  /** Trailing from the end of the body, or hanging along its underside. */
+  | {
+      part: 'tentacles';
+      from: 'end' | 'under';
+      count: number;
+      length: number;
+      thick: number;
+      color: number;
+      glows?: boolean;
+    }
+  /** Broad arms spread like a star's points, seen from the side. */
+  | { part: 'star'; points: number; length: number; width: number; color: number; mark: number }
+  /** A light on a rod from the forehead. */
+  | { part: 'lure'; at: number; length: number; color: number };
 
 /** Paint over part of the body, from one place along it to another. */
 export interface PaintedBand {

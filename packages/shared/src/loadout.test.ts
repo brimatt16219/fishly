@@ -186,7 +186,9 @@ describe('earning a charm or a bobber', () => {
       record('wickfish', { catches: 10, shiny: true, coats: ['glass'] }),
     ];
     const at = (earn: Parameters<typeof earnProgress>[0]) => earnProgress(earn, CONTENT, book);
-    expect(at({ by: 'page', area: 'lanternquay' })).toEqual({ have: 2, need: 12 });
+    expect(at({ by: 'page', area: 'lanternquay' })).toEqual({ have: 2, need: 17 });
+    // The charm and the boat ask for as many as when the page held only 12.
+    expect(at({ by: 'page', area: 'lanternquay', share: 0.7 })).toEqual({ have: 2, need: 12 });
     expect(at({ by: 'mastery', tier: 3, species: 2 })).toEqual({ have: 1, need: 2 });
     expect(at({ by: 'rarity', rarity: 'epic' })).toEqual({ have: 1, need: 1 });
     expect(at({ by: 'rarity', rarity: 'legendary' })).toEqual({ have: 0, need: 1 });

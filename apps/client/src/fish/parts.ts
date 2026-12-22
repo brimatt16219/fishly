@@ -253,6 +253,7 @@ export function addArms({ design, surface, zAt, colors, paint }: Making, from: n
   const long = design.arms.length * design.length;
   const under = paint(design.arms.under);
   const body = bodySection(design, from);
+  const { curl: loose = 1 } = design.arms;
   const thick = Math.min(body.halfWidth, body.top) * 0.42;
   for (let arm = 0; arm < ARMS; arm++) {
     const round = ((arm + 0.5) / ARMS) * Math.PI * 2;
@@ -266,7 +267,7 @@ export function addArms({ design, surface, zAt, colors, paint }: Making, from: n
     for (let k = 0; k <= ARM_PIECES; k++) {
       const s = k / ARM_PIECES;
       // It leaves the body splayed, trails back, then turns outward into a curl.
-      const angle = 0.95 - 1.5 * s + curl * s ** 2.4;
+      const angle = (0.95 - 1.5 * s + curl * s ** 2.4) * loose;
       if (k > 0) {
         out += (Math.sin(angle) * reach) / ARM_PIECES;
         back += (Math.cos(angle) * reach) / ARM_PIECES;

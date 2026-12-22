@@ -53,19 +53,19 @@ export class Surface {
     }
   }
 
-  quad(a: Point, b: Point, c: Point, d: Point, color: THREE.Color, outward?: Point): void {
-    this.triangle(a, b, c, color, outward);
-    this.triangle(a, c, d, color, outward);
+  quad(a: Point, b: Point, c: Point, d: Point, color: THREE.Color, outward?: Point, lit = 0): void {
+    this.triangle(a, b, c, color, outward, lit);
+    this.triangle(a, c, d, color, outward, lit);
   }
 
   /** A flat shape whose corners all see the first one, such as a fin. */
-  fan(points: readonly Point[], color: THREE.Color): void {
+  fan(points: readonly Point[], color: THREE.Color, lit = 0): void {
     const first = points[0];
     if (!first) return;
     for (let i = 1; i < points.length - 1; i++) {
       const b = points[i];
       const c = points[i + 1];
-      if (b && c) this.triangle(first, b, c, color);
+      if (b && c) this.triangle(first, b, c, color, undefined, lit);
     }
   }
 

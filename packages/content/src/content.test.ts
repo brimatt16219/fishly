@@ -36,15 +36,16 @@ describe('the shipped data', () => {
     expect(validate(CONTENT)).toEqual([]);
   });
 
-  it('has the twelve Lanternquay fish of milestone 1, mostly common', () => {
+  it('has seventeen Lanternquay fish, mostly common', () => {
     const count = (rarity: string): number =>
       FISH.filter((species) => species.area === 'lanternquay' && species.rarity === rarity).length;
-    expect(FISH.filter((species) => species.area === 'lanternquay')).toHaveLength(12);
-    expect(count('common')).toBe(4);
-    expect(count('uncommon')).toBe(4);
-    expect(count('rare')).toBe(2);
-    expect(count('epic')).toBe(1);
+    expect(FISH.filter((species) => species.area === 'lanternquay')).toHaveLength(17);
+    expect(count('common')).toBe(5);
+    expect(count('uncommon')).toBe(5);
+    expect(count('rare')).toBe(3);
+    expect(count('epic')).toBe(2);
     expect(count('legendary')).toBe(1);
+    expect(count('mythic')).toBe(1);
   });
 
   it('has twelve fish of the open sea on a page of their own, down to one Mythic', () => {
@@ -267,7 +268,8 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        for (const mythic of ['isleback', 'godsash']) fish(content, mythic).rarity = 'legendary';
+        for (const mythic of ['isleback', 'godsash', 'harbourlight'])
+          fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),
     ).toContain(
@@ -328,9 +330,7 @@ describe('bad data is refused in plain words', () => {
     const problems = changed((content) => {
       fish(content, 'pier-darter').look.belly = 2;
     });
-    expect(problems).toEqual([
-      'Fish "pier-darter": look.belly is 2 but must be from 0.25 to 0.75.',
-    ]);
+    expect(problems).toEqual(['Fish "pier-darter": look.belly is 2 but must be from 0.1 to 0.9.']);
   });
 
   it('refuses a lightest weight above the heaviest', () => {
@@ -378,9 +378,26 @@ describe('bad data is refused in plain words', () => {
     });
     expect(problems).toEqual([
       'Fish "rain-mullet": rarity is "ultra" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
-      'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point, lyre, three.',
+      'Fish "rain-mullet": look.tail.shape is "whip" but must be one of: fork, fan, point, lyre, three, sickle, flukes, none.',
       'Fish "rain-mullet": look.pattern.color is 16777216 but must be a colour from 0x000000 to 0xffffff.',
       'Fish "rain-mullet": look.pattern.amount (bars) is 2.5 but must be a whole number from 1 to 8.',
+    ]);
+  });
+
+  it('refuses a part with a size out of range, a shape it cannot have, or legs that end before they start', () => {
+    const problems = changed((content) => {
+      fish(content, 'bollard-crab').look.parts = [
+        { part: 'legs', pairs: 9, from: 0.8, to: 0.3, length: 0.5, color: 0 },
+        { part: 'claws', at: 2, length: 0.5, size: 0.4, color: -1 },
+        { part: 'shell', shape: 'cube' as 'dome', at: 0, size: 1, width: 0.5, color: 0, mark: 0 },
+      ];
+    });
+    expect(problems).toEqual([
+      'Fish "bollard-crab": look.parts[0] (legs).pairs is 9 but must be a whole number from 1 to 8.',
+      'Fish "bollard-crab": look.parts[0] (legs).from (0.8) must be below look.parts[0] (legs).to (0.3).',
+      'Fish "bollard-crab": look.parts[1] (claws).at is 2 but must be from 0 to 1.',
+      'Fish "bollard-crab": look.parts[1] (claws).color is -1 but must be a colour from 0x000000 to 0xffffff.',
+      'Fish "bollard-crab": look.parts[2] (shell).shape is "cube" but must be one of: dome, spiral, turret, fan.',
     ]);
   });
 
@@ -421,6 +438,7 @@ describe('bad data is refused in plain words', () => {
   it('refuses a water where nothing is certain to bite', () => {
     const problems = changed((content) => {
       secret(content, 'pebble-perch').habitats = ['shallows'];
+      secret(content, 'bollard-crab').habitats = ['harbour'];
     });
     expect(problems).toEqual([
       'Area "lanternquay": habitat "rocks" needs a Common fish with no preferences that the weakest rod (10 kg) can hook, so a cast there always has something to catch.',
@@ -428,10 +446,11 @@ describe('bad data is refused in plain words', () => {
   });
 
   it('refuses a water where the weakest rod can hook nothing certain', () => {
-    // The harbour's two Common fish, both made too heavy for the 10 kg starter rod.
+    // The harbour's three Common fish, all made too heavy for the 10 kg starter rod.
     const problems = changed((content) => {
-      fish(content, 'pier-darter').weight = { min: 11, max: 14 };
-      fish(content, 'dock-sprat').weight = { min: 11, max: 14 };
+      for (const id of ['pier-darter', 'dock-sprat', 'bollard-crab']) {
+        fish(content, id).weight = { min: 11, max: 14 };
+      }
     });
     expect(problems).toEqual([
       'Area "lanternquay": habitat "harbour" needs a Common fish with no preferences that the weakest rod (10 kg) can hook, so a cast there always has something to catch.',

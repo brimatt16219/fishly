@@ -3,6 +3,7 @@ import {
   type AuraKind,
   type AuraLayer,
   BEHAVIOURS,
+  BILL_SHAPES,
   BOAT_FLEETS,
   type Boat,
   type BoatDock,
@@ -10,6 +11,8 @@ import {
   type Content,
   type Corner,
   type Earn,
+  type ExtraPart,
+  FEELER_WAYS,
   FIN_SHAPES,
   type FinLook,
   type FishLook,
@@ -32,9 +35,11 @@ import {
   type Rod,
   SEASONS,
   type SeaPlace,
+  SHELL_SHAPES,
   SIDE_FIN_SHAPES,
   type Span,
   type StatChange,
+  SWIMS,
   TAIL_SHAPES,
   TIMES_OF_DAY,
   type VariantLook,
@@ -293,11 +298,11 @@ function checkSpecies(species: FishSpecies, entry: Entry): void {
 function checkLook(look: FishLook, entry: Entry): void {
   entry.range('look.length', look.length, 0.03, 8);
   entry.range('look.depth', look.depth, 0.05, 1.2);
-  entry.range('look.girth', look.girth, 0.1, 2.5);
+  entry.range('look.girth', look.girth, 0.1, 3);
   entry.range('look.peak', look.peak, 0.15, 0.75);
   entry.range('look.snout', look.snout, 0, 1);
   entry.range('look.stalk', look.stalk, 0.05, 0.8);
-  entry.range('look.belly', look.belly, 0.25, 0.75);
+  entry.range('look.belly', look.belly, 0.1, 0.9);
   entry.oneOf('look.tail.shape', look.tail.shape, TAIL_SHAPES);
   entry.range('look.tail.length', look.tail.length, 0.02, 1.2);
   entry.range('look.tail.spread', look.tail.spread, 0.02, 0.5);
@@ -312,7 +317,7 @@ function checkLook(look: FishLook, entry: Entry): void {
     if (look.sideFins.edge !== undefined) entry.color('look.sideFins.edge', look.sideFins.edge);
   }
   checkRareParts(look, entry);
-  entry.range('look.eye', look.eye, 0.04, 0.5);
+  if (look.eye !== 0) entry.range('look.eye', look.eye, 0.04, 0.5);
   for (const [part, color] of Object.entries(look.colors))
     entry.color(`look.colors.${part}`, color);
 
@@ -342,6 +347,8 @@ function checkRareParts(look: FishLook, entry: Entry): void {
   if (look.eyesAt) {
     entry.range('look.eyesAt.along', look.eyesAt.along, 0.02, 0.98);
     entry.range('look.eyesAt.up', look.eyesAt.up, -1, 1.2);
+    entry.range('look.eyesAt.out', look.eyesAt.out ?? 0, 0, 0.5);
+    entry.range('look.eyesAt.stalk', look.eyesAt.stalk ?? 0, 0, 0.5);
   }
   if (look.boxy !== undefined) entry.range('look.boxy', look.boxy, 0, 1);
   if (look.profile) {
@@ -373,8 +380,54 @@ function checkRareParts(look: FishLook, entry: Entry): void {
   if (look.arms) {
     entry.range('look.arms.length', look.arms.length, 0.1, 3);
     entry.color('look.arms.under', look.arms.under);
+    entry.range('look.arms.curl', look.arms.curl ?? 1, 0, 1);
   }
   if (look.lean !== undefined) entry.range('look.lean', look.lean, 0, 80);
+  if (look.turn !== undefined) entry.range('look.turn', look.turn, 0, 90);
+  if (look.swim !== undefined) entry.oneOf('look.swim', look.swim, SWIMS);
+  for (const [index, part] of (look.parts ?? []).entries()) {
+    checkPart(`look.parts[${index}] (${part.part})`, part, entry);
+  }
+}
+
+/** The smallest and largest of each size an extra part can have, as shares of the body's length. */
+const PART_SIZES: Readonly<Record<string, readonly [number, number]>> = {
+  at: [0, 1],
+  from: [0, 1],
+  to: [0, 1],
+  up: [-1, 1],
+  length: [0.01, 3],
+  size: [0.02, 1.5],
+  width: [0.01, 1.5],
+  thick: [0.004, 0.2],
+  bend: [-360, 360],
+};
+/** The most of anything there may be, so that no animal is dear to draw. */
+const PART_COUNTS: Readonly<Record<string, readonly [number, number]>> = {
+  pairs: [1, 8],
+  count: [1, 16],
+  points: [3, 12],
+};
+const PART_SHAPES: Readonly<Record<string, readonly string[]>> = {
+  bill: BILL_SHAPES,
+  shell: SHELL_SHAPES,
+};
+
+function checkPart(label: string, part: ExtraPart, entry: Entry): void {
+  for (const [name, value] of Object.entries(part)) {
+    if (name === 'color' || name === 'mark') entry.color(`${label}.${name}`, value);
+    else if (typeof value === 'number') {
+      const count = PART_COUNTS[name];
+      const [least, most] = count ?? PART_SIZES[name] ?? [0, 1];
+      if (count) entry.whole(`${label}.${name}`, value, least, most);
+      else entry.range(`${label}.${name}`, value, least, most);
+    }
+  }
+  if ('shape' in part) entry.oneOf(`${label}.shape`, part.shape, PART_SHAPES[part.part] ?? []);
+  if ('way' in part) entry.oneOf(`${label}.way`, part.way, FEELER_WAYS);
+  if ('to' in part && part.from >= part.to) {
+    entry.fail(`${label}.from (${part.from}) must be below ${label}.to (${part.to}).`);
+  }
 }
 
 function checkFin(label: string, fin: FinLook, entry: Entry): void {
