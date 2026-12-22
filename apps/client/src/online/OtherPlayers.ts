@@ -1,31 +1,25 @@
-import { type Behaviour, FISH, LOOKS } from '@fishly/content';
-import { readLook, type Shown, titleWords } from '@fishly/shared';
+import { type Behaviour, FISH, LOOKS, VARIANTS } from '@fishly/content';
+import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import type { WorldAuras } from '../aura/WorldAuras';
 import { buildBlobShadow } from '../character/BlobShadow';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
+import { HeldFish, holdSeconds } from '../fish/HeldFish';
+import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
-/** Seconds a landed fish is held up over its catcher's head. */
-export const SHOW_SECONDS = 4;
-/** How high over a player's feet the name sits, and the fish they hold up. */
+/** How high over a player's feet the name sits. */
 const NAME_HEIGHT = 2.05;
-const SHOWN_HEIGHT = 2.6;
 /** The name's height over the feet while a fish is held up above it. */
 const SHOWN_NAME_HEIGHT = 3.3;
 /** A fish on the line is drawn at least this long, so a small one can be seen. */
 const SMALLEST_SHOWN = 0.8;
-/**
- * A fish held up is drawn at least this long, and larger than on the line: from
- * the camera's height a real-sized fish over a head is a few pixels.
- */
-const SMALLEST_HELD = 1.4;
-const HELD_GROWTH = 1.6;
 /** Space left between two tags stacked one above the other, in CSS pixels. */
 const TAG_GAP = 2;
 /** Seconds a chat bubble stays over its speaker's head. */
@@ -96,18 +90,30 @@ export interface OthersWorld {
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
-  sound?: (name: 'cast' | 'plunk' | 'bite' | 'landed', x: number, z: number, size?: number) => void;
+  sound?: (
+    name: 'cast' | 'plunk' | 'bite' | 'landed' | 'coat' | 'special',
+    x: number,
+    z: number,
+    size?: number,
+  ) => void;
+  /** They hold up a special fish: light in its colours, more of it for a `big` one. */
+  special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
+  /** Where the light round special fish is drawn. */
+  auras: WorldAuras;
+  /** Called as they hold up a fish the whole island hears of. */
+  news?(playerId: string, words: string): void;
 }
 
 interface Held {
   model: FishModel;
+  shown: Shown;
   words: string;
-  /** Seconds, on the game's clock, when it stops being shown. Unset while it comes in on the line. */
-  until?: number;
+  /** Seconds it is still held up for, counted as drawn. Unset while it comes in on the line. */
+  left?: number;
   /** The level the catch took them to, marked when it is held up. */
   level?: number;
-  /** Whether it has been grown to its held-up size. */
-  raised?: boolean;
+  /** The fish over their head, once it is held up. It owns `model` from then on. */
+  raised?: HeldFish;
 }
 
 /** One other player: their character, their line, their name, and a fish if they hold one up. */
@@ -169,7 +175,7 @@ class Other {
     };
     this.line.onStowed = () => {
       this.character.finishFishing();
-      if (this.held && this.held.until === undefined) this.held.until = this.seconds + SHOW_SECONDS;
+      this.raiseHeld();
     };
   }
 
@@ -210,15 +216,22 @@ class Other {
     if (!species) return;
     this.dropHeld();
     const design = designOf(species);
-    const model = new FishModel(design, false, true);
+    const model = new FishModel(design, variantOf(shown), true);
     model.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
     model.root.rotation.order = 'YXZ';
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
-    this.held = { model, words: `${size}${species.name}  ${formatWeight(shown.grams)}` };
+    const name = fishName(shown, { fish: FISH, variants: VARIANTS });
+    this.held = { model, shown, words: `${size}${name}  ${formatWeight(shown.grams)}` };
     if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.
-    if (this.line.state === 'stowed') this.held.until = this.seconds + SHOW_SECONDS;
+    if (this.line.state === 'stowed') this.raiseHeld();
+  }
+
+  /** The line is in: from now their fish is held up, for its time. */
+  private raiseHeld(): void {
+    const held = this.held;
+    if (held && held.left === undefined) held.left = holdSeconds(held.shown);
   }
 
   update(delta: number, seconds: number, now: number, right: THREE.Vector3): void {
@@ -260,39 +273,50 @@ class Other {
     const held = this.held;
     if (held) {
       const fish = held.model;
-      if (held.until === undefined) {
+      if (held.left === undefined) {
         // Hanging nose up under the bobber as it comes in.
         const half = (fish.design.length * fish.root.scale.x) / 2;
         fish.root.position.copy(line.bobberPosition);
         fish.root.position.y -= half + 0.05;
         fish.root.rotation.set(-Math.PI / 2, seconds * 5, 0);
         fish.setSwim(seconds * 28, 0.12);
-      } else if (seconds < held.until) {
+      } else if (held.left > 0) {
+        held.left -= delta;
         // Held up over their head, side on to the camera, swaying a little.
-        const length = fish.design.length;
         if (!held.raised) {
-          held.raised = true;
-          fish.root.scale.setScalar(Math.max(HELD_GROWTH, SMALLEST_HELD / length));
+          held.raised = new HeldFish(fish, this.world.auras);
           // Their new level, as they hold up the fish that brought it.
           if (held.level !== undefined) {
             this.world.levelUp?.(root.position.x, root.position.y, root.position.z);
           }
+          this.revealSpecial(held.shown);
         }
-        fish.root.position.copy(root.position);
-        fish.root.position.y += SHOWN_HEIGHT;
-        fish.root.rotation.set(0, Math.atan2(right.x, right.z) + Math.sin(seconds * 2) * 0.25, 0);
-        fish.setSwim(seconds * 6, 0.05);
+        held.raised.update(root.position, right, seconds);
       } else {
         this.dropHeld();
       }
     }
   }
 
+  /** A special fish goes up: light in its colours, its sound, and word of it if it is news. */
+  private revealSpecial(shown: Shown): void {
+    const colors = sparkColors(shown.fishId, shown);
+    if (!colors) return;
+    const { x, y, z } = this.character.root.position;
+    const big = isNews(shown, VARIANTS);
+    this.world.special?.(x, y, z, colors, big);
+    this.world.sound?.(big ? 'special' : 'coat', x, z);
+    if (shown.news) {
+      const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
+      this.world.news?.(shown.playerId, `${this.name} caught a ${fish}`);
+    }
+  }
+
   /** Where the name goes on the screen, and what is said of a fish held up. */
   label(): { at: THREE.Vector3; held: string } {
     const at = this.head.copy(this.character.root.position);
-    at.y += this.held?.until !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
-    return { at, held: this.held?.until !== undefined ? this.held.words : '' };
+    at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
+    return { at, held: this.held?.left !== undefined ? this.held.words : '' };
   }
 
   dispose(): void {
@@ -303,6 +327,8 @@ class Other {
 
   private throwTo(x: number, z: number): void {
     this.bobber = { x, z };
+    // Nobody casts with a fish still over their head.
+    if (this.held?.left !== undefined) this.dropHeld();
     if (this.character.action !== 'free') this.character.finishFishing();
     // A line still out from before is wound in at once; the new cast replaces it.
     if (this.line.state !== 'stowed') {
@@ -342,8 +368,11 @@ class Other {
 
   private dropHeld(): void {
     if (!this.held) return;
-    this.group.remove(this.held.model.root);
-    this.held.model.dispose();
+    if (this.held.raised) this.held.raised.dispose();
+    else {
+      this.group.remove(this.held.model.root);
+      this.held.model.dispose();
+    }
     this.held = undefined;
   }
 }

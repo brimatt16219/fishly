@@ -168,6 +168,16 @@ export class ChatPanel {
     this.render();
   }
 
+  /**
+   * Word of a rare catch, in the log. `from` is whose it was, so a player
+   * muted or blocked is not heard of; left out for this player's own.
+   */
+  news(words: string, from?: string): void {
+    if (from !== undefined && (this.muted.has(from) || this.hidden.has(from))) return;
+    this.add({ note: words });
+    this.render();
+  }
+
   /** A connection lost or a new room: lines from before mean nothing now. */
   clear(): void {
     this.entries = [];

@@ -25,6 +25,7 @@ import { CATCH_RULES } from './secret/rules.ts';
 import { SHOPS } from './shops.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import type { Content, FishSecret } from './types.ts';
+import { VARIANTS } from './variants.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type {
@@ -58,6 +59,7 @@ export const CONTENT: Content = {
   rules: CATCH_RULES,
   levels: LEVELS,
   book: BOOK,
+  variants: VARIANTS,
   reel: REEL_RULES,
   fight: FIGHT_RULES,
   cast: CAST_RULES,

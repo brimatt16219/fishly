@@ -90,7 +90,8 @@ function world(
 }
 
 /** A saved book with this many catches of each of these fish. */
-const caught = (fishIds: string[], catches = 1) => fishIds.map((fishId) => ({ fishId, catches }));
+const caught = (fishIds: string[], catches = 1) =>
+  fishIds.map((fishId) => ({ fishId, catches, sinceShiny: 0 }));
 
 /** The catch the host will roll for a seed, worked out the way the host does. */
 function rolled(seed: number) {
@@ -412,6 +413,34 @@ describe('mastery', () => {
     expect(at200.quick).toBeUndefined();
     expect(at200.value).toBe(saleValue(price, fish.grams, CONTENT.rules, [1.05]));
     expect(land(2499).tier).toBe(5);
+  });
+
+  it('gives a Shiny on the 300th catch without one, prices it so, and counts afresh', () => {
+    const seed = seedOf(['common']);
+    const { fish, rod } = rolled(seed);
+    const price = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.pricePerKg ?? 0;
+    const game = world(seed, () => HARBOUR, {
+      progress: {
+        xp: 0,
+        book: [{ fishId: fish.fishId, catches: 298, sinceShiny: 298 }],
+        rodId: rod.id,
+      },
+    });
+    const land = () => {
+      game.cast();
+      game.advance(FLIGHT + fish.waitMs);
+      expect(JSON.stringify(game.sent.slice(-3))).not.toContain('shiny');
+      game.host.receive({ type: 'hook' });
+      const result = game.last();
+      if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
+      return result.fish;
+    };
+    // The same seed each time, one that is not Shiny by chance.
+    expect(land().shiny).toBeUndefined();
+    const sure = land();
+    expect(sure).toMatchObject({ shiny: true });
+    expect(sure.value).toBe(saleValue(price, fish.grams, CONTENT.rules, [5, 1.05]));
+    expect(land().shiny).toBeUndefined();
   });
 });
 

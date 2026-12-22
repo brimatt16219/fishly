@@ -254,6 +254,15 @@ export interface CatchRules {
   cleanXp: number;
   /** The most that variants together may multiply a sale by. */
   mostSaleMultiplier: number;
+  /** The chances of what makes one fish special, besides Shiny's, which is public. */
+  variants: {
+    /** Chance of a Blessed fish, in an area that has a Blessed look. */
+    blessed: number;
+    /** A clean catch multiplies every variant's chance by this. */
+    clean: number;
+    /** Each coat's chance, by its id, and the parts of the day it comes in; every part if left out. */
+    coats: Readonly<Record<string, { chance: number; time?: readonly TimeOfDay[] }>>;
+  };
   bite: {
     /**
      * Extra seconds the server allows, on top of the cast rules' `hookSeconds`,
@@ -426,6 +435,136 @@ export interface BookRules {
   title: number;
 }
 
+// ---------------------------------------------------------------- variants
+
+/**
+ * How a variant changes the look of any fish, made of parts that each may be
+ * left out. Colours are written as 0xRRGGBB.
+ */
+/**
+ * The parts an aura is made of. Each is drawn pixel by pixel round the fish by
+ * `apps/client/src/aura/painter.ts`, on the catch card, in the book and in
+ * the world.
+ *
+ * - haze: a living halo that hugs the fish and licks upward. Three colours, inside to out.
+ * - flames: fire off the back, hottest colour first.
+ * - flares: loops of fire that rise off the edge and fall back.
+ * - bolts: lightning along the edge: the core's colour, then its light.
+ * - smoke: soft puffs that pour up or down.
+ * - motes: small shapes that leave the fish and drift up or down.
+ * - orbit: shapes that circle the fish, before it and behind it.
+ * - rays: turning beams of light behind it.
+ * - curtain: waves of light hanging above it, bottom colour first.
+ * - tendrils: curling arms: the arm's colour, then its rim.
+ * - halo: a ring over the head.
+ * - echo: pale copies of the fish trailing behind it.
+ * - glints: flashes on its edge.
+ * - stars: a night sky inside the body: a cloud's colour, then the stars'.
+ * - lights: spots on the body that blink on and off.
+ */
+export const AURA_KINDS = [
+  'haze',
+  'flames',
+  'flares',
+  'bolts',
+  'smoke',
+  'motes',
+  'orbit',
+  'rays',
+  'curtain',
+  'tendrils',
+  'halo',
+  'echo',
+  'glints',
+  'stars',
+  'lights',
+] as const;
+export type AuraKind = (typeof AURA_KINDS)[number];
+
+/** The small shapes that drift off a fish or circle it. */
+export const AURA_SHAPES = [
+  'dot',
+  'plus',
+  'star',
+  'flake',
+  'bubble',
+  'drip',
+  'feather',
+  'shard',
+  'rune',
+  'wisp',
+] as const;
+export type AuraShape = (typeof AURA_SHAPES)[number];
+
+export interface AuraLayer {
+  kind: AuraKind;
+  colors: readonly number[];
+  /** How many of the thing there are at once, where it is made of things. */
+  count?: number;
+  /** For motes and orbit. */
+  shape?: AuraShape;
+  /** For motes and smoke: which way it goes. Up if left out. */
+  drift?: 'up' | 'down';
+}
+
+export interface VariantLook {
+  /** Colours laid over the species' own. */
+  colors: Omit<FishColors, 'eye'>;
+  /** How far the fish's colours go toward those, from 0 to 1. */
+  blend: number;
+  /** Colour of the stripe, bars or spots, if it is not blended like the rest. */
+  mark?: number;
+  /** Patches of skin in other colours: how much of the skin, and where. */
+  patches?: {
+    colors: readonly number[];
+    amount: number;
+    where: 'back' | 'all';
+    /** Whether they give off light. */
+    glows?: true;
+  };
+  /** Light given off by the whole skin. */
+  glow?: { color: number; strength: number };
+  /** Three colours that run along the body in turn, as on mother of pearl. */
+  shimmer?: readonly [number, number, number];
+  /** The share of the fish that can be seen through, as a pattern of gaps. */
+  seeThrough?: number;
+  /** The colour its eyes are lit in, if they are. */
+  eye?: number;
+  /** Colours of its sparks, from first to last. */
+  sparks: readonly [number, number, number];
+  /** What surrounds it, drawn first to last. How far it reaches comes from the price. */
+  aura: readonly AuraLayer[];
+}
+
+/** A coat: one fish wears one at most. */
+export interface Coat {
+  id: string;
+  name: string;
+  /** What it multiplies the sale value by. */
+  price: number;
+  look: VariantLook;
+  /** So rare that everyone on the island is told of a catch. */
+  announce?: true;
+}
+
+export interface VariantRules {
+  /** `guarantee`: the most catches of one species there can be without a Shiny one. */
+  shiny: {
+    name: string;
+    price: number;
+    chance: number;
+    guarantee: number;
+    aura: readonly AuraLayer[];
+  };
+  /** Its look belongs to the area the fish lives in. */
+  blessed: {
+    name: string;
+    price: number;
+    looks: Readonly<Partial<Record<AreaId, VariantLook>>>;
+  };
+  coats: readonly Coat[];
+}
+
 /** All the data, as the checker takes it. */
 export interface Content {
   rarities: readonly Rarity[];
@@ -437,6 +576,7 @@ export interface Content {
   rules: CatchRules;
   levels: Levels;
   book: BookRules;
+  variants: VariantRules;
   reel: ReelRules;
   fight: FightRules;
   cast: CastRules;

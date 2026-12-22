@@ -121,17 +121,49 @@ const PLAYER = PLAYERS.find((player) => player.name === 'steady');
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 const OTHER_SECONDS = 5;
 const CASTS = 20_000;
+/** How often a fish is Shiny over many catches of a species, with the guarantee counted in. */
+function shinyRate(chance, guarantee) {
+  return chance / (1 - (1 - chance) ** guarantee);
+}
+
+/** What variants multiply the average fish's price by at one time of day, up to the limit. */
+function variantWorth(time, clean) {
+  const { shiny, blessed, coats } = CONTENT.variants;
+  const { rules } = CONTENT;
+  const boost = clean ? rules.variants.clean : 1;
+  const chances = coats
+    .map((coat) => ({ price: coat.price, ...rules.variants.coats[coat.id] }))
+    .filter((coat) => !coat.time || coat.time.includes(time))
+    .map((coat) => ({ price: coat.price, chance: coat.chance * boost }));
+  const none = 1 - chances.reduce((sum, coat) => sum + coat.chance, 0);
+  const pairs = (chance, price) => [
+    { chance, price },
+    { chance: 1 - chance, price: 1 },
+  ];
+  let worth = 0;
+  for (const s of pairs(shinyRate(shiny.chance * boost, shiny.guarantee), shiny.price)) {
+    for (const b of pairs(rules.variants.blessed * boost, blessed.price)) {
+      for (const c of [...chances, { chance: none, price: 1 }]) {
+        const price = Math.min(rules.mostSaleMultiplier, s.price * b.price * c.price);
+        worth += s.chance * b.chance * c.chance * price;
+      }
+    }
+  }
+  return worth;
+}
+
 /** A quick-reeled fish: no fight, always landed, always clean. */
 const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
 
 const newTally = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0 });
 
-function count(tally, weight, result, fight, price) {
+function count(tally, weight, result, fight, price, worth) {
   tally.busy += weight * (result.waitMs / 1000 + fight.seconds);
   tally.landed += weight * fight.landed;
   tally.clean += weight * fight.clean;
   tally.xp += weight * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
-  tally.coins += weight * fight.landed * result.value * price;
+  const variants = fight.clean * worth.clean + (fight.landed - fight.clean) * worth.plain;
+  tally.coins += weight * result.value * price * variants;
 }
 
 function rowOf(rod, tally, hours) {
@@ -168,6 +200,10 @@ for (const area of CONTENT_AREAS) {
     for (const habitat of area.habitats) {
       for (const part of DAY_PARTS) {
         const weight = hoursIn(part.id);
+        const worth = {
+          plain: variantWorth(part.id, false),
+          clean: variantWorth(part.id, true),
+        };
         const conditions = {
           area: area.id,
           habitat: habitat.id,
@@ -182,9 +218,9 @@ for (const area of CONTENT_AREAS) {
           if (!result) continue;
           hours += weight;
           const fight = fights.get(result.fishId);
-          count(fresh, weight, result, fight, 1);
+          count(fresh, weight, result, fight, 1, worth);
           const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
-          count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier);
+          count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth);
         }
       }
     }
@@ -195,6 +231,14 @@ for (const area of CONTENT_AREAS) {
   );
   console.table(rows);
   console.log(
-    `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour. Variants are not built and would add to coins.`,
+    `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
+  );
+  const day = (clean) =>
+    DAY_PARTS.reduce(
+      (sum, part) => sum + (hoursIn(part.id) / 24) * variantWorth(part.id, clean),
+      0,
+    );
+  console.log(
+    `Variants are in the coins above. They add ${((day(false) - 1) * 100).toFixed(1)}% to the average fish's price, ${((day(true) - 1) * 100).toFixed(1)}% on a clean catch.`,
   );
 }

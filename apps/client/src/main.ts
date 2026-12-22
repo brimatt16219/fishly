@@ -16,17 +16,23 @@ import {
   SHOPS,
   TOWNSFOLK,
   type Townsperson,
+  VARIANTS,
   WORLD_RULES,
 } from '@fishly/content';
 import {
   type CaughtFish,
   castLanding,
+  type FishVariant,
+  fishName,
   GUIDE_FINISHED,
   goalLine,
   guideStep,
+  isNews,
+  isSpecial,
   type LookAnswer,
   readLook,
   unlocksReached,
+  variantOf,
   WalkMap,
   withinReach,
 } from '@fishly/shared';
@@ -34,6 +40,7 @@ import * as THREE from 'three/webgpu';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
+import { WorldAuras } from './aura/WorldAuras';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
@@ -43,7 +50,7 @@ import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
-import { levelUpBurst, newSpeciesBurst } from './effects/bursts';
+import { levelUpBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
@@ -51,8 +58,11 @@ import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
 import { FishPortraits } from './fish/FishPortraits';
+import { HeldFish, holdSeconds } from './fish/HeldFish';
 import { PortraitShelf } from './fish/PortraitShelf';
+import { StandBy } from './fish/StandBy';
 import { Shoal } from './fish/shoal';
+import { auraOf, shineAt, sparkColors } from './fish/variant';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
@@ -152,15 +162,20 @@ const WINDS = [
 const SMALLEST_SHOWN = 0.8;
 /** How often the player's position is told to the room while walking, in seconds. */
 const MOVE_EVERY = 0.1;
+/** Seconds a special fish is held up before its card comes over the picture. */
+const CARD_WAITS = 1.5;
 /** How far the page's clock may drift from the room's before it is set right, in game hours. */
 const CLOCK_DRIFT = 0.05;
 /** How quickly the character's feet settle onto a step, per second. */
 const FOOTING_RATE = 14;
-/** A Shiny fish's band of light crosses it once in this many seconds. */
-const SHINE_EVERY = 2.2;
-const SHINE_SECONDS = 0.6;
-/** One demo catch in this many is Shiny. Shares no factor with the number of fish, so each gets a turn. */
-const DEMO_SHINY_EVERY = 5;
+/** The looks `G` steps the shown fish through in the demo: plain, each variant, and two together. */
+const DEMO_VARIANTS: readonly FishVariant[] = [
+  {},
+  { shiny: true },
+  { blessed: true },
+  { shiny: true, blessed: true },
+  ...VARIANTS.coats.map(({ id }) => ({ coat: id })),
+];
 
 /** In this tab, the player chose to play as a development stand-in. */
 const STAND_IN = 'fishly.standIn';
@@ -238,6 +253,9 @@ async function start(): Promise<void> {
   scene.add(splashes.mesh);
   const sparks = new Sparks();
   scene.add(sparks.mesh);
+  /** The light round special fish held up, and the player's own fish while they hold it. */
+  const auras = new WorldAuras();
+  scene.add(auras.group);
 
   const water = new Water();
   water.setCameraPitch(CAMERA_PITCH);
@@ -255,6 +273,9 @@ async function start(): Promise<void> {
       ripple: (x, z) => water.addRipple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
+      special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
+      auras,
+      news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) => footing?.heightAt(x, feet, z),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
     },
@@ -272,7 +293,7 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
-  pipeline.unreflected.push(sparks.mesh);
+  pipeline.unreflected.push(sparks.mesh, auras.group);
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
@@ -318,9 +339,11 @@ async function start(): Promise<void> {
   const bookPanel = new BookPanel({
     refresh: () => link.askBook(),
     wear: (title) => link.wearTitle(title),
-    portrait: (species) => shelf.get(species),
+    portrait: (species, variant) => shelf.get(species, variant),
   });
   document.body.append(bookPanel.element);
+  auras.calm = settings.lessFlashing;
+  card.calm = settings.lessFlashing;
   const hud = new FishingHud();
   hud.steady = settings.lessFlashing;
   const bannerElement = document.getElementById('level-banner');
@@ -425,7 +448,7 @@ async function start(): Promise<void> {
       lines.push(
         'WASD move  Q/E turn camera',
         'Hold Space or the mouse to cast, press at the bite, hold to reel',
-        'R next rod  C new look  F next fish  G Shiny on/off',
+        'R next rod  C new look  F next fish  G next variant',
         '[ ] change hour  P pause time  hold T fast  V wind  (for everyone in the room)',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
@@ -446,6 +469,7 @@ async function start(): Promise<void> {
     rig.setViewSize(size.width, size.height);
     water.setPictureSize(size.width, size.height);
     sparks.setPictureSize(size.width, size.height);
+    auras.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
@@ -471,8 +495,13 @@ async function start(): Promise<void> {
   pipeline.unreflected.push(water.mesh, blobShadow);
   pipeline.reflection.shadows.push(sun.light.shadow);
 
+  const [firstFish] = DEMO_FISH;
+  if (!firstFish) throw new Error('The game has no fish');
+  /** Has the shaders for special fish built before one is caught. */
+  const standBy = new StandBy(firstFish, auras);
   const applyQuality = (level: QualityLevel): void => {
     quality = level;
+    standBy.renew();
     const settings = QUALITY[level];
     pipeline.setEffects(
       settings.glow === 'off' ? 'off' : glowStyle,
@@ -511,6 +540,8 @@ async function start(): Promise<void> {
       writeStored(SETTINGS_STORE, settingsText(settings));
       sound.setVolumes(settings);
       hud.steady = settings.lessFlashing;
+      auras.calm = settings.lessFlashing;
+      card.calm = settings.lessFlashing;
       if (resized) resize();
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
@@ -640,10 +671,19 @@ async function start(): Promise<void> {
         wind,
         splashes,
         sparks,
+        auras,
         book: bookPanel,
         shelf,
         /** The moment a fish is new to the book, without a catch: the sparks, jolt and sound. */
         newToBook: () => stampCard(),
+        /** Shows a fish as a variant with its reveal, such as `special('kelp-wrasse', { shiny: true })`. */
+        special: (fishId: string, variant: FishVariant) => {
+          const design = DEMO_FISH.find((fish) => fish.id === fishId);
+          if (!design) return;
+          holdUp(new FishModel(design, variant, true));
+          showCard(design, variant);
+          markSpecial(fishId, variant);
+        },
         feel,
         banner,
         /** Marks a new level as a catch would, without the catch: for looking at the banner and burst. */
@@ -723,28 +763,51 @@ async function start(): Promise<void> {
   let menuShown = '';
   let startWithBench = params.has('bench');
   let catches = 0;
+  /** Which of `DEMO_VARIANTS` the demo shows. */
+  let demoVariant = 0;
   /** The fish coming up on the line, if any. */
   let hooked: FishModel | undefined;
   /** The fish on the catch card. */
   let shown: FishModel | undefined;
+  /** The fish the player holds over their head, and when they put it away. */
+  let held: HeldFish | undefined;
+  /** Seconds of play left before they put it away. Counted as drawn, so a stall takes none of it. */
+  let heldFor = 0;
+  /** What happens once a special fish has had its moment in the world. */
+  let cardDue: { after: number; reveal: () => void } | undefined;
 
   const demoFish = (index: number) => {
     const design = DEMO_FISH[index % DEMO_FISH.length];
     if (!design) throw new Error('The demo fish list is empty');
-    return { design, shiny: index % DEMO_SHINY_EVERY === 1 };
+    return design;
   };
   const showCard = (
     design: FishModel['design'],
-    shiny: boolean,
+    variant: FishVariant,
     details: readonly string[] = [],
     stamp?: string,
   ): void => {
     shown?.dispose();
-    shown = new FishModel(design, shiny);
+    shown = new FishModel(design, variant);
     portraits.setFish(shown);
-    card.show(design.name, rarityName(design.id), shiny, details, stamp);
+    const aura = auraOf(design.id, variant);
+    card.show(design.name, rarityName(design.id), variant, details, stamp, aura);
   };
+  const putAway = (): void => {
+    held?.dispose();
+    held = undefined;
+  };
+  /** The player holds a fish over their head, as everyone else sees it. Takes the model over. */
+  const holdUp = (model: FishModel, lasting = holdSeconds(model.variant)): void => {
+    putAway();
+    auras.group.add(model.root);
+    held = new HeldFish(model, auras);
+    heldFor = lasting;
+  };
+  void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
+    cardDue = undefined;
+    putAway();
     card.hide();
     portraits.setFish(undefined);
     shown?.dispose();
@@ -762,7 +825,8 @@ async function start(): Promise<void> {
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
-        child !== hooked?.root,
+        child !== hooked?.root &&
+        child !== auras.group,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];
     return hit && hit.point.y >= -0.05 ? hit.point.y : undefined;
@@ -1164,6 +1228,28 @@ async function start(): Promise<void> {
     feel.shake(1, 0.2);
     if (tier !== undefined && tier >= BOOK.title) feel.flash('gold');
   };
+  /**
+   * A special fish revealed: light in its colours over the player and a sound
+   * of its own. A Shiny, a Blessed or the rarest coat also holds the picture
+   * for a moment, jolts it and flashes, and is news in chat.
+   */
+  const markSpecial = (fishId: string, variant: FishVariant): void => {
+    const colors = sparkColors(fishId, variant);
+    if (!colors) return;
+    const big = isNews(variant, VARIANTS);
+    const { x, y, z } = player.position;
+    specialBurst(sparks, x, y, z, colors, big);
+    sound.play(big ? 'special' : 'coat');
+    feel.freeze(big ? 0.18 : 0.1);
+    if (!settings.lessFlashing) {
+      feel.shake(big ? 2 : 1, big ? 0.35 : 0.2);
+      if (big) feel.flash(variant.blessed ? 'gold' : 'light');
+    }
+    if (big) {
+      const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
+      chatPanel.news(`You caught a ${name}`);
+    }
+  };
   const say = (words: string): void => {
     noteElement.textContent = words;
     noteElement.hidden = false;
@@ -1226,7 +1312,7 @@ async function start(): Promise<void> {
         }
         landed = fish;
         const design = designOf(species);
-        hooked = new FishModel(design, false, true);
+        hooked = new FishModel(design, variantOf(fish), true);
         hooked.root.scale.setScalar(Math.max(1, SMALLEST_SHOWN / design.length));
         // Nose up, hanging from the line. The order lets it twist about the line.
         hooked.root.rotation.order = 'YXZ';
@@ -1322,19 +1408,25 @@ async function start(): Promise<void> {
     if (!hooked) return;
     sound.play('reveal');
     const fresh = landed;
-    const stamp = fresh && catchStamp(fresh);
-    showCard(hooked.design, hooked.shiny, fresh ? [...catchLines(fresh), ...bagLine()] : [], stamp);
-    feel.freeze(0.07);
-    if (!settings.lessFlashing) feel.shake(1, 0.15);
-    // The stamp's own landing comes a third of a second in, as its steps do.
-    if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
-    if (levelDue) markLevel();
-    const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
-    if (fresh?.pageDone && area) markPage(area);
-    scene.remove(hooked.root);
-    hooked.dispose();
+    const { design, variant } = hooked;
+    holdUp(hooked);
     hooked = undefined;
     landed = undefined;
+    feel.freeze(0.07);
+    if (!settings.lessFlashing) feel.shake(1, 0.15);
+    markSpecial(design.id, variant);
+    const reveal = (): void => {
+      const stamp = fresh && catchStamp(fresh);
+      showCard(design, variant, fresh ? [...catchLines(fresh), ...bagLine()] : [], stamp);
+      // The stamp's own landing comes a third of a second in, as its steps do.
+      if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
+      if (levelDue) markLevel();
+      const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
+      if (fresh?.pageDone && area) markPage(area);
+    };
+    // A special fish is seen over the player's head first: on a phone the card covers them.
+    if (isSpecial(variant)) cardDue = { after: CARD_WAITS, reveal };
+    else reveal();
   };
 
   let wasDressing = false;
@@ -1370,7 +1462,7 @@ async function start(): Promise<void> {
       noticePanel.isOpen ||
       settingsPanel.isOpen;
     // A screen opened over the island puts the last catch's card away.
-    if (panelOpen && shown) hideCard();
+    if (panelOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
     topBar.setLook('book', { open: bookPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
@@ -1561,11 +1653,19 @@ async function start(): Promise<void> {
 
     // --- Fish ---
     if (keys.wasPressed('KeyF')) {
-      const { design, shiny } = demoFish(catches++);
-      showCard(design, shiny);
+      const design = demoFish(catches++);
+      const variant = DEMO_VARIANTS[demoVariant] ?? {};
+      holdUp(new FishModel(design, variant, true), Number.POSITIVE_INFINITY);
+      showCard(design, variant);
     }
-    if (keys.wasPressed('KeyG') && shown) showCard(shown.design, !shown.shiny);
-    const shine = ((seconds % SHINE_EVERY) / SHINE_SECONDS) * 1.6 - 0.3;
+    if (keys.wasPressed('KeyG') && shown) {
+      demoVariant = (demoVariant + 1) % DEMO_VARIANTS.length;
+      const { design } = shown;
+      const variant = DEMO_VARIANTS[demoVariant] ?? {};
+      holdUp(new FishModel(design, variant, true), Number.POSITIVE_INFINITY);
+      showCard(design, variant);
+    }
+    const shine = shineAt(seconds);
     if (hooked) {
       // It hangs nose up, just under the bobber.
       const half = (hooked.design.length * hooked.root.scale.x) / 2;
@@ -1576,6 +1676,18 @@ async function start(): Promise<void> {
       hooked.setSwim(seconds * 28, 0.12);
       hooked.setShine(shine);
     }
+    if (cardDue) {
+      cardDue.after -= delta;
+      if (cardDue.after <= 0) {
+        const { reveal } = cardDue;
+        cardDue = undefined;
+        reveal();
+      }
+    }
+    heldFor -= delta;
+    if (held && heldFor <= 0) putAway();
+    held?.update(player.position, right, seconds);
+    if (bookPanel.isOpen) bookPanel.animate(seconds, settings.lessFlashing);
     if (shown) {
       shown.setSwim(seconds * 4, 0.03);
       shown.setShine(shine);
@@ -1770,16 +1882,18 @@ async function start(): Promise<void> {
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     labels?.update(rig.camera, pipeline.canvas);
     others.update(delta, seconds, pageSeconds(), right, rig.camera, pipeline.canvas);
+    standBy.update(player.position);
+    auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     townsfolk?.update(delta, pageSeconds(), player.position, rig.camera, pipeline.canvas);
     // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
     const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
-    // On a phone the goal line and the reel bar share the space above the thumbs.
-    const fishingNow = touch.visible && loop.stage !== 'idle';
+    // On a phone the goal line, the reel bar and a tall catch card share the space above the thumbs.
+    const fishingNow = touch.visible && (loop.stage !== 'idle' || card.visible);
     guideBar.goal(
       guiding && !fishingNow ? goalLine(guiding, coinsLeft, guideRod?.name ?? '') : undefined,
     );
-    const going = guiding && !panelOpen ? guidePlace() : undefined;
+    const going = guiding && !panelOpen && !card.visible ? guidePlace() : undefined;
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     if (going && !arrived) {

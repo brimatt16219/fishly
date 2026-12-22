@@ -1,5 +1,6 @@
 import type { Tell } from './bite.ts';
 import type { ReelSetup } from './reel.ts';
+import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
 /**
@@ -23,7 +24,7 @@ export type ClientMessage =
   | { type: 'equip'; rodId: string };
 
 /** A landed fish, as the reveal shows it. */
-export interface CaughtFish {
+export interface CaughtFish extends FishVariant {
   fishId: string;
   grams: number;
   size: FishSize;
@@ -138,11 +139,13 @@ export interface ClockChange {
 export type LineSight = 'stowed' | 'out' | 'bite' | 'fight';
 
 /** Another player landed a fish: shown over their head, after their own reveal. */
-export interface Shown {
+export interface Shown extends FishVariant {
   playerId: string;
   fishId: string;
   grams: number;
   size: FishSize;
   /** The level this catch took them to, when it took them up one. */
   level?: number;
+  /** So rare that chat says who caught it. */
+  news?: true;
 }

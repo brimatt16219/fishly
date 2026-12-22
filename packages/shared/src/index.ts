@@ -108,5 +108,16 @@ export {
 } from './reward.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export {
+  type FishVariant,
+  fishName,
+  isNews,
+  isSpecial,
+  rollVariant,
+  type VariantConditions,
+  variantOf,
+  variantPrices,
+  variantWords,
+} from './variants.ts';
 export { BODY, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

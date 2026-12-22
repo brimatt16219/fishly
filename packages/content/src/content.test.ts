@@ -53,6 +53,39 @@ describe('the shipped data', () => {
   });
 });
 
+describe('variants that do not add up are refused', () => {
+  const first = <T>(list: T[]): T => {
+    const [entry] = list;
+    if (!entry) throw new Error('Empty list');
+    return entry;
+  };
+
+  it('names a coat with no odds, and odds with no coat', () => {
+    const problems = changed((content) => {
+      first(content.variants.coats).id = 'velvet';
+    });
+    expect(problems.join()).toContain('Coat velvet');
+    expect(problems.join()).toContain('mossback, which is not a coat');
+  });
+
+  it('refuses a price past the limit, and a fish nobody could see', () => {
+    const problems = changed((content) => {
+      const coat = first(content.variants.coats);
+      coat.price = 30;
+      coat.look.seeThrough = 0.9;
+    });
+    expect(problems).toHaveLength(2);
+  });
+
+  it('refuses coats so common that none is special', () => {
+    const problems = changed((content) => {
+      const odds = content.rules.variants.coats.glass;
+      if (odds) odds.chance = 0.3;
+    });
+    expect(problems.join()).toContain('at most 25%');
+  });
+});
+
 describe('bad data is refused in plain words', () => {
   it('names the fish and the field when a number is out of range', () => {
     const problems = changed((content) => {

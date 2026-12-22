@@ -204,6 +204,13 @@ describe('the island room', () => {
     room.show(fisher.room.sessionId, { type: 'landed', fish, level: 4 });
     await until(() => watcher.shown.length > 1);
     expect(watcher.shown[1]).toMatchObject({ fishId: 'dock-sprat', level: 4 });
+    // A coat is seen; a Shiny one is also news, for chat to tell.
+    room.show(fisher.room.sessionId, { type: 'landed', fish: { ...fish, coat: 'glass' } });
+    room.show(fisher.room.sessionId, { type: 'landed', fish: { ...fish, shiny: true } });
+    await until(() => watcher.shown.length > 3);
+    expect(watcher.shown[2]).toMatchObject({ coat: 'glass' });
+    expect(watcher.shown[2]).not.toHaveProperty('news');
+    expect(watcher.shown[3]).toMatchObject({ shiny: true, news: true });
     await pause(100);
     expect(fisher.shown).toEqual([]);
     await fisher.room.leave();

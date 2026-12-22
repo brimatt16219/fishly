@@ -305,11 +305,56 @@ Weather is not built until milestone 3, so until then the Rain Mullet is always 
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
-- **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Shiny and Blessed below are the first two. Whatever a fish carries, the multipliers together stop at 25 times.
-- **Shiny:** 1 in 100. Guaranteed by the 300th catch of that species without one. The counter is visible in the book.
-- **Blessed:** an area-themed look, for example ember-scaled in the volcano. About 1 in 200. Some rods and enchants raise it.
-- Variants can combine.
-- **Decided:** there is no appraisal. Variants only come from the water.
+- **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
+- **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
+- **Decided: Blessed,** about 1 in 200, sells for 8 times: a look of its own in each area, from that area's sleeping god. Lanternquay's is lantern-lit: darkened scales with warm amber light glowing between them, and embers drifting off. Some rods and enchants will raise the chance.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has twenty-four, below; their odds and prices are proposed. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
+- A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
+- **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
+- **Decided: auras.** Every special fish has one, on the card, in the book and held up in the world. Auras grow with what the variant sells for: a light one under 3 times, a full one from 3, and from 7 the greatest, which also lights the ground at the player's feet. A fish that is several things at once has everything each brings, but one halo, from the best. With "Less flashing" on, lightning and glints change slowly.
+- **Decided:** there is no appraisal. Variants only come from the water, and are never rerolled.
+
+| Coat        | Comes    | Chance       | Sells for | Look                                                    |
+| ----------- | -------- | ------------ | --------- | ------------------------------------------------------- |
+| Mossback    | Any time | 6 in 1,000   | 1.5 times | Green, with patches of moss along the back              |
+| Rustbitten  | Any time | 6 in 1,000   | 1.5 times | Old iron, flaking orange                                |
+| Inkdipped   | Any time | 6 in 1,000   | 2 times   | Near black                                              |
+| Porcelain   | Any time | 6 in 1,000   | 2 times   | White with blue painted markings                        |
+| Patchwork   | Any time | 6 in 1,000   | 2 times   | Squares of five bright colours                          |
+| Glass       | Any time | 3 in 1,000   | 3 times   | See-through                                             |
+| Pearlwash   | Any time | 3 in 1,000   | 3 times   | Mother of pearl, its colours sliding along the body     |
+| Sunbaked    | Day      | 10 in 1,000  | 2 times   | Terracotta, cracked by the sun                          |
+| Dawnstruck  | Dawn     | 10 in 1,000  | 3 times   | Pink and gold, faintly glowing                          |
+| Duskveil    | Dusk     | 10 in 1,000  | 3 times   | Violet, with the first stars alight                     |
+| Nightsilver | Night    | 10 in 1,000  | 3 times   | Moonlit silver, glowing                                 |
+| Frozen      | Any time | 2 in 1,000   | 4 times   | Ice, with mist rolling off it, snowflakes and glints    |
+| Toxic       | Any time | 2 in 1,000   | 4 times   | Acid green, dripping, with bubbles and fumes            |
+| Electric    | Any time | 1.5 in 1,000 | 5 times   | Lightning that jumps along it                           |
+| Ember       | Any time | 1.5 in 1,000 | 5 times   | On fire, with sparks rising                             |
+| Crystalline | Any time | 1.5 in 1,000 | 5 times   | Cut gem, with shards circling it and coloured glints    |
+| Abyssal     | Any time | 1 in 1,000   | 6 times   | Black-blue, with curling arms and deep-sea lights       |
+| Cursed      | Any time | 1 in 1,000   | 6 times   | Purple smoke, runes circling it, lit eyes               |
+| Aurora      | Night    | 3 in 1,000   | 6 times   | Curtains of northern light above it                     |
+| Solar       | Day      | 1.5 in 1,000 | 7 times   | A small sun: beams, a halo and loops of fire            |
+| Spectral    | Any time | 0.7 in 1,000 | 7 times   | A ghost, with pale copies trailing behind and wisps     |
+| Galaxy      | Night    | 1.5 in 1,000 | 8 times   | Stars and clouds moving inside it, stars circling it    |
+| Angelic     | Any time | 0.4 in 1,000 | 10 times  | White and gold, with a halo, beams and falling feathers |
+| Hollow      | Any time | 1 in 2,000   | 10 times  | Dark and see-through, with ghost light inside           |
+
+**Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
+
+| Source         | With                 | Coats                                                                                   |
+| -------------- | -------------------- | --------------------------------------------------------------------------------------- |
+| Weather        | Task 2.7             | Rainglazed, Fogwoven, Stormglass, Windcombed                                            |
+| Seasons        | Task 2.7             | Petalfall, Harvestgilt, Snowdusted, and one for summer                                  |
+| Bait           | Task 2.5             | Peppered, and one for each special bait, such as a sweet one and a salted one           |
+| Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game                  |
+| Areas          | Each area            | Reefgrown (Coral Steps), Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others |
+| Areas, Blessed | Each area            | One look for each sleeping god, such as ember-scaled in the volcano                     |
+| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                      |
+
+Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
 
 ### Sale value
 
@@ -347,16 +392,16 @@ The script also plays the fish that are written through the real catch rules, 20
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.1      | 15.1         | 100%   | 75%   | 117           | 3,630      | 1,764         |
-| Driftwood Rod, all mastered   | 33.4      | 15.9         | 100%   | 94%   | 138           | 4,604      | 2,191         |
-| Quayside Rod                  | 32.8      | 17.2         | 100%   | 80%   | 125           | 4,095      | 2,146         |
-| Quayside Rod, all mastered    | 34.5      | 18.0         | 100%   | 94%   | 149           | 5,141      | 2,685         |
-| Lamplighter Rod               | 34.4      | 18.8         | 100%   | 83%   | 134           | 4,602      | 2,523         |
-| Lamplighter Rod, all mastered | 35.7      | 19.8         | 100%   | 93%   | 161           | 5,759      | 3,191         |
+| Driftwood Rod                 | 31.1      | 18.6         | 100%   | 75%   | 117           | 3,630      | 2,167         |
+| Driftwood Rod, all mastered   | 33.4      | 19.6         | 100%   | 94%   | 138           | 4,604      | 2,709         |
+| Quayside Rod                  | 32.8      | 21.1         | 100%   | 80%   | 125           | 4,095      | 2,638         |
+| Quayside Rod, all mastered    | 34.5      | 22.3         | 100%   | 94%   | 149           | 5,141      | 3,316         |
+| Lamplighter Rod               | 34.4      | 23.2         | 100%   | 83%   | 134           | 4,602      | 3,103         |
+| Lamplighter Rod, all mastered | 35.7      | 24.4         | 100%   | 93%   | 161           | 5,759      | 3,939         |
 
 "All mastered" is a player with quick-reel on every Common and Uncommon fish and the 5% better price on all.
 
-The targets are 30 XP and 18 coins a catch and 110 catches an hour. Variants are not built and will add to coins. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
+The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins include variants, which add about 20% to the average fish's price and 25% on a clean catch: Shiny and Blessed give about 8% and the twenty-four coats the rest. Each fish is fought by a stand-in player that steers toward the fish a quarter of a second late, and a cast, a bite and a reveal are taken as 5 seconds. The stand-in never tires or misjudges, so it lands everything and is clean more often than a person will be. Prices and XP were not retuned to it; they wait for the fight to be played by hand.
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
@@ -416,7 +461,7 @@ At the coins an hour in section 7's table, the second rod is about 17 minutes aw
 
 ### Collection book
 
-One page per area. **Decided:** information is revealed as the player masters each fish. An uncaught fish shows a silhouette and a hint. The book records the heaviest catch, Shiny, Blessed, Giant and Tiny for every species. Completing a page gives a cosmetic and is often a key: several rods and areas require a finished page. This sends players back through old areas.
+One page per area. **Decided:** information is revealed as the player masters each fish. An uncaught fish shows a silhouette and a hint. The book records the heaviest catch, Shiny, Blessed, Giant, Tiny and each coat for every species, and can show the fish again in any look it was caught in. Completing a page gives a cosmetic and is often a key: several rods and areas require a finished page. This sends players back through old areas.
 
 **Decided (task 2.2):**
 

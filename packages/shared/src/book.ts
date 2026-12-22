@@ -10,6 +10,7 @@ import type {
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { catchTable } from './catch.ts';
+import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
 /**
@@ -30,6 +31,13 @@ export interface BookRecord {
   /** Whether a Giant one, or a Tiny one, has been caught. */
   giant: boolean;
   tiny: boolean;
+  /** Whether a Shiny one, or a Blessed one, has been caught. */
+  shiny: boolean;
+  blessed: boolean;
+  /** The coats it has been caught in, by id, in the order they came. */
+  coats: string[];
+  /** Catches since the last Shiny one, toward the guarantee. */
+  sinceShiny: number;
 }
 
 /** One species in the book as the browser is sent it. */
@@ -102,14 +110,19 @@ export function masterySale(catches: number, rules: BookRules): number[] {
 /** The record after one more catch of its species. */
 export function addToBook(
   record: BookRecord | undefined,
-  fish: { fishId: string; grams: number; size: FishSize },
+  fish: { fishId: string; grams: number; size: FishSize } & FishVariant,
 ): BookRecord {
+  const coats = record?.coats ?? [];
   return {
     fishId: fish.fishId,
     catches: (record?.catches ?? 0) + 1,
     heaviestGrams: Math.max(record?.heaviestGrams ?? 0, fish.grams),
     giant: (record?.giant ?? false) || fish.size === 'giant',
     tiny: (record?.tiny ?? false) || fish.size === 'tiny',
+    shiny: (record?.shiny ?? false) || fish.shiny === true,
+    blessed: (record?.blessed ?? false) || fish.blessed === true,
+    coats: fish.coat && !coats.includes(fish.coat) ? [...coats, fish.coat] : coats,
+    sinceShiny: fish.shiny ? 0 : (record?.sinceShiny ?? 0) + 1,
   };
 }
 

@@ -16,12 +16,14 @@ import {
   replayReel,
   rollCatch,
   rollNibbles,
+  rollVariant,
   type ServerMessage,
   type Standing,
   saleValue,
   startFight,
   type Tell,
   tellOf,
+  variantPrices,
 } from '@fishly/shared';
 import { readClientMessage } from './readMessage.ts';
 
@@ -69,8 +71,8 @@ export type Sight =
 /** Where a player stood when they joined, from the database. */
 export interface Progress {
   xp: number;
-  /** Every species caught before, and how many of each. */
-  book: Iterable<{ fishId: string; catches: number }>;
+  /** Every species caught before, how many of each, and how many since its last Shiny one. */
+  book: Iterable<{ fishId: string; catches: number; sinceShiny: number }>;
   rodId: string;
 }
 
@@ -120,6 +122,8 @@ type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
 interface Hooked {
   seed: number;
   fish: Catch;
+  /** The water and the hour it was cast in. */
+  water: Water;
 }
 
 interface Fighting {
@@ -149,6 +153,8 @@ export class FishingHost {
   private totalXp = 0;
   /** Catches of each species, by fish id. */
   private readonly caught = new Map<string, number>();
+  /** Catches of each species since its last Shiny one, by fish id. */
+  private readonly sinceShiny = new Map<string, number>();
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
@@ -161,7 +167,10 @@ export class FishingHost {
     const progress = options.progress;
     if (progress) {
       this.totalXp = progress.xp;
-      for (const { fishId, catches } of progress.book) this.caught.set(fishId, catches);
+      for (const { fishId, catches, sinceShiny } of progress.book) {
+        this.caught.set(fishId, catches);
+        this.sinceShiny.set(fishId, sinceShiny);
+      }
       // A rod since taken out of the game leaves the first one in hand.
       this.rod = options.content.rods.find((rod) => rod.id === progress.rodId) ?? first;
     }
@@ -242,7 +251,7 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
       return;
     }
-    this.hooked = { seed, fish };
+    this.hooked = { seed, fish, water };
     this.stage = 'waiting';
     send({ type: 'fishing', habitat: water.habitat });
     this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
@@ -374,7 +383,14 @@ export class FishingHost {
   private land(clean: boolean, quick: boolean): void {
     const { content, send } = this.options;
     if (!this.hooked) return;
-    const { fish } = this.hooked;
+    const { fish, seed, water } = this.hooked;
+    const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
+    const variant = rollVariant(
+      content,
+      { area: water.area, time: water.time, clean, sinceShiny },
+      seed,
+    );
+    this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);
     const xp = clean ? fish.cleanXp : fish.xp;
     const before = this.caught.get(fish.fishId) ?? 0;
     const catches = before + 1;
@@ -393,12 +409,10 @@ export class FishingHost {
       size: fish.size,
       // As the merchant will pay, with what this very catch may have earned.
       value: species
-        ? saleValue(
-            species.pricePerKg,
-            fish.grams,
-            content.rules,
-            masterySale(catches, content.book),
-          )
+        ? saleValue(species.pricePerKg, fish.grams, content.rules, [
+            ...variantPrices(variant, content.variants),
+            ...masterySale(catches, content.book),
+          ])
         : fish.value,
       xp,
       clean,
@@ -406,6 +420,7 @@ export class FishingHost {
       ...(pageDone && { pageDone: true }),
       ...(tier > masteryTier(before, content.book) && { tier }),
       ...(quick && { quick: true }),
+      ...variant,
     };
     this.options.save?.({ type: 'catch', fish: caught });
     const standing = this.standing();

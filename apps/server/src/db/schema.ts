@@ -112,6 +112,10 @@ export const items = pgTable(
     grams: integer('grams'),
     size: text('size'),
     clean: boolean('clean'),
+    /** For a fish: what is special about it. `coat` is a coat's id in the game data. */
+    shiny: boolean('shiny').notNull().default(false),
+    blessed: boolean('blessed').notNull().default(false),
+    coat: text('coat'),
     /** A fish the player has marked to keep: Sell all leaves it. */
     favourite: boolean('favourite').notNull().default(false),
     createdAt: created(),
@@ -132,6 +136,12 @@ export const speciesProgress = pgTable(
     /** Whether a Giant one, and a Tiny one, has been caught. */
     giant: boolean('giant').notNull().default(false),
     tiny: boolean('tiny').notNull().default(false),
+    shiny: boolean('shiny').notNull().default(false),
+    blessed: boolean('blessed').notNull().default(false),
+    /** The coats caught, by id. */
+    coats: text('coats').array().notNull().default(sql`'{}'::text[]`),
+    /** Catches since the last Shiny one: at the guarantee, the next is Shiny. */
+    sinceShiny: integer('since_shiny').notNull().default(0),
     firstCaughtAt: timestamp('first_caught_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.fishId] })],

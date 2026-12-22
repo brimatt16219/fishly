@@ -1,5 +1,5 @@
 import type { CharacterLook } from '@fishly/content';
-import type { BookRecord, CaughtFish } from '@fishly/shared';
+import { type BookRecord, type CaughtFish, type FishVariant, variantOf } from '@fishly/shared';
 import { and, asc, eq, inArray, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
@@ -56,7 +56,7 @@ export interface NewReport {
 }
 
 /** A fish in a player's bag, as saved. */
-export interface SavedFish {
+export interface SavedFish extends FishVariant {
   id: string;
   fishId: string;
   grams: number;
@@ -144,6 +144,10 @@ export class PlayerStore {
         heaviestGrams: speciesProgress.heaviestGrams,
         giant: speciesProgress.giant,
         tiny: speciesProgress.tiny,
+        shiny: speciesProgress.shiny,
+        blessed: speciesProgress.blessed,
+        coats: speciesProgress.coats,
+        sinceShiny: speciesProgress.sinceShiny,
       })
       .from(speciesProgress)
       .where(eq(speciesProgress.playerId, playerId))
@@ -176,6 +180,7 @@ export class PlayerStore {
           size: (item.size ?? 'normal') as CaughtFish['size'],
           clean: item.clean ?? false,
           favourite: item.favourite,
+          ...variantOf(item),
         })),
       rods: owned.filter((item) => item.kind === 'rod').map((item) => item.contentId),
       blocks: blocked,
@@ -311,6 +316,9 @@ export class PlayerStore {
         grams: fish.grams,
         size: fish.size,
         clean: fish.clean,
+        shiny: fish.shiny ?? false,
+        blessed: fish.blessed ?? false,
+        coat: fish.coat ?? null,
       });
       await tx
         .insert(speciesProgress)
@@ -321,6 +329,10 @@ export class PlayerStore {
           heaviestGrams: fish.grams,
           giant: fish.size === 'giant',
           tiny: fish.size === 'tiny',
+          shiny: fish.shiny ?? false,
+          blessed: fish.blessed ?? false,
+          coats: fish.coat ? [fish.coat] : [],
+          sinceShiny: fish.shiny ? 0 : 1,
         })
         .onConflictDoUpdate({
           target: [speciesProgress.playerId, speciesProgress.fishId],
@@ -329,6 +341,12 @@ export class PlayerStore {
             heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
             ...(fish.size === 'giant' && { giant: true }),
             ...(fish.size === 'tiny' && { tiny: true }),
+            ...(fish.shiny && { shiny: true }),
+            ...(fish.blessed && { blessed: true }),
+            ...(fish.coat && {
+              coats: sql`case when ${fish.coat} = any(${speciesProgress.coats}) then ${speciesProgress.coats} else array_append(${speciesProgress.coats}, ${fish.coat}) end`,
+            }),
+            sinceShiny: fish.shiny ? 0 : sql`${speciesProgress.sinceShiny} + 1`,
           },
         });
       await tx

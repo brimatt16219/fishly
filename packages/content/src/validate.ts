@@ -1,5 +1,7 @@
 import {
   AREA_IDS,
+  type AuraKind,
+  type AuraLayer,
   BEHAVIOURS,
   type ByTempo,
   type Content,
@@ -21,6 +23,7 @@ import {
   SEASONS,
   TAIL_SHAPES,
   TIMES_OF_DAY,
+  type VariantLook,
   WEATHERS,
 } from './types.ts';
 
@@ -42,6 +45,7 @@ export function validate(content: Content): string[] {
   checkOdds(content, problems);
   checkRules(content, problems);
   checkBook(content, problems);
+  checkVariants(content, problems);
   checkReel(content, problems);
   checkFight(content, problems);
   checkCast(content, problems);
@@ -577,6 +581,139 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
   const most = rules.mostSaleMultiplier;
   if (!(book.sale.multiplier >= 1 && book.sale.multiplier <= most)) {
     entry.fail(`sale.multiplier is ${book.sale.multiplier} but must be from 1 to ${most}.`);
+  }
+}
+
+// ---------------------------------------------------------------- variants
+
+/** The longest name of a coat: with two more words, it must fit a phone's catch card. */
+const LONGEST_COAT = 12;
+
+function checkVariants({ variants, rules, areas }: Content, problems: string[]): void {
+  const most = rules.mostSaleMultiplier;
+  const { shiny, blessed, coats } = variants;
+  const odds = rules.variants;
+  const price = (entry: Entry, label: string, value: number): void => {
+    if (!(value > 1 && value <= most)) {
+      entry.fail(`${label} is ${value} but must be above 1 and at most ${most}.`);
+    }
+  };
+  const share = (entry: Entry, label: string, value: number): void => {
+    if (!(value > 0 && value < 1)) {
+      entry.fail(`${label} is ${value} but must be between 0 and 1.`);
+    }
+  };
+  const all = new Entry('Variants', problems);
+  price(all, 'shiny.price', shiny.price);
+  price(all, 'blessed.price', blessed.price);
+  share(all, 'shiny.chance', shiny.chance);
+  share(all, 'blessed chance', odds.blessed);
+  all.whole('shiny.guarantee', shiny.guarantee, 2, 100_000);
+  if (!(odds.clean >= 1 && odds.clean <= 2)) {
+    all.fail(`clean is ${odds.clean} but must be from 1 to 2: a small boost.`);
+  }
+  for (const [area, look] of Object.entries(blessed.looks)) {
+    if (!areas.some((entry) => entry.id === area))
+      all.fail(`blessed.looks names ${area}, which is not an area.`);
+    checkVariantLook(new Entry(`Blessed look of ${area}`, problems), look);
+  }
+  checkAura(all, shiny.aura);
+
+  const ids = new Set<string>();
+  for (const coat of coats) {
+    const entry = new Entry(`Coat ${coat.id}`, problems);
+    if (!ID.test(coat.id)) entry.fail('id must be lower-case words joined by hyphens.');
+    if (ids.has(coat.id)) entry.fail('is in the list twice.');
+    ids.add(coat.id);
+    if (coat.name.length < 1 || coat.name.length > LONGEST_COAT || !DRAWABLE.test(coat.name)) {
+      entry.fail(`name must be 1 to ${LONGEST_COAT} plain letters, to fit the catch card.`);
+    }
+    price(entry, 'price', coat.price);
+    checkVariantLook(entry, coat.look);
+    const chance = odds.coats[coat.id];
+    if (!chance) entry.fail('has no odds.');
+    else {
+      share(entry, 'chance', chance.chance);
+      if (chance.time?.length === 0) entry.fail('time is empty: leave it out for every hour.');
+    }
+  }
+  for (const id of Object.keys(odds.coats)) {
+    if (!ids.has(id)) all.fail(`there are odds for ${id}, which is not a coat.`);
+  }
+  for (const time of TIMES_OF_DAY) {
+    const together = Object.values(odds.coats)
+      .filter((entry) => !entry.time || entry.time.includes(time))
+      .reduce((sum, entry) => sum + entry.chance, 0);
+    if (together * odds.clean > 0.25) {
+      all.fail(
+        `coats come on ${Math.round(together * odds.clean * 100)}% of clean catches at ${time}: at most 25%, or none is special.`,
+      );
+    }
+  }
+}
+
+function checkVariantLook(entry: Entry, look: VariantLook): void {
+  const colors = [
+    ...Object.values(look.colors),
+    ...look.sparks,
+    ...(look.patches?.colors ?? []),
+    ...(look.shimmer ?? []),
+    ...(look.mark === undefined ? [] : [look.mark]),
+    ...(look.glow ? [look.glow.color] : []),
+    ...(look.eye === undefined ? [] : [look.eye]),
+  ];
+  checkAura(entry, look.aura);
+  for (const color of colors) {
+    if (!Number.isInteger(color) || color < 0 || color > MOST_COLOR) {
+      entry.fail(`${color} is not a colour from 0x000000 to 0xffffff.`);
+    }
+  }
+  if (look.patches?.colors.length === 0) entry.fail('patches have no colours.');
+  for (const [label, value] of [
+    ['blend', look.blend],
+    ['patches.amount', look.patches?.amount],
+    ['glow.strength', look.glow?.strength],
+  ] as const) {
+    if (value !== undefined && !(value >= 0 && value <= 1)) {
+      entry.fail(`${label} is ${value} but must be from 0 to 1.`);
+    }
+  }
+  // Past this the outline has too few pixels left to read as a fish.
+  if (look.seeThrough !== undefined && !(look.seeThrough > 0 && look.seeThrough <= 0.6)) {
+    entry.fail(`seeThrough is ${look.seeThrough} but must be above 0 and at most 0.6.`);
+  }
+}
+
+/** The most of one thing an aura may hold, so that drawing it stays cheap. */
+const MOST_IN_AURA = 12;
+/** Kinds that need more than one colour, and how many. */
+const AURA_COLORS: Partial<Record<AuraKind, number>> = {
+  haze: 3,
+  flames: 3,
+  flares: 2,
+  bolts: 2,
+  curtain: 2,
+  tendrils: 2,
+  halo: 2,
+  stars: 2,
+};
+
+function checkAura(entry: Entry, aura: readonly AuraLayer[]): void {
+  if (aura.length === 0) entry.fail('aura is empty: every special fish has one.');
+  for (const { kind, colors, count, shape } of aura) {
+    const least = AURA_COLORS[kind] ?? 1;
+    if (colors.length < least) {
+      entry.fail(`aura ${kind} has ${colors.length} colours but needs at least ${least}.`);
+    }
+    for (const color of colors) {
+      if (!Number.isInteger(color) || color < 0 || color > MOST_COLOR) {
+        entry.fail(`aura ${kind}: ${color} is not a colour from 0x000000 to 0xffffff.`);
+      }
+    }
+    if (count !== undefined) entry.whole(`aura ${kind} count`, count, 1, MOST_IN_AURA);
+    if ((kind === 'motes' || kind === 'orbit') !== (shape !== undefined)) {
+      entry.fail(`aura ${kind}: motes and orbit need a shape, and nothing else has one.`);
+    }
   }
 }
 
