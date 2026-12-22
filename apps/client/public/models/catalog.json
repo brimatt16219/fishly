@@ -15,6 +15,7 @@
   "character": "character.glb",
   "townsfolk": "townsfolk.glb",
   "bobbers": "bobbers.glb",
+  "rods": "rods.glb",
   "flotsam": "flotsam.glb"
  },
  "models": [
@@ -7673,6 +7674,335 @@
       -0.325,
       0.325,
       0.289
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-teacup-crab",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-teacup-crab__0",
+     "triangles": 260,
+     "min": [
+      -0.33,
+      -0.137,
+      -0.199
+     ],
+     "max": [
+      0.308,
+      0.43,
+      0.209
+     ],
+     "lights": [],
+     "feet": [
+      -0.33,
+      -0.199,
+      0.308,
+      0.209
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-pearl-clam",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-pearl-clam__0",
+     "triangles": 340,
+     "min": [
+      -0.24,
+      -0.12,
+      -0.258
+     ],
+     "max": [
+      0.226,
+      0.427,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.258,
+      0.226,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-dreaming-god",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-dreaming-god__0",
+     "triangles": 176,
+     "min": [
+      -0.239,
+      -0.16,
+      -0.185
+     ],
+     "max": [
+      0.239,
+      0.44,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.239,
+      -0.185,
+      0.239,
+      0.23
+     ]
+    },
+    {
+     "node": "bobber-dreaming-god__1",
+     "triangles": 176,
+     "min": [
+      -0.239,
+      -0.16,
+      -0.185
+     ],
+     "max": [
+      0.239,
+      0.44,
+      0.23
+     ],
+     "lights": [],
+     "feet": [
+      -0.239,
+      -0.185,
+      0.239,
+      0.23
+     ]
+    }
+   ]
+  },
+  {
+   "name": "driftwood-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "driftwood-rod__0",
+     "triangles": 136,
+     "min": [
+      -0.074,
+      -0.085,
+      -0.26
+     ],
+     "max": [
+      0.166,
+      0.149,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.074,
+      -0.26,
+      0.166,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "quayside-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "quayside-rod__0",
+     "triangles": 280,
+     "min": [
+      -0.085,
+      -0.227,
+      -0.305
+     ],
+     "max": [
+      0.085,
+      0.065,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.305,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamplighter-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "lamplighter-rod__0",
+     "triangles": 342,
+     "min": [
+      -0.085,
+      -0.31,
+      -0.315
+     ],
+     "max": [
+      0.085,
+      0.075,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.315,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "buttress-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "buttress-rod__0",
+     "triangles": 236,
+     "min": [
+      -0.088,
+      -0.261,
+      -0.33
+     ],
+     "max": [
+      0.088,
+      0.101,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.088,
+      -0.33,
+      0.088,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stairwright-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "stairwright-rod__0",
+     "triangles": 268,
+     "min": [
+      -0.085,
+      -0.236,
+      -0.315
+     ],
+     "max": [
+      0.085,
+      0.065,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.315,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wishribbon-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "wishribbon-rod__0",
+     "triangles": 406,
+     "min": [
+      -0.095,
+      -0.383,
+      -0.374
+     ],
+     "max": [
+      0.117,
+      0.075,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.095,
+      -0.374,
+      0.117,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "spillway-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "spillway-rod__0",
+     "triangles": 214,
+     "min": [
+      -0.085,
+      -0.218,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.142,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reefheart-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "reefheart-rod__0",
+     "triangles": 484,
+     "min": [
+      -0.201,
+      -0.29,
+      -0.403
+     ],
+     "max": [
+      0.189,
+      0.273,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.201,
+      -0.403,
+      0.189,
+      1.9
      ]
     }
    ]

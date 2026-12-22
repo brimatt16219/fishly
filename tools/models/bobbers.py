@@ -199,3 +199,66 @@ def bottled_ship(m, v):
         m.prism(0.13, 0.2, 0.03).at(0.05, 0.24, 0).paint("canvas")
         m.box(0.1, 0.05, 0.03).at(0.02, 0.48, 0).paint("canvasRed")
     whole.turn(45)
+
+
+@bobber("teacup-crab")
+def teacup_crab(m, v):
+    # A hermit crab that has moved into somebody's best china.
+    with m.group() as cup:
+        m.lathe([(0.09, -0.12), (0.19, 0.0), (0.21, 0.15)], 8).paint("paintWhite")
+        m.cylinder(0.215, 0.045, 8).at(0, 0.05, 0).paint("paintBlue")
+        m.box(0.12, 0.11, 0.04).at(-0.25, 0.01, 0).paint("paintWhite")
+    cup.tilt(z=14)
+    m.ball(0.13, 2).scale(1.1, 0.8, 1).at(0.02, 0.1, 0.02).paint("coralOrange")
+    for x in (-0.07, 0.07):
+        m.cylinder(0.022, 0.12, 5).at(x + 0.02, 0.26, 0.08).paint("coralOrange")
+        m.ball(0.04).at(x + 0.02, 0.35, 0.08).paint("eye")
+    # One big claw over the rim, one small.
+    m.box(0.13, 0.12, 0.1).turn(20).at(0.23, 0.13, 0.14).paint("coralRed")
+    m.box(0.08, 0.08, 0.08).turn(-20).at(-0.17, 0.15, 0.15).paint("coralRed")
+
+
+@bobber("pearl-clam")
+def pearl_clam(m, v):
+    def shell(y, height):
+        with m.group() as half:
+            m.lathe([(0.12, 0), (0.24, 0.07), (0.23, 0.11)], 9).paint("coralLavender")
+            for i in range(5):
+                a = math.radians(-60 + i * 30)
+                m.box(0.05, 0.12, 0.05).at(math.sin(a) * 0.22, 0.0, math.cos(a) * 0.22).paint(
+                    "blossomLight"
+                )
+        return half.scale(1, height, 1).at(0, y, 0)
+
+    shell(-0.12, 1)
+    m.cylinder(0.2, 0.03, 9).at(0, -0.02, 0).paint("coralPink")
+    m.ball(0.095, 2).at(0, 0.0, 0.06).paint("sparkWhite").use("flame")
+    # The lid, held open from the back.
+    with m.group() as lid:
+        m.lathe([(0.23, 0), (0.22, 0.05), (0.1, 0.12)], 9).at(0, 0, 0.2).paint("coralLavender")
+        m.cylinder(0.2, 0.015, 9).at(0, -0.02, 0.2).paint("blossomLight")
+        for i in range(3):
+            m.box(0.05, 0.05, 0.3).turn(-28 + i * 28).at(-0.09 + i * 0.09, 0.075, 0.24).paint(
+                "blossomLight"
+            )
+    lid.tilt(x=-58).at(0, 0.03, -0.2)
+
+
+@model("bobber-dreaming-god", "bobbers", variants=2, sits="water")
+def dreaming_god(m, v):
+    # A small stone head like the one the stair was cut for. Version 0 sleeps;
+    # version 1, which the game shows at a bite, has its eyes open.
+    m.lathe([(0.14, -0.16), (0.2, -0.04), (0.2, 0.16), (0.15, 0.26)], 8).paint("ivoryLight")
+    # A crown cut in steps.
+    m.box(0.3, 0.06, 0.3).at(0, 0.24, 0).paint("sunGold")
+    m.box(0.2, 0.07, 0.2).at(0, 0.3, 0).paint("ivoryDark")
+    m.box(0.1, 0.07, 0.1).at(0, 0.37, 0).paint("sunGold")
+    m.box(0.06, 0.13, 0.08).at(0, 0.02, 0.19).paint("ivoryDark")
+    for x in (-0.095, 0.095):
+        if v == 0:
+            m.box(0.1, 0.03, 0.05).at(x, 0.1, 0.18).paint("coralDark")
+        else:
+            m.box(0.11, 0.09, 0.05).at(x, 0.08, 0.18).paint("sunGold").use("flame")
+        # Long ears, with moss of coral.
+        m.box(0.05, 0.2, 0.09).at(x * 2.25, -0.03, 0).paint("ivoryDark")
+    m.ball(0.06).at(-0.13, 0.2, 0.1).paint("coralPink")

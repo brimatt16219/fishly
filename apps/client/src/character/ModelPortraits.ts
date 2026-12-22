@@ -22,6 +22,13 @@ export const BOBBER_PICTURE: PortraitShape = {
   scale: 32,
   from: [3, 4, 8.5],
 };
+/** A rod's picture, the tip to the top right. */
+export const ROD_PICTURE: PortraitShape = {
+  width: 40,
+  height: 40,
+  scale: 'fit',
+  from: [-9, 1, 2],
+};
 /** A boat's picture, bow to the right. Each fills it: a bathtub beside a galleon could not be seen. */
 export const BOAT_PICTURE: PortraitShape = {
   width: 40,

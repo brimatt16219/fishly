@@ -99,7 +99,7 @@ export function earnProgress(
   const some = (test: (record: BookRecord) => boolean): number => records.filter(test).length;
   switch (earn.by) {
     case 'page':
-      return ofPage(earn.area, rules.fish, records);
+      return ofPage(earn, rules.fish, records);
     case 'mastery':
       return out(
         some((record) => masteryTier(record.catches, rules.book) >= earn.tier),
@@ -149,10 +149,16 @@ export function isEarned(
 const atLeast = (rarity: RarityId, than: RarityId): boolean =>
   RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
 
-function ofPage(area: AreaId, fish: readonly FishSpecies[], records: readonly BookRecord[]) {
+function ofPage(
+  { area, share = 1 }: { area: AreaId; share?: number },
+  fish: readonly FishSpecies[],
+  records: readonly BookRecord[],
+) {
   const page = fish.filter((species) => species.area === area);
+  const need = Math.ceil(page.length * share);
   const caught = new Set(
     records.filter((record) => record.catches > 0).map((record) => record.fishId),
   );
-  return { have: page.filter((species) => caught.has(species.id)).length, need: page.length };
+  const have = page.filter((species) => caught.has(species.id)).length;
+  return { have: Math.min(have, need), need };
 }

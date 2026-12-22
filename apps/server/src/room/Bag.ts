@@ -182,13 +182,19 @@ export class Bag {
     return { ok: true };
   }
 
-  /** Buys a rod sold in a shop, for a player of this level. */
-  buy(rodId: string, level: number): Purchase {
+  /**
+   * Buys a rod sold in a shop, for a player of this level. `book` is what
+   * they have caught, for a rod that asks for part of a page.
+   */
+  buy(rodId: string, level: number, book: Iterable<BookRecord> = []): Purchase {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
     if (!rod) return { ok: false, problem: 'unknown' };
     if (this.owns(rod.id)) return { ok: false, problem: 'owned' };
     if (rod.soldIn === null) return { ok: false, problem: 'unknown' };
     if (level < rod.level) return { ok: false, problem: 'level' };
+    if (rod.needs && !isEarned(rod.needs, this.content, book)) {
+      return { ok: false, problem: 'needs' };
+    }
     if (this.coinsHeld < rod.price) return { ok: false, problem: 'coins' };
     this.coinsHeld -= rod.price;
     this.rods.add(rod.id);

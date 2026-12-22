@@ -141,6 +141,8 @@ interface Hooked {
   /** The bait and charms it was cast with, and the rod's stats with theirs and the weather's added. */
   loadout: Loadout;
   stats: RodStats;
+  /** The coat the rod it was cast with can give. */
+  rodCoat: Rod['coat'];
 }
 
 interface Fighting {
@@ -293,7 +295,7 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
       return;
     }
-    this.hooked = { seed, fish, water, loadout, stats };
+    this.hooked = { seed, fish, water, loadout, stats, rodCoat: this.rod.coat };
     this.stage = 'waiting';
     const shoal = water.wait !== undefined;
     send({ type: 'fishing', habitat: water.habitat, ...(shoal && { shoal }) });
@@ -431,11 +433,12 @@ export class FishingHost {
   private land(clean: boolean, quick: boolean): void {
     const { content, send } = this.options;
     if (!this.hooked) return;
-    const { fish, seed, water, loadout } = this.hooked;
+    const { fish, seed, water, loadout, rodCoat } = this.hooked;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
     const variant = rollVariant(
       content,
       {
+        area: water.area,
         time: water.time,
         weather: water.weather,
         season: water.season,
@@ -443,6 +446,7 @@ export class FishingHost {
         sinceShiny,
         coatBoost: coatBoost(loadout),
         ...(loadout.bait?.coat && { baitCoat: loadout.bait.coat }),
+        ...(rodCoat && { rodCoat }),
       },
       seed,
     );

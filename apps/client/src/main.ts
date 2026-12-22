@@ -12,6 +12,7 @@ import {
   type CharacterLook,
   FISH,
   FLOTSAM,
+  type GearEffect,
   GUIDE,
   ISLAND_PATHS,
   LEVELS,
@@ -19,6 +20,7 @@ import {
   NOTICES,
   type Place,
   RODS,
+  type RodShop,
   SEA,
   SEA_MAP,
   type Season,
@@ -70,13 +72,19 @@ import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
-import { BOAT_PICTURE, BOBBER_PICTURE, ModelPortraits } from './character/ModelPortraits';
+import {
+  BOAT_PICTURE,
+  BOBBER_PICTURE,
+  ModelPortraits,
+  ROD_PICTURE,
+} from './character/ModelPortraits';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { levelUpBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
+import { GearSparks, ROD_SPARKS_FROM } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
@@ -325,6 +333,11 @@ async function start(): Promise<void> {
   scene.add(splashes.mesh);
   const sparks = new Sparks();
   scene.add(sparks.mesh);
+  /** What the player's own rod and bobber give off. */
+  const rodSparks = new GearSparks(sparks);
+  const bobberSparks = new GearSparks(sparks);
+  let rodEffect: GearEffect | undefined;
+  let bobberEffect: GearEffect | undefined;
   /** The light round special fish held up, and the player's own fish while they hold it. */
   const auras = new WorldAuras();
   scene.add(auras.group);
@@ -387,6 +400,7 @@ async function start(): Promise<void> {
     {
       parts: models,
       bobbers,
+      sparks,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
       levelUp: (x, y, z) => levelUpBurst(sparks, x, y, z),
@@ -1121,6 +1135,15 @@ async function start(): Promise<void> {
     (id) => bobbers.make(id).object,
     BOBBER_PICTURE,
   );
+  const rodPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => {
+      const rod = models.spawn(id);
+      rod.rotation.x = -Math.PI / 4;
+      return new THREE.Group().add(rod);
+    },
+    ROD_PICTURE,
+  );
   const boatPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
@@ -1137,6 +1160,7 @@ async function start(): Promise<void> {
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
+    rod: (id) => rodPortraits.get(id),
     bobber: (id) => bobberPortraits.get(id),
     boat: (id) => boatPortraits.get(id),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
@@ -1230,14 +1254,14 @@ async function start(): Promise<void> {
   document.body.append(chatPanel.element);
   others.followOwn(player.position);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
-  const openBag = (mode: BagMode): void => {
+  const openBag = (mode: BagMode, shop?: RodShop): void => {
     if (loop.busy) return;
     loop.walk();
     bookPanel.close();
     chartPanel.close();
     // How near the charms are to being earned is read from the book.
     link.askBook();
-    bagPanel.open(mode);
+    bagPanel.open(mode, shop);
   };
   /** The book opens anywhere; a cast or wait is called off, as for the bag. */
   const toggleBook = (): void => {
@@ -1277,6 +1301,7 @@ async function start(): Promise<void> {
     const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
     topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
     line.setBobber(bag.bobber);
+    bobberEffect = BOBBERS.find((bobber) => bobber.id === bag.bobber)?.effect;
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
   const bagLine = (): string[] => {
@@ -1385,7 +1410,11 @@ async function start(): Promise<void> {
     })),
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
-    { label: 'Tackle shop', places: SHOPS.rodShops, use: () => openBag('shop') },
+    ...SHOPS.rodShops.map((shop) => ({
+      label: shop.name,
+      places: [shop],
+      use: () => openBag('shop', shop),
+    })),
     { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
     {
       label: 'Dig here',
@@ -1852,6 +1881,8 @@ async function start(): Promise<void> {
         const { droplets, power, rings } = biteSplash(tell.splash);
         splashes.burst(line.bobberPosition.x, line.bobberPosition.z, droplets, power);
         for (let i = 0; i < rings; i++) ringsDue.push(seconds + i * 0.2);
+        rodSparks.burst(rodEffect, character.rodTip(rodTip));
+        bobberSparks.burst(bobberEffect, line.bobberPosition);
       },
       hooked: () => {
         sound.play('hook');
@@ -1884,7 +1915,12 @@ async function start(): Promise<void> {
       },
       note: say,
       standing: (rodId, standing) => {
-        if (rodId) rodName = RODS.find((rod) => rod.id === rodId)?.name ?? rodId;
+        if (rodId) {
+          const rod = RODS.find((entry) => entry.id === rodId);
+          rodName = rod?.name ?? rodId;
+          rodEffect = rod?.effect;
+          character.setRod(rodId);
+        }
         topBar.rod(rodName);
         bagPanel.refresh();
         if (standing) {
@@ -2303,6 +2339,14 @@ async function start(): Promise<void> {
     }
     character.update(drawnDelta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
+    rodSparks.update(drawnDelta, rodEffect, (chosen, out) =>
+      character.rodPoint(ROD_SPARKS_FROM + (1 - ROD_SPARKS_FROM) * chosen, out),
+    );
+    if (line.state === 'floating') {
+      bobberSparks.update(drawnDelta, bobberEffect, (chosen, out) =>
+        line.aroundBobber(chosen, out),
+      );
+    }
 
     // --- Fish ---
     if (keys.wasPressed('KeyF')) {

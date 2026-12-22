@@ -53,16 +53,49 @@ describe('the shipped data', () => {
     expect(sea.filter((species) => species.rarity === 'mythic')).toHaveLength(1);
     const land = CONTENT.areas.filter((area) => area.levels);
     expect(land).toHaveLength(8);
-    // One is too heavy for every rod sold so far. The best of them can hook the rest.
-    const best = Math.max(...CONTENT.rods.map((rod) => rod.stats.strength));
-    expect(sea.filter((species) => species.weight.min > best).map(({ id }) => id)).toEqual([
-      'isleback',
-    ]);
+    // One is too heavy for every rod Lanternquay sells: it waits for Coral Steps'.
+    const best = (from: string) =>
+      Math.max(
+        ...CONTENT.rods.filter((rod) => rod.soldIn === from).map((rod) => rod.stats.strength),
+      );
+    const tooHeavy = (strength: number) =>
+      sea.filter((species) => species.weight.min > strength).map(({ id }) => id);
+    expect(tooHeavy(best('lanternquay'))).toEqual(['isleback']);
+    expect(tooHeavy(best('coral-steps'))).toEqual([]);
   });
 
-  it('has a three-step rod ladder', () => {
-    expect(RODS.map((entry) => entry.price)).toEqual([0, 500, 2500]);
-    expect(RODS.every((entry) => entry.path === 'main')).toBe(true);
+  it('has a main path of rods, each dearer and better than the last', () => {
+    const main = RODS.filter((rod) => rod.path === 'main');
+    expect(main.map((rod) => rod.price)).toEqual([0, 500, 2500, 10_000, 30_000]);
+    main.slice(1).forEach((rod, index) => {
+      const before = main[index];
+      for (const stat of ['lure', 'luck', 'control', 'calm', 'strength'] as const) {
+        expect(rod.stats[stat], `${rod.id} ${stat}`).toBeGreaterThanOrEqual(
+          before?.stats[stat] ?? 0,
+        );
+      }
+    });
+  });
+
+  it('has three rods at Coral Steps that each lead in one thing and lag in another', () => {
+    const special = RODS.filter((rod) => rod.path === 'sidegrade');
+    expect(special).toHaveLength(3);
+    // All but the last on the main path, which is dearer and asks for half the page.
+    const rivals = RODS.filter((rod) => rod.id !== 'reefheart-rod');
+    for (const rod of special) {
+      const stats = ['lure', 'luck', 'control', 'calm', 'strength'] as const;
+      const leads = (stat: (typeof stats)[number]) =>
+        rivals.every((other) => other === rod || other.stats[stat] < rod.stats[stat]);
+      const lags = (stat: (typeof stats)[number]) =>
+        rod.stats[stat] < (RODS.find((other) => other.id === 'lamplighter-rod')?.stats[stat] ?? 0);
+      expect(stats.some(leads), rod.id).toBe(true);
+      expect(stats.some(lags), rod.id).toBe(true);
+    }
+  });
+
+  it('gives a rod light only from the dearer ones up, and never to the first three', () => {
+    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.price);
+    expect(Math.min(...lit)).toBeGreaterThan(10_000);
   });
 });
 
@@ -176,8 +209,8 @@ describe('bait, charms and bobbers', () => {
 
   it('are as many as the owner asked for', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
-    expect(CONTENT.charms).toHaveLength(7);
-    expect(CONTENT.bobbers).toHaveLength(12);
+    expect(CONTENT.charms).toHaveLength(8);
+    expect(CONTENT.bobbers).toHaveLength(15);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
   });
 
@@ -219,7 +252,7 @@ describe('bait, charms and bobbers', () => {
       changed((content) => (at(content.baits, 'glowpaste').coat = { id: 'velvet', chance: 0.01 })),
     ).toEqual([
       'Bait "glowpaste": its coat "velvet" does not exist.',
-      'Coat neon: has no odds, and no bait gives it.',
+      'Coat neon: has no odds, and no bait or rod gives it.',
     ]);
     expect(changed((content) => (content.rules.variants.coats.neon = { chance: 0.001 }))).toContain(
       'Bait "glowpaste": its coat "neon" also comes without bait.',
@@ -286,7 +319,7 @@ describe('variants that do not add up are refused', () => {
       const odds = content.rules.variants.coats.glass;
       if (odds) odds.chance = 0.3;
     });
-    expect(problems.join()).toContain('at most 30%');
+    expect(problems.join()).toContain('at most 33%');
   });
 });
 
@@ -509,6 +542,9 @@ describe('bad data is refused in plain words', () => {
       const { shops } = content;
       shops.merchants = [];
       shops.rodShops.push({
+        name: 'Nowhere rods',
+        wares: 'lanternquay',
+        bags: false,
         area: 'nowhere' as (typeof shops.rodShops)[number]['area'],
         x: 0,
         z: 0,
@@ -524,6 +560,22 @@ describe('bad data is refused in plain words', () => {
         'Shops: askBeforeSelling is priceless, which is not a rarity.',
       ]),
     );
+  });
+
+  it('refuses a rod whose coat, condition or light does not add up, and a shop with nothing to sell', () => {
+    const problems = changed((content) => {
+      const rod = content.rods.find((entry) => entry.id === 'reefheart-rod');
+      if (!rod) throw new Error('No Reefheart');
+      rod.coat = { id: 'velvet', chance: 0.2 };
+      rod.needs = { by: 'page', area: 'coral-steps', share: 1.5 };
+      rod.effect = { kind: 'embers', colors: [], rate: 90 };
+      const [shop] = content.shops.rodShops;
+      if (shop) shop.wares = 'stormcrown-isles';
+    }).join('\n');
+    expect(problems).toContain('velvet');
+    expect(problems).toMatch(/share/);
+    expect(problems).toMatch(/sparks|rate/);
+    expect(problems).toContain('sells the rods of stormcrown-isles, and there are none');
   });
 
   it('refuses two townsfolk of one name, a long greeting and someone with nothing to say', () => {

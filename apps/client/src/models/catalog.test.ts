@@ -155,6 +155,13 @@ describe('the model files', () => {
             // On the ground, or sunk into it a little as bushes are.
             expect(lowY).toBeGreaterThanOrEqual(-0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
+          } else if (model.group === 'rods') {
+            // Held at the origin, its tip exactly where the line leaves it.
+            expect(lowZ).toBeGreaterThanOrEqual(-0.5);
+            expect(highZ).toBeCloseTo(1.9, 2);
+            for (const value of [lowX, highX, lowY, highY]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(0.45);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).

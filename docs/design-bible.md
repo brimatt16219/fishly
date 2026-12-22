@@ -375,7 +375,7 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times. **Decided (2026-12-22):** it has one look, one aura and one set of effects wherever the fish is caught, as in Fisch: darkened scales with warm amber light glowing between them, and embers drifting off. An earlier plan gave each area a look of its own. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, and six that only a bait can give (see "Bait" in section 7). The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-one: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), and Coral Steps' own. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -424,13 +424,15 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 | Harvestgilt | Autumn        | 4 in 1,000  | 3 times   | Rust and gold leaf, dropping leaves               |
 | Snowdusted  | Winter        | 4 in 1,000  | 3 times   | Frosted white along the back, with falling flakes |
 
+**A coat of a place and of a rod (task 2.10, numbers proposed).** Reefgrown, coral pink and teal with patches of growth and rising bubbles, sells for 2 times. It comes on 8 in 1,000 of Coral Steps' fish. The Reefheart Rod also puts it on a fifth of the fish that would have had no coat, wherever they are caught. A coat of the water comes first, then the bait's, then the rod's, so none takes another's place.
+
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
-| Source         | With                 | Coats                                                                                   |
-| -------------- | -------------------- | --------------------------------------------------------------------------------------- |
-| Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game                  |
-| Areas          | Each area            | Reefgrown (Coral Steps), Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others |
-| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                      |
+| Source         | With                 | Coats                                                                  |
+| -------------- | -------------------- | ---------------------------------------------------------------------- |
+| Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game |
+| Areas          | Each area            | Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others         |
+| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                     |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
 
@@ -494,14 +496,24 @@ For Coral Steps' 17, over its three waters:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 38.4      | 20.0         | 100%   | 42%   | 109           | 4,167      | 2,170         |
-| Driftwood Rod, all mastered   | 46.1      | 21.4         | 100%   | 95%   | 141           | 6,502      | 3,012         |
-| Quayside Rod                  | 41.4      | 23.8         | 100%   | 49%   | 116           | 4,813      | 2,767         |
-| Quayside Rod, all mastered    | 48.4      | 25.4         | 100%   | 95%   | 152           | 7,336      | 3,846         |
-| Lamplighter Rod               | 44.8      | 27.2         | 100%   | 57%   | 125           | 5,587      | 3,398         |
-| Lamplighter Rod, all mastered | 50.8      | 28.9         | 100%   | 95%   | 164           | 8,338      | 4,754         |
+| Driftwood Rod                 | 38.4      | 20.1         | 100%   | 42%   | 109           | 4,167      | 2,186         |
+| Driftwood Rod, all mastered   | 46.1      | 21.5         | 100%   | 95%   | 141           | 6,502      | 3,037         |
+| Quayside Rod                  | 41.4      | 24.0         | 100%   | 49%   | 116           | 4,813      | 2,788         |
+| Quayside Rod, all mastered    | 48.4      | 25.6         | 100%   | 95%   | 152           | 7,336      | 3,877         |
+| Lamplighter Rod               | 44.8      | 27.5         | 100%   | 57%   | 125           | 5,587      | 3,425         |
+| Lamplighter Rod, all mastered | 50.8      | 29.2         | 100%   | 95%   | 164           | 8,338      | 4,793         |
+| Buttress Rod                  | 49.2      | 27.8         | 100%   | 82%   | 100           | 4,897      | 2,772         |
+| Buttress Rod, all mastered    | 52.0      | 29.4         | 100%   | 98%   | 121           | 6,273      | 3,549         |
+| Stairwright Rod               | 47.3      | 29.3         | 100%   | 65%   | 135           | 6,365      | 3,941         |
+| Stairwright Rod, all mastered | 52.4      | 31.0         | 100%   | 95%   | 180           | 9,427      | 5,586         |
+| Wishribbon Rod                | 47.9      | 37.6         | 100%   | 36%   | 115           | 5,506      | 4,328         |
+| Wishribbon Rod, all mastered  | 56.2      | 40.0         | 100%   | 87%   | 156           | 8,749      | 6,224         |
+| Spillway Rod                  | 44.1      | 27.4         | 100%   | 54%   | 164           | 7,222      | 4,484         |
+| Spillway Rod, all mastered    | 50.6      | 29.1         | 100%   | 95%   | 241           | 12,188     | 7,026         |
+| Reefheart Rod                 | 52.6      | 39.8         | 100%   | 75%   | 148           | 7,775      | 5,878         |
+| Reefheart Rod, all mastered   | 56.5      | 42.2         | 100%   | 96%   | 201           | 11,357     | 8,487         |
 
-The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there with the best rod sold now. Coins are not, at about 27: they wait for Coral Steps' own five rods, and must be looked at again with them.
+The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there from the Lamplighter up. Coins start at about 27 with the Lamplighter and reach 40 with the Reefheart, the best rod the island sells, so its prices were left alone. The Wishribbon comes close on coins for a third of the price, but its small bar is hard to keep clean. The Buttress earns least in an hour: it is bought for the giants nothing else can lift.
 
 And for the open sea's 12, over its three waters:
 
@@ -586,36 +598,42 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 
 **Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
 
-| Bobber        | How to get it                                    |
-| ------------- | ------------------------------------------------ |
-| Red Cap       | Everyone starts with it                          |
-| Striped Quill | 60 coins                                         |
-| Bath Duck     | 250 coins                                        |
-| Little Buoy   | 500 coins                                        |
-| Paper Boat    | 900 coins                                        |
-| Sleepy Turtle | 2,000 coins                                      |
-| Quay Lantern  | Finish the Lanternquay page. It glows at night   |
-| Fallen Star   | A Shiny of 3 species                             |
-| Paint Pot     | Fish in 10 different coats                       |
-| Golden Float  | One species at the highest mastery tier          |
-| Little Whale  | Finish the Open Sea page. It spouts now and then |
-| Bottled Ship  | By luck in a buried chest, certain by the 25th   |
+| Bobber        | How to get it                                                      |
+| ------------- | ------------------------------------------------------------------ |
+| Red Cap       | Everyone starts with it                                            |
+| Striped Quill | 60 coins                                                           |
+| Bath Duck     | 250 coins                                                          |
+| Little Buoy   | 500 coins                                                          |
+| Paper Boat    | 900 coins                                                          |
+| Sleepy Turtle | 2,000 coins                                                        |
+| Quay Lantern  | Finish the Lanternquay page. It glows at night                     |
+| Fallen Star   | A Shiny of 3 species                                               |
+| Paint Pot     | Fish in 10 different coats                                         |
+| Golden Float  | One species at the highest mastery tier                            |
+| Little Whale  | Finish the Open Sea page. It spouts now and then                   |
+| Bottled Ship  | By luck in a buried chest, certain by the 25th                     |
+| Teacup Crab   | 3,500 coins, only at Coral Steps                                   |
+| Pearl Clam    | 8,000 coins, only at Coral Steps. It glints                        |
+| Dreaming God  | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+
+**Decided (2026-12-22): bobbers get better-looking as they get dearer or harder to earn,** by effects and auras alone. The Fallen Star, Golden Float, Pearl Clam and Dreaming God give off a few sparks now, and throw a handful at a bite. Later ones give off more.
 
 More come with areas and bosses.
 
 ### Charms
 
-**Decided (task 2.5):** six to begin with, and a seventh with the open sea (task 2.9). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
+**Decided (task 2.5):** six to begin with, a seventh with the open sea (task 2.9) and an eighth with Coral Steps (task 2.10). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
 
-| Charm        | How to earn it                     | What it does                         |
-| ------------ | ---------------------------------- | ------------------------------------ |
-| Harbour Knot | Finish the Lanternquay page        | Lure +6                              |
-| Worn Cork    | Land 300 fish                      | Control +4                           |
-| Moth Jar     | Catch a fish that is Epic or rarer | Luck +15 at dusk and night           |
-| Smooth Stone | 3 species at mastery tier 3        | Calm +6                              |
-| Bait Tin     | A Giant of 4 species               | Keeps the bait a quarter of the time |
-| Bright Scale | A Shiny of any species             | Ordinary coats 20% more often        |
-| Salt Compass | Finish the Open Sea page           | Lure +12 in the open sea             |
+| Charm           | How to earn it                     | What it does                         |
+| --------------- | ---------------------------------- | ------------------------------------ |
+| Harbour Knot    | Finish the Lanternquay page        | Lure +6                              |
+| Worn Cork       | Land 300 fish                      | Control +4                           |
+| Moth Jar        | Catch a fish that is Epic or rarer | Luck +15 at dusk and night           |
+| Smooth Stone    | 3 species at mastery tier 3        | Calm +6                              |
+| Bait Tin        | A Giant of 4 species               | Keeps the bait a quarter of the time |
+| Bright Scale    | A Shiny of any species             | Ordinary coats 20% more often        |
+| Salt Compass    | Finish the Open Sea page           | Lure +12 in the open sea             |
+| Keeper's Pebble | Finish the Coral Steps page        | Luck +20 at Coral Steps              |
 
 Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
@@ -651,15 +669,28 @@ Rules for the ladder:
 | Quayside Rod    | 500   | 10   | 10   | 5       | 5    | 100 kg   |
 | Lamplighter Rod | 2,500 | 20   | 25   | 10      | 10   | 600 kg   |
 
-**Decided (2026-12-22, task 2.10): Coral Steps sells five more,** which brings the game to eight. Three are specialists, each good at one thing and poor at another, and two are all-round. Numbers and names are proposals, settled with the balance tools when they are built.
+**Decided (2026-12-22, task 2.10): Coral Steps sells five more,** which brings the game to eight. Three are specialists, each good at one thing and poor at another, and two are all-round. Corin Vask sells them. Names and numbers are proposals.
 
-| Kind         | Coins  | Good at                         | Poor at  | Also needs                   |
-| ------------ | ------ | ------------------------------- | -------- | ---------------------------- |
-| Steady       | 7,000  | Strength far above any other    | Lure     |                              |
-| All-round    | 10,000 | A step up from the Lamplighter  | Nothing  |                              |
-| Lucky        | 11,000 | Luck                            | Control  |                              |
-| Quick        | 12,000 | Lure                            | Strength |                              |
-| Coral Steps' | 30,000 | The best of the eight all round | Nothing  | Half of the Coral Steps page |
+| Rod             | Coins  | Lure | Luck | Control | Calm | Strength  | Kind                                              |
+| --------------- | ------ | ---- | ---- | ------- | ---- | --------- | ------------------------------------------------- |
+| Buttress Rod    | 7,000  | -20  | 25   | 20      | 25   | 10,000 kg | Steady and very strong, but slow to a bite        |
+| Stairwright Rod | 10,000 | 30   | 35   | 14      | 14   | 900 kg    | All-round                                         |
+| Wishribbon Rod  | 11,000 | 20   | 90   | -10     | 10   | 600 kg    | Lucky, with a small bar                           |
+| Spillway Rod    | 12,000 | 55   | 25   | 10      | 5    | 120 kg    | Quick, but weak                                   |
+| Reefheart Rod   | 30,000 | 42   | 60   | 20      | 20   | 2,500 kg  | The best all round. Needs 9 of the page's 17 fish |
+
+The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of the eight rods only the Buttress and the Reefheart can hook the Isleback.
+
+**Decided (2026-12-22): every rod is a Blender model, and rods look and do more the nearer they are to the end of the game.** Everyone sees the rod in another player's hand. The owner's pattern is Fisch's: early rods plain, late ones with effects, auras and mechanics of their own. The proposed steps:
+
+| Step                     | Looks                                                      | Does                                                            |
+| ------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------- |
+| First three rods         | Plain wood and brass                                       | Only its numbers                                                |
+| Coral Steps' first two   | Its own shape and stones                                   | Only its numbers                                                |
+| Coral Steps' other three | A few sparks: petals, drips or bubbles                     | One number far ahead; the Reefheart adds a coat of its own      |
+| The middle areas         | Steady sparks, a part that glows, a longer burst at a bite | A stronger coat, heavier fish or more XP                        |
+| The late areas           | An aura round the whole rod                                | Changes the reel: a head start, or a strike that stuns the fish |
+| The last rods            | Moving parts, a large aura, a cast of its own              | A mechanic nothing else has                                     |
 
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
@@ -671,7 +702,7 @@ One page per area. **Decided:** information is revealed as the player masters ea
 
 - **A book button and a grid of portraits.** A book icon sits beside the bag, chat and settings. Each area's page is a grid of fish portraits; choosing one opens its full entry. The same on a phone and a computer.
 - **An uncaught fish is its own dark silhouette,** drawn from its model in one dark colour, with its hint underneath. The shape is a clue; the name stays hidden.
-- **A finished page is marked and rewarded.** It gets a gold stamp and a banner when finished, and a charm and a bobber of its own (task 2.5): the Harbour Knot and the Quay Lantern for Lanternquay, the Salt Compass and the Little Whale for the open sea.
+- **A finished page is marked and rewarded.** It gets a gold stamp and a banner when finished, and a charm and a bobber of its own (task 2.5): the Harbour Knot and the Quay Lantern for Lanternquay, the Salt Compass and the Little Whale for the open sea, and the Keeper's Pebble and the Dreaming God for Coral Steps.
 - **A new species lands a stamp.** The catch card shows a "New to your book" stamp that lands with a small burst of sparks, a jolt and a sound of its own.
 
 ### Species mastery
@@ -806,11 +837,15 @@ Rules:
   - The first step, 2.2 m up, is the village, with a footprint full of rain and, to the far side, the broken edge over the drop-off. The second and third, 4.8 and 7.4 m up, are homes, gardens, a painter and a warm orange pool.
   - The top, at 10 m, has the jug the stream runs from, the keeper's shrine and a stone pillow.
   - One stream runs down the middle. Each step is crossed by a little bridge, and the stairs lie to either side, so the way up winds back and forth past everything.
-  - The six people are Marisol Quill, who buys fish; Corin Vask, a rod maker with nothing ready to sell yet; Odalys Fenn, who grows coral; Keeper Ilo at the shrine; Tobias Wren, a painter; and Fig, a child who knows about puddles. Names are placeholders.
+  - The six people are Marisol Quill, who buys fish; Corin Vask, who makes and sells rods; Odalys Fenn, who grows coral; Keeper Ilo at the shrine; Tobias Wren, a painter; and Fig, a child who knows about puddles. Names are placeholders.
 - **As built in part two (proposed):**
   - A pool is fished from its own step or a higher one. A line can be let down to a lower pool, the lagoon or the sea, but never thrown up to a higher step.
   - The bobber floats, splashes and rings at the pool's own height. In a small pool a hooked fish pulls it less far to each side, so that it stays in the water.
   - All eight pools have the same five fish.
+- **As built in part three.** The owner decided the shop's wares, the charm and the bobber; the numbers are proposed.
+  - Corin's stall sells the five rods, the usual bait and two bobbers found nowhere else. It sells no bags. Each tackle shop sells only the rods and bobbers of its own place, and the one at home says that Corin makes others.
+  - Finishing the page earns the Keeper's Pebble, a charm of +20 Luck that works only here, and the Dreaming God, a bobber that opens its eyes at a bite.
+  - The island's own coat is Reefgrown: see Variants in section 6.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
 ### Hazards

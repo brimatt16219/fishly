@@ -78,6 +78,13 @@ From the Fishing Rods page, those a player can buy early:
 - After that an area has a rod of its own that needs part of its page of the book, from 40% to 80%, as well as coins: from about 10,000 to 80,000.
 - Weight limits: 10, 100 and 600 kg for the first three, then 800 to 10,000 for most, with the slow, strong ones far above.
 
+Read again for part three, with the Bobbers page:
+
+- The first rods, and the steady and lucky ones of the second island, give off nothing. Effects start with the quick one and grow with price: floating parts, a glow, then halos.
+- Many areas' own rods put a coat of their own on a share of what they land: half at 1.8 times the price, a third at 3 times, a quarter at 1.5 times, and later a third at 6 times.
+- Later rods add one thing each: heavier fish, more XP, a head start in the reel, or a strike that now and then stuns the fish and fills the bar a little. The last have casts and reel bars of their own.
+- Bobbers change nothing but looks. They come from finished pages, mastered rods, shops and chests. Some glow, shed sparks, or play something at a bite.
+
 ## Fisch's crab cages
 
 - Another way to catch the same fish as a rod, not a separate set of creatures, though a few are caught only this way.

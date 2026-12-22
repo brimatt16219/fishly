@@ -15,6 +15,8 @@ export const PlayerState = schema(
     title: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
+    /** The id of the rod in their hand. */
+    rod: t.string().default(''),
     /** The id of the bobber on their line. */
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */

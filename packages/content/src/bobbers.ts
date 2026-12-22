@@ -12,6 +12,14 @@ export const BOBBERS: readonly Bobber[] = [
   { id: 'little-buoy', name: 'Little Buoy', soldIn: 'lanternquay', price: 500 },
   { id: 'paper-boat', name: 'Paper Boat', soldIn: 'lanternquay', price: 900 },
   { id: 'sleepy-turtle', name: 'Sleepy Turtle', soldIn: 'lanternquay', price: 2000 },
+  { id: 'teacup-crab', name: 'Teacup Crab', soldIn: 'coral-steps', price: 3500 },
+  {
+    id: 'pearl-clam',
+    name: 'Pearl Clam',
+    soldIn: 'coral-steps',
+    price: 8000,
+    effect: { kind: 'glint', colors: [0xffffff, 0xf7d9e6, 0xbfe6ea], rate: 0.5, burst: 8 },
+  },
   {
     id: 'quay-lantern',
     name: 'Quay Lantern',
@@ -25,6 +33,7 @@ export const BOBBERS: readonly Bobber[] = [
     soldIn: null,
     price: 0,
     earn: { by: 'shiny', species: 3 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe27a, 0xf0a63c], rate: 0.8, burst: 8 },
   },
   { id: 'paint-pot', name: 'Paint Pot', soldIn: null, price: 0, earn: { by: 'coats', coats: 10 } },
   {
@@ -33,6 +42,7 @@ export const BOBBERS: readonly Bobber[] = [
     soldIn: null,
     price: 0,
     earn: { by: 'mastery', tier: 5, species: 1 },
+    effect: { kind: 'embers', colors: [0xfff1b0, 0xf0c25a, 0xc9862e], rate: 1.2, burst: 12 },
   },
   {
     id: 'little-whale',
@@ -40,6 +50,14 @@ export const BOBBERS: readonly Bobber[] = [
     soldIn: null,
     price: 0,
     earn: { by: 'page', area: 'open-sea' },
+  },
+  {
+    id: 'dreaming-god',
+    name: 'Dreaming God',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'page', area: 'coral-steps' },
+    effect: { kind: 'embers', colors: [0xfff1b0, 0xf0c25a, 0xff8f86], rate: 0.6, burst: 12 },
   },
   {
     id: 'bottled-ship',

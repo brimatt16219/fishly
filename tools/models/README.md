@@ -16,6 +16,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `character.py`, `townsfolk.py`                      | Parts a player wears, and the islanders who greet players                     |
 | `fleet.py`                                          | The boats players own and sail                                                |
 | `bobbers.py`                                        | What floats at the end of a player's line                                     |
+| `rods.py`                                           | What a player holds                                                           |
 | `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
 | `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
 | `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
@@ -42,7 +43,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "townsfolk", "bobbers", "flotsam", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "townsfolk", "bobbers", "rods", "flotsam", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -96,7 +97,11 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 ## Bobbers
 
-`bobbers.py` builds the twelve bobbers a player can fish with (tasks 2.5 and 2.9), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water.
+`bobbers.py` builds the fifteen bobbers a player can fish with (tasks 2.5, 2.9 and 2.10), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
+
+## Rods
+
+`rods.py` builds the eight rods (task 2.10), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
 
 ## Things of the sea
 

@@ -150,7 +150,10 @@ export function buildFontFile(font: PixelFont, family: string): Uint8Array<Array
   const characters = [...font.glyphs.keys()]
     .filter(
       (character) =>
-        character.length === 1 && character !== ' ' && character.charCodeAt(0) < 0xffff,
+        character.length === 1 &&
+        character !== ' ' &&
+        character !== '\u00a0' &&
+        character.charCodeAt(0) < 0xffff,
     )
     .sort((a, b) => a.charCodeAt(0) - b.charCodeAt(0));
   const outlines: Outline[] = [
@@ -161,7 +164,11 @@ export function buildFontFile(font: PixelFont, family: string): Uint8Array<Array
       return outline(glyph, glyph.width + font.gap);
     }),
   ];
-  const codes: [number, number][] = [[32, 1]];
+  // The ordinary space, and the one that keeps two words on a line.
+  const codes: [number, number][] = [
+    [0x20, 1],
+    [0xa0, 1],
+  ];
   characters.forEach((character, index) => {
     codes.push([character.charCodeAt(0), index + 2]);
   });

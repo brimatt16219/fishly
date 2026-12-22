@@ -234,8 +234,16 @@ describe('the bag in the room', () => {
       type: 'refused',
       problem: 'coins',
     });
+    // Made and sold on another island.
+    expect((await page.ask({ type: 'buy', rodId: 'stairwright-rod' }))[0]).toEqual({
+      type: 'refused',
+      problem: 'away',
+    });
     page.room.send(ROOM.fishing, { type: 'equip', rodId: 'quayside-rod' });
     await until(() => page.fishing.some((message) => message.type === 'equipped'));
+    // Everyone sees the rod.
+    const state = page.room.state as { players: Map<string, { rod: string }> };
+    await until(() => state.players.get(page.room.sessionId)?.rod === 'quayside-rod');
     await page.server.saved();
     const saved = await store.load(player.id);
     expect(saved).toMatchObject({ coins: 20, rods: ['quayside-rod'], rodId: 'quayside-rod' });
@@ -256,8 +264,10 @@ describe('the bag in the room', () => {
         { kind: 'charm', id: 'harbour-knot' },
         { kind: 'charm', id: 'moth-jar' },
         { kind: 'charm', id: 'salt-compass' },
+        { kind: 'charm', id: 'keepers-pebble' },
         { kind: 'bobber', id: 'quay-lantern' },
         { kind: 'bobber', id: 'little-whale' },
+        { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'boat', id: 'paper-ship' },
       ],
     });
@@ -288,7 +298,7 @@ describe('the bag in the room', () => {
       coins: 30,
       baits: [{ id: 'lugworm', count: 10 }],
       bait: 'lugworm',
-      bobbers: ['red-cap', 'bath-duck', 'quay-lantern', 'little-whale'],
+      bobbers: ['red-cap', 'bath-duck', 'quay-lantern', 'little-whale', 'dreaming-god'],
       bobber: 'bath-duck',
     });
     // Everyone sees the bobber.
@@ -307,6 +317,7 @@ describe('the bag in the room', () => {
     // The database gives them in no fixed order; the bag puts them in the game data's.
     expect((await store.load(player.id)).charms.sort()).toEqual([
       'harbour-knot',
+      'keepers-pebble',
       'moth-jar',
       'salt-compass',
     ]);
@@ -316,7 +327,7 @@ describe('the bag in the room', () => {
     expect(again.latest()).toMatchObject({
       bait: 'lugworm',
       bobber: 'bath-duck',
-      charms: ['harbour-knot', 'moth-jar', 'salt-compass'],
+      charms: ['harbour-knot', 'moth-jar', 'salt-compass', 'keepers-pebble'],
     });
     expect(again.bag.some((message) => message.type === 'earned')).toBe(false);
     await again.room.leave();

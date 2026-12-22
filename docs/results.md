@@ -159,6 +159,8 @@ And for one minute after tasks 2.5 and 2.6 added the bobber to what the room sen
 
 Taken again for one minute after task 2.4 added variants to a landed fish: busy 1.8% typical and 3.7% at most, event loop delay 35 ms at worst, no bite missed and no fish lost as late, 0.6 kB a second to each player. The slow-connection run was not repeated, because the reel did not change.
 
+Taken again for the full five minutes on 2026-12-22, after task 2.10 added the rod in hand to what the room sends of each player: busy 1.1% typical and 3.6% at most, processor 0.6% typical and 5.3% at most, event loop delay 39 ms at worst, 459 MB at most. 212 casts, 202 bites and none missed, 199 fish landed, none lost as late, 0.4 kB a second to each player. The slow-connection run was taken again too: up to a 1-second round trip 87 to 95% of fights were landed, none lost as late and no bite missed; at 1.6 seconds 86% were landed and none lost as late; at 2.4 seconds no bite was hooked, as before.
+
 And after task 2.7 added the weather, the forecast and the season to what the room sends: for one minute, busy 1.8% typical and 3.7% at most, event loop delay 46 ms at worst, traffic still 0.6 kB a second, 58 bites with none missed, and no fish lost as late. The slow-connection run was taken again too, because the weather changes how fish fight; it is below the first one.
 
 Taken again for one minute after task 2.8 added boats, 2026-12-22: with everyone fishing nothing changed (busy 1.5% typical and 3.1% at most, event loop delay 35 ms at worst, 0.6 kB a second to each player, no bite missed and no fish lost as late). The slow-connection run was not repeated, because the reel did not change.

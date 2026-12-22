@@ -56,4 +56,12 @@ export const CHARMS: readonly Charm[] = [
     stats: { lure: 12 },
     area: 'open-sea',
   },
+  {
+    id: 'keepers-pebble',
+    name: "Keeper's Pebble",
+    description: 'A crumb of the stair. It is warm, and only on the island it came from.',
+    earn: { by: 'page', area: 'coral-steps' },
+    stats: { luck: 20 },
+    area: 'coral-steps',
+  },
 ];

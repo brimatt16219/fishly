@@ -16,6 +16,7 @@ import {
   RARITIES,
   RODS,
   type Rod,
+  type RodShop,
   SHOPS,
   VARIANTS,
 } from '@fishly/content';
@@ -33,10 +34,10 @@ import {
   fishName as nameOf,
   sellable,
 } from '@fishly/shared';
-import { BOAT_PICTURE, BOBBER_PICTURE } from '../character/ModelPortraits';
+import { BOAT_PICTURE, BOBBER_PICTURE, ROD_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
-import { baitWords, boatWords, charmWords, earnWords } from './gear';
+import { baitWords, boatWords, charmWords, earnWords, rodCoatWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 import { paint } from './pixelArt';
 
@@ -90,6 +91,8 @@ export interface BagPanelOptions {
   level: () => number;
   /** What the player has caught, to show how near each thing is to being earned. */
   book: () => Iterable<BookRecord>;
+  /** A small picture of a rod. */
+  rod: (id: string) => Promise<ImageData>;
   /** A small picture of a bobber. */
   bobber: (id: string) => Promise<ImageData>;
   /** A small picture of a boat. */
@@ -117,6 +120,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   full: `You can hold ${MOST_BAIT} of one bait.`,
   slots: 'No charm slot is free. Take one off first.',
   order: 'Buy the smaller bag first.',
+  needs: 'You have not done what that asks yet.',
 };
 
 /** Rarity names by fish id, and whether selling one asks first. */
@@ -134,13 +138,25 @@ function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
 }
 
+/** A space that no line is broken at. */
+const KEPT_SPACE = '\u00a0';
+
 function coins(amount: number): string {
-  return `${amount.toLocaleString('en-GB')} ${amount === 1 ? 'coin' : 'coins'}`;
+  return `${amount.toLocaleString('en-GB')}${KEPT_SPACE}${amount === 1 ? 'coin' : 'coins'}`;
 }
 
 function rodLine(rod: Rod): string {
   const { lure, luck, control, calm, strength } = rod.stats;
-  return `Lure ${lure}  Luck ${luck}  Control ${control}  Calm ${calm}  Strength ${strength} kg`;
+  // Each number stays on the line of its name.
+  return [
+    `Lure ${lure}`,
+    `Luck ${luck}`,
+    `Control ${control}`,
+    `Calm ${calm}`,
+    `Strength ${strength.toLocaleString('en-GB')} kg`,
+  ]
+    .map((words) => words.replaceAll(' ', KEPT_SPACE))
+    .join('  ');
 }
 
 const nameOfButton = (button: Element): string =>
@@ -170,6 +186,8 @@ export class BagPanel {
   private readonly panel = document.createElement('div');
   private readonly options: BagPanelOptions;
   private mode: BagMode = 'bag';
+  /** The shop the player stands at, in `shop` mode. */
+  private shop: RodShop | undefined;
   private tab: Tab = 'fish';
   /** The tab last drawn, so that drawing it again keeps its place in the list. */
   private drawn: Tab | undefined;
@@ -205,8 +223,10 @@ export class BagPanel {
     return this.bag;
   }
 
-  open(mode: BagMode): void {
+  /** Opens in one of its modes. `shop` is the one stood at, whose wares are shown. */
+  open(mode: BagMode, shop: RodShop | undefined = SHOPS.rodShops[0]): void {
     this.mode = mode;
+    this.shop = mode === 'shop' ? shop : undefined;
     this.tab = TABS[mode][0] ?? 'fish';
     this.drawn = undefined;
     this.note = '';
@@ -266,7 +286,7 @@ export class BagPanel {
     const bag = this.bag;
     this.panel.replaceChildren();
     const title = document.createElement('h1');
-    title.textContent = TITLES[this.mode];
+    title.textContent = this.shop?.name ?? TITLES[this.mode];
     const top = document.createElement('div');
     top.className = 'top';
     top.append(title);
@@ -284,11 +304,13 @@ export class BagPanel {
         'summary',
       ),
     );
-    if (TABS[this.mode].length > 1) {
+    // Not every tackle shop sells bags.
+    const shown = TABS[this.mode].filter((id) => id !== 'bags' || this.shop?.bags);
+    if (shown.length > 1) {
       const tabs = document.createElement('div');
       tabs.className = 'tabs';
       tabs.setAttribute('role', 'tablist');
-      for (const id of TABS[this.mode]) {
+      for (const id of shown) {
         const tab = this.button(TAB_NAMES[id], () => {
           this.tab = id;
           this.asking = undefined;
@@ -441,9 +463,9 @@ export class BagPanel {
           ? [this.text('No fish yet.')]
           : sorted(bag.fish, this.sort).map((fish) => this.fishRow(fish));
       case 'rods':
-        return RODS.filter((rod) => (inShop ? rod.soldIn !== null : bag.rods.includes(rod.id))).map(
-          (rod) => this.rodRow(rod, bag),
-        );
+        return RODS.filter((rod) =>
+          inShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
+        ).map((rod) => this.rodRow(rod, bag));
       case 'bait': {
         if (inShop) {
           return BAITS.filter((bait) => bait.soldIn !== null).map((bait) =>
@@ -458,7 +480,7 @@ export class BagPanel {
       case 'bobbers':
         return BOBBERS.filter((bobber) =>
           inShop
-            ? bobber.soldIn !== null
+            ? bobber.soldIn === this.shop?.wares
             : bag.bobbers.includes(bobber.id) || bobber.earn !== undefined,
         ).map((bobber) => this.bobberRow(bobber, bag));
       case 'charms':
@@ -482,6 +504,8 @@ export class BagPanel {
         return 'A bite takes one piece. Pulling in before a bite keeps it.';
       case 'bobbers':
         return 'A bobber is only for looks. Others see it too.';
+      case 'rods':
+        return this.shop?.bags ? 'Corin on Coral Steps, out at sea, makes others.' : undefined;
       case 'bags':
         return 'Your fish move over by themselves.';
       case 'boats':
@@ -525,15 +549,22 @@ export class BagPanel {
   }
 
   private rodRow(rod: Rod, bag: BagView): HTMLElement {
+    const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
+    const does = [rod.description, rodLine(rod), ...rodCoatWords(rod)];
     if (bag.rods.includes(rod.id)) {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
-      return this.row(undefined, rod.name, [rodLine(rod)], this.useButton(rod.name, inUse, use));
+      return this.row(picture, rod.name, does, this.useButton(rod.name, inUse, use));
+    }
+    const name = `${rod.name}   ${coins(rod.price)}`;
+    if (rod.needs) {
+      const { have, need } = this.soFar(rod.needs);
+      if (have < need) return this.toEarn(picture, name, does, rod.needs, 'First');
     }
     return this.row(
-      undefined,
-      `${rod.name}   ${coins(rod.price)}`,
-      [rodLine(rod)],
+      picture,
+      name,
+      does,
       this.buyButton('Buy', rod.name, rod.price, () =>
         this.options.request({ type: 'buy', rodId: rod.id }),
       ),
@@ -696,22 +727,27 @@ export class BagPanel {
     return this.row(picture, charm.name, does, wear);
   }
 
+  private soFar(earn: Earn): { have: number; need: number } {
+    return earnProgress(
+      earn,
+      { fish: FISH, book: BOOK },
+      this.options.book(),
+      this.options.chests(),
+    );
+  }
+
   /** Something not earned yet: what earns it, and how far the player has come. */
   private toEarn(
     picture: HTMLElement | undefined,
     name: string,
     details: readonly string[],
     earn: Earn,
+    label = 'To earn',
   ): HTMLElement {
-    const { have, need } = earnProgress(
-      earn,
-      { fish: FISH, book: BOOK },
-      this.options.book(),
-      this.options.chests(),
-    );
+    const { have, need } = this.soFar(earn);
     const so =
       need > 1 ? `: ${have.toLocaleString('en-GB')} of ${need.toLocaleString('en-GB')}` : '';
-    const row = this.row(picture, name, [...details, `To earn: ${earnWords(earn)}${so}`]);
+    const row = this.row(picture, name, [...details, `${label}: ${earnWords(earn)}${so}`]);
     row.classList.add('locked');
     return row;
   }

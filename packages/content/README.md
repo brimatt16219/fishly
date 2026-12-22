@@ -18,7 +18,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/types.ts`          | The shape of every entry, with a note on each field                                            |
 | `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                        |
 | `src/rarities.ts`       | The six rarities and their XP multipliers                                                      |
-| `src/rods.ts`           | Rods                                                                                           |
+| `src/rods.ts`           | Rods. Each needs a model of the same name as its id                                            |
+| `src/shops.ts`          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                  |
 | `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one          |
 | `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                          |
 | `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                     |
@@ -58,10 +59,17 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 ## Adding a coat
 
 1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.
-2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats together pass 30% at any time, in any weather and season, with the best bait and charm.
+2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats together pass 33% at any time, in any weather and season, with the best bait and charm.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
 In the game, `F` shows a fish and `G` steps it through every look.
+
+## Adding a rod
+
+1. Add it to `src/rods.ts`. `soldIn` says whose shop sells it: the one in `src/shops.ts` whose `wares` is that area. `needs` asks for something done first, such as half a page of the book.
+2. Build a model named as its id in `tools/models/rods.py`. A test fails without one.
+3. `effect` gives it sparks and `coat` a coat of its own; both are optional. A rod's coat may add at most a quarter to what an average fish is worth, which the build checks.
+4. Run `pnpm pacing` and `pnpm reel`.
 
 ## Adding a bait, bobber or charm
 

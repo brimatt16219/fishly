@@ -1,4 +1,12 @@
-import { type Behaviour, FISH, LOOKS, VARIANTS } from '@fishly/content';
+import {
+  type Behaviour,
+  BOBBERS,
+  FISH,
+  type GearEffect,
+  LOOKS,
+  RODS,
+  VARIANTS,
+} from '@fishly/content';
 import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { WorldAuras } from '../aura/WorldAuras';
@@ -7,6 +15,8 @@ import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
+import { GearSparks, ROD_SPARKS_FROM } from '../effects/GearEffects';
+import type { Sparks } from '../effects/Sparks';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
 import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
@@ -116,6 +126,8 @@ export interface OthersWorld {
   /** They hold up a special fish: light in its colours, more of it for a `big` one. */
   special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
   bobbers: Bobbers;
+  /** What their rods and bobbers give off is thrown in here. */
+  sparks: Sparks;
   /** Where the light round special fish is drawn. */
   auras: WorldAuras;
   /** Called as they hold up a fish the whole island hears of. */
@@ -156,6 +168,10 @@ class Other {
   /** The title they wear, in words, or empty. */
   title = '';
   private lookText = '';
+  private rodEffect: GearEffect | undefined;
+  private bobberEffect: GearEffect | undefined;
+  private readonly rodSparks: GearSparks;
+  private readonly bobberSparks: GearSparks;
   private sight: PlayerView['line'] = 'stowed';
   private casts = 0;
   private bobber = { x: 0, z: 0 };
@@ -181,6 +197,8 @@ class Other {
   ) {
     this.character = new Character(LOOKS.starting, world.parts);
     this.line = new FishingLine(flightSeconds, world.bobbers);
+    this.rodSparks = new GearSparks(world.sparks);
+    this.bobberSparks = new GearSparks(world.sparks);
     this.character.root.add(this.shadow);
     group.add(this.character.root, this.line.object);
     const built = buildTag();
@@ -215,6 +233,9 @@ class Other {
     this.name = view.name;
     this.title = titleWords(view.title, FISH) ?? '';
     this.line.setBobber(view.bobber);
+    this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
+    this.character.setRod(view.rod);
+    this.rodEffect = RODS.find((rod) => rod.id === view.rod)?.effect;
     if (view.aboard !== this.aboard) {
       this.aboard = view.aboard;
       // Places on a boat and places on the island are not to be mixed.
@@ -321,6 +342,17 @@ class Other {
     const bendTo = this.sight === 'fight' ? BEND_FIGHT : this.sight === 'stowed' ? 0 : BEND_HELD;
     this.bend += (bendTo - this.bend) * Math.min(1, delta * 10);
     this.character.setRodBend(Math.round(this.bend * 100) / 100);
+    // Only for someone on the screen, as of the last frame.
+    if (!this.tag.hidden) {
+      this.rodSparks.update(delta, this.rodEffect, (chosen, out) =>
+        this.character.rodPoint(ROD_SPARKS_FROM + (1 - ROD_SPARKS_FROM) * chosen, out),
+      );
+      if (line.state === 'floating') {
+        this.bobberSparks.update(delta, this.bobberEffect, (chosen, out) =>
+          line.aroundBobber(chosen, out),
+        );
+      }
+    }
 
     const held = this.held;
     if (held) {
@@ -369,6 +401,7 @@ class Other {
   dispose(): void {
     this.dropHeld();
     this.group.remove(this.character.root, this.line.object);
+    this.character.dispose();
     this.tag.remove();
   }
 
@@ -396,6 +429,9 @@ class Other {
     this.world.splash(x, z, droplets, power);
     for (let i = 0; i < rings; i++) this.world.ripple(x, z);
     this.world.sound?.('bite', x, z, view.splash);
+    if (this.tag.hidden) return;
+    this.rodSparks.burst(this.rodEffect, this.character.rodTip(this.tip));
+    this.bobberSparks.burst(this.bobberEffect, this.line.bobberPosition);
   }
 
   private pullIn(): void {

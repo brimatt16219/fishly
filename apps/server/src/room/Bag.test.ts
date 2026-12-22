@@ -120,6 +120,29 @@ describe('the fish bag', () => {
     expect(bag.buy('quayside-rod', 5).ok).toBe(true);
   });
 
+  it('sells the Reefheart only to someone who has caught half its page', () => {
+    const bag = new Bag(CONTENT, { coins: 30_000, fish: [], rods: [] });
+    const book = CONTENT.fish
+      .filter((fish) => fish.area === 'coral-steps')
+      .slice(0, 9)
+      .map((fish) => ({
+        fishId: fish.id,
+        catches: 1,
+        heaviestGrams: 100,
+        giant: false,
+        tiny: false,
+        shiny: false,
+        blessed: false,
+        coats: [],
+        sinceShiny: 1,
+      }));
+    expect(bag.buy('reefheart-rod', 30)).toEqual({ ok: false, problem: 'needs' });
+    expect(bag.buy('reefheart-rod', 30, book.slice(1))).toEqual({ ok: false, problem: 'needs' });
+    expect(bag.coins).toBe(30_000);
+    expect(bag.buy('reefheart-rod', 30, book)).toMatchObject({ ok: true, price: 30_000 });
+    expect(bag.coins).toBe(0);
+  });
+
   it('starts from what the player carried in', () => {
     const bag = new Bag(CONTENT, {
       coins: 42,
@@ -244,15 +267,22 @@ describe('gear', () => {
       { kind: 'charm', id: 'harbour-knot' },
       { kind: 'charm', id: 'moth-jar' },
       { kind: 'charm', id: 'salt-compass' },
+      { kind: 'charm', id: 'keepers-pebble' },
       { kind: 'bobber', id: 'quay-lantern' },
       { kind: 'bobber', id: 'little-whale' },
+      { kind: 'bobber', id: 'dreaming-god' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);
     expect(bag.useBobber('quay-lantern')).toEqual({ ok: true });
     // Still theirs when the page is no longer finished, as when fish are added to it.
     expect(bag.earn(all.slice(1))).toEqual([]);
-    expect(bag.view().charms).toEqual(['harbour-knot', 'moth-jar', 'salt-compass']);
+    expect(bag.view().charms).toEqual([
+      'harbour-knot',
+      'moth-jar',
+      'salt-compass',
+      'keepers-pebble',
+    ]);
   });
 
   it('comes back as it was, and drops what is not theirs', () => {
