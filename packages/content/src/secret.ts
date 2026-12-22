@@ -8,6 +8,7 @@
  */
 
 import { AREAS } from './areas.ts';
+import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -60,6 +61,7 @@ export const CONTENT: Content = {
   baits: BAITS,
   charms: CHARMS,
   bobbers: BOBBERS,
+  bags: BAGS,
   secrets: FISH_SECRETS,
   odds: CATCH_ODDS,
   rules: CATCH_RULES,

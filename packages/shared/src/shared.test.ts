@@ -335,18 +335,20 @@ describe('rewards', () => {
     const content = {
       rods,
       baits: CONTENT.baits.slice(0, 1).map((bait) => ({ ...bait, level: 11 })),
+      bags: CONTENT.bags.slice(0, 2).map((bag, index) => ({ ...bag, level: [1, 9][index] ?? 1 })),
       levels: { ...levels, unlocks: [{ level: 10, words: 'Something new' }] },
     };
     expect(unlocksReached(1, 2, content)).toEqual([]);
     expect(unlocksReached(7, 8, content)).toEqual(['Quayside Rod at the shop']);
     expect(unlocksReached(7, 12, content)).toEqual([
       'Quayside Rod at the shop',
+      'Wicker Creel at the shop',
       'Something new',
       'Lugworm bait',
       'Lamplighter Rod at the shop',
     ]);
     // The level already held is not opened again.
-    expect(unlocksReached(8, 9, content)).toEqual([]);
+    expect(unlocksReached(9, 9, content)).toEqual([]);
     // With the game data as it stands.
     expect(unlocksReached(9, 11, CONTENT)).toEqual([
       'Your first charm slot',

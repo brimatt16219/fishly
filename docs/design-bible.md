@@ -170,7 +170,23 @@ Which water a bobber lands in comes from the island's map in the game data (`pac
 - **Selling:** one fish, or the whole bag at once. A fish marked as a favourite is never sold by "Sell all", and cannot be sold or let go until it is unmarked. Selling a fish of Rare or above asks first.
 - **Rods are kept.** A bought rod is the player's for good, and any owned rod can be taken up from the bag anywhere, outside a cast. Rods are bought at the tackle shop on the rise.
 
-**Built (task 1.10):** the bag holds 30 fish; bag upgrades come later. A Bag button at the top of the screen (or `I`) shows the fish, newest first, with weight and worth, a Favourite button and Let go, and a Rods tab to take up an owned rod. Standing at the fish stall shows "Sell fish", and at the tackle shop "Rod shop", as the wardrobe does. Letting a fish go asks first. The bag size, the merchant and rod shop places and the rarity from which selling asks first are game data in `packages/content`. Every coin change is a line in the coin ledger.
+**Built (task 1.10):** the bag holds 30 fish at first (larger bags are below). A Bag button at the top of the screen (or `I`) shows the fish, newest first, with weight and worth, a Favourite button and Let go, and a Rods tab to take up an owned rod. Standing at the fish stall shows "Sell fish", and at the tackle shop "Tackle shop", as the wardrobe does. Letting a fish go asks first. The bag size, the merchant and rod shop places and the rarity from which selling asks first are game data in `packages/content`. Every coin change is a line in the coin ledger.
+
+**Decided (task 2.6): larger bags.** Six more, bought with coins at the tackle shop, in order, the later ones from a level. A bag only makes room: it is not seen on the character, never sold for real money, and never taken away or made smaller. The prices are proposed; each of the later ones is a few hours' income in the area for its level.
+
+| Bag                   | Fish | Coins     | Level |
+| --------------------- | ---- | --------- | ----- |
+| Old Satchel           | 30   | Free      | 1     |
+| Wicker Creel          | 40   | 200       | 1     |
+| Oilskin Pack          | 50   | 900       | 8     |
+| Netmender's Sack      | 65   | 8,000     | 20    |
+| Dockhand's Trunk      | 80   | 40,000    | 45    |
+| Barrel Pack           | 110  | 250,000   | 100   |
+| Harbourmaster's Chest | 150  | 1,500,000 | 180   |
+
+A full bag takes about 16 minutes to fill at first and about 53 with the largest, as fishing also gets faster.
+
+**Decided (task 2.6): tools for a full bag.** The fish can be sorted by newest, value, weight or rarity, and the browser remembers which. At the fish stall the player chooses what one press sells: every fish, or only Common, or everything up to a rarity. Favourites are always kept, and Rare or special fish still ask first.
 
 ### Other ways to catch
 

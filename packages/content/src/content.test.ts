@@ -371,10 +371,27 @@ describe('bad data is refused in plain words', () => {
     );
   });
 
-  it('refuses a bag of no fish, a shop nowhere, and asking from a rarity that is not one', () => {
+  it('refuses a bag that is no bigger, dearer or later than the one before, or a first that costs', () => {
+    expect(CONTENT.bags.map((bag) => bag.holds)).toEqual([30, 40, 50, 65, 80, 110, 150]);
+    const problems = changed((content) => {
+      const [first, second, third] = content.bags;
+      if (!first || !second || !third) throw new Error('Too few bags');
+      first.price = 5;
+      second.holds = 30;
+      second.level = 9;
+      third.price = 200;
+    });
+    expect(problems).toEqual([
+      'Bags: the first must be the one everyone starts with: free, from level 1.',
+      'Bag "wicker-creel": must hold more than the one before it.',
+      'Bag "oilskin-pack": must cost more than the one before it.',
+      'Bag "oilskin-pack": must not open before the one before it.',
+    ]);
+  });
+
+  it('refuses a shop nowhere, and asking from a rarity that is not one', () => {
     const problems = changed((content) => {
       const { shops } = content;
-      shops.bagSize = 0;
       shops.merchants = [];
       shops.rodShops.push({
         area: 'nowhere' as (typeof shops.rodShops)[number]['area'],
@@ -386,7 +403,6 @@ describe('bad data is refused in plain words', () => {
     });
     expect(problems).toEqual(
       expect.arrayContaining([
-        'Shops: bagSize is 0 but must be a whole number from 1 to 1000.',
         'Shops: there is no merchant to sell fish to.',
         'Shops: a rod shop stands in area nowhere, which does not exist.',
         "Shops: a rod shop's reach must be more than 0 and at most 5 metres.",

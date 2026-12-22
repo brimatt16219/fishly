@@ -1,4 +1,4 @@
-import type { Bait, Bobber } from '@fishly/content';
+import type { BagSize, Bait, Bobber } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BagProblem,
@@ -11,6 +11,7 @@ import {
   MOST_BAIT,
   masterySale,
   saleValue,
+  sellable,
   type Thing,
   variantOf,
   variantPrices,
@@ -25,6 +26,7 @@ export interface Carried {
   /** Gear besides the rod. Left out for a player who has none. */
   baits?: Readonly<Record<string, number>>;
   bobbers?: readonly string[];
+  bags?: readonly string[];
   charms?: readonly string[];
   /** What was in use, unchecked: whatever is no longer theirs is dropped. */
   bait?: string | null;
@@ -54,6 +56,8 @@ export class Bag {
   private readonly baits = new Map<string, number>();
   private readonly bobbers = new Set<string>();
   private readonly charms = new Set<string>();
+  /** The place of the largest bag owned in the game data's list. */
+  private bagStep = 0;
   /** In use: the bait for the next cast, the bobber, and the charms in the order put on. */
   private baitId: string | null = null;
   private bobberId: string;
@@ -75,6 +79,12 @@ export class Bag {
     for (const [id, count] of Object.entries(carried?.baits ?? {})) this.baits.set(id, count);
     for (const id of carried?.bobbers ?? []) this.bobbers.add(id);
     for (const id of carried?.charms ?? []) this.charms.add(id);
+    for (const id of carried?.bags ?? []) {
+      this.bagStep = Math.max(
+        this.bagStep,
+        content.bags.findIndex((bag) => bag.id === id),
+      );
+    }
     const first = content.bobbers[0];
     if (!first) throw new Error('The game data has no bobbers');
     this.bobberId = first.id;
@@ -89,7 +99,14 @@ export class Bag {
   }
 
   get capacity(): number {
-    return this.content.shops.bagSize;
+    return this.size.holds;
+  }
+
+  /** The bag in use: the largest one owned. */
+  private get size(): BagSize {
+    const size = this.content.bags[this.bagStep];
+    if (!size) throw new Error('The game data has no bags');
+    return size;
   }
 
   /** No room for another fish: casting waits until one is sold or let go. */
@@ -139,9 +156,9 @@ export class Bag {
     return this.take([fish]);
   }
 
-  /** Every fish but the favourites. */
-  sellAll(): Sale {
-    const selling = [...this.fish.values()].filter((fish) => !fish.favourite);
+  /** Every fish but the favourites, or only those up to a rarity. */
+  sellAll(upTo?: string): Sale {
+    const selling = sellable(this.fish.values(), upTo, this.content);
     if (selling.length === 0) return { ok: false, problem: 'empty' };
     return this.take(selling);
   }
@@ -196,6 +213,20 @@ export class Bag {
     this.coinsHeld -= bobber.price;
     this.bobbers.add(bobber.id);
     return { ok: true, id: bobber.id, count: 1, price: bobber.price };
+  }
+
+  /** Buys the next larger bag. They are sold in order, each once. */
+  buyBag(bagId: string, level: number): Purchase {
+    const step = this.content.bags.findIndex((bag) => bag.id === bagId);
+    const bag = this.content.bags[step];
+    if (!bag) return { ok: false, problem: 'unknown' };
+    if (step <= this.bagStep) return { ok: false, problem: 'owned' };
+    if (step > this.bagStep + 1) return { ok: false, problem: 'order' };
+    if (level < bag.level) return { ok: false, problem: 'level' };
+    if (this.coinsHeld < bag.price) return { ok: false, problem: 'coins' };
+    this.coinsHeld -= bag.price;
+    this.bagStep = step;
+    return { ok: true, id: bag.id, count: 1, price: bag.price };
   }
 
   /** Puts a bait on the hook from the next cast, or none. */
@@ -280,6 +311,7 @@ export class Bag {
   view(): BagView {
     return {
       coins: this.coinsHeld,
+      bagId: this.size.id,
       capacity: this.capacity,
       fish: [...this.fish.values()].map((fish) => ({
         id: fish.id,

@@ -42,6 +42,8 @@ export interface SavedPlayer {
   /** The bobbers and charms they own, by id. The first bobber is everyone's and is not listed. */
   bobbers: string[];
   charms: string[];
+  /** The bags they have bought. The first is everyone's and is not listed. */
+  bags: string[];
   /** The bait for the hook and the bobber in use, if chosen, and the charms worn, all unchecked. */
   bait: string | null;
   bobber: string | null;
@@ -208,6 +210,7 @@ export class PlayerStore {
       baits: Object.fromEntries(baits.map(({ id, count }) => [id, count])),
       bobbers: ownedOf('bobber'),
       charms: ownedOf('charm'),
+      bags: ownedOf('bag'),
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -506,10 +509,10 @@ export class PlayerStore {
     await this.db.insert(reports).values(report);
   }
 
-  /** Buys a rod or a bobber: the coins go, with a ledger line, and it is the player's for good. */
+  /** Buys a rod, a bobber or a bag: the coins go, with a ledger line, and it is the player's for good. */
   async buyItem(
     playerId: string,
-    kind: 'rod' | 'bobber',
+    kind: 'rod' | 'bobber' | 'bag',
     contentId: string,
     price: number,
   ): Promise<number> {

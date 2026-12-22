@@ -1,10 +1,12 @@
 import {
   AREAS,
   type AreaId,
+  BAGS,
   BAITS,
   BOBBERS,
   BOOK,
   CAST_RULES,
+  CHARMS,
   type CharacterLook,
   FISH,
   GUIDE,
@@ -107,6 +109,7 @@ import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { BagPanel } from './ui/BagPanel';
 import { BookPanel } from './ui/BookPanel';
+import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
@@ -928,6 +931,8 @@ async function start(): Promise<void> {
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
     bobber: (id) => bobberPortraits.get(id),
+    sort: readSort(readStored(SORT_STORE)),
+    sorted: (sort) => writeStored(SORT_STORE, sort),
   });
   document.body.append(bagPanel.element);
   // The notice board's tips, and why a door is shut: reading only.
@@ -1171,7 +1176,7 @@ async function start(): Promise<void> {
           break;
         case 'bought': {
           const { kind, id, count } = message;
-          const list = kind === 'rod' ? RODS : kind === 'bait' ? BAITS : BOBBERS;
+          const list = { rod: RODS, bait: BAITS, bobber: BOBBERS, charm: CHARMS, bag: BAGS }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
           bagPanel.say(kind === 'bait' ? `Bought ${count} ${name}.` : `Bought the ${name}.`);
@@ -1234,7 +1239,7 @@ async function start(): Promise<void> {
     if (!due) return;
     banner.show(
       due.to,
-      unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS, baits: BAITS }),
+      unlocksReached(due.from, due.to, { levels: LEVELS, rods: RODS, baits: BAITS, bags: BAGS }),
     );
     levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);
     sound.play('level');

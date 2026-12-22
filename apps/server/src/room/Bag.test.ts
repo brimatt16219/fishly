@@ -25,7 +25,7 @@ const spratPrice = (): number => {
 describe('the fish bag', () => {
   it('holds the game data’s number of fish, and is full at that many', () => {
     const bag = new Bag(CONTENT);
-    expect(bag.capacity).toBe(CONTENT.shops.bagSize);
+    expect(bag.capacity).toBe(CONTENT.bags[0]?.holds);
     for (let n = 0; n < bag.capacity - 1; n++) bag.add(id(n), sprat);
     expect(bag.full).toBe(false);
     bag.add(id(999), sprat);
@@ -137,7 +137,8 @@ describe('the fish bag', () => {
     });
     expect(bag.view()).toEqual({
       coins: 42,
-      capacity: CONTENT.shops.bagSize,
+      bagId: 'old-satchel',
+      capacity: CONTENT.bags[0]?.holds,
       fish: [
         {
           id: id(7),
@@ -267,5 +268,61 @@ describe('gear', () => {
     });
     const gone = { ...saved, bait: 'eel-strip', bobber: 'golden-float', worn: [] };
     expect(new Bag(CONTENT, gone).gear).toEqual({ bait: null, bobber: 'red-cap', worn: [] });
+  });
+});
+
+describe('larger bags', () => {
+  const rich = { coins: 10_000_000, fish: [], rods: [] };
+
+  it('are bought in order, each once, from their level and for their price', () => {
+    const bag = new Bag(CONTENT, { ...rich, coins: 1000 });
+    expect(bag.buyBag('oilskin-pack', 300)).toEqual({ ok: false, problem: 'order' });
+    expect(bag.buyBag('old-satchel', 300)).toEqual({ ok: false, problem: 'owned' });
+    expect(bag.buyBag('magic-sack', 300)).toEqual({ ok: false, problem: 'unknown' });
+    expect(bag.buyBag('wicker-creel', 1)).toEqual({
+      ok: true,
+      id: 'wicker-creel',
+      count: 1,
+      price: 200,
+    });
+    // A second press of the same button buys nothing more.
+    expect(bag.buyBag('wicker-creel', 1)).toEqual({ ok: false, problem: 'owned' });
+    expect(bag.buyBag('oilskin-pack', 7)).toEqual({ ok: false, problem: 'level' });
+    expect(bag.buyBag('oilskin-pack', 8)).toEqual({ ok: false, problem: 'coins' });
+    expect(bag.view()).toMatchObject({ coins: 800, bagId: 'wicker-creel', capacity: 40 });
+  });
+
+  it('make room at once in a full bag, up to the largest', () => {
+    const bag = new Bag(CONTENT, rich);
+    for (let n = 0; n < 30; n++) bag.add(id(n), sprat);
+    expect(bag.full).toBe(true);
+    for (const size of CONTENT.bags.slice(1)) {
+      expect(bag.buyBag(size.id, 300).ok).toBe(true);
+      expect(bag.capacity).toBe(size.holds);
+      expect(bag.full).toBe(false);
+    }
+    expect(bag.capacity).toBe(150);
+  });
+
+  it('are the largest of those saved, whatever their order, and never less than the first', () => {
+    const saved = { ...rich, bags: ['oilskin-pack', 'wicker-creel'] };
+    expect(new Bag(CONTENT, saved).capacity).toBe(50);
+    expect(new Bag(CONTENT, { ...rich, bags: ['long-gone'] }).capacity).toBe(30);
+  });
+});
+
+describe('Sell all up to a rarity', () => {
+  it('sells those and leaves the rest and the favourites', () => {
+    const bag = new Bag(CONTENT);
+    bag.add(id(1), sprat);
+    bag.add(id(2), { ...sprat, fishId: 'kelp-wrasse' });
+    bag.add(id(3), { ...sprat, fishId: 'wickfish', grams: 2000 });
+    bag.add(id(4), sprat);
+    bag.favourite(id(4), true);
+    expect(bag.sellAll('priceless')).toEqual({ ok: false, problem: 'empty' });
+    expect(bag.sellAll('common')).toEqual({ ok: true, itemIds: [id(1)], coins: spratPrice() });
+    expect(bag.sellAll('common')).toEqual({ ok: false, problem: 'empty' });
+    expect(bag.sellAll('rare')).toMatchObject({ itemIds: [id(2)] });
+    expect(bag.view().fish.map((fish) => fish.id)).toEqual([id(3), id(4)]);
   });
 });

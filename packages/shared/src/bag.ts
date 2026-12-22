@@ -1,4 +1,4 @@
-import type { Place } from '@fishly/content';
+import type { FishSpecies, Place, Rarity } from '@fishly/content';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -23,7 +23,8 @@ export interface BagFish extends FishVariant {
 /** Everything the player carries. */
 export interface BagView {
   coins: number;
-  /** How many fish the bag holds. */
+  /** The bag in use, by its id in the game data, and how many fish it holds. */
+  bagId: string;
   capacity: number;
   /** Oldest first. */
   fish: BagFish[];
@@ -42,7 +43,7 @@ export interface BagView {
 }
 
 /** What a purchase or a reward was. */
-export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm';
+export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag';
 export interface Thing {
   kind: ThingKind;
   id: string;
@@ -55,14 +56,16 @@ export const MOST_BAIT = 999;
 /** From the browser. */
 export type BagRequest =
   | { type: 'sell'; itemId: string }
-  /** Every fish not marked as a favourite. */
-  | { type: 'sellAll' }
+  /** Every fish not marked as a favourite, or only those of a rarity and the ones below it. */
+  | { type: 'sellAll'; upTo?: string }
   /** Let a fish go for nothing, to make room. */
   | { type: 'release'; itemId: string }
   | { type: 'favourite'; itemId: string; on: boolean }
   | { type: 'buy'; rodId: string }
   | { type: 'buyBait'; baitId: string; count: number }
   | { type: 'buyBobber'; bobberId: string }
+  /** The next larger bag. Named, so that pressing twice cannot buy two. */
+  | { type: 'buyBag'; bagId: string }
   /** Put a bait on the hook from the next cast, or with null fish with none. */
   | { type: 'bait'; baitId: string | null }
   | { type: 'bobber'; bobberId: string }
@@ -73,10 +76,20 @@ export type BagRequest =
  * `favourite`: a favourite cannot be sold or let go. `coins`: not enough.
  * `level`: it needs a higher level. `owned`: already the player's.
  * `unknown`: no such thing, or not theirs. `full`: no more of a bait can be
- * held. `slots`: every charm slot is taken, or none is open yet.
+ * held. `slots`: every charm slot is taken, or none is open yet. `order`: a
+ * smaller bag comes first.
  */
 export type BagProblem =
-  'away' | 'favourite' | 'coins' | 'level' | 'owned' | 'unknown' | 'empty' | 'full' | 'slots';
+  | 'away'
+  | 'favourite'
+  | 'coins'
+  | 'level'
+  | 'owned'
+  | 'unknown'
+  | 'empty'
+  | 'full'
+  | 'slots'
+  | 'order';
 
 /** From the room. */
 export type BagMessage =
@@ -101,7 +114,8 @@ export function readBagRequest(value: unknown): BagRequest | undefined {
   const itemId = typeof message.itemId === 'string' && ITEM_ID.test(message.itemId);
   switch (message.type) {
     case 'sellAll':
-      return { type: 'sellAll' };
+      if (message.upTo === undefined) return { type: 'sellAll' };
+      return isId(message.upTo) ? { type: 'sellAll', upTo: message.upTo } : undefined;
     case 'sell':
     case 'release':
       return itemId ? { type: message.type, itemId: message.itemId as string } : undefined;
@@ -115,6 +129,8 @@ export function readBagRequest(value: unknown): BagRequest | undefined {
       return isId(message.baitId) && BAIT_PACKS.some((pack) => pack === message.count)
         ? { type: 'buyBait', baitId: message.baitId, count: message.count as number }
         : undefined;
+    case 'buyBag':
+      return isId(message.bagId) ? { type: 'buyBag', bagId: message.bagId } : undefined;
     case 'buyBobber':
     case 'bobber':
       return isId(message.bobberId)
@@ -131,6 +147,27 @@ export function readBagRequest(value: unknown): BagRequest | undefined {
     default:
       return undefined;
   }
+}
+
+/**
+ * The fish that Sell all takes: every one but the favourites, or with `upTo`
+ * only those of that rarity and the ones below it. The room and the page both
+ * ask this, so the button shows what will happen. A fish whose species is no
+ * longer in the game goes only with everything.
+ */
+export function sellable<F extends { fishId: string; favourite: boolean }>(
+  carried: Iterable<F>,
+  upTo: string | undefined,
+  content: { fish: readonly FishSpecies[]; rarities: readonly Rarity[] },
+): F[] {
+  const selling = [...carried].filter((fish) => !fish.favourite);
+  if (upTo === undefined) return selling;
+  const most = content.rarities.findIndex((rarity) => rarity.id === upTo);
+  const taken = new Set<string>(content.rarities.slice(0, most + 1).map((rarity) => rarity.id));
+  return selling.filter((fish) => {
+    const species = content.fish.find((entry) => entry.id === fish.fishId);
+    return species !== undefined && taken.has(species.rarity);
+  });
 }
 
 /** Whether a spot is within reach of one of these places in an area. */

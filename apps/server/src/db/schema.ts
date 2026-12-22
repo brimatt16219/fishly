@@ -107,9 +107,9 @@ export const items = pgTable(
     playerId: uuid('player_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** 'fish' in the bag, or a 'rod', 'bobber' or 'charm' owned. */
+    /** 'fish' in the bag, or a 'rod', 'bobber', 'charm' or (larger) 'bag' owned. */
     kind: text('kind').notNull(),
-    /** The fish's, rod's, bobber's or charm's id in the game data. */
+    /** The fish's, rod's, bobber's, charm's or bag's id in the game data. */
     contentId: text('content_id').notNull(),
     /** For a fish: its weight, size class and whether it was a clean catch. */
     grams: integer('grams'),

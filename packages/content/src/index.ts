@@ -9,6 +9,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import type { FishSpecies } from './types.ts';
 
 export { AREAS } from './areas.ts';
+export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
@@ -30,6 +31,7 @@ export type {
   AuraKind,
   AuraLayer,
   AuraShape,
+  BagSize,
   Bait,
   Behaviour,
   Bobber,
