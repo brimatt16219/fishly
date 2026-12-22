@@ -44,6 +44,20 @@ describe('the fish bag', () => {
     expect(bag.sell(id(1))).toEqual({ ok: false, problem: 'unknown' });
   });
 
+  it('sells a mastered species for 5% more, and others for the same', () => {
+    const catches = { 'dock-sprat': 199 };
+    const bag = new Bag(CONTENT, undefined, (id) => (id === 'dock-sprat' ? catches[id] : 0));
+    bag.add(id(1), { ...sprat, grams: 100_000 });
+    bag.add(id(2), { ...sprat, fishId: 'pier-darter', grams: 100_000 });
+    const [plain, other] = bag.view().fish.map((fish) => fish.value);
+    // Fish already in the bag gain too, the moment the tier is reached.
+    catches['dock-sprat'] = 200;
+    const [more, same] = bag.view().fish.map((fish) => fish.value);
+    expect(more).toBe(Math.round((plain ?? 0) * 1.05));
+    expect(same).toBe(other);
+    expect(bag.sell(id(1))).toMatchObject({ ok: true, coins: more });
+  });
+
   it('keeps favourites from being sold or let go, and leaves them out of Sell all', () => {
     const bag = new Bag(CONTENT);
     bag.add(id(1), sprat);

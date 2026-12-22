@@ -5,6 +5,7 @@ import { type BookMessage, type CaughtFish, ROOM, ROOM_NAME } from '@fishly/shar
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
+import { speciesProgress } from '../db/schema.ts';
 import type { Change, Sight } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 
@@ -114,6 +115,51 @@ describe('the book in the room', () => {
     await pause(200);
     expect(page.books).toHaveLength(before + 1);
     await page.room.leave();
+  }, 30_000);
+
+  it('lets a player wear a title only once earned, shows it to all, and keeps it', async () => {
+    const player = await store.devPlayer('book-title', 'driftwood-rod');
+    await database.db.insert(speciesProgress).values([
+      { playerId: player.id, fishId: 'lantern-bream', catches: 2499, heaviestGrams: 900 },
+      { playerId: player.id, fishId: 'dock-sprat', catches: 2500, heaviestGrams: 90 },
+    ]);
+    const page = await join('book-title');
+    const seen = await join('book-title-watcher');
+    const worn = () =>
+      (seen.room.state as { players: Map<string, { title: string }> }).players.get(
+        page.room.sessionId,
+      )?.title;
+    const ask = async (title: unknown) => {
+      const before = page.books.length;
+      page.room.send(ROOM.book, { type: 'title', title });
+      await until(() => page.books.length > before);
+    };
+    // One short, and no such title.
+    await ask('master:lantern-bream');
+    await ask('master:sea-monster');
+    expect(page.last()?.title).toBeUndefined();
+    await ask('master:dock-sprat');
+    expect(page.last()?.title).toBe('master:dock-sprat');
+    await until(() => worn() === 'master:dock-sprat');
+
+    // The last catch earns the other one.
+    page.catchOne(bream(500));
+    await until(() => page.last()?.entries.every((entry) => entry.tier === 5) ?? false);
+    await ask('master:lantern-bream');
+    await until(() => worn() === 'master:lantern-bream');
+    await page.room.leave();
+    await page.server.saved();
+
+    const again = await join('book-title');
+    expect(again.last()?.title).toBe('master:lantern-bream');
+    const before = again.books.length;
+    again.room.send(ROOM.book, { type: 'title', title: null });
+    await until(() => again.books.length > before);
+    expect(again.last()?.title).toBeUndefined();
+    await again.server.saved();
+    expect((await store.load(player.id)).title).toBeNull();
+    await again.room.leave();
+    await seen.room.leave();
   }, 30_000);
 
   it('comes back from the database after leaving', async () => {

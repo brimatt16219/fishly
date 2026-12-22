@@ -7,7 +7,10 @@ import {
   castLanding,
   type Fight,
   levelAt,
+  masterySale,
+  masteryTier,
   pageFinished,
+  quickReels,
   type ReelResult,
   type ReelSetup,
   replayReel,
@@ -15,6 +18,7 @@ import {
   rollNibbles,
   type ServerMessage,
   type Standing,
+  saleValue,
   startFight,
   type Tell,
   tellOf,
@@ -65,8 +69,8 @@ export type Sight =
 /** Where a player stood when they joined, from the database. */
 export interface Progress {
   xp: number;
-  /** Every species caught before. */
-  species: Iterable<string>;
+  /** Every species caught before, and how many of each. */
+  book: Iterable<{ fishId: string; catches: number }>;
   rodId: string;
 }
 
@@ -143,7 +147,8 @@ export class FishingHost {
   private stage: Stage = 'idle';
   private rod: Rod;
   private totalXp = 0;
-  private readonly caught = new Set<string>();
+  /** Catches of each species, by fish id. */
+  private readonly caught = new Map<string, number>();
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
@@ -156,7 +161,7 @@ export class FishingHost {
     const progress = options.progress;
     if (progress) {
       this.totalXp = progress.xp;
-      for (const fishId of progress.species) this.caught.add(fishId);
+      for (const { fishId, catches } of progress.book) this.caught.set(fishId, catches);
       // A rod since taken out of the game leaves the first one in hand.
       this.rod = options.content.rods.find((rod) => rod.id === progress.rodId) ?? first;
     }
@@ -192,7 +197,10 @@ export class FishingHost {
         this.cast(message.x, message.z, message.facing, message.power);
         break;
       case 'hook':
-        if (this.stage === 'biting') this.startFight();
+        if (this.stage !== 'biting') break;
+        // Only now, with the fish hooked, may the browser learn it was one they have mastered.
+        if (this.quickReels()) this.land(true, true);
+        else this.startFight();
         break;
       case 'input':
         this.input(message.step);
@@ -265,6 +273,14 @@ export class FishingHost {
     });
   }
 
+  /** Whether the fish on the hook is one this player lands without a fight. */
+  private quickReels(): boolean {
+    const { content } = this.options;
+    const species = content.fish.find((entry) => entry.id === this.hooked?.fish.fishId);
+    if (!species) return false;
+    return quickReels(species.rarity, this.caught.get(species.id) ?? 0, content.book);
+  }
+
   private startFight(): void {
     const { content, send, now } = this.options;
     const hooked = this.hooked;
@@ -327,7 +343,7 @@ export class FishingHost {
 
   /** Replays the fight from the player's input and says how it ended. */
   private decide(): void {
-    const { content, send, now } = this.options;
+    const { content, now } = this.options;
     const hooked = this.hooked;
     const fighting = this.fighting;
     if (!hooked || !fighting) return;
@@ -351,12 +367,21 @@ export class FishingHost {
       this.lose(true);
       return;
     }
+    this.land(result.clean, false);
+  }
 
-    const { fish } = hooked;
-    const xp = result.clean ? fish.cleanXp : fish.xp;
-    const isNew = !this.caught.has(fish.fishId);
+  /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
+  private land(clean: boolean, quick: boolean): void {
+    const { content, send } = this.options;
+    if (!this.hooked) return;
+    const { fish } = this.hooked;
+    const xp = clean ? fish.cleanXp : fish.xp;
+    const before = this.caught.get(fish.fishId) ?? 0;
+    const catches = before + 1;
+    const isNew = before === 0;
+    const tier = masteryTier(catches, content.book);
     const levelBefore = this.level;
-    this.caught.add(fish.fishId);
+    this.caught.set(fish.fishId, catches);
     this.totalXp += xp;
     this.reset();
     const species = content.fish.find((entry) => entry.id === fish.fishId);
@@ -366,11 +391,21 @@ export class FishingHost {
       fishId: fish.fishId,
       grams: fish.grams,
       size: fish.size,
-      value: fish.value,
+      // As the merchant will pay, with what this very catch may have earned.
+      value: species
+        ? saleValue(
+            species.pricePerKg,
+            fish.grams,
+            content.rules,
+            masterySale(catches, content.book),
+          )
+        : fish.value,
       xp,
-      clean: result.clean,
+      clean,
       isNew,
       ...(pageDone && { pageDone: true }),
+      ...(tier > masteryTier(before, content.book) && { tier }),
+      ...(quick && { quick: true }),
     };
     this.options.save?.({ type: 'catch', fish: caught });
     const standing = this.standing();

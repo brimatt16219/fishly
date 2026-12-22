@@ -1,7 +1,8 @@
 import { BOOK } from '@fishly/content';
-import type { BookEntry } from '@fishly/shared';
+import type { BookEntry, CaughtFish } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { silhouette } from '../fish/sprite';
+import { catchLines, catchStamp } from '../fishing/format';
 import { either, entryLines, percent } from './BookPanel';
 
 const entry = (change: Partial<BookEntry> = {}): BookEntry => ({
@@ -39,7 +40,30 @@ describe('the book', () => {
       `When it bites best: shown at ${BOOK.mastery[0]} caught`,
       `Its season: shown at ${BOOK.mastery[1]} caught`,
       `Exact odds: shown at ${BOOK.mastery[2]} caught`,
+      `Quick-reel: at ${BOOK.mastery[2]} caught`,
+      `Sells for 5% more: at ${BOOK.mastery[2]} caught`,
+      'Golden entry and a title: at 2,500 caught',
     ]);
+  });
+
+  it('promises quick-reel only for fish that can have it', () => {
+    expect(entryLines(entry({ fishId: 'tidewarden' })).join()).not.toContain('Quick-reel');
+  });
+
+  it('stamps the catch card for a new fish or a new mastery tier', () => {
+    const fish: CaughtFish = {
+      fishId: 'kelp-wrasse',
+      grams: 900,
+      size: 'normal',
+      value: 12,
+      xp: 30,
+      clean: true,
+      isNew: false,
+    };
+    expect(catchStamp(fish)).toBeUndefined();
+    expect(catchStamp({ ...fish, isNew: true })).toBe('New to your book');
+    expect(catchStamp({ ...fish, tier: 3 })).toBe('Mastery 3');
+    expect(catchLines({ ...fish, quick: true })).toContain('Quick-reel, clean catch');
   });
 
   it('shows what mastery has earned, by the names of the waters', () => {
@@ -61,6 +85,8 @@ describe('the book', () => {
       'In weather: any',
       'In season: all year',
       'Chance now, with your rod: Rocks 6.1%, Shallows none',
+      'Quick-reel: lands at once, as a clean catch',
+      'Sells for 5% more',
     ]);
   });
 

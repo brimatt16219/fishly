@@ -10,6 +10,8 @@ export const PlayerState = schema(
   {
     /** A made-up name until there are accounts. */
     name: t.string().default(''),
+    /** The id of the title worn under the name, or empty. The room checks it was earned. */
+    title: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
     x: t.float32().default(0),

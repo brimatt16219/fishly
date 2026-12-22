@@ -36,6 +36,10 @@ export interface CaughtFish {
   isNew: boolean;
   /** This catch finished its area's page of the book. */
   pageDone?: true;
+  /** The mastery tier of its species, when this catch raised it. */
+  tier?: number;
+  /** Landed at once, with no fight, by a player who has mastered the species. */
+  quick?: true;
 }
 
 /** Where the player stands after a catch. */

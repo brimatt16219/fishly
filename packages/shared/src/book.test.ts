@@ -6,11 +6,14 @@ import {
   type BookConditions,
   type BookRecord,
   bookEntry,
+  masterySale,
   masteryTier,
   pageFinished,
+  quickReels,
   readBookRequest,
 } from './book.ts';
 import { catchTable } from './catch.ts';
+import { masterTitle, titleEarned, titleWords } from './titles.ts';
 
 const STARTER: RodStats = { lure: 0, luck: 0, control: 0, calm: 0, strength: 5 };
 const NOW: BookConditions = { time: 'day', weather: 'clear', season: 'summer', rod: STARTER };
@@ -99,9 +102,52 @@ describe('the collection book', () => {
     expect(pageFinished(CONTENT.fish, 'coral-steps', () => true)).toBe(false);
   });
 
+  it('quick-reels Common and Uncommon fish from tier 3, and no others', () => {
+    const quick = (rarity: Parameters<typeof quickReels>[0], catches: number) =>
+      quickReels(rarity, catches, CONTENT.book);
+    expect(quick('common', 199)).toBe(false);
+    expect(quick('common', 200)).toBe(true);
+    expect(quick('uncommon', 200)).toBe(true);
+    for (const rarity of ['rare', 'epic', 'legendary'] as const) {
+      expect(quick(rarity, 99_999)).toBe(false);
+    }
+  });
+
+  it('adds 5% to what a species sells for from tier 3', () => {
+    expect(masterySale(199, CONTENT.book)).toEqual([]);
+    expect(masterySale(200, CONTENT.book)).toEqual([1.05]);
+    expect(masterySale(9999, CONTENT.book)).toEqual([1.05]);
+  });
+
+  it('gives a title at 2,500 catches, in words from the game data', () => {
+    const title = masterTitle('kelp-wrasse');
+    expect(titleWords(title, CONTENT.fish)).toBe('Kelp Wrasse Master');
+    expect(titleEarned(title, CONTENT, () => 2499)).toBe(false);
+    expect(titleEarned(title, CONTENT, () => 2500)).toBe(true);
+    // Catches of another fish do not count.
+    const others = (fishId: string) => (fishId === 'dock-sprat' ? 9999 : 0);
+    expect(titleEarned(title, CONTENT, others)).toBe(false);
+    for (const none of ['', 'kelp-wrasse', 'master:', 'master:sea-monster']) {
+      expect(titleWords(none, CONTENT.fish)).toBeUndefined();
+      expect(titleEarned(none, CONTENT, () => 9999)).toBe(false);
+    }
+  });
+
   it('reads only a real book request', () => {
     expect(readBookRequest({ type: 'open' })).toEqual({ type: 'open' });
-    for (const junk of [undefined, null, 'open', { type: 'close' }, {}]) {
+    for (const title of ['master:kelp-wrasse', null]) {
+      expect(readBookRequest({ type: 'title', title })).toEqual({ type: 'title', title });
+    }
+    for (const junk of [
+      undefined,
+      null,
+      'open',
+      { type: 'close' },
+      {},
+      { type: 'title' },
+      { type: 'title', title: 5 },
+      { type: 'title', title: 'x'.repeat(65) },
+    ]) {
       expect(readBookRequest(junk)).toBeUndefined();
     }
   });

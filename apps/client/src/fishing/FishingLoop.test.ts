@@ -222,6 +222,23 @@ describe('the bite', () => {
     expect(notes).toHaveLength(1);
   });
 
+  it('lands a mastered fish straight from the hook, with no fight', () => {
+    const { loop, seen, cast, landed } = game();
+    cast();
+    const fish = { ...FISH, isNew: false, quick: true as const };
+    const result = { type: 'result', outcome: 'landed', fish, standing: STANDING } as const;
+    loop.receive({ type: 'bite', tell: TELL });
+    // Not before the press, whatever arrives.
+    loop.receive(result);
+    expect(landed()).toBeUndefined();
+    loop.press();
+    loop.release();
+    loop.receive(result);
+    expect(landed()).toEqual(fish);
+    expect(loop.stage).toBe('returning');
+    expect(seen).not.toContain('hooked');
+  });
+
   it('cannot be walked away from', () => {
     const { loop, cast, sent } = game();
     cast();

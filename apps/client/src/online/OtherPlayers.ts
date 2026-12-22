@@ -1,5 +1,5 @@
 import { type Behaviour, FISH, LOOKS } from '@fishly/content';
-import { readLook, type Shown } from '@fishly/shared';
+import { readLook, type Shown, titleWords } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { buildBlobShadow } from '../character/BlobShadow';
 import { Character, type PartLibrary } from '../character/Character';
@@ -39,16 +39,30 @@ interface Bubble {
   until: number;
 }
 
-/** A name tag: a bubble above, when someone has spoken, and the name. */
-function buildTag(): { tag: HTMLDivElement; bubble: HTMLDivElement; name: HTMLDivElement } {
+interface Tag {
+  tag: HTMLDivElement;
+  bubble: HTMLDivElement;
+  name: HTMLDivElement;
+  title: HTMLDivElement;
+  held: HTMLDivElement;
+}
+
+/**
+ * A name tag: a bubble above, when someone has spoken, the name, the title
+ * they wear, and the fish they hold up.
+ */
+function buildTag(): Tag {
   const tag = document.createElement('div');
   tag.className = 'name-tag';
   const bubble = document.createElement('div');
   bubble.className = 'bubble';
   bubble.hidden = true;
   const name = document.createElement('div');
-  tag.append(bubble, name);
-  return { tag, bubble, name };
+  const title = document.createElement('div');
+  title.className = 'worn-title';
+  const held = document.createElement('div');
+  tag.append(bubble, name, title, held);
+  return { tag, bubble, name, title, held };
 }
 
 /** A tag's size on screen in CSS pixels, measured again only when its words change. */
@@ -105,9 +119,13 @@ class Other {
   readonly size = new TagSize();
   readonly bubbleTag: HTMLDivElement;
   readonly nameTag: HTMLDivElement;
+  readonly titleTag: HTMLDivElement;
+  readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
   readonly glide = new Glide();
   name = '';
+  /** The title they wear, in words, or empty. */
+  title = '';
   private lookText = '';
   private sight: PlayerView['line'] = 'stowed';
   private casts = 0;
@@ -136,6 +154,8 @@ class Other {
     this.tag = built.tag;
     this.bubbleTag = built.bubble;
     this.nameTag = built.name;
+    this.titleTag = built.title;
+    this.heldTag = built.held;
     this.character.onRelease = () => {
       const at = this.character.root.position;
       world.sound?.('cast', at.x, at.z);
@@ -159,6 +179,7 @@ class Other {
   /** Takes the room's latest word on this player. */
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
+    this.title = titleWords(view.title, FISH) ?? '';
     this.glide.push(now, { x: view.x, z: view.z, facing: view.facing });
     if (view.look !== this.lookText) {
       this.lookText = view.look;
@@ -267,12 +288,11 @@ class Other {
     }
   }
 
-  /** Where the name goes on the screen, and what it says. */
-  label(): { at: THREE.Vector3; text: string } {
+  /** Where the name goes on the screen, and what is said of a fish held up. */
+  label(): { at: THREE.Vector3; held: string } {
     const at = this.head.copy(this.character.root.position);
     at.y += this.held?.until !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
-    const words = this.held?.until !== undefined ? `${this.name}\n${this.held.words}` : this.name;
-    return { at, text: words };
+    return { at, held: this.held?.until !== undefined ? this.held.words : '' };
   }
 
   dispose(): void {
@@ -461,8 +481,11 @@ export class OtherPlayers {
     }
     for (const other of this.others.values()) {
       other.update(delta, seconds, now, right);
-      const { at, text } = other.label();
-      if (other.nameTag.textContent !== text) other.nameTag.textContent = text;
+      const { at, held } = other.label();
+      const { name, title } = other;
+      if (other.nameTag.textContent !== name) other.nameTag.textContent = name;
+      if (other.titleTag.textContent !== title) other.titleTag.textContent = title;
+      if (other.heldTag.textContent !== held) other.heldTag.textContent = held;
       if (other.bubble && other.bubble.until < now) other.bubble = undefined;
       const said = other.bubble?.text;
       other.bubbleTag.hidden = said === undefined;
@@ -474,7 +497,7 @@ export class OtherPlayers {
         Math.abs(this.point.x) < 1.05 && Math.abs(this.point.y) < 1.05 && this.point.z < 1;
       other.tag.hidden = !seen;
       if (!seen) continue;
-      other.size.measure(other.tag, `${said ?? ''}\n${text}`);
+      other.size.measure(other.tag, [said ?? '', name, title, held].join('\n'));
       const wide = other.size.width;
       const tall = other.size.height;
       const x = Math.round(box.left + (this.point.x * 0.5 + 0.5) * box.width);

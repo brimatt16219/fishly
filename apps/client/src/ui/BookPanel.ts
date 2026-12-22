@@ -1,5 +1,5 @@
 import { AREAS, type AreaId, BOOK, FISH, type FishSpecies, RARITIES } from '@fishly/content';
-import type { BookEntry, BookMessage } from '@fishly/shared';
+import { type BookEntry, type BookMessage, masterTitle, titleWords } from '@fishly/shared';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { formatWeight } from '../fishing/format';
@@ -9,6 +9,8 @@ export interface BookPanelOptions {
   refresh: () => void;
   /** A still portrait of a species. */
   portrait: (species: FishSpecies) => Promise<ImageData | undefined>;
+  /** Asks the room to put a title under the player's name, or to take it off. */
+  wear: (title: string | null) => void;
   closed?: () => void;
 }
 
@@ -73,6 +75,20 @@ export function entryLines(entry: BookEntry): string[] {
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }
+  const { quickReel, sale, title } = BOOK;
+  const rarity = FISH.find((fish) => fish.id === entry.fishId)?.rarity;
+  if (rarity && quickReel.rarities.includes(rarity)) {
+    lines.push(
+      entry.tier >= quickReel.tier
+        ? 'Quick-reel: lands at once, as a clean catch'
+        : `Quick-reel: at ${at(quickReel.tier)} caught`,
+    );
+  }
+  const more = `${Math.round((sale.multiplier - 1) * 100)}% more`;
+  lines.push(
+    entry.tier >= sale.tier ? `Sells for ${more}` : `Sells for ${more}: at ${at(sale.tier)} caught`,
+  );
+  if (entry.tier < title) lines.push(`Golden entry and a title: at ${at(title)} caught`);
   return lines;
 }
 
@@ -87,6 +103,8 @@ export class BookPanel {
   private readonly panel = document.createElement('div');
   private readonly options: BookPanelOptions;
   private book: Map<string, BookEntry> | undefined;
+  /** The title the room says the player wears. */
+  private worn: string | undefined;
   private page: AreaId = PAGES[0]?.id ?? 'lanternquay';
   private chosen: string | undefined;
 
@@ -148,7 +166,16 @@ export class BookPanel {
   /** The room's latest book. */
   update(message: BookMessage): void {
     this.book = new Map(message.entries.map((entry) => [entry.fishId, entry]));
-    if (this.isOpen) this.render();
+    this.worn = message.title;
+    if (!this.isOpen) return;
+    // Rebuilding the page must not lose the button a keyboard was on.
+    const focused = this.panel.contains(document.activeElement)
+      ? document.activeElement?.textContent
+      : undefined;
+    this.render();
+    if (!focused) return;
+    const buttons = [...this.panel.querySelectorAll('button')];
+    (buttons.find((button) => button.textContent === focused) ?? buttons[0])?.focus();
   }
 
   private choose(fishId: string | undefined): void {
@@ -211,9 +238,11 @@ export class BookPanel {
       const entry = this.book?.get(species.id);
       const cell = document.createElement('button');
       cell.type = 'button';
-      cell.className = entry ? 'fish caught' : 'fish';
+      const golden = entry !== undefined && entry.tier >= BOOK.title;
+      cell.className = `fish${entry ? ' caught' : ''}${golden ? ' golden' : ''}`;
       const name = entry ? species.name : 'Not yet caught';
-      cell.setAttribute('aria-label', entry ? `${name}, caught ${entry.catches}` : name);
+      const said = entry ? `${name}, caught ${entry.catches}` : name;
+      cell.setAttribute('aria-label', golden ? `${said}, golden entry` : said);
       cell.append(this.portrait(species, Boolean(entry), 1));
       const label = document.createElement('span');
       label.textContent = entry ? species.name : '???';
@@ -231,9 +260,13 @@ export class BookPanel {
     const scale = window.innerWidth >= PORTRAIT_WIDTH * BIG_SCALE + 80 ? BIG_SCALE : 1;
     const picture = this.portrait(species, Boolean(entry), scale);
     picture.classList.add('big');
+    const golden = entry !== undefined && entry.tier >= BOOK.title;
+    if (golden) picture.classList.add('golden');
     this.panel.append(picture);
     this.panel.append(this.text(entry ? species.name : 'Not yet caught', 'fish-name'));
-    this.panel.append(this.text(rarity, 'label'));
+    // Said in words, not by colour alone.
+    this.panel.append(this.text(golden ? `${rarity}, golden entry` : rarity, 'label'));
+    if (golden) this.panel.append(this.titleRow(species));
     if (entry) {
       const lines = document.createElement('div');
       lines.className = 'fish-lines';
@@ -248,6 +281,19 @@ export class BookPanel {
         this.button('Close', () => this.close()),
       ),
     );
+  }
+
+  /** The title a golden entry gives, and a button to wear it or take it off. */
+  private titleRow(species: FishSpecies): HTMLDivElement {
+    const title = masterTitle(species.id);
+    const worn = this.worn === title;
+    const row = document.createElement('div');
+    row.className = 'title-row';
+    row.append(
+      this.text(titleWords(title, FISH) ?? '', 'title-words'),
+      this.button(worn ? 'Take off' : 'Wear title', () => this.options.wear(worn ? null : title)),
+    );
+    return row;
   }
 
   /** A canvas that shows the species' portrait, or its silhouette, once it is drawn. */

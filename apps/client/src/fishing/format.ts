@@ -14,8 +14,15 @@ export function catchLines(fish: CaughtFish): string[] {
     `${size}${formatWeight(fish.grams)}`,
     `Worth ${fish.value} ${fish.value === 1 ? 'coin' : 'coins'}   +${fish.xp} XP`,
   ];
-  if (fish.clean) lines.push('Clean catch');
+  if (fish.quick) lines.push('Quick-reel, clean catch');
+  else if (fish.clean) lines.push('Clean catch');
   return lines;
+}
+
+/** The words stamped on the card: a fish new to the book, or a new mastery tier. */
+export function catchStamp(fish: CaughtFish): string | undefined {
+  if (fish.isNew) return 'New to your book';
+  return fish.tier === undefined ? undefined : `Mastery ${fish.tier}`;
 }
 
 /** One line on where the player stands. */

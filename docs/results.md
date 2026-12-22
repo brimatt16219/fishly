@@ -153,6 +153,8 @@ Taken on the development desktop, 2026-12-21. A Railway server is slower than th
 
 One room of 20 costs the server a few percent of one processor core. The single 228 ms pause, once in five minutes, is most likely the built-in database or memory clean-up; a press waits behind it, and the reel's 2-second allowance covers it many times over.
 
+Taken again for one minute after task 2.3 added a title to what the room sends of each player: busy 1.9% typical and 4.3% at most, event loop delay 38 ms at worst, no bite missed and no fish lost as late. Traffic was 0.6 kB a second to each player; a run this short spreads the cost of joining over less time. The slow-connection run was not repeated, because the reel did not change.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.

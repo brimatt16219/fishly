@@ -418,6 +418,12 @@ export interface BookRules {
     season: number;
     odds: number;
   };
+  /** From this tier a hooked fish of these rarities is landed at once, as a clean catch. */
+  quickReel: { tier: number; rarities: readonly RarityId[] };
+  /** From this tier merchants pay this many times as much for the species. */
+  sale: { tier: number; multiplier: number };
+  /** The tier that turns the entry gold and gives the species' title. */
+  title: number;
 }
 
 /** All the data, as the checker takes it. */
