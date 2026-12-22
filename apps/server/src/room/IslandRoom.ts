@@ -51,6 +51,7 @@ import {
   readLook,
   type ServerMessage,
   type Shown,
+  savedLook,
   seasonAt,
   settledGuide,
   startWeather,
@@ -59,6 +60,7 @@ import {
   titleEarned,
   toBoat,
   turnWeather,
+  unearnedParts,
   variantOf,
   WalkMap,
   type WeatherNow,
@@ -153,6 +155,8 @@ interface Seat {
   replaced?: boolean;
   /** A development stand-in, whose look may change anywhere and in every part. */
   standIn: boolean;
+  /** Whether they may still choose their body once more. */
+  canRemake: boolean;
   /** The players this one has blocked. Neither sees the other's chat. */
   blocks: SavedBlock[];
   /** Where the player is in the guided first catch. */
@@ -264,7 +268,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (session) {
       const standing = await store.signedIn(session.user.id);
       if (standing.state === 'ready') {
-        if (!readLook(standing.player.look, islandSettings.content.looks)) {
+        if (!savedLook(standing.player.look, islandSettings.content.looks)) {
           throw new ServerError(403, 'Make your character first');
         }
         return { player: standing.player };
@@ -286,7 +290,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // A signed-in player looks as they saved. A stand-in brings its look.
     const looks = islandSettings.content.looks;
     const look: CharacterLook =
-      readLook(saved?.look, looks) ?? readLook(options?.look, looks) ?? looks.starting;
+      savedLook(saved?.look, looks) ?? readLook(options?.look, looks) ?? looks.starting;
     const standIn = !joiner?.player;
     const player = new PlayerState();
     // A signed-in player has their own name, which nobody else has. A
@@ -368,6 +372,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       toldAt: 0,
       saving: Promise.resolve(),
       standIn,
+      canRemake: saved?.canRemake ?? false,
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
@@ -1202,8 +1207,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /**
    * A change of clothes. A signed-in player may change only what is worn,
-   * and only standing at a wardrobe; the body was chosen at sign-up. A
-   * development stand-in may change anything anywhere.
+   * and only standing at a wardrobe; the body was chosen at sign-up, though
+   * some may choose it once more. A development stand-in may change anything
+   * anywhere. Nobody may wear a showpiece they have not earned.
    */
   private setLook(client: Client, raw: unknown): void {
     const player = this.state.players.get(client.sessionId);
@@ -1216,11 +1222,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       answer({ ok: false, problem: 'not-a-look' });
       return;
     }
+    let remade = false;
     // A signed-in player's body stays as made; clothes change at a wardrobe.
     // Development stand-ins may change anything, anywhere.
     if (!seat.standIn) {
       const current = readLook(JSON.parse(player.look), looks) ?? looks.starting;
-      if (!onlyWornChanged(current, look, looks)) {
+      remade = !onlyWornChanged(current, look, looks);
+      if (remade && !seat.canRemake) {
         answer({ ok: false, problem: 'body' });
         return;
       }
@@ -1231,8 +1239,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return;
       }
     }
+    const { content } = islandSettings;
+    if (unearnedParts(look, looks, content, seat.book.values(), seat.finds.chests).length > 0) {
+      answer({ ok: false, problem: 'unearned' });
+      return;
+    }
+    if (remade) seat.canRemake = false;
     player.look = JSON.stringify(look);
-    this.write(seat, (store, playerId) => store.setLook(playerId, look));
+    this.write(seat, (store, playerId) => store.setLook(playerId, look, remade));
     answer({ ok: true });
   }
 

@@ -70,6 +70,11 @@ export const players = pgTable(
     nameChangedAt: timestamp('name_changed_at', { withTimezone: true }),
     /** The character's look, as `CharacterLook`. Saved from the character creator (task 1.9). */
     look: jsonb('look'),
+    /**
+     * Whether they may choose their build, skin and face once more. Set for
+     * those who made their character before the full creator came.
+     */
+    canRemake: boolean('can_remake').notNull().default(false),
     /** All XP ever earned. The level is worked out from it. */
     xp: bigint('xp', { mode: 'number' }).notNull().default(0),
     /** Changed only through `changeCoins`, which writes the ledger in the same transaction. */

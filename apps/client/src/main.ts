@@ -41,6 +41,7 @@ import {
   type CaughtFish,
   castLanding,
   deckDistance,
+  earnProgress,
   type Findings,
   type FindsMessage,
   type FishVariant,
@@ -76,6 +77,7 @@ import { Hop } from './boats/Hop';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
+import { matters } from './character/dress';
 import { FishingLine } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
@@ -1109,8 +1111,12 @@ async function start(): Promise<void> {
   // it; nothing else moves the player.
   /** Extra turn given to the character with the Turn button, in radians. */
   let dressTurn = 0;
+  /** Steps the camera swung round so that the wardrobe is not in front of the player. */
+  let dressSteps = 0;
   /** Whether this page plays a signed-in player, whose body cannot change. */
   let signedIn = false;
+  /** Whether that player may choose their body once more, at the wardrobe. */
+  let canRemake = false;
   let submitLook: (chosen: CharacterLook) => Promise<string | undefined> = async () => undefined;
   let answerLook: ((answer: LookAnswer) => void) | undefined;
   const lookMaker = new LookMaker({
@@ -1119,16 +1125,29 @@ async function start(): Promise<void> {
       dressTurn += Math.PI / 4;
     },
     submit: (chosen) => submitLook(chosen),
+    matters: (part, shown) => matters(part, shown, models),
     cancel: () => character.setLook(look),
+    closed: () => {
+      rig.turn(-dressSteps);
+      dressSteps = 0;
+    },
   });
   document.body.append(lookMaker.element);
   const WARDROBE_PROBLEMS: Record<Exclude<LookAnswer, { ok: true }>['problem'], string> = {
     away: 'Stand by the wardrobe to change.',
-    body: 'Only hats, clothes and what you carry change here.',
+    body: 'Your build, skin, face and eyes cannot change.',
     'not-a-look': 'That look is not one the game has.',
+    unearned: 'You have not earned something you have on.',
   };
   const openWardrobe = (): void => {
     dressTurn = 0;
+    const [wardrobe] = LOOKS.wardrobes;
+    if (wardrobe) {
+      dressSteps = rig.turnClearOf({
+        x: wardrobe.x - player.position.x,
+        z: wardrobe.z - player.position.z,
+      });
+    }
     submitLook = (chosen) =>
       new Promise((resolve) => {
         const timeout = window.setTimeout(() => {
@@ -1142,12 +1161,17 @@ async function start(): Promise<void> {
             resolve(WARDROBE_PROBLEMS[answer.problem]);
             return;
           }
+          if (LOOKS.body.some((part) => chosen[part] !== look[part])) canRemake = false;
           look = chosen;
           resolve(undefined);
         };
         link.setLook(chosen);
       });
-    lookMaker.open('wardrobe', look);
+    lookMaker.open('wardrobe', look, {
+      remake: canRemake,
+      progress: (earn) =>
+        earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, chestsDug),
+    });
   };
   /** Makes the character of a newly signed-up player, and keeps it on the server. */
   const makeCharacter = (): Promise<void> =>
@@ -1956,6 +1980,7 @@ async function start(): Promise<void> {
           await makeCharacter();
         }
         signedIn = true;
+        canRemake = entry.canRemake;
         settingsPanel.setAccount(new AccountPanel(accountApi, entry, restart).element);
         topBar.name(entry.name);
         link.start();

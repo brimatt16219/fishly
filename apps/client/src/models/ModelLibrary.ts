@@ -20,16 +20,17 @@ export const SLOTS = [
   'flame',
   'window',
   'tint',
+  'trim',
   'skin',
   'hair',
   'crown',
 ] as const;
 /**
  * Surfaces of a character's parts that take the player's colours: the part's
- * own colour, skin, hair, and hair that a hat hides. Elsewhere, such as in
+ * own colour, its second one, skin, hair, and hair that a hat hides. Elsewhere, such as in
  * the gallery, they show the colour they were painted in Blender.
  */
-export const CHARACTER_SLOTS = ['tint', 'skin', 'hair', 'crown'] as const;
+export const CHARACTER_SLOTS = ['tint', 'trim', 'skin', 'hair', 'crown'] as const;
 export type CharacterSlot = (typeof CHARACTER_SLOTS)[number];
 export type Slot = (typeof SLOTS)[number];
 
@@ -156,6 +157,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
     flame,
     window,
     tint: solid,
+    trim: solid,
     skin: solid,
     hair: solid,
     crown: solid,

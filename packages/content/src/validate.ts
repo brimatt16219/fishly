@@ -1236,7 +1236,11 @@ function checkWeather({ weather, weatherOdds, rules }: Content, problems: string
 /** Longest style name that fits a creator button on a phone. */
 export const LONGEST_STYLE_NAME = 12;
 
-function checkLooks({ looks, areas }: Content, problems: string[]): void {
+/** Parts of a look that every character has. */
+const NEVER_NONE = ['build', 'face', 'topStyle', 'bottomStyle', 'shoeStyle'];
+
+function checkLooks(content: Content, problems: string[]): void {
+  const { looks, areas } = content;
   for (const part of LOOK_STYLE_PARTS) {
     const styles = looks.styles[part];
     if (styles.length === 0) problems.push(`Look part ${part} has no styles`);
@@ -1252,9 +1256,17 @@ function checkLooks({ looks, areas }: Content, problems: string[]): void {
           `Look style ${part} "${style.id}": its name must be 1 to ${LONGEST_STYLE_NAME} characters`,
         );
       }
+      if (style.earn) {
+        checkEarn(new Entry(`Look style ${part} "${style.id}"`, problems), style.earn, content);
+        if (style.id === 'none' || looks.body.includes(part)) {
+          problems.push(`Look style ${part} "${style.id}" cannot be one to earn`);
+        }
+      }
     }
-    if (part === 'build' || part === 'face') {
-      if (ids.has('none')) problems.push(`Look part ${part} cannot be "none"`);
+    // Leaving out a part that everyone has is not a choice; the rest can be left off.
+    if (NEVER_NONE.includes(part) === ids.has('none')) {
+      const must = NEVER_NONE.includes(part) ? 'cannot' : 'must be able to';
+      problems.push(`Look part ${part} ${must} be "none"`);
     }
   }
   for (const part of LOOK_COLOUR_PARTS) {
@@ -1280,8 +1292,11 @@ function checkLooks({ looks, areas }: Content, problems: string[]): void {
   }
   const start = looks.starting as Record<string, unknown>;
   for (const part of LOOK_STYLE_PARTS) {
-    if (!looks.styles[part].some((style) => style.id === start[part])) {
+    const style = looks.styles[part].find((one) => one.id === start[part]);
+    if (!style) {
       problems.push(`The starting look's ${part} "${String(start[part])}" is not a style`);
+    } else if (style.earn) {
+      problems.push(`The starting look's ${part} "${style.id}" has to be earned`);
     }
   }
   for (const part of LOOK_COLOUR_PARTS) {

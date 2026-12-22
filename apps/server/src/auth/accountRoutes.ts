@@ -1,5 +1,5 @@
 import type { Content } from '@fishly/content/secret';
-import { type CharacterLook, readLook } from '@fishly/shared';
+import { type CharacterLook, readLook, savedLook, unearnedParts } from '@fishly/shared';
 import type { Application, Request, Response } from 'express';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { Auth, SignInMethods } from './auth.ts';
@@ -19,6 +19,8 @@ export type Me =
       nextNameChange: string | null;
       /** Nothing until the player has made their character. */
       look: CharacterLook | null;
+      /** Whether the body may be chosen once more, at the wardrobe. */
+      canRemake: boolean;
     };
 
 export interface AccountRouteOptions {
@@ -63,7 +65,8 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
       setUp: true,
       name: standing.player.name ?? '',
       nextNameChange: next ? next.toISOString() : null,
-      look: readLook(standing.player.look, options.content.looks) ?? null,
+      look: savedLook(standing.player.look, options.content.looks) ?? null,
+      canRemake: standing.player.canRemake,
     } satisfies Me);
   });
 
@@ -98,9 +101,12 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
     const standing = await store.signedIn(userId);
     if (standing.state === 'new') return send(response, 409, { problem: 'not-set-up' });
     const looks = options.content.looks;
-    if (readLook(standing.player.look, looks)) return send(response, 409, { problem: 'made' });
+    if (savedLook(standing.player.look, looks)) return send(response, 409, { problem: 'made' });
     const look = readLook(readBody(request).look, looks);
-    if (!look) return send(response, 400, { problem: 'look' });
+    // Nobody has earned anything yet.
+    if (!look || unearnedParts(look, looks, options.content, []).length > 0) {
+      return send(response, 400, { problem: 'look' });
+    }
     await store.setLook(standing.player.id, look);
     return send(response, 200, { look });
   });
