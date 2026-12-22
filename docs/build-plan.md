@@ -196,27 +196,30 @@ Goal: a new player has clear goals for 20 hours.
 
 Goal: a full server can summon and beat a boss.
 
-| #    | Task                                                                  | Size |
-| ---- | --------------------------------------------------------------------- | ---- |
-| 3.1  | Friends and join-a-friend                                             | M    |
-| 3.2  | Trading: items only, level 20, two-step confirm, permanent log        | L    |
-| 3.3  | Duplication tests for trading and inventory                           | M    |
-| 3.4  | Guilds: creation, members, chat, tag                                  | L    |
-| 3.5  | Guild weekly goals, ranking and shared aquarium hall                  | L    |
-| 3.6  | Leaderboards: heaviest per species, collection completion             | M    |
-| 3.7  | Shrines and offerings with server-wide cooldowns                      | L    |
-| 3.8  | Mistmere Fen with 17 species and its collection gate                  | L    |
-| 3.9  | Boss system: Stir meter, shared stamina, rewards for all              | L    |
-| 3.10 | First boss with phases                                                | L    |
-| 3.11 | Enchanting: relics, altar, non-repeating pool, one slot               | M    |
-| 3.12 | Crafting: parts, recipes, visible guarantees                          | L    |
-| 3.13 | Crab traps                                                            | M    |
-| 3.14 | Boat nets                                                             | M    |
-| 3.15 | Quest framework, the first three area questlines, repeatable requests | L    |
-| 3.16 | Weekly task pool with rerolls                                         | M    |
-| 3.17 | Emotes, sitting, showing off a catch, titles                          | M    |
-| 3.18 | Hazards and waking at a shrine                                        | M    |
-| 3.19 | Input scoring for automation, limiting trades and leaderboards        | L    |
+Planned again with the owner on 2026-12-22: the world first, then gear, then the social side, all in one stretch of work. Claude merges each task once its checks pass. What was decided is in the design bible (sections 7, 8 and 10) and the study behind it in `docs/research/bosses-quests-places.md`.
+
+| #    | Task                                                                                                                               | Size |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------- | ---- |
+| 3.1  | Quests: steps as data, the quest book, markers, puzzles the room decides, the first errands and repeatable requests                | L    |
+| 3.2  | Mistmere Fen, the place: concept study, models, ground, walk map, townsfolk, landing, mist round it                                | L    |
+| 3.3  | Mistmere Fen, the fishing: 17 species and their page, waters, rods and bobbers, a coat, and the tale that gives the spirit lantern | L    |
+| 3.4  | The spirit bell: the village as it was, its bridges, folk and fish, and the hidden places                                          | L    |
+| 3.5  | Shrines: offerings with cooldowns for the whole server, waking at a shrine, and the first hazards                                  | L    |
+| 3.6  | Bosses: the meter, the summons, shared stamina, attacks on the bar and on foot, scaling, rewards for all                           | L    |
+| 3.7  | Ithmere: its model, three masks and bare face, the arena, sounds and effects, its shards and prizes                                | L    |
+| 3.8  | The Fen's main quest, the chains, and the long riddle chain with its rod and secret pool                                           | L    |
+| 3.9  | Enchanting: relics, the altar, pools that do not repeat, the second slot                                                           | L    |
+| 3.10 | Crafting: parts, recipes, visible guarantees                                                                                       | L    |
+| 3.11 | Crab traps and boat nets                                                                                                           | L    |
+| 3.12 | Weekly task pool with rerolls                                                                                                      | M    |
+| 3.13 | Friends and join-a-friend; emotes, sitting and showing off a catch                                                                 | L    |
+| 3.14 | Trading: items only, level 20, two-step confirm, permanent log, with duplication tests                                             | L    |
+| 3.15 | Guilds: creation, members, ranks, chat, tag and crest                                                                              | L    |
+| 3.16 | Guild rating, weekly goals, seasons, bounty, statues and guild gear                                                                | L    |
+| 3.17 | The guild's shared aquarium hall                                                                                                   | M    |
+| 3.18 | Leaderboards: heaviest per species, collection completion, guilds                                                                  | M    |
+| 3.19 | Input scoring for automation, limiting trades and leaderboards                                                                     | L    |
+| 3.20 | The milestone as a whole: 20 stand-ins beat the boss under load, and the economy with the new gains and sinks                      | M    |
 
 **Exit:** twenty testers on one server fill the Stir meter, beat the boss, and each receives a reward.
 
