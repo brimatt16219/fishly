@@ -140,6 +140,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep the light burning from dusk till dawn.',
         'Some fish bite best after dark. The light keeps night fishers company.',
         'The stairs below the cliff are the only way up. Mind your step.',
+        'The door is open. It is 112 steps to the lamp, and you can see your own house from there.',
         'On a clear night there is a red light, far out to the north-east. It is no lighthouse. It breathes.',
       ],
     },
