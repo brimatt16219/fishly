@@ -1584,17 +1584,17 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **What else had to be settled (proposed):**
 
-| Where              | What happens                                                                                               |
-| ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| The Tide Table     | A great fish does not count for the job of so many kilos. Two jobs of its own: land one, or help           |
-| Guild points       | 20 for the first of each kind in a week, instead of points by price                                        |
-| The Weighhouse     | They do not make a player's stone heavier, and cannot be laid in the bowl                                  |
-| The aquarium       | One earns as an Epic fish does (240 coins' worth at most), so that no tank lives off the clock             |
-| Requests           | Nobody asks for one                                                                                        |
-| Trades             | Nobody throws at one while they have a trade open. The fish itself is traded as any other is               |
-| Boards and records | They have a board of the heaviest like any other species                                                   |
-| Bait               | A great fish takes any hook, and leaves the bait on it                                                     |
-| Ithmere's meter    | One landed counts as ten catches in its area                                                               |
+| Where              | What happens                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| The Tide Table     | A great fish does not count for the job of so many kilos. Two jobs of its own: land one, or help |
+| Guild points       | 20 for the first of each kind in a week, instead of points by price                              |
+| The Weighhouse     | They do not make a player's stone heavier, and cannot be laid in the bowl                        |
+| The aquarium       | One earns as an Epic fish does (240 coins' worth at most), so that no tank lives off the clock   |
+| Requests           | Nobody asks for one                                                                              |
+| Trades             | Nobody throws at one while they have a trade open. The fish itself is traded as any other is     |
+| Boards and records | They have a board of the heaviest like any other species                                         |
+| Bait               | A great fish takes any hook, and leaves the bait on it                                           |
+| Ithmere's meter    | One landed counts as ten catches in its area                                                     |
 
 **With stand-in players (`pnpm hunt`, 12 visits each):**
 

@@ -262,15 +262,15 @@ On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 m
 
 `pnpm load hunt`, 2026-12-23: twenty stand-ins of mixed skill at Yawnshell in one room, each behind a 100 ms round trip, from its coming to its end. Four of them had a rod too weak for it and only yawned. **The computer was all but fully busy with other work** (its processors 88% taken before the run and 100% after), so the worst figures say more about that than about the server.
 
-| What                               | Measured                                            |
-| ---------------------------------- | --------------------------------------------------- |
-| Landed                             | in 174 s: 16 fish for the 16 who pulled             |
-| Paid for helping                   | the other 4                                         |
-| Lines the room had to set right    | none                                                |
-| Server busy                        | 3% typical, 32.7% at most                           |
-| Event loop, 99th percentile        | 43 ms                                               |
-| Memory                             | 475 MB at most                                      |
-| Traffic for each player            | 0.2 kB/s down and 0.1 kB/s up                       |
+| What                            | Measured                                |
+| ------------------------------- | --------------------------------------- |
+| Landed                          | in 174 s: 16 fish for the 16 who pulled |
+| Paid for helping                | the other 4                             |
+| Lines the room had to set right | none                                    |
+| Server busy                     | 3% typical, 32.7% at most               |
+| Event loop, 99th percentile     | 43 ms                                   |
+| Memory                          | 475 MB at most                          |
+| Traffic for each player         | 0.2 kB/s down and 0.1 kB/s up           |
 
 On the page, the Long Lantern with 26 lights added between 0.3 and 1.3 ms to a frame at low quality on the development computer, at a phone's size. At high quality the difference was lost in the spread between readings (6.8 to 10 ms with it, 7.1 to 7.6 without), by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
 
