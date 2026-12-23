@@ -255,8 +255,6 @@ export interface Pool {
   liquid?: 'lava';
   /** It is a lamp to the room it is in: the colour at its rim, over its depth, and of what moves on it. */
   glow?: { rim: number; deep: number; light: number };
-  /** So many dark shapes swim in it, for looks. */
-  shapes?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
 }

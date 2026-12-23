@@ -13,8 +13,8 @@ export interface Outline {
   id: OutlineId;
   /** In a line of the book, after "From above it is". */
   name: string;
-  /** Said to a player whose bobber came down beside one, alone or in a school. */
-  turns: { one: string; many: string };
+  /** Said to a player whose bobber came down beside one. */
+  turns: string;
   /** Nose to tail as it is drawn, in metres. Larger than life, to be made out at all. */
   length: number;
   /** Metres a second, as it goes about. */

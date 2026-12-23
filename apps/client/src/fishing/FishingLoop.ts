@@ -1,4 +1,4 @@
-import type { CastRules } from '@fishly/content';
+import type { CastRules, OutlineId } from '@fishly/content';
 import {
   type CaughtFish,
   type ClientMessage,
@@ -74,6 +74,8 @@ export interface FishingEvents {
   land: (fish: CaughtFish, standing: Standing) => void;
   /** A few words for the player. */
   note: (text: string) => void;
+  /** The bobber comes down beside a fish that swims by, and one turns to it. */
+  beside?: (kind: OutlineId) => void;
   /** The rod in hand or the player's standing changed. */
   standing: (rodId: string | undefined, standing: Standing | undefined) => void;
 }
@@ -258,6 +260,7 @@ export class FishingLoop {
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');
         if (message.light) this.events.note('You cast into the light. Fish bite sooner here.');
+        if (message.seen) this.events.beside?.(message.seen);
         break;
       case 'refused':
         if (this.stage === 'flying' || this.stage === 'waiting' || this.stage === 'throwing') {

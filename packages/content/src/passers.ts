@@ -13,7 +13,7 @@ export const PASSERS: PasserRules = {
     {
       id: 'fry',
       name: 'one of a school of small fry',
-      turns: { one: 'A small fish turns to your bobber.', many: 'One of the school turns to it.' },
+      turns: 'One of the school turns to your bobber.',
       length: 0.56,
       speed: 0.85,
       roam: { least: 0.8, most: 3 },
@@ -23,7 +23,7 @@ export const PASSERS: PasserRules = {
     {
       id: 'fish',
       name: 'a fair-sized fish',
-      turns: { one: 'A fair-sized fish turns to it.', many: 'One of the school turns to it.' },
+      turns: 'A fair-sized fish turns to your bobber.',
       length: 0.95,
       speed: 0.6,
       roam: { least: 0.9, most: 3.6 },
@@ -33,7 +33,7 @@ export const PASSERS: PasserRules = {
     {
       id: 'ribbon',
       name: 'a long, thin one',
-      turns: { one: 'Something long and thin turns to it.', many: 'One of them turns to it.' },
+      turns: 'Something long and thin turns to your bobber.',
       length: 1.7,
       speed: 0.55,
       roam: { least: 1, most: 3.2 },
@@ -43,7 +43,7 @@ export const PASSERS: PasserRules = {
     {
       id: 'round',
       name: 'a broad, round one',
-      turns: { one: 'Something broad and round turns to it.', many: 'One of them turns to it.' },
+      turns: 'Something broad and round turns to your bobber.',
       length: 1.15,
       speed: 0.35,
       roam: { least: 0.8, most: 2.4 },
@@ -53,7 +53,7 @@ export const PASSERS: PasserRules = {
     {
       id: 'great',
       name: 'a great dark shape',
-      turns: { one: 'The great shape turns to your bobber.', many: 'One of them turns to it.' },
+      turns: 'The great dark shape turns to your bobber.',
       length: 3.8,
       speed: 0.6,
       roam: { least: 3, most: 6.5 },

@@ -112,8 +112,6 @@ export interface RoomPool {
   glow: { rim: number; deep: number; light: number };
   /** Where its light falls on the room, round the room's middle. */
   shines?: readonly { x: number; y: number; z: number }[];
-  /** Dark shapes that swim in it, for looks. */
-  shapes?: number;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */
