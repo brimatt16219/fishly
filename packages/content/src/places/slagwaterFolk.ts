@@ -24,6 +24,24 @@ export const SLAGWATER_FOLK: readonly Townsperson[] = [
       quest: 'while-it-grins',
       line: 'I have started to grin back at it. My wife says it is only polite.',
     },
+    says: [
+      {
+        when: { been: 'kitehook-bluff' },
+        line: 'Dorcas Mangle sends my shirts back with a list of the holes. Some of them have names by now.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'Rain says HSSS on the left and plip on the right. On dark nights that is how I get home.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'You could read by it at night, if you could stand there long enough to finish the page.',
+      },
+      {
+        when: { done: 'while-it-grins', days: 3 },
+        line: 'I have not fished it yet myself. I said one of these days. It has not been one of those days.',
+      },
+    ],
   },
 ];
 

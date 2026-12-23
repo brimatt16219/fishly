@@ -178,6 +178,8 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
+export type * from './talkTypes.ts';
+export { NUMBERS, POSES } from './talkTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -218,6 +220,7 @@ export type {
   FloorRect,
   FlotsamRules,
   Footprints,
+  GatherPart,
   GearEffect,
   GearEffectKind,
   GuideDoneBy,
@@ -240,6 +243,7 @@ export type {
   Mooring,
   NoticeRules,
   OrdinaryWeather,
+  PartTask,
   Passage,
   Place,
   Placement,

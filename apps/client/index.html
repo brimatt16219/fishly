@@ -488,6 +488,46 @@
         flex-basis: 100%;
         padding: 6px 10px;
       }
+      /* A fish to pick from one's own: its picture before its name. The list gives way. */
+      #notice .choices:has(.pictured) {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      }
+      #notice:has(.pictured) .said {
+        flex: none;
+      }
+      #notice .choices:has(.pictured) > :last-child {
+        position: sticky;
+        bottom: 0;
+      }
+      #notice .pictured {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+      }
+      #notice .pictured canvas {
+        flex: none;
+        image-rendering: pixelated;
+      }
+      /* What a step has to be done, in any order. */
+      #quests .parts {
+        margin: 4px 0;
+        padding: 0;
+        list-style: none;
+      }
+      #quests .parts li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 4px;
+      }
+      #quests .parts canvas {
+        flex: none;
+      }
+      #quests .parts .ticked {
+        color: #b9c8d4;
+      }
       @media (max-aspect-ratio: 1/1) {
         /* As tall as the book, if there is that much to say. */
         #notice:has(.choices) {

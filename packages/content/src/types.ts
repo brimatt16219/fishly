@@ -36,6 +36,7 @@ import type { LampRules } from './lampTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { Pose, Reply, Say, SomeFish } from './talkTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
@@ -1786,6 +1787,14 @@ export interface Townsperson extends Place {
   lines: readonly string[];
   /** What they say first, once the player has finished a quest. */
   after?: { quest: string; line: string };
+  /** What else they say, each when its time is right: the hour, the weather, what the player has done. */
+  says?: readonly Say[];
+  /** How they hold themselves, if they do not simply stand there. */
+  pose?: Pose;
+  /** How high over the ground their neck is, in metres, if not where a grown person's is. */
+  neck?: number;
+  /** The hours they sleep, if they do: chin on chest, where they are. A talk wakes them for a while. */
+  asleep?: readonly TimeOfDay[];
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1884,6 +1893,19 @@ export type QuestTask =
       lines: readonly string[];
       /** What they want for it, in coins. */
       coins?: number;
+      /** What the player may answer. It changes nothing. */
+      replies?: readonly Reply[];
+    }
+  /**
+   * Show somebody a fish of one's own from the bag, a favourite or a special
+   * one too. They only look: it stays in the bag. `wrong` is said of any other.
+   */
+  | {
+      by: 'show';
+      person: string;
+      wants: SomeFish;
+      lines: readonly string[];
+      wrong: string;
     }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {
@@ -1906,6 +1928,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       clean?: true;
+      /** On this rod and no other, by its id. */
+      rod?: string;
     }
   /**
    * Go to each spot and do something there, by a button that says `label`.
@@ -1950,7 +1974,46 @@ export type QuestTask =
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
   | { by: 'lull' }
   /** Light the nine old lamps of Lanternquay in one round. */
-  | { by: 'lamps' };
+  | { by: 'lamps' }
+  /** Let so many of the game's days go by, here or away. Nothing is lost by coming late. */
+  | { by: 'wait'; days: number }
+  /** Use an emote somewhere: a wave, a bow. */
+  | {
+      by: 'emote';
+      emote: string;
+      x: number;
+      z: number;
+      reach: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      reads?: readonly string[];
+    }
+  /** Stand somewhere and keep still for so many seconds. */
+  | {
+      by: 'still';
+      x: number;
+      z: number;
+      reach: number;
+      seconds: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      reads?: readonly string[];
+    }
+  /** Several things, in any order. Each is ticked off in the quest book. */
+  | { by: 'gather'; parts: readonly GatherPart[] };
+
+/** What a part of a `gather` step may be: anything that is done or not, or counted. */
+export type PartTask = Extract<
+  QuestTask,
+  { by: 'talk' | 'bring' | 'show' | 'catch' | 'visit' | 'emote' | 'still' | 'net' }
+>;
+export interface GatherPart {
+  /** A short word, unique in its step. Saved with the player. */
+  id: string;
+  /** What it says in the list, such as "Ask Gideon Burr". */
+  goal: string;
+  task: PartTask;
+}
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */
@@ -2014,6 +2077,11 @@ export interface Quest {
   };
   /** What the giver says in asking. */
   ask: readonly string[];
+  /** What the player may answer besides yes and no. The offer stands. */
+  replies?: readonly Reply[];
+  /** What the giver says to a no, and calls after somebody who simply walks off. They ask again. */
+  no?: string;
+  off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
   /** What stands in the world from then on, for whoever has finished it. */

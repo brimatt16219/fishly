@@ -12,6 +12,7 @@ import {
   mayTake,
   newQuest,
   type PuzzleState,
+  peopleMet,
   type QuestEvent,
   type QuestRecord,
   questAfter,
@@ -22,8 +23,11 @@ import {
   rightPieces,
   solvedPuzzle,
   startsHere,
+  stepCount,
+  toDo,
   toHandOver,
   touchPuzzle,
+  waitLeft,
 } from './quests.ts';
 import { WalkMap } from './walk.ts';
 
@@ -432,5 +436,124 @@ describe('the long riddle', () => {
     expect(strike(two, 'bowl-summit').found).toEqual([]);
     const all = ['bowl-beach', 'bowl-village', 'bowl-second', 'bowl-third', 'bowl-summit'];
     expect(strike(two, 'bowl-summit', ...all).step).toBe(start.step + 1);
+  });
+});
+
+describe('steps to show, wait, gather, wave and keep still', () => {
+  const water = { ...harbour, rod: 'driftwood-rod' };
+  const at = { x: 1.9, z: 26, time: 'dusk', weather: 'clear' } as const;
+
+  it('shows somebody a fish that they mean, and no other', () => {
+    const quest = questOf('still-wet');
+    const shown = (fish: { fishId: string; coat?: string; shiny?: true }, person = 'corin') =>
+      questAfter(quest, newQuest(quest.id), { type: 'shown', person, fish }, CONTENT);
+    expect(shown({ fishId: 'dock-sprat' })).toBeUndefined();
+    expect(shown({ fishId: 'dock-sprat', coat: 'mossback' }, 'marisol')).toBeUndefined();
+    expect(shown({ fishId: 'dock-sprat', coat: 'mossback' })?.step).toBe(1);
+    expect(shown({ fishId: 'dock-sprat', shiny: true })?.step).toBe(1);
+  });
+
+  it('waits from the first look at the clock, also while nobody looks', () => {
+    const quest = questOf('still-wet');
+    const day = 1000;
+    const start = having(quest, [{ type: 'clock', now: 50_000, day }], {
+      ...newQuest(quest.id),
+      step: 1,
+    });
+    expect(start).toMatchObject({ step: 1, found: ['50000'] });
+    const task = quest.steps[1]?.task;
+    if (task?.by !== 'wait') throw new Error('It waits no longer');
+    expect(waitLeft(task, start, { now: 50_500, day })).toBe(1500);
+    expect(having(quest, [{ type: 'clock', now: 51_999, day }], start)).toBe(start);
+    expect(having(quest, [{ type: 'clock', now: 900_000, day }], start).step).toBe(2);
+  });
+
+  it('gathers several things in any order, each once', () => {
+    const quest = questOf('nobody-in-particular');
+    const told = (person: string): QuestEvent => ({ type: 'told', person });
+    const bow = {
+      type: 'did',
+      emote: 'bow',
+      x: 17,
+      z: -15,
+      time: 'day',
+      weather: 'clear',
+    } as const;
+    const two = having(quest, [told('alder'), told('alder'), { ...bow, emote: 'wave' }, bow]);
+    expect(two).toMatchObject({ step: 0, found: ['alder', 'bow'] });
+    const [step] = quest.steps;
+    if (!step) throw new Error('No step');
+    expect(stepCount(step.task, two)).toEqual({ have: 2, need: 4 });
+    expect(toDo(step, two).map(({ part }) => part?.id)).toEqual(['gideon', 'enid']);
+    const standing = { level: 20, visited: [], records: [two] };
+    expect(mattersWith('gideon', [quest], standing)[0]).toMatchObject({
+      about: 'tell',
+      part: { id: 'gideon' },
+    });
+    expect(mattersWith('alder', [quest], standing)).toEqual([]);
+    expect(mattersWith('ida', [quest], standing)[0]?.about).toBe('waiting');
+    expect(having(quest, [told('gideon'), told('enid')], two)).toMatchObject({
+      step: 1,
+      found: [],
+    });
+  });
+
+  it('keeps count within a part', () => {
+    const quest: Quest = {
+      ...questOf('nobody-in-particular'),
+      steps: [
+        {
+          goal: 'Both',
+          task: {
+            by: 'gather',
+            parts: [
+              { id: 'two', goal: 'Land 2', task: { by: 'catch', count: 2 } },
+              { id: 'moths', goal: 'Catch 3 moths', task: { by: 'net', count: 3 } },
+            ],
+          },
+        },
+      ],
+    };
+    const landed: QuestEvent = { type: 'landed', fish: caught('dock-sprat'), water };
+    const one = having(quest, [landed]);
+    expect(one.found).toEqual(['two:1']);
+    expect(having(quest, [landed, landed]).found).toEqual(['two']);
+    expect(having(quest, [landed, landed, { type: 'netted', count: 3 }]).done).toBe(true);
+  });
+
+  it('counts fish on the rod that was named, and a moment without a step', () => {
+    const quest = questOf('the-old-stick');
+    const landed = (rod: string): QuestEvent => ({
+      type: 'landed',
+      fish: caught('dock-sprat'),
+      water: { ...water, rod },
+    });
+    expect(having(quest, [landed('quayside-rod')]).count).toBe(0);
+    expect(having(quest, [landed('driftwood-rod')]).count).toBe(1);
+    const still = { ...newQuest(quest.id), step: 2 };
+    const stood = (seconds: number, change = {}) =>
+      having(quest, [{ type: 'at', ...at, still: seconds, ...change }], still).step;
+    expect(stood(19)).toBe(2);
+    expect(stood(20)).toBe(3);
+    expect(stood(60, { time: 'day' })).toBe(2);
+    expect(stood(60, { z: 10 })).toBe(2);
+  });
+
+  it('reads who has been talked to, and what a page asks of it', () => {
+    expect([...peopleMet(['odd-gate:20000', 'ida:0', 'bad', 'x:-1'])]).toEqual([
+      ['odd-gate', 20000],
+      ['ida', 0],
+    ]);
+    const item = '0b7a4b1e-3c55-4c0e-9a43-3f6a0a7d1c11';
+    expect(readQuestRequest({ type: 'show', quest: 'still-wet', item })).toEqual({
+      type: 'show',
+      quest: 'still-wet',
+      item,
+    });
+    expect(readQuestRequest({ type: 'tell', quest: 'a', part: 'B!' })).toBeUndefined();
+    expect(readQuestRequest({ type: 'greet', person: 'ida' })).toEqual({
+      type: 'greet',
+      person: 'ida',
+    });
   });
 });

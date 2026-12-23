@@ -192,7 +192,10 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
     note: 'But for the number that decides what gets in, which would tell it beforehand.',
   },
   beds: goes('Your flower bed', t.beds, t.beds.playerId),
-  quests: goes('Your quests', t.quests, t.quests.playerId),
+  quests: {
+    ...goes('Your quests', t.quests, t.quests.playerId),
+    note: 'The one called people-met has whom in the game you talked to and on which day, and how many fish got away from you. The people there go by it when they speak to you.',
+  },
   requests: goes('What people have asked you for', t.requests, t.requests.playerId),
   weeks: goes('Your Tide Tables', t.weeks, t.weeks.playerId),
   week_tasks: goes('The jobs on them', t.weekTasks, t.weekTasks.playerId),

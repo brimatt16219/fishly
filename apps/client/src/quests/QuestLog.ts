@@ -1,5 +1,6 @@
 import {
   ARCHES,
+  FISH,
   type HiddenPlace,
   LAMP_ROUND,
   MOTHS,
@@ -9,20 +10,26 @@ import {
   type QuestSpot,
   type QuestStep,
   type QuestTask,
+  RARITIES,
   type RequestRules,
   SLEEPER,
   type TimeOfDay,
   type Townsperson,
   type Weather,
+  WORLD_RULES,
 } from '@fishly/content';
 import {
   type BagFish,
   bellHolds,
+  dayOf,
   freshPuzzle,
   holdsNow,
+  isSuchFish,
+  isTicked,
   mattersWith,
   mayTake,
   type PuzzleView,
+  peopleMet,
   type QuestMatter,
   type QuestMessage,
   type QuestRecord,
@@ -31,7 +38,10 @@ import {
   type RequestView,
   stepCount,
   stepOf,
+  type ToDo,
+  toDo,
   toHandOver,
+  waitLeft,
 } from '@fishly/shared';
 
 /** Something a quest has a player see to at one spot, or what is left there afterwards. */
@@ -74,6 +84,10 @@ export interface UnderWay {
   /** The goal line with its count, such as "Bring Petra 6 Dock Sprats 2/6". */
   goal: string;
   followed: boolean;
+  /** The parts of a step that may be done in any order, each ticked off or not. */
+  parts: readonly { goal: string; ticked: boolean }[];
+  /** Such as how long is still to wait. */
+  note?: string;
 }
 
 /** The sign over a townsperson: a quest to offer, somebody waiting for you, or a fish they want that you have. */
@@ -122,9 +136,15 @@ export interface QuestLogOptions {
   lampAhead?: () => QuestTarget | undefined;
   /** The part of the day and the weather, for what is there only then. */
   sky?: () => { time: TimeOfDay; weather: Weather };
+  /** Seconds the player has kept still, for a step that asks for it. */
+  still?: () => { x: number; z: number; seconds: number };
 }
 
 type InHand = Pick<UnderWay, 'quest' | 'record' | 'step'>;
+
+const FACTS = { fish: FISH, rarities: RARITIES };
+/** How long one of the game's days is, in milliseconds. */
+const DAY = WORLD_RULES.dayLengthSeconds * 1000;
 
 /** What there is to see where a step sends a player, if it is of this kind. */
 function sightOf(task: QuestTask, kind: QuestSight['kind']): QuestSight | undefined {
@@ -161,6 +181,9 @@ export class QuestLog {
   private heard = false;
   /** Hidden places found, by id. */
   private found: readonly string[] = [];
+  /** Whom the player has talked to, and on which day by the room's clock. */
+  private met = new Map<string, number>();
+  private lostFish = 0;
   /** Always a quest with a step in hand, once the room has been heard. */
   private followedId: string | undefined;
 
@@ -177,7 +200,8 @@ export class QuestLog {
    * those under way is followed in its place, or none if there is no other.
    * Gives what is new, which is nothing on the first list.
    */
-  set({ quests, requests, places, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
+  set(message: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
+    const { quests, requests, places, now } = message;
     const isFirst = !this.heard;
     const before = new Set(this.taken.map(({ quest }) => quest.id));
     const open = this.openThings();
@@ -192,6 +216,8 @@ export class QuestLog {
     this.found = places;
     this.clockOffset = now - this.options.now();
     this.heard = true;
+    if (message.met) this.met = peopleMet(message.met);
+    this.lostFish = message.lost ?? this.lostFish;
 
     const underWay = this.inHand().map(({ quest }) => quest.id);
     // Everything on the first list is new to this page, but was taken on an earlier visit.
@@ -215,16 +241,26 @@ export class QuestLog {
       ends: sought
         .filter(isOver)
         .flatMap(({ step }) => sightOf(step.task, 'flare') ?? sightOf(step.task, 'answer') ?? []),
-      ...this.readIn(sought.filter(isOver)),
+      ...this.readIn(sought, isOver),
     };
   }
 
-  /** What the first of some steps that are over gave to read, if any did. */
-  private readIn(over: readonly InHand[]): Pick<QuestNews, 'read'> {
-    for (const { quest, step } of over) {
-      const { task } = step;
-      if ((task.by !== 'find' && task.by !== 'visit') || !task.reads) continue;
-      return { read: { title: quest.name, lines: task.reads } };
+  /** What the first of some steps that are over gave to read, or a part of one just ticked off. */
+  private readIn(
+    before: readonly InHand[],
+    isOver: (one: InHand) => boolean,
+  ): Pick<QuestNews, 'read'> {
+    for (const one of before) {
+      const { quest, step, record } = one;
+      const now = this.taken.find(({ quest: { id } }) => id === quest.id)?.record;
+      const seen = toDo(step, record).find(
+        ({ task, part }) =>
+          'reads' in task &&
+          task.reads !== undefined &&
+          (isOver(one) || (part !== undefined && now !== undefined && isTicked(now, part))),
+      );
+      if (!seen || !('reads' in seen.task) || !seen.task.reads) continue;
+      return { read: { title: quest.name, lines: seen.task.reads } };
     }
     return {};
   }
@@ -241,6 +277,8 @@ export class QuestLog {
       ...one,
       goal: this.goalOf(one),
       followed: one.quest.id === this.followedId,
+      parts: this.partsOf(one),
+      ...this.noteOn(one),
     }));
     return [...all.filter(({ followed }) => followed), ...all.filter(({ followed }) => !followed)];
   }
@@ -287,7 +325,34 @@ export class QuestLog {
     return this.options.quests.filter((quest) => !quest.starts && mayTake(quest, standing));
   }
 
+  /** The quests finished, and how many of the game's days ago each was; and those under way, by id. */
+  get days(): { done: Map<string, number>; doing: string[] } {
+    const now = this.options.now() + this.clockOffset;
+    const done = this.taken.flatMap(({ record: { quest, done, doneAt } }) =>
+      done ? [[quest, doneAt === undefined ? 0 : (now - doneAt) / DAY] as const] : [],
+    );
+    return { done: new Map(done), doing: this.inHand().map(({ quest }) => quest.id) };
+  }
+
   // ---------------------------------------------------------------- the people
+
+  /** How many fish have got away from the player. */
+  get lost(): number {
+    return this.lostFish;
+  }
+
+  /** How many days ago somebody last talked to the player, or nothing if they never have. */
+  known(person: string): { days?: number } {
+    if (!this.heard) return { days: 0 };
+    const day = this.met.get(person);
+    if (day === undefined) return {};
+    return { days: Math.max(0, dayOf(this.options.now() + this.clockOffset) - day) };
+  }
+
+  /** They talk now. The room keeps it, and this page need not wait to hear so. */
+  greeted(person: string): void {
+    this.met.set(person, dayOf(this.options.now() + this.clockOffset));
+  }
 
   /** What there is to say to somebody about quests, the most pressing first. */
   matters(person: string): QuestMatter[] {
@@ -327,6 +392,21 @@ export class QuestLog {
     return toHandOver(this.options.carried(), fishId);
   }
 
+  /** The player's own fish that may be shown to somebody, those they mean first, then the dearest. */
+  toShow(task: Extract<QuestTask, { by: 'show' }>): BagFish[] {
+    const fits = (fish: BagFish): number => Number(isSuchFish(task.wants, fish, FACTS));
+    return this.options
+      .carried()
+      .filter(({ catcher }) => catcher === undefined)
+      .sort((a, b) => fits(b) - fits(a) || b.value - a.value);
+  }
+
+  /** Whether there is a fish in the bag that somebody would like to be shown. */
+  hasToShow(task: Extract<QuestTask, { by: 'show' }>): boolean {
+    const [first] = this.toShow(task);
+    return first !== undefined && isSuchFish(task.wants, first, FACTS);
+  }
+
   /** The sign over somebody's head: the most pressing thing the player can do beside them. */
   mark(person: string): GiverMark | undefined {
     const matters = this.matters(person);
@@ -364,20 +444,31 @@ export class QuestLog {
   target(from: { x: number; z: number }): QuestTarget | undefined {
     const lead = this.lead();
     if (!lead || lead.step.hidden) return undefined;
-    const { task } = lead.step;
+    return nearest(
+      from,
+      toDo(lead.step, lead.record).flatMap((one) => this.targetOf(one, from) ?? []),
+    );
+  }
+
+  /** Where one thing there is to do leads. */
+  private targetOf(todo: ToDo, from: { x: number; z: number }): QuestTarget | undefined {
+    const { task } = todo;
     // Nothing is there while the bell is silent, so first it must be rung.
     const { bell } = this.options;
     if (bell && !bellHolds(task, bell.since() === undefined ? undefined : Infinity)) {
-      return this.canTell(lead) ? bell.rope : undefined;
+      return this.canTell(todo) ? bell.rope : undefined;
     }
     switch (task.by) {
       case 'talk':
+      case 'show':
       case 'bring': {
-        if (!this.canTell(lead)) return undefined;
+        if (!this.canTell(todo)) return undefined;
         const person = this.options.people.find(({ id }) => id === task.person);
         return person && { x: person.x, z: person.z, reach: person.reach, person: person.id };
       }
       case 'catch':
+      case 'wait':
+      case 'gather':
         return undefined;
       case 'net':
         // Any lamp will do: they come round to all of them.
@@ -386,7 +477,7 @@ export class QuestLog {
           MOTHS.lamps.map((lamp) => ({ ...lamp, reach: 2.5 })),
         );
       case 'find': {
-        const { found } = lead.record;
+        const { found } = todo.record;
         const { reach } = task;
         const open = task.spots.filter(({ id }) => !found.includes(id));
         return nearest(
@@ -399,6 +490,8 @@ export class QuestLog {
       case 'lull':
         return nearest(from, SLEEPER.anvils);
       case 'visit':
+      case 'emote':
+      case 'still':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'sail': {
         // To the mouth of the course, on the side it is entered from.
@@ -567,18 +660,55 @@ export class QuestLog {
   }
 
   /** How many fish a step asks for are there to hand over. A favourite or a special one is not. */
-  private held({ task }: QuestStep): number {
+  private held(task: QuestTask): number {
     return task.by === 'bring' ? this.toGive(task.fish).length : 0;
   }
 
   private goalOf({ step, record }: InHand): string {
-    return questGoal(step, record, this.held(step));
+    const { task } = step;
+    if (task.by === 'still') {
+      const at = this.options.still?.();
+      const isThere = at && Math.hypot(at.x - task.x, at.z - task.z) <= task.reach;
+      const seconds = isThere ? Math.min(task.seconds, Math.floor(at.seconds)) : 0;
+      return seconds > 0 ? `${step.goal} ${seconds}/${task.seconds}` : step.goal;
+    }
+    return questGoal(step, record, this.held(task));
+  }
+
+  /** Whether the followed quest counts the seconds the player keeps still. */
+  get countsStill(): boolean {
+    return this.lead()?.step.task.by === 'still';
+  }
+
+  /** The parts of a step that come in any order, with a count where one has it. */
+  private partsOf({ step, record }: InHand): UnderWay['parts'] {
+    if (step.task.by !== 'gather') return [];
+    const open = toDo(step, record);
+    return step.task.parts.map((part) => {
+      const left = open.find((one) => one.part === part);
+      const count = left && stepCount(left.task, left.record, this.held(left.task));
+      return {
+        goal: count && count.need > 1 ? `${part.goal} ${count.have}/${count.need}` : part.goal,
+        ticked: !left,
+      };
+    });
+  }
+
+  /** How long there is still to wait, in words. */
+  private noteOn({ step: { task }, record }: InHand): Pick<UnderWay, 'note'> {
+    if (task.by !== 'wait') return {};
+    const left = waitLeft(task, record, { now: this.options.now() + this.clockOffset, day: DAY });
+    const minutes = Math.max(1, Math.ceil(left / 60_000));
+    const hours = Math.round(minutes / 60);
+    const [count, unit] = minutes < 90 ? [minutes, 'minute'] : [hours, 'hour'];
+    return { note: `About ${count} ${unit}${count === 1 ? '' : 's'} more, here or away` };
   }
 
   /** Whether the person a step ends with can be told now. One who wants fish waits for all of them. */
-  private canTell({ step, record }: InHand): boolean {
-    if (step.task.by !== 'bring') return true;
-    const { have, need } = stepCount(step.task, record, this.held(step));
+  private canTell({ task, record }: Pick<ToDo, 'task' | 'record'>): boolean {
+    if (task.by === 'show') return this.hasToShow(task);
+    if (task.by !== 'bring') return true;
+    const { have, need } = stepCount(task, record, this.held(task));
     return have >= need;
   }
 }

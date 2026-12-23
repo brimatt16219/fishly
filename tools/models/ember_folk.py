@@ -96,18 +96,21 @@ def fennimore_head(m, v):
 
 @townsperson("swithin")
 def swithin(m, v):
-    """Swithin Spool: a coat blown out to one side for good, string round one arm, both eyes on the sky."""
-    legs(m, "clothMustard", "trunk", leg=0.17)
-    body(m, "paintBlue", width=0.48, depth=0.3, belt="trunk")
-    m.box(0.2, 0.52, 0.3).tilt(z=-32).at(0.2, 0.36, -0.03).paint("paintBlue").use("leaves")
-    m.box(0.18, 0.46, 0.28).tilt(z=-24).at(-0.12, 0.34, -0.05).paint("canvasBlue").use("leaves")
-    m.box(0.42, 0.12, 0.36).at(0, HIP + 0.54, 0).paint("sunGold")
-    m.box(0.66, 0.13, 0.06).tilt(z=10).at(0.5, HIP + 0.5, -0.12).paint("sunGold").use("leaves")
-    hand = arm(m, 1, "paintBlue", "skinDark", width=0.48, thick=0.15, forward=70, bend=40)
-    with hand:
-        m.cylinder(0.15, 0.2, 8).at(0, -0.24, 0).paint("canvas")
-        m.cylinder(0.16, 0.06, 8).at(0, -0.18, 0).paint("canvasRed")
-    arm(m, -1, "paintBlue", "skinDark", width=0.48, thick=0.15, forward=24, bend=70)
+    """Swithin Spool: a coat blown out to one side for good, string round one arm, leaning back against the pull of her."""
+    with m.group() as lean:
+        legs(m, "clothMustard", "trunk", leg=0.17)
+        body(m, "paintBlue", width=0.48, depth=0.3, belt="trunk")
+        m.box(0.2, 0.52, 0.3).tilt(z=-32).at(0.2, 0.36, -0.03).paint("paintBlue").use("leaves")
+        m.box(0.18, 0.46, 0.28).tilt(z=-24).at(-0.12, 0.34, -0.05).paint("canvasBlue").use("leaves")
+        m.box(0.42, 0.12, 0.36).at(0, HIP + 0.54, 0).paint("sunGold")
+        m.box(0.66, 0.13, 0.06).tilt(z=10).at(0.5, HIP + 0.5, -0.12).paint("sunGold").use("leaves")
+        hand = arm(m, 1, "paintBlue", "skinDark", width=0.48, thick=0.15, forward=70, bend=40)
+        with hand:
+            m.cylinder(0.15, 0.2, 8).at(0, -0.24, 0).paint("canvas")
+            m.cylinder(0.16, 0.06, 8).at(0, -0.18, 0).paint("canvasRed")
+        arm(m, -1, "paintBlue", "skinDark", width=0.48, thick=0.15, forward=24, bend=70)
+    # Heels in, and his weight against hers. The neck stays over the spot he has always stood on.
+    lean.at(0, 0, 0.27).tilt(x=-12)
 
 
 @head_of("swithin")

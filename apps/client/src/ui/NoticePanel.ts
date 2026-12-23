@@ -16,6 +16,8 @@ export interface Choice {
   use: () => void;
   /** The one a keyboard starts on, drawn as the main button. */
   main?: boolean;
+  /** A small picture on the button, before its words. */
+  icon?: HTMLElement;
 }
 
 /**
@@ -97,12 +99,17 @@ export class NoticePanel {
     }
     if (above) header.push(above);
     const shown = performance.now();
-    const answers = choices.map(({ label, use }) =>
-      this.button(label, ({ detail }) => {
+    const answers = choices.map(({ label, use, icon }) => {
+      const button = this.button(label, ({ detail }) => {
         // A key is for the button in hand, however soon, and comes with no count of clicks.
         if (detail === 0 || performance.now() - shown > UNREAD) use();
-      }),
-    );
+      });
+      if (icon) {
+        button.classList.add('pictured');
+        button.prepend(icon);
+      }
+      return button;
+    });
     const done = this.button(closeLabel, () => this.close());
     const start = answers[choices.findIndex(({ main }) => main)] ?? done;
     start.classList.add('go');
