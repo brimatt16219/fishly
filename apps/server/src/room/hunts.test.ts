@@ -86,7 +86,7 @@ async function play(page: Page, seed: number, canHold = true): Promise<void> {
   let read = 0;
   let mood: HuntMood | undefined;
   let since = 0;
-  const end = Date.now() + 40_000;
+  const end = Date.now() + 75_000;
   while (!over(page)) {
     if (Date.now() > end) throw new Error('It never ended');
     await new Promise((resolve) => setTimeout(resolve, 15));
@@ -124,6 +124,10 @@ describe('a great fish that comes by', () => {
     for (const page of [a, b]) page.stand(SHELL.x, SHELL.z - 8);
     strong(a);
     await call(a, 'yawnshell');
+    // They yawn first: whoever has done nothing by the time it is landed is told nothing at all.
+    await until(() => shown(b)?.mood === 'sleeps', 'it to sleep');
+    b.room.send(ROOM.hunt, { type: 'work' });
+    await until(() => heard(b).some(({ type }) => type === 'worked'), 'the yawn to count');
     // Before it is held, a rod that is too weak hears so.
     await until(() => shown(b)?.mood === 'yawns', 'it to yawn');
     const no = await b.ask<{ reason: string }>(ROOM.hunt, { type: 'cast' }, 'refused');
@@ -146,7 +150,7 @@ describe('a great fish that comes by', () => {
     expect(rows).toMatchObject([{ huntId: 'yawnshell', met: 1, landings: 1, company: 2 }]);
     const loaded = await pages.store.load(b.playerId);
     expect(loaded?.hunts).toMatchObject([{ hunt: 'yawnshell', met: 1, landings: 0 }]);
-  }, 60_000);
+  }, 90_000);
 
   it('has a place for its fish in a bag that filled up meanwhile, and none is thrown at it with a full one', async () => {
     a.stand(SHELL.x, SHELL.z - 8);
