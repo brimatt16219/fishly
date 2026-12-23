@@ -277,6 +277,29 @@ export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {
+  mayTradeFish,
+  newTrade,
+  type PastTrade,
+  readTradeRequest,
+  type Told,
+  type TradeEvent,
+  type TradeMessage,
+  type TradeProblem,
+  type TradeRequest,
+  type TradeSide,
+  type TradeSideView,
+  type TradeStage,
+  type TradeState,
+  type TradeStep,
+  type TradeStop,
+  type TradeThing,
+  type TradeWarning,
+  thingWorth,
+  tradeAfter,
+  tradesLeft,
+  tradeWarnings,
+} from './trade.ts';
+export {
   type CoatConditions,
   coatChances,
   type FishVariant,

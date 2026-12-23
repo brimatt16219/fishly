@@ -336,6 +336,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have that fish to give.',
   rest: 'They want nothing just now.',
   unknown: 'There is nothing to do there now.',
+  trading: 'Finish your trade first.',
 };
 
 /** Something this browser keeps, or nothing if storage is switched off. */

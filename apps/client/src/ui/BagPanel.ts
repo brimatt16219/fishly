@@ -117,6 +117,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   owned: 'You already have that.',
   unknown: 'That is not here any more.',
   empty: 'Nothing to sell there: favourites are kept.',
+  trading: 'Finish your trade first.',
   full: `You can hold ${MOST_BAIT} of one bait.`,
   slots: 'No charm slot is free. Take one off first.',
   order: 'Buy the smaller bag first.',

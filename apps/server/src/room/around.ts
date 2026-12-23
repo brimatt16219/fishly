@@ -1,5 +1,5 @@
 import type { Content } from '@fishly/content/secret';
-import type { WalkMap } from '@fishly/shared';
+import type { Privacy, WalkMap } from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { SwitchName } from '../db/switches.ts';
@@ -36,6 +36,26 @@ export interface Around {
   apart(a: Seat, b: Seat): boolean;
   /** Whether they are in the middle of a trade. */
   isTrading(seat: Seat): boolean;
+  /** Whether the watch has paused trading and the boards for them, and that counts. */
+  isLimited(seat: Seat): boolean;
+  isAtHelm(seat: Seat): boolean;
+  privacyOf(seat: Seat): Privacy;
+  areFriends(seat: Seat, other: Seat): boolean;
+  /**
+   * Queues one write for two players, after those of both. Says whether it was
+   * run: not if either had not finished saving in `most` milliseconds, or has left.
+   */
+  writeBoth(
+    seats: readonly [Seat, Seat],
+    run: (store: PlayerStore, keys: readonly [SeatKey, SeatKey]) => Promise<void>,
+    most: number,
+  ): Promise<boolean>;
+  /** What a player carries changed by a trade: saves the gear if a bait in use is gone, and shows it. */
+  traded(seat: Seat, bare: boolean): void;
+  /** Closes a page to start again from the save, or because another server has its player. */
+  reload(seat: Seat): void;
+  lost(seat: Seat): void;
+  report(error: unknown, what: string): void;
   /** Counts a report by a player, with those of chat. Says whether they may make one more. */
   mayReport(seat: Seat): boolean;
   /** Does something that takes a while, whose failure is only noted. */

@@ -88,7 +88,7 @@ import { saveWatch, standings } from '../db/watch.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Social } from '../social/Social.ts';
 import { Watch } from '../watching/Watch.ts';
-import { Acts } from './Acts.ts';
+import { Acts, STIRS } from './Acts.ts';
 import type { Around } from './around.ts';
 import { Bag } from './Bag.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
@@ -101,6 +101,7 @@ import { pickName } from './names.ts';
 import { People, type Ticket } from './People.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
+import { Trades } from './Trades.ts';
 
 /** One room is one game server, as the design bible sets it. */
 export const MAX_PLAYERS = 20;
@@ -272,6 +273,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The room as its people, emotes and trades see it. */
   private readonly around: Around = this.lookAround();
   private readonly people = new People(this.around);
+  private readonly trades = new Trades(this.around);
   private acts = new Acts(this.around);
 
   override onCreate(): void {
@@ -296,6 +298,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const lookUp = (): void => {
       this.around.run('looking up the switches', () => this.lookUpWords());
       this.people.renew();
+      this.trades.check();
     };
     this.clock.setInterval(lookUp, LOOK_UP_MS);
     lookUp();
@@ -317,13 +320,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.finds, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat && readFindsRequest(message)) this.dig(seat);
+      if (seat && readFindsRequest(message) && !this.trades.isTrading(seat)) this.dig(seat);
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
     this.onMessage(ROOM.people, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.people.receive(seat, message);
+    });
+    this.onMessage(ROOM.trade, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.trades.receive(seat, message);
     });
     this.onMessage(ROOM.act, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -431,13 +438,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       show: (sight) => this.show(id, sight),
       bagFull: () => bag.full,
       held: () => {
+        if (this.isTradingAt(id)) return 'Finish your trade first.';
         if (this.seats.get(id)?.inside) return 'There is nothing to cast into in here.';
         const aboard = this.seats.get(id)?.aboard;
         if (!aboard || !this.fleet.underWay(aboard.ownerId, performance.now())) return undefined;
         return 'Wait for the boat to stop before you cast.';
       },
       standing: () => this.seats.get(id)?.placed ?? SPAWN,
-      owns: (rodId) => bag.owns(rodId),
+      owns: (rodId) => bag.owns(rodId) && !this.isTradingAt(id),
       loadout: () => bag.loadout,
       baitTaken: (baitId) => this.baitTaken(id, baitId),
       save: (change: Change) => this.save(id, change),
@@ -476,6 +484,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellHall(seat, { type: 'doors', open: hall.open });
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
     this.people.arrived(seat, saved?.social.privacy ?? PRIVACY);
+    this.trades.arrived(seat, saved?.social.madeAt ?? Date.now());
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -537,7 +546,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       send: (seat, channel, message) => this.clients.getById(seat.id)?.send(channel, message),
       write: (seat, run) => this.write(seat, run),
       apart: (a, b) => this.apart(a, b),
-      isTrading: () => false,
+      isTrading: (seat) => this.trades.isTrading(seat),
+      isLimited: (seat) => seat.watch.limited && !this.off.has('limits'),
+      isAtHelm: ({ id, aboard }) => {
+        const helm = aboard?.ownerId === id ? this.fleet.of(id)?.boat.helm : undefined;
+        if (!aboard || !helm) return false;
+        return Math.hypot(aboard.on.x - helm.x, aboard.on.z - helm.z) < STIRS;
+      },
+      privacyOf: (seat) => this.people.privacyOf(seat),
+      areFriends: (seat, other) => this.people.areFriends(seat, other),
+      writeBoth: (seats, run, most) => this.writeBoth(seats, run, most),
+      traded: (seat, bare) => {
+        if (bare) this.saveGear(seat);
+        this.sendBag(seat);
+      },
+      reload: (seat) => this.close(seat.id, CLOSE_RELOAD),
+      lost: (seat) => this.close(seat.id, CLOSE_REPLACED),
+      report: (error, what) => {
+        console.error(`Failed ${what}:`, error);
+        islandSettings.reportError?.(error, what);
+      },
       mayReport: ({ playerId }) => playerId !== undefined && this.chat.mayReport(playerId),
       run: (what, task) => {
         const done = task().catch((error: unknown) => {
@@ -547,6 +575,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         void this.track(done);
       },
     };
+  }
+
+  private isTradingAt(id: string): boolean {
+    const seat = this.seats.get(id);
+    return seat !== undefined && this.trades.isTrading(seat);
   }
 
   /** What rooms tell each other, made once the room is part of a server. */
@@ -651,6 +684,37 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
   }
 
+  /** Queues one write for two players, after those of both; see `Around.writeBoth`. */
+  private writeBoth(
+    [a, b]: readonly [Seat, Seat],
+    run: (store: PlayerStore, keys: readonly [SeatKey, SeatKey]) => Promise<void>,
+    most: number,
+  ): Promise<boolean> {
+    const { store } = islandSettings;
+    const keys = [this.pages.get(a.id)?.key, this.pages.get(b.id)?.key] as const;
+    const before = Promise.all([a.saving, b.saving]);
+    const done = (async (): Promise<boolean> => {
+      let timer: NodeJS.Timeout | undefined;
+      const late = new Promise<false>((resolve) => {
+        timer = setTimeout(() => resolve(false), most);
+      });
+      const settled = await Promise.race([before.then(() => true), late]);
+      clearTimeout(timer);
+      const seated = this.seats.get(a.id) === a && this.seats.get(b.id) === b;
+      const [first, second] = keys;
+      if (!settled || !seated || !store || !first || !second) return false;
+      await run(store, [first, second]);
+      return true;
+    })().catch((error: unknown) => {
+      for (const seat of [a, b]) this.failed(seat, error);
+      return false;
+    });
+    const both = this.track(Promise.all([before, done]).then(() => {}));
+    a.saving = both;
+    b.saving = both;
+    return done;
+  }
+
   /** Keeps count of a write until it is made. */
   private track(saving: Promise<void>): Promise<void> {
     const tracked = saving.finally(() => this.writing.delete(tracked));
@@ -721,6 +785,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   override async onDrop(client: Client): Promise<void> {
     const seat = this.seats.get(client.sessionId);
     seat?.host.drop();
+    if (seat) this.trades.left(seat);
     // Closed for a page that took the player over: nothing to hold.
     if (this.pages.get(client.sessionId)?.replaced) return;
     const held = this.allowReconnection(client, RECONNECT_SECONDS);
@@ -765,6 +830,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat) {
       this.takeStock(seat);
       this.people.left(seat);
+      this.trades.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -878,6 +944,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     player.x = shown.x;
     player.z = shown.z;
     player.facing = shown.facing;
+    this.trades.moved(seat);
   }
 
   /** Adds the place a player is standing on to their chart, the first time. */
@@ -935,7 +1002,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Takes in whatever of a player's own floats by the boat they are aboard. */
   private takeFinds(seat: Seat): void {
     const ownerId = seat.aboard?.ownerId;
-    if (ownerId === undefined) return;
+    if (ownerId === undefined || this.trades.isTrading(seat)) return;
     const away = (x: number, z: number): number => this.fleet.fromHull(ownerId, x, z);
     const taken = seat.finds.take(away, seat.host.level, hourNow());
     for (const one of taken) this.keepFound(seat, one);
@@ -1174,7 +1241,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(client.sessionId);
     const request = readHallRequest(raw);
     if (!seat || !request) return;
-    const problem = this.handleHall(seat, request);
+    const waits = this.trades.isTrading(seat) && !HALL_WHILE_TRADING.has(request.type);
+    const problem = waits ? 'trading' : this.handleHall(seat, request);
     if (problem) this.tellHall(seat, { type: 'refused', problem });
   }
 
@@ -1706,6 +1774,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             await store.block(who.playerId, blockedId, blockId);
             await this.people.blocked(store, who.playerId, blockedId);
           });
+          this.trades.parted(seat, other);
           // Nobody shares a boat with someone they have blocked.
           for (const [guest, owner] of [
             [other, seat],
@@ -1770,7 +1839,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(client.sessionId);
     const request = readBagRequest(raw);
     if (!seat || !request) return;
-    const problem = this.handleBag(seat, request);
+    const problem = this.trades.isTrading(seat) ? 'trading' : this.handleBag(seat, request);
     if (problem) this.tell(seat, { type: 'refused', problem });
     this.sendBag(seat);
   }
@@ -1916,7 +1985,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(client.sessionId);
     const request = readQuestRequest(raw);
     if (!seat || !request) return;
-    const problem = this.handleQuest(seat, request);
+    const problem = this.trades.isTrading(seat) ? 'trading' : this.handleQuest(seat, request);
     if (problem) this.tellQuest(seat, { type: 'refused', problem });
     // Turning a stone owl changes nothing else, and is done many times over.
     if (request.type !== 'touch' || problem) this.sendQuests(seat);
@@ -2035,7 +2104,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Where a player stands may be where a quest sent them. */
   private questsAt(seat: Seat): void {
-    if (seat.aboard || seat.inside) return;
+    // What a visit pays waits until a trade is over: it is asked again a second later.
+    if (seat.aboard || seat.inside || this.trades.isTrading(seat)) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
     this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather });
@@ -2193,6 +2263,9 @@ const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([
   'take',
   'habitat',
 ]);
+
+/** What may be asked of a hall while a trade is open: looking at it, and walking out, which ends it. */
+const HALL_WHILE_TRADING: ReadonlySet<HallRequest['type']> = new Set(['look', 'leave', 'halls']);
 
 /** Whether a player has a light that every mist in the sea knows: the prize of a quest. */
 const hasLight = (seat: Seat): boolean =>

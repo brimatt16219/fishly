@@ -92,7 +92,7 @@ export class Page {
   }
 
   /** Sends, and waits for a message of one of these types that was not there before. */
-  async ask<T extends { type: string }>(
+  async ask<T extends object = { type: string }>(
     channel: string,
     request: object,
     ...types: string[]

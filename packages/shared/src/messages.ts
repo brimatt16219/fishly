@@ -141,6 +141,8 @@ export const ROOM = {
   people: 'people',
   /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */
   act: 'act',
+  /** Browser to room: a TradeRequest. Room to browser: a TradeMessage. */
+  trade: 'trade',
 } as const;
 
 /**

@@ -55,6 +55,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have the fish to give any more.',
   rest: 'Nothing is wanted just now. Ask again later.',
   unknown: 'That cannot be done just now.',
+  trading: 'Finish your trade first.',
 };
 
 /** Everything that finishing a quest could earn. */

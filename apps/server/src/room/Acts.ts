@@ -14,7 +14,7 @@ import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** Metres somebody may be moved, as by a report that turns them round, and still be sitting. */
-const STIRS = 0.05;
+export const STIRS = 0.05;
 
 /** Emotes, sitting down, and holding up a fish from the bag. The room passes on what it allows. */
 export class Acts {
@@ -52,7 +52,7 @@ export class Acts {
   private emote(seat: Seat, id: string): void {
     const player = this.room.player(seat.id);
     const known = this.room.content.social.emotes.some((emote) => emote.id === id);
-    if (!player || !known || !seat.host.idle || this.isAtHelm(seat)) return;
+    if (!player || !known || !seat.host.idle || this.room.isAtHelm(seat)) return;
     if (!this.emotes.did(seat.id)) return;
     player.pose = id;
     player.poses = (player.poses + 1) % 65536;
@@ -60,7 +60,7 @@ export class Acts {
 
   private sit(seat: Seat): void {
     const player = this.room.player(seat.id);
-    if (!player || seat.host.busy || this.isAtHelm(seat) || !this.emotes.did(seat.id)) return;
+    if (!player || seat.host.busy || this.room.isAtHelm(seat) || !this.emotes.did(seat.id)) return;
     const spot = seat.aboard ? undefined : this.nearest(seat);
     player.pose = spot ? `sit:${spot.id}` : 'sit';
     player.poses = (player.poses + 1) % 65536;
@@ -83,12 +83,6 @@ export class Acts {
       this.room.content.social.seats,
       (spot) => !walk.crossesWall(x, z, spot.x, spot.z, 0),
     );
-  }
-
-  private isAtHelm({ id, aboard }: Seat): boolean {
-    if (aboard?.ownerId !== id) return false;
-    const helm = this.room.fleet.of(id)?.boat.helm;
-    return helm !== undefined && Math.hypot(aboard.on.x - helm.x, aboard.on.z - helm.z) < STIRS;
   }
 
   private show(seat: Seat, itemId: string): void {

@@ -13,7 +13,20 @@ import {
   type Thing,
   variantOf,
 } from '@fishly/shared';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  sql,
+} from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
 import { claim, databaseCode, giveUp, idOf, moving, type SeatKey, type Who } from './moving.ts';
@@ -163,7 +176,13 @@ export interface SavedFish extends FishVariant {
   size: CaughtFish['size'];
   clean: boolean;
   favourite: boolean;
+  /** For one that came by a trade: when, in milliseconds since 1970, and who caught it. */
+  tradedAt?: number;
+  catcher?: string;
 }
+
+/** For a traded fish whose catcher is gone, or blocked, or has no name. */
+export const NOBODY_NAMED = 'another angler';
 
 /** A change to a player's coins that would take them below nothing. */
 export class NotEnoughCoins extends Error {}
@@ -269,8 +288,9 @@ export class PlayerStore {
       .where(eq(speciesProgress.playerId, playerId))
       .orderBy(asc(speciesProgress.fishId));
     const owned = await this.db
-      .select()
+      .select({ ...getTableColumns(items), catcher: players.name })
       .from(items)
+      .leftJoin(players, eq(players.id, items.caughtBy))
       .where(eq(items.playerId, playerId))
       .orderBy(asc(items.createdAt), asc(items.id));
     const baits = await this.db
@@ -326,6 +346,12 @@ export class PlayerStore {
           clean: item.clean ?? false,
           favourite: item.favourite,
           ...variantOf(item),
+          ...(item.tradedAt && {
+            tradedAt: item.tradedAt.getTime(),
+            catcher: blocked.some((block) => block.playerId === item.caughtBy)
+              ? NOBODY_NAMED
+              : (item.catcher ?? NOBODY_NAMED),
+          }),
         },
       }));
     return {
