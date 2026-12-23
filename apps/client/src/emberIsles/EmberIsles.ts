@@ -1,5 +1,5 @@
-import { BEDS, KILN } from '@fishly/content';
-import type { BagView, EmberMessage, EmberRequest } from '@fishly/shared';
+import { BEDS, KILN, QUESTS, type QuestSpot } from '@fishly/content';
+import type { BagView, EmberMessage, EmberRequest, QuestRecord } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { EmberEffect } from '../audio/emberRecipes';
 import { BedPanel } from '../cinderbloom/BedPanel';
@@ -18,8 +18,9 @@ export interface EmberIslesOptions {
   lampLevel: LampLevel;
   sparks: Sparks;
   ask: (request: EmberRequest) => void;
-  /** The quests the player has finished. */
+  /** The quests the player has finished, and every one they have taken. */
   quests: () => readonly string[];
+  records: () => readonly QuestRecord[];
   say: (words: string, lasts?: number) => void;
   sound: (name: EmberEffect) => void;
   /** A panel is about to open: whatever else is open shuts, and an idle line comes in. */
@@ -35,6 +36,10 @@ const FLOWER_LIGHT = {
   colors: [0xffe9c0, 0xffb347, 0xff6a3c],
   rate: 3,
 } as const;
+
+/** The first step of the quest that clears the bed: where a lump of clinker lies in it. */
+const CLEARING = QUESTS.find(({ id }) => id === BEDS.quest)?.steps[0]?.task;
+const LUMPS: readonly QuestSpot[] = CLEARING?.by === 'find' ? CLEARING.spots : [];
 
 /**
  * The kiln of Glasswrack and the beds of Cinderbloom, in one thing for the page
@@ -83,6 +88,8 @@ export class EmberIsles {
           sound('plantScale');
           this.bedPanel.close();
           say(bedLines(message.bed)[1], 6);
+        } else if (this.told && before?.left === 0 && !message.bed) {
+          say('Its visitor has come. The bed is free again.', 5);
         }
         this.told = true;
         this.bedPanel.refresh();
@@ -126,8 +133,16 @@ export class EmberIsles {
     panel.open();
   }
 
+  /** The lumps still in the player's bed. */
+  private clinker(): readonly QuestSpot[] {
+    const record = this.options.records().find(({ quest }) => quest === BEDS.quest);
+    if (!record) return LUMPS;
+    if (record.done || record.step > 0) return [];
+    return LUMPS.filter(({ id }) => !record.found.includes(id));
+  }
+
   frame(delta: number, player: THREE.Vector3): void {
-    if (this.bed.update(performance.now(), player) === 'opened') {
+    if (this.bed.update(performance.now(), player, this.clinker()) === 'opened') {
       this.options.sound('bloomOpens');
       this.options.say('Your flower is out.', 5);
     }

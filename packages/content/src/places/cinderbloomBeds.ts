@@ -38,14 +38,15 @@ export const CINDERBLOOM_BEDS: PlaceData = {
     name: 'Cinderbloom Beds',
     note: 'A garden in warm ash. Plant a scale, come back later, and see who visits.',
     ...CINDERBLOOM_AT,
-    radius: 18,
+    radius: 23,
   },
   area: 'ember-isles',
   shore: [['isle-cinderbloom-beds', 0, 0, 0]],
   cliffs: [0, 1, 2, 3].map((quarter): Row => ['ash-wall', 0, ROCK, 0, 0, quarter]),
   walkways: [
     ['dock-straight', 1.6, 0, 12.9],
-    ['dock-end', 1.6, 0, 16.2],
+    ['dock-straight', 1.6, 0, 15.9],
+    ['dock-end', 1.6, 0, 19.2],
   ],
   lamps: [
     ['lantern-post', 0.5, DECK, 13.8],
@@ -100,8 +101,8 @@ export const CINDERBLOOM_BEDS: PlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -3, z: 14.5, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 1.6, z: 21.1, turn: -90, length: 15, beam: 4.7 },
+      { x: -3, z: 17.5, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 1.6, z: 24.1, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };

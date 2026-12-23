@@ -34,6 +34,6 @@ export const GLASSWRACK_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['strike-bowl'],
     share: 1,
     prefers: { weather: ['storm', 'rain'], bait: ['glow-grub'] },
-    fight: { behaviours: ['thrasher', 'darter', 'leaper'], tempo: 0.78, stamina: 0.8 },
+    fight: { behaviours: ['thrasher', 'darter', 'leaper'], tempo: 0.7, stamina: 0.8 },
   },
 };

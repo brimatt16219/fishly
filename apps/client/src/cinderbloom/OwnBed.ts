@@ -1,4 +1,4 @@
-import { BEDS, FISH } from '@fishly/content';
+import { BEDS, FISH, type QuestSpot } from '@fishly/content';
 import { type BedView, stageOf } from '@fishly/shared';
 import { float, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
@@ -25,6 +25,8 @@ export class OwnBed {
   private built = '';
   private plant: THREE.Group | undefined;
   private readonly petals: ToonMaterial;
+  /** The lumps still to be lifted out of it, by the quest that clears it. */
+  private readonly lumps = new Map<string, THREE.Object3D>();
   private readonly owned: THREE.BufferGeometry[] = [];
 
   constructor(
@@ -34,6 +36,7 @@ export class OwnBed {
     this.group.name = 'own bed';
     this.group.position.set(BEDS.spot.x, BEDS.spot.y + SOIL, BEDS.spot.z);
     this.group.rotation.y = (BEDS.spot.turn * Math.PI) / 180;
+    this.group.updateMatrixWorld();
     this.petals = new ToonMaterial({ vertexColors: true });
     const light = vertexColor().rgb.mul(lampLevel.mul(float(0.75)));
     this.petals.emissiveNode = light;
@@ -43,6 +46,24 @@ export class OwnBed {
   hear(view: BedView | null, now: number): void {
     this.view = view;
     this.toldAt = now;
+  }
+
+  /** Draws the clinker that is still in the bed: the spots of the quest that clears it, as far as not seen to. */
+  private litter(spots: readonly QuestSpot[]): void {
+    for (const [id, lump] of this.lumps) {
+      if (spots.some((spot) => spot.id === id)) continue;
+      lump.removeFromParent();
+      this.lumps.delete(id);
+    }
+    for (const { id, x, y, z, turn = 0 } of spots) {
+      if (this.lumps.has(id)) continue;
+      const lump = this.models.spawn('bed-clinker');
+      lump.position.set(x, y, z);
+      this.group.worldToLocal(lump.position);
+      lump.rotation.y = (turn * Math.PI) / 180;
+      this.lumps.set(id, lump);
+      this.group.add(lump);
+    }
   }
 
   /** What is in it now, with the time still to go. */
@@ -56,10 +77,15 @@ export class OwnBed {
   }
 
   /** Says once that it has just come into flower while somebody looked on. */
-  update(now: number, player: { x: number; z: number }): 'opened' | undefined {
+  update(
+    now: number,
+    player: { x: number; z: number },
+    clinker: readonly QuestSpot[],
+  ): 'opened' | undefined {
     const isNear = Math.hypot(player.x - BEDS.spot.x, player.z - BEDS.spot.z) < SEEN_WITHIN;
     this.group.visible = isNear;
     if (!isNear || !this.models.holds('islet-cinderbloom-beds')) return undefined;
+    this.litter(clinker);
     const view = this.now(now);
     const flower = BEDS.flowers.find(({ id }) => id === view?.flower);
     const stage = view && flower ? stageOf(flower, view.left) : undefined;

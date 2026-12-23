@@ -313,10 +313,10 @@ Every place below follows the checklist in section 11 at its own size, and start
 | Stopclock            | `stopclock`        | 500, 60                             | 16     | `far-isles`                        |
 | The Weighhouse       | `weighhouse`       | -470, 238                           | 16     | `far-isles`                        |
 | Emberjaw Caldera     | `emberjaw-caldera` | 520, -470                           | 72     | its own                            |
-| Glasswrack           | `glasswrack`       | 660, -330                           | 18     | `ember-isles`                      |
+| Glasswrack           | `glasswrack`       | 660, -330                           | 20     | `ember-isles`                      |
 | Slagwater Cut        | `slagwater-cut`    | 340, -440                           | 36     | `ember-isles`                      |
 | The Bellows          | `bellows`          | off every chart, 0, 2000            | 50     | `ember-isles`                      |
-| Cinderbloom Beds     | `cinderbloom-beds` | 430, -640                           | 18     | `ember-isles`                      |
+| Cinderbloom Beds     | `cinderbloom-beds` | 430, -640                           | 23     | `ember-isles`                      |
 | Kitehook Bluff       | `kitehook-bluff`   | 226, -566                           | 36     | `ember-isles`                      |
 
 **How a place is added:** `packages/content/README.md`, "Adding a small place".

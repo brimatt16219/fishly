@@ -532,7 +532,8 @@ export class Bag {
       things.push({ kind: 'charm', id: charm.id });
     }
     for (const bobber of bobbers) {
-      if (!bobber.earn || this.bobbers.has(bobber.id)) continue;
+      // None of the hundreds from the kiln is ever earned, so none is asked about at every catch.
+      if (!bobber.earn || bobber.blown || this.bobbers.has(bobber.id)) continue;
       if (!isEarned(bobber.earn, this.content, records, deeds)) continue;
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });

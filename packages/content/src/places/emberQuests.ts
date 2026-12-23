@@ -71,7 +71,7 @@ export const EMBER_QUESTS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Lift out the clinker',
-          model: 'bed-clinker',
+          // The lumps lie in the bed from the first, so the page draws them there (`cinderbloom/OwnBed.ts`).
           reach: 2.3,
           spots: [
             {

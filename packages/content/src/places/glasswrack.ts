@@ -26,16 +26,17 @@ export const GLASSWRACK: PlaceData = {
     name: 'Glasswrack',
     note: 'Lightning left trees of glass here. Blow a bobber of your own at the kiln.',
     ...GLASSWRACK_AT,
-    radius: 18,
+    radius: 20,
   },
   area: 'ember-isles',
   shore: [['isle-glasswrack', 0, 0, 0]],
   walkways: [
     ['dock-straight', 1.6, 0, 10.6],
-    ['dock-end', 1.6, 0, 13.9],
+    ['dock-straight', 1.6, 0, 13.6],
+    ['dock-end', 1.6, 0, 16.9],
   ],
   lamps: [
-    ['lantern-post', 2.8, DECK, 14.9],
+    ['lantern-post', 2.8, DECK, 17.9],
     ['glass-kiln', KILN_AT.x, SAND, KILN_AT.z, 45],
     ['hull-house', 7.4, SAND, -6.2, 40],
   ],
@@ -101,8 +102,8 @@ export const GLASSWRACK: PlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -3, z: 12.2, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 1.6, z: 18.8, turn: -90, length: 15, beam: 4.7 },
+      { x: -3, z: 15.2, turn: 0, length: 6.3, beam: 2.4 },
+      { x: 1.6, z: 21.8, turn: -90, length: 15, beam: 4.7 },
     ],
   },
 };

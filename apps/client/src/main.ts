@@ -1942,6 +1942,7 @@ async function start(): Promise<void> {
     sparks,
     ask: (request) => link.askEmber(request),
     quests: () => questLog.done().map(({ id }) => id),
+    records: () => questLog.records,
     say: (words, lasts) => say(words, lasts),
     sound: (name) => sound.play(name),
     beforePanel: () => {
