@@ -416,3 +416,17 @@ def swallowed_bell(m, v):
     else:
         bell.at(0, 0.02, 0)
         m.cylinder(0.25, 0.04, 9).at(0, -0.07, 0).paint("fenMoss")
+
+
+@bobber("reed-whistle")
+def reed_whistle(m, v):
+    # Cut for whoever is nosy enough: a reed with a mouth and four holes, afloat on end.
+    m.lathe([(0.07, -0.14), (0.1, -0.06), (0.1, 0.04)], 7).paint("fenDeck")
+    m.cylinder(0.085, 0.42, 7).at(0, 0.02, 0).paint("reedStem")
+    for y in (0.1, 0.28):
+        m.cylinder(0.1, 0.035, 7).at(0, y, 0).paint("thatch")
+    for i in range(4):
+        m.box(0.04, 0.03, 0.03).at(0, 0.15 + i * 0.045 + (0.05 if i > 1 else 0), 0.08).paint("eye")
+    m.box(0.14, 0.08, 0.09).tilt(z=20).at(0, 0.42, 0.01).paint("woodPale")
+    m.box(0.05, 0.03, 0.1).at(0, 0.42, 0.03).paint("eye")
+    m.box(0.24, 0.05, 0.05).tilt(z=-28).at(0.12, 0.2, -0.03).paint("canvasRed")
