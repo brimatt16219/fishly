@@ -538,7 +538,13 @@ async function start(): Promise<void> {
   });
   /** The pale light that settles about the Fen. */
   const driftingLight = new DriftingLight(sparks);
-  const buoys = new Buoys({ models, sparks, poolLevel, ownId: () => link.id });
+  const buoys = new Buoys({
+    models,
+    sparks,
+    poolLevel,
+    isUnder: (x, z) => boats.isOver(x, z),
+    ownId: () => link.id,
+  });
   scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world

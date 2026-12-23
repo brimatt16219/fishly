@@ -31,7 +31,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/week.ts`           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
 | `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
 | `src/traps.ts`          | Traps and nets                                                                                          |
-| `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss and for fishing in fire, behind switches |
+| `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
 | `src/fish/<area>.ts`    | The public half of each fish in an area                                                                 |
 | `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
 | `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length               |

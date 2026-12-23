@@ -327,18 +327,6 @@ export const PART_PICTURES: Readonly<Record<string, readonly string[]>> = {
     '....nnn...',
     '..........',
   ],
-  'cinderproof-line': [
-    '..rrrr....',
-    '.rooyor...',
-    'roy..yor..',
-    'ro....or..',
-    'ro....or..',
-    'roy..yor..',
-    '.rooyoor..',
-    '..rrrroor.',
-    '......ryor',
-    '.......rr.',
-  ],
   // The keeper's own, that no draught puts out.
   'snuffless-lantern': [
     '...oooo...',

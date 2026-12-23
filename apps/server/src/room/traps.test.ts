@@ -203,7 +203,9 @@ describe('traps', () => {
     expect(after.fish).toHaveLength(2);
     const xp = emptied.fish.reduce((sum, { fish }) => sum + fish.xp, 0);
     expect(after.xp - before.xp).toBe(xp);
-    for (const { fish } of emptied.fish) expect(fish).toMatchObject({ clean: false, isNew: true });
+    // Both may be of one species, and then only the first is new.
+    expect(emptied.fish.map(({ fish }) => fish.clean)).toEqual([false, false]);
+    expect(emptied.fish[0]?.fish.isNew).toBe(true);
     expect(after.trapsOut[0]?.taken).toBe(2);
     const rows = await database.db.select().from(items).where(eq(items.playerId, page.playerId));
     expect(rows.filter(({ kind }) => kind === 'fish').every(({ by }) => by === 'trap')).toBe(true);

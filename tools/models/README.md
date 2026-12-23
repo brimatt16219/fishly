@@ -116,6 +116,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `quests.py` builds what quests put in the world (task 3.1), in the group `quests`: things to pick up, places to plant or tie something, and the pieces of puzzles. A place to see to is named for how it looks before (`coral-bed`) and what stays there afterwards is a model of its own (`coral-cutting`). A puzzle's piece is two models: `<model>-base`, which never moves and blocks the way, and `<model>`, whose origin is its foot so the page can turn it, with two versions, the second of them lit. The page places both (`apps/client/src/scene/QuestThings.ts`), because which way a piece faces is each player's own.
 
+## Traps and nets
+
+`traps.py`, all in one file the game loads, `traps.glb`. A trap is `trap-<id>` and a net over a stern `net-<id>`, its origin on the rail, hanging out behind. `trap-buoy` has two versions for each kind of trap in the order of `packages/content/src/traps.ts`, plain and with its flag up; `net-towed` has one for each net, its origin at the middle of the stern on the water. The game scales a hung net to the boat's beam.
+
 ## Players' boats
 
 `fleet.py` builds the twelve boats players own (task 2.8), each named `boat-<id>` with the id from `packages/content/src/boats.ts`. The bow points to +z and the origin is at the sea's surface, in the middle of the boat, which is what it turns about. A boat with sails has two more models laid over it, `-set` and `-furled`, and the page shows one of them. The scenery boats in `boats.py` are separate.

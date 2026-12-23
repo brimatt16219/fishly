@@ -190,9 +190,9 @@ def net_towed(m, v):
         m.box(0.07, 0.05, long).turn(math.degrees(math.atan2(x1 - x0, middle))).at(
             (x0 + x1) / 2, 0.02, middle / 2
         ).paint("rope")
-    # The net itself, darker under the water it holds.
+    # The net itself, sunk far enough that no foam gathers on it.
     ring = [
         (wide * 0.86 * math.cos(math.pi * i / 10), middle - wide * 0.86 * math.sin(math.pi * i / 10))
         for i in range(11)
     ]
-    m.loft([[(x, y, z) for x, z in ring] for y in (-0.08, 0.015)]).paint("net")
+    m.loft([[(x, y, z) for x, z in ring] for y in (-0.8, -0.7)]).paint("net")

@@ -86,7 +86,7 @@ describe('the workbench on the page', () => {
   });
 
   it('has a page for each area, the first to open first, and what can be made at the top', () => {
-    expect(benchPages()).toEqual(['lanternquay', 'open-sea', 'coral-steps']);
+    expect(benchPages()).toEqual(['lanternquay', 'open-sea', 'coral-steps', 'mistmere-fen']);
     const page = RECIPES.filter(({ area }) => area === 'lanternquay');
     const order = inBenchOrder(page, ({ id }) =>
       id === 'pot-buoy' ? 'ready' : id === 'wicker-pot' ? 'made' : 'open',

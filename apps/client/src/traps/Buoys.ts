@@ -28,6 +28,8 @@ export interface BuoysOptions {
   sparks: Sparks;
   /** The height of a pool's water at a spot, or nothing out at sea. */
   poolLevel: (x: number, z: number) => number | undefined;
+  /** Whether a boat lies over a spot. It pushes the buoy under. */
+  isUnder: (x: number, z: number) => boolean;
   /** The player's id in the room: their own buoys glint. */
   ownId: () => string | undefined;
 }
@@ -80,7 +82,8 @@ export class Buoys {
     const own = this.options.ownId();
     for (const [id, buoy] of this.buoys) {
       const { view, object, sway } = buoy;
-      object.visible = Math.hypot(view.x - x, view.z - z) <= DRAWN_WITHIN;
+      object.visible =
+        Math.hypot(view.x - x, view.z - z) <= DRAWN_WITHIN && !this.options.isUnder(view.x, view.z);
       if (!object.visible) continue;
       const level = this.options.poolLevel(view.x, view.z) ?? waveHeight(view.x, view.z, seconds);
       const up = Math.min(1, (seconds - buoy.since) / RISE);

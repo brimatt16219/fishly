@@ -166,7 +166,7 @@ export class TrapDesk {
     if (this.towing) {
       const { fish, holds } = this.towing;
       return {
-        label: `Pull the net in   ${fish}/${holds}`,
+        label: `Pull in (${fish}/${holds})`,
         away: 0,
         use: () => ask.net({ type: 'pull' }),
       };

@@ -72,9 +72,12 @@ function world(player = { x: 0, z: 0 }) {
   const spawned: string[] = [];
   const sparks: Spark[] = [];
   const ground = { height: 0.5 as number | undefined, asked: 0 };
+  /** Files of models that have not come yet. */
+  const missing = new Set<string>();
   const quests = new QuestThings({
     models: {
       entry: (name: string) => models.get(name) ?? never(name),
+      holds: (group: string) => !missing.has(group),
       spawn: (name: string, variant = 0) => {
         const object = new THREE.Group();
         object.name = `${name} ${variant}`;
@@ -118,7 +121,7 @@ function world(player = { x: 0, z: 0 }) {
       tipped: top?.rotation.z ?? 0,
     };
   };
-  return { quests, spawned, sparks, ground, player, run, drawn, at };
+  return { quests, spawned, sparks, ground, player, run, drawn, at, missing };
 }
 
 describe('what quests put in the world', () => {
@@ -141,6 +144,18 @@ describe('what quests put in the world', () => {
     const { root } = at(FLOAT.spot);
     expect(root.position.y).toBe(0.5);
     expect(root.rotation.y).toBeCloseTo(Math.PI / 2);
+  });
+
+  it('puts up a thing whose file is still to come once it is here', () => {
+    const { quests, run, drawn, missing } = world();
+    missing.add('quests');
+    quests.set([FLOAT], pieces(owls, []));
+    run(FRAME);
+    expect(drawn()).toEqual([]);
+    missing.clear();
+    run(FRAME);
+    run(FRAME);
+    expect(drawn()).toContain('glass-float 0');
   });
 
   it('builds only what changed', () => {

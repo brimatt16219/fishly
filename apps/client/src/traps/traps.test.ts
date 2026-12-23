@@ -81,15 +81,15 @@ describe('a player’s traps on the page', () => {
 describe('what is said of them', () => {
   it('says how each stands', () => {
     expect(trapLines(trap({ baitId: 'lugworm', baitLeft: 14 }), 6)).toEqual([
-      'Next fish in 6 min',
+      'Harbour: next fish in 6 min',
       'Lugworm, 14 left',
     ]);
-    expect(trapLines(trap(), undefined)).toEqual(['Full', 'No bait']);
+    expect(trapLines(trap(), undefined)).toEqual(['Harbour: full', 'No bait']);
     expect(trapLines(trap({ lost: true }), 3)).toEqual(['There is no water there any more.']);
   });
 
   it('counts the fish on the button and on coming back', () => {
-    expect(emptyLabel([trap({ fish: 2 })])).toBe('Empty the trap (2)');
+    expect(emptyLabel([trap({ fish: 2 })])).toBe('Empty trap (2)');
     expect(emptyLabel([trap({ fish: 2 }), trap({ fish: 5 })])).toBe('Empty all (7)');
     expect(waitingWords([trap({ fish: 0 })])).toBeUndefined();
     expect(waitingWords([trap()])).toBe('1 fish waits in your traps, in the Harbour.');
