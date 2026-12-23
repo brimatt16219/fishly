@@ -1,3 +1,5 @@
+import { DRIZZLE_END } from './drizzleEnd.ts';
+import { KETTLE_ROCK } from './kettleRock.ts';
 import type { PlaceData } from './types.ts';
 
 /**
@@ -8,4 +10,4 @@ import type { PlaceData } from './types.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [];
+export const SMALL_PLACES: readonly PlaceData[] = [DRIZZLE_END, KETTLE_ROCK];

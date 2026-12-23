@@ -52,6 +52,11 @@ MODULES = (
     "quests",
     "aquarium",
     "grotto",
+    "near_kit",
+    "place_drizzle_end",
+    "place_kettle_rock",
+    "near_folk",
+    "near_things",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

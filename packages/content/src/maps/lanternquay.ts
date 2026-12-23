@@ -15,6 +15,7 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
+export { KETTLE } from '../places/kettleRock.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
@@ -132,9 +133,15 @@ export const SEA_MAP: IslandMap = {
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
-    pools.map(({ y, outline }) => ({ habitat: 'pools', area: 'coral-steps', y, outline })),
+    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps' }) => ({
+      habitat,
+      area,
+      y,
+      outline,
+    })),
   ),
-  terraces: ISLETS.flatMap(({ terraces = [] }) => terraces),
+  // The highest first, whichever place it is on.
+  terraces: ISLETS.flatMap(({ terraces = [] }) => terraces).sort((a, b) => b.y - a.y),
   beyond: {
     area: 'open-sea',
     from: SEA.waters.home,

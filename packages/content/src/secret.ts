@@ -24,6 +24,7 @@ import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { FISH } from './index.ts';
+import { ISLES } from './isles.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -37,8 +38,10 @@ import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
+import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
@@ -93,6 +96,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
+  ...DRIZZLE_END_SECRETS,
+  ...KETTLE_ROCK_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -130,6 +135,7 @@ export const CONTENT: Content = {
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
+  isles: ISLES,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

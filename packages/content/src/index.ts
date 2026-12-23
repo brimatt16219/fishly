@@ -6,6 +6,8 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
+import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
@@ -63,6 +65,7 @@ export {
 } from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
+export { ISLES } from './isles.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -136,6 +139,7 @@ export type {
   HallRoom,
   HiddenPlace,
   IslandMap,
+  IslesRules,
   Levels,
   LevelUnlock,
   LookCatalogue,
@@ -223,4 +227,6 @@ export const FISH: readonly FishSpecies[] = [
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
+  ...DRIZZLE_END_FISH,
+  ...KETTLE_ROCK_FISH,
 ];

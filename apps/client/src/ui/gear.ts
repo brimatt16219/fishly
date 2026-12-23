@@ -59,6 +59,7 @@ export function baitWords(bait: Bait): string {
 function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
   if (id === 'open-sea') return `in the ${name}`;
+  if (id.endsWith('-isles') && name.startsWith('The ')) return `in the ${name.slice(4)}`;
   return id === 'mistmere-fen' ? `in ${name}` : `at ${name}`;
 }
 
@@ -78,8 +79,8 @@ export function rodLine(rod: Rod): string {
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */
-export function rodCoatWords({ coat, gives }: Rod): string[] {
-  const words = givesWords(gives);
+export function rodCoatWords({ coat, gives, heatproof }: Rod): string[] {
+  const words = [...(heatproof ? ['Heat-proof: lava does not burn it'] : []), ...givesWords(gives)];
   if (!coat) return words;
   const name = VARIANTS.coats.find((entry) => entry.id === coat.id)?.name ?? 'its own coat';
   return [`Turns ${percent(coat.chance)} of plain fish ${name}, wherever you fish`, ...words];

@@ -130,6 +130,7 @@ import {
   type WeekPlayer,
   type WeekProblem,
   wardrobeDistance,
+  waterNow,
   weekAreas,
   weekFish,
   whyNot,
@@ -592,8 +593,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       now: () => performance.now(),
       seed: newSeed,
       waterAt: (x, z, from) => {
-        const water = this.walk.waterAt(x, z);
-        if (!water || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        const found = this.walk.waterAt(x, z);
+        if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        const water = waterNow(islandSettings.content.isles, found, this.state.hour);
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;

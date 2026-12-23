@@ -84,6 +84,7 @@ describe('a curved body', () => {
       'baluster-eel',
       'banister-shrimp',
       'bourdon',
+      'brollyfish',
       'godsash',
       'knockernose',
       'lampshade-jelly',
@@ -96,6 +97,8 @@ describe('a curved body', () => {
       'thatchdrift',
       'volute-seahorse',
       'wedding-guest',
+      'wellyfish',
+      'whistlespout',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);
     if (!straight) throw new Error('No straight fish');

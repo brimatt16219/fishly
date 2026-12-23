@@ -225,7 +225,9 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export { type KettleState, kettleAt, waterNow } from './isles.ts';
 export { nextLight } from './light.ts';
+export { type Liquid, mayCastInto } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
