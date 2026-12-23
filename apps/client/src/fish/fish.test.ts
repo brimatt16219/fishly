@@ -79,19 +79,25 @@ describe('finHeight', () => {
 describe('a curved body', () => {
   const curved = DEMO_FISH.filter(({ spine }) => spine);
 
-  it('is what a few fish have, and leaves the rest where they are', () => {
+  it('is what some fish have, and leaves the rest where they are', () => {
     expect(curved.map(({ id }) => id).sort()).toEqual([
       'baluster-eel',
       'banister-shrimp',
+      'bathplug',
       'bourdon',
       'brollyfish',
+      'cockcrow',
       'cradlemoon',
       'damson-loach',
+      'farrier-eel',
       'fernfeather',
+      'firedog',
       'fluebrush',
       'fortune-fin',
       'godsash',
+      'kippertie',
       'knockernose',
+      'ladlejaw',
       'lampshade-jelly',
       'lampwick-prawn',
       'lifeline',
@@ -108,10 +114,15 @@ describe('a curved body', () => {
       'staybehind',
       'stowaway-eel',
       'thatchdrift',
+      'the-hundredth',
+      'threadbare',
+      'toothbrush-goby',
       'volute-seahorse',
       'wedding-guest',
       'wellyfish',
+      'wheezebox',
       'whistlespout',
+      'zizz',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);
     if (!straight) throw new Error('No straight fish');

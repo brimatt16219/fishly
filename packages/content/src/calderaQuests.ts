@@ -15,17 +15,17 @@ const spot = <T extends object>(x: number, z: number, rest: T, turn?: number) =>
 
 /** Where his pillow has a gap under it, before the bowl of the shrine. */
 const PILLOW = { x: 2.2, z: -33.4 } as const;
-/** Between two of his fingers, where the blue thread comes out. */
-const HAND = { x: -17.8, z: 36.2 } as const;
+/** Beside the last finger of the hand to the west, where the blue thread comes out. */
+const HAND = { x: -14.9, z: 36.6 } as const;
 
-/** The six teeth that Posy never gets round to: x, z, and how far each is turned outward. */
+/** The six teeth that Posy never gets round to: the middle of the face of each, and how far it is turned outward. */
 const LAST_TEETH: readonly (readonly [id: string, x: number, z: number, turn: number])[] = [
-  ['first', -7, 22.6, -10],
-  ['second', 10.2, 21.6, 26],
-  ['third', 22.8, 7.2, 78],
-  ['fourth', 23.4, -3, 92],
-  ['fifth', -23.4, 1.8, -87],
-  ['sixth', -20.4, 12.2, -63],
+  ['first', -3.2, 22.05, -4],
+  ['second', -6.4, 21.95, -10],
+  ['third', 6.4, 21.95, 10],
+  ['fourth', 9.9, 20.95, 26],
+  ['fifth', 22.55, 1.85, 87],
+  ['sixth', -22.55, 1.85, -87],
 ];
 
 /** What is asked for on Emberjaw Caldera, by the rules of `quests.ts`. */
@@ -380,7 +380,7 @@ export const CALDERA_HIDDEN: readonly HiddenPlace[] = [
     island: 'emberjaw-caldera',
     name: 'What he held',
     hint: 'One of his hands is shut on more than the beach.',
-    label: 'Look between his fingers',
+    label: 'Look under his fingers',
     ...spot(HAND.x, HAND.z, { y: SAND }),
     reach: 1.8,
     lines: [

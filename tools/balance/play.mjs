@@ -13,6 +13,7 @@ import {
   DAY_PARTS,
   gearOf,
   hoursIn,
+  mayCastInto,
   quickReels,
   rollCatch,
   startWeather,
@@ -118,7 +119,11 @@ const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
 
 const newTally = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0 });
 
-function count(tally, weight, result, fight, price, worth, more) {
+/** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
+const { slag } = CONTENT.rules;
+const GOLD = slag.chance * ((slag.coins.least + slag.coins.most) / 2);
+
+function count(tally, weight, result, fight, price, worth, more, gold) {
   tally.busy += weight * (result.waitMs / 1000 + fight.seconds);
   tally.landed += weight * fight.landed;
   tally.clean += weight * fight.clean;
@@ -126,6 +131,7 @@ function count(tally, weight, result, fight, price, worth, more) {
     weight * more * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
   const variants = fight.clean * worth.clean + (fight.landed - fight.clean) * worth.plain;
   tally.coins += weight * more * result.value * price * variants;
+  tally.coins += weight * fight.landed * gold;
 }
 
 export function rowOf(rod, tally, hours) {
@@ -160,6 +166,7 @@ function amongFruit(cast) {
  * Plays `casts` casts in every water and part of the day of an area with one
  * rod, bait, charms and enchants (in the loadout): for a player who has mastered nothing, and for one
  * with quick-reel and the better price on every species that can have them.
+ * A rod that lava burns is played only in the waters that are water.
  */
 export function play(
   area,
@@ -200,6 +207,8 @@ export function play(
   let hours = 0;
   let seed = 0;
   for (const habitat of habitats) {
+    if (!mayCastInto(rod, habitat.liquid ?? 'water')) continue;
+    const gold = habitat.liquid === 'lava' ? GOLD : 0;
     for (const part of DAY_PARTS) {
       const weight = hoursIn(part.id);
       const skies = SKIES[HALF_OF[part.id]];
@@ -229,9 +238,10 @@ export function play(
         const more = 1 + gear.second;
         const fight = fightOf(result.fishId, sky);
         const worth = worthOf(now, gear);
-        count(fresh, weight, result, fight, 1, worth, more);
+        count(fresh, weight, result, fight, 1, worth, more, gold);
         const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
-        count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth, more);
+        const known = quick ? AT_ONCE : fight;
+        count(mastered, weight, result, known, BOOK.sale.multiplier, worth, more, gold);
       }
     }
   }

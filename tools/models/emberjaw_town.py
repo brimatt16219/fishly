@@ -190,18 +190,21 @@ def lullaby_anvil(m, v):
 
 @ember("rod-front")
 def rod_front(m, v):
-    """Ysolt's shop front: a counter with moulds on it, and pegs for rods that are not made yet."""
+    """Ysolt's shop front: a counter with moulds on it, and her five rods on their pegs beside one that is still cooling."""
     m.box(3.3, 0.85, 0.8).at(0, 0, 0.35).paint("kilnBrick")
     m.box(3.5, 0.12, 1.0).at(0, 0.85, 0.35).paint("plankDark")
     m.box(3.3, 2.3, 0.18).at(0, 0, -0.55).paint("bogWood")
     for x in (-1.62, 1.62):
         m.box(0.18, 2.6, 0.18).at(x, 0, -0.5).paint("post")
         m.box(0.14, 2.35, 0.14).at(x, 0, 0.75).paint("post")
-    # Pegs, and chalk outlines of what is to hang on them. One is still cooling.
+    # Straw, a fuse, a toothpick, the one still in its mould, a cradle's rail, and the dearest.
+    hung = ("hairBlond", "canvasRed", "ivoryLight", "coralOrange", "clothNavy", "clothPurple")
+    ends = ("sunGold", "coralYellow", "ivoryWarm", "coralOrange", "brass", "canvasBlue")
     for i in range(6):
         x = -1.25 + i * 0.5
         m.box(0.1, 0.1, 0.16).at(x, 2.0, -0.42).paint("brass")
-        m.box(0.06, 0.95, 0.03).at(x, 1.05, -0.45).paint("coralOrange" if i == 3 else "rock").use("flame" if i == 3 else "solid")
+        m.box(0.08, 0.6, 0.05).at(x, 1.02, -0.44).paint(hung[i]).use("flame" if i == 3 else "solid")
+        m.box(0.07, 0.42, 0.05).at(x, 1.62, -0.44).paint(ends[i]).use("flame" if i in (1, 3) else "solid")
     # Moulds of sand, long and thin.
     for i, x in enumerate((-1.0, 0.05, 1.05)):
         m.box(0.85, 0.1, 0.34).at(x, 0.97, 0.4).turn((i - 1) * 6).paint("sand")
