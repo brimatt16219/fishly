@@ -501,6 +501,29 @@ The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long a
 
 The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
 
+### The fish of the Ember Isles
+
+**Proposed (task 4.11):** 14 so far, eight at Slagwater Cut and six in the Bellows. Prices follow the rarity as everywhere. No fish of the lava wishes for an hour: the crust and the breath are clocks enough.
+
+| Fish                | Tier      | Weight, kg   | Coins per kg | Water                                          | Prefers    | Fights as                  |
+| ------------------- | --------- | ------------ | ------------ | ---------------------------------------------- | ---------- | -------------------------- |
+| Pumice Puffer       | Common    | 0.05 to 0.4  | 45           | The Quench                                     |            | Drifter                    |
+| Quenchtail          | Uncommon  | 0.5 to 3     | 13.5         | The Quench                                     |            | Darter, diver              |
+| Quarrelfin          | Rare      | 1 to 6       | 25           | The Quench                                     | Dawn, dusk | Feinter, darter            |
+| Twice-Smelt         | Common    | 0.05 to 0.5  | 37           | The Red Cracks, the Grin                       |            | Darter, drifter            |
+| Seamsplitter        | Uncommon  | 1 to 7       | 6            | The Red Cracks, the Grin                       |            | Sulker, diver              |
+| Pig-Iron Grunt      | Rare      | 4 to 20      | 7.2          | The Red Cracks, the Grin                       |            | Sulker, thrasher           |
+| Ear-to-Ear          | Epic      | 6 to 30      | 15           | The Grin                                       |            | Feinter, drifter, sulker   |
+| Mantle Ray          | Legendary | 60 to 300    | 5.4          | The Grin                                       |            | Circler, diver, thrasher   |
+| Perspirat           | Common    | 0.02 to 0.15 | 115          | The Dew                                        |            | Darter                     |
+| Coughdrop           | Rare      | 0.4 to 2.2   | 67           | The Dew                                        |            | Sulker, circler            |
+| Stokestoat          | Common    | 0.3 to 2     | 8.6          | The banked fire, the risen one, and the heart's |            | Darter, drifter            |
+| Grateperch          | Uncommon  | 0.6 to 3.4   | 11.8         | The Banked Fire                                |            | Sulker, diver              |
+| Leather Bellowsfish | Epic      | 3 to 14      | 31           | The Risen Fire, Under the Heart                |            | Diver, leaper              |
+| Kindleheart         | Legendary | 40 to 210    | 7.8          | Under the Heart                                |            | Circler, thrasher, drifter |
+
+The Ember Isles' base XP is 32, as the Caldera's. With the Moonrake Rod and no bait an hour over all seven waters brings about 10,800 coins and 13,700 XP. The Quench brings 6,000 coins, the red cracks 7,100 and the banked fire 4,300. The Grin brings 12,300, the risen fire 12,900 and the water under the heart 20,800, but each of those is there only a part of the time: half of it in the Bellows, a quarter at the Grin. An hour in the Bellows comes to about 8,600 from the breastbone and 12,500 under the heart, before the walking.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -1193,6 +1216,19 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Gold in the slag.** One fish in eight out of lava has gold stuck to it, 30 to 100 coins, about 8 coins a cast, paid at once. No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger. It is about an eighth on top of what fish bring at these levels, a small answer to the gap that `docs/research/m4-progression.md` finds.
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
+
+### The Ember Isles
+
+**Proposed (task 4.11), and built as a first version.** Two places that belong to the giant of Emberjaw: one is his drool and the other his lungs.
+
+- **Slagwater Cut,** in the sea to the west of him, for levels 60 to 85. A path of black stone with lava on one side and sea on the other, each a step away, so that one picture is red above and blue below. **The crust opens and closes.** The lava lies under set slag with eight small cracks in it. A crack glows for a quarter of a minute, parts, stays open for 72 seconds, goes dull and creeps shut for the last quarter of a minute, and one opens as another shuts, so that from anywhere on the path there is one within a few steps. A cast has to land in an open one; on the crust it is refused, with a line that says why, and costs nothing. If a crack shuts on a line that is waiting, the line comes in with its bait; with a fish on it stays open until that is over. **The Grin,** a long crack in the middle that smiles, opens at two and at eight, morning and evening, for a minute and a half, and two fish come to nothing else.
+  - **For whoever has no rod for lava:** the slag runs under the path in four gutters and drips into the sea, at one spot after another. The water there is warm for three quarters of a minute, with a column of steam over it, and fish bite after 0.65 of the wait. Crispin Scaldwell, who reads the crust, asks first for three fish out of the sea, with any rod, and gives the bobber Slag Cork; only his second errand asks for a fish from the Grin.
+  - One drip that never fell stands at the end of the path, and is a hidden place.
+- **The Bellows,** the inside of his chest, off every chart, for levels 70 to 95. The way in is a hatch by the town's forge, which opens to whoever has half of the Caldera's page and then stays open to them for good, however long the page grows. **He breathes, once in three minutes.** Breathing in, the lava sinks for 78 seconds and uncovers ledges, out to his breastbone and on to a shelf under his heart. A deep sound warns a quarter of a minute before he breathes out. Then the lava rises, and the great fish come with it, one of them only under the heart. Whoever is still on a ledge is set back at the door by a hot gust, and that is the worst that can happen; with a fish on, the ledge holds until it is over. The breastbone and the shelf are never covered, so a breath can be sat out on either. The ladder by the door is always there, and whoever loses the connection for good starts at the quay.
+  - Beside the door lies a pool of what he breathes out, clear water for any rod, with two fish of its own.
+  - Phyllida Rales, who looks after his chest, asks to have it listened to from the front, and for two fish of the risen fire. She gives the rod **Held Breath,** heat-proof (Lure 40, Luck 86, Control 20, Calm 22, 6,000 kg, counted as worth 70,000 coins): a fish that is let slip gets away from it four tenths slower, which no other rod does, and in the rest it stays behind the Ferrypole Rod. A rowing boat that he once swallowed is a hidden place.
+
+All of it follows from the hour of the day, so it is the same for everybody and nothing is sent.
 
 ### The Far Isles
 
