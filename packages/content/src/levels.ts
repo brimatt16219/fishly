@@ -14,7 +14,10 @@ export const LEVELS: Levels = {
   unlocks: [
     { level: 8, words: 'Your own aquarium hall' },
     { level: 10, words: 'Your first charm slot' },
-    { level: 10, words: 'The workbench' },
+    { level: 10, words: 'The workbench and a first trap' },
+    { level: 14, words: 'A second trap place' },
+    { level: 22, words: 'The Hand Net and a third trap' },
+    { level: 26, words: 'A fourth trap place' },
     { level: 40, words: 'A second charm slot' },
     { level: 100, words: 'A third charm slot' },
   ],
