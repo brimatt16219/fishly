@@ -383,18 +383,20 @@ export async function readRecord(
   before?: number,
 ): Promise<{ lines: LogView[]; more: boolean }> {
   const rows = await db
-    .select({ row: ownerLog, name: players.name })
+    .select({ row: ownerLog, there: players.id, name: players.name })
     .from(ownerLog)
     .leftJoin(players, eq(players.id, ownerLog.playerId))
     .where(before === undefined ? undefined : lt(ownerLog.id, before))
     .orderBy(desc(ownerLog.id))
     .limit(LOG_SHOWN + 1);
   return {
-    lines: rows.slice(0, LOG_SHOWN).map(({ row, name }) => ({
+    lines: rows.slice(0, LOG_SHOWN).map(({ row, there, name }) => ({
       id: row.id,
       at: row.at.getTime(),
       did: row.did,
-      ...(row.playerId && { playerId: row.playerId, name: name ?? NO_NAME }),
+      ...(there && { playerId: there, name: name ?? NO_NAME }),
+      // Their account is deleted, and the id in the line is nobody's.
+      ...(row.playerId && !there && { name: NOBODY }),
       words: logWords(row.did, row.about as Record<string, unknown>),
     })),
     more: rows.length > LOG_SHOWN,

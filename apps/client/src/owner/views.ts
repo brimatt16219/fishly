@@ -385,7 +385,7 @@ export async function recordPage(shell: Shell): Promise<Part[]> {
           'div',
           'line',
           el('span', 'hint', moment(at)),
-          playerId && name ? link(shell, playerId, name) : undefined,
+          playerId && name ? link(shell, playerId, name) : name,
           words,
         ),
       );
