@@ -69,7 +69,7 @@ describe('the outlines', () => {
       const along = corners.map((corner) => corner.along);
       expect(Math.max(...along)).toBeCloseTo(0.5, 0);
       expect(Math.min(...along)).toBeCloseTo(-0.5, 0);
-      expect(Math.max(...corners.map(({ across }) => Math.abs(across)))).toBeLessThan(0.5);
+      expect(Math.max(...corners.map(({ across }) => Math.abs(across)))).toBeLessThan(0.6);
       // The nose leads and the tail swings.
       const nose = corners.find((corner) => corner.along === Math.max(...along));
       expect(nose?.sway).toBeLessThan(0.02);

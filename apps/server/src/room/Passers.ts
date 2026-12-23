@@ -29,6 +29,8 @@ export interface Eye {
 
 /** What the room tells it of the world. */
 export interface PasserWorld {
+  /** Whether any come by themselves. If not, only those that are called. */
+  comes: () => boolean;
   /** Whose water is at a spot just now, or nothing where there is none. */
   waterAt: (x: number, z: number) => { area: AreaId; habitat: string } | undefined;
   skyAt: (x: number, z: number) => SkyOver;
@@ -148,7 +150,7 @@ export class Passers {
     }
     const here = new Set(eyes.map(({ id }) => id));
     for (const id of [...this.due.keys()]) if (!here.has(id)) this.due.delete(id);
-    for (const eye of eyes) this.keepUp(eye, eyes, now);
+    if (this.world.comes()) for (const eye of eyes) this.keepUp(eye, eyes, now);
   }
 
   /** What each page near is to be told since this was last asked. */

@@ -24,6 +24,7 @@ const seaOf = (more: Partial<PasserWorld> = {}, seed = 5): Passers =>
     CONTENT,
     walk,
     {
+      comes: () => true,
       waterAt: (x, z) => walk.waterAt(x, z),
       skyAt: () => CLEAR,
       dangerFrom: () => Number.POSITIVE_INFINITY,
@@ -239,7 +240,7 @@ describe('what hunts them, or calls them', () => {
 
 describe('in a room', () => {
   const pages = new TestPages();
-  beforeAll(() => pages.open(), 30_000);
+  beforeAll(() => pages.open(() => ({ fishSwim: true })), 30_000);
   afterAll(() => pages.close());
   const now = (): number => performance.now() / 1000;
   const of = (page: Page): Passers => (page.server as unknown as { passers: Passers }).passers;

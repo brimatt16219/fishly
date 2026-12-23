@@ -329,6 +329,8 @@ export const islandSettings = {
   tallies: undefined as Tallies | undefined,
   /** Whether the great fish of the clock come by. The servers of the game say so; tests and tools call one when they want one. */
   huntClock: false,
+  /** Whether fish that one can see come by themselves, on the same terms: whether a cast is beside one is chance. */
+  fishSwim: false,
   /** Strangers are sent elsewhere once a room has this many. The rest of its places are for friends. */
   strangers: CONTENT.social.friends.strangers,
 };
@@ -2132,6 +2134,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private makePassers(): Passers {
     const world = {
+      comes: () => islandSettings.fishSwim,
       waterAt: (x: number, z: number) => this.plainWaterAt(x, z),
       skyAt: (x: number, z: number) => ({
         time: timeOfDay(this.state.hour),
