@@ -39,6 +39,7 @@ import {
   type LookAnswer,
   loadoutStats,
   type Move,
+  mistKnows,
   nearestDeck,
   type OwnerView,
   onlyWornChanged,
@@ -87,7 +88,8 @@ import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Hall } from './Hall.ts';
 import { Halls, type Inside } from './Halls.ts';
-import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
+import { BoatState, IslandState, LightState, PlayerState, ShoalState } from './IslandState.ts';
+import { Lights } from './Lights.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
 import { type Moved, Quests } from './Quests.ts';
@@ -251,18 +253,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** The boats out on the water. */
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
+  private lights = new Lights(islandSettings.content, newSeed);
+  /** Development: the past held up, as while the Spirit Bell rings. */
+  private pastHeld = false;
   private readonly halls = new Halls();
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
+    this.lights = new Lights(islandSettings.content, newSeed);
     this.showShoals();
+    this.showLight();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
     this.turnSeason();
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
+      this.showLight();
       this.clearDocks();
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -387,7 +395,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
-          ...(this.shoals.covers(x, z, seconds()) && { wait: islandSettings.content.shoals.wait }),
+          ...this.bitesSooner(x, z),
+          past: this.pastIsUp(),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -767,6 +776,33 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       shown.radius = islandSettings.content.shoals.radius;
       if (isNew) shoals.set(id, shown);
     }
+  }
+
+  /** Writes where the drifting light lies into the shared state, when it has settled or gone out. */
+  private showLight(): void {
+    const now = this.lights.at(seconds());
+    const { lights } = this.state;
+    for (const id of [...lights.keys()]) if (id !== now?.id) lights.delete(id);
+    if (!now || lights.has(now.id)) return;
+    const shown = new LightState();
+    shown.x = now.x;
+    shown.z = now.z;
+    lights.set(now.id, shown);
+  }
+
+  /** What shortens the wait for a bite at a spot. Two things that do never add up: the shorter wait counts. */
+  private bitesSooner(x: number, z: number): { wait?: number; shoal?: boolean; light?: boolean } {
+    const now = seconds();
+    const { shoals, lights } = islandSettings.content;
+    const shoal = this.shoals.covers(x, z, now);
+    const light = this.lights.covers(x, z, now);
+    const waits = [...(shoal ? [shoals.wait] : []), ...(light ? [lights.wait] : [])];
+    return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
+  /** Whether the Spirit Bell has the village of the past standing: three fish bite only then. */
+  private pastIsUp(): boolean {
+    return this.pastHeld;
   }
 
   /** Time passes for what one player finds: nearer the next while their boat is under way. */
@@ -2003,10 +2039,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern } = raw as Record<
-      string,
-      unknown
-    >;
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, light, past } =
+      raw as Record<string, unknown>;
+    if (typeof past === 'boolean') this.pastHeld = past;
+    if (light === true || typeof light === 'string') {
+      this.lights.move(seconds(), light === true ? undefined : light);
+      this.showLight();
+    }
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
@@ -2036,10 +2075,10 @@ const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([
   'habitat',
 ]);
 
-/** Whether a player has a light that every mist in the sea knows: the prize of a quest. */
+/** Whether a player has a light that every mist in the sea knows: from the step of a quest that gives it. */
 const hasLight = (seat: Seat): boolean =>
   seat.lantern === true ||
-  islandSettings.content.sea.mists.every(({ quest }) => seat.quests.done.includes(quest));
+  islandSettings.content.sea.mists.every((mist) => mistKnows(mist, seat.quests.taken));
 
 /** The day it is, the same everywhere in the world: "2026-12-22". */
 const today = (): string => new Date().toISOString().slice(0, 10);

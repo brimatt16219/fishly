@@ -31,6 +31,8 @@ import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
+import { DRIFTING_LIGHTS } from './secret/lights.ts';
+import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
@@ -54,6 +56,7 @@ export type {
   FightRules,
   FishSecret,
   FlotsamOdds,
+  LightRules,
   MoveRules,
   PuzzleAnswer,
   Season,
@@ -70,6 +73,7 @@ export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
+  ...MISTMERE_FEN_SECRETS,
   ...OPEN_SEA_SECRETS,
 };
 
@@ -106,6 +110,7 @@ export const CONTENT: Content = {
   flotsam: FLOTSAM,
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
+  lights: DRIFTING_LIGHTS,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

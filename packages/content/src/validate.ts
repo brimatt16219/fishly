@@ -85,6 +85,7 @@ export function validate(content: Content): string[] {
   checkMaps(content, problems);
   checkSea(content, problems);
   checkFlotsam(content, problems);
+  checkLights(content, problems);
   checkAquarium(content, problems);
   return problems;
 }
@@ -591,6 +592,7 @@ function checkLoadout(content: Content, problems: string[]): void {
     const entry = new Entry(`Bobber ${show(bobber.id)}`, problems);
     entry.id('id', bobber.id);
     entry.text('name', bobber.name, LONGEST_NAME);
+    entry.text('description', bobber.description, LONGEST_DESCRIPTION);
     if (bobber.soldIn !== null) {
       entry.oneOf('soldIn', bobber.soldIn, AREA_IDS);
       entry.whole('price', bobber.price, 1, 1_000_000_000);
@@ -745,6 +747,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
           secret?.habitats.includes(habitat.id) &&
           // Bait only ever helps, so liking one does not count.
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
+          !secret.only &&
           species.weight.min <= weakest
         );
       });
@@ -998,15 +1001,19 @@ function checkVariants(
       .sort((a, b) => b - a)
       .slice(0, 3)
       .reduce((product, one) => product * one, 1);
-  // In the best season for it, with the bait and charms that help most.
+  // In the best season for it, with the bait and charms that help most. A fish
+  // is in one area, so of the coats that belong to one it can wear only its own.
   for (const time of TIMES_OF_DAY) {
     for (const sky of WEATHERS) {
-      const inSeason = SEASONS.map((season) =>
-        Object.values(odds.coats)
-          .filter((entry) => !entry.time || entry.time.includes(time))
-          .filter((entry) => !entry.weather || entry.weather.includes(sky))
-          .filter((entry) => !entry.season || entry.season.includes(season))
-          .reduce((sum, entry) => sum + entry.chance * (entry.favours?.[sky] ?? 1), 0),
+      const inSeason = areas.flatMap(({ id }) =>
+        SEASONS.map((season) =>
+          Object.values(odds.coats)
+            .filter((entry) => !entry.area || entry.area === id)
+            .filter((entry) => !entry.time || entry.time.includes(time))
+            .filter((entry) => !entry.weather || entry.weather.includes(sky))
+            .filter((entry) => !entry.season || entry.season.includes(season))
+            .reduce((sum, entry) => sum + entry.chance * (entry.favours?.[sky] ?? 1), 0),
+        ),
       );
       const boost = weather.kinds.find((kind) => kind.id === sky)?.effects.coats ?? 1;
       const share = Math.max(...inSeason) * odds.clean * mostBoost * boost;
@@ -1458,6 +1465,13 @@ function checkSea(content: Content, problems: string[]): void {
     const docks = boatDocks.filter((dock) => holdsSpot(place, dock));
     if (docks.length === 0) entry.fail('no boat can be called there.');
   });
+  for (const { place, quest, from } of sea.mists) {
+    const entry = new Entry(`Mist of ${show(place)}`, problems);
+    if (!sea.places.some(({ id }) => id === place)) entry.fail('there is no such place.');
+    const steps = content.quests.find(({ id }) => id === quest)?.steps;
+    if (!steps) entry.fail(`its quest ${show(quest)} does not exist.`);
+    else entry.whole('from', from, 1, steps.length);
+  }
   const spots: [string, { x: number; z: number }][] = [
     ...boatDocks.map((dock) => [`The ${dock.name}`, dock] as [string, BoatDock]),
     ...[...shops.merchants, ...shops.rodShops, ...shops.baitShops].map(
@@ -1534,6 +1548,30 @@ function checkFlotsam(content: Content, problems: string[]): void {
 
 /** The longest line about a tank or a habitat, to fit two lines of a row on a phone. */
 const LONGEST_TANK_LINE = 80;
+
+/** The drifting light: sound numbers, on waters its area has, with another water to go to each time. */
+function checkLights({ lights, areas, cast }: Content, problems: string[]): void {
+  const entry = new Entry('Drifting light', problems);
+  entry.range('radius', lights.radius, 1, 10);
+  entry.range('wait', lights.wait, 0.3, 0.95);
+  entry.range('lasts', lights.lasts, 30, 7200);
+  entry.range('rest.least', lights.rest.least, 0, lights.rest.most);
+  entry.range('rest.most', lights.rest.most, 0, 7200);
+  const waters = areas.find(({ id }) => id === lights.area)?.habitats ?? [];
+  const twice = repeated(lights.spots.map(({ id }) => id));
+  if (twice !== undefined) entry.fail(`two of its places are called ${show(twice)}.`);
+  if (new Set(lights.spots.map(({ habitat }) => habitat)).size < 2) {
+    entry.fail('it needs places on at least two waters.');
+  }
+  for (const { id, habitat, x, z, stand } of lights.spots) {
+    entry.id('the id of a place', id);
+    if (!waters.some((water) => water.id === habitat)) {
+      entry.fail(`${habitat} is not a water of ${lights.area}.`);
+    }
+    const away = Math.hypot(x - stand.x, z - stand.z);
+    entry.range(`the cast to ${id}`, away, cast.distance.least, cast.distance.most);
+  }
+}
 
 /** Rooms that join up, tanks that stand in them clear of each other, and prices that rise. */
 function checkAquarium(content: Content, problems: string[]): void {
@@ -1964,6 +2002,10 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.oneOf('kind', quest.kind, QUEST_KINDS);
     if (!isPerson(quest.giver)) entry.fail(`its giver ${quest.giver} is not one of the townsfolk.`);
     checkLines(entry, 'ask', quest.ask);
+    if (quest.soon !== undefined) {
+      entry.text('what is said before it', quest.soon, LONGEST_TALK_LINE);
+      if (!quest.needs) entry.fail('it has a line for before it, but needs nothing first.');
+    }
     if (quest.needs?.level !== undefined)
       entry.whole('needs.level', quest.needs.level, 2, levels.cap);
     for (const before of quest.needs?.quests ?? []) {

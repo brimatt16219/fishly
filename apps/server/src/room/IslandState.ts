@@ -63,6 +63,13 @@ export const ShoalState = schema(
 );
 export type ShoalState = SchemaType<typeof ShoalState>;
 
+/** The light that drifts about Mistmere Fen, where it lies now. Fish bite sooner round it. */
+export const LightState = schema(
+  { x: t.float32().default(0), z: t.float32().default(0) },
+  'LightState',
+);
+export type LightState = SchemaType<typeof LightState>;
+
 export const IslandState = schema(
   {
     players: t.map(PlayerState),
@@ -70,6 +77,8 @@ export const IslandState = schema(
     boats: t.map(BoatState),
     /** The shoals about now. A new one always has a new id. */
     shoals: t.map(ShoalState),
+    /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
+    lights: t.map(LightState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */
