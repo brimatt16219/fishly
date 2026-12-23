@@ -970,6 +970,7 @@ export interface Content {
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
   bell: BellRules;
+  shrine: ShrineRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1151,10 +1152,43 @@ export interface BellRules {
   /** While it rings fish bite after this share of the usual wait, anywhere in this area's water. */
   area: AreaId;
   wait: number;
+  /** The fish it answers with a stroke of its own, for everybody, once somebody lands one. */
+  answers: string;
   /** Where it can be rung from, and what the button there says. Some only for whoever has done a quest. */
   ropes: readonly (Place & { label: string; quest?: string })[];
   /** Floors that stay when the only way to them has gone, and where a punt takes whoever is left there. */
   stranded: readonly (Place & { to: { x: number; z: number } })[];
+}
+
+/** Something the shrine can be asked for. Every wish is granted to the whole server. */
+export type Wish = { id: string; name: string; price: number } & (
+  | { by: 'weather'; weather: OrdinaryWeather }
+  /** The clock runs on to dawn or to dusk. */
+  | { by: 'hour'; part: 'dawn' | 'dusk' }
+  /** It comes at the next dawn or dusk, whichever is its own. */
+  | { by: 'rare'; weather: RareWeather; part: 'dawn' | 'dusk' }
+);
+
+/**
+ * The offering shrine on the Quiet Mound. It takes coins or fish, and its
+ * wishes are for everybody. Knocked-out players wake beside it.
+ */
+export interface ShrineRules {
+  /** Where it is used from. */
+  altar: Place;
+  wishes: readonly Wish[];
+  /** Seconds a wish rests for the whole server after it was granted. */
+  rests: number;
+  /** A wished weather holds until the next dawn or dusk, or the one after if that is nearer than this, in seconds. */
+  leastHold: number;
+  /** In the bowl a fish is worth this many times what a stall pays for it. */
+  fishWorth: number;
+  /** Waking the boss: what one gift costs, and how much of the meter it fills. */
+  stir: { price: number; share: number };
+  /** Where somebody wakes. */
+  wakes: readonly { x: number; z: number }[];
+  /** Blue lights over the water by night, each at some hours: where it hangs, and where a player follows it from. */
+  lights: readonly (Place & { from: number; to: number; light: { x: number; z: number } })[];
 }
 
 /** One size of fish bag. Bought in order, and the largest bought is the one in use. */

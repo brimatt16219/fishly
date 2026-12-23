@@ -1,4 +1,4 @@
-import type { BellRules, Way } from '@fishly/content';
+import type { BellRules, Way, WayKey } from '@fishly/content';
 
 /**
  * The spirit bell, as the page and the room both reckon it: from how long ago
@@ -50,20 +50,10 @@ export interface WaysOpenBy {
 /** The ways open to a player, by their ids, in the map's order. */
 export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
   const { bell, awake, quests, puzzles } = standing;
-  return (ways ?? [])
-    .filter(({ open }) =>
-      open.some((key) => {
-        switch (key.by) {
-          case 'bell':
-            return bell;
-          case 'awake':
-            return key.boss === awake;
-          case 'quest':
-            return quests.includes(key.quest);
-          case 'puzzle':
-            return puzzles.includes(key.puzzle);
-        }
-      }),
-    )
-    .map(({ id }) => id);
+  const fits = (key: WayKey): boolean => {
+    if (key.by === 'bell') return bell;
+    if (key.by === 'awake') return key.boss === awake;
+    return key.by === 'quest' ? quests.includes(key.quest) : puzzles.includes(key.puzzle);
+  };
+  return (ways ?? []).filter(({ open }) => open.some(fits)).map(({ id }) => id);
 }

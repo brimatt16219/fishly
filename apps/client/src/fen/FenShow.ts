@@ -1,4 +1,6 @@
+import { BELL, GHOSTS, GOOD_NIGHTS, ghostAt } from '@fishly/content';
 import { MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/lanternquay';
+import type { BellState } from '@fishly/shared';
 import { length, positionWorld, step, uniform, vec2, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
@@ -9,6 +11,7 @@ import { buildCords } from './Cords';
 import { LampMap } from './LampMap';
 import { FEN_AT, fenLookAt, fenShare, type PlaceLook } from './look';
 import { type Memory, Remembered } from './Remembered';
+import type { Speaker } from './Voices';
 
 /** The model files of what stands there, and of what stood there. */
 const PACK = 'islet-mistmere-fen';
@@ -20,8 +23,17 @@ const RING_REACH = 78;
 /** How much colour goes out of the world at the stroke, for ten seconds, and after that. */
 const GREY = 0.4;
 const GREY_LATER = 0.12;
-/** How long the past lasts, for trying it out by hand until the room rings the bell. */
-const LASTS = 120;
+/** The supper table, and where its eight chairs stand from its middle; the last is empty. */
+const TABLE = { x: 24.82, y: 0.55, z: 3.46, turn: 135 } as const;
+const CHAIRS = [0, 1, 2, 3].flatMap((i) =>
+  [-1, 1].map((side) => ({ along: -1.05 + i * 0.7, across: side * 0.7, turn: side > 0 ? 180 : 0 })),
+);
+const DINERS = ['man', 'old', 'woman', 'man', 'woman', 'man', 'old'] as const;
+/** The figure each kind of ghost is drawn as. */
+const FIGURES = { man: 0, woman: 1, child: 2, old: 3, masked: 4 } as const;
+/** Steps a second of somebody walking, and how much they rise at each. */
+const PACE = 5.2;
+const BOB = 0.035;
 /** How far up the bell hangs from, how it leans with its tower, and how far it swings. */
 const HANGS_FROM = 1.92;
 const LEANS = 0.24;
@@ -52,11 +64,15 @@ export class FenShow {
   private readonly streetsUp = uniform(0);
   private readonly ringReach = uniform(-1);
   private readonly ringMesh: THREE.Mesh;
-  private rungAt = -1e6;
+  /** Everybody of the past who may speak, where they are now. */
+  speakers: Speaker[] = [];
+  private restLamps: THREE.Object3D[] = [];
   /** Whether the village stands now, so that a new stroke starts from where it is. */
   private risen = 0;
   /** How much of its colour the world loses by it. */
   private grey = 0;
+  /** Frames left in which everything of the past is drawn unseen, so that the first ring does not wait for its shaders. */
+  private warming = 4;
 
   constructor(
     private readonly models: ModelLibrary,
@@ -99,9 +115,9 @@ export class FenShow {
     };
   }
 
-  /** Rings the bell, on this page only: a stand-in for the room's until it rings for everybody. */
-  ring(seconds: number): void {
-    this.rungAt = seconds;
+  /** What the player walks on while the bell rings, for finding the height of the ground. */
+  get deck(): readonly THREE.Object3D[] {
+    return this.streets?.visible ? [this.streets] : [];
   }
 
   update(
@@ -109,12 +125,13 @@ export class FenShow {
     seconds: number,
     delta: number,
     sky: { look: PlaceLook; share: number; rain: number; ruffle: number } | undefined,
+    rung: { since: number | undefined; holds: boolean; state: BellState },
   ): void {
+    this.speakers = [];
     this.group.visible = sky !== undefined && this.ready();
     if (!sky || !this.group.visible) return;
-    const since = seconds - this.rungAt;
-    const past = since >= 0 && since < LASTS;
-    const aim = past && since > 0.5 ? 1 : 0;
+    const since = rung.since ?? 1e6;
+    const aim = rung.holds && since > 0.5 ? 1 : 0;
     this.risen += Math.sign(aim - this.risen) * Math.min(Math.abs(aim - this.risen), delta / RISE);
     this.grey = GREY_LATER + (GREY - GREY_LATER) * Math.min(1, Math.max(0, (13 - since) / 3));
     const eased = this.risen * this.risen * (3 - 2 * this.risen);
@@ -127,7 +144,23 @@ export class FenShow {
       houses.strength.value = sky.look.houses * clear * (1 - eased) + 0.78 * sky.share * eased;
       houses.ruffle.value = sky.ruffle;
     }
-    if (folk) folk.strength.value = eased * sky.share;
+    if (houses) {
+      GOOD_NIGHTS.forEach(({ house, second }) => {
+        const index = OLD_HOUSES.findIndex(({ id }) => id === house);
+        // It goes out in three steps, as a lamp turned down does.
+        const out = rung.holds ? Math.min(3, Math.max(0, Math.ceil((since - second) * 3))) / 3 : 0;
+        houses.set(index, 1, 1 - out);
+      });
+    }
+    if (folk) {
+      folk.strength.value = Math.max(eased * sky.share, this.warming > 0 ? 0.011 : 0);
+      if (eased > 0) this.moveFolk(folk, since, seconds);
+    }
+    this.restLamps.forEach((lamp, i) => {
+      const { state } = rung;
+      const rested = state.state === 'rests' ? 1 - state.left / BELL.rests : 1;
+      lamp.visible = state.state !== 'rings' && rested * 4 >= i + 0.98;
+    });
     if (bells) {
       bells.strength.value = 0.62 * clear;
       bells.ruffle.value = sky.ruffle * 0.6;
@@ -142,10 +175,33 @@ export class FenShow {
       bell.rotation.x = Math.sin(since * 2.6) * swinging + Math.sin(seconds * 0.7) * 0.008;
     }
     this.streetsUp.value = eased;
-    if (streets) streets.visible = eased > 0;
+    const warms = this.warming > 0;
+    if (warms) this.warming--;
+    if (streets) streets.visible = eased > 0 || warms;
     const out = since / RING_SECONDS;
     this.ringReach.value = out * RING_REACH;
-    this.ringMesh.visible = out >= 0 && out < 1;
+    this.ringMesh.visible = (out >= 0 && out < 1) || warms;
+  }
+
+  /** Stands everybody of the past where they are this many seconds after the stroke. */
+  private moveFolk(folk: Remembered, since: number, seconds: number): void {
+    GHOSTS.forEach((ghost, i) => {
+      const now = ghostAt(ghost, since);
+      if (!now) {
+        folk.set(i, 0);
+        return;
+      }
+      const { x, y, z, facing, there, walks } = now;
+      const step = walks ? Math.abs(Math.sin(seconds * PACE + i)) * BOB : 0;
+      const place = { x: FEN_AT.x + x, y, z: FEN_AT.z + z };
+      folk.move(i, place.x, y + step, place.z, facing);
+      folk.set(i, there);
+      if (ghost.lines) this.speakers.push({ id: i, ...place, lines: ghost.lines });
+    });
+    MISTMERE_FEN.past.dancers.forEach(({ x, z }, i) => {
+      const line = 'One, two, three, and mind the wet patch.';
+      this.speakers.push({ id: 100 + i, x: FEN_AT.x + x, y: 0, z: FEN_AT.z + z, lines: [line] });
+    });
   }
 
   /** Builds everything once its files are here. They are sent for as a boat comes near. */
@@ -167,9 +223,15 @@ export class FenShow {
         }),
       ),
     );
-    this.folk = new Remembered(
-      models,
-      MISTMERE_FEN.past.dancers.map(
+    const turned = radians(TABLE.turn);
+    this.folk = new Remembered(models, [
+      ...GHOSTS.map(
+        ({ as }): Memory =>
+          as === 'guest'
+            ? { model: 'ghost-guest', ...at(0, 0) }
+            : { model: 'ghost-villager', variant: FIGURES[as], ...at(0, 0) },
+      ),
+      ...MISTMERE_FEN.past.dancers.map(
         ({ x, z, variant }): Memory => ({
           model: 'ghost-dancers',
           variant,
@@ -178,8 +240,41 @@ export class FenShow {
           spins: true,
         }),
       ),
-    );
+      { model: 'ghost-supper', ...at(TABLE.x, TABLE.z), y: TABLE.y, turn: turned },
+      { model: 'ghost-garlands', ...at(TOWER.x, TOWER.z), turn: Math.PI / 4 },
+      // Seven at the table, their feet hidden under it.
+      ...DINERS.map((as, i): Memory => {
+        const { along, across, turn } = CHAIRS[i] ?? { along: 0, across: 0, turn: 0 };
+        return {
+          model: 'ghost-villager',
+          variant: FIGURES[as],
+          ...at(
+            TABLE.x + along * Math.cos(turned) + across * Math.sin(turned),
+            TABLE.z - along * Math.sin(turned) + across * Math.cos(turned),
+          ),
+          y: TABLE.y - 0.3,
+          turn: turned + radians(turn),
+        };
+      }),
+    ]);
     this.folk.stand.value = 1;
+    // Four small lamps on the corners of the tower say how far the bell has rested.
+    for (const [x, z] of [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ] as const) {
+      const lamp = models.spawn('moon-lamp');
+      const spot = at(
+        TOWER.x + ((x + z) * 1.62) / Math.SQRT2,
+        TOWER.z + ((z - x) * 1.62) / Math.SQRT2,
+      );
+      lamp.position.set(spot.x, 2.5, spot.z);
+      lamp.scale.setScalar(0.7);
+      this.restLamps.push(lamp);
+      this.group.add(lamp);
+    }
 
     // The bell leans with its tower, to the left of the first camera.
     const lean = LEANS * Math.SQRT1_2;

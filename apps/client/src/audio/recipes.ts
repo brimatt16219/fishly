@@ -159,6 +159,9 @@ export type Effect =
   | 'stoneRight'
   | 'bowl'
   | 'bowlWrong'
+  | 'spiritBell'
+  | 'spiritToll'
+  | 'doorBell'
   | 'step';
 
 export interface EffectOptions {
@@ -167,6 +170,35 @@ export interface EffectOptions {
   surface?: Surface;
   /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. */
   note?: number;
+}
+
+/** A bell of some tons, `loud` of its loudest and dying over `long` seconds. */
+function greatBell(kit: Kit, out: AudioNode, when: number, loud: number, long: number): number {
+  const hum = 73.4;
+  hiss(kit, out, when, {
+    filter: 'lowpass',
+    from: 420,
+    peak: 0.3 * loud,
+    attack: 0.004,
+    decay: 0.12,
+  });
+  let end = when;
+  // How far over the hum each note lies, how loud it is and what share of the whole it lasts.
+  for (const [up, peak, lasts, apart] of [
+    [1, 0.26, 1, 0.35],
+    [2, 0.2, 0.8, 0.6],
+    [2.4, 0.11, 0.55, 0.9],
+    [3, 0.07, 0.42, 1.1],
+    [4, 0.075, 0.34, 1.5],
+    [5.33, 0.03, 0.2, 2.2],
+  ] as const) {
+    const decay = long * lasts;
+    const attack = up === 1 ? 0.09 : 0.006;
+    tone(kit, out, when, { from: hum * up, peak: peak * loud, attack, decay });
+    const twin = { from: hum * up + apart, peak: peak * loud * 0.55, attack, decay };
+    end = Math.max(end, tone(kit, out, when, twin));
+  }
+  return end;
 }
 
 type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
@@ -507,6 +539,22 @@ const RECIPES: Record<Effect, Recipe> = {
     tone(kit, out, when, { from: pitch * 2.71, peak: 0.06, decay: 0.07 });
     tone(kit, out, when, { from: 190, to: 95, glide: 0.08, peak: 0.34, decay: 0.12 });
     return tone(kit, out, when, { from: pitch, peak: 0.18, decay: 0.13 });
+  },
+  // The spirit bell: far larger, lower and longer than any other sound there
+  // is. A soft blow, a hum that comes up after it, and upper notes that die
+  // one after another, each beating slowly against its twin.
+  spiritBell: (kit, out, when) => greatBell(kit, out, when, 1, 8),
+  // The same bell touched, not struck: time is running out.
+  spiritToll: (kit, out, when) => greatBell(kit, out, when, 0.42, 3.2),
+  // A small bell by a door that is not there. Each house has a note of its own.
+  doorBell: (kit, out, when, { note = 0 }) => {
+    const pitch = [988, 1175, 1319, 1480, 1760][note] ?? 988;
+    let end = when;
+    for (const after of [0, 0.16, 0.34]) {
+      tone(kit, out, when + after, { from: pitch, peak: 0.1, attack: 0.002, decay: 0.5 });
+      end = tone(kit, out, when + after, { from: pitch * 2.76, peak: 0.03, decay: 0.2 });
+    }
+    return Math.max(end, when + 0.9);
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
 };

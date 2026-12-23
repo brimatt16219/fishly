@@ -23,7 +23,9 @@ import {
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   chartOf,
+  DAWN_HOUR,
   type Deeds,
+  DUSK_HOUR,
   type FindsMessage,
   type GuideEvent,
   type GuideMessage,
@@ -39,6 +41,7 @@ import {
   isNews,
   type LandedIn,
   type LookAnswer,
+  lightAt,
   loadoutStats,
   type Move,
   mistKnows,
@@ -63,8 +66,11 @@ import {
   readHallRequest,
   readLook,
   readQuestRequest,
+  readShrineRequest,
   type ServerMessage,
   type Shown,
+  type ShrineMessage,
+  type ShrineProblem,
   savedLook,
   seasonAt,
   settledGuide,
@@ -99,6 +105,7 @@ import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './move
 import { pickName } from './names.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
+import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 
 /** One room is one game server, as the design bible sets it. */
 export const MAX_PLAYERS = 20;
@@ -259,6 +266,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private walk = walkMapOf(islandSettings.content);
   /** The boats out on the water. */
   private bell!: Bell;
+  private shrine!: Shrine;
+  /** The clock runs on to a wished dawn or dusk. */
+  private runsOn = false;
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
@@ -268,6 +278,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
     this.bell = new Bell(islandSettings.content.bell);
+    this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.lights = new Lights(islandSettings.content, newSeed);
     this.showShoals();
@@ -308,6 +319,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
+    this.onMessage(ROOM.shrine, (client, message: unknown) => this.shrineRequest(client, message));
     this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
@@ -762,10 +774,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         (rope.quest === undefined || seat.quests.done.includes(rope.quest)),
     );
     if (!near) return 'away';
+    return this.strike(seat) ? undefined : 'rests';
+  }
+
+  /** One stroke of the bell, for everybody, unless it rings already or rests. */
+  private strike(seat: Seat): boolean {
     const name = this.state.players.get(seat.id)?.name ?? '';
-    if (!this.bell.ring(seconds(), name)) return 'rests';
+    if (!this.bell.ring(seconds(), name)) return false;
     for (const one of this.seats.values()) this.sendBell(one);
-    return undefined;
+    return true;
   }
 
   /** From a floor of the past that stays, once the street to it has gone. */
@@ -861,6 +878,103 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
+  // ------------------------------------------------------------ the shrine
+
+  /** The sky as the shrine has to know it. */
+  private get skyNow(): ShrineSky {
+    const { hour, weather } = this.state;
+    const hourSeconds = islandSettings.content.world.dayLengthSeconds / 24;
+    return { hour, weather, hourSeconds, busy: this.bell.rings(seconds()) || this.runsOn };
+  }
+
+  private shrineRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readShrineRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'follow') {
+      this.followLight(seat);
+      return;
+    }
+    const { altar } = islandSettings.content.shrine;
+    const near = this.stands(seat, altar, altar.reach);
+    const problem = !near
+      ? 'away'
+      : request.type === 'offer'
+        ? this.offer(seat, request.wish, request.fish)
+        : undefined;
+    if (problem) this.tellOfShrine(seat, { type: 'refused', problem });
+    if (near) this.sendShrine(seat);
+  }
+
+  /** Takes an offering for a wish and grants it, or says why not. */
+  private offer(seat: Seat, id: string, fish: readonly string[]): ShrineProblem | undefined {
+    const { shrine } = islandSettings.content;
+    const wish = this.shrine.wishOf(id);
+    if (!wish) return 'unknown';
+    const sky = this.skyNow;
+    const { problem } = this.shrine.look(wish, sky, seconds());
+    if (problem) return problem;
+    const given = seat.bag.offer(fish, wish.price, shrine.fishWorth);
+    if (!given.ok) return given.problem;
+    const { itemIds, coins } = given;
+    this.write(seat, (store, who) => store.offer(who, itemIds, coins, wish.id));
+    this.sendBag(seat);
+    this.shrine.grant(wish, sky, seconds());
+    if (wish.by === 'weather') this.setWeather({ ...this.sky, weather: wish.weather });
+    else if (wish.by === 'hour') this.runOnTo(wish.part === 'dawn' ? DAWN_HOUR : DUSK_HOUR);
+    const by = this.state.players.get(seat.id)?.name ?? '';
+    for (const one of this.seats.values()) {
+      this.tellOfShrine(one, { type: 'granted', wish: wish.id, by });
+    }
+    return undefined;
+  }
+
+  /** Lets the clock run to an hour within a few seconds. `turnClock` stops it there. */
+  private runOnTo(hour: number): void {
+    const hours = (hour - this.state.hour + 24) % 24;
+    const { dayLengthSeconds } = islandSettings.content.world;
+    this.state.speed = Math.max(1, (hours / 24) * (dayLengthSeconds / RUNS_ON));
+    this.runsOn = true;
+  }
+
+  private sendShrine(seat: Seat): void {
+    const { wishes } = islandSettings.content.shrine;
+    const sky = this.skyNow;
+    this.tellOfShrine(seat, {
+      type: 'shrine',
+      wishes: wishes.map((wish) => this.shrine.look(wish, sky, seconds())),
+    });
+  }
+
+  private tellOfShrine(seat: Seat, message: ShrineMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.shrine, message);
+  }
+
+  /** A player by one of the ways that stop short follows the blue light over the water. */
+  private followLight(seat: Seat): void {
+    const { shrine } = islandSettings.content;
+    const index = lightAt(shrine, this.state.hour);
+    const light = index === undefined ? undefined : shrine.lights[index];
+    if (!light || !this.stands(seat, light, light.reach) || seat.host.busy) return;
+    seat.host.pullIn('You followed the light.');
+    this.wakeAtShrine(
+      seat,
+      'You followed it. You wake at the shrine, a little damp, with everything you had.',
+    );
+  }
+
+  /** Stands a player on a free spot by the shrine, where whoever is knocked out wakes, and tells them why. */
+  private wakeAtShrine(seat: Seat, words: string): void {
+    const { wakes } = islandSettings.content.shrine;
+    const others = [...this.seats.values()].filter((one) => one !== seat && !one.aboard);
+    const crowd = (spot: { x: number; z: number }): number =>
+      others.filter(({ placed }) => Math.hypot(placed.x - spot.x, placed.z - spot.z) < 0.8).length;
+    const spot = [...wakes].sort((a, b) => crowd(a) - crowd(b))[0];
+    if (!spot) return;
+    this.putAshore(seat, spot);
+    this.tellOfShrine(seat, { type: 'woke', words });
   }
 
   // ------------------------------------------------------------ shoals and finds
@@ -2089,6 +2203,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
+          // The other bell of the Fen has been landed, and the one in the tower answers.
+          if (sight.fish.fishId === islandSettings.content.bell.answers) this.strike(seat);
           this.give(seat, this.earned(seat));
           this.sendBag(seat);
           this.sendBook(seat);
@@ -2111,7 +2227,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
     const half = halfDay(this.state.hour);
     if (half === before) return;
-    this.setWeather(turnWeather(islandSettings.content, this.sky, half, newSeed()));
+    if (this.runsOn) {
+      this.runsOn = false;
+      this.state.speed = 1;
+      this.state.hour = half === 'day' ? DAWN_HOUR : DUSK_HOUR;
+    }
+    const due = turnWeather(islandSettings.content, this.sky, half, newSeed());
+    this.setWeather(this.shrine.turned(half, this.sky, due));
   }
 
   private setWeather(sky: WeatherNow): void {
@@ -2130,7 +2252,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, light } =
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, at, light } =
       raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
@@ -2145,6 +2267,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (light === true || typeof light === 'string') {
       this.lights.move(seconds(), light === true ? undefined : light);
       this.showLight();
+    }
+    const spot = at as { x?: unknown; z?: unknown } | undefined;
+    if (seat && typeof spot?.x === 'number' && typeof spot.z === 'number') {
+      this.putAshore(seat, { x: spot.x, z: spot.z });
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);

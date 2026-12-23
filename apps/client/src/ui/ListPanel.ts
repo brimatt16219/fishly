@@ -39,6 +39,7 @@ export abstract class ListPanel {
 
   constructor(id: string) {
     this.element.id = id;
+    this.element.className = 'screen list-panel';
     this.element.hidden = true;
     this.panel.className = 'panel';
     this.panel.setAttribute('role', 'dialog');
@@ -217,13 +218,16 @@ export abstract class ListPanel {
   }
 
   /** A small picture drawn in letters, at the screen's own pixels. */
-  protected iconPicture(sprite: Sprite | undefined): HTMLCanvasElement | undefined {
+  protected iconPicture(
+    sprite: Sprite | undefined,
+    colors: readonly string[] = GEAR_COLORS,
+  ): HTMLCanvasElement | undefined {
     if (!sprite) return undefined;
     const canvas = document.createElement('canvas');
     canvas.className = 'picture';
     canvas.setAttribute('aria-hidden', 'true');
     const ratio = window.devicePixelRatio;
-    paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
+    paint(canvas, sprite, colors, Math.max(1, Math.round(ICON_SCALE * ratio)), ratio);
     return canvas;
   }
 
@@ -260,6 +264,12 @@ export abstract class ListPanel {
     box.className = 'actions';
     box.append(...buttons);
     return box;
+  }
+
+  protected listBox(): HTMLElement {
+    const list = document.createElement('div');
+    list.className = 'list';
+    return list;
   }
 
   protected button(text: string, onPress: () => void): HTMLButtonElement {

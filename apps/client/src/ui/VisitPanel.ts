@@ -162,10 +162,4 @@ export class VisitPanel extends ListPanel {
     }
     this.panel.append(list);
   }
-
-  private listBox(): HTMLElement {
-    const list = document.createElement('div');
-    list.className = 'list';
-    return list;
-  }
 }

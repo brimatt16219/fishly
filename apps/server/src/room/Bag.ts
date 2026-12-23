@@ -46,6 +46,10 @@ export type Sale =
 export type Purchase =
   { ok: true; id: string; count: number; price: number } | { ok: false; problem: BagProblem };
 
+/** What goes into the shrine's bowl: these fish and these coins. */
+export type Offering =
+  { ok: true; itemIds: string[]; coins: number } | { ok: false; problem: 'fish' | 'coins' };
+
 export type Done = { ok: true } | { ok: false; problem: BagProblem };
 
 /**
@@ -175,6 +179,26 @@ export class Bag {
     if (this.coinsHeld < price) return false;
     this.coinsHeld -= price;
     return true;
+  }
+
+  /**
+   * Lays fish in the shrine's bowl for something that costs `price`, each
+   * worth `times` what a stall pays for it, and coins for what they do not
+   * cover. Nothing goes unless all of it can.
+   */
+  offer(itemIds: readonly string[], price: number, times: number): Offering {
+    const laid: SavedFish[] = [];
+    for (const id of itemIds) {
+      const fish = this.fish.get(id);
+      if (!fish || fish.favourite) return { ok: false, problem: 'fish' };
+      laid.push(fish);
+    }
+    const worth = laid.reduce((sum, fish) => sum + this.valueOf(fish) * times, 0);
+    const coins = Math.max(0, price - worth);
+    if (coins > this.coinsHeld) return { ok: false, problem: 'coins' };
+    for (const { id } of laid) this.fish.delete(id);
+    this.coinsHeld -= coins;
+    return { ok: true, itemIds: laid.map(({ id }) => id), coins };
   }
 
   /** A fish in the bag, by its item id. */
