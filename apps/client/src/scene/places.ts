@@ -301,8 +301,10 @@ export function* buildPlace(
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
     yield;
   }
-  if (place.pools) {
-    group.add(yield* buildPools(place.pools, place.falls ?? []));
+  // What lies quite still is a mirror, and is drawn apart (`skyglass`).
+  const pools = place.pools?.filter(({ still }) => !still) ?? [];
+  if (pools.length > 0) {
+    group.add(yield* buildPools(pools, place.falls ?? []));
     yield;
   }
   const land = [shore.group, cliffs.group, lawn.group];

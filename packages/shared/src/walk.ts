@@ -20,6 +20,9 @@ export const ROOM_SLACK = 0.15;
 const SMALL = 1.2;
 /** Side of the squares the island is cut into to find what is near a spot. */
 const CELL = 8;
+/** The same for pieces of land, which are few and large, and how far past their own box each is filed. */
+const LAND_CELL = 32;
+const LAND_PAST = 4;
 
 /** A model's footprint as placed: turned, moved and scaled. */
 export interface Box {
@@ -180,6 +183,8 @@ export class WalkMap {
     /** The box it fits in, so that a piece of another island is passed over at once. */
     bounds: readonly [number, number, number, number];
   }[];
+  /** The land by the squares it reaches into, so that a sea full of islands is no slower than one. */
+  private readonly landIn: Map<string, WalkMap['land']>;
   private readonly pools: {
     pool: NonNullable<IslandMap['pools']>[number];
     bounds: readonly [number, number, number, number];
@@ -207,8 +212,9 @@ export class WalkMap {
       .flatMap(({ walls = [] }) => walls.flatMap((wall) => segmentsOf(wall, false)));
     if (from) {
       const base = this.made.get('') ?? from;
-      const { land, pools, obstacles, walls, allWalls } = base;
+      const { land, landIn, pools, obstacles, walls, allWalls } = base;
       this.land = land;
+      this.landIn = landIn;
       this.pools = pools;
       this.obstacles = obstacles;
       this.walls = walls;
@@ -232,6 +238,19 @@ export class WalkMap {
       edges: segmentsOf(outline, true),
       bounds: boundsOf(outline),
     }));
+    this.landIn = new Map();
+    for (const piece of this.land) {
+      const [minX, minZ, maxX, maxZ] = piece.bounds;
+      const square = (at: number): number => Math.floor(at / LAND_CELL);
+      for (let i = square(minX - LAND_PAST); i <= square(maxX + LAND_PAST); i++) {
+        for (let j = square(minZ - LAND_PAST); j <= square(maxZ + LAND_PAST); j++) {
+          const key = `${i},${j}`;
+          const list = this.landIn.get(key);
+          if (list) list.push(piece);
+          else this.landIn.set(key, [piece]);
+        }
+      }
+    }
     this.pools = (map.pools ?? []).map((pool) => ({ pool, bounds: boundsOf(pool.outline) }));
     const footprint = (spot: Placement): readonly number[] => footprintOf(map, spot);
     this.walkways = map.walkways.map((spot) => boxOf(spot, footprint(spot), 1));
@@ -273,7 +292,11 @@ export class WalkMap {
 
   /** The pieces of land a spot could be on, or within `reach` metres of. */
   private landNear(x: number, z: number, reach = 0): WalkMap['land'] {
-    return this.land.filter(
+    const near =
+      reach > LAND_PAST
+        ? this.land
+        : (this.landIn.get(`${Math.floor(x / LAND_CELL)},${Math.floor(z / LAND_CELL)}`) ?? []);
+    return near.filter(
       ({ bounds: [minX, minZ, maxX, maxZ] }) =>
         x >= minX - reach && x <= maxX + reach && z >= minZ - reach && z <= maxZ + reach,
     );

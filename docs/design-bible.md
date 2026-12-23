@@ -479,6 +479,28 @@ Seven more come only from the deeper hooks of the winches of Long Legs, on the p
 
 The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long as the kettle boils and the hand is shut (`packages/content/src/isles.ts`). The Near Isles' base XP is 19, as Lanternquay's. `pnpm pacing near-isles` gives, over all six waters, as much as Lanternquay with every rod: about 2,500 coins an hour with the Driftwood Rod and 4,100 with the Stairwright. The Kettle and the Hollow by day pay least, the boil and the closed hand most, and neither lasts.
 
+### The fish of the Far Isles
+
+**Proposed (task 4.5):** 13 so far, eight at Skyglass Flats and five in the Low Hold. Prices follow the rarity as everywhere.
+
+| Fish              | Tier      | Weight, kg  | Coins per kg | Water                         | Prefers     | Fights as                  |
+| ----------------- | --------- | ----------- | ------------ | ----------------------------- | ----------- | -------------------------- |
+| Saltpin           | Common    | 0.03 to 0.3 | 61           | The Skyglass, a quick shadow  |             | Darter                     |
+| Saltcrack Bream   | Common    | 1 to 5      | 3.4          | The Skyglass, a broad shadow  |             | Drifter, sulker            |
+| Saltcloth Ray     | Common    | 8 to 40     | 0.42         | A wide shadow                 |             | Drifter, diver             |
+| Saltcellar        | Uncommon  | 0.2 to 0.9  | 42           | The Skyglass, a quick shadow  | Dawn, day   | Sulker, darter             |
+| Cloudback Halibut | Uncommon  | 6 to 24     | 1.55         | A broad shadow, a wide shadow | Day         | Diver, drifter             |
+| Quicksilver Wisp  | Rare      | 0.1 to 0.7  | 225          | A quick shadow                | Clear sky   | Feinter, darter            |
+| Topsy Perch       | Epic      | 2 to 9      | 48           | A broad shadow                | Dawn, dusk  | Leaper, diver              |
+| Cradlemoon        | Legendary | 25 to 140   | 11.6         | A wide shadow                 | Night       | Circler, drifter, thrasher |
+| Ballast Loach     | Common    | 0.3 to 1.6  | 10.5         | The hold, lamplit or dark     |             | Diver, sulker              |
+| Ledger Flounder   | Uncommon  | 0.8 to 4    | 9.6          | The Lamplit Hold              |             | Drifter                    |
+| Gilt Button       | Rare      | 0.4 to 2    | 72           | The Lamplit Hold              |             | Circler, darter            |
+| Stowaway Eel      | Uncommon  | 1 to 6      | 6.8          | The Dark Hold                 |             | Sulker, darter             |
+| Gunport Sturgeon  | Legendary | 30 to 150   | 10.4         | The Dark Hold                 | Dusk, night | Diver, thrasher, drifter   |
+
+The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -1150,6 +1172,13 @@ One page for the middle places. Task 4.4 writes nine of them (proposed): at the 
 - **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
+### The Far Isles
+
+**Proposed (task 4.5), and built as a first version.** Farther out, for levels 22 to 50 or so, none of them locked by level.
+
+- **Skyglass Flats,** far out to the south-east. A white salt pan with a hand of water on it, so still that it holds the sky: clouds by day, the colours of dusk, stars and the moon by night, and everybody in it the wrong way up. **Fish are seen before the cast,** as shadows on the salt. There are three kinds, which say how big a fish is and how it swims, and several fish share each. Which one it is, nobody knows until it is landed, not even the room: it is rolled by the rod, bait and luck of whoever the shadow turned to. Somebody running sends shadows off, walking softly (Shift, or a small push of the stick) keeps them at a distance, and standing still is forgotten. A bobber put down ahead of a shadow has it, and it bites after about a quarter of the usual wait; one dropped on it frightens it; one that none turns to waits a third longer than elsewhere. A shadow belongs to one line at a time. All three kinds bring much the same coins, so the choice is of a fish and not of a price. Holding to charge turns the player with the shadow before them, and the mark on the water grows when one would turn to it. Sorrel Panning, who rakes the salt, asks for one of each shadow and gives a bobber, the Drop of Sky.
+- **The Low Hold,** inside the wreck at Brokenback Reef, off every chart. The hatch in its deck is locked, and the key lies in the first, second or third buried chest a player digs up, by who they are and never later. **Light your lamp or put it out:** two fish come only to a lit one and two only to the dark. The lamp is each player's own, so nobody spoils another's fishing; others see it burn. The ladder is always there, and a player who loses the connection for good starts at the quay again like everybody.
 
 ### Hazards
 

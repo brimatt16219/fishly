@@ -53,6 +53,7 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -94,6 +95,7 @@ export function validate(content: Content): string[] {
   checkSea(content, problems);
   checkFlotsam(content, problems);
   checkLights(content, problems);
+  checkFar(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);

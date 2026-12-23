@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ROOM_BELOW, SEA } from '@fishly/content';
+import { OFF_CHART, SEA } from '@fishly/content';
 import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
@@ -65,8 +65,8 @@ describe('the places in the sea', () => {
   const none = () => false;
 
   it('each have something to draw, and use only models that are loaded by then', () => {
-    // And the Room Below, which no chart shows.
-    const all = [...SEA.places, ROOM_BELOW].map(({ id }) => id);
+    // And those that no chart shows.
+    const all = [...SEA.places, ...OFF_CHART].map(({ id }) => id);
     expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
     for (const place of PLACES) {
       const spots = [

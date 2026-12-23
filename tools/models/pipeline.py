@@ -66,6 +66,10 @@ MODULES = (
     "place_open_palm",
     "near_folk",
     "near_things",
+    "place_skyglass_flats",
+    "place_low_hold",
+    "far_folk",
+    "far_things",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

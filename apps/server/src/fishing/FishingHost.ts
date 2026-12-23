@@ -89,8 +89,8 @@ export interface Water {
  * fish until `landed`, which comes after the player's own reveal.
  */
 export type Sight =
-  /** A bobber is on the water here. */
-  | { type: 'out'; x: number; z: number }
+  /** A bobber is on the water here. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
+  | { type: 'out'; x: number; z: number; bites: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
@@ -382,10 +382,9 @@ export class FishingHost {
     this.options.watch?.cast(power, pause);
     const { habitat, shoal, light } = water;
     send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
-    this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
-
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
+    this.options.show?.({ type: 'out', x: spot.x, z: spot.z, bites: flight + fish.waitMs });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }

@@ -48,6 +48,7 @@ import {
   CLOSE_REPLACED,
   chartOf,
   chestStock,
+  chestWithKey,
   DAWN_HOUR,
   type Deeds,
   DUSK_HOUR,
@@ -67,6 +68,8 @@ import {
   halfDay,
   hasOil,
   holdsNow,
+  holdWater,
+  type IsleMessage,
   insideOf,
   isAwake,
   isEarned,
@@ -183,7 +186,7 @@ import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { Hall } from './Hall.ts';
-import { Halls, hallIn, type Indoors, type Inside } from './Halls.ts';
+import { floorOf, Halls, hallIn, type Indoors, type Inside } from './Halls.ts';
 import {
   BoatState,
   BuoyState,
@@ -201,6 +204,7 @@ import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
 import { People, type Ticket } from './People.ts';
 import { type Moved, Quests } from './Quests.ts';
+import { Shadows } from './Shadows.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
@@ -220,6 +224,8 @@ export const MOST_MESSAGES_PER_SECOND = 60;
 const RETELL_MS = 1500;
 /** How often the room writes the hour into the shared state. */
 const CLOCK_WRITE_MS = 1000;
+/** How often the shadows of Skyglass Flats look about them, in milliseconds. */
+const SHADOW_TICK_MS = 200;
 /** How often the Dawdler goes on, and how often the pages are told where it has got to. */
 const DAWDLER_TICK_MS = 200;
 const DAWDLER_TOLD_MS = 4000;
@@ -370,6 +376,8 @@ export interface Seat {
   /** The player's own aquarium hall, and the one they are in now, if any. */
   hall: Hall;
   inside?: Indoors;
+  /** Their own lamp in the Low Hold is out. It is lit on the first visit. */
+  lampOut?: true;
   /** Set while a list of halls or a visit is being looked up: one at a time. */
   lookingUp?: true;
   /** When the page was last told where the player is, on the room's clock. */
@@ -471,6 +479,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly orchard = new Orchard(newSeed);
   private readonly moths = new Moths(newSeed);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
+  private shadows = this.makeShadows();
+  /** The seats that hear of the shadows of Skyglass Flats. */
+  private readonly watching = new Set<string>();
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
   private off: ReadonlySet<string> = new Set();
@@ -498,6 +509,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.lights = new Lights(islandSettings.content, newSeed);
     this.lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
+    this.shadows = this.makeShadows();
+    this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
     this.acts = new Acts(this.around);
     this.showShoals();
     this.showLight();
@@ -599,7 +612,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => this.tellDawdler(), DAWDLER_TOLD_MS);
     this.onMessage(ROOM.isle, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat && readIsleRequest(message)) this.lightLamp(seat);
+      const request = readIsleRequest(message);
+      if (!seat || !request) return;
+      if (request.type === 'light') this.lightLamp(seat);
+      else if (seat.inside !== 'hold') return;
+      else if (request.type === 'climb') this.moveBetween(seat, undefined);
+      else this.setHoldLamp(seat, request.lit);
     });
     this.boss = this.makeBoss();
     this.clock.setInterval(() => {
@@ -719,7 +737,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       waterAt: (x, z, from) => {
         const found = this.walk.waterAt(x, z);
         if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
-        const water = waterNow(islandSettings.content.isles, found, this.state.hour);
+        const { isles, hold } = islandSettings.content;
+        const lit = this.seats.get(id)?.lampOut !== true;
+        const water = holdWater(hold, waterNow(isles, found, this.state.hour), lit);
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
@@ -734,6 +754,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.soonerAt(x, z, water.area),
           past: this.bell.rings(seconds()),
           borrowed: placeSky(islandSettings.content.sea, x, z),
+          ...this.shadowFor(id, water, x, z),
           ...this.orchard.under(x, z, seconds()),
         };
       },
@@ -743,7 +764,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       since: () => bag.pouch.since,
       held: () => {
         if (this.isTradingAt(id)) return 'Finish your trade first.';
-        if (this.seats.get(id)?.inside) return 'There is nothing to cast into in here.';
+        const inside = this.seats.get(id)?.inside;
+        if (inside && inside !== 'hold') return 'There is nothing to cast into in here.';
         const { x, z } = this.seats.get(id)?.placed ?? SPAWN;
         const kept = this.boss.holds(x, z);
         if (kept) return kept;
@@ -828,7 +850,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const friend = [...this.seats.values()].find(({ playerId }) => playerId === friendId);
     const { aquarium, sea } = islandSettings.content;
     // From indoors no distance is measured: the hall is far off on the same map.
-    const at = friend?.inside ? aquarium.doors : friend?.placed;
+    const { out } = islandSettings.content.hold;
+    const indoors = friend?.inside === 'hold' ? out : aquarium.doors;
+    const at = friend?.inside ? indoors : friend?.placed;
     const landing =
       at &&
       this.fleet.landingNear(at.x, at.z, (dock) =>
@@ -1296,6 +1320,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendTraps(seat);
     this.sendWeek(seat);
     if (seat.inside === 'grotto') this.sendAltar(seat);
+    if (seat.inside === 'hold') this.sendHold(seat);
+    // It has forgotten every shadow, and is told of them afresh.
+    this.watching.delete(seat.id);
     this.people.returned(seat);
     this.guilds.returned(seat);
     this.arches.greet(seat);
@@ -1312,6 +1339,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seats.delete(client.sessionId);
     seat?.host.close();
     this.boss.left(client.sessionId);
+    this.shadows.left(client.sessionId, seconds());
+    this.watching.delete(client.sessionId);
     this.moths.left(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.showBuoys(client.sessionId, undefined);
@@ -1380,15 +1409,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return;
     }
     // The same for a move sent before the page heard that the player went indoors or came out.
-    const floor = seat.inside && (seat.inside === 'grotto' ? 'grotto' : 'hall');
-    if (insideOf(move.x, move.z) !== floor) {
+    if (insideOf(move.x, move.z) !== floorOf(seat.inside)) {
       if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
       return;
     }
     // Knocked out by a boss, they lie where they fell.
     if (this.boss.isHeld(seat.id)) return;
     const walk =
-      seat.inside === 'grotto' ? this.grotto : (seat.inside?.hall.walk ?? this.walkOf(seat));
+      seat.inside === 'grotto'
+        ? this.grotto
+        : // The hold is on the sea's own map, as its water is.
+          (hallIn(seat.inside)?.hall.walk ?? this.walkOf(seat));
     if (this.sinking(seat, walk)) return;
     const { placed, corrected } = acceptMove(
       seat.placed,
@@ -1621,7 +1652,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
-    player.inside = seat.inside === 'grotto' ? 'grotto' : (seat.inside?.hall.key ?? '');
+    player.inside = typeof seat.inside === 'string' ? seat.inside : (seat.inside?.hall.key ?? '');
+    player.dark = seat.inside === 'hold' && seat.lampOut === true;
     player.x = shown.x;
     player.z = shown.z;
     player.facing = shown.facing;
@@ -1682,6 +1714,100 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(this.humsAt(x, z) ? [islandSettings.content.arches.wait] : []),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
+  // ------------------------------------------------------------ Skyglass Flats
+
+  private makeShadows(): Shadows {
+    const { shadows, shadowOdds, sea } = islandSettings.content;
+    const place = sea.places.find(({ id }) => id === shadows.place);
+    if (!place) throw new Error(`The sea has no ${shadows.place}`);
+    return new Shadows(shadows, shadowOdds, place, Math.random);
+  }
+
+  /** Seconds a bobber is in the air. */
+  private get flight(): number {
+    return islandSettings.content.cast.flightSeconds;
+  }
+
+  /** What a cast over the flats is told of its water: the kind of shadow that turns to it, if one does. */
+  private shadowFor(
+    id: string,
+    { area, habitat }: { area: string; habitat: string },
+    x: number,
+    z: number,
+  ): { habitat?: string; wait?: number } {
+    const { shadows, shadowOdds } = islandSettings.content;
+    if (area !== shadows.area || habitat !== shadows.habitat) return {};
+    const kind = this.shadows.tempt(id, x, z, seconds(), this.flight);
+    return kind ? { habitat: kind.habitat, wait: shadowOdds.wait } : { wait: shadowOdds.blind };
+  }
+
+  /** Several times a second: the shadows swim on, and whoever is near hears of those that turned. */
+  private moveShadows(): void {
+    const now = seconds();
+    const { shadows, shadowOdds, sea } = islandSettings.content;
+    const place = sea.places.find(({ id }) => id === shadows.place);
+    if (!place) return;
+    const near = [...this.seats.values()].filter(
+      ({ inside, placed }) =>
+        !inside && Math.hypot(placed.x - place.x, placed.z - place.z) <= shadowOdds.told,
+    );
+    const onFoot = near.filter(({ aboard }) => !aboard);
+    this.shadows.tick(
+      now,
+      onFoot.map(({ id, placed: { x, z } }) => ({ id, x, z })),
+    );
+    const news = this.shadows.news(now);
+    for (const id of [...this.watching]) {
+      if (!near.some((seat) => seat.id === id)) this.watching.delete(id);
+    }
+    for (const seat of near) {
+      const isNew = !this.watching.has(seat.id);
+      const message = isNew ? this.shadows.all(now) : news;
+      if (!message) continue;
+      const client = this.clients.getById(seat.id);
+      if (!client) continue;
+      this.watching.add(seat.id);
+      client.send(ROOM.isle, message);
+    }
+  }
+
+  // ------------------------------------------------------------ the Low Hold
+
+  /** Which of a player's chests the key is in. A stand-in that is not saved has one for the visit. */
+  private keyChest({ playerId, id }: Seat): number {
+    return chestWithKey(islandSettings.content.hold, playerId ?? id);
+  }
+
+  /** Down through the hatch of the wreck, for whoever has dug up its key. */
+  private goDownHatch(seat: Seat, place: HiddenPlace): QuestProblem | undefined {
+    if (seat.finds.chests < this.keyChest(seat)) return 'locked';
+    // With a fish on, or knocked out by a boss, nobody goes anywhere. Trades are asked about before.
+    if (seat.host.busy || this.boss.isHeld(seat.id)) return 'away';
+    // The first time it is noted, and pays. After that there is nothing to say.
+    if (!seat.quests.places.includes(place.id)) this.findPlace(seat, place);
+    this.moveBetween(seat, 'hold');
+    return undefined;
+  }
+
+  /** Lights a player's own lamp or puts it out. What was coming to their bobber came for how it was. */
+  private setHoldLamp(seat: Seat, lit: boolean): void {
+    if (seat.host.busy || lit === (seat.lampOut !== true)) return;
+    seat.host.pullIn(lit ? 'You lit your lamp.' : 'You put your lamp out.');
+    if (lit) delete seat.lampOut;
+    else seat.lampOut = true;
+    this.showPlace(seat);
+    this.sendHold(seat);
+  }
+
+  private sendHold(seat: Seat): void {
+    const message: IsleMessage = {
+      type: 'hold',
+      inside: seat.inside === 'hold',
+      lit: seat.lampOut !== true,
+    };
+    this.clients.getById(seat.id)?.send(ROOM.isle, message);
   }
 
   // ------------------------------------------------------------ small places with a rule of their own
@@ -2055,6 +2181,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(kept && { held: kept }),
       ...(stock && { stock }),
     };
+    if (from === 'chest' && seat.finds.chests === this.keyChest(seat)) message.key = true;
     this.clients.getById(seat.id)?.send(ROOM.finds, message);
     this.sendFinds(seat);
     if (from !== 'bottle') this.weekly(seat, { on: from });
@@ -2523,9 +2650,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     inside: Indoors | undefined,
     { welcome = false, shut = false } = {},
   ): void {
-    const { aquarium, altar } = islandSettings.content;
-    const below = seat.inside === 'grotto';
-    const out = below ? altar.way : aquarium.doors;
+    const { aquarium, altar, hold } = islandSettings.content;
+    const was = seat.inside ?? inside;
+    const below = was === 'grotto';
+    const out = below ? altar.way : was === 'hold' ? hold.out : aquarium.doors;
     seat.host.pullIn(inside ? 'You went inside.' : 'You went outside.');
     if (inside) seat.inside = inside;
     else delete seat.inside;
@@ -2534,7 +2662,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       at: performance.now(),
     };
     this.showPlace(seat);
-    if (inside === 'grotto') this.sendAltar(seat);
+    if (was === 'hold') this.sendHold(seat);
+    else if (inside === 'grotto') this.sendAltar(seat);
     else if (inside) this.sendHall(seat, welcome);
     else if (below) this.tellAltar(seat, { type: 'left' });
     else this.tellHall(seat, { type: 'left', ...(shut && { shut: true }) });
@@ -3974,6 +4103,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const place = quests.placeAt(seat.placed, request.place);
         if (!place?.label) return 'away';
         if (place.light && !hasLight(seat)) return 'light';
+        if (place.id === content.hold.hidden) return this.goDownHatch(seat, place);
         this.findPlace(seat, place);
         if (place.leads) this.putAshore(seat, place.leads);
         return undefined;
@@ -4128,8 +4258,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         player.line = 'out';
         Object.assign(player, this.bobberOf(id, sight));
         player.casts = (player.casts + 1) % 65536;
+        this.shadows.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
         break;
       case 'bite':
+        this.shadows.bitten(id);
         player.line = 'bite';
         player.splash = sight.tell.splash;
         player.motion = sight.tell.motion;
@@ -4138,6 +4270,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         player.line = 'fight';
         break;
       case 'stowed':
+        this.shadows.left(id, seconds());
         player.line = 'stowed';
         break;
       case 'landed': {
@@ -4269,6 +4402,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       step,
       boss,
       give,
+      hold,
       dawdler,
     } = raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
@@ -4285,6 +4419,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    // Down the hatch of the wreck with no key.
+    if (hold === true && seat && !seat.aboard && !seat.inside) this.moveBetween(seat, 'hold');
     if (dawdler === true && seat) {
       this.fleet.dawdler.bring(seat.placed);
       this.tellDawdler();
@@ -4321,6 +4457,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 /** Where a player stands on coming in: at the mat of a hall, or at the foot of the grotto's steps. */
 function entranceOf(inside: Indoors): { x: number; z: number; facing: number } {
   const { aquarium, altar } = islandSettings.content;
+  if (inside === 'hold') return islandSettings.content.hold.entrance;
   const [at, { x, z, facing }] =
     inside === 'grotto' ? [GROTTO_AT, altar.grotto.entrance] : [HALL_AT, aquarium.entrance];
   return { x: at.x + x, z: at.z + z, facing };

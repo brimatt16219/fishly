@@ -34,7 +34,9 @@
   "islet-drizzle-end": "islet-drizzle-end.glb",
   "islet-kettle-rock": "islet-kettle-rock.glb",
   "islet-snuffed-light": "islet-snuffed-light.glb",
-  "islet-open-palm": "islet-open-palm.glb"
+  "islet-open-palm": "islet-open-palm.glb",
+  "islet-skyglass-flats": "islet-skyglass-flats.glb",
+  "islet-low-hold": "islet-low-hold.glb"
  },
  "models": [
   {
@@ -31819,6 +31821,845 @@
       -0.46,
       0.085,
       1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-skyglass-flats",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-skyglass-flats__0",
+     "triangles": 5624,
+     "min": [
+      -52.01,
+      -6.5,
+      -51.523
+     ],
+     "max": [
+      52.421,
+      0.4,
+      52.966
+     ],
+     "lights": [],
+     "feet": [
+      -52.01,
+      -51.523,
+      52.421,
+      52.966
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-crust",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-crust__0",
+     "triangles": 200,
+     "min": [
+      -2.179,
+      -0.06,
+      -2.036
+     ],
+     "max": [
+      2.236,
+      0.27,
+      2.158
+     ],
+     "lights": [],
+     "feet": [
+      -2.179,
+      -2.036,
+      2.236,
+      2.158
+     ]
+    },
+    {
+     "node": "salt-crust__1",
+     "triangles": 160,
+     "min": [
+      -1.982,
+      -0.06,
+      -1.992
+     ],
+     "max": [
+      1.963,
+      0.27,
+      0.858
+     ],
+     "lights": [],
+     "feet": [
+      -1.982,
+      -1.992,
+      1.963,
+      0.858
+     ]
+    },
+    {
+     "node": "salt-crust__2",
+     "triangles": 240,
+     "min": [
+      -2.164,
+      -0.06,
+      -2.043
+     ],
+     "max": [
+      2.171,
+      0.27,
+      2.195
+     ],
+     "lights": [],
+     "feet": [
+      -2.164,
+      -2.043,
+      2.171,
+      2.195
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-heap",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-heap__0",
+     "triangles": 296,
+     "min": [
+      -1.66,
+      -0.05,
+      -1.561
+     ],
+     "max": [
+      1.656,
+      1.35,
+      1.717
+     ],
+     "lights": [],
+     "feet": [
+      -1.66,
+      -1.561,
+      1.656,
+      1.717
+     ]
+    },
+    {
+     "node": "salt-heap__1",
+     "triangles": 372,
+     "min": [
+      -1.349,
+      -0.05,
+      -1.281
+     ],
+     "max": [
+      1.286,
+      1.928,
+      1.338
+     ],
+     "lights": [],
+     "feet": [
+      -1.349,
+      -1.281,
+      1.286,
+      1.338
+     ]
+    },
+    {
+     "node": "salt-heap__2",
+     "triangles": 296,
+     "min": [
+      -1.069,
+      -0.05,
+      -1.021
+     ],
+     "max": [
+      0.984,
+      0.72,
+      1.041
+     ],
+     "lights": [],
+     "feet": [
+      -1.069,
+      -1.021,
+      0.984,
+      1.041
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-walk",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-walk__0",
+     "triangles": 192,
+     "min": [
+      -1.065,
+      -0.35,
+      -1.5
+     ],
+     "max": [
+      1.093,
+      0.5,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.065,
+      -1.5,
+      1.093,
+      1.5
+     ]
+    },
+    {
+     "node": "salt-walk__1",
+     "triangles": 192,
+     "min": [
+      -1.065,
+      -0.35,
+      -1.5
+     ],
+     "max": [
+      1.093,
+      0.5,
+      1.5
+     ],
+     "lights": [],
+     "feet": [
+      -1.065,
+      -1.5,
+      1.093,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-deck",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-deck__0",
+     "triangles": 536,
+     "min": [
+      -2.652,
+      -0.4,
+      -2.603
+     ],
+     "max": [
+      2.672,
+      1.08,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -2.652,
+      -2.603,
+      2.672,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-lamp",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-lamp__0",
+     "triangles": 116,
+     "min": [
+      -0.24,
+      -0.1,
+      -0.234
+     ],
+     "max": [
+      0.63,
+      2.6,
+      0.234
+     ],
+     "lights": [
+      [
+       0.46,
+       2.15,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.216,
+      0.234
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-hut",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-hut__0",
+     "triangles": 350,
+     "min": [
+      -1.45,
+      -0.1,
+      -1.269
+     ],
+     "max": [
+      1.45,
+      3.58,
+      1.82
+     ],
+     "lights": [],
+     "feet": [
+      -1.45,
+      -1.2,
+      1.45,
+      1.82
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-sledge",
+   "group": "islet-skyglass-flats",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "salt-sledge__0",
+     "triangles": 154,
+     "min": [
+      -0.525,
+      -0.032,
+      -0.95
+     ],
+     "max": [
+      0.525,
+      0.7,
+      1.95
+     ],
+     "lights": [],
+     "feet": [
+      -0.525,
+      -0.95,
+      0.525,
+      1.95
+     ]
+    }
+   ]
+  },
+  {
+   "name": "salt-wader",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "salt-wader__0",
+     "triangles": 164,
+     "min": [
+      -0.216,
+      -0.1,
+      -0.64
+     ],
+     "max": [
+      0.216,
+      1.88,
+      0.554
+     ],
+     "lights": [],
+     "feet": [
+      -0.216,
+      -0.64,
+      0.216,
+      0.398
+     ]
+    },
+    {
+     "node": "salt-wader__1",
+     "triangles": 164,
+     "min": [
+      -0.216,
+      -0.1,
+      -0.64
+     ],
+     "max": [
+      0.216,
+      1.206,
+      0.65
+     ],
+     "lights": [],
+     "feet": [
+      -0.216,
+      -0.64,
+      0.216,
+      0.65
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sky-chair",
+   "group": "islet-skyglass-flats",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "sky-chair__0",
+     "triangles": 154,
+     "min": [
+      -0.3,
+      -0.06,
+      -0.3
+     ],
+     "max": [
+      0.392,
+      1.34,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.3,
+      0.392,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-low-hold",
+   "group": "islet-low-hold",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-low-hold__0",
+     "triangles": 688,
+     "min": [
+      -58.0,
+      -3.0,
+      -58.0
+     ],
+     "max": [
+      58.0,
+      0.8,
+      58.0
+     ],
+     "lights": [],
+     "feet": [
+      -58.0,
+      -58.0,
+      58.0,
+      58.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-low-hold-hull",
+   "group": "islet-low-hold",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-low-hold-hull__0",
+     "triangles": 1488,
+     "min": [
+      -10.9,
+      -1.2,
+      -6.38
+     ],
+     "max": [
+      9.7,
+      6.542,
+      5.0
+     ],
+     "lights": [],
+     "feet": [
+      -10.9,
+      -6.38,
+      9.7,
+      5.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-ladder",
+   "group": "islet-low-hold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hold-ladder__0",
+     "triangles": 180,
+     "min": [
+      -0.45,
+      -0.025,
+      -2.478
+     ],
+     "max": [
+      0.45,
+      4.792,
+      0.08
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.789,
+      0.45,
+      0.08
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-cargo",
+   "group": "islet-low-hold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hold-cargo__0",
+     "triangles": 120,
+     "min": [
+      -0.522,
+      0.0,
+      -0.58
+     ],
+     "max": [
+      1.46,
+      1.67,
+      0.522
+     ],
+     "lights": [],
+     "feet": [
+      -0.522,
+      -0.58,
+      1.46,
+      0.522
+     ]
+    },
+    {
+     "node": "hold-cargo__1",
+     "triangles": 560,
+     "min": [
+      -0.41,
+      0.0,
+      -0.404
+     ],
+     "max": [
+      1.245,
+      1.645,
+      1.064
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.404,
+      1.245,
+      1.064
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-table",
+   "group": "islet-low-hold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hold-table__0",
+     "triangles": 244,
+     "min": [
+      -0.75,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.75,
+      1.162,
+      1.101
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.4,
+      0.75,
+      1.101
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-figurehead",
+   "group": "islet-low-hold",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "hold-figurehead__0",
+     "triangles": 318,
+     "min": [
+      -0.664,
+      -1.301,
+      -0.692
+     ],
+     "max": [
+      0.765,
+      2.014,
+      0.591
+     ],
+     "lights": [],
+     "feet": [
+      -0.614,
+      -0.692,
+      0.765,
+      0.591
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-adrift",
+   "group": "islet-low-hold",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "hold-adrift__0",
+     "triangles": 144,
+     "min": [
+      -0.503,
+      -0.36,
+      -0.404
+     ],
+     "max": [
+      0.903,
+      0.435,
+      1.13
+     ],
+     "lights": [],
+     "feet": [
+      -0.503,
+      -0.404,
+      0.903,
+      1.13
+     ]
+    },
+    {
+     "node": "hold-adrift__1",
+     "triangles": 36,
+     "min": [
+      -0.45,
+      -0.328,
+      -0.69
+     ],
+     "max": [
+      1.412,
+      0.343,
+      0.381
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.69,
+      1.412,
+      0.381
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-hammock",
+   "group": "islet-low-hold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hold-hammock__0",
+     "triangles": 116,
+     "min": [
+      -1.25,
+      -0.0,
+      -0.32
+     ],
+     "max": [
+      1.25,
+      0.889,
+      0.32
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.32,
+      1.25,
+      0.32
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hold-lamp",
+   "group": "islet-low-hold",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hold-lamp__0",
+     "triangles": 90,
+     "min": [
+      -0.095,
+      0.0,
+      -0.095
+     ],
+     "max": [
+      0.095,
+      0.38,
+      0.095
+     ],
+     "lights": [],
+     "feet": [
+      -0.095,
+      -0.095,
+      0.095,
+      0.095
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wreck-hatch",
+   "group": "islet-brokenback-reef",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wreck-hatch__0",
+     "triangles": 132,
+     "min": [
+      -0.65,
+      0.0,
+      -0.6
+     ],
+     "max": [
+      0.65,
+      0.4,
+      0.64
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.6,
+      0.65,
+      0.64
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-sorrel",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-sorrel__0",
+     "triangles": 308,
+     "min": [
+      -0.39,
+      0.0,
+      -0.333
+     ],
+     "max": [
+      0.63,
+      2.489,
+      0.418
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.333,
+      0.39,
+      0.418
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-sorrel-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-sorrel-head__0",
+     "triangles": 418,
+     "min": [
+      -0.56,
+      -0.26,
+      -0.56
+     ],
+     "max": [
+      0.56,
+      0.79,
+      0.56
+     ],
+     "lights": [],
+     "feet": [
+      -0.56,
+      -0.56,
+      0.56,
+      0.56
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-drop-of-sky",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-drop-of-sky__0",
+     "triangles": 330,
+     "min": [
+      -0.285,
+      -0.16,
+      -0.306
+     ],
+     "max": [
+      0.305,
+      0.55,
+      0.281
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.306,
+      0.305,
+      0.281
+     ]
+    },
+    {
+     "node": "bobber-drop-of-sky__1",
+     "triangles": 438,
+     "min": [
+      -0.285,
+      -0.16,
+      -0.306
+     ],
+     "max": [
+      0.305,
+      0.55,
+      0.281
+     ],
+     "lights": [],
+     "feet": [
+      -0.285,
+      -0.306,
+      0.305,
+      0.281
      ]
     }
    ]

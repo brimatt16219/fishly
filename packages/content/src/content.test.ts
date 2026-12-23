@@ -215,6 +215,13 @@ describe('boats', () => {
 });
 
 describe('the sea', () => {
+  it('calls every area by the name its id says', () => {
+    for (const { id, name } of CONTENT.areas) {
+      const said = name.toLowerCase().replace(/^the /, '').replaceAll(' ', '-');
+      expect(said).toBe(id.replace(/^the-/, ''));
+    }
+  });
+
   it('refuses places too close, too far out or with no landing, and a shop out on the water', () => {
     expect(
       changed((content) => {

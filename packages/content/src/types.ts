@@ -10,6 +10,7 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -1066,6 +1067,9 @@ export interface Content {
   shoals: ShoalRules;
   lights: LightRules;
   isles: IslesRules;
+  shadows: ShadowRules;
+  shadowOdds: ShadowOdds;
+  hold: HoldRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];

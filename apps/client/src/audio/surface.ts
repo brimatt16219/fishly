@@ -56,6 +56,8 @@ export function surfaceAt(
 ): Surface {
   const walkway = walk.walkwayAt(x, z);
   if (walkway) return STONE_WALKWAYS.has(walkway.model) ? 'stone' : 'boards';
+  // Water lying on the land that can be walked in.
+  if (walk.poolAt(x, z)) return 'water';
   const land = walk.landAt(x, z);
   if (land.length === 0) return 'water';
   if (onPath(paths, x, z)) return 'stone';
@@ -66,5 +68,6 @@ export function surfaceAt(
     return 'stone';
   }
   if (kinds.includes('rock')) return 'stone';
+  if (kinds.some((kind) => kind.startsWith('boards'))) return 'boards';
   return kinds.every((kind) => kind === 'sand' || kind === 'cove') ? 'sand' : 'grass';
 }

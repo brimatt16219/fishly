@@ -76,8 +76,8 @@ export class Acts {
       const pose = this.room.player(other.id)?.pose ?? '';
       if (pose.startsWith('sit:')) taken.add(pose.slice(4));
     }
-    // There is nothing to sit on at the altar but the floor.
-    if (seat.inside === 'grotto') return undefined;
+    // There is nothing to sit on at the altar, or in the hold, but the floor.
+    if (typeof seat.inside === 'string') return undefined;
     const walk = seat.inside?.hall.walk ?? this.room.walk;
     return seatNear(
       isIndoors(z) ? this.inHalls : this.seats,

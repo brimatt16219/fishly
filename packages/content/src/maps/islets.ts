@@ -10,8 +10,10 @@
  */
 
 import { SMALL_PLACES } from '../places/index.ts';
+import { LOW_HOLD } from '../places/lowHold.ts';
+import { HATCH_ROW } from '../places/reefHatch.ts';
 import type { PlaceData } from '../places/types.ts';
-import { ROOM_BELOW, SEA } from '../sea.ts';
+import { OFF_CHART, SEA } from '../sea.ts';
 import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import shapes from './islets.json' with { type: 'json' };
@@ -84,6 +86,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['landing-bell', 3.6, SAND, 6.6, -10],
       ['wreck-ribs', 5.6, SAND, -3.4, 12],
       ['wreck-mast', -6.2, SAND, 3.4, 64],
+      ['wreck-hatch', HATCH_ROW.x, HATCH_ROW.y, HATCH_ROW.z],
       ['driftwood', 8.6, SAND, 1.2, 40],
       ['driftwood', -3.6, SAND, 6.4, -25, 1],
       ['crate', 3.4, SAND, -0.6, 32, 1],
@@ -178,7 +181,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
 };
 
 const placeOf = (id: string): SeaPlace => {
-  const place = [...SEA.places, ROOM_BELOW].find((one) => one.id === id);
+  const place = [...SEA.places, ...OFF_CHART].find((one) => one.id === id);
   if (!place) throw new Error(`The islet ${id} has no place in the sea`);
   return place;
 };
@@ -215,6 +218,8 @@ export interface Pool {
   y: number;
   /** Fed by a warm spring: tinted, with steam over it. */
   warm: boolean;
+  /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
+  still?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
@@ -325,7 +330,7 @@ function bigIsland(island: BigIsland): Islet {
 }
 
 /** A small place as it stands in the sea (`places/`). */
-function smallPlace(place: PlaceData): Islet {
+function smallPlace(place: Omit<PlaceData, 'dock'>): Islet {
   const { sea, area, shore, land, waters } = place;
   const { cliffs = [], lawn = [], walls = [], terraces, ways, pools, falls } = place;
   return bigIsland({
@@ -356,6 +361,7 @@ export const ISLETS: readonly Islet[] = [
   ...SMALL_PLACES.map(smallPlace),
   // On no chart, so after everything that is.
   bigIsland(ROOM_BELOW_ISLAND),
+  smallPlace(LOW_HOLD),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -368,9 +374,10 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-ribs': 0.8,
   'wreck-mast': 0.8,
   'wreck-bow': 0.9,
+  'wreck-hatch': 0.8,
   driftwood: 0.6,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
-  ...Object.assign({}, ...SMALL_PLACES.map(({ blocking = {} }) => blocking)),
+  ...Object.assign({}, ...[...SMALL_PLACES, LOW_HOLD].map(({ blocking = {} }) => blocking)),
 };

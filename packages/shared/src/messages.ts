@@ -175,6 +175,7 @@ export const ROOM = {
   altar: 'altar',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
+  /** Browser to room: an IsleRequest, for something on one of the small places. Room to browser: an IsleMessage. */
   /** Browser to room: an MidwayRequest. Room to browser: an MidwayMessage. */
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places. */
@@ -212,6 +213,8 @@ export interface ClockChange {
   dawdler?: true | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
+  /** Puts the player down in the Low Hold, with no key. */
+  hold?: true;
   /** Lends this player a spirit lantern, or takes it back. */
   lantern?: boolean;
   hour?: number;

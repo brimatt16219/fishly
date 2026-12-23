@@ -57,7 +57,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     id: 'stormcrown-isles',
-    name: 'Stormcrown Midway',
+    name: 'Stormcrown Isles',
     levels: { from: 135, to: 180 },
     baseXp: 0,
     habitats: [],
@@ -128,6 +128,19 @@ export const AREAS: readonly Area[] = [
       { id: 'shell-pond', name: 'The Shell Pond' },
     ],
   },
-  { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'far-isles',
+    name: 'The Far Isles',
+    levels: null,
+    baseXp: 28,
+    habitats: [
+      { id: 'skyglass', name: 'The Skyglass' },
+      { id: 'dart-shadow', name: 'A Quick Shadow' },
+      { id: 'leaf-shadow', name: 'A Broad Shadow' },
+      { id: 'kite-shadow', name: 'A Wide Shadow' },
+      { id: 'lamplit-hold', name: 'The Lamplit Hold' },
+      { id: 'dark-hold', name: 'The Dark Hold' },
+    ],
+  },
   { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
 ];
