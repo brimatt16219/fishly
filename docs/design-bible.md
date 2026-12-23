@@ -639,6 +639,9 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Teacup Crab   | 3,500 coins, only at Coral Steps                                   |
 | Pearl Clam    | 8,000 coins, only at Coral Steps. It glints                        |
 | Dreaming God  | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+| Folded Fish   | The Shy Pond, an errand for Pip                                    |
+| Big Toe       | The Other Foot, an errand for Fig                                  |
+| Humming Bowl  | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
 
 **Decided (2026-12-22): bobbers get better-looking as they get dearer or harder to earn,** by effects and auras alone. The Fallen Star, Golden Float, Pearl Clam and Dreaming God give off a few sparks now, and throw a handful at a bite. Later ones give off more.
 
@@ -646,7 +649,7 @@ More come with areas and bosses.
 
 ### Charms
 
-**Decided (task 2.5):** six to begin with, a seventh with the open sea (task 2.9) and an eighth with Coral Steps (task 2.10). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
+**Decided (task 2.5):** six to begin with, a seventh with the open sea (task 2.9), an eighth with Coral Steps (task 2.10) and a ninth from a quest (task 3.1). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
 
 | Charm           | How to earn it                     | What it does                         |
 | --------------- | ---------------------------------- | ------------------------------------ |
@@ -658,6 +661,7 @@ More come with areas and bosses.
 | Bright Scale    | A Shiny of any species             | Ordinary coats 20% more often        |
 | Salt Compass    | Finish the Open Sea page           | Lure +12 in the open sea             |
 | Keeper's Pebble | Finish the Coral Steps page        | Luck +20 at Coral Steps              |
+| Owl Feather     | The Old Watchers, Morwen's chain   | Control +3 and Calm +6 at night      |
 
 Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
@@ -780,6 +784,13 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Quest prizes never weaken the rods sold in shops.**
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
 - **Puzzles (decided):** mechanisms (pillars, mirrors, levers), riddles that turn on the hour or the weather, and hidden places with a small tell. The room decides what is solved, and a way once opened stays open for that player.
+- **Built (task 3.1).** Names, lines and numbers are proposals, in `packages/content/src/quests.ts`:
+  - **Twelve quests to begin with:** ten errands and two chains of three steps, given by the townsfolk of Lanternquay and Coral Steps, two of them ending out at sea. They pay between 60 and 900 coins, at most a few times what fishing for as long would bring at that stage, and some pay bait, a bobber or a charm. Those of Coral Steps open at level 10, and the jug's song at 15, once the player has landed there. What people say is there to see really is: small lights go round over Pip's pond by night, and once every owl looks at the lamp, it bursts with light for whoever comes to stand by it after dark.
+  - **A mark over somebody's head** says that they have a quest to offer, that they are waiting for the player, or that they want a fish the player carries. A new player sees none until the guided first catch has nothing left but saving for a rod.
+  - **The quest book** (`Z`, or its button) has what is under way, what people want, and what is done. One quest is followed: its goal stands under the player panel, and a marker leads to where it goes. A step whose point is to look has a goal line and no marker, and the person who asked has a second hint.
+  - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
+  - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
+  - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
 - **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing. Proposed: 9 tasks, 3 rerolls, and rewards worth no more than about 5% of a week's fishing income, plus relics, bait and cosmetic pieces.
 
 ### Bad-luck protection
@@ -1255,6 +1266,7 @@ Full detail is in `docs/rendering.md`.
 **Decided:** fully pixel art, including text.
 
 - Panels, icons and the font are all drawn on a pixel grid and scaled by whole numbers.
+- **Said again by the owner (2026-12-22): everything in the interface is pixel art,** down to the smallest arrow. The browser never turns, rounds or blurs a shape: an arrow is one of eight drawings, whichever is nearest to the way it points.
 - The font must stay readable at its smallest size on a phone. Choose it in the visual demo by testing real menus in portrait.
 - **Decided (task 1.9):** the font is Fishly's own Regular, drawn in code, so there is no licence to track. Every screen uses it, including text the player types. The page builds a real font file from the same pixel glyphs when it loads, so HTML screens and canvas-drawn ones share one source. Narrow is kept in the code but unused.
 - Text size is an accessibility option, offered as whole-number steps.
@@ -1263,7 +1275,7 @@ Full detail is in `docs/rendering.md`.
 **Decided (2026-12-21, task 1.14):**
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
-- **Pixel icon buttons** open the bag, the book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. With the chart they became five, which squeezed the player panel on a phone held upright, so there they stand in two rows.
+- **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
 - **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 

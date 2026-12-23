@@ -12,6 +12,7 @@ import {
   type BagFish,
   type BagView,
   type BookRecord,
+  type Deeds,
   earnProgress,
   type HallProblem,
   type HallRequest,
@@ -68,7 +69,8 @@ export interface HallPanelOptions {
   bag: () => BagView | undefined;
   level: () => number;
   book: () => Iterable<BookRecord>;
-  chests: () => number;
+  /** What the player has done besides catching fish, for decorations earned by it. */
+  deeds: () => Deeds;
   /** A small picture of a decoration. */
   decor: (id: string) => Promise<ImageData>;
 }
@@ -402,12 +404,12 @@ export class HallPanel extends ListPanel {
     const have = held > 0 ? [this.count(hall, decor.id)] : [];
     if (decor.earn) {
       if (held > 0) return this.row(picture, decor.name, have);
-      const { book, chests } = this.options;
+      const { book, deeds } = this.options;
       const { have: done, need } = earnProgress(
         decor.earn,
         { fish: FISH, book: BOOK },
         book(),
-        chests(),
+        deeds(),
       );
       const so = need > 1 ? `: ${done} of ${need}` : '';
       return this.lockedRow(picture, decor.name, [`To earn: ${earnWords(decor.earn)}${so}`]);

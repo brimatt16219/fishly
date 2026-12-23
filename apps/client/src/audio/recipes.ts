@@ -112,7 +112,14 @@ function notes(
 }
 
 /** Note pitches, in hertz. */
+const G3 = 196;
+const C4 = 261.63;
+const F4 = 349.23;
+const G4 = 392;
+const A4 = 440;
+const B4 = 493.88;
 const C5 = 523.25;
+const D5 = 587.33;
 const E5 = 659.25;
 const G5 = 783.99;
 const B5 = 987.77;
@@ -144,12 +151,22 @@ export type Effect =
   | 'haul'
   | 'dig'
   | 'chest'
+  | 'questTaken'
+  | 'questStep'
+  | 'questDone'
+  | 'pickUp'
+  | 'stoneTurn'
+  | 'stoneRight'
+  | 'bowl'
+  | 'bowlWrong'
   | 'step';
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
   size?: number;
   surface?: Surface;
+  /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. */
+  note?: number;
 }
 
 type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
@@ -200,6 +217,13 @@ function step(kit: Kit, out: AudioNode, when: number, surface: Surface): number 
         decay: 0.18,
       });
   }
+}
+
+/** What the five bowls ring: notes any few of which sound well together. */
+const BOWL_NOTES = [F4, G4, A4, C5, D5] as const;
+
+function bowlNote(note: number): number {
+  return BOWL_NOTES[Math.max(0, Math.min(BOWL_NOTES.length - 1, Math.round(note)))] ?? F4;
 }
 
 const RECIPES: Record<Effect, Recipe> = {
@@ -377,6 +401,112 @@ const RECIPES: Record<Effect, Recipe> = {
       end = tone(kit, out, when + after, { from: 5240, peak: peak * 0.15, decay: 0.12 });
     }
     return Math.max(end, when + 1.15);
+  },
+  // A quest taken on: a sheet of paper unfolded, and two warm notes rising.
+  questTaken: (kit, out, when) => {
+    for (const [after, peak] of [
+      [0, 0.18],
+      [0.09, 0.12],
+    ] as const) {
+      hiss(kit, out, when + after, {
+        filter: 'bandpass',
+        from: 2600,
+        to: 5200,
+        q: 0.9,
+        peak,
+        attack: 0.02,
+        decay: 0.07,
+      });
+    }
+    // An octave below each note goes a softer one, for warmth.
+    notes(kit, out, when + 0.08, [G3, C4], 0.15, 'sine', 0.11, 0.4);
+    return notes(kit, out, when + 0.08, [G4, C5], 0.15, 'triangle', 0.21, 0.4);
+  },
+  // A step of a quest done: a tick, and a quick hop upwards.
+  questStep: (kit, out, when) => {
+    hiss(kit, out, when, {
+      filter: 'highpass',
+      from: 5000,
+      peak: 0.15,
+      attack: 0.001,
+      decay: 0.02,
+    });
+    return notes(kit, out, when, [G5, D6], 0.06, 'triangle', 0.2, 0.18);
+  },
+  // A quest done: a small proud tune, its last note held over a chord.
+  questDone: (kit, out, when) => {
+    notes(kit, out, when, [C5, E5, D5, G5], 0.1, 'triangle', 0.28, 0.24);
+    notes(kit, out, when, [C4, G3], 0.2, 'triangle', 0.14, 0.26);
+    notes(kit, out, when + 0.42, [C4, E5, G5], 0, 'triangle', 0.13, 0.46);
+    return tone(kit, out, when + 0.42, { wave: 'triangle', from: C6, peak: 0.3, decay: 0.46 });
+  },
+  // Something small picked up: a string plucked, its bright edge gone at once.
+  pickUp: (kit, out, when) => {
+    tone(kit, out, when, { from: E6, peak: 0.12, attack: 0.002, decay: 0.05 });
+    return tone(kit, out, when, {
+      wave: 'triangle',
+      from: E5,
+      peak: 0.27,
+      attack: 0.002,
+      decay: 0.18,
+    });
+  },
+  // Stone ground round on stone: low grains crowding together, and the weight of it settling.
+  stoneTurn: (kit, out, when) => {
+    for (let i = 0; i < 8; i++) {
+      // It sticks and gives, so no two grains are alike or evenly apart.
+      const vary = 0.75 + Math.random() * 0.5;
+      const at = when + (i + Math.random() * 0.6) * 0.032;
+      hiss(kit, out, at, {
+        filter: 'bandpass',
+        from: 300 * vary,
+        q: 0.9,
+        peak: 0.55 * vary,
+        attack: 0.015,
+        decay: 0.11,
+      });
+      hiss(kit, out, at, { filter: 'bandpass', from: 1200 * vary, q: 2, peak: 0.14, decay: 0.05 });
+    }
+    return tone(kit, out, when + 0.27, { from: 130, to: 80, peak: 0.26, decay: 0.1 });
+  },
+  // A stone owl come right: it hoots, a short note and a longer lower one, and a chime answers.
+  stoneRight: (kit, out, when) => {
+    for (const [after, pitch, decay] of [
+      [0, B4, 0.11],
+      [0.17, G4, 0.3],
+    ] as const) {
+      const hoot = { from: pitch, to: pitch * 0.94, attack: 0.04, decay };
+      tone(kit, out, when + after, { ...hoot, peak: 0.22 });
+      // Breath, as when blowing over the neck of a bottle.
+      hiss(kit, out, when + after, { ...hoot, filter: 'bandpass', q: 5, peak: 0.12 });
+    }
+    return notes(kit, out, when + 0.22, [D6, G6], 0.07, 'sine', 0.07, 0.5);
+  },
+  // A bronze bowl struck. Like a bell's, its upper notes are not whole steps
+  // of the lowest. Each is two tones a hair apart, which drift in and out of
+  // step as they die away: that is the shimmer.
+  bowl: (kit, out, when, { note = 0 }) => {
+    const pitch = bowlNote(note);
+    hiss(kit, out, when, { filter: 'bandpass', from: 1500, peak: 0.2, attack: 0.002, decay: 0.03 });
+    let end = when;
+    for (const [up, apart, peak, decay] of [
+      [1, 1.7, 0.145, 2.6],
+      [2.71, 3.1, 0.055, 1.6],
+      [5.15, 4.6, 0.018, 0.8],
+    ] as const) {
+      tone(kit, out, when, { from: pitch * up, peak, decay });
+      const second = { from: pitch * up + apart, peak: peak * 0.5, decay };
+      end = Math.max(end, tone(kit, out, when, second));
+    }
+    return end;
+  },
+  // A bowl struck out of turn: a dull knock, and its note gone flat and stopped by a hand.
+  bowlWrong: (kit, out, when, { note = 0 }) => {
+    const pitch = bowlNote(note) * 0.96;
+    hiss(kit, out, when, { filter: 'lowpass', from: 800, peak: 0.45, attack: 0.002, decay: 0.05 });
+    tone(kit, out, when, { from: pitch * 2.71, peak: 0.06, decay: 0.07 });
+    tone(kit, out, when, { from: 190, to: 95, glide: 0.08, peak: 0.34, decay: 0.12 });
+    return tone(kit, out, when, { from: pitch, peak: 0.18, decay: 0.13 });
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
 };

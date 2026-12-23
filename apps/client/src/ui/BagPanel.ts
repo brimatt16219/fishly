@@ -28,6 +28,7 @@ import {
   type BagView,
   type BookRecord,
   charmSlots,
+  type Deeds,
   earnProgress,
   isNews,
   MOST_BAIT,
@@ -98,9 +99,9 @@ export interface BagPanelOptions {
   callBoat: (id: string) => void;
   /** The boat the player has out on the water, if any. */
   boatOut: () => string | undefined;
+  /** What the player has done besides catching fish, for things earned by it. */
+  deeds: () => Deeds;
   /** The order the fish are shown in, as the player left it, and keeping a new one. */
-  /** How many buried chests the player has dug up. */
-  chests: () => number;
   sort: Sort;
   sorted: (sort: Sort) => void;
   closed?: () => void;
@@ -591,12 +592,8 @@ export class BagPanel extends ListPanel {
   }
 
   private soFar(earn: Earn): { have: number; need: number } {
-    return earnProgress(
-      earn,
-      { fish: FISH, book: BOOK },
-      this.options.book(),
-      this.options.chests(),
-    );
+    const { book, deeds } = this.options;
+    return earnProgress(earn, { fish: FISH, book: BOOK }, book(), deeds());
   }
 
   /** Something not earned yet: what earns it, and how far the player has come. */

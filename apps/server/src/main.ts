@@ -10,7 +10,7 @@ import { GAME_PORT, startGameServer } from './gameServer.ts';
 /**
  * Runs the game server for development: `pnpm dev` starts it beside the
  * client, and the page reaches it through the client's dev server. It
- * listens only on this computer. Restarted by Node when a file changes.
+ * listens only on this computer. `watch.ts` starts it again when a file changes.
  *
  * Players are saved in a PGlite database in `apps/server/.data/dev`, which
  * git ignores. Delete that folder to start everyone afresh.
@@ -69,7 +69,7 @@ function developmentSecret(): string {
   return secret;
 }
 
-// Node stops the server to restart it after a change: finish writing first.
+// The server stops to start again after a change: finish writing first.
 let stopping = false;
 const stop = async (): Promise<void> => {
   if (stopping) return;
@@ -80,3 +80,8 @@ const stop = async (): Promise<void> => {
 };
 process.on('SIGINT', () => void stop());
 process.on('SIGTERM', () => void stop());
+// From `watch.ts`, as Windows has no signal that a program can answer. It goes when that goes.
+process.on('message', (message) => {
+  if (message === 'stop') void stop();
+});
+process.on('disconnect', () => void stop());

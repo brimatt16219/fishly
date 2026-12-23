@@ -1,0 +1,305 @@
+import type { FishSpecies, Puzzle, Quest, Requester, Season } from '@fishly/content';
+import type { Content } from '@fishly/content/secret';
+import {
+  averageGrams,
+  canHook,
+  catchXp,
+  FACES,
+  freshPuzzle,
+  litPieces,
+  mayTake,
+  newQuest,
+  newRequest,
+  type PuzzleState,
+  type PuzzleView,
+  pick,
+  type QuestEvent,
+  type QuestMessage,
+  type QuestRecord,
+  questAfter,
+  type RequestRecord,
+  requestGift,
+  requestRarities,
+  saleValue,
+  solvedPuzzle,
+  stepOf,
+  stream,
+  touchPuzzle,
+} from '@fishly/shared';
+import type { Pay } from '../db/PlayerStore.ts';
+
+/** A quest that something moved on. */
+export interface Moved {
+  quest: Quest;
+  record: QuestRecord;
+  /** A step was finished, and perhaps the quest with it. */
+  stepped: boolean;
+}
+
+/** A piece of a puzzle touched. */
+export interface Turned extends PuzzleView {
+  wrong?: true;
+  solved?: true;
+}
+
+/** The ways a puzzle can stand, as numbers in words: a record keeps words. */
+const NUMBER = /^\d{1,3}$/;
+
+/** Asked-for fish are at most this share of the heaviest a player's rods can hold. */
+const EASY_SHARE = 0.5;
+
+/** One player's quests, the puzzles as they have them, and what people have asked them for. */
+export class Quests {
+  private readonly content: Content;
+  private readonly seed: () => number;
+  private readonly records = new Map<string, QuestRecord>();
+  private readonly requests = new Map<string, RequestRecord>();
+  /** The fish somebody was just told no to, by person. Kept only while the player is here. */
+  private readonly refused = new Map<string, string>();
+  /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
+  private readonly states = new Map<string, PuzzleState>();
+
+  constructor(
+    content: Content,
+    seed: () => number,
+    saved?: { quests: readonly QuestRecord[]; requests: readonly RequestRecord[] },
+  ) {
+    this.content = content;
+    this.seed = seed;
+    for (const record of saved?.quests ?? []) {
+      const quest = this.questOf(record.quest);
+      // A quest taken out of the game, or made shorter, since it was saved.
+      if (!quest) continue;
+      const step = Math.min(record.step, record.done ? record.step : quest.steps.length - 1);
+      this.records.set(record.quest, { ...record, step });
+    }
+    for (const request of saved?.requests ?? []) this.requests.set(request.person, { ...request });
+  }
+
+  /** The quests finished, by id. */
+  get done(): string[] {
+    return [...this.records.values()].filter(({ done }) => done).map(({ quest }) => quest);
+  }
+
+  /** Everything, as the page is told it. */
+  view(now: number): QuestMessage {
+    return {
+      type: 'quests',
+      quests: [...this.records.values()],
+      requests: this.content.requests.people.map(({ person }) => {
+        const request = this.requests.get(person) ?? newRequest(person);
+        return { ...request, ...this.payFor(request.fish) };
+      }),
+      now,
+    };
+  }
+
+  /** Takes a quest, if the player may. Gives nothing if not. */
+  take(questId: string, standing: { level: number; visited: readonly string[] }) {
+    const quest = this.questOf(questId);
+    const records = [...this.records.values()];
+    if (!quest || !mayTake(quest, { ...standing, records })) return undefined;
+    const record = newQuest(quest.id);
+    this.records.set(quest.id, record);
+    return record;
+  }
+
+  /** The step a player is on in a quest. */
+  stepOf(questId: string) {
+    const quest = this.questOf(questId);
+    const record = this.records.get(questId);
+    const step = quest && record && stepOf(quest, record);
+    return step && { quest, record, step };
+  }
+
+  /** Something the player did: moves on every quest it counts for, and gives those. */
+  happened(event: QuestEvent, only?: string): Moved[] {
+    const moved: Moved[] = [];
+    for (const before of [...this.records.values()]) {
+      if (before.done || (only !== undefined && before.quest !== only)) continue;
+      const quest = this.questOf(before.quest);
+      const record = quest && questAfter(quest, before, event, this.content);
+      if (!record) continue;
+      this.records.set(quest.id, record);
+      moved.push({ quest, record, stepped: record.step !== before.step });
+    }
+    return moved;
+  }
+
+  // -------------------------------------------------------------- puzzles
+
+  puzzleOf(id: string): Puzzle | undefined {
+    return this.content.puzzles.find((puzzle) => puzzle.id === id);
+  }
+
+  /** Every puzzle as the player has it. */
+  puzzles(): PuzzleView[] {
+    return this.content.puzzles.map((puzzle) => this.puzzleView(puzzle));
+  }
+
+  /** Whether the player has been asked to solve a puzzle and has not yet. */
+  isAsked(puzzleId: string): boolean {
+    return this.askedFor(puzzleId) !== undefined;
+  }
+
+  /**
+   * Turns or strikes a piece. How the puzzle stands is kept with its quest
+   * each time a piece comes right or goes wrong, so that a break does not
+   * undo it: `kept` is the record to save then.
+   */
+  touch(puzzle: Puzzle, piece: number): { turned: Turned; kept?: QuestRecord } {
+    const answer = this.answerOf(puzzle);
+    const before = litPieces(puzzle, answer, this.stateOf(puzzle));
+    const { state, solved, wrong } = touchPuzzle(puzzle, answer, this.stateOf(puzzle), piece);
+    this.states.set(puzzle.id, state);
+    const lit = litPieces(puzzle, answer, state);
+    const turned = {
+      puzzle: puzzle.id,
+      state,
+      lit,
+      ...(wrong && { wrong }),
+      ...(solved && { solved }),
+    };
+    const record = this.askedFor(puzzle.id);
+    // Solved, the step is done, and the record says so without this.
+    if (!record || solved || lit.join() === before.join()) return { turned };
+    const kept = { ...record, found: state.map(String) };
+    this.records.set(kept.quest, kept);
+    return { turned, kept };
+  }
+
+  /** The record of the quest that now asks for a puzzle to be solved. */
+  private askedFor(puzzleId: string): QuestRecord | undefined {
+    return [...this.records.values()].find(({ quest }) => {
+      const task = this.stepOf(quest)?.step.task;
+      return task?.by === 'solve' && task.puzzle === puzzleId;
+    });
+  }
+
+  private puzzleView(puzzle: Puzzle): PuzzleView {
+    const state = this.stateOf(puzzle);
+    return { puzzle: puzzle.id, state, lit: litPieces(puzzle, this.answerOf(puzzle), state) };
+  }
+
+  private stateOf(puzzle: Puzzle): PuzzleState {
+    if (this.isSolved(puzzle)) return solvedPuzzle(puzzle, this.answerOf(puzzle));
+    return this.states.get(puzzle.id) ?? this.leftAs(puzzle) ?? freshPuzzle(puzzle);
+  }
+
+  /** How a player left a puzzle on an earlier visit, if it still has as many pieces. */
+  private leftAs(puzzle: Puzzle): PuzzleState | undefined {
+    const kept = this.askedFor(puzzle.id)?.found ?? [];
+    if (!kept.every((word) => NUMBER.test(word))) return undefined;
+    const state = kept.map(Number);
+    const { kind, pieces } = puzzle;
+    if (kind === 'turn') {
+      return state.length === pieces.length && state.every((face) => face < FACES)
+        ? state
+        : undefined;
+    }
+    return state.every((piece) => piece < pieces.length) ? state : undefined;
+  }
+
+  private isSolved(puzzle: Puzzle): boolean {
+    return this.content.quests.some(({ id, steps }) => {
+      const record = this.records.get(id);
+      const at = steps.findIndex(({ task }) => task.by === 'solve' && task.puzzle === puzzle.id);
+      return record !== undefined && at >= 0 && (record.done || record.step > at);
+    });
+  }
+
+  private answerOf(puzzle: Puzzle) {
+    const answer = this.content.answers[puzzle.id];
+    if (!answer) throw new Error(`The game data has no answer to ${puzzle.id}`);
+    return answer;
+  }
+
+  // ------------------------------------------------------------- requests
+
+  requesterOf(person: string): Requester | undefined {
+    return this.content.requests.people.find((one) => one.person === person);
+  }
+
+  /** What somebody wants, chosen now if they want nothing yet. Nothing while they rest. */
+  ask(
+    requester: Requester,
+    { now, strongest, season }: { now: number; strongest: number; season: Season },
+  ): { request: RequestRecord; isNew: boolean } | undefined {
+    const before = this.requests.get(requester.person) ?? newRequest(requester.person);
+    if (before.fish && this.speciesOf(before.fish)) return { request: before, isNew: false };
+    if (before.restUntil > now) return undefined;
+    const rarities = requestRarities(this.content.requests, before.done);
+    const fits = this.content.fish.filter(
+      (fish) =>
+        fish.area === requester.area &&
+        rarities.includes(fish.rarity) &&
+        canHook(fish, strongest * EASY_SHARE) &&
+        (this.content.secrets[fish.id]?.prefers.season?.includes(season) ?? true),
+    );
+    if (fits.length === 0) return undefined;
+    // Told no, they do not ask for the same fish again, unless there is no other.
+    const others = fits.filter(({ id }) => id !== this.refused.get(requester.person));
+    const species = pick(stream(this.seed(), 'request'), others.length > 0 ? others : fits);
+    const request = { ...before, fish: species.id, restUntil: 0 };
+    this.refused.delete(requester.person);
+    this.requests.set(requester.person, request);
+    return { request, isNew: true };
+  }
+
+  /** The fish somebody is waiting for, if any. */
+  wanted(person: string): string | undefined {
+    return this.requests.get(person)?.fish ?? undefined;
+  }
+
+  /** They have their fish: what it pays, and how things stand after. */
+  deliver(person: string, now: number): { request: RequestRecord; pay: Pay } | undefined {
+    const before = this.requests.get(person);
+    if (!before?.fish) return undefined;
+    const done = before.done + 1;
+    const pay = {
+      ...this.payFor(before.fish),
+      bait: requestGift(this.content.requests, done),
+    };
+    return { request: this.rest({ ...before, done }, now), pay };
+  }
+
+  /** The player says no: they rest, as after a delivery. */
+  pass(person: string, now: number): RequestRecord | undefined {
+    const before = this.requests.get(person);
+    if (!before?.fish) return undefined;
+    this.refused.set(person, before.fish);
+    return this.rest(before, now);
+  }
+
+  private rest(before: RequestRecord, now: number): RequestRecord {
+    const restUntil = now + this.content.requests.restMinutes * 60_000;
+    const request = { ...before, fish: null, restUntil };
+    this.requests.set(request.person, request);
+    return request;
+  }
+
+  /**
+   * What a fish is worth to whoever asked: some times its usual price, or the
+   * least paid for one so rare if that is more, and a catch's XP.
+   */
+  private payFor(fishId: string | null): { coins: number; xp: number } {
+    const fish = fishId === null ? undefined : this.speciesOf(fishId);
+    if (!fish) return { coins: 0, xp: 0 };
+    const { areas, rarities, rules, requests } = this.content;
+    const area = areas.find(({ id }) => id === fish.area);
+    const rarity = rarities.find(({ id }) => id === fish.rarity);
+    const atStall = saleValue(fish.pricePerKg, averageGrams(fish, rules), rules);
+    return {
+      coins: Math.max(requests.least[fish.rarity] ?? 0, Math.round(atStall * requests.pays)),
+      xp: catchXp(area?.baseXp ?? 0, rarity?.xp ?? 0, false, rules),
+    };
+  }
+
+  private speciesOf(id: string): FishSpecies | undefined {
+    return this.content.fish.find((fish) => fish.id === id);
+  }
+
+  private questOf(id: string): Quest | undefined {
+    return this.content.quests.find((quest) => quest.id === id);
+  }
+}

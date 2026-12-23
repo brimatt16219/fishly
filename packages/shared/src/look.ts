@@ -7,7 +7,7 @@ import {
   type LookStylePart,
 } from '@fishly/content';
 import type { BookRecord } from './book.ts';
-import { type EarnRules, isEarned } from './loadout.ts';
+import { type Deeds, type EarnRules, isEarned } from './loadout.ts';
 
 export type { CharacterLook };
 
@@ -48,12 +48,12 @@ export function unearnedParts(
   looks: LookCatalogue,
   rules: EarnRules,
   book: Iterable<BookRecord>,
-  chests = 0,
+  deeds: Deeds = {},
 ): LookStylePart[] {
   const records = [...book];
   return LOOK_STYLE_PARTS.filter((part) => {
     const earn = looks.styles[part].find((style) => style.id === look[part])?.earn;
-    return earn !== undefined && !isEarned(earn, rules, records, chests);
+    return earn !== undefined && !isEarned(earn, rules, records, deeds);
   });
 }
 

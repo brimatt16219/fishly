@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import { type AuthContext, type Client, type Deferred, Room, ServerError } from '@colyseus/core';
+import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
 import { type AreaId, type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
@@ -20,6 +20,7 @@ import {
   type ChatRequest,
   CLOSE_REPLACED,
   chartOf,
+  type Deeds,
   type FindsMessage,
   type GuideEvent,
   type GuideMessage,
@@ -33,6 +34,7 @@ import {
   halfDay,
   isInHall,
   isNews,
+  type LandedIn,
   type LookAnswer,
   loadoutStats,
   type Move,
@@ -40,6 +42,10 @@ import {
   type OwnerView,
   onlyWornChanged,
   placeAt,
+  type QuestEvent,
+  type QuestMessage,
+  type QuestProblem,
+  type QuestRequest,
   ROOM,
   readBagRequest,
   readBoatRequest,
@@ -49,6 +55,7 @@ import {
   readGuideRequest,
   readHallRequest,
   readLook,
+  readQuestRequest,
   type ServerMessage,
   type Shown,
   savedLook,
@@ -80,6 +87,7 @@ import { Halls, type Inside } from './Halls.ts';
 import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
+import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 
 /** One room is one game server, as the design bible sets it. */
@@ -123,10 +131,36 @@ function walkMapOf(content: Content): WalkMap {
   return new WalkMap(map);
 }
 
-/** What `onAuth` learns of a joining browser: a signed-in player, or nothing. */
+/**
+ * What `onAuth` learns of a joining browser: which player is signed in, if
+ * any. Not what they have saved: a seat may be booked well before it is taken
+ * up, and they may play on another page in between.
+ */
 interface Joiner {
-  player?: SavedPlayer;
+  playerId?: string;
 }
+
+/**
+ * A page that a saved player has open, from before their save is read there
+ * until they have left it and the last of what they did is written.
+ */
+interface OpenPage {
+  /** Closed, or told to close, for a newer page of the same player. */
+  replaced: boolean;
+  /** Tells the page to make way for a newer one. */
+  stop: () => void;
+  /** The player has left the room, with these writes still to come. */
+  left: (saving?: Promise<void>) => void;
+  /** Settles once all that is done, and the player has no page open. */
+  over: Promise<void>;
+}
+
+/**
+ * The page each saved player has open, by player id, in whichever room of
+ * this server. One player has one, so no two ever write the same save: with
+ * the first island full, a second page would otherwise play in another room.
+ */
+const openPages = new Map<string, OpenPage>();
 
 interface Seat {
   /** The player's id in the room. */
@@ -151,8 +185,6 @@ interface Seat {
   saving: Promise<void>;
   /** While dropped: the place held for the browser, which can be given up early. */
   held?: Deferred<Client>;
-  /** Closed because the same player joined from another page: not held. */
-  replaced?: boolean;
   /** A development stand-in, whose look may change anywhere and in every part. */
   standIn: boolean;
   /** Whether they may still choose their body once more. */
@@ -165,20 +197,12 @@ interface Seat {
   visited: string[];
   /** What is afloat for them, their map and their chests. */
   finds: Finds;
+  /** Their quests, and what people have asked them for. */
+  quests: Quests;
+  /** The water their last fish came out of, until its reveal. */
+  water?: LandedIn;
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
-  /** Settled once the player has left the room. */
-  gone: Promise<void>;
-  leave: () => void;
-}
-
-/** A promise that settles when `leave` is called. */
-function settledOnLeave(): { gone: Promise<void>; leave: () => void } {
-  let leave = (): void => {};
-  const gone = new Promise<void>((resolve) => {
-    leave = resolve;
-  });
-  return { gone, leave };
 }
 
 /**
@@ -200,6 +224,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   override maxMessagesPerSecond = MOST_MESSAGES_PER_SECOND;
   override state = new IslandState();
   private readonly seats = new Map<string, Seat>();
+  /** The pages here of saved players, by id in the room, also while they still join. */
+  private readonly pages = new Map<string, OpenPage>();
+  /** Every write still on its way, also for players who have left since. */
+  private readonly writing = new Set<Promise<void>>();
   /** The last few minutes of chat, in memory only, for reports. */
   private readonly chat = new ChatLog(() => Date.now());
 
@@ -226,7 +254,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
-      for (const seat of this.seats.values()) this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
+      for (const seat of this.seats.values()) {
+        this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
+        // Night may fall round somebody standing still.
+        this.questsAt(seat);
+      }
     }, CLOCK_WRITE_MS);
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
@@ -249,6 +281,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat && readFindsRequest(message)) this.dig(seat);
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
+    this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
 
@@ -271,7 +304,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!savedLook(standing.player.look, islandSettings.content.looks)) {
           throw new ServerError(403, 'Make your character first');
         }
-        return { player: standing.player };
+        return { playerId: standing.player.id };
       }
       throw new ServerError(403, 'Finish setting up your player first');
     }
@@ -284,14 +317,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     options?: { look?: unknown; devKey?: unknown },
     joiner?: Joiner,
   ): Promise<void> {
-    const saved = await this.seatPlayer(joiner?.player, options?.devKey);
+    const saved = await this.seatPlayer(client, joiner?.playerId, options?.devKey);
     const taken = new Set<string>();
     for (const player of this.state.players.values()) taken.add(player.name);
     // A signed-in player looks as they saved. A stand-in brings its look.
     const looks = islandSettings.content.looks;
     const look: CharacterLook =
       savedLook(saved?.look, looks) ?? readLook(options?.look, looks) ?? looks.starting;
-    const standIn = !joiner?.player;
+    const standIn = !joiner?.playerId;
     const player = new PlayerState();
     // A signed-in player has their own name, which nobody else has. A
     // stand-in gets a made-up one.
@@ -313,10 +346,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Charms and bobbers earned before there were any, or before a change to what earns them.
     const finds = new Finds(content, this.walk, newSeed, saved?.sea);
     const hall = new Hall(content, saved?.hall, catchesOf);
-    const earned = [
-      ...bag.earn(book.values(), finds.chests),
-      ...hall.earn(book.values(), finds.chests),
-    ];
+    const quests = new Quests(content, newSeed, saved);
+    const deeds = { chests: finds.chests, quests: quests.done };
+    const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
@@ -378,7 +410,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       book,
       visited: chartOf(content.sea, saved?.visited ?? []),
       finds,
-      ...settledOnLeave(),
+      quests,
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
@@ -390,47 +422,70 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendGuide(seat);
     this.sendChart(seat);
     this.sendFinds(seat);
+    this.sendQuests(seat);
     this.tellHall(seat, { type: 'doors', open: hall.open });
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
 
   /**
    * The saved player a joining browser stands for: the signed-in one, or in
-   * development the stand-in under its key, made on first use. Nothing if
-   * nothing is saved.
+   * development the stand-in under its key. Nothing if nothing is saved.
    *
-   * One player has one seat. If they are already here, from another tab or
-   * a page since reloaded, that seat goes first and its writes finish, so
-   * two seats never write one player's progress.
+   * One player has one page. If they have another open, in this room or the
+   * next, from a second tab or a page since reloaded, that one goes first and
+   * its writes finish, so two never write one player's progress.
    */
   private async seatPlayer(
-    signedIn: SavedPlayer | undefined,
+    client: Client,
+    signedIn: string | undefined,
     devKey: unknown,
   ): Promise<SavedPlayer | undefined> {
-    const store = islandSettings.store;
+    const { store } = islandSettings;
     if (!store) return undefined;
-    let saved = signedIn;
-    const key = readDevKey(devKey);
-    if (!saved && islandSettings.devTools && key) {
-      const first = islandSettings.content.rods[0];
-      if (!first) throw new Error('The game data has no rods');
-      saved = await store.devPlayer(key, first.id);
+    const playerId = signedIn ?? (await this.standInFor(store, devKey));
+    if (!playerId) return undefined;
+    // Two new pages may wait for the same old one: whichever comes second
+    // looks again, finds the first, and asks that one to go.
+    for (let other = openPages.get(playerId); other; other = openPages.get(playerId)) {
+      other.stop();
+      await other.over;
     }
-    if (!saved) return undefined;
-    const playerId = saved.id;
-    const other = [...this.seats.values()].find((seat) => seat.playerId === playerId);
-    if (!other) return saved;
-    if (other.held) {
-      // A reloaded page looks like a dropped one: give up the place held for it.
-      other.held.reject(new Error('Came back from a new page'));
-    } else {
-      // Playing in another tab: that page is told, and stops.
-      other.replaced = true;
-      this.clients.getById(other.id)?.leave(CLOSE_REPLACED);
-    }
-    await other.gone;
-    await other.saving;
+    this.openPage(client.sessionId, playerId);
+    // Read only now, when nothing they did elsewhere is still to be written.
     return store.load(playerId);
+  }
+
+  /** In development, the id of the stand-in saved under a browser's key, made on first use. */
+  private async standInFor(store: PlayerStore, devKey: unknown): Promise<string | undefined> {
+    const key = readDevKey(devKey);
+    if (!islandSettings.devTools || !key) return undefined;
+    const first = islandSettings.content.rods[0];
+    if (!first) throw new Error('The game data has no rods');
+    return (await store.devPlayer(key, first.id)).id;
+  }
+
+  /** Counts a joining page as the one its player has open, until `onLeave`. */
+  private openPage(id: string, playerId: string): void {
+    let left: OpenPage['left'] = () => {};
+    const over = new Promise<void>((resolve) => {
+      left = resolve;
+    }).then(() => {
+      openPages.delete(playerId);
+    });
+    const page: OpenPage = {
+      replaced: false,
+      stop: () => {
+        page.replaced = true;
+        // A reloaded page looks like a dropped one: give up the place held for it.
+        this.seats.get(id)?.held?.reject(new Error('Came back from a new page'));
+        // Playing in another tab, or still joining there: that page is told, and stops.
+        this.clients.getById(id)?.leave(CLOSE_REPLACED);
+      },
+      left,
+      over,
+    };
+    openPages.set(playerId, page);
+    this.pages.set(id, page);
   }
 
   private save(id: string, change: Change): void {
@@ -440,6 +495,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       // Into the bag now; the browser hears of the bag after the reveal (see `show`).
       const itemId = randomUUID();
       seat.bag.add(itemId, change.fish);
+      if (change.water) seat.water = change.water;
       // In the book now; the browser is sent it after the reveal, with the bag.
       seat.book.set(change.fish.fishId, addToBook(seat.book.get(change.fish.fishId), change.fish));
       this.write(seat, (store, playerId) => store.recordCatch(playerId, change.fish, itemId));
@@ -461,17 +517,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const store = islandSettings.store;
     const playerId = seat.playerId;
     if (!store || !playerId) return;
-    seat.saving = seat.saving
+    const saving = seat.saving
       .then(() => run(store, playerId))
       .catch((error: unknown) => {
         console.error(`Saving player ${playerId} failed:`, error);
         islandSettings.reportError?.(error, 'saving a player');
-      });
+      })
+      .finally(() => this.writing.delete(saving));
+    seat.saving = saving;
+    this.writing.add(saving);
   }
 
-  /** Every write still on its way, for a server that is shutting down. */
+  /**
+   * Every write still on its way, for a server that is shutting down. Their
+   * players have left by then, so it does not go by who has a seat.
+   */
   async saved(): Promise<void> {
-    await Promise.all([...this.seats.values()].map((seat) => seat.saving));
+    await Promise.all(this.writing);
   }
 
   /**
@@ -482,9 +544,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(client.sessionId);
     seat?.host.drop();
     // Closed for a page that took the player over: nothing to hold.
-    if (seat?.replaced) return;
+    if (this.pages.get(client.sessionId)?.replaced) return;
     const held = this.allowReconnection(client, RECONNECT_SECONDS);
-    if (seat) seat.held = held;
+    // Colyseus holds nothing for a browser that never got in, or in a room that is closing.
+    if (seat && held instanceof Deferred) seat.held = held;
     try {
       await held;
     } catch {
@@ -504,12 +567,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendGuide(seat);
     this.sendChart(seat);
     this.sendFinds(seat);
+    this.sendQuests(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
     }
   }
 
+  /** Also called for a browser that never got all the way in. */
   override onLeave(client: Client): void {
     const seat = this.seats.get(client.sessionId);
     this.seats.delete(client.sessionId);
@@ -518,12 +583,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Their boat goes with them, and whoever was aboard is put ashore.
     this.putAway(client.sessionId);
     this.tidyHalls();
-    seat?.leave();
+    this.pages.get(client.sessionId)?.left(seat?.saving);
+    this.pages.delete(client.sessionId);
   }
 
   override async onDispose(): Promise<void> {
     for (const seat of this.seats.values()) seat.host.close();
-    // Catches already landed are saved before the room goes.
+    // Whatever was landed, paid or bought is saved before the room goes.
     await this.saved();
     this.seats.clear();
   }
@@ -580,7 +646,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const there = this.fleet.toIsland(aboard.ownerId, aboard.on);
       if (there) seat.placed = { ...there, at: performance.now() };
       this.takeFinds(seat);
-    } else this.landed(seat);
+    } else {
+      this.landed(seat);
+      this.questsAt(seat);
+    }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
     player.inside = seat.inside?.hall.key ?? '';
@@ -674,11 +743,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const { bobber } = islandSettings.content.flotsam.prize;
     const won = prize ? seat.bag.findBobber(bobber) : [];
-    this.give(seat, [
-      ...won,
-      ...seat.bag.earn(seat.book.values(), sea.chests),
-      ...seat.hall.earn(seat.book.values(), sea.chests),
-    ]);
+    this.give(seat, [...won, ...this.earned(seat)]);
     this.sendBag(seat);
   }
 
@@ -1240,7 +1305,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
     }
     const { content } = islandSettings;
-    if (unearnedParts(look, looks, content, seat.book.values(), seat.finds.chests).length > 0) {
+    if (unearnedParts(look, looks, content, seat.book.values(), this.deeds(seat)).length > 0) {
       answer({ ok: false, problem: 'unearned' });
       return;
     }
@@ -1261,11 +1326,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendBag(seat);
   }
 
+  /** What a player has done besides catching fish, for things earned by it. */
+  private deeds(seat: Seat): Deeds {
+    return { chests: seat.finds.chests, quests: seat.quests.done };
+  }
+
+  /** Everything a player has just come to have earned. */
+  private earned(seat: Seat): Thing[] {
+    const deeds = this.deeds(seat);
+    return [
+      ...seat.bag.earn(seat.book.values(), deeds),
+      ...seat.hall.earn(seat.book.values(), deeds),
+    ];
+  }
+
   /** Saves charms, bobbers and boats just earned, and tells the player of them. */
   private give(seat: Seat, things: readonly Thing[]): void {
     if (things.length === 0) return;
     this.write(seat, (store, playerId) => store.give(playerId, things));
-    this.tell(seat, { type: 'earned', things: [...things] });
+    this.tellEarned(seat, things);
+  }
+
+  private tellEarned(seat: Seat, things: readonly Thing[]): void {
+    if (things.length > 0) this.tell(seat, { type: 'earned', things: [...things] });
   }
 
   private saveGear(seat: Seat): void {
@@ -1586,6 +1669,175 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clients.getById(seat.id)?.send(ROOM.guide, message);
   }
 
+  // ------------------------------------------------------------ quests
+
+  private questRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readQuestRequest(raw);
+    if (!seat || !request) return;
+    const problem = this.handleQuest(seat, request);
+    if (problem) this.tellQuest(seat, { type: 'refused', problem });
+    // Turning a stone owl changes nothing else, and is done many times over.
+    if (request.type !== 'touch' || problem) this.sendQuests(seat);
+  }
+
+  /** Whether a player is on their feet within reach of something. */
+  private stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean {
+    if (seat.aboard || seat.inside) return false;
+    return Math.hypot(spot.x - seat.placed.x, spot.z - seat.placed.z) <= reach;
+  }
+
+  private standsBy(seat: Seat, person: string): boolean {
+    const { people } = islandSettings.content.townsfolk;
+    const there = people.find(({ id }) => id === person);
+    return there !== undefined && this.stands(seat, there, there.reach);
+  }
+
+  /** Does what a quest request asks, or gives the reason it cannot. */
+  private handleQuest(seat: Seat, request: QuestRequest): QuestProblem | undefined {
+    const { quests, bag } = seat;
+    const { content } = islandSettings;
+    switch (request.type) {
+      case 'take': {
+        const giver = content.quests.find(({ id }) => id === request.quest)?.giver;
+        if (!giver) return 'unknown';
+        if (!this.standsBy(seat, giver)) return 'away';
+        const { level } = seat.host;
+        const record = quests.take(request.quest, { level, visited: seat.visited });
+        if (!record) return 'unknown';
+        this.write(seat, (store, playerId) => store.setQuest(playerId, record));
+        this.questsAt(seat);
+        return undefined;
+      }
+      case 'tell': {
+        const task = quests.stepOf(request.quest)?.step.task;
+        if (task?.by !== 'talk' && task?.by !== 'bring') return 'unknown';
+        if (!this.standsBy(seat, task.person)) return 'away';
+        const given = task.by === 'bring' ? bag.toGive(task.fish).slice(0, task.count) : [];
+        if (task.by === 'bring' && given.length < task.count) return 'fish';
+        const ids = given.map(({ id }) => id);
+        bag.handOver(ids);
+        const [moved] = quests.happened({ type: 'told', person: task.person }, request.quest);
+        if (moved) this.keepQuest(seat, moved, ids);
+        if (ids.length > 0) this.sendBag(seat);
+        return undefined;
+      }
+      case 'use': {
+        const task = quests.stepOf(request.quest)?.step.task;
+        const spot =
+          task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;
+        if (task?.by !== 'find' || !spot) return 'unknown';
+        if (!this.stands(seat, spot, task.reach)) return 'away';
+        this.quest(seat, { type: 'used', spot: spot.id }, request.quest);
+        return undefined;
+      }
+      case 'touch': {
+        const puzzle = quests.puzzleOf(request.puzzle);
+        const piece = puzzle?.pieces[request.piece];
+        if (!puzzle || !piece || !quests.isAsked(puzzle.id)) return 'unknown';
+        if (!this.stands(seat, piece, puzzle.reach)) return 'away';
+        const { turned, kept } = quests.touch(puzzle, request.piece);
+        if (kept) this.write(seat, (store, playerId) => store.setQuest(playerId, kept));
+        this.tellQuest(seat, { type: 'puzzle', touched: request.piece, ...turned });
+        if (turned.solved) this.quest(seat, { type: 'solved', puzzle: puzzle.id });
+        return undefined;
+      }
+      case 'request':
+      case 'deliver':
+      case 'pass':
+        return this.handleRequest(seat, request.type, request.person);
+    }
+  }
+
+  /** Fish that people ask for one after another. */
+  private handleRequest(
+    seat: Seat,
+    type: 'request' | 'deliver' | 'pass',
+    person: string,
+  ): QuestProblem | undefined {
+    const { quests, bag } = seat;
+    const requester = quests.requesterOf(person);
+    if (!requester) return 'unknown';
+    if (!this.standsBy(seat, person)) return 'away';
+    const now = Date.now();
+    if (type === 'request') {
+      const { strongest } = bag;
+      const asked = quests.ask(requester, { now, strongest, season: this.state.season });
+      if (!asked) return 'rest';
+      const { request, isNew } = asked;
+      if (isNew) this.write(seat, (store, playerId) => store.setRequest(playerId, request));
+      return undefined;
+    }
+    if (type === 'pass') {
+      const request = quests.pass(person, now);
+      if (request) this.write(seat, (store, playerId) => store.setRequest(playerId, request));
+      return undefined;
+    }
+    const fish = quests.wanted(person);
+    if (!fish) return 'unknown';
+    const [given] = bag.toGive(fish);
+    if (!given) return 'fish';
+    const delivered = quests.deliver(person, now);
+    if (!delivered) return 'unknown';
+    bag.handOver([given.id]);
+    const { request, pay } = delivered;
+    const { xp } = pay;
+    const paid = bag.paid(pay);
+    this.write(seat, (store, playerId) =>
+      store.setRequest(playerId, request, { given: [given.id], pay: { ...paid, xp } }),
+    );
+    seat.host.gainXp(xp);
+    this.tellQuest(seat, { type: 'paid', person, fish, xp, ...paid });
+    this.sendBag(seat);
+    return undefined;
+  }
+
+  /** Where a player stands may be where a quest sent them. */
+  private questsAt(seat: Seat): void {
+    if (seat.aboard || seat.inside) return;
+    const { x, z } = seat.placed;
+    const { hour, weather } = this.state;
+    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather });
+  }
+
+  /** Something a player did, which may move their quests on. */
+  private quest(seat: Seat, event: QuestEvent, only?: string): void {
+    const moved = seat.quests.happened(event, only);
+    if (moved.length === 0) return;
+    for (const one of moved) this.keepQuest(seat, one);
+    this.sendQuests(seat);
+  }
+
+  /** Saves a quest that moved on, with the fish given for it, and pays its prize if that ends it. */
+  private keepQuest(seat: Seat, { quest, record, stepped }: Moved, given: string[] = []): void {
+    if (!record.done) {
+      this.write(seat, (store, playerId) => store.setQuest(playerId, record, { given }));
+      if (stepped) this.tellQuest(seat, { type: 'step', quest: quest.id });
+      return;
+    }
+    const { xp } = quest.prize;
+    const paid = seat.bag.paid(quest.prize);
+    const things = this.earned(seat);
+    // One write: a prize that is refused, as paid already, brings no second thing either.
+    this.write(seat, async (store, playerId) => {
+      await store.setQuest(playerId, record, { given, pay: { ...paid, xp } });
+      await store.give(playerId, things);
+    });
+    seat.host.gainXp(xp);
+    this.tellQuest(seat, { type: 'done', quest: quest.id, xp, ...paid });
+    this.tellEarned(seat, things);
+    this.sendBag(seat);
+  }
+
+  private tellQuest(seat: Seat, message: QuestMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.quest, message);
+  }
+
+  private sendQuests(seat: Seat): void {
+    this.tellQuest(seat, seat.quests.view(Date.now()));
+    for (const view of seat.quests.puzzles()) this.tellQuest(seat, { type: 'puzzle', ...view });
+  }
+
   /** What others see of one player's fishing. */
   private show(id: string, sight: Sight): void {
     const player = this.state.players.get(id);
@@ -1628,13 +1880,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
-          this.give(seat, [
-            ...seat.bag.earn(seat.book.values(), seat.finds.chests),
-            ...seat.hall.earn(seat.book.values(), seat.finds.chests),
-          ]);
+          this.give(seat, this.earned(seat));
           this.sendBag(seat);
           this.sendBook(seat);
           this.guide(seat, { type: 'landed' });
+          const { water } = seat;
+          delete seat.water;
+          if (water) this.quest(seat, { type: 'landed', fish: sight.fish, water });
         }
         break;
       }

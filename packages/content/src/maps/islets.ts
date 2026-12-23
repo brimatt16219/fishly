@@ -150,9 +150,11 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['shells', -5.4, SAND, -2.6, 0],
       ['shells', 8.2, SAND, 2.6, 80, 1],
       ['shells', 21.4, SAND, 5.0, 30],
-      ['shells', -16.0, SAND, 1.6, 140, 1],
+      ['shells', -16.8, SAND, -0.6, 140, 1],
       ['rock', -13.4, SAND, -1.6, 0, 0],
       ['rock', 17.6, SAND, 1.4, 50, 2],
+      // The other foot (`the-other-foot` in quests.ts), as long as the one full of rain on Coral Steps.
+      ['giant-footprint', -11, SAND, 2.5, -80, 0, 1.65],
       ['gull', -3.2, SAND, 0.4, 30],
       ['gull', -4.4, SAND, 1.6, 110],
       ['gull', 10.2, SAND, -1.6, -60],

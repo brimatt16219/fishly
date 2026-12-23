@@ -1,0 +1,328 @@
+import type { Puzzle, Quest } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import { describe, expect, it } from 'vitest';
+import type { CaughtFish } from './messages.ts';
+import {
+  freshPuzzle,
+  holdsNow,
+  type LandedIn,
+  litPieces,
+  mattersWith,
+  mayTake,
+  newQuest,
+  type PuzzleState,
+  type QuestEvent,
+  type QuestRecord,
+  questAfter,
+  questGoal,
+  readQuestRequest,
+  requestGift,
+  requestRarities,
+  solvedPuzzle,
+  toHandOver,
+  touchPuzzle,
+} from './quests.ts';
+import { WalkMap } from './walk.ts';
+
+const questOf = (id: string): Quest => {
+  const quest = CONTENT.quests.find((one) => one.id === id);
+  if (!quest) throw new Error(`No quest ${id}`);
+  return quest;
+};
+const puzzleOf = (id: string): Puzzle => {
+  const puzzle = CONTENT.puzzles.find((one) => one.id === id);
+  if (!puzzle) throw new Error(`No puzzle ${id}`);
+  return puzzle;
+};
+const answerOf = (id: string) => {
+  const answer = CONTENT.answers[id];
+  if (!answer) throw new Error(`No answer to ${id}`);
+  return answer;
+};
+const caught = (fishId: string, clean = true): CaughtFish => ({
+  fishId,
+  grams: 100,
+  size: 'normal',
+  value: 1,
+  xp: 1,
+  clean,
+  isNew: false,
+});
+const harbour: LandedIn = {
+  area: 'lanternquay',
+  habitat: 'harbour',
+  time: 'day',
+  weather: 'clear',
+};
+/** A quest after several events, each of which may make no difference. */
+const having = (quest: Quest, events: readonly QuestEvent[], from = newQuest(quest.id)) =>
+  events.reduce((record, event) => questAfter(quest, record, event, CONTENT) ?? record, from);
+
+describe('taking a quest', () => {
+  const standing = { level: 1, visited: ['lanternquay'], records: [] as QuestRecord[] };
+  const quest = questOf('the-old-watchers');
+
+  it('waits for the level, and is taken once', () => {
+    expect(mayTake(quest, { ...standing, level: 5 })).toBe(false);
+    expect(mayTake(quest, { ...standing, level: 6 })).toBe(true);
+    const records = [newQuest(quest.id)];
+    expect(mayTake(quest, { ...standing, level: 6, records })).toBe(false);
+  });
+
+  it('waits for quests before it to be finished, not only begun', () => {
+    const second: Quest = { ...quest, id: 'second', needs: { quests: [quest.id] } };
+    const begun = newQuest(quest.id);
+    expect(mayTake(second, { ...standing, records: [begun] })).toBe(false);
+    expect(mayTake(second, { ...standing, records: [{ ...begun, done: true }] })).toBe(true);
+  });
+
+  it('is offered by its giver, who then waits, and hears the end before anything else', () => {
+    const nell = questOf('what-the-tide-took');
+    const about = (records: QuestRecord[]) =>
+      mattersWith('nell', CONTENT.quests, { ...standing, records }).map((one) => one.about);
+    expect(about([])).toEqual(['offer']);
+    expect(about([newQuest(nell.id)])).toEqual(['waiting']);
+    expect(about([{ ...newQuest(nell.id), step: 1 }])).toEqual(['tell']);
+    expect(about([{ ...newQuest(nell.id), step: 2, done: true }])).toEqual([]);
+    expect(mattersWith('pip', CONTENT.quests, { ...standing, records: [] })).toHaveLength(1);
+  });
+});
+
+describe('the steps of a quest', () => {
+  it('counts only clean catches where it asks for them', () => {
+    const quest = questOf('clean-hands');
+    const land = (clean: boolean): QuestEvent => ({
+      type: 'landed',
+      fish: caught('dock-sprat', clean),
+      water: harbour,
+    });
+    const some = having(quest, [land(true), land(false), land(true)]);
+    expect(some).toMatchObject({ step: 0, count: 2 });
+    const step = quest.steps[0];
+    if (!step) throw new Error('No step');
+    expect(questGoal(step, some)).toBe(`${step.goal} 2/5`);
+    const all = having(quest, [land(true), land(true), land(true)], some);
+    expect(all).toMatchObject({ step: 1, count: 0, done: false });
+    expect(having(quest, [{ type: 'told', person: 'nell' }], all)).toBe(all);
+    expect(having(quest, [{ type: 'told', person: 'bascombe' }], all).done).toBe(true);
+  });
+
+  it('counts a fish as rare as asked or rarer, from the right waters', () => {
+    const quest = questOf('the-curators-eye');
+    const of = (rarity: string, area = 'lanternquay') =>
+      CONTENT.fish.find((fish) => fish.rarity === rarity && fish.area === area)?.id ?? '';
+    const land = (fishId: string, water: LandedIn): QuestEvent => ({
+      type: 'landed',
+      fish: caught(fishId),
+      water,
+    });
+    expect(having(quest, [land(of('uncommon'), harbour)]).step).toBe(0);
+    expect(having(quest, [land(of('rare'), harbour)]).step).toBe(1);
+    expect(having(quest, [land(of('epic'), harbour)]).step).toBe(1);
+    const far = { ...harbour, area: 'coral-steps' as const };
+    expect(having(quest, [land(of('rare', 'coral-steps'), far)]).step).toBe(0);
+  });
+
+  it('counts each spot once', () => {
+    const quest = questOf('what-the-tide-took');
+    const use = (spot: string): QuestEvent => ({ type: 'used', spot });
+    const two = having(quest, [use('west'), use('west'), use('nowhere'), use('nets')]);
+    expect(two.found).toEqual(['west', 'nets']);
+    const all = having(quest, [use('anchor'), use('traps'), use('east')], two);
+    expect(all).toMatchObject({ step: 1, found: [] });
+  });
+
+  it('waits for the place and the hour', () => {
+    const quest = questOf('the-shy-pond');
+    const at = (x: number, time: 'day' | 'night'): QuestEvent => ({
+      type: 'at',
+      x,
+      z: -20.5,
+      time,
+      weather: 'clear',
+    });
+    expect(having(quest, [at(-4.5, 'day'), at(20, 'night')]).step).toBe(0);
+    expect(having(quest, [at(-4, 'night')]).step).toBe(1);
+  });
+
+  it('goes by the hour and the weather only where a step asks for them', () => {
+    const now = { time: 'night', weather: 'rain' } as const;
+    expect(holdsNow({}, now)).toBe(true);
+    expect(holdsNow({ time: ['dusk', 'night'] }, now)).toBe(true);
+    expect(holdsNow({ time: ['dawn', 'day'] }, now)).toBe(false);
+    expect(holdsNow({ weather: ['fog', 'rain'] }, now)).toBe(true);
+    expect(holdsNow({ time: ['night'], weather: ['fog'] }, now)).toBe(false);
+  });
+
+  it('never moves a finished quest', () => {
+    const quest = questOf('supper-for-six');
+    const done = having(quest, [{ type: 'told', person: 'petra' }]);
+    expect(done.done).toBe(true);
+    expect(questAfter(quest, done, { type: 'told', person: 'petra' }, CONTENT)).toBeUndefined();
+  });
+});
+
+describe('where quests send people', () => {
+  const [map] = CONTENT.maps;
+  if (!map) throw new Error('No map');
+  const walk = new WalkMap(map);
+  const canStandBy = (x: number, z: number, reach: number): boolean => {
+    for (let i = -12; i <= 12; i++) {
+      for (let j = -12; j <= 12; j++) {
+        const [dx, dz] = [i * 0.25, j * 0.25];
+        if (Math.hypot(dx, dz) < reach - 0.3 && walk.fits(x + dx, z + dz)) return true;
+      }
+    }
+    return false;
+  };
+
+  it('is always somewhere a player can stand', () => {
+    for (const { id, steps } of CONTENT.quests) {
+      for (const { task } of steps) {
+        const spots =
+          task.by === 'find'
+            ? task.spots.map((spot) => ({ ...spot, reach: task.reach }))
+            : task.by === 'visit'
+              ? [task]
+              : [];
+        for (const { x, z, reach } of spots) {
+          expect(canStandBy(x, z, reach), `${id} at ${x}, ${z}`).toBe(true);
+        }
+      }
+    }
+    for (const { id, pieces, reach } of CONTENT.puzzles) {
+      for (const { x, z } of pieces) expect(canStandBy(x, z, reach), id).toBe(true);
+    }
+  });
+
+  it('puts nothing down in the middle of what stands there already', () => {
+    const finds = CONTENT.quests.flatMap(({ steps }) =>
+      steps.flatMap(({ task }) => (task.by === 'find' && task.model ? [task] : [])),
+    );
+    expect(finds.length).toBeGreaterThan(0);
+    for (const { model = '', spots } of finds) {
+      const [x0, z0, x1, z1] = map.footprints[model]?.[0] ?? [0, 0, 0, 0];
+      const half = Math.min(x1 - x0, z1 - z0) / 2;
+      expect(half, model).toBeGreaterThan(0);
+      // Somebody 0.3 m to each side could stand anywhere on the ground it covers.
+      const out = Math.max(0, half - 0.3);
+      for (const { id, x, z } of spots) {
+        for (let i = 0; i < 12; i++) {
+          const [dx, dz] = [Math.cos((i / 6) * Math.PI) * out, Math.sin((i / 6) * Math.PI) * out];
+          expect(walk.fits(x + dx, z + dz), `${model} ${id}`).toBe(true);
+        }
+      }
+    }
+  });
+});
+
+describe('puzzles', () => {
+  it('turns a piece an eighth at a time until all face as they should', () => {
+    const puzzle = puzzleOf('old-watchers');
+    const answer = answerOf(puzzle.id);
+    let state: PuzzleState = freshPuzzle(puzzle);
+    let solved = false;
+    let touches = 0;
+    puzzle.pieces.forEach((_, piece) => {
+      while (state[piece] !== answer.pieces[piece]) {
+        expect(solved).toBe(false);
+        ({ state, solved } = touchPuzzle(puzzle, answer, state, piece));
+        touches += 1;
+      }
+    });
+    expect(solved).toBe(true);
+    expect(touches).toBeLessThan(puzzle.pieces.length * 8);
+    expect(state).toEqual(solvedPuzzle(puzzle, answer));
+    expect(litPieces(puzzle, answer, state)).toHaveLength(puzzle.pieces.length);
+  });
+
+  it('plays in order, and begins again after a wrong one', () => {
+    const puzzle = puzzleOf('jugs-song');
+    const answer = answerOf(puzzle.id);
+    const [first, second, third] = answer.pieces;
+    if (first === undefined || second === undefined || third === undefined) throw new Error();
+    let state = touchPuzzle(puzzle, answer, [], first).state;
+    state = touchPuzzle(puzzle, answer, state, second).state;
+    expect(state).toEqual([first, second]);
+    // Struck twice, it only rings.
+    expect(touchPuzzle(puzzle, answer, state, first)).toEqual({ state, solved: false });
+    const last = answer.pieces.at(-1) ?? 0;
+    expect(touchPuzzle(puzzle, answer, state, last)).toEqual({
+      state: [],
+      solved: false,
+      wrong: true,
+    });
+    const all = answer.pieces.reduce(
+      (now, piece) => touchPuzzle(puzzle, answer, now.state, piece),
+      { state: [] as PuzzleState, solved: false },
+    );
+    expect(all.solved).toBe(true);
+  });
+
+  it('has each stone owl look at the lighthouse when it is solved', () => {
+    const puzzle = puzzleOf('old-watchers');
+    puzzle.pieces.forEach(({ x, z }, i) => {
+      const eighths = Math.round(Math.atan2(37 - x, -1 - z) / (Math.PI / 4));
+      expect(answerOf(puzzle.id).pieces[i]).toBe((eighths + 8) % 8);
+    });
+  });
+});
+
+describe('what people ask for', () => {
+  it('asks for rarer fish as more are brought', () => {
+    const { requests } = CONTENT;
+    expect(requestRarities(requests, 0)).toEqual(['common', 'uncommon']);
+    expect(requestRarities(requests, 4)).toEqual(['common', 'uncommon']);
+    expect(requestRarities(requests, 5)).toContain('rare');
+    expect(requestRarities(requests, 500)).toContain('epic');
+    expect([0, 1, 5, 6, 10].map((done) => requestGift(requests, done) !== undefined)).toEqual([
+      false,
+      false,
+      true,
+      false,
+      true,
+    ]);
+  });
+
+  it('never takes a favourite or a special fish, and takes the lightest first', () => {
+    const fish = (grams: number, more = {}) => ({
+      fishId: 'dock-sprat',
+      grams,
+      favourite: false,
+      ...more,
+    });
+    const carried = [
+      fish(300),
+      fish(10, { favourite: true }),
+      fish(11, { shiny: true }),
+      fish(12, { blessed: true }),
+      fish(13, { coat: 'mossback' }),
+      fish(200),
+      { ...fish(1), fishId: 'other' },
+    ];
+    expect(toHandOver(carried, 'dock-sprat').map(({ grams }) => grams)).toEqual([200, 300]);
+  });
+});
+
+describe('reading a request', () => {
+  it('takes only what makes sense', () => {
+    expect(readQuestRequest({ type: 'take', quest: 'clean-hands' })).toEqual({
+      type: 'take',
+      quest: 'clean-hands',
+    });
+    expect(readQuestRequest({ type: 'touch', puzzle: 'jugs-song', piece: 2 })).toBeDefined();
+    for (const wrong of [
+      undefined,
+      'take',
+      {},
+      { type: 'take' },
+      { type: 'take', quest: 'A B' },
+      { type: 'use', quest: 'clean-hands' },
+      { type: 'touch', puzzle: 'jugs-song', piece: -1 },
+      { type: 'touch', puzzle: 'jugs-song', piece: 0.5 },
+      { type: 'win', quest: 'clean-hands' },
+    ]) {
+      expect(readQuestRequest(wrong)).toBeUndefined();
+    }
+  });
+});

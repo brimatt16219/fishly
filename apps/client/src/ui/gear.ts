@@ -2,6 +2,7 @@ import {
   AQUARIUM,
   AREAS,
   type AreaId,
+  BAITS,
   type Bait,
   BOATS,
   BOBBERS,
@@ -11,6 +12,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  QUESTS,
   RARITIES,
   type Rod,
   type StatChange,
@@ -19,9 +21,9 @@ import {
 import type { Thing } from '@fishly/shared';
 
 /**
- * What baits, charms and bobbers do and how they are earned, in words. All
- * of it is in the public game data; which fish a bait draws is not, and only
- * the book says, as a player masters each fish.
+ * What baits, charms and bobbers do, how they are earned and what a quest
+ * pays, in words. All of it is in the public game data; which fish a bait
+ * draws is not, and only the book says, as a player masters each fish.
  */
 
 const STAT_NAMES = { lure: 'Lure', luck: 'Luck', control: 'Control', calm: 'Calm' } as const;
@@ -37,6 +39,7 @@ export function statWords(stats: StatChange): string {
 }
 
 const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`;
+const number = (count: number): string => count.toLocaleString('en-GB');
 
 /** How much likelier the ordinary coats are, such as "Coats twice as often". */
 function coatsWords(times: number): string {
@@ -87,7 +90,6 @@ export function charmWords(charm: Charm): string {
 
 /** What to do to earn something, such as "Land 300 fish". */
 export function earnWords(earn: Earn): string {
-  const number = (count: number): string => count.toLocaleString('en-GB');
   switch (earn.by) {
     case 'page': {
       const page = `the ${AREAS.find((area) => area.id === earn.area)?.name ?? 'last'} page of the book`;
@@ -115,7 +117,28 @@ export function earnWords(earn: Earn): string {
       return `Catch fish in ${earn.coats} different coats`;
     case 'chests':
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
+    case 'quest': {
+      const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
+      return `Finish the quest "${name}"`;
+    }
   }
+}
+
+/** Coins, XP and bait a quest or a delivery pays, such as ["120 coins", "150 XP", "15 Shore Shrimp"]. */
+export function prizeWords(prize: {
+  coins: number;
+  xp: number;
+  bait?: { id: string; count: number } | undefined;
+}): string[] {
+  const { coins, xp, bait } = prize;
+  const words: string[] = [];
+  if (coins > 0) words.push(`${number(coins)} ${coins === 1 ? 'coin' : 'coins'}`);
+  if (xp > 0) words.push(`${number(xp)} XP`);
+  if (bait && bait.count > 0) {
+    const name = BAITS.find((entry) => entry.id === bait.id)?.name ?? 'bait';
+    words.push(`${number(bait.count)} ${name}`);
+  }
+  return words;
 }
 
 /** What a boat is like, such as "Fast, turns slowly, room for 3". */

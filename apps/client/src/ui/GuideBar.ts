@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import { Arrow, largeArrow, stepOf, wayOf } from './arrows';
 import { toEdge, within } from './edge';
 
 /**
@@ -10,13 +11,14 @@ import { toEdge, within } from './edge';
 
 /** Space kept between the marker and the screen's edge, in CSS pixels. */
 const EDGE = 28;
-/** How far the marker bobs, in whole CSS pixels, and how often, in seconds. */
-const BOB = 3;
-const BOB_SECONDS = 1.2;
+/** The marker hops back from where it points and down again, by whole pixels of its own. */
+const HOP = [0, 0, 1, 2, 2, 1];
+const HOP_SECONDS = 1.2;
 
 export class GuideBar {
   readonly element = document.createElement('div');
-  readonly marker = document.createElement('div');
+  readonly marker: HTMLCanvasElement;
+  private readonly arrow = new Arrow(largeArrow);
   private readonly text = document.createElement('span');
   private readonly skip = document.createElement('button');
   private readonly sure = document.createElement('span');
@@ -48,9 +50,9 @@ export class GuideBar {
       skipped();
     });
     this.element.append(this.text, this.skip, this.sure);
+    this.marker = this.arrow.canvas;
     this.marker.id = 'marker';
     this.marker.hidden = true;
-    this.marker.setAttribute('aria-hidden', 'true');
   }
 
   private asking(on: boolean): void {
@@ -69,6 +71,8 @@ export class GuideBar {
       return;
     }
     this.doneUntil = 0;
+    // The question is about the guide's own line, and goes with it.
+    if (!skippable) this.asking(false);
     this.element.classList.remove('done');
     this.text.textContent = line;
     this.skip.hidden = !skippable || !this.sure.hidden;
@@ -89,13 +93,16 @@ export class GuideBar {
 
   /**
    * Places the marker over `target`, a point in the world, or hides it when
-   * there is nowhere to go. `now` is in seconds, for the bob.
+   * there is nowhere to go. `now` is in seconds, for the bob, and `under` is
+   * how far down the screen the panel and the buttons at its top reach: the
+   * marker keeps below them.
    */
   update(
     target: THREE.Vector3 | undefined,
     now: number,
     camera: THREE.Camera,
     canvas: HTMLCanvasElement,
+    under: number,
   ): void {
     if (this.doneUntil > 0 && performance.now() >= this.doneUntil && this.shown === undefined) {
       this.doneUntil = 0;
@@ -112,24 +119,22 @@ export class GuideBar {
     const frame = {
       left: box.left + EDGE,
       right: box.right - EDGE,
-      top: box.top + EDGE * 2,
+      top: Math.max(box.top, under) + EDGE,
       bottom: box.bottom - EDGE,
     };
     const inside = within(frame, x, y);
-    let placed: { x: number; y: number; turn: number };
-    if (inside) {
-      const bob = Math.round(Math.sin((now / BOB_SECONDS) * Math.PI * 2) * BOB);
-      placed = { x, y: y + bob, turn: 0 };
-    } else {
-      // Out of view: on the edge, along the line from the middle of the screen.
-      const edge = toEdge(frame, x, y);
-      // The arrow points down when still; turn it towards the place.
-      placed = { ...edge, turn: Math.atan2(edge.x - x, y - edge.y) };
-    }
+    // Out of view: on the edge, along the line from the middle of the screen.
+    const spot = inside ? { x, y } : toEdge(frame, x, y);
+    const way = inside ? 0 : wayOf(x - spot.x, y - spot.y);
+    this.arrow.point(way);
     this.marker.hidden = false;
-    this.marker.classList.toggle('edge', !inside);
+    const { pixel } = this.arrow;
+    const hop = (HOP[Math.floor((now / HOP_SECONDS) * HOP.length) % HOP.length] ?? 0) * pixel;
+    const { right, down } = stepOf(way);
+    const { offsetWidth: width, offsetHeight: height } = this.marker;
+    const left = spot.x - width / 2 - right * hop;
     // Over the place its tip touches it; at the edge its middle sits on the edge.
-    const anchor = inside ? '-50%, -100%' : '-50%, -50%';
-    this.marker.style.transform = `translate(${Math.round(placed.x)}px, ${Math.round(placed.y)}px) translate(${anchor}) rotate(${placed.turn.toFixed(3)}rad)`;
+    const top = spot.y - (inside ? height : height / 2) - down * hop;
+    this.marker.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
   }
 }

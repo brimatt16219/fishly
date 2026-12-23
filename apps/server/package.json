@@ -6,8 +6,8 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "dev": "node --watch src/main.ts",
-    "dev:phone": "node --watch src/main.ts",
+    "dev": "node src/watch.ts",
+    "dev:phone": "node src/watch.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate"

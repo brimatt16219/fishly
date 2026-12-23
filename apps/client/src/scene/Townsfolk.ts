@@ -1,14 +1,19 @@
 import type { Townsperson } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import type { GiverMark } from '../quests/QuestLog';
+import { chooseInterfacePixel } from '../render/resolution';
+import { GEAR_COLORS } from '../ui/gearIcons';
+import { paint } from '../ui/pixelArt';
+import { questMark } from '../ui/questMarks';
 
 /**
  * The townsfolk standing about the island. Each stands in one spot, as the
  * game data places them, and turns their head to look at the player when
  * they come near, with a greeting in a bubble over their head for a few
- * seconds. Talking to them is a place to use, like the notice board: the
- * page shows their lines, and the room is never asked, as nothing of value
- * is decided.
+ * seconds. One with something for the player has a sign there too, seen from
+ * as far off as they are. Talking to them is a place to use, like the notice
+ * board, and what they say is in `quests/QuestTalk.ts`.
  */
 
 /**
@@ -26,6 +31,16 @@ const TURN_RATE = 5;
 const GREETING_SECONDS = 8;
 /** How high over the neck the name tag sits. */
 const TAG_ABOVE_NECK = 0.85;
+/** How far a sign bobs, in whole CSS pixels, and how often, in seconds: as the guide's marker does. */
+const BOB = 3;
+const BOB_SECONDS = 1.2;
+/** Kept clear under a sign, in CSS pixels, so that it never bobs into the name tag. */
+const SIGN_GAP = 4;
+
+/** Shows something or hides it, leaving the page alone when that changes nothing. */
+const show = (element: HTMLElement, on: boolean): void => {
+  if (element.hidden === on) element.hidden = !on;
+};
 
 interface Standing {
   person: Townsperson;
@@ -35,6 +50,12 @@ interface Standing {
   tagAt: THREE.Vector3;
   tag: HTMLDivElement;
   bubble: HTMLDivElement;
+  /** What the sign over their head says, if they have one. */
+  mark: GiverMark | undefined;
+  sign: HTMLCanvasElement;
+  /** What the tag showed when it was last measured, and how high it was, in CSS pixels. */
+  measured: string;
+  tagHeight: number;
   /** Whether the player was near last frame, so a greeting starts on arrival only. */
   near: boolean;
   /** When the greeting goes, in page seconds. */
@@ -45,6 +66,8 @@ export class Townsfolk {
   readonly group = new THREE.Group();
   private readonly standing: Standing[] = [];
   private readonly point = new THREE.Vector3();
+  /** Screen pixels to a CSS pixel, as the signs were painted for. */
+  private ratio = window.devicePixelRatio;
 
   constructor(
     models: ModelLibrary,
@@ -72,7 +95,12 @@ export class Townsfolk {
       const name = document.createElement('div');
       name.textContent = person.name;
       tag.append(bubble, name);
-      names.append(tag);
+      // Apart from the tag, which shows only near. The layer of names takes no presses.
+      const sign = document.createElement('canvas');
+      sign.className = 'quest-mark';
+      sign.hidden = true;
+      sign.setAttribute('aria-hidden', 'true');
+      names.append(tag, sign);
       this.standing.push({
         person,
         body,
@@ -80,6 +108,10 @@ export class Townsfolk {
         tagAt: new THREE.Vector3(person.x, person.y + neck + TAG_ABOVE_NECK, person.z),
         tag,
         bubble,
+        mark: undefined,
+        sign,
+        measured: '',
+        tagHeight: 0,
         near: false,
         greetUntil: 0,
       });
@@ -98,9 +130,17 @@ export class Townsfolk {
     );
   }
 
+  /** Puts a sign over somebody's head, or takes it off. */
+  setMark(person: string, mark: GiverMark | undefined): void {
+    const one = this.standing.find((entry) => entry.person.id === person);
+    if (!one || one.mark === mark) return;
+    one.mark = mark;
+    this.paintSign(one);
+  }
+
   /**
-   * Turns heads towards the player and shows greetings. `player` is where
-   * the player stands, or undefined when they are not on this island.
+   * Turns heads towards the player, and shows greetings and signs. `player`
+   * is where the player stands, or undefined when they are not on this island.
    */
   update(
     delta: number,
@@ -111,6 +151,10 @@ export class Townsfolk {
   ): void {
     const box = canvas.getBoundingClientRect();
     const ease = 1 - Math.exp(-TURN_RATE * delta);
+    if (this.ratio !== window.devicePixelRatio) {
+      this.ratio = window.devicePixelRatio;
+      for (const one of this.standing) this.paintSign(one);
+    }
     for (const one of this.standing) {
       const dx = player ? player.x - one.person.x : 0;
       const dz = player ? player.z - one.person.z : 0;
@@ -127,21 +171,54 @@ export class Townsfolk {
       }
       one.head.rotation.y += (target - one.head.rotation.y) * ease;
 
-      // The name and greeting, while near.
+      // The name and greeting while near, and the sign from as far off as they are seen.
       const greeting = now < one.greetUntil;
       one.bubble.hidden = !greeting;
-      if (!near) {
-        if (!one.tag.hidden) one.tag.hidden = true;
-        continue;
-      }
-      this.point.copy(one.tagAt).project(camera);
-      const seen =
-        Math.abs(this.point.x) < 1.05 && Math.abs(this.point.y) < 1.05 && this.point.z < 1;
-      one.tag.hidden = !seen;
+      const seen = (near || one.mark !== undefined) && this.inView(one.tagAt, camera);
+      const named = near && seen;
+      const signed = one.mark !== undefined && seen;
+      show(one.tag, named);
+      show(one.sign, signed);
       if (!seen) continue;
-      const x = Math.round(box.left + (this.point.x * 0.5 + 0.5) * box.width);
-      const y = Math.round(box.top + (0.5 - this.point.y * 0.5) * box.height);
-      one.tag.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+      const x = box.left + (this.point.x * 0.5 + 0.5) * box.width;
+      const y = box.top + (0.5 - this.point.y * 0.5) * box.height;
+      if (named) {
+        one.tag.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -100%)`;
+      }
+      if (signed) {
+        const shows = !named ? '' : greeting ? 'greeting' : 'name';
+        this.placeSign(one.sign, x, y - this.tagHeight(one, shows), now);
+      }
     }
+  }
+
+  /** Works out where on the screen a spot in the world is, into `point`, and whether it is in view. */
+  private inView(spot: THREE.Vector3, camera: THREE.Camera): boolean {
+    const { x, y, z } = this.point.copy(spot).project(camera);
+    return Math.abs(x) < 1.05 && Math.abs(y) < 1.05 && z < 1;
+  }
+
+  /** How high a tag is with what it shows now. Reading that costs a layout, so only on a change. */
+  private tagHeight(one: Standing, shows: string): number {
+    if (shows !== one.measured) {
+      one.measured = shows;
+      one.tagHeight = shows ? one.tag.offsetHeight : 0;
+    }
+    return one.tagHeight;
+  }
+
+  private paintSign({ mark, sign }: Standing): void {
+    if (!mark) return;
+    const pixel = chooseInterfacePixel(this.ratio);
+    paint(sign, questMark(mark), GEAR_COLORS, pixel, this.ratio);
+  }
+
+  /** Stands a sign over a point on the screen, on whole screen pixels so that its own stay square. */
+  private placeSign(sign: HTMLCanvasElement, x: number, y: number, now: number): void {
+    const { ratio } = this;
+    const bob = Math.round(Math.sin((now / BOB_SECONDS) * Math.PI * 2) * BOB);
+    const left = Math.round(x * ratio - sign.width / 2) / ratio;
+    const top = Math.round((y - SIGN_GAP + bob) * ratio - sign.height) / ratio;
+    sign.style.transform = `translate(${left}px, ${top}px)`;
   }
 }

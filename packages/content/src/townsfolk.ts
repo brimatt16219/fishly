@@ -285,7 +285,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       lines: [
         'This puddle is a footprint. Look, those are the toes!',
         'I can lie down in the heel with my arms out. I measured.',
-        'Nobody has found the other foot. I think it is hopping.',
+        'One foot is here. I think about the other one a LOT.',
       ],
     },
   ],

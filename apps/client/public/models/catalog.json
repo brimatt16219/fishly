@@ -17,6 +17,7 @@
   "bobbers": "bobbers.glb",
   "rods": "rods.glb",
   "flotsam": "flotsam.glb",
+  "quests": "quests.glb",
   "aquarium": "aquarium.glb"
  },
  "models": [
@@ -13329,6 +13330,90 @@
    ]
   },
   {
+   "name": "bobber-folded-fish",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-folded-fish__0",
+     "triangles": 56,
+     "min": [
+      -0.1,
+      -0.142,
+      -0.642
+     ],
+     "max": [
+      0.1,
+      0.304,
+      0.41
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.642,
+      0.1,
+      0.41
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-big-toe",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-big-toe__0",
+     "triangles": 142,
+     "min": [
+      -0.19,
+      -0.14,
+      -0.187
+     ],
+     "max": [
+      0.179,
+      0.31,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      -0.19,
+      -0.187,
+      0.179,
+      0.225
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-humming-bowl",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-humming-bowl__0",
+     "triangles": 212,
+     "min": [
+      -0.257,
+      -0.12,
+      -0.27
+     ],
+     "max": [
+      0.257,
+      0.33,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.257,
+      -0.27,
+      0.257,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
    "name": "driftwood-rod",
    "group": "rods",
    "sits": "joint",
@@ -13772,6 +13857,328 @@
       -0.795,
       0.893,
       0.795
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glass-float",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "glass-float__0",
+     "triangles": 256,
+     "min": [
+      -0.304,
+      -0.08,
+      -0.31
+     ],
+     "max": [
+      0.304,
+      0.68,
+      0.31
+     ],
+     "lights": [],
+     "feet": [
+      -0.304,
+      -0.31,
+      0.304,
+      0.31
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lost-axe",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lost-axe__0",
+     "triangles": 174,
+     "min": [
+      -0.52,
+      0.0,
+      -0.712
+     ],
+     "max": [
+      0.489,
+      1.414,
+      0.512
+     ],
+     "lights": [],
+     "feet": [
+      -0.52,
+      -0.712,
+      0.489,
+      0.512
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coral-bed",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "coral-bed__0",
+     "triangles": 180,
+     "min": [
+      -0.767,
+      0.0,
+      -0.786
+     ],
+     "max": [
+      0.78,
+      0.24,
+      0.786
+     ],
+     "lights": [],
+     "feet": [
+      -0.767,
+      -0.786,
+      0.78,
+      0.786
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coral-cutting",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "coral-cutting__0",
+     "triangles": 360,
+     "min": [
+      -0.767,
+      0.0,
+      -0.786
+     ],
+     "max": [
+      0.78,
+      0.88,
+      0.786
+     ],
+     "lights": [],
+     "feet": [
+      -0.767,
+      -0.786,
+      0.78,
+      0.786
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tied-ribbon",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "tied-ribbon__0",
+     "triangles": 72,
+     "min": [
+      -0.29,
+      -0.003,
+      -0.07
+     ],
+     "max": [
+      0.29,
+      1.23,
+      0.354
+     ],
+     "lights": [],
+     "feet": [
+      -0.29,
+      -0.07,
+      0.29,
+      0.354
+     ]
+    }
+   ]
+  },
+  {
+   "name": "giant-footprint",
+   "group": "islet-gullwing-bar",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "giant-footprint__0",
+     "triangles": 560,
+     "min": [
+      -1.34,
+      0.0,
+      -2.718
+     ],
+     "max": [
+      1.433,
+      0.1,
+      2.622
+     ],
+     "lights": [],
+     "feet": [
+      -1.34,
+      -2.718,
+      1.433,
+      2.622
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stone-owl-base",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stone-owl-base__0",
+     "triangles": 212,
+     "min": [
+      -0.573,
+      0.0,
+      -0.573
+     ],
+     "max": [
+      0.573,
+      0.58,
+      0.573
+     ],
+     "lights": [],
+     "feet": [
+      -0.573,
+      -0.573,
+      0.573,
+      0.573
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stone-owl",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "stone-owl__0",
+     "triangles": 290,
+     "min": [
+      -0.43,
+      -0.016,
+      -0.57
+     ],
+     "max": [
+      0.43,
+      1.212,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.57,
+      0.43,
+      0.46
+     ]
+    },
+    {
+     "node": "stone-owl__1",
+     "triangles": 374,
+     "min": [
+      -0.46,
+      -0.016,
+      -0.57
+     ],
+     "max": [
+      0.46,
+      1.255,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.57,
+      0.46,
+      0.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "song-bowl-base",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "song-bowl-base__0",
+     "triangles": 116,
+     "min": [
+      -0.59,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.59,
+      0.6,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.59,
+      -0.62,
+      0.59,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "song-bowl",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "song-bowl__0",
+     "triangles": 236,
+     "min": [
+      -0.676,
+      0.0,
+      -0.676
+     ],
+     "max": [
+      0.779,
+      0.6,
+      0.676
+     ],
+     "lights": [],
+     "feet": [
+      -0.676,
+      -0.676,
+      0.779,
+      0.676
+     ]
+    },
+    {
+     "node": "song-bowl__1",
+     "triangles": 280,
+     "min": [
+      -0.676,
+      0.0,
+      -0.676
+     ],
+     "max": [
+      0.779,
+      0.6,
+      0.676
+     ],
+     "lights": [],
+     "feet": [
+      -0.676,
+      -0.676,
+      0.779,
+      0.676
      ]
     }
    ]

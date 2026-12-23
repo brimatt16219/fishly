@@ -217,6 +217,44 @@ export const guestStickers = pgTable(
   ],
 );
 
+/** The quests a player has taken, and how far each has come (`quests.ts` in packages/shared). */
+export const quests = pgTable(
+  'quests',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The quest's id in the game data. */
+    questId: text('quest_id').notNull(),
+    step: smallint('step').notNull().default(0),
+    /** For the step in hand: fish landed, and the spots seen to, by id, or how its puzzle stands. */
+    count: integer('count').notNull().default(0),
+    found: text('found').array().notNull().default(sql`'{}'::text[]`),
+    /** When it was finished and its prize given. Empty while under way. */
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    createdAt: created(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.questId] })],
+);
+
+/** The fish each person has asked a player for, one after another. */
+export const requests = pgTable(
+  'requests',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The townsperson who asks. */
+    personId: text('person_id').notNull(),
+    /** What they want now, if anything, and how many they have had. */
+    fishId: text('fish_id'),
+    done: integer('done').notNull().default(0),
+    /** Not before this do they ask again. */
+    restUntil: timestamp('rest_until', { withTimezone: true }),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.personId] })],
+);
+
 /** How many pieces of each bait a player has. */
 export const bait = pgTable(
   'bait',

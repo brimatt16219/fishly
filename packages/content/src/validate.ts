@@ -30,6 +30,8 @@ import {
   ORDINARY_WEATHERS,
   PATTERN_KINDS,
   type Place,
+  QUEST_KINDS,
+  QUEST_SIGHTS,
   RARE_WEATHERS,
   RARITY_IDS,
   type RarityId,
@@ -79,6 +81,7 @@ export function validate(content: Content): string[] {
   checkShops(content, problems);
   checkTownsfolk(content, problems);
   checkGuide(content, problems);
+  checkQuests(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
   checkFlotsam(content, problems);
@@ -508,6 +511,11 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'chests':
       if (earn.chests !== content.flotsam.prize.chests) {
         entry.fail('earn.chests must be the chest its prize is certain by.');
+      }
+      break;
+    case 'quest':
+      if (!content.quests.some((quest) => quest.id === earn.quest)) {
+        entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
       }
       break;
   }
@@ -1920,6 +1928,170 @@ function checkGuide({ guide, townsfolk, rods }: Content, problems: string[]): vo
       if (!line || line.length > LONGEST_TALK_LINE) {
         problems.push(`${which}: a line must have 1 to ${LONGEST_TALK_LINE} letters: "${line}".`);
       }
+    }
+  }
+}
+
+/** Longest goal line of a quest, which may have a count such as " 12/20" after it. */
+export const LONGEST_QUEST_GOAL = 46;
+/** Longest name of a button by something in the world. */
+const LONGEST_LABEL = 24;
+/** How far off to the side a phone held upright still shows something, in metres. */
+const SEEN_ON_A_PHONE = 6;
+
+/** Quests, the puzzles in the world, and what people ask for. */
+function checkQuests(content: Content, problems: string[]): void {
+  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels } = content;
+  const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
+  const twice = repeated(quests.map((quest) => quest.id));
+  if (twice) problems.push(`Quests: two quests are called ${twice}.`);
+  const twiceName = repeated(quests.map((quest) => quest.name));
+  if (twiceName) problems.push(`Quests: two quests are both named ${twiceName}.`);
+  const checkBait = (entry: Entry, bait: { id: string; count: number } | undefined): void => {
+    if (!bait) return;
+    if (!baits.some(({ id }) => id === bait.id)) entry.fail(`${show(bait.id)} is not a bait.`);
+    entry.whole('the count of bait', bait.count, 1, 100);
+  };
+  const checkLines = (entry: Entry, label: string, lines: readonly string[]): void => {
+    if (lines.length === 0 || lines.length > 6) entry.fail(`${label} must have 1 to 6 lines.`);
+    for (const line of lines) entry.text(label, line, LONGEST_TALK_LINE);
+  };
+
+  quests.forEach((quest, index) => {
+    const entry = new Entry(`Quest ${show(quest.id)}`, problems);
+    entry.id('id', quest.id);
+    entry.text('name', quest.name, LONGEST_NAME);
+    entry.oneOf('kind', quest.kind, QUEST_KINDS);
+    if (!isPerson(quest.giver)) entry.fail(`its giver ${quest.giver} is not one of the townsfolk.`);
+    checkLines(entry, 'ask', quest.ask);
+    if (quest.needs?.level !== undefined)
+      entry.whole('needs.level', quest.needs.level, 2, levels.cap);
+    for (const before of quest.needs?.quests ?? []) {
+      // Only quests higher up the list, so that none can wait for itself.
+      if (!quests.slice(0, index).some(({ id }) => id === before)) {
+        entry.fail(`it needs ${show(before)}, which is not a quest before it in the list.`);
+      }
+    }
+    const { visited } = quest.needs ?? {};
+    if (visited !== undefined && !content.sea.places.some(({ id }) => id === visited)) {
+      entry.fail(`needs.visited is ${show(visited)}, which is no place in the sea.`);
+    }
+    entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
+    entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
+    checkBait(entry, quest.prize.bait);
+
+    const last = quest.steps.at(-1)?.task;
+    if (last?.by !== 'talk' && last?.by !== 'bring') {
+      entry.fail('its last step must end beside a person, who gives the prize.');
+    }
+    // The page knows a thing in the world by its quest and its spot, whatever the step.
+    const spots = quest.steps.flatMap(({ task }) => (task.by === 'find' ? task.spots : []));
+    const same = repeated(spots.map(({ id }) => id));
+    if (same !== undefined) entry.fail(`two of its spots are called ${show(same)}.`);
+    quest.steps.forEach((step, at) => {
+      const { task } = step;
+      entry.text(`the goal of step ${at + 1}`, step.goal, LONGEST_QUEST_GOAL);
+      if (step.waiting !== undefined) {
+        entry.text(`what is said during step ${at + 1}`, step.waiting, LONGEST_TALK_LINE);
+      }
+      // A step the giver ends needs no other word from them.
+      const endsHere = (task.by === 'talk' || task.by === 'bring') && task.person === quest.giver;
+      if (!endsHere && step.waiting === undefined) {
+        entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
+      }
+      switch (task.by) {
+        case 'talk':
+        case 'bring':
+          if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+          checkLines(entry, `the lines of step ${at + 1}`, task.lines);
+          if (task.by === 'talk') break;
+          entry.whole('the count of fish', task.count, 1, 20);
+          if (!fish.some(({ id }) => id === task.fish)) entry.fail(`${task.fish} is not a fish.`);
+          break;
+        case 'catch': {
+          entry.whole('the count of fish', task.count, 1, 100);
+          if (task.fish !== undefined && !fish.some(({ id }) => id === task.fish)) {
+            entry.fail(`${task.fish} is not a fish.`);
+          }
+          const area = areas.find(({ id }) => id === task.area);
+          if (task.habitat !== undefined && !area?.habitats.some(({ id }) => id === task.habitat)) {
+            entry.fail(`${task.habitat} is not a water of its area.`);
+          }
+          break;
+        }
+        case 'find': {
+          entry.text('the label', task.label, LONGEST_LABEL);
+          entry.range('reach', task.reach, 0.5, 5);
+          if (task.spots.length === 0) entry.fail('there is nothing to find.');
+          for (const { id } of task.spots) entry.id('the id of a spot', id);
+          break;
+        }
+        case 'visit': {
+          entry.range('reach', task.reach, 0.5, 20);
+          if (!task.sight) break;
+          const { kind, x, y, z } = task.sight;
+          entry.oneOf('the kind of its sight', kind, QUEST_SIGHTS);
+          entry.range('the height of its sight', y, 0, 30);
+          const away = Math.hypot(x - task.x, z - task.z);
+          entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
+          break;
+        }
+        case 'solve':
+          if (!puzzles.some(({ id }) => id === task.puzzle)) {
+            entry.fail(`${show(task.puzzle)} is not a puzzle.`);
+          }
+          break;
+      }
+    });
+  });
+
+  for (const puzzle of puzzles) {
+    const entry = new Entry(`Puzzle ${show(puzzle.id)}`, problems);
+    entry.id('id', puzzle.id);
+    entry.text('label', puzzle.label, LONGEST_LABEL);
+    entry.range('reach', puzzle.reach, 0.5, 5);
+    if (puzzle.pieces.length < 2) entry.fail('it needs at least two pieces.');
+    if (
+      !quests.some(({ steps }) =>
+        steps.some(({ task }) => task.by === 'solve' && task.puzzle === puzzle.id),
+      )
+    ) {
+      entry.fail('no quest asks for it.');
+    }
+    const answer = answers[puzzle.id]?.pieces;
+    if (answer?.length !== puzzle.pieces.length) {
+      entry.fail('its answer must say something of every piece.');
+    } else if (puzzle.kind === 'order') {
+      if (new Set(answer).size !== answer.length || answer.some((at) => !puzzle.pieces[at])) {
+        entry.fail('its answer must name each piece once.');
+      }
+    } else {
+      for (const face of answer) entry.whole('a face in its answer', face, 0, 7);
+      for (const { turn = 0 } of puzzle.pieces) entry.whole('the turn of a piece', turn, 0, 7);
+      if (puzzle.pieces.some(({ turn = 0 }, at) => turn === answer[at])) {
+        entry.fail('every piece must begin turned the wrong way.');
+      }
+    }
+  }
+
+  const asked = new Entry('Requests', problems);
+  asked.range('pays', requests.pays, 1, 5);
+  for (const [rarity, coins] of Object.entries(requests.least)) {
+    asked.oneOf('a rarity in least', rarity, RARITY_IDS);
+    asked.whole(`least.${rarity}`, coins, 1, 10_000);
+  }
+  asked.range('restMinutes', requests.restMinutes, 1, 24 * 60);
+  asked.whole('gift.every', requests.gift.every, 1, 100);
+  checkBait(asked, requests.gift.bait);
+  if (requests.rungs[0]?.from !== 0) asked.fail('the first rung must be from 0.');
+  for (const { person, area, ask, thanks } of requests.people) {
+    if (!isPerson(person)) asked.fail(`${person} is not one of the townsfolk.`);
+    checkLines(asked, `what ${person} asks`, ask);
+    checkLines(asked, `the thanks of ${person}`, thanks);
+    if (!ask.some((line) => line.includes('{fish}'))) asked.fail(`${person} never names the fish.`);
+    for (const { from, rarities } of requests.rungs) {
+      const fits = fish.filter((one) => one.area === area && rarities.includes(one.rarity));
+      if (fits.length < 3) asked.fail(`${person} has too few fish to ask for from ${from}.`);
     }
   }
 }

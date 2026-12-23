@@ -313,6 +313,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '...yymm...',
     '....y.....',
   ],
+  'owl-feather': [
+    '......wwt.',
+    '....wwtnwt',
+    '...wnnwtwt',
+    '..wwwwnnnt',
+    '..wnnwwwt.',
+    '..wwtnnnt.',
+    '..wnwwwt..',
+    '..twnnt...',
+    '.n........',
+    'n.........',
+  ],
 };
 
 const LETTERS = Object.keys(INKS);

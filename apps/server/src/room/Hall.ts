@@ -3,6 +3,7 @@ import type { DecorKind, Tank } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BookRecord,
+  type Deeds,
   emptyOut,
   emptyStore,
   fishLength,
@@ -299,11 +300,11 @@ export class Hall {
   }
 
   /** Gives every decoration this book has earned that the player has not had yet. */
-  earn(book: Iterable<BookRecord>, chests = 0): Thing[] {
+  earn(book: Iterable<BookRecord>, deeds: Deeds = {}): Thing[] {
     const records = [...book];
     const things: Thing[] = [];
     for (const { id, earn } of this.rules.decor) {
-      if (!earn || this.decor.has(id) || !isEarned(earn, this.content, records, chests)) continue;
+      if (!earn || this.decor.has(id) || !isEarned(earn, this.content, records, deeds)) continue;
       this.addDecor(id);
       things.push({ kind: 'decor', id });
     }

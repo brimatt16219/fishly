@@ -6,6 +6,7 @@ import {
   type BookRecord,
   type CaughtFish,
   charmSlots,
+  type Deeds,
   type Findings,
   isEarned,
   type Loadout,
@@ -15,6 +16,7 @@ import {
   saleValue,
   sellable,
   type Thing,
+  toHandOver,
   variantOf,
   variantPrices,
 } from '@fishly/shared';
@@ -340,28 +342,27 @@ export class Bag {
   /**
    * Gives every charm, bobber and boat this book has earned that the player does
    * not have yet, and says which. They are then the player's for good, even
-   * if more fish are added to a page they finished. `chests` is how many
-   * buried ones they have dug up.
+   * if more fish are added to a page they finished.
    */
-  earn(book: Iterable<BookRecord>, chests = 0): Thing[] {
+  earn(book: Iterable<BookRecord>, deeds: Deeds = {}): Thing[] {
     const records = [...book];
     const { charms, bobbers, boats } = this.content;
     const things: Thing[] = [];
     for (const charm of charms) {
-      if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records, chests))
+      if (this.charms.has(charm.id) || !isEarned(charm.earn, this.content, records, deeds))
         continue;
       this.charms.add(charm.id);
       things.push({ kind: 'charm', id: charm.id });
     }
     for (const bobber of bobbers) {
       if (!bobber.earn || this.bobbers.has(bobber.id)) continue;
-      if (!isEarned(bobber.earn, this.content, records, chests)) continue;
+      if (!isEarned(bobber.earn, this.content, records, deeds)) continue;
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
     }
     for (const boat of boats) {
       if (!boat.earn || this.boats.has(boat.id)) continue;
-      if (!isEarned(boat.earn, this.content, records, chests)) continue;
+      if (!isEarned(boat.earn, this.content, records, deeds)) continue;
       this.boats.add(boat.id);
       things.push({ kind: 'boat', id: boat.id });
     }
@@ -375,6 +376,33 @@ export class Bag {
     this.coinsHeld += coins;
     if (count > 0) this.baits.set(bait.id, held + count);
     return { coins, bait: { id: bait.id, count } };
+  }
+
+  /** Fish of a species that may be handed over to somebody, the lightest first. */
+  toGive(fishId: string): SavedFish[] {
+    return toHandOver(this.fish.values(), fishId);
+  }
+
+  /** Takes out fish handed over to somebody. */
+  handOver(itemIds: readonly string[]): void {
+    for (const id of itemIds) this.fish.delete(id);
+  }
+
+  /** The largest fish that any rod owned can hold, in kilograms. */
+  get strongest(): number {
+    return Math.max(
+      ...this.content.rods.filter(({ id }) => this.owns(id)).map(({ stats }) => stats.strength),
+    );
+  }
+
+  /** Puts in what a quest or a person paid. Gives what went in: a full bait box takes no more. */
+  paid({ coins, bait }: { coins: number; bait?: { id: string; count: number } | undefined }): {
+    coins: number;
+    bait?: { id: string; count: number };
+  } {
+    if (bait) return this.keep({ coins, bait });
+    this.coinsHeld += coins;
+    return { coins };
   }
 
   /** Puts in what the aquarium earned. Gives what went in: a full bait box takes no more. */

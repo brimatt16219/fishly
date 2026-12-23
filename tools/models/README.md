@@ -44,7 +44,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -98,7 +98,7 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 ## Bobbers
 
-`bobbers.py` builds the fifteen bobbers a player can fish with (tasks 2.5, 2.9 and 2.10), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
+`bobbers.py` builds the eighteen bobbers a player can fish with (tasks 2.5, 2.9, 2.10 and 3.1), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
 
 ## Rods
 
@@ -109,6 +109,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 `aquarium.py` builds the aquarium halls (task 2.13), from the rooms and tank sizes in `packages/content/src/maps/aquariumHall.json`, which the page and the room read too. Each room is a floor and four walls, `hall-<room>-back` and so on, so the page can leave out the walls in front of the camera. A tank is its frame alone: the page draws its water and its fish. A habitat's pieces are three variants of `habitat-<id>` about a metre high, and a decoration is `decor-<id>`, both scaled to the tank.
 
 `flotsam.py` builds what is met at sea (task 2.9). A gull is three models, a body and two wings whose origins are its shoulders, so the page can beat them. The crate and bottle sit on the water like bobbers. The chest stands on the ground and its lid is apart, with its origin at the hinge; `apps/client/src/scene/SeaFinds.ts` knows where that is.
+
+## Things of quests
+
+`quests.py` builds what quests put in the world (task 3.1), in the group `quests`: things to pick up, places to plant or tie something, and the pieces of puzzles. A place to see to is named for how it looks before (`coral-bed`) and what stays there afterwards is a model of its own (`coral-cutting`). A puzzle's piece is two models: `<model>-base`, which never moves and blocks the way, and `<model>`, whose origin is its foot so the page can turn it, with two versions, the second of them lit. The page places both (`apps/client/src/scene/QuestThings.ts`), because which way a piece faces is each player's own.
 
 ## Players' boats
 
