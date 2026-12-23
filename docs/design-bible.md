@@ -79,7 +79,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                                                        |
 | Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                                                              |
 | The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                                                             |
-| Crossing the sea     | By sailing only. No fast travel and no ferry, also when the sea grows to about 900 m (decided 2026-12-23)                                                                       |
+| Crossing the sea     | By sailing only. No fast travel and no ferry, also as the sea grows, to 1,300 m since task 5.2 (decided 2026-12-23)                                                                       |
 | Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
 | World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
 | Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
@@ -1434,7 +1434,27 @@ Each has something hidden.
 
 ### Hazards
 
-**Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
+**Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
+
+**One rule for cold, storm and depth (task 5.4).** Decided 2026-12-23: anybody may sail to a late area and see its shore and town; gear bought for coins, in grades, opens the rest; a diving suit reaches a depth for good, with no bar of air; whoever goes on without it wakes at the nearest shrine with everything. Built as a first version, and proposed where not decided:
+
+- **With the gear the hazard is not there.** Nothing runs down, wears out or has to be put on. It goes on by itself where it is needed, over whatever is worn, and others see it. "Wear always" in the bag keeps it on everywhere.
+- **Without it, lines and no clocks.** At the line a sentence says what is missing, where it is sold and for how much. The player's own figure shows it, to others too: shivering and smoking breath, staggering bent into the wind, or a held nose and bubbles. The edge of the picture closes in three plain steps over 15 seconds. Turning back undoes all of it in three. So one can run in for 12 seconds and see what is there.
+- **What the room makes of odd cases.** A deck is shelter, unless a zone says that it reaches the sea. Whoever was put there by the room, or dropped out while standing there, has the same seconds; dropping out does not start them afresh. Nobody can cast there, so no fish is lost to the cold. A trade ends as it does when two walk apart. In the lair of a boss only the boss counts.
+- **The gear and its prices,** a first proposal. Income is from the table in section 11, for two hours a day, in the area a player is in when they need it:
+
+| Gear          | Against, grade | Coins     | Of all income | Of fish alone | The other way                                       |
+| ------------- | -------------- | --------- | ------------- | ------------- | --------------------------------------------------- |
+| Felted Coat   | Cold, 1        | 40,000    | 36 min        | 1.3 h         | Sewn at the workbench from down, and 5,000 coins    |
+| Down Suit     | Cold, 2        | 150,000   | 27 min        | 2.0 h         | A quest of the bone-carver                          |
+| Oilskins      | Storm, 1       | 180,000   | 32 min        | 2.4 h         | A quest: ring the bell for 20 seventh waves         |
+| Glass Clogs   | Storm, 2       | 600,000   | 36 min        | 3.4 h         | Blown from glass that lightning leaves in the sand  |
+| Canvas Suit   | Depth, 1       | 600,000   | 36 min        | 3.4 h         | Five parts of an old suit, never later than a third |
+| Brass Suit    | Depth, 2       | 1,800,000 | 42 min        | 4.4 h         | A quest of the bell-founder                         |
+| Pressure Suit | Depth, 3       | 3,000,000 | 70 min        | 7.3 h         | Riveted from rare parts, and 300,000 coins          |
+
+  Together 6.4 million, about one in ninety of the coins a player earns on the way to level 300: a toll, and rods stay the goal. The Pressure Suit is long for somebody who only fishes, which is what its other way is for. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
+- **Three more pieces** of the study, an Iron Nose for thin ice, Fins, and a Sounding Lamp for the dark ledge, guard against nothing and come with the areas that need them.
 
 ### Time, weather and seasons
 
@@ -1510,7 +1530,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Aboard (decided):** the owner sails. Nearby players can hop on until it is full, and everyone walks about on deck, also while it sails. Anyone can fish from the deck once it lies still; a boat cannot set off while someone aboard has a fish on. Setting off pulls in every other line.
 - **Leaving it (decided):** it stays where it was left until its owner comes back, calls it to a dock or leaves the game. Others see it but cannot take it. A player whose boat is put away while they are aboard stands at the nearest dock.
 - A player who has blocked, or is blocked by, the owner cannot board.
-- **The edge of the sea** is 620 m from the middle of Lanternquay. It moves out as islands are added.
+- **The edge of the sea** is 1,300 m from the middle of Lanternquay (task 5.2). Where every place of milestone 5 goes in it is in section 9 of the build plan.
 - Fast travel returns to Lanternquay and to shrines already visited, for a fee. Sailing stays the way to reach somewhere new.
 - Diving gear, warm clothing and a fish finder are gear gates and coin sinks. The fish finder names the species under a shadow.
 

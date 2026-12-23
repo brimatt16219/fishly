@@ -135,11 +135,14 @@ export const DRIFT_HALF = 15;
 
 /**
  * Ground that is on no chart, for what lies under a place, past the edge of
- * the sea on its +z side. Halls and insides lie on the other side, past
- * `HALL_AT`.
+ * the sea on its +z side and short of `ROOMS_FROM`. Halls and the grotto lie
+ * on the other side, at `HALL_AT`.
  */
 export const PLANNED_BELOW: readonly Omit<PlannedPlace, 'levels'>[] = [
   { id: 'choir-below', name: 'The drowned city', x: -520, z: 1800, radius: 170 },
   { id: 'godsdeep-below', name: 'The ledges of the Godsdeep', x: 760, z: 1920, radius: 230 },
   { id: 'upright-fleet', name: 'The Upright Fleet', x: -180, z: 2280, radius: 50 },
 ];
+
+/** From this z on lie the rooms of insides, each a floor of its own (`insides/index.ts`): nothing else goes there. */
+export const ROOMS_FROM = 3000;

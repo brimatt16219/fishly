@@ -8,6 +8,7 @@ import {
   DRIFT_WAY,
   PLANNED,
   PLANNED_BELOW,
+  ROOMS_FROM,
 } from '../../content/src/planned.ts';
 import { DawdlerRound } from './dawdler.ts';
 import { HALL_AT, isIndoors } from './hall.ts';
@@ -131,10 +132,14 @@ describe('what is on no chart', () => {
     below.forEach((one, i) => {
       expect(Math.hypot(one.x, one.z) - one.radius - SEA.reach, one.id).toBeGreaterThan(140);
       expect(isIndoors(one.z), one.id).toBe(false);
+      // The rooms of insides begin there, and are as far out of sight.
+      expect(ROOMS_FROM - one.z - one.radius, one.id).toBeGreaterThan(140);
       for (const other of below.slice(i + 1)) {
         expect(between(one, other), `${one.id} ${other.id}`).toBeGreaterThan(90);
       }
     });
+    // The sea and all that is planned in it end long before the rooms.
+    expect(ROOMS_FROM - SEA.reach).toBeGreaterThan(1000);
     // Halls lie the other way, and nowhere in the sea counts as indoors.
     expect(isIndoors(-SEA.reach)).toBe(false);
     expect(isIndoors(HALL_AT.z)).toBe(true);
