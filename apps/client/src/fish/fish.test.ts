@@ -85,7 +85,6 @@ describe('a curved body', () => {
       'banister-shrimp',
       'bourdon',
       'brollyfish',
-      'equipoise',
       'fluebrush',
       'fortune-fin',
       'godsash',

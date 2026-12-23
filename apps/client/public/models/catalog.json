@@ -27820,23 +27820,23 @@
    "variants": [
     {
      "node": "scale-bowl__0",
-     "triangles": 576,
+     "triangles": 592,
      "min": [
-      -1.93,
+      -1.921,
       -4.91,
-      -1.98
+      -1.97
      ],
      "max": [
-      1.93,
+      1.921,
       0.08,
-      1.98
+      1.97
      ],
      "lights": [],
      "feet": [
-      -1.93,
-      -1.98,
-      1.93,
-      1.98
+      -1.921,
+      -1.97,
+      1.921,
+      1.97
      ]
     }
    ]
@@ -28438,7 +28438,7 @@
   {
    "name": "raft-cat",
    "group": "islet-raftmarket",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "raft-cat__0",

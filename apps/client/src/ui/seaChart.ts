@@ -9,9 +9,12 @@ import { drawText, measureText } from './pixelFont';
  * yet landed on is a ring with a question mark.
  */
 
-/** Metres of sea to a pixel of the chart, and the sea shown round the outermost places. */
-export const METRES_PER_PIXEL = 6;
-const MARGIN = 62;
+/**
+ * Metres of sea to a pixel of the chart, and the sea shown round the outermost places. With
+ * these every place planned in section 8 of the build plan fits on a phone held upright.
+ */
+export const METRES_PER_PIXEL = 8;
+const MARGIN = 56;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
 
@@ -311,7 +314,7 @@ const NAME_HIGH = 9;
 
 /**
  * Where the name of each place goes, middle and top: under it, over it or to
- * one side, wherever it covers neither a place nor a name before it. Nothing
+ * one side, wherever it covers neither another place nor a name before it. Nothing
  * for one that has no room.
  */
 export function nameSpots(
@@ -338,6 +341,8 @@ export function nameSpots(
       [x + aside, y - 4],
       [x - aside, y - 4],
       [within(x), y + half + 9],
+      // Over the foot of its own place, where all round it is full, as it is round home.
+      [within(x), y + half - NAME_HIGH + 2],
     ] as const) {
       const box: Box = [atX - wide / 2, atY - 1, atX + wide / 2, atY - 1 + NAME_HIGH];
       if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) continue;

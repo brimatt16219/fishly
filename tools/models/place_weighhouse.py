@@ -173,18 +173,18 @@ def scale_bowl(m, v):
     drop = _SHAPE["beam"]["drop"]
     r = 1.85
     m.lathe([(0.7, -drop), (1.35, -drop + 0.28), (r, -drop + 0.86), (r + 0.08, -drop + 0.94), (r - 0.12, -drop + 0.94), (1.2, -drop + 0.44), (0.1, -drop + 0.36)], 14).paint("ivoryCool")
-    m.lathe([(r + 0.1, -drop + 0.72), (r + 0.13, -drop + 0.84), (r + 0.04, -drop + 0.98)], 14).paint("ivoryLight")
+    hoop(m, r - 0.12, r + 0.12, -drop + 0.74, -drop + 0.98, 14, ("ivoryLight",), turn=math.pi / 14)
     m.lathe([(0.72, -drop - 0.06), (0.9, -drop + 0.06)], 10).paint("ivoryDark")
     m.cylinder(0.22, 0.2, 8).at(0, -0.12, 0).paint("brass")
     for i in range(3):
         a = (i + 0.25) / 3 * math.tau
-        links = 5
+        links = 3
         for k in range(links):
             t = (k + 0.5) / links
             far = r * t
             y = -0.1 - (drop - 0.98) * t
             with m.group() as link:
-                m.box(0.13 if k % 2 else 0.08, 0.86, 0.08 if k % 2 else 0.13).at(0, -0.43, 0)
+                m.box(0.13 if k % 2 else 0.08, 1.4, 0.08 if k % 2 else 0.13).at(0, -0.7, 0)
             link.tilt(z=0, x=-math.degrees(math.atan2(r, drop - 1))).turn(90 - math.degrees(a)).at(far * math.cos(a), y, far * math.sin(a))
             m.parts[-1].paint("clothNavy" if k % 2 else "iron")
         m.ball(0.14).at(r * math.cos(a), -drop + 0.9, r * math.sin(a)).paint("brass")

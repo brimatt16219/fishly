@@ -1071,6 +1071,7 @@ Rules:
 - **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
 ### The Whistling Arches
 
 **Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
@@ -1097,6 +1098,26 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 ### The fish of the Midway Isles
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
+
+### Stopclock
+
+**Proposed values (task 4.6),** for levels 40 to 75, 500 m out to the east. The rule is in `packages/content/src/stopclock.ts` and `packages/shared/src/stopclock.ts`, the place in `places/stopclock.ts`.
+
+- **What it is:** a clock tower that lay down in the sea to look at the sky. Its face is a ring of white enamel to walk on, and the middle of it is still water with the wheels in it. It reads upright in the first picture.
+- **Set the hands and it is that hour, there and for that player alone.** At the setting wheel the hands on the great face and the sky over the place turn as the player turns them, and stay as they are left, also after a break, until they are set again or let go with the sun. The hour is lent to the water in the face and to nothing else: a fish that wishes for it keeps 0.7 of its chance, as under any borrowed sky.
+- **Three lost parts open it:** Ottilie Tarry, the clockminder, asks for the short hand from Gullwing Bar, the long one from Kettle Rock and the key from Tidelight Knoll (the Cuckoo bobber). Until then its water has the real hour, like any other.
+- **Six fish:** the Tickfin and the Second Hand mind no hour; the Cockcrow wants dawn, the Gnomon Bream the day, the Dimmet Ray dusk and the Mainspring night.
+- **The Pendulum Rod,** for three Cockcrows: twice as good as another rod at bringing up fish outside their hour, weather or season, and otherwise ordinary for its worth.
+
+### The Weighhouse
+
+**Proposed values (task 4.6),** for levels 40 and up, 530 m out to the west. The rule is in `packages/content/src/weighhouse.ts` and `packages/shared/src/scales.ts`.
+
+- **What it is:** a stone figure on one knee, its eyes shut, holding a beam over its head with a bowl as wide as a boat at either end.
+- **Balance the scales.** A player lays fish from their bag into the empty bowl until it weighs what the stone in the other does, to within 5 in 100. The beam outside leans as they choose. It asks first; then the fish are gone, the basin before the figure fills, and for ten minutes that player can fish it. Favourites and special fish cannot be laid in.
+- **The stone is each player's own** and grows slowly with the heaviest fish they ever caught: 4 kg for a best of 1 kg, 22 kg for one of 100 kg. The heavy and cheap fish of any bag will do, which gives old fish a use at every level. The basin and its time are saved with the fish that paid for them, in one write.
+- **The small scales** weigh any one fish for nothing: against its kind, the player's own best, and the first on that species' board. They read the boards of the book and nothing else, so names are hidden there as they are on the boards.
+- **Four fish** live only in the basin: Makeweight, Pennyweight, Avoirdupois and Equipoise. Hester Scruple, the weighmaster, asks for two Makeweights (the Pocket Scales bobber).
 
 ### Hazards
 

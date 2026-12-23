@@ -48,14 +48,14 @@ export function dialPicture(hour: number): Sprite {
 }
 
 const WIDE = 84;
-const HIGH = 40;
+const HIGH = 33;
 const ARM = 32;
 
 /** The scales as they lean, from -1 with the stone down to 1 with the fish down. Every place of the beam is drawn, never turned. */
 export function scalesPicture(lean: number, hasFish: boolean): Sprite {
   const picture = blank(WIDE, HIGH);
   const middle = WIDE / 2;
-  const drop = Math.round(lean * 7);
+  const drop = Math.round(lean * 6);
   const pivot = 9;
   // The post and its foot.
   fill(picture, middle - 1, pivot, 3, HIGH - pivot - 3, SHADE);

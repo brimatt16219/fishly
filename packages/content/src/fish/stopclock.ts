@@ -69,7 +69,15 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       parts: [
         // The wheel on its back, teeth and all, and the watch glass it keeps under that.
-        { part: 'star', points: 12, length: 0.72, width: 0.2, color: BRASS, mark: 0xf6d98a },
+        {
+          part: 'shell',
+          shape: 'dome',
+          at: 0.5,
+          size: 1.15,
+          width: 1,
+          color: BRASS,
+          mark: 0x7a5a20,
+        },
         { part: 'legs', pairs: 3, from: 0.3, to: 0.85, length: 0.95, color: 0xe89a5a },
         // One claw for pointing with.
         { part: 'claws', at: 0.16, length: 0.72, size: 0.4, color: 0x3a4468 },
@@ -210,11 +218,11 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
       anal: null,
       pectoral: 0.8,
       pelvic: 0.14,
-      sideFins: { shape: 'wings', edge: 0xffb45e },
+      sideFins: { shape: 'wings', edge: 0x6a4690 },
       eye: 0.22,
       eyesAt: { along: 0.1, up: 0.55 },
-      colors: { back: 0x5a3f7c, side: 0xc85a78, belly: 0xffd0a0, fin: 0x7a4a8c, eye: 0xfff0c0 },
-      pattern: { kind: 'dots', color: 0xfff4d0, amount: 0.45, rows: [0, 0], ring: 0xb0689c },
+      colors: { back: 0xd4586a, side: 0x6a4690, belly: 0xffd0a0, fin: 0xe0704a, eye: 0xfff0c0 },
+      pattern: { kind: 'dots', color: 0xfff4d0, amount: 0.45, rows: [0, 0], ring: 0xffb45e },
       marks: [
         { color: 0xffa04e, from: 0.86, to: 1, glows: true },
         { color: 0xe8744e, from: 0.7, to: 0.86 },

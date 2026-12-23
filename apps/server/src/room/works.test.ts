@@ -50,7 +50,10 @@ describe('the clock of Stopclock', () => {
     expect(water(minder, face, ring)).toMatchObject({ time: 'day', borrowed: { time: 'dawn' } });
     expect(water(guest, face, ring)?.borrowed?.time).toBeUndefined();
     expect(water(minder, { x: 2, z: 32 }, { x: 2, z: 26 })?.borrowed).toEqual({});
-    await until(async () => (await kept('clock-minder', 'stopclock-hands'))?.[0] === '6', 'the save');
+    await until(
+      async () => (await kept('clock-minder', 'stopclock-hands'))?.[0] === '6',
+      'the save',
+    );
 
     await minder.leave();
     const again = await pages.join('clock-minder');
@@ -100,7 +103,10 @@ describe('the scales of the Weighhouse', () => {
     expect(await lay(weigher, [small])).toMatchObject({ problem: 'open' });
 
     // The fish and the water are saved together, and it is still full after a break.
-    await until(async () => (await kept('fair-weigher', 'weighhouse-basin')) !== undefined, 'the save');
+    await until(
+      async () => (await kept('fair-weigher', 'weighhouse-basin')) !== undefined,
+      'the save',
+    );
     expect((await pages.store.devPlayer('fair-weigher', 'driftwood-rod')).fish).toHaveLength(2);
     await weigher.leave();
     const again = await pages.join('fair-weigher');

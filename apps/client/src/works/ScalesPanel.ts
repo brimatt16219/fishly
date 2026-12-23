@@ -49,7 +49,7 @@ const speciesOf = (fishId: string) => FISH.find(({ id }) => id === fishId);
 export function weighedLines(
   { fishId, grams }: Pick<BagFish, 'fishId' | 'grams'>,
   best: number,
-  board: Board | undefined,
+  board: Board | 'shut' | undefined,
 ): string[] {
   const species = speciesOf(fishId);
   if (!species) return [];
@@ -66,6 +66,9 @@ export function weighedLines(
     grams >= best ? 'It is the heaviest you have had.' : `Your heaviest was ${formatWeight(best)}.`,
   ];
   if (!board) return [...lines, 'Looking in the book...'];
+  if (board === 'shut') {
+    return [...lines, 'Land one yourself, and the book is open to you.'];
+  }
   const [first] = board.rows;
   if (!first?.value) return [...lines, 'Nobody is in the book for it yet.'];
   const mine = board.rows.find((row) => row.mine);
@@ -91,7 +94,7 @@ export class ScalesPanel extends ListPanel {
   private at: 'bowl' | 'counter' = 'bowl';
   private readonly laid = new Set<string>();
   private weighed: BagFish | undefined;
-  private board: Board | undefined;
+  private board: Board | 'shut' | undefined;
   private again: number | undefined;
 
   constructor(private readonly options: ScalesPanelOptions) {
@@ -141,7 +144,12 @@ export class ScalesPanel extends ListPanel {
     if (!this.isOpen || !this.weighed) return;
     const { fishId } = this.weighed;
     if (message.type === 'refused') {
-      if (message.problem !== 'wait') return;
+      if (message.problem !== 'wait') {
+        // The board of a fish that somebody else caught, and the player never has.
+        this.board = 'shut';
+        this.refresh();
+        return;
+      }
       window.clearTimeout(this.again);
       this.again = window.setTimeout(
         () => this.options.askBoard({ type: 'fish', fishId }),
@@ -202,7 +210,7 @@ export class ScalesPanel extends ListPanel {
           : `${formatWeight(weight - most)} too heavy.`;
     this.panel.append(
       this.text(
-        'Lay in fish until they weigh what the stone does. Then the basin fills for ten minutes, and the fish are gone.',
+        'Match the stone, and the basin fills for ten minutes. The fish are gone then.',
         'hint',
       ),
       ...(picture ? [picture] : []),
@@ -294,7 +302,7 @@ export class ScalesPanel extends ListPanel {
     this.panel.append(
       this.actions(
         back,
-        this.button('The book', () => openBoard(fish.fishId)),
+        ...(this.board === 'shut' ? [] : [this.button('The book', () => openBoard(fish.fishId))]),
       ),
     );
   }
