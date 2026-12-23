@@ -108,6 +108,11 @@ export class Foreseen {
     if (this.log.length > 120) this.log.shift();
   }
 
+  /** What it was thought to be at a moment. */
+  then(t: number): number | undefined {
+    return this.log.find((entry) => entry.t >= t)?.value;
+  }
+
   /** The room has it at `value` at `t`. */
   put(t: number, value: number): void {
     const then = this.log.find((entry) => entry.t >= t);

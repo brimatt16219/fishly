@@ -26,7 +26,7 @@ export interface TrialResult {
   tallies: { struck: number; parted: number; work: number }[];
   /** Marks that were struck at any boat. */
   marks: number;
-  /** The most by which a page's word on its own strain ever differed from the room's. */
+  /** The most by which a page's own strain at a moment ever differed from the room's for it. */
   strainOff: number;
   /** The nearest two hulls' middles ever came, and the fastest a boat went. */
   nearest: number;
@@ -128,7 +128,8 @@ export function playTow(
         const hand = view.hands.find((one) => one.id === id);
         const known = page.hand;
         if (way !== 'swing' || !hand?.on || !known?.on) continue;
-        strainOff = Math.max(strainOff, Math.abs(page.strain.value - hand.strain));
+        const then = page.strain.then(view.at);
+        if (then !== undefined) strainOff = Math.max(strainOff, Math.abs(then - hand.strain));
       }
     }
   }

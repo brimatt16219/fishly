@@ -57,6 +57,8 @@ import {
   type NoteMessage,
   type PeopleMessage,
   type PeopleRequest,
+  type PlaytestMessage,
+  type PlaytestRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -316,6 +318,8 @@ export interface RoomEvents {
   /** What the owner of the game has said of this player; `held` when they cannot play. */
   word(message: WordMessage): void;
   note(message: NoteMessage): void;
+  /** Of a rough test, on a development server only. */
+  playtest(message: PlaytestMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -603,6 +607,11 @@ export class Connection implements FishingLink {
     return true;
   }
 
+  /** Development only: a hand on a line, or the like, in a rough test. */
+  askPlaytest(request: PlaytestRequest): void {
+    if (this.available) this.room?.send(ROOM.playtest, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -711,6 +720,7 @@ export class Connection implements FishingLink {
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
     on(ROOM.word, (message: WordMessage) => this.events.word(message));
     on(ROOM.note, (message: NoteMessage) => this.events.note(message));
+    on(ROOM.playtest, (message: PlaytestMessage) => this.events.playtest(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {

@@ -129,13 +129,11 @@ describe('the tow', () => {
   });
 
   it('strains a hand on the page as it does in the room', () => {
-    const quiet = {
-      ...RULES,
-      swing: { ...RULES.swing, marks: { ...RULES.swing.marks, every: 1e6 } },
-    };
+    // Without strikes, which no page can know of before it is told.
+    const quiet = { ...RULES, swing: { ...RULES.swing, struck: 0, wet: 0 } };
     const crews = THREE.map((crew) => ({ ...crew, delay: 0.1, careless: 1 }));
-    // Word of it is a moment old when the two are compared.
-    expect(playTow(quiet, 'swing', crews, 5).strainOff).toBeLessThan(0.45);
+    // A page speaks ten times a second, and a hand may change in between.
+    expect(playTow(quiet, 'swing', crews, 5).strainOff).toBeLessThan(0.18);
   });
 
   it('strikes a boat whose wheel nobody touches, and seldom one that leans', () => {

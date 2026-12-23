@@ -106,11 +106,13 @@ export class TowPage {
     const t = this.clock.at(page);
     this.marks = this.marks.filter(({ lands }) => lands > t - 1);
     const { line } = this;
-    const mood = this.now(page)?.way.kind;
-    if (!line?.on || !mood) return;
-    const { hand, haul } = this.rules;
+    const way = this.now(page)?.way;
+    if (!line?.on || !way) return;
+    const { hand, haul, grace } = this.rules;
     if (this.way === 'swing') {
-      const change = !held ? -hand.rests : mayHold(mood) ? -hand.eases : hand.strains;
+      const isSettled = t - way.from >= grace;
+      const wrong = isSettled ? hand.strains : 0;
+      const change = !held || line.wet ? -hand.rests : mayHold(way.kind) ? -hand.eases : wrong;
       this.strain.value = Math.min(1, Math.max(0, this.strain.value + change * seconds));
     } else if (at) {
       const hook = this.hook(line.slot, page);

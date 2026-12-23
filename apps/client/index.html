@@ -897,6 +897,82 @@
         top: 0;
         pointer-events: none;
       }
+      /* The rough tests of milestone 5, on a development server only. */
+      #playtest {
+        position: fixed;
+        z-index: 30;
+        left: 50%;
+        transform: translateX(-50%);
+        box-sizing: border-box;
+        width: min(300px, calc(100vw - 24px));
+        padding: 6px 10px;
+        color: #f4ead0;
+        font: var(--text) / 1.25 Fishly, monospace;
+        text-align: center;
+        pointer-events: none;
+      }
+      /* Nothing else is told meanwhile, and what is said lies clear of the button. */
+      body.in-playtest #overlay,
+      body.in-playtest #goal {
+        visibility: hidden;
+      }
+      body.in-playtest #note {
+        bottom: 152px;
+      }
+      body.in-playtest.touch #note {
+        bottom: 316px;
+      }
+      #playtest .cue {
+        color: #ffd84a;
+      }
+      #playtest .cue.alarm {
+        color: #ff9a86;
+      }
+      #playtest .bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 3px;
+      }
+      #playtest .bar span {
+        flex: 0 0 64px;
+        text-align: left;
+      }
+      #playtest .bar i {
+        position: relative;
+        flex: 1;
+        height: 8px;
+        background-color: #10202b;
+      }
+      #playtest .bar b,
+      #playtest .bar u {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 8px;
+      }
+      #playtest .bar u {
+        background-color: #3a5a4a;
+      }
+      #playtest .bar b {
+        top: 2px;
+        height: 4px;
+      }
+      #playtest-button {
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%);
+        min-height: 44px;
+        padding: 0 16px;
+        font: var(--text) / 1.3 Fishly, monospace;
+      }
+      body.touch #playtest-button {
+        bottom: 260px;
+      }
+      #playtest[hidden],
+      #playtest-button[hidden],
       #boss-top[hidden],
       #boss-top [hidden],
       #boss-line[hidden],
