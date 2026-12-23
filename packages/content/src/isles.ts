@@ -1,3 +1,4 @@
+import { SNUFFED_LIGHT } from './places/snuffedLight.ts';
 import type { IslesRules } from './types.ts';
 
 /**
@@ -7,5 +8,29 @@ import type { IslesRules } from './types.ts';
 export const ISLES: IslesRules = {
   // Kettle Rock: it whistles, and then boils for forty seconds, at every third hour of the day.
   kettle: { every: 3, whistles: 12 / 60, boils: 40 / 60 },
-  turns: [{ area: 'near-isles', habitat: 'kettle', becomes: 'rolling-boil', while: 'boil' }],
+  // The Snuffed Light: four minutes to a round, and half a minute over any one spot.
+  beam: {
+    place: SNUFFED_LIGHT.sea.id,
+    from: 18,
+    to: 5,
+    round: 4,
+    half: 22,
+    near: 3,
+    far: 26,
+    wait: 0.6,
+    lamp: {
+      area: 'lanternquay',
+      x: SNUFFED_LIGHT.sea.x + 0.6,
+      z: SNUFFED_LIGHT.sea.z + 3.2,
+      reach: 2,
+    },
+    quest: 'a-can-of-oil',
+    step: 1,
+  },
+  // The Open Palm closes with the dusk and opens with the dawn, a minute for either.
+  hand: { closes: 18, opens: 5, takes: 1 },
+  turns: [
+    { area: 'near-isles', habitat: 'kettle', becomes: 'rolling-boil', while: 'boil' },
+    { area: 'near-isles', habitat: 'hollow', becomes: 'closed-hand', while: 'closed' },
+  ],
 };

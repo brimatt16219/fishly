@@ -1443,13 +1443,37 @@ export interface ShoalRules {
 export interface IslesRules {
   /** The pool of Kettle Rock: at every so many hours it boils, and before that it whistles. */
   kettle: { every: number; whistles: number; boils: number };
+  /**
+   * The lamp of the Snuffed Light. Once somebody who has brought it oil has
+   * lit it, after `from`, it burns until `to`, and its beam goes round over the
+   * water. Fish bite sooner where the beam lies.
+   */
+  beam: {
+    place: string;
+    from: number;
+    to: number;
+    /** Hours the beam takes to go round once: out over the +z side first, and on by way of +x. */
+    round: number;
+    /** Degrees it lies over to each side of its middle, and from where to where, in metres from the lamp. */
+    half: number;
+    near: number;
+    far: number;
+    /** What the wait for a bite is multiplied by there. */
+    wait: number;
+    /** Where somebody stands to light it, the quest that fills it for them, and the first of its steps, counted from 0, on which it is full. */
+    lamp: Place;
+    quest: string;
+    step: number;
+  };
+  /** The Open Palm: the hours its fingers begin to close and to open, and how long either takes. */
+  hand: { closes: number; opens: number; takes: number };
   /** Water that is another water for a time, with fish of its own. */
   turns: readonly {
     area: AreaId;
     habitat: string;
     becomes: string;
-    /** `boil`: while the kettle boils. */
-    while: 'boil';
+    /** `boil`: while the kettle boils. `closed`: while the hand is shut. */
+    while: 'boil' | 'closed';
   }[];
 }
 

@@ -31,6 +31,23 @@ def little_brolly(m, v):
         m.ball(0.04).at(0, 0.44, 0).paint("sunGold")
 
 
+@model("bobber-candle-stub", "bobbers", variants=2, sits="water")
+def candle_stub(m, v):
+    """What is left of a candle in a saucer. From a bite on it is out, and smokes."""
+    m.lathe([(0.1, -0.12), (0.26, -0.04), (0.3, 0.05), (0.27, 0.06)], 10).paint("canvasBlue")
+    m.box(0.05, 0.05, 0.16).at(0, 0.0, -0.34).paint("canvasBlue")
+    m.lathe([(0.17, 0.0), (0.16, 0.2), (0.12, 0.24)], 8).paint("ivoryLight")
+    for a, long in ((0.4, 0.14), (2.2, 0.18), (4.1, 0.11)):
+        m.box(0.06, long, 0.06).at(0.16 * math.cos(a), 0.2 - long, 0.16 * math.sin(a)).paint("ivory")
+    m.box(0.03, 0.1, 0.03).at(0, 0.22, 0).tilt(z=0 if v == 0 else 24).paint("eye")
+    if v == 0:
+        m.lathe([(0.02, 0.0), (0.06, 0.07), (0.0, 0.2)], 6).at(0, 0.29, 0).paint("lantern").use("flame")
+        m.lathe([(0.01, 0.0), (0.03, 0.04), (0.0, 0.1)], 5).at(0, 0.3, 0.03).paint("sparkWhite").use("flame")
+    else:
+        for x, y, size in ((0.03, 0.34, 0.035), (0.0, 0.42, 0.045), (0.05, 0.52, 0.05)):
+            m.ball(size).at(x, y, 0).paint("fishSilver")
+
+
 @rod("pothook-rod")
 def pothook(m, v):
     """A pot-hook of black iron drawn out into a rod, its notches still there, its end still red."""

@@ -99,3 +99,69 @@ describe('Kettle Rock', () => {
     });
   });
 });
+
+describe('the Snuffed Light', () => {
+  const lamp = on('snuffed-light', 0.6, 3.6);
+  /** Where the beam lies at 19:00, a quarter of the way round, and where it lay at dusk. */
+  const [inBeam, behind] = [on('snuffed-light', 15, 0), on('snuffed-light', 5, 14)];
+  const bankOf = (spot: Spot): Spot => {
+    const middle = on('snuffed-light', 0, 0);
+    return { x: (spot.x + middle.x) / 2, z: (spot.z + middle.z) / 2 };
+  };
+  const at = (page: Page, spot: Spot) => water(page, spot, bankOf(spot));
+
+  it('is lit by whoever has brought it oil, for everybody, and only in the dark', async () => {
+    const [keeper, guest] = [await pages.join('keeper'), await pages.join('guest')];
+    const { state } = keeper.server;
+    const quest = 'a-can-of-oil';
+    const use = (spot: string, ...types: string[]) =>
+      keeper.ask(ROOM.quest, { type: 'use', quest, spot }, ...types);
+    const { x, z } = beside('morwen');
+    await hourIs(keeper, 12);
+    keeper.stand(x, z);
+    await keeper.ask(ROOM.quest, { type: 'take', quest }, 'quests');
+    keeper.stand(lamp.x, lamp.z);
+    await use('dry-lamp', 'step');
+    // Not at noon.
+    expect(await use('lit-lamp', 'step', 'refused')).toMatchObject({ problem: 'now' });
+    expect(state.beam).toBe(false);
+    await hourIs(keeper, 19);
+    expect(at(guest, inBeam)).toMatchObject({ habitat: 'lamplit-water', light: false });
+    await use('lit-lamp', 'step');
+    expect(state.beam).toBe(true);
+    for (const page of [keeper, guest]) {
+      expect(at(page, inBeam)).toMatchObject({ light: true, wait: CONTENT.isles.beam.wait });
+      expect(at(page, behind)).toMatchObject({ light: false });
+      expect(at(page, behind)?.wait).toBeUndefined();
+    }
+    keeper.stand(x, z);
+    await keeper.ask(ROOM.quest, { type: 'tell', quest }, 'done');
+
+    // Dawn puts it out. The next evening it waits for somebody who may light it.
+    await hourIs(keeper, 6);
+    await until(() => !state.beam, 'dawn');
+    await hourIs(keeper, 20);
+    guest.stand(lamp.x, lamp.z);
+    guest.room.send(ROOM.isle, { type: 'light' });
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(state.beam).toBe(false);
+    keeper.stand(lamp.x, lamp.z);
+    keeper.room.send(ROOM.isle, { type: 'light' });
+    await until(() => state.beam, 'the lamp');
+  }, 20_000);
+});
+
+describe('the Open Palm', () => {
+  it('has other water in its hollow once it has closed, and keeps whoever sits in it', async () => {
+    const page = await pages.join('palmed');
+    const [hollow, seat] = [on('open-palm', -0.5, -0.5), on('open-palm', -5.2, 2.2)];
+    page.stand(seat.x, seat.z);
+    await hourIs(page, 17);
+    expect(water(page, hollow, seat)).toMatchObject({ area: 'near-isles', habitat: 'hollow' });
+    await hourIs(page, 21);
+    expect(water(page, hollow, seat)?.habitat).toBe('closed-hand');
+    page.room.send(ROOM.move, { ...seat, facing: 1 });
+    await until(() => page.seat.placed.facing === 1, 'a step');
+    expect(page.seat.placed).toMatchObject(seat);
+  });
+});

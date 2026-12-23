@@ -2,8 +2,11 @@ import type { SeaPlace } from '@fishly/content';
 import { SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
+import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { Beam } from './Beam';
 import { Cloud } from './Cloud';
+import { Hand } from './Hand';
 import { Kettle } from './Kettle';
 
 /** A frame, as the shows of the small places need to know it. */
@@ -15,6 +18,8 @@ export interface IslesFrame {
   hour: number;
   player: THREE.Vector3;
   camera: THREE.Camera;
+  /** Whether the lamp of the Snuffed Light burns, as the room has it. */
+  lampLit: boolean;
 }
 
 /** What the shows ask of the rest of the page. */
@@ -39,8 +44,9 @@ export interface IsleShow {
 const SEEN_WITHIN = 45;
 
 /**
- * The small places near home, as far as they move: the cloud over Drizzle End
- * and the boil of Kettle Rock.
+ * The small places near home, as far as they move: the cloud over Drizzle
+ * End, the boil of Kettle Rock, the beam of the Snuffed Light and the fingers
+ * of the Open Palm.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
@@ -51,6 +57,7 @@ export class IslesShow {
   constructor(
     private readonly models: ModelLibrary,
     events: IsleEvents,
+    sparks: Sparks,
   ) {
     this.group.name = 'isles';
     const at = (id: string, make: (place: SeaPlace) => IsleShow) => {
@@ -60,6 +67,8 @@ export class IslesShow {
     this.waiting = [
       ...at('drizzle-end', (place) => new Cloud(models, place)),
       ...at('kettle-rock', (place) => new Kettle(models, place, events)),
+      ...at('snuffed-light', (place) => new Beam(place, sparks)),
+      ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
     ];
   }
 

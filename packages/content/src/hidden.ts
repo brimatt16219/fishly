@@ -1,3 +1,4 @@
+import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { SEA } from './sea.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
@@ -102,6 +103,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
       scale: 1.015,
     },
   },
+  ...NEAR_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
@@ -109,7 +111,11 @@ export const TITLES: readonly Title[] = [
   {
     id: 'knows-the-way',
     name: 'Knows the Way',
-    earn: { by: 'places', ids: HIDDEN_PLACES.map(({ id }) => id) },
+    // Those of the Fen: a title already earned never asks for more.
+    earn: {
+      by: 'places',
+      ids: HIDDEN_PLACES.filter(({ island }) => island === 'mistmere-fen').map(({ id }) => id),
+    },
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },

@@ -1,10 +1,20 @@
-import { SEA } from '@fishly/content';
+import { SEA, SEA_MAP } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { catchTable } from './catch.ts';
 import { placeSky } from './chart.ts';
-import { kettleAt, waterNow } from './isles.ts';
+import {
+  beamAngle,
+  beamCovers,
+  handAt,
+  hasOil,
+  kettleAt,
+  lampHolds,
+  readIsleRequest,
+  waterNow,
+} from './isles.ts';
 import { mayCastInto } from './liquid.ts';
+import { WalkMap } from './walk.ts';
 
 const place = (id: string) => {
   const found = SEA.places.find((one) => one.id === id);
@@ -93,6 +103,110 @@ describe('the kettle of Kettle Rock', () => {
     expect(boil.some(({ fish }) => calm.includes(fish.id))).toBe(false);
     // The one the smith asks for is as good as certain, with the first rod there is.
     expect(boil.find(({ fish }) => fish.id === 'whistlespout')?.chance).toBeGreaterThan(0.9);
+  });
+});
+
+describe('the beam of the Snuffed Light', () => {
+  const { isles, world } = CONTENT;
+  const { beam } = isles;
+  const spot = (angle: number, away: number) => [Math.sin(angle) * away, Math.cos(angle) * away];
+  const covers = (angle: number, away: number, hour: number) => {
+    const [x = 0, z = 0] = spot(angle, away);
+    return beamCovers(isles, x, z, hour);
+  };
+
+  it('is there from dusk to dawn, and begins over the landing', () => {
+    expect([17.9, 18, 23, 0, 4.9, 5, 12].map((hour) => lampHolds(isles, hour))).toEqual([
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+    ]);
+    expect(beamAngle(isles, 18)).toBe(0);
+    expect(covers(0, 12, 18)).toBe(true);
+    expect(covers(0, 12, 12)).toBe(false);
+  });
+
+  it('goes round without a jump, also past midnight, and lies on each spot long enough for a cast', () => {
+    const minute = world.dayLengthSeconds / 24;
+    let before = beamAngle(isles, 18);
+    for (let hour = 18; hour < 29; hour += 0.01) {
+      const now = beamAngle(isles, hour % 24);
+      const step = ((now - before + Math.PI * 3) % (Math.PI * 2)) - Math.PI;
+      expect(Math.abs(step)).toBeLessThan(0.02);
+      before = now;
+    }
+    for (const angle of [0.4, 2, 4, 6]) {
+      let lies = 0;
+      for (let hour = 18; hour < 18 + beam.round; hour += 0.01) {
+        if (covers(angle, 14, hour)) lies += 0.01 * minute;
+      }
+      // Longer than the longest wait there is in it.
+      expect(lies).toBeGreaterThan(CONTENT.rules.wait.most * beam.wait);
+      expect(lies).toBeLessThan(40);
+    }
+  });
+
+  it('reaches from beside the tower to past the longest cast off the ring, and no farther', () => {
+    expect(covers(0, 1, 18)).toBe(false);
+    expect(covers(0, 11.6 + CONTENT.cast.distance.most, 18)).toBe(true);
+    expect(covers(0, 40, 18)).toBe(false);
+  });
+
+  it('is filled for whoever has poured its oil, before the tale of it is over', () => {
+    const at = (step: number, done = false) => [{ quest: beam.quest, step, done }];
+    expect(hasOil(isles, [])).toBe(false);
+    expect(hasOil(isles, at(0))).toBe(false);
+    expect(hasOil(isles, at(1))).toBe(true);
+    expect(hasOil(isles, at(3, true))).toBe(true);
+    expect(hasOil(isles, [{ quest: 'supper-for-six', step: 9, done: true }])).toBe(false);
+  });
+
+  it('is asked for in one way only', () => {
+    expect(readIsleRequest({ type: 'light' })).toEqual({ type: 'light' });
+    for (const wrong of [undefined, null, 'light', {}, { type: 'dark' }]) {
+      expect(readIsleRequest(wrong)).toBeUndefined();
+    }
+  });
+});
+
+describe('the fingers of the Open Palm', () => {
+  const { isles } = CONTENT;
+
+  it('close with the dusk and open with the dawn, slowly, and never jump', () => {
+    expect([12, 17.9, 18, 19, 0, 5, 6, 9].map((hour) => handAt(isles, hour))).toEqual([
+      0, 0, 0, 1, 1, 1, 0, 0,
+    ]);
+    expect(handAt(isles, 18.5)).toBeCloseTo(0.5);
+    let before = handAt(isles, 0);
+    for (let hour = 0; hour <= 24; hour += 0.01) {
+      const now = handAt(isles, hour % 24);
+      expect(Math.abs(now - before)).toBeLessThan(0.011);
+      before = now;
+    }
+  });
+
+  it('bring up other fish once they have closed, and not before', () => {
+    const hollow = { area: 'near-isles', habitat: 'hollow' } as const;
+    expect([12, 18.5, 19, 4.9, 5.1].map((hour) => waterNow(isles, hollow, hour).habitat)).toEqual([
+      'hollow',
+      'hollow',
+      'closed-hand',
+      'closed-hand',
+      'hollow',
+    ]);
+  });
+
+  it('leave everybody free to go: the way from the hollow to the dock is there at every hour', () => {
+    // Nothing of the walk map asks for the hour, so one look does for all of them.
+    const { x, z } = place('open-palm');
+    const walk = new WalkMap(SEA_MAP);
+    const inside = { x: x - 5.2, z: z + 2.2 };
+    expect(walk.route(inside, { x: x - 1.5, z: z + 12 })).toBeDefined();
+    expect(SEA_MAP.ways?.some(({ id }) => id.includes('palm'))).toBe(false);
   });
 });
 

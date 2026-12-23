@@ -22,6 +22,7 @@ import {
   GUIDE,
   HIDDEN_PLACES,
   ISLAND_PATHS,
+  ISLES,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -73,11 +74,13 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
+  hasOil,
   insideOf,
   isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
+  lampHolds,
   mistAt,
   mistKnows,
   mistsOf,
@@ -682,12 +685,16 @@ async function start(): Promise<void> {
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   /** What moves on the small places near home. The gallery has none. */
   const isles = world
-    ? new IslesShow(models, {
-        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-        ripple: (x, z) => ripple(x, z),
-        playAt: (effect, x, z) => sound.playAt(effect, x, z),
-        say: (words) => say(words),
-      })
+    ? new IslesShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+        },
+        sparks,
+      )
     : undefined;
   if (isles) scene.add(isles.group);
   const outside = scene.background;
@@ -2605,6 +2612,28 @@ async function start(): Promise<void> {
         link.askBell({ type: 'punt' });
       },
     },
+    {
+      // Dry for whoever has not brought it oil. By day, or lit, there is nothing to do.
+      get label() {
+        return hasOil(ISLES, questLog.records) ? 'Light the lamp' : 'Look at the lamp';
+      },
+      get places(): readonly Place[] {
+        const { quest, step, lamp } = ISLES.beam;
+        const record = questLog.records.find((one) => one.quest === quest);
+        // On the steps that fill it and first light it, the quest has buttons of its own here.
+        if (record && !record.done && record.step <= step) return [];
+        if (!hasOil(ISLES, questLog.records)) return [lamp];
+        return island?.beam || !lampHolds(ISLES, sky.hour) ? [] : [lamp];
+      },
+      use: () => {
+        if (hasOil(ISLES, questLog.records)) {
+          sound.play('special');
+          link.askIsle({ type: 'light' });
+        } else {
+          say('The lamp is dry. Morwen Hale, at the lighthouse on Lanternquay, keeps oil.');
+        }
+      },
+    },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     ...SHOPS.rodShops.map((shop) => ({
@@ -4085,7 +4114,14 @@ async function start(): Promise<void> {
       },
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
-    isles?.update({ delta, seconds, hour: sky.hour, player: player.position, camera: rig.camera });
+    isles?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      player: player.position,
+      camera: rig.camera,
+      lampLit: island?.beam === true,
+    });
     hearBell();
     lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);

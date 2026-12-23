@@ -27,6 +27,7 @@ import {
   type GuideRequest,
   type HallMessage,
   type HallRequest,
+  type IsleRequest,
   type LineSight,
   type LookAnswer,
   type Move,
@@ -150,6 +151,8 @@ export interface IslandView {
   hour: number;
   paused: boolean;
   speed: number;
+  /** Whether the lamp of the Snuffed Light burns. */
+  beam: boolean;
   weather: Weather;
   /** The weathers to come, soonest first. A rare one is never among them. */
   forecast: Iterable<string>;
@@ -351,6 +354,11 @@ export class Connection implements FishingLink {
   /** Pulls the bell rope the player stands at, or calls the punt. */
   askBell(request: BellRequest): void {
     if (this.available) this.room?.send(ROOM.bell, request);
+  }
+
+  /** Lights the lamp of the Snuffed Light, which the player stands by. */
+  askIsle(request: IsleRequest): void {
+    if (this.available) this.room?.send(ROOM.isle, request);
   }
 
   /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
