@@ -54,6 +54,10 @@ export interface PlaceParts {
   id: string;
   /** The model file only this place uses, if it has one, fetched when it is first needed. */
   pack?: string;
+  /** For one part of a place too large to be drawn whole: which place, and the ground it covers. */
+  part?: NonNullable<Islet['part']>;
+  /** What is heard on it now and then. */
+  sounds?: NonNullable<Islet['sounds']>;
   /** Land too flat to cast a shadow worth drawing. */
   shore: readonly Placement[];
   /** Land that casts shadows. */
@@ -94,9 +98,11 @@ const LANTERNQUAY: PlaceParts = {
 };
 
 /** An islet's ground is one low model, with grass on it only if it has a lawn. */
-const isletParts = (islet: Islet): PlaceParts => ({
+export const isletParts = (islet: Islet): PlaceParts => ({
   id: islet.id,
-  pack: islet.pack,
+  // A part may be made of the models of any file: which ones follows from what stands on it.
+  ...(islet.part ? { part: islet.part } : { pack: islet.pack }),
+  ...(islet.sounds && { sounds: islet.sounds }),
   shore: islet.ground,
   cliffs: islet.cliffs ?? [],
   lawn: islet.lawn ?? [],
@@ -117,9 +123,17 @@ export const PLACES: readonly PlaceParts[] = [LANTERNQUAY, ...ISLETS.map(isletPa
 /** Whether a spot is on a place with grass on it. */
 export function grassAt(x: number, z: number): boolean {
   const id = placeAt(SEA, x, z)?.id;
-  const place = PLACES.find((one) => one.id === id);
+  const place = PLACES.find(({ part, ...one }) =>
+    part ? part.of === id && inBox(part.box, x, z) : one.id === id,
+  );
   return place !== undefined && (place.lawn.length > 0 || place.grassAbove !== undefined);
 }
+
+const inBox = (
+  [minX, minZ, maxX, maxZ]: NonNullable<PlaceParts['part']>['box'],
+  x: number,
+  z: number,
+): boolean => x >= minX && x <= maxX && z >= minZ && z <= maxZ;
 
 /** A place as it stands in the world. */
 export interface BuiltPlace {
@@ -205,8 +219,8 @@ function* growPlants(
     (name) => models.entry(name),
     (entry) => (entry.group === 'nature' ? PLANT_FOOTPRINT : 1),
   );
-  const lawnAt = surfacesByCell(lawn);
-  const shoreAt = surfacesByCell(shore);
+  const lawnAt = yield* surfacesByCell(lawn);
+  const shoreAt = yield* surfacesByCell(shore);
   yield;
   const box = boxOf(place.land);
   const perCell = Math.round(CELL * CELL * GRASS_PER_SQUARE_METRE);
@@ -326,6 +340,14 @@ export function* buildPlace(
       wind,
     ));
   return { group, plants, ground: land, decks: [walkways.group], cells, spots };
+}
+
+/** Lets go of the plants of a place that are not to be kept any longer. */
+export function clearPlants(plants: readonly THREE.InstancedMesh[]): void {
+  for (const plant of plants) {
+    plant.geometry.dispose();
+    plant.dispose();
+  }
 }
 
 /** Lets go of the shapes a place was joined into. Its models and plants are kept. */

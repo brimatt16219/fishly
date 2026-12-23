@@ -245,6 +245,7 @@ import { Sun } from './render/Sun';
 import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
+import { PlaceSounds } from './scene/PlaceSounds';
 import { grassAt } from './scene/places';
 import { QuestThings, SOLVED_AFTER, TURN_SECONDS } from './scene/QuestThings';
 import { SeaFinds } from './scene/SeaFinds';
@@ -719,6 +720,9 @@ async function start(): Promise<void> {
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
     : undefined;
   if (questThings) scene.add(questThings.group);
+
+  /** What large places are heard by, part by part. */
+  const placeSounds = new PlaceSounds((effect, x, z, size) => sound.playAt(effect, x, z, { size }));
 
   const rig = new CameraRig();
   const sun = new Sun(scene);
@@ -5369,7 +5373,9 @@ async function start(): Promise<void> {
     const airAt = outOfDoors();
     // The hold and the Bellows are places of the world, as what is under the sky is.
     const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
-    world?.update(builtAt.x, builtAt.z);
+    // A flight over a place looks at what is far from the player.
+    world?.update(builtAt.x, builtAt.z, views.landing.going ? rig.focus : undefined);
+    if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
     ) {

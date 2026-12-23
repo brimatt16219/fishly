@@ -265,6 +265,11 @@ function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.Bu
   joined.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   if (stands) joined.setAttribute(BASE, new THREE.BufferAttribute(stands, 3));
   joined.setIndex(new THREE.BufferAttribute(index, 1));
+  // Asked for as soon as it is drawn, and too long over a large shape for the same frame.
+  yield;
+  joined.computeBoundingBox();
+  yield;
+  joined.computeBoundingSphere();
   return joined;
 }
 

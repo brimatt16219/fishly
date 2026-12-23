@@ -1,0 +1,20 @@
+import { makeProvingGround } from './provingGround.ts';
+import type { LargePlaceData } from './types.ts';
+
+declare global {
+  /** Set before the game data is read, in development alone: the test place is in the sea. */
+  var __FISHLY_PROVING__: boolean | undefined;
+}
+
+/**
+ * The places that are too large to be drawn whole, one file each or a file to
+ * each part (`packages/content/README.md`, "Adding a large place"). As with
+ * the small ones, a place is in the game once it is in this list.
+ *
+ * The proving ground is no place of the game: it is what large places are
+ * tried and measured on, and only somebody who starts the game with
+ * `FISHLY_PROVING=1` ever meets it. A build for players leaves out all of it.
+ */
+export const LARGE_PLACES: readonly LargePlaceData[] = [
+  ...(globalThis.__FISHLY_PROVING__ ? [makeProvingGround()] : []),
+];

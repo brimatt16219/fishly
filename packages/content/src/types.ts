@@ -1736,6 +1736,8 @@ export interface NoticeRules {
 export interface Townsperson extends Place {
   /** A short word, unique, that also names the models: `townsfolk-<id>`. */
   id: string;
+  /** Whose models they have, if not their own: for people who only stand in while a place is tried out. */
+  model?: string;
   /** Their name, as the talk panel heads it. */
   name: string;
   /** What they do, a word or two: "Shipwright". */

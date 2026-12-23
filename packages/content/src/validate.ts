@@ -1,5 +1,6 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { MOTHS } from './moths.ts';
+import { LARGE_PLACES } from './places/large.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -58,6 +59,7 @@ import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkLargePlaces } from './validateLarge.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -115,6 +117,7 @@ export function validate(content: Content): string[] {
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
   checkTrade(content, problems);
+  checkLargePlaces(LARGE_PLACES, problems);
   return problems;
 }
 

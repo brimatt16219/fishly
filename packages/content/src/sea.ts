@@ -1,6 +1,7 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { BELLOWS_PLACE } from './places/bellows.ts';
 import { SMALL_PLACES } from './places/index.ts';
+import { LARGE_PLACES } from './places/large.ts';
 import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
@@ -110,6 +111,7 @@ export const SEA: SeaRules = {
       radius: 72,
     },
     ...SMALL_PLACES.map(({ sea }) => sea),
+    ...LARGE_PLACES.map(({ sea }) => sea),
   ],
 };
 

@@ -36,7 +36,7 @@ import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 const FOAM = 0xfffdf2;
 const LIGHT = 0xd3f5e6;
 const FALL_COLORS = { body: 0x7fd9d0, streak: 0xc9f2e0, foam: 0xfffdf2 } as const;
-/** The most falls that land in one place's pools. */
+/** The most falls whose landing is seen at once. */
 const MOST_LANDINGS = 12;
 /** The longest side of a piece of a pool's surface, in metres. */
 const PIECE = 0.9;
@@ -80,6 +80,19 @@ let running: ToonMaterial | undefined;
 const landings = uniformArray(
   Array.from({ length: MOST_LANDINGS }, () => new THREE.Vector3(1e5, 1e5, 0)),
 );
+
+/** Has the falls nearest a spot throw their rings, of all those that stand now. */
+export function landFalls(falls: readonly Fall[], x: number, z: number): void {
+  const nearest =
+    falls.length <= MOST_LANDINGS
+      ? falls
+      : [...falls].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+  landings.array.forEach((landing, index) => {
+    const fall = index < MOST_LANDINGS ? nearest[index] : undefined;
+    if (fall) (landing as THREE.Vector3).set(fall.x, fall.z + fall.out, fall.width / 2);
+    else (landing as THREE.Vector3).set(1e5, 1e5, 0);
+  });
+}
 
 /** The rings that spread from bobbers and splashes. */
 function rippleRings(): FloatNode {
@@ -340,9 +353,6 @@ export function* buildPools(
     const mesh = new THREE.Mesh(fallShape(falls), materials.fall);
     mesh.receiveShadow = true;
     group.add(mesh);
-    falls.slice(0, MOST_LANDINGS).forEach(({ x, z, out, width }, index) => {
-      (landings.array[index] as THREE.Vector3).set(x, z + out, width / 2);
-    });
   }
   return group;
 }

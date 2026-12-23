@@ -1,13 +1,18 @@
 import type { Fall } from '../maps/coralSteps.ts';
 import type { Row } from '../maps/rows.ts';
-import type { AreaId, BoatDock, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
+import type {
+  AreaId,
+  BoatDock,
+  Corner,
+  IslandMap,
+  Placement,
+  SeaPlace,
+  Span,
+  Way,
+} from '../types.ts';
 
-/** A small place as its file writes it, round its own middle. A boat lands on its +z side. */
-export interface PlaceData {
-  /** Its spot on the chart, and what else belongs to the place itself, such as a sky of its own. */
-  sea: SeaPlace;
-  /** Whose fish its waters hold: a region of small places, or the open sea. */
-  area: AreaId;
+/** Ground, and all that stands and lies on it, round the middle of the place it belongs to. */
+export interface GroundData {
   /** Its ground: models of its own, `isle-<id>` first. */
   shore: readonly Row[];
   /** Ground tall enough to cast shadows, and ground with grass all over it. */
@@ -41,6 +46,51 @@ export interface PlaceData {
   ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
   /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */
   blocking?: Readonly<Record<string, number>>;
+}
+
+/** A small place as its file writes it, round its own middle. A boat lands on its +z side. */
+export interface PlaceData extends GroundData {
+  /** Its spot on the chart, and what else belongs to the place itself, such as a sky of its own. */
+  sea: SeaPlace;
+  /** Whose fish its waters hold: a region of small places, or the open sea. */
+  area: AreaId;
   /** Where a boat is called, round the place's own middle like everything else. */
   dock: Omit<BoatDock, 'area'>;
+}
+
+/** Something that is heard at a spot now and then while a player is near, such as a drip or a creak. */
+export interface PlaceSound {
+  /** One of the page's effects (`apps/client/src/audio`). */
+  effect: string;
+  x: number;
+  z: number;
+  /** Seconds between one time and the next. */
+  every: Span;
+  /** From 0 to 3, as effects have it. */
+  size?: number;
+}
+
+/**
+ * One part of a large place: a piece of its ground with all that stands on
+ * it, in a file of its own. The page builds it by itself as a player comes
+ * near and takes it down behind them, so a place can be 400 m long and a
+ * phone never carries more than what is round the player.
+ */
+export interface PlacePart extends GroundData {
+  /** A short word, unique in its place. Its models may go in a group `islet-<place>-<id>`, a file of their own. */
+  id: string;
+  /** Where all of it stands, from corner to corner: [lowest x, lowest z, highest x, highest z]. 60 to 100 m a side. */
+  box: readonly [minX: number, minZ: number, maxX: number, maxZ: number];
+  sounds?: readonly PlaceSound[];
+}
+
+/** A place too large to be drawn whole. Everything in it is round its own middle, in whichever part. */
+export interface LargePlaceData {
+  /** With `half`, if it is far longer than it is wide. */
+  sea: SeaPlace;
+  /** Whose fish its waters hold. */
+  area: AreaId;
+  dock: Omit<BoatDock, 'area'>;
+  /** Those that lie nearest the dock first: they are built first for a player who is put down there. */
+  parts: readonly PlacePart[];
 }
