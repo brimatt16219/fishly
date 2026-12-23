@@ -1096,6 +1096,15 @@ describe('guilds', () => {
     ]);
   });
 
+  it('are told of by the clerk with the level and price they really ask', () => {
+    const { clerk, joinLevel, found } = CONTENT.guilds;
+    const said = CONTENT.townsfolk.people.find(({ id }) => id === clerk)?.lines.join(' ') ?? '';
+    expect(said).toContain(`Level ${joinLevel} will do`);
+    expect(said).toContain(
+      `level ${found.level} with ${found.coins.toLocaleString('en-US')} coins`,
+    );
+  });
+
   it('make crests with no name twice, 19,008 in all', () => {
     const { shapes, symbols, colors } = CONTENT.guilds.crest;
     expect(shapes.length * symbols.length * colors.length * (colors.length - 1)).toBe(19_008);
