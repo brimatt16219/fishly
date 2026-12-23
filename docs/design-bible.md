@@ -197,8 +197,11 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 
 **Decided:** crab traps and boat nets.
 
-- **Crab traps are another way to catch the same fish (decided 2026-12-22).** There are no trap-only creatures: whatever lives in a water can turn up in a trap there, as with Fisch's cages (`docs/research/coral-steps.md`). They come in milestone 3. Proposed: a trap is bought, put down by any water and emptied by hand; it takes a few minutes, keeps its catch while the player is away, gives half XP, holds up to a weight limit and is hardly moved by luck.
-- **Boat nets (proposed).** A boat fitted with a net can be steered through a visible shoal to catch several Common and Uncommon fish at once. Net catches give half XP, count toward mastery, and cannot be Shiny. Nets fill the bag fast, which is their limit.
+- **Crab traps are another way to catch the same fish (decided 2026-12-22),** as whatever lives in a water can turn up in a trap there. **And nine creatures come only from a trap (decided 2026-12-23,** in place of the earlier word that there are none): they have a page of the book of their own, Pot Luck, and every other page can still be finished with a rod alone. Built in task 3.11.
+  - A kind of trap is made once at the workbench and is then the player's for good, in every place they have: 1 at level 10, then 2 at 14, 3 at 22 and 4 at 26. The Wicker Pot (level 10) takes a fish every 10 minutes and holds 2 of up to 10 kg; the Slatted Pot (30) holds 3 of up to 100 kg; the Reed Cage (45) and the Ironbound Cage (60), both made in the Fen, take one every 8 and 7 minutes and hold 3 and 4.
+  - It is let down 2.5 m ahead of the player, from land, a dock, beside a pool or off a boat lying still, with bait or none, and seen to from 3.5 m. It fills by the real clock, also while its owner is away, stands still when full and keeps its fish for ever. What is in it is decided from its own seed and the season each fish got in under, and bait goes only into an empty one, so nothing is won by looking first.
+  - Its fish give half XP, count for the book and mastery, can be Shiny at the plain 1 in 100 and wear a coat, and bring no parts. Luck does nothing for it. They do not move the way to a certain Shiny, quests that ask to land or catch, or any board.
+- **Boat nets (built in task 3.11).** A net is made at the workbench and hangs over the stern of whatever boat its owner sails: the Hand Net at level 22 holds 4, the Drift Net at 35 holds 6, and the Great Net at 60, made in the Fen, 8. At the helm, under way in a shoal, a button lets it down; it takes in a Common or Uncommon fish for every 3 m sailed inside the shoal and comes in when it is full, when the boat stops or when the shoal is behind it. One haul to a shoal. Net catches give half XP, count toward mastery, and are plain: never Shiny, Blessed or in a coat. The bag is their limit.
 
 ## 5. The reel
 
@@ -420,7 +423,7 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times. **Decided (2026-12-22):** it has one look, one aura and one set of effects wherever the fish is caught, as in Fisch: darkened scales with warm amber light glowing between them, and embers drifting off. An earlier plan gave each area a look of its own. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-one: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), and Coral Steps' own. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-four: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), Coral Steps' own, the Fen's, and two that only an enchant puts on. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -473,11 +476,11 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
-| Source         | With                 | Coats                                                                  |
-| -------------- | -------------------- | ---------------------------------------------------------------------- |
-| Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game |
-| Areas          | Each area            | Icebound (Frostspire Reach), others                                    |
-| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                     |
+| Source         | With                 | Coats                                                                                            |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
+| Rods, enchants | Tasks 2.15 and later | Forgemarked and Ropebound (built, from enchants), and one belonging to each rod late in the game |
+| Areas          | Each area            | Icebound (Frostspire Reach), others                                                              |
+| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                               |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
 
@@ -749,7 +752,7 @@ Rules for the ladder:
 - Main-path rods are priced from 500 to 60,000,000 coins, each 2 to 5 times the last, and none is worse at anything than the one before it. The data check enforces both. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
 - Stats flatten in the late game, so late rods are defined by a passive that changes how the reel plays.
 - The kind of gate escalates: coins, then level, then an area's collection, then variant collection, then a boss.
-- Top rods are crafted from parts of named fish. The recipe is visible early so the player can choose it as a target.
+- Bosses' rods are crafted from what only a win gives. Three more rods are made at the workbench, on a path of their own beside the ladder, and none is better than the best one sold at its level. Every recipe is visible from the start, so the player can choose one as a target.
 
 **Decided:** milestone 1 has three rods in a plain ladder, each simply better than the last, with no choice to make. Names are placeholders.
 
@@ -846,6 +849,27 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
 
+**Built (tasks 3.9 and 3.10, first part).** Numbers are proposals; the lists are `packages/content/src/parts.ts` and `recipes.ts`.
+
+- **Parts** come up beside fish landed on the line from level 7: five to an area, two from any fish there (1 in 18), two from fish the book names (1 in 2 to 4) and one rare one (1 in 150). Each is certain by three times its average, and the bag's Parts tab says how many fish that still is. **Relics** come the same way, much more seldom, from level 20. Both live in a pouch of 999 of each, take no room in the bag and are never sold. A buried chest holds two plain parts of the sea, and every tenth a Clay Relic.
+- **The workbench** stands before Gideon's cottage, past Corin's stall on Coral Steps, and is Linnet's own in the Fen. Every recipe can be read from the first day, with what is short and how soon it is certain. Making takes no time and never fails. The coins are a small fee. One recipe, or one quest, is followed on the goal line.
+- **What it makes now** (30 recipes): four traps and three nets; the Bollard Rod (level 14, fights start with the reel a tenth fuller), the Mosaic Rod (30, coats half as often again), the Gullwake Rod (33, bites sooner still in a shoal) and the Fourwater Rod (60, one fight in four starts with the fish standing still for a moment); five charms; four bobbers; four decorations; three kinds of bait; and relics of clay, silver and star. A charm's recipe also asks for something done, as charms are earned. Two more wait for the Fen's boss and his Mask Shards (`fenGear.ts`). **Decided (2026-12-23):** nothing made at a workbench lets a rod fish in lava; only rods born heat-proof do.
+- **Taken over from Fisch's page on crafting:** a few recipes ask for a fish out of the bag, of one kind or in one coat, never a favourite or one more special than asked; and the first of anything that is made once gives XP.
+- **Help at the reel needs a hand.** What gear wins there counts only for a second and a half after a press or a release, so no rod fishes by itself.
+
+**Built (task 3.9): the altar.** Everything here is Proposed but for what is marked Decided above. The numbers and lists are `packages/content/src/altar.ts` and `enchants.ts`.
+
+- **How it follows Fisch's altar.** Both pages the owner named describe one place today: an altar deep under a great landmark, reached for a small price each trip or a large one for good, where a relic is held up to put a random enchant on the rod in use, at night only. Taken over: the place under a landmark, the price of a trip and of all trips, the relic in hand, the rod in hand, the night, and the four kinds of enchant with a second slot for the rarest. Left out: enchants that run down and must be fed with relics, which would be upkeep, and the paid way to enchant from anywhere.
+- **Where: a grotto under the shrine on Tidelight Knoll.** An arch in the side of the shrine's foot leads down. The shrine's flame never goes out and is seen from far at night, which is when the altar is awake, so the landmark says where to go and when; the islet is close to Lanternquay, so nobody of level 30 is far from it; and it had no use of its own yet. Below is one candlelit cave with a pool, a shelf of old clay fish and a flat stone with a hollow in the shape of a fish, which glows while the stone is awake. Everybody down there sees each other.
+- **Who: Enid Tallow,** who stands by the arch and keeps the grotto. She sells relics and light.
+- **The way down** opens at level 30. A trip takes a candle, 100 coins; the first is free and comes with a Clay Relic. The Snuffless Lantern, 25,000 coins, pays for every trip from then on. By day the page says that the stone sleeps, and for how long, before a candle is bought.
+- **The stone is awake from dusk to dawn,** 18:00 to 5:00: 11 of the day's 24 minutes, with 13 to wait at most.
+- **Giving a relic.** The panel shows the rod in hand, each relic, and how many of its enchants are still to come. Before a relic goes, the page says that one of so many will come, each as likely as the next, and what the rod wears that will be gone for good. The relic sinks, and after a second one plain line says what came. Nothing spins and no names run past.
+- **The pool is the player's, not the rod's.** A rod remembers nothing, so what has been drawn counts across all rods: nothing comes twice before all of it has come, whichever rods it went on. What the rod in hand wears never comes again for it.
+- **Four relics:** Clay (29 plain enchants, about 1 in 350 fish from level 20, 2,500 coins from level 30), Silver (8 strong ones, 1 in 2,000 from level 45, 40,000 coins from level 60), Two-Faced (7 with a price attached, 1 in 1,200 from level 45, never sold) and Star (8 small ones for the second slot, 1 in 10,000, from level 100, never sold). Each is certain by three times its average.
+- **What they are worth.** A middling plain enchant adds about 10% to coins or XP an hour, a strong one about 25%, one with a price about 20% and one for the second slot about 8%, measured by `pnpm gear`, which stops when a pool leaves its band. None changes a sale price but by a coat, and none is temporary luck, so both caps hold. Two coats come only from enchants: Ropebound and Forgemarked.
+- **A strong enchant shows:** the rod gives off sparks of its own colour that others see too.
+
 ### Quests and tasks
 
 **Decided (2026-12-22):** the shape follows Fisch's (`docs/research/bosses-quests-places.md`), and the stories are light flavour only.
@@ -870,7 +894,15 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
   - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
-- **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing. Proposed: 9 tasks, 3 rerolls, and rewards worth no more than about 5% of a week's fishing income, plus relics, bait and cosmetic pieces.
+- **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing.
+- **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
+  - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
+  - **Three swaps** put another job of the same group in place of one that is not done.
+  - **A new table comes on Monday at 00:00 UTC.** The panel counts in days, and in hours on the last day. What was paid stays, and a week that is missed costs nothing.
+  - **Nobody is dealt what they cannot do:** jobs at sea only with a boat, traps and nets only with one, the altar only from level 30 with a boat, other players' halls only while five are open. A fish is asked for by name only if the player has caught it before, and never one that bites only while the bell rings.
+  - **Each job pays by the farthest area the player fishes in,** from 75 coins and 130 XP on Lanternquay to 450 and 330 in the Fen: nine come to about 5% of what seven hours of fishing bring there.
+  - **At three, six and nine done:** bait for 60 coins; five plain parts and, from level 30, a Clay Relic; three of the part the player has fewest of, and a card.
+  - **Cards never run out and need not be in a row.** They earn looks only: the Sand Glass for a tank (1), the Tide Dial bobber (3), a rolled chart for the back (6), the Moon hood (10) and the Tide coat (15).
 
 ### Bad-luck protection
 
@@ -1104,7 +1136,30 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **Ithmere, the Three-Masked (decided; name proposed):** a colossal serpent of black water and moonlight that wears three porcelain masks. Each phase is a mask with a magic of its own: whirlpools, then beams of light, then spirit hands in the dark. Each mask shatters, and the bare face at the end uses all three.
 
-**What a win gives (decided):** each player their own: mask shards every time, enough for a serpent rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
+**As built (proposed numbers, `packages/content/src/bosses.ts`):**
+
+- **The Stir** needs 200 catches in the Fen for one player fishing there and 120 more for each other one of the last five minutes. Gifts at the shrine fill a third at most, and none is taken for 24 minutes after a fight.
+- **The call** lasts four minutes, or 12 seconds once everybody on the server stands in the lair. The gate and the mist let everybody in, and the bell is silent.
+- **On the line** (45 s at most) any throw at the serpent takes hold. The player keeps a grip instead of landing a fish. Control widens the bar and Calm takes movement out of the mark, so a steady rod helps.
+- **Loose** it strikes in 4 to 5 waves and ends with a lunge. With four players or fewer only the side it faces and the two beside it are struck. A player is hit only if they stand in a mark as it lands and a quarter of a second later, reckoned by when their own screen showed it.
+- **Three flames** are a player's life. A hit on foot or a snapped line puts one out, a broken mask lights one.
+- **It lasts 6 to 8 minutes** with stand-in players and nine at most. A slow one alone wins in about 8.
+
+| Stand-ins  | Wins | Minutes | Hits each |
+| ---------- | ---- | ------- | --------- |
+| One sharp  | 100% | 6.4     | 0 to 1    |
+| One steady | 100% | 6.7     | 1 to 2    |
+| One slow   | 100% | 8.0     | 5         |
+| Two slow   | 100% | 8.3     | 5 to 6    |
+| Five mixed | 100% | 6.2     | 1 to 2    |
+| Twenty     | 100% | 6.0     | 1 to 2    |
+
+- **Won:** 6,000 coins, 5,000 XP, 2 Mask Shards into the pouch, and the next fish landed wears Moonmasked. The workbench makes three things of shards: the rod (12, six wins), a Two-Faced Relic (4) and the Quiet Mask (3). Shards are never traded. The first win gives the statue, the page in the book, the title Saw Its Face and the Tide mane; the second the crescent; the third the Hollow Mask. The gold trophy is for one hit at most.
+- **Its rod, Fourth Face,** has Control 30 and Calm 33, below the Bogoak Rod, so that with the best enchants it still lands nothing by itself. In coins and luck it stays behind the Moonrake Rod.
+- **A trade ends** when the fight starts over one of the two, with nothing moved, and none can be begun in the lair while it lasts.
+- **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
+
+**What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
 ## 9. The aquarium
 
@@ -1240,7 +1295,7 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 - Trading can be turned off for everybody within half a minute (`pnpm switch trading off`).
 - **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards. It earns whether or not they have ever caught its kind: asked twice, the owner chose so knowing that a rich friend's fish can out-earn fishing.
 - **Decided (2026-12-22):** guilds have a chat of their own, with the filter, limits, blocks and reports of open chat, and nothing kept but reports; it goes to the lawyer's review before the open beta. The last ten reel fights of a player flagged for playing by script are kept for up to 30 days, for the person who judges them, and the privacy notice says so.
-- Tradeable: fish, bait and bobbers now, crafting parts once there are any (task 3.10). Not tradeable: coins, rods, enchants, charms, clothes, boats, offerings.
+- Tradeable: fish, bait, bobbers from a shop, and crafting parts but for a boss's. Not tradeable: coins, relics, traps, nets, rods, enchants, charms, clothes, boats, offerings.
 - The server performs each trade as one indivisible database operation and writes it to a permanent log. Once a day it looks for anything that cannot be, such as one fish with two owners.
 
 Because coins cannot be traded, selling coins for real money is much harder, and the missing tax matters less.
@@ -1320,24 +1375,26 @@ Rules:
 
 `pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. Areas with no fish yet use their targets, with fish like those of Coral Steps. This is one who plays 2 hours a day and buys one of everything. Coins are for each hour in the game:
 
-| Area             | Hours | From fish | From the aquarium | Aquarium's share | Spent     |
-| ---------------- | ----- | --------- | ----------------- | ---------------- | --------- |
-| Lanternquay      | 3.3   | 3,009     | 735               | 20%              | 3,488     |
-| Coral Steps      | 12.4  | 3,177     | 2,723             | 46%              | 5,916     |
-| Mistmere Fen     | 22.2  | 5,522     | 7,143             | 56%              | 12,059    |
-| Emberjaw Caldera | 33.1  | 25,200    | 47,640            | 65%              | 71,232    |
-| Frostspire Reach | 34.2  | 60,750    | 275,113           | 82%              | 286,515   |
-| Stormcrown Isles | 39.5  | 144,000   | 831,678           | 85%              | 965,404   |
-| The Sunken Choir | 53.5  | 336,600   | 2,154,826         | 86%              | 1,599,493 |
-| The Godsdeep     | 73.5  | 729,000   | 4,994,201         | 87%              | 12,203    |
+| Area             | Hours | From fish | From the aquarium | Traps and nets | The week | Aquarium's share | Spent     |
+| ---------------- | ----- | --------- | ----------------- | -------------- | -------- | ---------------- | --------- |
+| Lanternquay      | 3.5   | 3,001     | 774               | 93             | 16       | 20%              | 3,822     |
+| Coral Steps      | 10.2  | 3,245     | 2,523             | 456            | 116      | 39%              | 6,397     |
+| Mistmere Fen     | 20.3  | 5,525     | 5,211             | 759            | 289      | 44%              | 11,838    |
+| Emberjaw Caldera | 28.7  | 30,573    | 31,559            | 4,184          | 643      | 47%              | 63,776    |
+| Frostspire Reach | 30.8  | 73,703    | 251,395           | 9,157          | 1,671    | 75%              | 291,280   |
+| Stormcrown Isles | 35.9  | 174,703   | 794,120           | 20,096         | 3,857    | 80%              | 1,030,515 |
+| The Sunken Choir | 48.8  | 408,368   | 2,109,286         | 43,964         | 9,000    | 82%              | 1,817,091 |
+| The Godsdeep     | 67.3  | 884,433   | 4,927,648         | 89,710         | 19,929   | 83%              | 13,824    |
 
+- **Enchants and the Tide Table (tasks 3.9 and 3.12).** The table is with a liked plain enchant from level 30 and a liked strong one from level 60, a Clay Relic a week and a Silver one every other week, and every job of the week done. The week's coins are 0.4% of what comes in on Lanternquay and 1 to 2.5% on Coral Steps and in the Fen. Level 300 then comes at about 245 hours for 2 hours a day, 182 for 1 and 328 for 4. With enchants chosen for XP it is 242 for 2 hours a day, and with none 260, so the week takes only about 3 hours off the climb and enchants 15 to 18. Relics and candles take about 0.4 million coins in all, which is no real sink late in the game.
+- **Traps and nets (task 3.11)** add 3% to what fishing brings on Lanternquay and about 15% on Coral Steps, where the Hand Net and all four places open, and in the Fen; after it 12 to 17%, on targets. The script lets every place the level opens work four fifths of the time and be full once each night, and spends three tenths of the hours with a boat at sea, at seven hauls an hour. The coins the bench asks are in the table; the parts it asks are not, for they come up by themselves.
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
   - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP brings level 300 at about 272 hours for 2 hours a day, not 645. Before Mistmere Fen had its fish it was 295, and 220 for 1 hour a day and 400 for 4; those two were not played again. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 470 of 607 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
+  - Its XP, with that of traps, nets and first makings since task 3.11, brought level 300 at about 263 hours for 2 hours a day, 193 for 1 hour a day and 360 for 4 hours a day, not 645; enchants and the week shorten it further, as above. Without traps and the bench it was 272 for 2 hours a day, and 295 before Mistmere Fen had its fish. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 435 of 573 million coins are unspent, since offerings and guilds are not in the script yet and the last areas sell only a rod each.
 - **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
-- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 14,600 in all. One who buys one of everything makes 5,500 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
-- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 16th. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
+- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 15,300 in all with traps and nets. One who buys one of everything makes 5,000 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
+- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 14th. In every one of them something opens or is bought.
 
 ## 12. Money
 

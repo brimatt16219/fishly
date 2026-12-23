@@ -41,14 +41,17 @@ MODULES = (
     "room_below",
     "fen_past",
     "fen_small",
+    "ithmere",
     "character",
     "clothes",
     "townsfolk",
     "bobbers",
     "rods",
+    "traps",
     "flotsam",
     "quests",
     "aquarium",
+    "grotto",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

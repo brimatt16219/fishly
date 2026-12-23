@@ -1,8 +1,8 @@
 import { GEAR_COLORS } from './gearIcons';
+import { KEPT_SPACE } from './keptSpace';
 import { paint, type Sprite } from './pixelArt';
 
-/** A space that no line is broken at. */
-export const KEPT_SPACE = '\u00a0';
+export { KEPT_SPACE };
 
 export function coins(amount: number): string {
   return `${amount.toLocaleString('en-GB')}${KEPT_SPACE}${amount === 1 ? 'coin' : 'coins'}`;

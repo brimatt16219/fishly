@@ -141,6 +141,27 @@
       "when": 1797995592785,
       "tag": "0019_friends_and_trades",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798001797443,
+      "tag": "0020_pouch_and_traps",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798003991476,
+      "tag": "0021_boss_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798024646514,
+      "tag": "0022_altar_and_week",
+      "breakpoints": true
     }
   ]
 }

@@ -4,6 +4,20 @@
  * no clock.
  */
 export {
+  type AltarMessage,
+  type AltarProblem,
+  type AltarRequest,
+  altarSlot,
+  asleepFor,
+  drawEnchant,
+  drawnAfter,
+  grottoWalkMap,
+  isAwake,
+  type RodEnchants,
+  readAltarRequest,
+  stillIn,
+} from './altar.ts';
+export {
   BAIT_PACKS,
   type BagFish,
   type BagMessage,
@@ -27,6 +41,17 @@ export {
   readBellRequest,
   type WaysOpenBy,
 } from './bell.ts';
+export {
+  type BenchMessage,
+  type BenchProblem,
+  type BenchRequest,
+  fishFor,
+  type Maker,
+  MOST_AT_ONCE,
+  madeAgain,
+  readBenchRequest,
+  whyNot,
+} from './bench.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
   type BoatMessage,
@@ -48,6 +73,41 @@ export {
   quickReels,
   readBookRequest,
 } from './book.ts';
+export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
+export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
+export {
+  handsShut,
+  type LineAttack,
+  type LineSetup,
+  type LineState,
+  lineSetup,
+  markFor,
+  startLine,
+  stepLine,
+  TRACK,
+} from './boss/line.ts';
+export {
+  angleTo,
+  EIGHTH,
+  fromSide,
+  HALF_SIDE,
+  inLair,
+  isHitBy,
+  type Mark,
+  onRing,
+  onWay,
+  outAlong,
+  type Spot,
+  sideAt,
+} from './boss/marks.ts';
+export {
+  type BossMessage,
+  type BossRecord,
+  type BossRequest,
+  bossDeeds,
+  readBossRequest,
+} from './boss/messages.ts';
+export { Stir } from './boss/stir.ts';
 export { castDistance, castLanding, chargeAfter } from './cast.ts';
 export {
   type Catch,
@@ -76,10 +136,15 @@ export {
   createFishPath,
   type FishFight,
   type FishPath,
+  HELD,
   IN_THE_AIR,
+  isHeld,
   isInTheAir,
+  isStruck,
   markOf,
   movementLeft,
+  type PathHelp,
+  STRUCK,
 } from './fishPath.ts';
 export {
   burialAt,
@@ -99,6 +164,15 @@ export {
   rollPrize,
 } from './flotsam.ts';
 export {
+  type Gear,
+  gearOf,
+  MOST_GEAR,
+  type Moment,
+  type OwnCoat,
+  streakAfter,
+  type Worn,
+} from './gear.ts';
+export {
   GUIDE_FINISHED,
   type GuideEvent,
   type GuideMessage,
@@ -111,6 +185,7 @@ export {
 } from './guide.ts';
 export {
   fishLength,
+  GROTTO_AT,
   type GuestSticker,
   growthOf,
   HALL_AT,
@@ -121,7 +196,8 @@ export {
   type HallView,
   hallWalkMap,
   type IncomeView,
-  isInHall,
+  insideOf,
+  isIndoors,
   type OwnerView,
   openRooms,
   placesIn,
@@ -136,6 +212,7 @@ export {
   type TankView,
   tankDistance,
 } from './hall.ts';
+export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -244,6 +321,9 @@ export { createRandom, pick, type Random, stream, streamSeed } from './random.ts
 export {
   barWidth,
   fillSeconds,
+  HANDS_ON_SECONDS,
+  NO_HELP,
+  type ReelHelp,
   type ReelOutcome,
   type ReelResult,
   type ReelSetup,
@@ -299,6 +379,16 @@ export {
   type ShrineRequest,
   type WishView,
 } from './shrine.ts';
+export {
+  chestStock,
+  type DropRoll,
+  hasAll,
+  mayTrade,
+  type PouchView,
+  rollDrops,
+  type StockContent,
+  sureWithin,
+} from './stock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {
@@ -325,6 +415,19 @@ export {
   tradeWarnings,
 } from './trade.ts';
 export {
+  type NetMessage,
+  type NetProblem,
+  type NetRequest,
+  readNetRequest,
+  readTrapRequest,
+  type TrapMessage,
+  type TrapProblem,
+  type Trapped,
+  type TrapRequest,
+  type TrapView,
+} from './trapMessages.ts';
+export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
+export {
   type CoatConditions,
   coatChances,
   type FishVariant,
@@ -350,4 +453,24 @@ export {
   type WeatherNow,
   weatherKind,
 } from './weather.ts';
+export {
+  dealWeek,
+  prizeParts,
+  readWeekRequest,
+  scarcest,
+  swapTask,
+  type WeekEvent,
+  type WeekMessage,
+  type WeekPlayer,
+  type WeekPrize,
+  type WeekProblem,
+  type WeekProgress,
+  type WeekRequest,
+  type WeekTask,
+  type WeekView,
+  weekAfter,
+  weekAreas,
+  weekAt,
+  weekFish,
+} from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

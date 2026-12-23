@@ -23,8 +23,9 @@ export function catchXp(
   rarityXp: number,
   clean: boolean,
   rules: CatchRules,
+  times = 1,
 ): number {
-  return Math.round(areaBaseXp * rarityXp * (clean ? rules.cleanXp : 1));
+  return Math.round(areaBaseXp * rarityXp * (clean ? rules.cleanXp : 1) * times);
 }
 
 /** XP needed to go from a level to the next. */
@@ -78,9 +79,10 @@ export function unlocksReached(
 ): string[] {
   const reached: { level: number; words: string }[] = [];
   for (const rod of content.rods) {
-    if (rod.level > from && rod.level <= to) {
-      const words = rod.soldIn ? `${rod.name} at the shop` : rod.name;
-      reached.push({ level: rod.level, words });
+    // A rod that is won, given or bought by a guild is not opened by a level.
+    const where = rod.soldIn ? 'at the shop' : rod.path === 'crafted' && 'at a workbench';
+    if (where && rod.level > from && rod.level <= to) {
+      reached.push({ level: rod.level, words: `${rod.name} ${where}` });
     }
   }
   for (const bait of content.baits) {

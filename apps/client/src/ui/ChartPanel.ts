@@ -1,6 +1,6 @@
 import type { SeaRules } from '@fishly/content';
 import { paint, type Sprite } from './pixelArt';
-import { CHART_COLORS, drawChart, withCross, withPlayer } from './seaChart';
+import { CHART_COLORS, drawChart, withBuoys, withCross, withPlayer } from './seaChart';
 
 export interface ChartPanelOptions {
   sea: SeaRules;
@@ -69,6 +69,8 @@ export class ChartPanel {
     }
   }
 
+  private traps: readonly { x: number; z: number; fish: number; holds: number }[] = [];
+
   get isOpen(): boolean {
     return !this.element.hidden;
   }
@@ -116,6 +118,12 @@ export class ChartPanel {
     this.map.textContent = `Your map: a chest is buried at the cross, on ${place?.name ?? 'an islet'}.`;
   }
 
+  /** The player's traps in the water, with the fish in each. */
+  setTraps(traps: readonly { x: number; z: number; fish: number; holds: number }[]): void {
+    this.traps = traps;
+    this.shown = '';
+  }
+
   open(at: Spot): void {
     this.element.hidden = false;
     this.panel.scrollTop = 0;
@@ -137,7 +145,8 @@ export class ChartPanel {
     if (key === this.shown) return;
     this.shown = key;
     const { sea } = this.options;
-    const chart = this.spot ? withCross(sea, this.chart, this.spot) : this.chart;
+    const buoyed = withBuoys(sea, this.chart, this.traps);
+    const chart = this.spot ? withCross(sea, buoyed, this.spot) : buoyed;
     paint(this.canvas, withPlayer(sea, chart, at), CHART_COLORS, this.pixel, this.devicePixelRatio);
   }
 }

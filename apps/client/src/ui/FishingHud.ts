@@ -66,6 +66,10 @@ export interface ReelPicture {
   inside: boolean;
   /** The fish is out of the water, and `fish` is where it will land. */
   inTheAir?: boolean;
+  /** The rod is pulling it in: a frame round the marker for a moment. */
+  struck?: boolean;
+  /** Something holds it still: the marker is pale. */
+  held?: boolean;
 }
 
 /** The reel bar, in its own pixels: a progress meter over the track. */
@@ -89,11 +93,17 @@ export function drawReel(width: number, picture: ReelPicture): Sprite {
   fill(sprite, left, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
   fill(sprite, left + barWide - 1, top + 2, 1, TRACK_HEIGHT - 4, CREAM);
 
-  const fish = shape(picture.inTheAir ? LANDING : FISH, picture.inside ? DARK : GOLD);
+  const plain = picture.inside ? DARK : GOLD;
+  const fish = shape(picture.inTheAir ? LANDING : FISH, picture.held ? CREAM : plain);
   const fishWide = fish.width;
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.fish)) * (room - 1));
   const fishLeft = Math.min(Math.max(centre - Math.floor(fishWide / 2), 2), 2 + room - fishWide);
-  overlay(sprite, fish, fishLeft, top + Math.floor((TRACK_HEIGHT - fish.height) / 2));
+  const fishTop = top + Math.floor((TRACK_HEIGHT - fish.height) / 2);
+  if (picture.struck) {
+    fill(sprite, fishLeft - 1, fishTop - 1, fishWide + 2, fish.height + 2, CREAM);
+    fill(sprite, fishLeft, fishTop, fishWide, fish.height, picture.inside ? GREEN : NAVY);
+  }
+  overlay(sprite, fish, fishLeft, fishTop);
   return sprite;
 }
 
@@ -202,6 +212,8 @@ export class FishingHud {
       Math.round(picture.progress * room),
       picture.inside,
       picture.inTheAir === true,
+      picture.struck === true,
+      picture.held === true,
     ].join(' ');
     this.show(key, () => drawReel(width, picture));
   }

@@ -21,10 +21,14 @@ const MOST_TRIANGLES_OF_LAND = 6000;
 const MOST_TRIANGLES_OF_A_BOAT = 1000;
 /** A wall of the Great Hall is 38 m long, and only one or two walls are seen at once. */
 const MOST_TRIANGLES_OF_A_HALL = 1000;
+/** A great boss is one of a kind, as tall as a house and looked at for minutes. */
+const MOST_TRIANGLES_OF_A_BOSS = 1000;
 const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   terrain: MOST_TRIANGLES_OF_LAND,
   fleet: MOST_TRIANGLES_OF_A_BOAT,
   aquarium: MOST_TRIANGLES_OF_A_HALL,
+  grotto: MOST_TRIANGLES_OF_A_HALL,
+  ithmere: MOST_TRIANGLES_OF_A_BOSS,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -166,7 +170,10 @@ describe('the model files', () => {
           const [highX, highY, highZ] = version.max;
           // An aquarium hall is made of rooms: floors as thick as a step, and
           // walls and doors as high as the highest room and as deep as a doorway.
-          const ofHall = /^hall-(doors|.+-(floor|back|front|left|right))$/.test(model.name);
+          const ofHall =
+            /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
+              model.name,
+            );
           if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are.
             expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.6 : -0.2);
@@ -178,6 +185,11 @@ describe('the model files', () => {
             for (const value of [lowX, highX, lowY, highY]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(0.45);
             }
+          } else if (model.group === 'ithmere') {
+            // Hung on the serpent's own joints, a body's radius being one metre.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(6);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).
@@ -188,7 +200,7 @@ describe('the model files', () => {
             // Against a wall as high as one step of the stair, a little let into it at most.
             expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.05 : -0.01);
             expect(highY).toBeLessThanOrEqual(ofHall ? 9 : 2.8);
-            expect(lowZ).toBeGreaterThanOrEqual(-0.6);
+            expect(lowZ).toBeGreaterThanOrEqual(ofHall ? -0.8 : -0.6);
             expect(highZ).toBeGreaterThan(0);
           } else if (model.sits === 'air') {
             // Over every head.

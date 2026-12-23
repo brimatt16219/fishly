@@ -9,11 +9,10 @@
 import { BOOK, FISH } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
-  coatBoost,
   coatChances,
   DAY_PARTS,
+  gearOf,
   hoursIn,
-  loadoutStats,
   quickReels,
   rollCatch,
   startWeather,
@@ -27,6 +26,8 @@ const PLAYER = PLAYERS.find((player) => player.name === 'steady');
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 export const OTHER_SECONDS = 5;
 export const NOTHING = { charms: [] };
+/** Gear never makes a Shiny more likely than this (`variants.ts` in packages/shared). */
+const MOST_SHINY = 0.1;
 /** How often a fish is Shiny over many catches of a species, with the guarantee counted in. */
 function shinyRate(chance, guarantee) {
   return chance / (1 - (1 - chance) ** guarantee);
@@ -48,24 +49,30 @@ export const SKIES = (() => {
 })();
 export const HALF_OF = { dawn: 'day', day: 'day', dusk: 'night', night: 'night' };
 
+/** Gear that does nothing to what a fish wears. */
+const PLAIN_GEAR = { coatBoost: 1, coats: [], shiny: 1, blessed: 1 };
+
 /**
  * What variants multiply the average fish's price by at one time of day, in
- * one weather and season, up to the limit, with a bait and charms.
+ * one weather and season, up to the limit, with what the gear adds (`gearOf`).
  */
-function variantWorth({ area, time, weather, season }, clean, loadout = NOTHING, rod = undefined) {
+function variantWorth({ area, time, weather, season }, clean, gear = PLAIN_GEAR) {
   const { shiny, blessed, coats } = CONTENT.variants;
   const { rules } = CONTENT;
   const boost = clean ? rules.variants.clean : 1;
-  const shinyBoost = boost * (weatherKind(CONTENT.weather, weather).effects.shiny ?? 1);
-  const at = { area, time, weather, season, clean, coatBoost: coatBoost(loadout) };
+  const { effects } = weatherKind(CONTENT.weather, weather);
+  const shinyChance = Math.min(
+    MOST_SHINY,
+    shiny.chance * boost * (effects.shiny ?? 1) * gear.shiny,
+  );
+  const at = { area, time, weather, season, clean, coatBoost: gear.coatBoost };
   const chances = coatChances(CONTENT, at).map(({ id, chance }) => ({
     price: coats.find((coat) => coat.id === id).price,
     chance,
   }));
   let none = 1 - chances.reduce((sum, coat) => sum + coat.chance, 0);
-  for (const own of [loadout.bait?.coat, rod?.coat]) {
-    if (!own) continue;
-    // Rolled only for a fish with no coat yet, the bait's before the rod's.
+  // Rolled only for a fish with no coat yet: the bait's, then the rod's, then an enchant's.
+  for (const own of gear.coats) {
     const chance = none * own.chance * boost;
     chances.push({ price: coats.find((coat) => coat.id === own.id).price, chance });
     none -= chance;
@@ -75,8 +82,8 @@ function variantWorth({ area, time, weather, season }, clean, loadout = NOTHING,
     { chance: 1 - chance, price: 1 },
   ];
   let worth = 0;
-  for (const s of pairs(shinyRate(shiny.chance * shinyBoost, shiny.guarantee), shiny.price)) {
-    for (const b of pairs(rules.variants.blessed * boost, blessed.price)) {
+  for (const s of pairs(shinyRate(shinyChance, shiny.guarantee), shiny.price)) {
+    for (const b of pairs(rules.variants.blessed * boost * gear.blessed, blessed.price)) {
       for (const c of [...chances, { chance: none, price: 1 }]) {
         const price = Math.min(rules.mostSaleMultiplier, s.price * b.price * c.price);
         worth += s.chance * b.chance * c.chance * price;
@@ -99,18 +106,26 @@ export function averageWorth(area, time, clean) {
   return sum;
 }
 
+/** Clean catches in a row that a player is taken to have, for gear that lives by them. */
+const STREAK = 6;
+
+/** What a rod, its enchants, a bait and charms come to at a moment, as the game puts them together for a cast. */
+const gearIn = (rod, loadout, at) =>
+  gearOf({ rod, enchants: [], ...loadout }, { ...at, streak: STREAK });
+
 /** A quick-reeled fish: no fight, always landed, always clean. */
 const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
 
 const newTally = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0 });
 
-function count(tally, weight, result, fight, price, worth) {
+function count(tally, weight, result, fight, price, worth, more) {
   tally.busy += weight * (result.waitMs / 1000 + fight.seconds);
   tally.landed += weight * fight.landed;
   tally.clean += weight * fight.clean;
-  tally.xp += weight * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
+  tally.xp +=
+    weight * more * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
   const variants = fight.clean * worth.clean + (fight.landed - fight.clean) * worth.plain;
-  tally.coins += weight * result.value * price * variants;
+  tally.coins += weight * more * result.value * price * variants;
 }
 
 export function rowOf(rod, tally, hours) {
@@ -130,7 +145,7 @@ export function rowOf(rod, tally, hours) {
 
 /**
  * Plays `casts` casts in every water and part of the day of an area with one
- * rod, bait and charms: for a player who has mastered nothing, and for one
+ * rod, bait, charms and enchants (in the loadout): for a player who has mastered nothing, and for one
  * with quick-reel and the better price on every species that can have them.
  */
 export function play(
@@ -150,18 +165,19 @@ export function play(
   const fightOf = (fishId, sky) => {
     const key = `${fishId} ${sky.effects.calm ?? 0}`;
     if (!fights.has(key)) {
-      const held = { ...rod, stats: loadoutStats(rod.stats, loadout, 'day', sky) };
+      const gear = gearIn(rod, loadout, { area: area.id, time: 'day', sky });
+      const held = { ...rod, stats: gear.stats, help: gear };
       fights.set(key, reelStats(fishId, held, PLAYER.reactionSteps, bouts));
     }
     return fights.get(key);
   };
   const worths = new Map();
-  const worthOf = (now) => {
+  const worthOf = (now, gear) => {
     const key = `${now.time} ${now.weather} ${now.season}`;
     if (!worths.has(key)) {
       worths.set(key, {
-        plain: variantWorth({ area: area.id, ...now }, false, loadout, rod),
-        clean: variantWorth({ area: area.id, ...now }, true, loadout, rod),
+        plain: variantWorth({ area: area.id, ...now }, false, gear),
+        clean: variantWorth({ area: area.id, ...now }, true, gear),
       });
     }
     return worths.get(key);
@@ -181,11 +197,13 @@ export function play(
           season: SEASONS[Math.floor(i / skies.length) % SEASONS.length],
         };
         const sky = weatherKind(CONTENT.weather, now.weather);
+        const gear = gearIn(rod, loadout, { area: area.id, time: part.id, sky });
         const conditions = {
           area: area.id,
           habitat: habitat.id,
           ...now,
-          rod: loadoutStats(rod.stats, loadout, part.id, sky),
+          rod: gear.stats,
+          gear,
           bait: loadout.bait?.id,
           wait,
         };
@@ -193,11 +211,13 @@ export function play(
         // Nothing in this water that the rod can hook: no catch at all.
         if (!result) continue;
         hours += weight;
+        // A second fish is worth what the first is, and takes no time of its own.
+        const more = 1 + gear.second;
         const fight = fightOf(result.fishId, sky);
-        const worth = worthOf(now);
-        count(fresh, weight, result, fight, 1, worth);
+        const worth = worthOf(now, gear);
+        count(fresh, weight, result, fight, 1, worth, more);
         const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
-        count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth);
+        count(mastered, weight, result, quick ? AT_ONCE : fight, BOOK.sale.multiplier, worth, more);
       }
     }
   }

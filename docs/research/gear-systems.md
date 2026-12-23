@@ -93,7 +93,7 @@ The first eight are needed before building starts, and 17 before the altar opens
 | 10 | Prices of relics | **Clay 2,500, Silver 40,000, the other two never sold** | About 40 minutes and 3.4 hours of fishing at the level they go on sale. A Silver made at the bench costs 25,000, four Clay and a rare part, which is the same again. |
 | 11 | Can relics be traded (task 3.14)? | **No** | They stand for level 30, 45 and 100. Parts can be traded, as decided, but for the boss's: Mask Shards stand for wins. A friend could hand over the 15 parts of a Clay Relic, and 435 for all 29 plain enchants. That is accepted: the level holds all the same, and gathering 435 parts takes about 40 hours. |
 | 12 | Can parts be sold for coins? | **No** | A price would make every part a coin, and the player would sell what the next recipe needs. Spare ones can be traded. The `worth` each part has is for the trade window and its limits, and nobody ever pays it. |
-| 13 | What does the line for the Caldera take? | **5 each of four plain parts, one from every water, and 20,000 coins, with no level** | About 360 catches. Certain within 1,080. It is the one recipe the main path needs. The bible says that levels open tools and not places, so the parts are the whole gate; a level on it would be a second one. |
+| 13 | What does the line for the Caldera take? | **There is none (decided by the owner, 2026-12-23)** | Lava is fished only with rods born heat-proof, and nothing makes another rod heat-proof. The Cinderproof Line proposed here was taken out of the game data; where this study still names it, read it as gone. Its four parts have three uses each without it. |
 | 14 | Does a second fish from an enchant count in full? | **Yes** | It is a fish landed on the line. It needs a second place in the bag and brings no part or relic. |
 | 15 | Where do the workbenches stand? | **Before Gideon's cottage, past Corin's stall, and Linnet's own bench in the Fen** | The two spots on known islands are free on the walk map. In the Fen the mender of masks has a bench in the plan already, and her plan has her join the boss's shards. |
 | 16 | Do boats get upgrades, now that crafting comes? | **Not yet** | The twelve boats already differ in speed, turning and deck, and an upgrade would blur what the dearer ones are for. A recipe for one can be added later without touching anything here. |
@@ -628,7 +628,6 @@ At a desk the same panel stands in the middle, with a row's picture larger. In a
 | 45 | Ithmere's rod | rod | 12 Mask Shard, 8 Singing Reed, 8 Lamp Paper | 10,000 | - | 169 (219), and 12 Mask Shards | 1.1 and those |
 | 48 | Wax Earplugs | charm | 3 Spirit Wax, 4 Lamp Paper | 5,000 | half of the page of Mistmere Fen | 75 (114) | 0.5 |
 | 50 | Quiet Mask | decor | 3 Mask Shard, 4 Stair Chip | 8,000 | - | 73 (113), and 3 Mask Shards | 0.5 and those |
-| none | Cinderproof Line | key | 5 Tarred Twine, 5 Coral Twig, 5 Torn Sailcloth, 5 Singing Reed | 20,000 | - | 361 (451) | 2.3 |
 | 60 | Silver Relic | relic | 4 Clay Relic, 1 Drowned Silver | 25,000 | - | 149 (366), and 4 Clay | 0.9 and those |
 | 60 | Ironbound Cage | trap | 1 Star Iron, 2 Sabre Tooth, 4 Rusted Latch, 12 Sea Oak | 3,000 | - | 428 (638) | 2.7 |
 | 60 | Great Net | net | 12 Torn Sailcloth, 6 Long Sinew, 10 Singing Reed, 2 Sabre Tooth | 2,000 | - | 397 (492) | 2.5 |
@@ -640,7 +639,7 @@ If a player had to fish up everything themselves, the four Clay Relics included,
 
 **Something for each step:** level 10 to 14 brings a trap, a bobber, bait, a charm, a decoration and a rod; 22 a net and a charm; 30 to 35 a trap, a rod for land and one for sea, a net, two charms, a decoration and Clay Relics; 45 to 50 a trap, a bobber, bait, a charm, two decorations, relics and the boss's rod; 60 the best trap and net, a rod, a bobber and Silver Relics; 100 the Star Relic. Each later area adds its own five parts and about six recipes, so there is no gap to fill now.
 
-**The one recipe the main path needs** is the Cinderproof Line, the gate of the Caldera (design bible, section 8: "a crafted heat-proof line"). **It asks for no level of its own**, because the bible says that levels open tools and never places. Its parts are the gate: the plainest of each water, the last of them from the Fen. Its worst case is 54 fish for each of 5 parts in each of 4 waters, 1,080 catches or about 6.8 hours, and both parts and count are on the bench from the first day. The data check holds the rule: whatever a key thing opens, its recipe has no level above the bench's own.
+**No recipe is needed for the main path.** This study proposed a Cinderproof Line as the gate of the Caldera; the owner decided on 2026-12-23 that lava asks for a rod born heat-proof, and that nothing makes another rod so (question 13).
 
 **Charms stay earned.** The bible says charms are earned and never bought or traded. Parts will be traded (3.14), so a charm's recipe always also asks for something the player did: catches, half a page, or coats found. The data check refuses a charm without one.
 
@@ -692,7 +691,6 @@ So each is a real choice beside the rod sold then, and the best rod in the shop 
 | Glass Float, Paper Lantern, Little Moon | Bobbers. For looks only, like all bobbers |
 | Pot Buoy, Little Stair, Lost Doorstep, Quiet Mask | Decorations for a tank, all ornaments, as many of each as a player cares to make |
 | 10 Changeling Grubs, 25 Glowpaste | Bait that otherwise costs 10 and 12 coins a piece, for parts to spare |
-| Cinderproof Line | A key thing: owned once, opens the Caldera (task 4.x) |
 | Clay, Two-Faced, Silver and Star Relics | For the altar. This is where spare parts go in the end |
 
 ### 6.4 The bench's places (P)

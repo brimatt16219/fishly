@@ -187,6 +187,27 @@ And for one minute after task 2.14 added what a hall earns and visits: busy 1.9%
 
 Taken again for the full five minutes after task 2.16 made each player's look larger, 2026-12-22: busy 1.2% typical and 3.2% at most, processor 0.6% typical and 4.1% at most, event loop delay 44 ms at worst, 465 MB of memory at most and 378 MB typical, 0.4 kB a second to each player. 209 casts, 200 bites with none missed, 192 fish landed, none lost as late. The slow-connection run was not repeated, because the reel did not change.
 
+Taken again for one minute at a time on 2026-12-22 and 23, after tasks 3.10 and 3.11 added parts, the workbench, traps and nets. Every stand-in is now of level 46 with four traps out, so that each catch writes a count for every part and relic of its water. Three runs, on a computer that was busy with other work: busy 2.7 to 3% typical, traffic 0.8 kB a second to each player, no bite missed. In the second and third no fish was lost as late (event loop delay 345 and 83 ms at worst, busy 12.9% and 4.9% at most). In the first, 7 of 53 fights were lost as late, with one pause of 785 ms and the server busy 32% at most: the cause was not found and it did not come back, so look at that number the next time this is run on a quiet computer. The slow-connection run was not repeated.
+
+### Twenty fight Ithmere
+
+`pnpm load boss 20`, 2026-12-22: twenty stand-ins of mixed skill in one room, each behind a 100 ms round trip, from the rise to the end. The computer was busy with other work. The numbers are from just before friends and trading were merged in.
+
+| What                               | Measured                      |
+| ---------------------------------- | ----------------------------- |
+| Won and paid                       | 20 of 20, in 388 s            |
+| Hits, and times knocked out        | 2.6 and 0.4 each              |
+| Lines the room had to set right    | none                          |
+| Put back on their way while moving | 0.4 times each                |
+| Server busy                        | 2.2% typical, 4.5% at most    |
+| Event loop, 99th percentile        | 18.5 ms                       |
+| Memory                             | 456 MB at most                |
+| Traffic for each player            | 0.4 kB/s down and 0.2 kB/s up |
+
+An earlier run won only 14 of 20 because the stand-ins looked for a way out on every step and held each other up. They look ten times a second now.
+
+On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 ms at low on the development computer, by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.

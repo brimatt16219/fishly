@@ -8,6 +8,7 @@ import type {
   Levels,
   RarityId,
   RodStats,
+  StatChange,
   TimeOfDay,
   WeatherKind,
 } from '@fishly/content';
@@ -39,11 +40,13 @@ export function loadoutStats(
   time: TimeOfDay,
   weather?: WeatherKind,
   area?: AreaId,
+  more: readonly StatChange[] = [],
 ): RodStats {
   const total = { ...rod };
   const changes = [
     loadout.bait?.stats,
     ...loadout.charms.filter((charm) => awake(charm, time, area)).map((charm) => charm.stats),
+    ...more,
   ];
   for (const change of changes) {
     total.lure += change?.lure ?? 0;
@@ -87,10 +90,14 @@ export interface EarnRules {
 export interface Deeds {
   /** Buried chests dug up. */
   chests?: number;
+  /** Weekly cards filled. */
+  cards?: number;
   /** Quests finished, by id. */
   quests?: readonly string[];
   /** Hidden places found, by id. */
   places?: readonly string[];
+  /** Bosses beaten: how often, and whether ever nearly unhurt. */
+  bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
 }
 
 /**
@@ -143,10 +150,19 @@ export function earnProgress(
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
+    // Handed over by the workbench and by the week, never by the book.
+    case 'made':
+      return out(0, 1);
+    case 'cards':
+      return out(deeds.cards ?? 0, earn.cards);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
+    case 'boss': {
+      const beaten = deeds.bosses?.find(({ boss }) => boss === earn.boss);
+      return out(earn.unhurt && !beaten?.unhurt ? 0 : (beaten?.wins ?? 0), earn.wins);
+    }
   }
 }
 

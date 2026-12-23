@@ -113,4 +113,5 @@ export const TITLES: readonly Title[] = [
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
+  { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
 ];

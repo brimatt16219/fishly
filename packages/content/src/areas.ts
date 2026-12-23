@@ -1,3 +1,4 @@
+import { POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Area } from './types.ts';
 
 /**
@@ -87,6 +88,14 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 28,
     habitats: [{ id: 'still-water', name: 'Still Water' }],
+  },
+  // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
+  {
+    id: 'pot-luck',
+    name: 'Pot Luck',
+    levels: null,
+    baseXp: 24,
+    habitats: POT_LUCK_WATERS,
   },
   // The small places between the big islands share a page by region, as one
   // page for each would drown the book. Each has a water or more in it.

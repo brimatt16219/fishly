@@ -110,6 +110,48 @@ export function withCross(sea: SeaRules, chart: Sprite, spot: { x: number; z: nu
   return picture;
 }
 
+/** Buoys nearer than this many pixels of the chart are one mark on it. */
+const TOGETHER = 9;
+/** A buoy, its flag up over a trap with something in it. */
+const BUOY = ['..#..', '..#..', '.###.', '#####', '.###.'];
+const BUOY_UP = ['..##.', '..###', '..#..', '.###.', '#####', '.###.'];
+
+/** The chart with a buoy where each of the player's traps lies, and how full it is beside it. */
+export function withBuoys(
+  sea: SeaRules,
+  chart: Sprite,
+  traps: readonly { x: number; z: number; fish: number; holds: number }[],
+): Sprite {
+  if (traps.length === 0) return chart;
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  // Those along one dock are one mark: the chart is far smaller than the ways between them.
+  const marks: { x: number; y: number; fish: number; holds: number }[] = [];
+  for (const { x, z, fish, holds } of traps) {
+    const at = onChart(chartFrame(sea), x, z);
+    const near = marks.find((mark) => Math.hypot(mark.x - at.x, mark.y - at.y) < TOGETHER);
+    if (near) {
+      near.fish += fish;
+      near.holds += holds;
+    } else marks.push({ ...at, fish, holds });
+  }
+  for (const { fish, holds, ...at } of marks) {
+    const rows = fish > 0 ? BUOY_UP : BUOY;
+    const left = at.x - 2;
+    const top = at.y - rows.length + 1;
+    for (let row = -1; row <= rows.length; row++) {
+      for (let col = -1; col <= 5; col++) {
+        const on = (dx: number, dy: number) => rows[row + dy]?.[col + dx] === '#';
+        const cell = (top + row) * picture.width + left + col;
+        if (left + col < 0 || left + col >= picture.width || top + row < 0) continue;
+        if (on(0, 0)) picture.cells[cell] = RED;
+        else if (on(1, 0) || on(-1, 0) || on(0, 1) || on(0, -1)) picture.cells[cell] = INK;
+      }
+    }
+    label(picture, `${fish}/${holds}`, at.x + 14, at.y - 8, PAPER);
+  }
+  return picture;
+}
+
 function landColour(names: readonly string[]): number {
   const has = (word: string) => names.some((name) => name === word || name.endsWith(`:${word}`));
   if (has('cliff') || has('rock')) return ROCK;

@@ -353,10 +353,11 @@ describe('mastery', () => {
     throw new Error('No such catch');
   };
   /** Hooks the fish of a seed, for a player who has caught this many of it. */
-  const hook = (seed: number, catches: number) => {
+  const hook = (seed: number, catches: number, more: Partial<HostOptions> = {}) => {
     const { fish, rod } = rolled(seed);
     const saved: Change[] = [];
     const game = world(seed, () => HARBOUR, {
+      ...more,
       progress: { xp: 0, book: caught([fish.fishId], catches), rodId: rod.id },
       save: (change) => saved.push(change),
     });
@@ -387,6 +388,15 @@ describe('mastery', () => {
       game.host.receive({ type: 'done' });
       expect(game.sent).toHaveLength(sent);
     }
+  });
+
+  it('puts the coat a boss owes on the next fish, and says who owed it', () => {
+    const owedCoat = () => ({ coat: 'moonmasked', boss: 'ithmere' });
+    const { game, saved } = hook(seedOf(['common']), 200, { owedCoat });
+    expect(game.last()).toMatchObject({ type: 'result', fish: { coat: 'moonmasked' } });
+    expect(saved).toMatchObject([
+      { type: 'catch', owedBy: 'ithmere', fish: { coat: 'moonmasked' } },
+    ]);
   });
 
   it('still fights a fish caught 199 times, and a Rare or better however often caught', () => {
@@ -876,7 +886,10 @@ describe('bait and charms', () => {
         const at = { area, time, weather, season, clean: true, sinceShiny: 200 };
         const { fish } = rolled(seed);
         const common = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.rarity === 'common';
-        if (common && rollVariant(CONTENT, { ...at, baitCoat: own }, seed).coat === own.id) {
+        if (
+          common &&
+          rollVariant(CONTENT, { ...at, own: [{ from: 'bait', ...own }] }, seed).coat === own.id
+        ) {
           return seed;
         }
       }
@@ -895,5 +908,52 @@ describe('bait and charms', () => {
     expect(taken).toEqual(['peppered-prawn']);
     game.host.receive({ type: 'hook' });
     expect(game.last()).toMatchObject({ type: 'result', fish: { coat: 'peppered', quick: true } });
+  });
+});
+
+describe('what the gear and the water bring with a fish', () => {
+  /** Lands the fish of a seed at once, as somebody who has mastered everything does. */
+  function landed(seed: number, more: Partial<HostOptions>) {
+    const changes: Change[] = [];
+    const all = CONTENT.fish.map(({ id }) => id);
+    const book = caught(all, 200);
+    // Level 60: every part and three of the relics can come up.
+    const progress = { xp: 5_000_000, book, rodId: 'driftwood-rod' };
+    const save = (change: Change) => changes.push(change);
+    const game = world(seed, () => HARBOUR, { progress, save, ...more });
+    game.cast();
+    for (let i = 0; i < 1000 && !game.types().includes('bite'); i++) game.advance(100);
+    game.host.receive({ type: 'hook' });
+    const result = game.sent.find((message) => message.type === 'result');
+    const [change] = changes;
+    if (result?.type !== 'result' || result.outcome !== 'landed' || change?.type !== 'catch') {
+      return undefined;
+    }
+    return { fish: result.fish, change };
+  }
+
+  it('rolls parts only for a room that keeps them, and names only what was found', () => {
+    expect(landed(7, {})?.change.drops).toEqual([]);
+    const since = new Map([['sea-oak', 53]]);
+    const { fish, change } = landed(7, { since: () => since }) ?? {};
+    const oak = change?.drops?.find(({ id }) => id === 'sea-oak');
+    expect(oak).toMatchObject({ found: true, now: 0 });
+    expect(fish?.found).toContain('sea-oak');
+    const found = change?.drops?.filter((drop) => drop.found).map(({ id }) => id);
+    expect(fish?.found).toEqual(found);
+  });
+
+  it('brings a second fish only where both fit the bag', () => {
+    const enchants = () => [{ gives: { second: 0.25 } }];
+    let seconds = 0;
+    for (let seed = 0; seed < 120; seed++) {
+      const got = landed(seed, { enchants, bagRoom: () => 2 });
+      if (got?.fish.second) {
+        seconds++;
+        expect(landed(seed, { enchants, bagRoom: () => 1 })?.fish.second).toBeUndefined();
+        expect(landed(seed, { bagRoom: () => 2 })?.fish.second).toBeUndefined();
+      }
+    }
+    expect(seconds).toBeGreaterThan(5);
   });
 });

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { SOCIAL } from '@fishly/content';
+import { BOSSES, SOCIAL } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   CLOSE_RELOAD,
@@ -12,6 +12,7 @@ import {
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { audit } from '../db/audit.ts';
+import { addStock } from '../db/stock.ts';
 import { flip } from '../db/switches.ts';
 import { WAITS_FOR_TRADE } from './Trades.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -176,6 +177,20 @@ describe('a trade in the room', () => {
         { type: 'take', quest: CONTENT.quests[0]?.id },
         { type: 'deliver', person: 'tamsin' },
       ],
+      bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
+      altar: [
+        { type: 'enter' },
+        { type: 'draw', relicId: 'clay-relic', rodId: 'driftwood-rod', instead: null },
+        { type: 'buy', relicId: 'clay-relic', count: 1 },
+        { type: 'lantern' },
+      ],
+      trap: [
+        { type: 'set', kindId: 'wicker-pot' },
+        { type: 'empty' },
+        { type: 'bait', place: 1, baitId: 'lugworm' },
+        { type: 'lift', place: 1 },
+      ],
+      net: [{ type: 'wear', netId: null }, { type: 'drop' }, { type: 'pull' }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];
@@ -225,6 +240,23 @@ describe('a trade in the room', () => {
           .problem,
       ).toBe('away');
     }
+  });
+
+  it('ends as the great boss rises over one of the two, and none begins there until it is gone', async () => {
+    const [a, b] = await two();
+    const { x, z } = BOSSES[0]?.arena ?? { x: 0, z: 0 };
+    for (const page of [a, b]) page.stand(x + 8.5, z + 8.5);
+    const mine = a.land();
+    await trading(a, b, [thing(mine)], []);
+    a.room.send(ROOM.clock, { boss: 'rise' });
+    await until(() => over(a) === 'fight' && over(b) === 'fight');
+    expect(ownedIds(a)).toEqual([mine]);
+    // A minute later they may ask again, and still not here.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    expect(await problem(a, { type: 'ask', playerId: b.id })).toBe('busy');
+    vi.restoreAllMocks();
+    a.room.send(ROOM.clock, { boss: 'sleep' });
+    await until(() => a.room.state.boss.mood === 'asleep');
   });
 
   it('says why somebody may not trade, and of the other only that they may not', async () => {
@@ -279,6 +311,29 @@ describe('a trade in the room', () => {
     expect(await put({ kind: 'bobber', id: 'quay-lantern' })).toBe('unknown');
     expect(await put({ kind: 'part', id: 'star-iron', count: 999 })).toBe('unknown');
     expect(await put(thing(special))).toBeUndefined();
+  });
+
+  it('trades crafting parts, but no relic and no more than there are', async () => {
+    const [a, b] = await two();
+    const theirs = b.land();
+    a.seat.bag.pouch.add({ 'sea-oak': 6, 'clay-relic': 2 });
+    await game.database.db.transaction((tx) =>
+      addStock(tx, a.seat.playerId ?? '', { 'sea-oak': 6, 'clay-relic': 2 }, 'test'),
+    );
+    await trading(a, b, [{ kind: 'part', id: 'sea-oak', count: 4 }], [thing(theirs)]);
+    const put = (id: string, count: number) =>
+      problem(a, { type: 'put', thing: { kind: 'part', id, count } });
+    expect(await put('sea-oak', 7)).toBe('unknown');
+    expect(await put('clay-relic', 1)).toBe('unknown');
+    const worth = CONTENT.parts.find(({ id }) => id === 'sea-oak')?.worth ?? 0;
+    expect(shown(b)?.theirs.things).toEqual([
+      { kind: 'part', id: 'sea-oak', count: 4, worth: 4 * worth },
+    ]);
+    await closeIt(a, b);
+    await until(() => b.count(ROOM.trade, 'made') === 1, 'it');
+    expect([a, b].map(({ seat }) => seat.bag.pouch.count('sea-oak'))).toEqual([2, 4]);
+    const saved = await game.store.load(b.seat.playerId ?? '');
+    expect(saved.stock['sea-oak']?.count).toBe(4);
   });
 
   it('stops a new trader from giving away more than a day allows', async () => {

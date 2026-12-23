@@ -1,5 +1,5 @@
+import type { Entry } from './entry.ts';
 import type { Content } from './types.ts';
-import type { Entry } from './validate.ts';
 
 /** The longest name of an emote that fits under its picture in the tray. */
 const LONGEST_EMOTE = 8;

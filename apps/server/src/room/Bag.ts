@@ -1,4 +1,4 @@
-import type { BagSize, Bait, Boat, Bobber } from '@fishly/content';
+import type { BagSize, Bait, Boat, Bobber, MadeKind } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BagFish,
@@ -11,6 +11,7 @@ import {
   type Findings,
   isEarned,
   type Loadout,
+  type Maker,
   MOST_BAIT,
   masterySale,
   type Rate,
@@ -22,6 +23,7 @@ import {
   variantPrices,
 } from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
+import { Pouch, type SavedStock, type Stock } from './Pouch.ts';
 
 /** What a player brings to the room: from the database, or nothing for a new stand-in. */
 export interface Carried {
@@ -38,11 +40,32 @@ export interface Carried {
   bait?: string | null;
   bobber?: string | null;
   worn?: readonly string[];
+  /** Parts and relics, by id. */
+  stock?: Readonly<Record<string, SavedStock>>;
+  /** Trap kinds, nets and key things made, and the recipe followed, unchecked. */
+  traps?: readonly string[];
+  nets?: readonly string[];
+  keys?: readonly string[];
+  recipe?: string | null;
+}
+
+/** What a deed costs: coins, parts or relics by id, and fish out of the bag. */
+export interface Price {
+  coins?: number;
+  stock?: Stock;
+  fish?: readonly SavedFish[];
 }
 
 /** A sale the bag agreed to: these fish go, for these coins. */
 export type Sale =
-  { ok: true; itemIds: string[]; coins: number } | { ok: false; problem: BagProblem };
+  | {
+      ok: true;
+      itemIds: string[];
+      coins: number;
+      /** Of those, the coins for fish that came on the player's own line and never changed hands. */
+      onLine: number;
+    }
+  | { ok: false; problem: BagProblem };
 
 export type Purchase =
   { ok: true; id: string; count: number; price: number } | { ok: false; problem: BagProblem };
@@ -52,6 +75,7 @@ export interface Handed {
   fish: readonly SavedFish[];
   bobbers: readonly string[];
   bait: Readonly<Record<string, number>>;
+  parts: Stock;
 }
 
 /** What goes into the shrine's bowl: these fish and these coins. */
@@ -67,6 +91,8 @@ export type Done = { ok: true } | { ok: false; problem: BagProblem };
  * in order. Where a player must stand is the room's to check.
  */
 export class Bag {
+  /** Crafting parts and relics, which take no room among the fish. */
+  readonly pouch: Pouch;
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
@@ -74,6 +100,12 @@ export class Bag {
   private readonly bobbers = new Set<string>();
   private readonly charms = new Set<string>();
   private readonly boats = new Set<string>();
+  /** What the workbench made that is neither worn nor held: traps, nets and key things. */
+  private readonly traps = new Set<string>();
+  private readonly nets = new Set<string>();
+  private readonly keys = new Set<string>();
+  /** The recipe whose parts are counted under the player panel, if any. */
+  private recipeId: string | null = null;
   /** The place of the largest bag owned in the game data's list. */
   private bagStep = 0;
   /** In use: the bait for the next cast, the bobber, and the charms in the order put on. */
@@ -91,6 +123,7 @@ export class Bag {
   ) {
     this.content = content;
     this.catchesOf = catchesOf;
+    this.pouch = new Pouch(content, carried?.stock);
     this.coinsHeld = carried?.coins ?? 0;
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
@@ -98,6 +131,9 @@ export class Bag {
     for (const id of carried?.bobbers ?? []) this.bobbers.add(id);
     for (const id of carried?.charms ?? []) this.charms.add(id);
     for (const id of carried?.boats ?? []) this.boats.add(id);
+    for (const id of carried?.traps ?? []) this.traps.add(id);
+    for (const id of carried?.nets ?? []) this.nets.add(id);
+    for (const id of carried?.keys ?? []) this.keys.add(id);
     for (const id of carried?.bags ?? []) {
       this.bagStep = Math.max(
         this.bagStep,
@@ -107,6 +143,7 @@ export class Bag {
     const first = content.bobbers[0];
     if (!first) throw new Error('The game data has no bobbers');
     this.bobberId = first.id;
+    if (carried?.recipe) this.follow(carried.recipe);
     if (carried?.bobber) this.useBobber(carried.bobber);
     if (carried?.bait) this.useBait(carried.bait);
     // Slots only ever open, so what was worn may still be, if it is still in the game.
@@ -133,6 +170,11 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
+  /** How many more fish there is room for. */
+  get room(): number {
+    return Math.max(0, this.capacity - this.fish.size);
+  }
+
   /** Every player owns the first rod of the main path, and those they bought, made or won. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
@@ -142,7 +184,7 @@ export class Bag {
   }
 
   /** A landed fish, under the item id the room gave it. */
-  add(itemId: string, caught: CaughtFish): void {
+  add(itemId: string, caught: CaughtFish, onLine = true): void {
     this.fish.set(itemId, {
       id: itemId,
       fishId: caught.fishId,
@@ -150,6 +192,7 @@ export class Bag {
       size: caught.size,
       clean: caught.clean,
       favourite: false,
+      ...(!onLine && { offLine: true as const }),
       ...variantOf(caught),
     });
   }
@@ -212,7 +255,8 @@ export class Bag {
   }
 
   /** Lets go of what was given away in a trade, once the database has moved it. Says whether the hook is bare now. */
-  gave({ fish, bobbers, bait }: Handed): boolean {
+  gave({ fish, bobbers, bait, parts }: Handed): boolean {
+    this.pouch.take(parts);
     for (const { id } of fish) this.fish.delete(id);
     for (const id of bobbers) this.bobbers.delete(id);
     for (const [id, count] of Object.entries(bait)) {
@@ -224,7 +268,8 @@ export class Bag {
   }
 
   /** Takes in what a trade brought. */
-  got({ fish, bobbers, bait }: Handed): void {
+  got({ fish, bobbers, bait, parts }: Handed): void {
+    this.pouch.add(parts);
     for (const one of fish) this.fish.set(one.id, one);
     for (const id of bobbers) this.bobbers.add(id);
     for (const [id, count] of Object.entries(bait)) this.baits.set(id, this.baitCount(id) + count);
@@ -249,6 +294,22 @@ export class Bag {
     if (this.coinsHeld < price) return false;
     this.coinsHeld -= price;
     return true;
+  }
+
+  /**
+   * Takes what a deed costs out of memory before the database is asked, so that
+   * nothing else can spend it in the meantime. `putBack` undoes it if the answer is no.
+   */
+  setAside({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld -= coins;
+    this.pouch.take(stock);
+    for (const { id } of fish) this.fish.delete(id);
+  }
+
+  putBack({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld += coins;
+    this.pouch.add(stock);
+    for (const one of fish) this.fish.set(one.id, one);
   }
 
   /**
@@ -420,6 +481,15 @@ export class Bag {
     return { bait: this.baitId, bobber: this.bobberId, worn: this.worn };
   }
 
+  /** Takes so many pieces out of the bait box, or as many as there are, and says how many. */
+  takeBait(baitId: string, most: number): number {
+    const held = this.baits.get(baitId) ?? 0;
+    const count = Math.min(held, most);
+    this.baits.set(baitId, held - count);
+    if (count === held && this.baitId === baitId) this.baitId = null;
+    return count;
+  }
+
   /**
    * A bite took a piece of this bait. With the last one gone the hook is
    * bare from the next cast. Says whether the gear in use changed.
@@ -482,6 +552,84 @@ export class Bag {
     for (const id of itemIds) this.fish.delete(id);
   }
 
+  /** Whether the player has a thing that is made once. */
+  ownsMade(kind: MadeKind, id: string): boolean {
+    switch (kind) {
+      case 'rod':
+        return this.owns(id);
+      case 'bobber':
+        return this.bobbers.has(id);
+      case 'charm':
+        return this.charms.has(id);
+      case 'trap':
+        return this.traps.has(id);
+      case 'net':
+        return this.nets.has(id);
+      case 'key':
+        return this.keys.has(id);
+      default:
+        return false;
+    }
+  }
+
+  /** What the bench may ask after, but for what the player has done. */
+  get asMaker(): Omit<Maker<SavedFish>, 'level' | 'hasDone'> {
+    return {
+      coins: this.coinsHeld,
+      pouch: this.pouch.held,
+      fish: this.fish.values(),
+      owns: (kind, id) => this.ownsMade(kind, id),
+      roomFor: (kind, id) => {
+        if (kind === 'bait') return MOST_BAIT - (this.baits.get(id) ?? 0);
+        if (kind === 'relic') return this.content.stock.most - this.pouch.count(id);
+        return Number.POSITIVE_INFINITY;
+      },
+    };
+  }
+
+  /** Puts in what the bench made. A decoration goes to the aquarium instead, which is the room's to do. */
+  made(kind: MadeKind, id: string, count: number): void {
+    switch (kind) {
+      case 'rod':
+        this.rods.add(id);
+        break;
+      case 'bobber':
+        this.bobbers.add(id);
+        break;
+      case 'charm':
+        this.charms.add(id);
+        break;
+      case 'trap':
+        this.traps.add(id);
+        break;
+      case 'net':
+        this.nets.add(id);
+        break;
+      case 'key':
+        this.keys.add(id);
+        break;
+      case 'bait':
+        this.baits.set(id, (this.baits.get(id) ?? 0) + count);
+        break;
+      case 'relic':
+        this.pouch.add({ [id]: count });
+        break;
+      case 'decor':
+        break;
+    }
+  }
+
+  /** Counts a recipe's parts under the player panel, or with null none. */
+  follow(recipeId: string | null): boolean {
+    if (recipeId !== null && !this.content.recipes.some(({ id }) => id === recipeId)) return false;
+    this.recipeId = recipeId;
+    return true;
+  }
+
+  get following(): string | null {
+    return this.recipeId;
+  }
+
   /** The largest fish that any rod owned can hold, in kilograms. */
   get strongest(): number {
     return Math.max(
@@ -540,6 +688,14 @@ export class Bag {
       charms: this.content.charms.map(({ id }) => id).filter((id) => this.charms.has(id)),
       worn: [...this.worn],
       boats: this.content.boats.map(({ id }) => id).filter((id) => this.boats.has(id)),
+      ...this.pouch.view(),
+      traps: this.content.traps.kinds.map(({ id }) => id).filter((id) => this.traps.has(id)),
+      nets: this.content.nets.kinds.map(({ id }) => id).filter((id) => this.nets.has(id)),
+      keys: this.content.keyThings.map(({ id }) => id).filter((id) => this.keys.has(id)),
+      recipe: this.recipeId,
+      net: null,
+      enchants: {},
+      candle: 0,
     };
   }
 
@@ -566,11 +722,14 @@ export class Bag {
 
   private take(selling: readonly SavedFish[]): Sale {
     let coins = 0;
+    let onLine = 0;
     for (const fish of selling) {
-      coins += this.valueOf(fish);
+      const value = this.valueOf(fish);
+      coins += value;
+      if (!fish.offLine && fish.tradedAt === undefined) onLine += value;
       this.fish.delete(fish.id);
     }
     this.coinsHeld += coins;
-    return { ok: true, itemIds: selling.map((fish) => fish.id), coins };
+    return { ok: true, itemIds: selling.map((fish) => fish.id), coins, onLine };
   }
 }

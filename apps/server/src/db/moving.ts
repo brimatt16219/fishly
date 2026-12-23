@@ -19,6 +19,19 @@ export class LostSeat extends Error {
   }
 }
 
+/**
+ * What was asked cannot be done, and nothing was changed: the coins, the parts or the
+ * thing are not as whoever asked believed. The room puts back what it had set aside
+ * and tells the player why. Any other error means that something is wrong.
+ */
+export class Refused extends Error {
+  readonly why: string;
+  constructor(why: string, message = why) {
+    super(message);
+    this.why = why;
+  }
+}
+
 /** A player as a room holds them: with the key made when they sat down. */
 export interface SeatKey {
   playerId: string;
