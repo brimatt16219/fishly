@@ -489,17 +489,17 @@ export class BagPanel extends ListPanel {
       return this.row(
         picture,
         bobber.name,
-        [],
+        [bobber.description],
         this.useButton(bobber.name, bag.bobber === bobber.id, () =>
           this.options.request({ type: 'bobber', bobberId: bobber.id }),
         ),
       );
     }
-    if (bobber.earn) return this.toEarn(picture, bobber.name, [], bobber.earn);
+    if (bobber.earn) return this.toEarn(picture, bobber.name, [bobber.description], bobber.earn);
     return this.row(
       picture,
       `${bobber.name}   ${coins(bobber.price)}`,
-      [],
+      [bobber.description],
       this.buyButton('Buy', bobber.name, bobber.price, () =>
         this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
       ),

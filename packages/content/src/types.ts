@@ -197,6 +197,8 @@ export interface FishLook {
     /** How far they splay and curl: 1 for an octopus, which is meant if left out, and 0 for straight. */
     curl?: number;
   };
+  /** The share of it seen through, as of a ghost. */
+  seeThrough?: number;
   /** Degrees it leans towards whoever looks at it from the side, to show its back. */
   lean?: number;
   /** Degrees its face is turned towards whoever looks at it from the side. */
@@ -279,6 +281,8 @@ export interface PaintedBand {
   to: number;
   /** The first and last of the five rows it covers: 0 is the back and 4 the belly. All, if left out. */
   rows?: readonly [number, number];
+  /** It gives off a little light, as porcelain by a lamp does. */
+  glows?: boolean;
 }
 
 export interface FinLook {
@@ -1275,6 +1279,8 @@ export interface ShoalRules {
 /** A spot of water where a drifting light may lie. */
 export interface LightSpot {
   id: string;
+  /** Where that is, in words that follow "on the water". */
+  words: string;
   /** Its area's water that it lies on. */
   habitat: string;
   x: number;

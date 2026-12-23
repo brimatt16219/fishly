@@ -106,6 +106,7 @@ export function entryLines(entry: BookEntry): string[] {
   ];
   const prefers = entry.prefers;
   if (prefers?.time && prefers.weather) {
+    if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
     lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
     lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
@@ -127,7 +128,8 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    lines.push(`Chance now, with your gear: ${waters.join(', ')}`);
+    const when = prefers?.only ? 'while it rings' : 'now';
+    lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }

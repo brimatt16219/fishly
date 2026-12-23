@@ -64,10 +64,11 @@ export function baitWords(bait: Bait): string {
   return words.join('. ');
 }
 
-/** Such as "at Coral Steps". The sea is the one place that is not a place name. */
+/** Such as "at Coral Steps". One is in a fen, and in the sea, which alone is no place name. */
 function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
-  return id === 'open-sea' ? `in the ${name}` : `at ${name}`;
+  if (id === 'open-sea') return `in the ${name}`;
+  return id === 'mistmere-fen' ? `in ${name}` : `at ${name}`;
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */

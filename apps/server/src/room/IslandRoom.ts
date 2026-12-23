@@ -892,6 +892,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const shown = new LightState();
     shown.x = now.x;
     shown.z = now.z;
+    shown.words = now.words;
     lights.set(now.id, shown);
   }
 

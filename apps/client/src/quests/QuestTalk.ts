@@ -172,16 +172,22 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
 
 /**
  * What somebody says first. Once the player has the fish they asked for, only
- * that; until then whatever they wait on, and after it their usual lines.
+ * that; until then whatever they wait on, and after it their usual lines and
+ * what they mean to ask later.
  */
 function openingLines(
   person: Townsperson,
   matters: readonly QuestMatter[],
+  soon: readonly string[],
   held: Holding,
 ): string[] {
   const ready = matters.find((matter) => isReady(matter, held));
   if (ready) return waitingLines(person, ready, held);
-  return [...matters.flatMap((matter) => waitingLines(person, matter, held)), ...person.lines];
+  return [
+    ...matters.flatMap((matter) => waitingLines(person, matter, held)),
+    ...person.lines,
+    ...soon,
+  ];
 }
 
 /** Something to bring up with somebody: a button under what they say. */
@@ -265,7 +271,10 @@ class Talk {
   begin(): void {
     const news = this.matters.find(isNews);
     if (news) this.tell(news);
-    else this.show({ lines: openingLines(this.person, this.matters, this.held) });
+    else {
+      const soon = this.options.log.soon(this.person.id);
+      this.show({ lines: openingLines(this.person, this.matters, soon, this.held) });
+    }
   }
 
   heard(message: QuestMessage): void {

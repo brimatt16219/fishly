@@ -87,6 +87,14 @@ export interface ShoalView {
   radius: number;
 }
 
+/** The drifting light of Mistmere Fen. A new one has a new id. */
+export interface LightView {
+  x: number;
+  z: number;
+  /** Where that is, in words. */
+  words: string;
+}
+
 /** The room's shared state. */
 export interface IslandView {
   players: Map<string, PlayerView> & {
@@ -94,6 +102,7 @@ export interface IslandView {
   };
   boats: Map<string, BoatView>;
   shoals: Map<string, ShoalView>;
+  lights: Map<string, LightView>;
   hour: number;
   paused: boolean;
   speed: number;
@@ -132,6 +141,9 @@ export interface RoomEvents {
   /** A shoal came or drifted, or broke up. */
   shoalSeen(id: string, shoal: ShoalView): void;
   shoalGone(id: string): void;
+  /** The drifting light settled somewhere, or went out. */
+  lightSeen(id: string, light: LightView): void;
+  lightGone(id: string): void;
   /** What the player finds afloat, their map, and what they took. */
   finds(message: FindsMessage): void;
   /** The room's answers about boats. */
@@ -338,6 +350,8 @@ export class Connection implements FishingLink {
       $.onChange(shoal, () => this.events.shoalSeen(id, shoal));
     });
     $.onRemove('shoals', (_shoal, id) => this.events.shoalGone(id));
+    $.onAdd('lights', (light, id) => this.events.lightSeen(id, light));
+    $.onRemove('lights', (_light, id) => this.events.lightGone(id));
     // Boats before players, so that those aboard have a deck to stand on.
     $.onAdd('boats', (boat, ownerId) => {
       this.events.boatSeen(ownerId, boat);
@@ -399,6 +413,7 @@ interface Kept {
   players: PlayerView;
   boats: BoatView;
   shoals: ShoalView;
+  lights: LightView;
 }
 
 /** The parts of Colyseus's state callbacks used here. */

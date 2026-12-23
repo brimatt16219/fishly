@@ -7,6 +7,8 @@ export interface LightNow {
   id: string;
   x: number;
   z: number;
+  /** Where that is in words, such as "by the ringing stage". */
+  words: string;
 }
 
 /**
@@ -41,7 +43,7 @@ export class Lights {
       }
     }
     const spot = this.lit ? spots.find(({ id }) => id === this.spot) : undefined;
-    return spot && { id: String(this.count), x: spot.x, z: spot.z };
+    return spot && { id: String(this.count), x: spot.x, z: spot.z, words: spot.words };
   }
 
   /** Whether a bobber here is in its light. */

@@ -396,6 +396,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 0.08, max: 0.6 },
     pricePerKg: 73,
     look: {
+      seeThrough: 0.35,
       length: 0.2,
       depth: 0.58,
       girth: 0.9,
@@ -455,7 +456,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'spots', color: 0x3a2c44, amount: 0.24, rows: [0, 1] },
       marks: [
         { color: COBALT, from: 0.085, to: 0.125, rows: [1, 1] },
-        { color: IVORY, from: 0, to: 0.125, rows: [0, 3] },
+        { color: IVORY, from: 0, to: 0.125, rows: [0, 3], glows: true },
       ],
       parts: [
         {
@@ -497,7 +498,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'dots', color: 0xf6eeff, amount: 0, rows: [0, 3] },
       marks: [
         { color: COBALT, from: 0.125, to: 0.17, rows: [1, 3] },
-        { color: IVORY, from: 0, to: 0.125, rows: [0, 4] },
+        { color: IVORY, from: 0, to: 0.125, rows: [0, 4], glows: true },
       ],
       parts: [
         {
@@ -523,6 +524,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 0.5, max: 3.5 },
     pricePerKg: 44,
     look: {
+      seeThrough: 0.35,
       length: 0.85,
       depth: 0.19,
       girth: 0.32,
@@ -541,7 +543,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       marks: [
         { color: COBALT, from: 0.125, to: 0.165, rows: [1, 3] },
-        { color: IVORY, from: 0, to: 0.125 },
+        { color: IVORY, from: 0, to: 0.125, glows: true },
         { color: 0xffffff, from: 0.8, to: 0.84 },
         { color: 0xffffff, from: 0.92, to: 0.96 },
       ],
@@ -581,9 +583,9 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       colors: { back: 0x4f7f86, side: 0x7fb0aa, belly: 0xe2ecd4, fin: 0x6e4a34, eye: 0x120e14 },
       pattern: { kind: 'none', color: 0x5a8a86, amount: 0 },
       marks: [
-        { color: SEAM, from: 0.16, to: 0.2, rows: [0, 3] },
+        { color: SEAM, from: 0.16, to: 0.2, rows: [0, 3], glows: true },
         { color: COBALT, from: 0.085, to: 0.125, rows: [1, 2] },
-        { color: IVORY, from: 0, to: 0.16, rows: [0, 3] },
+        { color: IVORY, from: 0, to: 0.16, rows: [0, 3], glows: true },
       ],
       spine: [
         [0.5, -0.24],
@@ -613,6 +615,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 60, max: 190 },
     pricePerKg: 2.05,
     look: {
+      seeThrough: 0.35,
       length: 2.4,
       depth: 0.12,
       girth: 3,
@@ -644,9 +647,9 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       colors: { back: 0xffffff, side: 0xfde4ea, belly: 0xf2a8bc, fin: 0xc4dcf4, eye: 0x23405a },
       pattern: { kind: 'dots', color: 0xf2a8bc, amount: 0, rows: [0, 2] },
       marks: [
-        { color: SEAM, from: 0.165, to: 0.205, rows: [0, 3] },
+        { color: SEAM, from: 0.165, to: 0.205, rows: [0, 3], glows: true },
         { color: COBALT, from: 0.12, to: 0.165, rows: [1, 1] },
-        { color: IVORY, from: 0, to: 0.165, rows: [0, 3] },
+        { color: IVORY, from: 0, to: 0.165, rows: [0, 3], glows: true },
       ],
       spine: [
         [0.5, 0.1],
@@ -698,9 +701,9 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       marks: [
         { color: 0xf0e2c0, from: 0.04, to: 0.085 },
         { color: 0xb8854c, from: 0, to: 0.375 },
-        { color: SEAM, from: 0.5, to: 0.54, rows: [0, 3] },
+        { color: SEAM, from: 0.5, to: 0.54, rows: [0, 3], glows: true },
         { color: COBALT, from: 0.455, to: 0.5, rows: [1, 2] },
-        { color: IVORY, from: 0.375, to: 0.5, rows: [0, 4] },
+        { color: IVORY, from: 0.375, to: 0.5, rows: [0, 4], glows: true },
       ],
       parts: [
         {
@@ -756,9 +759,9 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
       pattern: { kind: 'spots', color: 0xa8e0c4, amount: 0.12, rows: [0, 4] },
       marks: [
         { color: 0xd9a544, from: 0, to: 0.085 },
-        { color: SEAM, from: 0.125, to: 0.165, rows: [1, 3] },
+        { color: SEAM, from: 0.125, to: 0.165, rows: [1, 3], glows: true },
         { color: COBALT, from: 0.29, to: 0.33, rows: [1, 3] },
-        { color: IVORY, from: 0.165, to: 0.375, rows: [1, 3] },
+        { color: IVORY, from: 0.165, to: 0.375, rows: [1, 3], glows: true },
         { color: 0xd9a544, from: 0.415, to: 0.46 },
         { color: 0xd9a544, from: 0.62, to: 0.665 },
       ],

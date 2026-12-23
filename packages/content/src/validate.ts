@@ -389,6 +389,7 @@ function checkRareParts(look: FishLook, entry: Entry): void {
     entry.color('look.arms.under', look.arms.under);
     entry.range('look.arms.curl', look.arms.curl ?? 1, 0, 1);
   }
+  if (look.seeThrough !== undefined) entry.range('look.seeThrough', look.seeThrough, 0.05, 0.6);
   if (look.lean !== undefined) entry.range('look.lean', look.lean, 0, 80);
   if (look.turn !== undefined) entry.range('look.turn', look.turn, 0, 90);
   if (look.swim !== undefined) entry.oneOf('look.swim', look.swim, SWIMS);
@@ -1563,8 +1564,9 @@ function checkLights({ lights, areas, cast }: Content, problems: string[]): void
   if (new Set(lights.spots.map(({ habitat }) => habitat)).size < 2) {
     entry.fail('it needs places on at least two waters.');
   }
-  for (const { id, habitat, x, z, stand } of lights.spots) {
+  for (const { id, words, habitat, x, z, stand } of lights.spots) {
     entry.id('the id of a place', id);
+    entry.text('the words for a place', words, LONGEST_NAME);
     if (!waters.some((water) => water.id === habitat)) {
       entry.fail(`${habitat} is not a water of ${lights.area}.`);
     }

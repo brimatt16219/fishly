@@ -210,6 +210,11 @@ export class QuestLog {
     return [...all.filter(({ followed }) => followed), ...all.filter(({ followed }) => !followed)];
   }
 
+  /** Every quest taken, and where it stands. */
+  get records(): QuestRecord[] {
+    return this.taken.map(({ record }) => record);
+  }
+
   /** The quests finished, in the game data's order. */
   done(): Quest[] {
     const finished = this.taken.filter(({ record }) => record.done).map(({ quest }) => quest);
@@ -228,6 +233,20 @@ export class QuestLog {
   /** What there is to say to somebody about quests, the most pressing first. */
   matters(person: string): QuestMatter[] {
     return this.heard ? mattersWith(person, this.options.quests, this.standing()) : [];
+  }
+
+  /** What somebody says of the quests they will ask of the player later, but cannot yet. */
+  soon(person: string): string[] {
+    if (!this.heard) return [];
+    const standing = this.standing();
+    return this.options.quests.flatMap((quest) =>
+      quest.giver === person &&
+      quest.soon !== undefined &&
+      !this.taken.some((one) => one.quest === quest) &&
+      !mayTake(quest, standing)
+        ? [quest.soon]
+        : [],
+    );
   }
 
   /** How things stand with somebody who asks for fish. Undefined for anybody else. */

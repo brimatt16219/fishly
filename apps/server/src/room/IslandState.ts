@@ -65,7 +65,12 @@ export type ShoalState = SchemaType<typeof ShoalState>;
 
 /** The light that drifts about Mistmere Fen, where it lies now. Fish bite sooner round it. */
 export const LightState = schema(
-  { x: t.float32().default(0), z: t.float32().default(0) },
+  {
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    /** Where that is in words, such as "by the ringing stage". */
+    words: t.string().default(''),
+  },
   'LightState',
 );
 export type LightState = SchemaType<typeof LightState>;
