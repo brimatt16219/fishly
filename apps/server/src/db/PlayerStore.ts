@@ -1,4 +1,4 @@
-import type { AreaId, CharacterLook, Recipe } from '@fishly/content';
+import { type AreaId, BOOK, type CharacterLook, type Recipe } from '@fishly/content';
 import {
   type BookRecord,
   type BossRecord,
@@ -14,6 +14,7 @@ import {
   type RequestRecord,
   type RodEnchants,
   type Thing,
+  type TrophyView,
   variantOf,
   type WeekProgress,
   type WeekTask,
@@ -35,6 +36,7 @@ import {
 import { nextNameChange } from '../auth/names.ts';
 import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { SavedTrap } from '../room/Traps.ts';
+import { standBook } from './boards.ts';
 import type { Database, Transaction } from './database.ts';
 import {
   claim,
@@ -67,6 +69,7 @@ import {
   stockLog,
   tanks,
   traps,
+  trophies,
   weeks,
   weekTasks,
 } from './schema.ts';
@@ -216,6 +219,8 @@ export interface SavedHall {
   /** The habitats they have bought; and each decoration, once for every copy. */
   habitats: string[];
   decor: string[];
+  /** What the signs of their guild trophies say. */
+  trophies: TrophyView[];
   fish: { tankId: string; fish: SavedFish }[];
   /** Whether visitors may come in. */
   open: boolean;
@@ -259,8 +264,8 @@ export interface SavedBlock {
 /** A report as saved: who reported whom, for what and why, the message or name and the lines around it. */
 export interface NewReport {
   /** A line of chat if left out. */
-  kind?: 'chat' | 'name' | 'play' | 'trade';
-  /** For a trade, its id. */
+  kind?: 'chat' | 'name' | 'play' | 'trade' | 'guild';
+  /** For a trade, its id. For a guild its id, name, tag and crest as they were. */
   about?: unknown;
   reporterId: string;
   reportedId: string;
@@ -468,8 +473,23 @@ export class PlayerStore {
       .select()
       .from(bossRecords)
       .where(eq(bossRecords.playerId, playerId));
+    // Few have any: they are asked for only by somebody who has.
+    const won = ownedOf('decor').some((id) => id.startsWith('trophy-'))
+      ? await this.db
+          .select({
+            id: items.contentId,
+            month: trophies.month,
+            place: trophies.place,
+            guild: trophies.guild,
+          })
+          .from(trophies)
+          .innerJoin(items, eq(items.id, trophies.itemId))
+          .where(eq(items.playerId, playerId))
+          .orderBy(desc(trophies.month))
+      : [];
     const fish = owned
-      .filter((item) => item.kind === 'fish')
+      // One kept in a guild's hall is in neither the bag nor the player's own hall.
+      .filter((item) => item.kind === 'fish' && item.guildId === null)
       .map((item) => ({
         tankId: item.tankId,
         fish: {
@@ -537,6 +557,7 @@ export class PlayerStore {
         tanks: hallTanks,
         habitats: ownedOf('habitat'),
         decor: ownedOf('decor'),
+        trophies: won,
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),
@@ -978,9 +999,13 @@ export class PlayerStore {
    * they bring, all at once. A job already done is never moved or paid again, nor a prize
    * given twice.
    */
-  async moveWeek(who: Who, { week, tasks, pay, prizes, card, things }: WeekMoved): Promise<void> {
-    if (tasks.length === 0) return;
-    await this.change(who, async (tx, playerId) => {
+  async moveWeek<T>(
+    who: Who,
+    { week, tasks, pay, prizes, card, things }: WeekMoved,
+    more?: Also<T>,
+  ): Promise<T | undefined> {
+    if (tasks.length === 0) return undefined;
+    return this.change(who, async (tx, playerId) => {
       const rows = tasks.map((task) => ({
         playerId,
         week,
@@ -1020,6 +1045,7 @@ export class PlayerStore {
       }
       await payOut(tx, playerId, pay, 'week');
       await giveThings(tx, playerId, things);
+      return more?.(tx, playerId);
     });
   }
 
@@ -1068,9 +1094,10 @@ export class PlayerStore {
   /**
    * Saves a fish landed on the line: it goes into the player's items, counts in their
    * species book, and adds its XP, all at once or not at all. With it go what came up
-   * beside it, how far the rest have come, and a second fish the gear brought.
+   * beside it, how far the rest have come, and a second fish the gear brought. `more` is
+   * written with it: what it adds to its catcher's guild.
    */
-  async recordCatch(
+  async recordCatch<T>(
     who: Who,
     fish: CaughtFish,
     itemId: string,
@@ -1078,14 +1105,16 @@ export class PlayerStore {
       drops = [],
       second,
       owedBy,
+      more,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
       /** The boss that owed the player the first of them in its coat. */
       owedBy?: string | undefined;
+      more?: Also<T> | undefined;
     } = {},
-  ): Promise<void> {
-    await this.change(who, async (tx, playerId) => {
+  ): Promise<T | undefined> {
+    return this.change(who, async (tx, playerId) => {
       if (owedBy) {
         await tx
           .update(bossRecords)
@@ -1095,6 +1124,7 @@ export class PlayerStore {
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       await landDrops(tx, playerId, drops);
+      return more?.(tx, playerId);
     });
   }
 
@@ -1221,7 +1251,14 @@ export class PlayerStore {
       const moved = await tx
         .update(items)
         .set({ tankId })
-        .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')))
+        .where(
+          and(
+            eq(items.playerId, playerId),
+            eq(items.id, itemId),
+            eq(items.kind, 'fish'),
+            isNull(items.guildId),
+          ),
+        )
         .returning({ id: items.id });
       if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
     });
@@ -1326,9 +1363,14 @@ export class PlayerStore {
    * What a fight against a boss brought: its coins, XP, parts and the things
    * it earned, all at once or not at all. A fight is never paid for twice.
    */
-  async bossFought(who: Who, spoils: BossSpoils, things: readonly Thing[] = []): Promise<void> {
+  async bossFought<T>(
+    who: Who,
+    spoils: BossSpoils,
+    things: readonly Thing[] = [],
+    more?: Also<T>,
+  ): Promise<T | undefined> {
     const { boss: bossId, fight: lastFight, won, hits, coated, pay } = spoils;
-    await this.change(who, async (tx, playerId) => {
+    return this.change(who, async (tx, playerId) => {
       const kept = await tx
         .insert(bossRecords)
         .values({
@@ -1358,6 +1400,7 @@ export class PlayerStore {
         throw new Error(`Player ${playerId} was paid for ${lastFight} already`);
       await payOut(tx, playerId, pay, won ? `beat ${bossId}` : `fought ${bossId}`);
       await giveThings(tx, playerId, things);
+      return more?.(tx, playerId);
     });
   }
 
@@ -1380,6 +1423,7 @@ export class PlayerStore {
     const fish = sql<number>`(
       select count(*)::int from ${items}
       where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+        and ${items.guildId} is null
     )`;
     const found = await this.db
       .select({ playerId: players.id, name: players.name, fish })
@@ -1393,6 +1437,7 @@ export class PlayerStore {
           sql`exists (
             select 1 from ${items}
             where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+              and ${items.guildId} is null
           )`,
           sql`not exists (
             select 1 from ${blocks}
@@ -1432,6 +1477,12 @@ export class PlayerStore {
       .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
   }
 
+  /** Whether one player has blocked another. */
+  async hasBlocked(blockerId: string, blockedId: string): Promise<boolean> {
+    const both = and(eq(blocks.blockerId, blockerId), eq(blocks.blockedId, blockedId));
+    return (await this.db.$count(blocks, both)) > 0;
+  }
+
   /** Saves a report for the moderation screen. */
   async report(report: NewReport): Promise<void> {
     await this.db.insert(reports).values(report);
@@ -1463,7 +1514,7 @@ export class PlayerStore {
  * the caller's transaction. Refuses a change that would leave the player
  * below nothing. Gives the new balance.
  */
-async function coinsChange(
+export async function coinsChange(
   tx: Transaction,
   playerId: string,
   change: number,
@@ -1481,6 +1532,9 @@ async function coinsChange(
   await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
   return player.coins;
 }
+
+/** Something written in the same transaction as what it comes of, such as points for a guild. */
+export type Also<T> = (tx: Transaction, playerId: string) => Promise<T>;
 
 /** A fish and the id it has among a player's items. */
 export interface Landed {
@@ -1509,7 +1563,7 @@ async function landFish(
     coat: fish.coat ?? null,
     by,
   });
-  await tx
+  const [record] = await tx
     .insert(speciesProgress)
     .values({
       playerId,
@@ -1542,7 +1596,13 @@ async function landFish(
           coats: sql`case when ${fish.coat} = any(${speciesProgress.coats}) then ${speciesProgress.coats} else array_append(${speciesProgress.coats}, ${fish.coat}) end`,
         }),
       },
-    });
+    })
+    .returning({ catches: speciesProgress.catches });
+  // A species new to the book, or at a new tier: the book stands higher on its board.
+  const catches = record?.catches ?? 0;
+  if (catches === 1 || BOOK.mastery.includes(catches)) {
+    await standBook(tx, BOOK.mastery, playerId);
+  }
   await tx
     .update(players)
     .set({ xp: sql`${players.xp} + ${fish.xp}` })
@@ -1626,7 +1686,7 @@ async function keepStore(
     .onConflictDoUpdate({ target: halls.playerId, set });
 }
 
-async function addBait(
+export async function addBait(
   tx: Transaction,
   playerId: string,
   baitId: string,

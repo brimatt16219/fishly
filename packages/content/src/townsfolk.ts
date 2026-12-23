@@ -37,6 +37,27 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     {
+      id: 'ida',
+      name: 'Ida Fairlead',
+      role: 'Guild clerk',
+      area: 'lanternquay',
+      // Between the four statues, looking out to the harbour road.
+      x: 16.7,
+      y: LAWN,
+      z: -14.9,
+      turn: 90,
+      // Her desk stands between.
+      reach: 2.8,
+      greeting: 'Looking for company?',
+      lines: [
+        'A guild is people who fish the better for knowing each other. I keep the books for all of them.',
+        'Level 15 will do to join one. To start your own, come at level 50 with 50,000 coins.',
+        'Great catches and the goal of the week add to the rating. Every month begins a clean page.',
+        'The four statues wear the crests of last month. The crests change. The bronze is patient.',
+        'One hour in every four, one fish counts for far more. Your guild page says which, and when.',
+      ],
+    },
+    {
       id: 'bascombe',
       name: 'Old Bascombe',
       role: 'Old fisher',

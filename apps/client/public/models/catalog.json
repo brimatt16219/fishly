@@ -24,6 +24,7 @@
   "flotsam": "flotsam.glb",
   "quests": "quests.glb",
   "aquarium": "aquarium.glb",
+  "guilds": "guilds.glb",
   "grotto": "grotto.glb",
   "islet-drizzle-end": "islet-drizzle-end.glb",
   "islet-kettle-rock": "islet-kettle-rock.glb",
@@ -8815,20 +8816,20 @@
    "variants": [
     {
      "node": "mask-gate__0",
-     "triangles": 204,
+     "triangles": 268,
      "min": [
-      -3.954,
+      -3.886,
       -0.134,
       -0.9
      ],
      "max": [
-      3.97,
-      5.596,
-      0.9
+      3.598,
+      5.918,
+      0.939
      ],
      "lights": [],
      "feet": [
-      -3.56,
+      -3.886,
       -0.9,
       3.56,
       0.9
@@ -18369,6 +18370,62 @@
    ]
   },
   {
+   "name": "townsfolk-ida",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-ida__0",
+     "triangles": 272,
+     "min": [
+      -0.423,
+      0.0,
+      -0.239
+     ],
+     "max": [
+      0.37,
+      1.415,
+      0.521
+     ],
+     "lights": [],
+     "feet": [
+      -0.423,
+      -0.239,
+      0.37,
+      0.521
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-ida-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-ida-head__0",
+     "triangles": 248,
+     "min": [
+      -0.27,
+      0.02,
+      -0.251
+     ],
+     "max": [
+      0.27,
+      0.762,
+      0.255
+     ],
+     "lights": [],
+     "feet": [
+      -0.27,
+      -0.251,
+      0.27,
+      0.255
+     ]
+    }
+   ]
+  },
+  {
    "name": "townsfolk-enid",
    "group": "townsfolk",
    "sits": "ground",
@@ -24200,6 +24257,712 @@
       -0.506,
       0.6,
       0.558
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-statue-rating",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-statue-rating__0",
+     "triangles": 324,
+     "min": [
+      -0.62,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.717,
+      2.234,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.62,
+      0.62,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-trophy-rating",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-trophy-rating__0",
+     "triangles": 348,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.39,
+      0.858,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.39,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rating__1",
+     "triangles": 348,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.39,
+      0.858,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.39,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rating__2",
+     "triangles": 348,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.39,
+      0.858,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.39,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rating__3",
+     "triangles": 348,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.39,
+      0.858,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.39,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-statue-catches",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-statue-catches__0",
+     "triangles": 430,
+     "min": [
+      -0.62,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.62,
+      2.51,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.62,
+      0.62,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-trophy-catches",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-trophy-catches__0",
+     "triangles": 454,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      1.008,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-catches__1",
+     "triangles": 454,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      1.008,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-catches__2",
+     "triangles": 454,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      1.008,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-catches__3",
+     "triangles": 454,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      1.008,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-statue-rarest",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-statue-rarest__0",
+     "triangles": 316,
+     "min": [
+      -0.62,
+      0.0,
+      -0.62
+     ],
+     "max": [
+      0.62,
+      2.227,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.62,
+      0.62,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-trophy-rarest",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-trophy-rarest__0",
+     "triangles": 340,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      0.854,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rarest__1",
+     "triangles": 340,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      0.854,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rarest__2",
+     "triangles": 340,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      0.854,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-rarest__3",
+     "triangles": 340,
+     "min": [
+      -0.342,
+      0.0,
+      -0.36
+     ],
+     "max": [
+      0.342,
+      0.854,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.36,
+      0.342,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-statue-heaviest",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-statue-heaviest__0",
+     "triangles": 204,
+     "min": [
+      -0.62,
+      0.0,
+      -0.736
+     ],
+     "max": [
+      0.62,
+      2.18,
+      0.62
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.62,
+      0.62,
+      0.62
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-trophy-heaviest",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-trophy-heaviest__0",
+     "triangles": 228,
+     "min": [
+      -0.342,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.342,
+      0.829,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.4,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-heaviest__1",
+     "triangles": 228,
+     "min": [
+      -0.342,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.342,
+      0.829,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.4,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-heaviest__2",
+     "triangles": 228,
+     "min": [
+      -0.342,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.342,
+      0.829,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.4,
+      0.342,
+      0.36
+     ]
+    },
+    {
+     "node": "decor-trophy-heaviest__3",
+     "triangles": 228,
+     "min": [
+      -0.342,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.342,
+      0.829,
+      0.36
+     ],
+     "lights": [],
+     "feet": [
+      -0.342,
+      -0.4,
+      0.342,
+      0.36
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-desk",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-desk__0",
+     "triangles": 212,
+     "min": [
+      -0.54,
+      0.0,
+      -0.335
+     ],
+     "max": [
+      0.54,
+      1.77,
+      0.301
+     ],
+     "lights": [
+      [
+       -0.22,
+       1.5,
+       -0.2
+      ]
+     ],
+     "feet": [
+      -0.54,
+      -0.335,
+      0.54,
+      0.301
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-square",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-square__0",
+     "triangles": 444,
+     "min": [
+      -2.218,
+      0.0,
+      -5.583
+     ],
+     "max": [
+      2.227,
+      0.05,
+      5.535
+     ],
+     "lights": [],
+     "feet": [
+      -2.218,
+      -5.583,
+      2.227,
+      5.535
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-pennant-float",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-pennant-float__0",
+     "triangles": 156,
+     "min": [
+      -0.152,
+      -0.13,
+      -0.152
+     ],
+     "max": [
+      0.33,
+      0.69,
+      0.152
+     ],
+     "lights": [],
+     "feet": [
+      -0.152,
+      -0.152,
+      0.33,
+      0.152
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-musterlamp",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-musterlamp__0",
+     "triangles": 132,
+     "min": [
+      -0.14,
+      0.06,
+      -0.43
+     ],
+     "max": [
+      0.27,
+      1.11,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.43,
+      0.27,
+      0.005
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-crestcape",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-crestcape__0",
+     "triangles": 60,
+     "min": [
+      -0.3,
+      -0.004,
+      -0.12
+     ],
+     "max": [
+      0.3,
+      0.6,
+      0.145
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.12,
+      0.3,
+      0.145
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-flag-staff",
+   "group": "guilds",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "guild-flag-staff__0",
+     "triangles": 44,
+     "min": [
+      -0.067,
+      0.0,
+      -0.064
+     ],
+     "max": [
+      0.067,
+      1.61,
+      0.064
+     ],
+     "lights": [],
+     "feet": [
+      -0.06,
+      -0.06,
+      0.06,
+      0.06
+     ]
+    }
+   ]
+  },
+  {
+   "name": "guild-banner",
+   "group": "guilds",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "guild-banner__0",
+     "triangles": 112,
+     "min": [
+      -0.554,
+      0.06,
+      -0.011
+     ],
+     "max": [
+      0.554,
+      1.69,
+      0.091
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.01,
+      0.4,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manyhands-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "manyhands-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.085,
+      -0.222,
+      -0.28
+     ],
+     "max": [
+      0.085,
+      0.072,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.28,
+      0.085,
+      1.9
      ]
     }
    ]

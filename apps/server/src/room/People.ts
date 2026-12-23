@@ -76,8 +76,12 @@ export class People {
 
   /** Whether two players here are friends. */
   areFriends(seat: Seat, other: Seat): boolean {
+    return other.playerId !== undefined && this.isFriend(seat, other.playerId);
+  }
+
+  isFriend(seat: Seat, id: string): boolean {
     return (this.known.get(seat)?.rows ?? []).some(
-      ({ state, playerId }) => state === 'friends' && playerId === other.playerId,
+      ({ state, playerId }) => state === 'friends' && playerId === id,
     );
   }
 
@@ -91,7 +95,8 @@ export class People {
       this.send(seat);
       return;
     }
-    known.deaf = social.hear(playerId, () => {
+    known.deaf = social.hear(playerId, ({ kind }) => {
+      if (kind !== 'friends') return;
       this.room.run('reading friends', () => this.read(seat));
     });
     this.room.run('saying where a player is', () => social.here(playerId, roomId));

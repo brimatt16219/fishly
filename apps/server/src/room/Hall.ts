@@ -25,6 +25,7 @@ import {
   statueOf,
   type TankPlaces,
   type Thing,
+  type TrophyView,
   totalRate,
   variantOf,
   type WalkMap,
@@ -53,7 +54,7 @@ const no = (problem: HallProblem): { ok: false; problem: HallProblem } => ({ ok:
  */
 export class Hall {
   /** Names it to those in the room, afresh each time its owner joins. */
-  readonly key = randomUUID();
+  readonly key: string;
   private readonly content: Content;
   private readonly tanks = new Map<string, SavedTank>();
   private readonly fish = new Map<string, { tankId: string; fish: SavedFish }>();
@@ -65,6 +66,7 @@ export class Hall {
   private store: HallStore;
   /** Newest first. */
   private readonly stickers: SavedSticker[];
+  private readonly trophies: readonly TrophyView[];
   /** Whether visitors may come in. */
   open: boolean;
 
@@ -72,12 +74,15 @@ export class Hall {
     content: Content,
     saved?: SavedHall,
     catchesOf: (fishId: string) => number = () => 0,
+    key: string = randomUUID(),
   ) {
+    this.key = key;
     this.content = content;
     this.catchesOf = catchesOf;
     this.open = saved?.open ?? true;
     this.store = saved?.store ?? emptyStore(Date.now());
     this.stickers = [...(saved?.guests ?? [])];
+    this.trophies = saved?.trophies ?? [];
     for (const id of saved?.habitats ?? []) this.habitats.add(id);
     for (const id of saved?.decor ?? []) this.decor.set(id, (this.decor.get(id) ?? 0) + 1);
     for (const tank of saved?.tanks ?? []) {
@@ -351,6 +356,7 @@ export class Hall {
         ? this.rules.habitats.filter(({ id }) => this.hasHabitat(id)).map(({ id }) => id)
         : [],
       decor,
+      ...(this.trophies.length > 0 && { trophies: [...this.trophies] }),
       ...(mine && { income: this.income() }),
     };
   }

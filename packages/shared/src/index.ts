@@ -54,6 +54,12 @@ export {
 } from './bench.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
+  type BoardRow,
+  type BoardsMessage,
+  type BoardsRequest,
+  readBoardsRequest,
+} from './boards.ts';
+export {
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,
@@ -184,9 +190,48 @@ export {
   settled as settledGuide,
 } from './guide.ts';
 export {
+  type Bounty,
+  bountyAt,
+  type Crest,
+  countsFor,
+  crestText,
+  dayOf,
+  finishOf,
+  fishPoints,
+  type GuildCard,
+  type GuildDuty,
+  type GuildLine,
+  type GuildMemberView,
+  type GuildMessage,
+  type GuildNews,
+  type GuildProblem,
+  type GuildRequest,
+  type GuildView,
+  goalOf,
+  goalPart,
+  goalTarget,
+  guildNameFits,
+  guildNameKey,
+  guildTagFits,
+  heirOf,
+  mayDo,
+  mayRemove,
+  monthOf,
+  nextSize,
+  pointsKept,
+  readCrest,
+  readGuildRequest,
+  readStatue,
+  type StatueView,
+  sizeOf,
+  tanksOpen,
+  weekOf,
+} from './guild.ts';
+export {
   fishLength,
   GROTTO_AT,
   type GuestSticker,
+  type GuildHallView,
   growthOf,
   HALL_AT,
   type HallListing,
@@ -198,6 +243,7 @@ export {
   type IncomeView,
   insideOf,
   isIndoors,
+  type LentFish,
   type OwnerView,
   openRooms,
   placesIn,
@@ -210,6 +256,7 @@ export {
   type TankFish,
   type TankPlaces,
   type TankView,
+  type TrophyView,
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';

@@ -1,6 +1,7 @@
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
+import { GUILDS } from './guilds.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
-import type { AquariumRules, HallRoom, Tank } from './types.ts';
+import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 
 /** The rooms and the sizes of the tanks. The Blender script `aquarium.py` builds them from the same file. */
 const shape = shapeData;
@@ -9,6 +10,17 @@ const frame = (id: keyof typeof shape.frames): Pick<Tank, 'frame' | 'size' | 'st
   const { size, stand } = shape.frames[id];
   return { frame: id, size: size as unknown as Tank['size'], stand };
 };
+
+const FINISHES = { gold: 'Gold', silver: 'Silver', bronze: 'Bronze', painted: 'Painted' } as const;
+
+/** One ornament for each guild statue in each finish, such as the "Silver Shared Oar". Won, never bought or traded. */
+const TROPHIES: readonly Decor[] = GUILDS.boards.flatMap((board) =>
+  GUILDS.trophies.map(({ finish }) => {
+    const id = `trophy-${board.id}-${finish}`;
+    const name = `${FINISHES[finish]} ${board.name.replace('The ', '')}`;
+    return { id, name, kind: 'ornament', price: 0, earn: { by: 'guild', thing: id } } as const;
+  }),
+);
 
 /**
  * Players' own aquarium halls: the rooms, the tanks that go in them, and what
@@ -353,6 +365,8 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'page', area: 'mistmere-fen' },
     },
+    // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
+    ...TROPHIES,
     {
       id: 'three-masked',
       name: 'The Three-Masked',

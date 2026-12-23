@@ -22,6 +22,7 @@ import { CHARMS } from './charms.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
+import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { FISH } from './index.ts';
 import { ISLES } from './isles.ts';
@@ -157,6 +158,7 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   titles: TITLES,
   social: SOCIAL,
+  guilds: GUILDS,
   bosses: BOSSES,
   bossSecrets: BOSS_SECRETS,
   bell: BELL,

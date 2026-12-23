@@ -421,27 +421,27 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **Proposed (task 4.2):** 19, on one page for the four places. Prices follow the rarity as everywhere.
 
-| Fish              | Tier      | Weight, kg   | Coins per kg | Water            | Prefers           | Fights as               |
-| ----------------- | --------- | ------------ | ------------ | ---------------- | ----------------- | ----------------------- |
-| Dripling          | Common    | 0.01 to 0.07 | 240          | Drizzle Water    |                   | Darter                  |
-| Wellyfish         | Common    | 0.3 to 1.9   | 9.4          | Drizzle Water    | Rain, storm       | Sulker                  |
-| Brollyfish        | Uncommon  | 0.4 to 2.2   | 18           | Drizzle Water    | Rain, storm       | Drifter, diver          |
-| Croakwader        | Rare      | 1 to 5       | 29           | Drizzle Water    | Rain, fog, dusk, night | Leaper, sulker     |
-| Cloudbelly        | Epic      | 2 to 8       | 53           | Drizzle Water    | Rain, fog, storm  | Circler, drifter        |
-| Furred Dace       | Common    | 0.1 to 0.7   | 24           | The Kettle       |                   | Drifter                 |
-| Cosy Pout         | Uncommon  | 0.5 to 2.6   | 15           | The Kettle       |                   | Sulker, drifter         |
-| Whistlespout      | Common    | 0.2 to 1.2   | 14           | The Rolling Boil |                   | Darter, diver           |
-| Copperbottom      | Epic      | 3 to 11      | 37           | The Rolling Boil |                   | Thrasher, sulker        |
-| Smoulder Minnow   | Common    | 0.02 to 0.18 | 96           | Lamplit Water    |                   | Darter, drifter         |
-| Mothfin           | Common    | 0.05 to 0.4  | 42           | Lamplit Water    | Dusk, night       | Drifter                 |
-| Snuffercap        | Uncommon  | 0.4 to 2.2   | 18           | Lamplit Water    | Dusk, night       | Diver, sulker           |
-| Fluebrush         | Rare      | 1 to 5       | 29           | Lamplit Water    | Dusk, dawn        | Thrasher, diver         |
-| Burning Glass     | Epic      | 2 to 9       | 48           | Lamplit Water    | Night             | Circler, sulker         |
-| Thumbling         | Common    | 0.05 to 0.35 | 47           | The Hollow       |                   | Sulker                  |
-| Ringfinger Wrasse | Uncommon  | 0.3 to 1.8   | 22           | The Hollow, The Closed Hand |        | Darter                  |
-| Knucklebone Goby  | Common    | 0.1 to 0.7   | 23           | The Closed Hand  |                   | Drifter, sulker         |
-| Fortune Fin       | Rare      | 0.8 to 3.2   | 43           | The Closed Hand  |                   | Feinter, drifter        |
-| Lifeline          | Legendary | 8 to 34      | 45           | The Closed Hand  | Night             | Circler, diver, drifter |
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water                       | Prefers                | Fights as               |
+| ----------------- | --------- | ------------ | ------------ | --------------------------- | ---------------------- | ----------------------- |
+| Dripling          | Common    | 0.01 to 0.07 | 240          | Drizzle Water               |                        | Darter                  |
+| Wellyfish         | Common    | 0.3 to 1.9   | 9.4          | Drizzle Water               | Rain, storm            | Sulker                  |
+| Brollyfish        | Uncommon  | 0.4 to 2.2   | 18           | Drizzle Water               | Rain, storm            | Drifter, diver          |
+| Croakwader        | Rare      | 1 to 5       | 29           | Drizzle Water               | Rain, fog, dusk, night | Leaper, sulker          |
+| Cloudbelly        | Epic      | 2 to 8       | 53           | Drizzle Water               | Rain, fog, storm       | Circler, drifter        |
+| Furred Dace       | Common    | 0.1 to 0.7   | 24           | The Kettle                  |                        | Drifter                 |
+| Cosy Pout         | Uncommon  | 0.5 to 2.6   | 15           | The Kettle                  |                        | Sulker, drifter         |
+| Whistlespout      | Common    | 0.2 to 1.2   | 14           | The Rolling Boil            |                        | Darter, diver           |
+| Copperbottom      | Epic      | 3 to 11      | 37           | The Rolling Boil            |                        | Thrasher, sulker        |
+| Smoulder Minnow   | Common    | 0.02 to 0.18 | 96           | Lamplit Water               |                        | Darter, drifter         |
+| Mothfin           | Common    | 0.05 to 0.4  | 42           | Lamplit Water               | Dusk, night            | Drifter                 |
+| Snuffercap        | Uncommon  | 0.4 to 2.2   | 18           | Lamplit Water               | Dusk, night            | Diver, sulker           |
+| Fluebrush         | Rare      | 1 to 5       | 29           | Lamplit Water               | Dusk, dawn             | Thrasher, diver         |
+| Burning Glass     | Epic      | 2 to 9       | 48           | Lamplit Water               | Night                  | Circler, sulker         |
+| Thumbling         | Common    | 0.05 to 0.35 | 47           | The Hollow                  |                        | Sulker                  |
+| Ringfinger Wrasse | Uncommon  | 0.3 to 1.8   | 22           | The Hollow, The Closed Hand |                        | Darter                  |
+| Knucklebone Goby  | Common    | 0.1 to 0.7   | 23           | The Closed Hand             |                        | Drifter, sulker         |
+| Fortune Fin       | Rare      | 0.8 to 3.2   | 43           | The Closed Hand             |                        | Feinter, drifter        |
+| Lifeline          | Legendary | 8 to 34      | 45           | The Closed Hand             | Night                  | Circler, diver, drifter |
 
 The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long as the kettle boils and the hand is shut (`packages/content/src/isles.ts`). The Near Isles' base XP is 19, as Lanternquay's. `pnpm pacing near-isles` gives, over all six waters, as much as Lanternquay with every rod: about 2,500 coins an hour with the Driftwood Rod and 4,100 with the Stairwright. The Kettle and the Hollow by day pay least, the boil and the closed hand most, and neither lasts.
 
@@ -655,7 +655,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 ### What levels unlock
 
-Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
+Levels unlock tools and social features, not places: joining a guild at 15, trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
 
 **Decided (task 2.1):**
 
@@ -1291,15 +1291,17 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Decided:** friends with join-a-friend, guilds and leaderboards at launch. No private servers.
 
 - **Friends (built, task 3.13):** at most 100, by asking somebody nearby or by their exact name; both have to say yes. An ask lapses after 14 days, and after a no or an ending the same one cannot ask again for 30 days. Whoever asks is told "Sent" whatever stands in the way, so that nobody learns they were blocked or refused. A friend's row says here, in another sea, or offline, and never when they were last seen. **Find** leads the way to a friend in the same sea, and **Join** moves the player to a friend's sea at their nearest landing, free, once in 10 seconds, if it has room; two of a sea's 20 places are kept for friends. Each player chooses who may ask, who may trade, whether friends may join or find them, and whether friends see them online. A block ends everything between two players.
-- **Guilds (decided 2026-12-22):** after Fisch's crews, with the goals and hall already decided. Numbers are proposed.
-  - Creating one needs level 50 and 50,000 coins. It has a name, a short tag shown by a member's name, a crest, a chat channel, and three ranks: founder, officer, member. It is open, by request or closed.
-  - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for rating and coins.
-  - **Rating** comes from great catches, weekly tasks and bosses. It counts for a season of one calendar month, and leaves with a member who leaves.
-  - **Rating unlocks** a guild bobber, lamp, rod and boat colours to buy with coins, and small gifts for everyone at set marks. The rod is a match for others of its price, never better.
-  - **Ranking:** four statues, for rating, catches, rarest catch and heaviest fish. The first 50 of a season get trophies with their place and the month on them: looks only.
-  - **Bounty:** one fish a day is worth many times the rating for one hour in every four.
-  - **Weekly goals** everyone adds to, and a **shared aquarium hall** that members stock and decorate together.
-- **Leaderboards:** the heaviest catch of each species, collection completion, and guild rankings. Records come from the server's own catch log. Accounts flagged for cheating are left off.
+- **Guilds (decided 2026-12-22; built, tasks 3.15 to 3.17):** after Fisch's crews, with the goals and hall already decided. The numbers are in `packages/content/src/guilds.ts` and can change.
+  - **Ida Fairlead**, the guild clerk, stands on a small square between the market and the harbour lane. Founding one is done with her, from level 50 for 50,000 coins; joining works anywhere from level 15, in the Guild tab of People, a day after leaving another by choice and at once after being put out.
+  - It has a name, a tag of 2 to 4 letters shown in gold before each member's name, a crest (6 shapes, 24 symbols, 2 of 12 colours), up to three phrases chosen from a list, and a chat that reaches members in every sea. It is open, by request or closed. Nobody types a description.
+  - **Ranks:** founder, up to five officers, members. No officer can put out another. A founder's choice of who follows them waits 7 days in the open; a founder gone for 30 days is followed by the longest officer.
+  - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for the rating of its best month so far and coins that members pay in together, 8.6 million in all.
+  - **Rating** is what its members of now brought in this calendar month: 5, 40 and 250 points for an Epic, a Legendary and a Mythic, 50 for the prize of the week's goal, 100 for a job of the Tide Table, 50 for a beaten boss, and more for the bounty. Fish out of traps and nets bring nothing. A member brings at most 2,000 a week. It leaves with a member who leaves.
+  - **Rating unlocks** a bobber, a lamp and a flag in the guild's colours and a rod, to buy with coins, and gifts for each member at set marks: bait, two Clay Relics, and at the most a cape with the crest. The rod is a match for others of its price, never better: `pnpm pacing` prints it beside them.
+  - **Ranking:** four statues, for rating, catches, rarest catch and heaviest fish, wear the crests of last month's first. The first 50 guilds of a month get trophies for their members' own aquariums, with the place and the month on them: looks only. A month is closed a day after it ends, so that a person can look first.
+  - **Bounty:** one fish a day is worth many times the rating for one hour in every four, and that hour moves on by one each day. A fish the player has not caught has no name there. `pnpm bounty` prints what an hour brings.
+  - **Weekly goals** everyone adds to, sized by who has played lately, with a prize for each who did a fifth of a share; and a **shared aquarium hall**, with the tanks its size opens, where each member keeps up to three fish. They stay their owner's, come back at any press, and earn nothing there.
+- **Leaderboards (built, task 3.18):** the heaviest of each species, in the book under Records; the fullest books, on every page of the book; and the four of the guilds, at their statues. Fifty rows, and one's own place with the two on either side. Records come from the server's own catch log, off the player's own line: nothing traded, trapped or netted counts. Players can take their name off, accounts limited for cheating are left out while the limit lasts, and the rarest catch is shown as a fish and never as a number, which would tell the odds.
 
 ### Social actions
 

@@ -51,6 +51,7 @@ MODULES = (
     "flotsam",
     "quests",
     "aquarium",
+    "guilds",
     "grotto",
     "near_kit",
     "place_drizzle_end",

@@ -24,6 +24,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
+import type { GuildRules } from './guildTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -462,6 +463,10 @@ export type Earn =
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
   | { by: 'quest'; quest: string }
+  /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'guild'; thing: string }
+  /** So many points earned for guilds, over all months. */
+  | { by: 'guildPoints'; points: number }
   /** So many weekly cards filled. Never in a row, only in all. */
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
@@ -1073,6 +1078,7 @@ export interface Content {
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
+  guilds: GuildRules;
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;

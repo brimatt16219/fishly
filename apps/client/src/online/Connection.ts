@@ -10,6 +10,8 @@ import {
   type BellRequest,
   type BenchMessage,
   type BenchRequest,
+  type BoardsMessage,
+  type BoardsRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -25,6 +27,8 @@ import {
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
+  type GuildMessage,
+  type GuildRequest,
   type HallMessage,
   type HallRequest,
   type IsleRequest,
@@ -75,6 +79,9 @@ export interface PlayerView {
   glow: string;
   /** The id of the bobber on their line. */
   bobber: string;
+  /** Their guild's tag and crest, or empty. */
+  tag: string;
+  crest: string;
   /** JSON of a CharacterLook. */
   look: string;
   x: number;
@@ -109,6 +116,8 @@ export interface BoatView {
   x: number;
   z: number;
   facing: number;
+  /** Its owner's Crest Flag: empty for none, 'plain', or a crest. */
+  flag: string;
   /** A spirit lantern hangs at its bow. */
   lantern: boolean;
   /** The mist lets it through. */
@@ -159,6 +168,8 @@ export interface IslandView {
   season: Season;
   /** Whole minutes of real time until the season turns. */
   seasonMinutes: number;
+  /** Who stands on each guild statue, for `readStatue`. */
+  statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
   boss: BossView;
 }
@@ -237,8 +248,12 @@ export interface RoomEvents {
   people(message: PeopleMessage): void;
   /** A trade as it stands, and the answers about it. */
   trade(message: TradeMessage): void;
+  guild(message: GuildMessage): void;
+  boards(message: BoardsMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
+  /** The crest of the player's own guild, or empty. */
+  ownCrest(crest: string): void;
 }
 
 /**
@@ -410,6 +425,14 @@ export class Connection implements FishingLink {
   }
 
   /** Asks somebody to trade, or does something in the trade that is open. */
+  askBoard(request: BoardsRequest): void {
+    if (this.available) this.room?.send(ROOM.boards, request);
+  }
+
+  askGuild(request: GuildRequest): void {
+    if (this.available) this.room?.send(ROOM.guild, request);
+  }
+
   askTrade(request: TradeRequest): void {
     if (this.available) this.room?.send(ROOM.trade, request);
   }
@@ -550,6 +573,8 @@ export class Connection implements FishingLink {
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
+    on(ROOM.boards, (message: BoardsMessage) => this.events.boards(message));
+    on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {
@@ -609,13 +634,18 @@ export class Connection implements FishingLink {
           let shownLook = player.look;
           this.events.ownLook(shownLook);
           this.events.ownPose(player.pose, player.poses);
-          let { pose, poses } = player;
+          let { pose, poses, crest } = player;
+          this.events.ownCrest(crest);
           $.onChange(
             player,
             here(() => {
               if (player.pose !== pose || player.poses !== poses) {
                 ({ pose, poses } = player);
                 this.events.ownPose(pose, poses);
+              }
+              if (player.crest !== crest) {
+                ({ crest } = player);
+                this.events.ownCrest(crest);
               }
               if (player.look === shownLook) return;
               shownLook = player.look;

@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, lt, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
 import type { Sign, Standing, WatchNumbers } from '../watching/signs.ts';
 import { FIGHT_DAYS, type KeptFight, type WatchRecord } from '../watching/Watch.ts';
 import type { Database } from './database.ts';
@@ -11,6 +11,16 @@ const numbersOf = (value: unknown): WatchNumbers | undefined =>
   typeof value === 'object' && value !== null && 'strikes' in value
     ? (value as WatchNumbers)
     : undefined;
+
+/**
+ * True of a row whose player the boards may count: not limited for how they
+ * play, or limited while the owner has the watch's limits switched off, when a
+ * flag has no effect at all. `player` is the column with the player's id.
+ */
+export const countsOnBoards = (player: SQL): SQL => sql`(
+  exists (select 1 from switches where name = 'limits' and off)
+  or not exists (select 1 from watch w where w.player_id = ${player}
+    and w.state = 'limited' and (w.until is null or w.until > now())))`;
 
 const standingOf = ({ state, since, until }: Pick<Row, 'state' | 'since' | 'until'>): Standing => ({
   state: state as Standing['state'],
