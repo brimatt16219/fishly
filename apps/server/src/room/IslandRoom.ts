@@ -60,6 +60,7 @@ import {
   openWays,
   PRIVACY,
   placeAt,
+  placeSky,
   type QuestEvent,
   type QuestMessage,
   type QuestProblem,
@@ -474,6 +475,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           season: this.state.season,
           ...this.soonerAt(x, z, water.area),
           past: this.bell.rings(seconds()),
+          borrowed: placeSky(islandSettings.content.sea, x, z),
         };
       },
       show: (sight) => this.show(id, sight),

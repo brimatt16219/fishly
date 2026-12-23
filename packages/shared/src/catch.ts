@@ -39,6 +39,8 @@ export interface CatchConditions {
   wait?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
+  /** An hour, a weather or a season that is there besides the real one, where the bobber lies. */
+  borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing, when three fish of Mistmere Fen bite that never do else. */
   past?: boolean;
 }
@@ -177,15 +179,18 @@ function secretOf(content: Content, species: FishSpecies): FishSecret {
 /** 1 for a fish in all its preferences; a fraction for each one it misses. */
 function inSeason(content: Content, species: FishSpecies, conditions: CatchConditions): number {
   const { prefers } = secretOf(content, species);
-  let kept = 1;
-  if (prefers.time && !prefers.time.includes(conditions.time)) kept *= content.odds.offPreference;
-  if (prefers.weather && !prefers.weather.includes(conditions.weather)) {
-    kept *= content.odds.offPreference;
-  }
-  if (prefers.season && !prefers.season.includes(conditions.season)) {
-    kept *= content.odds.offSeason;
-  }
-  return kept;
+  const { time, weather, season, borrowed = {} } = conditions;
+  const { offPreference, offSeason, borrowed: half } = content.odds;
+  /** Whole under the sky it wishes for, less under a borrowed one, and a fraction under any other. */
+  const part = <T>(wish: readonly T[] | undefined, real: T, lent: T | undefined, off: number) => {
+    if (!wish || wish.includes(real)) return 1;
+    return lent !== undefined && wish.includes(lent) ? Math.max(half, off) : off;
+  };
+  return (
+    part(prefers.time, time, borrowed.time, offPreference) *
+    part(prefers.weather, weather, borrowed.weather, offPreference) *
+    part(prefers.season, season, borrowed.season, offSeason)
+  );
 }
 
 /** Raises the parts of the fish that prefer the bait, in place. */

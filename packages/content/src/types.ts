@@ -25,6 +25,10 @@ export const AREA_IDS = [
   'godsdeep',
   'open-sea',
   'room-below',
+  'near-isles',
+  'midway-isles',
+  'far-isles',
+  'ember-isles',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -558,6 +562,8 @@ export interface CatchOdds {
   offPreference: number;
   /** The same outside its season. Gentler, since a season is hours away and not minutes. */
   offSeason: number;
+  /** The same where the place has the hour, weather or season it wishes for, and the real sky has not. */
+  borrowed: number;
 }
 
 /** When a coat comes and how often. A list left out means at any time. */
@@ -1276,6 +1282,19 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** A sky of its own over it, whatever it does elsewhere. */
+  sky?: PlaceSky;
+}
+
+/**
+ * A sky that a place keeps for itself. Fish that wish for it bite there at any
+ * time, though less often than under the real one (`CatchOdds.borrowed`), and
+ * the coats of a weather or a season come only from the real sky.
+ */
+export interface PlaceSky {
+  weather?: OrdinaryWeather;
+  /** The same season all over, or four: to its +z, +x, -z and -x sides. */
+  season?: Season | readonly [Season, Season, Season, Season];
 }
 
 /**

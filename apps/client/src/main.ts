@@ -74,6 +74,7 @@ import {
   mistKnows,
   mistsOf,
   openWays,
+  placeSky,
   type QuestMessage,
   type QuestProblem,
   type QuestRequest,
@@ -3636,7 +3637,13 @@ async function start(): Promise<void> {
       sky.speed = keys.isHeld('KeyT') ? FAST_FORWARD : 1;
     }
     // On joining, the weather is simply there; after that it turns slowly.
-    weatherShow.show(weatherSeen(), seasonSeen(), roomWeather === undefined);
+    // Over some places hangs a sky of their own. It is a look: what the room says holds.
+    const overhead = placeSky(SEA, player.position.x, player.position.z);
+    weatherShow.show(
+      lookAs.weather ?? overhead.weather ?? weatherSeen(),
+      lookAs.season ?? overhead.season ?? seasonSeen(),
+      roomWeather === undefined,
+    );
     const below = !inHall && isBelow(player.position.x, player.position.z);
     sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
     sky.heldHour = below ? HOUR_BELOW : undefined;
