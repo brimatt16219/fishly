@@ -11,6 +11,15 @@ const STONE_WALKWAYS = new Set([
   'cliff-stairs',
   'stair-flight',
   'stair-flight-low',
+  'fen-wall-path',
+  'fen-wall-path-half',
+  'fen-yard',
+  'lair-causeway',
+  'lair-ring',
+  'ghost-apron',
+  'ghost-bridge',
+  'ghost-bridge-half',
+  'ghost-floor',
 ]);
 /** How near the line of a paved path counts as on it, in metres. */
 const PATH_REACH = 0.7;
@@ -53,7 +62,9 @@ export function surfaceAt(
   // Sand is the outermost piece; bare rock is stone, and anything higher is
   // grass. On an islet the name comes after the islet's own.
   const kinds = land.map((name) => name.slice(name.indexOf(':') + 1));
-  if (kinds.some((kind) => kind.startsWith('step') || kind === 'summit')) return 'stone';
+  if (kinds.some((kind) => kind.startsWith('step') || kind === 'summit' || kind === 'mound')) {
+    return 'stone';
+  }
   if (kinds.includes('rock')) return 'stone';
   return kinds.every((kind) => kind === 'sand' || kind === 'cove') ? 'sand' : 'grass';
 }

@@ -164,6 +164,8 @@ export interface ClockChange {
    * once, breaks the mask in front, or sends it back to sleep.
    */
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
+  /** Stands this player at a spot, on their feet. */
+  at?: { x: number; z: number };
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */

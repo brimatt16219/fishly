@@ -211,6 +211,15 @@ export class QuestLog {
   }
 
   /** The quests finished, in the game data's order. */
+  /** The puzzles solved, by id: a step of a quest that is behind the player. */
+  solved(): string[] {
+    return this.taken.flatMap(({ quest, record }) =>
+      quest.steps.flatMap(({ task }, step) =>
+        task.by === 'solve' && (record.done || record.step > step) ? [task.puzzle] : [],
+      ),
+    );
+  }
+
   done(): Quest[] {
     const finished = this.taken.filter(({ record }) => record.done).map(({ quest }) => quest);
     return this.options.quests.filter((quest) => finished.includes(quest));

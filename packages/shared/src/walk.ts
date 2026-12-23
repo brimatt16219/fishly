@@ -185,6 +185,8 @@ export class WalkMap {
     bounds: readonly [number, number, number, number];
   }[];
   private readonly walkways: Box[];
+  /** The same walkways as they were placed. */
+  private readonly decks: readonly Placement[];
   private readonly obstacles: Cells<Box>;
   private readonly walls: Cells<Segment>;
   private readonly allWalls: Segment[];
@@ -211,16 +213,17 @@ export class WalkMap {
       this.obstacles = obstacles;
       this.walls = walls;
       this.allWalls = allWalls;
+      const extra = ways
+        .filter(({ id }) => this.opened.has(id))
+        .flatMap(({ walkways }) => walkways);
+      this.decks = [...map.walkways, ...extra];
       this.walkways = [
         ...base.walkways,
-        ...ways
-          .filter(({ id }) => this.opened.has(id))
-          .flatMap(({ walkways }) =>
-            walkways.map((spot) => boxOf(spot, footprintOf(map, spot), 1)),
-          ),
+        ...extra.map((spot) => boxOf(spot, footprintOf(map, spot), 1)),
       ];
       return;
     }
+    this.decks = map.walkways;
     this.obstacles = new Cells<Box>();
     this.walls = new Cells<Segment>();
     this.land = Object.entries(map.land).map(([name, outline]) => ({
@@ -291,7 +294,7 @@ export class WalkMap {
   /** The walkway a spot is on, if any: the first listed. */
   walkwayAt(x: number, z: number): Placement | undefined {
     const index = this.walkways.findIndex((box) => inBox(box, x, z, 0));
-    return index < 0 ? undefined : this.map.walkways[index];
+    return index < 0 ? undefined : this.decks[index];
   }
 
   /** Whether a spot is on a dock, a quay or another built walkway. */
