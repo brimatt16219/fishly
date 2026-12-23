@@ -22,6 +22,8 @@ const bag = (more: Partial<BagView> = {}): BagView => ({
   bait: null,
   bobbers: [],
   bobber: 'red-cap',
+  enchants: {},
+  candle: 0,
   charms: [],
   worn: [],
   boats: [],

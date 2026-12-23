@@ -5,11 +5,10 @@ import type { Bobber, Charm, Decor, Rod } from './types.ts';
  * The gear of Mistmere Fen: its parts, and what the bench there makes of them. Each list
  * goes into the game's own list by a switch here and nothing else has to change.
  *
- * READY, AND WAITING. `BOSS_OPEN` waits for Ithmere (tasks 3.6 and 3.7), who gives the
- * Mask Shards. A test keeps what waits sound.
+ * `BOSS_OPEN` holds what is made of the Mask Shards that a win over Ithmere gives.
  */
 export const FEN_OPEN: boolean = true;
-export const BOSS_OPEN: boolean = false;
+export const BOSS_OPEN: boolean = true;
 
 export const BOSS_PARTS: readonly Part[] = [
   {
@@ -46,20 +45,19 @@ export const BOSS_RECIPES: readonly Recipe[] = [
     ],
     coins: 8_000,
   },
-  // His own rod. Its name, numbers and look are written with him (task 3.7), and a row of
-  // that id must be in `rods.ts` before this may come out of its comment:
-  // {
-  //   id: 'ithmere-rod',
-  //   makes: { kind: 'rod', id: 'ithmere-rod' },
-  //   level: 45,
-  //   area: 'mistmere-fen',
-  //   parts: [
-  //     { id: 'mask-shard', count: 12 },
-  //     { id: 'singing-reed', count: 8 },
-  //     { id: 'lamp-paper', count: 8 },
-  //   ],
-  //   coins: 10_000,
-  // },
+  // Its own rod, six wins at most.
+  {
+    id: 'ithmere-rod',
+    makes: { kind: 'rod', id: 'ithmere-rod' },
+    level: 45,
+    area: 'mistmere-fen',
+    parts: [
+      { id: 'mask-shard', count: 12 },
+      { id: 'singing-reed', count: 8 },
+      { id: 'lamp-paper', count: 8 },
+    ],
+    coins: 10_000,
+  },
 ];
 
 export const BOSS_DECOR: readonly Decor[] = [

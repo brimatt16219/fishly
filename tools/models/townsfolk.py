@@ -894,3 +894,51 @@ def posset_head(m, v):
             m.box(0.085, 0.065, 0.02).at(x, y - 0.008, FRONT + z + 0.006).paint("ice" if y > 0.3 else "eye")
     m.cylinder(0.27, 0.08, 9).at(0, 0.45, -0.02).paint("paintWhite")
     m.lathe([(0.24, 0.52), (0.27, 0.62), (0.16, 0.74), (0.0, 0.77)], 9).at(0, 0, -0.03).paint("paintWhite")
+
+
+# --- Enid, who keeps the altar under Tidelight Knoll (task 3.9) ----------------------------------------------
+
+
+@townsperson("enid")
+def enid(m, v):
+    """Enid Tallow, altar keeper: small and bent forward as if to hear better, candle ends at her belt."""
+    for x in (-0.11, 0.11):
+        m.box(0.16, 0.09, 0.24).at(x, 0, 0.05).paint("hairDark")
+    m.lathe([(0.36, 0.05), (0.31, 0.36), (0.27, 0.62), (0.26, 0.86)], 8).paint("clothNavy")
+    m.lathe([(0.3, 0.56), (0.31, 0.62), (0.29, 0.68)], 8).paint("post")
+    with m.group() as back:
+        m.lathe([(0.32, 0), (0.29, 0.2), (0.24, 0.4), (0.12, 0.52)], 8).paint("clothMustard")
+        m.lathe([(0.335, -0.03), (0.34, 0.03), (0.32, 0.06)], 8).paint("brass")
+        m.box(0.12, 0.3, 0.05).tilt(z=8).at(0.02, -0.08, 0.28).paint("clothMustard")
+        m.ball(0.04).at(0, 0.2, 0.3).paint("moonWhite")
+    back.tilt(x=12).at(0, 0.68, -0.03)
+    # The ends of candles that are still too good to throw away.
+    for i, x in enumerate((-0.16, -0.05, 0.07, 0.17)):
+        m.cylinder(0.035, 0.12 + 0.04 * (i % 2), 5).at(x, 0.42, 0.3).paint("ivoryLight")
+        m.box(0.02, 0.05, 0.02).at(x, 0.54 + 0.04 * (i % 2), 0.3).paint("eye")
+    # One hand behind an ear that hears it already, the other round a light.
+    arm(m, 1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=60, out=18, bend=110, upper=0.26, lower=0.26)
+    hand = arm(m, -1, "clothMustard", "skinTan", width=0.5, thick=0.14, neck=1.14, forward=24, bend=62, upper=0.26, lower=0.26)
+    with hand, m.group() as light:
+        m.cylinder(0.11, 0.04, 7).paint("brass")
+        m.cylinder(0.05, 0.16, 6).at(0, 0.04, 0).paint("ivoryLight")
+        m.cone(0.05, 0.14, 5).at(0, 0.2, 0).paint("lantern").use("flame")
+    light.at(0, -0.3, 0.06).tilt(x=86)
+
+
+@head_of("enid")
+def enid_head(m, v):
+    skull(m, "skinTan")
+    # Shut, the better to listen.
+    for x in (-0.11, 0.11):
+        m.box(0.1, 0.035, 0.03).at(x, 0.23, FRONT).paint("eye")
+        m.box(0.1, 0.03, 0.03).at(x, 0.32, FRONT).paint("hairGrey")
+        m.box(0.07, 0.05, 0.03).at(x * 1.35, 0.13, FRONT).paint("blush")
+    m.box(0.09, 0.1, 0.06).at(0, 0.15, FRONT + 0.01).paint("skinMid")
+    m.box(0.14, 0.03, 0.03).at(0, 0.08, FRONT).paint("skinDark")
+    for side in (-1, 1):
+        m.box(0.09, 0.26, 0.08).at(side * 0.2, 0.18, FRONT - 0.02).paint("hairGrey")
+        m.box(0.07, 0.48, 0.44).at(side * 0.26, 0.0, -0.05).paint("clothNavy")
+    m.box(0.5, 0.52, 0.1).at(0, -0.02, -0.24).paint("clothNavy")
+    m.lathe([(0.34, 0.44), (0.33, 0.52), (0.2, 0.64), (0.0, 0.68)], 8).at(0, 0, -0.03).paint("clothNavy")
+    m.box(0.56, 0.05, 0.08).at(0, 0.45, 0.2).paint("clothMustard")

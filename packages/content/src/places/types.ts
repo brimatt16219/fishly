@@ -1,0 +1,28 @@
+import type { Row } from '../maps/rows.ts';
+import type { AreaId, BoatDock, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
+
+/** A small place as its file writes it, round its own middle. A boat lands on its +z side. */
+export interface PlaceData {
+  /** Its spot on the chart, and what else belongs to the place itself, such as a sky of its own. */
+  sea: SeaPlace;
+  /** Whose fish its waters hold: a region of small places, or the open sea. */
+  area: AreaId;
+  /** Its ground: models of its own, `isle-<id>` first. */
+  shore: readonly Row[];
+  /** Ground tall enough to cast shadows, and ground with grass all over it. */
+  cliffs?: readonly Row[];
+  lawn?: readonly Row[];
+  walkways?: readonly Row[];
+  lamps?: readonly Row[];
+  things: readonly Row[];
+  afloat?: readonly Row[];
+  land: Readonly<Record<string, readonly Corner[]>>;
+  walls?: readonly (readonly Corner[])[];
+  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  terraces?: NonNullable<IslandMap['terraces']>;
+  ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
+  /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */
+  blocking?: Readonly<Record<string, number>>;
+  /** Where a boat is called, round the place's own middle like everything else. */
+  dock: Omit<BoatDock, 'area'>;
+}

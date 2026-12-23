@@ -10,13 +10,14 @@ import {
   type HallView,
   ROOM,
   ROOM_NAME,
+  weekAt,
   xpToReach,
 } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
-import { ledger, players } from '../db/schema.ts';
+import { ledger, players, weekTasks } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import { SPAWN } from './movement.ts';
 import { spotNear, walkSteps } from './testWalk.ts';
@@ -172,6 +173,10 @@ describe('earnings and visits', () => {
     const visitor = await store.devPlayer('visitor-one', 'driftwood-rod');
     await database.db.update(players).set({ name: 'Visitor' }).where(eq(players.id, visitor.id));
     await store.block(cross.id, visitor.id, randomUUID());
+    // A job of the Tide Table counts the halls of different players.
+    const { week } = weekAt(Date.now());
+    const job = { kindId: 'visit', about: null, goal: 3, coins: 75, xp: 130 };
+    await store.dealWeek(visitor.id, week, [job]);
 
     const owner = await join(keyOf('Here Owner'));
     const page = await join('visitor-one');
@@ -239,6 +244,8 @@ describe('earnings and visits', () => {
 
     // The hall of a player who is here, until they shut it.
     await page.ask({ type: 'leave' }, 'left');
+    await page.ask({ type: 'visit', ref }, 'hall');
+    await page.ask({ type: 'leave' }, 'left');
     const hereRef = named('Here Owner')?.ref;
     await page.ask({ type: 'visit', ref: hereRef }, 'hall');
     expect(page.view().owner).toBe('Here Owner');
@@ -250,5 +257,14 @@ describe('earnings and visits', () => {
     });
     await owner.saved();
     expect((await store.load(here.id)).hall.open).toBe(false);
+    // Two halls, though one was seen twice, and nowhere whose they were.
+    await page.saved();
+    const jobs = await database.db
+      .select()
+      .from(weekTasks)
+      .where(eq(weekTasks.playerId, visitor.id));
+    expect(jobs.map(({ count }) => count)).toEqual([2]);
+    expect(jobs[0]?.seen).toHaveLength(2);
+    for (const { id } of [away, here]) expect(jobs[0]?.seen).not.toContain(id);
   }, 40_000);
 });

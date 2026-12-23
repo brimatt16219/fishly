@@ -220,7 +220,7 @@ export type TradeRequest =
 /**
  * Besides what the rules say (`TradeStop`):
  * - `level`, `account`: this player may not trade yet. `theirs`: the other may not, and no more is said.
- * - `far`, `busy`: too far apart; one of them has a fish on, is at the helm or trades already.
+ * - `far`, `busy`: too far apart; one of them has a fish on, is at the helm, fights a boss or trades already.
  * - `asks`: asked a moment ago, or they take no asks. `day`, `worth`: today's limit.
  * - `unknown`, `favourite`, `placed`, `fresh`, `in use`: that thing is not there, or not to be given.
  * - `owned`, `bag`, `bait box`, `pouch`: the other has one already, or no room for it.
@@ -278,7 +278,7 @@ export type TradeMessage =
       taken: boolean;
     }
   | { type: 'made'; tradeId: string }
-  /** Closed with nothing moved: by either, by walking off, by leaving, or because something was gone. */
+  /** Closed with nothing moved: by either, by walking off, by leaving, by a boss that rises, or because something was gone. */
   | {
       type: 'over';
       why:
@@ -287,6 +287,7 @@ export type TradeMessage =
         | 'far'
         | 'left'
         | 'gone'
+        | 'fight'
         | 'failed'
         /** The day's limits, an owner's switch, or a bobber the other has by now. */
         | 'day'

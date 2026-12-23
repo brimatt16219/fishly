@@ -13,7 +13,7 @@ import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
-export { RELICS } from './altar.ts';
+export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
@@ -22,13 +22,28 @@ export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
+export {
+  BOSSES,
+  type Boss,
+  type BossLineRules,
+  type BossPhase,
+  type BossPrize,
+  ITHMERE,
+  LINE_ATTACKS,
+  type LineAttackKind,
+  MARK_KINDS,
+  type MarkKind,
+} from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
+export { ENCHANTS } from './enchants.ts';
 export { FLOTSAM } from './flotsam.ts';
 export {
+  type AltarRules,
   type BenchRules,
   type Drop,
   ENCHANT_POOLS,
+  type Enchant,
   type EnchantPool,
   type GearGives,
   type KeyThing,
@@ -41,6 +56,10 @@ export {
   type StockRules,
   type TrapKind,
   type TrapRules,
+  type WeekCount,
+  type WeekKind,
+  type WeekNeed,
+  type WeekRules,
 } from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -193,6 +212,7 @@ export {
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
 export { WEATHER } from './weather.ts';
+export { WEEK } from './week.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */

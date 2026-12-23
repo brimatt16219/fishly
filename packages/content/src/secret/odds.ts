@@ -18,4 +18,6 @@ export const CATCH_ODDS: CatchOdds = {
   },
   offPreference: 0.25,
   offSeason: 0.6,
+  // Kinder than waiting, and never as good as the real sky (the owner, 2026-12-23).
+  borrowed: 0.7,
 };

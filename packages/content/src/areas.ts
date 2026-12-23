@@ -97,4 +97,10 @@ export const AREAS: readonly Area[] = [
     baseXp: 24,
     habitats: POT_LUCK_WATERS,
   },
+  // The small places between the big islands share a page by region, as one
+  // page for each would drown the book. Each has a water or more in it.
+  { id: 'near-isles', name: 'The Near Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'midway-isles', name: 'The Midway Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
 ];

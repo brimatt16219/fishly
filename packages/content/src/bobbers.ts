@@ -213,5 +213,14 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'made' },
     effect: { kind: 'glint', colors: [0xffffff, 0xd8f6f2, 0x8fd0d8], rate: 0.5, burst: 6 },
   },
+  // For the third full Tide Table (`week.ts`).
+  {
+    id: 'tide-dial',
+    name: 'Tide Dial',
+    description: 'Tells the tide to the minute, and never whose fault it is.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'cards', cards: 3 },
+  },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
 ];

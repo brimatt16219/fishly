@@ -8,21 +8,35 @@ import {
   SEA,
   TITLES,
   type Townsperson,
+  WEEK,
 } from '@fishly/content';
-import { requestGift } from '@fishly/shared';
+import { requestGift, type WeekMessage, type WeekRequest, type WeekView } from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import { earnWords, prizeWords } from './gear';
-import { KEPT_SPACE, ListPanel } from './ListPanel';
+import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import {
+  altarHint,
+  cardWords,
+  countWords,
+  doneCount,
+  GROUP_NAMES,
+  groupOf,
+  newInWords,
+  prizeRule,
+  taskWords,
+  WEEK_PROBLEMS,
+} from './weekWords';
 
-type Tab = 'underWay' | 'wanted' | 'places' | 'done';
+type Tab = 'underWay' | 'wanted' | 'places' | 'done' | 'week';
 
-const TABS: readonly Tab[] = ['underWay', 'wanted', 'places', 'done'];
+const TABS: readonly Tab[] = ['underWay', 'wanted', 'places', 'done', 'week'];
 const TAB_NAMES: Record<Tab, string> = {
   // On one line, however narrow the phone.
   underWay: `Under${KEPT_SPACE}way`,
   wanted: 'Wanted',
   places: 'Places',
   done: 'Done',
+  week: 'Tide Table',
 };
 
 const MINUTE = 60_000;
@@ -45,6 +59,9 @@ export interface QuestPanelOptions {
   wear: (title: string | null) => void;
   /** Called after Follow or Unfollow. */
   followed: () => void;
+  level: () => number;
+  /** Asks for the Tide Table, or changes one of its jobs. */
+  askWeek: (request: WeekRequest) => void;
 }
 
 /**
@@ -127,6 +144,7 @@ export function nextLevel(
 export class QuestPanel extends ListPanel {
   private readonly options: QuestPanelOptions;
   private tab: Tab = 'underWay';
+  private week: WeekView | undefined;
   /** Runs out when the minutes of somebody's rest, as shown, are no longer right. */
   private minute = 0;
 
@@ -151,9 +169,24 @@ export class QuestPanel extends ListPanel {
     return this.options.coins();
   }
 
-  open(): void {
-    this.tab = 'underWay';
+  open(tab: Tab = 'underWay'): void {
+    this.tab = tab;
     this.show();
+    if (this.options.level() >= WEEK.level) this.options.askWeek({ type: 'look' });
+  }
+
+  /** Tide Tables filled in all, for what they earn. */
+  get cards(): number {
+    return this.week?.cards ?? 0;
+  }
+
+  /** The Tide Table as the room last told it. */
+  hearWeek(message: WeekMessage): void {
+    if (message.type === 'refused') this.say(WEEK_PROBLEMS[message.problem]);
+    else if (message.type === 'week') {
+      this.week = message.view;
+      if (this.tab === 'week') this.refresh();
+    }
   }
 
   protected override draw(): void {
@@ -174,6 +207,11 @@ export class QuestPanel extends ListPanel {
       this.panel.append(
         this.text(`${log.done().length} of ${QUESTS.length}${KEPT_SPACE}done`, 'summary'),
       );
+    }
+    if (this.tab === 'week' && this.week) this.panel.append(this.weekSummary(this.week));
+    if (this.asking) {
+      this.drawAsking(this.asking);
+      return;
     }
     const list = document.createElement('div');
     list.className = 'list';
@@ -196,6 +234,8 @@ export class QuestPanel extends ListPanel {
         return this.places();
       case 'done':
         return this.done();
+      case 'week':
+        return this.weekRows();
     }
   }
 
@@ -203,6 +243,7 @@ export class QuestPanel extends ListPanel {
   private hint(): string | undefined {
     const { log } = this.options;
     if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
+    if (this.tab === 'week') return this.weekPay();
     if (this.tab === 'places') return 'Nothing on the chart or the goal line leads to these.';
     if (this.tab === 'done') return undefined;
     const underWay = log.underWay();
@@ -346,6 +387,72 @@ export class QuestPanel extends ListPanel {
       return this.row(undefined, name, ['A title to wear under your name'], button);
     });
     return [...rows, this.text('Titles', 'label'), ...titles];
+  }
+
+  // ----------------------------------------------------------- the Tide Table
+
+  private weekSummary(week: WeekView): HTMLElement {
+    const swaps = `${week.swapsLeft}${KEPT_SPACE}swap${week.swapsLeft === 1 ? '' : 's'}`;
+    const done = `${doneCount(week)} of ${week.tasks.length}${KEPT_SPACE}done`;
+    return this.text(`${done}, ${swaps}. ${newInWords(week.secondsLeft)}`, 'summary');
+  }
+
+  /** What each job pays, which is the same for all of a week. */
+  private weekPay(): string | undefined {
+    const [task] = this.week?.tasks ?? [];
+    if (!task) return undefined;
+    return `Each pays ${coins(task.coins)}, ${task.xp.toLocaleString('en-GB')}${KEPT_SPACE}XP at once.`;
+  }
+
+  /** The nine jobs in their groups, then what so many done bring. */
+  private weekRows(): HTMLElement[] {
+    const { week } = this;
+    if (this.options.level() < WEEK.level) {
+      return [this.text(`Nine jobs a week, from level ${WEEK.level} on.`)];
+    }
+    if (!week) return [this.text('The new table is being written up...')];
+    const jobs = week.tasks.map((task, slot) => ({ task, slot, group: groupOf(task.kindId) }));
+    const groups = [...new Set(jobs.map(({ group }) => group))];
+    const done = doneCount(week);
+    return [
+      ...groups.flatMap((group) => [
+        this.text(GROUP_NAMES[group], 'label'),
+        ...jobs
+          .filter((job) => job.group === group)
+          .map(({ task, slot }) => this.jobRow(task, slot, week)),
+      ]),
+      this.text('For so many done', 'label'),
+      ...WEEK.prizes.map(({ tasks }) => {
+        const words = prizeRule(tasks, this.options.level());
+        const line = `${words.charAt(0).toUpperCase()}${words.slice(1)}`;
+        const name = `${tasks} done`;
+        return done >= tasks
+          ? this.lockedRow(undefined, name, [line, 'Given'])
+          : this.row(undefined, name, [line]);
+      }),
+      this.row(undefined, 'Cards', [cardWords(week.cards), 'They never run out.']),
+    ];
+  }
+
+  private jobRow(task: WeekView['tasks'][number], slot: number, week: WeekView): HTMLElement {
+    const words = taskWords(task);
+    if (task.count >= task.goal) return this.lockedRow(undefined, words, ['Done and paid']);
+    const swap = this.button('Swap', () => {
+      const left = week.swapsLeft - 1;
+      const lost = task.count > 0 ? ' What you have done of it is lost.' : '';
+      this.ask(
+        `Swap "${words}" for another job?${lost} ${left} swap${left === 1 ? '' : 's'} left after it.`,
+        () => this.options.askWeek({ type: 'swap', slot, kindId: task.kindId }),
+      );
+    });
+    swap.setAttribute('aria-label', `Swap: ${words}`);
+    return this.leadRow(
+      undefined,
+      words,
+      countWords(task),
+      altarHint(task.kindId),
+      ...(week.swapsLeft > 0 ? [swap] : []),
+    );
   }
 
   // --------------------------------------------------------------------- done

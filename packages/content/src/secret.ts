@@ -7,7 +7,7 @@
  * the files a browser downloads.
  */
 
-import { RELICS } from './altar.ts';
+import { ALTAR, RELICS } from './altar.ts';
 import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
@@ -16,8 +16,10 @@ import { BELL } from './bell.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
+import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -33,6 +35,7 @@ import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
+import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
@@ -55,8 +58,10 @@ import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
+import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
+export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -142,6 +147,11 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   titles: TITLES,
   social: SOCIAL,
+  bosses: BOSSES,
+  bossSecrets: BOSS_SECRETS,
   bell: BELL,
   shrine: SHRINE,
+  enchants: ENCHANTS,
+  altar: ALTAR,
+  week: WEEK,
 };

@@ -106,6 +106,8 @@ export const players = pgTable(
     /** The net on the stern of whatever boat they sail, and the recipe they follow. Empty for none. */
     netId: text('net_id'),
     recipeId: text('recipe_id'),
+    /** Weeks whose Tide Table they filled, in all. */
+    cards: integer('cards').notNull().default(0),
     /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
     title: text('title'),
     /** Made afresh by the page the player sits down on, and emptied as it goes (`moving.ts`). */
@@ -374,6 +376,81 @@ export const traps = pgTable(
   ],
 );
 
+/** The enchant each rod wears: one in the first slot, and from the Star Relic one in the second. A rod keeps nothing of what it wore before. */
+export const rodEnchants = pgTable(
+  'rod_enchants',
+  {
+    playerId: owner(),
+    rodId: text('rod_id').notNull(),
+    slot: smallint('slot').notNull(),
+    enchantId: text('enchant_id').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.rodId, table.slot] }),
+    check('rod_enchants_slot', sql`${table.slot} in (1, 2)`),
+  ],
+);
+
+/** What a player has drawn at the altar since each pool was last full: none of it comes again before the rest has. */
+export const altarDrawn = pgTable(
+  'altar_drawn',
+  {
+    playerId: owner(),
+    enchantId: text('enchant_id').notNull(),
+    createdAt: created(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.enchantId] })],
+);
+
+/** A player's Tide Table for one week. */
+export const weeks = pgTable(
+  'weeks',
+  {
+    playerId: owner(),
+    /** Weeks since Monday 5 January 1970. */
+    week: integer('week').notNull(),
+    /** Jobs changed for another. */
+    swaps: smallint('swaps').notNull().default(0),
+    /** How many of the prizes for jobs done have been given: at 3, 6 and 9. */
+    prizes: smallint('prizes').notNull().default(0),
+    createdAt: created(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.week] }),
+    check('weeks_swaps', sql`${table.swaps} between 0 and 3`),
+    check('weeks_prizes', sql`${table.prizes} between 0 and 3`),
+  ],
+);
+
+/** The nine jobs of a week, as they were dealt, and how far each has come. */
+export const weekTasks = pgTable(
+  'week_tasks',
+  {
+    playerId: owner(),
+    week: integer('week').notNull(),
+    slot: smallint('slot').notNull(),
+    kindId: text('kind_id').notNull(),
+    /** The water, as area/habitat, or the fish it is about. */
+    about: text('about'),
+    goal: integer('goal').notNull(),
+    count: integer('count').notNull().default(0),
+    /** For jobs about different ones, those already counted; for kilograms, the grams left over. */
+    seen: text('seen').array().notNull().default(sql`'{}'::text[]`),
+    /** What it pays, fixed when it was dealt. */
+    coins: integer('coins').notNull(),
+    xp: integer('xp').notNull(),
+    /** When it was paid. */
+    doneAt: timestamp('done_at', { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.week, table.slot] }),
+    check('week_tasks_slot', sql`${table.slot} between 0 and 8`),
+    check('week_tasks_count', sql`${table.count} between 0 and ${table.goal}`),
+    check('week_tasks_done', sql`(${table.doneAt} is not null) = (${table.count} = ${table.goal})`),
+    check('week_tasks_pay', sql`${table.coins} >= 0 and ${table.xp} >= 0 and ${table.goal} > 0`),
+  ],
+);
+
 /** Per player and species, for the book: how many, the heaviest, Giant and Tiny, and when the first came. */
 export const speciesProgress = pgTable(
   'species_progress',
@@ -399,6 +476,30 @@ export const speciesProgress = pgTable(
     firstCaughtAt: timestamp('first_caught_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.playerId, table.fishId] })],
+);
+
+/** What a player has done against each great boss (task 3.6). */
+export const bossRecords = pgTable(
+  'boss_records',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The boss's id in the game data. */
+    bossId: text('boss_id').notNull(),
+    wins: integer('wins').notNull().default(0),
+    /** Fish still to come up in its coat. */
+    coated: smallint('coated').notNull().default(0),
+    /** The fewest hits taken in a win. */
+    fewestHits: smallint('fewest_hits').notNull().default(0),
+    /** The last fight paid for: none is ever paid for twice. */
+    lastFight: uuid('last_fight').notNull(),
+    firstWonAt: timestamp('first_won_at', { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.bossId] }),
+    check('boss_records_not_negative', sql`${table.coated} >= 0`),
+  ],
 );
 
 /**
