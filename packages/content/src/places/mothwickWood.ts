@@ -13,7 +13,7 @@ import { edgeWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
 import { DECK, LAWN, pathStones, placements, type Row, SAND, scatter } from '../maps/rows.ts';
 import type { Corner, Footprints, Placement } from '../types.ts';
-import shape from './mothwick-wood.json' with { type: 'json' };
+import shape from './mothwickWood.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */

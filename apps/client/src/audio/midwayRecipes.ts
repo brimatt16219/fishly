@@ -10,13 +10,13 @@ export const ISLES_EFFECTS = [
   'mothCaught',
   'mothMissed',
 ] as const;
-export type IslesEffect = (typeof ISLES_EFFECTS)[number];
+export type MidwayEffect = (typeof ISLES_EFFECTS)[number];
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
 type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
 type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
 
-export function islesRecipes(tone: Tone, hiss: Hiss): Record<IslesEffect, Recipe> {
+export function midwayRecipes(tone: Tone, hiss: Hiss): Record<MidwayEffect, Recipe> {
   return {
     // Leaves back and forth three times, on a creak of the trunk.
     treeShake: (kit, out, when) => {

@@ -55,7 +55,7 @@ MODULES = (
     "place_windfall_orchard",
     "place_long_legs",
     "place_mothwick_wood",
-    "isles_folk",
+    "midway_folk",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -1,4 +1,4 @@
-import { ISLES_HIDDEN } from './places/hidden.ts';
+import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { SEA } from './sea.ts';
 import type { HiddenPlace, Title } from './types.ts';
 

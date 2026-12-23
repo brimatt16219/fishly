@@ -1,5 +1,5 @@
 import type { FishSecret } from '../types.ts';
-import { WINCH_SECRETS } from './long-legs.ts';
+import { WINCH_SECRETS } from './longLegs.ts';
 
 /**
  * Which traps bring the creatures of the page of Pot Luck: the "water" is the area the

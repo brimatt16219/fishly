@@ -15,7 +15,7 @@
 import { edgeWalls, sideWalls } from '../maps/edges.ts';
 import { DECK, type Row } from '../maps/rows.ts';
 import type { Corner } from '../types.ts';
-import shape from './long-legs.json' with { type: 'json' };
+import shape from './longLegs.json' with { type: 'json' };
 import type { PlaceData } from './types.ts';
 
 /** Its middle in the sea. */

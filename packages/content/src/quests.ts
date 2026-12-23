@@ -1,7 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
-import { ISLES_QUESTS } from './places/quests.ts';
+import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 

@@ -57,7 +57,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     id: 'stormcrown-isles',
-    name: 'Stormcrown Isles',
+    name: 'Stormcrown Midway',
     levels: { from: 135, to: 180 },
     baseXp: 0,
     habitats: [],
@@ -99,10 +99,10 @@ export const AREAS: readonly Area[] = [
   },
   // The small places between the big islands share a page by region, as one
   // page for each would drown the book. Each has a water or more in it.
-  { id: 'near-isles', name: 'The Near Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'near-isles', name: 'The Near Midway', levels: null, baseXp: 0, habitats: [] },
   {
     id: 'midway-isles',
-    name: 'The Midway Isles',
+    name: 'The Midway Midway',
     levels: null,
     baseXp: 24,
     habitats: [
@@ -111,6 +111,6 @@ export const AREAS: readonly Area[] = [
       { id: 'lamplit-pools', name: 'Lamplit Pools' },
     ],
   },
-  { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
-  { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'far-isles', name: 'The Far Midway', levels: null, baseXp: 0, habitats: [] },
+  { id: 'ember-isles', name: 'The Ember Midway', levels: null, baseXp: 0, habitats: [] },
 ];

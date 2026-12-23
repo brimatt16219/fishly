@@ -15,9 +15,9 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
-export { LONG_LEGS } from '../places/long-legs.ts';
-export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwick-wood.ts';
-export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfall-orchard.ts';
+export { LONG_LEGS } from '../places/longLegs.ts';
+export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
+export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';

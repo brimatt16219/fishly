@@ -1,7 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
-import { ISLES_FOLK } from './places/folk.ts';
+import { ISLES_FOLK } from './places/midwayFolk.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**

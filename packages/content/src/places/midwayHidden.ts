@@ -1,7 +1,7 @@
 import { LAWN } from '../maps/rows.ts';
 import type { HiddenPlace } from '../types.ts';
-import { MOTHWICK_AT } from './mothwick-wood.ts';
-import { ORCHARD_AT } from './windfall-orchard.ts';
+import { MOTHWICK_AT } from './mothwickWood.ts';
+import { ORCHARD_AT } from './windfallOrchard.ts';
 
 const at = (middle: { x: number; z: number }, x: number, z: number) => ({
   x: Math.round((middle.x + x) * 100) / 100,

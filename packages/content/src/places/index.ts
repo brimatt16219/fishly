@@ -1,7 +1,7 @@
-import { LONG_LEGS } from './long-legs.ts';
-import { MOTHWICK_WOOD } from './mothwick-wood.ts';
+import { LONG_LEGS } from './longLegs.ts';
+import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import type { PlaceData } from './types.ts';
-import { WINDFALL_ORCHARD } from './windfall-orchard.ts';
+import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
 
 /**
  * The smaller places of the sea, one file each (`<id>.ts`): where it lies,

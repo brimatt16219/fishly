@@ -3,8 +3,8 @@ Long Legs (task 4.3): a village of planks on tall crossed stilts, out where
 nobody could build and somebody did. No ground at all: everything stands on
 decks at two heights, and its houses are roofed with the hulls of old boats.
 
-The decks are game data in packages/content/src/places/long-legs.json, round
-the place's own middle, and what stands where is in long-legs.ts beside it.
+The decks are game data in packages/content/src/places/longLegs.json, round
+the place's own middle, and what stands where is in longLegs.ts beside it.
 Boats land on the +z side. A deck's origin is the middle of its top; its
 stilts are models of their own, so that a deck covers no more than its planks.
 """
@@ -17,7 +17,7 @@ from kit import grow, model
 
 _MAP = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "long-legs.json",
+    "..", "..", "packages", "content", "src", "places", "longLegs.json",
 )
 with open(_MAP, encoding="utf-8") as _file:
     SHAPE = json.load(_file)

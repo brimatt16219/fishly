@@ -1,5 +1,5 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
-import { type IslesEffect, islesRecipes } from './islesRecipes';
+import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import type { Surface } from './surface';
 
 /**
@@ -174,7 +174,7 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
-  | IslesEffect;
+  | MidwayEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -679,7 +679,7 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
-  ...islesRecipes(tone, hiss),
+  ...midwayRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

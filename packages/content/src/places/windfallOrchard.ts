@@ -24,7 +24,7 @@ import {
 } from '../maps/rows.ts';
 import type { Corner, Footprints, Placement } from '../types.ts';
 import type { PlaceData } from './types.ts';
-import shape from './windfall-orchard.json' with { type: 'json' };
+import shape from './windfallOrchard.json' with { type: 'json' };
 
 /** Its middle in the sea. */
 export const ORCHARD_AT = { x: 276, z: 96 } as const;

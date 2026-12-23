@@ -1,7 +1,7 @@
 import { MOTHS, ORCHARD, WINCHES } from '@fishly/content';
-import type { IslesMessage, IslesProblem, IslesRequest, TrapView } from '@fishly/shared';
+import type { MidwayMessage, MidwayProblem, MidwayRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
-import type { IslesEffect } from '../audio/islesRecipes';
+import type { MidwayEffect } from '../audio/midwayRecipes';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
@@ -9,21 +9,21 @@ import { Moths } from './Moths';
 import { Orchard } from './Orchard';
 import { Winches } from './Winches';
 
-const PROBLEMS: Record<IslesProblem, string> = {
+const PROBLEMS: Record<MidwayProblem, string> = {
   away: 'Stand closer.',
   net: 'You need a net for that. Eudora Wane lends them.',
   bare: 'It has nothing left. Give it a couple of minutes.',
 };
 
-export interface IslesOptions {
+export interface MidwayOptions {
   models: ModelLibrary;
   sparks: Sparks;
   splash: (x: number, z: number, droplets: number, power: number) => void;
   ripple: (x: number, z: number) => void;
-  sound: (name: IslesEffect, x: number, z: number) => void;
+  sound: (name: MidwayEffect, x: number, z: number) => void;
   /** The height of water lying on the land at a spot, or nothing out at sea. */
   poolLevel: (x: number, z: number) => number | undefined;
-  ask: (request: IslesRequest) => void;
+  ask: (request: MidwayRequest) => void;
   say: (words: string, lasts?: number) => void;
   /** Brings an idle line in. */
   stopFishing: () => void;
@@ -46,14 +46,14 @@ export interface IslesOptions {
  * to hold: it hears the room, draws what goes on there, and says what can be
  * done from where the player stands.
  */
-export class Isles {
+export class Midway {
   readonly group = new THREE.Group();
   readonly orchard: Orchard;
   readonly winches: Winches;
   readonly moths: Moths;
 
-  constructor(private readonly options: IslesOptions) {
-    this.group.name = 'isles';
+  constructor(private readonly options: MidwayOptions) {
+    this.group.name = 'midway';
     this.orchard = new Orchard({
       ...options,
       rules: ORCHARD,
@@ -84,7 +84,7 @@ export class Isles {
     this.group.add(this.orchard.group, this.winches.group, this.moths.group);
   }
 
-  hear(message: IslesMessage, player: { x: number; z: number }): void {
+  hear(message: MidwayMessage, player: { x: number; z: number }): void {
     switch (message.type) {
       case 'fell': {
         this.orchard.fell(message);

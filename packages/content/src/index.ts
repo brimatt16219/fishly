@@ -7,13 +7,13 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
-import { LONG_LEGS_FISH } from './fish/long-legs.ts';
+import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
-import { MOTHWICK_WOOD_FISH } from './fish/mothwick-wood.ts';
+import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
-import { WINDFALL_ORCHARD_FISH } from './fish/windfall-orchard.ts';
+import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
 import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';

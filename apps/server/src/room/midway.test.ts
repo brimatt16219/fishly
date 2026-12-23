@@ -1,7 +1,7 @@
 import { MOTHS, ORCHARD, SEA, WINCHES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
-  type IslesMessage,
+  type MidwayMessage,
   type MothSeen,
   mothAt,
   ROOM,
@@ -18,8 +18,8 @@ const pages = new TestPages();
 beforeAll(() => pages.open(), 60_000);
 afterAll(() => pages.close());
 
-type Fell = Extract<IslesMessage, { type: 'fell' }>;
-type Refused = Extract<IslesMessage, { type: 'refused' }>;
+type Fell = Extract<MidwayMessage, { type: 'fell' }>;
+type Refused = Extract<MidwayMessage, { type: 'refused' }>;
 
 /** What the room says of the water at a spot, as it does for a cast from beside it. */
 const waterAt = (page: Page, x: number, z: number): Water | undefined => {
@@ -35,14 +35,14 @@ describe('Windfall Orchard', () => {
 
   it('drops the fruit of a shaken tree for everybody, once, until it bears again', async () => {
     const [ann, bob] = [await pages.join('orchard-ann'), await pages.join('orchard-bob')];
-    const far = await ann.ask<Refused>(ROOM.isles, { type: 'shake', tree: tree.id }, 'refused');
+    const far = await ann.ask<Refused>(ROOM.midway, { type: 'shake', tree: tree.id }, 'refused');
     expect(far.problem).toBe('away');
     expect(waterAt(ann, tree.drop.x, tree.drop.z)?.fruit).toBeUndefined();
 
     ann.stand(tree.x + 1.2, tree.z);
-    const fell = await ann.ask<Fell>(ROOM.isles, { type: 'shake', tree: tree.id }, 'fell');
+    const fell = await ann.ask<Fell>(ROOM.midway, { type: 'shake', tree: tree.id }, 'fell');
     expect(fell).toMatchObject({ tree: tree.id, fruit: 'pear', ago: 0 });
-    await until(() => bob.last(ROOM.isles, 'fell') !== undefined, 'the other to see it');
+    await until(() => bob.last(ROOM.midway, 'fell') !== undefined, 'the other to see it');
 
     // Whoever casts there, and nowhere else, casts among pears.
     for (const page of [ann, bob]) {
@@ -56,24 +56,28 @@ describe('Windfall Orchard', () => {
     expect(waterAt(ann, other?.drop.x ?? 0, other?.drop.z ?? 0)?.fruit).toBeUndefined();
 
     bob.stand(tree.x + 1.2, tree.z);
-    const bare = await bob.ask<Refused>(ROOM.isles, { type: 'shake', tree: tree.id }, 'refused');
+    const bare = await bob.ask<Refused>(ROOM.midway, { type: 'shake', tree: tree.id }, 'refused');
     expect(bare.problem).toBe('bare');
 
     // Somebody who comes later is told what lies there already.
     const late = await pages.join('orchard-late');
-    await until(() => late.last(ROOM.isles, 'fell') !== undefined, 'the late one to be told');
-    expect(late.last<Fell>(ROOM.isles, 'fell')?.tree).toBe(tree.id);
+    await until(() => late.last(ROOM.midway, 'fell') !== undefined, 'the late one to be told');
+    expect(late.last<Fell>(ROOM.midway, 'fell')?.tree).toBe(tree.id);
   });
 
   it('takes no nonsense', async () => {
     const page = await pages.join('orchard-odd');
-    const before = page.heard[ROOM.isles]?.length ?? 0;
+    const before = page.heard[ROOM.midway]?.length ?? 0;
     for (const odd of [null, 7, {}, { type: 'shake' }, { type: 'shake', tree: 'X'.repeat(99) }]) {
-      page.room.send(ROOM.isles, odd);
+      page.room.send(ROOM.midway, odd);
     }
-    const last = await page.ask<Refused>(ROOM.isles, { type: 'shake', tree: 'no-such' }, 'refused');
+    const last = await page.ask<Refused>(
+      ROOM.midway,
+      { type: 'shake', tree: 'no-such' },
+      'refused',
+    );
     expect(last.problem).toBe('away');
-    expect((page.heard[ROOM.isles]?.length ?? 0) - before).toBe(1);
+    expect((page.heard[ROOM.midway]?.length ?? 0) - before).toBe(1);
   });
 });
 
@@ -158,8 +162,8 @@ describe('the winches of Long Legs', () => {
 });
 
 describe('the moths of Mothwick Wood', () => {
-  type Caught = Extract<IslesMessage, { type: 'caught' }>;
-  type Gone = Extract<IslesMessage, { type: 'gone' }>;
+  type Caught = Extract<MidwayMessage, { type: 'caught' }>;
+  type Gone = Extract<MidwayMessage, { type: 'gone' }>;
   const wood = SEA.places.find(({ id }) => id === MOTHS.place);
   if (!wood) throw new Error('No wood');
   /** The moths of the room a page is in, as the room has them. */
@@ -187,7 +191,7 @@ describe('the moths of Mothwick Wood', () => {
 
     const swing = { type: 'swing', facing: 0 };
     const refused = async (page: Page) =>
-      (await page.ask<Refused>(ROOM.isles, swing, 'refused')).problem;
+      (await page.ask<Refused>(ROOM.midway, swing, 'refused')).problem;
     expect(await refused(ann)).toBe('away');
     ann.stand(wood.x, wood.z + 12);
     expect(await refused(ann)).toBe('net');
@@ -205,20 +209,20 @@ describe('the moths of Mothwick Wood', () => {
     const at = spotOf(first);
     ann.stand(at.x, at.z);
     bob.stand(at.x, at.z);
-    const caught = await ann.ask<Caught>(ROOM.isles, swing, 'caught');
+    const caught = await ann.ask<Caught>(ROOM.midway, swing, 'caught');
     expect(caught.kinds).toContain(kindBefore);
     expect(caught.kept).toBe(caught.kinds.length);
-    await until(() => bob.last<Gone>(ROOM.isles, 'gone')?.by === ann.id, 'the other to see it go');
-    expect(bob.last(ROOM.isles, 'swung')).toEqual({ type: 'swung', by: ann.id });
+    await until(() => bob.last<Gone>(ROOM.midway, 'gone')?.by === ann.id, 'the other to see it go');
+    expect(bob.last(ROOM.midway, 'swung')).toEqual({ type: 'swung', by: ann.id });
     expect(moths.all(now()).some(({ id }) => id === first.id)).toBe(false);
     const bait = MOTHS.kinds.find(({ id }) => id === kindBefore)?.bait ?? '';
     expect(ann.seat.bag.baitCount(bait)).toBeGreaterThan(0);
 
     // A second swing at once is no swing at all.
-    const before = ann.count(ROOM.isles, 'caught');
-    for (let i = 0; i < 5; i++) ann.room.send(ROOM.isles, swing);
+    const before = ann.count(ROOM.midway, 'caught');
+    for (let i = 0; i < 5; i++) ann.room.send(ROOM.midway, swing);
     await new Promise((resolve) => setTimeout(resolve, 200));
-    expect(ann.count(ROOM.isles, 'caught')).toBeLessThanOrEqual(before + 1);
+    expect(ann.count(ROOM.midway, 'caught')).toBeLessThanOrEqual(before + 1);
 
     // What was caught is saved, and counts for the errand.
     const record = [...ann.seat.quests.taken].find(({ quest }) => quest === MOTHS.quest);

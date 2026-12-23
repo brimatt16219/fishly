@@ -2,7 +2,7 @@
 Mothwick Wood (task 4.3): pale birches with paper lamps hung among them, two
 dark pools, and the moths that come to the lamps by night.
 
-Its outlines are game data in packages/content/src/places/mothwick-wood.json,
+Its outlines are game data in packages/content/src/places/mothwickWood.json,
 round the place's own middle, and what stands where is in mothwick-wood.ts
 beside it. Boats land on the +z side. The ground is two halves that meet along
 a seam through both pools, so that the pools are cut into it.
@@ -16,7 +16,7 @@ from kit import grow, model
 
 _MAP = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "mothwick-wood.json",
+    "..", "..", "packages", "content", "src", "places", "mothwickWood.json",
 )
 with open(_MAP, encoding="utf-8") as _file:
     SHAPE = json.load(_file)

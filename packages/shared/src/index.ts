@@ -225,7 +225,6 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
-export * from './isles.ts';
 export { nextLight } from './light.ts';
 export {
   baitKept,
@@ -263,6 +262,7 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
+export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export * from './moths.ts';
 export * from './orchard.ts';

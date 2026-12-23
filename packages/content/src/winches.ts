@@ -1,4 +1,4 @@
-import { LONG_LEGS_AT, LONG_LEGS_DECKS, WINCH_SPOTS } from './places/long-legs.ts';
+import { LONG_LEGS_AT, LONG_LEGS_DECKS, WINCH_SPOTS } from './places/longLegs.ts';
 import type { AreaId } from './types.ts';
 
 /**

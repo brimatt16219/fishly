@@ -1,5 +1,5 @@
 import { LAWN } from './maps/rows.ts';
-import { ORCHARD_AT, ORCHARD_TREES } from './places/windfall-orchard.ts';
+import { ORCHARD_AT, ORCHARD_TREES } from './places/windfallOrchard.ts';
 
 /** What falls in Windfall Orchard, in the order of the versions of the `windfall-fruit` model. */
 export const FRUIT_IDS = ['apple', 'pear', 'plum', 'golden'] as const;

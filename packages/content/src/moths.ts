@@ -1,4 +1,4 @@
-import { lampAt, MOTHWICK_AT, WOOD_LAMPS } from './places/mothwick-wood.ts';
+import { lampAt, MOTHWICK_AT, WOOD_LAMPS } from './places/mothwickWood.ts';
 
 /** The moths of Mothwick Wood, in the order of the versions of the `moth-body` and `moth-wing` models. */
 export const MOTH_IDS = ['paper', 'candle', 'fern', 'dusk', 'cinder'] as const;

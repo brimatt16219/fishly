@@ -1,5 +1,5 @@
 import type { FishSpecies, Habitat } from '../types.ts';
-import { WINCH_FISH } from './long-legs.ts';
+import { WINCH_FISH } from './longLegs.ts';
 
 /** The page's waters, which are the areas a trap can lie in. */
 export const POT_LUCK_WATERS: readonly Habitat[] = [

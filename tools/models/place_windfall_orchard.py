@@ -1,7 +1,7 @@
 """
 Windfall Orchard (task 4.3): crooked fruit trees leaning over a slow stream.
 
-Its outlines are game data in packages/content/src/places/windfall-orchard.json,
+Its outlines are game data in packages/content/src/places/windfallOrchard.json,
 round the place's own middle, and what stands where is in windfall-orchard.ts
 beside it. Boats land on the +z side.
 
@@ -19,7 +19,7 @@ from kit import grow, model
 
 _MAP = os.path.join(
     os.path.dirname(os.path.abspath(__file__)),
-    "..", "..", "packages", "content", "src", "places", "windfall-orchard.json",
+    "..", "..", "packages", "content", "src", "places", "windfallOrchard.json",
 )
 with open(_MAP, encoding="utf-8") as _file:
     SHAPE = json.load(_file)

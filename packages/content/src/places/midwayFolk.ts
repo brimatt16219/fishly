@@ -1,8 +1,8 @@
 import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
-import { LONG_LEGS_AT, LONG_LEGS_DECKS } from './long-legs.ts';
-import { MOTHWICK_AT } from './mothwick-wood.ts';
-import { ORCHARD_AT } from './windfall-orchard.ts';
+import { LONG_LEGS_AT, LONG_LEGS_DECKS } from './longLegs.ts';
+import { MOTHWICK_AT } from './mothwickWood.ts';
+import { ORCHARD_AT } from './windfallOrchard.ts';
 
 /** Somebody at a spot round the middle of their own place. */
 const at = (middle: { x: number; z: number }, x: number, z: number) => ({
