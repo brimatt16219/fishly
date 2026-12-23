@@ -329,7 +329,7 @@ export class Passers {
       next(now + between(rest, this.random()));
       return;
     }
-    if (isNew && !eye.sails) {
+    if (isNew && eye.sails === undefined) {
       for (let i = about; i < wanted; i++) this.come(eye, now, true);
       next(now + between(rest, this.random()));
       return;
