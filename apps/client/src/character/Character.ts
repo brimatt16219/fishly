@@ -26,6 +26,8 @@ const FOREARM = 0.3;
 /** From the hand to the flame of the lamplighter's pole, and how far it leans, in radians. */
 const POLE_TIP = 1.75;
 const POLE_LEANS = 0.12;
+/** How far it leans out to the side. */
+const POLE_OUT = 0.2;
 /** From the hand to the tip, as every rod is built in `tools/models/rods.py`. */
 const ROD_LENGTH = 1.9;
 /** Seconds to ease from one action's pose into the next. */
@@ -136,6 +138,9 @@ export class Character {
     this.net.visible = false;
     this.elbowR.add(this.rod, this.net, this.pole);
     this.pole.position.y = -FOREARM;
+    // Longer than it is built, and out to the side, so that it is seen beside a hat.
+    this.pole.scale.set(1.3, 1.24, 1.3);
+    this.pole.rotation.z = POLE_OUT;
     this.pole.visible = false;
 
     this.setLook(look);
