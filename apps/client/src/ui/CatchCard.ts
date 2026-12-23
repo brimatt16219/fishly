@@ -109,9 +109,10 @@ export class CatchCard {
     this.element.classList.add('arriving');
   }
 
-  /** One line more under the rest, which the room says a moment after the reveal. */
+  /** One line more under the rest: what the fish brought the player's guild. */
   bring(words: string): void {
-    this.brought.textContent = words;
+    const { textContent } = this.brought;
+    this.brought.textContent = textContent ? `${textContent}\n${words}` : words;
   }
 
   hide(): void {

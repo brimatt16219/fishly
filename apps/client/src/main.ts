@@ -1267,6 +1267,8 @@ async function start(): Promise<void> {
   let held: HeldFish | undefined;
   /** Seconds of play left before they put it away. Counted as drawn, so a stall takes none of it. */
   let heldFor = 0;
+  /** What the fish on its way in brought the player's guild, for its card. */
+  const broughtDue: string[] = [];
   /** What happens once a special fish has had its moment in the world. */
   let cardDue: { after: number; reveal: () => void } | undefined;
 
@@ -1287,6 +1289,7 @@ async function start(): Promise<void> {
     portraits.setFish(shown);
     const aura = auraOf(variant);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
+    for (const words of broughtDue.splice(0)) card.bring(words);
   };
   const putAway = (): void => {
     held?.dispose();
@@ -1309,6 +1312,8 @@ async function start(): Promise<void> {
   void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
     cardDue = undefined;
+    // Its card will not come, so this is said without it.
+    if (!landed) for (const words of broughtDue.splice(0)) say(words);
     putAway();
     closeCard();
   };
@@ -2354,7 +2359,9 @@ async function start(): Promise<void> {
       bagPanel.view?.bobbers.includes(id) ||
       social.guild.panel.things.includes(id),
     brought: (words) => {
-      if (card.visible) card.bring(words);
+      // The room says it as the fish comes in, before its card is up.
+      if (landed || cardDue) broughtDue.push(words);
+      else if (card.visible) card.bring(words);
       else say(words);
     },
     changed: () => {

@@ -409,6 +409,7 @@ body.touch #top .for-keys {
   background-color: #e8c25a;
 }
 #catch .catch-brought {
+  white-space: pre-line;
   color: #ffd84a;
 }
 #catch .catch-brought:empty {
