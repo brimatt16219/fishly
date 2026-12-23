@@ -104,7 +104,7 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 ## Rods
 
-`rods.py` builds the thirteen rods (tasks 2.10 and 3.3), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
+`rods.py` builds the fourteen rods (tasks 2.10, 3.3 and 3.7), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
 
 ## Things of the sea
 
