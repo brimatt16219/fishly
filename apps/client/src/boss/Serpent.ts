@@ -389,7 +389,9 @@ export class Serpent {
 
   /** Each kind of strike has a pose of its own: drawn back while it shows, thrown forward as it lands. */
   private striking(mark: Mark, left: number, facing: number, rest: Pose): Pose {
-    const off = Math.atan2(Math.sin(mark.angle - facing), Math.cos(mark.angle - facing));
+    // It never turns its back on whoever it faces, wherever it strikes.
+    const turned = Math.atan2(Math.sin(mark.angle - facing), Math.cos(mark.angle - facing));
+    const off = Math.max(-0.95, Math.min(0.95, turned));
     // It sets off a little before, so that it is there as the mark lands.
     const landed = left <= (mark.kind === 'lunge' ? 0.3 : 0.14);
     const kind: MarkKind = mark.kind;

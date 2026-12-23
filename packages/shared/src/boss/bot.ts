@@ -38,6 +38,8 @@ export const BOT_SKILLS: Readonly<Record<'sharp' | 'steady' | 'slow' | 'careless
 export type BotAct =
   { type: 'cast' } | { type: 'press'; turn: number; step: number; held: boolean };
 
+/** Seconds between two looks round for a way out of a mark. */
+const THINKS = 0.1;
 /** The fewest steps between a press and letting go. */
 const THUMB = 6;
 /** How near the edges of the ring it walks, as metres from the middle of the basin. */
@@ -66,6 +68,8 @@ export class BossBot {
   private hooked = false;
   private marks: { mark: Mark; at: number; from: number }[] = [];
   private downUntil = 0;
+  private goal: { angle: number; out: number } | undefined;
+  private thinksAt = 0;
   /** Spots it walks to one after another before anything else, such as the way back from the shrine. */
   way: Spot[] = [];
 
@@ -222,13 +226,34 @@ export class BossBot {
       return;
     }
     // With a line out nobody walks.
-    if (this.line) return;
+    if (this.line) {
+      this.goal = undefined;
+      return;
+    }
+    if (now >= this.thinksAt) {
+      this.thinksAt = now + THINKS;
+      this.goal = this.wayOut(now);
+    }
+    const { goal } = this;
+    if (!goal) return;
+    const angle = angleTo(this.boss, this);
+    const out = Math.hypot(this.x - this.boss.arena.x, this.z - this.boss.arena.z);
+    const turn = Math.atan2(Math.sin(goal.angle - angle), Math.cos(goal.angle - angle));
+    const metres = Math.hypot(turn * out, goal.out - out);
+    const share = metres > far ? far / metres : 1;
+    if (share === 1) this.goal = undefined;
+    const to = outAlong(this.boss, angle + turn * share, out + (goal.out - out) * share);
+    this.x = to.x;
+    this.z = to.z;
+  }
+
+  /** The nearest spot round it that nothing strikes, if it stands where something does. */
+  private wayOut(now: number): { angle: number; out: number } | undefined {
     this.marks = this.marks.filter(({ mark, at }) => now < at + (mark.lasts ?? 0) + 0.5);
     const seen = this.marks.filter(({ from }) => now >= from).map(({ mark }) => mark);
-    if (seen.length === 0) return;
+    if (seen.length === 0) return undefined;
     const struck = (spot: Spot): boolean => seen.some((mark) => isStruck(this.boss, mark, spot));
-    if (!struck(this)) return;
-    // The nearest spot round it that nothing strikes.
+    if (!struck(this)) return undefined;
     const angle = angleTo(this.boss, this);
     const out = Math.hypot(this.x - this.boss.arena.x, this.z - this.boss.arena.z);
     let best: { angle: number; out: number } | undefined;
@@ -242,14 +267,6 @@ export class BossBot {
         best = { angle: turned, out: to };
       }
     }
-    if (!best || least === 0) return;
-    const share = Math.min(1, far / least);
-    const to = outAlong(
-      this.boss,
-      angle + (best.angle - angle) * share,
-      out + (best.out - out) * share,
-    );
-    this.x = to.x;
-    this.z = to.z;
+    return best;
   }
 }

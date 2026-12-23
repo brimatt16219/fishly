@@ -791,6 +791,10 @@
         font: var(--text) / 1.2 Fishly, monospace;
         pointer-events: none;
       }
+      /* In a fight what matters over a head is how many flames are left. */
+      body.in-fight .name-tag {
+        visibility: hidden;
+      }
       #boss-flames canvas {
         position: fixed;
         left: 0;

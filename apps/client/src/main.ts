@@ -3760,6 +3760,7 @@ async function start(): Promise<void> {
         bannered: banner.visible && touch.visible,
       });
       // Knocked out, they lie where they fell.
+      document.body.classList.toggle('in-fight', bossShow.isFighting);
       const lies = bossShow.isDown ? -Math.PI / 2 : 0;
       player.rotation.x += (lies - player.rotation.x) * Math.min(1, delta * 9);
     }

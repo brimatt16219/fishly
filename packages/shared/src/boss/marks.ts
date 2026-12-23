@@ -197,14 +197,16 @@ export function layWave(kind: WaveKind, of: WaveOf): Laid[] {
       );
     }
     case 'star': {
-      // All the sides, and then all the corners between them.
+      // All the sides, and then all the corners between them, which show only once the sides
+      // have landed: with both to be seen there would seem to be nowhere to go.
+      const then = of.warning('lane');
       const few = count <= FEW;
       const middle = few ? sideAt(near) : facing;
       const turns = few ? [-1, 0, 1] : [0, 1, 2, 3, 4, 5, 6, 7];
       return [
         ...turns.map((turn) => round(of, 'lane', middle + turn * EIGHTH)),
         ...(few ? [-1, 0] : turns).map((turn) =>
-          round(of, 'lane', middle + (turn + 0.5) * EIGHTH, 1.5),
+          round(of, 'lane', middle + (turn + 0.5) * EIGHTH, then),
         ),
       ];
     }
