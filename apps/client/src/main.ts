@@ -50,11 +50,13 @@ import {
   SUPPER_TALK,
   TOWNSFOLK,
   type Townsperson,
+  TRAPS,
   VARIANTS,
   WEATHER,
   WEATHERS,
   WEEK,
   type Weather,
+  WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
 import { TOWER } from '@fishly/content/lanternquay';
@@ -68,6 +70,7 @@ import {
   type CaughtFish,
   carriedOn,
   castLanding,
+  castRulesWith,
   type Deeds,
   deckDistance,
   earnProgress,
@@ -75,6 +78,7 @@ import {
   type FindsMessage,
   type FishVariant,
   fishName,
+  freeHooks,
   GUIDE_FINISHED,
   goalLine,
   guideStep,
@@ -101,12 +105,14 @@ import {
   type Shown,
   statueFish,
   type Thing,
+  type TrapView,
   tankDistance,
   timeOfDay,
   unlocksReached,
   variantOf,
   WalkMap,
   weatherKind,
+  winchOf,
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -183,6 +189,7 @@ import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { IslesShow } from './isles/IslesShow';
+import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
@@ -599,7 +606,39 @@ async function start(): Promise<void> {
     isUnder: (x, z) => boats.isOver(x, z),
     ownId: () => link.id,
   });
-  scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group);
+  /** What only the small places have: trees to shake, moths to catch. */
+  const midway = new Midway({
+    models,
+    sparks,
+    ripple: (x, z) => ripple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    sound: (name, x, z) => sound.playAt(name, x, z),
+    poolLevel,
+    ask: (request) => link.askMidway(request),
+    say: (words, lasts) => say(words, lasts),
+    stopFishing: () => loop.walk(),
+    traps: () => trapBook.all,
+    emptyTraps: () => link.askTrap({ type: 'empty' }),
+    chooseTrap: () => {
+      if ((bagPanel.view?.traps.length ?? 0) === 0) {
+        say('You have no trap yet. Abel Creel has a first one, across the bridge.', 5);
+        return;
+      }
+      openBag('bag');
+      bagPanel.turnTo('traps');
+    },
+    groundAt: (x, z) => footing?.landAt(x, z),
+    hasTaken: (quest) => questLog.hasTaken(quest),
+    facing: () => facing,
+    swing: (way) => {
+      facing = way;
+      player.rotation.y = way;
+      character.swingNet();
+    },
+    swingOther: (id) => others.swingNet(id),
+    whereIs: (id) => (id === link.id ? player.position : others.whereIs(id)),
+  });
+  scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, midway.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -629,13 +668,8 @@ async function start(): Promise<void> {
       news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
-      highestAt: (x, feet, z) => {
-        if (isIndoors(z)) return 0;
-        const plank = planks?.heightAt(x, z, waysNow);
-        if (plank !== undefined) return plank;
-        const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
-        return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
-      },
+      highestAt: (x, _feet, z) =>
+        isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       bobberAt: (aboard, spot) =>
@@ -1437,6 +1471,7 @@ async function start(): Promise<void> {
         child !== arches?.group &&
         child !== trapRing.mesh &&
         child !== buoys.group &&
+        child !== midway.group &&
         child !== hooked?.root &&
         child !== auras.group,
     );
@@ -1624,9 +1659,12 @@ async function start(): Promise<void> {
     kept: { read: () => readStored(TRAP_STORE), write: (last) => writeStored(TRAP_STORE, last) },
   });
   /** How far a trap is from the player's feet, or from the side of the boat they are aboard. */
-  const trapAway = ({ x, z }: { x: number; z: number }): number => {
+  const trapAway = (trap: TrapView): number => {
+    const { x, z } = trap;
     const on = crew.aboard && boats.of(crew.aboard.ownerId);
     if (on) return hullAway(on.boat, on.at, x, z);
+    // On the rope of the winch they stand at it is as good as in their hands.
+    if (midway.winches.reaches(trap, player.position.x, player.position.z)) return 0;
     return Math.hypot(x - player.position.x, z - player.position.z);
   };
   const trapPortraits = new ModelPortraits(
@@ -1639,6 +1677,11 @@ async function start(): Promise<void> {
     askTrap: (request) => link.askTrap(request),
     askNet: (request) => link.askNet(request),
     trapsNear: () => trapBook.inReach(trapAway),
+    winch: () => {
+      const { x, z } = player.position;
+      const winch = crew.aboard ? undefined : midway.winches.at(x, z);
+      return winch && freeHooks(WINCHES, winch, trapBook.all);
+    },
     trap: (id) => trapPortraits.get(id),
     request: (request) => link.askBag(request),
     show: (itemId) => {
@@ -3150,6 +3193,7 @@ async function start(): Promise<void> {
   /** The boat's button is worked out a few times a second: it looks round the shore. */
   let boatHere: ReturnType<typeof boatUse>;
   let trapsHere: ReturnType<TrapDesk['use']>;
+  let midwayHere: ReturnType<Midway['use']>;
   const trapRing = new AimMark();
   scene.add(trapRing.mesh);
   let boatLookedAt = 0;
@@ -3190,6 +3234,8 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
+  let isSetDown = false;
   /** How high the ground is, looked for from a dock's height and not from up on a deck. */
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
@@ -3213,6 +3259,7 @@ async function start(): Promise<void> {
     seaFinds.clear();
     buoys.clear();
     trapDesk.left();
+    midway.left();
     bell.forget();
     arches?.left();
     bossShow?.clear();
@@ -3283,11 +3330,15 @@ async function start(): Promise<void> {
     boatGone: (ownerId) => boats.depart(ownerId),
     shoalSeen: (id, shoal) => seaShoals.apply(id, shoal),
     shoalGone: (id) => seaShoals.remove(id),
-    buoySeen: (id, buoy) =>
-      buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has }),
+    buoySeen: (id, buoy) => {
+      // What hangs on a winch has no buoy.
+      if (winchOf(WINCHES, buoy)) return;
+      buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has });
+    },
     buoyGone: (id) => buoys.remove(id),
     changedOwn: (view) => boats.carry(link.id ?? '', view.net, view.towing),
     trap: (message) => trapDesk.hearTrap(message),
+    midway: (message) => midway.hear(message, player.position),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
       driftingLight.apply(id, light);
@@ -3341,6 +3392,8 @@ async function start(): Promise<void> {
           player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
         }
+        if (Math.hypot(move.x - player.position.x, move.z - player.position.z) > 3)
+          isSetDown = true;
         player.position.x = move.x;
         player.position.z = move.z;
       }
@@ -3476,6 +3529,7 @@ async function start(): Promise<void> {
             bag: BAGS,
             boat: BOATS,
             decor: AQUARIUM.decor,
+            trap: TRAPS.kinds,
           }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
@@ -3534,7 +3588,16 @@ async function start(): Promise<void> {
   );
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
-    castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
+    castLanding(
+      player.position.x,
+      player.position.z,
+      facing,
+      charge,
+      castRulesWith(
+        CAST_RULES,
+        RODS.find(({ id }) => id === loop.rodId),
+      ),
+    );
   /** A new level: the banner, a burst of light over the player, the chime, and a flash. */
   const markLevel = (): void => {
     const due = levelDue;
@@ -3811,6 +3874,7 @@ async function start(): Promise<void> {
       altar: altarDesk,
       grotto,
       buoys,
+      midway,
       social,
     });
   }
@@ -4257,7 +4321,15 @@ async function start(): Promise<void> {
       : ashore
         ? footing?.heightAt(player.position.x, player.position.y, player.position.z)
         : undefined;
-    if (floor !== undefined) {
+    // Set down somewhere else, perhaps before that place is built: onto whatever is there.
+    const top =
+      isSetDown && ashore && !inHall
+        ? footing?.topAt(player.position.x, player.position.z)
+        : undefined;
+    if (top !== undefined) {
+      player.position.y = top;
+      isSetDown = false;
+    } else if (floor !== undefined) {
       player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
 
@@ -4458,6 +4530,7 @@ async function start(): Promise<void> {
     driftingLight.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
+    midway.update(seconds, drawnDelta, player.position);
     dawdler?.update(
       drawnDelta,
       seconds,
@@ -4566,6 +4639,7 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
       trapsHere = trapDesk.use();
+      midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
     }
     const usable =
       island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
@@ -4591,7 +4665,7 @@ async function start(): Promise<void> {
         )
       : Number.POSITIVE_INFINITY;
     // The nearest of what the boat, the traps and the place have to offer.
-    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere] : [];
+    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere] : [];
     const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)

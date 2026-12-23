@@ -39,8 +39,11 @@ describe('gear on the page', () => {
     expect(charm('keepers-pebble')).toBe('Luck +20 at Coral Steps');
     expect(charm('thimble-bell')).toBe('Lure +6, Luck +14 in Mistmere Fen');
     expect(RODS.filter(({ path }) => path !== 'crafted').flatMap(rodCoatWords)).toEqual([
+      'Casts go 50% farther',
       'Turns 20% of plain fish Reefgrown, wherever you fish',
       'Turns 16% of plain fish Bogwrapped, wherever you fish',
+      '30% of your bait comes back',
+      'Bait works 30% better',
       'Lure +22, Luck +45 in wind and storm',
       "25% of a fish's moves come 0.5 s late",
       'Fish lie still for the first 2 s of a fight',

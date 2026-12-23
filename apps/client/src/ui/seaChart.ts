@@ -314,6 +314,8 @@ export function drawChart(
         if (near) cells[y * width + x] = SHALLOW;
       }
     }
+    // A place of decks alone has no land to draw.
+    if (!lowest.has(place.id)) overlay(picture, DECKS, middle.x - 3, middle.y - 2);
   }
   const marks = chartMarks(sea, frame, hidden, lowest);
   nameSpots(marks, width, height).forEach(({ text, x, y }, i) => {
@@ -377,11 +379,27 @@ export function chartNumbers(
   );
 }
 
+/** Decks on their legs, from above. */
+const DECKS: Sprite = (() => {
+  const rows = ['.#####.', '##o#o##', '#######', '.##o##.', '..###..'];
+  const sprite = blank(7, 5);
+  rows.forEach((row, y) => {
+    [...row].forEach((one, x) => {
+      if (one !== '.') sprite.cells[y * 7 + x] = one === '#' ? STONE : INK;
+    });
+  });
+  return sprite;
+})();
+
 /** How high a name is, with the dark edge round it. */
 const NAME_HIGH = 9;
 
 type Box = readonly [left: number, top: number, right: number, bottom: number];
 const meets = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+
+/** How far a spot is from a box, in pixels. */
+const fromBox = ([left, top, right, bottom]: Box, x: number, y: number): number =>
+  Math.hypot(Math.max(left - x, 0, x - right), Math.max(top - y, 0, y - bottom));
 
 /**
  * What is written by each place and where, middle and top: its name, under
@@ -416,6 +434,14 @@ export function nameSpots(
       if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) continue;
       if (places.some((place, i) => i !== across && meets(box, place))) continue;
       if (taken.some((other) => meets(box, other))) continue;
+      // Plainly its own: nearer to its place than to any other.
+      const own = fromBox(box, x, y) - half;
+      const beside = marks.every(
+        (other) =>
+          (other.x === x && other.y === y) ||
+          fromBox(box, other.x, other.y) - other.half > own + (half > 7 ? 0 : 3),
+      );
+      if (own > 5 || !beside) continue;
       return { text, x: atX, y: atY, wide, box };
     }
     return undefined;

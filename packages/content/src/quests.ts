@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
+import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
@@ -34,6 +35,7 @@ const LET_IN = { quests: ['a-light-that-answers'] } as const;
  * times what fishing for as long would bring, and no more.
  */
 export const QUESTS: readonly Quest[] = [
+  ...ISLES_QUESTS,
   // ------------------------------------------------------------ Lanternquay
   {
     id: 'what-the-tide-took',

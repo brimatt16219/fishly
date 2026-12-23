@@ -573,6 +573,11 @@ export class OtherPlayers {
     return this.others.get(id)?.name;
   }
 
+  /** Another player swings a net. */
+  swingNet(id: string): void {
+    this.others.get(id)?.character.swingNet();
+  }
+
   /** Where another player is drawn now, or nothing if they are not here. */
   whereIs(id: string): THREE.Vector3 | undefined {
     return this.others.get(id)?.character.root.position;

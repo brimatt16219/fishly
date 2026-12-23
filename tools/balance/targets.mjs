@@ -22,6 +22,8 @@ export const TARGETS = {
   godsdeep: { catchesPerHour: 180, xpPerCatch: 220, coinsPerCatch: 4500 },
   // Fished beside the areas and at any level, so it is no step of the ladder.
   'open-sea': { catchesPerHour: 110, xpPerCatch: 36, coinsPerCatch: 25 },
+  // The small places on the way to Coral Steps and past it, for levels 10 to 38.
+  'midway-isles': { catchesPerHour: 120, xpPerCatch: 45, coinsPerCatch: 40 },
   // Four fish for whoever has solved the long riddle.
   'room-below': { catchesPerHour: 130, xpPerCatch: 65, coinsPerCatch: 90 },
 };

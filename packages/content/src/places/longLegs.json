@@ -1,0 +1,15 @@
+{
+  "main": 3.4,
+  "upper": 5.8,
+  "decks": {
+    "back": { "x": 0, "z": 5.1, "width": 18, "depth": 6.2, "level": "main" },
+    "front": { "x": 0, "z": 13.8, "width": 18, "depth": 4.4, "level": "main" },
+    "side": { "x": -7.1, "z": 9.9, "width": 3.8, "depth": 3.4, "level": "main" },
+    "middle": { "x": 3.6, "z": 9.9, "width": 10.8, "depth": 3.4, "level": "main" },
+    "yard": { "x": 17.5, "z": 4.5, "width": 9, "depth": 9, "level": "main" },
+    "homes": { "x": -17.5, "z": 8, "width": 9, "depth": 10, "level": "main" },
+    "upper": { "x": 0, "z": -9, "width": 16, "depth": 10, "level": "upper" },
+    "lookout": { "x": 15.5, "z": -10.5, "width": 7, "depth": 7, "level": "upper" }
+  },
+  "hole": { "x": -3.5, "z": 9.9, "width": 3.4, "depth": 3.4 }
+}

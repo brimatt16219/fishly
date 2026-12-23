@@ -25,6 +25,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { FruitId } from './orchard.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
@@ -429,8 +430,9 @@ export interface Bait {
   id: string;
   name: string;
   description: string;
-  soldIn: AreaId;
-  /** Coins for one piece. */
+  /** `null` for one that is caught and never sold (`moths.ts`). */
+  soldIn: AreaId | null;
+  /** Coins for one piece. For one that is not sold, what a trade counts it as. */
   price: number;
   /** The level needed to buy it. */
   level: number;
@@ -567,6 +569,8 @@ export interface FishSecret {
   habitats: readonly string[];
   /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
   only?: 'bell';
+  /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
+  under?: readonly FruitId[];
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -1812,6 +1816,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Catch so many moths in Mothwick Wood. */
+  | { by: 'net'; count: number }
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' };
 
@@ -1832,6 +1838,8 @@ export interface QuestPrize {
   bait?: { id: string; count: number };
   /** A rod that nothing else gives. */
   rod?: string;
+  /** A trap of a kind the workbench makes, for whoever has none of it. */
+  trap?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

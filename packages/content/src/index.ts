@@ -10,13 +10,16 @@ import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
+import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
+import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
 import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';
@@ -78,7 +81,15 @@ export { ISLES } from './isles.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
+export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';
+export {
+  FRUIT_IDS,
+  type FruitId,
+  ORCHARD,
+  type OrchardRules,
+  type OrchardTree,
+} from './orchard.ts';
 export { PARTS, STOCK } from './parts.ts';
 export {
   GHOSTS,
@@ -228,6 +239,7 @@ export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
+export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
@@ -238,6 +250,9 @@ export const FISH: readonly FishSpecies[] = [
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
+  ...WINDFALL_ORCHARD_FISH,
+  ...LONG_LEGS_FISH,
+  ...MOTHWICK_WOOD_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,

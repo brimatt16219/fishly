@@ -3,6 +3,7 @@ import * as fen from './fenGear.ts';
 import type { Part } from './gearTypes.ts';
 import { CONTENT, validate } from './secret.ts';
 import type { Content } from './types.ts';
+import { WINCHES } from './winches.ts';
 
 /** What the checker says of the game data with some of it spoilt. */
 const problemsWith = (change: Partial<Content>): string =>
@@ -132,10 +133,12 @@ describe('what only a trap brings', () => {
   it('is a page of its own, that no other page and no rod waits for', () => {
     const { area } = CONTENT.traps.only;
     const only = CONTENT.fish.filter((fish) => fish.area === area);
-    expect(only).toHaveLength(9);
-    // Its waters are the areas a trap can lie in, and no map has any of them.
+    // Three for each island and the sea, and seven on the deeper hooks of Long Legs.
+    expect(only).toHaveLength(9 + 7);
+    // Its waters are the areas a trap can lie in and those hooks, and no map has any of them.
     for (const { id } of CONTENT.areas.find((one) => one.id === area)?.habitats ?? []) {
-      expect(CONTENT.areas.some((one) => one.id === id)).toBe(true);
+      const isHook = WINCHES.hooks.some((hook) => hook.area === area && hook.habitat === id);
+      expect(isHook || CONTENT.areas.some((one) => one.id === id)).toBe(true);
     }
     for (const map of CONTENT.maps) {
       expect(map.waters.some((water) => water.area === area)).toBe(false);

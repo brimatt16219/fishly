@@ -130,7 +130,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
-export { castDistance, castLanding, chargeAfter } from './cast.ts';
+export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
   type CatchChance,
@@ -353,7 +353,9 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
+export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
+export * from './moths.ts';
 export {
   cleanNote,
   DEVICES,
@@ -363,6 +365,7 @@ export {
   type NoteRequest,
   readNoteRequest,
 } from './note.ts';
+export * from './orchard.ts';
 export {
   type ActRequest,
   type FriendView,
@@ -574,6 +577,7 @@ export {
   weekFish,
 } from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';
+export * from './winches.ts';
 export {
   keepsOut,
   mutedLine,

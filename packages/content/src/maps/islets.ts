@@ -215,9 +215,11 @@ export interface Pool {
   y: number;
   /** Fed by a warm spring: tinted, with steam over it. */
   warm: boolean;
-  /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
+  /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
+  flow?: readonly Corner[];
 }
 
 function islet(id: IsletId): Islet {
@@ -304,7 +306,13 @@ function bigIsland(island: BigIsland): Islet {
     ...(terraces && {
       terraces: terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
     }),
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
+    ...(pools && {
+      pools: pools.map((pool) => ({
+        ...pool,
+        outline: line(pool.outline),
+        ...(pool.flow && { flow: line(pool.flow) }),
+      })),
+    }),
     ...(falls && { falls: move(falls) }),
     ...(ways && {
       ways: ways.map((way) => ({
@@ -319,7 +327,7 @@ function bigIsland(island: BigIsland): Islet {
 /** A small place as it stands in the sea (`places/`). */
 function smallPlace(place: PlaceData): Islet {
   const { sea, area, shore, land, waters } = place;
-  const { cliffs = [], lawn = [], walls = [], pools, terraces, ways } = place;
+  const { cliffs = [], lawn = [], walls = [], terraces, ways, pools, falls } = place;
   return bigIsland({
     id: sea.id,
     area,
@@ -336,6 +344,8 @@ function smallPlace(place: PlaceData): Islet {
     ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
     ...(terraces && { terraces }),
     ...(ways && { ways }),
+    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
+    ...(falls && { falls }),
   });
 }
 

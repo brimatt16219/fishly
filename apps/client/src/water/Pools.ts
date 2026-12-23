@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
+import { measureStream, streamMaterial } from './Stream';
 import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 /**
@@ -70,10 +71,26 @@ export function ripplePool(x: number, z: number): void {
 
 /** Shared by every place: made once, when the first pool is built. */
 let materials: { pool: ToonMaterial; fall: ToonMaterial } | undefined;
+/** Water that runs, made when the first stream is. */
+let running: ToonMaterial | undefined;
 /** Where falls land: x, z, and half the width of the fall. Unused ones lie far off. */
 const landings = uniformArray(
   Array.from({ length: MOST_LANDINGS }, () => new THREE.Vector3(1e5, 1e5, 0)),
 );
+
+/** The rings that spread from bobbers and splashes. */
+function rippleRings(): FloatNode {
+  let ring: FloatNode = float(0);
+  for (let i = 0; i < MOST_RIPPLES; i++) {
+    const ripple = ripples.element(i) as unknown as Vec3Node;
+    const age = seconds.sub(ripple.z);
+    const alive = step(0, age).mul(step(age, RIPPLE_SECONDS));
+    const width = float(0.08).mul(float(1).sub(age.div(RIPPLE_SECONDS)));
+    const off = abs(length(positionWorld.xz.sub(ripple.xy)).sub(age.mul(RIPPLE_SPEED)));
+    ring = ring.max(step(off, width).mul(alive));
+  }
+  return ring;
+}
 
 function poolMaterial(): ToonMaterial {
   const material = new ToonMaterial();
@@ -94,14 +111,7 @@ function poolMaterial(): ToonMaterial {
     ring = ring.max(step(wave, 0.12).mul(step(away, 1.9)).mul(step(0.35, away)));
     churn = churn.max(step(away, float(0.3).add(drift.mul(0.22))));
   }
-  for (let i = 0; i < MOST_RIPPLES; i++) {
-    const ripple = ripples.element(i) as unknown as Vec3Node;
-    const age = t.sub(ripple.z);
-    const alive = step(0, age).mul(step(age, RIPPLE_SECONDS));
-    const width = float(0.08).mul(float(1).sub(age.div(RIPPLE_SECONDS)));
-    const off = abs(length(xz.sub(ripple.xy)).sub(age.mul(RIPPLE_SPEED)));
-    ring = ring.max(step(off, width).mul(alive));
-  }
+  ring = ring.max(rippleRings());
   const patch = step(
     0.3,
     mx_noise_float(vec3(xz.mul(vec2(0.55, 1.3)).add(t.mul(0.16)), t.mul(0.1))),
@@ -286,7 +296,12 @@ export function* buildPools(
   const group = new THREE.Group();
   group.name = 'pools';
   for (const pool of pools) {
-    const mesh = new THREE.Mesh(poolShape(pool), materials.pool);
+    const shape = poolShape(pool);
+    if (pool.flow) {
+      measureStream(shape, pool);
+      running ??= streamMaterial(seconds as unknown as FloatNode, rippleRings());
+    }
+    const mesh = new THREE.Mesh(shape, pool.flow && running ? running : materials.pool);
     mesh.receiveShadow = true;
     group.add(mesh);
     yield;

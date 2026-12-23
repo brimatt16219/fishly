@@ -37,6 +37,8 @@ import {
   type IsleRequest,
   type LineSight,
   type LookAnswer,
+  type MidwayMessage,
+  type MidwayRequest,
   type Move,
   type NetMessage,
   type NetRequest,
@@ -250,6 +252,8 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
+  /** What goes on at the small places with a rule of their own. */
+  midway(message: MidwayMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -379,6 +383,11 @@ export class Connection implements FishingLink {
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest): void {
     if (this.available) this.room?.send(ROOM.boss, request);
+  }
+
+  /** Asks for what only one of the small places has, such as shaking a tree. */
+  askMidway(request: MidwayRequest): void {
+    if (this.available) this.room?.send(ROOM.midway, request);
   }
 
   /** Pulls the bell rope the player stands at, or calls the punt. */
@@ -595,6 +604,7 @@ export class Connection implements FishingLink {
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));

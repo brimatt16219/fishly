@@ -1,0 +1,150 @@
+import { LAWN } from '../maps/rows.ts';
+import type { Townsperson } from '../types.ts';
+import { LONG_LEGS_AT, LONG_LEGS_DECKS } from './longLegs.ts';
+import { MOTHWICK_AT } from './mothwickWood.ts';
+import { ORCHARD_AT } from './windfallOrchard.ts';
+
+/** Somebody at a spot round the middle of their own place. */
+const at = (middle: { x: number; z: number }, x: number, z: number) => ({
+  area: 'lanternquay' as const,
+  x: Math.round((middle.x + x) * 100) / 100,
+  z: Math.round((middle.z + z) * 100) / 100,
+});
+
+/** The people of the small places, who are townsfolk like all others (`townsfolk.ts`). */
+export const ISLES_FOLK: readonly Townsperson[] = [
+  // ------------------------------------------------------------ Windfall Orchard
+  {
+    id: 'damaris',
+    name: 'Damaris Pomeroy',
+    role: 'Orchard keeper',
+    // Between the press and the path up from the dock.
+    ...at(ORCHARD_AT, -5.2, 9.4),
+    y: LAWN,
+    turn: 50,
+    reach: 2.2,
+    greeting: 'Mind your head. It is ripe.',
+    lines: [
+      'Nobody picks here. We shake a tree, the stream takes what falls, and the fish take it from the stream.',
+      'They are fussy eaters. Apples bring up one lot, pears another, and plums bring up what lives at the bottom.',
+      'You have about a minute. Then the fruit is gone, and the tree wants a rest.',
+      'The old one in the middle bears a bit of everything. By the seventh shake at the latest it drops gold.',
+    ],
+    after: {
+      quest: 'what-fell-today',
+      line: 'The stream has been asking after you. It does that by going round your ankles twice.',
+    },
+  },
+  {
+    id: 'tib',
+    name: 'Tib',
+    role: 'Finder of windfalls',
+    // By the bank under the bend apple, where the path comes past.
+    ...at(ORCHARD_AT, 1.4, 12.6),
+    y: LAWN,
+    turn: 40,
+    reach: 2.2,
+    greeting: 'That one was MINE.',
+    lines: [
+      'I am only allowed what falls. So I stand where it falls.',
+      "Whatever anybody shakes down is everybody's. That is the rule. I made it up, but it is the rule.",
+      'There is a brass cup up at the spring. It is older than Damaris, and nobody is allowed to say how old that is.',
+    ],
+  },
+  // ------------------------------------------------------------ Long Legs
+  {
+    id: 'ottoline',
+    name: 'Ottoline Strake',
+    role: 'Winch-master',
+    // On the floor, a step from the winch at its edge.
+    ...at(LONG_LEGS_AT, 3.7, 13.7),
+    y: LONG_LEGS_DECKS.main,
+    turn: 55,
+    reach: 2.2,
+    greeting: 'Mind your fingers on that rope.',
+    lines: [
+      'Four winches, three hooks to a rope. Hang your own traps on them. They keep till you haul them up.',
+      'The top hook gets what your line gets. The other two get what nobody ever hooked, and it looks at you.',
+      'What sits at the end of the long rope can be heavy. A Wicker Pot lets go of it. A Slatted Pot does not.',
+      'We built out here because the anchor would not come up. That was my great-grandfather. It still has not.',
+    ],
+    after: {
+      quest: 'the-long-rope',
+      line: 'They ask after you down there. I do not know how I know that. It comes up the rope.',
+    },
+  },
+  {
+    id: 'abel',
+    name: 'Abel Creel',
+    role: 'Trap weaver',
+    // Before his shed in the yard.
+    ...at(LONG_LEGS_AT, 17.4, 4.3),
+    y: LONG_LEGS_DECKS.main,
+    turn: 45,
+    reach: 2.2,
+    greeting: 'Under, over, under, ow.',
+    lines: [
+      'A trap is a house with one good idea. They come in because it is nice, and then it is still nice.',
+      'You can make your own at any workbench. Mine are better, but do not let that stop you.',
+      'Lift one trap and you get the next place for it back. I have seen people forget that for years.',
+    ],
+    after: {
+      quest: 'something-to-put-in-it',
+      line: 'How is she holding? If a withy pops, turn that side to the wall. That is what I do.',
+    },
+  },
+  {
+    id: 'una',
+    name: 'Una Halyard',
+    role: 'Fish buyer',
+    // Behind her counter.
+    ...at(LONG_LEGS_AT, 5.8, 3.5),
+    y: LONG_LEGS_DECKS.main + 0.1,
+    turn: 20,
+    reach: 2.7,
+    greeting: 'Fresh? Fresher than you are.',
+    lines: [
+      'I pay what they pay on Lanternquay, and you save yourself the walk. There is no walk.',
+      'Rods are at this end, bait is in the barrel. The cat is not for sale. The cat has been asked.',
+      'Fish through the hole in the floor if it rains. Everybody does. It is the best seat in the village.',
+    ],
+  },
+  {
+    id: 'midge',
+    name: 'Midge',
+    role: 'Looks after the hole',
+    // At its corner, looking down.
+    ...at(LONG_LEGS_AT, -5.7, 12.5),
+    y: LONG_LEGS_DECKS.main,
+    turn: 135,
+    reach: 2.2,
+    greeting: 'Mind the hole! It is mine.',
+    lines: [
+      'You can fish down it, but you have to say what you see. Yesterday I saw a boot, going up.',
+      'My gran says the long rope goes to the bottom. I asked what the bottom is on.',
+      'When you go up the stairs and over the bridge and down the other stairs, you are back. I have checked.',
+    ],
+  },
+  // ------------------------------------------------------------ Mothwick Wood
+  {
+    id: 'eudora',
+    name: 'Eudora Wane',
+    role: 'Keeper of the lamps',
+    // Before her door, by the stand of nets.
+    ...at(MOTHWICK_AT, -7.0, -8.6),
+    y: LAWN,
+    turn: 45,
+    reach: 2.3,
+    greeting: 'Shh. That one is thinking.',
+    lines: [
+      'I hang the lamps and they come to look. Nobody has ever told me what they think it is.',
+      'They fly by night, and a few by day. Wait by a lamp till one comes round, then swing. Do not chase.',
+      'Five colours, and each has a fish down there that would rather have it than anything.',
+      'Miss, and they take themselves off to another lamp. I would, too.',
+    ],
+    after: {
+      quest: 'five-colours',
+      line: 'They still settle on your sleeve, have you noticed? You must have started to look like a lamp.',
+    },
+  },
+];

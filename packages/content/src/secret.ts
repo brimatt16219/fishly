@@ -48,7 +48,9 @@ import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
+import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
+import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
@@ -60,6 +62,7 @@ import { SHOAL_RULES } from './secret/shoals.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
+import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
@@ -72,6 +75,8 @@ import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export { MOTH_ODDS } from './secret/moths.ts';
+export { GRAFTED } from './secret/orchard.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -103,6 +108,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
+  ...WINDFALL_ORCHARD_SECRETS,
+  ...LONG_LEGS_SECRETS,
+  ...MOTHWICK_WOOD_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,

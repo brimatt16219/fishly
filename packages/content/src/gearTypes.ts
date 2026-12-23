@@ -62,6 +62,8 @@ export interface GearGives {
   outOfHours?: number;
   /** In a shoal, what it multiplies the wait by, in place of the shoal's own. */
   shoal?: number;
+  /** Times as far as a full cast goes else. */
+  cast?: number;
   /** Times as much for the boss's meter. */
   stir?: number;
 }
