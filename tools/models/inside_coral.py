@@ -514,7 +514,7 @@ def strainer_open(m, v):
         for i in range(8):
             a = i / 8 * math.tau
             m.box(0.12, 0.05, 0.3).turn(math.degrees(a)).at(math.sin(a) * 0.55, 0.22, math.cos(a) * 0.55).paint("voidBlack")
-    lid.tilt(x=62).at(0.2, 0.78, -1.0)
+    lid.tilt(x=62).at(0.2, 0.76, -1.0)
 
 
 @here("drying-cups", 2)

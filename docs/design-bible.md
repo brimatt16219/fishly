@@ -389,6 +389,21 @@ The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It wai
 
 The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
+### The fish of the Scullery
+
+**Proposed (task 5.7), built.** Six, on a page of their own that is there once one of them has been caught, so that the page of Coral Steps is no longer for anybody. They are crockery, suds and what is left in the bottom of a cup. Two waters: the great sink under the steps, and the water beside a floating cup, wherever it has got to.
+
+| Fish          | Tier      | Weight, kg   | Coins per kg | Water           | Prefers | Fights as                |
+| ------------- | --------- | ------------ | ------------ | --------------- | ------- | ------------------------ |
+| Rinsefin      | Common    | 0.03 to 0.22 | 76           | Sink, cup's wake |         | Darter, drifter          |
+| Lathersnout   | Uncommon  | 0.2 to 1.6   | 27           | Sink            |         | Drifter, sulker          |
+| Jughandle Eel | Rare      | 0.3 to 2.4   | 44           | Sink            |         | Circler, sulker          |
+| Cupshadow     | Rare      | 0.8 to 6     | 17.5         | Cup's wake      |         | Drifter, diver           |
+| Mendseam      | Epic      | 1.2 to 9     | 40           | Sink, cup's wake |         | Feinter, darter          |
+| Old Dregs     | Legendary | 8 to 52      | 26           | Sink            | Night   | Sulker, diver, thrasher  |
+
+By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth.
+
 ### The fish of Mistmere Fen
 
 **Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
@@ -841,6 +856,7 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Teacup Crab    | 3,500 coins, only at Coral Steps                                   |
 | Pearl Clam     | 8,000 coins, only at Coral Steps. It glints                        |
 | Dreaming God   | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+| Leftover Cup   | Finish The Cups That Went Under                                    |
 | Lily Frog      | 12,000 coins, only in Mistmere Fen. It sits up at a bite           |
 | Little Roof    | 18,000 coins, only in Mistmere Fen. Its chimney puffs at a bite    |
 | Chipped Mask   | 28,000 coins, only in Mistmere Fen. It glints                      |
@@ -1182,6 +1198,19 @@ Rules:
   - Finishing the page earns the Keeper's Pebble, a charm of +20 Luck that works only here, and the Dreaming God, a bobber that opens its eyes at a bite.
   - The island's own coat is Reefgrown: see Variants in section 6.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
+
+### Inside Coral Steps
+
+**Proposed (task 5.7), and built as a first version.** The owner decided that every old island gets insides, secrets, something to do there again and again and things that stay changed (milestone 5). Coral Steps came first, for it had none of them.
+
+- **Cups on the stream: what one does there again and again.** The village floats cups. Take one from the rack at the top spring, set it on the water and run: it drifts down through five waters in about three minutes, over every fall, and whoever casts beside it fishes in its wake, which has fish of its own that are quick to bite. The goal line counts the seconds until it goes over the next edge. A line can be let down to it from the step above. Everybody sees everybody's cup and may fish beside it. A fish on all five waters of one cup earns the title Cupbearer. Nobody pays for a cup, nobody waits for one, and nothing is lost if it gets away.
+- **The cup maker's house,** on the first step, with a cup for a sign: a brown room with a kiln alight in it and a wall of blue cups. Clemency Glazebrook makes them. Behind torn paper is a door that her grandmother papered over.
+- **The papered stair,** plain on purpose: a brown passage of nine steps with cold bright water-light at its foot.
+- **The Scullery.** What the great stair stands on is the scullery of whoever slept on it. A sink as wide as a pond, and the brightest thing in a dark blue room; a tap as tall as a house, running; plates stood up to dry; a spoon for a bridge; a bar of soap that looks like a stone. Only the people are a person's size.
+- **The high shelf** over it, ridden up to in a cup on a chain. Nearly bare: one long pale board, one lamp that somebody has kept lit, and the rings of eight cups. Seven are thick with dust. The eighth has been wiped. This is all that the quiet story of the giants shows here.
+- **The painter's room** on the second step, white with one red chair, and what he keeps behind a picture that hangs crooked: a small island he has painted nine times, never in the same place. It is on no chart yet.
+- **The Cups That Went Under,** a chain of five steps. Septimus Rill sits by a crack in the second step and listens: forty cups have gone in and none has broken. It leads through all of this, and what it leaves stays so for that player: the back door open, three lamps lit and the Scullery lighter for it, the strainer lifted, the cups stood up to dry and some of them home again. From then on a cup may be sent under the stair as well, and comes out of the great tap.
+- **Six hidden places:** the quiet fall in the cove, which is a second way in for whoever has not taken the quest; the pale stone; the eight rings; behind the picture; nobody at home; and the lost marble. Three are jokes, and two give a title.
 
 ### Mistmere Fen
 
