@@ -187,6 +187,8 @@ And for one minute after task 2.14 added what a hall earns and visits: busy 1.9%
 
 Taken again for the full five minutes after task 2.16 made each player's look larger, 2026-12-22: busy 1.2% typical and 3.2% at most, processor 0.6% typical and 4.1% at most, event loop delay 44 ms at worst, 465 MB of memory at most and 378 MB typical, 0.4 kB a second to each player. 209 casts, 200 bites with none missed, 192 fish landed, none lost as late. The slow-connection run was not repeated, because the reel did not change.
 
+Taken again for the full five minutes after tasks 3.13 to 3.19 added friends, trading, guilds, boards and the watch, 2026-12-23: busy 1.6% typical and 3.9% at most, processor 1.2% typical and 6.9% at most, event loop delay 55 ms at worst, 458 MB of memory at most and 383 MB typical, 0.4 kB a second to each player. 214 casts, 197 bites with none missed, 195 fish landed, none lost as late. The watch flagged none of the 20, which play like people; no stand-in was in a guild.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.
