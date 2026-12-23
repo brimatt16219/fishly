@@ -20,7 +20,7 @@ export function huntLines(hunt: Hunt, record: HuntRecord | undefined): string[] 
   const gifts = keepsakes(hunt.id).map(({ name, landings: needed }) =>
     landings >= needed
       ? `${name}: yours`
-      : `${landings === 0 ? 'Something' : name} of its own for landing ${needed}: ${landings} so far`,
+      : `Land it ${needed} times: ${landings === 0 ? 'a keepsake' : name}, ${landings} so far`,
   );
   if (landings === 0) {
     const helped = met > 0 ? [`You have helped with one ${times(met)}.`] : [];

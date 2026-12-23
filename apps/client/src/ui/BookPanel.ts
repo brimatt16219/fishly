@@ -60,6 +60,10 @@ const SHADOW_RIM: Rgb = [6, 12, 18];
 /** The portrait on a fish's own page is drawn this many times over, where it fits. */
 const BIG_SCALE = 2;
 
+/** Lines of an entry that say when and where a fish bites, which only its hunt says of a great one. */
+const OF_WATERS =
+  /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
+
 /** The areas that have fish: each is a page of the book. */
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
@@ -423,9 +427,11 @@ export class BookPanel {
       if (looks.length > 1) this.panel.append(this.lookRow(looks));
       const lines = document.createElement('div');
       lines.className = 'fish-lines';
-      for (const words of [...entryLines(entry), ...this.great(species)]) {
-        lines.append(this.text(words));
-      }
+      const great = this.great(species);
+      const own = entryLines(entry);
+      // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
+      const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
+      for (const words of [...great, ...rest]) lines.append(this.text(words));
       this.panel.append(lines);
     } else {
       this.panel.append(this.text(species.hint, 'hint'));

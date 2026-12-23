@@ -38,7 +38,7 @@ it('says of a landed one when, with whom and what is still to come of it', () =>
   expect(lines).toContain('Helped with it once more');
   const [third, seventh] = keepsakes(first.id);
   expect(lines).toContain(`${third?.name}: yours`);
-  expect(lines).toContain(`${seventh?.name} of its own for landing 7: 4 so far`);
+  expect(lines).toContain(`Land it 7 times: ${seventh?.name}, 4 so far`);
 });
 
 it('tells the notice board where and when, and how near a meter is', () => {

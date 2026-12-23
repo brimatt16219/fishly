@@ -78,6 +78,9 @@ export interface HuntFrame {
 const DRAWN_WITHIN = 90;
 /** Its name and strength are over the picture within this of its side. */
 const SHOWS_WITHIN = 26;
+/** The camera goes over towards one this near its side, by so much at the most, in metres. */
+const LEANS_WITHIN = 14;
+const LEANS_MOST = 6.5;
 /** On foot, an arrow points to one this near. */
 const POINTS_WITHIN = 140;
 /** How much sooner the page lets a player throw than the room would refuse it, in metres. */
@@ -318,6 +321,28 @@ export class HuntsShow {
       'within' in one ? { ...one, within: one.within - passed } : one,
     );
   }
+
+  /**
+   * Moves what the camera follows towards one that everybody pulls at, so that a phone
+   * held upright has it in the picture beside the player. `share`: how far over to it.
+   */
+  focus(focus: THREE.Vector3, share: number, delta: number): void {
+    const near = this.nearest();
+    let [x, z] = [0, 0];
+    const isOver = near?.visit.mood === 'leaves';
+    if (near && !isOver && near.away < LEANS_WITHIN) {
+      const at = wayOf(near.hunt).at(this.along(near.visit));
+      [x, z] = [(at.x - focus.x) * share, (at.z - focus.z) * share];
+      const most = Math.min(1, LEANS_MOST / Math.max(0.01, Math.hypot(x, z)));
+      [x, z] = [x * most, z * most];
+    }
+    const drawn = Math.min(1, delta * 1.5);
+    this.lean.x += (x - this.lean.x) * drawn;
+    this.lean.y += (z - this.lean.y) * drawn;
+    focus.x += this.lean.x;
+    focus.z += this.lean.y;
+  }
+  private readonly lean = new THREE.Vector2();
 
   /** The name of whoever has landed one, and until then what anybody would call it. */
   private called({ hunt, view }: Visit): string {
