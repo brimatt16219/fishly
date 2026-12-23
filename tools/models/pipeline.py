@@ -46,6 +46,7 @@ MODULES = (
     "townsfolk",
     "bobbers",
     "rods",
+    "traps",
     "flotsam",
     "quests",
     "aquarium",

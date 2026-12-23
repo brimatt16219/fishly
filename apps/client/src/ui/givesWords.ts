@@ -1,0 +1,91 @@
+import { AREAS, type GearGives, type StatChange, VARIANTS } from '@fishly/content';
+
+/** What a rod, a charm or an enchant gives, in words: a line for each thing `GearGives` can hold. */
+
+const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`;
+/** Such as "twice as often" and "50% more often". */
+const often = (times: number): string => {
+  if (times === 2) return 'twice as often';
+  if (times === 3) return '3 times as often';
+  return times > 1 ? `${percent(times - 1)} more often` : `${percent(1 - times)} less often`;
+};
+const more = (share: number, up: string, down: string): string =>
+  `${percent(Math.abs(share))} ${share > 0 ? up : down}`;
+
+const STAT_NAMES = { lure: 'Lure', luck: 'Luck', control: 'Control', calm: 'Calm' } as const;
+
+/** Such as "Lure +20, Control -6". */
+export function statWords(stats: StatChange): string {
+  return Object.entries(STAT_NAMES)
+    .flatMap(([key, name]) => {
+      const value = stats[key as keyof StatChange];
+      return value ? [`${name} ${value > 0 ? '+' : ''}${value}`] : [];
+    })
+    .join(', ');
+}
+
+const listed = (words: readonly string[]): string =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`;
+
+function whenWords({ time, weather, area, stats }: NonNullable<GearGives['when']>): string {
+  const place = area && AREAS.find(({ id }) => id === area)?.name;
+  return [
+    statWords(stats),
+    ...(time ? [`at ${listed(time)}`] : []),
+    ...(weather ? [`in ${listed(weather)}`] : []),
+    ...(place ? [area === 'open-sea' ? `in the ${place}` : `at ${place}`] : []),
+  ].join(' ');
+}
+
+type Words = { [K in keyof GearGives]-?: (value: NonNullable<GearGives[K]>) => string[] };
+
+const WORDS: Words = {
+  stats: (stats) => [statWords(stats)],
+  when: (when) => [whenWords(when)],
+  streak: ({ lure, most }) => [
+    `Lure +${lure} for each clean catch in a row, up to +${lure * most}`,
+  ],
+  strength: (times) => [`Strength x${times}`],
+  reel: ({ fill, start, drain, slack }) => [
+    ...(fill ? [`Fish tire ${more(fill - 1, 'faster', 'slower')}`] : []),
+    ...(start ? [`Every fight starts with the reel ${percent(start)} fuller`] : []),
+    ...(drain ? [`Off the fish, the reel empties ${percent(1 - drain)} slower`] : []),
+    ...(slack
+      ? [slack === 2 ? 'A clean catch forgives twice as much' : `A clean catch forgives x${slack}`]
+      : []),
+  ],
+  strike: ({ chance }) => [
+    `${chance === 1 ? 'Every move' : `${percent(chance)} of its moves`} pulls a fish in, if you are on it`.replace(
+      'moves pulls',
+      'moves pull',
+    ),
+  ],
+  hold: ({ chance, seconds }) => [`${percent(chance)} of a fish's moves come ${seconds} s late`],
+  nap: (seconds) => [`Fish lie still for the first ${seconds} s of a fight`],
+  heavier: (times) => [times > 1 ? 'Fish come heavier' : 'Fish come lighter'],
+  giants: (times) => [`Giants ${often(times)}`],
+  coats: (times) => [`Coats ${often(times)}`],
+  coat: ({ id, chance }) => [
+    `Turns ${percent(chance)} of plain fish ${VARIANTS.coats.find((one) => one.id === id)?.name ?? 'special'}`,
+  ],
+  shiny: (times) => [`Shiny ${often(times)}`],
+  blessed: (times) => [`Blessed ${often(times)}`],
+  xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],
+  second: (chance) => [`${percent(chance)} of catches bring a second fish`],
+  bait: ({ kept, stronger }) => [
+    ...(kept > 0 ? [`${percent(kept)} of your bait comes back`] : []),
+    ...(stronger > 1 ? [`Bait works ${percent(stronger - 1)} better`] : []),
+  ],
+  parts: (times) => [`Parts ${often(times)}`],
+  outOfHours: (times) => [`Fish out of their hour or season bite ${percent(times - 1)} more often`],
+  shoal: (times) => [`In a shoal, fish bite in ${percent(times)} of the time`],
+  stir: (times) => [`Stirs bosses ${times === 2 ? 'twice as fast' : `x${times}`}`],
+};
+
+export function givesWords(gives: GearGives = {}): string[] {
+  return (Object.keys(WORDS) as (keyof GearGives)[]).flatMap((key) => {
+    const value = gives[key];
+    // The key and its value belong together, which the type checker cannot follow through a loop.
+    return value === undefined ? [] : (WORDS[key] as (value: unknown) => string[])(value);
+  });
+}

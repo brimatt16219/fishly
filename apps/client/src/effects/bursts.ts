@@ -462,3 +462,25 @@ export function solvedBurst(
     shapes: ['star', 'burst', 'burst', 'ring'],
   });
 }
+
+/** Something is made at a workbench: shavings and a few sparks thrown off the hammer. */
+export function madeBurst(sparks: Sparks, x: number, y: number, z: number): void {
+  const thrown = sparks.howMany(14);
+  for (let i = 0; i < thrown; i++) {
+    const angle = (i / thrown) * Math.PI * 2 + random() * 0.4;
+    const speed = between(0.8, 1.8);
+    sparks.add({
+      x,
+      y,
+      z,
+      vx: Math.cos(angle) * speed,
+      vy: between(1.2, 2.4),
+      vz: Math.sin(angle) * speed,
+      gravity: 5,
+      drag: 1.2,
+      life: between(0.4, 0.7),
+      ramp: GOLD,
+      shapes: ['plus', 'dot', 'dot', 'dot'],
+    });
+  }
+}

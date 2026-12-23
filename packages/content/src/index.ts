@@ -9,9 +9,11 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
+import { POT_LUCK_FISH, POT_LUCK_OPEN } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
+export { RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
@@ -23,12 +25,30 @@ export { BOOK } from './book.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';
+export {
+  type BenchRules,
+  type Drop,
+  ENCHANT_POOLS,
+  type EnchantPool,
+  type GearGives,
+  type KeyThing,
+  type MadeKind,
+  type NetKind,
+  type NetRules,
+  type Part,
+  type Recipe,
+  type Relic,
+  type StockRules,
+  type TrapKind,
+  type TrapRules,
+} from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
+export { PARTS, STOCK } from './parts.ts';
 export {
   GHOSTS,
   type Ghost,
@@ -42,6 +62,7 @@ export {
 } from './past.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
+export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { ROOM_BELOW, SEA } from './sea.ts';
@@ -50,6 +71,7 @@ export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export { NETS, TRAPS } from './traps.ts';
 export type {
   AquariumRules,
   Area,
@@ -180,4 +202,5 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_FEN_FISH,
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
+  ...(POT_LUCK_OPEN ? POT_LUCK_FISH : []),
 ];

@@ -121,7 +121,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       greeting: 'Fine day for it.',
       lines: [
         'I cut what the storms bring down, and no more.',
-        'The stream runs in from the sea and fills the pond. Nothing in either takes a hook.',
+        'The bench by my door is for anybody. Bring your own wood.',
         'Cross by the footbridge. The stream is deeper than it looks.',
       ],
     },

@@ -12,8 +12,8 @@ import {
   coatBoost,
   coatChances,
   DAY_PARTS,
+  gearOf,
   hoursIn,
-  loadoutStats,
   quickReels,
   rollCatch,
   startWeather,
@@ -57,7 +57,14 @@ function variantWorth({ area, time, weather, season }, clean, loadout = NOTHING,
   const { rules } = CONTENT;
   const boost = clean ? rules.variants.clean : 1;
   const shinyBoost = boost * (weatherKind(CONTENT.weather, weather).effects.shiny ?? 1);
-  const at = { area, time, weather, season, clean, coatBoost: coatBoost(loadout) };
+  const at = {
+    area,
+    time,
+    weather,
+    season,
+    clean,
+    coatBoost: coatBoost(loadout) * (rod?.gives?.coats ?? 1),
+  };
   const chances = coatChances(CONTENT, at).map(({ id, chance }) => ({
     price: coats.find((coat) => coat.id === id).price,
     chance,
@@ -98,6 +105,10 @@ export function averageWorth(area, time, clean) {
   }
   return sum;
 }
+
+/** What a rod, a bait and charms come to at a moment, as the game puts them together for a cast. */
+const gearIn = (rod, loadout, at) =>
+  gearOf({ rod, enchants: [], ...loadout }, { ...at, streak: 0 });
 
 /** A quick-reeled fish: no fight, always landed, always clean. */
 const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
@@ -150,7 +161,8 @@ export function play(
   const fightOf = (fishId, sky) => {
     const key = `${fishId} ${sky.effects.calm ?? 0}`;
     if (!fights.has(key)) {
-      const held = { ...rod, stats: loadoutStats(rod.stats, loadout, 'day', sky) };
+      const gear = gearIn(rod, loadout, { area: area.id, time: 'day', sky });
+      const held = { ...rod, stats: gear.stats, help: gear };
       fights.set(key, reelStats(fishId, held, PLAYER.reactionSteps, bouts));
     }
     return fights.get(key);
@@ -181,11 +193,13 @@ export function play(
           season: SEASONS[Math.floor(i / skies.length) % SEASONS.length],
         };
         const sky = weatherKind(CONTENT.weather, now.weather);
+        const gear = gearIn(rod, loadout, { area: area.id, time: part.id, sky });
         const conditions = {
           area: area.id,
           habitat: habitat.id,
           ...now,
-          rod: loadoutStats(rod.stats, loadout, part.id, sky),
+          rod: gear.stats,
+          gear,
           bait: loadout.bait?.id,
           wait,
         };

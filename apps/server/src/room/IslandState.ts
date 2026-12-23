@@ -35,6 +35,9 @@ export const PlayerState = schema(
     casts: t.uint16().default(0),
     bobberX: t.float32().default(0),
     bobberZ: t.float32().default(0),
+    /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
+    net: t.string().default(''),
+    towing: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */
     splash: t.uint8().default(0),
     motion: t.string().default(''),
@@ -67,6 +70,18 @@ export const ShoalState = schema(
 );
 export type ShoalState = SchemaType<typeof ShoalState>;
 
+/** A trap in the water, which all see as its buoy. */
+export const BuoyState = schema(
+  {
+    kind: t.string().default(''),
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    /** There is a fish in it. */
+    has: t.boolean().default(false),
+  },
+  'BuoyState',
+);
+export type BuoyState = SchemaType<typeof BuoyState>;
 /** The light that drifts about Mistmere Fen, where it lies now. Fish bite sooner round it. */
 export const LightState = schema(
   {
@@ -86,6 +101,8 @@ export const IslandState = schema(
     boats: t.map(BoatState),
     /** The shoals about now. A new one always has a new id. */
     shoals: t.map(ShoalState),
+    /** The buoys of the traps of everybody here, by their player's id, a space and the trap's place. */
+    buoys: t.map(BuoyState),
     /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
     lights: t.map(LightState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */

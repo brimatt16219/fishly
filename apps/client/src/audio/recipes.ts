@@ -144,6 +144,10 @@ export type Effect =
   | 'level'
   | 'stamp'
   | 'coat'
+  | 'part'
+  | 'relic'
+  | 'tug'
+  | 'hammer'
   | 'special'
   | 'page'
   | 'bell'
@@ -470,6 +474,43 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   // A fish in a coat: a quick glassy turn of notes over the reveal.
   coat: (kit, out, when) => notes(kit, out, when, [E6, B5, G6], 0.09, 'sine', 0.16, 0.45),
+  // A crafting part beside the fish: a dry click and one short note.
+  part: (kit, out, when) => {
+    hiss(kit, out, when, { filter: 'bandpass', from: 3400, q: 2, peak: 0.22, decay: 0.03 });
+    return tone(kit, out, when + 0.05, { wave: 'triangle', from: D5, peak: 0.14, decay: 0.16 });
+  },
+  // A relic: two low notes that beat against each other.
+  relic: (kit, out, when) => {
+    tone(kit, out, when, { from: 164, peak: 0.24, attack: 0.03, decay: 1.1 });
+    return tone(kit, out, when, { from: 169, peak: 0.24, attack: 0.03, decay: 1.1 });
+  },
+  // Something made at the workbench: two knocks on oak, the second home.
+  hammer: (kit, out, when) => {
+    for (const [after, from] of [
+      [0, 210],
+      [0.17, 260],
+    ] as const) {
+      hiss(kit, out, when + after, {
+        filter: 'bandpass',
+        from: 1800,
+        q: 1.4,
+        peak: 0.4,
+        decay: 0.04,
+      });
+      tone(kit, out, when + after, { from, to: 120, glide: 0.05, peak: 0.34, decay: 0.09 });
+    }
+    return when + 0.32;
+  },
+  // The rod pulls at the fish: one short tick.
+  tug: (kit, out, when) =>
+    tone(kit, out, when, {
+      wave: 'square',
+      from: 880,
+      to: 440,
+      glide: 0.03,
+      peak: 0.07,
+      decay: 0.05,
+    }),
   // A Shiny or Blessed fish: a low swell under a long climbing run, then a held chord.
   special: (kit, out, when) => {
     tone(kit, out, when, { from: 130, to: 262, glide: 0.5, peak: 0.28, attack: 0.05, decay: 0.7 });

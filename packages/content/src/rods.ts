@@ -1,3 +1,4 @@
+import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import type { Rod } from './types.ts';
 
 /**
@@ -162,8 +163,49 @@ export const RODS: readonly Rod[] = [
     path: 'quest',
     soldIn: null,
     price: 0,
+    worth: 150_000,
     level: 1,
     stats: { lure: 72, luck: 125, control: 22, calm: 26, strength: 9000 },
     effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0, 0xe08a50], rate: 2.4, burst: 14 },
   },
+  // Made at the workbench (`recipes.ts`).
+  {
+    id: 'bollard-rod',
+    name: 'Bollard Rod',
+    description: 'Oak, twine and stubbornness. It has never been moved by anything.',
+    path: 'crafted',
+    soldIn: null,
+    price: 0,
+    worth: 3_000,
+    level: 14,
+    stats: { lure: 20, luck: 24, control: 16, calm: 16, strength: 800 },
+    gives: { reel: { start: 0.1 } },
+  },
+  {
+    id: 'mosaic-rod',
+    name: 'Mosaic Rod',
+    description: 'No two tiles agree on a colour, and the fish follow suit.',
+    path: 'crafted',
+    soldIn: null,
+    price: 0,
+    worth: 14_000,
+    level: 30,
+    stats: { lure: 28, luck: 30, control: 10, calm: 10, strength: 1_200 },
+    gives: { coats: 1.5 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf6d04d, 0x4cc8c2], rate: 0.6 },
+  },
+  {
+    id: 'gullwake-rod',
+    name: 'Gullwake Rod',
+    description: 'Point it at the gulls. It knows what they know.',
+    path: 'crafted',
+    soldIn: null,
+    price: 0,
+    worth: 18_000,
+    level: 33,
+    stats: { lure: 32, luck: 38, control: 12, calm: 12, strength: 4_000 },
+    gives: { shoal: 0.4 },
+    effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
+  },
+  ...(FEN_OPEN ? FEN_RODS : []),
 ];

@@ -26,6 +26,11 @@ export const IMPOSSIBLE: Readonly<Record<string, SQL>> = {
       order by item, t.made_at desc) last
     join items i on i.id = last.item
     where i.player_id <> last.owner`,
+  'parts that no fish and no line of the log explain': sql`
+    select s.player_id || ' ' || s.content_id as id from stock s
+    where s.count <> s.fished + coalesce((
+      select sum(l.change) from stock_log l
+      where l.player_id = s.player_id and l.content_id = s.content_id), 0)`,
   'more trades than a day allows': sql`
     select id from (select a_id as id, made_at from trades union all select b_id, made_at from trades) t
     where made_at > now() - interval '1 day' group by id having count(*) > 30`,

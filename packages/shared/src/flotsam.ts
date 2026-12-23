@@ -34,7 +34,14 @@ export type FindsMessage =
       chests: number;
     }
   /** Something was taken from the water or dug up, at this spot, with what was in it. */
-  | { type: 'found'; from: FindKind | 'chest'; x: number; z: number; held?: Findings };
+  | {
+      type: 'found';
+      from: FindKind | 'chest';
+      x: number;
+      z: number;
+      held?: Findings;
+      stock?: Record<string, number>;
+    };
 
 export function readFindsRequest(raw: unknown): FindsRequest | undefined {
   if (typeof raw !== 'object' || raw === null) return undefined;
