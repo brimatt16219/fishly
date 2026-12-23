@@ -173,6 +173,8 @@ export const ROOM = {
   altar: 'altar',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
+  /** Browser to room: an IsleRequest, for something on one of the small places. */
+  isle: 'isle',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */

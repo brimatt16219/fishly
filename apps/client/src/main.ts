@@ -23,6 +23,7 @@ import {
   GUILDS,
   HIDDEN_PLACES,
   ISLAND_PATHS,
+  ISLES,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -75,11 +76,13 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
+  hasOil,
   insideOf,
   isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
+  lampHolds,
   mistAt,
   mistKnows,
   mistsOf,
@@ -172,6 +175,7 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { IslesShow } from './isles/IslesShow';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
@@ -691,6 +695,20 @@ async function start(): Promise<void> {
     document.body.append(heads, top, bar, stir);
   }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
+  /** What moves on the small places near home. The gallery has none. */
+  const isles = world
+    ? new IslesShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+        },
+        sparks,
+      )
+    : undefined;
+  if (isles) scene.add(isles.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -1347,6 +1365,7 @@ async function start(): Promise<void> {
         child !== fen?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
+        child !== isles?.group &&
         child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&
@@ -2693,6 +2712,28 @@ async function start(): Promise<void> {
         link.askBell({ type: 'punt' });
       },
     },
+    {
+      // Dry for whoever has not brought it oil. By day, or lit, there is nothing to do.
+      get label() {
+        return hasOil(ISLES, questLog.records) ? 'Light the lamp' : 'Look at the lamp';
+      },
+      get places(): readonly Place[] {
+        const { quest, step, lamp } = ISLES.beam;
+        const record = questLog.records.find((one) => one.quest === quest);
+        // On the steps that fill it and first light it, the quest has buttons of its own here.
+        if (record && !record.done && record.step <= step) return [];
+        if (!hasOil(ISLES, questLog.records)) return [lamp];
+        return island?.beam || !lampHolds(ISLES, sky.hour) ? [] : [lamp];
+      },
+      use: () => {
+        if (hasOil(ISLES, questLog.records)) {
+          sound.play('special');
+          link.askIsle({ type: 'light' });
+        } else {
+          say('The lamp is dry. Morwen Hale, at the lighthouse on Lanternquay, keeps oil.');
+        }
+      },
+    },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     ...SHOPS.rodShops.map((shop) => ({
@@ -3620,6 +3661,7 @@ async function start(): Promise<void> {
       seaShoals,
       driftingLight,
       fen,
+      isles,
       boss: bossShow,
       seaFinds,
       quests: questLog,
@@ -4200,20 +4242,32 @@ async function start(): Promise<void> {
       },
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
+    isles?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      player: player.position,
+      camera: rig.camera,
+      lampLit: island?.beam === true,
+    });
     hearBell();
     lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
-    const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
+    // A sky lent by the place is in the picture, so the icon says so too; what it does is the real one's.
+    const lent = inHall ? undefined : overhead.weather;
+    const skyNow = island ? `${weatherSeen()} ${seasonSeen()} ${lent ?? ''}` : '';
     if (skyNow !== skyShown) {
       skyShown = skyNow;
       const kind = weatherKind(WEATHER, weatherSeen());
       const season = WEATHER.seasons.find((entry) => entry.id === seasonSeen());
       topBar.weather(
         island && {
-          weather: weatherSeen(),
+          weather: lent ?? weatherSeen(),
           season: seasonSeen(),
-          words: `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
+          words: lent
+            ? `${weatherKind(WEATHER, lent).name}: here and nowhere else. ${season?.name ?? ''}`
+            : `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
         },
       );
       showInfo();

@@ -1,4 +1,5 @@
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { NEAR_BOBBERS } from './places/nearQuests.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -231,4 +232,5 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'cards', cards: 3 },
   },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
+  ...NEAR_BOBBERS,
 ];
