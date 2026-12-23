@@ -1,5 +1,6 @@
 import type { Season, Weather } from '@fishly/content';
 import type { Standing } from '@fishly/shared';
+import { PEOPLE, SMILE } from './emotePictures';
 import {
   BAG,
   BOOK,
@@ -25,7 +26,7 @@ interface IconEntry {
   look: IconLook;
 }
 
-type IconName = 'bag' | 'book' | 'quests' | 'chart' | 'chat' | 'settings';
+type IconName = 'bag' | 'book' | 'quests' | 'chart' | 'people' | 'chat' | 'emotes' | 'settings';
 
 /** Names a button that shows only a picture, for a mouse held over it and for a screen reader. */
 function nameButton(button: HTMLButtonElement, name: string): void {
@@ -38,7 +39,9 @@ export interface TopBarActions {
   book: () => void;
   quests: () => void;
   chart: () => void;
+  people: () => void;
   chat: () => void;
+  emotes: () => void;
   settings: () => void;
 }
 
@@ -125,9 +128,13 @@ export class TopBar {
       book: make('Book', BOOK, actions.book),
       quests: make('Quests', NOTE, actions.quests),
       chart: make('Sea chart', CHART, actions.chart),
+      people: make('People', PEOPLE, actions.people),
       chat: make('Chat', CHAT, actions.chat),
+      emotes: make('Emotes', SMILE, actions.emotes),
       settings: make('Settings', GEAR, actions.settings),
     };
+    // A phone has a button for them by the thumb.
+    this.icons.emotes.button.classList.add('for-keys');
     this.left.className = 'left';
     this.left.append(this.panel);
     this.right.className = 'right';

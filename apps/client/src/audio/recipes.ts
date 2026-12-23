@@ -164,6 +164,9 @@ export type Effect =
   | 'stoneRight'
   | 'bowl'
   | 'bowlWrong'
+  | 'clap'
+  | 'cheer'
+  | 'laugh'
   | 'spiritBell'
   | 'spiritToll'
   | 'doorBell'
@@ -175,6 +178,60 @@ export interface EffectOptions {
   surface?: Surface;
   /** Which of the five bowls is struck: 0 to 4, from the lowest note to the highest. */
   note?: number;
+}
+
+/** Six claps, no two quite alike. */
+function clap(kit: Kit, out: AudioNode, when: number): number {
+  let end = when;
+  for (let i = 0; i < 6; i++) {
+    end = hiss(kit, out, when + 0.2 + i * 0.4, {
+      filter: 'bandpass',
+      from: 1500 + Math.random() * 500,
+      q: 1.4,
+      peak: 0.3,
+      attack: 0.002,
+      decay: 0.07,
+    });
+  }
+  return end;
+}
+
+/** Two short whoops, rising. */
+function cheer(kit: Kit, out: AudioNode, when: number): number {
+  let end = when;
+  for (const [after, from, to] of [
+    [0.1, 330, 620],
+    [1.1, 370, 740],
+  ] as const) {
+    end = tone(kit, out, when + after, {
+      wave: 'triangle',
+      from,
+      to,
+      glide: 0.28,
+      peak: 0.12,
+      attack: 0.04,
+      decay: 0.42,
+    });
+  }
+  return end;
+}
+
+/** A run of short notes, falling. */
+function laugh(kit: Kit, out: AudioNode, when: number): number {
+  let end = when;
+  for (let i = 0; i < 7; i++) {
+    const pitch = 520 - i * 26;
+    end = tone(kit, out, when + 0.1 + i * 0.17, {
+      wave: 'triangle',
+      from: pitch * 1.15,
+      to: pitch * 0.85,
+      glide: 0.09,
+      peak: 0.1,
+      attack: 0.015,
+      decay: 0.11,
+    });
+  }
+  return end;
 }
 
 /** A bell of some tons, `loud` of its loudest and dying over `long` seconds. */
@@ -264,6 +321,9 @@ function bowlNote(note: number): number {
 }
 
 const RECIPES: Record<Effect, Recipe> = {
+  clap,
+  cheer,
+  laugh,
   // A swish of the rod, harder for a longer throw.
   cast: (kit, out, when, { size = 2 }) =>
     hiss(kit, out, when, {

@@ -22,7 +22,16 @@ export type BenchRequest =
  * done first. `full`: the pouch or the bait box holds no more. The rest say what is short.
  */
 export type BenchProblem =
-  'away' | 'level' | 'needs' | 'parts' | 'fish' | 'coins' | 'owned' | 'full' | 'unknown';
+  | 'away'
+  | 'level'
+  | 'needs'
+  | 'parts'
+  | 'fish'
+  | 'coins'
+  | 'owned'
+  | 'full'
+  | 'trading'
+  | 'unknown';
 
 /** From the room. */
 export type BenchMessage =

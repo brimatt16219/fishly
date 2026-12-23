@@ -17,6 +17,10 @@ export type Indoors = Inside | 'grotto';
 export const hallIn = (indoors: Indoors | undefined): Inside | undefined =>
   indoors === 'grotto' ? undefined : indoors;
 
+/** Whether two are on one floor: the same hall, both at the altar, or both out of doors. */
+export const sameIndoors = (a: Indoors | undefined, b: Indoors | undefined): boolean =>
+  a === 'grotto' || b === 'grotto' ? a === b : a?.hall === b?.hall;
+
 /**
  * The halls visitors ask this room for. A page knows a hall only by a
  * reference made up here, never by its owner's id in the database. The hall

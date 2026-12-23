@@ -2,17 +2,16 @@ import type { KeyThing, NetKind, Part, Recipe, TrapKind } from './gearTypes.ts';
 import type { Bobber, Charm, Decor, Rod } from './types.ts';
 
 /**
- * READY, AND WAITING FOR MISTMERE FEN. Everything of the gear that needs the Fen's fish,
- * page or boss. It is written, and a test keeps it sound against stand-ins for them;
- * each list goes into the game's own list by one of the two switches here and nothing
- * else has to change.
+ * The gear of Mistmere Fen: its parts, and what the bench there makes of them. Each list
+ * goes into the game's own list by a switch here and nothing else has to change.
  *
- * `FEN_OPEN` waits for the Fen's 17 fish under the ids in
- * `docs/research/mistmere-fen-plan.md`, section 3 (task 3.3). `BOSS_OPEN` waits for
- * Ithmere (tasks 3.6 and 3.7), who gives the Mask Shards.
+ * READY, AND WAITING. `BOSS_OPEN` waits for Ithmere (tasks 3.6 and 3.7), who gives the
+ * Mask Shards. `LAVA_OPEN` waits for the first water of fire: until then the Cinderproof
+ * Line would be 20,000 coins for nothing. A test keeps what waits sound.
  */
-export const FEN_OPEN: boolean = false;
+export const FEN_OPEN: boolean = true;
 export const BOSS_OPEN: boolean = false;
+export const LAVA_OPEN: boolean = false;
 
 export const BOSS_PARTS: readonly Part[] = [
   {
@@ -113,6 +112,23 @@ export const FEN_PARTS: readonly Part[] = [
   ...(BOSS_OPEN ? BOSS_PARTS : []),
 ];
 
+export const LAVA_RECIPES: readonly Recipe[] = [
+  {
+    id: 'cinderproof-line',
+    makes: { kind: 'key', id: 'cinderproof-line' },
+    level: 10,
+    area: 'mistmere-fen',
+    parts: [
+      { id: 'tarred-twine', count: 5 },
+      { id: 'coral-twig', count: 5 },
+      { id: 'torn-sailcloth', count: 5 },
+      { id: 'singing-reed', count: 5 },
+    ],
+    coins: 20_000,
+    xp: 5_000,
+  },
+];
+
 export const FEN_RECIPES: readonly Recipe[] = [
   {
     id: 'reed-cage',
@@ -175,20 +191,6 @@ export const FEN_RECIPES: readonly Recipe[] = [
     coins: 5_000,
     xp: 2_000,
     needs: { by: 'page', area: 'mistmere-fen', share: 0.5 },
-  },
-  {
-    id: 'cinderproof-line',
-    makes: { kind: 'key', id: 'cinderproof-line' },
-    level: 10,
-    area: 'mistmere-fen',
-    parts: [
-      { id: 'tarred-twine', count: 5 },
-      { id: 'coral-twig', count: 5 },
-      { id: 'torn-sailcloth', count: 5 },
-      { id: 'singing-reed', count: 5 },
-    ],
-    coins: 20_000,
-    xp: 5_000,
   },
   {
     id: 'silver-relic',
@@ -272,10 +274,11 @@ export const FEN_RECIPES: readonly Recipe[] = [
     ],
     coins: 300_000,
   },
+  ...(LAVA_OPEN ? LAVA_RECIPES : []),
   ...(BOSS_OPEN ? BOSS_RECIPES : []),
 ];
 
-export const FEN_KEYS: readonly KeyThing[] = [
+export const LAVA_KEYS: readonly KeyThing[] = [
   {
     id: 'cinderproof-line',
     name: 'Cinderproof Line',
@@ -313,6 +316,7 @@ export const FEN_BOBBERS: readonly Bobber[] = [
   {
     id: 'paper-lantern',
     name: 'Paper Lantern',
+    description: 'The light in it is wax and patience.',
     soldIn: null,
     price: 0,
     earn: { by: 'made' },
@@ -321,6 +325,7 @@ export const FEN_BOBBERS: readonly Bobber[] = [
   {
     id: 'little-moon',
     name: 'Little Moon',
+    description: 'It keeps the big one company on clear nights.',
     soldIn: null,
     price: 0,
     earn: { by: 'made' },

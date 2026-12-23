@@ -130,7 +130,7 @@ describe('the collection book', () => {
     all.delete('tidewarden');
     expect(pageFinished(CONTENT.fish, 'lanternquay', (id) => all.has(id))).toBe(false);
     // An area with no fish yet has no page.
-    expect(pageFinished(CONTENT.fish, 'mistmere-fen', () => true)).toBe(false);
+    expect(pageFinished(CONTENT.fish, 'emberjaw-caldera', () => true)).toBe(false);
   });
 
   it('quick-reels Common and Uncommon fish from tier 3, and no others', () => {
@@ -152,14 +152,14 @@ describe('the collection book', () => {
 
   it('gives a title at 2,500 catches, in words from the game data', () => {
     const title = masterTitle('kelp-wrasse');
-    expect(titleWords(title, CONTENT.fish)).toBe('Kelp Wrasse Master');
+    expect(titleWords(title, CONTENT)).toBe('Kelp Wrasse Master');
     expect(titleEarned(title, CONTENT, () => 2499)).toBe(false);
     expect(titleEarned(title, CONTENT, () => 2500)).toBe(true);
     // Catches of another fish do not count.
     const others = (fishId: string) => (fishId === 'dock-sprat' ? 9999 : 0);
     expect(titleEarned(title, CONTENT, others)).toBe(false);
     for (const none of ['', 'kelp-wrasse', 'master:', 'master:sea-monster']) {
-      expect(titleWords(none, CONTENT.fish)).toBeUndefined();
+      expect(titleWords(none, CONTENT)).toBeUndefined();
       expect(titleEarned(none, CONTENT, () => 9999)).toBe(false);
     }
   });

@@ -254,6 +254,18 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '..tttsss..',
     '..........',
   ],
+  'thimble-bell': [
+    '..........',
+    '....yy....',
+    '...ygga...',
+    '...gagg...',
+    '..ygggyy..',
+    '..gagggg..',
+    '..gggggg..',
+    '.yyyyyyyy.',
+    '....ww....',
+    '..........',
+  ],
   'worn-cork': [
     '..........',
     '...tttt...',

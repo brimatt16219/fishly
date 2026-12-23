@@ -32,6 +32,7 @@ export type TrapProblem =
   | 'empty'
   | 'fish'
   | 'bait'
+  | 'trading'
   | 'unknown';
 
 /** One of the player's traps. What is in it is not said before it is emptied, only how many. */
@@ -75,7 +76,8 @@ export type NetRequest =
   | { type: 'pull' };
 
 /** `shoal`: not in one. `done`: this shoal has been hauled already. `net`: none is on, or one is in the water. */
-export type NetProblem = 'helm' | 'still' | 'shoal' | 'done' | 'bag' | 'net' | 'unknown';
+export type NetProblem =
+  'helm' | 'still' | 'shoal' | 'done' | 'bag' | 'net' | 'trading' | 'unknown';
 
 export type NetMessage =
   | { type: 'down'; holds: number }

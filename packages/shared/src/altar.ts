@@ -155,6 +155,7 @@ export type AltarProblem =
   | 'changed'
   | 'full'
   | 'owned'
+  | 'trading'
   | 'unknown';
 
 /** From the room. What rods wear comes with the bag. */

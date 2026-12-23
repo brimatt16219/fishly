@@ -641,6 +641,30 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Not mud, but water lilies on dark water.
+      id: 'bogwrapped',
+      name: 'Bogwrapped',
+      price: 2.5,
+      look: {
+        colors: { back: 0x2c4a44, side: 0x4e8a78, belly: 0xf2e6c4, fin: 0xb98ae0 },
+        blend: 0.82,
+        mark: 0xf6f0ff,
+        patches: { colors: [0xf4b8e4, 0xfff6fb, 0x9ad06a], amount: 0.34, where: 'back' },
+        sparks: [0xfff3b0, 0xf4b8e4, 0x9fe0c8],
+        aura: [
+          { kind: 'haze', colors: [0xd8f4e4, 0x7ac0ac, 0x5a4a8a] },
+          { kind: 'lights', colors: [0xfff3a0, 0xd8ff8a], count: 7 },
+          {
+            kind: 'motes',
+            colors: [0xffffff, 0xf4b8e4, 0xb98ae0],
+            shape: 'feather',
+            count: 5,
+            drift: 'down',
+          },
+        ],
+      },
+    },
     // ---- Only from an enchant
     {
       id: 'ropebound',

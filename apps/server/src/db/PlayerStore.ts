@@ -17,7 +17,20 @@ import {
   type WeekProgress,
   type WeekTask,
 } from '@fishly/shared';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  lte,
+  ne,
+  sql,
+} from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { SavedTrap } from '../room/Traps.ts';
@@ -222,8 +235,12 @@ export interface SavedBlock {
   name: string | null;
 }
 
-/** A chat report as saved: who reported whom, why, the message and the lines around it. */
+/** A report as saved: who reported whom, for what and why, the message or name and the lines around it. */
 export interface NewReport {
+  /** A line of chat if left out. */
+  kind?: 'chat' | 'name' | 'play' | 'trade';
+  /** For a trade, its id. */
+  about?: unknown;
   reporterId: string;
   reportedId: string;
   reason: string;
@@ -242,7 +259,13 @@ export interface SavedFish extends FishVariant {
   favourite: boolean;
   /** It came out of a trap or a net, and not on the line. */
   offLine?: true;
+  /** For one that came by a trade: when, in milliseconds since 1970, and who caught it. */
+  tradedAt?: number;
+  catcher?: string;
 }
+
+/** For a traded fish whose catcher is gone, or blocked, or has no name. */
+export const NOBODY_NAMED = 'another angler';
 
 /** A change to a player's coins that would take them below nothing. */
 export class NotEnoughCoins extends Refused {
@@ -271,7 +294,8 @@ const isDuplicate = (error: unknown): boolean => databaseCode(error) === '23505'
  * one transaction, so a catch is either wholly saved or not at all.
  */
 export class PlayerStore {
-  private readonly db: Database;
+  /** For what is saved by modules of its own beside this one (`watch.ts`, `friends.ts`, `trade.ts`). */
+  readonly db: Database;
 
   constructor(db: Database) {
     this.db = db;
@@ -351,8 +375,9 @@ export class PlayerStore {
       .where(eq(speciesProgress.playerId, playerId))
       .orderBy(asc(speciesProgress.fishId));
     const owned = await this.db
-      .select()
+      .select({ ...getTableColumns(items), catcher: players.name })
       .from(items)
+      .leftJoin(players, eq(players.id, items.caughtBy))
       .where(eq(items.playerId, playerId))
       .orderBy(asc(items.createdAt), asc(items.id));
     const baits = await this.db
@@ -431,6 +456,12 @@ export class PlayerStore {
           favourite: item.favourite,
           ...(item.by !== 'rod' && { offLine: true as const }),
           ...variantOf(item),
+          ...(item.tradedAt && {
+            tradedAt: item.tradedAt.getTime(),
+            catcher: blocked.some((block) => block.playerId === item.caughtBy)
+              ? NOBODY_NAMED
+              : (item.catcher ?? NOBODY_NAMED),
+          }),
         },
       }));
     return {
@@ -1315,7 +1346,7 @@ export class PlayerStore {
       .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
   }
 
-  /** Saves a chat report for the moderation screen. */
+  /** Saves a report for the moderation screen. */
   async report(report: NewReport): Promise<void> {
     await this.db.insert(reports).values(report);
   }

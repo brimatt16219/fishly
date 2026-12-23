@@ -96,6 +96,11 @@ export const LOOKS: LookCatalogue = {
       { id: 'headband', name: 'Headband', showsHair: true },
       { id: 'flowers', name: 'Flowers', showsHair: true },
       { id: 'lantern', name: 'Lantern hat', earn: { by: 'catches', catches: 100 } },
+      {
+        id: 'nightlight',
+        name: 'Night light',
+        earn: { by: 'quest', quest: 'good-night-mistmere' },
+      },
       { id: 'crab', name: 'Crab', earn: { by: 'giant', species: 2 } },
       { id: 'octopus', name: 'Octopus', earn: { by: 'page', area: 'coral-steps', share: 0.5 } },
       {
@@ -117,6 +122,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'monocle', name: 'Monocle' },
       { id: 'eyepatch', name: 'Eyepatch' },
       { id: 'mask', name: 'Dive mask' },
+      { id: 'blank', name: 'Blank face', earn: { by: 'places', ids: ['room-of-faces'] } },
     ],
     ears: [
       { id: 'none', name: 'None' },

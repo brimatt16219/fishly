@@ -52,6 +52,11 @@ export class Week {
     this.cards = cards;
   }
 
+  /** The number of the week whose table is out, or 0. */
+  get current(): number {
+    return this.saved?.week ?? 0;
+  }
+
   /** Whether this week's table is still to be dealt to a player of this level. A clock set back never deals a week again. */
   isDue(now: number, level: number): boolean {
     if (level < this.content.week.level) return false;

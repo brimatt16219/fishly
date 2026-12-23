@@ -105,6 +105,8 @@ const TAB_NAMES: Record<Tab, string> = {
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
   request: (request: BagRequest) => void;
+  /** Holds up a fish for others to see. */
+  show: (itemId: string) => void;
   /** Takes up an owned rod. */
   equip: (rodId: string) => void;
   /** The rod in hand. */
@@ -147,6 +149,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   owned: 'You already have that.',
   unknown: 'That is not here any more.',
   empty: 'Nothing to sell there: favourites are kept.',
+  trading: 'Finish your trade first.',
   full: `You can hold ${MOST_BAIT} of one bait.`,
   slots: 'No charm slot is free. Take one off first.',
   order: 'Buy the smaller bag first.',
@@ -348,6 +351,7 @@ export class BagPanel extends ListPanel {
     words.append(
       this.text(fish.favourite ? `* ${name}` : name, 'name'),
       this.text(`${formatWeight(fish.grams)}   ${coins(fish.value)}`, 'detail'),
+      ...(fish.catcher === undefined ? [] : [this.text(`Caught by ${fish.catcher}`, 'detail')]),
     );
     const favourite = this.button(fish.favourite ? 'Unmark' : 'Favourite', () =>
       this.options.request({ type: 'favourite', itemId: fish.id, on: !fish.favourite }),
@@ -372,7 +376,9 @@ export class BagPanel extends ListPanel {
       });
       release.disabled = fish.favourite;
       release.setAttribute('aria-label', `Let ${name} go`);
-      row.append(release);
+      const show = this.button('Show', () => this.options.show(fish.id));
+      show.setAttribute('aria-label', `Hold up ${name}`);
+      row.append(show, release);
     }
     return row;
   }
@@ -522,17 +528,17 @@ export class BagPanel extends ListPanel {
       return this.row(
         picture,
         bobber.name,
-        [],
+        [bobber.description],
         this.useButton(bobber.name, bag.bobber === bobber.id, () =>
           this.options.request({ type: 'bobber', bobberId: bobber.id }),
         ),
       );
     }
-    if (bobber.earn) return this.toEarn(picture, bobber.name, [], bobber.earn);
+    if (bobber.earn) return this.toEarn(picture, bobber.name, [bobber.description], bobber.earn);
     return this.row(
       picture,
       `${bobber.name}   ${coins(bobber.price)}`,
-      [],
+      [bobber.description],
       this.buyButton('Buy', bobber.name, bobber.price, () =>
         this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
       ),

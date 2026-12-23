@@ -265,6 +265,14 @@ export const AQUARIUM: AquariumRules = {
       colors: { bed: 0x8a7a68, bedDark: 0x6a5c50, water: [0xe0a878, 0x9a6a80, 0x4a3e68] },
     },
     {
+      id: 'drowned-lane',
+      name: 'Drowned Lane',
+      description: 'A paved street, a doorstep, and nobody in.',
+      price: 100_000,
+      area: 'mistmere-fen',
+      colors: { bed: 0x8fa39a, bedDark: 0x5f7a74, water: [0x9ad8c4, 0x4a9a94, 0x3e4478] },
+    },
+    {
       id: 'moonlit-deep',
       name: 'Moonlit Deep',
       description: 'Where the light gives up, and other lights begin.',
@@ -330,6 +338,20 @@ export const AQUARIUM: AquariumRules = {
       kind: 'ornament',
       price: 0,
       earn: { by: 'page', area: 'coral-steps' },
+    },
+    {
+      id: 'house-in-the-water',
+      name: 'House in the Water',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'places', ids: ['water-house'] },
+    },
+    {
+      id: 'bell-in-the-weeds',
+      name: 'Bell in the Weeds',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'page', area: 'mistmere-fen' },
     },
     // Made at the workbench (`recipes.ts`), as many as anybody cares to.
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },

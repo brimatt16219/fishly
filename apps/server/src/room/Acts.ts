@@ -1,0 +1,110 @@
+import {
+  hallSeats,
+  isIndoors,
+  ROOM,
+  readActRequest,
+  type SeatSpot,
+  type Shown,
+  seatNear,
+  seatsOf,
+  variantOf,
+} from '@fishly/shared';
+import { Often } from '../social/Often.ts';
+import type { Around } from './around.ts';
+import { sameIndoors } from './Halls.ts';
+import type { Seat } from './IslandRoom.ts';
+
+/** Metres somebody may be moved, as by a report that turns them round, and still be sitting. */
+export const STIRS = 0.05;
+
+/** Emotes, sitting down, and holding up a fish from the bag. The room passes on what it allows. */
+export class Acts {
+  private readonly room: Around;
+  private readonly seats: readonly SeatSpot[];
+  private readonly inHalls: readonly SeatSpot[];
+  private readonly emotes: Often;
+  private readonly shows: Often;
+
+  constructor(room: Around) {
+    this.room = room;
+    const { seats, friends } = room.content.social;
+    this.seats = seatsOf(room.walk.map.obstacles, seats);
+    this.inHalls = hallSeats(room.content.aquarium, seats);
+    this.emotes = new Often(friends.emotes.most, friends.emotes.seconds * 1000);
+    this.shows = new Often(1, friends.show.rest * 1000);
+  }
+
+  receive(seat: Seat, raw: unknown): void {
+    const request = readActRequest(raw);
+    const player = this.room.player(seat.id);
+    if (!request || !player) return;
+    if (request.type === 'stop') player.pose = '';
+    else if (request.type === 'show') this.show(seat, request.itemId);
+    else if (request.id === 'sit') this.sit(seat);
+    else this.emote(seat, request.id);
+  }
+
+  /** They walked: whatever they were doing ends. Turning on the spot does not count. */
+  moved(seat: Seat, metres: number): void {
+    const player = this.room.player(seat.id);
+    if (player?.pose && metres > STIRS) player.pose = '';
+  }
+
+  private emote(seat: Seat, id: string): void {
+    const player = this.room.player(seat.id);
+    const known = this.room.content.social.emotes.some((emote) => emote.id === id);
+    if (!player || !known || !seat.host.idle || this.room.isAtHelm(seat)) return;
+    if (!this.emotes.did(seat.id)) return;
+    player.pose = id;
+    player.poses = (player.poses + 1) % 65536;
+  }
+
+  private sit(seat: Seat): void {
+    const player = this.room.player(seat.id);
+    if (!player || seat.host.busy || this.room.isAtHelm(seat) || !this.emotes.did(seat.id)) return;
+    const spot = seat.aboard ? undefined : this.nearest(seat);
+    player.pose = spot ? `sit:${spot.id}` : 'sit';
+    player.poses = (player.poses + 1) % 65536;
+  }
+
+  /** The nearest seat that nobody here sits on, by where the room has the player. */
+  private nearest(seat: Seat): SeatSpot | undefined {
+    const { x, z } = seat.placed;
+    const taken = new Set<string>();
+    for (const other of this.room.seats()) {
+      if (other === seat || !sameIndoors(other.inside, seat.inside)) continue;
+      const pose = this.room.player(other.id)?.pose ?? '';
+      if (pose.startsWith('sit:')) taken.add(pose.slice(4));
+    }
+    // There is nothing to sit on at the altar but the floor.
+    if (seat.inside === 'grotto') return undefined;
+    const walk = seat.inside?.hall.walk ?? this.room.walk;
+    return seatNear(
+      isIndoors(z) ? this.inHalls : this.seats,
+      { x, z },
+      taken,
+      this.room.content.social.seats,
+      (spot) => !walk.crossesWall(x, z, spot.x, spot.z, 0),
+    );
+  }
+
+  private show(seat: Seat, itemId: string): void {
+    const fish = seat.bag.fishOf(itemId);
+    if (!fish || !seat.host.idle || !this.shows.did(seat.id)) return;
+    const player = this.room.player(seat.id);
+    // Nobody holds up a fish with the hands that clap. Whoever sits may go on sitting.
+    if (player && !player.pose.startsWith('sit')) player.pose = '';
+    const shown: Shown = {
+      playerId: seat.id,
+      fishId: fish.fishId,
+      grams: fish.grams,
+      size: fish.size,
+      ...variantOf(fish),
+      seconds: this.room.content.social.friends.show.seconds,
+    };
+    for (const other of this.room.seats()) {
+      // Their own page holds it up when it hears so, too: then all see the same.
+      if (!this.room.apart(seat, other)) this.room.send(other, ROOM.shown, shown);
+    }
+  }
+}

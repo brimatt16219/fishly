@@ -137,6 +137,8 @@ export class QuestThings {
   private readonly pieces = new Map<string, Piece>();
   /** Touches since the last frame. They are seen to once the room's word on them is in. */
   private readonly touches: Touch[] = [];
+  /** What waits for its models, which come with the file of its island. */
+  private late: { things: QuestThing[]; pieces: QuestPiece[] } = { things: [], pieces: [] };
   /** Whether the ground was felt for in this frame. */
   private felt = false;
   /** When small lights that go round are thrown again, in page seconds. */
@@ -164,13 +166,40 @@ export class QuestThings {
       root.removeFromParent();
       this.things.delete(key);
     }
-    for (const thing of things) this.setThing(thing);
+    this.late = {
+      things: things.filter(({ model }) => model !== undefined && !this.has(model)),
+      pieces: pieces.filter(({ puzzle }) => !this.has(puzzle.model)),
+    };
+    for (const thing of things) if (!this.late.things.includes(thing)) this.setThing(thing);
     for (const piece of pieces) {
+      if (this.late.pieces.includes(piece)) continue;
       const key = `${piece.puzzle.id}/${piece.spot.id}`;
       const known = this.pieces.get(key);
       if (known) known.now = piece;
       else this.pieces.set(key, this.build(piece));
     }
+  }
+
+  /** Whether a model's file is here. */
+  private has(model: string): boolean {
+    const { models } = this.options;
+    return models.holds(models.entry(model).group);
+  }
+
+  /** Puts up what waited for its models, once they are here. */
+  private catchUp(): void {
+    const { things, pieces } = this.late;
+    const here = pieces.filter(({ puzzle }) => this.has(puzzle.model));
+    const there = things.filter(({ model }) => model !== undefined && this.has(model));
+    if (here.length + there.length === 0) return;
+    for (const thing of there) this.setThing(thing);
+    for (const piece of here) {
+      this.pieces.set(`${piece.puzzle.id}/${piece.spot.id}`, this.build(piece));
+    }
+    this.late = {
+      things: things.filter((thing) => !there.includes(thing)),
+      pieces: pieces.filter((piece) => !here.includes(piece)),
+    };
   }
 
   /** A spot was seen to: a burst there. */
@@ -205,6 +234,7 @@ export class QuestThings {
   clear(): void {
     for (const { root } of this.things.values()) root.removeFromParent();
     this.things.clear();
+    this.late.things = [];
     this.touches.length = 0;
   }
 
@@ -220,6 +250,7 @@ export class QuestThings {
     lights?: () => readonly { x: number; y: number; z: number }[],
   ): void {
     this.felt = false;
+    if (this.late.things.length + this.late.pieces.length > 0) this.catchUp();
     for (const thing of this.things.values()) {
       const away = this.show(thing, seconds, player);
       if (away === undefined || away > GLINTS_WITHIN) continue;
@@ -249,10 +280,13 @@ export class QuestThings {
     const thing = known ?? { ...this.stand(now.spot), now, nextGlint: 0 };
     thing.now = now;
     thing.root.rotation.y = ((now.spot.turn ?? 0) * Math.PI) / 180;
+    thing.root.scale.setScalar(now.scale ?? 1);
     // The library shares its shapes between everything it gives out, so there
     // is nothing of the old model to throw away.
     thing.root.clear();
-    if (now.model !== undefined) thing.root.add(this.options.models.spawn(now.model));
+    if (now.model !== undefined) {
+      thing.root.add(this.options.models.spawn(now.model, now.variant));
+    }
     this.things.set(now.key, thing);
   }
 

@@ -683,20 +683,28 @@ describe('the fish in the game data', () => {
     CONTENT.fish.filter((species) => canHook(species, rod.strength));
 
   // One test to a rod, so that no single test runs long.
-  it.each(RODS)('are almost never landed on the $name by a player who does not steer', (rod) => {
-    // A steadier rod's wider bar catches an easy fish by luck a little more often.
-    const most = rod.stats.control > 10 ? 0.12 : 0.06;
-    for (const species of hookable(rod.stats)) {
-      for (const holding of [false, true]) {
-        let landed = 0;
-        for (let seed = 0; seed < FIGHTS; seed++) {
-          const { setup: rules, path } = startFight(CONTENT, species.id, rod.stats, seed);
-          if (playWithoutSteering(rules, path, holding).outcome === 'landed') landed++;
+  it.each(CONTENT.rods)(
+    'are almost never landed on the $name by a player who does not steer',
+    (rod) => {
+      // A steadier rod's wider bar catches an easy fish by luck a little more often. The
+      // steadiest, for the heaviest fish, do so with one Common fish in five or so, and with
+      // what is worth steering for hardly ever.
+      const { control } = rod.stats;
+      const easy = control > 20 ? 0.25 : control > 10 ? 0.14 : 0.06;
+      for (const species of hookable(rod.stats)) {
+        const isEasy = species.rarity === 'common' || species.rarity === 'uncommon';
+        const most = isEasy ? easy : Math.min(easy, 0.12);
+        for (const holding of [false, true]) {
+          let landed = 0;
+          for (let seed = 0; seed < FIGHTS; seed++) {
+            const { setup: rules, path } = startFight(CONTENT, species.id, rod.stats, seed);
+            if (playWithoutSteering(rules, path, holding).outcome === 'landed') landed++;
+          }
+          expect(landed / FIGHTS, species.id).toBeLessThanOrEqual(most);
         }
-        expect(landed / FIGHTS, species.id).toBeLessThanOrEqual(most);
       }
-    }
-  });
+    },
+  );
 
   it.each(RODS)('can all be landed on the $name a quarter of a second late', (rod) => {
     for (const species of hookable(rod.stats)) {

@@ -164,7 +164,9 @@ export type HallProblem =
   | 'nothing'
   | 'fed'
   | 'shut'
-  | 'signed';
+  | 'signed'
+  /** A trade is open: nothing the player owns changes until it is over. */
+  | 'trading';
 
 /** From the room. */
 export type HallMessage =

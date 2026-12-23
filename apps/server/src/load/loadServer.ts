@@ -1,7 +1,11 @@
 import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { LEVELS } from '@fishly/content';
+import { xpToReach } from '@fishly/shared';
 import { openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
+import { listWatched } from '../db/watch.ts';
 import { startGameServer } from '../gameServer.ts';
+import { islandSettings, MAX_PLAYERS } from '../room/IslandRoom.ts';
 
 /**
  * The game server for the load test, in a process of its own so the bots'
@@ -15,6 +19,33 @@ import { startGameServer } from '../gameServer.ts';
 const port = Number(process.argv[2] ?? 2610);
 const EVERY_MS = 5000;
 
+/** Everybody is far enough on that a catch writes all it can: every part and relic has its count, and four traps lie out. */
+class Grown extends PlayerStore {
+  override async devPlayer(...asked: Parameters<PlayerStore['devPlayer']>) {
+    const saved = await super.devPlayer(...asked);
+    if (saved.trapsOut.length > 0) return saved;
+    const { id } = saved;
+    await this.pay(id, { coins: 0, xp: xpToReach(46, LEVELS) }, 'load test');
+    for (const place of [1, 2, 3, 4]) {
+      await this.setTrap(id, {
+        place,
+        kindId: 'wicker-pot',
+        area: 'lanternquay',
+        habitat: 'harbour',
+        x: 6 + place * 2,
+        z: 14 + Math.random() * 10,
+        seed: place,
+        since: Date.now(),
+        left: [],
+        taken: 0,
+        baitId: null,
+        baitLeft: 0,
+      });
+    }
+    return super.devPlayer(...asked);
+  }
+}
+
 class BoatOwners extends PlayerStore {
   override async devPlayer(...asked: Parameters<PlayerStore['devPlayer']>) {
     const { id } = await super.devPlayer(...asked);
@@ -24,7 +55,9 @@ class BoatOwners extends PlayerStore {
 }
 
 const database = await openDatabase();
-const store = new (process.argv[3] === 'boats' ? BoatOwners : PlayerStore)(database.db);
+const store = new (process.argv[3] === 'boats' ? BoatOwners : Grown)(database.db);
+// All twenty in one room, though none of them is a friend.
+islandSettings.strangers = MAX_PLAYERS;
 const server = await startGameServer({ port, devTools: true, store });
 const delay = monitorEventLoopDelay({ resolution: 10 });
 delay.enable();
@@ -33,7 +66,16 @@ let at = performance.now();
 let utilisation = performance.eventLoopUtilization();
 console.log(JSON.stringify({ ready: true, port: server.port }));
 
+/** Stand-ins the watch has flagged as they left (task 3.19): they are scripts, and known ones. */
+let flagged = 0;
+
 setInterval(() => {
+  listWatched(database.db).then(
+    (all) => {
+      flagged = all.length;
+    },
+    () => {},
+  );
   const now = performance.now();
   const used = process.cpuUsage(cpu);
   const wall = (now - at) * 1000;
@@ -44,6 +86,7 @@ setInterval(() => {
       busyPercent:
         Math.round(performance.eventLoopUtilization(utilisation).utilization * 1000) / 10,
       cpuPercent: Math.round(((used.user + used.system) / wall) * 1000) / 10,
+      flagged,
       rssMB: Math.round(memory.rss / 1e6),
       heapMB: Math.round(memory.heapUsed / 1e6),
       loopP50Ms: Math.round(delay.percentile(50) / 1e4) / 100,

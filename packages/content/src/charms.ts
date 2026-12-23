@@ -67,6 +67,14 @@ export const CHARMS: readonly Charm[] = [
     area: 'coral-steps',
   },
   {
+    id: 'thimble-bell',
+    name: 'Thimble Bell',
+    description: "The bell-wright's sample, the size of a thimble. It hums when you are near home.",
+    earn: { by: 'page', area: 'mistmere-fen' },
+    stats: { lure: 6, luck: 14 },
+    area: 'mistmere-fen',
+  },
+  {
     id: 'owl-feather',
     name: 'Owl Feather',
     description: 'Left on a sill in thanks. The dark is quieter with it on.',

@@ -21,6 +21,8 @@ export interface ChatPanelOptions {
   opened?: (open: boolean) => void;
   /** How many lines came in while the panel was shut. */
   unread?: (count: number) => void;
+  /** Opens the page of whoever said a line, with all else that can be done about them. */
+  more?: (playerId: string, name: string) => void;
 }
 
 /** What the player is told when the room turns something down. */
@@ -40,6 +42,7 @@ const REASONS: Record<ReportReason, string> = {
   rude: 'Rude or hurtful',
   personal: 'Asks for or shares personal details',
   spam: 'Spam',
+  cheating: 'Cheating',
   other: 'Something else',
 };
 
@@ -187,6 +190,29 @@ export class ChatPanel {
     this.render();
   }
 
+  isMuted(playerId: string): boolean {
+    return this.muted.has(playerId);
+  }
+
+  setMuted(playerId: string, name: string, on: boolean): void {
+    if (on) this.muted.add(playerId);
+    else this.muted.delete(playerId);
+    this.add({
+      note: on ? `${name} is muted until you leave the island.` : `${name} is no longer muted.`,
+    });
+    this.choosing = undefined;
+    this.render();
+  }
+
+  block(playerId: string, name: string): void {
+    this.hidden.add(playerId);
+    this.pendingBlock = playerId;
+    this.options.send({ type: 'block', playerId });
+    this.add({ note: `${name} is blocked. Neither of you will see the other's chat.` });
+    this.choosing = undefined;
+    this.render();
+  }
+
   private send(): void {
     const text = cleanChat(this.input.value);
     if (text) this.options.send({ type: 'say', text });
@@ -255,28 +281,15 @@ export class ChatPanel {
       const muted = this.muted.has(line.from);
       this.tools.append(
         this.text(`${line.name}:`),
-        this.button(muted ? 'Unmute' : 'Mute', () => {
-          if (muted) this.muted.delete(line.from);
-          else this.muted.add(line.from);
-          this.add({
-            note: muted
-              ? `${line.name} is no longer muted.`
-              : `${line.name} is muted until you leave the island.`,
-          });
-          this.choosing = undefined;
-          this.render();
-        }),
-        this.button('Block', () => {
-          this.hidden.add(line.from);
-          this.pendingBlock = line.from;
-          this.options.send({ type: 'block', playerId: line.from });
-          this.add({ note: `${line.name} is blocked. Neither of you will see the other's chat.` });
-          this.choosing = undefined;
-          this.render();
-        }),
+        this.button(muted ? 'Unmute' : 'Mute', () => this.setMuted(line.from, line.name, !muted)),
+        this.button('Block', () => this.block(line.from, line.name)),
         this.button('Report', () => {
           this.choosing = { line, reporting: true };
           this.render();
+        }),
+        this.button('More', () => {
+          this.close();
+          this.options.more?.(line.from, line.name);
         }),
         this.button('Cancel', () => {
           this.choosing = undefined;

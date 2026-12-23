@@ -242,12 +242,15 @@ export function reelResult(state: ReelState, setup: ReelSetup): ReelResult {
  *
  * The record comes from a browser and cannot be trusted, so anything that is
  * not a rising list of whole step numbers is refused with an error.
+ *
+ * `each` is told of every step as it is about to be played, and changes nothing.
  */
 export function replayReel(
   setup: ReelSetup,
   path: FishPath,
   toggles: readonly number[],
   upTo: number = setup.mostSteps,
+  each?: (state: Readonly<ReelState>, fish: number, holding: boolean) => void,
 ): ReelResult {
   let last = -1;
   for (const toggle of toggles) {
@@ -266,7 +269,9 @@ export function replayReel(
       holding = !holding;
       index++;
     }
-    stepReel(state, setup, path.next(), holding);
+    const fish = path.next();
+    each?.(state, fish, holding);
+    stepReel(state, setup, fish, holding);
   }
   return reelResult(state, setup);
 }

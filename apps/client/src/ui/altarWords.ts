@@ -21,6 +21,7 @@ export const ALTAR_PROBLEMS: Readonly<Record<AltarProblem, string>> = {
   changed: 'Your rod is not as it was. Look again.',
   full: 'Your pouch holds no more of those.',
   owned: 'You have that already.',
+  trading: 'Finish your trade first.',
   unknown: 'That did not work. Try again.',
 };
 

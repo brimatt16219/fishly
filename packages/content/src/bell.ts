@@ -20,6 +20,7 @@ export const BELL: BellRules = {
   rests: 120,
   area: 'mistmere-fen',
   wait: 0.6,
+  answers: 'bourdon',
   ropes: [
     // On the ringing stage, and under the crossing's roof.
     { ...at(16.4, 11.9), label: 'Ring the bell' },
