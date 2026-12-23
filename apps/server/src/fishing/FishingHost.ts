@@ -10,6 +10,7 @@ import {
   type Fight,
   type Gear,
   gearOf,
+  type HauledFish,
   type LandedIn,
   type Loadout,
   levelAt,
@@ -565,6 +566,39 @@ export class FishingHost {
       ...(quick && { quick: true }),
       ...variant,
     };
+  }
+
+  /**
+   * Fish that came some other way than on the line, all at once: counted in the book and
+   * the XP, and told as a card tells them. They are never clean, bring nothing beside
+   * them, and leave the way to a certain Shiny where it is.
+   */
+  landOthers(hauled: readonly HauledFish[]): CaughtFish[] {
+    const { content } = this.options;
+    const landed = hauled.map((fish): CaughtFish => {
+      const before = this.caught.get(fish.fishId) ?? 0;
+      const catches = before + 1;
+      this.caught.set(fish.fishId, catches);
+      this.totalXp += fish.xp;
+      const tier = masteryTier(catches, content.book);
+      const species = content.fish.find((entry) => entry.id === fish.fishId);
+      const isNew = before === 0;
+      const pageDone =
+        isNew && species && pageFinished(content.fish, species.area, (id) => this.caught.has(id));
+      return {
+        ...fish,
+        value: saleValue(species?.pricePerKg ?? 1, fish.grams, content.rules, [
+          ...variantPrices(fish, content.variants),
+          ...masterySale(catches, content.book),
+        ]),
+        clean: false,
+        isNew,
+        ...(pageDone && { pageDone: true }),
+        ...(tier > masteryTier(before, content.book) && { tier }),
+      };
+    });
+    if (landed.length > 0) this.options.send({ type: 'standing', standing: this.standing() });
+    return landed;
   }
 
   /** The rod in hand with what the altar put on it, the charms and the bait. */

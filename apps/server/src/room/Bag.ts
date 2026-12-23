@@ -402,6 +402,19 @@ export class Bag {
     return { bait: this.baitId, bobber: this.bobberId, worn: this.worn };
   }
 
+  baitCount(baitId: string): number {
+    return this.baits.get(baitId) ?? 0;
+  }
+
+  /** Takes so many pieces out of the bait box, or as many as there are, and says how many. */
+  takeBait(baitId: string, most: number): number {
+    const held = this.baits.get(baitId) ?? 0;
+    const count = Math.min(held, most);
+    this.baits.set(baitId, held - count);
+    if (count === held && this.baitId === baitId) this.baitId = null;
+    return count;
+  }
+
   /**
    * A bite took a piece of this bait. With the last one gone the hook is
    * bare from the next cast. Says whether the gear in use changed.
@@ -608,6 +621,7 @@ export class Bag {
       nets: this.content.nets.kinds.map(({ id }) => id).filter((id) => this.nets.has(id)),
       keys: this.content.keyThings.map(({ id }) => id).filter((id) => this.keys.has(id)),
       recipe: this.recipeId,
+      net: null,
     };
   }
 

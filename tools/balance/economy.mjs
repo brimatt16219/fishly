@@ -1,7 +1,7 @@
 // Coins in and out over the whole climb. Run: pnpm economy
 //
 // A stand-in player fishes from level 1 to the cap in steps of a few minutes,
-// earns from fish, the aquarium and finds at sea, and spends at the real
+// earns from fish, the aquarium, traps, nets and finds at sea, and spends at the real
 // prices. It answers: does every hour have something to save for, where do the
 // coins go, and what is left over? Two players are compared: a collector who
 // buys one of everything, and a fisher who buys only the main path.
@@ -26,7 +26,10 @@ import {
   AREAS as CONTENT_AREAS,
   FLOTSAM,
   LEVELS,
+  NETS,
+  RECIPES,
   RODS,
+  TRAPS,
 } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
@@ -37,8 +40,12 @@ import {
   hoursIn,
   hoursKept,
   loadoutStats,
+  netFish,
+  saleValue,
   totalRate,
+  trapFish,
   unlocksReached,
+  variantPrices,
   weatherKind,
 } from '../../packages/shared/src/index.ts';
 import { HALF_OF, NOTHING, OTHER_SECONDS, play, SKIES } from './play.mjs';
@@ -49,6 +56,11 @@ const ASSUMED = {
   hoursADay: Number(process.argv[2] ?? 2),
   /** Of the hours in the game with a boat, how many go by under way. */
   sailing: 0.1,
+  /** Of the time in the game, how much a trap out is not standing full. */
+  trapsSeenTo: 0.8,
+  /** Of the hours with a boat, how many are spent out in the open sea, and hauls of a net in one. */
+  atSea: 0.3,
+  hauls: 7,
   /** Of the casts, how many have a bait bought for them, and at what price. */
   baited: 0.25,
   baitPrice: 5,
@@ -143,6 +155,72 @@ function plannedIn(area) {
   return fishing.get(area.id);
 }
 
+/** An average fish out of a trap, or of a haul: its coins and its XP. */
+const caught = new Map();
+function averageOf(key, roll) {
+  if (!caught.has(key)) {
+    let [coins, xp, count] = [0, 0, 0];
+    for (let number = 0; number < 4000; number++) {
+      const fish = roll(number);
+      if (!fish) continue;
+      const { pricePerKg } = CONTENT.fish.find(({ id }) => id === fish.fishId);
+      const prices = variantPrices(fish, CONTENT.variants);
+      coins += saleValue(pricePerKg, fish.grams, CONTENT.rules, prices);
+      xp += fish.xp;
+      count++;
+    }
+    caught.set(key, { coins: coins / count, xp: xp / count });
+  }
+  return caught.get(key);
+}
+
+/** The best of a kind of thing that the bench makes by a level. */
+const bestMade = (kind, kinds, level) =>
+  kinds
+    .filter(({ id }) =>
+      RECIPES.some(
+        ({ makes, level: from }) => makes.kind === kind && makes.id === id && from <= level,
+      ),
+    )
+    .at(-1);
+
+/** An hour of traps: every place the level opens, in the waters of the area, seen to now and then and full each morning. */
+function trapsIn(area, level) {
+  const kind = bestMade('trap', TRAPS.kinds, level);
+  const places = TRAPS.places.filter((from) => level >= from).length;
+  if (!kind || places === 0) return { coins: 0, xp: 0 };
+  const written = isWritten(area.id);
+  const from = CONTENT_AREAS.find(({ id }) => id === (written ? area.id : LIKE));
+  const one = averageOf(`trap ${from.id} ${kind.id}`, (number) => {
+    const habitat = from.habitats[number % from.habitats.length].id;
+    const season = SEASONS[number % SEASONS.length];
+    return trapFish(CONTENT, TRAPS, { seed: 7, area: from.id, habitat, kind }, number, { season });
+  });
+  // Where there are no fish yet, as much more as the area's own fish are to bring.
+  const times = (what) => (written ? 1 : area[what] / TARGETS[LIKE][what]);
+  const fish =
+    places * ((ASSUMED.trapsSeenTo * 60) / kind.minutes + kind.holds / ASSUMED.hoursADay);
+  return {
+    coins: fish * one.coins * times('coinsPerCatch'),
+    xp: fish * one.xp * times('xpPerCatch'),
+  };
+}
+
+/** An hour with a boat, of which some is spent hauling shoals. */
+function netsIn(level) {
+  const kind = bestMade('net', NETS.kinds, level);
+  if (!kind) return { coins: 0, xp: 0 };
+  const one = averageOf('net', (number) => {
+    const habitat = CONTENT.shoals.waters[number % CONTENT.shoals.waters.length];
+    const season = SEASONS[number % SEASONS.length];
+    const time = DAY_PARTS[number % DAY_PARTS.length].id;
+    const water = { area: 'open-sea', habitat, time, weather: 'clear', season };
+    return netFish(CONTENT, NETS, water, number, 7);
+  });
+  const fish = ASSUMED.atSea * ASSUMED.hauls * kind.holds;
+  return { coins: fish * one.coins, xp: fish * one.xp };
+}
+
 /** The game data with stand-in fish in the areas that have none. */
 const FULL = {
   ...CONTENT,
@@ -189,6 +267,15 @@ const WARES = [
   })),
   // The main path goes on past the rods that are written, one or two an area.
   ...plannedRods(),
+  // What the bench asks beside its parts. The parts come up by themselves meanwhile.
+  ...RECIPES.filter(({ coins }) => coins > 0).map(({ id, level, area, coins, xp }) => ({
+    name: `the bench's ${id}`,
+    price: coins,
+    level,
+    area,
+    sink: 'rods and crafting',
+    xp,
+  })),
   ...BAGS.filter((bag) => bag.price > 0).map((bag) => ({
     name: bag.name,
     price: bag.price,
@@ -274,6 +361,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     fish: 0,
     hall: 0,
     finds: 0,
+    traps: 0,
     spent: newSpend(),
     left: 0,
   });
@@ -352,15 +440,20 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     const fromFinds =
       sailing * FLOTSAM.hourly * ((1 - bottle) * mid(crate.coins) + bottle * mid(chest.coins));
     const fromFish = water.coins * active;
+    const traps = trapsIn(area, player.level);
+    const nets = player.boat ? netsIn(player.level) : { coins: 0, xp: 0 };
+    const fromTraps = (traps.coins + nets.coins) * STEP;
     const forBait = casts * ASSUMED.baited * ASSUMED.baitPrice;
     const forFood = (food.price / food.hours) * hallHours;
 
-    player.coins += fromFish + fromHall + fromFinds - forBait - forFood;
-    player.into += water.xp * active + hall.xp * food.multiplier * hallHours;
+    player.coins += fromFish + fromHall + fromFinds + fromTraps - forBait - forFood;
+    player.into +=
+      water.xp * active + hall.xp * food.multiplier * hallHours + (traps.xp + nets.xp) * STEP;
     part.hours += STEP;
     part.fish += fromFish;
     part.hall += fromHall;
     part.finds += fromFinds;
+    part.traps += fromTraps;
     part.spent['bait, relics, travel, guilds'] += forBait;
     part.spent.aquarium += forFood;
     hours += STEP;
@@ -394,6 +487,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
       part.spent[goal.sink] += goal.price;
       if (goal.rod?.path === 'main') player.rod = goal.rod;
       if (goal.boat) player.boat = true;
+      if (goal.xp) player.into += goal.xp;
       if (goal.tank) player.tanks.push(goal.tank);
       bought.push({ at: hours, name: goal.name });
       now.bought.push(goal.name);
@@ -432,13 +526,14 @@ for (const { name, byArea, hours, coins, owned, wants } of climbs) {
   console.table(
     byArea.map((part) => {
       const spent = Object.values(part.spent).reduce((sum, one) => sum + one, 0);
-      const earned = part.fish + part.hall + part.finds;
+      const earned = part.fish + part.hall + part.finds + part.traps;
       return {
         area: part.name,
         hours: part.hours.toFixed(1),
         fish: fmt(part.fish / part.hours),
         aquarium: fmt(part.hall / part.hours),
         finds: fmt(part.finds / part.hours),
+        'traps, nets': fmt(part.traps / part.hours),
         'coins in': fmt(earned / part.hours),
         'coins out': fmt(spent / part.hours),
         'aquarium share': share(part.hall, earned),

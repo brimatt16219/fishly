@@ -14,6 +14,8 @@ import {
   type Earn,
   FISH,
   LEVELS,
+  NETS,
+  type NetKind,
   PARTS,
   type Part,
   RARITIES,
@@ -23,6 +25,8 @@ import {
   type Rod,
   type RodShop,
   SHOPS,
+  TRAPS,
+  type TrapKind,
   VARIANTS,
 } from '@fishly/content';
 import {
@@ -37,16 +41,27 @@ import {
   earnProgress,
   isNews,
   MOST_BAIT,
+  type NetRequest,
   fishName as nameOf,
   sellable,
+  type TrapRequest,
+  type TrapView,
 } from '@fishly/shared';
-import { BOAT_PICTURE, BOBBER_PICTURE, ROD_PICTURE } from '../character/ModelPortraits';
+import {
+  BOAT_PICTURE,
+  BOBBER_PICTURE,
+  ROD_PICTURE,
+  TRAP_PICTURE,
+} from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
+import type { TrapBook } from '../traps/TrapBook';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
+import { trapWords } from './benchWords';
 import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
+import { trapLines, trapName, waterName } from './trapWords';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
@@ -55,7 +70,7 @@ import { comesFrom } from './pouchWords';
  * call one. `dock`: at any other dock, to call one.
  */
 export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock';
-type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'parts' | 'bags' | 'boats';
+type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'parts' | 'traps' | 'bags' | 'boats';
 
 const TITLES: Record<BagMode, string> = {
   bag: 'Bag',
@@ -67,7 +82,7 @@ const TITLES: Record<BagMode, string> = {
 };
 /** The first of each is what opens. */
 const TABS: Record<BagMode, readonly Tab[]> = {
-  bag: ['fish', 'rods', 'bait', 'bobbers', 'charms', 'parts'],
+  bag: ['fish', 'rods', 'bait', 'bobbers', 'charms', 'parts', 'traps'],
   merchant: ['fish'],
   shop: ['rods', 'bait', 'bobbers', 'bags'],
   bait: ['bait'],
@@ -81,6 +96,7 @@ const TAB_NAMES: Record<Tab, string> = {
   bobbers: 'Bobbers',
   charms: 'Charms',
   parts: 'Parts',
+  traps: 'Traps',
   bags: 'Bags',
   boats: 'Boats',
 };
@@ -100,6 +116,14 @@ export interface BagPanelOptions {
   rod: (id: string) => Promise<ImageData>;
   /** A small picture of a bobber. */
   bobber: (id: string) => Promise<ImageData>;
+  /** The player's traps in the water, and what can be done about them from here. */
+  traps: TrapBook;
+  askTrap: (request: TrapRequest) => void;
+  askNet: (request: NetRequest) => void;
+  /** The traps near enough to see to. */
+  trapsNear: () => readonly TrapView[];
+  /** A small picture of a trap or a net, by its model. */
+  trap: (model: string) => Promise<ImageData>;
   /** A small picture of a boat. */
   boat: (id: string) => Promise<ImageData>;
   /** Brings a boat round to the dock the player stands at. */
@@ -385,6 +409,8 @@ export class BagPanel extends ListPanel {
         return CHARMS.map((charm) => this.charmRow(charm, bag));
       case 'parts':
         return this.partRows(bag);
+      case 'traps':
+        return this.trapRows(bag);
       case 'bags':
         return this.bagRows(bag);
       case 'boats':
@@ -408,6 +434,10 @@ export class BagPanel extends ListPanel {
         return this.shop?.bags ? 'Corin on Coral Steps, out at sea, makes others.' : undefined;
       case 'parts':
         return 'Parts and relics take no room, and are never sold.';
+      case 'traps':
+        return bag.traps.length > 0
+          ? 'A trap keeps its fish for ever, also while you are away.'
+          : 'Traps and nets are made at a workbench, the first at level 10.';
       case 'bags':
         return 'Your fish move over by themselves.';
       case 'boats':
@@ -586,6 +616,116 @@ export class BagPanel extends ListPanel {
     if (on) wear.classList.add('go');
     else wear.disabled = bag.worn.length >= charmSlots(this.options.level(), LEVELS);
     return this.row(picture, charm.name, does, wear);
+  }
+
+  /** The bait that goes into the next trap, if there is still any of it. */
+  private trapBait(bag: BagView): string | null {
+    const { baitId = null } = this.options.traps.last ?? {};
+    return bag.baits.some(({ id }) => id === baitId) ? baitId : null;
+  }
+
+  /** The places, one by one, then what can be let down here, and the nets. */
+  private trapRows(bag: BagView): HTMLElement[] {
+    const { traps, level } = this.options;
+    const { open, next } = traps.places(level());
+    const rows: HTMLElement[] = [];
+    if (open > 0) rows.push(this.text(`In the water: ${traps.all.length} of ${open}`, 'group'));
+    rows.push(...traps.all.map((trap) => this.trapRow(trap)));
+    if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'detail'));
+    if (bag.traps.length > 0) {
+      rows.push(this.text('Set one here', 'group'), this.trapBaitStepper(bag));
+      const best = [...TRAPS.kinds].reverse().filter(({ id }) => bag.traps.includes(id));
+      rows.push(...best.map((kind) => this.trapKindRow(kind, bag)));
+    }
+    if (bag.nets.length > 0) {
+      rows.push(this.text('Nets, for the stern of your boat', 'group'));
+      const nets = [...NETS.kinds].reverse().filter(({ id }) => bag.nets.includes(id));
+      rows.push(...nets.map((net) => this.netRow(net, bag)));
+    }
+    return rows;
+  }
+
+  private trapRow(trap: TrapView): HTMLElement {
+    const { traps, trapsNear, askTrap } = this.options;
+    const { place, kindId, fish } = trap;
+    const holds = TRAPS.kinds.find(({ id }) => id === kindId)?.holds ?? fish;
+    const name = `${trapName(kindId)}, ${waterName(trap)}   ${fish}/${holds}`;
+    const buttons: HTMLButtonElement[] = [];
+    const ask = (label: string, request: TrapRequest): void => {
+      const button = this.button(label, () => askTrap(request));
+      button.setAttribute('aria-label', `${label}: ${trapName(kindId)} ${place}`);
+      buttons.push(button);
+    };
+    if (trap.lost) ask('Bring it back', { type: 'lift', place });
+    else if (trapsNear().some((one) => one.place === place)) {
+      if (fish > 0) ask('Empty', { type: 'empty' });
+      else {
+        const bait = this.bag && this.trapBait(this.bag);
+        if (bait) ask('Bait it', { type: 'bait', place, baitId: bait });
+        ask('Take it up', { type: 'lift', place });
+      }
+    }
+    const packs = document.createElement('div');
+    packs.className = 'packs';
+    packs.append(...buttons);
+    return this.row(
+      this.modelPicture(this.options.trap(`trap-${kindId}`), TRAP_PICTURE, 1),
+      name,
+      trapLines(trap, traps.minutesLeft(trap)),
+      ...(buttons.length > 0 ? [packs] : []),
+    );
+  }
+
+  private trapKindRow(kind: TrapKind, bag: BagView): HTMLElement {
+    const { traps, askTrap, level } = this.options;
+    const set = this.button('Set here', () => {
+      const baitId = this.trapBait(bag);
+      traps.remember({ kindId: kind.id, baitId });
+      askTrap({ type: 'set', kindId: kind.id, ...(baitId && { baitId }) });
+    });
+    set.classList.add('go');
+    set.disabled = !traps.hasFreePlace(level());
+    set.setAttribute('aria-label', `Set the ${kind.name} here`);
+    const picture = this.modelPicture(this.options.trap(`trap-${kind.id}`), TRAP_PICTURE);
+    return this.row(picture, kind.name, [trapWords(kind)], set);
+  }
+
+  /** Chooses the bait for the next trap: none, or any the player has. */
+  private trapBaitStepper(bag: BagView): HTMLElement {
+    const { traps } = this.options;
+    const choices: (string | null)[] = [null, ...bag.baits.map(({ id }) => id)];
+    const chosen = this.trapBait(bag);
+    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
+      const button = this.button(by < 0 ? '<' : '>', () => {
+        const at = (choices.indexOf(chosen) + by + choices.length) % choices.length;
+        const kindId = traps.last?.kindId ?? bag.traps.at(-1) ?? '';
+        traps.remember({ kindId, baitId: choices[at] ?? null });
+        this.render();
+      });
+      button.setAttribute('aria-label', words);
+      button.disabled = choices.length < 2;
+      return button;
+    };
+    const held = bag.baits.find(({ id }) => id === chosen)?.count ?? 0;
+    const name = BAITS.find(({ id }) => id === chosen)?.name;
+    const words = this.text(name ? `Bait: ${name} x${held}` : 'Bait: none');
+    words.setAttribute('aria-live', 'polite');
+    const box = document.createElement('div');
+    box.className = 'stepper';
+    box.append(step(-1, 'The bait before'), words, step(1, 'The next bait'));
+    return box;
+  }
+
+  private netRow(net: NetKind, bag: BagView): HTMLElement {
+    const on = bag.net === net.id;
+    const wear = this.button(on ? 'Take off' : 'Hang', () =>
+      this.options.askNet({ type: 'wear', netId: on ? null : net.id }),
+    );
+    wear.setAttribute('aria-label', `${on ? 'Take off' : 'Hang'} the ${net.name}`);
+    if (on) wear.classList.add('go');
+    const picture = this.modelPicture(this.options.trap(`net-${net.id}`), TRAP_PICTURE);
+    const does = [`Holds ${net.holds} fish. Tow it through a shoal`];
+    return this.row(picture, net.name, does, wear);
   }
 
   /** The pouch, area by area, then the relics. What was never found is only a shape. */

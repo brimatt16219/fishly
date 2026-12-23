@@ -24,6 +24,12 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                                   |
 | `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
 | `src/charms.ts`         | Charms: what earns each and what it does                                                                |
+| `src/gearTypes.ts`      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
+| `src/parts.ts`          | Crafting parts, and how often and beside which fish each comes up                                       |
+| `src/altar.ts`          | The relics                                                                                              |
+| `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
+| `src/traps.ts`          | Traps and nets                                                                                          |
+| `src/fenGear.ts`        | Parts, recipes and gear that wait for Mistmere Fen's fish and boss, behind two switches                 |
 | `src/fish/<area>.ts`    | The public half of each fish in an area                                                                 |
 | `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
 | `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length               |
@@ -84,6 +90,17 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A bait or charm needs a picture of 10 by 10 letters in `apps/client/src/ui/gearIcons.ts`; a bobber needs a model in `tools/models/bobbers.py`. A test fails without them.
 3. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
 4. Run `pnpm pacing`: it prints what each bait costs and brings in.
+
+## Adding a part or a recipe
+
+1. A part goes in `src/parts.ts`: beside any fish of its area, or beside at least two named ones. It needs a picture of 10 by 10 letters in `apps/client/src/ui/partIcons.ts`, and at least one recipe that uses it (three, once the Fen is open). `worth` is only for trades.
+2. A recipe goes in `src/recipes.ts`, on an area's page. What it makes must be there and be marked `earn: { by: 'made' }`, or for a rod `path: 'crafted'` with a `worth`. Every part must come from an area open at the recipe's level. A charm's recipe needs `needs`; what is made once may give `xp`.
+3. What a rod or a charm does beyond its stats goes in its `gives`. Everything `GearGives` can hold has words in `apps/client/src/ui/givesWords.ts` and is read in one place, `gearOf` in `packages/shared/src/gear.ts`.
+4. Run `pnpm economy`, and `pnpm reel` if it helps at the reel.
+
+## Adding a trap or a net
+
+Add it to `src/traps.ts` after the one it is better than, a recipe for it, and models `trap-<id>` or `net-<id>` in `tools/models/traps.py`, with two more versions of `trap-buoy` or one of `net-towed`, in the order of the list. Four of a trap may take in at most 36 fish an hour.
 
 ## Adding a quest
 

@@ -25,6 +25,8 @@ import {
   type LineSight,
   type LookAnswer,
   type Move,
+  type NetMessage,
+  type NetRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -33,8 +35,11 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type TrapMessage,
+  type TrapRequest,
 } from '@fishly/shared';
 import type { FishingLink } from '../fishing/FishingLink';
+import type { BuoyView } from '../traps/Buoys';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
 export const GAME_PATH = '/game';
@@ -71,6 +76,9 @@ export interface PlayerView {
   aboard: string;
   /** The key of the aquarium hall they are in, or empty. */
   inside: string;
+  /** The net over their stern, by its id, or empty, and whether it is in the water. */
+  net: string;
+  towing: boolean;
 }
 
 /** One boat on the water, under its owner's id. */
@@ -100,6 +108,7 @@ export interface IslandView {
   };
   boats: Map<string, BoatView>;
   shoals: Map<string, ShoalView>;
+  buoys: Map<string, BuoyView>;
   hour: number;
   paused: boolean;
   speed: number;
@@ -138,6 +147,13 @@ export interface RoomEvents {
   /** A shoal came or drifted, or broke up. */
   shoalSeen(id: string, shoal: ShoalView): void;
   shoalGone(id: string): void;
+  /** The buoy of somebody's trap, under their id in the room, a space and its place. */
+  buoySeen(id: string, buoy: BuoyView): void;
+  buoyGone(id: string): void;
+  /** Something of the player's own that others see has changed. */
+  changedOwn(view: PlayerView): void;
+  trap(message: TrapMessage): void;
+  net(message: NetMessage): void;
   /** What the player finds afloat, their map, and what they took. */
   finds(message: FindsMessage): void;
   /** The room's answers about boats. */
@@ -286,6 +302,16 @@ export class Connection implements FishingLink {
    * Takes a quest or ends a step of one, sees to a thing or a puzzle in the
    * world, or brings somebody the fish they asked for.
    */
+  /** Lets a trap down, empties those in reach, baits one or takes it up. */
+  askTrap(request: TrapRequest): void {
+    if (this.available) this.room?.send(ROOM.trap, request);
+  }
+
+  /** Hangs a net over the stern, lets it down or pulls it in. */
+  askNet(request: NetRequest): void {
+    if (this.available) this.room?.send(ROOM.net, request);
+  }
+
   /** Makes something at the workbench, or follows a recipe. */
   askBench(request: BenchRequest): void {
     if (this.available) this.room?.send(ROOM.bench, request);
@@ -356,6 +382,8 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     room.onMessage(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     room.onMessage(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    room.onMessage(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
+    room.onMessage(ROOM.net, (message: NetMessage) => this.events.net(message));
     room.onMessage(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
@@ -367,6 +395,11 @@ export class Connection implements FishingLink {
       $.onChange(shoal, () => this.events.shoalSeen(id, shoal));
     });
     $.onRemove('shoals', (_shoal, id) => this.events.shoalGone(id));
+    $.onAdd('buoys', (buoy, id) => {
+      this.events.buoySeen(id, buoy);
+      $.onChange(buoy, () => this.events.buoySeen(id, buoy));
+    });
+    $.onRemove('buoys', (_buoy, id) => this.events.buoyGone(id));
     // Boats before players, so that those aboard have a deck to stand on.
     $.onAdd('boats', (boat, ownerId) => {
       this.events.boatSeen(ownerId, boat);
@@ -379,6 +412,7 @@ export class Connection implements FishingLink {
         let shownLook = player.look;
         this.events.ownLook(shownLook);
         $.onChange(player, () => {
+          this.events.changedOwn(player);
           if (player.look === shownLook) return;
           shownLook = player.look;
           this.events.ownLook(shownLook);
@@ -428,6 +462,7 @@ interface Kept {
   players: PlayerView;
   boats: BoatView;
   shoals: ShoalView;
+  buoys: BuoyView;
 }
 
 /** The parts of Colyseus's state callbacks used here. */

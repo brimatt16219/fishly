@@ -332,6 +332,18 @@ export {
 } from './stock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export {
+  type NetMessage,
+  type NetProblem,
+  type NetRequest,
+  readNetRequest,
+  readTrapRequest,
+  type TrapMessage,
+  type TrapProblem,
+  type Trapped,
+  type TrapRequest,
+  type TrapView,
+} from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,

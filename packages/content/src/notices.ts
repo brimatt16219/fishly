@@ -21,5 +21,9 @@ export const NOTICES: NoticeRules = {
     'Hattie sells boats at the boat dock. Stop anywhere on the water and cast from the deck.',
     'From level 8 the doors at the end of the market lane lead to an aquarium hall of your own, with its first tank as a gift.',
     'Change your clothes at the wardrobe here among the market stalls.',
+    'From level 7 a fish may bring a crafting part up with it. The Parts tab of your bag says how soon the next is certain.',
+    "The workbench by the woodcutter's door is for anybody from level 10. Every recipe can be read there at any time.",
+    'A trap keeps its fish for as long as you like, also while you are away.',
+    'A net needs a boat and a shoal. Look for the gulls, sail in, and let it down.',
   ],
 };
