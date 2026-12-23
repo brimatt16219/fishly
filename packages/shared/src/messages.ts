@@ -148,6 +148,8 @@ export const ROOM = {
   trade: 'trade',
   /** Browser to room: a GuildRequest. Room to browser: a GuildMessage. */
   guild: 'guild',
+  /** Browser to room: a BoardsRequest. Room to browser: a BoardsMessage. */
+  boards: 'boards',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */

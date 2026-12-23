@@ -124,7 +124,7 @@ export class VisitPanel extends ListPanel {
         list.append(
           this.row(
             crest,
-            guild ? `${owner}'s hall` : owner,
+            guild ? `Hall of ${owner}` : owner,
             [
               `${fish} fish${here ? ', here now' : ''}${guild ? `, of the guild [${guild.tag}]` : ''}`,
             ],

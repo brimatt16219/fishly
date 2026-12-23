@@ -1,4 +1,4 @@
-import type { CharacterLook } from '@fishly/content';
+import { BOOK, type CharacterLook } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
@@ -28,6 +28,7 @@ import {
   sql,
 } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
+import { standBook } from './boards.ts';
 import type { Database, Transaction } from './database.ts';
 import { claim, databaseCode, giveUp, idOf, moving, type SeatKey, type Who } from './moving.ts';
 import {
@@ -635,7 +636,7 @@ export class PlayerStore {
         blessed: fish.blessed ?? false,
         coat: fish.coat ?? null,
       });
-      await tx
+      const [record] = await tx
         .insert(speciesProgress)
         .values({
           playerId,
@@ -666,7 +667,13 @@ export class PlayerStore {
             }),
             sinceShiny: fish.shiny ? 0 : sql`${speciesProgress.sinceShiny} + 1`,
           },
-        });
+        })
+        .returning({ catches: speciesProgress.catches });
+      // A species new to the book, or at a new tier: the book stands higher on its board.
+      const catches = record?.catches ?? 0;
+      if (catches === 1 || BOOK.mastery.includes(catches)) {
+        await standBook(tx, BOOK.mastery, playerId);
+      }
       await tx
         .update(players)
         .set({ xp: sql`${players.xp} + ${fish.xp}` })

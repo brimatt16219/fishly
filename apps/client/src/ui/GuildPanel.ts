@@ -148,7 +148,10 @@ export class GuildPanel extends ListPanel {
         const had = this.told?.guild?.id;
         this.told = message;
         // In or out of one since: what was open belongs to the other.
-        if (had !== message.guild?.id && this.at !== 'clerk') this.at = 'home';
+        if (had !== message.guild?.id) {
+          if (this.at !== 'clerk') this.at = 'home';
+          this.note = message.guild ? `You are in ${message.guild.name}.` : '';
+        }
         if (typeof this.at === 'object' && 'member' in this.at) {
           const { member } = this.at;
           if (!message.guild?.roll.some(({ ref }) => ref === member)) this.at = 'members';

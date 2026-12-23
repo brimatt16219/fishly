@@ -29,6 +29,12 @@ export {
 } from './bell.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
+  type BoardRow,
+  type BoardsMessage,
+  type BoardsRequest,
+  readBoardsRequest,
+} from './boards.ts';
+export {
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,

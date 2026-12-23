@@ -1,7 +1,8 @@
-import { GUILDS, SOCIAL } from '@fishly/content';
+import { BOOK, GUILDS, SOCIAL } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { resendSender } from './auth/email.ts';
 import { audit } from './db/audit.ts';
+import { standEverybody } from './db/boards.ts';
 import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { pruneFriends } from './db/friends.ts';
@@ -129,6 +130,10 @@ const tend = (): void => {
     },
   );
 };
+standEverybody(database.db, BOOK.mastery).catch((error: unknown) => {
+  console.error('Counting the books failed:', error);
+  report(error, 'counting the books');
+});
 tend();
 const tending = setInterval(tend, 60 * 60 * 1000);
 

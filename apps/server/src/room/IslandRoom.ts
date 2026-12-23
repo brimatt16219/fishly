@@ -113,6 +113,7 @@ import { Acts, STIRS } from './Acts.ts';
 import type { Around } from './around.ts';
 import { Bag } from './Bag.ts';
 import { Bell } from './Bell.ts';
+import { Boards } from './Boards.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds } from './Guilds.ts';
@@ -324,6 +325,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly people = new People(this.around);
   private readonly trades = new Trades(this.around);
   private readonly guilds = new Guilds(this.around);
+  private readonly boards = new Boards(this.around, this.guilds);
   private acts = new Acts(this.around);
 
   override onCreate(): void {
@@ -397,6 +399,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.guild, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.guilds.receive(seat, message);
+    });
+    this.onMessage(ROOM.boards, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.boards.receive(seat, message);
     });
     this.onMessage(ROOM.act, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);

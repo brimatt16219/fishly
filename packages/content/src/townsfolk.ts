@@ -41,11 +41,12 @@ export const TOWNSFOLK: TownsfolkRules = {
       role: 'Guild clerk',
       area: 'lanternquay',
       // Between the four statues, looking out to the harbour road.
-      x: 18,
+      x: 16.7,
       y: LAWN,
-      z: -10.9,
+      z: -14.9,
       turn: 90,
-      reach: 2.2,
+      // Her desk stands between.
+      reach: 2.8,
       greeting: 'Looking for company?',
       lines: [
         'A guild is people who fish the better for knowing each other. I keep the books for all of them.',

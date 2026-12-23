@@ -70,16 +70,16 @@ interface BuiltRoom {
   spots: THREE.Vector3[];
 }
 
+/** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
+const BANNERS = [-1.9, 1.9];
+const BANNER_FOOT = 1.9;
+
 /**
  * The aquarium hall the player is in. Only the room they stand in is drawn,
  * with the walls behind it, and the dark round it: a hall may be large, but
  * a phone only ever draws one room. What is in it comes from the room on the
  * server; how the fish swim is this page's own.
  */
-/** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
-const BANNERS = [-2.2, 2.2];
-const BANNER_FOOT = 1.9;
-
 export class HallScene {
   readonly group = new THREE.Group();
   /** Where players may walk in the hall, from its tanks. */

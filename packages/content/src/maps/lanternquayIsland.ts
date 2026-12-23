@@ -113,7 +113,7 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['flowers', 6.4, LAWN, -13.6, 40, 2],
   ['flowers', 14.4, LAWN, -11.6, 0, 0],
   ['signpost', 7.4, LAWN, -4.6, 30],
-  ['bench', 15.6, LAWN, -18.6, 180],
+  ['bench', 13.8, LAWN, -20.6, 180],
   // Before the aquarium's doors.
   ['flowers', 8.2, LAWN, -19.6, 0, 2],
   ['flowers', 12.8, LAWN, -19.6, 0, 1],
@@ -179,8 +179,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['gull', 25.6, LAWN + 6.95, -15.4, 60],
   ['bench', 24.2, LAWN, -7.6, 0],
   // The guild clerk's square, west of the harbour lane: her desk, and a statue for each board of the guilds.
-  ['guild-square', 17.9, LAWN, -10.9],
-  ['guild-desk', 18.9, LAWN, -10.9, 90],
+  ['guild-square', 16.6, LAWN, -14.9],
+  ['guild-desk', 17.6, LAWN, -14.9, 90],
   ...GUILDS.boards.map(
     ({ id, place }) => [`guild-statue-${id}`, place.x, place.y, place.z, place.turn] as const,
   ),

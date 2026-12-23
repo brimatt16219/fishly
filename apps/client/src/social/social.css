@@ -297,9 +297,18 @@ body.touch #top .for-keys {
 }
 
 /* A guild's page: the crest beside its name, bars, and the maker of crests. */
-#guild .crest {
+#guild {
+  /* Its four tabs in one row, as the three above them. */
+  --tab: 20%;
+}
+#guild-hall {
+  --tab: 28%;
+}
+#guild .crest,
+#visits .crest {
   flex: none;
   align-self: center;
+  margin-right: 6px;
   image-rendering: pixelated;
 }
 #guild .label {
@@ -409,4 +418,12 @@ body.touch #top .for-keys {
   max-width: 260px;
   white-space: normal;
   text-align: center;
+}
+/* On a phone a guild's page and the boards are as tall as they can be with the names above still in sight. */
+@media (max-aspect-ratio: 1 / 1) {
+  #guild.list-panel,
+  #guild-hall.list-panel,
+  #boards.list-panel {
+    max-height: 78vh;
+  }
 }

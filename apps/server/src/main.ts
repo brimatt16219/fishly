@@ -1,8 +1,9 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { GUILDS } from '@fishly/content';
+import { BOOK, GUILDS } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
+import { standEverybody } from './db/boards.ts';
 import { openDatabase } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { tendGuilds } from './db/guildMonth.ts';
@@ -59,6 +60,7 @@ const tend = (): void => {
     console.error('Tending the guilds failed:', error);
   });
 };
+void standEverybody(database.db, BOOK.mastery);
 tend();
 setInterval(tend, 60 * 60 * 1000).unref();
 const on = Object.entries(signIn.methods)

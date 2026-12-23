@@ -110,7 +110,7 @@ export class GuildHallPanel extends ListPanel {
     const ofGuild = hall?.guild;
     const tank = this.options.rules.tanks.find(({ id }) => id === this.tankId);
     const view = hall?.tanks.find(({ id }) => id === this.tankId);
-    this.panel.append(this.heading(tank?.name ?? `${ofGuild?.guild.name ?? 'The guild'}'s hall`));
+    this.panel.append(this.heading(tank?.name ?? `Hall of ${ofGuild?.guild.name ?? 'the guild'}`));
     const done = this.actions(this.button('Close', () => this.close()));
     if (!hall || !ofGuild || (tank && !view)) {
       this.panel.append(this.text('That tank is not open.'), done);
@@ -211,7 +211,7 @@ export class GuildHallPanel extends ListPanel {
     const name = nameOfFish(fish);
     const own = fish.lent?.own === true;
     const lines = [
-      own ? 'Yours' : `Of ${fish.lent?.owner ?? 'a member'}`,
+      own ? 'Yours' : `${fish.lent?.owner ?? 'A member'}'s`,
       sizeWords(fish),
       ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
     ];

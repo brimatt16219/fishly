@@ -199,6 +199,30 @@ export const boardQuery = (month: string, board: string, counted: number, most =
     order by value desc, first_at, g.id limit ${most}`;
 };
 
+/** A board of the month under way, in the shape of a closed one. */
+export async function boardRows(
+  db: Database,
+  month: string,
+  board: GuildBoardId,
+  counted: number,
+): Promise<ResultRow[]> {
+  const answer = (await db.execute(boardQuery(month, board, counted))) as unknown;
+  // PGlite gives an object with the rows in it, and postgres.js the rows themselves.
+  const rows = (Array.isArray(answer) ? answer : (answer as { rows: unknown[] }).rows) as (Omit<
+    ResultRow,
+    'guildId' | 'place'
+  > & { id: string })[];
+  return rows.map(({ id, name, tag, crest, value, fish }, index) => ({
+    guildId: id,
+    place: index + 1,
+    name,
+    tag,
+    crest,
+    value: Number(value),
+    fish,
+  }));
+}
+
 /** Pays coins into a guild, and buys the next size once the purse holds it. */
 export async function payIn(
   db: Database,

@@ -1,0 +1,206 @@
+import type { GuildBoardId } from '@fishly/content';
+import {
+  type BoardRow,
+  type BoardsMessage,
+  type BoardsRequest,
+  dayOf,
+  type FishVariant,
+  monthOf,
+  ROOM,
+  readBoardsRequest,
+  readPrivacy,
+} from '@fishly/shared';
+import {
+  blockedEitherWay,
+  FARTHEST,
+  type PlayerBoard,
+  readFirst,
+  readNear,
+  type Standing,
+  tagsOf,
+} from '../db/boards.ts';
+import { boardRows, lastWinners, resultsOf } from '../db/guildMonth.ts';
+import type { PlayerStore } from '../db/PlayerStore.ts';
+import { Often } from '../social/Often.ts';
+import type { Around } from './around.ts';
+import type { Guilds } from './Guilds.ts';
+import type { Seat } from './IslandRoom.ts';
+
+/** How long the first fifty of a board are kept, for all rooms of this server together. */
+const FRESH_MS = 60_000;
+/** What stands on a board in place of a name that is not to be shown. */
+const QUIET = 'A quiet angler';
+
+const asked = new Often(1, 1000);
+
+interface First {
+  at: number;
+  rows: Promise<{ standings: Standing[]; tags: ReadonlyMap<string, string> }>;
+}
+/** By the database they are of, so that two of them in one process, as in tests, do not mix. */
+const kept = new WeakMap<object, Map<string, First>>();
+
+function firstOf(store: PlayerStore, board: PlayerBoard): First['rows'] {
+  const boards = kept.get(store.db) ?? new Map<string, First>();
+  kept.set(store.db, boards);
+  const key = board === 'books' ? 'books' : `fish ${board.fishId}`;
+  const known = boards.get(key);
+  if (known && Date.now() - known.at < FRESH_MS) return known.rows;
+  const rows = (async () => {
+    const standings = await readFirst(store.db, board);
+    return { standings, tags: await tagsOf(store.db, standings) };
+  })();
+  boards.set(key, { at: Date.now(), rows });
+  // One that failed is not kept.
+  rows.catch(() => boards.delete(key));
+  return rows;
+}
+
+/** The boards: a player asks for one, and is sent it with nobody's id in it. */
+export class Boards {
+  private readonly room: Around;
+  private readonly guilds: Guilds;
+
+  constructor(room: Around, guilds: Guilds) {
+    this.room = room;
+    this.guilds = guilds;
+  }
+
+  receive(seat: Seat, raw: unknown): void {
+    const request = readBoardsRequest(raw);
+    const { store } = this.room;
+    const { playerId } = seat;
+    if (!request) return;
+    if (!store || !playerId) {
+      this.refuse(seat, 'unknown');
+      return;
+    }
+    if (!asked.did(playerId)) {
+      this.refuse(seat, 'wait');
+      return;
+    }
+    this.room.run('reading a board', async () => {
+      const message = await this.read(seat, playerId, store, request);
+      if (message) this.room.send(seat, ROOM.boards, message);
+      else this.refuse(seat, 'unknown');
+    });
+  }
+
+  private refuse(seat: Seat, problem: 'unknown' | 'wait'): void {
+    const message: BoardsMessage = { type: 'refused', problem };
+    this.room.send(seat, ROOM.boards, message);
+  }
+
+  private read(
+    seat: Seat,
+    me: string,
+    store: PlayerStore,
+    request: BoardsRequest,
+  ): Promise<BoardsMessage | undefined> {
+    if (request.type === 'guilds') return this.ofGuilds(seat, store, request);
+    if (request.type === 'books') return this.ofPlayers(me, store, request, 'books');
+    // The board of a fish still dark in the book would give its name away.
+    if ((seat.book.get(request.fishId)?.catches ?? 0) === 0) return Promise.resolve(undefined);
+    return this.ofPlayers(me, store, request, { fishId: request.fishId });
+  }
+
+  private async ofPlayers(
+    me: string,
+    store: PlayerStore,
+    request: BoardsRequest,
+    board: PlayerBoard,
+  ): Promise<BoardsMessage> {
+    const { standings, tags } = await firstOf(store, board);
+    const near = await readNear(store.db, board, me);
+    const apart = await blockedEitherWay(store.db, me);
+    const row = (
+      { playerId, name, privacy, a, b }: Standing,
+      place: number,
+      known: ReadonlyMap<string, string>,
+    ): BoardRow => {
+      const mine = playerId === me;
+      const shows = mine || (readPrivacy(privacy).boards && !apart.has(playerId));
+      const tag = shows ? known.get(playerId) : undefined;
+      return {
+        place,
+        name: shows ? (name ?? QUIET) : QUIET,
+        value: a,
+        ...(tag && { tag }),
+        ...(board === 'books' && { tiers: b }),
+        ...(mine && { mine: true }),
+      };
+    };
+    const rows = standings.map((one, index) => row(one, index + 1, tags));
+    const beyond = near !== undefined && near.above >= FARTHEST;
+    if (near && !beyond && !rows.some(({ mine }) => mine)) {
+      const own = near.above + 1;
+      const { before, after } = near;
+      const about = await tagsOf(store.db, [...before, ...after, { playerId: me }]);
+      const mine = { playerId: me, name: this.nameOf(me), privacy: null, ...near.mine };
+      const around = [
+        ...before.map((one, index) => row(one, own - before.length + index, about)),
+        row(mine, own, about),
+        ...after.map((one, index) => row(one, own + 1 + index, about)),
+      ];
+      // Those already among the first fifty are not said twice.
+      rows.push(...around.filter(({ place }) => place > standings.length));
+    }
+    return { type: 'board', asked: request, rows, beyond, checking: false };
+  }
+
+  private nameOf(playerId: string): string | null {
+    const seat = [...this.room.seats()].find((one) => one.playerId === playerId);
+    return (seat && this.room.player(seat.id)?.name) ?? null;
+  }
+
+  private async ofGuilds(
+    seat: Seat,
+    store: PlayerStore,
+    request: Extract<BoardsRequest, { type: 'guilds' }>,
+  ): Promise<BoardsMessage | undefined> {
+    const { board, month } = request;
+    const last = await lastWinners(store.db);
+    const now = Date.now();
+    const own = this.guilds.guildOf(seat);
+    const rules = this.room.content.guilds;
+    const found =
+      month === undefined
+        ? await boardRows(store.db, monthOf(now), board, rules.counted)
+        : await resultsOf(store.db, month, board);
+    if (month !== undefined && found.length === 0) return undefined;
+    // On the 1st the month before is over and not closed yet.
+    const before = monthOf(now - 24 * 60 * 60_000);
+    const checking = before !== monthOf(now) && dayOf(now) > 0;
+    return {
+      type: 'board',
+      asked: request,
+      rows: found.map(({ guildId, name, tag, crest, value, fish }, index) => ({
+        place: index + 1,
+        name,
+        tag,
+        crest,
+        ...worthOf(board, value, fish),
+        ...(guildId !== null && guildId === own && { mine: true as const }),
+      })),
+      beyond: false,
+      checking,
+      ...(last && { closed: last.month }),
+    };
+  }
+}
+
+/** What a row of a guild board says besides the guild. The rarest catch is shown as the fish, and never as a number. */
+function worthOf(
+  board: GuildBoardId,
+  value: number,
+  fish: unknown,
+): Pick<BoardRow, 'value' | 'fish'> {
+  // Whose it was is kept with it by an id, which stays here.
+  const { by: _by, grams: _grams, ...told } = (fish ?? {}) as Record<string, unknown>;
+  return {
+    ...(board !== 'rarest' && { value: Number(value) }),
+    ...(typeof told.fishId === 'string' && {
+      fish: told as unknown as { fishId: string } & FishVariant,
+    }),
+  };
+}

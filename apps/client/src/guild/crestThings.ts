@@ -164,7 +164,7 @@ export class CrestFlag {
     // By whole steps, as everything else that moves in the world does.
     const beat = Math.floor(seconds * 8) / 8;
     this.pieces.forEach((piece, i) => {
-      const swing = Math.sin(beat * (3.4 + rush * 4) - i * 1.1) * (0.4 - rush * 0.15);
+      const swing = Math.sin(beat * (3.4 + rush * 4) - i * 1.1) * (0.26 - rush * 0.1);
       piece.rotation.y = i === 0 ? Math.PI / 2 + swing * 0.5 : swing;
     });
   }
