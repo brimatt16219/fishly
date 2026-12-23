@@ -1,3 +1,5 @@
+import './proving.ts';
+
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { LEVELS } from '@fishly/content';
 import { xpToReach } from '@fishly/shared';

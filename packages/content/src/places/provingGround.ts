@@ -153,7 +153,7 @@ function partOf(id: PartId): PlacePart {
     clear.push(box(0, 88, 4, 12));
   }
   // A way along the middle of every band, from end to end.
-  for (const z of [80, 40, 0, -40, -80]) clear.push(box(0, z, 200, 1.4));
+  for (const z of [80, 40, 0, -40, -80]) clear.push(box(0, z, 200, 3.2));
 
   const footprints = footprintsData as unknown as Footprints;
   const seed = COLUMNS.indexOf(id[0] as 'a') * 10 + Number(id[1]);

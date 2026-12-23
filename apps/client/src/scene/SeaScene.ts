@@ -52,7 +52,7 @@ const MOST_KEPT = 5;
  * any of it could be in the picture.
  */
 export const PART_LOAD_WITHIN = 95;
-export const PART_UNLOAD_BEYOND = 130;
+export const PART_UNLOAD_BEYOND = 118;
 /**
  * The most milliseconds of a frame spent building what is still far off, what
  * will soon be in the picture, and how near each of those is. Nearer than the
@@ -65,7 +65,7 @@ const HURRY_WITHIN = 58;
 const NOW_WITHIN = LOAD_WITHIN / 4;
 const PART_NOW_WITHIN = 22;
 /** How many tufts of grass are kept for places that are not standing. They are slow to grow again. */
-const TUFTS_KEPT = 40_000;
+const TUFTS_KEPT = 80_000;
 /** How far a player goes before the falls that throw rings are chosen again, in metres. */
 const FALLS_EVERY = 6;
 /** The most lamps that shine on the ground at once. The quality level may use fewer. */
