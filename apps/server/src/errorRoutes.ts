@@ -1,6 +1,7 @@
 import type { Application } from 'express';
 import express from 'express';
 import type { ErrorLog } from './db/ErrorLog.ts';
+import { sayFault } from './edge/faults.ts';
 
 /** Where the page sends its errors, on its own address. */
 export const ERRORS_PATH = '/game/errors';
@@ -38,6 +39,6 @@ export function addErrorRoutes(
         place: typeof place === 'string' ? place : '',
         version: typeof version === 'string' ? version : 'unknown',
       })
-      .catch((error: unknown) => console.error('Keeping an error report failed:', error));
+      .catch((error: unknown) => sayFault('Keeping an error report failed:', error));
   });
 }

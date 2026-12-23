@@ -68,7 +68,8 @@ describe('Windfall Orchard', () => {
 
   it('takes no nonsense', async () => {
     const page = await pages.join('orchard-odd');
-    const before = page.heard[ROOM.midway]?.length ?? 0;
+    // Moths come and go on the same channel, whatever is asked.
+    const before = page.count(ROOM.midway, 'refused');
     for (const odd of [null, 7, {}, { type: 'shake' }, { type: 'shake', tree: 'X'.repeat(99) }]) {
       page.room.send(ROOM.midway, odd);
     }
@@ -78,7 +79,7 @@ describe('Windfall Orchard', () => {
       'refused',
     );
     expect(last.problem).toBe('away');
-    expect((page.heard[ROOM.midway]?.length ?? 0) - before).toBe(1);
+    expect(page.count(ROOM.midway, 'refused') - before).toBe(1);
   });
 });
 

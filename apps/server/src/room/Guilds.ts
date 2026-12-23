@@ -77,11 +77,12 @@ import {
   setJoining,
   setRank,
 } from '../db/guilds.ts';
-import { databaseCode, moving, type SeatKey } from '../db/moving.ts';
+import { databaseCode, type SeatKey } from '../db/moving.ts';
 import { type Also, NotEnoughCoins, type PlayerStore } from '../db/PlayerStore.ts';
 import { guildLog, hearGuild } from '../social/GuildTalk.ts';
 import { Often } from '../social/Often.ts';
 import type { GuildNudge } from '../social/Social.ts';
+import { Turns } from '../social/Turns.ts';
 import type { Around } from './around.ts';
 import { GuildHalls } from './GuildHalls.ts';
 import type { Seat } from './IslandRoom.ts';
@@ -113,6 +114,8 @@ interface Member {
   looking: boolean;
   sent: string;
   deaf: () => void;
+  /** What its page asks is done one after another. */
+  turns: Turns;
 }
 
 /** Writes what a deed brings a guild, in the transaction of the deed, and gives what is to be told of it once all is saved. */
@@ -157,7 +160,7 @@ export class Guilds {
 
   arrived(seat: Seat, guildId: string | undefined): void {
     const { playerId } = seat;
-    const member: Member = { looking: false, sent: '', deaf: () => {} };
+    const member: Member = { looking: false, sent: '', deaf: () => {}, turns: new Turns() };
     this.members.set(seat, member);
     if (!playerId) return;
     // People hears the same words, for friends; each takes its own.
@@ -220,6 +223,7 @@ export class Guilds {
     }
     const { playerId } = seat;
     this.room.run('a guild', async () => {
+      const over = await member.turns.next();
       try {
         const problem = await this.handle(seat, member, playerId, store, request);
         if (problem) this.refuse(seat, problem);
@@ -227,6 +231,8 @@ export class Guilds {
         const why = whyNot(error);
         if (!why) throw error;
         this.refuse(seat, why);
+      } finally {
+        over();
       }
     });
   }

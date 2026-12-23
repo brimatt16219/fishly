@@ -316,7 +316,7 @@ export interface PastTrade {
 }
 
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
-const ROW_ID = /^[0-9a-f-]{36}$/;
+const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
 /** More of one bait or part than anybody can hold is no offer. */
 const MOST_OF_ONE = 999;

@@ -1,3 +1,5 @@
+// First, for what is loaded after it goes by it.
+import './edge/production.ts';
 import { BOOK, GUILDS, SOCIAL } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { resendSender } from './auth/email.ts';
@@ -7,9 +9,11 @@ import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { pruneFriends } from './db/friends.ts';
 import { tendGuilds } from './db/guildMonth.ts';
+import { deleteDue } from './db/leaving.ts';
 import { pruneModeration } from './db/moderation.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
+import { sayFault } from './edge/faults.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
 import { readOwners } from './owner/ownerRoutes.ts';
 
@@ -56,7 +60,7 @@ const report = (error: unknown, place: string): void => {
   errors.record(serverReport(error, place)).catch(() => {});
 };
 process.on('unhandledRejection', (error) => {
-  console.error('A promise failed with nothing to catch it:', error);
+  sayFault('A promise failed with nothing to catch it:', error);
   report(error, 'unhandled rejection');
 });
 
@@ -98,7 +102,7 @@ const prune = (): void => {
     ['old reports, notes and counts', () => pruneModeration(database.db)],
   ] as const) {
     run().catch((error: unknown) => {
-      console.error(`Pruning ${what} failed:`, error);
+      sayFault(`Pruning ${what} failed:`, error);
       report(error, `pruning ${what}`);
     });
   }
@@ -113,6 +117,7 @@ const searchForFaults = (): void => {
     (found) => {
       for (const { what, count, ids } of found) {
         const words = `Found ${count} of what cannot be: ${what}`;
+        // By their ids, which mean nothing without the database: a person has to look them up in it.
         console.error(`${words}. Such as ${ids.join(', ')}`);
         report(new Error(words), 'the daily look for faults');
       }
@@ -131,17 +136,34 @@ const tend = (): void => {
       if (closed.length > 0) console.log(`Closed the guilds' months ${closed.join(', ')}`);
     },
     (error: unknown) => {
-      console.error('Tending the guilds failed:', error);
+      sayFault('Tending the guilds failed:', error);
       report(error, 'tending the guilds');
     },
   );
 };
+// Accounts whose players asked for it, and whose day has come. Two servers at once delete each once.
+const letGo = (): void => {
+  const failed = (error: unknown): void => {
+    sayFault('Deleting an account failed:', error);
+    report(error, 'deleting an account');
+  };
+  deleteDue(database.db, signIn.barKey, failed).then((gone) => {
+    if (gone > 0) console.log(`Deleted accounts: ${gone}`);
+  }, failed);
+};
 standEverybody(database.db, BOOK.mastery).catch((error: unknown) => {
-  console.error('Counting the books failed:', error);
+  sayFault('Counting the books failed:', error);
   report(error, 'counting the books');
 });
 tend();
-const tending = setInterval(tend, 60 * 60 * 1000);
+letGo();
+const tending = setInterval(
+  () => {
+    tend();
+    letGo();
+  },
+  60 * 60 * 1000,
+);
 
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)

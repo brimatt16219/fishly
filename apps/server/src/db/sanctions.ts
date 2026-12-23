@@ -47,6 +47,8 @@ export function wordOf(row: SanctionRow): Word {
 /** What a room knows of one player: their name now, and each word that holds, with whether they have read it. */
 export interface Standing {
   name: string | null;
+  /** They have asked for their account to be deleted, and are signed out until they take it back. */
+  leaving?: true;
   words: { word: Word; read: boolean }[];
 }
 
@@ -57,14 +59,14 @@ export async function standingOf(
 ): Promise<Map<string, Standing>> {
   if (playerIds.length === 0) return new Map();
   const rows = await db
-    .select({ id: players.id, name: players.name, row: sanctions })
+    .select({ id: players.id, name: players.name, leavesAt: players.leavesAt, row: sanctions })
     .from(players)
     .leftJoin(sanctions, and(eq(sanctions.playerId, players.id), standing))
     .where(inArray(players.id, [...playerIds]))
     .orderBy(sanctions.givenAt);
   const found = new Map<string, Standing>();
-  for (const { id, name, row } of rows) {
-    const one = found.get(id) ?? { name, words: [] };
+  for (const { id, name, leavesAt, row } of rows) {
+    const one = found.get(id) ?? { name, ...(leavesAt && { leaving: true as const }), words: [] };
     if (row) one.words.push({ word: wordOf(row), read: row.readAt !== null });
     found.set(id, one);
   }

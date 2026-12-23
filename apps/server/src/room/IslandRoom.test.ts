@@ -378,7 +378,7 @@ describe('a move', () => {
     // A tenth of a second at 3.2 metres a second, and some to spare.
     const { placed, corrected } = acceptMove(from, { x: 2, z: 12.3, facing: 0 }, 100, 3.2);
     expect(corrected).toBe(false);
-    expect(placed).toEqual({ x: 2, z: 12.3, facing: 0, at: 100 });
+    expect(placed).toMatchObject({ x: 2, z: 12.3, facing: 0, at: 100 });
   });
 
   it('stops where walking would have got to when it is too far', () => {
@@ -400,7 +400,7 @@ describe('a move', () => {
     const step = (x: number, z: number, toX: number, toZ: number) =>
       acceptMove({ x, z, facing: 0, at: 0 }, { x: toX, z: toZ, facing: 0 }, 300, 3.2, walk);
     // Off the side of the dock.
-    expect(step(2, 12, 3.8, 12)).toEqual({
+    expect(step(2, 12, 3.8, 12)).toMatchObject({
       placed: { x: 2, z: 12, facing: 0, at: 300 },
       corrected: true,
     });

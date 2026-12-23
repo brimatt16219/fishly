@@ -190,6 +190,13 @@
       "when": 1798049498715,
       "tag": "0026_the_hunts",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798059717255,
+      "tag": "0027_leaving_for_good",
+      "breakpoints": true
     }
   ]
 }

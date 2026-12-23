@@ -33,6 +33,7 @@ import {
   unreadNotes,
 } from '../db/ownerViews.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { sayFault } from '../edge/faults.ts';
 import { forgetBoards } from '../room/Boards.ts';
 import { Often } from '../social/Often.ts';
 import { Social } from '../social/Social.ts';
@@ -177,7 +178,7 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
     } catch (error) {
       if (error instanceof Again) return refuse(401, 'again');
       if (error instanceof NotDone) return refuse(error.why === 'bad' ? 400 : 409, error.why);
-      console.error("Something on the owner's page failed:", error);
+      sayFault("Something on the owner's page failed:", error);
       report(error, "the owner's page");
       response.status(500).json({ problem: 'failed' });
     }
@@ -185,7 +186,7 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
   app.use(OWNER_PATH, (request, response, next) => {
     // Such as the page's files missing on the host: that must never stop the game.
     handle(request, response, next).catch((error: unknown) => {
-      console.error("The owner's page could not be sent:", error);
+      sayFault("The owner's page could not be sent:", error);
       report(error, "the owner's page");
       if (!response.headersSent) response.status(500).end();
     });

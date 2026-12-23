@@ -131,6 +131,7 @@ describe('a room of an inside', () => {
     await through(page, 'studio-door', 'a');
     await through(page, 'picture-crawl', 'a');
     await until(() => page.seat.quests.places.includes('behind-the-picture'), 'the pictures');
+    await until(() => page.last(ROOM.quest, 'place') !== undefined, 'the word of them');
     expect(page.last(ROOM.quest, 'place')).toMatchObject({ found: true, coins: 200 });
     const { standsBy } = page.server as unknown as {
       standsBy: (seat: Page['seat'], person: string) => boolean;

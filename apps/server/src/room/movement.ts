@@ -13,6 +13,14 @@ export const SPEED_SLACK = 1.25;
 export const LATE_SECONDS = 0.3;
 /** The longest gap between two reports that counts as walking time. */
 export const MOST_GAP_SECONDS = 1;
+/**
+ * Seconds of walking that may be saved up, for a connection that hangs and then
+ * says everything at once. What the slack of each report comes to is taken from
+ * it: without this, a page that reports sixty times a second would run.
+ */
+export const MOST_SAVED_SECONDS = 3;
+/** How much is saved in this process. Tests that walk faster than time passes set it higher. */
+export const walking = { mostSaved: MOST_SAVED_SECONDS };
 /** Where a player arrives. */
 export const SPAWN: Move = { x: 2, z: 12, facing: 0 };
 
@@ -22,6 +30,8 @@ export interface Placed {
   facing: number;
   /** Milliseconds, on the room's clock, when this place was accepted. */
   at: number;
+  /** Seconds of walking saved up then. Left out, as many as may be. */
+  saved?: number;
 }
 
 /**
@@ -70,8 +80,12 @@ export function acceptMove(
 ): { placed: Placed; corrected: boolean } {
   // A player who stood still has not saved up walking: the browser reports
   // several times a second while moving, so a second covers any gap.
-  const seconds = Math.min(MOST_GAP_SECONDS, Math.max(0, now - from.at) / 1000);
-  const allowed = walkSpeed * SPEED_SLACK * (seconds + LATE_SECONDS);
+  const passed = Math.max(0, now - from.at) / 1000;
+  const seconds = Math.min(MOST_GAP_SECONDS, passed);
+  const { mostSaved } = walking;
+  const saved = Math.min(mostSaved, (from.saved ?? mostSaved) + passed);
+  const pace = walkSpeed * SPEED_SLACK;
+  const allowed = pace * Math.min(seconds + LATE_SECONDS, saved);
   let x = to.x;
   let z = to.z;
   let corrected = false;
@@ -86,9 +100,10 @@ export function acceptMove(
   // Facing is drawn only, so any angle is fine once it is brought into one turn.
   const facing = Math.atan2(Math.sin(to.facing), Math.cos(to.facing));
   if (walk && !walkable(walk, from, x, z)) {
-    return { placed: { x: from.x, z: from.z, facing, at: now }, corrected: true };
+    return { placed: { x: from.x, z: from.z, facing, at: now, saved }, corrected: true };
   }
-  return { placed: { x, z, facing, at: now }, corrected };
+  const left = saved - Math.min(distance, allowed) / pace;
+  return { placed: { x, z, facing, at: now, saved: left }, corrected };
 }
 
 /**

@@ -148,53 +148,67 @@ export async function leaveGuild(
   who: Who,
   guildId: string,
   by?: { who: Who; aDay: number; month: string },
-): Promise<{ ended: boolean; founder?: string; fish: string[] }> {
-  const playerId = idOf(who);
-  return moving(db, by ? [who, by.who] : [who], async (tx) => {
-    await tx.select({ id: guilds.id }).from(guilds).where(eq(guilds.id, guildId)).for('update');
-    if (by) await mayPutOut(tx, playerId, guildId, { ...by, playerId: idOf(by.who) });
-    const [gone] = await tx
-      .delete(guildMembers)
-      .where(and(eq(guildMembers.playerId, playerId), eq(guildMembers.guildId, guildId)))
-      .returning({ rank: guildMembers.rank });
-    if (!gone) throw new NotDone('member');
-    // What they kept in the hall is in their bag again.
-    const back = await tx
-      .update(items)
-      .set({ guildId: null, tankId: null })
-      .where(and(eq(items.playerId, playerId), eq(items.guildId, guildId)))
-      .returning({ id: items.id });
-    const fish = back.map(({ id }) => id);
-    if (!by) {
-      await tx.update(players).set({ guildLeftAt: sql`now()` }).where(eq(players.id, playerId));
-    }
-    // The page says 'left' of both: who put whom out is for the server to know.
-    await tx
-      .insert(guildNews)
-      .values({ guildId, kind: 'left', playerId, about: by ? { by: idOf(by.who) } : null });
-    if (gone.rank !== 'founder') return { ended: false, fish };
-    // As `heirOf`: whoever the founder chose, but only once the days of waiting are over. Else somebody
-    // with a stolen account could choose, leave, and have given the guild away in a minute.
-    const chosen = sql`(select heir_id from guilds where id = ${guildId} and heir_at <= now())`;
-    const [heir] = await tx
-      .update(guildMembers)
-      .set({ rank: 'founder' })
-      .where(
-        eq(
-          guildMembers.playerId,
-          sql`(select player_id from guild_members where guild_id = ${guildId}
-            order by (player_id = ${chosen}) is true desc, rank = 'officer' desc, joined_at, player_id
-            limit 1)`,
-        ),
-      )
-      .returning({ playerId: guildMembers.playerId });
-    if (heir) {
-      await tx.update(guilds).set({ heirId: null, heirAt: null }).where(eq(guilds.id, guildId));
-      return { ended: false, founder: heir.playerId, fish };
-    }
-    await tx.update(guilds).set({ endedAt: sql`now()` }).where(eq(guilds.id, guildId));
-    return { ended: true, fish };
-  });
+): Promise<Left> {
+  return moving(db, by ? [who, by.who] : [who], (tx) => leaveIn(tx, idOf(who), guildId, by));
+}
+
+/** What came of leaving: whether that was the end of the guild, or who has it now, and the fish that came home. */
+interface Left {
+  ended: boolean;
+  founder?: string;
+  fish: string[];
+}
+
+/** The same inside a transaction that holds the player's row, as when their account is deleted. */
+export async function leaveIn(
+  tx: Transaction,
+  playerId: string,
+  guildId: string,
+  by?: { who: Who; aDay: number; month: string },
+): Promise<Left> {
+  await tx.select({ id: guilds.id }).from(guilds).where(eq(guilds.id, guildId)).for('update');
+  if (by) await mayPutOut(tx, playerId, guildId, { ...by, playerId: idOf(by.who) });
+  const [gone] = await tx
+    .delete(guildMembers)
+    .where(and(eq(guildMembers.playerId, playerId), eq(guildMembers.guildId, guildId)))
+    .returning({ rank: guildMembers.rank });
+  if (!gone) throw new NotDone('member');
+  // What they kept in the hall is in their bag again.
+  const back = await tx
+    .update(items)
+    .set({ guildId: null, tankId: null })
+    .where(and(eq(items.playerId, playerId), eq(items.guildId, guildId)))
+    .returning({ id: items.id });
+  const fish = back.map(({ id }) => id);
+  if (!by) {
+    await tx.update(players).set({ guildLeftAt: sql`now()` }).where(eq(players.id, playerId));
+  }
+  // The page says 'left' of both: who put whom out is for the server to know.
+  await tx
+    .insert(guildNews)
+    .values({ guildId, kind: 'left', playerId, about: by ? { by: idOf(by.who) } : null });
+  if (gone.rank !== 'founder') return { ended: false, fish };
+  // As `heirOf`: whoever the founder chose, but only once the days of waiting are over. Else somebody
+  // with a stolen account could choose, leave, and have given the guild away in a minute.
+  const chosen = sql`(select heir_id from guilds where id = ${guildId} and heir_at <= now())`;
+  const [heir] = await tx
+    .update(guildMembers)
+    .set({ rank: 'founder' })
+    .where(
+      eq(
+        guildMembers.playerId,
+        sql`(select player_id from guild_members where guild_id = ${guildId}
+          order by (player_id = ${chosen}) is true desc, rank = 'officer' desc, joined_at, player_id
+          limit 1)`,
+      ),
+    )
+    .returning({ playerId: guildMembers.playerId });
+  if (heir) {
+    await tx.update(guilds).set({ heirId: null, heirAt: null }).where(eq(guilds.id, guildId));
+    return { ended: false, founder: heir.playerId, fish };
+  }
+  await tx.update(guilds).set({ endedAt: sql`now()` }).where(eq(guilds.id, guildId));
+  return { ended: true, fish };
 }
 
 /** Whether `by` may put a member out now: by rank as the database has it, and by the day's limit. */

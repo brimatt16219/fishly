@@ -1,8 +1,10 @@
 import { type AccountApi, explain } from '../online/account';
+import { Leaving } from './leaving';
 import type { Entry } from './SignIn';
 
 /**
- * The account part of the Settings screen: change the name and sign out. A
+ * The account part of the Settings screen: change the name, sign out, get what
+ * is held about one, and delete the account. A
  * development stand-in can go to the sign-in screens from here.
  */
 export class AccountPanel {
@@ -69,6 +71,18 @@ export class AccountPanel {
           this.render('Name changed. Others see it in a moment.');
         });
       });
+      const leaving = new Leaving({
+        api: this.api,
+        name: entry.name,
+        show: (title, shown) => {
+          const heading = text(title);
+          heading.className = 'title';
+          this.element.replaceChildren(heading, ...shown);
+          this.element.scrollIntoView({ block: 'start' });
+        },
+        back: () => this.render(),
+        restart: this.restart,
+      });
       parts.push(
         text(`Signed in as ${entry.name}.`),
         form,
@@ -76,6 +90,7 @@ export class AccountPanel {
           await this.api.signOut();
           this.restart();
         }),
+        ...leaving.buttons(),
       );
     }
     if (problem) {

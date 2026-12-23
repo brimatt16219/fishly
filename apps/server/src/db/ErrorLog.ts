@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { desc, lt, sql } from 'drizzle-orm';
+import { scrub } from '../edge/faults.ts';
 import type { Database } from './database.ts';
 import { errorReports } from './schema.ts';
 
@@ -23,16 +24,11 @@ export const KEEP_DAYS = 30;
 
 /**
  * Cleans a report before it is kept: anything that could name someone is
- * taken out (email addresses, query strings, which can hold a player's key,
- * and long numbers), and each part is cut to length. Only the top of the
+ * taken out (`scrub`: email addresses, players' ids, the values of a query to
+ * the database, query strings, which can hold a player's key, and long numbers), and each part is cut to length. Only the top of the
  * stack is kept.
  */
 export function cleanReport(report: ErrorReport): ErrorReport {
-  const scrub = (text: string): string =>
-    text
-      .replace(/[^\s@<>()"']+@[^\s@<>()"']+\.[a-z]{2,}/gi, '[email]')
-      .replace(/(https?:\/\/[^\s?#)]*)[?#][^\s)]*/g, '$1')
-      .replace(/\d{6,}/g, '[number]');
   // In a stack, any query string or fragment after a file goes, keeping the line and column.
   const place = scrub(report.place)
     .replace(/[?#][^\s)]*?((?::\d+){0,2})(?=[\s)]|$)/gm, '$1')

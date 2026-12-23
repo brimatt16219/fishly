@@ -182,6 +182,8 @@ import { loadSocial, type SavedSocial } from '../db/social.ts';
 import { switchedOff } from '../db/switches.ts';
 import type { Tallies } from '../db/tallies.ts';
 import { saveWatch, standings } from '../db/watch.ts';
+import { Allowance, Budget } from '../edge/Allowance.ts';
+import { sayFault } from '../edge/faults.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
 import { Social } from '../social/Social.ts';
@@ -276,6 +278,27 @@ export const FAST_CLOCK = 60;
  */
 export const RECONNECT_SECONDS = 20;
 
+/** Seats one player may book in twenty seconds: as long as one that nobody takes is held, and more. */
+const bookings = new Allowance(8, 20_000);
+
+/**
+ * What one page may ask of the room besides walking, sailing and reeling: so
+ * much at once, and so much more each second. Most of it is written to the
+ * database, which all rooms share. Far more than any hand can press.
+ */
+const ASKS_AT_ONCE = 60;
+const ASKS_A_SECOND = 10;
+/** Said many times a second by a page that does nothing out of the way. */
+const STEADY: ReadonlySet<string | number> = new Set([ROOM.move, ROOM.boss]);
+const isSteady = (channel: string | number, message: unknown): boolean => {
+  const { type } = (message ?? {}) as { type?: unknown };
+  if (channel === ROOM.fishing) return type !== 'equip' && type !== 'cast';
+  if (channel === ROOM.hunt) return type === 'press';
+  return STEADY.has(channel) || (channel === ROOM.boat && type === 'sail');
+};
+
+type Hears = (client: Client, ...said: never[]) => unknown;
+
 /** Settings for every island room in this process, set once at start-up. */
 export const islandSettings = {
   /** Lets browsers change the room's clock, for testing. Never on a public server. */
@@ -284,7 +307,9 @@ export const islandSettings = {
   /** Where players are saved. Without one, nothing is. */
   store: undefined as PlayerStore | undefined,
   /** Sign-in. With it, only signed-in players join, besides stand-ins in development. */
-  signIn: undefined as { auth: Auth; methods: SignInMethods } | undefined,
+  signIn: undefined as
+    | { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean }
+    | undefined,
   /** Told of errors worth keeping, such as a save that failed. */
   reportError: undefined as ((error: unknown, place: string) => void) | undefined,
   /** Where players write if they think the owner was wrong. Without it they are told to ask whoever invited them. */
@@ -361,9 +386,10 @@ interface Deed<P extends Price> {
   refused: (why: string) => void;
 }
 
-/** Turns away a player who is suspended or banned, with all their page needs to say why. */
+/** Turns away a player who is suspended or banned, with all their page needs to say why, or who is leaving for good. */
 async function refuseHeld(store: PlayerStore, playerId: string): Promise<void> {
   const standing = (await standingOf(store.db, [playerId])).get(playerId);
+  if (standing?.leaving) throw new ServerError(403, 'This account is being deleted');
   const word = standing && heldBy(standing.words);
   if (!word) return;
   const { appeals } = islandSettings;
@@ -487,6 +513,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly seats = new Map<string, Seat>();
   /** The pages here of saved players, by id in the room, also while they still join. */
   private readonly pages = new Map<string, OpenPage>();
+  /** What each page has left to ask. */
+  private readonly budgets = new WeakMap<Client, Budget>();
   /** Every write still on its way, also for players who have left since. */
   private readonly writing = new Set<Promise<void>>();
   /** The last few minutes of chat, in memory only, for reports. */
@@ -577,6 +605,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
+
+  /** Hears a channel, as Colyseus does, but for a page that asks without end. */
+  override onMessage(channel: string | number, run: Hears): unknown;
+  override onMessage(channel: string | number, shape: object, run: Hears): unknown;
+  override onMessage(channel: string | number, ...rest: object[]): unknown {
+    const run = rest.at(-1) as Hears;
+    const hear = (client: Client, ...said: unknown[]): unknown => {
+      if (!isSteady(channel, said[0])) {
+        const now = performance.now();
+        const budget = this.budgets.get(client) ?? new Budget(ASKS_AT_ONCE, ASKS_A_SECOND, now);
+        this.budgets.set(client, budget);
+        if (!budget.take(now)) return undefined;
+      }
+      return run(client, ...(said as never[]));
+    };
+    return super.onMessage(channel, ...([...rest.slice(0, -1), hear] as [never, never]));
+  }
 
   override onCreate(): void {
     // A coat that nothing gives stops the room here, and never a catch.
@@ -769,6 +814,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   ): Promise<Joiner> {
     const { signIn, store } = islandSettings;
     if (!signIn || !store) return {};
+    // Another site must not take a seat with this browser's sign-in.
+    const origin = context.headers.get('origin');
+    if (origin !== null && !signIn.trusts(origin)) throw new ServerError(403, 'Not from here');
     const session = await signIn.auth.api.getSession({ headers: context.headers });
     if (session) {
       const standing = await store.signedIn(session.user.id);
@@ -776,6 +824,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!savedLook(standing.player.look, islandSettings.content.looks)) {
           throw new ServerError(403, 'Make your character first');
         }
+        // A seat that is booked and not taken still fills a room, and a full one opens another.
+        if (!bookings.take(standing.player.id)) throw new ServerError(429, 'Wait a moment');
         await refuseHeld(store, standing.player.id);
         return { playerId: standing.player.id };
       }
@@ -1112,13 +1162,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.showFlag(seat.id);
       },
       report: (error, what) => {
-        console.error(`Failed ${what}:`, error);
+        sayFault(`Failed ${what}:`, error);
         islandSettings.reportError?.(error, what);
       },
       mayReport: ({ playerId }) => playerId !== undefined && this.chat.mayReport(playerId),
       run: (what, task) => {
         const done = task().catch((error: unknown) => {
-          console.error(`Failed ${what}:`, error);
+          sayFault(`Failed ${what}:`, error);
           islandSettings.reportError?.(error, what);
         });
         void this.track(done);
@@ -1402,7 +1452,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.close(seat.id, CLOSE_REPLACED);
       return;
     }
-    console.error(`Saving player ${seat.playerId} failed:`, error);
+    sayFault('Saving a player failed:', error);
     islandSettings.reportError?.(error, 'saving a player');
     this.close(seat.id, CLOSE_RELOAD);
   }
@@ -1554,7 +1604,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return this.track(
       written
         .then(() => store.giveUp(key))
-        .catch((error: unknown) => console.error('Letting go of a player failed:', error)),
+        .catch((error: unknown) => sayFault('Letting go of a player failed:', error)),
     );
   }
 
@@ -2952,7 +3002,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.lookingUp = true;
     run()
       .catch((error: unknown) => {
-        console.error('Looking up a hall failed:', error);
+        sayFault('Looking up a hall failed:', error);
         islandSettings.reportError?.(error, 'looking up a hall');
       })
       .finally(() => {
@@ -4145,7 +4195,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.sendWeek(seat);
       })
       .catch((error: unknown) => {
-        console.error('Dealing a week failed:', error);
+        sayFault('Dealing a week failed:', error);
         islandSettings.reportError?.(error, 'dealing a week');
       })
       .finally(() => {
@@ -4447,6 +4497,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const task = quests.stepOf(request.quest)?.step.task;
         if (task?.by !== 'talk' && task?.by !== 'bring') return 'unknown';
         if (!this.standsBy(seat, task.person)) return 'away';
+        // Before anything is paid or handed over for a step that would not move.
+        if (!bellHolds(task, this.struck.bell)) return 'bell';
         const given = task.by === 'bring' ? bag.toGive(task.fish).slice(0, task.count) : [];
         if (task.by === 'bring' && given.length < task.count) return 'fish';
         const price = task.by === 'talk' ? (task.coins ?? 0) : 0;

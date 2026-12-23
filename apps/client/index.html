@@ -1554,6 +1554,9 @@
       #settings .account p {
         margin: 8px 0;
       }
+      #settings .account .title {
+        font-size: var(--title);
+      }
       #signin .panel form,
       #settings .account form {
         display: flex;
@@ -1586,8 +1589,8 @@
         padding: 6px 8px;
         font: var(--text) / 1.3 Fishly, monospace;
       }
-      #signin .panel button[type='submit'],
-      #settings .account button[type='submit'] {
+      #signin .panel button[type='submit']:not(.plain),
+      #settings .account button[type='submit']:not(.plain) {
         --light: #ffe69a;
         --shade: #b88a34;
         color: #1c2a3a;

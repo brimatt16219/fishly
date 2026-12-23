@@ -10,7 +10,9 @@ import { standEverybody } from './db/boards.ts';
 import { openDatabase } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { tendGuilds } from './db/guildMonth.ts';
+import { deleteDue } from './db/leaving.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
+import { faultSettings, sayFault } from './edge/faults.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
 import { readOwners } from './owner/ownerRoutes.ts';
 import { islandSettings } from './room/IslandRoom.ts';
@@ -32,6 +34,8 @@ const ENV_FILE = fileURLToPath(new URL('../.env', import.meta.url));
 const SECRET_FILE = fileURLToPath(new URL('../.data/auth-secret', import.meta.url));
 
 if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+
+faultSettings.whole = true;
 
 // Its own name: tools that start the client set PORT for the client.
 const port = Number(process.env.FISHLY_GAME_PORT ?? GAME_PORT);
@@ -64,8 +68,10 @@ const server = await startGameServer({
 // As the public server does, once an hour.
 const tend = (): void => {
   tendGuilds(database.db, GUILDS).catch((error: unknown) => {
-    console.error('Tending the guilds failed:', error);
+    sayFault('Tending the guilds failed:', error);
   });
+  const failed = (error: unknown): void => sayFault('Deleting an account failed:', error);
+  deleteDue(database.db, signIn.barKey, failed).catch(failed);
 };
 void standEverybody(database.db, BOOK.mastery);
 tend();

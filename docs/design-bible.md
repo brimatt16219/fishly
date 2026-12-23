@@ -1865,7 +1865,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Proposed numbers:**
 
 - A browser tells the room where its player is up to 10 times a second while it moves. Others are drawn 0.2 seconds in the past, between two known places, so a walk looks even.
-- The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message. A farther move stops where walking would have got to, and the browser is told.
+- The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message, of which at most three seconds of walking are saved up (task 5.38). A farther move stops where walking would have got to, and the browser is told.
 - The room keeps the clock and writes the hour once a second; browsers run it between writes and set it right when it drifts by more than 3 minutes of game time.
 - A room holds 20 players; the 21st opens a new room.
 
@@ -1978,6 +1978,15 @@ Minimum to ship with chat:
 - **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
 - **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
 - **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
+**Built (task 5.39, 2026-12-23), leaving for good and getting one's data. Proposed: the owner and the legal review have the last word on it.**
+
+- **Get my data,** under Account in Settings: a file of text that a person can read, with a part for everything that is held about them. It leaves out what would harm somebody else or the game, and says so: reports about them, who has blocked them, what the watch over scripts made of them, and the seeds of their traps. Six times a day at the most.
+- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type their name. They are signed out everywhere at once.
+- **Seven days with a way back.** Until then signing in shows nothing but the day, "Keep my account", "Get my data" and "Sign out". To others the player is away, and their aquarium is shut; their name still stands with friends, in their guild and on the boards. After it everything goes in one step, and nobody can bring it back.
+- **What stays, without anybody's name:** a trade, for the other player keeps what they got and the record of it, under an id that is nobody's; a fish they caught that somebody else has, as caught by "another angler"; their guild, which passes to its longest officer or member, or ends if nobody is left; places on closed boards of guilds; and reports they sent about others, without who sent them and without their own lines.
+- **A ban is not washed off.** If the player is banned, suspended or muted when they go, a hash of the address and of the Google or Discord id they signed in with is kept, made with a key that is not in the database. Whoever signs up the same way has the same word standing against them, is told so, and can write about it. A ban is remembered for a year, the others until they would have ended.
+- Somebody who is banned can do both as well, from the screen that tells them.
 
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
@@ -2247,7 +2256,12 @@ Eight areas for one developer is the largest risk in the plan. The closed test h
 
 Few remain. None blocks the visual demo.
 
-1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
+1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta. Of leaving for good (task 5.39) it has to say:
+   - whether seven days before the end are right, and whether an email should tell the player that it was asked for;
+   - whether a ban may be remembered by a hash after the account is gone, and whether a year is right;
+   - whether an open report about somebody may go with them, or has to be kept for a while, as when a child was approached;
+   - whether the file may leave out reports about the player and what the watch found, and how they ask for those;
+   - whether the id of a deleted player in old backups, for seven days, is in order, and what Resend keeps of the emails it sent.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
