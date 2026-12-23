@@ -9,6 +9,7 @@ export const INSIDE_EFFECTS = [
   'drip',
   'crockery',
   'kilnTick',
+  'bellHum',
 ] as const;
 export type InsideEffect = (typeof INSIDE_EFFECTS)[number];
 
@@ -41,6 +42,11 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
       knock(kit, out, when, 260, 0.16);
       knock(kit, out, when + 0.11, 240, 0.14);
       return knock(kit, out, when + 0.21, 190, 0.18);
+    },
+    // A great bell a long way down, not struck, only leaned upon.
+    bellHum: (kit, out, when) => {
+      tone(kit, out, when, { from: 131, to: 129, peak: 0.05, attack: 0.9, decay: 2.6 });
+      return tone(kit, out, when + 0.2, { from: 197, to: 196, peak: 0.022, attack: 1, decay: 2 });
     },
     // Cloth and knees over wet stone.
     crawl: (kit, out, when) => {

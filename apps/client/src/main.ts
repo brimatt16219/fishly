@@ -29,6 +29,7 @@ import {
   GUILDS,
   HAZARDS,
   HIDDEN_PLACES,
+  HOMES,
   HOLD_RULES,
   ISLAND_PATHS,
   ISLES,
@@ -186,10 +187,12 @@ import { BellWatch } from './fen/BellWatch';
 import { BlueLight } from './fen/BlueLight';
 import { DriftingLight } from './fen/DriftingLight';
 import { ANSWER_EACH, FenShow } from './fen/FenShow';
+import { HomeShow } from './fen/HomeShow';
 import { FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
 import { Planks } from './fen/Planks';
 import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
+import { PastRooms, runSides } from './fen/PastRooms';
 import { Voices } from './fen/Voices';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
@@ -978,6 +981,21 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(works.hands.element, works.scales.element);
+  /** The rooms of the Fen that the bell changes, and its lost folk. The gallery has none. */
+  const pastRooms = world ? new PastRooms(models) : undefined;
+  const homes = world
+    ? new HomeShow({
+        models,
+        sparks,
+        whereIs: (id) => others.whereIs(id),
+        play: (effect, options) => sound.play(effect, options),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('page')),
+        ask: (request) => link.askHome(request),
+      })
+    : undefined;
+  if (pastRooms && homes) scene.add(pastRooms.group, homes.group);
   /** Rooms under the ground and behind doors, and the cups on the stream of Coral Steps. The gallery has none. */
   const insides = world
     ? new InsideShow({
@@ -985,6 +1003,7 @@ async function start(): Promise<void> {
         play: (effect) => sound.play(effect),
         playAt: (effect, x, z) => sound.playAt(effect, x, z),
         done: () => ({ records: questLog.records, places: questLog.places }),
+        past: () => pastRooms?.isPast === true,
         ask: (request) => link.askDoor(request),
         say: (words) => say(words, HELM_NOTE_SECONDS),
         darken: (lasts) => {
@@ -1015,7 +1034,7 @@ async function start(): Promise<void> {
   let roomZoom = 1;
   /** Where the arrow of the player's own cup points: at it, or at the door to the floor it is on. */
   const cupTarget = (): THREE.Vector3 | undefined => {
-    const at = cups?.at;
+    const at = cups?.at ?? homes?.at;
     const door = at && insides?.wayTo(player.position, at);
     return door ? doorTarget.set(door.x, player.position.y + OVER_PLACE, door.z) : at;
   };
@@ -2443,7 +2462,15 @@ async function start(): Promise<void> {
     now: () => Date.now(),
     bell: {
       since: () => (bell.at(seconds).state === 'rings' ? bell.since(seconds) : undefined),
-      rope: BELL.ropes[0] ?? { x: 0, z: 0, reach: 0 },
+      // The nearest that this player may pull.
+      get rope() {
+        const { x, z } = player.position;
+        const away = (rope: { x: number; z: number }) => Math.hypot(rope.x - x, rope.z - z);
+        const [rope] = [...BELL.ropes]
+          .filter(({ quest }) => quest === undefined || questLog.isDone(quest))
+          .sort((a, b) => away(a) - away(b));
+        return rope ?? { x: 0, z: 0, reach: 0 };
+      },
     },
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
   });
@@ -2458,6 +2485,7 @@ async function start(): Promise<void> {
     quests: questLog.done().map(({ id }) => id),
     places: questLog.places,
     cup: cups?.best ?? 0,
+    homes: homes?.houses.length ?? 0,
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
     hunts: huntDeeds(hunts?.records ?? []),
   });
@@ -2690,11 +2718,14 @@ async function start(): Promise<void> {
       questsDue = true;
     }
     hearAnswer();
+    // In a room of the Fen it is heard as well, and changes what is there.
+    const inFenRoom = insides?.at(player.position)?.inside.of === BELL.place;
     const here =
-      !isIndoors(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3;
+      inFenRoom ||
+      (!isIndoors(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3);
     bellCount.update(bell.at(seconds), here, topBar.bottom);
     voices.update(
-      here ? (fen?.speakers ?? []) : [],
+      here && !inFenRoom ? [...(homes?.speakers ?? []), ...(fen?.speakers ?? [])] : [],
       crew.aboard ? undefined : player.position,
       seconds,
       rig.camera,
@@ -2713,9 +2744,11 @@ async function start(): Promise<void> {
           if (questLog.isDone('the-second-bell')) deepBellAt = seconds + DEEP_BELL_AFTER;
           break;
         case 'supper':
+          if (inFenRoom) break;
           sound.play('doorBell', { note: 2 });
           break;
         case 'dark':
+          if (inFenRoom) break;
           sound.play('doorBell', { note: event.left });
           say(`A door-bell. The house with the ${event.mark} goes dark.`);
           break;
@@ -3455,6 +3488,28 @@ async function start(): Promise<void> {
       },
     })),
     {
+      label: 'Take their hand',
+      get places(): readonly Place[] {
+        const hand = homes?.hand;
+        return hand ? [{ area: 'lanternquay' as const, ...hand }] : [];
+      },
+      use: () => {
+        loop.walk();
+        homes?.take();
+      },
+    },
+    ...HOMES.houses.map((home) => ({
+      label: 'Is it this one?',
+      get places(): readonly Place[] {
+        if (!homes?.doors.includes(home)) return [];
+        return [{ area: 'lanternquay' as const, x: home.x, z: home.z, reach: HOMES.reach.door }];
+      },
+      use: () => {
+        loop.walk();
+        homes?.knock(home.house);
+      },
+    })),
+    {
       label: CUPS.courses[0]?.label ?? '',
       get places(): readonly Place[] {
         return cups?.isAfloat ? [] : [{ area: 'lanternquay' as const, ...CUPS.start }];
@@ -3827,6 +3882,7 @@ async function start(): Promise<void> {
     altarDesk.left();
     works.left();
     cups?.left();
+    homes?.left();
     if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
       player.position.set(x, landHeight(x, z), z);
@@ -3984,6 +4040,7 @@ async function start(): Promise<void> {
     swap: (message) => swapPanel.hear(message),
     door: (message) => insides?.hear(message),
     cups: (message) => cups?.hear(message),
+    within: (message) => homes?.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
     boat: (message) => {
@@ -5283,6 +5340,15 @@ async function start(): Promise<void> {
     if (!inHall) weatherShow.group.visible = !below;
     insides?.update(delta, seconds, player.position);
     cups?.update(seconds, player.position);
+    runSides(seconds);
+    pastRooms?.update(
+      insides?.at(player.position),
+      rig.camera,
+      seconds,
+      delta,
+      bell.holds(seconds) && (bell.since(seconds) ?? 0) > 0.5,
+    );
+    homes?.update(rig.camera, seconds, player.position, 0.95);
     // Quarterholm's four are where they lie (`quarterholm/seasons.ts`); the wash goes by where the player is.
     sky.season = washAt(SEASON_LOOKS, weatherShow.season, player.position.x, player.position.z);
     sky.flash = weatherShow.flash;
@@ -5919,7 +5985,7 @@ async function start(): Promise<void> {
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
-    const running = arches?.goal ?? cups?.goal;
+    const running = arches?.goal ?? cups?.goal ?? homes?.goal;
     guideBar.goal(
       fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,
@@ -6049,8 +6115,9 @@ async function start(): Promise<void> {
       } else if (!hold?.group.visible) {
         // The lamp in the Dawdler's tree goes where it goes.
         const spots = [
-          ...lamps.spots,
+          ...(pastRooms?.still(lamps.spots, inRoom) ?? lamps.spots),
           ...((inRoom && insides?.lit(inRoom)) ?? []),
+          ...((inRoom && pastRooms?.lamps(inRoom)) ?? []),
           ...(dawdler ? [dawdler.lamp] : []),
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),

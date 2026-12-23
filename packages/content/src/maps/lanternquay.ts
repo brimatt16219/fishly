@@ -39,6 +39,7 @@ export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
 export { HIGH_MOSS, MOSS, MOSS_LAMPS, onMoss } from './highMoss.ts';
+export { placements } from './rows.ts';
 export { MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
 
 /**

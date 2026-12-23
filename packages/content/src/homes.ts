@@ -27,6 +27,7 @@ const STRAYS: readonly Stray[] = [
 const HOUSES: readonly LostHome[] = [
   {
     house: 'reedcutters',
+    name: "The reedcutters' house",
     ...at(12.5, 23.3),
     y: STREET,
     hints: [
@@ -38,6 +39,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'eelers',
+    name: "The eelers' house",
     ...at(41.6, 3.6),
     y: STREET,
     hints: [
@@ -49,6 +51,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'netmakers',
+    name: "The netmakers' house",
     ...at(37.2, 55.6),
     y: STREET,
     hints: [
@@ -60,6 +63,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'coopers',
+    name: "The coopers' house",
     ...at(52.9, 28.4),
     y: STREET,
     hints: [
@@ -71,6 +75,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'grandmothers',
+    name: "Grandmother's house",
     ...at(6.2, 21.2),
     y: STREET,
     hints: [
@@ -82,6 +87,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'ferrymens',
+    name: "The ferrymen's house",
     ...at(33.2, 45.6),
     y: STREET,
     hints: [
@@ -93,6 +99,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'water-house',
+    name: 'The Water House',
     ...at(-6.7, 52.8),
     y: STREET,
     hints: [
@@ -104,6 +111,7 @@ const HOUSES: readonly LostHome[] = [
   },
   {
     house: 'potters',
+    name: "The potters' house",
     ...at(21.3, 1.8),
     y: STREET,
     hints: [

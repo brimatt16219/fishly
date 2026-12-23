@@ -18,6 +18,8 @@ export interface Stray {
 export interface LostHome {
   /** Its id among the houses of the island's map, which is saved with the player. */
   house: string;
+  /** What it is called once somebody has been seen home to it. */
+  name: string;
   /** Its doorstep, which can be walked to while the bell rings. */
   x: number;
   y: number;

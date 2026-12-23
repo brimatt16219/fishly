@@ -59,6 +59,8 @@ export interface InsideShowOptions {
   playAt: (effect: Effect, x: number, z: number) => void;
   /** What the player has done, for doors and for rooms that change by it. */
   done: () => Done;
+  /** Whether the spirit bell has a room standing as it was. */
+  past?: () => boolean;
   ask: (request: DoorRequest) => void;
   say: (words: string) => void;
   /** Darkens the picture for so many seconds, from now. */
@@ -91,12 +93,13 @@ export class InsideShow {
 
   /** How a room looks to this player now. */
   lookOf({ room }: PlacedRoom): RoomLook {
-    const { look, turns } = room;
-    if (!turns) return look;
-    const done = this.options.done();
+    const { look, turns = [], past } = room;
+    const done = turns.length > 0 ? this.options.done() : undefined;
     let now = look;
-    for (const turn of turns) if (hasDone(turn.once, done)) now = { ...now, ...turn.look };
-    return now;
+    for (const turn of turns) {
+      if (done && hasDone(turn.once, done)) now = { ...now, ...turn.look };
+    }
+    return past && this.options.past?.() ? { ...now, ...past.look } : now;
   }
 
   /** The same as the sky takes it. */

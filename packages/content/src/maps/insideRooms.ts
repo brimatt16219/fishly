@@ -104,7 +104,12 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
   return {
     id: room.id,
     pack: `inside-${inside.pack}`,
-    ground: put([[`inside-${room.id}`, 0, 0, 0]]),
+    ground: put([
+      [`inside-${room.id}`, 0, 0, 0],
+      ...(drained.length > 0
+        ? ([[`inside-${room.id}-floor`, 0, shape.floor, 0]] satisfies Row[])
+        : []),
+    ]),
     walkways: put(room.walkways ?? []),
     ...(drained.length > 0 && { ways: [dryFloor()] }),
     lamps: [],
