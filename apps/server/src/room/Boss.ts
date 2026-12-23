@@ -44,6 +44,8 @@ export interface BossHost {
   bringIn(id: string): void;
   /** Stands a player who was knocked out by the shrine. */
   wake(id: string): void;
+  /** A player's line is on it, near this spot, or is in again: for the others to see. */
+  line(id: string, at: { x: number; z: number } | undefined): void;
   /** Pays somebody, once, and tells them. */
   pay(id: string, outcome: BossOutcome): void;
 }
@@ -349,10 +351,18 @@ export class Boss {
     for (const { id, flames, downUntil } of fight.everybody()) {
       const shown = state.fighters.get(id) ?? new BossFighterState();
       shown.flames = flames;
-      shown.line = fight.hasLine(id);
+      const line = fight.hasLine(id);
+      if (line !== shown.line) this.host.line(id, line ? this.headAt(fight.facing) : undefined);
+      shown.line = line;
       shown.down = downUntil !== undefined && now < downUntil;
       if (!state.fighters.has(id)) state.fighters.set(id, shown);
     }
+  }
+
+  /** About where its head lies while it is hooked. */
+  private headAt(facing: number): { x: number; z: number } {
+    const { x, z } = this.boss.arena;
+    return { x: x + Math.sin(facing) * 3.6, z: z + Math.cos(facing) * 3.6 };
   }
 
   /** Keeps who is inside the gate, so that it lets them out whatever happens. */

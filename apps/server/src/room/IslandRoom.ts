@@ -808,6 +808,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const seat = this.seats.get(id);
           if (seat) this.wakeAtShrine(seat, 'You wake at the shrine with your flames lit.');
         },
+        line: (id, at) => {
+          const player = this.state.players.get(id);
+          if (!player) return;
+          player.line = at ? 'out' : 'stowed';
+          if (!at) return;
+          player.bobberX = at.x;
+          player.bobberZ = at.z;
+          player.casts = (player.casts + 1) % 65536;
+        },
         pay: (id, outcome) => this.payForBoss(id, outcome),
       },
     });
