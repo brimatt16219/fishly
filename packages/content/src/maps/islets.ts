@@ -10,6 +10,7 @@
  */
 
 import { AREAS } from '../areas.ts';
+import { BELLOWS } from '../places/bellows.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import { LOW_HOLD } from '../places/lowHold.ts';
 import { HATCH_ROW } from '../places/reefHatch.ts';
@@ -373,6 +374,7 @@ export const ISLETS: readonly Islet[] = [
   // On no chart, so after everything that is.
   bigIsland(ROOM_BELOW_ISLAND),
   smallPlace(LOW_HOLD),
+  smallPlace(BELLOWS),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -391,5 +393,8 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   ...MISTMERE_FEN_BLOCKING,
   ...EMBERJAW_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
-  ...Object.assign({}, ...[...SMALL_PLACES, LOW_HOLD].map(({ blocking = {} }) => blocking)),
+  ...Object.assign(
+    {},
+    ...[...SMALL_PLACES, LOW_HOLD, BELLOWS].map(({ blocking = {} }) => blocking),
+  ),
 };

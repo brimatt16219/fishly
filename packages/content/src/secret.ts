@@ -14,6 +14,7 @@ import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
 import { BELL } from './bell.ts';
+import { BREATH } from './bellows.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -41,6 +42,7 @@ import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
+import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
@@ -65,6 +67,7 @@ import { CATCH_RULES } from './secret/rules.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
+import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -72,6 +75,7 @@ import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
 import { SHADOWS } from './shadows.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
+import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
@@ -127,6 +131,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
+  ...SLAGWATER_CUT_SECRETS,
+  ...BELLOWS_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -169,6 +175,8 @@ export const CONTENT: Content = {
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
   hold: HOLD_RULES,
+  crust: CRUST,
+  breath: BREATH,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

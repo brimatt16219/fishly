@@ -146,5 +146,19 @@ export const AREAS: readonly Area[] = [
       { id: 'dark-hold', name: 'The Dark Hold' },
     ],
   },
-  { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'ember-isles',
+    name: 'The Ember Isles',
+    levels: null,
+    baseXp: 32,
+    habitats: [
+      { id: 'quench', name: 'The Quench' },
+      { id: 'red-cracks', name: 'The Red Cracks', liquid: 'lava' },
+      { id: 'the-grin', name: 'The Grin', liquid: 'lava' },
+      { id: 'breath-dew', name: 'The Dew' },
+      { id: 'banked-fire', name: 'The Banked Fire', liquid: 'lava' },
+      { id: 'risen-fire', name: 'The Risen Fire', liquid: 'lava' },
+      { id: 'heart-fire', name: 'Under the Heart', liquid: 'lava' },
+    ],
+  },
 ];

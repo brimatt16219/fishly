@@ -1,9 +1,11 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
+import { BELLOWS_QUESTS } from './places/bellowsFolk.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
+import { SLAGWATER_QUESTS } from './places/slagwaterFolk.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
@@ -1061,6 +1063,8 @@ export const QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...FAR_QUESTS,
+  ...SLAGWATER_QUESTS,
+  ...BELLOWS_QUESTS,
 ];
 
 /**

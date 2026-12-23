@@ -1,4 +1,5 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
+import { BELLOWS_PLACE } from './places/bellows.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
@@ -127,4 +128,4 @@ export const ROOM_BELOW: SeaPlace = {
 };
 
 /** Every place that no chart shows and nobody can sail to. */
-export const OFF_CHART: readonly SeaPlace[] = [ROOM_BELOW, LOW_HOLD_AT];
+export const OFF_CHART: readonly SeaPlace[] = [ROOM_BELOW, LOW_HOLD_AT, BELLOWS_PLACE];
