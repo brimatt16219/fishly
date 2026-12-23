@@ -14,6 +14,7 @@ import { startDelayProxy } from './delayProxy.ts';
  *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
+ *   pnpm load slow 1600     the same at one round trip, in milliseconds
  *
  * Write the numbers up in docs/results.md.
  */
@@ -211,14 +212,14 @@ async function boss(count: number): Promise<void> {
 /** Round trips tried, in milliseconds: a good connection, a typical one, a poor phone, and worse. */
 const DELAYS = [0, 100, 250, 500, 800, 1200];
 
-async function slow(): Promise<void> {
+async function slow(delays: readonly number[]): Promise<void> {
   const { child } = await startServer();
   try {
     console.log('\nThe reel on slow connections: 6 bots for 2 minutes at each round trip');
     console.log(
       'Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Hooked after | Joins retried',
     );
-    for (const oneWay of DELAYS) {
+    for (const oneWay of delays) {
       const { tally } = await play(6, 120, oneWay, oneWay * 0.2);
       console.log(
         `${String(oneWay * 2).padStart(7)} ms | ${String(tally.fights).padStart(6)} | ${percent(tally.landed, tally.fights).padStart(6)} | ${percent(tally.escaped, tally.fights).padStart(7)} | ${percent(tally.late, tally.fights).padStart(12)} | ${`${tally.missed} of ${tally.bites}`.padStart(12)} | ${median(tally.hookSeconds).toFixed(2)} s | ${tally.joinRetries}`,
@@ -236,7 +237,8 @@ function report(tally: Tally): void {
 }
 
 const mode = process.argv[2];
-if (mode === 'slow') await slow();
+if (mode === 'slow')
+  await slow(Number(process.argv[3]) > 0 ? [Number(process.argv[3]) / 2] : DELAYS);
 else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
 else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);

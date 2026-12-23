@@ -58,7 +58,7 @@ export const nextTo = (board: PlayerBoard, playerId: string, side: 'above' | 'be
 
 /**
  * Writes down how full a player's book is, after a new species or a new tier.
- * Without a player it does so for everybody, once, when the table is made.
+ * Without a player it does so for everybody who has caught something and is not written down yet.
  */
 export async function standBook(
   tx: Transaction,
@@ -72,7 +72,11 @@ export async function standBook(
   await tx.execute(sql`
     insert into book_standings as b (player_id, species, tiers, reached_at)
     select player_id, count(*), sum(${tiers}), now() from species_progress
-    where catches > 0 ${playerId ? sql`and player_id = ${playerId}` : sql``} group by player_id
+    where catches > 0 and ${
+      playerId
+        ? sql`player_id = ${playerId}`
+        : sql`not exists (select 1 from book_standings s where s.player_id = species_progress.player_id)`
+    } group by player_id
     on conflict (player_id) do update set
       species = excluded.species, tiers = excluded.tiers, reached_at = excluded.reached_at
     where (b.species, b.tiers) <> (excluded.species, excluded.tiers)`);
@@ -130,15 +134,13 @@ export async function readNear(
   };
 }
 
-/** Counts everybody's book, once: when the table is new and empty. */
+/**
+ * Counts the books of players from before there were boards, as the server
+ * starts. It looks for who is missing rather than for an empty table, so that
+ * one fish landed too early, or one failed try, leaves nobody out for good.
+ */
 export async function standEverybody(db: Database, mastery: readonly number[]): Promise<void> {
-  await db.transaction(async (tx) => {
-    const [any] = await rowsOf<{ some: boolean }>(
-      tx as unknown as Database,
-      sql`select exists (select 1 from book_standings) as some`,
-    );
-    if (!any?.some) await standBook(tx, mastery);
-  });
+  await db.transaction((tx) => standBook(tx, mastery));
 }
 
 /** The tag of each of these players who is in a guild. */

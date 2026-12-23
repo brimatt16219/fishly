@@ -54,6 +54,8 @@ describe.each([
         ),
       );
     }
+    // One of them is written down already, as by a fish landed just before: the rest still follow.
+    await db.transaction((tx) => standBook(tx, BOOK.mastery, people[0]?.id));
     await standEverybody(db, BOOK.mastery);
   }, 60_000);
   afterAll(() => database.close());
