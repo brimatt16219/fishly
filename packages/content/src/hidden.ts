@@ -111,5 +111,6 @@ export const TITLES: readonly Title[] = [
     name: 'Knows the Way',
     earn: { by: 'places', ids: HIDDEN_PLACES.map(({ id }) => id) },
   },
+  { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
 ];

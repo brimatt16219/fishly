@@ -276,6 +276,7 @@ export {
   requestRarities,
   rightPieces,
   solvedPuzzle,
+  startsHere,
   stepCount,
   stepOf,
   toHandOver,

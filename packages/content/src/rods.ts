@@ -154,6 +154,20 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'bogwrapped', chance: 0.16 },
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
+  // The prize of the long riddle (`a-step-down` in quests.ts): the quickest to a
+  // bite of all that are this strong, and no steadier than most.
+  {
+    id: 'tenth-lamp-rod',
+    name: 'The Tenth Lamp',
+    description: 'A stair rail with a lamp at its tip. It has found its way home, and yours.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 150_000,
+    level: 1,
+    stats: { lure: 72, luck: 125, control: 22, calm: 26, strength: 9000 },
+    effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0, 0xe08a50], rate: 2.4, burst: 14 },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'bollard-rod',

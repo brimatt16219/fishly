@@ -81,6 +81,14 @@ export const AREAS: readonly Area[] = [
       { id: 'deep', name: 'The Deep' },
     ],
   },
+  // Where the long riddle ends. It has a page only for whoever has been there.
+  {
+    id: 'room-below',
+    name: 'The Room Below',
+    levels: null,
+    baseXp: 28,
+    habitats: [{ id: 'still-water', name: 'Still Water' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap, if the owner
   // wants such a thing (`fish/potLuck.ts`).
   {

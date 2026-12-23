@@ -13,6 +13,7 @@
   "islet-gullwing-bar": "islet-gullwing-bar.glb",
   "islet-coral-steps": "islet-coral-steps.glb",
   "islet-mistmere-fen": "islet-mistmere-fen.glb",
+  "islet-room-below": "islet-room-below.glb",
   "islet-mistmere-fen-past": "islet-mistmere-fen-past.glb",
   "character": "character.glb",
   "townsfolk": "townsfolk.glb",
@@ -9186,6 +9187,96 @@
    ]
   },
   {
+   "name": "isle-room-below",
+   "group": "islet-room-below",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-room-below__0",
+     "triangles": 4444,
+     "min": [
+      -57.286,
+      -5.0,
+      -57.286
+     ],
+     "max": [
+      57.286,
+      2.414,
+      57.286
+     ],
+     "lights": [],
+     "feet": [
+      -57.286,
+      -57.286,
+      57.286,
+      57.286
+     ]
+    }
+   ]
+  },
+  {
+   "name": "below-lamp",
+   "group": "islet-room-below",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "below-lamp__0",
+     "triangles": 194,
+     "min": [
+      -0.29,
+      0.0,
+      -0.29
+     ],
+     "max": [
+      0.29,
+      0.84,
+      0.29
+     ],
+     "lights": [
+      [
+       0.0,
+       0.56,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.29,
+      -0.29,
+      0.29,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "below-stairs",
+   "group": "islet-room-below",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "below-stairs__0",
+     "triangles": 132,
+     "min": [
+      -1.29,
+      0.0,
+      -1.2
+     ],
+     "max": [
+      1.29,
+      1.47,
+      1.4
+     ],
+     "lights": [],
+     "feet": [
+      -1.29,
+      -1.2,
+      1.29,
+      1.4
+     ]
+    }
+   ]
+  },
+  {
    "name": "ghost-bridge",
    "group": "islet-mistmere-fen-past",
    "sits": "water",
@@ -13018,6 +13109,34 @@
       -0.22,
       0.305,
       0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-tenthlamp",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-tenthlamp__0",
+     "triangles": 84,
+     "min": [
+      -0.188,
+      0.02,
+      -0.46
+     ],
+     "max": [
+      0.22,
+      0.69,
+      -0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.188,
+      -0.46,
+      0.22,
+      -0.005
      ]
     }
    ]
@@ -18999,6 +19118,34 @@
       -0.298,
       -0.415,
       0.298,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tenth-lamp-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "tenth-lamp-rod__0",
+     "triangles": 440,
+     "min": [
+      -0.199,
+      -0.252,
+      -0.28
+     ],
+     "max": [
+      0.199,
+      0.174,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.199,
+      -0.28,
+      0.199,
       1.9
      ]
     }

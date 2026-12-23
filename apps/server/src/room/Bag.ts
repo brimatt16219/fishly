@@ -647,6 +647,11 @@ export class Bag {
     return { coins };
   }
 
+  /** A rod that nothing else gives. */
+  win(rodId: string): void {
+    this.rods.add(rodId);
+  }
+
   /** Puts in what the aquarium earned. Gives what went in: a full bait box takes no more. */
   collect({ coins, xp, bait }: Rate): Rate {
     const kept: Record<string, number> = {};

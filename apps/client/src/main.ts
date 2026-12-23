@@ -25,6 +25,7 @@ import {
   LOOKS,
   type MistRules,
   NOTICES,
+  PASSAGES,
   PAST_FOLK,
   type Place,
   PUZZLES,
@@ -137,6 +138,7 @@ import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
 import { Planks } from './fen/Planks';
+import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
 import { Voices } from './fen/Voices';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
@@ -238,6 +240,7 @@ import { poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
+import { WEATHER_LOOKS } from './weather/looks';
 import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
 
@@ -326,6 +329,8 @@ const GOOD_NIGHT_HOUR = 21;
 const DEEP_BELL_AFTER = 2;
 /** Seconds the picture stays dark as a player wakes at the shrine. */
 const WAKE_SECONDS = 0.9;
+/** And on a step down or up between the pond and the Room Below. */
+const STEP_SECONDS = 0.7;
 /** Nothing to point to. */
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
@@ -395,6 +400,8 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have that fish to give.',
   rest: 'They want nothing just now.',
   bell: 'That is only there while the bell rings.',
+  coins: 'You do not have the coins.',
+  now: 'There is nothing to be done there just now.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   trading: 'Finish your trade first.',
@@ -1836,6 +1843,7 @@ async function start(): Promise<void> {
       since: () => (bell.at(seconds).state === 'rings' ? bell.since(seconds) : undefined),
       rope: BELL.ropes[0] ?? { x: 0, z: 0, reach: 0 },
     },
+    sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
   });
   // The stones of the puzzles stand there for all to see, before a word from the room.
   questThings?.set(questLog.things(), questLog.pieces());
@@ -1951,7 +1959,8 @@ async function start(): Promise<void> {
   let questLeadAt = 0;
   const leadOn = (): QuestLead | undefined => {
     const target = questLog.target(player.position);
-    if (!target) return undefined;
+    // Nothing up there is any way to walk from the Room Below.
+    if (!target || isBelow(player.position.x, player.position.z)) return undefined;
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;
@@ -2031,14 +2040,18 @@ async function start(): Promise<void> {
   };
   /** Whether the bell rang in the last frame: with it come things and people of the past. */
   let wasRinging = false;
+  /** The part of the day and the weather then: some things are there only at an hour or in a weather. */
+  let questSky = '';
   /** When the other bell answers from far down, for whoever gave back its tongue. */
   let deepBellAt = Number.POSITIVE_INFINITY;
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
-    if (rings !== wasRinging) {
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()}`;
+    if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
+      questSky = skyNow;
       questThings?.set(questLog.things(), questLog.pieces());
       questUses = usesOfQuests();
       questsDue = true;
@@ -2163,6 +2176,8 @@ async function start(): Promise<void> {
       sound.play('pickUp');
       tellStepsAt = seconds + AFTER_PICK_UP;
     }
+    const [begun] = taken.filter(({ starts }) => starts);
+    if (begun) noticePanel.open(begun.name, begun.ask);
     if (read) noticePanel.open(read.title, read.lines);
     for (const { kind, x, y, z } of ends) {
       if (kind === 'answer') {
@@ -2611,6 +2626,18 @@ async function start(): Promise<void> {
         },
       },
     },
+    ...PASSAGES.map(({ id, label, quest, x, z, reach }) => ({
+      label,
+      get places(): readonly Place[] {
+        return questLog.isDone(quest) ? [{ area: 'lanternquay' as const, x, z, reach }] : [];
+      },
+      use: () => {
+        loop.walk();
+        fade.classList.add('dark');
+        wakesAt = seconds + STEP_SECONDS;
+        askQuest({ type: 'passage', passage: id });
+      },
+    })),
     ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach }) =>
       label === undefined
         ? []
@@ -3917,14 +3944,19 @@ async function start(): Promise<void> {
     }
     // On joining, the weather is simply there; after that it turns slowly.
     weatherShow.show(weatherSeen(), seasonSeen(), roomWeather === undefined);
-    sky.weather = weatherShow.look;
+    const below = !inHall && isBelow(player.position.x, player.position.z);
+    sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
+    sky.heldHour = below ? HOUR_BELOW : undefined;
+    if (!inHall) weatherShow.group.visible = !below;
     sky.season = weatherShow.season;
     sky.flash = weatherShow.flash;
-    if ((weatherShow.look.rainbow > 0 && !inHall) !== rainbowSeen) {
+    if ((weatherShow.look.rainbow > 0 && !inHall && !below) !== rainbowSeen) {
       rainbowSeen = !rainbowSeen;
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
-    sky.place = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
+    const fenPlace = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
+    sky.place = below ? { look: LOOK_BELOW, share: 1 } : fenPlace;
+    // The water below is as dark and still as the Fen's.
     water.setPlace(FEN_WATER, sky.place?.share ?? 0);
     const [green] = FEN_WATER.pools;
     bank?.update(
@@ -3940,8 +3972,8 @@ async function start(): Promise<void> {
       rig.camera,
       seconds,
       delta,
-      sky.place && {
-        ...sky.place,
+      fenPlace && {
+        ...fenPlace,
         rain: weatherShow.look.rain,
         ruffle: weatherShow.look.wind,
       },
@@ -4188,7 +4220,8 @@ async function start(): Promise<void> {
     if (inHall) {
       const rain = indoors === grotto ? 0 : weatherShow.look.rain * 0.25;
       sound.update(sky.hour, rain, false, false);
-    } else {
+    } else if (below) sound.update(sky.hour, 0, false, false);
+    else {
       sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
     }
 

@@ -22,6 +22,8 @@ export const TARGETS = {
   godsdeep: { catchesPerHour: 180, xpPerCatch: 220, coinsPerCatch: 4500 },
   // Fished beside the areas and at any level, so it is no step of the ladder.
   'open-sea': { catchesPerHour: 110, xpPerCatch: 36, coinsPerCatch: 25 },
+  // Four fish for whoever has solved the long riddle.
+  'room-below': { catchesPerHour: 130, xpPerCatch: 65, coinsPerCatch: 90 },
 };
 
 export const AREAS = CONTENT_AREAS.filter((area) => area.levels).map((area) => ({

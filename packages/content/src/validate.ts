@@ -1960,9 +1960,14 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
     entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
     checkBait(entry, quest.prize.bait);
+    const { rod } = quest.prize;
+    if (rod !== undefined && content.rods.find(({ id }) => id === rod)?.path !== 'quest') {
+      entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
+    }
 
     const last = quest.steps.at(-1)?.task;
-    if (last?.by !== 'talk' && last?.by !== 'bring') {
+    // A riddle keeps to itself where it ends.
+    if (last?.by !== 'talk' && last?.by !== 'bring' && quest.kind !== 'riddle') {
       entry.fail('its last step must end beside a person, who gives the prize.');
     }
     // The page knows a thing in the world by its quest and its spot, whatever the step.
@@ -1990,7 +1995,10 @@ function checkQuests(content: Content, problems: string[]): void {
             entry.fail(`${task.person} is not one of the townsfolk.`);
           }
           checkLines(entry, `the lines of step ${at + 1}`, task.lines);
-          if (task.by === 'talk') break;
+          if (task.by === 'talk') {
+            if (task.coins !== undefined) entry.whole('coins', task.coins, 1, 1_000_000);
+            break;
+          }
           entry.whole('the count of fish', task.count, 1, 20);
           if (!fish.some(({ id }) => id === task.fish)) entry.fail(`${task.fish} is not a fish.`);
           break;
@@ -2015,6 +2023,7 @@ function checkQuests(content: Content, problems: string[]): void {
         }
         case 'visit': {
           entry.range('reach', task.reach, 0.5, 20);
+          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
           if (!task.sight) break;
           const { kind, x, y, z } = task.sight;
           entry.oneOf('the kind of its sight', kind, QUEST_SIGHTS);
@@ -2059,6 +2068,14 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.fail('every piece must begin turned the wrong way.');
       }
     }
+  }
+
+  for (const { id, label, quest, reach } of content.passages) {
+    const entry = new Entry(`Passage ${show(id)}`, problems);
+    entry.id('id', id);
+    entry.text('label', label, LONGEST_LABEL);
+    entry.range('reach', reach, 0.5, 5);
+    if (!quests.some((one) => one.id === quest)) entry.fail(`${show(quest)} is not a quest.`);
   }
 
   const twicePlace = repeated(content.hidden.map(({ id }) => id));

@@ -6,6 +6,7 @@ import {
   PAST_FOLK,
   PUZZLES,
   QUESTS,
+  ROOM_BELOW,
   SEA,
   SEA_MAP,
   WORLD_RULES,
@@ -347,4 +348,115 @@ describe('quests that wait for the bell', () => {
     page.room.send(ROOM.book, { type: 'title', title: 'sooty' });
     await until(() => title() === 'sooty');
   }, 20_000);
+});
+
+describe('the long riddle over every island', () => {
+  const riddle = QUESTS.find(({ id }) => id === 'a-step-down');
+  if (!riddle) throw new Error('No riddle');
+
+  it('has only spots that can be walked to from where a boat lands', () => {
+    const docks = CONTENT.boatDocks;
+    const near = (x: number, z: number) =>
+      [...docks].sort((a, b) => Math.hypot(a.x - x, a.z - z) - Math.hypot(b.x - x, b.z - z));
+    /** Whether some spot within reach can be walked to from a dock of the same island. */
+    const comes = (map: WalkMap, x: number, z: number, reach: number): boolean => {
+      for (const dock of near(x, z).slice(0, 2)) {
+        for (let i = 0; i < 16; i++) {
+          const far = reach * 0.85 * (i < 8 ? 1 : 0.4);
+          const to = {
+            x: x + Math.sin((i * Math.PI) / 4) * far,
+            z: z + Math.cos((i * Math.PI) / 4) * far,
+          };
+          if (map.fits(to.x, to.z) && map.route(dock, to, 0.35, 120)) return true;
+        }
+      }
+      return false;
+    };
+    const { starts } = riddle;
+    if (!starts) throw new Error('It begins nowhere');
+    expect(comes(present, starts.x, starts.z, starts.reach)).toBe(true);
+    for (const { goal, task } of riddle.steps) {
+      const map = 'bell' in task && task.bell !== undefined ? past : present;
+      if (task.by === 'visit') expect(comes(map, task.x, task.z, task.reach), goal).toBe(true);
+      if (task.by !== 'find') continue;
+      for (const { x, z } of task.spots) expect(comes(map, x, z, task.reach), goal).toBe(true);
+    }
+  }, 40_000);
+
+  it('leads down into a room with a pool, walls all round and a way back', () => {
+    const [down, up] = CONTENT.passages;
+    if (!down || !up) throw new Error('No passages');
+    expect(present.fits(down.to.x, down.to.z)).toBe(true);
+    expect(present.fits(up.to.x, up.to.z)).toBe(true);
+    // Round the pool on foot, and back to the stairs.
+    const across = { x: ROOM_BELOW.x, z: ROOM_BELOW.z - 10.5 };
+    expect(present.route(down.to, across, 0.35, 60)).toBeDefined();
+    expect(comesTo(present, down.to, up)).toBe(true);
+    // Out over the rock there is nowhere to go, and nothing to fish.
+    expect(
+      present.route(down.to, { x: ROOM_BELOW.x + 20, z: ROOM_BELOW.z }, 0.35, 60),
+    ).toBeUndefined();
+    expect(present.waterAt(ROOM_BELOW.x, ROOM_BELOW.z)).toEqual({
+      area: 'room-below',
+      habitat: 'still-water',
+    });
+    expect(present.waterAt(ROOM_BELOW.x + 20, ROOM_BELOW.z)).toBeUndefined();
+  });
+
+  const comesTo = (
+    map: WalkMap,
+    from: { x: number; z: number },
+    { x, z, reach }: { x: number; z: number; reach: number },
+  ): boolean =>
+    [0, 1, 2, 3, 4, 5, 6, 7].some((i) => {
+      const to = {
+        x: x + Math.sin((i * Math.PI) / 4) * reach * 0.8,
+        z: z + Math.cos((i * Math.PI) / 4) * reach * 0.8,
+      };
+      return map.fits(to.x, to.z) && map.route(from, to, 0.35, 60) !== undefined;
+    });
+
+  it('begins on the bridge, costs its coin, and opens the way down for whoever is done', async () => {
+    const page = await join();
+    const heard: QuestMessage[] = [];
+    page.room.onMessage(ROOM.quest, (message: QuestMessage) => heard.push(message));
+    const { quests, bag } = page.seat() as unknown as {
+      quests: { records: Map<string, QuestRecord> };
+      bag: { coinsHeld: number; owns(rodId: string): boolean };
+    };
+    const record = (quest: string, step: number, done = false): void => {
+      quests.records.set(quest, { quest, step, count: 0, found: [], done });
+    };
+    for (const id of riddle.needs?.quests ?? []) record(id, 9, true);
+    page.room.send(ROOM.clock, { hour: 23, paused: true });
+    page.stand(riddle.starts ?? STAGE);
+    await until(() => quests.records.has(riddle.id));
+
+    const pay = riddle.steps.findIndex(({ task }) => task.by === 'talk');
+    const tamsin = CONTENT.townsfolk.people.find(({ id }) => id === 'tamsin');
+    if (!tamsin) throw new Error('No Tamsin');
+    record(riddle.id, pay);
+    bag.coinsHeld = 0;
+    page.stand(tamsin);
+    page.room.send(ROOM.quest, { type: 'tell', quest: riddle.id });
+    await until(() => heard.some((m) => m.type === 'refused' && m.problem === 'coins'));
+    bag.coinsHeld = 5;
+    page.room.send(ROOM.quest, { type: 'tell', quest: riddle.id });
+    await until(() => quests.records.get(riddle.id)?.step === pay + 1);
+    expect(bag.coinsHeld).toBe(4);
+
+    // The end, at the pond by night: the rod, and the stairs.
+    const [down] = CONTENT.passages;
+    if (!down) throw new Error('No way down');
+    record(riddle.id, riddle.steps.length - 1);
+    page.stand(down);
+    page.room.send(ROOM.quest, { type: 'passage', passage: down.id });
+    await until(() => heard.some((m) => m.type === 'refused' && m.problem === 'unknown'));
+    expect(bag.owns('tenth-lamp-rod')).toBe(false);
+    page.room.send(ROOM.quest, { type: 'use', quest: riddle.id, spot: 'pond' });
+    await until(() => quests.records.get(riddle.id)?.done === true);
+    expect(bag.owns('tenth-lamp-rod')).toBe(true);
+    page.room.send(ROOM.quest, { type: 'passage', passage: down.id });
+    await until(() => page.seat().placed.z > 1000);
+  }, 30_000);
 });

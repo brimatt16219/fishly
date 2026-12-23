@@ -52,7 +52,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Grind           | 500 to 1,000 hours for a dedicated player                                                                                                                                                  |
 | Long-term goals | Levels, rods, collection book, species mastery, variant collecting, crafting and enchanting                                                                                                |
 | Loadout         | Rod, bait, bobber and charms                                                                                                                                                               |
-| Rods            | About 25 at launch                                                                                                                                                                         |
+| Rods            | As many as the places need, each good at something of its own (decided 2026-12-23; it was about 25)                                                                                        |
 | First rods      | Milestone 1 has a three-step ladder, each rod simply better: free, 500 and 2,500 coins                                                                                                     |
 | Too heavy       | A rod never hooks a species whose lightest fish is heavier than its Strength, as in Fisch. That chance goes to the other fish in the water                                                 |
 | Fish values     | Set by rarity, not by place: a Common fish sells for about the same wherever it is caught, as in Fisch, at Fishly's own scale                                                              |
@@ -69,20 +69,21 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### World
 
-| Topic                | Decision                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setting              | Mythic high fantasy                                                                                                                         |
-| Launch size          | 8 areas and about 150 fish                                                                                                                  |
-| Areas                | Lanternquay, Coral Steps, Mistmere Fen, Emberjaw Caldera, Frostspire Reach, Stormcrown Isles, The Sunken Choir, The Godsdeep, in that order |
-| Area unlocks         | A different kind of gate for each area                                                                                                      |
-| Bosses               | Three landmark bosses at launch                                                                                                             |
-| Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                    |
-| Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                          |
-| The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                         |
-| Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                               |
-| World-changing items | Players can change weather and call events for the whole server, with shared limits                                                         |
-| Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                            |
-| Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                |
+| Topic                | Decision                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setting              | Mythic high fantasy                                                                                                                                                             |
+| Launch size          | 8 big areas, about twenty smaller places between them, and as many fish as Fisch has (decided 2026-12-23; it was about 150)                                                     |
+| Areas                | Lanternquay, Coral Steps, Mistmere Fen, Emberjaw Caldera, Frostspire Reach, Stormcrown Isles, The Sunken Choir, The Godsdeep: big areas, loosely in that order since 2026-12-23 |
+| Area unlocks         | A different kind of gate for each area                                                                                                                                          |
+| Bosses               | Three landmark bosses at launch                                                                                                                                                 |
+| Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                                                        |
+| Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                                                              |
+| The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                                                             |
+| Crossing the sea     | By sailing only. No fast travel and no ferry, also when the sea grows to about 900 m (decided 2026-12-23)                                                                       |
+| Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
+| World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
+| Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
+| Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                                                    |
 
 ### Online and social
 
@@ -1027,6 +1028,7 @@ Rules:
 - **Built (2026-12-22, task 3.3): the fishing,** in section 6 and section 7: 17 fish, a coat, five rods, five bobbers, a charm, an ornament and a habitat for the aquarium, and the drifting light. **The tale, A Light That Answers,** is Morwen Hale's, for whoever has set foot on Coral Steps. Keeper Ilo gives a paper lantern, the lamp on Tidelight Knoll lights it, and from that moment the mist lets the player by, for the tale ends inside it, beside Wick. It pays 2,500 coins and 1,800 XP.
 - **Built (2026-12-22, task 3.8, first part): the quests of the Fen.** _The Second Bell_, the main quest from Emlyn Toll, goes by way of a bow at the gate, a card at a supper long over, a fish with a white face, five sunk lamps and a bell's tongue. It pays 9,000 coins and 6,000 XP, and the gate of the lair stays open for whoever finishes it. _Good Night, Mistmere_ gives three more bell ropes and Wick's hat with a light in it. _One Fish Short_ gives a chair at supper, _What Grandmother Hid_ a bobber, and _A New Doormat_ leaves a fish at Dorrit's stall. Aunt Posset asks for one fish after another. All need the lantern tale and no level. A step may count only while the bell rings, and the goal's marker then leads to the bell first.
 - **Two puzzles.** The five sunk lamps throw stripes of light the way they once faced while the bell rings, each at the next, and none shows that it is right before all five are, so that looking beats trying. The old street and Shrine Way then stay for that player. The five door-bells are pulled in the order in which the old houses put out their windows.
+- **The long riddle, A Step Down.** One light has left the others at the pond on Lanternquay and waits by the footbridge after dark, for whoever has the lantern of the Fen and has played the song of Coral Steps. Ten lamps went out, and its nine steps look for them: the lighthouse in fog, the far bar at dawn, half a name on the wreck, a coin on Pedlar's Stack, the Knoll in a storm, the bowls played from end to start, the highest pool under falling stars or northern lights, a house that is there only while the bell rings, and the pond again. Nothing marks the places, but Morwen has a word on each. Every sky it waits for can be had at the Fen's shrine. It ends in **the Room Below**, a round pool under the pond, with four fish of its own: Wick Minnow, Stair Loach, Roofslater and Longvigil. It pays 25,000 coins, 12,000 XP and The Tenth Lamp, the quickest strong rod there is.
 - **Seven hidden places,** which nothing on the chart or the goal line leads to. The quest book has a page that lists them by their hints until they are found. They give a mask to wear, an ornament, 3,000 coins and bait, a short way by a chimney, and two titles: Sooty, and for all seven Knows the Way.
 - **Its boss** is Ithmere, below.
 
@@ -1517,7 +1519,7 @@ Each milestone ends in something playable. `docs/build-plan.md` breaks each one 
 | 2   | Progression core   | Levels, book, mastery, variants, loadout, bag, weather and seasons, first boat, Coral Steps, aquarium with offline income                | A new player has clear goals for 20 hours                                                                         |
 | 3   | Social and economy | Trading, friends, guilds, leaderboards, offerings, the first boss, enchanting, crafting, traps and nets, quests and weekly tasks         | A full server can summon and beat a boss                                                                          |
 | 4   | Closed test        | Four areas, moderation screen, analytics, balance pass with real data                                                                    | Invited players reach area 4 without getting stuck                                                                |
-| 5   | Open beta          | Eight areas, about 150 fish, all three bosses, accessibility, photo mode, legal review done                                              | Open to everyone; progress carries into launch                                                                    |
+| 5   | Open beta          | Eight areas, twenty smaller places, all three bosses, accessibility, photo mode, legal review done                                       | Open to everyone; progress carries into launch                                                                    |
 | 6   | Launch             | Cosmetics shop, signature music, phone polish                                                                                            | Public launch                                                                                                     |
 
 After launch: a new area every 2 to 3 months, and four returning festivals a year.

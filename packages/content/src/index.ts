@@ -10,6 +10,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH, POT_LUCK_OPEN } from './fish/potLuck.ts';
+import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';
@@ -66,12 +67,12 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
-export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
-export { SEA } from './sea.ts';
+export { ROOM_BELOW, SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
@@ -134,6 +135,7 @@ export type {
   Mooring,
   NoticeRules,
   OrdinaryWeather,
+  Passage,
   Place,
   Placement,
   Puzzle,
@@ -206,6 +208,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
   ...MISTMERE_FEN_FISH,
+  ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...(POT_LUCK_OPEN ? POT_LUCK_FISH : []),
 ];
