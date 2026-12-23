@@ -52,3 +52,18 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @fishly/server exec vitest run --test-timeout=20000 --shard=${{ matrix.half }}/2
+      # A copy of a database that was played in is made, put back somewhere else, and compared.
+      - name: Restore drill
+        if: matrix.half == 1
+        env:
+          DB: ${{ job.services.postgres.id }}
+          HOST: postgres://postgres:checks@127.0.0.1:5432
+        run: |
+          docker exec "$DB" createdb -U postgres played
+          docker exec "$DB" createdb -U postgres restored
+          FISHLY_TEST_DATABASE_URL="$HOST/played" node apps/server/src/tools/drillPlayers.ts
+          docker exec "$DB" sh -c 'pg_dump -U postgres --no-owner played > /tmp/copy.sql && psql -U postgres -q -v ON_ERROR_STOP=1 restored < /tmp/copy.sql'
+          DATABASE_URL="$HOST/played" node apps/server/src/tools/checkCopy.ts sums > played.txt
+          DATABASE_URL="$HOST/restored" node apps/server/src/tools/checkCopy.ts sums > restored.txt
+          diff played.txt restored.txt
+          tail -4 restored.txt
