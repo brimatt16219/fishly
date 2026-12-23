@@ -764,7 +764,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | The Slowfire | 17,050        | 18,738         |
 | The Throat   | 23,617        | 25,988         |
 
-(The waters are with the Hundredheat Rod.) The best rod makes about 17,400 coins an hour over all three waters and 23,600 in the Throat, or 25,100 over all with everything mastered, where the Moonrake makes 11,900 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player comes near it only in the Throat, late. To make 28,000 on average with nothing mastered, the Hundredheat would have to put its coat on more than half of its fish, or its coat sell for about 5 times. The balance of the whole milestone is task 4.13.
+(The waters are with the Hundredheat Rod.) The best rod makes about 17,400 coins an hour over all three waters and 23,600 in the Throat, or 25,100 over all with everything mastered, where the Moonrake makes 11,900 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player comes near it only in the Throat, late. To make 28,000 on average with nothing mastered, the Hundredheat would have to put its coat on more than half of its fish, or its coat sell for about 7 times instead of 3. The balance of the whole milestone is task 4.13.
 
 ### What levels unlock
 
