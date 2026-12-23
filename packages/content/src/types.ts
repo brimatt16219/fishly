@@ -9,6 +9,8 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { SocialRules } from './socialTypes.ts';
+
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
@@ -1022,6 +1024,8 @@ export interface Content {
   requests: RequestRules;
   hidden: readonly HiddenPlace[];
   titles: readonly Title[];
+  /** Emotes, seats, friends and trading. */
+  social: SocialRules;
   bell: BellRules;
   shrine: ShrineRules;
 }

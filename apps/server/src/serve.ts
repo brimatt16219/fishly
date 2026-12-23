@@ -1,8 +1,12 @@
+import { SOCIAL } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { resendSender } from './auth/email.ts';
+import { audit } from './db/audit.ts';
 import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
+import { pruneFriends } from './db/friends.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
+import { pruneWatch } from './db/watch.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
 
 /**
@@ -78,12 +82,38 @@ const server = await startGameServer({
   publicAddress,
 });
 
-// Errors not seen for a month are deleted, now and then every six hours.
+// What is kept only for a while is deleted, now and then every six hours.
 const prune = (): void => {
-  errors.prune().catch((error: unknown) => console.error('Pruning error reports failed:', error));
+  for (const [what, run] of [
+    ['error reports', () => errors.prune()],
+    ['what the watch noticed', () => pruneWatch(database.db)],
+    ['asks between players', () => pruneFriends(database.db, SOCIAL.friends)],
+  ] as const) {
+    run().catch((error: unknown) => {
+      console.error(`Pruning ${what} failed:`, error);
+      report(error, `pruning ${what}`);
+    });
+  }
 };
 prune();
 const pruning = setInterval(prune, 6 * 60 * 60 * 1000);
+
+// Once a day, and as it starts, the database is searched for what cannot be: a copied thing, coins
+// that nothing explains. Whatever it finds is for a person to put right.
+const searchForFaults = (): void => {
+  audit(database.db).then(
+    (found) => {
+      for (const { what, count, ids } of found) {
+        const words = `Found ${count} of what cannot be: ${what}`;
+        console.error(`${words}. Such as ${ids.join(', ')}`);
+        report(new Error(words), 'the daily look for faults');
+      }
+    },
+    (error: unknown) => report(error, 'the daily look for faults'),
+  );
+};
+searchForFaults();
+const searching = setInterval(searchForFaults, 24 * 60 * 60 * 1000);
 
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)
@@ -105,6 +135,7 @@ const stop = async (): Promise<void> => {
   if (stopping) return;
   stopping = true;
   clearInterval(pruning);
+  clearInterval(searching);
   await server.close();
   await database.close();
   process.exit(0);

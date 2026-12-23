@@ -44,10 +44,11 @@ const POOL = 5;
  * Opens a PostgreSQL server at `url`, such as Supabase's, and brings its
  * tables up to date with the same migrations as the development database.
  * Prepared statements are off, so the address may be a connection pooler's.
+ * A test that stands PGlite behind the address says one connection: it has no more.
  */
-export async function openPostgres(url: string): Promise<OpenDatabase> {
+export async function openPostgres(url: string, max = POOL): Promise<OpenDatabase> {
   const client = postgres(url, {
-    max: POOL,
+    max,
     prepare: false,
     // Migrations announce what they skip; the server's log does not need it.
     onnotice: () => {},

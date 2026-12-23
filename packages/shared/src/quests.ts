@@ -334,15 +334,21 @@ export function requestGift(
 
 /**
  * The fish of a species to hand over, the lightest first. Favourites and
- * special fish are never taken, so nobody gives one up by mistake.
+ * special fish are never taken, so nobody gives one up by mistake; nor is one
+ * that somebody else caught, which counts for no quest.
  */
 export function toHandOver<
-  F extends { fishId: string; grams: number; favourite: boolean } & FishVariant,
+  F extends { fishId: string; grams: number; favourite: boolean; catcher?: string } & FishVariant,
 >(carried: Iterable<F>, fishId: string): F[] {
   return [...carried]
     .filter(
       (fish) =>
-        fish.fishId === fishId && !fish.favourite && !fish.shiny && !fish.blessed && !fish.coat,
+        fish.fishId === fishId &&
+        !fish.favourite &&
+        fish.catcher === undefined &&
+        !fish.shiny &&
+        !fish.blessed &&
+        !fish.coat,
     )
     .sort((a, b) => a.grams - b.grams);
 }
@@ -370,7 +376,15 @@ export type QuestRequest =
  * `light`: it wants the flame of the spirit lantern.
  * `unknown`: no such quest, or not at that step.
  */
-export type QuestProblem = 'away' | 'fish' | 'rest' | 'bell' | 'light' | 'unknown';
+export type QuestProblem =
+  | 'away'
+  | 'fish'
+  | 'rest'
+  | 'bell'
+  | 'light'
+  | 'unknown'
+  /** A trade is open: nothing is given or paid until it is over. */
+  | 'trading';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {

@@ -44,6 +44,7 @@ import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
+import { SOCIAL } from './social.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
@@ -123,6 +124,7 @@ export const CONTENT: Content = {
   requests: REQUESTS,
   hidden: HIDDEN_PLACES,
   titles: TITLES,
+  social: SOCIAL,
   bell: BELL,
   shrine: SHRINE,
 };
