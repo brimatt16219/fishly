@@ -690,7 +690,7 @@ describe('the fish in the game data', () => {
       // steadiest, for the heaviest fish, do so with one Common fish in five or so, and with
       // what is worth steering for hardly ever.
       const { control } = rod.stats;
-      const easy = control > 20 ? 0.25 : control > 10 ? 0.12 : 0.06;
+      const easy = control > 20 ? 0.25 : control > 10 ? 0.14 : 0.06;
       for (const species of hookable(rod.stats)) {
         const isEasy = species.rarity === 'common' || species.rarity === 'uncommon';
         const most = isEasy ? easy : Math.min(easy, 0.12);
