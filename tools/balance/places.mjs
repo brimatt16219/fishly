@@ -108,6 +108,8 @@ export const PLACES = [
     levels: [15, 35],
     waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
   },
+  // Behind a door that opens at level 60.
+  { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
   {
     name: 'Mothwick Wood',
     area: 'midway-isles',

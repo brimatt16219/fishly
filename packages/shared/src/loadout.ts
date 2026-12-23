@@ -98,6 +98,8 @@ export interface Deeds {
   places?: readonly string[];
   /** The most waters of one cup's way they have landed a fish on. */
   cup?: number;
+  /** Whether they have ever walked the lamplighter's round in a quick time. */
+  quickLamps?: boolean;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
   /** Points earned for guilds, over all months. */
@@ -167,6 +169,8 @@ export function earnProgress(
       return out(deeds.cards ?? 0, earn.cards);
     case 'cup':
       return out(deeds.cup ?? 0, earn.waters);
+    case 'lamps':
+      return out(deeds.quickLamps ? 1 : 0, 1);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':

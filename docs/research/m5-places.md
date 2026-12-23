@@ -179,6 +179,36 @@ Before is from the lists and docs, after from the lists and from playing it on 2
 
 Rows 2, 11 and 13 are one reader's count. What is missing most is something that opens by the hour or the sky.
 
+### Lanternquay measured again, after task 5.8
+
+Counted in the same way, by the one who built it. **Bold** still falls short of our value for a big place.
+
+| Row | Question | Before | After | Wanted |
+|---|---|---|---|---|
+| 1 | Seconds on foot | 26 | **26**: the island is as large as the owner wants it | 30 to 45 |
+| 2 | Different pictures | 9 | 16 | 14 |
+| 3 | One drawn shape | yes, the lighthouse | yes, and one can climb it | yes |
+| 4 | Outriders | 3 kinds of buoy and boat | 5, with a red and a green mark to either side of the bay | 5 |
+| 5 | First landing | yes (task 5.1) | yes | yes |
+| 6 | Heights | 4 | 5, with the top of the light | 5 |
+| 7 | Insides | 1, the aquarium | 4, of eight rooms, one with a pool | 3, one fished in |
+| 8 | Waters | 3 | 4 | 4, one inside |
+| 9 | Water colours | 2 | 3 | 2 |
+| 10 | People | 9 | 11 | 7 to 9 |
+| 11 | Stories told with things | 3 | 10 | 8 |
+| 12 | Secrets with no marker | 0 | 6 | 6 |
+| 13 | Kinds of things that move | 5 | **7** | 8 |
+| 14 | Verbs only there | 1 large, the aquarium | 2 large, 2 small | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | 1 | 3, one of which opens something | 3 |
+| 16 | Stays changed by you | 1, the owls | 6 | 4 |
+| 17 | Moods side by side | 2 | 6 | 4 |
+| 18 | Nearly bare screens | 0 | 2 | 2 |
+| 19 | A sound of its own | none | **3 sources, no phrase** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | most: the Common ones are plain on purpose | the same | all |
+| 21 | A reason to come back | 1, the aquarium | 3: the round and the low door as well | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count.
+
 ### For the four areas to come
 
 - **Frostspire:** the zigzag of shelves, each with one warm light. Its insides are in the bones. Drilling a hole to fish through is what theirs does; let ours be more than a hole.
