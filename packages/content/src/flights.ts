@@ -46,7 +46,7 @@ export const FLIGHTS: readonly Flight[] = [
     sound: 'spiritToll',
     stops: [
       [27, 1, 26],
-      [14.1, 5, 14.1],
+      [14.1, 3, 14.1],
     ],
   },
   {
@@ -107,7 +107,10 @@ export const FLIGHTS: readonly Flight[] = [
     place: 'whistling-arches',
     line: 'Three arches, and one wind',
     seconds: 4.2,
-    stops: [[-1, 6, -8]],
+    stops: [
+      [-16, 6, -8],
+      [6, 5, -8],
+    ],
   },
   {
     place: 'windfall-orchard',

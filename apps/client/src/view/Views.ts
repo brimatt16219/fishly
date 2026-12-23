@@ -50,6 +50,7 @@ export interface ViewsWorld {
 
 export interface ViewsFrame {
   seconds: number;
+  /** Seconds since the last frame, a tenth at most. */
   delta: number;
   helm: Omit<HelmFacts, 'landing'>;
   /** Whose deck the player is on. */
@@ -82,7 +83,7 @@ export class Views {
   private readonly lessMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   private place: string | undefined;
   private room: string | undefined;
-  /** The last frame's time, which presses go by too. */
+  /** Seconds of frames, a long one counting for little: a stall must not swallow a flight. */
   private clock = 0;
   /** Development: the wide view held open or shut. */
   held: boolean | undefined;
@@ -92,7 +93,7 @@ export class Views {
       begins: (flight) => {
         document.body.classList.toggle('in-flight', this.view !== 'name');
         if (this.isOwn(flight.place)) {
-          world.write(FLIGHTS_STORE, [...this.shown, flight.place].join(' '));
+          world.write(FLIGHTS_STORE, [...new Set([...this.shown, flight.place])].join(' '));
         }
         world.announce(flight, nameOf(flight.place));
       },
@@ -132,9 +133,9 @@ export class Views {
       this.room = room;
       if (room !== undefined && !this.shown.includes(room)) this.found(room);
     }
-    this.clock = seconds;
+    this.clock += delta;
     landing.update({
-      seconds,
+      seconds: this.clock,
       isFree,
       isThere: this.isAt(aboard, room),
       view: this.view,

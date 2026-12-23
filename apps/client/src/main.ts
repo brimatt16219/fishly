@@ -5449,6 +5449,7 @@ async function start(): Promise<void> {
               : []),
           ]
         : [],
+      player.position,
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
       {

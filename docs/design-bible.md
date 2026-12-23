@@ -1669,6 +1669,10 @@ Full detail is in `docs/rendering.md`.
 
 - Real 3D drawn at low resolution, scaled up in whole-pixel steps, with dark outlines and light edge highlights.
 - An angled camera with no perspective, turning in 45-degree steps. The camera snaps to the pixel grid so the picture does not shimmer when it moves.
+- **Decided (2026-12-23): the view is wider at the helm, and the camera shows a place at the first landing on it.** Both were chosen by the owner, since nobody ever saw an island coming. **Proposed (task 5.1):**
+  - _The wide view_ is for whoever steers and for guests while the boat is under way: they look out as well, and two people should see the same island come up. It opens as the helm is taken at sea, or as the boat leaves its landing, and goes back as the helm is let go, a line is cast, or the boat comes alongside a landing or a shore. After fishing it stays as it is until the boat sails on, so that it does not open and shut between two casts. "View at the helm" in Settings turns it off.
+  - _The flight_ plays once for each player and place, when the room first puts the place on their chart: 5 to 6 seconds over a big island, 3 to 4.5 over a small one, with its name and a few words. Any key or press skips it. It waits until nothing is going on, and ends at once if something does: a line out, a fight, a trade or somebody asking for one, a panel, or the Fen's bell and whoever it wakes. A new player is shown Lanternquay as they come in. The Dawdler and Raftmarket carry their flight along with them; the Low Hold and the Room Below have a short one, which the browser remembers, as they are on no chart. An aquarium has none: its keeper speaks there.
+  - "Camera at a new place" in Settings offers a flight, one still look, or the name alone. Where the system asks for less motion, the flight is the still look.
 - Stepped toon lighting, one sun or moon, hard pixel shadows, and a colour grade per area and time of day.
 - Water is the hero: waves, depth colour, shore foam, reflections, ripples, and the shadows of fish.
 - Characters are simple humans about 30 pixels tall, built from recolourable parts and readable by silhouette.
@@ -1689,7 +1693,7 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, less flashing, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility

@@ -17,9 +17,8 @@ export interface HelmFacts {
   isHeld: boolean;
 }
 
-/** Slow and this near a landing, a boat comes alongside; at any pace it is there this near. */
+/** Slow and this near a landing, a boat comes alongside. At speed it only sails past. */
 const ALONGSIDE = 15;
-const THERE = 6;
 const SLOW = 0.5;
 /** It has left again this far off, or a little off with way on. */
 const LEFT = 22;
@@ -74,7 +73,7 @@ export class HelmView {
 }
 
 const comesAlongside = ({ landing, pace, canStepOff }: HelmFacts): boolean =>
-  canStepOff || landing < THERE || (landing < ALONGSIDE && pace < SLOW);
+  canStepOff || (landing < ALONGSIDE && pace < SLOW);
 
 const hasLeft = ({ landing, pace, canStepOff }: HelmFacts): boolean =>
   !canStepOff && (landing > LEFT || (landing > LEFT_WITH_WAY && pace > WITH_WAY));

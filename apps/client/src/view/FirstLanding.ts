@@ -8,6 +8,8 @@ export type FirstView = 'glide' | 'still' | 'name';
 const SETTLES = 0.4;
 /** What is under way when a place is found may take this many seconds. After that it is let be. */
 const WAITS = 25;
+/** The room may tell of a landing before the page has the player ashore, by so many seconds at most. */
+const ARRIVES = 4;
 /** A press skips it from this long after it began, so that one meant for walking on does not. */
 const DEAF = 0.35;
 /** Skipped, the camera is back in this many seconds. */
@@ -37,6 +39,8 @@ interface Found {
   flight: Flight;
   ground: FlightGround;
   at: number | undefined;
+  /** Whether the page has had the player there yet. */
+  isReached: boolean;
 }
 
 /**
@@ -68,7 +72,7 @@ export class FirstLanding {
   /** The player has set foot on a place for the first time. */
   landed(flight: Flight, ground: FlightGround): void {
     if (this.flying) return;
-    this.found = { flight, ground, at: undefined };
+    this.found = { flight, ground, at: undefined, isReached: false };
     this.freeSince = undefined;
   }
 
@@ -92,11 +96,13 @@ export class FirstLanding {
     }
     if (!found) return;
     found.at ??= seconds;
-    if (!isThere || seconds - found.at > WAITS) {
+    found.isReached ||= isThere;
+    const isGone = !isThere && (found.isReached || seconds - found.at > ARRIVES);
+    if (isGone || seconds - found.at > WAITS) {
       this.found = undefined;
       return;
     }
-    if (!isFree) {
+    if (!isFree || !isThere) {
       this.freeSince = undefined;
       return;
     }

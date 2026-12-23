@@ -7,10 +7,12 @@ import type { Water } from '../water/Water';
 
 /**
  * The most pixels a wide view may draw at each quality level, in times of the
- * usual one. With these a phone goes from scale 5 to 3 and a computer from 3
- * to 2. The numbers behind them are in `docs/results.md`.
+ * usual one. With 2.8 a phone goes from scale 5 to 3 and a computer from 3 to
+ * 2. Low is for devices that have nothing to spare, some of them because they
+ * proved slow at medium: there a phone stops at 4, and a computer still has
+ * its only step. The numbers behind them are in `docs/results.md`.
  */
-export const WIDE_MOST: Record<QualityLevel, number> = { low: 2.8, medium: 2.8, high: 2.8 };
+export const WIDE_MOST: Record<QualityLevel, number> = { low: 2.3, medium: 2.8, high: 2.8 };
 /** What a device that turned out slow in the wide view is given in its place: a smaller step. */
 const WIDE_LESS = 1.8;
 

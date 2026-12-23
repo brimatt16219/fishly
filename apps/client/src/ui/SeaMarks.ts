@@ -16,6 +16,9 @@ export interface SeaMark {
   away: number;
 }
 
+/** A place needs no arrow once this much of it past its edge is in the picture, in metres. */
+const SHOWS = 6;
+
 /** The arrow's box, in CSS pixels, and the least gap left between two marks. */
 const ARROW = 30;
 const GAP = 4;
@@ -105,32 +108,46 @@ export class SeaMarks {
     this.element.hidden = true;
   }
 
-  /** Shows the places given, kept inside `frame`, or none. One whose middle is in view has no arrow. */
-  update(places: readonly SeaMark[], camera: THREE.Camera, canvas: DOMRect, frame: Frame): void {
+  /**
+   * Shows the places given, kept inside `frame`, or none. One whose shore is
+   * in view, seen `from` the player, has no arrow: it would only lie over it.
+   */
+  update(
+    places: readonly SeaMark[],
+    from: { x: number; z: number },
+    camera: THREE.Camera,
+    canvas: DOMRect,
+    frame: Frame,
+  ): void {
+    const picture = {
+      left: canvas.left,
+      right: canvas.right,
+      top: canvas.top,
+      bottom: canvas.bottom,
+    };
     this.element.hidden = places.length === 0;
     const placed: Frame[] = [];
     let used = 0;
     for (const { name, x: seaX, z: seaZ, away } of places) {
-      this.point.set(seaX, 0, seaZ).project(camera);
-      const x = canvas.left + (this.point.x * 0.5 + 0.5) * canvas.width;
-      const y = canvas.top + (0.5 - this.point.y * 0.5) * canvas.height;
-      if (
-        within(
-          { left: canvas.left, right: canvas.right, top: canvas.top, bottom: canvas.bottom },
-          x,
-          y,
-        )
-      ) {
-        continue;
-      }
+      const onScreen = (spotX: number, spotZ: number): { x: number; y: number } => {
+        this.point.set(spotX, 0, spotZ).project(camera);
+        return {
+          x: canvas.left + (this.point.x * 0.5 + 0.5) * canvas.width,
+          y: canvas.top + (0.5 - this.point.y * 0.5) * canvas.height,
+        };
+      };
+      const shore = shoreOf(from, { x: seaX, z: seaZ, away });
+      const seen = onScreen(shore.x, shore.z);
+      const { x, y } = onScreen(seaX, seaZ);
+      if (within(picture, x, y) || within(picture, seen.x, seen.y)) continue;
       const mark = this.markAt(used);
       used += 1;
       this.write(mark, name, metresAway(away));
       const edge = toEdge(frame, x, y);
       const middle = (canvas.left + canvas.right) / 2;
       const box = boxAt(frame, edge.x, edge.y, mark.width, mark.height);
-      const seen = besidePlayer(box, frame, middle, (canvas.top + canvas.bottom) / 2);
-      const spot = clearOf(placed, seen, frame);
+      const clear = besidePlayer(box, frame, middle, (canvas.top + canvas.bottom) / 2);
+      const spot = clearOf(placed, clear, frame);
       placed.push(spot);
       // The arrow stands on the side nearer the screen's edge.
       mark.element.classList.toggle('from-right', edge.x > middle);
@@ -174,6 +191,16 @@ export class SeaMarks {
     mark.width = mark.element.offsetWidth;
     mark.height = mark.element.offsetHeight || ARROW;
   }
+}
+
+/** Where a place begins to show, on the straight way to its middle. */
+export function shoreOf(
+  from: { x: number; z: number },
+  { x, z, away }: Pick<SeaMark, 'x' | 'z' | 'away'>,
+): { x: number; z: number } {
+  const far = Math.hypot(x - from.x, z - from.z);
+  const share = far > 0 ? Math.min(1, (away + SHOWS) / far) : 1;
+  return { x: from.x + (x - from.x) * share, z: from.z + (z - from.z) * share };
 }
 
 /** A box of a size round a spot, moved so that it lies inside the frame. */

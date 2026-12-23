@@ -86,6 +86,21 @@ describe('the first landing on a place', () => {
     expect(gone.told).toEqual([]);
   });
 
+  it('waits for the page to have the player ashore, when the room tells of the landing first', () => {
+    const { landing, told, run } = play();
+    landing.landed(OVER, STANDS);
+    run(0.3, false, false);
+    run(1);
+    expect(landing.going).toBe(true);
+    expect(told).toEqual(['begins here']);
+
+    const never = play();
+    never.landing.landed(OVER, STANDS);
+    never.run(5, true, false);
+    never.run(5);
+    expect(never.told).toEqual([]);
+  });
+
   it('breaks off at once when something needs the player', () => {
     const { landing, told, run } = play();
     landing.landed(OVER, STANDS);

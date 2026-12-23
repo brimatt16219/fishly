@@ -23,6 +23,16 @@ describe('the wider view', () => {
     }
   });
 
+  it('is a smaller step on low, but a step, on every screen', () => {
+    for (const [name, [width, height]] of Object.entries(SCREENS)) {
+      const usual = chooseScale(width, height);
+      const wide = chooseWideScale(usual, WIDE_MOST.low);
+      expect(wide, name).toBeLessThan(usual);
+      expect(wide, name).toBeGreaterThanOrEqual(chooseWideScale(usual, WIDE_MOST.medium));
+    }
+    expect(chooseWideScale(5, WIDE_MOST.low)).toBe(4);
+  });
+
   it('never draws more pixels than it may', () => {
     for (let usual = 1; usual <= 12; usual++) {
       for (const most of [1, 1.8, 2.8, 4]) {

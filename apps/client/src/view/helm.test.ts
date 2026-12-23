@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { shoreOf } from '../ui/SeaMarks';
 import { type HelmFacts, HelmView } from './helm';
 
 const AT_SEA: HelmFacts = {
@@ -61,7 +62,7 @@ describe('the view at the helm', () => {
         [{ landing: 17, pace: 0.3 }, 1],
       ),
     ).toEqual([true, true, false, false]);
-    expect(play([sails, 2], [{ ...sails, landing: 5 }, 1])).toEqual([true, false]);
+    expect(play([sails, 2], [{ ...sails, landing: 5 }, 1])).toEqual([true, true]);
     // A beach will do for a landing, wherever one can step ashore.
     expect(play([{}, 2], [{ canStepOff: true }, 1])).toEqual([true, false]);
   });
@@ -87,5 +88,14 @@ describe('the view at the helm', () => {
 
   it('is never wide where the camera is held close', () => {
     expect(play([{}, 1], [{ isHeld: true }, 0.05])).toEqual([true, false]);
+  });
+});
+
+describe('the arrows to places', () => {
+  it('leave out a place whose shore is in the picture, by where it begins to show', () => {
+    // Twenty metres off, with a middle at fifty: six metres in from its edge.
+    expect(shoreOf({ x: 0, z: 0 }, { x: 50, z: 0, away: 20 })).toEqual({ x: 26, z: 0 });
+    // Never past its middle.
+    expect(shoreOf({ x: 0, z: 0 }, { x: 0, z: 10, away: 8 })).toEqual({ x: 0, z: 10 });
   });
 });
