@@ -465,7 +465,7 @@ Each player's evenings are counted, on any days they like, with no streak and no
 - **What it sells,** for coins. Mostly looks, sounds and words: *a shadow* (of a crab, of a gentleman, of nothing), *an echo* for one's steps, *a smell* (a small wisp others see), *another splash* for one's bobber, *a second name* for one rod out of a list, *a jar of weather* that falls on one's own hall, *a rumour,* true, about a hidden place not found yet, *somebody's Tuesday* (a picture of another corner of the sea as it was).
 - **And relics and rods** (decided), all with a price on them that is the same for everybody and on every night. No boxes, nothing by luck:
   - *Two-Faced Relic,* 30,000, and *Star Relic,* 600,000, which until now only come up beside a fish.
-  - *Borrowed Relic,* 150,000, found nowhere else: it puts on the rod in hand an enchant that another rod of one's own has already. One sees which before paying, and the other rod keeps it.
+  - No relic copies an enchant from one rod to another: the owner decided against it (2026-12-23).
   - *Second Knock* and *Say Again,* two of the 28 (a knocker, an echo: they belong here), and *Nightjar,* 120,000, new: from dusk to dawn fish bite a fifth sooner. All three are side rods with one job, for coins and a level. None is a main rod, and none does what a better one could not do otherwise.
 - **Nobody has to check it.** Eight stalls, four at a time, in two halves that change places every night of the game, so whatever is not there tonight is there the next night, 24 minutes later. The relics and rods lie at one stall that is always there, at prices nobody haggles over. The notice board says which half it is tonight. Nothing is ever sold out or gone for good.
 - **What one does only here: haggle.** The seller names a price and looks away. Nod too soon, and it is that. Wait, and it sinks, in steps, until their hat goes on; then it is the full price again tonight. It never goes under two thirds, and nothing is lost by it.
@@ -684,14 +684,14 @@ Asked and answered 2026-12-23.
 | Who holds up the islands in the sky? | The clouds | As it was |
 | How does one get and better the submarine? | Find its pieces | As it was. None is for sale |
 | May the secret order be entered by a loss? | **Only by losing one** | No guests. Nothing needed lies in there (3.4) |
-| What may the night market sell? | **Relics and rods too** | Three relics and three rods with fixed prices at a stall that is always there (3.3) |
+| What may the night market sell? | **Relics and rods too** | Two relics and three rods with fixed prices, and none that copies an enchant at a stall that is always there (3.3) |
 | How many fish? | About 790 | Section 5 |
 | Which first? | Pirates and jungle; the sky last | Section 7 |
 | "Our progression should be like Fisch" | Every main rod a deed; a level on nearly all rods; titles; XP for finding things | Section 5; the bands of levels are for us alone |
 
 ## 9. Decided without asking, and what is not known
 
-- **Decided, and easy to undo:** no gear for the new places; the Swallow takes no fares and is slower than a Rowboat; no ghosts in the Upright Fleet; nobody can fall from the sky; tar takes any rod; the Unmoved and the later books of the Lending Rocks are priced for later rods; the *Borrowed Relic,* which copies an enchant one has, and so bends the rule that none comes twice; the last stage of the Overnight Wood is an orchard and not a jungle.
+- **Decided, and easy to undo:** no gear for the new places; the Swallow takes no fares and is slower than a Rowboat; no ghosts in the Upright Fleet; nobody can fall from the sky; tar takes any rod; the Unmoved and the later books of the Lending Rocks are priced for later rods; the last stage of the Overnight Wood is an orchard and not a jungle.
 - **Names.** Looked up on 2026-12-23, by plain web searches and in the text of the wiki: Swelter, Lashings, Old Daylight, the Dangles, the Swallow, *Half-Pint*, Undersold, the Unlanded, Dullstone, Upper Crust, Toadstools, Rainstick, Jury Rig, Skyhook. No place or rod of a game with the same name turned up; a plain search is no proof. A place called Daylight is in the setting of Fallen London, and is something else. Towns of lashed wrecks and cities in whales exist in several games and films: the kind is common, and what is ours is the debt and the inn. *Not looked up:* Seven Alone, the Lowering, the Rest of Winter, the Comb, the Cloakroom, the crews and their titles, the hunts, the other rods and baits. Three first choices were dropped because the Fisch wiki has the word.
 - **Not known:** how leaves over a path read from above; whether a phone carries the evening ring; whether a circle of eight metres is charming or cramped; what an hour is worth at any of them. No size or fish count here was drawn or tried.
 - **The prices** rest on the main path that the design bible proposes (1.6 to 14 million), not on the older one of the study of the late game.
