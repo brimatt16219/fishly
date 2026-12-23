@@ -4526,6 +4526,8 @@ async function start(): Promise<void> {
   let movedWithCard = 0;
   /** Which of the sea's waters the boat was last over, to say when it comes to the deep. */
   let waterOver: string | undefined;
+  /** Whether the boat was at the edge of the sea when that was last looked at. */
+  let wasAtEdge = false;
   let waterChecked = 0;
   pipeline.renderer.setAnimationLoop((frameTime: number) => {
     // The time the frame is for, not when its work began: that wanders by some
@@ -5234,6 +5236,10 @@ async function start(): Promise<void> {
         say('You are over the Deep. The biggest fish are out here.');
       }
       waterOver = over ?? waterOver;
+      // A boat simply goes no farther there, which would seem a fault if nothing were said.
+      const isAtEdge = Math.hypot(player.position.x, player.position.z) > SEA.reach - 12;
+      if (isAtEdge && !wasAtEdge) say('Your chart ends here, and so does the sea. Turn about.');
+      wasAtEdge = isAtEdge;
     }
 
     // --- Wind ---
