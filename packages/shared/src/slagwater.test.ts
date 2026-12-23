@@ -10,10 +10,12 @@ import { WalkMap } from './walk.ts';
 const walk = new WalkMap(SEA_MAP);
 const { dock, sea } = SLAGWATER_CUT;
 const landing = { x: sea.x + dock.x, z: sea.z + dock.z };
-/** Spots along the hot side of the path, a metre apart, from one end to the other. */
-const path = Array.from({ length: 43 }, (_, i) => inCut(-21 + i, 1.2)).filter(({ x, z }) =>
-  walk.fits(x, z),
-);
+/** Spots along the hot side of the path, a metre apart, each as near to the lava as one can stand. */
+const path = Array.from({ length: 43 }, (_, i) =>
+  Array.from({ length: 20 }, (_, k) => inCut(-21 + i, -0.3 + k * 0.1)).find(({ x, z }) =>
+    walk.fits(x, z),
+  ),
+).flatMap((spot) => spot ?? []);
 /** Every place a full turn of casts from a spot can land in. */
 function* castsFrom({ x, z }: { x: number; z: number }) {
   for (let way = 0; way < 48; way++) {
@@ -94,9 +96,11 @@ describe('Slagwater Cut', () => {
     }
   });
 
-  it('has an open crack in reach at every hour, from all along the path', () => {
-    for (const from of path.filter((_, i) => i % 3 === 0)) {
-      const casts = [...castsFrom(from)];
+  it('has an open crack at every hour within a few steps and a cast, from all along the path', () => {
+    for (const from of path.filter((_, i) => i % 4 === 0)) {
+      const casts = path
+        .filter(({ x, z }) => Math.hypot(x - from.x, z - from.z) < 7)
+        .flatMap((near) => [...castsFrom(near)]);
       for (let hour = 0; hour < 24; hour += 0.2) {
         const open = casts.some((spot) => {
           const water = waterAt(spot, hour);

@@ -424,6 +424,8 @@ export type QuestProblem =
   | 'unknown'
   /** The hatch of the Low Hold, for whoever has no key yet. */
   | 'locked'
+  /** The hatch of the Bellows, for whoever has not half of the Caldera's page. */
+  | 'page'
   /** A trade is open: nothing is given or paid until it is over. */
   | 'trading';
 
