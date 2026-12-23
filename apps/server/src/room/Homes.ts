@@ -142,14 +142,17 @@ export class Homes {
   receive(seat: Seat, raw: unknown): void {
     const request = readHomeRequest(raw);
     if (!request) return;
-    const problem = request.type === 'hand' ? this.take(seat) : this.knock(seat, request.house);
+    const problem = this.room.isTrading(seat)
+      ? 'trading'
+      : request.type === 'hand'
+        ? this.take(seat)
+        : this.knock(seat, request.house);
     if (problem) this.tell(seat, { type: 'refused', problem });
   }
 
   private take(seat: Seat): HomeProblem | undefined {
     const lost = this.lost.get(seat.id);
     if (!lost || this.left() === undefined) return 'gone';
-    if (this.room.isTrading(seat)) return 'trading';
     if (!this.room.stands(seat, lost.stray, this.rules.reach.hand + REACH_SLACK)) return 'away';
     if (lost.with) return undefined;
     lost.with = true;
@@ -162,7 +165,6 @@ export class Homes {
     const lost = this.lost.get(seat.id);
     const home = this.rules.houses.find((one) => one.house === house);
     if (!lost?.with || !home || this.left() === undefined) return 'gone';
-    if (this.room.isTrading(seat)) return 'trading';
     if (!this.room.stands(seat, home, this.rules.reach.door + REACH_SLACK)) return 'away';
     if (home !== lost.home) {
       if (!lost.tried.includes(house)) lost.tried.push(house);
