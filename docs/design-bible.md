@@ -1313,19 +1313,20 @@ Rules:
 | ---------------- | ----- | --------- | ----------------- | ---------------- | --------- |
 | Lanternquay      | 3.3   | 3,009     | 735               | 20%              | 3,488     |
 | Coral Steps      | 12.4  | 3,177     | 2,723             | 46%              | 5,916     |
-| Mistmere Fen     | 20.1  | 10,530    | 11,443            | 52%              | 21,025    |
-| Emberjaw Caldera | 33.7  | 25,200    | 33,834            | 57%              | 53,754    |
-| Frostspire Reach | 42.1  | 60,750    | 122,726           | 67%              | 162,979   |
-| Stormcrown Isles | 46.1  | 144,000   | 611,445           | 81%              | 634,740   |
-| The Sunken Choir | 58.6  | 336,600   | 1,850,494         | 85%              | 1,667,481 |
-| The Godsdeep     | 78.5  | 729,000   | 4,592,637         | 86%              | 12,203    |
+| Mistmere Fen     | 22.2  | 5,522     | 7,143             | 56%              | 12,059    |
+| Emberjaw Caldera | 33.1  | 25,200    | 47,640            | 65%              | 71,232    |
+| Frostspire Reach | 34.2  | 60,750    | 275,113           | 82%              | 286,515   |
+| Stormcrown Isles | 39.5  | 144,000   | 831,678           | 85%              | 965,404   |
+| The Sunken Choir | 53.5  | 336,600   | 2,154,826         | 86%              | 1,599,493 |
+| The Godsdeep     | 73.5  | 729,000   | 4,994,201         | 87%              | 12,203    |
 
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
   - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP brings level 300 at about 295 hours for 2 hours a day, 220 for 1 hour a day and 400 for 4 hours a day, not 645. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 450 of 590 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
+  - Its XP brings level 300 at about 272 hours for 2 hours a day, not 645. Before Mistmere Fen had its fish it was 295, and 220 for 1 hour a day and 400 for 4; those two were not played again. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 470 of 607 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
 - **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
-- **The first 20 hours,** in the two islands that exist: every hour ends with something to save for. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
+- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 14,600 in all. One who buys one of everything makes 5,500 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
+- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 16th. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
 
 ## 12. Money
 
