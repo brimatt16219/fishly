@@ -148,3 +148,10 @@ What stands in section 2 and was not among the questions (the bucket, the rod wi
 - **All of the small comforts.**
 
 So **every line that is "missing, and worth it", and every weaker form, is to be built** (tasks 5.57 to 5.63). Lines marked "small loss" are taken when they come cheaply with something else. Lines ruled out by our own rules stay out: they would undo decisions such as no paid power, no gambling, no teleporting and no trading of coins, and only the owner naming one of them can change that.
+
+**Third round, the same day:** "Look at Fisch rods, and locations, and baits. Are we missing anything there? Especially for locations, look at all of Fisch's locations ... and all the pictures. Ask me about locations."
+
+- **Rods:** 288 there, 167 still to be had; 34 here and about 28 planned. Two families lack: instruments, and warm rods for the cold (5.64).
+- **Baits:** 136 there, some 60 of them gone with their event; 21 here and eight planned. Two kinds lack: one that helps at the reel, one that calls a great fish (5.64).
+- **Places:** 95 lasting and 17 that came and went. The owner took all four large ones offered (a jungle, pirate waters, islands in the sky, a prehistoric island) "and let's add a lot of the others that Fisch has", and all four odd ones (inside a whale, a submarine, a night market underground, the halls of a secret order) "and a lot of others that Fisch has". **All of them before the open beta.** What it costs was said: about one big area's work for each large one, and a beta that comes a good deal later.
+- **The look,** for every place, new and old: all four offered. Glowing colours in the dark, with one bright pool that lights a room; huge shapes seen from afar; ruins and mystery; busy, cosy places full of lamps, clutter and people.

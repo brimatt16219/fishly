@@ -491,8 +491,25 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 | 5.61 | The great one that got away and comes back; bait for one single fish, by errand; a frame of one's own for the reel bar and a voice for each bobber; a vine that takes the flowers of Cinderbloom, each another rod         | L    |       |
 | 5.62 | The small comforts of `m5-fisch-list.md`, about 25: keys one can change, "I am stuck", what helps one now, one's own numbers, a book of rods, others' sparks and sounds turned down, and the rest                          | L    |       |
 | 5.63 | What else is "missing, and worth it" or "weaker" on that list and in no task above: gone through as each task comes near it, and ticked off there                                                                          | L    |       |
+| 5.64 | Two families of rods more, within 5.31: rods that are instruments, and warm rods for cold places; two kinds of bait more, within 5.32: one that helps at the reel, one that calls a great fish                             | M    |       |
 
-5.43 comes first: every later quest gains by it. 5.44 comes before the bird, and before the fish of the later areas are finished.
+5.43 comes first: every later quest gains by it.
+
+**More places, chosen by the owner after a look at all 112 of Fisch's** (2026-12-23), "all before the open beta". Their design, levels and spots come first (5.65), in `docs/research/m5-more-places.md`:
+
+| #    | Task                                                                                                                            | Size | Needs |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
+| 5.65 | The design of all of these: an idea of our own for each, levels, a spot in the sea, what of ours grows to meet it, and an order | M    |       |
+| 5.66 | A jungle: hot, dense, with a temple opened room by room in any order and a garden that glows at night                           | L    | 5.65  |
+| 5.67 | Pirate waters: a cove of wrecks lashed into a town, a tavern of ghosts, maps in pieces, a vault                                 | L    | 5.65  |
+| 5.68 | Islands in the sky, joined by bridges and ropes, fished in cloud and fall                                                       | L    | 5.65  |
+| 5.69 | A prehistoric island: ferns, tar, amber, and great old beasts still alive                                                       | L    | 5.65  |
+| 5.70 | The inside of a whale, which swims off with whoever is in it                                                                    | L    | 5.65  |
+| 5.71 | A small brass submarine, bettered piece by piece, down through the layers of the sea with friends aboard                        | L    | 5.65  |
+| 5.72 | A night market under a trapdoor, and the halls of a secret order that meets about fish                                          | L    | 5.65  |
+| 5.73 | "A lot of the others that Fisch has": those that 5.65 finds worth it                                                            | L    | 5.65  |
+
+5.44 comes before the bird, and before the fish of the later areas are finished.
 
 **What an open beta needs:**
 
