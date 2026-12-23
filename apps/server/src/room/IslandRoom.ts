@@ -1,12 +1,21 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
-import { type AreaId, type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
+import {
+  type AreaId,
+  type Place,
+  type Recipe,
+  SEASONS,
+  type Season,
+  WEATHERS,
+} from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  type BenchMessage,
+  type BenchProblem,
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,
@@ -26,6 +35,7 @@ import {
   chestStock,
   type Deeds,
   type FindsMessage,
+  fishFor,
   type GuideEvent,
   type GuideMessage,
   guideAfter,
@@ -36,11 +46,14 @@ import {
   type HallRequest,
   HELM_REACH,
   halfDay,
+  isEarned,
   isInHall,
   isNews,
   type LandedIn,
   type LookAnswer,
+  type Maker,
   type Move,
+  madeAgain,
   nearestDeck,
   type OwnerView,
   onlyWornChanged,
@@ -52,6 +65,7 @@ import {
   ROOM,
   ROOM_SLACK,
   readBagRequest,
+  readBenchRequest,
   readBoatRequest,
   readBookRequest,
   readChatRequest,
@@ -76,13 +90,14 @@ import {
   WalkMap,
   type WeatherNow,
   wardrobeDistance,
+  whyNot,
   withinReach,
   xpToReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
 import { LostSeat, Refused, type SeatKey } from '../db/moving.ts';
-import type { Landed, PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
+import type { Landed, PlayerStore, SavedBlock, SavedFish, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag, type Price } from './Bag.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
@@ -314,6 +329,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
+    this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
 
@@ -1808,6 +1824,88 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       }
     }
     return undefined;
+  }
+
+  // ------------------------------------------------------------ the workbench
+
+  private benchRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readBenchRequest(raw);
+    if (!seat || !request) return;
+    const recipe = islandSettings.content.recipes.find(({ id }) => id === request.recipeId);
+    if (request.type === 'follow') {
+      this.follow(seat, recipe?.id ?? null);
+      this.sendBag(seat);
+      return;
+    }
+    if (recipe) this.make(seat, recipe, request.times);
+    else this.tellBench(seat, { type: 'refused', problem: 'unknown' });
+  }
+
+  private tellBench(seat: Seat, message: BenchMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.bench, message);
+  }
+
+  private follow(seat: Seat, recipeId: string | null): void {
+    if (seat.bag.following === recipeId || !seat.bag.follow(recipeId)) return;
+    this.write(seat, (store, who) => store.setRecipe(who, recipeId));
+  }
+
+  /** Makes something at a bench. The database has the last word, so nothing is said before it. */
+  private make(seat: Seat, recipe: Recipe, times: number): void {
+    const { content } = islandSettings;
+    const { bag, hall } = seat;
+    const { makes } = recipe;
+    /** The fish that go, chosen when the turn comes. */
+    let given: readonly SavedFish[] = [];
+    this.deed(seat, {
+      check: () => {
+        const problem = this.atBench(seat)
+          ? whyNot(recipe, times, this.maker(seat), content.bench)
+          : 'away';
+        if (problem) return { ok: false, why: problem };
+        given = fishFor(recipe, bag.asMaker.fish).slice(0, (recipe.fish?.count ?? 0) * times);
+        const stock = Object.fromEntries(recipe.parts.map(({ id, count }) => [id, count * times]));
+        return { ok: true, price: { coins: recipe.coins * times, stock, fish: given } };
+      },
+      run: (store, who) =>
+        store.make(
+          who,
+          recipe,
+          times,
+          given.map(({ id }) => id),
+        ),
+      done: () => {
+        const xp = recipe.xp ?? 0;
+        bag.made(makes.kind, makes.id, (makes.count ?? 1) * times);
+        if (makes.kind === 'decor') for (let i = 0; i < times; i++) hall.addDecor(makes.id);
+        // What is made once is no longer something to gather for.
+        if (bag.following === recipe.id && !madeAgain(recipe, content.bench))
+          this.follow(seat, null);
+        seat.host.gainXp(xp);
+        this.tellBench(seat, { type: 'made', recipeId: recipe.id, times, xp });
+        this.sendBag(seat);
+      },
+      refused: (why) => {
+        this.tellBench(seat, { type: 'refused', problem: why as BenchProblem });
+        this.sendBag(seat);
+      },
+    });
+  }
+
+  private atBench(seat: Seat): boolean {
+    const { x, z } = seat.placed;
+    const { benches } = islandSettings.content.bench;
+    return !seat.aboard && !seat.inside && withinReach(benches, 'lanternquay', x, z);
+  }
+
+  private maker(seat: Seat): Maker<SavedFish> {
+    return {
+      ...seat.bag.asMaker,
+      level: seat.host.level,
+      hasDone: (needs) =>
+        isEarned(needs, islandSettings.content, seat.book.values(), this.deeds(seat)),
+    };
   }
 
   /**

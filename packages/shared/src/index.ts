@@ -17,6 +17,17 @@ export {
   type ThingKind,
   withinReach,
 } from './bag.ts';
+export {
+  type BenchMessage,
+  type BenchProblem,
+  type BenchRequest,
+  fishFor,
+  type Maker,
+  MOST_AT_ONCE,
+  madeAgain,
+  readBenchRequest,
+  whyNot,
+} from './bench.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
   type BoatMessage,

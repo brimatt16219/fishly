@@ -1,4 +1,4 @@
-import type { AreaId, StatChange, TimeOfDay, Weather } from './types.ts';
+import type { AreaId, Earn, Place, RarityId, StatChange, TimeOfDay, Weather } from './types.ts';
 
 /** What gear can give, and what a player gathers and makes. `types.ts` holds the rest. */
 
@@ -113,4 +113,90 @@ export interface StockRules {
   chestRelic: { chests: number; relic: string };
   /** Every chest holds so many plain parts of this area. */
   chestParts: { count: number; area: AreaId };
+}
+
+// ---------------------------------------------------------------- the workbench
+
+export type MadeKind =
+  'rod' | 'charm' | 'bobber' | 'decor' | 'trap' | 'net' | 'key' | 'bait' | 'relic';
+
+export interface Recipe {
+  id: string;
+  makes: { kind: MadeKind; id: string; count?: number };
+  level: number;
+  /** The area whose page of the bench it is on. */
+  area: AreaId;
+  /** Parts, and for a few recipes relics, by id. */
+  parts: readonly { id: string; count: number }[];
+  /**
+   * Fish out of the player's bag: of one species, or any in one coat. Never a favourite,
+   * nor one that is more special than what is asked for.
+   */
+  fish?: { species?: string; coat?: string; count: number };
+  /** In coins. */
+  coins: number;
+  /** XP for making it, the first time. Only for what is made once. */
+  xp?: number;
+  /** What the player must have done, besides. Every charm has one, so that a charm is always earned. */
+  needs?: Earn;
+}
+
+/** Something owned once that opens a way, such as the line for the Caldera. */
+export interface KeyThing {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface BenchRules {
+  level: number;
+  /** What is made again and again, up to 20 at a time. Everything else is owned once and made once. */
+  again: readonly MadeKind[];
+  /** Where a player stands to use one. The model `workbench` is a row of the map. */
+  benches: readonly Place[];
+}
+
+// ---------------------------------------------------------------- traps and nets
+
+export interface TrapKind {
+  id: string;
+  name: string;
+  description: string;
+  /** Minutes for each fish, by the real clock. */
+  minutes: number;
+  /** The most fish it holds. */
+  holds: number;
+  /** The heaviest fish that gets in, in kg, going by the least its species weighs. */
+  heaviest: number;
+}
+
+export interface TrapRules {
+  /** The levels at which another one may be out. The number of rows is the most. */
+  places: readonly number[];
+  /** How far from the player it is let down, how near they stand to see to it, which is more, and how far apart they lie. */
+  ahead: number;
+  reach: number;
+  apart: number;
+  /** The share of a catch's XP. */
+  xp: number;
+  /** The most pieces of bait one holds. */
+  mostBait: number;
+  kinds: readonly TrapKind[];
+}
+
+export interface NetKind {
+  id: string;
+  name: string;
+  description: string;
+  /** The most fish in a haul. */
+  holds: number;
+}
+
+export interface NetRules {
+  /** Metres towed through a shoal for each fish. */
+  metres: number;
+  /** Rarities it takes. */
+  takes: readonly RarityId[];
+  xp: number;
+  kinds: readonly NetKind[];
 }

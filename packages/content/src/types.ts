@@ -9,7 +9,17 @@
  * is meant to reveal that as a player masters each fish.
  */
 
-import type { GearGives, Part, Relic, StockRules } from './gearTypes.ts';
+import type {
+  BenchRules,
+  GearGives,
+  KeyThing,
+  NetRules,
+  Part,
+  Recipe,
+  Relic,
+  StockRules,
+  TrapRules,
+} from './gearTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
@@ -975,6 +985,11 @@ export interface Content {
   stock: StockRules;
   parts: readonly Part[];
   relics: readonly Relic[];
+  bench: BenchRules;
+  recipes: readonly Recipe[];
+  keyThings: readonly KeyThing[];
+  traps: TrapRules;
+  nets: NetRules;
 }
 
 // ---------------------------------------------------------------- looks

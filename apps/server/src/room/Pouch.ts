@@ -1,5 +1,5 @@
 import type { Content } from '@fishly/content/secret';
-import { type DropRoll, hasAll, type PouchView } from '@fishly/shared';
+import type { DropRoll, PouchView } from '@fishly/shared';
 
 /** How many of one part or relic a player has, the fish landed since the last that came up, and whether they ever had one. */
 export interface SavedStock {
@@ -34,6 +34,11 @@ export class Pouch {
     return this.sinces;
   }
 
+  /** What is in it, by id. */
+  get held(): ReadonlyMap<string, number> {
+    return this.counts;
+  }
+
   count(id: string): number {
     return this.counts.get(id) ?? 0;
   }
@@ -41,10 +46,6 @@ export class Pouch {
   /** Whether one was ever had. */
   knows(id: string): boolean {
     return this.counts.has(id);
-  }
-
-  has(needs: readonly { id: string; count: number }[]): boolean {
-    return hasAll(needs, this.counts);
   }
 
   /** What came up beside a landed fish, and how far the rest have come. */
@@ -72,7 +73,7 @@ export class Pouch {
     for (const [id, count] of Object.entries(things)) this.counts.set(id, this.count(id) - count);
   }
 
-  view(): PouchView {
+  view(): Pick<PouchView, 'pouch' | 'since'> {
     const known = [...this.content.parts, ...this.content.relics].map(({ id }) => id);
     const only = (from: ReadonlyMap<string, number>): Record<string, number> =>
       Object.fromEntries(known.flatMap((id) => (from.has(id) ? [[id, from.get(id) ?? 0]] : [])));

@@ -1,4 +1,4 @@
-import type { CharacterLook } from '@fishly/content';
+import type { CharacterLook, Recipe } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
@@ -45,7 +45,7 @@ import {
   stock,
   tanks,
 } from './schema.ts';
-import { addStock, landDrops } from './stock.ts';
+import { addStock, landDrops, takeStock } from './stock.ts';
 
 /** What the game needs of a saved player when they join. */
 export interface SavedPlayer {
@@ -92,6 +92,11 @@ export interface SavedPlayer {
   requests: RequestRecord[];
   /** Their parts and relics, by id. */
   stock: Record<string, SavedStock>;
+  /** What the workbench made that is made once, besides gear; and the recipe they follow, unchecked. */
+  traps: string[];
+  nets: string[];
+  keys: string[];
+  recipe: string | null;
 }
 
 /** What a quest or a delivery pays. */
@@ -360,6 +365,10 @@ export class PlayerStore {
       charms: ownedOf('charm'),
       bags: ownedOf('bag'),
       boats: ownedOf('boat'),
+      traps: ownedOf('trap'),
+      nets: ownedOf('net'),
+      keys: ownedOf('key'),
+      recipe: player.recipeId,
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -560,6 +569,52 @@ export class PlayerStore {
     await this.change(who, async (tx, playerId) => {
       await giveThings(tx, playerId, things);
     });
+  }
+
+  /** Keeps the recipe a player follows, or none. */
+  async setRecipe(who: Who, recipeId: string | null): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ recipeId }).where(eq(players.id, playerId));
+    });
+  }
+
+  /**
+   * Makes something at the workbench: what it takes goes and the thing comes, with the
+   * XP for the first of its kind, all at once or not at all. Refuses it if anything it
+   * takes is not there, or if the player has a thing already that is made only once.
+   */
+  async make(
+    who: Who,
+    { id, makes, parts, coins, xp }: Recipe,
+    times: number,
+    fish: readonly string[],
+  ): Promise<void> {
+    const reason = `made ${id}`;
+    const { kind, id: contentId, count = 1 } = makes;
+    const all = (each: number): number => each * times;
+    try {
+      await this.change(who, async (tx, playerId) => {
+        await handOver(tx, playerId, fish);
+        if (kind !== 'bait' && kind !== 'relic') {
+          const row = { playerId, kind, contentId };
+          await tx.insert(items).values(Array.from({ length: times }, () => row));
+        }
+        if (kind === 'bait') await addBait(tx, playerId, contentId, all(count));
+        const taken = Object.fromEntries(parts.map((part) => [part.id, all(part.count)]));
+        await takeStock(tx, playerId, taken, reason);
+        if (kind === 'relic') await addStock(tx, playerId, { [contentId]: all(count) }, reason);
+        if (coins > 0) await coinsChange(tx, playerId, -all(coins), reason);
+        if (xp) {
+          await tx
+            .update(players)
+            .set({ xp: sql`${players.xp} + ${xp}` })
+            .where(eq(players.id, playerId));
+        }
+      });
+    } catch (error) {
+      if (isDuplicate(error)) throw new Refused('owned');
+      throw error;
+    }
   }
 
   /** Keeps where a player is in the guided first catch. */

@@ -22,13 +22,21 @@ export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';
 export {
+  type BenchRules,
   type Drop,
   ENCHANT_POOLS,
   type EnchantPool,
   type GearGives,
+  type KeyThing,
+  type MadeKind,
+  type NetKind,
+  type NetRules,
   type Part,
+  type Recipe,
   type Relic,
   type StockRules,
+  type TrapKind,
+  type TrapRules,
 } from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
@@ -38,11 +46,13 @@ export { NOTICES } from './notices.ts';
 export { PARTS, STOCK } from './parts.ts';
 export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
+export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export { NETS, TRAPS } from './traps.ts';
 export type {
   AquariumRules,
   Area,

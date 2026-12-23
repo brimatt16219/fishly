@@ -13,6 +13,11 @@ export interface PouchView {
   pouch: Record<string, number>;
   /** Fish landed since the last of each that comes up beside fish: see `sureWithin`. */
   since: Record<string, number>;
+  /** Trap kinds, nets and key things made, by id, and the recipe followed under the player panel. */
+  traps: string[];
+  nets: string[];
+  keys: string[];
+  recipe: string | null;
 }
 
 /** The chance of a drop on one roll, so that with the certain one the average comes out at one in `every`. */

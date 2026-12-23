@@ -26,6 +26,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
+import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
@@ -41,6 +42,7 @@ import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { SHOPS } from './shops.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
+import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
@@ -116,4 +118,9 @@ export const CONTENT: Content = {
   stock: STOCK,
   parts: PARTS,
   relics: RELICS,
+  bench: BENCH,
+  recipes: RECIPES,
+  keyThings: KEY_THINGS,
+  traps: TRAPS,
+  nets: NETS,
 };

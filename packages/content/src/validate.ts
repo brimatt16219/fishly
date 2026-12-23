@@ -89,6 +89,9 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkAquarium(content, problems);
   checkGear(content, problems);
+  for (const { id, needs } of content.recipes) {
+    if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
+  }
   return problems;
 }
 
