@@ -20,6 +20,10 @@ describe('the great bosses', () => {
 
   it('are refused with a rod that takes too many wins, or a loss that pays like a win', () => {
     expect(withBoss({ rod: { ...ITHMERE.rod, shards: 20 } }).join()).toContain('at most 6');
+    expect(withBoss({ rod: { ...ITHMERE.rod, shards: 10 } }).join()).toContain('its recipe asks');
+    expect(withBoss({ shard: { ...ITHMERE.shard, id: 'spirit-wax' } }).join()).toContain(
+      'is no part',
+    );
     const { prizes } = ITHMERE;
     expect(withBoss({ prizes: { ...prizes, lost: prizes.won } })).toHaveLength(2);
   });

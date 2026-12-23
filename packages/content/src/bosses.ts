@@ -33,7 +33,7 @@ export const ITHMERE: Boss = {
     beaten: 'The last mask is broken. Ithmere has gone back to moonlight.',
   },
   coat: 'moonmasked',
-  shard: { name: 'Mask Shard', names: 'Mask Shards' },
+  shard: { id: 'mask-shard', names: 'Mask Shards' },
   rod: { id: 'ithmere-rod', shards: 12 },
   phases: [
     {

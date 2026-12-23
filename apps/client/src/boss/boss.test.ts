@@ -198,10 +198,10 @@ describe('what lies over the fight', () => {
 
   it('writes a page for the book', () => {
     expect(bossLines(ITHMERE, undefined)).toEqual([ITHMERE.book.unmet]);
-    const record = { boss: 'ithmere', wins: 2, shards: 4, fewestHits: 1, firstWon: 1e12 };
-    const lines = bossLines(ITHMERE, record).join('\n');
+    const record = { boss: 'ithmere', wins: 2, fewestHits: 1, firstWon: 1e12 };
+    const lines = bossLines(ITHMERE, record, 4).join('\n');
     expect(lines).toContain('Beaten 2 times');
     expect(lines).toContain('gold trophy is yours');
-    expect(lines).toContain('Mask Shards: 4');
+    expect(lines).toContain('Mask Shards in your pouch: 4');
   });
 });

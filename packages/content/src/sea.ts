@@ -1,5 +1,5 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
-import type { Corner, SeaRules } from './types.ts';
+import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
 /** The way in through the mist round Mistmere Fen, in the sea. */
@@ -97,4 +97,18 @@ export const SEA: SeaRules = {
       radius: 66,
     },
   ],
+};
+
+/**
+ * The Room Below, which the long riddle ends in. It lies past the edge of the
+ * sea, where nobody can sail and no chart shows it: the only way in is the
+ * step down at the pond (`PASSAGES` in `quests.ts`).
+ */
+export const ROOM_BELOW: SeaPlace = {
+  id: 'room-below',
+  name: 'The Room Below',
+  note: 'A round room of still water, a step down from the pond.',
+  x: 0,
+  z: 1400,
+  radius: 60,
 };

@@ -21,8 +21,6 @@ export type BossRequest =
 export interface BossRecord {
   boss: string;
   wins: number;
-  /** Shards in hand. */
-  shards: number;
   /** The fewest hits taken in a win. */
   fewestHits: number;
   /** When it was first beaten, in milliseconds. */

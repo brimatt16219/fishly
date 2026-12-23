@@ -19,6 +19,7 @@ export class CatchCard {
   private readonly details = document.createElement('div');
   private readonly stamp = document.createElement('div');
   private readonly special = document.createElement('div');
+  private readonly also = document.createElement('div');
   /** Draws the fish with its aura, if it has one. */
   private picture: AuraPicture | undefined;
   /** Slower lightning and flashes, for players who ask for less flashing. */
@@ -35,8 +36,17 @@ export class CatchCard {
     this.special.className = 'catch-special';
     this.details.className = 'catch-details';
     this.stamp.className = 'catch-stamp';
+    this.also.className = 'catch-also';
     this.stamp.hidden = true;
-    element.append(this.canvas, this.stamp, this.special, this.title, this.tag, this.details);
+    element.append(
+      this.canvas,
+      this.stamp,
+      this.special,
+      this.title,
+      this.tag,
+      this.details,
+      this.also,
+    );
     window.addEventListener('resize', () => this.fit());
     this.fit();
     this.hide();
@@ -54,7 +64,8 @@ export class CatchCard {
   /**
    * `details` are further lines, such as the weight and what the fish is
    * worth. `stamp` lands on the card in steps, for a fish new to the book.
-   * `aura` is what surrounds it, for a special one.
+   * `aura` is what surrounds it, for a special one. `also` is what came up with it:
+   * small lines with a picture each.
    */
   show(
     name: string,
@@ -63,7 +74,16 @@ export class CatchCard {
     details: readonly string[] = [],
     stamp?: string,
     aura?: Aura,
+    also: readonly { picture?: HTMLElement | undefined; words: string }[] = [],
   ): void {
+    this.also.replaceChildren(
+      ...also.map(({ picture, words }) => {
+        const line = document.createElement('div');
+        if (picture) line.append(picture);
+        line.append(words);
+        return line;
+      }),
+    );
     this.stamp.hidden = !stamp;
     this.stamp.textContent = stamp ?? '';
     this.picture = aura && new AuraPicture(aura);

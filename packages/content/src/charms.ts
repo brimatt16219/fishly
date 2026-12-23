@@ -1,3 +1,4 @@
+import { FEN_CHARMS, FEN_OPEN } from './fenGear.ts';
 import type { Charm } from './types.ts';
 
 /**
@@ -81,4 +82,34 @@ export const CHARMS: readonly Charm[] = [
     stats: { control: 3, calm: 6 },
     time: ['night'],
   },
+  // Made at the workbench (`recipes.ts`).
+  {
+    id: 'brass-thimble',
+    name: 'Brass Thimble',
+    description: 'For the first tug, which is always the rudest.',
+    earn: { by: 'made' },
+    gives: { reel: { start: 0.05 } },
+  },
+  {
+    id: 'pocket-barometer',
+    name: 'Pocket Barometer',
+    description: 'It taps you on the hip when the weather turns.',
+    earn: { by: 'made' },
+    gives: { when: { weather: ['rain', 'fog', 'wind', 'storm'], stats: { lure: 10 } } },
+  },
+  {
+    id: 'dream-feather',
+    name: 'Dream Feather',
+    description: 'Wave it once over the water and the fish forgets what it was doing.',
+    earn: { by: 'made' },
+    gives: { nap: 1.5 },
+  },
+  {
+    id: 'amber-bead',
+    name: 'Amber Bead',
+    description: 'The thing inside it blinks when a god is near.',
+    earn: { by: 'made' },
+    gives: { blessed: 1.5 },
+  },
+  ...(FEN_OPEN ? FEN_CHARMS : []),
 ];

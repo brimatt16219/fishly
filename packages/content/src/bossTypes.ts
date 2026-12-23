@@ -79,9 +79,10 @@ export interface Boss {
   book: { unmet: string; met: readonly string[] };
   /** What the whole server is told as it wakes, sinks or is beaten. */
   news: { called: string; mist: string; sank: string; beaten: string };
-  /** The coat only it gives, and how a player keeps count of its masks' pieces. */
+  /** The coat only it gives, and the part of the pouch that is a piece of its masks. */
   coat: string;
-  shard: { name: string; names: string };
+  shard: { id: string; names: string };
+  /** Its rod, and how many shards the recipe for it asks. */
   rod: { id: string; shards: number };
   phases: readonly BossPhase[];
   arena: {

@@ -42,6 +42,10 @@ export interface CaughtFish extends FishVariant {
   tier?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
+  /** Parts and relics that came up beside it, by id. */
+  found?: string[];
+  /** A second fish that the gear brought up with it. */
+  second?: CaughtFish;
 }
 
 /** Where the player stands after a catch. */
@@ -142,6 +146,12 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
+  bench: 'bench',
+  /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
+  trap: 'trap',
+  /** Browser to room: a NetRequest. Room to browser: a NetMessage. */
+  net: 'net',
   /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */
   people: 'people',
   /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */
@@ -193,6 +203,8 @@ export interface ClockChange {
   light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
+  /** Takes the player up to a level, and gives coins and so many of every part and relic. */
+  give?: { level?: number; coins?: number; parts?: number };
 }
 
 /**

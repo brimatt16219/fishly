@@ -10,7 +10,7 @@ import { type LineAttack, lineSetup, startLine, stepLine } from './line.ts';
 import {
   EIGHTH,
   inLair,
-  isStruck,
+  isHitBy,
   type Laid,
   layLunge,
   layWave,
@@ -89,7 +89,7 @@ describe('the marks', () => {
         const soonest = Math.min(...laid.map(({ lands }) => lands));
         const first = laid.filter(({ lands }) => lands < soonest + 0.3);
         const struck = (spot: Spot) =>
-          first.some((mark) => isStruck(boss, { ...mark, id: 1 }, spot));
+          first.some((mark) => isHitBy(boss, { ...mark, id: 1 }, spot));
         const free = RING.filter((spot) => !struck(spot));
         for (const from of RING.filter((_, i) => i % 5 === seed % 5)) {
           if (!struck(from)) continue;
@@ -124,12 +124,12 @@ describe('the marks', () => {
       warning: () => 2,
     });
     const mark: Mark = { ...lunge, id: 1 };
-    expect(isStruck(boss, mark, outAlong(boss, 0, 12))).toBe(true);
-    expect(isStruck(boss, mark, outAlong(boss, Math.PI, 12))).toBe(false);
+    expect(isHitBy(boss, mark, outAlong(boss, 0, 12))).toBe(true);
+    expect(isHitBy(boss, mark, outAlong(boss, Math.PI, 12))).toBe(false);
     const band: Mark = { ...mark, kind: 'band' };
-    expect(isStruck(boss, band, outAlong(boss, 0, 10))).toBe(true);
-    expect(isStruck(boss, band, outAlong(boss, 0, 14))).toBe(false);
-    expect(isStruck(boss, { ...band, outer: true }, outAlong(boss, 0, 14))).toBe(true);
+    expect(isHitBy(boss, band, outAlong(boss, 0, 10))).toBe(true);
+    expect(isHitBy(boss, band, outAlong(boss, 0, 14))).toBe(false);
+    expect(isHitBy(boss, { ...band, outer: true }, outAlong(boss, 0, 14))).toBe(true);
   });
 });
 
@@ -337,8 +337,8 @@ describe('a fight', () => {
       // Seen `lag` late by a round trip, they are out of it at the very moment it lands for them.
       marks = marks.filter(({ until, mark }) => now < until + lag + 0.5 + (mark.lasts ?? 0));
       const due = marks.filter(({ until }) => now >= until + lag - 0.05).map(({ mark }) => mark);
-      const free = RING.find((spot) => !marks.some(({ mark }) => isStruck(boss, mark, spot)));
-      if (due.some((mark) => isStruck(boss, mark, at)) && free) at = free;
+      const free = RING.find((spot) => !marks.some(({ mark }) => isHitBy(boss, mark, spot)));
+      if (due.some((mark) => isHitBy(boss, mark, at)) && free) at = free;
     }
     expect(hits).toBe(0);
   });

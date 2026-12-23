@@ -1,3 +1,4 @@
+import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -194,4 +195,23 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'quest', quest: 'what-grandmother-hid' },
   },
+  // Made at the workbench (`recipes.ts`).
+  {
+    id: 'glass-float',
+    name: 'Glass Float',
+    description: 'There is a breath in it from before the harbour had a wall.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+  },
+  {
+    id: 'glass-minnow',
+    name: 'Glass Minnow',
+    description: 'It was a real one once, in a glass coat. The coat is all that is left.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xd8f6f2, 0x8fd0d8], rate: 0.5, burst: 6 },
+  },
+  ...(FEN_OPEN ? FEN_BOBBERS : []),
 ];

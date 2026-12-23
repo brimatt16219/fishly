@@ -215,6 +215,7 @@ export const LOOKS: LookCatalogue = {
     ],
     back: [
       { id: 'none', name: 'None' },
+      { id: 'tenthlamp', name: 'Tenth lamp', earn: { by: 'quest', quest: 'a-step-down' } },
       { id: 'pack', name: 'Pack' },
       { id: 'basket', name: 'Creel' },
       { id: 'tacklebox', name: 'Tackle box' },

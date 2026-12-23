@@ -4,7 +4,7 @@ import {
   type BossRecord,
   type BossRequest,
   inLair,
-  isStruck,
+  isHitBy,
   type Mark,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -291,7 +291,7 @@ export class BossShow {
     }
     const { shard, name, title } = this.boss;
     const lines = [
-      ...(shards > 0 ? [`${shards} ${shards === 1 ? shard.name : shard.names}`] : []),
+      ...(shards > 0 ? [`${shards} ${shard.names}`] : []),
       `${coins.toLocaleString('en-GB')} coins, ${xp.toLocaleString('en-GB')} XP`,
       ...(coated ? ['The next fish you land wears its coat'] : []),
       won ? `${countWords(seconds)}, hit ${hits === 1 ? 'once' : `${hits} times`}` : '',
@@ -600,6 +600,6 @@ export class BossShow {
 
   /** Whether the player stands in something about to land, for tests and stand-ins. */
   inDanger(player: { x: number; z: number }): boolean {
-    return this.marks.over((mark) => isStruck(this.boss, mark, player));
+    return this.marks.over((mark) => isHitBy(this.boss, mark, player));
   }
 }

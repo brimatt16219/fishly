@@ -10,7 +10,7 @@ import {
   stepLine,
   TRACK,
 } from './line.ts';
-import { angleTo, inLair, isStruck, type Mark, outAlong, type Spot } from './marks.ts';
+import { angleTo, inLair, isHitBy, type Mark, outAlong, type Spot } from './marks.ts';
 
 /**
  * A stand-in player for the balance tool, the load test and the tests: it
@@ -252,7 +252,7 @@ export class BossBot {
     this.marks = this.marks.filter(({ mark, at }) => now < at + (mark.lasts ?? 0) + 0.5);
     const seen = this.marks.filter(({ from }) => now >= from).map(({ mark }) => mark);
     if (seen.length === 0) return undefined;
-    const struck = (spot: Spot): boolean => seen.some((mark) => isStruck(this.boss, mark, spot));
+    const struck = (spot: Spot): boolean => seen.some((mark) => isHitBy(this.boss, mark, spot));
     if (!struck(this)) return undefined;
     const angle = angleTo(this.boss, this);
     const out = Math.hypot(this.x - this.boss.arena.x, this.z - this.boss.arena.z);

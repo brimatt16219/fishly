@@ -126,6 +126,8 @@ export class Sky {
   /** How dark the hour is, whatever the weather: 0 by day to 1 by night. */
   dark = 0;
 
+  /** The hour the light is made from in a place where no sky is seen, whatever the clock says. */
+  heldHour: number | undefined;
   /** The look of the place the player is in, where it has one of its own, and how much of it, 0 to 1. */
   place: { look: PlaceLook; share: number } | undefined;
 
@@ -188,7 +190,7 @@ export class Sky {
       return;
     }
     const { weather, season } = this;
-    const hour = skyAt(this.hour);
+    const hour = skyAt(this.heldHour ?? this.hour);
     this.dark = hour.lanterns;
     const { look, share } = this.place ?? { look: NOWHERE, share: 0 };
     const part = (value: number): number => 1 + (value - 1) * share;

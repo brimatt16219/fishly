@@ -131,7 +131,7 @@ describe('the shipped data', () => {
   );
 
   it('gives a rod light only from the dearer ones up, and never to the first three', () => {
-    const lit = RODS.filter((rod) => rod.effect && rod.soldIn).map((rod) => rod.price);
+    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.worth ?? rod.price);
     expect(Math.min(...lit)).toBeGreaterThan(10_000);
   });
 });
@@ -248,7 +248,7 @@ describe('bait, charms and bobbers', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
     // Prizes of quests are on top of these.
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
-      list.filter(({ earn }) => earn?.by !== 'quest');
+      list.filter(({ earn }) => !['quest', 'made', 'cards'].includes(earn?.by ?? ''));
     expect(own(CONTENT.charms)).toHaveLength(9);
     expect(own(CONTENT.bobbers)).toHaveLength(20);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
@@ -307,7 +307,7 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon'])
+        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon', 'longvigil'])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),

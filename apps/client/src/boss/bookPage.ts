@@ -4,12 +4,10 @@ import { PALETTE } from '../ui/palette';
 import { paint } from '../ui/pixelArt';
 import { drawFaces } from './drawLine';
 
-/** What the book says of a great boss, line by line: before it is beaten, and after. */
-export function bossLines(boss: Boss, record: BossRecord | undefined): string[] {
+/** What the book says of a great boss, line by line: before it is beaten, and after. `shards`: in the pouch. */
+export function bossLines(boss: Boss, record: BossRecord | undefined, shards = 0): string[] {
   const { prizes, rod, shard, book } = boss;
-  if (!record || record.wins === 0) {
-    return [book.unmet, ...(record?.shards ? [`${shard.names}: ${record.shards}`] : [])];
-  }
+  if (!record || record.wins === 0) return [book.unmet];
   const { wins, fewestHits, firstWon } = record;
   const most = prizes.unhurt === 1 ? 'one hit' : `${prizes.unhurt} hits`;
   return [
@@ -18,7 +16,7 @@ export function bossLines(boss: Boss, record: BossRecord | undefined): string[] 
     fewestHits <= prizes.unhurt
       ? `Fewest hits: ${fewestHits}. The gold trophy is yours`
       : `Fewest hits: ${fewestHits}. A gold trophy for ${most} at most`,
-    `${shard.names}: ${record.shards}. ${rod.shards} of them make its rod`,
+    `${shard.names} in your pouch: ${shards}. Its rod takes ${rod.shards}`,
   ];
 }
 

@@ -6,7 +6,8 @@ import { audit, IMPOSSIBLE } from './audit.ts';
 import { type Database, type OpenDatabase, openDatabase, openPostgres } from './database.ts';
 import { LostSeat, type SeatKey } from './moving.ts';
 import { PlayerStore } from './PlayerStore.ts';
-import { bait, items, ledger, players, trades } from './schema.ts';
+import { bait, items, ledger, players, stock, trades } from './schema.ts';
+import { addStock } from './stock.ts';
 import { type Deal, type Giving, makeTrade, pastTrades, Refused, tradeHistory } from './trade.ts';
 
 const SPRAT: CaughtFish = {
@@ -65,6 +66,7 @@ describe.each([
     fish: [],
     bobbers: [],
     bait: {},
+    parts: {},
     told: { fish: (more.fish ?? []).map((id) => ({ id })) as never, things: [] },
     worth: 10,
     capacity: 30,
@@ -76,6 +78,7 @@ describe.each([
     sides: [a, b],
     keepHours: 24,
     mostBait: 999,
+    mostParts: 999,
   });
 
   /** Everything two players own, for comparing before and after. */
@@ -181,6 +184,21 @@ describe.each([
       }),
     ).rejects.toThrow('bait box');
     expect(await owned(a, b)).toEqual(before);
+  });
+
+  it('moves crafting parts from pouch to pouch, and never more than there are or fit', async () => {
+    const [a, b] = [await trader(1), await trader(1)];
+    await database.db.transaction((tx) => addStock(tx, a.playerId, { 'sea-oak': 9 }, 'test'));
+    const back = { fish: b.fish };
+    const give = (count: number) =>
+      makeTrade(database.db, deal(gives(a, { parts: { 'sea-oak': count } }), gives(b, back)));
+    await expect(give(10)).rejects.toThrow('part');
+    await database.db.transaction((tx) => addStock(tx, b.playerId, { 'sea-oak': 995 }, 'test'));
+    await expect(give(5)).rejects.toThrow('pouch');
+    expect(await give(4)).toBe('made');
+    const count = async (who: SeatKey) => (await store.load(who.playerId)).stock['sea-oak']?.count;
+    expect([await count(a), await count(b)]).toEqual([5, 999]);
+    expect((await store.load(a.playerId)).fish).toHaveLength(2);
   });
 
   it('does not pass on a fish that was just traded', async () => {
@@ -363,6 +381,13 @@ describe('the daily look for what cannot be', () => {
     await database.db.update(items).set({ playerId: b }).where(eq(items.id, item));
     expect(await what()).toEqual([]);
 
+    // Parts from nowhere.
+    await database.db.transaction((tx) => addStock(tx, a, { 'sea-oak': 3 }, 'test'));
+    expect(await what()).toEqual([]);
+    await database.db.update(stock).set({ count: 9 }).where(eq(stock.playerId, a));
+    expect(await what()).toEqual([names[3]]);
+    await database.db.update(stock).set({ count: 3 }).where(eq(stock.playerId, a));
+
     await database.db.insert(trades).values(
       Array.from({ length: 30 }, () => ({
         id: randomUUID(),
@@ -375,6 +400,6 @@ describe('the daily look for what cannot be', () => {
         worthB: 1,
       })),
     );
-    expect(await what()).toEqual([names[3]]);
+    expect(await what()).toEqual([names[4]]);
   });
 });

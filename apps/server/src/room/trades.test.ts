@@ -12,6 +12,7 @@ import {
 import { sql } from 'drizzle-orm';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { audit } from '../db/audit.ts';
+import { addStock } from '../db/stock.ts';
 import { flip } from '../db/switches.ts';
 import { WAITS_FOR_TRADE } from './Trades.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -176,6 +177,14 @@ describe('a trade in the room', () => {
         { type: 'take', quest: CONTENT.quests[0]?.id },
         { type: 'deliver', person: 'tamsin' },
       ],
+      bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
+      trap: [
+        { type: 'set', kindId: 'wicker-pot' },
+        { type: 'empty' },
+        { type: 'bait', place: 1, baitId: 'lugworm' },
+        { type: 'lift', place: 1 },
+      ],
+      net: [{ type: 'wear', netId: null }, { type: 'drop' }, { type: 'pull' }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];
@@ -296,6 +305,29 @@ describe('a trade in the room', () => {
     expect(await put({ kind: 'bobber', id: 'quay-lantern' })).toBe('unknown');
     expect(await put({ kind: 'part', id: 'star-iron', count: 999 })).toBe('unknown');
     expect(await put(thing(special))).toBeUndefined();
+  });
+
+  it('trades crafting parts, but no relic and no more than there are', async () => {
+    const [a, b] = await two();
+    const theirs = b.land();
+    a.seat.bag.pouch.add({ 'sea-oak': 6, 'clay-relic': 2 });
+    await game.database.db.transaction((tx) =>
+      addStock(tx, a.seat.playerId ?? '', { 'sea-oak': 6, 'clay-relic': 2 }, 'test'),
+    );
+    await trading(a, b, [{ kind: 'part', id: 'sea-oak', count: 4 }], [thing(theirs)]);
+    const put = (id: string, count: number) =>
+      problem(a, { type: 'put', thing: { kind: 'part', id, count } });
+    expect(await put('sea-oak', 7)).toBe('unknown');
+    expect(await put('clay-relic', 1)).toBe('unknown');
+    const worth = CONTENT.parts.find(({ id }) => id === 'sea-oak')?.worth ?? 0;
+    expect(shown(b)?.theirs.things).toEqual([
+      { kind: 'part', id: 'sea-oak', count: 4, worth: 4 * worth },
+    ]);
+    await closeIt(a, b);
+    await until(() => b.count(ROOM.trade, 'made') === 1, 'it');
+    expect([a, b].map(({ seat }) => seat.bag.pouch.count('sea-oak'))).toEqual([2, 4]);
+    const saved = await game.store.load(b.seat.playerId ?? '');
+    expect(saved.stock['sea-oak']?.count).toBe(4);
   });
 
   it('stops a new trader from giving away more than a day allows', async () => {

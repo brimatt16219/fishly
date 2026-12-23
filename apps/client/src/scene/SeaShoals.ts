@@ -125,6 +125,14 @@ export class SeaShoals {
     return best;
   }
 
+  /** The shoal a spot lies in, by its id in the room. */
+  idAt(x: number, z: number): string | undefined {
+    for (const { id, to, radius } of this.flocks.values()) {
+      if (Math.hypot(to.x - x, to.z - z) <= radius) return id;
+    }
+    return undefined;
+  }
+
   /** The fish of a shoal near a spot, for the water to draw, or none. */
   shadows(x: number, z: number): readonly FishShadow[] {
     for (const { at, fish } of this.flocks.values()) {

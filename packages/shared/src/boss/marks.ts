@@ -91,7 +91,7 @@ export function inLair(boss: Boss, spot: Spot): boolean {
 }
 
 /** Whether somebody standing at a spot is struck by a mark. */
-export function isStruck(boss: Boss, mark: Mark, spot: Spot): boolean {
+export function isHitBy(boss: Boss, mark: Mark, spot: Spot): boolean {
   if (mark.kind === 'circle') return Math.hypot(spot.x - mark.x, spot.z - mark.z) <= mark.size;
   if (mark.kind === 'tail') return onWay(boss, spot);
   if (!onRing(boss, spot)) return false;

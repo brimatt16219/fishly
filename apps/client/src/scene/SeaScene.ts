@@ -1,4 +1,4 @@
-import { SEA, type SeaPlace } from '@fishly/content';
+import { ROOM_BELOW, SEA, type SeaPlace } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
@@ -26,6 +26,9 @@ export const UNLOAD_BEYOND = 210;
 const BUILD_MS = 3;
 /** The most lamps that shine on the ground at once. The quality level may use fewer. */
 const MOST_LIGHTS = 8;
+
+/** The places of the sea, and the one that is on no chart. */
+const EVERY_PLACE = [...SEA.places, ROOM_BELOW];
 
 /** Metres from a spot to the edge of a place, below nothing inside it. */
 const toEdge = (place: SeaPlace, x: number, z: number): number =>
@@ -93,7 +96,7 @@ export class SeaScene {
 
   /** Builds and takes down what the player's place asks for, a little at a time. Call every frame. */
   update(x: number, z: number): void {
-    const wanted = placesWanted(SEA.places, (id) => this.built.has(id), x, z);
+    const wanted = placesWanted(EVERY_PLACE, (id) => this.built.has(id), x, z);
     for (const id of [...this.built.keys()]) if (!wanted.includes(id)) this.takeDown(id);
     if (this.building && !wanted.includes(this.building.id)) this.building = undefined;
     if (!this.building) {
@@ -103,7 +106,7 @@ export class SeaScene {
     const { building } = this;
     if (!building) return;
     // A player who was put down on an island cannot wait for it.
-    const here = SEA.places.find((place) => place.id === building.id);
+    const here = EVERY_PLACE.find((place) => place.id === building.id);
     const near = here !== undefined && toEdge(here, x, z) < LOAD_WITHIN / 4;
     const from = performance.now();
     let before = from;
@@ -123,7 +126,7 @@ export class SeaScene {
 
   /** Builds the place at a spot now, all of it, if its models are here. */
   private finish(x: number, z: number): void {
-    const [id] = placesWanted(SEA.places, (one) => this.built.has(one), x, z);
+    const [id] = placesWanted(EVERY_PLACE, (one) => this.built.has(one), x, z);
     if (!id || this.built.has(id) || !this.ready(id)) return;
     const steps = this.stepsOf(id);
     for (;;) {

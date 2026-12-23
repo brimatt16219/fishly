@@ -6,6 +6,8 @@ import {
   type BagRequest,
   type BellMessage,
   type BellRequest,
+  type BenchMessage,
+  type BenchRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -26,6 +28,8 @@ import {
   type LineSight,
   type LookAnswer,
   type Move,
+  type NetMessage,
+  type NetRequest,
   type PeopleMessage,
   type PeopleRequest,
   type QuestMessage,
@@ -38,6 +42,8 @@ import {
   type ShrineRequest,
   type TradeMessage,
   type TradeRequest,
+  type TrapMessage,
+  type TrapRequest,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -80,6 +86,9 @@ export interface PlayerView {
   aboard: string;
   /** The key of the aquarium hall they are in, or empty. */
   inside: string;
+  /** The net over their stern, by its id, or empty, and whether it is in the water. */
+  net: string;
+  towing: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
   pose: string;
   /** Goes up with each emote, so that the same one twice is seen twice. */
@@ -97,6 +106,15 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
+}
+
+/** A buoy as the room shows it to everybody. */
+export interface BuoyView {
+  kind: string;
+  x: number;
+  z: number;
+  /** There is a fish in the trap under it. */
+  has: boolean;
 }
 
 /** A shoal in the open sea. A new one has a new id. */
@@ -121,6 +139,7 @@ export interface IslandView {
   };
   boats: Map<string, BoatView>;
   shoals: Map<string, ShoalView>;
+  buoys: Map<string, BuoyView>;
   lights: Map<string, LightView>;
   hour: number;
   paused: boolean;
@@ -162,6 +181,13 @@ export interface RoomEvents {
   /** A shoal came or drifted, or broke up. */
   shoalSeen(id: string, shoal: ShoalView): void;
   shoalGone(id: string): void;
+  /** The buoy of somebody's trap, under their id in the room, a space and its place. */
+  buoySeen(id: string, buoy: BuoyView): void;
+  buoyGone(id: string): void;
+  /** Something of the player's own that others see has changed. */
+  changedOwn(view: PlayerView): void;
+  trap(message: TrapMessage): void;
+  net(message: NetMessage): void;
   /** The drifting light settled somewhere, or went out. */
   lightSeen(id: string, light: LightView): void;
   lightGone(id: string): void;
@@ -187,6 +213,7 @@ export interface RoomEvents {
   quest(message: QuestMessage): void;
   /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
   boss(message: BossMessage): void;
+  bench(message: BenchMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -332,6 +359,21 @@ export class Connection implements FishingLink {
    * Takes a quest or ends a step of one, sees to a thing or a puzzle in the
    * world, or brings somebody the fish they asked for.
    */
+  /** Lets a trap down, empties those in reach, baits one or takes it up. */
+  askTrap(request: TrapRequest): void {
+    if (this.available) this.room?.send(ROOM.trap, request);
+  }
+
+  /** Hangs a net over the stern, lets it down or pulls it in. */
+  askNet(request: NetRequest): void {
+    if (this.available) this.room?.send(ROOM.net, request);
+  }
+
+  /** Makes something at the workbench, or follows a recipe. */
+  askBench(request: BenchRequest): void {
+    if (this.available) this.room?.send(ROOM.bench, request);
+  }
+
   askQuest(request: QuestRequest): void {
     if (this.available) this.room?.send(ROOM.quest, request);
   }
@@ -470,6 +512,9 @@ export class Connection implements FishingLink {
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
+    on(ROOM.net, (message: NetMessage) => this.events.net(message));
+    on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
@@ -498,6 +543,20 @@ export class Connection implements FishingLink {
     $.onRemove(
       'lights',
       here((_light, id) => this.events.lightGone(id)),
+    );
+    $.onAdd(
+      'buoys',
+      here((buoy, id) => {
+        this.events.buoySeen(id, buoy);
+        $.onChange(
+          buoy,
+          here(() => this.events.buoySeen(id, buoy)),
+        );
+      }),
+    );
+    $.onRemove(
+      'buoys',
+      here((_buoy, id) => this.events.buoyGone(id)),
     );
     // Boats before players, so that those aboard have a deck to stand on.
     $.onAdd(
@@ -587,6 +646,7 @@ interface Kept {
   players: PlayerView;
   boats: BoatView;
   shoals: ShoalView;
+  buoys: BuoyView;
   lights: LightView;
 }
 

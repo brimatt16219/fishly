@@ -1079,6 +1079,18 @@ def back_shell(m, v):
         m.box(0.1, 0.1, 0.04).tilt(z=45).at(x, y - 0.07, -0.2 if x == 0 else -0.14).paint("bronzeDark")
 
 
+@back("tenthlamp")
+def back_tenthlamp(m, v):
+    # The tenth lamp, on a hook over the shoulder, so that whoever follows can see where to step.
+    m.box(0.07, 0.62, 0.07).at(0.12, 0.02, -0.1).paint("bogWood")
+    m.box(0.07, 0.07, 0.34).at(0.12, 0.62, -0.23).paint("bogWood")
+    m.box(0.02, 0.09, 0.02).at(0.12, 0.54, -0.36).paint("iron")
+    m.box(0.2, 0.05, 0.2).at(0.12, 0.5, -0.36).paint("bronze").use("tint")
+    m.box(0.15, 0.17, 0.15).at(0.12, 0.33, -0.36).paint("lantern")
+    m.box(0.2, 0.04, 0.2).at(0.12, 0.29, -0.36).paint("bronze").use("tint")
+    m.box(0.4, 0.05, 0.05).tilt(z=38).at(0, 0.26, -0.03).paint("crateDark")
+
+
 @back("rays")
 def back_rays(m, v):
     for side in (-1, 1):

@@ -15,7 +15,7 @@ import {
 import {
   angleTo,
   inLair,
-  isStruck,
+  isHitBy,
   type Laid,
   layLunge,
   layTail,
@@ -496,7 +496,7 @@ export class BossFight {
         looks.set(one.id, look);
         if (look.taken > most || now < at + one.lag + look.taken * LOOKS) continue;
         look.taken++;
-        const inside = isStruck(this.boss, mark, one);
+        const inside = isHitBy(this.boss, mark, one);
         if (inside && look.inside && now >= one.sparedUntil) this.hurt(one, 'mark', now);
         look.inside = inside;
       }

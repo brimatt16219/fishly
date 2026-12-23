@@ -223,7 +223,7 @@ export type TradeRequest =
  * - `far`, `busy`: too far apart; one of them has a fish on, is at the helm, fights a boss or trades already.
  * - `asks`: asked a moment ago, or they take no asks. `day`, `worth`: today's limit.
  * - `unknown`, `favourite`, `placed`, `fresh`, `in use`: that thing is not there, or not to be given.
- * - `owned`, `bag`, `bait box`: the other has one already, or no room for it.
+ * - `owned`, `bag`, `bait box`, `pouch`: the other has one already, or no room for it.
  * - `limited`, `shut`: trading is off for this player, or for everyone.
  */
 export type TradeProblem =
@@ -244,6 +244,7 @@ export type TradeProblem =
   | 'owned'
   | 'bag'
   | 'bait box'
+  | 'pouch'
   | 'limited'
   | 'shut';
 

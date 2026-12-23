@@ -9,7 +9,8 @@ const wayOut = (kind: string, size: number): number =>
 
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
 export function checkBosses(content: Content, problems: string[]): void {
-  const { bosses, bossSecrets, areas, variants, rods, fight, maps, world } = content;
+  const { bosses, bossSecrets, areas, variants, rods, fight, maps, world, parts, recipes } =
+    content;
   for (const boss of bosses) {
     const fail = (words: string): void => {
       problems.push(`Boss "${boss.id}": ${words}`);
@@ -24,6 +25,18 @@ export function checkBosses(content: Content, problems: string[]): void {
     const wins = boss.rod.shards / boss.prizes.won.shards;
     if (!(wins >= 1 && wins <= 6)) {
       fail(`its rod takes ${wins} wins but may take at most 6.`);
+    }
+    const from = parts.find(({ id }) => id === boss.shard.id)?.from;
+    if (from?.by !== 'boss' || from.boss !== boss.id || from.count !== boss.prizes.won.shards) {
+      fail(`its shard ${boss.shard.id} is no part that a win over it gives as many of.`);
+    }
+    const asked = recipes
+      .find(({ makes }) => makes.kind === 'rod' && makes.id === boss.rod.id)
+      ?.parts.find(({ id }) => id === boss.shard.id);
+    if (asked?.count !== boss.rod.shards) {
+      fail(
+        `its rod takes ${boss.rod.shards} shards, but its recipe asks for ${asked?.count ?? 0}.`,
+      );
     }
     const { arena, marks, seconds, prizes } = boss;
     if (!maps.some(({ ways }) => ways?.some(({ id }) => id === arena.gate))) {

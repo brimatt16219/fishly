@@ -1,5 +1,5 @@
 import type { ReelRules, RodStats } from '@fishly/content';
-import { type FishPath, isInTheAir, markOf } from './fishPath.ts';
+import { type FishPath, isInTheAir, isStruck, markOf } from './fishPath.ts';
 
 /**
  * The reel fight: a bar the player steers along a track, a fish marker that
@@ -39,7 +39,31 @@ export interface ReelSetup {
   cleanSteps: number;
   /** A fish not landed after this many steps gets away. */
   mostSteps: number;
+  /**
+   * What stands in for `fill` and `drain` with the help of the player's gear, and
+   * what a strike adds with the fish inside the bar. It holds for the first `steps`
+   * after the fight begins and after each press and release, and no longer.
+   */
+  helped: { steps: number; fill: number; drain: number; strike: number };
 }
+
+/**
+ * What gear gives on the reel counts only for a player who is playing: it needs a press
+ * or a release this often. Without that, some enchants would land the best fish in the
+ * game for somebody who never touches it. Whoever steers is without the help in one or
+ * two steps of a hundred, and does not notice.
+ */
+export const HANDS_ON_SECONDS = 1.5;
+
+/** What gear does to a fight. `strike` is in seconds of filling, the rest are times and shares. */
+export interface ReelHelp {
+  fill: number;
+  start: number;
+  drain: number;
+  slack: number;
+  strike: number;
+}
+export const NO_HELP: ReelHelp = { fill: 1, start: 0, drain: 1, slack: 1, strike: 0 };
 
 export type ReelOutcome = 'fighting' | 'landed' | 'escaped';
 
@@ -57,6 +81,9 @@ export interface ReelState {
   inside: boolean;
   /** Steps the fish has spent outside the bar since the grace ended. */
   outsideSteps: number;
+  /** The input on the last step, and the steps since it last changed. */
+  holding: boolean;
+  still: number;
   outcome: ReelOutcome;
 }
 
@@ -87,10 +114,16 @@ export function fillSeconds(stamina: number, rules: ReelRules): number {
 }
 
 /** The numbers for one fight, from the fish's stamina and the rod. */
-export function reelSetup(stamina: number, rod: RodStats, rules: ReelRules): ReelSetup {
+export function reelSetup(
+  stamina: number,
+  rod: RodStats,
+  rules: ReelRules,
+  help: ReelHelp = NO_HELP,
+): ReelSetup {
   const rate = rules.stepsPerSecond;
   const seconds = fillSeconds(stamina, rules);
   const fill = 1 / (seconds * rate);
+  const drain = fill * rules.progress.drain;
   const slack = Math.max(rules.cleanSlack.seconds, rules.cleanSlack.share * seconds);
   return {
     stepsPerSecond: rate,
@@ -99,12 +132,18 @@ export function reelSetup(stamina: number, rod: RodStats, rules: ReelRules): Ree
     drift: rules.bar.drift / (rate * rate),
     topSpeed: rules.bar.topSpeed / rate,
     bounce: rules.bar.bounce,
-    start: rules.progress.start,
+    start: Math.min(0.8, rules.progress.start + help.start),
     fill,
-    drain: fill * rules.progress.drain,
+    drain,
     graceSteps: Math.round(rules.progress.graceSeconds * rate),
-    cleanSteps: Math.round(slack * rate),
+    cleanSteps: Math.round(slack * rate * help.slack),
     mostSteps: Math.round(rules.mostSeconds * rate),
+    helped: {
+      steps: Math.round(HANDS_ON_SECONDS * rate),
+      fill: fill * help.fill,
+      drain: drain * help.drain,
+      strike: fill * rate * help.strike,
+    },
   };
 }
 
@@ -117,6 +156,8 @@ export function startReel(setup: ReelSetup): ReelState {
     progress: setup.start,
     inside: true,
     outsideSteps: 0,
+    holding: false,
+    still: 0,
     outcome: 'fighting',
   };
 }
@@ -146,14 +187,23 @@ export function stepReel(state: ReelState, setup: ReelSetup, fish: number, holdi
   state.bar = bar;
   state.barSpeed = speed;
 
+  if (holding !== state.holding) {
+    state.holding = holding;
+    state.still = 0;
+  }
+  const helped = state.still < setup.helped.steps;
+  const { fill, drain } = helped ? setup.helped : setup;
+  state.still++;
+
   const inside = Math.abs(markOf(fish) - bar) <= half;
   state.inside = inside;
   if (isInTheAir(fish)) {
     // Nothing is won or lost (design bible, section 5).
   } else if (inside) {
-    state.progress += setup.fill;
+    state.progress += fill;
+    if (helped && isStruck(fish)) state.progress += setup.helped.strike;
   } else if (state.step >= setup.graceSteps) {
-    state.progress -= setup.drain;
+    state.progress -= drain;
     state.outsideSteps++;
   }
   state.step++;

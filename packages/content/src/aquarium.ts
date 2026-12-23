@@ -1,3 +1,4 @@
+import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import type { AquariumRules, HallRoom, Tank } from './types.ts';
 
@@ -366,6 +367,11 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'boss', boss: 'ithmere', wins: 1, unhurt: true },
     },
+    // Made at the workbench (`recipes.ts`), as many as anybody cares to.
+    { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    { id: 'little-stair', name: 'Little Stair', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    ...(FEN_OPEN ? FEN_DECOR : []),
     // --- Lights ---
     { id: 'quay-lamp', name: 'Quay Lamp', kind: 'light', price: 500, tint: 0xffd890 },
     { id: 'green-glass', name: 'Green Glass', kind: 'light', price: 2_500, tint: 0x9af0b0 },

@@ -28,6 +28,7 @@ import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
+import { carriedWords } from './pouchWords';
 
 export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
@@ -39,6 +40,8 @@ export interface BookPanelOptions {
   closed?: () => void;
   /** What the player has done against the great bosses. */
   bosses?: () => readonly BossRecord[];
+  /** How many of a part the player has. */
+  partsHeld?: (id: string) => number;
 }
 
 /** A fish not yet caught: its shape in the interface's darkest colour, rimmed darker still. */
@@ -105,6 +108,7 @@ export function entryLines(entry: BookEntry): string[] {
   const lines = [
     `Caught ${entry.catches.toLocaleString('en-GB')}`,
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
+    ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
     ...variantLines(entry),
     entry.nextTier === undefined
@@ -289,11 +293,16 @@ export class BookPanel {
   }
 
   private renderPage(): void {
-    if (PAGES.length > 1) {
+    // The page that nobody is told of is there once one of its fish is in the book.
+    const pages = PAGES.filter(
+      ({ id }) =>
+        id !== 'room-below' || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
+    );
+    if (pages.length > 1) {
       const tabs = document.createElement('div');
       tabs.className = 'tabs';
       tabs.setAttribute('role', 'tablist');
-      for (const area of [...PAGES, ...BOSSES]) {
+      for (const area of [...pages, ...BOSSES]) {
         const tab = this.button(area.name, () => {
           this.page = area.id;
           this.render();
@@ -363,7 +372,8 @@ export class BookPanel {
     this.panel.append(this.text('Primordial', 'label'));
     const lines = document.createElement('div');
     lines.className = 'fish-lines';
-    for (const words of bossLines(boss, record)) lines.append(this.text(words));
+    for (const words of bossLines(boss, record, this.options.partsHeld?.(boss.shard.id)))
+      lines.append(this.text(words));
     this.panel.append(lines, this.actions(this.button('Close', () => this.close())));
   }
 

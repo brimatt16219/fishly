@@ -7,6 +7,7 @@
  * the files a browser downloads.
  */
 
+import { RELICS } from './altar.ts';
 import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
@@ -18,6 +19,7 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { POT_LUCK_OPEN } from './fish/potLuck.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -25,9 +27,11 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { PARTS, STOCK } from './parts.ts';
 import { PAST_FOLK } from './past.ts';
-import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
+import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
@@ -40,7 +44,9 @@ import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
+import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -48,6 +54,7 @@ import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
+import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
@@ -82,7 +89,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
+  ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
+  ...(POT_LUCK_OPEN ? POT_LUCK_SECRETS : {}),
 };
 
 /** Everything, as the checker and the server take it. */
@@ -125,7 +134,16 @@ export const CONTENT: Content = {
   puzzles: PUZZLES,
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
+  stock: STOCK,
+  parts: PARTS,
+  relics: RELICS,
+  bench: BENCH,
+  recipes: RECIPES,
+  keyThings: KEY_THINGS,
+  traps: TRAPS,
+  nets: NETS,
   hidden: HIDDEN_PLACES,
+  passages: PASSAGES,
   titles: TITLES,
   social: SOCIAL,
   bosses: BOSSES,

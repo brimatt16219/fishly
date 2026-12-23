@@ -502,6 +502,7 @@
           max-height: 58vh;
         }
         /* As tall as the book: what it lists is mostly words. */
+        #bench,
         #quests {
           max-height: 72vh;
         }
@@ -509,6 +510,12 @@
       /* The bag's five tabs stand three and two. */
       :is(.list-panel, #screen) .tabs > * {
         flex-basis: var(--tab, 30%);
+      }
+      /* A bag has seven, four and three; the bench and a trade have four. */
+      #bag[data-mode='bag'],
+      #trade,
+      #bench {
+        --tab: 21%;
       }
       /* The shop's four and the aquarium keeper's, two and two. */
       #bag[data-mode='shop'],
@@ -546,6 +553,28 @@
       :is(.list-panel, #screen) .picture {
         align-self: flex-start;
         image-rendering: pixelated;
+      }
+      /* What a recipe takes, each with its picture. What is short stands out. */
+      .list-panel .taken {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #86d67c;
+      }
+      .list-panel .taken.short {
+        color: #f0a060;
+      }
+      .list-panel .taken canvas {
+        flex: none;
+        image-rendering: pixelated;
+      }
+      .list-panel .news {
+        color: #ffd84a;
+      }
+      /* The name of an area over the parts that come from it. */
+      #bag .list > .group {
+        margin: 8px 0 0;
+        color: #ffd84a;
       }
       /* A quest's name, what to do for it, and the rest: three colours to tell them apart. */
       #quests .name {
@@ -1181,6 +1210,18 @@
       #catch .catch-details:empty {
         display: none;
       }
+      /* What came up with the fish: each with a small picture, on a line of its own. */
+      #catch .catch-also > * {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 4px;
+        color: #ffd84a;
+      }
+      #catch .catch-also canvas {
+        margin: 0;
+      }
       /* The cast meter, the mark at the bite and the reel bar. */
       #boss-line,
       #fishing {
@@ -1636,6 +1677,12 @@
       @media (max-aspect-ratio: 1/1) {
         #chart {
           max-height: 80vh;
+        }
+      }
+      /* The sea has grown to the west: its picture may need more than a list does. */
+      @media (min-aspect-ratio: 1/1) {
+        #chart {
+          width: min(456px, calc(100vw - 24px));
         }
       }
       #chart canvas {

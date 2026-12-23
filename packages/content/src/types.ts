@@ -10,6 +10,17 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type {
+  BenchRules,
+  GearGives,
+  KeyThing,
+  NetRules,
+  Part,
+  Recipe,
+  Relic,
+  StockRules,
+  TrapRules,
+} from './gearTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -25,6 +36,8 @@ export const AREA_IDS = [
   'sunken-choir',
   'godsdeep',
   'open-sea',
+  'room-below',
+  'pot-luck',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -75,7 +88,7 @@ export const BILL_SHAPES = ['sword', 'saw', 'hammer', 'whorl'] as const;
 export const SHELL_SHAPES = ['dome', 'spiral', 'turret', 'fan'] as const;
 export const FEELER_WAYS = ['forward', 'back', 'up', 'down', 'out'] as const;
 
-export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss'] as const;
+export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss', 'crafted', 'guild'] as const;
 export type RodPath = (typeof ROD_PATHS)[number];
 
 // ---------------------------------------------------------------- public
@@ -358,6 +371,10 @@ export interface Rod {
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
   coat?: { id: string; chance: number };
+  /** For a rod that is never sold: what it would cost, in coins. Only the altar's fee and a trade's limits read it. */
+  worth?: number;
+  /** What it does besides its stats. */
+  gives?: GearGives;
   /** What it gives off in the hand. Only a look. */
   effect?: GearEffect;
 }
@@ -436,6 +453,10 @@ export type Earn =
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
   | { by: 'quest'; quest: string }
+  /** So many weekly cards filled. Never in a row, only in all. */
+  | { by: 'cards'; cards: number }
+  /** Made at a workbench. The one recipe that makes it says what it takes. */
+  | { by: 'made' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
@@ -503,6 +524,8 @@ export interface Charm {
   coats?: number;
   /** The chance that a bite leaves the bait on the hook. */
   keepsBait?: number;
+  /** What else it does. */
+  gives?: GearGives;
 }
 
 /** A bobber: only a look. Its model is `bobber-<id>`, built in Blender. */
@@ -1025,7 +1048,16 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  stock: StockRules;
+  parts: readonly Part[];
+  relics: readonly Relic[];
+  bench: BenchRules;
+  recipes: readonly Recipe[];
+  keyThings: readonly KeyThing[];
+  traps: TrapRules;
+  nets: NetRules;
   hidden: readonly HiddenPlace[];
+  passages: readonly Passage[];
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1632,7 +1664,13 @@ export interface QuestSight {
  */
 export type QuestTask =
   /** Talk to somebody, who says these lines. */
-  | { by: 'talk'; person: string; lines: readonly string[] }
+  | {
+      by: 'talk';
+      person: string;
+      lines: readonly string[];
+      /** What they want for it, in coins. */
+      coins?: number;
+    }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {
       by: 'bring';
@@ -1667,6 +1705,10 @@ export type QuestTask =
       reach: number;
       spots: readonly QuestSpot[];
       bell?: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      /** In the order of the list: one out of its turn, and they begin again. */
+      inOrder?: true;
       /** What is written there, read out once the last of them is seen to. */
       reads?: readonly string[];
     }
@@ -1679,6 +1721,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** What is read there as it ends. */
+      reads?: readonly string[];
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
@@ -1699,6 +1743,20 @@ export interface QuestPrize {
   coins: number;
   xp: number;
   bait?: { id: string; count: number };
+  /** A rod that nothing else gives. */
+  rod?: string;
+}
+
+/** A way between two places that are not joined, for whoever has finished a quest. */
+export interface Passage {
+  id: string;
+  label: string;
+  quest: string;
+  x: number;
+  z: number;
+  reach: number;
+  /** Where whoever takes it comes out. */
+  to: { x: number; z: number };
 }
 
 /** A favour or a tale. It ends beside a person, who gives the prize. Done once by each player. */
@@ -1713,6 +1771,19 @@ export interface Quest {
   needs?: { level?: number; quests?: readonly string[]; visited?: string };
   /** What the giver says, after their own lines, to a player who has not yet what it needs. */
   soon?: string;
+  /**
+   * A place and an hour at which it begins by itself, for whoever may take it.
+   * Its giver never offers it, but knows what to say about it once it is under
+   * way. `sight` is there to see for whoever it waits for, and `ask` is read.
+   */
+  starts?: {
+    x: number;
+    z: number;
+    reach: number;
+    time?: readonly TimeOfDay[];
+    weather?: readonly Weather[];
+    sight: QuestSight;
+  };
   /** What the giver says in asking. */
   ask: readonly string[];
   steps: readonly QuestStep[];

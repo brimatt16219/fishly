@@ -17,7 +17,8 @@ export interface RolledWeight {
  * it by up to the limit in the rules. Value follows weight, so a Giant is
  * worth more only because it weighs more.
  *
- * `giants` is how many times likelier the weather makes a Giant.
+ * `giants` is how many times likelier the weather and the gear make a Giant. With
+ * `heavier` over 1 more of them come near the top of their size, and none goes past it.
  */
 export function rollWeight(
   species: FishSpecies,
@@ -25,6 +26,7 @@ export function rollWeight(
   sizeRoll: number,
   weightRoll: number,
   giants = 1,
+  heavier = 1,
 ): RolledWeight {
   const { min, max } = species.weight;
   const { skew, tinyChance, tinyLeast, giantChance, giantMost } = rules.weight;
@@ -36,10 +38,10 @@ export function rollWeight(
   } else if (sizeRoll >= 1 - giantChance * giants) {
     size = 'giant';
     // Squared, so most Giants are only a little over and a record is rare.
-    kilograms = max * (1 + (giantMost - 1) * weightRoll * weightRoll);
+    kilograms = max * (1 + (giantMost - 1) * weightRoll ** (2 / heavier));
   } else {
     size = 'normal';
-    kilograms = min + (max - min) * weightRoll ** skew;
+    kilograms = min + (max - min) * weightRoll ** (skew / heavier);
   }
   return { grams: Math.max(1, Math.round(kilograms * 1000)), size };
 }

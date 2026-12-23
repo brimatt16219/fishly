@@ -235,7 +235,8 @@ describe('Ithmere in a room', () => {
       );
       expect(saved.coins).toBe(ITHMERE.prizes.won.coins);
       expect(saved.xp).toBe(ITHMERE.prizes.won.xp);
-      expect(saved.bosses).toMatchObject([{ boss: 'ithmere', wins: 1, shards: 2, coated: 1 }]);
+      expect(saved.bosses).toMatchObject([{ boss: 'ithmere', wins: 1, coated: 1 }]);
+      expect(saved.stock['mask-shard']).toMatchObject({ count: 2 });
       expect(page.heard.filter(({ type }) => type === 'over')).toHaveLength(1);
     }
     // Then the water is still, and the meter empty.
