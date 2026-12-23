@@ -72,13 +72,13 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['rime-lake', 'sliver-pane'],
     share: 1.2,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['darter', 'drifter'], tempo: 0.7, stamina: 0.3 },
+    fight: { behaviours: ['darter', 'drifter'], tempo: 0.5, stamina: 0.3 },
   },
   skateblade: {
     habitats: ['rime-lake', 'sliver-pane'],
     share: 1,
     prefers: { time: ['day', 'dusk'], bait: ['eel-strip'] },
-    fight: { behaviours: ['darter', 'diver'], tempo: 0.78, stamina: 0.45 },
+    fight: { behaviours: ['darter', 'diver'], tempo: 0.5, stamina: 0.45 },
   },
   'breath-char': {
     habitats: ['rime-lake', 'broad-pane'],
@@ -102,7 +102,7 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['broad-pane', 'dark-pane'],
     share: 1,
     prefers: { time: ['dawn', 'day'], bait: ['marrow-dab'] },
-    fight: { behaviours: ['darter', 'sulker'], tempo: 0.72, stamina: 0.55 },
+    fight: { behaviours: ['darter', 'sulker'], tempo: 0.5, stamina: 0.55 },
   },
   slowthaw: {
     habitats: ['broad-pane', 'dark-pane'],

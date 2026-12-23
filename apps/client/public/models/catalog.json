@@ -54368,34 +54368,6 @@
    ]
   },
   {
-   "name": "antler-ice",
-   "group": "islet-frostspire-reach-ribs",
-   "sits": "ground",
-   "variants": [
-    {
-     "node": "antler-ice__0",
-     "triangles": 216,
-     "min": [
-      -4.221,
-      0.0,
-      -4.534
-     ],
-     "max": [
-      4.221,
-      0.02,
-      2.815
-     ],
-     "lights": [],
-     "feet": [
-      -4.221,
-      -4.534,
-      4.221,
-      2.815
-     ]
-    }
-   ]
-  },
-  {
    "name": "lake-goal",
    "group": "islet-frostspire-reach-ribs",
    "sits": "ground",

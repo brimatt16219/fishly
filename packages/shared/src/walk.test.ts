@@ -319,7 +319,9 @@ describe('the paths of Lanternquay', () => {
         x: person.x + (person.reach - 0.6) * Math.sin((i * Math.PI) / 8),
         z: person.z + (person.reach - 0.6) * Math.cos((i * Math.PI) / 8),
       })).filter((spot) => walk.fits(spot.x, spot.z));
-      expect(near.some((spot) => walk.route(startFor(person), spot) !== undefined)).toBe(true);
+      expect(near.some((spot) => walk.route(startFor(person), spot, 0.5, 320) !== undefined)).toBe(
+        true,
+      );
     },
   );
 

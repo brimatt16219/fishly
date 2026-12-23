@@ -209,9 +209,38 @@ Counted in the same way, by the one who built it. **Bold** still falls short of 
 
 Rows 2, 11, 13 and 17 are one reader's count.
 
+### Frostspire Reach measured, after task 5.19
+
+Counted by the one who built it. **Bold** falls short of our value for a big place.
+
+| Row | Question | It has | Wanted |
+|---|---|---|---|
+| 1 | Seconds on foot | about 75 from the quay to the pool in the hand, by the length of the way; not timed | 30 to 45 |
+| 2 | Different pictures | 24 | 14 |
+| 3 | One drawn shape | yes: a boot, and a hand with a lantern | yes |
+| 4 | Outriders | 4 kinds: floes, horns of ice, the end of a lace, the dock's own | 5 |
+| 5 | First landing | yes, 7 s | yes |
+| 6 | Heights | 9 | 5 |
+| 7 | Insides | 8 rooms in three, two of them fished in | 3, one fished in |
+| 8 | Waters | 10, two inside | 4, one inside |
+| 9 | Water colours | 6 | 2 |
+| 10 | People | 13 | 7 to 9 |
+| 11 | Stories told with things | 12 | 8 |
+| 12 | Secrets with no marker | 7 | 6 |
+| 13 | Kinds of things that move | 8: snow, the slide, outlines, the lantern, the sky, saws, steam, flames | 8 |
+| 14 | Verbs only there | 1 large, 3 small | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | 3 by the hour, one of which opens something; **none by weather of its own** | 3 |
+| 16 | Stays changed by you | 9 | 4 |
+| 17 | Moods side by side | 7 | 4 |
+| 18 | Nearly bare screens | 2: the bare stair and the black well | 2 |
+| 19 | A sound of its own | 9 sources; **no phrase on arrival** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | nearly all | all |
+| 21 | A reason to come back | 3: the lantern, the slide, the hatch | 2 |
+
+Rows 2, 11, 13 and 17 are one reader's count.
+
 ### For the four areas to come
 
-- **Frostspire:** the zigzag of shelves, each with one warm light. Its insides are in the bones. Drilling a hole to fish through is what theirs does; let ours be more than a hole.
 - **Stormcrown:** the apron and the one black cloud are the place. The camera never sees the sky, so the cloud must be a **shadow with an edge** on the sea that one sails under.
 - **The Sunken Choir:** a row of halls, each a hue and a note. Pools in it are pockets of *air* seen from above, which no screenshot there shows.
 - **The Godsdeep:** dark is hard to read on a phone in daylight. Theirs are too dark in the pictures (Lower Deep, Bellona) **[P]**. Let light be what one brings and leaves behind.

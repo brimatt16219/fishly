@@ -473,6 +473,39 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 The Warm Shore takes any rod and has six of them, up to an Epic. Twelve live in lava. The free Pothook Rod can hook all but the Threadbare, so half of the page, which the Hundredheat asks for, never waits for a dearer rod. **When somebody lands a Threadbare the giant sighs,** as after the lullaby, and fish bite sooner there for everybody for three minutes.
 
+### The fish of Frostspire Reach
+
+Proposed (task 5.19). 26 on one page, in ten waters: the floes, the green deep under the Shin Road, the Rime Lake with a water for each of the three outlines under its ice, the bath and the black well inside his arm, and the sky in his hand, which is another water while the lantern burns. Each part's fish together give a small prize long before the page is full: a bobber, an ornament, a charm and a lamp. The two rarest belong to none of them. Where and when each bites is in `packages/content/src/secret/frostspireReach.ts`, and players work it out.
+
+| Fish | Rarity |
+| --- | --- |
+| Hobnail Herring | Common |
+| Lone Mitten | Common |
+| Frostbeard Cod | Uncommon |
+| Left Ski | Rare |
+| Muffler Shark | Epic |
+| Splint Eel | Common |
+| Longdrop Sculpin | Uncommon |
+| Crampon Ray | Rare |
+| Ropelength | Epic |
+| Sliver Smelt | Common |
+| Skateblade | Uncommon |
+| Breath Char | Common |
+| Snowglobe Puffer | Rare |
+| Undersnow Burbot | Common |
+| Icicle Pike | Uncommon |
+| Slowthaw | Rare |
+| Grandfather Rime | Epic |
+| Old Midwinter | Legendary |
+| Marrowbone Goby | Common |
+| Honeycomb Shrimp | Uncommon |
+| Bathhouse Newt | Rare |
+| Tallowblind | Common |
+| Funny Bone | Epic |
+| Skydrip | Common |
+| Wishfall | Rare |
+| The Sky He Meant | Mythic |
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -1610,6 +1643,36 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Gold in the slag.** One fish in five out of lava has gold stuck to it, 40 to 160 coins, about 20 coins a cast, paid at once (one in eight and 30 to 100 before task 4.13). No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger.
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
+
+### Frostspire Reach
+
+Proposed (task 5.19): the first of the four late areas, and the example for the other three. Every name is a placeholder.
+
+**What it is.** A titan, Algere, who climbed out of the sea to hang a lantern in the sky, got cold, and thought that he would rest his arm. One climbs him from his boot to his hand. No one page tells this. It is in the label in his cuff, the watch that they are digging out, the bow of his boat in the ice, and what his people assume.
+
+**Five parts,** 320 m by 200 m in all, each with its own light at every hour:
+
+| Part | Rules | Breaks it | What it is |
+| --- | --- | --- | --- |
+| The Boot | snow and leather | yellow lamps | A town in and on his boot, with round doors in the eyelets, a dock, shops, a workbench, a shrine and a notice board. Nobody needs a coat here |
+| The Shin Road | old bone | green water far below | Two bones over a crevasse with a pillar half way, three climbers' huts, his oar, and the bow of his boat in the wall. Cold, grade 1 |
+| The Ribs | blue ice | orange tents | A frozen lake under a cage of ribs, and the Rib Hall behind the breastbone. Cold, grade 1 |
+| The Arm | violet snow | pale blue marrow | Three shelves one climbs from side to side, his arm in three lengths, his sleeve, his watch and his scarf. Cold, grade 2 |
+| The Hand | ice as dark as night | gold | Always an hour after sunset. A pool of melted sky under bent fingers, and the lantern. Cold, grade 2 |
+
+**The deed that is only there: rub, look, saw, wait.** The lake is under snow. Whoever walks and rubs clears a window, which everybody sees, and which snows over after about three minutes. Under it swim outlines: slivers, broad ones, and now and then a pane that goes dark. One saws a hole near what one would like, in two seconds, and the light that falls through it draws what is nearest. A hole is good for six fish. Nobody can cast without one. No fish is rolled for an outline before the bite, so there is none to leak. In the middle of the lake lies something with antlers that never comes to a hole: Orrowen, the boss of task 5.20.
+
+**What everybody does together.** Every fish landed anywhere on him is a drop of oil in the lantern, from 140 for one player alone to 700 for a full sea. When it is full anybody may climb up and light it. For five minutes there are lights over all of him, the snow on the lake lets everything through, fish bite in 72% of the time, and the pool in his hand holds other fish.
+
+**What changes by the hour.** At five and eleven, morning and evening, the snow comes down the Arm in its own bed: it shifts a stone that nothing else can, and leaves something at its foot, once for each player. At two in the night and half past one by day there is a blizzard of two hours; then a hatch opens at a hut where nobody has seen anybody, and sells a glass ball.
+
+**Inside him,** eight rooms: the cobbler's shop in the heel and a room behind its smallest door; the Rib Hall, a bare stair, and his heart, warm and full of oranges; and in his arm the market of the carvers, a bath and a black well, both fished in. A lift goes from the well to his hand, for whoever plays it its tune, which is another one for each player.
+
+**Tales:** The Last Forty Steps (main), in which five climbers each wait for the next, and somebody is frozen in a block of ice who thaws while one keeps still beside him; and nine smaller ones. One teaches the cold, by a climber who knows it. What stays changed for a player: the lace of the Boot, three kettles, a brazier, the climber's rod gone from the ice, a lamp and a chair in the Hand, a stone, a chalk line, flowers, and ways by dog sledge, slide and lift. Seven hidden places.
+
+**The second ways to the coats.** The Felted Coat is sewn from forty tufts of down, which come up with the fish that anybody can catch from the shelf. The Down Suit is a tale of three warm things from three other islands.
+
+**Its rods** (section 7): the Sledge Runner keeps a hole open for good; the Shinbone is the steadiest, for the heaviest; the Clearpane minds the hour less; the **Slowfrost**, on the main path at 1,600,000 for half the page, lets frost creep over the fish's marker while the bar is on it and melt while it is off, and after five and a half seconds the Rimeclad coat, worth five times, is certain. It does so in the waters of the Reach alone, as gold is in lava alone: everywhere else it has to be worth its price without. The Fortieth Step is not sold. It lies in the ice of the lake by the doors, for everybody to walk over, until one is asked to saw it out.
 
 ### The Ember Isles
 

@@ -19,7 +19,7 @@ export const FROSTSPIRE_REACH: LargePlaceData = {
   sea: {
     id: 'frostspire-reach',
     name: 'Frostspire Reach',
-    note: 'A titan frozen on his way up. A town in his boot, and cold above it. For levels 95 to 135.',
+    note: 'A titan frozen on his way up. A town in his boot, and cold above it.',
     ...FROSTSPIRE_AT,
     radius: 190,
     half: [160, 100],
@@ -34,7 +34,7 @@ export const FROSTSPIRE_REACH: LargePlaceData = {
     ferry: true,
     moorings: [
       { x: 133.6, z: 95, turn: 0, length: 6.3, beam: 2.4 },
-      { x: 138.4, z: 104, turn: -90, length: 15, beam: 4.7 },
+      { x: 138.4, z: 102.7, turn: -90, length: 15, beam: 4.7 },
     ],
   },
   wakes: [
