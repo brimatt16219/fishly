@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { BossFightBot } from './bossBot.ts';
 import { Bot, type Tally } from './bot.ts';
 import { startDelayProxy } from './delayProxy.ts';
+import { HuntLoadBot } from './huntBot.ts';
 
 /**
  * `pnpm load`: the load test of task 1.17. It starts a game server in a
@@ -13,6 +14,7 @@ import { startDelayProxy } from './delayProxy.ts';
  *   pnpm load 60            the same for 60 seconds
  *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
+ *   pnpm load hunt          20 bots at Yawnshell in one room, from its coming to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *   pnpm load slow 1600     the same at one round trip, in milliseconds
  *
@@ -209,6 +211,49 @@ async function boss(count: number): Promise<void> {
   }
 }
 
+/** Twenty stand-ins at Yawnshell in one room, each through a round trip of 100 ms. */
+async function hunt(count: number): Promise<void> {
+  const { child, samples } = await startServer();
+  const target = { host: '127.0.0.1', port: PORT };
+  const proxy = await startDelayProxy({ target, oneWayMs: 50, jitterMs: 15 });
+  try {
+    const bots = Array.from(
+      { length: count },
+      (_, index) => new HuntLoadBot(proxy.endpoint, index, run),
+    );
+    for (const bot of bots) await bot.start();
+    const before = samples.length;
+    const joining = { ...proxy.bytes };
+    const started = Date.now();
+    bots[0]?.call();
+    await Promise.all(bots.map((bot) => bot.hunt(500)));
+    const elapsed = (Date.now() - started) / 1000;
+    const busy = samples.slice(before + 1);
+    const most = (key: keyof Sample) => Math.max(...busy.map((sample) => sample[key]));
+    const middle = (key: keyof Sample) => median(busy.map((sample) => sample[key]));
+    const sum = (key: 'fish' | 'fixed' | 'refused' | 'coins' | 'xp') =>
+      bots.reduce((total, { tally }) => total + tally[key], 0);
+    const had = (part: string) => bots.filter(({ tally }) => tally.part === part).length;
+    console.log(`\n${count} bots at Yawnshell in one room for ${Math.round(elapsed)} s`);
+    console.log(
+      `${had('lands')} landed one and ${sum('fish')} fish came, ${had('helped')} were paid for helping, ${had('gone')} for having been there; ${sum('coins')} coins and ${sum('xp')} XP besides the fish`,
+    );
+    console.log(
+      `Lines the room set right ${sum('fixed')} times in all; turned down ${sum('refused')} times`,
+    );
+    console.log(
+      `Server: busy ${middle('busyPercent')}% of the time typical, ${most('busyPercent')}% at most; processor ${middle('cpuPercent')}%, at most ${most('cpuPercent')}%; memory at most ${most('rssMB')} MB; event loop ${middle('loopP99Ms')} ms at the 99th percentile`,
+    );
+    const rate = (bytes: number) => Math.round(bytes / count / elapsed / 100) / 10;
+    console.log(
+      `Traffic: ${rate(proxy.bytes.down - joining.down)} kB/s down and ${rate(proxy.bytes.up - joining.up)} kB/s up per player`,
+    );
+  } finally {
+    await proxy.close();
+    child.kill();
+  }
+}
+
 /** Round trips tried, in milliseconds: a good connection, a typical one, a poor phone, and worse. */
 const DELAYS = [0, 100, 250, 500, 800, 1200];
 
@@ -240,6 +285,7 @@ const mode = process.argv[2];
 if (mode === 'slow')
   await slow(Number(process.argv[3]) > 0 ? [Number(process.argv[3]) / 2] : DELAYS);
 else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
+else if (mode === 'hunt') await hunt(Number(process.argv[3] ?? 20) || 20);
 else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);
