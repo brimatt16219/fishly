@@ -159,3 +159,32 @@ describe('the tale of the lantern', () => {
     expect(mistKnows(mist, [{ ...record, quest: 'another' }])).toBe(false);
   });
 });
+
+describe('a borrowed sky', () => {
+  it('brings what wishes for it more than any other sky does, and less than the real one', () => {
+    const wants = CONTENT.fish.find(({ id }) => {
+      const { prefers, only } = CONTENT.secrets[id] ?? {};
+      return prefers?.weather?.includes('rain') && !prefers.time && !prefers.season && !only;
+    });
+    const habitat = wants && CONTENT.secrets[wants.id]?.habitats[0];
+    if (!wants || !habitat) throw new Error('No fish of the rain');
+    const rod = { lure: 0, luck: 0, control: 0, calm: 0, strength: 100_000 };
+    const chance = (weather: 'clear' | 'rain', borrowed?: { weather: 'rain' }): number =>
+      catchTable(CONTENT, {
+        area: wants.area,
+        habitat,
+        time: 'day',
+        season: 'summer',
+        weather,
+        rod,
+        ...(borrowed && { borrowed }),
+      }).find(({ fish }) => fish.id === wants.id)?.chance ?? 0;
+    const [real, lent, none] = [
+      chance('rain'),
+      chance('clear', { weather: 'rain' }),
+      chance('clear'),
+    ];
+    expect(lent).toBeGreaterThan(none * 1.2);
+    expect(real).toBeGreaterThan(lent);
+  });
+});

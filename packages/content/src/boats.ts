@@ -1,3 +1,4 @@
+import { SMALL_PLACES } from './places/index.ts';
 import type { Boat, BoatDock } from './types.ts';
 
 /**
@@ -423,4 +424,13 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { x: -271.9, z: -203.6, turn: 45, length: 15, beam: 4.7 },
     ],
   },
+  ...SMALL_PLACES.map(
+    ({ sea, dock }): BoatDock => ({
+      ...dock,
+      area: 'lanternquay',
+      x: sea.x + dock.x,
+      z: sea.z + dock.z,
+      moorings: dock.moorings.map((spot) => ({ ...spot, x: sea.x + spot.x, z: sea.z + spot.z })),
+    }),
+  ),
 ];

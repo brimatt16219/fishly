@@ -286,6 +286,34 @@ Every place below follows the checklist in section 11 at its own size, and start
 | 4.18 | Restore the database from a backup, as a drill                                                                                                                                                                                         | S    |          |
 | 4.19 | Catching what testers find, and balance from what their play shows                                                                                                                                                                     | L    | 4.15     |
 
+**Where each place lies** (middle in the sea, radius in metres; every two are at least 60 m apart, edge to edge). A place's id is saved with players' charts for ever.
+
+| Place                | Id                 | x, z                                | Radius | Region, whose page its fish are on |
+| -------------------- | ------------------ | ----------------------------------- | ------ | ---------------------------------- |
+| The Open Palm        | `open-palm`        | 146, 34                             | 18     | `near-isles`                       |
+| Drizzle End          | `drizzle-end`      | -156, -26                           | 18     | `near-isles`                       |
+| Kettle Rock          | `kettle-rock`      | 62, -186                            | 20     | `near-isles`                       |
+| The Snuffed Light    | `snuffed-light`    | -74, 214                            | 22     | `near-isles`                       |
+| Windfall Orchard     | `windfall-orchard` | 276, 96                             | 36     | `midway-isles`                     |
+| Long Legs            | `long-legs`        | -392, 54                            | 36     | `midway-isles`                     |
+| The Dawdler          | `dawdler`          | walks a round of its own            | 14     | `midway-isles`                     |
+| The Whistling Arches | `whistling-arches` | 336, -100                           | 30     | `midway-isles`                     |
+| Mothwick Wood        | `mothwick-wood`    | -96, -352                           | 36     | `midway-isles`                     |
+| Skyglass Flats       | `skyglass-flats`   | 388, 300                            | 40     | `far-isles`                        |
+| The Low Hold         | `low-hold`         | off every chart, 0, 1700            | 40     | `far-isles`                        |
+| Raftmarket           | `raftmarket`       | ties up at places named a day ahead | 14     | `far-isles`                        |
+| Quarterholm          | `quarterholm`      | -470, -478                          | 38     | `far-isles`                        |
+| Stopclock            | `stopclock`        | 500, 60                             | 16     | `far-isles`                        |
+| The Weighhouse       | `weighhouse`       | -470, 238                           | 16     | `far-isles`                        |
+| Emberjaw Caldera     | `emberjaw-caldera` | 520, -470                           | 72     | its own                            |
+| Glasswrack           | `glasswrack`       | 660, -330                           | 18     | `ember-isles`                      |
+| Slagwater Cut        | `slagwater-cut`    | 340, -440                           | 36     | `ember-isles`                      |
+| The Bellows          | `bellows`          | off every chart, 0, 2000            | 50     | `ember-isles`                      |
+| Cinderbloom Beds     | `cinderbloom-beds` | 430, -640                           | 18     | `ember-isles`                      |
+| Kitehook Bluff       | `kitehook-bluff`   | 226, -566                           | 36     | `ember-isles`                      |
+
+**How a place is added:** `packages/content/README.md`, "Adding a small place".
+
 **Work in parallel:** 4.1 first and alone. Then 4.2 to 4.7 can each be a worker's own, as each adds places and touches the shared lists only by a line; 4.8 and 4.9 can run beside them, and so can 4.14 and 4.16.
 
 **Exit:** testers reach Emberjaw Caldera, and the data shows where the pacing differs from the targets.

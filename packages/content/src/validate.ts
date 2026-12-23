@@ -766,6 +766,9 @@ function checkOdds({ odds }: Content, problems: string[]): void {
   if (!(odds.offPreference > 0 && odds.offPreference < 1)) {
     entry.fail(`offPreference is ${show(odds.offPreference)} but must be between 0 and 1.`);
   }
+  if (!(odds.borrowed > odds.offSeason && odds.borrowed < 1)) {
+    entry.fail(`borrowed is ${show(odds.borrowed)} but must be above offSeason and under 1.`);
+  }
   if (!(odds.offSeason >= odds.offPreference && odds.offSeason < 1)) {
     entry.fail(`offSeason is ${show(odds.offSeason)} but must be from offPreference to under 1.`);
   }
