@@ -102,7 +102,7 @@ const isletParts = (islet: Islet): PlaceParts => ({
   things: [...islet.lamps, ...islet.things],
   afloat: islet.afloat,
   land: islet.land,
-  ...(islet.pools && { pools: islet.pools }),
+  ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
 });

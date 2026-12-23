@@ -218,6 +218,8 @@ export interface Pool {
   /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** It is not always there: what draws it is the page's own (`apps/client/src/isles`). */
+  comesAndGoes?: true;
 }
 
 function islet(id: IsletId): Islet {

@@ -60,6 +60,9 @@ MODULES = (
     "place_open_palm",
     "near_folk",
     "near_things",
+    "place_stopclock",
+    "place_weighhouse",
+    "trade_folk",
     "place_dawdler",
     "place_whistling_arches",
 )

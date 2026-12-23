@@ -177,6 +177,10 @@ export const ROOM = {
   week: 'week',
   /** Browser to room: an IsleRequest, for something on one of the small places. */
   isle: 'isle',
+  /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
+  hands: 'hands',
+  /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */
+  scales: 'scales',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
@@ -208,6 +212,8 @@ export interface ClockChange {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Fills the player's basin at the Weighhouse for so many seconds. */
+  basin?: number;
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */

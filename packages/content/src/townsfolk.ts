@@ -2,6 +2,7 @@ import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -466,6 +467,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       },
     },
     ...NEAR_FOLK,
+    ...TRADE_FOLK,
     {
       id: 'bryony',
       name: 'Bryony Fetch',

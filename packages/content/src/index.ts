@@ -16,6 +16,8 @@ import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
+import { STOPCLOCK_FISH } from './fish/stopclock.ts';
+import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -102,7 +104,9 @@ export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
+export { STOPCLOCK } from './stopclock.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export type {
   AquariumRules,
@@ -228,6 +232,7 @@ export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
+export { WEIGHHOUSE } from './weighhouse.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
@@ -244,4 +249,6 @@ export const FISH: readonly FishSpecies[] = [
   ...OPEN_PALM_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
+  ...STOPCLOCK_FISH,
+  ...WEIGHHOUSE_FISH,
 ];

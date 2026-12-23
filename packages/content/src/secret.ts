@@ -58,17 +58,21 @@ import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
+import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
+import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
+import { STOPCLOCK } from './stopclock.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
+import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
@@ -109,6 +113,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_PALM_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
+  ...STOPCLOCK_SECRETS,
+  ...WEIGHHOUSE_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -170,6 +176,8 @@ export const CONTENT: Content = {
   bell: BELL,
   arches: ARCHES,
   dawdler: DAWDLER,
+  stopclock: STOPCLOCK,
+  weighhouse: WEIGHHOUSE,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

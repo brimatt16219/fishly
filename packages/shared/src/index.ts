@@ -468,6 +468,19 @@ export {
   type Waters,
   walkDeck,
 } from './sail.ts';
+export {
+  hangsLevel,
+  leanOf,
+  levelBetween,
+  mayLay,
+  readBasin,
+  readScalesRequest,
+  SCALES_RECORD,
+  type ScalesMessage,
+  type ScalesProblem,
+  type ScalesRequest,
+  stoneGrams,
+} from './scales.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
 export {
   lightAt,
@@ -489,6 +502,17 @@ export {
   type StockContent,
   sureWithin,
 } from './stock.ts';
+export {
+  HANDS_RECORD,
+  type HandsMessage,
+  type HandsProblem,
+  type HandsRequest,
+  hasHands,
+  lentHour,
+  readHands,
+  readHandsRequest,
+  writeHands,
+} from './stopclock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

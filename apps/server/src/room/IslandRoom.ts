@@ -195,9 +195,11 @@ import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
+import { Stopclock } from './Stopclock.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Week } from './Week.ts';
+import { Weighhouse } from './Weighhouse.ts';
 import { Words } from './Words.ts';
 
 /** One room is one game server, as the design bible sets it. */
@@ -473,6 +475,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly notes = new Notes(this.around);
   private readonly counts = new Counts(this.around, () => islandSettings.tallies);
   private acts = new Acts(this.around);
+  private readonly stopclock = new Stopclock(this.around);
+  private readonly weighhouse = new Weighhouse(this.around);
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -584,6 +588,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.isle, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat && readIsleRequest(message)) this.lightLamp(seat);
+    });
+    this.onMessage(ROOM.hands, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.stopclock.receive(seat, message);
+    });
+    this.onMessage(ROOM.scales, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.weighhouse.receive(seat, message);
     });
     this.tellDawdler();
     this.clock.setInterval(() => this.walkDawdler(), DAWDLER_TICK_MS);
@@ -711,7 +723,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId === this.fleet.dawdler.id);
-        if (moving === null) return undefined;
+        if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
         return {
           ...water,
           ...moving,
@@ -720,7 +732,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           season: this.state.season,
           ...this.soonerAt(x, z, water.area),
           past: this.bell.rings(seconds()),
-          borrowed: placeSky(islandSettings.content.sea, x, z),
+          borrowed: {
+            ...placeSky(islandSettings.content.sea, x, z),
+            ...this.stopclock.lends(id, water),
+          },
         };
       },
       show: (sight) => this.show(id, sight),
@@ -804,6 +819,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.words.arrived(seat);
     this.counts.arrived(seat);
     this.arches.arrived(seat, saved?.quests);
+    this.stopclock.arrived(seat, saved?.quests);
+    this.weighhouse.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -892,6 +909,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       lost: (seat) => this.close(seat.id, CLOSE_REPLACED),
       writing: (seat, run, mild) => this.writingFor(seat, run, mild),
       bagChanged: (seat) => this.sendBag(seat),
+      stands: (seat, spot, reach) => this.stands(seat, spot, reach),
       standsBy: (seat, person) => this.standsBy(seat, person),
       isFriend: (seat, playerId) => this.people.isFriend(seat, playerId),
       hasBlocked: (seat, playerId) => seat.blocks.some((block) => block.playerId === playerId),
@@ -1284,6 +1302,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.guilds.returned(seat);
     this.words.returned(seat);
     this.arches.greet(seat);
+    this.stopclock.greet(seat);
+    this.weighhouse.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1309,6 +1329,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.words.left(seat);
       this.counts.left(seat);
       this.arches.left(seat);
+      this.stopclock.left(seat);
+      this.weighhouse.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -4154,6 +4176,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       boss,
       give,
       dawdler,
+      basin,
     } = raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
@@ -4175,6 +4198,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (dawdler === 'on' && seat && seat.aboard?.ownerId !== this.fleet.dawdler.id) {
       this.climbOn(seat);
+    }
+    if (typeof basin === 'number' && basin >= 0 && basin <= 600 && seat) {
+      this.weighhouse.fill(seat, basin);
     }
     if (boss !== undefined) this.boss.force(boss, seconds());
     // Not saved: it is gone at the next visit.

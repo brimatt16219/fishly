@@ -2,7 +2,9 @@ import { DRIZZLE_END } from './drizzleEnd.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
+import { STOPCLOCK_PLACE } from './stopclock.ts';
 import type { PlaceData } from './types.ts';
+import { WEIGHHOUSE_PLACE } from './weighhouse.ts';
 import { WHISTLING_ARCHES } from './whistlingArches.ts';
 
 /**
@@ -19,4 +21,6 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   SNUFFED_LIGHT,
   OPEN_PALM,
   WHISTLING_ARCHES,
+  STOPCLOCK_PLACE,
+  WEIGHHOUSE_PLACE,
 ];

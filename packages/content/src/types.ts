@@ -26,8 +26,10 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -1088,6 +1090,8 @@ export interface Content {
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
+  stopclock: StopclockRules;
+  weighhouse: WeighhouseRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;

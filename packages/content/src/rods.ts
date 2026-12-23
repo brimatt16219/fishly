@@ -1,5 +1,6 @@
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
+import { TRADE_RODS } from './places/tradeQuests.ts';
 import type { Rod } from './types.ts';
 
 /**
@@ -253,6 +254,7 @@ export const RODS: readonly Rod[] = [
   },
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
+  ...TRADE_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
   // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
   // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and
