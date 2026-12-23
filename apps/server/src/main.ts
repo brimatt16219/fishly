@@ -1,9 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { BOOK, GUILDS } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
+import { standEverybody } from './db/boards.ts';
 import { openDatabase } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
+import { tendGuilds } from './db/guildMonth.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
 import { islandSettings } from './room/IslandRoom.ts';
@@ -51,6 +54,15 @@ const server = await startGameServer({
   signIn,
   errors: new ErrorLog(database.db),
 });
+// As the public server does, once an hour.
+const tend = (): void => {
+  tendGuilds(database.db, GUILDS).catch((error: unknown) => {
+    console.error('Tending the guilds failed:', error);
+  });
+};
+void standEverybody(database.db, BOOK.mastery);
+tend();
+setInterval(tend, 60 * 60 * 1000).unref();
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)
   .map(([method]) => method);

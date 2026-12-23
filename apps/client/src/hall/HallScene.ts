@@ -21,8 +21,10 @@ import * as THREE from 'three/webgpu';
 import { designOf, type FishDesign } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
 import { shineAt } from '../fish/variant';
+import { crestBanner } from '../guild/crestThings';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { Townsfolk } from '../scene/Townsfolk';
+import { decorModel } from './decorModel';
 import type { IndoorFrame, Indoors } from './Indoors';
 import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
 import { gaitOf, Swimmer } from './swim';
@@ -68,6 +70,10 @@ interface BuiltRoom {
   /** Where its lamps shine from, in the world. */
   spots: THREE.Vector3[];
 }
+
+/** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
+const BANNERS = [-1.9, 1.9];
+const BANNER_FOOT = 1.9;
 
 /**
  * The aquarium hall the player is in. Only the room they stand in is drawn,
@@ -234,9 +240,10 @@ export class HallScene implements Indoors {
           const y = kind === 'light' ? tank.stand + tank.size[2] + RIM : bed;
           const at = { x: tank.x + spot.x, y, z: tank.z + spot.z, turn: spot.turn };
           const statue = statueFish(id);
-          const model = statue === undefined ? `decor-${id}` : 'decor-statue-plinth';
+          const { model, variant } =
+            statue === undefined ? decorModel(id) : { model: 'decor-statue-plinth', variant: 0 };
           if (!this.models.has(model)) return;
-          things.push({ model, ...at, scale: tank.decorSize });
+          things.push({ model, variant, ...at, scale: tank.decorSize });
           const cast = statue && this.castStatue(statue, tank, at);
           if (cast) {
             statues.push(cast);
@@ -256,6 +263,15 @@ export class HallScene implements Indoors {
       wall.group.traverse((part) => {
         part.castShadow = false;
       });
+      // A guild's crest hangs on both sides of the way in to the gallery.
+      const crest = this.shown?.guild?.guild.crest;
+      if (crest && side === 'back' && !room.from) {
+        for (const x of BANNERS) {
+          const banner = crestBanner(this.models, crest);
+          banner.position.set((x0 + x1) / 2 + x, BANNER_FOOT, z0);
+          wall.group.add(banner);
+        }
+      }
       group.add(wall.group);
       return { side, group: wall.group };
     });

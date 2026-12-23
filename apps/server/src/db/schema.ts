@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   check,
@@ -28,6 +29,11 @@ import {
 
 const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 const when = (name: string) => timestamp(name, { withTimezone: true });
+/** A player this row is about, and goes with. */
+const player = (name: string) =>
+  uuid(name)
+    .notNull()
+    .references(() => players.id, { onDelete: 'cascade' });
 
 /**
  * Who someone is to the game. One account has one player. A signed-in
@@ -114,6 +120,9 @@ export const players = pgTable(
     seatKey: uuid('seat_key'),
     /** Who may ask them things, join them and see them, as `Privacy`. Empty is the usual choices. */
     privacy: jsonb('privacy').notNull().default({}),
+    /** Points earned for guilds over all months, for titles; and when they last left a guild by choice. */
+    guildPoints: integer('guild_points').notNull().default(0),
+    guildLeftAt: when('guild_left_at'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -162,10 +171,17 @@ export const items = pgTable(
     /** For a thing that has changed hands: when it last did, and for a fish who caught it. */
     tradedAt: when('traded_at'),
     caughtBy: uuid('caught_by').references(() => players.id, { onDelete: 'set null' }),
+    /** Set when that tank is in a guild's hall. The fish stays its owner's. */
+    guildId: uuid('guild_id').references((): AnyPgColumn => guilds.id, { onDelete: 'restrict' }),
     createdAt: created(),
   },
   (table) => [
     index('items_player').on(table.playerId),
+    index('items_guild').on(table.guildId).where(sql`${table.guildId} is not null`),
+    check(
+      'items_guild_tank',
+      sql`${table.guildId} is null or (${table.kind} = 'fish' and ${table.tankId} is not null)`,
+    ),
     check('items_by', sql`${table.by} in ('rod', 'trap', 'net')`),
     index('items_caught_by').on(table.caughtBy).where(sql`${table.caughtBy} is not null`),
     // One of each: a second save of the same purchase or prize is refused.
@@ -475,7 +491,13 @@ export const speciesProgress = pgTable(
     sinceShiny: integer('since_shiny').notNull().default(0),
     firstCaughtAt: timestamp('first_caught_at', { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [primaryKey({ columns: [table.playerId, table.fishId] })],
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.fishId] }),
+    // For the board of a species (task 3.18).
+    index('species_progress_line')
+      .on(table.fishId, table.lineGrams.desc(), table.lineAt)
+      .where(sql`${table.lineGrams} > 0`),
+  ],
 );
 
 /** What a player has done against each great boss (task 3.6). */
@@ -776,5 +798,257 @@ export const trades = pgTable(
     index('trades_b').on(table.bId, table.madeAt),
     index('trades_items').using('gin', table.itemIds),
     check('trades_two_players', sql`${table.aId} <> ${table.bId}`),
+  ],
+);
+
+/** Guilds. The row of one that ended stays, for the months it stands in. */
+export const guilds = pgTable(
+  'guilds',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    /** The name without spaces or capitals: no two guilds have the same. */
+    nameKey: text('name_key').notNull(),
+    tag: text('tag').notNull(),
+    /** Such as 'shield/crab/3/1' (`crestText`). */
+    crest: text('crest').notNull(),
+    /** Ids of words from the list. */
+    words: text('words').array().notNull().default(sql`'{}'::text[]`),
+    /** 'open', 'request' or 'closed'. */
+    joining: text('joining').notNull().default('request'),
+    /** Whether others than members may look at its hall. */
+    hallOpen: boolean('hall_open').notNull().default(true),
+    places: smallint('places').notNull().default(10),
+    /** Coins paid in toward the next size. They never come out. */
+    purse: bigint('purse', { mode: 'number' }).notNull().default(0),
+    /** The best rating of any month: what sizes and gear ask for. */
+    best: integer('best').notNull().default(0),
+    /** Who the founder has chosen to take over, and from when. */
+    heirId: uuid('heir_id').references(() => players.id, { onDelete: 'set null' }),
+    heirAt: when('heir_at'),
+    renamedAt: when('renamed_at'),
+    /** Set when its last member leaves. The row stays, for the months it stands in. */
+    endedAt: when('ended_at'),
+    createdAt: created(),
+  },
+  (table) => [
+    uniqueIndex('guilds_name').on(table.nameKey).where(sql`${table.endedAt} is null`),
+    uniqueIndex('guilds_tag').on(table.tag).where(sql`${table.endedAt} is null`),
+    check('guilds_purse_not_negative', sql`${table.purse} >= 0`),
+    check('guilds_joining', sql`${table.joining} in ('open', 'request', 'closed')`),
+  ],
+);
+
+/** Who is in which guild. A player is in one at most, so they are the key. */
+export const guildMembers = pgTable(
+  'guild_members',
+  {
+    playerId: player('player_id').primaryKey(),
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    rank: text('rank').notNull().default('member'),
+    joinedAt: when('joined_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('guild_members_guild').on(table.guildId),
+    uniqueIndex('guild_members_founder').on(table.guildId).where(sql`${table.rank} = 'founder'`),
+    check('guild_members_rank', sql`${table.rank} in ('founder', 'officer', 'member')`),
+  ],
+);
+
+/** Players who ask to join, and those invited. */
+export const guildAsks = pgTable(
+  'guild_asks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    playerId: player('player_id'),
+    /** 'request' from the player, or 'invite' from the guild. */
+    kind: text('kind').notNull(),
+    /** For an invitation, who sent it. */
+    byId: uuid('by_id').references(() => players.id, { onDelete: 'cascade' }),
+    createdAt: created(),
+  },
+  (table) => [
+    unique('guild_asks_once').on(table.guildId, table.playerId, table.kind),
+    index('guild_asks_player').on(table.playerId),
+  ],
+);
+
+/** The last things that happened in a guild, for its page. Never what somebody typed. */
+export const guildNews = pgTable(
+  'guild_news',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    playerId: uuid('player_id').references(() => players.id, { onDelete: 'set null' }),
+    about: jsonb('about'),
+    createdAt: created(),
+  },
+  (table) => [index('guild_news_guild').on(table.guildId, table.id)],
+);
+
+/**
+ * What one member did for one guild in one month. The guild's rating is the
+ * sum over its members of today, so it leaves with a member who leaves and
+ * comes back with one who returns.
+ */
+export const guildScores = pgTable(
+  'guild_scores',
+  {
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    /** Such as '2027-01', in UTC. */
+    month: text('month').notNull(),
+    playerId: player('player_id'),
+    points: integer('points').notNull().default(0),
+    /** The week the last points came in, and how many in it, for the most a week. */
+    week: integer('week').notNull().default(0),
+    weekPoints: integer('week_points').notNull().default(0),
+    catches: integer('catches').notNull().default(0),
+    /** The heaviest fish and the rarest, with when they came. `rarest` is higher for a rarer one. */
+    heaviest: integer('heaviest').notNull().default(0),
+    heaviestFish: jsonb('heaviest_fish'),
+    heaviestAt: when('heaviest_at'),
+    rarest: integer('rarest').notNull().default(0),
+    rarestFish: jsonb('rarest_fish'),
+    rarestAt: when('rarest_at'),
+    /** When this member was put out. In the last week of a month they still get its trophies. */
+    putOutAt: when('put_out_at'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.guildId, table.month, table.playerId] }),
+    index('guild_scores_month').on(table.month),
+    // For the week's limit, asked with every fish a member lands.
+    index('guild_scores_player').on(table.playerId, table.week),
+  ],
+);
+
+/** A guild's goal for a week, fixed with its size when somebody first adds to it. */
+export const guildWeeks = pgTable(
+  'guild_weeks',
+  {
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    week: integer('week').notNull(),
+    goalId: text('goal_id').notNull(),
+    target: integer('target').notNull(),
+    done: integer('done').notNull().default(0),
+    reachedAt: when('reached_at'),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.week] })],
+);
+
+/** Each member's part in it, and when they took the prize. */
+export const guildParts = pgTable(
+  'guild_parts',
+  {
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    week: integer('week').notNull(),
+    playerId: player('player_id'),
+    count: integer('count').notNull().default(0),
+    takenAt: when('taken_at'),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.week, table.playerId] })],
+);
+
+/** The first places of each board, written once when a month is closed. Names are as they were. */
+export const guildResults = pgTable(
+  'guild_results',
+  {
+    month: text('month').notNull(),
+    board: text('board').notNull(),
+    place: smallint('place').notNull(),
+    guildId: uuid('guild_id').references(() => guilds.id, { onDelete: 'set null' }),
+    name: text('name').notNull(),
+    tag: text('tag').notNull(),
+    crest: text('crest').notNull(),
+    /** For the board `rarest` it is never sent: it tells the odds. */
+    value: bigint('value', { mode: 'number' }).notNull(),
+    /** For a fish: what it was, and by whom, as an id: the name is looked up when it is shown. */
+    fish: jsonb('fish'),
+  },
+  (table) => [
+    primaryKey({ columns: [table.month, table.board, table.place] }),
+    unique('guild_results_once').on(table.month, table.board, table.guildId),
+  ],
+);
+
+/** What is written on a trophy. The trophy itself is a decoration among the player's items. */
+export const trophies = pgTable('trophies', {
+  itemId: uuid('item_id')
+    .primaryKey()
+    .references(() => items.id, { onDelete: 'cascade' }),
+  month: text('month').notNull(),
+  board: text('board').notNull(),
+  place: smallint('place').notNull(),
+  guild: text('guild').notNull(),
+});
+
+/** The gifts a player has taken: each once a month, whatever guild it came from. */
+export const guildGifts = pgTable(
+  'guild_gifts',
+  {
+    playerId: player('player_id'),
+    month: text('month').notNull(),
+    giftId: text('gift_id').notNull(),
+    createdAt: created(),
+  },
+  (table) => [primaryKey({ columns: [table.playerId, table.month, table.giftId] })],
+);
+
+/** The tanks of a guild's hall, as `tanks` are for a player's. */
+export const guildTanks = pgTable(
+  'guild_tanks',
+  {
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    tankId: text('tank_id').notNull(),
+    habitat: text('habitat').notNull(),
+    plants: text('plants').array().notNull().default(sql`'{}'::text[]`),
+    ornaments: text('ornaments').array().notNull().default(sql`'{}'::text[]`),
+    light: text('light'),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.tankId] })],
+);
+
+/** Habitats and decorations bought for a guild. */
+export const guildDecor = pgTable(
+  'guild_decor',
+  {
+    guildId: uuid('guild_id')
+      .notNull()
+      .references(() => guilds.id, { onDelete: 'cascade' }),
+    /** 'habitat' or 'decor'. */
+    kind: text('kind').notNull(),
+    contentId: text('content_id').notNull(),
+    count: integer('count').notNull().default(1),
+  },
+  (table) => [primaryKey({ columns: [table.guildId, table.kind, table.contentId] })],
+);
+
+/** How full each player's book is, so that the board need not add up everybody's. */
+export const bookStandings = pgTable(
+  'book_standings',
+  {
+    playerId: player('player_id').primaryKey(),
+    species: smallint('species').notNull(),
+    /** Mastery tiers over all species: it parts those with the same number of species. */
+    tiers: smallint('tiers').notNull(),
+    reachedAt: when('reached_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('book_standings_order').on(table.species.desc(), table.tiers.desc(), table.reachedAt),
   ],
 );

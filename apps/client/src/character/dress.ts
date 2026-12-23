@@ -1,5 +1,7 @@
 import { LOOKS, type LookCatalogue, type LookPart, type LookStyle } from '@fishly/content';
 import * as THREE from 'three/webgpu';
+import { crestColors, crestOf } from '../guild/crests';
+import { markShape } from '../guild/crestThings';
 import type { CharacterSlot, Piece } from '../models/ModelLibrary';
 import { faceted } from '../render/toon';
 import type { CharacterLook } from './look';
@@ -40,6 +42,14 @@ export function buildOf(look: CharacterLook): Build {
   return BUILDS[look.build] ?? CUT_FOR;
 }
 
+/** The cape that shows its wearer's crest, and where on it, as `tools/models/guilds.py` hangs it. */
+const CAPE = 'crestcape';
+const CAPE_MARK = 0.4;
+const ON_CAPE = new THREE.Matrix4()
+  .makeTranslation(0, 0.31, -0.105)
+  .multiply(new THREE.Matrix4().makeRotationX((8 * Math.PI) / 180))
+  .multiply(new THREE.Matrix4().makeRotationY(Math.PI));
+
 const TOP_LIMBS = ['torso', 'hips', 'upper', 'lower'] as const;
 const BOTTOM_LIMBS = ['torso', 'hips', 'thigh', 'shin'] as const;
 
@@ -74,12 +84,14 @@ function styleOf(looks: LookCatalogue, part: keyof LookCatalogue['styles'], id: 
 /**
  * Everything a look is made of, joined into one shape for each limb with the
  * colours painted in, so that a dressed character is about a dozen things to
- * draw however much they wear. The caller throws the shapes away.
+ * draw however much they wear. The caller throws the shapes away. What a guild
+ * gives wears the colours of the player's guild, by its `crest`.
  */
 export function dress(
   look: CharacterLook,
   library: WornLibrary,
   looks: LookCatalogue = LOOKS,
+  crest = '',
 ): Map<Limb, THREE.BufferGeometry> {
   const build = buildOf(look);
   const body = [build.width / CUT_FOR.width, 1, build.depth / CUT_FOR.depth] as const;
@@ -149,7 +161,15 @@ export function dress(
   wear('torso', `neck-${look.neck}`, { tint: look.neckColor });
   wear('lower', `hands-${look.hands}`, { tint: look.handsColor });
   // Something carried on the back hangs from its surface, at its own size.
-  wear('torso', `back-${look.back}`, { tint: look.backColor }, asBuilt, -build.depth / 2);
+  const { field, mark } = crestColors(crest);
+  const ofGuild = styleOf(looks, 'back', look.back)?.earn?.by === 'guild';
+  const colours = ofGuild ? { tint: field, trim: mark } : { tint: look.backColor };
+  wear('torso', `back-${look.back}`, colours, asBuilt, -build.depth / 2);
+  const symbol = look.back === CAPE && crestOf(crest)?.symbol;
+  if (symbol) {
+    const geometry = markShape(symbol, CAPE_MARK, mark).applyMatrix4(ON_CAPE);
+    put('torso', { geometry, scale: asBuilt, back: -build.depth / 2 });
+  }
 
   return new Map([...layers].map(([limb, list]) => [limb, joined(list)]));
 }
