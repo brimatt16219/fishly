@@ -4,6 +4,20 @@
  * no clock.
  */
 export {
+  type AltarMessage,
+  type AltarProblem,
+  type AltarRequest,
+  altarSlot,
+  asleepFor,
+  drawEnchant,
+  drawnAfter,
+  grottoWalkMap,
+  isAwake,
+  type RodEnchants,
+  readAltarRequest,
+  stillIn,
+} from './altar.ts';
+export {
   BAIT_PACKS,
   type BagFish,
   type BagMessage,
@@ -135,6 +149,7 @@ export {
 } from './guide.ts';
 export {
   fishLength,
+  GROTTO_AT,
   type GuestSticker,
   growthOf,
   HALL_AT,
@@ -145,7 +160,8 @@ export {
   type HallView,
   hallWalkMap,
   type IncomeView,
-  isInHall,
+  insideOf,
+  isIndoors,
   type OwnerView,
   openRooms,
   placesIn,
@@ -343,4 +359,24 @@ export {
   type WeatherNow,
   weatherKind,
 } from './weather.ts';
+export {
+  dealWeek,
+  prizeParts,
+  readWeekRequest,
+  scarcest,
+  swapTask,
+  type WeekEvent,
+  type WeekMessage,
+  type WeekPlayer,
+  type WeekPrize,
+  type WeekProblem,
+  type WeekProgress,
+  type WeekRequest,
+  type WeekTask,
+  type WeekView,
+  weekAfter,
+  weekAreas,
+  weekAt,
+  weekFish,
+} from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';

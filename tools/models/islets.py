@@ -291,6 +291,25 @@ def tide_shrine(m, v):
     m.ball(0.12).scale(2.0, 0.7, 0.7).at(-0.8, 0.42, 1.1).turn(20).paint("woodPale")
 
 
+@model("shrine-way", "islet-tidelight-knoll")
+def shrine_way(m, v):
+    """In the front of the shrine's foot, an arch and three steps going down into the dark (task 3.9)."""
+    m.box(1.5, 0.03, 1.3).at(0, 0, 0.5).paint("eye")
+    for i, color in enumerate(("rockLight", "rock", "iron")):
+        m.box(1.5, 0.09 - i * 0.025, 0.24).at(0, 0, 1.0 - i * 0.27).paint(color)
+    m.box(1.4, 1.1, 0.1).at(0, 0, 0.02).paint("eye")
+    for side in (-1, 1):
+        m.box(0.24, 0.36, 1.1).at(side * 0.86, 0, 0.6).paint("rock")
+        m.box(0.3, 0.1, 1.16).at(side * 0.86, 0.34, 0.6).paint("rockLight")
+        m.box(0.32, 1.12, 0.32).at(side * 0.84, 0, 0.12).paint("rockLight")
+        m.box(0.2, 0.18, 0.2).at(side * 0.86, 0.44, 1.0).paint("lantern").use("flame")
+        m.pyramid(0.28, 0.12, 0.28).at(side * 0.86, 0.62, 1.0).paint("iron")
+        m.box(0.34, 0.24, 0.36).tilt(z=side * 24).at(side * 0.55, 1.05, 0.12).paint("rock")
+    m.box(0.8, 0.26, 0.38).at(0, 1.2, 0.12).paint("rock")
+    m.box(0.34, 0.14, 0.06).at(0, 1.27, 0.32).paint("sparkAqua").use("flame")
+    m.light(0, 0.9, 1.1)
+
+
 # --- Gullwing Bar -------------------------------------------------------------------
 
 

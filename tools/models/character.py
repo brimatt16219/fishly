@@ -604,6 +604,26 @@ def hat_tiara(m, v):
     m.ball(0.035).at(0, 0.42, FRONT + 0.05).paint("sparkWhite")
 
 
+# For ten weekly cards: a soft hood with a crescent sewn on the brow.
+@hat("moon")
+def hat_moon(m, v):
+    cloth(m.box(0.54, 0.13, 0.5).at(0, TOP - 0.06, -0.02), "clothNavy")
+    cloth(m.lathe([(0.3, TOP + 0.05), (0.24, TOP + 0.17), (0.1, TOP + 0.25), (0.0, TOP + 0.27)], 8).at(0, 0, -0.03), "clothNavy")
+    cloth(m.box(0.54, 0.5, 0.1).at(0, 0.0, -0.24), "clothNavy")
+    for side in (-1, 1):
+        cloth(m.box(0.07, 0.42, 0.4).at(side * 0.265, 0.04, -0.06), "clothNavy")
+        second(m.box(0.075, 0.42, 0.04).at(side * 0.265, 0.04, 0.15), "moonWhite")
+    second(m.box(0.54, 0.04, 0.04).at(0, TOP - 0.06, 0.235), "moonWhite")
+    # The point falls over behind, with a star on it.
+    cloth(m.box(0.14, 0.16, 0.13).tilt(x=-62).at(0, TOP + 0.13, -0.18), "clothNavy")
+    second(m.ball(0.05).at(0, TOP + 0.13, -0.37), "moonWhite")
+    for x, y, w, h in (
+        (-0.06, 0.0, 0.06, 0.14), (-0.01, -0.05, 0.1, 0.06), (-0.01, 0.13, 0.1, 0.06),
+        (0.06, -0.03, 0.05, 0.05), (0.06, 0.12, 0.05, 0.05),
+    ):
+        second(m.box(w, h, 0.06).at(x, TOP + y, 0.25), "moonWhite")
+
+
 @hat("crown")
 def hat_crown(m, v):
     m.cylinder(0.27, 0.1, 8).at(0, TOP - 0.02, 0).paint("sunGold")
@@ -975,6 +995,21 @@ def back_bedroll(m, v):
     for x in (-0.12, 0.12):
         m.box(0.04, 0.22, 0.22).at(x, 0.11, -0.12).paint("post")
     straps(m)
+
+
+# For six weekly cards: a sea chart rolled in a strap, one corner loose.
+@back("chart")
+def back_chart(m, v):
+    with m.group() as roll:
+        m.cylinder(0.1, 0.8, 8).paint("ivoryLight")
+        m.cylinder(0.06, 0.84, 8).at(0, -0.02, 0).paint("ivoryShade")
+        for y in (0.16, 0.56):
+            m.cylinder(0.115, 0.07, 8).at(0, y, 0).paint("paintRed").use("tint")
+        m.box(0.03, 0.5, 0.12).turn(20).at(0.09, 0.28, -0.07).paint("ivory")
+        for y, x in ((0.34, 0.0), (0.42, 0.02), (0.5, -0.01)):
+            m.box(0.05, 0.03, 0.03).at(x, y, -0.1).paint("clothTeal")
+    roll.tilt(z=62).at(0.36, 0.1, -0.12)
+    m.box(0.05, 0.56, 0.03).tilt(z=-28).at(-0.12, 0.04, -0.01).paint("post")
 
 
 @back("guitar")

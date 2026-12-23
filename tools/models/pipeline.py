@@ -49,6 +49,7 @@ MODULES = (
     "flotsam",
     "quests",
     "aquarium",
+    "grotto",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

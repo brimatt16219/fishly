@@ -263,7 +263,10 @@ function checkRecipes(content: Content, problems: string[]): void {
     }
   }
   for (const { kind, id, earn, path } of things) {
-    const byHand = earn?.by === 'made' || path === 'crafted' || ALWAYS_MADE.includes(kind);
+    // The altar's keeper sells her lantern.
+    const bought = kind === 'key' && id === content.altar.lantern.id;
+    const byHand =
+      earn?.by === 'made' || path === 'crafted' || (ALWAYS_MADE.includes(kind) && !bought);
     const isMade = made.has(`${kind} ${id}`);
     if (byHand && !isMade)
       list.fail(`the ${kind} "${id}" is made by hand, but no recipe makes it.`);

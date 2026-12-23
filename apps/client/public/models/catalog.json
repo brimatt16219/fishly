@@ -21,7 +21,8 @@
   "traps": "traps.glb",
   "flotsam": "flotsam.glb",
   "quests": "quests.glb",
-  "aquarium": "aquarium.glb"
+  "aquarium": "aquarium.glb",
+  "grotto": "grotto.glb"
  },
  "models": [
   {
@@ -3208,6 +3209,40 @@
       -2.3,
       2.187,
       2.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shrine-way",
+   "group": "islet-tidelight-knoll",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shrine-way__0",
+     "triangles": 216,
+     "min": [
+      -1.01,
+      0.0,
+      -0.15
+     ],
+     "max": [
+      1.01,
+      1.46,
+      1.18
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       1.1
+      ]
+     ],
+     "feet": [
+      -1.01,
+      -0.15,
+      1.01,
+      1.18
      ]
     }
    ]
@@ -11700,6 +11735,34 @@
    ]
   },
   {
+   "name": "hat-moon",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-moon__0",
+     "triangles": 222,
+     "min": [
+      -0.302,
+      0.0,
+      -0.413
+     ],
+     "max": [
+      0.302,
+      0.75,
+      0.28
+     ],
+     "lights": [],
+     "feet": [
+      -0.302,
+      -0.413,
+      0.302,
+      0.28
+     ]
+    }
+   ]
+  },
+  {
    "name": "hat-crown",
    "group": "character",
    "sits": "joint",
@@ -12730,6 +12793,34 @@
       -0.3,
       -0.23,
       0.3,
+      0.005
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-chart",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-chart__0",
+     "triangles": 172,
+     "min": [
+      -0.39,
+      0.018,
+      -0.252
+     ],
+     "max": [
+      0.404,
+      0.576,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.39,
+      -0.252,
+      0.404,
       0.005
      ]
     }
@@ -14803,6 +14894,118 @@
       -0.09,
       0.09,
       0.09
+     ]
+    }
+   ]
+  },
+  {
+   "name": "topStyle-tides-torso",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "topStyle-tides-torso__0",
+     "triangles": 332,
+     "min": [
+      -0.335,
+      0.0,
+      -0.21
+     ],
+     "max": [
+      0.335,
+      0.673,
+      0.254
+     ],
+     "lights": [],
+     "feet": [
+      -0.335,
+      -0.21,
+      0.335,
+      0.254
+     ]
+    }
+   ]
+  },
+  {
+   "name": "topStyle-tides-hips",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "topStyle-tides-hips__0",
+     "triangles": 84,
+     "min": [
+      -0.345,
+      -0.423,
+      -0.235
+     ],
+     "max": [
+      0.345,
+      0.061,
+      0.21
+     ],
+     "lights": [],
+     "feet": [
+      -0.345,
+      -0.235,
+      0.345,
+      0.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "topStyle-tides-upper",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "topStyle-tides-upper__0",
+     "triangles": 72,
+     "min": [
+      -0.115,
+      -0.3,
+      -0.12
+     ],
+     "max": [
+      0.115,
+      0.0,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.12,
+      0.115,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "topStyle-tides-lower",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "topStyle-tides-lower__0",
+     "triangles": 84,
+     "min": [
+      -0.12,
+      -0.3,
+      -0.125
+     ],
+     "max": [
+      0.12,
+      0.0,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.125,
+      0.12,
+      0.125
      ]
     }
    ]
@@ -17412,6 +17615,62 @@
    ]
   },
   {
+   "name": "townsfolk-enid",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-enid__0",
+     "triangles": 476,
+     "min": [
+      -0.43,
+      0.0,
+      -0.339
+     ],
+     "max": [
+      0.475,
+      1.229,
+      0.516
+     ],
+     "lights": [],
+     "feet": [
+      -0.43,
+      -0.339,
+      0.475,
+      0.516
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-enid-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-enid-head__0",
+     "triangles": 226,
+     "min": [
+      -0.314,
+      -0.02,
+      -0.344
+     ],
+     "max": [
+      0.314,
+      0.68,
+      0.284
+     ],
+     "lights": [],
+     "feet": [
+      -0.314,
+      -0.344,
+      0.314,
+      0.284
+     ]
+    }
+   ]
+  },
+  {
    "name": "bobber-red-cap",
    "group": "bobbers",
    "sits": "water",
@@ -17994,6 +18253,34 @@
       -0.38,
       0.276,
       0.21
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-tide-dial",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-tide-dial__0",
+     "triangles": 200,
+     "min": [
+      -0.222,
+      -0.145,
+      -0.104
+     ],
+     "max": [
+      0.222,
+      0.37,
+      0.093
+     ],
+     "lights": [],
+     "feet": [
+      -0.222,
+      -0.104,
+      0.222,
+      0.093
      ]
     }
    ]
@@ -21667,6 +21954,34 @@
    ]
   },
   {
+   "name": "decor-sand-glass",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-sand-glass__0",
+     "triangles": 304,
+     "min": [
+      -0.249,
+      0.0,
+      -0.249
+     ],
+     "max": [
+      0.249,
+      0.73,
+      0.249
+     ],
+     "lights": [],
+     "feet": [
+      -0.249,
+      -0.249,
+      0.249,
+      0.249
+     ]
+    }
+   ]
+  },
+  {
    "name": "decor-little-stair",
    "group": "aquarium",
    "sits": "ground",
@@ -22446,6 +22761,444 @@
       -0.506,
       0.6,
       0.558
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-floor",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "grotto-floor__0",
+     "triangles": 626,
+     "min": [
+      -6.4,
+      -0.6,
+      -6.4
+     ],
+     "max": [
+      6.4,
+      0.11,
+      6.4
+     ],
+     "lights": [],
+     "feet": [
+      -6.4,
+      -6.4,
+      6.4,
+      6.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-back",
+   "group": "grotto",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "grotto-back__0",
+     "triangles": 740,
+     "min": [
+      -6.4,
+      0.0,
+      -0.693
+     ],
+     "max": [
+      6.4,
+      4.361,
+      0.537
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       0.9
+      ]
+     ],
+     "feet": [
+      -6.4,
+      -0.4,
+      6.4,
+      0.537
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-left",
+   "group": "grotto",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "grotto-left__0",
+     "triangles": 692,
+     "min": [
+      -6.4,
+      0.0,
+      -0.667
+     ],
+     "max": [
+      6.4,
+      4.347,
+      0.554
+     ],
+     "lights": [
+      [
+       0.4,
+       1.8,
+       0.7
+      ],
+      [
+       -4.2,
+       1.6,
+       0.7
+      ]
+     ],
+     "feet": [
+      -6.4,
+      -0.4,
+      6.4,
+      0.554
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-right",
+   "group": "grotto",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "grotto-right__0",
+     "triangles": 660,
+     "min": [
+      -6.4,
+      0.0,
+      -0.661
+     ],
+     "max": [
+      6.4,
+      4.418,
+      0.551
+     ],
+     "lights": [
+      [
+       -2.2,
+       1.65,
+       0.7
+      ],
+      [
+       3.2,
+       1.85,
+       0.7
+      ]
+     ],
+     "feet": [
+      -6.4,
+      -0.4,
+      6.4,
+      0.551
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-front",
+   "group": "grotto",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "grotto-front__0",
+     "triangles": 600,
+     "min": [
+      -6.4,
+      0.0,
+      -0.723
+     ],
+     "max": [
+      6.4,
+      4.441,
+      0.553
+     ],
+     "lights": [],
+     "feet": [
+      -6.4,
+      -0.7,
+      6.4,
+      0.553
+     ]
+    }
+   ]
+  },
+  {
+   "name": "altar-stone",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "altar-stone__0",
+     "triangles": 220,
+     "min": [
+      -1.1,
+      0.0,
+      -0.68
+     ],
+     "max": [
+      1.1,
+      1.28,
+      0.695
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       0.2
+      ]
+     ],
+     "feet": [
+      -1.1,
+      -0.68,
+      1.1,
+      0.695
+     ]
+    }
+   ]
+  },
+  {
+   "name": "altar-hollow",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "altar-hollow__0",
+     "triangles": 52,
+     "min": [
+      -0.62,
+      0.85,
+      -0.18
+     ],
+     "max": [
+      0.5,
+      0.888,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.18,
+      0.5,
+      0.3
+     ]
+    },
+    {
+     "node": "altar-hollow__1",
+     "triangles": 52,
+     "min": [
+      -0.62,
+      0.85,
+      -0.18
+     ],
+     "max": [
+      0.5,
+      0.888,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.62,
+      -0.18,
+      0.5,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "relic-shelf",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "relic-shelf__0",
+     "triangles": 508,
+     "min": [
+      -0.931,
+      -0.002,
+      -0.27
+     ],
+     "max": [
+      0.932,
+      1.751,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -0.931,
+      -0.27,
+      0.932,
+      0.19
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-pool",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "grotto-pool__0",
+     "triangles": 444,
+     "min": [
+      -1.475,
+      -0.0,
+      -1.882
+     ],
+     "max": [
+      1.518,
+      0.647,
+      1.986
+     ],
+     "lights": [
+      [
+       0.0,
+       0.6,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.475,
+      -1.882,
+      1.518,
+      1.986
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grotto-candles",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "grotto-candles__0",
+     "triangles": 160,
+     "min": [
+      -0.478,
+      0.0,
+      -0.393
+     ],
+     "max": [
+      0.498,
+      0.84,
+      0.394
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.478,
+      -0.393,
+      0.498,
+      0.394
+     ]
+    }
+   ]
+  },
+  {
+   "name": "relic",
+   "group": "grotto",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "relic__0",
+     "triangles": 64,
+     "min": [
+      -0.45,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.364,
+      0.15,
+      0.191
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.191,
+      0.364,
+      0.191
+     ]
+    },
+    {
+     "node": "relic__1",
+     "triangles": 64,
+     "min": [
+      -0.45,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.364,
+      0.15,
+      0.191
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.191,
+      0.364,
+      0.191
+     ]
+    },
+    {
+     "node": "relic__2",
+     "triangles": 92,
+     "min": [
+      -0.45,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.364,
+      0.15,
+      0.191
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.191,
+      0.364,
+      0.191
+     ]
+    },
+    {
+     "node": "relic__3",
+     "triangles": 64,
+     "min": [
+      -0.45,
+      0.0,
+      -0.191
+     ],
+     "max": [
+      0.364,
+      0.15,
+      0.191
+     ],
+     "lights": [],
+     "feet": [
+      -0.45,
+      -0.191,
+      0.364,
+      0.191
      ]
     }
    ]

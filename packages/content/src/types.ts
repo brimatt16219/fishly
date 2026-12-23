@@ -10,7 +10,9 @@
  */
 
 import type {
+  AltarRules,
   BenchRules,
+  Enchant,
   GearGives,
   KeyThing,
   NetRules,
@@ -19,6 +21,7 @@ import type {
   Relic,
   StockRules,
   TrapRules,
+  WeekRules,
 } from './gearTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -993,6 +996,9 @@ export interface Content {
   nets: NetRules;
   bell: BellRules;
   shrine: ShrineRules;
+  enchants: readonly Enchant[];
+  altar: AltarRules;
+  week: WeekRules;
 }
 
 // ---------------------------------------------------------------- looks
