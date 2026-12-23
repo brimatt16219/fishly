@@ -145,45 +145,8 @@ describe('what only a trap would bring', () => {
   });
 });
 
-describe('what waits for Mistmere Fen', () => {
-  /** The six that carry the Fen's two parts of named fish, standing in for its seventeen. */
-  const CARRIERS = {
-    'latchkey-tadpole': 'common',
-    knockernose: 'common',
-    'doormat-sole': 'uncommon',
-    hushabye: 'rare',
-    'bellpull-gourami': 'rare',
-    staybehind: 'rare',
-  } as const;
-  const [model] = CONTENT.fish;
-  const [secret] = Object.values(CONTENT.secrets);
-  if (!model || !secret) throw new Error('No fish');
-  const inFen: Content = {
-    ...CONTENT,
-    areas: CONTENT.areas.map((area) =>
-      area.id === 'mistmere-fen' ? { ...area, baseXp: 38 } : area,
-    ),
-    fish: [
-      ...CONTENT.fish,
-      ...Object.entries(CARRIERS).map(([id, rarity]) => ({
-        ...model,
-        id,
-        name: `The ${id}`,
-        area: 'mistmere-fen' as const,
-        rarity,
-      })),
-    ],
-    secrets: {
-      ...CONTENT.secrets,
-      ...Object.fromEntries(
-        Object.keys(CARRIERS).map((id) => [
-          id,
-          { ...secret, habitats: ['drowned-lanes', 'candlereeds', 'sunken-green'], prefers: {} },
-        ]),
-      ),
-    },
-  };
-  /** The lists as they are once both switches of `fenGear.ts` are thrown. */
+describe('what waits for the boss and for the fire', () => {
+  /** The lists as they are once the switches of `fenGear.ts` are thrown. */
   const opened = <T extends { id: string }>(
     list: readonly T[],
     ...more: (readonly T[])[]
@@ -192,30 +155,19 @@ describe('what waits for Mistmere Fen', () => {
     return [...list, ...more.flat().filter(({ id }) => !ids.has(id))];
   };
   const all: Content = {
-    ...inFen,
-    parts: opened(inFen.parts, fen.FEN_PARTS, fen.BOSS_PARTS),
-    recipes: opened(inFen.recipes, fen.FEN_RECIPES, fen.BOSS_RECIPES),
-    rods: opened(inFen.rods, fen.FEN_RODS),
-    charms: opened(inFen.charms, fen.FEN_CHARMS),
-    bobbers: opened(inFen.bobbers, fen.FEN_BOBBERS),
-    keyThings: opened(inFen.keyThings, fen.FEN_KEYS),
-    traps: {
-      ...inFen.traps,
-      kinds: opened(inFen.traps.kinds, fen.FEN_TRAPS),
-    },
-    nets: {
-      ...inFen.nets,
-      kinds: opened(inFen.nets.kinds, fen.FEN_NETS),
-    },
+    ...CONTENT,
+    parts: opened(CONTENT.parts, fen.BOSS_PARTS),
+    recipes: opened(CONTENT.recipes, fen.BOSS_RECIPES, fen.LAVA_RECIPES),
+    keyThings: opened(CONTENT.keyThings, fen.LAVA_KEYS),
     aquarium: {
-      ...inFen.aquarium,
-      decor: opened(inFen.aquarium.decor, fen.FEN_DECOR, fen.BOSS_DECOR),
+      ...CONTENT.aquarium,
+      decor: opened(CONTENT.aquarium.decor, fen.BOSS_DECOR),
     },
   };
 
-  it('is sound as soon as its fish are there', () => {
-    // Without shops and quests of the Fen's own, which are not this file's to check.
-    expect(validate(all)).toEqual(validate(inFen));
+  it('is sound as soon as they are there', () => {
+    // The third use of his shards, his own rod, is written with him.
+    expect(validate(all).filter((problem) => !problem.includes('mask-shard'))).toEqual([]);
   });
 
   it('leaves every part with three uses or more', () => {

@@ -1,0 +1,115 @@
+import { SEA } from './sea.ts';
+import type { HiddenPlace, Title } from './types.ts';
+
+const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+const round = (metres: number): number => Math.round(metres * 100) / 100;
+const at = (x: number, y: number, z: number, reach: number) => ({
+  x: round(fen.x + x),
+  y,
+  z: round(fen.z + z),
+  reach,
+});
+
+/**
+ * Places with something in them that nothing points to. Each has a small tell
+ * in the world. The quest book lists them all from the first landing on their
+ * island, by their hints alone, and by name once the player has found them.
+ */
+export const HIDDEN_PLACES: readonly HiddenPlace[] = [
+  {
+    id: 'bell-yard',
+    island: 'mistmere-fen',
+    name: "The bell-wright's yard",
+    hint: 'The old boards point at it and stop.',
+    ...at(11.2, 0.55, -21.6, 3),
+    lines: [
+      'A mould for a bell far wider than the one in the tower, and a cracked bell still in its hoist.',
+      'Whoever worked here meant to be back in the morning.',
+    ],
+  },
+  {
+    id: 'supper-loft',
+    island: 'mistmere-fen',
+    name: 'The supper loft',
+    hint: 'Somebody is cooking under the long roof.',
+    ...at(24.7, 0.55, 3.6, 1.2),
+    lines: ['Supper for eight, on a floor swept clean. Seven are eating. Nobody asks who you are.'],
+  },
+  {
+    id: 'water-house',
+    island: 'mistmere-fen',
+    name: 'The Water House',
+    hint: 'It is lit after dark, and it is not there.',
+    ...at(-8.4, 0.75, 54.4, 1.8),
+    lines: [
+      'Six chairs, and one of them wet. Every window is lit, and from in here the lamps look dry.',
+      'You could swear that the floor is the ceiling you have seen from the reeds.',
+    ],
+  },
+  {
+    id: 'room-of-faces',
+    island: 'mistmere-fen',
+    name: 'The room of faces',
+    hint: 'Moss does not grow gold for nothing.',
+    label: 'Look inside',
+    ...at(22.8, 0.6, -18.5, 1.8),
+    lines: [
+      'Rows of white faces, all of them blank, and three great hooks with nothing on them.',
+      'One small face has been left out for somebody. It fits.',
+    ],
+  },
+  {
+    id: 'humming-well',
+    island: 'mistmere-fen',
+    name: 'The humming well',
+    hint: 'One bucket is wet. The other is sooty.',
+    label: 'Climb in',
+    ...at(52, 0.6, -1.7, 1.8),
+    leads: { x: round(fen.x + 38.8), z: round(fen.z + 21.5) },
+    lines: [
+      'It is not a well. It is a chimney, and it comes out by the quay, a good deal sootier than it went in.',
+    ],
+  },
+  {
+    id: 'still-reeds',
+    island: 'mistmere-fen',
+    name: 'The still reeds',
+    hint: 'All the reeds breathe, except these.',
+    label: 'Look under the cover',
+    ...at(-7.1, 0.7, 36.6, 2),
+    lines: [
+      'A punt with a warm lamp and nobody in it. Under the seat is a box, and a note: "For the rent."',
+    ],
+    prize: { coins: 3000, xp: 0, bait: { id: 'goldleaf-minnow', count: 10 } },
+  },
+  {
+    id: 'dark-shrine',
+    island: 'mistmere-fen',
+    name: 'The dark shrine',
+    hint: 'One lamp in Mistmere has gone out.',
+    label: 'Light the lamp',
+    ...at(-10.7, 0.6, 24.7, 1.8),
+    light: true,
+    lines: [
+      '"I stand where I have never stood, with every window lit."',
+      '"Come in while I am standing up, and borrow the lamp in it."',
+    ],
+    leaves: {
+      model: 'dark-shrine',
+      variant: 1,
+      ...at(-10.47, 0.605, 25.46, 0),
+      turn: -135,
+      scale: 1.015,
+    },
+  },
+];
+
+/** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
+export const TITLES: readonly Title[] = [
+  {
+    id: 'knows-the-way',
+    name: 'Knows the Way',
+    earn: { by: 'places', ids: HIDDEN_PLACES.map(({ id }) => id) },
+  },
+  { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
+];

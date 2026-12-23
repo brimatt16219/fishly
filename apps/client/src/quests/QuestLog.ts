@@ -1,4 +1,5 @@
 import type {
+  HiddenPlace,
   Puzzle,
   Quest,
   QuestSight,
@@ -12,6 +13,7 @@ import type {
 } from '@fishly/content';
 import {
   type BagFish,
+  bellHolds,
   freshPuzzle,
   holdsNow,
   mattersWith,
@@ -39,6 +41,10 @@ export interface QuestThing {
   label: string;
   /** The model standing there now, or undefined where there is only the ground to look at. */
   model: string | undefined;
+  /** Which version of it. */
+  variant?: number;
+  /** How large, where 1 is as built. */
+  scale?: number;
   /** Still to be seen to: it glints, and it can be used. False for what stays behind afterwards. */
   open: boolean;
 }
@@ -75,8 +81,10 @@ export interface QuestNews {
   taken: Quest[];
   /** Things picked up, planted or looked at since then, as they stood before. */
   seen: QuestThing[];
-  /** Where light bursts out, as a step that ended there has it. */
-  flares: QuestSight[];
+  /** What there is to see where a step ended: light that bursts out, or houses that answer. */
+  ends: QuestSight[];
+  /** What was read at the end of a step, under the name of its quest. */
+  read?: { title: string; lines: readonly string[] };
 }
 
 /** Somewhere to go, and how near is there. */
@@ -93,6 +101,7 @@ export interface QuestLogOptions {
   puzzles: readonly Puzzle[];
   requests: RequestRules;
   people: readonly Townsperson[];
+  hidden?: readonly HiddenPlace[];
   /** The fish in the bag now. */
   carried: () => readonly BagFish[];
   standing: () => { level: number; visited: readonly string[] };
@@ -103,6 +112,8 @@ export interface QuestLogOptions {
   kept: { read: () => string | null; write: (quest: string | null) => void };
   /** Milliseconds since 1970 on this computer. */
   now: () => number;
+  /** Seconds since the spirit bell was rung, while it rings, and the rope to ring it by. */
+  bell?: { since: () => number | undefined; rope: QuestTarget };
 }
 
 type InHand = Pick<UnderWay, 'quest' | 'record' | 'step'>;
@@ -140,6 +151,8 @@ export class QuestLog {
   /** What to add to this computer's clock to have the room's, in milliseconds. */
   private clockOffset = 0;
   private heard = false;
+  /** Hidden places found, by id. */
+  private found: readonly string[] = [];
   /** Always a quest with a step in hand, once the room has been heard. */
   private followedId: string | undefined;
 
@@ -156,7 +169,7 @@ export class QuestLog {
    * those under way is followed in its place, or none if there is no other.
    * Gives what is new, which is nothing on the first list.
    */
-  set({ quests, requests, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
+  set({ quests, requests, places, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
     const isFirst = !this.heard;
     const before = new Set(this.taken.map(({ quest }) => quest.id));
     const open = this.openThings();
@@ -168,6 +181,7 @@ export class QuestLog {
     });
     const { people } = this.options.requests;
     this.requests = requests.filter(({ person }) => people.some((one) => one.person === person));
+    this.found = places;
     this.clockOffset = now - this.options.now();
     this.heard = true;
 
@@ -190,8 +204,20 @@ export class QuestLog {
         ? []
         : this.taken.map(({ quest }) => quest).filter(({ id }) => !before.has(id)),
       seen: open.filter(({ key }) => !left.has(key)),
-      flares: sought.filter(isOver).flatMap(({ step }) => sightOf(step.task, 'flare') ?? []),
+      ends: sought
+        .filter(isOver)
+        .flatMap(({ step }) => sightOf(step.task, 'flare') ?? sightOf(step.task, 'answer') ?? []),
+      ...this.readIn(sought.filter(isOver)),
     };
+  }
+
+  /** What the first of some steps that are over gave to read, if any did. */
+  private readIn(over: readonly InHand[]): Pick<QuestNews, 'read'> {
+    for (const { quest, step } of over) {
+      if (step.task.by !== 'find' || !step.task.reads) continue;
+      return { read: { title: quest.name, lines: step.task.reads } };
+    }
+    return {};
   }
 
   setPuzzle(view: PuzzleView): void {
@@ -210,6 +236,11 @@ export class QuestLog {
     return [...all.filter(({ followed }) => followed), ...all.filter(({ followed }) => !followed)];
   }
 
+  /** Every quest taken, and where it stands. */
+  get records(): QuestRecord[] {
+    return this.taken.map(({ record }) => record);
+  }
+
   /** The quests finished, in the game data's order. */
   /** The puzzles solved, by id: a step of a quest that is behind the player. */
   solved(): string[] {
@@ -225,6 +256,15 @@ export class QuestLog {
     return this.options.quests.filter((quest) => finished.includes(quest));
   }
 
+  /** The hidden places found, by id. */
+  get places(): readonly string[] {
+    return this.found;
+  }
+
+  isDone(quest: string): boolean {
+    return this.taken.some(({ record }) => record.quest === quest && record.done);
+  }
+
   /** Every quest the player may take now, wherever its giver stands. */
   offers(): Quest[] {
     if (!this.heard) return [];
@@ -237,6 +277,20 @@ export class QuestLog {
   /** What there is to say to somebody about quests, the most pressing first. */
   matters(person: string): QuestMatter[] {
     return this.heard ? mattersWith(person, this.options.quests, this.standing()) : [];
+  }
+
+  /** What somebody says of the quests they will ask of the player later, but cannot yet. */
+  soon(person: string): string[] {
+    if (!this.heard) return [];
+    const standing = this.standing();
+    return this.options.quests.flatMap((quest) =>
+      quest.giver === person &&
+      quest.soon !== undefined &&
+      !this.taken.some((one) => one.quest === quest) &&
+      !mayTake(quest, standing)
+        ? [quest.soon]
+        : [],
+    );
   }
 
   /** How things stand with somebody who asks for fish. Undefined for anybody else. */
@@ -296,6 +350,11 @@ export class QuestLog {
     const lead = this.lead();
     if (!lead || lead.step.hidden) return undefined;
     const { task } = lead.step;
+    // Nothing is there while the bell is silent, so first it must be rung.
+    const { bell } = this.options;
+    if (bell && !bellHolds(task, bell.since() === undefined ? undefined : Infinity)) {
+      return this.canTell(lead) ? bell.rope : undefined;
+    }
     switch (task.by) {
       case 'talk':
       case 'bring': {
@@ -317,7 +376,11 @@ export class QuestLog {
       case 'visit':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'solve': {
-        const left = this.pieces().filter(({ puzzle, lit }) => puzzle.id === task.puzzle && !lit);
+        // Where nothing shows which are right, only those nobody has turned yet are sure to be wrong.
+        const left = this.pieces().filter(
+          ({ puzzle, spot, facing, lit }) =>
+            puzzle.id === task.puzzle && !lit && (!puzzle.together || facing === (spot.turn ?? 0)),
+        );
         return nearest(
           from,
           left.map(({ puzzle: { reach }, spot: { x, z } }) => ({ x, z, reach })),
@@ -340,6 +403,7 @@ export class QuestLog {
         const isPast = record.done || at < record.step;
         // Nothing gives away a step the player has not come to.
         if (task.by !== 'find' || (!isPast && at > record.step)) return;
+        if (!isPast && !bellHolds(task, this.options.bell?.since())) return;
         for (const spot of task.spots) {
           const open = !isPast && !record.found.includes(spot.id);
           if (!open && task.leaves === undefined) continue;
@@ -353,6 +417,34 @@ export class QuestLog {
             open,
           });
         }
+      });
+      if (!record.done) continue;
+      for (const { model, variant, ...spot } of quest.leaves ?? []) {
+        things.push({
+          key: `${quest.id}/${spot.id}`,
+          quest: quest.id,
+          spot,
+          reach: 0,
+          label: '',
+          model,
+          ...(variant !== undefined && { variant }),
+          open: false,
+        });
+      }
+    }
+    for (const { id, leaves } of this.options.hidden ?? []) {
+      if (!leaves || !this.found.includes(id)) continue;
+      const { model, variant, scale, ...spot } = leaves;
+      things.push({
+        key: `place/${id}`,
+        quest: '',
+        spot: { id, ...spot },
+        reach: 0,
+        label: '',
+        model,
+        ...(variant !== undefined && { variant }),
+        ...(scale !== undefined && { scale }),
+        open: false,
       });
     }
     return things;

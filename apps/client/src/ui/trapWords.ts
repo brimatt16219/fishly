@@ -14,6 +14,7 @@ export const TRAP_PROBLEMS: Readonly<Record<TrapProblem, string>> = {
   empty: 'Nothing in it yet.',
   fish: 'There are fish in it. Empty it first.',
   bait: 'You have none of that bait.',
+  trading: 'Finish your trade first.',
   unknown: 'That is not here any more.',
 };
 
@@ -24,6 +25,7 @@ export const NET_PROBLEMS: Readonly<Record<NetProblem, string>> = {
   done: 'You have hauled this shoal already.',
   bag: 'Your bag is full. Sell some fish first.',
   net: 'No net is ready.',
+  trading: 'Finish your trade first.',
   unknown: 'You do not have that net.',
 };
 

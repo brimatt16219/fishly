@@ -1,10 +1,12 @@
-import type { BookRules, FishSpecies } from '@fishly/content';
+import type { BookRules, FishSpecies, Title } from '@fishly/content';
 import { masteryTier } from './book.ts';
+import { type Deeds, type EarnRules, isEarned } from './loadout.ts';
 
 /**
  * Titles: a few words a player may wear under their name. The server keeps
- * and sends only the title's id; the words come from the game data. So far
- * each is for mastering one species. Bosses and collections will add more.
+ * and sends only the title's id; the words come from the game data. One is
+ * for each species mastered, and the others are listed (`TITLES`), each with
+ * what earns it.
  */
 const MASTER = 'master:';
 
@@ -20,17 +22,23 @@ function mastered(title: string, fish: readonly FishSpecies[]): FishSpecies | un
 }
 
 /** A title in words, or nothing if the game has no such title. */
-export function titleWords(title: string, fish: readonly FishSpecies[]): string | undefined {
+export function titleWords(
+  title: string,
+  { fish, titles }: { fish: readonly FishSpecies[]; titles: readonly Title[] },
+): string | undefined {
   const species = mastered(title, fish);
-  return species && `${species.name} Master`;
+  return species ? `${species.name} Master` : titles.find(({ id }) => id === title)?.name;
 }
 
-/** Whether a player who has caught this many of each species has earned a title. */
+/** Whether a player who has caught this many of each species, and done this, has earned a title. */
 export function titleEarned(
   title: string,
-  content: { fish: readonly FishSpecies[]; book: BookRules },
+  content: { titles: readonly Title[]; book: BookRules } & EarnRules,
   catchesOf: (fishId: string) => number,
+  deeds: Deeds = {},
 ): boolean {
+  const listed = content.titles.find(({ id }) => id === title);
+  if (listed) return isEarned(listed.earn, content, [], deeds);
   const species = mastered(title, content.fish);
   if (!species) return false;
   return masteryTier(catchesOf(species.id), content.book) >= content.book.title;

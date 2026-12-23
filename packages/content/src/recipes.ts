@@ -1,4 +1,4 @@
-import { FEN_KEYS, FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
+import { FEN_OPEN, FEN_RECIPES, LAVA_KEYS, LAVA_OPEN } from './fenGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 
 export const BENCH: BenchRules = {
@@ -14,7 +14,7 @@ export const BENCH: BenchRules = {
   ],
 };
 
-export const KEY_THINGS: readonly KeyThing[] = [...(FEN_OPEN ? FEN_KEYS : [])];
+export const KEY_THINGS: readonly KeyThing[] = LAVA_OPEN ? LAVA_KEYS : [];
 
 /**
  * What the workbench makes. Parts are the price and the coins are a small fee, but

@@ -306,6 +306,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'Where the old boards stop short, ring the bell. What has a pale edge will hold you. Mist will not.',
         'She rests two minutes between rings. So do I. It is the only thing we agree on.',
       ],
+      after: {
+        quest: 'the-second-bell',
+        line: 'I hear her at night now, a long way down. I still count two bells. I count them more cheerfully.',
+      },
     },
     {
       id: 'dorrit',
@@ -324,6 +328,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The square lamps are ours. The round blue ones are not, and you should not follow them. I do.',
         'My doormat got up one morning and swam away. You would be surprised how common that is.',
       ],
+      after: {
+        quest: 'a-new-doormat',
+        line: 'He is settling in. He moved an inch on Thursday, and we were all very proud.',
+      },
     },
     {
       id: 'jory',
@@ -342,6 +350,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The Ferrypole does a bit of everything. The Moonrake waits for somebody who knows half our fish.',
         'Great-grandmother hid something the night the water came. We have looked under everything that floats.',
       ],
+      after: {
+        quest: 'what-grandmother-hid',
+        line: 'We have stopped looking under things. The whole family is at a loss for what to do on Sundays.',
+      },
     },
     {
       id: 'linnet',
@@ -360,6 +372,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The rare fish here wear white faces. My family made three once, and none of them was for a fish.',
         "The yard across the water was the bell-wright's. There is no way over. There used to be.",
       ],
+      after: {
+        quest: 'the-second-bell',
+        line: 'Five lamps, each looking at the next. I have hung the pattern over the kiln, the right way up at last.',
+      },
     },
     {
       id: 'wick',
@@ -378,6 +394,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'The old houses used to say good night one at a time. Ring the bell and watch the windows.',
         'Past the reeds there is a house that is only in the water. I waved. It waved.',
       ],
+      after: {
+        quest: 'good-night-mistmere',
+        line: 'I say good night first now, so that they need not start.',
+      },
     },
     {
       id: 'posset',
@@ -396,6 +416,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'This house never flooded. We gave a stranger a chair once. That is all I was ever told.',
         'I lay six places, and five of us come. The sixth plate is always clean by morning.',
       ],
+      after: {
+        quest: 'one-fish-short',
+        line: 'There is a chair with your name on it under the long roof. Ring the bell and go and sit down.',
+      },
     },
   ],
 };

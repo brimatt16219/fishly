@@ -34,6 +34,7 @@ export const BENCH_PROBLEMS: Readonly<Record<BenchProblem, string>> = {
   coins: 'Not enough coins.',
   owned: 'You have made that already.',
   full: 'You can hold no more of those.',
+  trading: 'Finish your trade first.',
   unknown: 'Nobody knows how to make that.',
 };
 

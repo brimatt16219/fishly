@@ -275,9 +275,11 @@ describe('gear', () => {
       { kind: 'charm', id: 'moth-jar' },
       { kind: 'charm', id: 'salt-compass' },
       { kind: 'charm', id: 'keepers-pebble' },
+      { kind: 'charm', id: 'thimble-bell' },
       { kind: 'bobber', id: 'quay-lantern' },
       { kind: 'bobber', id: 'little-whale' },
       { kind: 'bobber', id: 'dreaming-god' },
+      { kind: 'bobber', id: 'swallowed-bell' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);
@@ -289,6 +291,7 @@ describe('gear', () => {
       'moth-jar',
       'salt-compass',
       'keepers-pebble',
+      'thimble-bell',
     ]);
   });
 

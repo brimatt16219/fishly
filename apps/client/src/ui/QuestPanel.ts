@@ -1,16 +1,27 @@
-import { FISH, QUESTS, type Quest, REQUESTS, SEA, type Townsperson } from '@fishly/content';
+import {
+  type Earn,
+  FISH,
+  HIDDEN_PLACES,
+  QUESTS,
+  type Quest,
+  REQUESTS,
+  SEA,
+  TITLES,
+  type Townsperson,
+} from '@fishly/content';
 import { requestGift } from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
-import { prizeWords } from './gear';
+import { earnWords, prizeWords } from './gear';
 import { KEPT_SPACE, ListPanel } from './ListPanel';
 
-type Tab = 'underWay' | 'wanted' | 'done';
+type Tab = 'underWay' | 'wanted' | 'places' | 'done';
 
-const TABS: readonly Tab[] = ['underWay', 'wanted', 'done'];
+const TABS: readonly Tab[] = ['underWay', 'wanted', 'places', 'done'];
 const TAB_NAMES: Record<Tab, string> = {
   // On one line, however narrow the phone.
   underWay: `Under${KEPT_SPACE}way`,
   wanted: 'Wanted',
+  places: 'Places',
   done: 'Done',
 };
 
@@ -28,6 +39,10 @@ export interface QuestPanelOptions {
   guided: () => boolean;
   /** The places the player has landed on, by id. */
   landed: () => readonly string[];
+  /** How near something earned is, and the title worn now, if any. */
+  progress: (earn: Earn) => { have: number; need: number };
+  title: () => string | undefined;
+  wear: (title: string | null) => void;
   /** Called after Follow or Unfollow. */
   followed: () => void;
 }
@@ -177,6 +192,8 @@ export class QuestPanel extends ListPanel {
         return this.underWay();
       case 'wanted':
         return this.wanted();
+      case 'places':
+        return this.places();
       case 'done':
         return this.done();
     }
@@ -186,6 +203,7 @@ export class QuestPanel extends ListPanel {
   private hint(): string | undefined {
     const { log } = this.options;
     if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
+    if (this.tab === 'places') return 'Nothing on the chart or the goal line leads to these.';
     if (this.tab === 'done') return undefined;
     const underWay = log.underWay();
     if (underWay.length > 0 && !log.followed) return 'Follow one to keep its goal in sight.';
@@ -295,6 +313,39 @@ export class QuestPanel extends ListPanel {
       wantWords(fish?.name, log.restLeft(person.id)),
       details,
     );
+  }
+
+  // ------------------------------------------------------------------- places
+
+  /** The hidden places of every island landed on, by their hints until they are found, and the titles they earn. */
+  private places(): HTMLElement[] {
+    const { log, landed, progress, title: worn, wear } = this.options;
+    const islands = SEA.places.filter(({ id }) => landed().includes(id));
+    const rows = islands.flatMap(({ id, name }) => {
+      const here = HIDDEN_PLACES.filter(({ island }) => island === id);
+      if (here.length === 0) return [];
+      const found = here.filter((place) => log.places.includes(place.id));
+      return [
+        this.text(`${name}: ${found.length} of ${here.length} found`, 'label'),
+        ...here.map((place) =>
+          found.includes(place)
+            ? this.row(undefined, place.name, [place.hint])
+            : this.lockedRow(undefined, 'Not found yet', [place.hint]),
+        ),
+      ];
+    });
+    if (rows.length === 0) return [this.text('None on the islands you have landed on.')];
+    const titles = TITLES.map(({ id, name, earn }) => {
+      const { have, need } = progress(earn);
+      if (have < need) {
+        return this.lockedRow(undefined, name, [`${earnWords(earn)}: ${have} of ${need}`]);
+      }
+      const isWorn = worn() === id;
+      const button = this.button(isWorn ? 'Take off' : 'Wear', () => wear(isWorn ? null : id));
+      button.setAttribute('aria-label', `${isWorn ? 'Take off' : 'Wear'} the title ${name}`);
+      return this.row(undefined, name, ['A title to wear under your name'], button);
+    });
+    return [...rows, this.text('Titles', 'label'), ...titles];
   }
 
   // --------------------------------------------------------------------- done

@@ -102,17 +102,24 @@ export class ChatLog {
     const line = this.lines[at];
     if (!line?.playerId) return { problem: 'gone' };
     if (line.playerId === reporterId) return { problem: 'self' };
-    const made = this.reports.get(reporterId) ?? { times: [], lines: new Set<number>() };
-    made.times = made.times.filter((time) => now - time < HOUR_MS);
-    if (made.lines.has(lineId)) return { problem: 'reported' };
-    if (made.times.length >= MOST_REPORTS) return { problem: 'reports' };
-    made.times.push(now);
-    made.lines.add(lineId);
-    this.reports.set(reporterId, made);
+    if (this.reports.get(reporterId)?.lines.has(lineId)) return { problem: 'reported' };
+    if (!this.mayReport(reporterId)) return { problem: 'reports' };
+    this.reports.get(reporterId)?.lines.add(lineId);
     return {
       line,
       around: this.lines.slice(Math.max(0, at - CONTEXT_BEFORE), at + 1 + CONTEXT_AFTER),
     };
+  }
+
+  /** Counts a report of anything, if the player may make one more this hour. */
+  mayReport(reporterId: string): boolean {
+    const now = this.now();
+    const made = this.reports.get(reporterId) ?? { times: [], lines: new Set<number>() };
+    made.times = made.times.filter((time) => now - time < HOUR_MS);
+    this.reports.set(reporterId, made);
+    if (made.times.length >= MOST_REPORTS) return false;
+    made.times.push(now);
+    return true;
   }
 
   /** Lines older than the room keeps, or beyond how many it keeps, are forgotten. */

@@ -1,5 +1,5 @@
 {
-  "id": "63b23f06-187a-4371-b837-33b8fd5df59f",
+  "id": "1f8dedf6-8d2f-49c8-b910-8713569c6395",
   "prevId": "f0aa9e72-1728-4fe5-b927-7e86bf4d5512",
   "version": "7",
   "dialect": "postgresql",
@@ -628,6 +628,112 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.friends": {
+      "name": "friends",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "low_id": {
+          "name": "low_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "high_id": {
+          "name": "high_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asked_by": {
+          "name": "asked_by",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "state": {
+          "name": "state",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'asked'"
+        },
+        "since": {
+          "name": "since",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "friends_high": {
+          "name": "friends_high",
+          "columns": [
+            {
+              "expression": "high_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "friends_low_id_players_id_fk": {
+          "name": "friends_low_id_players_id_fk",
+          "tableFrom": "friends",
+          "tableTo": "players",
+          "columnsFrom": ["low_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "friends_high_id_players_id_fk": {
+          "name": "friends_high_id_players_id_fk",
+          "tableFrom": "friends",
+          "tableTo": "players",
+          "columnsFrom": ["high_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "friends_pair": {
+          "name": "friends_pair",
+          "nullsNotDistinct": false,
+          "columns": ["low_id", "high_id"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "friends_order": {
+          "name": "friends_order",
+          "value": "\"friends\".\"low_id\" < \"friends\".\"high_id\""
+        },
+        "friends_asker": {
+          "name": "friends_asker",
+          "value": "\"friends\".\"asked_by\" in (\"friends\".\"low_id\", \"friends\".\"high_id\")"
+        },
+        "friends_state": {
+          "name": "friends_state",
+          "value": "\"friends\".\"state\" in ('asked', 'friends', 'declined', 'ended')"
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.guest_stickers": {
       "name": "guest_stickers",
       "schema": "",
@@ -875,16 +981,21 @@
           "notNull": true,
           "default": false
         },
-        "by": {
-          "name": "by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'rod'"
-        },
         "tank_id": {
           "name": "tank_id",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "traded_at": {
+          "name": "traded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "caught_by": {
+          "name": "caught_by",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": false
         },
@@ -908,6 +1019,22 @@
             }
           ],
           "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "items_caught_by": {
+          "name": "items_caught_by",
+          "columns": [
+            {
+              "expression": "caught_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"items\".\"caught_by\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -950,17 +1077,21 @@
           "columnsTo": ["id"],
           "onDelete": "cascade",
           "onUpdate": "no action"
+        },
+        "items_caught_by_players_id_fk": {
+          "name": "items_caught_by_players_id_fk",
+          "tableFrom": "items",
+          "tableTo": "players",
+          "columnsFrom": ["caught_by"],
+          "columnsTo": ["id"],
+          "onDelete": "set null",
+          "onUpdate": "no action"
         }
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "items_by": {
-          "name": "items_by",
-          "value": "\"items\".\"by\" in ('rod', 'trap', 'net')"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.ledger": {
@@ -1177,18 +1308,6 @@
           "notNull": true,
           "default": 0
         },
-        "net_id": {
-          "name": "net_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "recipe_id": {
-          "name": "recipe_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "title": {
           "name": "title",
           "type": "text",
@@ -1200,6 +1319,13 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
+        },
+        "privacy": {
+          "name": "privacy",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
         },
         "created_at": {
           "name": "created_at",
@@ -1376,6 +1502,19 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'chat'"
+        },
+        "about": {
+          "name": "about",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
         },
         "reason": {
           "name": "reason",
@@ -1649,173 +1788,37 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.stock": {
-      "name": "stock",
+    "public.switches": {
+      "name": "switches",
       "schema": "",
       "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content_id": {
-          "name": "content_id",
+        "name": {
+          "name": "name",
           "type": "text",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true
         },
-        "count": {
-          "name": "count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "fished": {
-          "name": "fished",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "since": {
-          "name": "since",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "known": {
-          "name": "known",
+        "off": {
+          "name": "off",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
           "default": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "stock_player_id_players_id_fk": {
-          "name": "stock_player_id_players_id_fk",
-          "tableFrom": "stock",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "stock_player_id_content_id_pk": {
-          "name": "stock_player_id_content_id_pk",
-          "columns": ["player_id", "content_id"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "stock_count_in_range": {
-          "name": "stock_count_in_range",
-          "value": "\"stock\".\"count\" between 0 and 999"
         },
-        "stock_since_not_negative": {
-          "name": "stock_since_not_negative",
-          "value": "\"stock\".\"since\" >= 0 and \"stock\".\"fished\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.stock_log": {
-      "name": "stock_log",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "bigint",
-          "primaryKey": true,
-          "notNull": true,
-          "identity": {
-            "type": "always",
-            "name": "stock_log_id_seq",
-            "schema": "public",
-            "increment": "1",
-            "startWith": "1",
-            "minValue": "1",
-            "maxValue": "9223372036854775807",
-            "cache": "1",
-            "cycle": false
-          }
-        },
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "content_id": {
-          "name": "content_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "change": {
-          "name": "change",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "reason": {
-          "name": "reason",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
+        "since": {
+          "name": "since",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
         }
       },
-      "indexes": {
-        "stock_log_player": {
-          "name": "stock_log_player",
-          "columns": [
-            {
-              "expression": "player_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "stock_log_player_id_players_id_fk": {
-          "name": "stock_log_player_id_players_id_fk",
-          "tableFrom": "stock_log",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
+      "indexes": {},
+      "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {
-        "stock_log_change_not_zero": {
-          "name": "stock_log_change_not_zero",
-          "value": "\"stock_log\".\"change\" <> 0"
-        }
-      },
+      "checkConstraints": {},
       "isRLSEnabled": false
     },
     "public.tanks": {
@@ -1891,97 +1894,229 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.traps": {
-      "name": "traps",
+    "public.trades": {
+      "name": "trades",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "a_id": {
+          "name": "a_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "b_id": {
+          "name": "b_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gave_a": {
+          "name": "gave_a",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gave_b": {
+          "name": "gave_b",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "item_ids": {
+          "name": "item_ids",
+          "type": "uuid[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "worth_a": {
+          "name": "worth_a",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "worth_b": {
+          "name": "worth_b",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "made_at": {
+          "name": "made_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "trades_a": {
+          "name": "trades_a",
+          "columns": [
+            {
+              "expression": "a_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "made_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trades_b": {
+          "name": "trades_b",
+          "columns": [
+            {
+              "expression": "b_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "made_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trades_items": {
+          "name": "trades_items",
+          "columns": [
+            {
+              "expression": "item_ids",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "gin",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "trades_two_players": {
+          "name": "trades_two_players",
+          "value": "\"trades\".\"a_id\" <> \"trades\".\"b_id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.watch": {
+      "name": "watch",
       "schema": "",
       "columns": {
         "player_id": {
           "name": "player_id",
           "type": "uuid",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true
         },
-        "place": {
-          "name": "place",
-          "type": "smallint",
+        "numbers": {
+          "name": "numbers",
+          "type": "jsonb",
           "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'{}'::jsonb"
         },
-        "kind_id": {
-          "name": "kind_id",
+        "state": {
+          "name": "state",
           "type": "text",
           "primaryKey": false,
-          "notNull": true
-        },
-        "area": {
-          "name": "area",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "habitat": {
-          "name": "habitat",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "x": {
-          "name": "x",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "z": {
-          "name": "z",
-          "type": "double precision",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "seed": {
-          "name": "seed",
-          "type": "bigint",
-          "primaryKey": false,
-          "notNull": true
+          "notNull": true,
+          "default": "'none'"
         },
         "since": {
           "name": "since",
           "type": "timestamp with time zone",
           "primaryKey": false,
-          "notNull": true
-        },
-        "left_at": {
-          "name": "left_at",
-          "type": "timestamp with time zone[]",
-          "primaryKey": false,
           "notNull": true,
-          "default": "'{}'::timestamptz[]"
+          "default": "now()"
         },
-        "taken": {
-          "name": "taken",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "bait_id": {
-          "name": "bait_id",
-          "type": "text",
+        "until": {
+          "name": "until",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },
-        "bait_left": {
-          "name": "bait_left",
-          "type": "smallint",
+        "signs": {
+          "name": "signs",
+          "type": "text[]",
           "primaryKey": false,
           "notNull": true,
-          "default": 0
+          "default": "'{}'::text[]"
+        },
+        "found": {
+          "name": "found",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fights": {
+          "name": "fights",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fights_from": {
+          "name": "fights_from",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
-      "indexes": {},
+      "indexes": {
+        "watch_state": {
+          "name": "watch_state",
+          "columns": [
+            {
+              "expression": "state",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"watch\".\"state\" <> 'none'",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
       "foreignKeys": {
-        "traps_player_id_players_id_fk": {
-          "name": "traps_player_id_players_id_fk",
-          "tableFrom": "traps",
+        "watch_player_id_players_id_fk": {
+          "name": "watch_player_id_players_id_fk",
+          "tableFrom": "watch",
           "tableTo": "players",
           "columnsFrom": ["player_id"],
           "columnsTo": ["id"],
@@ -1989,30 +2124,13 @@
           "onUpdate": "no action"
         }
       },
-      "compositePrimaryKeys": {
-        "traps_player_id_place_pk": {
-          "name": "traps_player_id_place_pk",
-          "columns": ["player_id", "place"]
-        }
-      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "traps_place": {
-          "name": "traps_place",
-          "value": "\"traps\".\"place\" between 1 and 4"
-        },
-        "traps_taken": {
-          "name": "traps_taken",
-          "value": "\"traps\".\"taken\" >= 0"
-        },
-        "traps_left": {
-          "name": "traps_left",
-          "value": "cardinality(\"traps\".\"left_at\") <= 5"
-        },
-        "traps_bait": {
-          "name": "traps_bait",
-          "value": "\"traps\".\"bait_left\" between 0 and 20"
+        "watch_states": {
+          "name": "watch_states",
+          "value": "\"watch\".\"state\" in ('none', 'watched', 'limited', 'cleared')"
         }
       },
       "isRLSEnabled": false

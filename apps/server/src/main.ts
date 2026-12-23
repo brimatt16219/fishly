@@ -6,6 +6,7 @@ import { openDatabase } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
+import { islandSettings } from './room/IslandRoom.ts';
 
 /**
  * Runs the game server for development: `pnpm dev` starts it beside the
@@ -40,6 +41,9 @@ const signIn = makeAuth({
   discord: keys('DISCORD'),
   devTools: true,
 });
+// For trying out joining a friend: with 1, everybody who plays starts in a sea of their own.
+const strangers = Number(process.env.FISHLY_STRANGERS);
+if (strangers >= 1) islandSettings.strangers = strangers;
 const server = await startGameServer({
   port,
   devTools: true,

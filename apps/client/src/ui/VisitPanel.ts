@@ -1,4 +1,4 @@
-import { type AquariumRules, FISH } from '@fishly/content';
+import { type AquariumRules, FISH, TITLES } from '@fishly/content';
 import type { HallListing, HallProblem, HallRequest, HallView } from '@fishly/shared';
 import { titleWords } from '@fishly/shared';
 import { dayWords, HALL_PROBLEMS } from './hallWords';
@@ -45,13 +45,13 @@ export class VisitPanel extends ListPanel {
     return 0;
   }
 
-  /** At the doors: asks the room which halls are open. */
-  openHalls(): void {
+  /** At the doors: asks the room which halls are open, or for one player's. */
+  openHalls(name = ''): void {
     this.mode = 'halls';
     this.halls = undefined;
-    this.search.value = '';
+    this.search.value = name;
     this.show();
-    this.request({ type: 'halls' });
+    this.look();
   }
 
   openBook(): void {
@@ -130,7 +130,7 @@ export class VisitPanel extends ListPanel {
     this.panel.append(this.heading('Guest book'));
     if (!hall) return;
     const { title, species, best } = hall.about;
-    const worn = title && titleWords(title, FISH);
+    const worn = title && titleWords(title, { fish: FISH, titles: TITLES });
     const rarest = FISH.find((entry) => entry.id === best)?.name;
     this.panel.append(
       this.text(`${hall.owner}${worn ? `, ${worn}` : ''}`, 'name'),

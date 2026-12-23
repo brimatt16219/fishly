@@ -27,6 +27,10 @@ export const PlayerState = schema(
     z: t.float32().default(0),
     facing: t.float32().default(0),
     line: t.string<LineSight>().default('stowed'),
+    /** What they are doing: empty, an emote's id, 'sit' on the ground, or 'sit:' and a seat's id. */
+    pose: t.string().default(''),
+    /** Counts emotes, so that waving twice is seen twice. */
+    poses: t.uint16().default(0),
     /** Counts casts, so a new cast shows even when the line was already out. */
     casts: t.uint16().default(0),
     bobberX: t.float32().default(0),
@@ -78,6 +82,17 @@ export const BuoyState = schema(
   'BuoyState',
 );
 export type BuoyState = SchemaType<typeof BuoyState>;
+/** The light that drifts about Mistmere Fen, where it lies now. Fish bite sooner round it. */
+export const LightState = schema(
+  {
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    /** Where that is in words, such as "by the ringing stage". */
+    words: t.string().default(''),
+  },
+  'LightState',
+);
+export type LightState = SchemaType<typeof LightState>;
 
 export const IslandState = schema(
   {
@@ -88,6 +103,8 @@ export const IslandState = schema(
     shoals: t.map(ShoalState),
     /** The buoys of the traps of everybody here, by their player's id, a space and the trap's place. */
     buoys: t.map(BuoyState),
+    /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
+    lights: t.map(LightState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

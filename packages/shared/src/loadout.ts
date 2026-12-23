@@ -94,6 +94,8 @@ export interface Deeds {
   cards?: number;
   /** Quests finished, by id. */
   quests?: readonly string[];
+  /** Hidden places found, by id. */
+  places?: readonly string[];
 }
 
 /**
@@ -151,6 +153,8 @@ export function earnProgress(
       return out(0, 1);
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);
+    case 'places':
+      return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
   }

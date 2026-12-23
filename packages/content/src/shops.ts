@@ -36,6 +36,16 @@ export const SHOPS: ShopRules = {
       wares: 'coral-steps',
       bags: false,
     },
+    // Before the mouth of the reed hall in Mistmere Fen.
+    {
+      area: 'lanternquay',
+      x: -300.4,
+      z: -190.2,
+      reach: 1.8,
+      name: "Jory's reed hall",
+      wares: 'mistmere-fen',
+      bags: false,
+    },
   ],
   // The same hut's bait barrel, by its other side.
   baitShops: [

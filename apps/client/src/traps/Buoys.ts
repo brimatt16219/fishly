@@ -3,16 +3,8 @@ import * as THREE from 'three/webgpu';
 import { glint } from '../effects/bursts';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import type { BuoyView } from '../online/Connection';
 import { waveHeight } from '../water/waves';
-
-/** A buoy as the room shows it to everybody. */
-export interface BuoyView {
-  kind: string;
-  x: number;
-  z: number;
-  /** There is a fish in the trap under it. */
-  has: boolean;
-}
 
 /** Farther away than this none is drawn. */
 const DRAWN_WITHIN = 70;

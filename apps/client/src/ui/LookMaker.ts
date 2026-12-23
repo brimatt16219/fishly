@@ -74,7 +74,7 @@ const LABELS: Record<LookPart, string> = {
 /** Someone with nothing earned and nothing owed. */
 const STRANGER: Standing = { remake: false, progress: () => ({ have: 0, need: 1 }) };
 
-function lowerFirst(words: string): string {
+export function lowerFirst(words: string): string {
   return words.charAt(0).toLowerCase() + words.slice(1);
 }
 

@@ -132,7 +132,7 @@ describe('the workbench', () => {
     await page.seat.saving;
     const saved = await store.load(page.playerId);
     expect(saved.baits['changeling-grub']).toBe(30);
-    expect(saved.stock['clay-relic']?.count).toBe(2);
+    expect(saved.stock['clay-relic']?.count).toBe(LOTS + 2);
     expect(saved.hall.decor.filter((id) => id === 'pot-buoy')).toHaveLength(2);
     expect(saved.stock['tarred-twine']?.count).toBe(LOTS - 6 - 10 - 6);
     expect(page.view().baits).toContainEqual({ id: 'changeling-grub', count: 30 });

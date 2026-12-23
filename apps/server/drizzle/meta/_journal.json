@@ -138,8 +138,15 @@
     {
       "idx": 19,
       "version": "7",
-      "when": 1797995510345,
-      "tag": "0019_pouch_and_traps",
+      "when": 1797995592785,
+      "tag": "0019_friends_and_trades",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798001797443,
+      "tag": "0020_pouch_and_traps",
       "breakpoints": true
     }
   ]
