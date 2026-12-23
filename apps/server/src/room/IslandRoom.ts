@@ -45,6 +45,7 @@ import {
   type HallRequest,
   HELM_REACH,
   halfDay,
+  holdsNow,
   isInHall,
   isNews,
   type LandedIn,
@@ -2285,14 +2286,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!this.standsBy(seat, task.person)) return 'away';
         const given = task.by === 'bring' ? bag.toGive(task.fish).slice(0, task.count) : [];
         if (task.by === 'bring' && given.length < task.count) return 'fish';
+        const price = task.by === 'talk' ? (task.coins ?? 0) : 0;
+        if (price > 0 && !bag.spend(price)) return 'coins';
         const ids = given.map(({ id }) => id);
         bag.handOver(ids);
         const [moved] = quests.happened(
           { type: 'told', person: task.person, ...this.struck },
           request.quest,
         );
+        if (price > 0) {
+          this.write(seat, async (store, who) => {
+            await store.changeCoins(who, -price, `quest ${request.quest}`);
+          });
+        }
         if (moved) this.keepQuest(seat, moved, ids);
-        if (ids.length > 0) this.sendBag(seat);
+        if (ids.length > 0 || price > 0) this.sendBag(seat);
         return undefined;
       }
       case 'use': {
@@ -2302,7 +2310,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (task?.by !== 'find' || !spot) return 'unknown';
         if (!this.stands(seat, spot, task.reach)) return 'away';
         if (!bellHolds(task, this.struck.bell)) return 'bell';
-        this.quest(seat, { type: 'used', spot: spot.id, ...this.struck }, request.quest);
+        const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
+        if (!holdsNow(task, now)) return 'now';
+        this.quest(seat, { type: 'used', spot: spot.id, ...now, ...this.struck }, request.quest);
         return undefined;
       }
       case 'touch': {
@@ -2314,6 +2324,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (kept) this.write(seat, (store, who) => store.setQuest(who, kept));
         this.tellQuest(seat, { type: 'puzzle', touched: request.piece, ...turned });
         if (turned.solved) this.quest(seat, { type: 'solved', puzzle: puzzle.id });
+        return undefined;
+      }
+      case 'passage': {
+        const passage = content.passages.find(({ id }) => id === request.passage);
+        if (!passage || !quests.done.includes(passage.quest)) return 'unknown';
+        if (!this.stands(seat, passage, passage.reach)) return 'away';
+        this.putAshore(seat, passage.to);
         return undefined;
       }
       case 'place': {
@@ -2383,7 +2400,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { hour, weather } = this.state;
     const hidden = seat.quests.placeAt(seat.placed);
     if (hidden) this.findPlace(seat, hidden);
-    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather, ...this.struck });
+    const at = { x, z, time: timeOfDay(hour), weather };
+    const begun = seat.quests.begin(at, { level: seat.host.level, visited: seat.visited });
+    if (begun) {
+      this.write(seat, (store, who) => store.setQuest(who, begun));
+      this.sendQuests(seat);
+    }
+    this.quest(seat, { type: 'at', ...at, ...this.struck });
   }
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
@@ -2424,12 +2447,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (stepped) this.tellQuest(seat, { type: 'step', quest: quest.id });
       return;
     }
-    const { xp } = quest.prize;
+    const { xp, rod } = quest.prize;
     const paid = seat.bag.paid(quest.prize);
+    if (rod) seat.bag.win(rod);
     const things = this.earned(seat);
     // One write: a prize that is refused, as paid already, brings no second thing either.
     this.write(seat, (store, who) =>
-      store.setQuest(who, record, { given, pay: { ...paid, xp }, things }),
+      store.setQuest(who, record, { given, pay: { ...paid, xp, rod }, things }),
     );
     seat.host.gainXp(xp);
     this.tellQuest(seat, { type: 'done', quest: quest.id, xp, ...paid });

@@ -114,5 +114,6 @@
   "ghostWall": "#6f86b8",
   "ghostCloth": "#4f5f94",
   "wisp": "#a8d8ff",
+  "belowRock": "#1f2638",
   "kilnBrick": "#a3705a"
 }

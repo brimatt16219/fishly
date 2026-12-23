@@ -1,6 +1,7 @@
 import type { Puzzle, Quest } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { openWays } from './bell.ts';
 import type { CaughtFish } from './messages.ts';
 import {
   freshPuzzle,
@@ -20,6 +21,7 @@ import {
   requestRarities,
   rightPieces,
   solvedPuzzle,
+  startsHere,
   toHandOver,
   touchPuzzle,
 } from './quests.ts';
@@ -167,11 +169,13 @@ describe('where quests send people', () => {
   const [map] = CONTENT.maps;
   if (!map) throw new Error('No map');
   const walk = new WalkMap(map);
-  const canStandBy = (x: number, z: number, reach: number): boolean => {
+  /** The same with the streets of the past, as while the spirit bell rings. */
+  const past = walk.with(openWays(map.ways, { bell: true, quests: [], puzzles: [] }));
+  const canStandBy = (x: number, z: number, reach: number, on = walk): boolean => {
     for (let i = -12; i <= 12; i++) {
       for (let j = -12; j <= 12; j++) {
         const [dx, dz] = [i * 0.25, j * 0.25];
-        if (Math.hypot(dx, dz) < reach - 0.3 && walk.fits(x + dx, z + dz)) return true;
+        if (Math.hypot(dx, dz) < reach - 0.3 && on.fits(x + dx, z + dz)) return true;
       }
     }
     return false;
@@ -187,7 +191,9 @@ describe('where quests send people', () => {
               ? [task]
               : [];
         for (const { x, z, reach } of spots) {
-          expect(canStandBy(x, z, reach), `${id} at ${x}, ${z}`).toBe(true);
+          // What is there only while the spirit bell rings is reached by its streets.
+          const bell = 'bell' in task && task.bell !== undefined;
+          expect(canStandBy(x, z, reach, bell ? past : walk), `${id} at ${x}, ${z}`).toBe(true);
         }
       }
     }
@@ -380,5 +386,48 @@ describe('steps that wait for the spirit bell', () => {
     expect(litPieces(puzzle, answer, [1, 0])).toEqual([]);
     expect(rightPieces(puzzle, answer, [1, 0])).toEqual([0]);
     expect(litPieces(puzzle, answer, [1, 1])).toEqual([0, 1]);
+  });
+});
+
+describe('the long riddle', () => {
+  const quest = questOf('a-step-down');
+  const none = { fish: [], rarities: [] };
+  const at = (step: number): QuestRecord => ({ ...newQuest(quest.id), step });
+  const stepWith = (id: string): number =>
+    quest.steps.findIndex(
+      ({ task }) => task.by === 'find' && task.spots.some((spot) => spot.id === id),
+    );
+
+  it('begins by itself on the footbridge by night, and nobody offers it', () => {
+    const { x, z } = quest.starts ?? { x: 0, z: 0 };
+    expect(startsHere(quest, { x, z, time: 'night', weather: 'clear' })).toBe(true);
+    expect(startsHere(quest, { x, z, time: 'day', weather: 'clear' })).toBe(false);
+    expect(startsHere(quest, { x: x + 9, z, time: 'night', weather: 'clear' })).toBe(false);
+    const records = (quest.needs?.quests ?? []).map((id) => ({ ...newQuest(id), done: true }));
+    const standing = { level: 60, visited: ['coral-steps'], records };
+    expect(mayTake(quest, standing)).toBe(true);
+    const offered = mattersWith(quest.giver, [quest], standing);
+    expect(offered).toEqual([]);
+  });
+
+  it('takes a spot only at its hour and in its weather', () => {
+    const dig = at(stepWith('bar'));
+    const used = { type: 'used', spot: 'bar', weather: 'clear' } as const;
+    expect(questAfter(quest, dig, { ...used, time: 'day' }, none)).toBeUndefined();
+    expect(questAfter(quest, dig, { ...used, time: 'dawn' }, none)?.step).toBe(dig.step + 1);
+  });
+
+  it('wants the bowls in their order, and begins again after a wrong one', () => {
+    const start = at(stepWith('bowl-beach'));
+    const strike = (record: QuestRecord, ...spots: string[]): QuestRecord =>
+      spots.reduce(
+        (now, spot) => questAfter(quest, now, { type: 'used', spot }, none) ?? now,
+        record,
+      );
+    const two = strike(start, 'bowl-beach', 'bowl-village');
+    expect(two.found).toHaveLength(2);
+    expect(strike(two, 'bowl-summit').found).toEqual([]);
+    const all = ['bowl-beach', 'bowl-village', 'bowl-second', 'bowl-third', 'bowl-summit'];
+    expect(strike(two, 'bowl-summit', ...all).step).toBe(start.step + 1);
   });
 });

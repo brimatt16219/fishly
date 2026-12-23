@@ -133,10 +133,12 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** Every player owns the first rod of the main path, and those they bought, made or won. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    if (!rod) return false;
+    // A rod that is made or won has no price either, and is nobody's until then.
+    return this.rods.has(rod.id) || (rod.path === 'main' && rod.price === 0);
   }
 
   /** A landed fish, under the item id the room gave it. */
@@ -495,6 +497,11 @@ export class Bag {
     if (bait) return this.keep({ coins, bait });
     this.coinsHeld += coins;
     return { coins };
+  }
+
+  /** A rod that nothing else gives. */
+  win(rodId: string): void {
+    this.rods.add(rodId);
   }
 
   /** Puts in what the aquarium earned. Gives what went in: a full bait box takes no more. */

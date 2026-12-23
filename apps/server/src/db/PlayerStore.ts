@@ -97,6 +97,8 @@ export interface Pay {
   coins: number;
   xp: number;
   bait?: { id: string; count: number } | undefined;
+  /** A rod won with it. */
+  rod?: string | undefined;
 }
 
 /** A tank in a player's aquarium hall. Its places are unchecked. */
@@ -1048,9 +1050,10 @@ async function giveThings(
 async function payOut(
   tx: Transaction,
   playerId: string,
-  { coins, xp, bait: pieces }: Pay,
+  { coins, xp, bait: pieces, rod }: Pay,
   reason: string,
 ): Promise<void> {
+  if (rod) await tx.insert(items).values({ playerId, kind: 'rod', contentId: rod });
   if (coins > 0) await coinsChange(tx, playerId, coins, reason);
   if (xp > 0) {
     await tx

@@ -64,6 +64,16 @@ export function mayTake(quest: Quest, { level, visited, records }: QuestStanding
   return (needs?.quests ?? []).every((id) => recordOf(records, id)?.done);
 }
 
+/** Whether a quest begins by itself for somebody standing here now. */
+export function startsHere(
+  quest: Quest,
+  at: { x: number; z: number; time: TimeOfDay; weather: Weather },
+): boolean {
+  const { starts } = quest;
+  if (!starts || !holdsNow(starts, at)) return false;
+  return Math.hypot(at.x - starts.x, at.z - starts.z) <= starts.reach;
+}
+
 /** How far a step has come, and out of how many: 0 of 1 for one that is not counted. */
 export function stepCount(
   task: QuestTask,
@@ -105,7 +115,7 @@ export type QuestEvent =
   /** Standing somewhere. */
   | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather; bell?: number }
   /** Seeing to one of the spots, standing at it. */
-  | { type: 'used'; spot: string; bell?: number }
+  | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
@@ -118,10 +128,10 @@ interface FishRules {
 /** Whether it is one of the hours and one of the weathers a step asks for, where it asks for any. */
 export function holdsNow(
   { time, weather }: { time?: readonly TimeOfDay[]; weather?: readonly Weather[] },
-  now: { time: TimeOfDay; weather: Weather },
+  now: { time?: TimeOfDay; weather?: Weather },
 ): boolean {
-  if (time && !time.includes(now.time)) return false;
-  return !weather || weather.includes(now.weather);
+  if (time && !(now.time && time.includes(now.time))) return false;
+  return !weather || (now.weather !== undefined && weather.includes(now.weather));
 }
 
 /** Whether the spirit bell rings, and has for long enough, where a step asks for that. */
@@ -180,6 +190,12 @@ export function questAfter(
     case 'find': {
       if (event.type !== 'used' || record.found.includes(event.spot)) return undefined;
       if (!task.spots.some(({ id }) => id === event.spot)) return undefined;
+      if (!holdsNow(task, event)) return undefined;
+      if (task.inOrder && task.spots[record.found.length]?.id !== event.spot) {
+        // Out of its turn. The first of them may be a new beginning.
+        const again = task.spots[0]?.id === event.spot ? [event.spot] : [];
+        return { ...record, found: again };
+      }
       const found = [...record.found, event.spot];
       return found.length >= task.spots.length ? next() : { ...record, found };
     }
@@ -216,7 +232,7 @@ export function mattersWith(
   for (const quest of quests) {
     const record = recordOf(standing.records, quest.id);
     if (!record) {
-      if (quest.giver === person && mayTake(quest, standing)) {
+      if (quest.giver === person && !quest.starts && mayTake(quest, standing)) {
         matters.push({ about: 'offer', quest });
       }
       continue;
@@ -362,6 +378,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
+  /** Takes a way that a quest has opened. */
+  | { type: 'passage'; passage: string }
   /** Sees to a hidden place by its button. */
   | { type: 'place'; place: string }
   /** Asks what somebody wants, hands it over, or says no to it. */
@@ -373,7 +391,8 @@ export type QuestRequest =
  * Why nothing came of it. `away`: too far from the person or the thing.
  * `fish`: not enough of the fish in the bag that may be given up. `rest`: they
  * want nothing for now. `bell`: it is there only while the spirit bell rings.
- * `light`: it wants the flame of the spirit lantern.
+ * `light`: it wants the flame of the spirit lantern. `coins`: not enough of them.
+ * `now`: it is there at another hour, or in other weather.
  * `unknown`: no such quest, or not at that step.
  */
 export type QuestProblem =
@@ -382,6 +401,8 @@ export type QuestProblem =
   | 'rest'
   | 'bell'
   | 'light'
+  | 'coins'
+  | 'now'
   | 'unknown'
   /** A trade is open: nothing is given or paid until it is over. */
   | 'trading';
@@ -439,7 +460,10 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person, place } = value as Record<string, unknown>;
+  const { type, quest, spot, puzzle, piece, person, place, passage } = value as Record<
+    string,
+    unknown
+  >;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -451,6 +475,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(puzzle) && typeof piece === 'number' && Number.isInteger(piece) && piece >= 0
         ? { type, puzzle, piece }
         : undefined;
+    case 'passage':
+      return isId(passage) ? { type, passage } : undefined;
     case 'place':
       return isId(place) ? { type, place } : undefined;
     case 'request':

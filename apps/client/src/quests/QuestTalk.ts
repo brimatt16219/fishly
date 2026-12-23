@@ -6,10 +6,13 @@ import {
   type Earn,
   FISH,
   LOOKS,
+  QUESTS,
   type Quest,
   type QuestPrize,
+  type QuestTask,
   REQUESTS,
   type RequestRules,
+  RODS,
   type Townsperson,
 } from '@fishly/content';
 import {
@@ -56,6 +59,8 @@ const PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have the fish to give any more.',
   rest: 'Nothing is wanted just now. Ask again later.',
   bell: 'That is only there while the bell rings.',
+  coins: 'You do not have the coins.',
+  now: 'There is nothing to be done there just now.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
   trading: 'Finish your trade first.',
@@ -123,6 +128,8 @@ export function questThing(questId: string): string | undefined {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
+  const rod = QUESTS.find(({ id }) => id === questId)?.prize.rod;
+  if (rod) return RODS.find(({ id }) => id === rod)?.name;
   const style = questStyle(questId);
   return style && `${style} to wear`;
 }
@@ -154,7 +161,7 @@ type Tell = Extract<QuestMatter, { about: 'tell' }>;
 
 /** Whether it is something to tell somebody, with nothing to hand over. */
 const isNews = (matter: QuestMatter): matter is Tell =>
-  matter.about === 'tell' && matter.step.task.by === 'talk';
+  matter.about === 'tell' && matter.step.task.by === 'talk' && !matter.step.task.coins;
 
 /** Whether it is a step the player can end here and now: news, or fish once there are enough. */
 function isReady(matter: QuestMatter, held: Holding): matter is Tell {
@@ -204,6 +211,13 @@ function openingLines(
   ];
 }
 
+/** What is handed over at the end of a step, if anything is, such as "Hand over 1 coin". */
+function handOver(task: QuestTask): string | undefined {
+  if (task.by === 'bring') return `Hand over ${someFish(task.count, nameOf(task.fish))}`;
+  if (task.by !== 'talk' || !task.coins) return undefined;
+  return `Hand over ${task.coins.toLocaleString('en-GB')} ${task.coins === 1 ? 'coin' : 'coins'}`;
+}
+
 /** Something to bring up with somebody: a button under what they say. */
 type Topic = {
   label: string;
@@ -230,7 +244,7 @@ function topicsWith(
       topics.push({
         about: 'tell',
         tell: matter,
-        label: task.by === 'bring' ? `Hand over ${someFish(task.count, nameOf(task.fish))}` : label,
+        label: handOver(task) ?? label,
         pressing: true,
       });
     }

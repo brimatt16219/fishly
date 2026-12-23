@@ -282,11 +282,16 @@ export class BookPanel {
   }
 
   private renderPage(): void {
-    if (PAGES.length > 1) {
+    // The page that nobody is told of is there once one of its fish is in the book.
+    const pages = PAGES.filter(
+      ({ id }) =>
+        id !== 'room-below' || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
+    );
+    if (pages.length > 1) {
       const tabs = document.createElement('div');
       tabs.className = 'tabs';
       tabs.setAttribute('role', 'tablist');
-      for (const area of PAGES) {
+      for (const area of pages) {
         const tab = this.button(area.name, () => {
           this.page = area.id;
           this.render();
