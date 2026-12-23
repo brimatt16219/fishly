@@ -1,5 +1,7 @@
 import { CALDERA_BOBBERS } from './calderaGear.ts';
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
+import { EMBER_BOBBERS } from './places/emberQuests.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
 import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
@@ -291,4 +293,6 @@ export const BOBBERS: readonly Bobber[] = [
   ...TRADE_BOBBERS,
   ...QUARTERHOLM_BOBBERS,
   ...FAR_BOBBERS,
+  ...EMBER_BOBBERS,
+  ...BLOWN_BOBBERS,
 ];

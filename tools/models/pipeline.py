@@ -80,6 +80,11 @@ MODULES = (
     "place_low_hold",
     "far_folk",
     "far_things",
+    "place_glasswrack",
+    "place_cinderbloom_beds",
+    "place_kitehook_bluff",
+    "ember_blown",
+    "ember_folk",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -50,6 +50,8 @@ export type FishingStage =
 export interface FishingEvents {
   /** True if a cast of this charge would land in open water. */
   canLand: (charge: number) => boolean;
+  /** How full the meter is after holding for so long, where it does not simply fill. */
+  chargeOf?: (seconds: number) => number | undefined;
   /** Why a cast of this charge would be wasted though it lands in the open: words for the player, or nothing. */
   wouldBurn?: (charge: number) => string | undefined;
   /** Draw the rod back, ready to throw. */
@@ -325,7 +327,8 @@ export class FishingLoop {
     this.sinceStage += deltaSeconds;
     if (this.stage === 'charging') {
       this.chargeSeconds += deltaSeconds;
-      this.charge = chargeAfter(this.chargeSeconds, this.rules);
+      this.charge =
+        this.events.chargeOf?.(this.chargeSeconds) ?? chargeAfter(this.chargeSeconds, this.rules);
     } else if (this.stage === 'fighting') {
       this.fight(deltaSeconds);
     } else if (this.stage === 'bite' && this.sinceStage > this.rules.hookSeconds) {

@@ -106,6 +106,8 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches, `{ by: 'visit', afloat: true }` counts only aboard a boat, and `{ by: 'lull' }` is being there as the giant of Emberjaw is sung to sleep. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
 9. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
 
+A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from where and through which waters. A pool marked `cloud` is no water, and its model draws all of it. A water that holds one visitor for one player, as a flower of `src/cinderbloom.ts` does, needs no Common fish of its own.
+
 The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
 
 ## Lava
@@ -142,6 +144,7 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A recipe goes in `src/recipes.ts`, on an area's page. What it makes must be there and be marked `earn: { by: 'made' }`, or for a rod `path: 'crafted'` with a `worth`. Every part must come from an area open at the recipe's level. A charm's recipe needs `needs`; what is made once may give `xp`.
 3. What a rod or a charm does beyond its stats goes in its `gives`. Everything `GearGives` can hold has words in `apps/client/src/ui/givesWords.ts` and is read in one place, `gearOf` in `packages/shared/src/gear.ts`.
 4. Run `pnpm economy`, and `pnpm reel` if it helps at the reel.
+5. Every part, and every bait, has a use in the kiln of Glasswrack: put its id under a shape or a heart in `src/glasswrackKiln.ts`. The checker fails without it.
 
 ## Adding an enchant or a weekly job
 

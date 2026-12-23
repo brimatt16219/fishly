@@ -48,6 +48,14 @@ export {
   withinReach,
 } from './bag.ts';
 export {
+  type BedStage,
+  bedWater,
+  flowerFor,
+  type Planted,
+  stageOf,
+  untilFlower,
+} from './bed.ts';
+export {
   type BellMessage,
   type BellProblem,
   type BellRequest,
@@ -167,6 +175,13 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export {
+  type BedView,
+  type EmberMessage,
+  type EmberProblem,
+  type EmberRequest,
+  readEmberRequest,
+} from './ember.ts';
 export { type Fight, startFight } from './fight.ts';
 export {
   createFishPath,
@@ -317,6 +332,15 @@ export {
   readIsleRequest,
   waterNow,
 } from './isles.ts';
+export { blow, glassOf, heartOf, type KilnLoad, kilnPrice, shapeOf } from './kiln.ts';
+export {
+  bandAt,
+  fliesFrom,
+  hangsAt,
+  kiteSpot,
+  kiteWater,
+  stringOut,
+} from './kite.ts';
 export { nextLight } from './light.ts';
 export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
 export {

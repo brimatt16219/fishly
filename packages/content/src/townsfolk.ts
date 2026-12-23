@@ -2,6 +2,7 @@ import { EMBERJAW_FOLK } from './caldera.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
@@ -500,6 +501,7 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...NEAR_FOLK,
     ...QUARTERHOLM_FOLK,
     ...FAR_FOLK,
+    ...EMBER_FOLK,
     ...TRADE_FOLK,
   ],
 };

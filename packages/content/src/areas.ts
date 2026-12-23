@@ -154,5 +154,22 @@ export const AREAS: readonly Area[] = [
       { id: 'dark-hold', name: 'The Dark Hold' },
     ],
   },
-  { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'ember-isles',
+    name: 'The Ember Isles',
+    levels: null,
+    baseXp: 32,
+    habitats: [
+      { id: 'glass-roots', name: 'The Glass Roots' },
+      { id: 'strike-bowl', name: 'The Strike Bowl' },
+      { id: 'bed-pool', name: 'The Bed Pool' },
+      { id: 'sootpoppy-pool', name: 'At a Sootpoppy' },
+      { id: 'wickbell-pool', name: 'At a Wickbell' },
+      { id: 'cinderposy-pool', name: 'At a Cinderposy' },
+      { id: 'kindlecrown-pool', name: 'At a Kindlecrown' },
+      { id: 'low-cloud', name: 'Low on the Cloud' },
+      { id: 'open-air', name: 'Over the Cloud' },
+      { id: 'high-air', name: 'High over the Cloud' },
+    ],
+  },
 ];

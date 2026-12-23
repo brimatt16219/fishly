@@ -159,6 +159,8 @@ export const ROOM = {
   trap: 'trap',
   /** Browser to room: a NetRequest. Room to browser: a NetMessage. */
   net: 'net',
+  /** Browser to room: an EmberRequest. Room to browser: an EmberMessage. For the kiln and the beds of the Ember Isles. */
+  ember: 'ember',
   /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */
   people: 'people',
   /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */

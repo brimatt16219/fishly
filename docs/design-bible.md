@@ -527,6 +527,34 @@ The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long a
 
 The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
 
+### The fish of the Ember Isles
+
+**Proposed (task 4.12):** 19 so far, five at Glasswrack, five at Cinderbloom Beds and nine over the cloud of Kitehook Bluff. Slagwater Cut and The Bellows share the page. Base XP is 32. Prices follow the rarity as everywhere.
+
+| Fish               | Tier      | Weight, kg   | Coins per kg | Water                               | Prefers                 | Fights as                |
+| ------------------ | --------- | ------------ | ------------ | ----------------------------------- | ----------------------- | ------------------------ |
+| Marblecheek Goby   | Common    | 0.05 to 0.4  | 42           | The Glass Roots, The Strike Bowl    |                         | Darter, sulker           |
+| Pane Flounder      | Uncommon  | 0.4 to 2.4   | 17           | The Glass Roots, The Strike Bowl    | Dawn, day               | Drifter, diver           |
+| Bottleneck Squid   | Rare      | 0.8 to 4     | 36           | The Glass Roots                     | Dusk, night             | Darter, feinter          |
+| Stormglass Puffer  | Epic      | 2 to 9       | 48           | The Strike Bowl                     | Fog, rain, storm, wind  | Sulker, circler          |
+| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Thrasher, darter, leaper |
+| Ashpan Loach       | Common    | 0.1 to 0.6   | 26           | The Bed Pool                        |                         | Sulker                   |
+| Pollen Dory        | Uncommon  | 0.3 to 1.8   | 22           | At a Sootpoppy                      |                         | Drifter, darter          |
+| Cinder Petticoat   | Rare      | 0.6 to 3     | 48           | At a Wickbell                       |                         | Circler, drifter         |
+| Posy Axolotl       | Epic      | 1 to 5       | 86           | At a Cinderposy                     |                         | Feinter, sulker          |
+| Everember          | Legendary | 5 to 22      | 68           | At a Kindlecrown                    |                         | Leaper, circler, diver   |
+| Puffball Sprat     | Common    | 0.01 to 0.08 | 210          | Low on the Cloud                    |                         | Drifter                  |
+| Linen Ray          | Uncommon  | 2 to 12      | 3.4          | Low on the Cloud, Over the Cloud    | Clear, wind             | Drifter, diver           |
+| Mizzle Angler      | Rare      | 1.5 to 7     | 20.5         | Low on the Cloud                    | Rain, fog, storm        | Sulker, feinter          |
+| Swallowtail Dace   | Common    | 0.1 to 0.7   | 23.5         | Over the Cloud                      |                         | Darter, diver            |
+| Bunting Eel        | Rare      | 0.8 to 4     | 36           | Over the Cloud, High over the Cloud | Day, dusk               | Circler, darter          |
+| Thistledown Jelly  | Epic      | 1 to 6       | 75           | Over the Cloud                      | Dawn, dusk, wind, clear | Circler, drifter         |
+| Larkfin            | Common    | 0.03 to 0.3  | 58           | High over the Cloud                 |                         | Diver, darter            |
+| Marestail Seahorse | Epic      | 0.5 to 3     | 148          | High over the Cloud                 | Dawn, day               | Feinter, circler         |
+| Cumulus Calf       | Legendary | 40 to 220    | 7.4          | High over the Cloud                 | Day, clear, wind        | Thrasher, diver, drifter |
+
+The four at a flower come one to a flower and no other way, for certain (section 8). They are not in the script's sums. `pnpm pacing ember-isles` gives 8,800 coins and 13,300 XP an hour with the Moonrake Rod over the other six waters: high over the cloud pays most, about 16,000, for whoever stops the string there.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -1359,6 +1387,16 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 
 - **Skyglass Flats,** far out to the south-east. A white salt pan with a hand of water on it, so still that it holds the sky: clouds by day, the colours of dusk, stars and the moon by night, and everybody in it the wrong way up. **Fish are seen before the cast,** as shadows on the salt. There are three kinds, which say how big a fish is and how it swims, and several fish share each. Which one it is, nobody knows until it is landed, not even the room: it is rolled by the rod, bait and luck of whoever the shadow turned to. Somebody running sends shadows off, walking softly (Shift, or a small push of the stick) keeps them at a distance, and standing still is forgotten. A bobber put down ahead of a shadow has it, and it bites after about a quarter of the usual wait; one dropped on it frightens it; one that none turns to waits a third longer than elsewhere. A shadow belongs to one line at a time. All three kinds bring much the same coins, so the choice is of a fish and not of a price. Holding to charge turns the player with the shadow before them, and the mark on the water grows when one would turn to it. Sorrel Panning, who rakes the salt, asks for one of each shadow and gives a bobber, the Drop of Sky.
 - **The Low Hold,** inside the wreck at Brokenback Reef, off every chart. The hatch in its deck is locked, and the key lies in the first, second or third buried chest a player digs up, by who they are and never later. **Light your lamp or put it out:** two fish come only to a lit one and two only to the dark. The lamp is each player's own, so nobody spoils another's fishing; others see it burn. The ladder is always there, and a player who loses the connection for good starts at the quay again like everybody.
+
+### The Ember Isles
+
+**Proposed (task 4.12), and built as a first version.** The small places round Emberjaw Caldera, for levels 45 to 115, none of them locked. What ties them to the Caldera is one more reason to go there and never the only way.
+
+- **Glasswrack.** Black sand where lightning left trees of green glass, and a bowl of it, thrown up like a splash, that holds water. **Blow your own bobber** at Lettice Gaffer's kiln: a fish gives the glass its colour (12), a crafting part the shape (8) and a bait what sits in the bubble inside (7), so 672 in all. Nothing about it is luck. What will come out is drawn at the top of the panel before anything is paid, and the room works it out again by the same rule. It costs the three and 2,400 coins. With a live coal of one's own in the fire, for good, it costs 800 (_A Coal That Kept_). Favourites, Shiny and Blessed fish and those in a coat are never melted. A blown bobber is only a look, others see it, and it cannot be traded.
+- **Cinderbloom Beds.** A walled garden in warm grey ash with flowers that are half ember, and beside its pool **a bed for each player.** Everybody sees their own there. Any fish in the bag gives a loose scale and is none the worse. How rare it is decides the flower: a Sootpoppy from a Common or Uncommon one in an hour and a half, a Wickbell from a Rare one in 4, a Cinderposy from an Epic one in 8, a Kindlecrown from a Legendary or Mythic one in 16. The petals take the fish's colours. It grows by the real clock, also while its player is away, waits for ever once it is out, and nothing makes it faster. While it is out the pool brings its one visitor, for certain, to its owner alone; once that is landed the bed is free. One that gets away comes back. Fennimore Tilth asks to have the bed cleared first (_Room for One More_), then who the first three callers are (_Three Callers_, the Late Bloom bobber).
+- **Kitehook Bluff.** A headland with a sea of cloud at its foot, washing and kites on lines, and a horn of rock they are tied to. **The bait hangs from a kite.** The same button as everywhere: hold, and string runs out and the kite climbs through three layers; let go, and it stays. Hold on, and it comes down and goes up again. Low on the cloud, over it and high over it are waters of their own. A gauge by the player's side shows the layer, and the bait's shadow lies on the cloud. The player turns to the cloud by themselves, so one thumb does all of it. After that the wait, the bite and the reel are as anywhere. A strong wind takes the string out faster; nothing else about the wind matters, on purpose: steering as well was one thing too many for a phone. Swithin Spool lends the kite, and _Three Heights_ makes it the player's own, with a face, and gives the Runaway Kite bobber. He sells the **Highflier Rod** (90,000): each clean catch in a row brings the next bite sooner. Dorcas Mangle buys fish and has lost some washing.
+
+Each has something hidden.
 
 ### Hazards
 

@@ -176,6 +176,13 @@
       "when": 1798027952645,
       "tag": "0024_the_owners_page",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798038013011,
+      "tag": "0025_the_flower_beds",
+      "breakpoints": true
     }
   ]
 }

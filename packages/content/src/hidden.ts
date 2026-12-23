@@ -1,4 +1,5 @@
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
@@ -111,6 +112,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...FAR_HIDDEN,
+  ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
 ];
 

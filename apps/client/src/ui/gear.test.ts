@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { BAITS, BOBBERS, CHARMS, QUESTS, RODS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
+import { blownModel } from '../character/blownGlass';
 import { slotWords } from './BagPanel';
 import { baitWords, charmWords, earnWords, prizeWords, rodCoatWords, thingWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
@@ -26,7 +27,9 @@ describe('gear on the page', () => {
     const file = new URL('../../public/models/catalog.json', import.meta.url);
     const catalog = JSON.parse(readFileSync(file, 'utf8')) as { models: { name: string }[] };
     const names = new Set(catalog.models.map((model) => model.name));
-    for (const { id } of BOBBERS) expect(names, id).toContain(`bobber-${id}`);
+    for (const { id, blown } of BOBBERS) {
+      expect(names, id).toContain(blown ? blownModel(blown) : `bobber-${id}`);
+    }
     for (const { id } of RODS) expect(names, id).toContain(id);
   });
 
@@ -48,6 +51,7 @@ describe('gear on the page', () => {
       "25% of a fish's moves come 0.5 s late",
       'Fish lie still for the first 2 s of a fight',
       'Heat-proof: lava does not burn it',
+      'Lure +3.5 for each clean catch in a row, up to +28',
       'Heat-proof: lava does not burn it',
       'Shiny 50% more often',
       'Blessed 50% more often',

@@ -1,5 +1,6 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
@@ -182,6 +183,7 @@ export type Effect =
   | WorksEffect
   | CalderaEffect
   | MidwayEffect
+  | EmberEffect
   | QuarterEffect
   | WanderEffect;
 
@@ -713,6 +715,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...bossRecipes(tone, hiss),
   ...calderaRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...emberRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
