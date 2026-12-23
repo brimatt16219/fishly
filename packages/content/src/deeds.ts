@@ -68,7 +68,7 @@ export const DEEDS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Hang a lamp',
-          leaves: 'own-lamp',
+          leaves: 'late-lamp',
           reach: 2.2,
           spots: [
             { id: 'quay', x: 2.95, y: DECK, z: 26.6, turn: 20 },

@@ -534,7 +534,8 @@ export class BagPanel extends ListPanel {
     const todo = this.stillToDo(rod, deed);
     if (todo.length > 0) {
       const row = this.lockedRow(picture, name, does);
-      row.querySelector('.words')?.append(...todo.map((line) => this.text(line, 'todo')));
+      // Before what it can do: this is what there is to do about it.
+      row.querySelector('.name')?.after(...todo.map((line) => this.text(line, 'todo')));
       if (deed && this.options.quests.canLead(deed.id)) {
         const show = this.button('Show me', () => {
           this.close();

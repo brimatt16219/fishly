@@ -286,7 +286,12 @@ export class QuestPanel extends ListPanel {
     const { log, people } = this.options;
     const isGuided = this.options.guided();
     const offers = isGuided ? [] : log.offers();
-    const askers = people.filter(({ id }) => offers.some(({ giver }) => giver === id));
+    const hasDeed = ({ id }: Townsperson): number =>
+      Number(offers.some(({ giver, opens }) => giver === id && opens !== undefined));
+    const askers = people
+      .filter(({ id }) => offers.some(({ giver }) => giver === id))
+      // A deed for a rod is what most will be looking for.
+      .sort((a, b) => hasDeed(b) - hasDeed(a));
     const quests = log.underWay().map((one) => this.questRow(one));
     if (quests.length === 0) quests.push(this.text(noneWords(isGuided, askers.length)));
     if (askers.length === 0) return quests;

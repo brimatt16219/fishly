@@ -61,6 +61,8 @@ export interface QuestThing {
   scale?: number;
   /** Still to be seen to: it glints, and it can be used. False for what stays behind afterwards. */
   open: boolean;
+  /** A rod upright in its stand, for whoever may have it one day: it glints, and that is all. */
+  onShow?: true;
 }
 
 /** One piece of a puzzle, as this player has it. */
@@ -603,6 +605,7 @@ export class QuestLog {
         label: '',
         model: opens,
         open: false,
+        onShow: true,
       });
     }
     for (const { id, leaves } of this.options.hidden ?? []) {

@@ -43,6 +43,8 @@ const BURIED = 0.3;
 /** How near a player must be for something to glint, in metres, and about how often it does, in seconds. */
 const GLINTS_WITHIN = 14;
 const GLINT_EVERY = 1.9;
+/** A rod on show: how high its butt stands over the ground, and how much larger than in the hand, to be seen from afar. */
+const STANDS = { foot: 0.7, scale: 1.3, tall: 2.6 } as const;
 /** Where there is only the ground to look at, glints show as if something this big stood there. */
 const BARE = { tall: 1.35, wide: 0.6 } as const;
 
@@ -254,7 +256,7 @@ export class QuestThings {
     for (const thing of this.things.values()) {
       const away = this.show(thing, seconds, player);
       if (away === undefined || away > GLINTS_WITHIN) continue;
-      if (!thing.now.open || seconds < thing.nextGlint) continue;
+      if (!(thing.now.open || thing.now.onShow) || seconds < thing.nextGlint) continue;
       thing.nextGlint = seconds + GLINT_EVERY * (0.7 + this.random() * 0.6);
       this.twinkle(thing);
     }
@@ -285,7 +287,16 @@ export class QuestThings {
     // is nothing of the old model to throw away.
     thing.root.clear();
     if (now.model !== undefined) {
-      thing.root.add(this.options.models.spawn(now.model, now.variant));
+      const { models } = this.options;
+      const model = models.spawn(now.model, now.variant);
+      thing.root.add(model);
+      if (now.onShow) {
+        // A rod is built lying along +z, as a hand holds it.
+        model.rotation.x = -Math.PI / 2;
+        model.position.y = STANDS.foot;
+        model.scale.setScalar(STANDS.scale);
+        thing.root.add(models.spawn('rod-stand'));
+      }
     }
     this.things.set(now.key, thing);
   }
@@ -360,9 +371,14 @@ export class QuestThings {
   }
 
   /** One glint: just over what stands there, or anywhere about the spot when nothing does. */
-  private twinkle({ now: { model }, root }: Thing): void {
-    const { tall, wide } = model === undefined ? BARE : this.sizeOf(model);
-    const up = model === undefined ? tall * (0.25 + this.random() * 0.75) : tall + 0.15;
+  private twinkle({ now: { model, onShow }, root }: Thing): void {
+    const isAnywhere = model === undefined || onShow;
+    const { tall, wide } = onShow
+      ? { tall: STANDS.tall, wide: 0.1 }
+      : model === undefined
+        ? BARE
+        : this.sizeOf(model);
+    const up = isAnywhere ? tall * (0.25 + this.random() * 0.75) : tall + 0.15;
     const across = (this.random() * 2 - 1) * wide;
     const along = (this.random() * 2 - 1) * wide;
     const { x, y, z } = root.position;

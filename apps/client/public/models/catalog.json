@@ -20883,6 +20883,62 @@
    ]
   },
   {
+   "name": "late-lamp",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "late-lamp__0",
+     "triangles": 164,
+     "min": [
+      -0.24,
+      0.0,
+      -0.234
+     ],
+     "max": [
+      0.62,
+      1.7,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.62,
+      0.234
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-stand",
+   "group": "quests",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-stand__0",
+     "triangles": 108,
+     "min": [
+      -0.399,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.399,
+      1.4,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.399,
+      -0.42,
+      0.399,
+      0.42
+     ]
+    }
+   ]
+  },
+  {
    "name": "giant-footprint",
    "group": "islet-gullwing-bar",
    "sits": "ground",
