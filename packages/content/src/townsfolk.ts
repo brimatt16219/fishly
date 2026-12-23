@@ -924,7 +924,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       says: [
         {
           when: { done: 'the-last-crossing', days: 2 },
-          line: 'The pier is empty when the bell rings now. I go and stand there for a bit. Somebody should, and I had the time.',
+          line: 'The pier is empty when the bell rings now. I go and stand there for a bit. Somebody should.',
         },
         {
           when: { done: 'raking-for-the-moon', days: 2 },
