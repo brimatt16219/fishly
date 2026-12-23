@@ -18,8 +18,8 @@ const STRAYS: readonly Stray[] = [
   { id: 'steps', as: 'child', ...at(-0.4, 6.4), y: MOUND, turn: 45, where: 'on the Quiet Mound' },
   { id: 'kiln', as: 'woman', ...at(20.8, -9.6), y: BANK, turn: 60, where: 'on Kiln Bank' },
   { id: 'elder', as: 'child', ...at(-3.8, 23), y: BANK, turn: 45, where: 'under the Elder' },
-  { id: 'reeds', as: 'man', ...at(8.4, 45), y: BANK, turn: 60, where: 'by the reed hall' },
-  { id: 'table', as: 'old', ...at(46.4, -4.6), y: BANK, turn: 20, where: 'on the far bank' },
+  { id: 'reeds', as: 'man', ...at(12.8, 48.6), y: BANK, turn: 60, where: 'by the reed hall' },
+  { id: 'table', as: 'old', ...at(44.2, -2.4), y: BANK, turn: 20, where: 'on the far bank' },
   { id: 'moss', as: 'woman', ...moss(-39, -5.2), y: MOSS.top, turn: 45, where: 'on the High Moss' },
   { id: 'cutting', as: 'man', ...moss(-52.6, 6.9), y: MOSS.low, turn: 45, where: 'in the peat' },
 ];

@@ -1807,6 +1807,9 @@ async function start(): Promise<void> {
         child !== sparks.mesh &&
         child !== blueLight?.group &&
         child !== fen?.group &&
+        child !== homes?.group &&
+        child !== pastRooms?.group &&
+        child !== dreams?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
         child !== isles?.group &&

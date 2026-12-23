@@ -37,6 +37,12 @@ describe('seeing somebody home', () => {
       const spot = beside(still, stray, HOMES.reach.hand);
       expect(spot, stray.id).toBeDefined();
       if (spot) expect(still.route({ x: -278, z: -203.4 }, spot, 0.5, 120), stray.id).toBeDefined();
+      // Not among things or at the edge, where one would have to look for the way to them.
+      const round = Array.from({ length: 40 }, (_, i) => ({
+        x: stray.x + Math.sin(i * 0.9) * (0.5 + (i % 4) * 0.4),
+        z: stray.z + Math.cos(i * 0.9) * (0.5 + (i % 4) * 0.4),
+      })).filter((at) => still.fits(at.x, at.z));
+      expect(round.length, stray.id).toBeGreaterThan(24);
     }
   });
 
