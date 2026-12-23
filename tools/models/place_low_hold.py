@@ -65,7 +65,7 @@ def rib(m, x, foot_z, tall, over, thick=0.34):
         m.loft([ring(x - half), ring(x + half)]).paint("trunk" if y0 > 1 else "door")
 
 
-@hold("hold-hull", sits="water")
+@hold("isle-low-hold-hull", sits="water")
 def hold_hull(m, v):
     """The far side of the ship and its two ends, the ribs in front of them, and the frame of the hatch."""
     wall = FAR - 0.25
@@ -202,10 +202,10 @@ def hold_adrift(m, v):
     m.box(1.1, 0.06, 0.2).at(0.9, 0.0, -0.3).turn(-34).paint("door")
 
 
-@hold("hold-hammock", sits="water")
+@hold("hold-hammock")
 def hold_hammock(m, v):
-    """A hammock between two ribs. Its blanket is folded."""
-    y = 2.0
+    """A hammock to hang between two ribs, written from its lowest point. Its blanket is folded."""
+    y = 0.36
     points = [(-1.25, y + 0.5), (-0.85, y + 0.12), (-0.4, y - 0.1), (0.1, y - 0.16), (0.55, y - 0.06), (0.95, y + 0.16), (1.25, y + 0.5)]
     for (x0, y0), (x1, y1) in zip(points[1:-1], points[2:-1]):
         m.loft(

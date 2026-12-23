@@ -40,7 +40,7 @@ export const LOW_HOLD: Omit<PlaceData, 'dock'> = {
   area: 'far-isles',
   shore: [['isle-low-hold', 0, 0, 0]],
   things: [
-    ['hold-hull', 0, 0, 0],
+    ['isle-low-hold-hull', 0, 0, 0],
     ['hold-ladder', HOLD.ladder.x, HOLD.floor, HOLD.ladder.z],
     ['hold-cargo', -7.4, HOLD.floor, 3.9, 8, 0],
     ['hold-cargo', 6.6, HOLD.floor, 3.8, -6, 1],
@@ -48,8 +48,8 @@ export const LOW_HOLD: Omit<PlaceData, 'dock'> = {
     ['hold-figurehead', -6.9, 0, -3.6, 62],
     ['hold-adrift', 4.6, 0, -3.8, 20, 0],
     ['hold-adrift', -2.4, 0, -4.6, 140, 1],
-    ['hold-hammock', 5.4, 0, -5.1],
-    ['hold-hammock', -3.6, 0, -5.1],
+    ['hold-hammock', 5.4, 1.64, -5.1],
+    ['hold-hammock', -3.6, 1.64, -5.1],
   ],
   land: {
     'boards-below': box(boards.from, boards.edge, boards.to, boards.near),

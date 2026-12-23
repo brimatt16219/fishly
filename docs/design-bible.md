@@ -459,11 +459,13 @@ The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long a
 | Quicksilver Wisp  | Rare      | 0.1 to 0.7  | 225          | A quick shadow                | Clear sky   | Feinter, darter            |
 | Topsy Perch       | Epic      | 2 to 9      | 48           | A broad shadow                | Dawn, dusk  | Leaper, diver              |
 | Cradlemoon        | Legendary | 25 to 140   | 11.6         | A wide shadow                 | Night       | Circler, drifter, thrasher |
-| Ballast Loach     | Common    | 0.3 to 1.6  | 10.5         | The hold, lamplit or dark     |             | Sulker, diver              |
+| Ballast Loach     | Common    | 0.3 to 1.6  | 10.5         | The hold, lamplit or dark     |             | Diver, sulker              |
 | Ledger Flounder   | Uncommon  | 0.8 to 4    | 9.6          | The Lamplit Hold              |             | Drifter                    |
 | Gilt Button       | Rare      | 0.4 to 2    | 72           | The Lamplit Hold              |             | Circler, darter            |
 | Stowaway Eel      | Uncommon  | 1 to 6      | 6.8          | The Dark Hold                 |             | Sulker, darter             |
 | Gunport Sturgeon  | Legendary | 30 to 150   | 10.4         | The Dark Hold                 | Dusk, night | Diver, thrasher, drifter   |
+
+The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
 
 ### Weight and variants
 

@@ -93,7 +93,7 @@ export const SKYGLASS_FLATS: PlaceData = {
     sells: false,
     ferry: true,
     moorings: [
-      { x: -4.6, z: 37.2, turn: 0, length: 6.3, beam: 2.4 },
+      { x: -5.4, z: 38, turn: 0, length: 6.3, beam: 2.4 },
       { x: 0, z: 42.7, turn: -90, length: 15, beam: 4.7 },
     ],
   },

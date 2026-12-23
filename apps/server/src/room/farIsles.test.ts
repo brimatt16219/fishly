@@ -26,6 +26,12 @@ const water = (page: Page, x: number, z: number): Water | undefined => {
   };
   return host.options.waterAt(x, z, page.seat.placed);
 };
+/** Puts one shadow on the flats with no other there, so that a cast can only have that one. */
+const alone = (page: Page, ...one: Parameters<Shadows['put']>): number => {
+  const all = shadowsOf(page);
+  (all as unknown as { shadows: Map<number, unknown> }).shadows.clear();
+  return all.put(...one);
+};
 /** Throws a line from where the player stands so that it lands at a spot. */
 const castAt = (page: Page, x: number, z: number): void => {
   const { x: fromX, z: fromZ } = page.seat.placed;
@@ -46,7 +52,7 @@ describe('Skyglass Flats', () => {
 
     const all = shadowsOf(page);
     const at = { x: flats.x + 6, z: flats.z + 10.5, heading: 0.2 };
-    const id = all.put('leaf', at.x, at.z, at.heading, now(), 60);
+    const id = alone(page, 'leaf', at.x, at.z, at.heading, now(), 60);
     const spot = aheadOf(shadowKind(rules, 'leaf'), at);
     castAt(page, spot.x, spot.z);
     await until(() => page.last(ROOM.fishing, 'fishing') !== undefined, 'the cast');
@@ -70,9 +76,10 @@ describe('Skyglass Flats', () => {
     page.stand(flats.x + 2, flats.z + 14);
     const all = shadowsOf(page);
     const at = { x: flats.x + 6, z: flats.z + 17.5, heading: 2.2 };
-    const id = all.put('dart', at.x, at.z, at.heading, now(), 60);
+    // Standing still by the time it is there.
+    await rest(900);
+    const id = alone(page, 'dart', at.x, at.z, at.heading, now(), 60);
     const spot = aheadOf(shadowKind(rules, 'dart'), at);
-    await rest(700);
     castAt(page, spot.x, spot.z);
     await until(() => page.last(ROOM.fishing, 'bite') !== undefined, 'the bite', 9000);
     expect(page.last(ROOM.fishing, 'fishing')).toMatchObject({ habitat: 'dart-shadow' });
@@ -148,6 +155,7 @@ describe('the Low Hold', () => {
     await until(() => one.last(ROOM.fishing, 'fishing') !== undefined, 'the cast');
     one.room.send(ROOM.isle, { type: 'lamp', lit: false });
     await until(() => player(one)?.dark === true, 'the dark');
+    await until(() => one.last(ROOM.fishing, 'refused') !== undefined, 'the line');
     expect(one.last(ROOM.fishing, 'refused')).toMatchObject({ reason: 'You put your lamp out.' });
     expect(water(one, spot.x, spot.z)?.habitat).toBe(hold.dark);
     // The other's burns on, and their fish are their own.

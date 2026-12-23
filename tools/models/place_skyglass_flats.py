@@ -37,7 +37,7 @@ def band(m, inner, outer, y_in, y_out, foot, colours):
 def plate(m, x, z, size, y, colour, sides=6, turn=0.0, high=0.1):
     """One cracked tile of dry salt, with an edge that has curled up."""
     corners = [(x + cx, z + cz) for cx, cz in m.uneven(ring(size, sides, turn), 9, size * 0.12)]
-    m.land(corners, y + high, y - 0.2, 0.05).paint(colour)
+    m.land(corners, y + high, y - 0.26, 0.05).paint(colour)
     m.land(grow(corners, -size * 0.16), y + high * 0.55, y - 0.2).paint("porcelain")
     return corners
 
@@ -67,8 +67,8 @@ def isle_skyglass_flats(m, v):
     band(m, lines[3], bank, RIM - 0.02, BED - 0.04, -0.8, ("ivoryCool", "ivoryShade", "ivoryCool"))
     band(m, lines[2], lines[3], RIM, RIM - 0.02, -0.8, ("porcelain", "ivoryLight", "ivoryLight", "porcelain"))
     # The salt dries in six-sided tiles, all the way round.
-    for i in range(86):
-        a = i / 86 * math.tau + m.between(-0.02, 0.02)
+    for i in range(72):
+        a = i / 72 * math.tau + m.between(-0.02, 0.02)
         r = m.between(32.3, 33.7)
         if abs(math.sin(a) * r) < 2.2 and math.cos(a) > 0:
             continue
@@ -152,7 +152,7 @@ def salt_deck(m, v):
 def salt_lamp(m, v):
     """A tall thin lamp on one leg in the water, with a second one hanging under it by night."""
     m.lathe([(0.24, 0.1), (0.2, WATER + 0.1), (0.1, WATER + 0.2)], 7).paint("porcelain")
-    m.box(0.1, 2.5, 0.1).at(0, 0.1, 0).paint("ivoryWarm")
+    m.box(0.1, 2.7, 0.1).at(0, -0.1, 0).paint("ivoryWarm")
     m.box(0.62, 0.08, 0.08).at(0.22, 2.5, 0).paint("ivoryWarm")
     m.box(0.06, 0.34, 0.06).at(0.16, 2.24, 0).tilt(z=-42).paint("fenWood")
     m.box(0.02, 0.16, 0.02).at(0.46, 2.36, 0).paint("iron")
@@ -207,7 +207,7 @@ def salt_sledge(m, v):
 def salt_wader(m, v):
     """A tall pale bird on one leg or two, which has all day."""
     for x in ((-0.07, 0.07) if v else (0.0,)):
-        m.box(0.035, 0.9, 0.035).at(x, 0, 0).paint("coralPink")
+        m.box(0.035, 1.0, 0.035).at(x, -0.1, 0).paint("coralPink")
     if not v:
         m.box(0.035, 0.3, 0.035).at(0.05, 0.62, -0.08).tilt(x=60).paint("coralPink")
     m.ball(0.24, 1).scale(0.78, 0.72, 1.35).at(0, 0.86, -0.04).paint("blossomLight")
@@ -231,8 +231,8 @@ def salt_wader(m, v):
 def sky_chair(m, v):
     """A kitchen chair, painted white once, a long way from any kitchen."""
     for x in (-0.24, 0.24):
-        m.box(0.07, 0.66, 0.07).at(x, 0, 0.22).paint("paintWhite")
-        m.box(0.07, 1.34, 0.07).at(x, 0, -0.24).paint("paintWhite")
+        m.box(0.07, 0.72, 0.07).at(x, -0.06, 0.22).paint("paintWhite")
+        m.box(0.07, 1.4, 0.07).at(x, -0.06, -0.24).paint("paintWhite")
     m.box(0.6, 0.07, 0.6).at(0, 0.62, 0).paint("paintWhite")
     for y in (0.92, 1.14):
         m.box(0.5, 0.13, 0.05).at(0, y, -0.24).paint("paintWhite" if y > 1 else "ivoryCool")

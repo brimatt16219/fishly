@@ -303,6 +303,11 @@ export function nameSpots(
       [x + aside, y - 4],
       [x - aside, y - 4],
       [within(x), y + half + 9],
+      // Off one of its corners, where places lie close together.
+      [x + aside - 2, y + half],
+      [x - aside + 2, y + half],
+      [x + aside - 2, y - half - NAME_HIGH + 1],
+      [x - aside + 2, y - half - NAME_HIGH + 1],
     ] as const) {
       const box: Box = [atX - wide / 2, atY - 1, atX + wide / 2, atY - 1 + NAME_HIGH];
       if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) continue;

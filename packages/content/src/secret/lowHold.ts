@@ -10,7 +10,7 @@ export const LOW_HOLD_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['lamplit-hold', 'dark-hold'],
     share: 1,
     prefers: { bait: ['lugworm'] },
-    fight: { behaviours: ['sulker', 'diver'], tempo: 0.3, stamina: 0.3 },
+    fight: { behaviours: ['diver', 'sulker'], tempo: 0.4, stamina: 0.35 },
   },
   'ledger-flounder': {
     habitats: ['lamplit-hold'],

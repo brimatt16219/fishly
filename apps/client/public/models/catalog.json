@@ -27167,7 +27167,7 @@
    "variants": [
     {
      "node": "isle-skyglass-flats__0",
-     "triangles": 6144,
+     "triangles": 5624,
      "min": [
       -52.01,
       -6.5,
@@ -27198,7 +27198,7 @@
      "triangles": 200,
      "min": [
       -2.179,
-      0.0,
+      -0.06,
       -2.036
      ],
      "max": [
@@ -27219,7 +27219,7 @@
      "triangles": 160,
      "min": [
       -1.982,
-      0.0,
+      -0.06,
       -1.992
      ],
      "max": [
@@ -27240,7 +27240,7 @@
      "triangles": 240,
      "min": [
       -2.164,
-      0.0,
+      -0.06,
       -2.043
      ],
      "max": [
@@ -27415,7 +27415,7 @@
      "triangles": 116,
      "min": [
       -0.24,
-      0.1,
+      -0.1,
       -0.234
      ],
      "max": [
@@ -27505,7 +27505,7 @@
      "triangles": 164,
      "min": [
       -0.216,
-      0.0,
+      -0.1,
       -0.64
      ],
      "max": [
@@ -27526,7 +27526,7 @@
      "triangles": 164,
      "min": [
       -0.216,
-      0.0,
+      -0.1,
       -0.64
      ],
      "max": [
@@ -27554,7 +27554,7 @@
      "triangles": 154,
      "min": [
       -0.3,
-      0.0,
+      -0.06,
       -0.3
      ],
      "max": [
@@ -27601,12 +27601,12 @@
    ]
   },
   {
-   "name": "hold-hull",
+   "name": "isle-low-hold-hull",
    "group": "islet-low-hold",
    "sits": "water",
    "variants": [
     {
-     "node": "hold-hull__0",
+     "node": "isle-low-hold-hull__0",
      "triangles": 1488,
      "min": [
       -10.9,
@@ -27813,22 +27813,28 @@
   {
    "name": "hold-hammock",
    "group": "islet-low-hold",
-   "sits": "water",
+   "sits": "ground",
    "variants": [
     {
      "node": "hold-hammock__0",
      "triangles": 116,
      "min": [
       -1.25,
-      1.64,
+      -0.0,
       -0.32
      ],
      "max": [
       1.25,
-      2.529,
+      0.889,
       0.32
      ],
-     "lights": []
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.32,
+      1.25,
+      0.32
+     ]
     }
    ]
   },
