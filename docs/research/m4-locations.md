@@ -476,6 +476,8 @@ Like Fisch, it is widest early and thinner late. Since levels are advice, every 
 
 ---
 
+**Names looked up on 2026-12-23** with a plain web search: the twenty places, the Caldera, the six people of Mistmere Fen, and the riddle's rod and fish. No other game was found that uses them. The search does not prove that there is none. People, fish and rods of the new places are still to be looked up as they are written.
+
 ## 5. What could not be verified
 
 - **Size of any place,** a stated level for nearly all, and dates of a few small ones.

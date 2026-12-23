@@ -1,4 +1,4 @@
-import type { SeaPlace, SeaRules } from '@fishly/content';
+import type { SeaPlace, SeaRules, Season, Weather } from '@fishly/content';
 
 /**
  * The sea chart: which places in the sea a player has landed on. The room
@@ -16,6 +16,27 @@ export interface ChartMessage {
 /** The place in the sea a spot belongs to, or nothing out on open water. */
 export function placeAt(sea: SeaRules, x: number, z: number): SeaPlace | undefined {
   return sea.places.find((place) => Math.hypot(x - place.x, z - place.z) <= place.radius);
+}
+
+/** The weather and the season that a place keeps for itself at a spot, whatever the real sky does. */
+export function placeSky(
+  sea: SeaRules,
+  x: number,
+  z: number,
+): { weather?: Weather; season?: Season } {
+  const place = sea.places.find(
+    ({ x: atX, z: atZ, radius, sky }) =>
+      sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
+  );
+  const { weather, season } = place?.sky ?? {};
+  let here: Season | undefined;
+  if (typeof season === 'string') here = season;
+  else if (place && season) {
+    // The quarter it is in: to the +z side first, and on by way of +x.
+    const turn = Math.atan2(x - place.x, z - place.z) / (Math.PI / 2);
+    here = season[((Math.round(turn) % 4) + 4) % 4];
+  }
+  return { ...(weather && { weather }), ...(here && { season: here }) };
 }
 
 /** What a player's chart shows from what was saved: known places only, home always, in the sea's order. */

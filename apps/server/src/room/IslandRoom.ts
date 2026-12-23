@@ -60,6 +60,7 @@ import {
   type HallRequest,
   HELM_REACH,
   halfDay,
+  hasOil,
   holdsNow,
   insideOf,
   isAwake,
@@ -81,6 +82,7 @@ import {
   openWays,
   PRIVACY,
   placeAt,
+  placeSky,
   type QuestEvent,
   type QuestMessage,
   type QuestProblem,
@@ -97,6 +99,7 @@ import {
   readFindsRequest,
   readGuideRequest,
   readHallRequest,
+  readIsleRequest,
   readLook,
   readNetRequest,
   readQuestRequest,
@@ -129,6 +132,7 @@ import {
   type WeekPlayer,
   type WeekProblem,
   wardrobeDistance,
+  waterNow,
   weekAreas,
   weekFish,
   whyNot,
@@ -182,6 +186,7 @@ import { People, type Ticket } from './People.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
+import { SnuffedLight } from './SnuffedLight.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
 import { Week } from './Week.ts';
@@ -299,6 +304,8 @@ const MOST_DECK = 6;
 /** So many halls must be open before a job of the week sends anybody to visit some. */
 const HALLS_FOR_A_JOB = 5;
 
+/** The step of `a-can-of-oil` that lights the lamp of the Snuffed Light, by its spot. */
+const LIT_LAMP = 'lit-lamp';
 /** The sea hears of one player's Shiny or Blessed fish once in so long. The rarest coats are always told. */
 const NEWS_REST_MS = 10 * 60_000;
 
@@ -419,6 +426,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
+  private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
   private off: ReadonlySet<string> = new Set();
@@ -439,6 +447,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.lights = new Lights(islandSettings.content, newSeed);
+    this.lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
     this.acts = new Acts(this.around);
     this.showShoals();
     this.showLight();
@@ -448,6 +457,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
       this.showLight();
+      this.state.beam = this.lamp.burns(this.state.hour);
       this.clearDocks();
       this.endPast();
       for (const seat of this.seats.values()) {
@@ -522,6 +532,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.shrine, (client, message: unknown) => this.shrineRequest(client, message));
     this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
+    this.onMessage(ROOM.isle, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat && readIsleRequest(message)) this.lightLamp(seat);
+    });
     this.boss = this.makeBoss();
     this.clock.setInterval(() => {
       this.boss.tick(seconds());
@@ -634,8 +648,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       now: () => performance.now(),
       seed: newSeed,
       waterAt: (x, z, from) => {
-        const water = this.walk.waterAt(x, z);
-        if (!water || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        const found = this.walk.waterAt(x, z);
+        if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
+        const water = waterNow(islandSettings.content.isles, found, this.state.hour);
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
@@ -646,6 +661,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           season: this.state.season,
           ...this.soonerAt(x, z, water.area),
           past: this.bell.rings(seconds()),
+          borrowed: placeSky(islandSettings.content.sea, x, z),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -1539,8 +1555,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /**
    * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
-   * drifting light, and the bell while it rings. They never add up: the
-   * shortest wait counts.
+   * drifting light, and the bell while it rings, and the beam of the Snuffed
+   * Light. They never add up: the shortest wait counts.
    */
   private soonerAt(
     x: number,
@@ -1548,15 +1564,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     area: string,
   ): { wait?: number; shoal?: boolean; light?: boolean } {
     const now = seconds();
-    const { shoals, lights, bell } = islandSettings.content;
+    const { shoals, lights, bell, isles } = islandSettings.content;
     const shoal = this.shoals.covers(x, z, now);
-    const light = this.lights.covers(x, z, now);
+    const drifting = this.lights.covers(x, z, now);
+    const beam = this.lamp.covers(x, z, this.state.hour);
+    const light = drifting || beam;
     const waits = [
       ...(shoal ? [shoals.wait] : []),
-      ...(light ? [lights.wait] : []),
+      ...(drifting ? [lights.wait] : []),
+      ...(beam ? [isles.beam.wait] : []),
       ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
+  /** Somebody by the lamp of the Snuffed Light, who has brought it oil, lights it for everybody. */
+  private lightLamp(seat: Seat): void {
+    const { isles } = islandSettings.content;
+    const { lamp } = isles.beam;
+    if (!hasOil(isles, seat.quests.taken) || !this.stands(seat, lamp, lamp.reach)) return;
+    this.state.beam = this.lamp.light(this.state.hour);
   }
 
   // ------------------------------------------------------------ the shrine
@@ -3580,6 +3607,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
         if (!holdsNow(task, now)) return 'now';
         this.quest(seat, { type: 'used', spot: spot.id, ...now, ...this.struck }, request.quest);
+        // The first time it is part of a tale, and burns for everybody all the same.
+        if (spot.id === LIT_LAMP) this.state.beam = this.lamp.light(this.state.hour);
         return undefined;
       }
       case 'touch': {

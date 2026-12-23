@@ -1,4 +1,5 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
+import { SMALL_PLACES } from './places/index.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
@@ -17,7 +18,7 @@ const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
  * between, each with one clear reason to stop.
  */
 export const SEA: SeaRules = {
-  reach: 620,
+  reach: 900,
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
@@ -96,6 +97,7 @@ export const SEA: SeaRules = {
       ...FEN_AT,
       radius: 66,
     },
+    ...SMALL_PLACES.map(({ sea }) => sea),
   ],
 };
 

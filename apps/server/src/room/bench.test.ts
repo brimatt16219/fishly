@@ -18,6 +18,7 @@ import { PlayerStore } from '../db/PlayerStore.ts';
 import { items, ledger, players, stock, stockLog } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import type { Bag } from './Bag.ts';
+import { islandSettings } from './IslandRoom.ts';
 import type { Placed } from './movement.ts';
 
 /** Making things at the workbench, through a real room, into a database in memory. */
@@ -25,7 +26,10 @@ let database: OpenDatabase;
 let store: PlayerStore;
 let server: GameServer;
 const joined: Room[] = [];
+const usual = islandSettings.content;
 beforeAll(async () => {
+  // No jobs of the week: one of them pays for making something, to whoever happens to be dealt it.
+  islandSettings.content = { ...usual, week: { ...usual.week, level: 1_000 } };
   database = await openDatabase();
   store = new PlayerStore(database.db);
   server = await startGameServer({ port: 0, devTools: true, store });
@@ -34,6 +38,7 @@ afterAll(async () => {
   for (const room of joined) if (room.connection.isOpen) await room.leave();
   await server.close();
   await database.close();
+  islandSettings.content = usual;
 });
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
