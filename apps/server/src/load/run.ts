@@ -12,6 +12,7 @@ import { startDelayProxy } from './delayProxy.ts';
  *   pnpm load               20 bots fill one room for 5 minutes: the server's cost
  *   pnpm load 60            the same for 60 seconds
  *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
+ *   pnpm load parts         what each thing costs that the room does by its clock, for a minute
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *   pnpm load slow 1600     the same at one round trip, in milliseconds
@@ -36,25 +37,37 @@ const PORT = 2610;
 const run = Date.now().toString(36);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-async function startServer(boats = false): Promise<{ child: ChildProcess; samples: Sample[] }> {
-  const child = spawn(process.execPath, [SERVER, String(PORT), ...(boats ? ['boats'] : [])], {
+/** One part of what a room does by its clock: milliseconds and calls a second, and its longest call. */
+interface Part {
+  part: string;
+  ms: number;
+  calls: number;
+  most: number;
+}
+
+async function startServer(
+  mode?: 'boats' | 'parts',
+): Promise<{ child: ChildProcess; samples: Sample[]; parts: Part[][] }> {
+  const child = spawn(process.execPath, [SERVER, String(PORT), ...(mode ? [mode] : [])], {
     stdio: ['ignore', 'pipe', 'inherit'],
   });
   const samples: Sample[] = [];
+  const parts: Part[][] = [];
   const lines = createInterface({ input: child.stdout as NodeJS.ReadableStream });
   await new Promise<void>((ready, failed) => {
     child.once('exit', () => failed(new Error('The load server stopped before it was ready')));
     lines.on('line', (line) => {
       try {
-        const data = JSON.parse(line) as Sample & { ready?: boolean };
+        const data = JSON.parse(line) as Sample & { ready?: boolean; parts?: Part[] };
         if (data.ready) ready();
+        else if (data.parts) parts.push(data.parts);
         else samples.push(data);
       } catch {
         console.log(line);
       }
     });
   });
-  return { child, samples };
+  return { child, samples, parts };
 }
 
 function add(tallies: Tally[]): Tally {
@@ -128,7 +141,7 @@ async function play(
 }
 
 async function crowd(seconds: number, boats = false): Promise<void> {
-  const { child, samples } = await startServer(boats);
+  const { child, samples } = await startServer(boats ? 'boats' : undefined);
   try {
     const before = samples.length;
     const { tally, bytes, elapsed } = await play(20, seconds, 0, 0, boats);
@@ -161,6 +174,44 @@ async function crowd(seconds: number, boats = false): Promise<void> {
         `The watch for scripts flagged ${samples.at(-1)?.flagged ?? 0} of the 20; it needs 50 strikes of each before it says anything`,
       );
     }
+  } finally {
+    child.kill();
+  }
+}
+
+/** What the room does by its clock, part by part, with twenty in it of whom most stand about the sea. */
+async function clockwork(seconds: number): Promise<void> {
+  const { child, samples, parts } = await startServer('parts');
+  try {
+    await play(20, seconds, 0, 0);
+    const counted = parts.slice(-Math.max(1, Math.floor(seconds / 5) - 1));
+    const names = counted[0]?.map(({ part }) => part) ?? [];
+    const rows = names.map((name) => {
+      const each = counted.flatMap((all) => all.filter(({ part }) => part === name));
+      const average = (of: (one: Part) => number) =>
+        each.reduce((sum, one) => sum + of(one), 0) / each.length;
+      return {
+        part: name,
+        ms: average(({ ms }) => ms),
+        calls: average(({ calls }) => calls),
+        most: Math.max(...each.map(({ most }) => most)),
+      };
+    });
+    console.log('\nWhat the room does by its clock, for each second, with 20 in it');
+    console.table(
+      rows
+        .sort((a, b) => b.ms - a.ms)
+        .map(({ part, ms, calls, most }) => ({
+          part,
+          'ms a second': ms.toFixed(3),
+          'calls a second': calls.toFixed(1),
+          'longest, ms': most.toFixed(1),
+        })),
+    );
+    const all = rows.reduce((sum, { ms }) => sum + ms, 0);
+    console.log(
+      `Together ${all.toFixed(1)} ms of every second. The server was busy ${median(samples.slice(-counted.length).map(({ busyPercent }) => busyPercent))}% of the time.`,
+    );
   } finally {
     child.kill();
   }
@@ -240,6 +291,7 @@ const mode = process.argv[2];
 if (mode === 'slow')
   await slow(Number(process.argv[3]) > 0 ? [Number(process.argv[3]) / 2] : DELAYS);
 else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
+else if (mode === 'parts') await clockwork(Number(process.argv[3] ?? 60) || 60);
 else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);
