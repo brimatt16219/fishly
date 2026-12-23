@@ -87,7 +87,7 @@ export const LAMPS = placements([
   ['fishing-boat', -0.5, 0, 20.5],
   ['lantern-post', 4.4, DECK, 24.3],
   ['lantern-post', 3.3, LAWN, -1.7],
-  ['lighthouse', 37, CLIFF, -1, 160],
+  ['lighthouse', 37, CLIFF, -1, 20],
   ['lantern-post', -8.4, LAWN, 1.2],
   ...ISLAND_LAMPS,
 ]);

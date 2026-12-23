@@ -3,6 +3,7 @@ import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import { FROST_BOBBERS } from './frostGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { HUNT_BOBBERS } from './huntGear.ts';
+import { QUAY_BOBBERS } from './insides/quayTale.ts';
 import { EMBER_BOBBERS } from './places/emberQuests.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
@@ -302,6 +303,7 @@ export const BOBBERS: readonly Bobber[] = [
   },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
   ...NEAR_BOBBERS,
+  ...QUAY_BOBBERS,
   ...TRADE_BOBBERS,
   ...QUARTERHOLM_BOBBERS,
   ...FAR_BOBBERS,

@@ -74,7 +74,7 @@ export interface ModelEntry {
    * character's joint, is fixed to a wall behind it, or hangs in the air over
    * everything else.
    */
-  sits: 'ground' | 'water' | 'joint' | 'wall' | 'air';
+  sits: 'ground' | 'water' | 'joint' | 'wall' | 'air' | 'free';
   variants: ModelVariant[];
 }
 

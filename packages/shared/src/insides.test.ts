@@ -18,6 +18,11 @@ import { WalkMap } from './walk.ts';
 
 const sea = new WalkMap(SEA_MAP);
 const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
+/** Where one steps ashore on each island that has insides. */
+const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
+  'coral-steps': { x: 103, z: 408 },
+  lanternquay: { x: 2, z: 20 },
+};
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
   records: CONTENT.quests.map(({ id }) => ({ quest: id, step: 99, done: true })),
@@ -122,7 +127,9 @@ describe('doors', () => {
       expect(sea.fits(back.to.x, back.to.z), one.door.id).toBe(true);
       expect(Math.hypot(back.to.x - one.x, back.to.z - one.z)).toBeLessThan(one.reach);
       // From the landing of its island.
-      expect(sea.route({ x: 103, z: 408 }, back.to, 0.5, 90), one.door.id).toBeDefined();
+      const landing = LANDINGS[one.inside.of];
+      expect(landing, one.inside.of).toBeDefined();
+      expect(landing && sea.route(landing, back.to, 0.5, 110), one.door.id).toBeDefined();
     }
   });
 
