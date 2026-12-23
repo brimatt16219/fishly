@@ -541,9 +541,13 @@ describe('everything anybody can say', () => {
       page.lists(before);
       page.meet(quest.giver);
       look(page);
-      page.panel.press(`Quest: ${quest.name}`);
-      look(page);
-      page.panel.press('I will help');
+      // One that begins by itself is only read, never offered.
+      if (quest.starts) for (const words of [quest.name, ...quest.ask]) seen.add(words);
+      else {
+        page.panel.press(`Quest: ${quest.name}`);
+        look(page);
+        page.panel.press('I will help');
+      }
       page.lists([at(quest.id)]);
       look(page);
       quest.steps.forEach(({ task }, step) => {
@@ -552,6 +556,7 @@ describe('everything anybody can say', () => {
         look(page);
         if ('person' in task) page.meet(task.person);
         look(page);
+        if ('reads' in task) for (const words of task.reads ?? []) seen.add(words);
       });
     }
     expect(seen.size).toBeGreaterThan(QUESTS.length * 4);
