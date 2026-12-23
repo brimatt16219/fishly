@@ -4380,6 +4380,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const task = quests.stepOf(request.quest)?.step.task;
         if (task?.by !== 'talk' && task?.by !== 'bring') return 'unknown';
         if (!this.standsBy(seat, task.person)) return 'away';
+        // Before anything is paid or handed over for a step that would not move.
+        if (!bellHolds(task, this.struck.bell)) return 'bell';
         const given = task.by === 'bring' ? bag.toGive(task.fish).slice(0, task.count) : [];
         if (task.by === 'bring' && given.length < task.count) return 'fish';
         const price = task.by === 'talk' ? (task.coins ?? 0) : 0;

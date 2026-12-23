@@ -10,6 +10,7 @@ import { rowsOf } from './boards.ts';
 import { type Database, type OpenDatabase, openDatabase } from './database.ts';
 import { KEEPING } from './keeping.ts';
 import { askToLeave, deleteDue, deletePlayer, stay } from './leaving.ts';
+import { pruneModeration, UNFINISHED_DAYS } from './moderation.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import { fileInWords, playersFile } from './playersFile.ts';
 import { standingOf } from './sanctions.ts';
@@ -438,6 +439,37 @@ describe('asking for it, and thinking better of it', () => {
     expect((await store.signedIn(me.userId)).state).toBe('new');
     // Their name is free again.
     expect((await person('Second_Thoughts', 'somebody@else.test')).playerId).not.toBe(me.playerId);
+  });
+});
+
+describe('a sign-in that came to nothing', () => {
+  it('is forgotten after a month, and one with a player never', async () => {
+    const long = new Date(Date.now() - (UNFINISHED_DAYS + 1) * 24 * 60 * 60_000);
+    const played = await person('Played_On');
+    const user = (id: string, createdAt: Date) =>
+      db.insert(t.authUser).values({
+        id,
+        name: 'player',
+        email: `${id}@example.test`,
+        emailVerified: true,
+        createdAt,
+      });
+    await user('gave-up', long);
+    await user('just-now', new Date());
+    await user('still-at-it', long);
+    await db.update(t.authUser).set({ createdAt: long }).where(eq(t.authUser.id, played.userId));
+    const until = (ms: number) => new Date(Date.now() + ms);
+    await db.insert(t.authSession).values([
+      { id: 'over', token: 'over', expiresAt: until(-1000), userId: played.userId },
+      { id: 'lasts', token: 'lasts', expiresAt: until(1_000_000), userId: 'still-at-it' },
+    ]);
+    await pruneModeration(db);
+    const left = (await db.select({ id: t.authUser.id }).from(t.authUser)).map(({ id }) => id);
+    expect(left).toEqual(expect.arrayContaining([played.userId, 'just-now', 'still-at-it']));
+    expect(left).not.toContain('gave-up');
+    expect(await db.select({ id: t.authSession.id }).from(t.authSession)).toEqual([
+      { id: 'lasts' },
+    ]);
   });
 });
 

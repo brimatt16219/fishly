@@ -244,6 +244,12 @@ export async function playerPage(shell: Shell, id: string): Promise<Part[]> {
         ...(guild ? [`in ${guild.name} [${guild.tag}]`] : []),
       ].join(', '),
     ),
+    file.leavesAt !== undefined &&
+      el(
+        'p',
+        'warning',
+        `They have asked for their account to be deleted. It goes on ${new Date(file.leavesAt).toLocaleDateString('en-GB')}, and the reports about them with it. A ban, a suspension or a mute given before then stays in force.`,
+      ),
     file.owner
       ? el('p', 'quiet', 'This is an owner. Nothing can be done to them here.')
       : el(
