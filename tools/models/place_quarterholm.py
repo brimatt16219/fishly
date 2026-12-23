@@ -22,7 +22,7 @@ LAWN = 0.95
 # Each quarter: which way it lies, and its shore, ground and darker ground.
 QUARTERS = {
     "summer": (1, 1, "sand", "meadow", "meadowGold"),
-    "autumn": (-1, 1, "leafLitterDark", "leafLitter", "mapleOrange"),
+    "autumn": (-1, 1, "leafLitterDark", "leafLitter", "crateDark"),
     "winter": (-1, -1, "iceSheet", "snow", "snowShade"),
     "spring": (1, -1, "ivoryWarm", "springTurf", "springPale"),
 }
@@ -101,7 +101,7 @@ def isle_quarterholm(m, v):
     # What each shore has washed up.
     for a, r, w, colour in ((0.35, 21.6, 1.4, "lagoonSand"), (0.8, 21.4, 2.0, "lagoonSand"), (1.25, 21.3, 1.6, "lagoonSand"),
                             (1.95, 21.4, 1.5, "ivoryLight"), (2.5, 21.4, 1.9, "blossomLight"), (2.9, 21.2, 1.2, "ivoryLight"),
-                            (4.95, 21.4, 1.5, "maple"), (5.4, 21.4, 1.8, "mapleGold"), (5.9, 21.3, 1.4, "maple")):
+                            (4.95, 21.4, 1.5, "leafLitter"), (5.4, 21.4, 1.8, "crateDark"), (5.9, 21.3, 1.4, "leafLitter")):
         spot = [(x + math.sin(a) * r, z + math.cos(a) * r) for x, z in ring(w, 9, a, 0.7)]
         m.land(m.uneven(spot, 3, 0.18), SAND_TOP + 0.012, SAND_TOP - 0.1, 0).paint(colour)
 
@@ -113,7 +113,7 @@ def isle_quarterholm_green(m, v):
     for name, (sx, sz, _, ground, other) in QUARTERS.items():
         hole = outline(SHAPE["pools"][name])
         for piece in _round_hole(wedge(lawn, sx, sz), hole):
-            m.land(piece, LAWN, 0.2, 0.0).paint(ground)
+            m.land(piece, LAWN, -0.2, 0.0).paint(ground)
         # Patches of the season's second colour, none of them over a line or a pond.
         for along, across, w, d in ((4.2, 12.6, 2.6, 1.8), (13.6, 3.6, 2.0, 2.2), (6.2, 16.4, 2.4, 1.3),
                                     (16.4, 5.8, 1.4, 2.0), (3.0, 7.6, 1.5, 1.1), (8.0, 3.0, 1.7, 1.2), (14.4, 11.6, 0.9, 1.2)):
@@ -134,7 +134,7 @@ def isle_quarterholm_ponds(m, v):
         hole = outline(SHAPE["pools"][name])
         step = 0.4 if name == "winter" else 0.6
         for i, colour in enumerate(colours):
-            m.land(grow(hole, 0.03 - i * step), 0.58 + i * 0.012, 0.1, 0).paint(colour)
+            m.land(grow(hole, 0.03 - i * step), 0.58 + i * 0.012, -0.2, 0).paint(colour)
     # The rims: turf and cress, dry stones, wet leaves. Winter has its ice instead.
     rims = {"spring": ("springTurfDark", "ivoryLight"), "summer": ("rockLight", "ivoryWarm"), "autumn": ("maple", "leafLitterDark")}
     for name, colours in rims.items():
@@ -208,6 +208,10 @@ LIDS = (
 )
 
 
+# The same grounds before their season is fished: the colour worn out of them.
+DULL = ("fenMoss", "rope", "leafLitterDark", "snowShade")
+
+
 def _slice(r, inset=0.05, count=6):
     corners = [(inset, inset)]
     for i in range(count + 1):
@@ -228,7 +232,7 @@ def odd_lid(m, v):
     # Made in the quarter +x +z, then turned so that its rim is at the origin.
     with m.group() as stone:
         m.land(_slice(2.42), 0.0, -0.16, 0).paint("ivoryDark")
-        m.land(_slice(2.3, 0.1), 0.03, -0.1, 0).paint(ground).use("flame" if lit else "solid")
+        m.land(_slice(2.3, 0.1), 0.03, -0.1, 0).paint(ground if lit else DULL[season]).use("flame" if lit else "solid")
         glow = "flame" if lit else "solid"
         place = lambda along, across: (along, 0.03, across)
         if season == 0:

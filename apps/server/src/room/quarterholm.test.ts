@@ -122,7 +122,7 @@ describe('Quarterholm', () => {
     for (const [spot, x, z] of [
       ['odd-nest', 15.2, -2.8],
       ['odd-hive', 16.6, 7.6],
-      ['odd-hat', -16.4, 5.8],
+      ['odd-hat', -12.0, 5.4],
       ['odd-hand', -4.8, -12],
     ] as const) {
       page.stand(on(x, z).x, on(x, z).z);

@@ -13,15 +13,19 @@ import { LIES, MIDDLE, SEEN_WITHIN } from './seasons';
 /** The stones of the lid in the order of their model's versions. The same again, lit, come after them. */
 const STONES = ['spring', 'summer', 'autumn', 'winter'] as const;
 /** How far a stone that has been fished stands up from the rest, and how far all four sink to open, in metres. */
-const LIT_STANDS = 0.07;
+const LIT_STANDS = 0.12;
 const SINKS = 0.62;
 /** Metres a second a stone moves, and seconds from one stone going down to the next. */
 const STONE_SPEED = 0.55;
 const ONE_AFTER_ANOTHER = 0.28;
 /** Seconds after a catch before the lid answers, so that the fish is seen first. */
 const AFTER_CATCH = 1.6;
-/** Small lights on the rim while it is open, which go out one by one. */
+/**
+ * Small lights on the rim: three come on for each season fished, and all of them
+ * burn while the basin is open and go out one by one.
+ */
 const LIGHTS = 12;
+const PER_SEASON = LIGHTS / STONES.length;
 const LIGHTS_OUT = 2.57;
 /** With this many seconds left the player is told. */
 const NEARLY = 30;
@@ -75,6 +79,8 @@ export class Quarterholm {
   private stood: Season | undefined;
   private notedAt = 0;
   private nextSpark = 0;
+  /** Which lights burn on the rim now. */
+  private burning = '';
   /** The time of the last frame, in page seconds. */
   private now = 0;
   /** When the lid last began to open or to shut, for the stones to follow one another. */
@@ -163,8 +169,7 @@ export class Quarterholm {
       Math.atan2(Math.sin(off), Math.cos(off)) * Math.min(1, delta * VANE_RATE) +
       Math.sin(seconds * 0.9) * 0.0006;
     const left = this.until === undefined ? 0 : (this.until - seconds) / QUARTERS.odd.lasts;
-    lights.count = Math.max(0, Math.min(LIGHTS, Math.ceil(left * LIGHTS)));
-    lights.visible = lights.count > 0;
+    this.burn(lights, Math.ceil(left * LIGHTS));
     this.whirl(seconds);
   }
 
@@ -209,25 +214,39 @@ export class Quarterholm {
     vane.scale.setScalar(1.35);
     const material = new THREE.MeshBasicNodeMaterial();
     material.fog = false;
-    material.colorNode = vec3(1, 0.86, 0.5);
+    material.colorNode = vec3(1, 0.7, 0.26);
     glows(material, vec3(0.9, 0.62, 0.24));
-    const lights = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.13), material, LIGHTS);
-    const spot = new THREE.Matrix4();
-    for (let i = 0; i < LIGHTS; i++) {
-      const angle = (i / LIGHTS) * Math.PI * 2;
-      spot.makeTranslation(
-        MIDDLE.x + Math.sin(angle) * LIGHTS_OUT,
-        BASIN.lid + 0.17,
-        MIDDLE.z + Math.cos(angle) * LIGHTS_OUT,
-      );
-      lights.setMatrixAt(i, spot);
-    }
+    const lights = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.17), material, LIGHTS);
     lights.frustumCulled = false;
     this.group.add(vane, lights);
     this.group.traverse((part) => {
       part.raycast = () => {};
     });
     return { stones, vane, lights };
+  }
+
+  /** Lights the rim: those of each season fished, or as many as the basin has twelfths of its time left. */
+  private burn(lights: THREE.InstancedMesh, left: number): void {
+    const lit = this.open ? `${left}` : this.lit.join(' ');
+    if (lit === this.burning) return;
+    this.burning = lit;
+    const spot = new THREE.Matrix4();
+    let count = 0;
+    QUARTERS.order.forEach((season, turn) => {
+      for (let i = 0; i < PER_SEASON; i++) {
+        if (this.open ? turn * PER_SEASON + i >= left : !this.lit.includes(season)) continue;
+        const angle = LIES[season] + ((i - 1) / LIGHTS) * Math.PI * 2;
+        spot.makeTranslation(
+          MIDDLE.x + Math.sin(angle) * LIGHTS_OUT,
+          BASIN.lid + 0.13,
+          MIDDLE.z + Math.cos(angle) * LIGHTS_OUT,
+        );
+        lights.setMatrixAt(count++, spot);
+      }
+    });
+    lights.count = count;
+    lights.visible = count > 0;
+    lights.instanceMatrix.needsUpdate = true;
   }
 
   private moveStones(seconds: number, delta: number): void {

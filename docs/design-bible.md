@@ -1140,6 +1140,37 @@ By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
 
+### Quarterholm
+
+**Proposed values (task 4.7),** for levels 30 to 60, far out to the north-west. The rule is in `packages/content/src/quarterholm.ts`, the place in `places/quarterholm.ts`.
+
+- **What it is:** a round island cut like a cake. Two lines of worn kerb stones cross in its middle, and each quarter keeps one season for ever: summer to the right of the pier with wheat, hives and a hay-cock, autumn to its left, winter beyond with an ice shelf and floes, and spring with cherry trees. **Here the ground itself differs,** besides the light, the grass, the shore and what drifts in the air; everywhere else a season stays a tint and things in the air, as decided.
+- **Stepping over a line.** The light and the snow belong to their quarter and end at the stones, so both sides are in the picture at once and nothing jumps; only the wash of the whole picture turns over a few steps. Each season gives a note of its own as a line is crossed, and the icon beside the time shows the season one stands in.
+- **The season on demand is a lent sky.** Fish that wish for a season have 0.7 of their chance in its quarter, and all of it only while that season is really on. So one quarter is always the strong one: a brass hare on a vane in the middle runs towards it. Coats of a season come only from the real one.
+- **The odd day.** Four quarters of ninety-one days leave one day over, and it is kept in a basin where the lines cross, under a lid of four stones. **Land a fish in each season, in the order of the year, standing in that season,** beginning with any of them. Each stone lights, and after the fourth the lid goes down for three minutes. Three fish live only there, among them the Yearwheel, and they bite after 0.85 of the wait. A fish out of turn costs nothing. The lid is each player's own, lasts as long as they stay in the game, and no new round begins while it is open.
+- **Who is there:** Hesper Lammas, who rakes the leaves back over the line (_Once Round_, which teaches the round, for the Shaken Globe bobber), Tobit Candlemas on the ice, who buys fish, and **the Odd Gate,** a gate with no wall on either side, which asks four riddles, one to a season, and then a fifth (_Five Good Questions_). For those it gives the **Contrary Rod** (Lure 34, Luck 48, Control 15, Calm 16, 2,400 kg): behind what coins buy at its level, and fish out of their hour, weather or season bite half as often again on it. Between winter and spring lies the week of mud, which is a hidden place.
+
+### The fish of the Far Isles
+
+One page for the far places. Task 4.7 writes twelve of them (proposed), all on Quarterholm. Base XP is 28.
+
+| Fish           | Tier      | Weight, kg   | Coins per kg | Water           | Prefers             | Fights as                  |
+| -------------- | --------- | ------------ | ------------ | --------------- | ------------------- | -------------------------- |
+| Workaday Roach | Common    | 0.08 to 0.6  | 28.5         | All four ponds  |                     | Drifter                    |
+| Catkin Catfish | Uncommon  | 0.3 to 1.8   | 23           | Blossom Pond    | Spring              | Sulker, drifter            |
+| Petalskirt     | Rare      | 0.3 to 1.9   | 77           | Blossom Pond    | Spring              | Circler, drifter           |
+| Dogday Bream   | Uncommon  | 0.4 to 2.2   | 18           | Midsummer Pool  | Summer              | Sulker                     |
+| Haymaker       | Epic      | 2 to 9       | 48           | Midsummer Pool  | Summer, dawn, day   | Thrasher, darter           |
+| Conkerhead     | Uncommon  | 0.4 to 2.2   | 18           | Leaffall Tarn   | Autumn              | Diver, sulker              |
+| Stagleaf       | Rare      | 1 to 5       | 29           | Leaffall Tarn   | Autumn              | Leaper, diver              |
+| Bobble Cod     | Uncommon  | 0.3 to 1.6   | 26           | The Ice Hole    | Winter              | Drifter, diver             |
+| Solstice Pike  | Epic      | 3 to 11      | 37           | The Ice Hole    | Winter, dusk, night | Feinter, darter, sulker    |
+| Leapling       | Common    | 0.04 to 0.3  | 56           | **The Odd Day** |                     | Darter                     |
+| Yesterfin      | Rare      | 0.5 to 3     | 49           | **The Odd Day** |                     | Feinter, circler           |
+| Yearwheel      | Legendary | 12 to 48     | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
+
+`pnpm pacing far-isles` (with a day taken as average over the seasons) gives 2,750 coins an hour with the Quayside Rod, 3,770 with the Stairwright, 5,700 with the Reefheart and 8,400 with the Moonrake over all five waters. With the Moonrake the ponds pay 5,900 to 7,200 an hour and the Odd Day 15,600, so that going round and round comes to about 12,000 with the walking counted: what the Fen pays (11,900), and nobody earns more by standing still.
+
 ### The Near Isles
 
 **Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.

@@ -68,7 +68,7 @@ export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['odd-day'],
     share: 1,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['darter'], tempo: 0.55, stamina: 0.3 },
+    fight: { behaviours: ['darter'], tempo: 0.48, stamina: 0.3 },
   },
   yesterfin: {
     habitats: ['odd-day'],
@@ -85,4 +85,4 @@ export const QUARTERHOLM_SECRETS: Readonly<Record<string, FishSecret>> = {
 };
 
 /** What the wait for a bite is multiplied by in the basin: a day that short is in a hurry. */
-export const ODD_DAY_WAIT = 0.7;
+export const ODD_DAY_WAIT = 0.85;

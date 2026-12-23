@@ -68,8 +68,8 @@ export const outsideIt = (xz: Vec2Node): FloatNode =>
 /** What the sun or the moon is multiplied by in each season: how strong it is, and its colour. */
 const LIGHT: Readonly<Record<Season, readonly [number, number, number]>> = {
   spring: [1.02, 1.03, 0.97],
-  summer: [1.2, 1.1, 0.84],
-  autumn: [1.14, 0.93, 0.74],
+  summer: [1.1, 1.06, 0.9],
+  autumn: [1.08, 0.94, 0.82],
   winter: [0.84, 0.95, 1.14],
 };
 
@@ -134,9 +134,13 @@ export function washAt(
 /** The colours of the tufts in each season. Snow has none coming through it. */
 const TUFTS: Readonly<Record<Season, readonly number[] | undefined>> = {
   spring: [0x68b257, 0x86cc66, 0xb6e28a, 0x9fd878],
-  summer: [0x8fa63e, 0xb4bf4c, 0xdcc452, 0xa4b244],
-  autumn: [0x99602f, 0xb87a3e, 0xea8434, 0xa86a34],
+  summer: [0x7f9a48, 0xa3b85c, 0xc4bb62, 0x93aa52],
+  autumn: [0x8a6242, 0xa97c54, 0xc98a48, 0x9a6a44],
   winter: undefined,
 };
+/** The paving round the basin, where no grass comes up. */
+const PAVED = 4.9;
 export const tuftsAt = (x: number, z: number): readonly number[] | undefined =>
-  TUFTS[placeSky(SEA, x, z).season ?? 'summer'];
+  Math.hypot(x - MIDDLE.x, z - MIDDLE.z) < PAVED
+    ? undefined
+    : TUFTS[placeSky(SEA, x, z).season ?? 'summer'];

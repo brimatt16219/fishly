@@ -19,8 +19,8 @@ export interface AirFrame extends Omit<FallingFrame, 'velocity' | 'density'> {
 const THICKER: Readonly<Record<Season, number>> = {
   spring: 2.2,
   summer: 2,
-  autumn: 1.9,
-  winter: 1.8,
+  autumn: 2.6,
+  winter: 2.2,
 };
 const MOST = 700;
 

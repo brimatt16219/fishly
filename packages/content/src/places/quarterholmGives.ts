@@ -109,7 +109,7 @@ export const QUARTERHOLM_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Lift its hat',
           reach: 2,
-          spots: [spot('odd-hat', -16.4, 5.8)],
+          spots: [spot('odd-hat', -12.0, 5.4)],
           reads: ['It does not come off. You both pretend that you were only being polite.'],
         },
       },
