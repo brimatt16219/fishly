@@ -153,6 +153,35 @@ Counted exactly, at medium on the phone's size, for one frame:
 
 **Owner:** on a phone, take a boat out from the old quay, and measure with Demo, then Measure, once ashore and once at the helm at sea. The results panel says the picture's size, so the two can be told apart.
 
+### A large place in parts
+
+Taken 2026-12-23 (task 5.2) in Chrome on the development desktop with WebGPU, at **low quality on a picture the size of a phone held upright** (390 by 844 at a ratio of 3), from a development server, while other work ran on the computer. The place is the proving ground: 400 by 200 m in five bands at five heights, ten parts of 80 by 100 m, 4,500 things (as many to the square metre as Coral Steps), five pools with a fall each, twenty people. **No real phone was used.**
+
+What a frame costs, and what the page carries, standing still:
+
+| Where                          | One frame (ms) | Draws | Triangles drawn | Standing                 | Triangles held | Shapes in memory |
+| ------------------------------ | -------------- | ----- | --------------- | ------------------------ | -------------- | ---------------- |
+| Coral Steps, the village       | 2.8, 3.4       | 48    | 164,000         | All of it, 7,800 m²      | 116,000        | 14.5 MB          |
+| Emberjaw Caldera, by the town  | 2.7            | 51    | 131,000         | All of it                | 58,000         | 7.3 MB           |
+| The proving ground, its middle | 2.4            | 53    | 139,000         | 6 of 10 parts, 48,000 m² | 472,000        | 58.8 MB          |
+| The same, farther east         | 2.5            | 49    | 174,000         | 6 of 10 parts, 48,000 m² | 471,000        | 58.7 MB          |
+
+- **A frame costs no more than on the islands we have,** because only what is in the picture is drawn, and there is as much in the picture as there.
+- **What a phone has to hold goes by the ground near it:** about 1.2 MB of shapes for 1,000 m², and as much again on the graphics card. The proving ground is full from edge to edge and has six times the ground of Coral Steps standing at once. Frostspire as planned has 14,000 m² of ground in all, so about 17 MB if every part stood.
+
+How it is built:
+
+| On the way                                  | Frames, middle and slowest 1 in 100 | The same while building | Slowest frame | Longest step of building |
+| ------------------------------------------- | ----------------------------------- | ----------------------- | ------------- | ------------------------ |
+| On foot from end to end, 375 m in 117 s     | 16.7, 22.6 ms                       | 16.7, 22.5 ms           | 43.7 ms       | 4.7 ms                   |
+| Past its shore in a Racing Cutter at 11 m/s | 16.7, 20.6 ms                       | 16.8, 21.5 ms           | 29.9 ms       | 3.9 ms                   |
+
+- **Building cannot be told from not building.** The slowest frames of both came while nothing was built.
+- **A part takes 90 to 460 ms of work in all,** most of it grass, which is kept for the next visit. Spread over frames that is one to three seconds. The first part under a player who is put there was up after 0.7 seconds, and stops the picture for 0.45 of it, in the dark of the change.
+- **With the processor slowed six times,** a stand-in for a weak phone, sailing past at full speed was too much: the game itself fell to about 26 frames a second, single steps of building took up to 134 ms, and once a part was not wholly shown until the player was 22 m from it, so it would have been seen to appear. Judge it on a real phone. If it shows there, start parts farther out (`PART_LOAD_WITHIN`) or cut them smaller.
+
+**Owner:** nothing to do until Frostspire stands. Then walk it from end to end on a phone.
+
 ## 3. Mid-range laptop
 
 Not measured yet. **Owner:** open the demo on the laptop, press `K`, then use the button to measure WebGL 2 as well. If the laptop is not the computer running `pnpm dev`, run `pnpm dev:phone` on that computer and open its Network address on the laptop, as for a phone.
@@ -236,6 +265,21 @@ Taken again for the full five minutes after tasks 3.13 to 3.19 added friends, tr
 Taken again for one minute at a time on 2026-12-22 and 23, after tasks 3.10 and 3.11 added parts, the workbench, traps and nets. Every stand-in is now of level 46 with four traps out, so that each catch writes a count for every part and relic of its water. Three runs, on a computer that was busy with other work: busy 2.7 to 3% typical, traffic 0.8 kB a second to each player, no bite missed. In the second and third no fish was lost as late (event loop delay 345 and 83 ms at worst, busy 12.9% and 4.9% at most). In the first, 7 of 53 fights were lost as late, with one pause of 785 ms and the server busy 32% at most: the cause was not found and it did not come back, so look at that number the next time this is run on a quiet computer. The slow-connection run was not repeated.
 
 Taken again for the full five minutes with everything of milestone 3 merged in, 2026-12-23, while four other copies of the project were at work on the same computer: busy 2.2% typical and 11.5% at most, processor 1.9% typical and 11.2% at most, one pause of 492 ms, 851 MB of memory at most and 400 MB typical, 0.5 kB a second to each player. 219 casts, 206 bites with none missed, 201 fish landed and none lost as late.
+
+### Twenty walk
+
+`pnpm load walk 45`, 2026-12-23 (task 5.2): twenty stand-ins that only walk, ten moves a second each, first to and fro on the old quay and then all over the proving ground, 400 by 200 m, dressed for every weather. The computer was busy with other work.
+
+| What                        | On the quay                 | On the proving ground    |
+| --------------------------- | --------------------------- | ------------------------ |
+| Server busy                 | 5.3% typical, 6.7% at most  | 5.5% typical, 6% at most |
+| Processor                   | 6.6% typical, 10.6% at most | 5% typical, 7.5% at most |
+| Memory                      | 478 MB at most              | 478 MB at most           |
+| Event loop, 99th percentile | 43 ms                       | 20 ms                    |
+| Traffic to each player      | 1.5 kB a second             | 1.4 kB a second          |
+| Walked, and put back        | 144 m each, never           | 144 m each, never        |
+
+So a large place costs the room nothing extra. The walk map now looks only at what is near a spot, walls among it, which it held against every wall of the sea before: 60,000 steps took 0.6 to 0.8 s, from 1.8 to 2.1, and a boat's clearance near a shore for the first time a fifth of what it did.
 
 ### Twenty fight Ithmere
 
