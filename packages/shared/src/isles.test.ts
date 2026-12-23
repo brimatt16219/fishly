@@ -208,6 +208,13 @@ describe('the fingers of the Open Palm', () => {
     expect(walk.route(inside, { x: x - 1.5, z: z + 12 })).toBeDefined();
     expect(SEA_MAP.ways?.some(({ id }) => id.includes('palm'))).toBe(false);
   });
+
+  it('hold something at the end of the life line, which can be walked to', () => {
+    const line = CONTENT.hidden.find(({ id }) => id === 'life-line');
+    const dock = CONTENT.boatDocks.find(({ name }) => name === 'The Open Palm');
+    if (!line || !dock) throw new Error('No line or no dock');
+    expect(new WalkMap(SEA_MAP).route(dock, line)).toBeDefined();
+  });
 });
 
 describe('a rod and what it is cast into', () => {
