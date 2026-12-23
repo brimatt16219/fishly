@@ -9,7 +9,7 @@ import type {
   Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import { catchTable } from './catch.ts';
+import { type CatchConditions, catchTable } from './catch.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -133,9 +133,10 @@ export interface BookConditions {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
-  /** The rod's stats with the bait's and charms' added. */
+  /** The rod's stats with those of the rest of the gear added. */
   rod: RodStats;
   bait?: string;
+  gear?: CatchConditions['gear'];
 }
 
 /**

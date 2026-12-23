@@ -1,7 +1,7 @@
 import type { RodStats } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import { createFishPath, type FishPath } from './fishPath.ts';
-import { type ReelSetup, reelSetup } from './reel.ts';
+import { createFishPath, type FishPath, type PathHelp } from './fishPath.ts';
+import { NO_HELP, type ReelHelp, type ReelSetup, reelSetup } from './reel.ts';
 
 /** What the server needs to run one fight: the numbers it plays by and the fish's path. */
 export interface Fight {
@@ -15,11 +15,24 @@ export interface Fight {
  * Calling it again with the same arguments gives the same path from its
  * start, which is how the server replays a fight to check it.
  */
-export function startFight(content: Content, fishId: string, rod: RodStats, seed: number): Fight {
+export function startFight(
+  content: Content,
+  fishId: string,
+  rod: RodStats,
+  seed: number,
+  help: { reel: ReelHelp; path: PathHelp } = { reel: NO_HELP, path: {} },
+): Fight {
   const secret = content.secrets[fishId];
   if (!secret) throw new Error(`Fish ${fishId} has no fight written`);
   return {
-    setup: reelSetup(secret.fight.stamina, rod, content.reel),
-    path: createFishPath(seed, secret.fight, rod.calm, content.fight, content.reel.stepsPerSecond),
+    setup: reelSetup(secret.fight.stamina, rod, content.reel, help.reel),
+    path: createFishPath(
+      seed,
+      secret.fight,
+      rod.calm,
+      content.fight,
+      content.reel.stepsPerSecond,
+      help.path,
+    ),
   };
 }

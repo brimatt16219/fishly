@@ -5,6 +5,8 @@ import {
   type BagRequest,
   type BellMessage,
   type BellRequest,
+  type BenchMessage,
+  type BenchRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -156,6 +158,7 @@ export interface RoomEvents {
   guide(message: GuideMessage): void;
   /** The player's quests and puzzles, what people ask them for, and the answers about them. */
   quest(message: QuestMessage): void;
+  bench(message: BenchMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -283,6 +286,11 @@ export class Connection implements FishingLink {
    * Takes a quest or ends a step of one, sees to a thing or a puzzle in the
    * world, or brings somebody the fish they asked for.
    */
+  /** Makes something at the workbench, or follows a recipe. */
+  askBench(request: BenchRequest): void {
+    if (this.available) this.room?.send(ROOM.bench, request);
+  }
+
   askQuest(request: QuestRequest): void {
     if (this.available) this.room?.send(ROOM.quest, request);
   }
@@ -348,6 +356,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     room.onMessage(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     room.onMessage(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    room.onMessage(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
     room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

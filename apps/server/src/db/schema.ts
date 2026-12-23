@@ -102,6 +102,9 @@ export const players = pgTable(
     finds: smallint('finds').notNull().default(0),
     burial: text('burial'),
     chests: integer('chests').notNull().default(0),
+    /** The net on the stern of whatever boat they sail, and the recipe they follow. Empty for none. */
+    netId: text('net_id'),
+    recipeId: text('recipe_id'),
     /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
     title: text('title'),
     /** Made afresh by the page the player sits down on, and emptied as it goes (`moving.ts`). */
@@ -131,7 +134,8 @@ export const items = pgTable(
       .references(() => players.id, { onDelete: 'cascade' }),
     /**
      * 'fish' in the bag or a tank, a 'rod', 'bobber', 'charm', 'boat' or (larger)
-     * 'bag' owned, or for the aquarium a 'habitat' or a 'decor'.
+     * 'bag' owned, for the aquarium a 'habitat' or a 'decor', or from the workbench
+     * a 'trap', a 'net' or a 'key' thing.
      */
     kind: text('kind').notNull(),
     /** The id of the fish, rod, bobber, charm, boat or bag in the game data. */
@@ -146,12 +150,15 @@ export const items = pgTable(
     coat: text('coat'),
     /** A fish the player has marked to keep: Sell all leaves it. */
     favourite: boolean('favourite').notNull().default(false),
+    /** For a fish: how it was caught, 'rod', 'trap' or 'net'. */
+    by: text('by').notNull().default('rod'),
     /** For a fish living in the player's aquarium: its tank. Empty for one in the bag. */
     tankId: text('tank_id'),
     createdAt: created(),
   },
   (table) => [
     index('items_player').on(table.playerId),
+    check('items_by', sql`${table.by} in ('rod', 'trap', 'net')`),
     // One of each: a second save of the same purchase or prize is refused.
     uniqueIndex('items_owned_once')
       .on(table.playerId, table.kind, table.contentId)
@@ -278,6 +285,85 @@ export const bait = pgTable(
   (table) => [
     primaryKey({ columns: [table.playerId, table.baitId] }),
     check('bait_count_not_negative', sql`${table.count} >= 0`),
+  ],
+);
+
+const owner = () =>
+  uuid('player_id')
+    .notNull()
+    .references(() => players.id, { onDelete: 'cascade' });
+
+/** How many of each crafting part and relic a player has: the pouch. */
+export const stock = pgTable(
+  'stock',
+  {
+    playerId: owner(),
+    /** The id of the part or relic in the game data. */
+    contentId: text('content_id').notNull(),
+    count: integer('count').notNull().default(0),
+    /** How many of them came up beside fish. The rest are lines of `stock_log`. */
+    fished: integer('fished').notNull().default(0),
+    /** Fish landed since the last one that came up by itself, for the certain one. */
+    since: integer('since').notNull().default(0),
+    /** Whether they ever had one, however it came. */
+    known: boolean('known').notNull().default(false),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.contentId] }),
+    check('stock_count_in_range', sql`${table.count} between 0 and 999`),
+    check('stock_since_not_negative', sql`${table.since} >= 0 and ${table.fished} >= 0`),
+  ],
+);
+
+/** Every other change to the pouch, with why. Never edited: count = fished + the sum of the changes. */
+export const stockLog = pgTable(
+  'stock_log',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    playerId: owner(),
+    contentId: text('content_id').notNull(),
+    change: integer('change').notNull(),
+    /** Such as 'made bollard-rod', 'altar', 'bought', 'week', 'chest', 'boss ithmere' or 'full'. */
+    reason: text('reason').notNull(),
+    createdAt: created(),
+  },
+  (table) => [
+    index('stock_log_player').on(table.playerId),
+    check('stock_log_change_not_zero', sql`${table.change} <> 0`),
+  ],
+);
+
+/** The traps a player has in the water. Four places, so there can never be a fifth. */
+export const traps = pgTable(
+  'traps',
+  {
+    playerId: owner(),
+    place: smallint('place').notNull(),
+    kindId: text('kind_id').notNull(),
+    area: text('area').notNull(),
+    habitat: text('habitat').notNull(),
+    x: doublePrecision('x').notNull(),
+    z: doublePrecision('z').notNull(),
+    /** What its fish are decided from. Never sent to a browser. */
+    seed: bigint('seed', { mode: 'number' }).notNull(),
+    /** From when the next fish counts. */
+    since: timestamp('since', { withTimezone: true }).notNull(),
+    /** When each fish got in that stayed inside when some were last taken out. */
+    left: timestamp('left_at', { withTimezone: true })
+      .array()
+      .notNull()
+      .default(sql`'{}'::timestamptz[]`),
+    /** How many have been taken out, which numbers the next. */
+    taken: integer('taken').notNull().default(0),
+    baitId: text('bait_id'),
+    baitLeft: smallint('bait_left').notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.place] }),
+    check('traps_place', sql`${table.place} between 1 and 4`),
+    check('traps_taken', sql`${table.taken} >= 0`),
+    check('traps_left', sql`cardinality(${table.left}) <= 5`),
+    check('traps_bait', sql`${table.baitLeft} between 0 and 20`),
   ],
 );
 

@@ -39,6 +39,14 @@ export interface CatchConditions {
   wait?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
+  /** What the gear does to all this (`gearOf`). Each is 1 if left out. */
+  gear?: {
+    heavier?: number;
+    giants?: number;
+    outOfHours?: number;
+    baitStronger?: number;
+    xp?: number;
+  };
 }
 
 export interface CatchChance {
@@ -109,7 +117,7 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     const whole = (tiers[species.rarity] * share) / (tierShare.get(species.rarity) ?? 1);
     return whole * inSeason(content, species, conditions);
   });
-  drawWithBait(content, conditions.bait, local, parts);
+  drawWithBait(content, conditions.bait, conditions.gear?.baitStronger ?? 1, local, parts);
   const all = parts.reduce((sum, part) => sum + part, 0);
   return local.map((fish, index) => ({ fish, chance: (parts[index] ?? 0) / all }));
 }
@@ -134,7 +142,9 @@ export function rollCatch(
     content.rules,
     stream(seed, 'size')(),
     stream(seed, 'weight')(),
-    weatherKind(content.weather, conditions.weather).effects.giants,
+    (weatherKind(content.weather, conditions.weather).effects.giants ?? 1) *
+      (conditions.gear?.giants ?? 1),
+    conditions.gear?.heavier,
   );
 
   const rarity = content.rarities.find((entry) => entry.id === fish.rarity);
@@ -147,8 +157,8 @@ export function rollCatch(
     grams,
     size,
     value: saleValue(fish.pricePerKg, grams, content.rules),
-    xp: catchXp(area.baseXp, rarity.xp, false, content.rules),
-    cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules),
+    xp: catchXp(area.baseXp, rarity.xp, false, content.rules, conditions.gear?.xp),
+    cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules, conditions.gear?.xp),
     waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules, conditions.wait),
   };
 }
@@ -173,13 +183,16 @@ function secretOf(content: Content, species: FishSpecies): FishSecret {
 /** 1 for a fish in all its preferences; a fraction for each one it misses. */
 function inSeason(content: Content, species: FishSpecies, conditions: CatchConditions): number {
   const { prefers } = secretOf(content, species);
+  const times = conditions.gear?.outOfHours ?? 1;
+  const off = Math.min(1, content.odds.offPreference * times);
+  const offSeason = Math.min(1, content.odds.offSeason * times);
   let kept = 1;
-  if (prefers.time && !prefers.time.includes(conditions.time)) kept *= content.odds.offPreference;
+  if (prefers.time && !prefers.time.includes(conditions.time)) kept *= off;
   if (prefers.weather && !prefers.weather.includes(conditions.weather)) {
-    kept *= content.odds.offPreference;
+    kept *= off;
   }
   if (prefers.season && !prefers.season.includes(conditions.season)) {
-    kept *= content.odds.offSeason;
+    kept *= offSeason;
   }
   return kept;
 }
@@ -188,6 +201,7 @@ function inSeason(content: Content, species: FishSpecies, conditions: CatchCondi
 function drawWithBait(
   content: Content,
   baitId: string | undefined,
+  stronger: number,
   local: readonly FishSpecies[],
   parts: number[],
 ): void {
@@ -195,7 +209,7 @@ function drawWithBait(
   if (!bait?.draw) return;
   const drawn = local.map((species, index) => {
     const likes = secretOf(content, species).prefers.bait?.includes(bait.id) ?? false;
-    return (parts[index] ?? 0) * (likes ? 1 + (bait.draw ?? 0) / 100 : 1);
+    return (parts[index] ?? 0) * (likes ? 1 + ((bait.draw ?? 0) * stronger) / 100 : 1);
   });
   for (const rarity of new Set(local.map((species) => species.rarity))) {
     const sum = (from: readonly number[]): number =>

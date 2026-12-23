@@ -1,3 +1,4 @@
+import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -88,4 +89,15 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'the-jugs-song' },
     effect: { kind: 'bubbles', colors: [0xeafcff, 0x9fe6e0, 0x6fc0d0], rate: 0.8, burst: 10 },
   },
+  // Made at the workbench (`recipes.ts`).
+  { id: 'glass-float', name: 'Glass Float', soldIn: null, price: 0, earn: { by: 'made' } },
+  {
+    id: 'glass-minnow',
+    name: 'Glass Minnow',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xd8f6f2, 0x8fd0d8], rate: 0.5, burst: 6 },
+  },
+  ...(FEN_OPEN ? FEN_BOBBERS : []),
 ];

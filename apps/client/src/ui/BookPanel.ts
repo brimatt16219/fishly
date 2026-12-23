@@ -23,6 +23,7 @@ import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
+import { carriedWords } from './pouchWords';
 
 export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
@@ -98,6 +99,7 @@ export function entryLines(entry: BookEntry): string[] {
   const lines = [
     `Caught ${entry.catches.toLocaleString('en-GB')}`,
     `Heaviest ${formatWeight(entry.heaviestGrams)}`,
+    ...carriedWords(entry.fishId),
     `Giant: ${entry.giant ? 'caught' : 'not yet'}   Tiny: ${entry.tiny ? 'caught' : 'not yet'}`,
     ...variantLines(entry),
     entry.nextTier === undefined

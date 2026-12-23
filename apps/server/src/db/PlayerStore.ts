@@ -1,7 +1,8 @@
-import type { CharacterLook } from '@fishly/content';
+import type { CharacterLook, Recipe } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
+  type DropRoll,
   emptyStore,
   type FindCount,
   type Findings,
@@ -15,8 +16,18 @@ import {
 } from '@fishly/shared';
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
+import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { Database, Transaction } from './database.ts';
-import { claim, databaseCode, giveUp, idOf, moving, type SeatKey, type Who } from './moving.ts';
+import {
+  claim,
+  databaseCode,
+  giveUp,
+  idOf,
+  moving,
+  Refused,
+  type SeatKey,
+  type Who,
+} from './moving.ts';
 import {
   accounts,
   authUser,
@@ -31,8 +42,10 @@ import {
   reports,
   requests,
   speciesProgress,
+  stock,
   tanks,
 } from './schema.ts';
+import { addStock, landDrops, takeStock } from './stock.ts';
 
 /** What the game needs of a saved player when they join. */
 export interface SavedPlayer {
@@ -77,6 +90,13 @@ export interface SavedPlayer {
   hall: SavedHall;
   quests: QuestRecord[];
   requests: RequestRecord[];
+  /** Their parts and relics, by id. */
+  stock: Record<string, SavedStock>;
+  /** What the workbench made that is made once, besides gear; and the recipe they follow, unchecked. */
+  traps: string[];
+  nets: string[];
+  keys: string[];
+  recipe: string | null;
 }
 
 /** What a quest or a delivery pays. */
@@ -84,6 +104,7 @@ export interface Pay {
   coins: number;
   xp: number;
   bait?: { id: string; count: number } | undefined;
+  stock?: Stock | undefined;
 }
 
 /** A tank in a player's aquarium hall. Its places are unchecked. */
@@ -162,7 +183,11 @@ export interface SavedFish extends FishVariant {
 }
 
 /** A change to a player's coins that would take them below nothing. */
-export class NotEnoughCoins extends Error {}
+export class NotEnoughCoins extends Refused {
+  constructor(message: string) {
+    super('coins', message);
+  }
+}
 
 /** Where a signed-in person stands: not set up yet, or a player. */
 export type SignedIn = { state: 'new' } | { state: 'ready'; player: SavedPlayer };
@@ -308,6 +333,7 @@ export class PlayerStore {
       .from(quests)
       .where(eq(quests.playerId, playerId))
       .orderBy(asc(quests.createdAt), asc(quests.questId));
+    const pouch = await this.db.select().from(stock).where(eq(stock.playerId, playerId));
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
     const fish = owned
       .filter((item) => item.kind === 'fish')
@@ -339,6 +365,10 @@ export class PlayerStore {
       charms: ownedOf('charm'),
       bags: ownedOf('bag'),
       boats: ownedOf('boat'),
+      traps: ownedOf('trap'),
+      nets: ownedOf('net'),
+      keys: ownedOf('key'),
+      recipe: player.recipeId,
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -385,6 +415,9 @@ export class PlayerStore {
         done,
         restUntil: restUntil?.getTime() ?? 0,
       })),
+      stock: Object.fromEntries(
+        pouch.map(({ contentId, count, since, known }) => [contentId, { count, since, known }]),
+      ),
     };
   }
 
@@ -538,6 +571,52 @@ export class PlayerStore {
     });
   }
 
+  /** Keeps the recipe a player follows, or none. */
+  async setRecipe(who: Who, recipeId: string | null): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ recipeId }).where(eq(players.id, playerId));
+    });
+  }
+
+  /**
+   * Makes something at the workbench: what it takes goes and the thing comes, with the
+   * XP for the first of its kind, all at once or not at all. Refuses it if anything it
+   * takes is not there, or if the player has a thing already that is made only once.
+   */
+  async make(
+    who: Who,
+    { id, makes, parts, coins, xp }: Recipe,
+    times: number,
+    fish: readonly string[],
+  ): Promise<void> {
+    const reason = `made ${id}`;
+    const { kind, id: contentId, count = 1 } = makes;
+    const all = (each: number): number => each * times;
+    try {
+      await this.change(who, async (tx, playerId) => {
+        await handOver(tx, playerId, fish);
+        if (kind !== 'bait' && kind !== 'relic') {
+          const row = { playerId, kind, contentId };
+          await tx.insert(items).values(Array.from({ length: times }, () => row));
+        }
+        if (kind === 'bait') await addBait(tx, playerId, contentId, all(count));
+        const taken = Object.fromEntries(parts.map((part) => [part.id, all(part.count)]));
+        await takeStock(tx, playerId, taken, reason);
+        if (kind === 'relic') await addStock(tx, playerId, { [contentId]: all(count) }, reason);
+        if (coins > 0) await coinsChange(tx, playerId, -all(coins), reason);
+        if (xp) {
+          await tx
+            .update(players)
+            .set({ xp: sql`${players.xp} + ${xp}` })
+            .where(eq(players.id, playerId));
+        }
+      });
+    } catch (error) {
+      if (isDuplicate(error)) throw new Refused('owned');
+      throw error;
+    }
+  }
+
   /** Keeps where a player is in the guided first catch. */
   async setGuideStep(who: Who, guideStep: number): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -559,7 +638,7 @@ export class PlayerStore {
   async found(
     who: Who,
     { count, burial, chests }: SavedFinds,
-    held?: Findings & { reason: string },
+    held?: Findings & { reason: string; stock?: Stock },
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
       await tx
@@ -569,6 +648,7 @@ export class PlayerStore {
       if (!held) return;
       await coinsChange(tx, playerId, held.coins, held.reason);
       if (held.bait.count > 0) await addBait(tx, playerId, held.bait.id, held.bait.count);
+      if (held.stock) await addStock(tx, playerId, held.stock, 'chest');
     });
   }
 
@@ -580,60 +660,26 @@ export class PlayerStore {
   }
 
   /**
-   * Saves a landed fish: it goes into the player's items, counts in their
-   * species book, and adds its XP, all at once or not at all.
+   * Saves a fish landed on the line: it goes into the player's items, counts in their
+   * species book, and adds its XP, all at once or not at all. With it go what came up
+   * beside it, how far the rest have come, and a second fish the gear brought.
    */
-  async recordCatch(who: Who, fish: CaughtFish, itemId: string): Promise<void> {
+  async recordCatch(
+    who: Who,
+    fish: CaughtFish,
+    itemId: string,
+    { drops = [], second }: { drops?: readonly DropRoll[]; second?: Landed | undefined } = {},
+  ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
-      await tx.insert(items).values({
-        id: itemId,
-        playerId,
-        kind: 'fish',
-        contentId: fish.fishId,
-        grams: fish.grams,
-        size: fish.size,
-        clean: fish.clean,
-        shiny: fish.shiny ?? false,
-        blessed: fish.blessed ?? false,
-        coat: fish.coat ?? null,
-      });
-      await tx
-        .insert(speciesProgress)
-        .values({
-          playerId,
-          fishId: fish.fishId,
-          catches: 1,
-          heaviestGrams: fish.grams,
-          lineGrams: fish.grams,
-          giant: fish.size === 'giant',
-          tiny: fish.size === 'tiny',
-          shiny: fish.shiny ?? false,
-          blessed: fish.blessed ?? false,
-          coats: fish.coat ? [fish.coat] : [],
-          sinceShiny: fish.shiny ? 0 : 1,
-        })
-        .onConflictDoUpdate({
-          target: [speciesProgress.playerId, speciesProgress.fishId],
-          set: {
-            catches: sql`${speciesProgress.catches} + 1`,
-            heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
-            lineGrams: sql`greatest(${speciesProgress.lineGrams}, ${fish.grams})`,
-            lineAt: sql`case when ${speciesProgress.lineGrams} < ${fish.grams} then now() else ${speciesProgress.lineAt} end`,
-            ...(fish.size === 'giant' && { giant: true }),
-            ...(fish.size === 'tiny' && { tiny: true }),
-            ...(fish.shiny && { shiny: true }),
-            ...(fish.blessed && { blessed: true }),
-            ...(fish.coat && {
-              coats: sql`case when ${fish.coat} = any(${speciesProgress.coats}) then ${speciesProgress.coats} else array_append(${speciesProgress.coats}, ${fish.coat}) end`,
-            }),
-            sinceShiny: fish.shiny ? 0 : sql`${speciesProgress.sinceShiny} + 1`,
-          },
-        });
-      await tx
-        .update(players)
-        .set({ xp: sql`${players.xp} + ${fish.xp}` })
-        .where(eq(players.id, playerId));
+      const all = [{ fish, itemId }, ...(second ? [second] : [])];
+      for (const one of all) await landFish(tx, playerId, one, 'rod');
+      await landDrops(tx, playerId, drops);
     });
+  }
+
+  /** Pays coins, XP, bait, parts and relics for something the room has counted once. */
+  async pay(who: Who, pay: Pay, reason: string): Promise<void> {
+    await this.change(who, (tx, playerId) => payOut(tx, playerId, pay, reason));
   }
 
   /**
@@ -976,6 +1022,73 @@ async function coinsChange(
   return player.coins;
 }
 
+/** A fish and the id it has among a player's items. */
+export interface Landed {
+  fish: CaughtFish;
+  itemId: string;
+}
+
+/** Puts a caught fish into the items and the book, and adds its XP. Only one off the line counts for `line_grams` and the way to a Shiny. */
+async function landFish(
+  tx: Transaction,
+  playerId: string,
+  { fish, itemId }: Landed,
+  by: 'rod' | 'trap' | 'net',
+): Promise<void> {
+  const onLine = by === 'rod';
+  await tx.insert(items).values({
+    id: itemId,
+    playerId,
+    kind: 'fish',
+    contentId: fish.fishId,
+    grams: fish.grams,
+    size: fish.size,
+    clean: fish.clean,
+    shiny: fish.shiny ?? false,
+    blessed: fish.blessed ?? false,
+    coat: fish.coat ?? null,
+    by,
+  });
+  await tx
+    .insert(speciesProgress)
+    .values({
+      playerId,
+      fishId: fish.fishId,
+      catches: 1,
+      heaviestGrams: fish.grams,
+      lineGrams: onLine ? fish.grams : 0,
+      giant: fish.size === 'giant',
+      tiny: fish.size === 'tiny',
+      shiny: fish.shiny ?? false,
+      blessed: fish.blessed ?? false,
+      coats: fish.coat ? [fish.coat] : [],
+      sinceShiny: !onLine || fish.shiny ? 0 : 1,
+    })
+    .onConflictDoUpdate({
+      target: [speciesProgress.playerId, speciesProgress.fishId],
+      set: {
+        catches: sql`${speciesProgress.catches} + 1`,
+        heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
+        ...(onLine && {
+          lineGrams: sql`greatest(${speciesProgress.lineGrams}, ${fish.grams})`,
+          lineAt: sql`case when ${speciesProgress.lineGrams} < ${fish.grams} then now() else ${speciesProgress.lineAt} end`,
+          sinceShiny: fish.shiny ? 0 : sql`${speciesProgress.sinceShiny} + 1`,
+        }),
+        ...(fish.size === 'giant' && { giant: true }),
+        ...(fish.size === 'tiny' && { tiny: true }),
+        ...(fish.shiny && { shiny: true }),
+        ...(fish.blessed && { blessed: true }),
+        ...(fish.coat && {
+          coats: sql`case when ${fish.coat} = any(${speciesProgress.coats}) then ${speciesProgress.coats} else array_append(${speciesProgress.coats}, ${fish.coat}) end`,
+        }),
+      },
+    });
+  await tx
+    .update(players)
+    .set({ xp: sql`${players.xp} + ${fish.xp}` })
+    .where(eq(players.id, playerId));
+}
+
 /** Takes fish out of a player's bag for somebody. Refuses any that is not there to give. */
 async function handOver(
   tx: Transaction,
@@ -1013,11 +1126,11 @@ async function giveThings(
     .onConflictDoNothing();
 }
 
-/** Pays coins with a ledger line, XP and bait. */
+/** Pays coins with a ledger line, XP, bait and parts. */
 async function payOut(
   tx: Transaction,
   playerId: string,
-  { coins, xp, bait: pieces }: Pay,
+  { coins, xp, bait: pieces, stock: things }: Pay,
   reason: string,
 ): Promise<void> {
   if (coins > 0) await coinsChange(tx, playerId, coins, reason);
@@ -1028,6 +1141,7 @@ async function payOut(
       .where(eq(players.id, playerId));
   }
   if (pieces && pieces.count > 0) await addBait(tx, playerId, pieces.id, pieces.count);
+  if (things) await addStock(tx, playerId, things, reason);
 }
 
 /** Keeps what waits in a hall. */

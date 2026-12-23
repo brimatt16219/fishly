@@ -1,0 +1,204 @@
+import type { AreaId, Earn, Place, RarityId, StatChange, TimeOfDay, Weather } from './types.ts';
+
+/** What gear can give, and what a player gathers and makes. `types.ts` holds the rest. */
+
+// ---------------------------------------------------------------- what gear gives
+
+/**
+ * What a piece of gear gives besides the numbers it already has. Enchants, crafted
+ * rods and crafted charms all use it, so each effect is learned in one place.
+ * What is left out changes nothing. "Times" means times the plain chance or size.
+ */
+export interface GearGives {
+  /** Always. */
+  stats?: StatChange;
+  /** On top of that, but only then or there. */
+  when?: {
+    time?: readonly TimeOfDay[];
+    weather?: readonly Weather[];
+    area?: AreaId;
+    stats: StatChange;
+  };
+  /** Lure for each clean catch in a row, up to `most` of them. One that is not clean takes `back` of them away. */
+  streak?: { lure: number; most: number; back: number };
+  /** Times the rod's own Strength. */
+  strength?: number;
+  /** The reel: how fast the catch fills, how much of it is there at the start, how fast it slips away, seconds and slack. */
+  reel?: { fill?: number; start?: number; drain?: number; slack?: number };
+  /** The chance that a fish setting off is pulled in, as far as so many seconds on it would, if the bar is on it. */
+  strike?: { chance: number; seconds: number };
+  /** The chance that a fish waits so many seconds longer before a move. */
+  hold?: { chance: number; seconds: number };
+  /** Seconds a fish lies still when the fight begins. */
+  nap?: number;
+  /** Nearer to the top of its weight. Over 1 is heavier. */
+  heavier?: number;
+  /** Times as many giants. */
+  giants?: number;
+  /** Times as many of the ordinary coats. */
+  coats?: number;
+  /** A coat of the gear's own on a fish that has none. */
+  coat?: { id: string; chance: number };
+  shiny?: number;
+  blessed?: number;
+  xp?: number;
+  /** The chance that a second fish of the same water comes up with the first. */
+  second?: number;
+  /** The chance that a bite leaves the bait, and how many times as strong bait is. */
+  bait?: { kept: number; stronger: number };
+  /** Times as many parts. Never relics. */
+  parts?: number;
+  /** Times as likely, for fish out of the hour, weather or season they like. */
+  outOfHours?: number;
+  /** In a shoal, what it multiplies the wait by, in place of the shoal's own. */
+  shoal?: number;
+  /** Times as much for the boss's meter. */
+  stir?: number;
+}
+
+// ---------------------------------------------------------------- parts and relics
+
+/** How often something comes up beside a fish: one in `every` on average, and certain by three times that. */
+export interface Drop {
+  every: number;
+  /** The level it starts at. Left out, from `StockRules.level`. */
+  level?: number;
+}
+
+/** A crafting part. */
+export interface Part {
+  /** Saved with players' pouches. Never change one. */
+  id: string;
+  name: string;
+  description: string;
+  /** Where it belongs. Its colour in lists is the area's. */
+  area: AreaId;
+  /** Coins one of it counts as in a trade (3.14). Nobody ever pays it. 0 for a boss's, which is never traded. */
+  worth: number;
+  from:
+    | ({ by: 'area' } & Drop)
+    /** Only beside these fish, and `every` counts only them. */
+    | ({ by: 'species'; fish: readonly string[] } & Drop)
+    /** So many for each win. */
+    | { by: 'boss'; boss: string; count: number };
+}
+
+export const ENCHANT_POOLS = ['plain', 'strong', 'bargain', 'second'] as const;
+export type EnchantPool = (typeof ENCHANT_POOLS)[number];
+
+/** A small old figure of a fish. Given to the altar, it draws one enchant from its pool. */
+export interface Relic {
+  id: string;
+  name: string;
+  description: string;
+  pool: EnchantPool;
+  /** The player's level before the altar takes it. */
+  level: number;
+  /** Beside any fish, anywhere. */
+  drop: Drop;
+  /** What the altar's keeper asks for one, in coins, and from which level. Left out, it is never sold. */
+  sold?: { price: number; level: number };
+}
+
+export interface StockRules {
+  /** Parts begin to come up at this level. */
+  level: number;
+  /** Certain by this many times `every`. */
+  sureAfter: number;
+  /** The most of one part or relic a player holds. */
+  most: number;
+  /** Parts that come up less often than one in this many are rare: no prize gives them. */
+  rare: number;
+  /** Every so many chests hold a relic. */
+  chestRelic: { chests: number; relic: string };
+  /** Every chest holds so many plain parts of this area. */
+  chestParts: { count: number; area: AreaId };
+}
+
+// ---------------------------------------------------------------- the workbench
+
+export type MadeKind =
+  'rod' | 'charm' | 'bobber' | 'decor' | 'trap' | 'net' | 'key' | 'bait' | 'relic';
+
+export interface Recipe {
+  id: string;
+  makes: { kind: MadeKind; id: string; count?: number };
+  level: number;
+  /** The area whose page of the bench it is on. */
+  area: AreaId;
+  /** Parts, and for a few recipes relics, by id. */
+  parts: readonly { id: string; count: number }[];
+  /**
+   * Fish out of the player's bag: of one species, or any in one coat. Never a favourite,
+   * nor one that is more special than what is asked for.
+   */
+  fish?: { species?: string; coat?: string; count: number };
+  /** In coins. */
+  coins: number;
+  /** XP for making it, the first time. Only for what is made once. */
+  xp?: number;
+  /** What the player must have done, besides. Every charm has one, so that a charm is always earned. */
+  needs?: Earn;
+}
+
+/** Something owned once that opens a way, such as the line for the Caldera. */
+export interface KeyThing {
+  id: string;
+  name: string;
+  description: string;
+}
+
+export interface BenchRules {
+  level: number;
+  /** What is made again and again, up to 20 at a time. Everything else is owned once and made once. */
+  again: readonly MadeKind[];
+  /** Where a player stands to use one. The model `workbench` is a row of the map. */
+  benches: readonly Place[];
+}
+
+// ---------------------------------------------------------------- traps and nets
+
+export interface TrapKind {
+  id: string;
+  name: string;
+  description: string;
+  /** Minutes for each fish, by the real clock. */
+  minutes: number;
+  /** The most fish it holds. */
+  holds: number;
+  /** The heaviest fish that gets in, in kg, going by the least its species weighs. */
+  heaviest: number;
+}
+
+export interface TrapRules {
+  /** The levels at which another one may be out. The number of rows is the most. */
+  places: readonly number[];
+  /** How far from the player it is let down, how near they stand to see to it, which is more, and how far apart they lie. */
+  ahead: number;
+  reach: number;
+  apart: number;
+  /** The share of a catch's XP. */
+  xp: number;
+  /** The most pieces of bait one holds. */
+  mostBait: number;
+  /** The page of what comes up only in traps, and the chance that a fish in one is from it. */
+  only: { area: AreaId; chance: number };
+  kinds: readonly TrapKind[];
+}
+
+export interface NetKind {
+  id: string;
+  name: string;
+  description: string;
+  /** The most fish in a haul. */
+  holds: number;
+}
+
+export interface NetRules {
+  /** Metres towed through a shoal for each fish. */
+  metres: number;
+  /** Rarities it takes. */
+  takes: readonly RarityId[];
+  xp: number;
+  kinds: readonly NetKind[];
+}

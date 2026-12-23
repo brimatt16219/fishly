@@ -1,4 +1,4 @@
-import type { BagSize, Bait, Boat, Bobber } from '@fishly/content';
+import type { BagSize, Bait, Boat, Bobber, MadeKind } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type BagProblem,
@@ -10,6 +10,7 @@ import {
   type Findings,
   isEarned,
   type Loadout,
+  type Maker,
   MOST_BAIT,
   masterySale,
   type Rate,
@@ -21,6 +22,7 @@ import {
   variantPrices,
 } from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
+import { Pouch, type SavedStock, type Stock } from './Pouch.ts';
 
 /** What a player brings to the room: from the database, or nothing for a new stand-in. */
 export interface Carried {
@@ -37,6 +39,20 @@ export interface Carried {
   bait?: string | null;
   bobber?: string | null;
   worn?: readonly string[];
+  /** Parts and relics, by id. */
+  stock?: Readonly<Record<string, SavedStock>>;
+  /** Trap kinds, nets and key things made, and the recipe followed, unchecked. */
+  traps?: readonly string[];
+  nets?: readonly string[];
+  keys?: readonly string[];
+  recipe?: string | null;
+}
+
+/** What a deed costs: coins, parts or relics by id, and fish out of the bag. */
+export interface Price {
+  coins?: number;
+  stock?: Stock;
+  fish?: readonly SavedFish[];
 }
 
 /** A sale the bag agreed to: these fish go, for these coins. */
@@ -59,6 +75,8 @@ export type Done = { ok: true } | { ok: false; problem: BagProblem };
  * in order. Where a player must stand is the room's to check.
  */
 export class Bag {
+  /** Crafting parts and relics, which take no room among the fish. */
+  readonly pouch: Pouch;
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
@@ -66,6 +84,12 @@ export class Bag {
   private readonly bobbers = new Set<string>();
   private readonly charms = new Set<string>();
   private readonly boats = new Set<string>();
+  /** What the workbench made that is neither worn nor held: traps, nets and key things. */
+  private readonly traps = new Set<string>();
+  private readonly nets = new Set<string>();
+  private readonly keys = new Set<string>();
+  /** The recipe whose parts are counted under the player panel, if any. */
+  private recipeId: string | null = null;
   /** The place of the largest bag owned in the game data's list. */
   private bagStep = 0;
   /** In use: the bait for the next cast, the bobber, and the charms in the order put on. */
@@ -83,6 +107,7 @@ export class Bag {
   ) {
     this.content = content;
     this.catchesOf = catchesOf;
+    this.pouch = new Pouch(content, carried?.stock);
     this.coinsHeld = carried?.coins ?? 0;
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
@@ -90,6 +115,9 @@ export class Bag {
     for (const id of carried?.bobbers ?? []) this.bobbers.add(id);
     for (const id of carried?.charms ?? []) this.charms.add(id);
     for (const id of carried?.boats ?? []) this.boats.add(id);
+    for (const id of carried?.traps ?? []) this.traps.add(id);
+    for (const id of carried?.nets ?? []) this.nets.add(id);
+    for (const id of carried?.keys ?? []) this.keys.add(id);
     for (const id of carried?.bags ?? []) {
       this.bagStep = Math.max(
         this.bagStep,
@@ -99,6 +127,7 @@ export class Bag {
     const first = content.bobbers[0];
     if (!first) throw new Error('The game data has no bobbers');
     this.bobberId = first.id;
+    if (carried?.recipe) this.follow(carried.recipe);
     if (carried?.bobber) this.useBobber(carried.bobber);
     if (carried?.bait) this.useBait(carried.bait);
     // Slots only ever open, so what was worn may still be, if it is still in the game.
@@ -125,10 +154,17 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** How many more fish there is room for. */
+  get room(): number {
+    return Math.max(0, this.capacity - this.fish.size);
+  }
+
+  /** Every player owns the first rod of the main path, and those they bought, made or won. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    if (!rod) return false;
+    // A rod that is made or won has no price either, and is nobody's until then.
+    return this.rods.has(rod.id) || (rod.path === 'main' && rod.price === 0);
   }
 
   /** A landed fish, under the item id the room gave it. */
@@ -179,6 +215,22 @@ export class Bag {
     if (this.coinsHeld < price) return false;
     this.coinsHeld -= price;
     return true;
+  }
+
+  /**
+   * Takes what a deed costs out of memory before the database is asked, so that
+   * nothing else can spend it in the meantime. `putBack` undoes it if the answer is no.
+   */
+  setAside({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld -= coins;
+    this.pouch.take(stock);
+    for (const { id } of fish) this.fish.delete(id);
+  }
+
+  putBack({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld += coins;
+    this.pouch.add(stock);
+    for (const one of fish) this.fish.set(one.id, one);
   }
 
   /**
@@ -412,6 +464,84 @@ export class Bag {
     for (const id of itemIds) this.fish.delete(id);
   }
 
+  /** Whether the player has a thing that is made once. */
+  ownsMade(kind: MadeKind, id: string): boolean {
+    switch (kind) {
+      case 'rod':
+        return this.owns(id);
+      case 'bobber':
+        return this.bobbers.has(id);
+      case 'charm':
+        return this.charms.has(id);
+      case 'trap':
+        return this.traps.has(id);
+      case 'net':
+        return this.nets.has(id);
+      case 'key':
+        return this.keys.has(id);
+      default:
+        return false;
+    }
+  }
+
+  /** What the bench may ask after, but for what the player has done. */
+  get asMaker(): Omit<Maker<SavedFish>, 'level' | 'hasDone'> {
+    return {
+      coins: this.coinsHeld,
+      pouch: this.pouch.held,
+      fish: this.fish.values(),
+      owns: (kind, id) => this.ownsMade(kind, id),
+      roomFor: (kind, id) => {
+        if (kind === 'bait') return MOST_BAIT - (this.baits.get(id) ?? 0);
+        if (kind === 'relic') return this.content.stock.most - this.pouch.count(id);
+        return Number.POSITIVE_INFINITY;
+      },
+    };
+  }
+
+  /** Puts in what the bench made. A decoration goes to the aquarium instead, which is the room's to do. */
+  made(kind: MadeKind, id: string, count: number): void {
+    switch (kind) {
+      case 'rod':
+        this.rods.add(id);
+        break;
+      case 'bobber':
+        this.bobbers.add(id);
+        break;
+      case 'charm':
+        this.charms.add(id);
+        break;
+      case 'trap':
+        this.traps.add(id);
+        break;
+      case 'net':
+        this.nets.add(id);
+        break;
+      case 'key':
+        this.keys.add(id);
+        break;
+      case 'bait':
+        this.baits.set(id, (this.baits.get(id) ?? 0) + count);
+        break;
+      case 'relic':
+        this.pouch.add({ [id]: count });
+        break;
+      case 'decor':
+        break;
+    }
+  }
+
+  /** Counts a recipe's parts under the player panel, or with null none. */
+  follow(recipeId: string | null): boolean {
+    if (recipeId !== null && !this.content.recipes.some(({ id }) => id === recipeId)) return false;
+    this.recipeId = recipeId;
+    return true;
+  }
+
+  get following(): string | null {
+    return this.recipeId;
+  }
+
   /** The largest fish that any rod owned can hold, in kilograms. */
   get strongest(): number {
     return Math.max(
@@ -473,6 +603,11 @@ export class Bag {
       charms: this.content.charms.map(({ id }) => id).filter((id) => this.charms.has(id)),
       worn: [...this.worn],
       boats: this.content.boats.map(({ id }) => id).filter((id) => this.boats.has(id)),
+      ...this.pouch.view(),
+      traps: this.content.traps.kinds.map(({ id }) => id).filter((id) => this.traps.has(id)),
+      nets: this.content.nets.kinds.map(({ id }) => id).filter((id) => this.nets.has(id)),
+      keys: this.content.keyThings.map(({ id }) => id).filter((id) => this.keys.has(id)),
+      recipe: this.recipeId,
     };
   }
 

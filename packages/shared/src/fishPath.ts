@@ -33,15 +33,40 @@ export type FishFight = FishSecret['fight'];
  * and taking it away loses as little as can be; both sides lose the same.
  */
 export const IN_THE_AIR = 2;
+/** Added on the step a rod's enchant strikes the fish, and while one holds it still. */
+export const STRUCK = 4;
+export const HELD = 8;
+
+export interface PathHelp {
+  /** The chance, each time the fish sets off, that it is held still first, and for how many seconds. */
+  hold?: { chance: number; seconds: number };
+  /** The chance, each time it sets off, of a strike. */
+  strike?: { chance: number };
+  /** Seconds the fish waits before its first move. */
+  nap?: number;
+}
+
+export function isHeld(position: number): boolean {
+  return position >= HELD;
+}
+export function isStruck(position: number): boolean {
+  return (position >= HELD ? position - HELD : position) >= STRUCK;
+}
+/** The place alone, with the leap still in it. */
+function bare(position: number): number {
+  const left = position >= HELD ? position - HELD : position;
+  return left >= STRUCK ? left - STRUCK : left;
+}
 
 /** True for a step in which the fish is out of the water. */
 export function isInTheAir(position: number): boolean {
-  return position > 1;
+  return bare(position) > 1;
 }
 
 /** Where to have the bar: the fish itself, or the mark where it will land. */
 export function markOf(position: number): number {
-  return isInTheAir(position) ? position - IN_THE_AIR : position;
+  const at = bare(position);
+  return at > 1 ? at - IN_THE_AIR : at;
 }
 
 /** The marker's middle never comes nearer an end of the track than this. */
@@ -81,6 +106,7 @@ export function createFishPath(
   calm: number,
   rules: FightRules,
   stepsPerSecond: number,
+  help: PathHelp = {},
 ): FishPath {
   if (fight.behaviours.length === 0) throw new Error('A fish needs at least one behaviour');
   for (const behaviour of fight.behaviours) {
@@ -108,7 +134,23 @@ export function createFishPath(
   let leapNext = false;
   /** Steps in one shake, there and back on both sides. */
   const shakeSteps = Math.max(4, Math.round(stepsPerSecond / rules.shake.perSecond));
+  const holds = help.hold && stream(seed, 'hold');
+  const strikes = help.strike && stream(seed, 'strike');
+  let struck = false;
+  let held = 0;
   let move = nextMove();
+  move.wait += stepsFor(help.nap ?? 0);
+
+  /** The next move, with what the rod's enchants do to it. */
+  function setOff(): Move {
+    const next = nextMove();
+    if (holds && holds() < (help.hold?.chance ?? 0)) {
+      held = stepsFor(help.hold?.seconds ?? 0);
+      next.wait += held;
+    }
+    if (strikes && strikes() < (help.strike?.chance ?? 0)) struck = true;
+    return next;
+  }
 
   function rulesOf(which: Behaviour): MoveRules {
     const found = rules.moves[which];
@@ -217,7 +259,15 @@ export function createFishPath(
     return swing * 4 * at(rules.shake.reach) * movement;
   }
 
+  /** One step, with the marks a strike and a hold leave on it. */
   function next(): number {
+    const mark = (struck ? STRUCK : 0) + (held > 0 ? HELD : 0);
+    struck = false;
+    if (held > 0) held--;
+    return step() + mark;
+  }
+
+  function step(): number {
     if (spellLeft > 0) spellLeft--;
     if (move.wait > 0) {
       move.wait--;
@@ -245,7 +295,7 @@ export function createFishPath(
       spellLeft = stepsFor(between(rules.spell.least, rules.spell.most));
       circle = undefined;
     }
-    move = nextMove();
+    move = setOff();
     return position;
   }
 

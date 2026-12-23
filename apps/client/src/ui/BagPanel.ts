@@ -1,4 +1,5 @@
 import {
+  AREAS,
   BAGS,
   BAITS,
   type BagSize,
@@ -13,7 +14,11 @@ import {
   type Earn,
   FISH,
   LEVELS,
+  PARTS,
+  type Part,
   RARITIES,
+  RELICS,
+  type Relic,
   RODS,
   type Rod,
   type RodShop,
@@ -38,9 +43,10 @@ import {
 import { BOAT_PICTURE, BOBBER_PICTURE, ROD_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
-import { baitWords, boatWords, charmWords, earnWords, rodCoatWords } from './gear';
-import { gearIcon } from './gearIcons';
-import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
+import { darkIcon, gearIcon } from './gearIcons';
+import { coins, ListPanel } from './ListPanel';
+import { comesFrom } from './pouchWords';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
@@ -49,7 +55,7 @@ import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
  * call one. `dock`: at any other dock, to call one.
  */
 export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock';
-type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'bags' | 'boats';
+type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'parts' | 'bags' | 'boats';
 
 const TITLES: Record<BagMode, string> = {
   bag: 'Bag',
@@ -61,7 +67,7 @@ const TITLES: Record<BagMode, string> = {
 };
 /** The first of each is what opens. */
 const TABS: Record<BagMode, readonly Tab[]> = {
-  bag: ['fish', 'rods', 'bait', 'bobbers', 'charms'],
+  bag: ['fish', 'rods', 'bait', 'bobbers', 'charms', 'parts'],
   merchant: ['fish'],
   shop: ['rods', 'bait', 'bobbers', 'bags'],
   bait: ['bait'],
@@ -74,6 +80,7 @@ const TAB_NAMES: Record<Tab, string> = {
   bait: 'Bait',
   bobbers: 'Bobbers',
   charms: 'Charms',
+  parts: 'Parts',
   bags: 'Bags',
   boats: 'Boats',
 };
@@ -134,20 +141,6 @@ function asksFirst(fish: BagFish): boolean {
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
-}
-
-function rodLine(rod: Rod): string {
-  const { lure, luck, control, calm, strength } = rod.stats;
-  // Each number stays on the line of its name.
-  return [
-    `Lure ${lure}`,
-    `Luck ${luck}`,
-    `Control ${control}`,
-    `Calm ${calm}`,
-    `Strength ${strength.toLocaleString('en-GB')} kg`,
-  ]
-    .map((words) => words.replaceAll(' ', KEPT_SPACE))
-    .join('  ');
 }
 
 /** How charms are worn at this level, and when the next slot opens. */
@@ -390,6 +383,8 @@ export class BagPanel extends ListPanel {
         ).map((bobber) => this.bobberRow(bobber, bag));
       case 'charms':
         return CHARMS.map((charm) => this.charmRow(charm, bag));
+      case 'parts':
+        return this.partRows(bag);
       case 'bags':
         return this.bagRows(bag);
       case 'boats':
@@ -411,6 +406,8 @@ export class BagPanel extends ListPanel {
         return 'A bobber is only for looks. Others see it too.';
       case 'rods':
         return this.shop?.bags ? 'Corin on Coral Steps, out at sea, makes others.' : undefined;
+      case 'parts':
+        return 'Parts and relics take no room, and are never sold.';
       case 'bags':
         return 'Your fish move over by themselves.';
       case 'boats':
@@ -589,6 +586,30 @@ export class BagPanel extends ListPanel {
     if (on) wear.classList.add('go');
     else wear.disabled = bag.worn.length >= charmSlots(this.options.level(), LEVELS);
     return this.row(picture, charm.name, does, wear);
+  }
+
+  /** The pouch, area by area, then the relics. What was never found is only a shape. */
+  private partRows(bag: BagView): HTMLElement[] {
+    const caught = new Set([...this.options.book()].map(({ fishId }) => fishId));
+    const thingRow = (thing: Part | Relic, unknown: string): HTMLElement => {
+      const held = bag.pouch[thing.id];
+      const from = comesFrom(thing, bag, this.options.level(), (id) => caught.has(id));
+      if (held === undefined)
+        return this.lockedRow(this.iconPicture(darkIcon(thing.id)), unknown, from);
+      const name = `${thing.name}   x${held.toLocaleString('en-GB')}`;
+      return this.row(this.icon(thing.id), name, [thing.description, ...from]);
+    };
+    const areas = AREAS.filter(({ id }) => PARTS.some((part) => part.area === id));
+    return [
+      ...areas.flatMap(({ id, name }) => [
+        this.text(name, 'group'),
+        ...PARTS.filter((part) => part.area === id).map((part) =>
+          thingRow(part, `Something from ${id === 'open-sea' ? 'the ' : ''}${name}`),
+        ),
+      ]),
+      this.text('Relics', 'group'),
+      ...RELICS.map((relic) => thingRow(relic, 'A small old figure')),
+    ];
   }
 
   private soFar(earn: Earn): { have: number; need: number } {

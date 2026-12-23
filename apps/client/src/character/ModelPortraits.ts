@@ -44,6 +44,9 @@ export const DECOR_PICTURE: PortraitShape = {
   from: [3, 4, 8],
 };
 
+/** A trap's or a net's. Each fills it. */
+export const TRAP_PICTURE: PortraitShape = { ...DECOR_PICTURE, from: [4, 5, 8] };
+
 /** Small still pictures of models, for the shop and the bag. Each is drawn once. */
 export class ModelPortraits {
   private readonly scene = new THREE.Scene();

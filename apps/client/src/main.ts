@@ -5,6 +5,7 @@ import {
   BAGS,
   BAITS,
   BELL,
+  BENCH,
   BOAT_DOCKS,
   BOATS,
   BOBBERS,
@@ -25,7 +26,9 @@ import {
   QUESTS,
   type QuestSight,
   type QuestSpot,
+  RECIPES,
   REQUESTS,
+  type Recipe,
   RODS,
   type RodShop,
   SEA,
@@ -102,13 +105,14 @@ import {
   DECOR_PICTURE,
   ModelPortraits,
   ROD_PICTURE,
+  TRAP_PICTURE,
 } from './character/ModelPortraits';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
-import { levelUpBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
+import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
@@ -179,11 +183,14 @@ import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
+import { BenchPanel } from './ui/BenchPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
+import { recipeGoal } from './ui/benchWords';
 import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
+import { type AlsoLine, cameWith, pictureOf, smallIcon } from './ui/cameWith';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -195,6 +202,7 @@ import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
+import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, SeaMarks } from './ui/SeaMarks';
@@ -232,6 +240,9 @@ const BEND_STRAINED = 0.3;
 const MARK_HEIGHT = 0.5;
 /** When the stamp for a fish new to the book lands on the catch card, after it starts. */
 const STAMP_LANDS_MS = 330;
+/** Seconds the frame round a fish stays when the rod pulls at it, and with less flashing. */
+const STRUCK_SHOWN = 0.12;
+const STRUCK_SHOWN_LONG = 0.33;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
@@ -1115,12 +1126,13 @@ async function start(): Promise<void> {
     variant: FishVariant,
     details: readonly string[] = [],
     stamp?: string,
+    also: readonly AlsoLine[] = [],
   ): void => {
     shown?.dispose();
     shown = new FishModel(design, variant);
     portraits.setFish(shown);
     const aura = auraOf(variant);
-    card.show(design.name, rarityName(design.id), variant, details, stamp, aura);
+    card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
   };
   const putAway = (): void => {
     held?.dispose();
@@ -1468,6 +1480,51 @@ async function start(): Promise<void> {
     lampClock = 1;
     fade.classList.add('dark');
   };
+  // --- The workbench ---
+  // The room takes the parts and makes the thing; the panel asks and shows.
+  const trapPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => new THREE.Group().add(models.spawn(id)),
+    TRAP_PICTURE,
+  );
+  /** A picture of something the workbench makes. */
+  const madePicture = ({ makes: { kind, id } }: Recipe): HTMLElement | undefined => {
+    switch (kind) {
+      case 'rod':
+        return pictureOf(rodPortraits.get(id), ROD_PICTURE);
+      case 'bobber':
+        return pictureOf(bobberPortraits.get(id), BOBBER_PICTURE);
+      case 'decor':
+        return pictureOf(decorPortraits.get(id), DECOR_PICTURE);
+      case 'trap':
+      case 'net':
+        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE);
+      default:
+        return smallIcon(id, 3);
+    }
+  };
+  const benchPanel = new BenchPanel({
+    request: (request) => {
+      // One thing is followed at a time: a recipe or a quest.
+      if (request.type === 'follow' && request.recipeId !== null) questLog.follow(undefined);
+      questsDue = true;
+      link.askBench(request);
+    },
+    level: () => shownLevel ?? 1,
+    book: () => bookPanel.records,
+    deeds: () => deeds(),
+    picture: madePicture,
+    made: () => {
+      sound.play('hammer');
+      // Sparks over the bench the player stands at.
+      const bench = BENCH.benches.find(
+        ({ x, z, reach }) =>
+          Math.hypot(x - player.position.x, z - player.position.z) <= reach + 0.5,
+      );
+      if (bench) madeBurst(sparks, bench.x, player.position.y + 1, bench.z - 0.8);
+    },
+  });
+  document.body.append(benchPanel.element);
   const shrinePanel = new ShrinePanel(SHRINE, WEATHER, (request) => link.askShrine(request));
   document.body.append(shrinePanel.element);
   // The notice board's tips: reading only.
@@ -1622,6 +1679,10 @@ async function start(): Promise<void> {
     picture: fishPicture,
     carried: () => bagPanel.view?.fish ?? [],
   });
+  /** One thing is followed at a time: a quest takes the place of a recipe. */
+  const unfollowRecipe = (): void => {
+    if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
+  };
   const questPanel = new QuestPanel({
     log: questLog,
     people: TOWNSFOLK.people,
@@ -1632,6 +1693,7 @@ async function start(): Promise<void> {
     landed: () => landedOn,
     followed: () => {
       questsDue = true;
+      if (questLog.followed) unfollowRecipe();
     },
   });
   document.body.append(questPanel.element);
@@ -1642,6 +1704,8 @@ async function start(): Promise<void> {
   let questsDue = true;
   /** The followed quest's goal, once a new player is free to follow one. */
   let questGoal: string | undefined;
+  /** The same for a recipe that is followed instead. */
+  let makingGoal: string | undefined;
   /** Whether the goal line showed it in the last frame, and not the guide's or a map's. */
   let questing = false;
   /** The quests on offer when last looked, to notice a new one. */
@@ -1655,6 +1719,9 @@ async function start(): Promise<void> {
     }
     const goal = free ? questLog.goal() : undefined;
     questGoal = goal && goalWords(goal);
+    const followed = RECIPES.find(({ id }) => id === bagPanel.view?.recipe);
+    makingGoal =
+      free && followed && bagPanel.view ? recipeGoal(followed, bagPanel.view) : undefined;
     questLeadAt = 0;
     questPanel.refresh();
     if (!island || !questLog.ready) return;
@@ -1813,7 +1880,10 @@ async function start(): Promise<void> {
     const { taken, seen, flares } = questLog.set(message);
     showChart();
     pressAgainAt = 0;
-    if (taken.length > 0) sound.play('questTaken');
+    if (taken.length > 0) {
+      sound.play('questTaken');
+      unfollowRecipe();
+    }
     for (const { spot } of seen) questThings?.used(spot.x, spot.z);
     if (seen.length > 0) {
       sound.play('pickUp');
@@ -1888,6 +1958,7 @@ async function start(): Promise<void> {
       bookPanel,
       questPanel,
       chartPanel,
+      benchPanel,
       noticePanel,
       hallPanel,
       visitPanel,
@@ -1971,6 +2042,7 @@ async function start(): Promise<void> {
   let chestsDug = 0;
   /** What was in the chest that is coming up, told once its lid is open. */
   let chestHolds: Findings | undefined;
+  let chestParts: Readonly<Record<string, number>> = {};
   const baitWords = ({ bait }: Findings): string | undefined =>
     bait.count > 0
       ? `${bait.count} ${BAITS.find((entry) => entry.id === bait.id)?.name ?? 'bait'}`
@@ -1996,6 +2068,7 @@ async function start(): Promise<void> {
     const { from, x, z, held } = message;
     if (from === 'chest') {
       chestHolds = held;
+      chestParts = message.stock ?? {};
       sound.play('dig');
       seaFinds.dugUp(x, z, rig.yawAngle);
       return;
@@ -2022,6 +2095,7 @@ async function start(): Promise<void> {
       const bait = baitWords(held);
       banner.announce('Buried chest', `${held.coins} coins`, [
         ...(bait ? [bait] : []),
+        ...stockList(chestParts),
         `Chests dug up: ${chestsDug}`,
       ]);
     }
@@ -2108,6 +2182,17 @@ async function start(): Promise<void> {
       use: () => openBag('shop', shop),
     })),
     { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
+    {
+      label: 'Workbench',
+      places: BENCH.benches,
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        shutPanels();
+        link.askBook();
+        benchPanel.open();
+      },
+    },
     {
       label: 'Dig here',
       get places(): readonly Place[] {
@@ -2467,6 +2552,7 @@ async function start(): Promise<void> {
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
+    bench: (message) => benchPanel.hear(message),
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -2516,6 +2602,7 @@ async function start(): Promise<void> {
           }
           bagPanel.update(message.bag);
           shrinePanel.setBag(message.bag);
+          benchPanel.update(message.bag);
           showBag();
           hallPanel.refresh();
           questsDue = true;
@@ -2752,6 +2839,9 @@ async function start(): Promise<void> {
       },
       pullIn: () => bringLineIn(false),
       escaped: () => sound.play('escape'),
+      struck: (won) => {
+        if (won) sound.play('tug');
+      },
       land: (fish) => {
         const species = FISH.find((entry) => entry.id === fish.fishId);
         if (!species) {
@@ -2846,6 +2936,7 @@ async function start(): Promise<void> {
       quests: questLog,
       questPanel,
       questThings,
+      benchPanel,
     });
   }
 
@@ -2894,7 +2985,12 @@ async function start(): Promise<void> {
       const stamp = fresh && catchStamp(fresh);
       const goals = nextGoals();
       const lines = fresh ? [...catchLines(fresh), ...bagLine(), ...goals] : [];
-      showCard(design, variant, lines, stamp);
+      const also = fresh ? cameWith(fresh) : [];
+      showCard(design, variant, lines, stamp, also);
+      // Small beside the reveal, and before whatever else there is to hear.
+      const { found = [] } = fresh ?? {};
+      if (found.length > 0)
+        setTimeout(() => sound.play(found.some(isRelic) ? 'relic' : 'part'), 180);
       // The stamp's own landing comes a third of a second in, as its steps do.
       if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
       // After the stamp, if there is one, so that both are heard.
@@ -2956,6 +3052,7 @@ async function start(): Promise<void> {
       hallPanel.isOpen ||
       visitPanel.isOpen ||
       shrinePanel.isOpen ||
+      benchPanel.isOpen ||
       bookPanel.isOpen ||
       questPanel.isOpen ||
       chartPanel.isOpen ||
@@ -3149,6 +3246,11 @@ async function start(): Promise<void> {
         progress: reel.state.progress,
         inside: reel.state.inside,
         inTheAir: reel.inTheAir,
+        held: reel.held,
+        struck:
+          reel.struckAt !== undefined &&
+          reel.state.step - reel.struckAt <
+            (settings.lessFlashing ? STRUCK_SHOWN_LONG : STRUCK_SHOWN) * reel.setup.stepsPerSecond,
       });
     } else hud.hide();
 
@@ -3709,7 +3811,7 @@ async function start(): Promise<void> {
           : `Your map: a chest on ${placeName(map.place)}`
         : questing
           ? questGoal
-          : undefined;
+          : makingGoal;
     const guideSpeaks = seconds < guideSaysUntil;
     guideBar.goal(fishingNow || guideSpeaks ? undefined : goal, lead !== undefined);
     const mapSpot =

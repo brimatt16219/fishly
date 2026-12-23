@@ -3,7 +3,9 @@ import {
   type CaughtFish,
   type ClientMessage,
   chargeAfter,
+  isHeld,
   isInTheAir,
+  isStruck,
   markOf,
   type ReelSetup,
   type ReelState,
@@ -62,6 +64,8 @@ export interface FishingEvents {
   pullIn: () => void;
   /** The fish on the line got away. */
   escaped?: () => void;
+  /** The rod pulled at the fish; `won`, with the bar on it, so that it came nearer. */
+  struck?: (won: boolean) => void;
   /** Bring the line back with this fish on it. */
   land: (fish: CaughtFish, standing: Standing) => void;
   /** A few words for the player. */
@@ -77,6 +81,10 @@ export interface Reel {
   fish: number;
   /** Whether the fish is out of the water. */
   inTheAir: boolean;
+  /** Something holds the fish still. */
+  held: boolean;
+  /** The step on which the rod last pulled at the fish, if it has. */
+  struckAt?: number;
 }
 
 /** What goes out through the link. */
@@ -272,6 +280,7 @@ export class FishingLoop {
           state: startReel(message.setup),
           fish: 0.5,
           inTheAir: false,
+          held: false,
         };
         this.owed = 0;
         this.told = false;
@@ -347,6 +356,11 @@ export class FishingLoop {
       stepReel(reel.state, reel.setup, fish, this.holding);
       reel.fish = markOf(fish);
       reel.inTheAir = isInTheAir(fish);
+      reel.held = isHeld(fish);
+      if (isStruck(fish)) {
+        reel.struckAt = reel.state.step;
+        this.events.struck?.(reel.state.inside);
+      }
       this.owed -= stepSeconds;
       played++;
       if (reel.state.outcome !== 'fighting') {

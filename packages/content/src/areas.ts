@@ -80,4 +80,17 @@ export const AREAS: readonly Area[] = [
       { id: 'deep', name: 'The Deep' },
     ],
   },
+  // No place at all, but a page of the book: what comes up only in a trap (`fish/potLuck.ts`).
+  // Its waters are the areas a trap can lie in.
+  {
+    id: 'pot-luck',
+    name: 'Pot Luck',
+    levels: null,
+    baseXp: 24,
+    habitats: [
+      { id: 'lanternquay', name: 'Traps at Lanternquay' },
+      { id: 'coral-steps', name: 'Traps at Coral Steps' },
+      { id: 'open-sea', name: 'Traps in the Open Sea' },
+    ],
+  },
 ];

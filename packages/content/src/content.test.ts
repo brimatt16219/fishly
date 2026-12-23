@@ -76,7 +76,7 @@ describe('the shipped data', () => {
 
   it('has a main path of rods, each dearer and better than the last', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
-    expect(main.map((rod) => rod.price)).toEqual([0, 500, 2500, 10_000, 30_000]);
+    expect(main.map((rod) => rod.worth ?? rod.price)).toEqual([0, 500, 2500, 10_000, 30_000]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];
       for (const stat of ['lure', 'luck', 'control', 'calm', 'strength'] as const) {
@@ -104,7 +104,7 @@ describe('the shipped data', () => {
   });
 
   it('gives a rod light only from the dearer ones up, and never to the first three', () => {
-    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.price);
+    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.worth ?? rod.price);
     expect(Math.min(...lit)).toBeGreaterThan(10_000);
   });
 });
@@ -221,7 +221,7 @@ describe('bait, charms and bobbers', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
     // Prizes of quests are on top of these.
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
-      list.filter(({ earn }) => earn?.by !== 'quest');
+      list.filter(({ earn }) => !['quest', 'made', 'cards'].includes(earn?.by ?? ''));
     expect(own(CONTENT.charms)).toHaveLength(8);
     expect(own(CONTENT.bobbers)).toHaveLength(15);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
