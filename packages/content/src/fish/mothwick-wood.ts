@@ -255,14 +255,16 @@ export const MOTHWICK_WOOD_FISH: readonly FishSpecies[] = [
       pectoral: 0.34,
       pelvic: 0.12,
       sideFins: { shape: 'fan', edge: 0xe0603c },
-      eye: 0.44,
-      eyesAt: { along: 0.05, up: 0.24, out: 0.02 },
-      turn: 48,
+      eye: 0.46,
+      eyesAt: { along: 0.17, up: 0.14 },
       colors: { back: 0x3a2622, side: 0x6a4034, belly: 0xc89068, fin: 0x4a2c26, eye: 0xffb040 },
       pattern: { kind: 'dots', color: 0xff8a3c, amount: 0.7 },
-      marks: [{ color: 0xff9a40, from: 0.46, to: 0.52, glows: true }],
+      marks: [
+        { color: 0xd8a878, from: 0.04, to: 0.3, rows: [1, 3] },
+        { color: 0xff9a40, from: 0.46, to: 0.52, glows: true },
+      ],
       parts: [
-        { part: 'bill', shape: 'sword', length: 0.07, color: 0xf2c14e },
+        { part: 'bill', shape: 'sword', length: 0.14, color: 0xf2c14e },
         {
           part: 'feelers',
           at: 0.1,

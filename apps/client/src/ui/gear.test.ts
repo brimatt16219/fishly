@@ -42,6 +42,8 @@ describe('gear on the page', () => {
       'Casts go 50% farther',
       'Turns 20% of plain fish Reefgrown, wherever you fish',
       'Turns 16% of plain fish Bogwrapped, wherever you fish',
+      '30% of your bait comes back',
+      'Bait works 30% better',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

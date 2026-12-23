@@ -53,8 +53,7 @@ def isle_mothwick_wood_green(m, v):
     # Darker moss where the trees stand thickest, and paler where light gets in.
     for x, z, rx, rz, colour in (
         (-14, -9, 5.5, 4.2, "mossBlueDark"), (-3, -14.6, 7, 3.0, "mossBlueDark"), (15, 7, 4.6, 5, "mossBlueDark"),
-        (-14, 9, 4.6, 4, "mossBlueDark"), (-7, 7.4, 2.4, 1.7, "birchLeaf"), (5, 11, 2.6, 1.7, "birchLeaf"),
-        (9, -4.2, 1.7, 1.3, "birchLeaf"),
+        (-14, 9, 4.6, 4, "mossBlueDark"),
     ):
         outline = [(x + rx * math.cos(i / 9 * math.tau) * m.between(0.85, 1.1), z + rz * math.sin(i / 9 * math.tau) * m.between(0.85, 1.1)) for i in range(9)]
         m.land(outline, LAWN + 0.012, LAWN - 0.1, 0).paint(colour)
@@ -65,7 +64,7 @@ def isle_mothwick_wood_pools(m, v):
     """The beds in bands of depth, dark at the middle. The page draws the light on the water."""
     for pool, bands in ((SHAPE["pools"]["big"], 5), (SHAPE["pools"]["small"], 4)):
         outline = _points(pool)
-        for i, colour in enumerate(("peat", "emberDeep", "poolDeep", "deepWater", "clothNavy")[:bands]):
+        for i, colour in enumerate(("peat", "emberDeep", "poolDeep", "deepWater", "deepWater")[:bands]):
             m.land(grow(outline, 0.02 - i * 0.62), 0.55 + i * 0.012, -0.2, 0).paint(colour)
         for i, (x, z) in enumerate(outline):
             if i % 3 == 0:
@@ -91,7 +90,7 @@ def _trunk(m, height, radius, lean, bend):
         a = i * 2.3 + 0.6
         m.box(r * 1.25, 0.08, 0.05).turn(90 - math.degrees(a)).at(x + math.cos(a) * r * 0.86, t * height, math.sin(a) * r * 0.86).paint("hairDark")
     # Black feet.
-    m.cylinder(radius * 1.25, 0.16, 6, top=radius * 1.02).paint("clothGrey")
+    m.cylinder(radius * 1.25, 0.16, 6, top=radius * 0.88).paint("clothGrey")
     return lean, height
 
 
@@ -195,9 +194,9 @@ def wood_lamp(m, v):
 @model("small-lamp", GROUP, variants=3, sits="air")
 def small_lamp(m, v):
     """A string of three small lamps from tree to tree, along x."""
-    for x, y in ((-2.4, 3.2), (-0.8, 3.05), (0.8, 3.2)):
+    for x, y in ((-2.4, 3.35), (-0.8, 3.2), (0.8, 3.35)):
         m.box(1.66, 0.05, 0.05).at(x + 0.8, y, 0).tilt(z=(-10.5 if x == -2.4 else 0 if x == -0.8 else 10.5)).paint("rope")
-    for i, (x, y) in enumerate(((-1.5, 3.1), (0, 3.0), (1.5, 3.1))):
+    for i, (x, y) in enumerate(((-1.5, 3.25), (0, 3.15), (1.5, 3.25))):
         _globe(m, x, y - 0.36, 0, 0.19, ("lampPaper", "lampSky", "lampRose")[(i + v) % 3], i == 1)
 
 
@@ -271,6 +270,7 @@ def jar_shelf(m, v):
         m.box(0.1, 1.55, 0.45).at(x, 0, 0).paint("plankDark")
     for y in (0.2, 0.75, 1.3):
         m.box(2.0, 0.08, 0.5).at(0, y, 0).paint("woodPale")
+    m.light(0, 1.0, 0.5)
     for i, (x, y) in enumerate(((-0.68, 0.28), (-0.2, 0.28), (0.35, 0.28), (0.72, 0.28), (-0.6, 0.83), (-0.1, 0.83), (0.5, 0.83), (-0.35, 1.38), (0.3, 1.38))):
         m.cylinder(0.13, 0.26, 7).at(x, y, 0.04).paint(MOTHS[i % 5][0] if i % 5 != 4 else "windowLit").use("lamp")
         m.cylinder(0.11, 0.06, 7).at(x, y + 0.26, 0.04).paint("crateDark")
@@ -330,9 +330,10 @@ def moth_wing(m, v):
         # The fern moth's have tails.
         hind = [(0.02, 0.0), (0.3, -0.04), (0.42, -0.2), (0.36, -0.36), (0.44, -0.66), (0.26, -0.44), (0.12, -0.28), (0.02, -0.12)]
     flat(hind, -0.02, 0.0, rim)
-    flat([(x * 0.84 + 0.01, z * 0.84) for x, z in hind], -0.024, 0.006, wing)
+    # The middle of each wing keeps its colour in the dark.
+    flat([(x * 0.84 + 0.01, z * 0.84) for x, z in hind], -0.024, 0.006, wing).use("flame")
     flat(fore, 0.0, 0.022, rim)
-    flat([(x * 0.87 + 0.02, z * 0.8 + 0.02) for x, z in fore], -0.004, 0.028, wing)
+    flat([(x * 0.87 + 0.02, z * 0.8 + 0.02) for x, z in fore], -0.004, 0.028, wing).use("flame")
     m.box(0.12, 0.012, 0.12).at(0.36, 0.026, 0.15).paint(rim)
     m.box(0.065, 0.014, 0.065).at(0.36, 0.028, 0.15).paint(eye)
     m.box(0.08, 0.012, 0.08).at(0.26, 0.004, -0.2).paint(eye)
@@ -341,13 +342,13 @@ def moth_wing(m, v):
 @model("hand-net", GROUP, sits="joint")
 def hand_net(m, v):
     """The keeper's net, held as a rod is: its origin is the hand and it reaches along +z."""
-    m.cylinder(0.04, 0.95, 5).tilt(x=90).at(0, 0, -0.15).paint("woodPale")
+    m.cylinder(0.04, 0.8, 5).tilt(x=90).at(0, 0, -0.15).paint("woodPale")
     m.cylinder(0.05, 0.2, 5).tilt(x=90).at(0, 0, -0.12).paint("canvasRed")
     # The hoop, upright across the way it is swung, and the bag behind it.
     for i in range(9):
         a, b = i / 9 * math.tau, (i + 1) / 9 * math.tau
         x0, z0, x1, z1 = 0.27 * math.cos(a), 0.27 * math.sin(a), 0.27 * math.cos(b), 0.27 * math.sin(b)
-        m.loft([[(x0, -0.03, z0 + 1.02), (x0, 0.03, z0 + 1.02), (x0 * 1.14, 0.03, z0 * 1.14 + 1.02), (x0 * 1.14, -0.03, z0 * 1.14 + 1.02)],
-                [(x1, -0.03, z1 + 1.02), (x1, 0.03, z1 + 1.02), (x1 * 1.14, 0.03, z1 * 1.14 + 1.02), (x1 * 1.14, -0.03, z1 * 1.14 + 1.02)]]).paint("canvasRed")
-    ring = lambda r, y, dz: [(r * math.cos(i / 8 * math.tau), y, 1.02 + dz + r * math.sin(i / 8 * math.tau)) for i in range(8)]
+        m.loft([[(x0, -0.03, z0 + 0.88), (x0, 0.03, z0 + 0.88), (x0 * 1.14, 0.03, z0 * 1.14 + 0.88), (x0 * 1.14, -0.03, z0 * 1.14 + 0.88)],
+                [(x1, -0.03, z1 + 0.88), (x1, 0.03, z1 + 0.88), (x1 * 1.14, 0.03, z1 * 1.14 + 0.88), (x1 * 1.14, -0.03, z1 * 1.14 + 0.88)]]).paint("canvasRed")
+    ring = lambda r, y, dz: [(r * math.cos(i / 8 * math.tau), y, 0.88 + dz + r * math.sin(i / 8 * math.tau)) for i in range(8)]
     m.loft([ring(0.26, -0.01, 0), ring(0.2, -0.24, -0.04), ring(0.07, -0.46, -0.12)]).paint("paintWhite")

@@ -63,7 +63,6 @@ const LAMPS: readonly Row[] = [
   ['float-lamp', 1.6, 0.76, -1.6, 0, 0],
   ['float-lamp', -2.4, 0.76, 0.2, 40, 1],
   ['float-lamp', 13.6, 0.76, -10.2, 15, 0],
-  ['lamp-cap', -17.6, LAWN, 3.2, 0, 0],
 ];
 
 const THINGS: readonly Row[] = [

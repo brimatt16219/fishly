@@ -13,6 +13,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns           |
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past       |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
+| `place_<id>.py`, `isles_folk.py`                    | The small places, one file each, and their people, bobbers and rods           |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
 | `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics     |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |

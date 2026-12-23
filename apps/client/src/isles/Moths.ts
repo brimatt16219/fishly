@@ -15,6 +15,8 @@ const OFFERS_WITHIN = 4.6;
 const BEATS = 3.4;
 const UP = 1.15;
 const DOWN = -0.35;
+/** How much larger than built they are drawn: a hand would hardly cover one. */
+const SIZE = 1.5;
 /** Seconds a caught moth takes to go into the jar, and one that leaves to be gone. */
 const JARRED = 0.35;
 const LEAVES = 1.6;
@@ -125,6 +127,7 @@ export class Moths {
     right.add(models.spawn('moth-wing', kind));
     right.scale.x = -1;
     root.add(models.spawn('moth-body', kind), left, right);
+    root.scale.setScalar(SIZE);
     this.group.add(root);
     const beat = this.random() * 3;
     this.moths.set(seen.id, { seen, at, root, left, right, beat, was: new THREE.Vector3() });
@@ -267,7 +270,7 @@ export class Moths {
       if (by) {
         const share = since / JARRED;
         root.position.lerp(this.at.set(by.x, by.y + 0.9, by.z), share * share);
-        root.scale.setScalar(Math.max(0.15, 1 - share));
+        root.scale.setScalar(SIZE * Math.max(0.15, 1 - share));
       } else root.position.y += delta * 2.2;
       return;
     }

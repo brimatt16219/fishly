@@ -85,6 +85,7 @@ describe('a curved body', () => {
       'banister-shrimp',
       'bourdon',
       'damson-loach',
+      'fernfeather',
       'godsash',
       'knockernose',
       'lampshade-jelly',

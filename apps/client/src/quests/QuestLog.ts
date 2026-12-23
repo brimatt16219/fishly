@@ -11,6 +11,7 @@ import type {
   Townsperson,
   Weather,
 } from '@fishly/content';
+import { MOTHS } from '@fishly/content';
 import {
   type BagFish,
   bellHolds,
@@ -371,9 +372,14 @@ export class QuestLog {
         const person = this.options.people.find(({ id }) => id === task.person);
         return person && { x: person.x, z: person.z, reach: person.reach, person: person.id };
       }
-      case 'net':
       case 'catch':
         return undefined;
+      case 'net':
+        // Any lamp will do: they come round to all of them.
+        return nearest(
+          from,
+          MOTHS.lamps.map((lamp) => ({ ...lamp, reach: 2.5 })),
+        );
       case 'find': {
         const { found } = lead.record;
         const { reach } = task;
