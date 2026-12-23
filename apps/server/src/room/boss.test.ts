@@ -36,6 +36,8 @@ const QUICK = {
   bosses: [
     {
       ...ITHMERE,
+      // Two faces are enough to try all there is.
+      phases: ITHMERE.phases.slice(0, 2),
       line: {
         ...ITHMERE.line,
         grip: { ...ITHMERE.line.grip, drainSeconds: 1.2, graceSeconds: 0.3 },
@@ -56,7 +58,7 @@ const QUICK = {
   bossSecrets: {
     ithmere: {
       ...secret,
-      phases: secret.phases.map((face) => ({ ...face, pullSeconds: 0.7, count: 1 })),
+      phases: secret.phases.slice(0, 2).map((face) => ({ ...face, pullSeconds: 0.7, count: 1 })),
       helped: { pulling: 0.2, there: 60 },
       firstStrike: 0.2,
     },
@@ -174,6 +176,29 @@ describe('Ithmere in a room', () => {
     expect(page.room.state.boss.left).toBeGreaterThan(15);
     // Nothing more is taken once it is awake.
     expect(page.boss.offer(0.1)).toBe(false);
+  });
+
+  it('is stirred by coins laid in the bowl of the shrine, which are paid once', async () => {
+    const { id } = await store.devPlayer('boss-gift-key', 'driftwood-rod');
+    const { stir, altar } = CONTENT.shrine;
+    await store.changeCoins(id, stir.price * 2, 'test');
+    const page = await join('boss-gift-key');
+    const said: { type: string }[] = [];
+    page.room.onMessage(ROOM.shrine, (message: { type: string }) => said.push(message));
+    page.stand(altar);
+    page.room.send(ROOM.shrine, { type: 'offer', wish: 'stir', fish: [] });
+    await until(() => said.some(({ type }) => type === 'shrine'));
+    expect(said).toMatchObject([
+      { type: 'granted', wish: 'stir' },
+      { type: 'shrine', stir: { full: stir.share } },
+    ]);
+    page.clock({ boss: 'call' });
+    await until(() => page.mood() === 'called');
+    page.room.send(ROOM.shrine, { type: 'offer', wish: 'stir', fish: [] });
+    await until(() => said.some(({ type }) => type === 'refused'));
+    expect(said).toContainEqual({ type: 'refused', problem: 'busy' });
+    await page.seat().saving;
+    expect((await store.load(id)).coins).toBe(stir.price);
   });
 
   it('opens the gate to everybody while it is awake, and lets out whoever is inside after that', async () => {
