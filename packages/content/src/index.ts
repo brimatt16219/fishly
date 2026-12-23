@@ -75,6 +75,7 @@ export { SHADOW_KINDS } from './farTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { FROST } from './frost.ts';
+export { PERRIN_AT, THAW } from './frostFolk.ts';
 export type * from './frostTypes.ts';
 export {
   type AltarRules,

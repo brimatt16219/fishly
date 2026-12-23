@@ -5,6 +5,11 @@ import type { Townsperson } from './types.ts';
 
 const { welt: WELT, top: TOP, arm1: ONE, arm3: WRIST } = LEVEL;
 
+/** Where Perrin Thole stands in his ice, which the page draws and melts. */
+export const PERRIN_AT = { ...onReach(-64.6, -31.8), y: ONE, turn: 40 } as const;
+/** The quest that thaws him, and the step of it that does. */
+export const THAW = { quest: 'the-last-forty-steps', step: 4, seconds: 12 } as const;
+
 type Person = Omit<Townsperson, 'area' | 'x' | 'z'>;
 const at = (spot: { x: number; z: number }, person: Person): Townsperson => ({
   ...person,
@@ -160,7 +165,7 @@ export const FROST_FOLK: readonly Townsperson[] = [
       line: 'It sang yesterday, and something under it hummed the second part. I have written down the date.',
     },
   }),
-  at(onReach(-64.6, -31.8), {
+  at(PERRIN_AT, {
     id: 'perrin',
     name: 'Perrin Thole',
     role: 'Climber, in the ice',

@@ -13,6 +13,7 @@ import {
   averageGrams,
   canHook,
   catchXp,
+  drawnOrder,
   FACES,
   freshPuzzle,
   litPieces,

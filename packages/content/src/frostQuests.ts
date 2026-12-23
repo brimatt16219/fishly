@@ -1,3 +1,4 @@
+import { THAW } from './frostFolk.ts';
 import { FROST_BEDS, FROST_CELLS, FROST_FLOOR, FROST_LISTEN } from './insides/frostInsides.ts';
 import { inRoom } from './insides/index.ts';
 import { byRibs, LEVEL, onBoot, onHand, onReach } from './places/frostspireReach/at.ts';
@@ -138,7 +139,7 @@ export const FROST_QUESTS: readonly Quest[] = [
           by: 'visit',
           ...onReach(-64, -30.6),
           reach: 3,
-          stays: 12,
+          stays: THAW.seconds,
           reads: [
             'Tick, says the ice. Tick, tick. It runs down his collar, and his eyes follow it, and then they follow you.',
             'As far as his belt it lets him go. He breathes in, for what must be the first time in some years.',
@@ -205,7 +206,7 @@ export const FROST_QUESTS: readonly Quest[] = [
         task: {
           by: 'find',
           label: 'Hang up the small lamp',
-          leaves: 'small-lamp',
+          leaves: 'hjalmar-lamp',
           reach: 1.8,
           spots: [spot(onHand(-1.2, 8.4), { id: 'last-step', y: PALM })],
           reads: [
@@ -569,7 +570,7 @@ export const FROST_QUESTS: readonly Quest[] = [
           by: 'find',
           label: 'Pour it out',
           model: 'bare-bed',
-          leaves: 'bloom-bed',
+          leaves: 'heart-bed',
           reach: 1.7,
           spots: FROST_BEDS.map(({ id, x, z }) => ({
             id,
@@ -698,7 +699,7 @@ export const FROST_HIDDEN: readonly HiddenPlace[] = [
     id: 'name-in-the-cuff',
     island: 'frostspire-reach',
     name: 'The name in his cuff',
-    hint: 'His sleeve lies on the arm. Somebody will have sewn a name in.',
+    hint: 'His sleeve lies on the arm. It will have a name sewn in it.',
     label: 'Turn back the cuff',
     ...onReach(-88.4, -80.6),
     y: THREE,

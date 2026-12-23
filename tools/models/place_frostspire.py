@@ -115,6 +115,67 @@ def blotches(m, corners, y, colours, count, sizes, avoid=(), low=0.0):
         made += 1
 
 
+def flat(m, points, y):
+    """One flat face, for what is only a colour on the snow. It costs a tenth of a `patch`."""
+    bm = bmesh.new()
+    bm.faces.new([bm.verts.new(to_blender(x, y, z)) for x, z in points])
+    part = m._add(bm)
+    bm.faces.ensure_lookup_table()
+    if bm.faces[0].normal.z == 0:
+        bm.normal_update()
+    if bm.faces[0].normal.z < 0:
+        bmesh.ops.reverse_faces(bm, faces=bm.faces[:])
+    return part
+
+
+def hollows(m, corners, y, colours, count, sizes, avoid=()):
+    """Where the snow dips: a wide shadow with a deeper one in it, longer than wide, all lying with the wind."""
+    xs, zs = [p[0] for p in corners], [p[1] for p in corners]
+    made = tries = 0
+    while made < count and tries < count * 40:
+        tries += 1
+        x, z = m.between(min(xs), max(xs)), m.between(min(zs), max(zs))
+        size = m.between(*sizes)
+        turn = math.radians(26 + m.between(-16, 16))
+        c, s = math.cos(turn), math.sin(turn)
+
+        def shape(share, shift):
+            points = []
+            for px, pz in ring(1, 9):
+                k = share * (1 + m.between(-0.16, 0.16))
+                u, w = px * size * k + shift, pz * size * 0.5 * k + shift * 0.4
+                points.append((x + u * c + w * s, z - u * s + w * c))
+            return points
+
+        outer = shape(1, 0)
+        if not all(inside(corners, *p) for p in outer) or any(inside(a, *p) for a in avoid for p in [(x, z), *outer]):
+            continue
+        flat(m, outer, y + 0.012 + (made % 4) * 0.004).paint(colours[0])
+        flat(m, shape(0.6, size * 0.14), y + 0.03 + (made % 4) * 0.004).paint(colours[1])
+        made += 1
+
+
+def foot_shade(m, corners, y, colour, deep=1.0):
+    """The shadow along the foot of raised ground, on the sides that are seen: what sets one height apart from the next."""
+    for (ax, az), (bx, bz), (nx, nz), long in fronts(corners):
+        count = max(1, round(long / 2.6))
+        outs = [deep * m.between(0.7, 1.5) for _ in range(count + 1)]
+        for i in range(count):
+            t0, t1 = i / count, (i + 1) / count
+            a, b = (ax + (bx - ax) * t0, az + (bz - az) * t0), (ax + (bx - ax) * t1, az + (bz - az) * t1)
+            flat(m, [a, b, (b[0] + nx * outs[i + 1], b[1] + nz * outs[i + 1]), (a[0] + nx * outs[i], a[1] + nz * outs[i])], y + 0.026).paint(colour)
+
+
+def lamplight(m, spots, y, colour, size=1.15):
+    """Where lamps and stoves warm the snow."""
+    for x, z in spots:
+        around = [(px * size * m.between(0.7, 1.35), pz * size * m.between(0.6, 1.0)) for px, pz in ring(1, 8)]
+        flat(m, [(x + px, z + pz) for px, pz in around], y + 0.05).paint(colour)
+
+
+WARM = "lampPaper"
+
+
 def ice_cliff(m, corners, top, foot, colours=("iceSheet", "iceBlue", "iceDeep"), every=2.1, lip="snow", spread=0.5, steps=True):
     """
     Raised ground of ice: snow hanging a little over its edge, and where the
@@ -315,7 +376,8 @@ def isle_shin_high(m, v):
     """The two banks, the pillar between them, and the crag behind."""
     crag = outline(SHIN["crag"])
     ice_cliff(m, crag, Y["crag"], -0.6, BONE_ICE, every=1.9, spread=0.3)
-    blotches(m, crag, Y["crag"], ("snowShade",), 7, (0.7, 1.6))
+    hollows(m, crag, Y["crag"], ("snowShade", "iceBlue"), 6, (1, 2.4))
+    foot_shade(m, crag, Y["top"], "snowShade", 1.2)
     # A frozen fall in the crag's face, over the green.
     for x, z, wide in ((15.4, 12.2, 3.4), (45.6, 12.8, 2.6)):
         for i in range(6):
@@ -325,8 +387,10 @@ def isle_shin_high(m, v):
     for name, count in (("east", 5), ("west", 9), ("stack", 5)):
         bank = outline(SHIN[name])
         ice_cliff(m, bank, Y["top"], -0.6, BONE_ICE, every=1.8, spread=0.35 if name != "stack" else 0.9)
-        blotches(m, bank, Y["top"], ("snowShade", "boneOld", "snowShade"), count, (0.8, 2))
-        ripples(m, bank, Y["top"], "paintWhite", count + 3)
+        hollows(m, bank, Y["top"], ("snowShade", "iceBlue"), count + 1, (1.4, 3.4) if name != "stack" else (1.2, 2.2))
+        blotches(m, bank, Y["top"] + 0.02, ("snowShade", "boneOld"), max(2, count // 2), (0.8, 1.7))
+        ripples(m, bank, Y["top"], "paintWhite", count * 2 + 3)
+    lamplight(m, ((63.4, 18.4), (28.6, 29.6), (-5.4, 19), (58.6, 21.6), (37, 21.4), (1, 21.8), (62.4, 16), (30.4, 20.4), (-6.4, 16.4)), Y["top"], WARM)
     trodden(m, [(70, 26), (58, 25.6)], Y["top"] + 0.02, ("snowShade", "boneOldShade"), 1.7)
     trodden(m, [(37, 25), (24, 25)], Y["top"] + 0.02, ("snowShade", "boneOldShade"), 1.7)
     trodden(m, [(35, 34.4), (31, 27)], Y["top"] + 0.02, ("snowShade", "boneOldShade"), 1.2)
@@ -346,8 +410,10 @@ def isle_ribs(m, v):
     floor_of_sea(m, bank, 2.6, 7)
     ice_cliff(m, bank, Y["top"], -0.6, ("iceSheet", "iceBlue", "iceDeep"), every=2.4, lip="snowShade")
     m.land(m.uneven(grow(LAKE, 5.6), 5, 0.9), Y["top"] + 0.02, Y["top"] - 0.2, 0.2).paint("snow")
-    blotches(m, bank, Y["top"] + 0.02, ("iceSheet", "snowShade", "iceBlue"), 30, (0.8, 2.4), (grow(LAKE, 0.6),))
-    ripples(m, bank, Y["top"] + 0.02, "paintWhite", 34, (grow(LAKE, 1),))
+    hollows(m, bank, Y["top"] + 0.02, ("snowShade", "iceBlue"), 26, (1.6, 4), (grow(LAKE, 0.8),))
+    blotches(m, bank, Y["top"] + 0.03, ("iceSheet", "snowShade"), 14, (0.8, 2), (grow(LAKE, 0.6),))
+    ripples(m, bank, Y["top"] + 0.02, "paintWhite", 48, (grow(LAKE, 1),))
+    lamplight(m, at("ribs", ((-13.6, 26.4), (14, 24), (7.4, -23.2), (-7.4, -23.2), (0, -23), (-20, 21.4), (27.8, 11.8))), Y["top"] + 0.02, WARM)
     # The ice where it is cut away from its shore, and the water's own dark. The page lays the ice over it.
     m.land(grow(LAKE, 0.55), Y["top"] + 0.05, Y["top"] - 0.2, 0.1).paint("iceBlue")
     m.land(LAKE, Y["top"] + 0.06, Y["top"] - 0.2, 0.0).paint("iceDeep")
@@ -367,14 +433,23 @@ def isle_arm(m, v):
     foot = outline(ARM["foot"])
     floor_of_sea(m, foot, 2.6, 6)
     ice_cliff(m, foot, Y["top"], -0.6, VIOLET, every=4.4, lip="snowLilac")
-    blotches(m, foot, Y["top"], ("snowViolet", "snow"), 9, (0.8, 1.8), (outline(ARM["arm1"]),))
+    hollows(m, foot, Y["top"], ("snowViolet", "slateViolet"), 6, (1.2, 2.6), (grow(outline(ARM["arm1"]), 0.8),))
+    ripples(m, foot, Y["top"], "snow", 7, (outline(ARM["arm1"]),))
+    foot_shade(m, outline(ARM["arm1"]), Y["top"], "snowViolet", 1.3)
     above = {"arm1": "arm2", "arm2": "arm3", "arm3": None}
     for name, under in (("arm1", "top"), ("arm2", "arm1"), ("arm3", "arm2")):
         shelf = outline(ARM[name])
-        ice_cliff(m, shelf, Y[name], Y[under] - 0.3, VIOLET, every=5, lip="snowLilac", spread=0.25)
+        ice_cliff(m, shelf, Y[name], Y[under] - 0.3, VIOLET, every=6, lip="snowLilac", spread=0.25)
         over = (outline(ARM[above[name]]),) if above[name] else ()
-        blotches(m, shelf, Y[name], ("snowViolet", "snow", "snowViolet"), 13, (0.8, 2.3), over)
-        ripples(m, shelf, Y[name], "snow", 12, over)
+        hollows(m, shelf, Y[name], ("snowViolet", "slateViolet"), 11, (1.3, 3.4), tuple(grow(one, 0.9) for one in over))
+        blotches(m, shelf, Y[name] + 0.03, ("snow", "lampSky"), 4, (0.9, 2), over)
+        ripples(m, shelf, Y[name], "snow", 15, over)
+        if above[name]:
+            foot_shade(m, over[0], Y[name], "snowViolet", 1.4)
+    lamplight(m, ((-57.4, -20),), Y["top"], WARM)
+    lamplight(m, ((-62.6, -27), (-86.6, -39.6), (-63, -30)), Y["arm1"], WARM)
+    lamplight(m, ((-81.4, -47.4), (-56.6, -59.8), (-70, -60.4)), Y["arm2"], WARM)
+    lamplight(m, ((-60, -70.4), (-63.6, -69), (-51.4, -67.4), (-84, -73.4), (-96, -79)), Y["arm3"], WARM)
     trodden(m, [(-52, -10), (-56, -15), (-60, -21)], Y["top"] + 0.02, ("snowViolet", "snowShade"), 1.5)
     trodden(m, [(-60, -29), (-68, -33), (-80, -36), (-84, -40)], Y["arm1"] + 0.02, ("snowViolet", "snowShade"), 1.5)
     trodden(m, [(-84, -49), (-76, -54), (-60, -55), (-54, -60)], Y["arm2"] + 0.02, ("snowViolet", "snowShade"), 1.5)

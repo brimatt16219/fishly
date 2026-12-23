@@ -1,4 +1,4 @@
-import { FROST } from '@fishly/content';
+import { FROST, PERRIN_AT } from '@fishly/content';
 import {
   broughtBy,
   type FrostMessage,
@@ -53,6 +53,8 @@ export interface FrostFrame {
   /** How full the lantern is, and seconds it still burns, as the room has it. */
   oil: number;
   burns: number;
+  /** How much of the ice round Perrin Thole is left, from 1 to 0, as this player's own tale has it. */
+  perrin: number;
   air: AirFrame;
   /** Under the player's panel, in pixels of the page, and whether something lies over all this. */
   top: number;
@@ -105,6 +107,8 @@ export class FrostShow {
   private readonly snow = new Steam(130, PALETTE.snow);
   private readonly holes = new Map<number, { hole: IceHole; shape: HoleShape; share: number }>();
   private readonly mark: THREE.Mesh;
+  private block: THREE.Group | undefined;
+  private iced = 1;
   private lamps: { unlit: THREE.Group; lit: THREE.Group } | undefined;
   private rubs = false;
   private sawing: { until: number; x: number; z: number } | undefined;
@@ -113,7 +117,7 @@ export class FrostShow {
   private white = 0;
   private slid: SlideState['state'] | undefined;
   private wasWhite = false;
-  private due = { rub: 0, saw: 0, slide: 0, gust: 0, glow: 0, dust: 0 };
+  private due = { rub: 0, saw: 0, slide: 0, gust: 0, glow: 0, dust: 0, thaw: 0 };
   private now = 0;
   private hour = 12;
   private pixel = 3;
@@ -331,6 +335,7 @@ export class FrostShow {
       return;
     }
     this.hangLamp(frame);
+    this.thaw(frame);
     this.air.update(delta, seconds, share, this.white, frame.air);
     this.pool.update(seconds, this.lit);
     const onLake = Math.hypot(player.x - FROST.lake.x, player.z - FROST.lake.z) < NEAR;
@@ -427,6 +432,48 @@ export class FrostShow {
         if (this.sawing && Math.hypot(this.sawing.x - hole.x, this.sawing.z - hole.z) < 0.3) {
           this.sawing = undefined;
         }
+      }
+    }
+  }
+
+  /** The ice round the climber: whole, or going down as somebody stands by him. */
+  private thaw({ perrin, delta, seconds, player }: FrostFrame): void {
+    if (!this.block) {
+      if (!this.models.holds('islet-frostspire-reach-arm')) return;
+      this.block = this.models.spawn('perrin-block');
+      this.block.position.set(PERRIN_AT.x, PERRIN_AT.y, PERRIN_AT.z);
+      this.block.rotation.y = (PERRIN_AT.turn * Math.PI) / 180;
+      this.group.add(this.block);
+      this.iced = perrin;
+    }
+    const before = this.iced;
+    this.iced += Math.max(-delta * 0.4, Math.min(delta, perrin - this.iced));
+    this.block.visible = this.iced > 0.04;
+    // Down to his belt, and thinner, in steps that can be seen.
+    const steps = Math.ceil(this.iced * 8) / 8;
+    this.block.scale.set(
+      0.55 + 0.45 * steps,
+      Math.max(0.05, 0.3 + 0.7 * steps),
+      0.55 + 0.45 * steps,
+    );
+    if (perrin < 1 && this.iced < before && seconds >= this.due.thaw) {
+      this.due.thaw = seconds + 1.1;
+      const near = Math.hypot(player.x - PERRIN_AT.x, player.z - PERRIN_AT.z) < 14;
+      if (near) this.events.playAt('thaws', PERRIN_AT.x, PERRIN_AT.z);
+      for (let i = this.sparks.howMany(4); i > 0; i--) {
+        const way = Math.random() * Math.PI * 2;
+        this.sparks.add({
+          x: PERRIN_AT.x + Math.sin(way) * 0.5,
+          y: PERRIN_AT.y + 0.8 + Math.random(),
+          z: PERRIN_AT.z + Math.cos(way) * 0.5,
+          vx: Math.sin(way) * 0.4,
+          vz: Math.cos(way) * 0.4,
+          vy: 0,
+          gravity: 5,
+          life: 0.7,
+          ramp: DUST,
+          shapes: ['dot', 'dot'],
+        });
       }
     }
   }

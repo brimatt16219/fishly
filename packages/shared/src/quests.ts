@@ -529,6 +529,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(puzzle) && typeof piece === 'number' && Number.isInteger(piece) && piece >= 0
         ? { type, puzzle, piece }
         : undefined;
+    case 'listen':
+      return isId(puzzle) ? { type, puzzle } : undefined;
     case 'passage':
       return isId(passage) ? { type, passage } : undefined;
     case 'place':

@@ -48,7 +48,7 @@ def hide(main, stitch, foot, cap):
     return face
 
 
-def bone_wall(main, shade, glow, cap, size=0.95):
+def bone_wall(main, shade, glow, cap, size=1.32):
     """A wall of bone, open in cells like a honeycomb, with a light in some of them."""
 
     def face(m, long, high, edge):
@@ -64,8 +64,9 @@ def bone_wall(main, shade, glow, cap, size=0.95):
                     continue
                 y = 0.5 + j * size * 0.9
                 lit = (i * 5 + j * 3 + edge.way) % 4 == 0
-                m.cylinder(size * 0.4, 0.05, 6).tilt(x=90).at(x, y, 0.0).paint(shade)
-                m.cylinder(size * 0.28, 0.05, 6).tilt(x=90).at(x, y, 0.03).paint(glow if lit else "marrowDeep").use("flame" if lit else "solid")
+                if lit:
+                    m.cylinder(size * 0.42, 0.05, 6).tilt(x=90).at(x, y, 0.0).paint(shade)
+                m.cylinder(size * 0.3, 0.05, 6).tilt(x=90).at(x, y, 0.03).paint(glow if lit else "marrowDeep").use("flame" if lit else "solid")
 
     return face
 

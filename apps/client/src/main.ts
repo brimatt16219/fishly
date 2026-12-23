@@ -59,6 +59,7 @@ import {
   SHRINE,
   SLEEPER,
   SUPPER_TALK,
+  THAW,
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
@@ -487,6 +488,9 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   unknown: 'That is not your boat.',
 };
 
+/** Seconds from one note to the next as a puzzle plays its tune. */
+const TUNE_STEP = 0.72;
+
 /** Why the room did nothing about a quest, in words, when no talk is there to say so. */
 const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   away: 'Too far away. Step closer.',
@@ -495,6 +499,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  snow: 'It does not budge. Perhaps while the snow comes down.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
@@ -2779,6 +2784,9 @@ async function start(): Promise<void> {
       case 'quests':
         questsListed(message);
         break;
+      case 'tune':
+        singTune(message);
+        return;
       case 'puzzle':
         puzzleSeen(message);
         break;
@@ -2865,6 +2873,13 @@ async function start(): Promise<void> {
   /** Where small lights go round for this player, at the hour and in the weather on the screen. */
   const questLights = (): QuestSight[] =>
     island ? questLog.lights({ time: timeOfDay(sky.hour), weather: weatherSeen() }) : [];
+  /** How much of the ice round Perrin Thole is left for this player. */
+  const iceLeft = (): number => {
+    const record = questLog.records.find(({ quest }) => quest === THAW.quest);
+    if (!record || (!record.done && record.step < THAW.step)) return 1;
+    if (record.done || record.step > THAW.step) return 0;
+    return 1 - record.count / THAW.seconds;
+  };
   /** A puzzle as it stands. Without a touch that is all it is, as on joining: nothing moves or sounds. */
   const puzzleSeen = (message: Extract<QuestMessage, { type: 'puzzle' }>): void => {
     const { touched, wrong, solved, state } = message;
@@ -2887,6 +2902,7 @@ async function start(): Promise<void> {
         setTimeout(() => sound.play('stoneRight'), TURN_SECONDS * 1000);
       }
     } else if (wrong) sound.play('bowlWrong');
+    else if (now.puzzle.sings) sound.play('marrowNote', { note: touched });
     // Its place in the tune is its note, which nobody hears before it is struck in its turn.
     else sound.play('bowl', { note: state.indexOf(touched) });
     if (solved) {
@@ -2895,6 +2911,20 @@ async function start(): Promise<void> {
         if (!settings.lessFlashing) feel.flash('gold');
       }, SOLVED_AFTER * 1000);
     }
+  };
+
+  /** The pieces of a puzzle hum their tune through, one after another. */
+  const singTune = ({ puzzle, order }: Extract<QuestMessage, { type: 'tune' }>): void => {
+    pressAgainAt = seconds + order.length * TUNE_STEP;
+    order.forEach((piece, i) => {
+      setTimeout(
+        () => {
+          sound.play('marrowNote', { note: piece });
+          questThings?.sing(puzzle, piece);
+        },
+        (0.3 + i * TUNE_STEP) * 1000,
+      );
+    });
   };
 
   // --- Chat ---
@@ -3596,6 +3626,16 @@ async function start(): Promise<void> {
           puzzle: puzzle.id,
           piece: index,
         }),
+      ),
+      ...[...new Set(pieces.map(({ puzzle }) => puzzle))].flatMap(({ id, sings }) =>
+        sings
+          ? [
+              seeTo(sings.label, { id, y: 0, x: sings.x, z: sings.z }, sings.reach, {
+                type: 'listen',
+                puzzle: id,
+              }),
+            ]
+          : [],
       ),
     ];
   };
@@ -5076,6 +5116,7 @@ async function start(): Promise<void> {
         inside: reel.state.inside,
         inTheAir: reel.inTheAir,
         held: reel.held,
+        ...(reel.setup.frost && { frost: reel.state.frost }),
         struck:
           reel.struckAt !== undefined &&
           reel.state.step - reel.struckAt <
@@ -5386,6 +5427,7 @@ async function start(): Promise<void> {
       isOut: island !== undefined && !inHall && !below,
       oil: island?.oil ?? 0,
       burns: island?.lantern ?? 0,
+      perrin: iceLeft(),
       air: {
         camera: rig.camera,
         distance: rig.camera.position.distanceTo(rig.focus),
