@@ -250,6 +250,8 @@ const BEACH: readonly Row[] = [
   ['amphora', 29.8, SAND, 22.8, 30, 2],
   ['bougainvillea', 14.8, SAND, 13.9, 0, 1],
   ['sea-scatter', 20.4, SAND, 17.8, 30, 2],
+  // The way into the Scullery that nobody shows anybody (`insides/coralInsides.ts`).
+  ['quiet-fall', 18.2, SAND, 13.2, 0],
 ];
 
 const STEP_ONE: readonly Row[] = [
@@ -281,6 +283,9 @@ const STEP_ONE: readonly Row[] = [
   ['coral-crust', -26.6, ONE, 5.4, 20, 0],
   ['coral-crust', -22, ONE, 9.4, 80, 2],
   ['anemone', -22.4, ONE, 6.4, 0, 1],
+  // The house of the cup maker, whose door opens.
+  ['cup-sign', -16.15, ONE, 2.35, 0],
+  ['cup-crate', -18.3, ONE, 3.4, 12, 1],
   // Across the stream.
   ['coral-crust', 14.4, ONE, 9.4, 10, 1],
   ['anemone', 14.2, ONE, 11.4, 0, 0],
@@ -319,7 +324,10 @@ const STEP_ONE: readonly Row[] = [
 
 const STEP_TWO: readonly Row[] = [
   ['rowboat', -20.6, TWO, -1.2, 70],
-  ['log-pile', -18.2, TWO, -8, 90],
+  // The painter's door, whose step he has used for trying out colours.
+  ['paint-drips', -17, TWO + 0.02, -7.6, 0],
+  ['canvas-stack', -15.2, TWO, -8.7, 0],
+  ['log-pile', -20.4, TWO, -7.2, 90],
   ['amphora', -21, TWO, -8.6, 0, 0],
   ['bougainvillea', -14.2, TWO, -8.7, 0, 2],
   ['blossom-tree', -23.8, TWO, -5.8, 20, 1],
@@ -330,6 +338,8 @@ const STEP_TWO: readonly Row[] = [
   ['anemone', -28, TWO, -4, 0, 0],
   ['parasol-table', -13.8, TWO, -1.2, 10, 1],
   ['easel', -4.6, TWO, -0.2, 160],
+  // Where the stream loses some of itself, and all the cups.
+  ['swallow-stone', 14.3, TWO, -2.95, 0],
   ['bougainvillea', -1.6, TWO, -8.5, 0, 0],
   ['reeds-lily', 11.4, TWO + POOL_WATER, -0.6, 0, 0],
   ['reeds-lily', 3, TWO + POOL_WATER, -1.8, 90, 1],
@@ -380,6 +390,8 @@ const STEP_THREE: readonly Row[] = [
 
 const SUMMIT: readonly Row[] = [
   ['god-jug', 6, TOP, -25],
+  // Cups for anybody to float.
+  ['cup-rack', -0.9, TOP, -22.6, 62],
   ['reeds-lily', 8.6, TOP + POOL_WATER, -22.4, 0, 1],
   ['god-pillow', 17, TOP, -23.8, 6],
   ['wish-ribbons', -3, TOP, -26.6, 0],
@@ -596,4 +608,8 @@ export const CORAL_STEPS_BLOCKING: Readonly<Record<string, number>> = {
   'washing-line': 1,
   'coral-bank': 0.8,
   'reef-marker': 0.9,
+  'cup-rack': 0.9,
+  'swallow-stone': 0.9,
+  'canvas-stack': 0.9,
+  'cup-crate': 0.9,
 };

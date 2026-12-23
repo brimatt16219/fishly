@@ -25,6 +25,7 @@ import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
@@ -62,6 +63,8 @@ export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
+export { CUPS } from './cups.ts';
+export type * from './cupTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -99,6 +102,19 @@ export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
+export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
+export type {
+  DoorKind,
+  DoorSide,
+  Inside,
+  InsideDoor,
+  InsideRoom,
+  Motes,
+  Opens,
+  PlacedRoom,
+  RoomLook,
+  RoomSound,
+} from './insideTypes.ts';
 export { ISLES } from './isles.ts';
 export { KITE } from './kitehook.ts';
 export { LEVELS } from './levels.ts';
@@ -283,6 +299,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_FEN_FISH,
   ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
+  ...SCULLERY_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,

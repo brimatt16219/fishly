@@ -149,6 +149,36 @@ From our docs and lists only, not played. "?" means it needs a look.
 4. **A first landing** for all places at once: one piece of code, a few points of data for each.
 5. **Heights in Quarterholm,** which is flat: a snow bank, a sunken summer hollow.
 
+### Coral Steps measured again, after task 5.7
+
+Before is from the lists and docs, after from the lists and from playing it on 2026-12-23. **Bold** still falls short of our value for a big place.
+
+| Row | Question | Before | After | Wanted |
+|---|---|---|---|---|
+| 1 | Seconds on foot | 31 | 31 | 30 to 45 |
+| 2 | Different pictures | 10 | 15 | 14 |
+| 3 | One drawn shape | yes | yes | yes |
+| 4 | Outriders | 4, two of them buoys | **the same** | 5 |
+| 5 | First landing | no | **no** (task 5.1) | yes |
+| 6 | Heights | 5 | 5 | 5 |
+| 7 | Insides | 0 | 3, of six rooms, one with a pool | 3, one fished in |
+| 8 | Waters | 3 | 5 | 4, one inside |
+| 9 | Water colours | 2 | 3 | 2 |
+| 10 | People | 6 | 8 | 7 to 9 |
+| 11 | Stories told with things | 6 | 9 | 8 |
+| 12 | Secrets with no marker | 0 | 6 | 6 |
+| 13 | Kinds of things that move | 5 | **7** | 8 |
+| 14 | Verbs only there | 1 small, done once | 1 large, 2 small | 1 large, 2 small |
+| 15 | Changes with hour, weather, season | 1, the lit windows | **1** | 3 |
+| 16 | Stays changed by you | 2, cuttings and ribbons | 6 | 4 |
+| 17 | Moods side by side | 2 | 5 | 4 |
+| 18 | Nearly bare screens | 0 | 2 | 2 |
+| 19 | A sound of its own | none | **3 sources, no phrase** (task 5.34) | phrase and 3 |
+| 20 | Fish that could live nowhere else | all | all | all |
+| 21 | A reason to come back | none | **1, the cups** | 2 |
+
+Rows 2, 11 and 13 are one reader's count. What is missing most is something that opens by the hour or the sky.
+
 ### For the four areas to come
 
 - **Frostspire:** the zigzag of shelves, each with one warm light. Its insides are in the bones. Drilling a hole to fish through is what theirs does; let ours be more than a hole.

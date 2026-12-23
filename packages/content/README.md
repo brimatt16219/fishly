@@ -70,6 +70,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/calderaQuests.ts`  | Its quests, the chimes, its hidden places and titles                                                    |
 | `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
 | `src/shadows.ts`        | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
+| `src/insides/`          | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them        |
+| `src/cups.ts`           | The cups that float down Coral Steps: their two ways, how fast, and the water beside them               |
 | `src/hold.ts`           | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
 | `src/slagwaterCut.ts`   | Slagwater Cut: when each crack of the crust parts and shuts, what lives in it, and where slag drips     |
 | `src/bellows.ts`        | The Bellows: the giant's breath, what the lava is while it is low and high, the hatch and the door      |
@@ -104,7 +106,7 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters (`turned` has them meet along x and z). Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
    Water that lies quite still over land one walks on is a pool marked `still`: the page draws it apart, as a mirror (`apps/client/src/skyglass`). It has no walls round it, so it is waded in.
-7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` and `src/places/bellows.ts` with a name of its own in `insideOf`.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` and `src/places/bellows.ts` with a name of its own in `insideOf`. A new one is an inside instead: see below.
 8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches, `{ by: 'visit', afloat: true }` counts only aboard a boat, and `{ by: 'lull' }` is being there as the giant of Emberjaw is sung to sleep. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
 9. A line in `src/flights.ts`: what the camera glides over at a player's first landing, ending at what the place is remembered by, and the words under its name. A test fails for a place without one, among them those that move and those on no chart.
 10. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
@@ -112,6 +114,24 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from where and through which waters. A pool marked `cloud` is no water, and its model draws all of it. A water that holds one visitor for one player, as a flower of `src/cinderbloom.ts` does, needs no Common fish of its own.
 
 The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
+
+## Adding an inside
+
+An inside is a group of rooms joined by doors: a cellar, a home, a temple, a library. It is all data, in `src/insides`, and its types with a note on every field are in `src/insideTypes.ts`. Each room is a floor of its own on the sea's one map, far off every chart (`src/insides/index.ts` finds it a spot), so whatever works out of doors works in it with nothing more: walking, heights, fishing, people, quests, puzzles, hidden places, other players. Two players see each other when they are in the same room, and are too far apart to be seen or heard when they are not.
+
+1. **Write the look down first:** the colour that rules a room, the one that breaks it and what wears it (`rules`, `breaks`, `wears`). Two rooms side by side should never be alike; a plain passage between them makes the change felt. The build stops at a room too dark to walk in on a phone by day.
+2. **Outlines** go in `src/insides/<name>.json`, which Blender reads too: for each room its `floor`, the `shell` its walls stand on, how high the `wall` is, `raised` floors with `gaps` where a stair or a bridge meets them, `pools`, and `open` where there is no wall but an edge. Walls, water and the edges of raised floors stop players by themselves. A flight of stairs needs `walls` along its sides.
+3. **Rooms and doors** go in `src/insides/<name>.ts`, in a list that `src/insides/index.ts` joins to `INSIDES`:
+   - `things` stand in the room. `hung` things are on a wall: they go when it does, by the way they face. What one walks up or over is in `walkways`.
+   - A pool names its area and habitat. Its water is the lamp of the room: `glow` is its light and `shines` where that falls on the floor. `shapes` swim in it, for looks. Fish go in as anywhere else (Adding a fish); every water needs its Common fish without preferences. An inside with a page of its own gets an area without levels, as the Scullery has. Adding fish to the page of a big island makes that page longer for everybody.
+   - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
+   - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
+   - A cave that a boat sails into is not built yet. Give it a door at its mouth.
+4. **People, quests, hidden places** go in their own lists, at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
+5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
+6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
+
+`fishly.connection.changeClock({ at: ... })` with a spot of a room stands you in it.
 
 ## Lava
 

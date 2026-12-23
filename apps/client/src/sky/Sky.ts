@@ -37,6 +37,8 @@ const DIRECTION_STEPS_PER_HOUR = 20;
 
 const LANTERN_COLOR = 0xffa040;
 const LANTERN_STRENGTH = 7;
+/** The same for light that comes off glowing water: softer, and there is more of it. */
+const POOL_STRENGTH = 2.6;
 /** How bright light shafts are at their best: a low sun through broken cloud. */
 const SHAFT_STRENGTH = 0.5;
 /** In a rainbow they are this bright at any hour of the day. */
@@ -61,6 +63,20 @@ const AIR_LIGHT = { day: new THREE.Color(0xffffff), night: new THREE.Color(0x849
 /** By day in an eclipse the sun shines through the leaves as crescents this many metres apart. */
 const CRESCENT_SPACING = 1.2;
 const CRESCENT_SHARE = 0.4;
+
+/** The light of a room with no sky, if it is not an aquarium hall's. */
+export interface RoomLight {
+  /** From overhead, and how strong. */
+  light: number;
+  strength: number;
+  /** How brightly lamps burn, from 0 to 1, and the colour of their light if it is not a lantern's. */
+  lamps: number;
+  lampColor?: number;
+  /** The soft light from above and below, and how strong it is. */
+  above: number;
+  below: number;
+  ambient: number;
+}
 
 /** The light in an aquarium hall: lamps high overhead, and a soft warm light all round. */
 const INDOORS = {
@@ -134,6 +150,8 @@ export class Sky {
 
   /** The player is in a room with no windows: the same lamplight at every hour. */
   indoors = false;
+  /** The light of the room they are in, where it has one of its own. */
+  room: RoomLight | undefined;
 
   /** The light that falls on rain, petals, leaves and snow. */
   readonly airLight = new THREE.Color(1, 1, 1);
@@ -153,7 +171,11 @@ export class Sky {
   private readonly scratch = new THREE.Color();
   private lastDirectionStep = Number.NaN;
   /** Where each lantern light's rings are centred, kept in step with the light. */
-  private readonly centres: { lantern: THREE.PointLight; centre: { value: THREE.Vector3 } }[] = [];
+  private readonly centres: {
+    lantern: THREE.PointLight;
+    centre: { value: THREE.Vector3 };
+    color: { value: THREE.Color };
+  }[] = [];
 
   constructor(
     scene: THREE.Scene,
@@ -176,7 +198,12 @@ export class Sky {
   /** Advances the clock. `seconds` is the running game time, for drifting clouds. */
   update(deltaSeconds: number, seconds: number): void {
     this.seconds.value = seconds;
-    for (const { lantern, centre } of this.centres) centre.value.copy(lantern.position);
+    const usual = (this.indoors ? this.room?.lampColor : undefined) ?? LANTERN_COLOR;
+    for (const { lantern, centre, color } of this.centres) {
+      centre.value.copy(lantern.position);
+      const own = lantern.userData.color as number | undefined;
+      color.value.set(own ?? usual).multiplyScalar(own ? POOL_STRENGTH : LANTERN_STRENGTH);
+    }
     if (!this.paused) {
       this.hour = wrapHour(
         this.hour + (deltaSeconds * this.speed * HOURS_PER_DAY) / DAY_LENGTH_SECONDS,
@@ -291,11 +318,12 @@ export class Sky {
     ]) {
       none.value = 0;
     }
-    this.lightColor.value.set(INDOORS.light).multiplyScalar(INDOORS.strength);
-    this.ambient.color.set(INDOORS.above);
-    this.ambient.groundColor.set(INDOORS.below);
-    this.ambient.intensity = INDOORS.ambient;
-    this.lamps.level.value = INDOORS.lamps;
+    const room = this.room ?? INDOORS;
+    this.lightColor.value.set(room.light).multiplyScalar(room.strength);
+    this.ambient.color.set(room.above);
+    this.ambient.groundColor.set(room.below);
+    this.ambient.intensity = room.ambient;
+    this.lamps.level.value = room.lamps;
     this.sun.setDirection(this.direction.set(...INDOORS.from));
     // Set afresh once outside again.
     this.lastDirectionStep = Number.NaN;
@@ -341,16 +369,13 @@ export class Sky {
     lantern.distance = 0;
     const centre = uniform(lantern.getWorldPosition(new THREE.Vector3())).setGroup(renderGroup);
     // Lights move from lantern to lantern as the player walks, so the rings follow.
-    this.centres.push({ lantern, centre });
+    const color = uniform(new THREE.Color(LANTERN_COLOR)).setGroup(renderGroup);
+    this.centres.push({ lantern, centre, color });
     const distance = length(positionWorld.sub(centre));
     const rings = step(distance, 3.3)
       .mul(0.5)
       .add(step(distance, 4.7).mul(0.3))
       .add(step(distance, 6.2).mul(0.2));
-    const color = new THREE.Color(LANTERN_COLOR).multiplyScalar(LANTERN_STRENGTH);
-    (lantern as WithColorNode<THREE.PointLight>).colorNode = uniform(color)
-      .setGroup(renderGroup)
-      .mul(rings)
-      .mul(this.lamps.level);
+    (lantern as WithColorNode<THREE.PointLight>).colorNode = color.mul(rings).mul(this.lamps.level);
   }
 }

@@ -114,7 +114,7 @@ const LEAF_LEAN = 0.075;
 /** How fast glowing tips breathe: once in four seconds. */
 const BREATH = (Math.PI * 2) / 4;
 /** Groups named so hold what stands on one islet alone, in the aquarium halls or at the altar, or a boss: fetched when needed. */
-const LATER_PACKS = ['islet-', 'aquarium', 'grotto', 'ithmere'];
+const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere'];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */

@@ -1,5 +1,5 @@
-import type { Corner } from '@fishly/content';
-import type { WalkMap } from '@fishly/shared';
+import { type Corner, INSIDE_ROOMS } from '@fishly/content';
+import { insideAt, type WalkMap } from '@fishly/shared';
 
 /** What a footstep falls on. */
 export type Surface = 'boards' | 'stone' | 'grass' | 'sand' | 'water';
@@ -23,6 +23,10 @@ const STONE_WALKWAYS = new Set([
   'chin-stair',
   'cheek-stair',
   'chain-bridge',
+  'hearth-step',
+  'cellar-flight',
+  'saucer-steps',
+  'spoon-bridge',
   'chest-ledge',
   'breastbone',
   'heart-shelf',
@@ -66,6 +70,8 @@ export function surfaceAt(
   if (walk.poolAt(x, z)) return 'water';
   const land = walk.landAt(x, z);
   if (land.length === 0) return 'water';
+  const room = insideAt(INSIDE_ROOMS, x, z);
+  if (room) return room.room.look.underfoot ?? 'stone';
   if (onPath(paths, x, z)) return 'stone';
   // Sand is the outermost piece; bare rock is stone, and anything higher is
   // grass. On an islet the name comes after the islet's own.
