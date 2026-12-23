@@ -184,7 +184,8 @@ const isDuplicate = (error: unknown): boolean => databaseCode(error) === '23505'
  * one transaction, so a catch is either wholly saved or not at all.
  */
 export class PlayerStore {
-  private readonly db: Database;
+  /** For what is saved by modules of its own beside this one (`watch.ts`, `friends.ts`, `trade.ts`). */
+  readonly db: Database;
 
   constructor(db: Database) {
     this.db = db;

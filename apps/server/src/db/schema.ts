@@ -27,6 +27,7 @@ import {
  */
 
 const created = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
+const when = (name: string) => timestamp(name, { withTimezone: true });
 
 /**
  * Who someone is to the game. One account has one player. A signed-in
@@ -106,6 +107,8 @@ export const players = pgTable(
     title: text('title'),
     /** Made afresh by the page the player sits down on, and emptied as it goes (`moving.ts`). */
     seatKey: uuid('seat_key'),
+    /** Who may ask them things, join them and see them, as `Privacy`. Empty is the usual choices. */
+    privacy: jsonb('privacy').notNull().default({}),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -148,10 +151,14 @@ export const items = pgTable(
     favourite: boolean('favourite').notNull().default(false),
     /** For a fish living in the player's aquarium: its tank. Empty for one in the bag. */
     tankId: text('tank_id'),
+    /** For a thing that has changed hands: when it last did, and for a fish who caught it. */
+    tradedAt: when('traded_at'),
+    caughtBy: uuid('caught_by').references(() => players.id, { onDelete: 'set null' }),
     createdAt: created(),
   },
   (table) => [
     index('items_player').on(table.playerId),
+    index('items_caught_by').on(table.caughtBy).where(sql`${table.caughtBy} is not null`),
     // One of each: a second save of the same purchase or prize is refused.
     uniqueIndex('items_owned_once')
       .on(table.playerId, table.kind, table.contentId)
@@ -425,7 +432,7 @@ export const blocks = pgTable(
 );
 
 /**
- * Chat reports, for the moderation screen (task 1.11). Chat itself is never
+ * Reports, for the moderation screen (tasks 1.11 and 3.13). Chat itself is never
  * saved: a report is the only place a message is kept, with the lines around
  * it as the room had them in memory.
  */
@@ -439,9 +446,13 @@ export const reports = pgTable(
     reportedId: uuid('reported_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
-    /** 'rude', 'personal', 'spam' or 'other'. */
+    /** What is reported: a line of 'chat', a 'name', a 'guild', a 'trade' or how somebody plays ('play'). */
+    kind: text('kind').notNull().default('chat'),
+    /** For a trade its id; for a guild its id, name, tag and crest. */
+    about: jsonb('about'),
+    /** 'rude', 'personal', 'spam', 'cheating' or 'other'. */
     reason: text('reason').notNull(),
-    /** The reported message as typed, and as others saw it after the filter. */
+    /** The reported message as typed, and as others saw it after the filter; or the name reported. */
     said: text('said').notNull(),
     shown: text('shown').notNull(),
     /** The lines around it, oldest first: name, player id (if saved), what was shown, when. */
@@ -483,5 +494,100 @@ export const errorReports = pgTable(
   (table) => [
     uniqueIndex('error_reports_fingerprint').on(table.fingerprint),
     index('error_reports_last_seen').on(table.lastSeen),
+  ],
+);
+
+/** Things the owner can turn off at once, such as 'trading'. Each room reads it twice a minute. */
+export const switches = pgTable('switches', {
+  name: text('name').primaryKey(),
+  off: boolean('off').notNull().default(false),
+  since: when('since').notNull().defaultNow(),
+});
+
+/**
+ * What the server has noticed about how a player fishes (task 3.19). Sums and
+ * the last few times, and for a player who was flagged their last ten reel
+ * fights, for the person who judges them.
+ */
+export const watch = pgTable(
+  'watch',
+  {
+    playerId: uuid('player_id')
+      .primaryKey()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The running numbers behind each sign, as `WatchNumbers`, handed from seat to seat. */
+    numbers: jsonb('numbers').notNull().default({}),
+    /** `Standing`: 'none', 'watched', 'limited', or 'cleared' by a person; since when, and until when. */
+    state: text('state').notNull().default('none'),
+    since: when('since').notNull().defaultNow(),
+    until: when('until'),
+    /** The signs of the last flag and the numbers as they stood then, for the person who looks. */
+    signs: text('signs').array().notNull().default(sql`'{}'::text[]`),
+    found: jsonb('found'),
+    /** The last ten fights of a flagged player, as `KeptFight`, and when the oldest was: kept 30 days at most. */
+    fights: jsonb('fights'),
+    fightsFrom: when('fights_from'),
+    updatedAt: when('updated_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('watch_state').on(table.state).where(sql`${table.state} <> 'none'`),
+    check('watch_states', sql`${table.state} in ('none', 'watched', 'limited', 'cleared')`),
+  ],
+);
+
+/** One row for two players, whoever asked: an ask, a friendship, or a no that has to rest. */
+export const friends = pgTable(
+  'friends',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** The two, the lower id first, so that a pair has one row. */
+    lowId: uuid('low_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    highId: uuid('high_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    askedBy: uuid('asked_by').notNull(),
+    /** 'asked', 'friends' or 'declined'. */
+    state: text('state').notNull().default('asked'),
+    /** When it was asked, accepted or declined. */
+    since: when('since').notNull().defaultNow(),
+  },
+  (table) => [
+    unique('friends_pair').on(table.lowId, table.highId),
+    index('friends_high').on(table.highId),
+    check('friends_order', sql`${table.lowId} < ${table.highId}`),
+    check('friends_asker', sql`${table.askedBy} in (${table.lowId}, ${table.highId})`),
+    check('friends_state', sql`${table.state} in ('asked', 'friends', 'declined')`),
+  ],
+);
+
+/**
+ * Every trade ever made. Never changed and never deleted. It holds ids and
+ * not names, and no foreign keys, so that it outlives an account and a
+ * deleted player is only a number in it.
+ */
+export const trades = pgTable(
+  'trades',
+  {
+    /** Made up by the room before it asks: sent twice, a trade is still made once. */
+    id: uuid('id').primaryKey(),
+    aId: uuid('a_id').notNull(),
+    bId: uuid('b_id').notNull(),
+    /** What each gave, as `Told`: fish with species, weight and variant, and counts of bait and parts. */
+    gaveA: jsonb('gave_a').notNull(),
+    gaveB: jsonb('gave_b').notNull(),
+    /** Every item id that moved, for following one through the log. */
+    itemIds: uuid('item_ids').array().notNull(),
+    /** What each side counted as in coins that day. A big int: 999 of a late part, six times, is a large number. */
+    worthA: bigint('worth_a', { mode: 'number' }).notNull(),
+    worthB: bigint('worth_b', { mode: 'number' }).notNull(),
+    madeAt: when('made_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('trades_a').on(table.aId, table.madeAt),
+    index('trades_b').on(table.bId, table.madeAt),
+    index('trades_items').using('gin', table.itemIds),
+    check('trades_two_players', sql`${table.aId} <> ${table.bId}`),
   ],
 );

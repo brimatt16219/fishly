@@ -1,6 +1,7 @@
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import { openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
+import { listWatched } from '../db/watch.ts';
 import { startGameServer } from '../gameServer.ts';
 
 /**
@@ -33,7 +34,16 @@ let at = performance.now();
 let utilisation = performance.eventLoopUtilization();
 console.log(JSON.stringify({ ready: true, port: server.port }));
 
+/** Stand-ins the watch has flagged as they left (task 3.19): they are scripts, and known ones. */
+let flagged = 0;
+
 setInterval(() => {
+  listWatched(database.db).then(
+    (all) => {
+      flagged = all.length;
+    },
+    () => {},
+  );
   const now = performance.now();
   const used = process.cpuUsage(cpu);
   const wall = (now - at) * 1000;
@@ -44,6 +54,7 @@ setInterval(() => {
       busyPercent:
         Math.round(performance.eventLoopUtilization(utilisation).utilization * 1000) / 10,
       cpuPercent: Math.round(((used.user + used.system) / wall) * 1000) / 10,
+      flagged,
       rssMB: Math.round(memory.rss / 1e6),
       heapMB: Math.round(memory.heapUsed / 1e6),
       loopP50Ms: Math.round(delay.percentile(50) / 1e4) / 100,

@@ -81,7 +81,11 @@ import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
 import { LostSeat, type SeatKey } from '../db/moving.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
+import { loadSocial, type SavedSocial } from '../db/social.ts';
+import { switchedOff } from '../db/switches.ts';
+import { saveWatch, standings } from '../db/watch.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import { Watch } from '../watching/Watch.ts';
 import { Bag } from './Bag.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
@@ -104,6 +108,8 @@ export const MOST_MESSAGES_PER_SECOND = 60;
 const RETELL_MS = 1500;
 /** How often the room writes the hour into the shared state. */
 const CLOCK_WRITE_MS = 1000;
+/** How often the room looks up what others have decided: the owner's switches, and a word on the watch. */
+const LOOK_UP_MS = 30_000;
 /** How far a shoal drifts before the shared state says so, in metres. The page glides between. */
 const SHOAL_STEP = 0.5;
 /** How fast the clock runs while a developer holds the fast-forward key. */
@@ -212,6 +218,8 @@ interface Seat {
   water?: LandedIn;
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
+  /** What the server notices of how they fish (task 3.19). */
+  watch: Watch;
 }
 
 /**
@@ -252,6 +260,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private readonly halls = new Halls();
+  /** What the owner has turned off, by name (`db/switches.ts`). */
+  private off: ReadonlySet<string> = new Set();
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
@@ -270,6 +280,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.questsAt(seat);
       }
     }, CLOCK_WRITE_MS);
+    const lookUp = (): void => {
+      this.track(this.lookUpWords()).catch(() => {});
+    };
+    this.clock.setInterval(lookUp, LOOK_UP_MS);
+    lookUp();
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
     );
@@ -367,6 +382,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
     };
     player.rod = progress?.rodId ?? first?.id ?? '';
+    const watch = new Watch(saved?.social.watch);
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => this.clients.getById(id)?.send(ROOM.fishing, message),
@@ -403,11 +419,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       loadout: () => bag.loadout,
       baitTaken: (baitId) => this.baitTaken(id, baitId),
       save: (change: Change) => this.save(id, change),
+      watch,
       ...(progress && { progress }),
     });
     const seat: Seat = {
       id,
       host,
+      watch,
       bag,
       hall,
       placed: { ...SPAWN, at: performance.now() },
@@ -449,7 +467,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     client: Client,
     signedIn: string | undefined,
     devKey: unknown,
-  ): Promise<SavedPlayer | undefined> {
+  ): Promise<(SavedPlayer & { social: SavedSocial }) | undefined> {
     const { store } = islandSettings;
     if (!store) return undefined;
     const playerId = signedIn ?? (await this.standInFor(store, devKey));
@@ -464,7 +482,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Another server may still have a page of theirs, as while a new version goes up.
     page.key = await store.claim(playerId);
     // Read only now, when nothing they did elsewhere is still to be written.
-    return store.load(playerId);
+    return { ...(await store.load(playerId)), social: await loadSocial(store.db, playerId) };
   }
 
   /** In development, the id of the stand-in saved under a browser's key, made on first use. */
@@ -550,6 +568,38 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.close(seat.id, CLOSE_RELOAD);
   }
 
+  /** Twice a minute: what the owner has turned off, and what a person has said of players here. */
+  private async lookUpWords(): Promise<void> {
+    const { store } = islandSettings;
+    if (!store) return;
+    try {
+      this.off = await switchedOff(store.db);
+      const here = [...this.seats.values()].filter(({ playerId }) => playerId !== undefined);
+      const said = await standings(
+        store.db,
+        here.map(({ playerId }) => playerId ?? ''),
+      );
+      for (const seat of here) {
+        const now = seat.playerId && said.get(seat.playerId);
+        if (now && now.since > seat.watch.standing.since) seat.watch.told(now);
+        if (seat.watch.due) this.takeStock(seat);
+      }
+    } catch (error) {
+      console.error('Looking up the switches failed:', error);
+    }
+  }
+
+  /** Writes what the watch makes of a player, once an hour and as they leave. */
+  private takeStock(seat: Seat): void {
+    if (!seat.playerId) return;
+    const was = seat.watch.standing;
+    const record = seat.watch.takeStock();
+    this.write(seat, async (store, who) => {
+      const decided = await saveWatch(store.db, who, was, record);
+      if (decided) seat.watch.told(decided);
+    });
+  }
+
   /** Closes a page for good: its place is not held. */
   private close(id: string, code: number): void {
     const page = this.pages.get(id);
@@ -614,6 +664,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // Their boat goes with them, and whoever was aboard is put ashore.
     this.putAway(client.sessionId);
     this.tidyHalls();
+    if (seat) this.takeStock(seat);
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
     page?.left(this.letGo(seat, page.key));

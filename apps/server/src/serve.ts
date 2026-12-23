@@ -3,6 +3,7 @@ import { resendSender } from './auth/email.ts';
 import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
+import { pruneWatch } from './db/watch.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
 
 /**
@@ -78,9 +79,17 @@ const server = await startGameServer({
   publicAddress,
 });
 
-// Errors not seen for a month are deleted, now and then every six hours.
+// What is kept only for a while is deleted, now and then every six hours.
 const prune = (): void => {
-  errors.prune().catch((error: unknown) => console.error('Pruning error reports failed:', error));
+  for (const [what, run] of [
+    ['error reports', () => errors.prune()],
+    ['what the watch noticed', () => pruneWatch(database.db)],
+  ] as const) {
+    run().catch((error: unknown) => {
+      console.error(`Pruning ${what} failed:`, error);
+      report(error, `pruning ${what}`);
+    });
+  }
 };
 prune();
 const pruning = setInterval(prune, 6 * 60 * 60 * 1000);
