@@ -206,6 +206,8 @@ Taken again for one minute at a time on 2026-12-22 and 23, after tasks 3.10 and 
 | Memory                             | 456 MB at most                |
 | Traffic for each player            | 0.4 kB/s down and 0.2 kB/s up |
 
+**Again on 2026-12-23, with everything of milestone 3 merged in** and two other copies of the project at work on the same computer: 20 of 20 won and were paid, in 451 s, with 4.5 hits and 0.9 knock-outs each. The server was busy 2.5% typically and 9.5% at most, its event loop at 17.7 ms at the 99th percentile, with 821 MB of memory at most. The milestone's goal, that a full server can wake and beat a boss, is met.
+
 An earlier run won only 14 of 20 because the stand-ins looked for a way out on every step and held each other up. They look ten times a second now.
 
 On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 ms at low on the development computer, by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
