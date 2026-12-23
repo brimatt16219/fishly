@@ -39,6 +39,7 @@ describe('settings', () => {
       lessFlashing: true,
       wideHelm: false,
       firstLanding: 'still',
+      sightings: 'near',
       master: 0,
       effects: 4,
       ambience: 10,

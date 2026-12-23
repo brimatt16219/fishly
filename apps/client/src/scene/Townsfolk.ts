@@ -45,13 +45,22 @@ const BOB_SECONDS = 1.2;
 /** Kept clear under a sign, in CSS pixels, so that it never bobs into the name tag. */
 const SIGN_GAP = 4;
 
+const modelOf = ({ id, model }: Townsperson): string => `townsfolk-${model ?? id}`;
+const neckOf = ({ id, model }: Townsperson): number => NECKS[model ?? id] ?? NECK;
+
 /** Shows something or hides it, leaving the page alone when that changes nothing. */
 const show = (element: HTMLElement, on: boolean): void => {
   if (element.hidden === on) element.hidden = !on;
 };
 
+/** Somebody this near is there to be seen, and somebody this far off is not, in metres: past the edge of any picture. */
+const STANDS_WITHIN = 80;
+const GONE_BEYOND = 110;
+
 interface Standing {
   person: Townsperson;
+  /** Whether their models have come: those of a late area are in files of its own. */
+  isMade: boolean;
   body: THREE.Group;
   head: THREE.Group;
   /** Where the tag hangs from, in the world. */
@@ -80,7 +89,7 @@ export class Townsfolk {
   private ratio = window.devicePixelRatio;
 
   constructor(
-    models: ModelLibrary,
+    private readonly models: ModelLibrary,
     people: readonly Townsperson[],
     private readonly greetReach: number,
     /** The layer of name tags, drawn by the page over the game. */
@@ -88,11 +97,12 @@ export class Townsfolk {
   ) {
     this.group.name = 'townsfolk';
     for (const person of people) {
-      const body = models.spawn(`townsfolk-${person.id}`);
-      const head = models.spawn(`townsfolk-${person.id}-head`);
-      const neck = NECKS[person.id] ?? NECK;
+      const body = new THREE.Group();
+      const head = new THREE.Group();
+      const neck = neckOf(person);
       head.position.y = neck;
       body.add(head);
+      body.visible = false;
       body.position.set(person.x, person.y, person.z);
       body.rotation.y = (person.turn * Math.PI) / 180;
       this.group.add(body);
@@ -113,6 +123,7 @@ export class Townsfolk {
       names.append(tag, sign);
       this.standing.push({
         person,
+        isMade: false,
         body,
         head,
         tagAt: new THREE.Vector3(person.x, person.y + neck + TAG_ABOVE_NECK, person.z),
@@ -135,7 +146,28 @@ export class Townsfolk {
     const { x, y, z } = one.person;
     one.body.position.set(x, y, z);
     one.body.rotation.y = turn;
-    one.tagAt.set(x, y + (NECKS[id] ?? NECK) + TAG_ABOVE_NECK, z);
+    one.tagAt.set(x, y + neckOf(one.person) + TAG_ABOVE_NECK, z);
+  }
+
+  /** Has somebody stand there while a player is about, once their models are here, and not otherwise. */
+  private attend(one: Standing, away: number): void {
+    if (one.body.visible ? away <= GONE_BEYOND : away > STANDS_WITHIN) return;
+    if (one.body.visible) {
+      one.body.visible = false;
+      return;
+    }
+    if (!one.isMade) {
+      const name = modelOf(one.person);
+      const pack = this.models.entry(name).group;
+      if (!this.models.holds(pack)) {
+        this.models.fetch(pack);
+        return;
+      }
+      one.body.add(this.models.spawn(name));
+      one.head.add(this.models.spawn(`${name}-head`));
+      one.isMade = true;
+    }
+    one.body.visible = true;
   }
 
   /** Who the player stands near enough to be greeted by, for tests. */
@@ -178,15 +210,17 @@ export class Townsfolk {
     for (const one of this.standing) {
       const dx = player ? player.x - one.person.x : 0;
       const dz = player ? player.z - one.person.z : 0;
-      const near = player !== undefined && Math.hypot(dx, dz) <= this.greetReach;
+      const away = player ? Math.hypot(dx, dz) : Number.POSITIVE_INFINITY;
+      this.attend(one, away);
+      const near = away <= this.greetReach;
       if (near && !one.near) one.greetUntil = now + GREETING_SECONDS;
       one.near = near;
 
       // Look at the player, as far as a neck turns; otherwise straight ahead.
       let target = 0;
       if (near) {
-        const away = Math.atan2(dx, dz) - one.body.rotation.y;
-        const wrapped = Math.atan2(Math.sin(away), Math.cos(away));
+        const aside = Math.atan2(dx, dz) - one.body.rotation.y;
+        const wrapped = Math.atan2(Math.sin(aside), Math.cos(aside));
         target = Math.max(-MOST_TURN, Math.min(MOST_TURN, wrapped));
       }
       one.head.rotation.y += (target - one.head.rotation.y) * ease;

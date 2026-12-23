@@ -8,7 +8,7 @@ import type {
   WeekNeed,
   WeekRules,
 } from '@fishly/content';
-import { RARITY_IDS } from '@fishly/content';
+import { GREAT_PAGE, RARITY_IDS } from '@fishly/content';
 import type { CaughtFish } from './messages.ts';
 import type { LandedIn } from './quests.ts';
 import { pick, stream } from './random.ts';
@@ -170,7 +170,18 @@ export type WeekEvent =
   /** Coins for fish the seller landed on the line themselves. */
   | { on: 'sold'; coins: number }
   | { on: 'trapped' | 'part'; count: number }
-  | { on: 'brought' | 'crate' | 'chest' | 'hauled' | 'made' | 'drawn' | 'lulled' }
+  | {
+      on:
+        | 'brought'
+        | 'crate'
+        | 'chest'
+        | 'hauled'
+        | 'made'
+        | 'drawn'
+        | 'lulled'
+        | 'great'
+        | 'helped';
+    }
   /** Somebody else's hall, by who owns it: each counts once. */
   | { on: 'visited'; hall: string };
 
@@ -201,6 +212,8 @@ function fits(
   if (count.coat && !fish.coat) return false;
   if (count.sized && fish.size !== 'giant' && fish.size !== 'tiny') return false;
   if (count.lava && !lava) return false;
+  // One great fish would weigh as much as a week's: those have jobs of their own.
+  if (count.sum === 'kilos' && water.area === GREAT_PAGE) return false;
   return !(count.shoal && !shoal) && !(count.baited && !baited);
 }
 

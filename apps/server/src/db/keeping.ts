@@ -202,6 +202,7 @@ export const KEEPING: Readonly<Record<string, Keeping>> = {
     t.bossRecords.playerId,
     'lastFight',
   ),
+  hunt_records: goes('Your great fish', t.huntRecords, t.huntRecords.playerId, 'lastVisit'),
 
   // ------------------------------------------------------------ others
   friends: {

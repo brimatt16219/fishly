@@ -1,5 +1,5 @@
 {
-  "id": "0f430619-38fd-47ca-af96-a69d0a26ae47",
+  "id": "e23d104a-2dee-4f74-9575-06fc40ba42ea",
   "prevId": "8efcca26-cff2-4ded-bede-5140575e27e3",
   "version": "7",
   "dialect": "postgresql",
@@ -500,59 +500,6 @@
         "bait_count_not_negative": {
           "name": "bait_count_not_negative",
           "value": "\"bait\".\"count\" >= 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.bars": {
-      "name": "bars",
-      "schema": "",
-      "columns": {
-        "hash": {
-          "name": "hash",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind": {
-          "name": "kind",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "why": {
-          "name": "why",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "until": {
-          "name": "until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "kept_until": {
-          "name": "kept_until",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "bars_hash_kind_pk": {
-          "name": "bars_hash_kind_pk",
-          "columns": ["hash", "kind"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "bars_kinds": {
-          "name": "bars_kinds",
-          "value": "\"bars\".\"kind\" in ('ban', 'suspension', 'mute')"
         }
       },
       "isRLSEnabled": false
@@ -2226,6 +2173,91 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
+    "public.hunt_records": {
+      "name": "hunt_records",
+      "schema": "",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hunt_id": {
+          "name": "hunt_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "met": {
+          "name": "met",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "landings": {
+          "name": "landings",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_visit": {
+          "name": "last_visit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "first_landed_at": {
+          "name": "first_landed_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "company": {
+          "name": "company",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "scored_week": {
+          "name": "scored_week",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "hunt_records_player_id_players_id_fk": {
+          "name": "hunt_records_player_id_players_id_fk",
+          "tableFrom": "hunt_records",
+          "tableTo": "players",
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "hunt_records_player_id_hunt_id_pk": {
+          "name": "hunt_records_player_id_hunt_id_pk",
+          "columns": ["player_id", "hunt_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "hunt_records_landings": {
+          "name": "hunt_records_landings",
+          "value": "\"hunt_records\".\"landings\" between 0 and \"hunt_records\".\"met\""
+        }
+      },
+      "isRLSEnabled": false
+    },
     "public.items": {
       "name": "items",
       "schema": "",
@@ -2893,12 +2925,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "leaves_at": {
-          "name": "leaves_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -2941,22 +2967,6 @@
             }
           ],
           "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "players_leaving": {
-          "name": "players_leaving",
-          "columns": [
-            {
-              "expression": "leaves_at",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"players\".\"leaves_at\" is not null",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -3083,7 +3093,7 @@
           "name": "reporter_id",
           "type": "uuid",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
         },
         "reported_id": {
           "name": "reported_id",
@@ -3188,7 +3198,7 @@
           "tableTo": "players",
           "columnsFrom": ["reporter_id"],
           "columnsTo": ["id"],
-          "onDelete": "set null",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
         "reports_reported_id_players_id_fk": {

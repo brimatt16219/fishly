@@ -163,13 +163,16 @@ export class Fleet {
     return moved;
   }
 
+  /** What else boats are moved off: a great fish that lies at the surface. */
+  alsoOff: ((boat: Boat, at: Pose) => Pose | undefined) | undefined;
+
   /** Where a boat lies once it is clear of every carrier's side, or nothing if it is already. */
   private keptOff(boat: Boat, at: Pose): Pose | undefined {
     let there: Pose | undefined;
     for (const one of this.carriers) {
       there = nudgedOff(one.rules, one.at, boat, there ?? at) ?? there;
     }
-    return there;
+    return this.alsoOff?.(boat, there ?? at) ?? there;
   }
 
   private hitches(to: Carrier): number[] {

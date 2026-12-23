@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FISH, GOOD_NIGHTS, PUZZLES, RODS, SUNK_LAMPS } from './index.ts';
+import { FISH, GOOD_NIGHTS, GREAT_PAGE, PUZZLES, RODS, SUNK_LAMPS } from './index.ts';
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
 import { ISLETS } from './maps/islets.ts';
@@ -241,7 +241,7 @@ describe('the sea', () => {
     expect(
       changed((content) => {
         const bar = content.sea.places.find((place) => place.id === 'gullwing-bar');
-        if (bar) bar.z = 840;
+        if (bar) bar.z = 1240;
       }),
     ).toContain('Place "gullwing-bar": it is too near the edge of the sea to sail round.');
   });
@@ -260,7 +260,7 @@ describe('bait, charms and bobbers', () => {
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(
         ({ earn }) =>
-          !['quest', 'made', 'blown', 'swap', 'cards', 'guild'].includes(earn?.by ?? ''),
+          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt'].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places.
@@ -273,7 +273,8 @@ describe('bait, charms and bobbers', () => {
   });
 
   it('gives every fish a bait it likes, and says so nowhere a browser can read', () => {
-    for (const species of FISH) {
+    // A great fish takes any hook, so it has none to like.
+    for (const species of FISH.filter(({ area }) => area !== GREAT_PAGE)) {
       expect(CONTENT.secrets[species.id]?.prefers.bait?.length, species.id).toBeGreaterThan(0);
       expect(JSON.stringify(species)).not.toContain('bait');
     }
@@ -1153,5 +1154,47 @@ describe('the puzzles of Mistmere Fen say their own answers', () => {
     const bells = PUZZLES.find(({ id }) => id === 'lights-out')?.pieces ?? [];
     const order = (CONTENT.answers['lights-out']?.pieces ?? []).map((i) => bells[i]?.id);
     expect(order).toEqual(GOOD_NIGHTS.map(({ house }) => house));
+  });
+});
+
+describe('the hunts', () => {
+  const hunt = (content: Mutable<Content>, id: string) => {
+    const found = content.hunts.hunts.find((one) => one.id === id);
+    if (!found) throw new Error(`No hunt ${id}`);
+    return found;
+  };
+
+  it('say where and never what, in news and in name', () => {
+    expect(
+      changed((content) => {
+        hunt(content, 'yawnshell').words.news = 'Yawnshell is here.';
+      }),
+    ).toContain('Hunt "yawnshell": its news names it.');
+  });
+
+  it('are refused without a fish, a body or a secret half', () => {
+    expect(
+      changed((content) => {
+        hunt(content, 'yawnshell').fish = 'kelp-wrasse';
+      }),
+    ).toContain('Hunt "yawnshell": its fish "kelp-wrasse" is not a great fish.');
+    expect(
+      changed((content) => {
+        hunt(content, 'hum-below').body = [];
+      }),
+    ).toContain('Hunt "hum-below": it has no body to pull at.');
+    expect(
+      changed((content) => {
+        delete (content.huntSecrets as Record<string, unknown>)['long-lantern'];
+      }),
+    ).toContain('Hunt "long-lantern": it has no secret half.');
+  });
+
+  it('have work that is paid wherever a rod can be too weak', () => {
+    expect(
+      changed((content) => {
+        hunt(content, 'yawnshell').pays.helped = { coins: 0, xp: 0 };
+      }).some((problem) => problem.startsWith('Hunt "yawnshell"')),
+    ).toBe(true);
   });
 });

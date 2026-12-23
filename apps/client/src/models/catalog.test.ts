@@ -33,6 +33,8 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   aquarium: MOST_TRIANGLES_OF_A_HALL,
   grotto: MOST_TRIANGLES_OF_A_HALL,
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
+  // The great fish of the hunts, one at a time and as long as a street.
+  hunts: MOST_TRIANGLES_OF_A_BOSS,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -201,6 +203,11 @@ describe('the model files', () => {
             // Hung on the serpent's own joints, a body's radius being one metre.
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(6);
+            }
+          } else if (model.group === 'hunts' && model.sits === 'joint') {
+            // Pieces of a clam as big as a cottage and of a whale.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(8);
             }
           } else if (model.group === 'islet-dawdler' && model.sits === 'joint') {
             // The limbs of a crab as big as a house.

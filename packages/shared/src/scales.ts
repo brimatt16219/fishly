@@ -1,4 +1,4 @@
-import type { WeighhouseRules } from '@fishly/content';
+import { FISH, GREAT_PAGE, type WeighhouseRules } from '@fishly/content';
 import type { FishVariant } from './variants.ts';
 
 /**
@@ -31,9 +31,25 @@ export function leanOf(rules: WeighhouseRules, laid: number, stone: number): num
   return Math.max(-1, Math.min(1, laid / stone - 1));
 }
 
-/** Favourites and special fish are never laid in, so that nobody loses one by mistake. */
-export const mayLay = (fish: { favourite: boolean } & FishVariant): boolean =>
-  !fish.favourite && !fish.shiny && !fish.blessed && !fish.coat;
+const GREAT = new Set(FISH.filter(({ area }) => area === GREAT_PAGE).map(({ id }) => id));
+
+/**
+ * The heaviest fish a stone goes by, in grams. The great fish of the hunts are left
+ * out: one of them would make a stone that nothing in a bag weighs up to.
+ */
+export function heaviestForStone(
+  records: Iterable<{ fishId: string; heaviestGrams: number }>,
+): number {
+  let most = 0;
+  for (const { fishId, heaviestGrams } of records) {
+    if (!GREAT.has(fishId)) most = Math.max(most, heaviestGrams);
+  }
+  return most;
+}
+
+/** Favourites, special fish and great ones are never laid in, so that nobody loses one by mistake. */
+export const mayLay = (fish: { favourite: boolean; fishId?: string } & FishVariant): boolean =>
+  !fish.favourite && !fish.shiny && !fish.blessed && !fish.coat && !GREAT.has(fish.fishId ?? '');
 
 /** From the browser: lays these fish in the bowl, by their items' ids. They are gone if the scales hang level. */
 export interface ScalesRequest {

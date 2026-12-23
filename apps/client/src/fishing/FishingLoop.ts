@@ -323,6 +323,14 @@ export class FishingLoop {
     }
   }
 
+  /** A fish is the player's that never took a hook of theirs. Whatever they were doing, it is shown to them. */
+  given(fish: CaughtFish, standing: Standing): void {
+    this.reel = undefined;
+    this.enter('returning');
+    this.events.standing(undefined, standing);
+    this.events.land(fish, standing);
+  }
+
   update(deltaSeconds: number): void {
     this.sinceStage += deltaSeconds;
     if (this.stage === 'charging') {

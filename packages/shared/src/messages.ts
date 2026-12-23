@@ -80,6 +80,8 @@ export type ServerMessage =
   /** More of the fish marker's path, starting at step `from`. */
   | { type: 'path'; from: number; path: number[] }
   | { type: 'result'; outcome: 'landed'; fish: CaughtFish; standing: Standing }
+  /** One of the great fish that everybody pulled at together is the player's. */
+  | { type: 'great'; fish: CaughtFish; standing: Standing }
   /** The player's XP changed by something other than a catch. */
   | { type: 'standing'; standing: Standing }
   /** `late`: the player's reel presses arrived too long after they were due. */
@@ -133,6 +135,8 @@ export const ROOM = {
   shown: 'shown',
   /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
   boss: 'boss',
+  /** Browser to room: a HuntRequest. Room to browser: a HuntMessage. */
+  hunt: 'hunt',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
   bag: 'bag',
   /** Browser to room: a ChatRequest. Room to browser: a ChatMessage. */
@@ -181,6 +185,8 @@ export const ROOM = {
   shrine: 'shrine',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
   altar: 'altar',
+  /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm and depth. */
+  hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */

@@ -1,3 +1,6 @@
+// First, so that it is known before the game data is read.
+import './tools/proving.ts';
+
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -60,6 +63,7 @@ const server = await startGameServer({
   errors: new ErrorLog(database.db),
   owners: readOwners(process.env.FISHLY_OWNERS),
   appeals: process.env.FISHLY_APPEALS_EMAIL,
+  huntClock: true,
 });
 // As the public server does, once an hour.
 const tend = (): void => {

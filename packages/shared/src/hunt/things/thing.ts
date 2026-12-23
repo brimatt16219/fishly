@@ -1,0 +1,78 @@
+import type { HuntThing } from '@fishly/content';
+import type { HuntPlayer, HuntRun } from '../run.ts';
+
+/** What a great fish is about, as all see it. */
+export type HuntMood =
+  /** Not here yet: its news is out. */
+  | 'coming'
+  | 'swims'
+  | 'sleeps'
+  | 'draws'
+  | 'yawns'
+  | 'shuts'
+  | 'under'
+  | 'up'
+  | 'rings'
+  /** It is over. */
+  | 'lands'
+  | 'leaves';
+
+/** What pages are told of the one thing a hunt has to itself, besides its mood. */
+export interface ThingSight {
+  /** Lights at first, or meetings won. */
+  count: number;
+  /** The lights that are off the chain, by their place in it. */
+  taken: readonly number[];
+  /** Metres along its way of the next place where there will be something to do, or 0. */
+  next: number;
+}
+
+/**
+ * The rule that only one hunt has. A new kind is a class of its own in this
+ * folder, a name in `HuntThing`, and a picture on the page
+ * (`apps/client/src/hunts`).
+ */
+export abstract class Thing<Rules extends HuntThing = HuntThing> {
+  protected readonly run: HuntRun;
+  protected readonly rules: Rules;
+
+  constructor(run: HuntRun, rules: Rules) {
+    this.run = run;
+    this.rules = rules;
+  }
+
+  /** It has just come. */
+  abstract begin(now: number): void;
+  abstract tick(now: number): void;
+
+  /** Its strength is gone. */
+  tired(now: number): void {
+    this.run.finish(true, now);
+  }
+
+  /** Its time is up. It may go now, or has to finish something first. */
+  get mayLeave(): boolean {
+    return true;
+  }
+
+  /** It is over, and there is still something to see. */
+  after(_now: number): void {}
+
+  /** Somebody does its other work. Whether it counted, or nothing if there is none to do just now. */
+  work(_player: HuntPlayer, _now: number): boolean | undefined {
+    return undefined;
+  }
+
+  /** What a bobber at a spot has hold of, for the form `each`: a number of its own, or nothing. */
+  hold(_x: number, _z: number, _now: number): number | undefined {
+    return undefined;
+  }
+
+  /** Somebody has hooked one of them, and it is off; or it has got away and is back. */
+  take(_one: number): void {}
+  giveBack(_one: number): void {}
+
+  get sight(): ThingSight {
+    return { count: 0, taken: [], next: 0 };
+  }
+}

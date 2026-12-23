@@ -12,6 +12,7 @@ import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
+import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
@@ -100,8 +101,13 @@ export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
+export { HAZARDS } from './hazards.ts';
+export type * from './hazardTypes.ts';
+export { HAZARD_KINDS } from './hazardTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
+export { GREAT_PAGE, HUNTS } from './hunts.ts';
+export type * from './huntTypes.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export type {
   DoorKind,
@@ -322,4 +328,5 @@ export const FISH: readonly FishSpecies[] = [
   ...STOPCLOCK_FISH,
   ...WEIGHHOUSE_FISH,
   ...RAFTMARKET_FISH,
+  ...GREAT_FISH,
 ];

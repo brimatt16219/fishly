@@ -50,7 +50,8 @@ export interface BagView extends PouchView {
 }
 
 /** What a purchase or a reward was. */
-export type ThingKind = 'rod' | 'bait' | 'bobber' | 'charm' | 'bag' | 'boat' | 'decor' | 'trap';
+export type ThingKind =
+  'rod' | 'bait' | 'bobber' | 'charm' | 'bag' | 'boat' | 'decor' | 'trap' | 'key';
 export interface Thing {
   kind: ThingKind;
   id: string;

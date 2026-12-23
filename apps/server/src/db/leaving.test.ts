@@ -141,6 +141,8 @@ const SEEDS: Record<string, (me: Person, other: Person, guildId: string) => Prom
     db.insert(t.bookStandings).values({ playerId, species: 1, tiers: 0 }),
   boss_records: ({ playerId }) =>
     db.insert(t.bossRecords).values({ playerId, bossId: 'ithmere', lastFight: randomUUID() }),
+  hunt_records: ({ playerId }) =>
+    db.insert(t.huntRecords).values({ playerId, huntId: 'yawnshell', lastVisit: 'a-visit' }),
   ledger: ({ playerId }) => store.changeCoins(playerId, 40, 'sold 2 fish'),
   blocks: (me, other) =>
     db.insert(t.blocks).values([

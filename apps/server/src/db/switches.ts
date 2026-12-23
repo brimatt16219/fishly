@@ -5,6 +5,7 @@ import { switches } from './schema.ts';
 /** What the owner can turn off at once, without a new version. All are on while no row says otherwise. */
 export const SWITCHES = {
   trading: 'Trading. Off, new trades are refused and every open one ends.',
+  hunts: 'Hunts. Off, no more great fish come by. Those that are here stay their time.',
   limits: 'What a second flag of the watch does: no trades, and off the boards.',
 } as const;
 export type SwitchName = keyof typeof SWITCHES;

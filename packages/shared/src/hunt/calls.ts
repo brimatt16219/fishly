@@ -1,0 +1,203 @@
+import type { Hunt, HuntRules, Weather } from '@fishly/content';
+import type { Sighting } from './messages.ts';
+import { turnAt } from './rota.ts';
+
+/**
+ * What brings the great fish of one sea: the rota of the clock, a meter that
+ * catches fill, a weather, something done so often, or a call. Every way is
+ * certain and can be read on the notice board. One that is due while there is
+ * no room for it waits. A room that empties forgets all but the clock.
+ */
+
+/** One that is due. */
+export interface Due {
+  hunt: Hunt;
+  /** This visit, and no other: it is paid for once. */
+  visit: string;
+  /** Seconds until it comes up. Below 0 it has been there for so long: a room has opened in the middle. */
+  comes: number;
+}
+
+interface Waiting {
+  hunt: Hunt;
+  visit: string;
+  /** Milliseconds since 1970 at which it comes, and after which there is no point any more. */
+  comes: number;
+  until: number;
+}
+
+/** A player who landed nothing in its waters for so many seconds no longer counts for a meter. */
+const COUNTED = 300;
+/** Of a meter, one player's catches fill at most so many a minute. */
+const A_MINUTE = 2;
+
+export class HuntCalls {
+  private readonly rules: HuntRules;
+  private readonly name: () => string;
+  private clock = '';
+  private waiting: Waiting[] = [];
+  /** How full each meter is, and how often each deed was done. */
+  private readonly full = new Map<string, number>();
+  private readonly done = new Map<string, number>();
+  /** Milliseconds until which one rests after it was here. */
+  private readonly rests = new Map<string, number>();
+  private readonly fished = new Map<string, Map<string, number[]>>();
+  private weather: Weather | undefined;
+
+  private readonly keepsTime: boolean;
+
+  /** `name` gives a name that no other visit has. With `keepsTime` false the clock brings none. */
+  constructor(rules: HuntRules, name: () => string, keepsTime = true) {
+    this.rules = rules;
+    this.name = name;
+    this.keepsTime = keepsTime;
+  }
+
+  private queue(hunt: Hunt, now: number): void {
+    if (this.waiting.some((one) => one.hunt === hunt)) return;
+    const comes = now + this.rules.clock.notice * 1000;
+    this.waiting.push({ hunt, visit: this.name(), comes, until: Number.POSITIVE_INFINITY });
+  }
+
+  private isResting(hunt: Hunt, now: number): boolean {
+    return now < (this.rests.get(hunt.id) ?? 0);
+  }
+
+  /** Somebody landed a fish in some area's waters. */
+  caught(player: string, area: string, now: number): void {
+    for (const hunt of this.rules.hunts) {
+      const { begins } = hunt;
+      if (begins.by !== 'meter' || hunt.area !== area || this.isHere(hunt)) continue;
+      const all = this.fished.get(hunt.id) ?? new Map<string, number[]>();
+      this.fished.set(hunt.id, all);
+      const own = (all.get(player) ?? []).filter((at) => now - at < COUNTED * 1000);
+      all.set(player, own);
+      const lately = own.filter((at) => now - at < 60_000).length;
+      own.push(now);
+      if (lately >= A_MINUTE) continue;
+      let others = 0;
+      for (const [id, times] of all) {
+        if (id !== player && now - (times.at(-1) ?? 0) < COUNTED * 1000) others++;
+      }
+      const share = (this.full.get(hunt.id) ?? 0) + 1 / (begins.catches + begins.eachMore * others);
+      this.full.set(hunt.id, share);
+      if (share < 1 - 1e-6) continue;
+      this.full.set(hunt.id, 0);
+      this.queue(hunt, now);
+    }
+  }
+
+  /** The weather over the sea now. */
+  sky(weather: Weather, now: number): void {
+    if (weather === this.weather) return;
+    this.weather = weather;
+    for (const hunt of this.rules.hunts) {
+      const { begins } = hunt;
+      if (begins.by !== 'weather' || begins.weather !== weather) continue;
+      if (!this.isResting(hunt, now) && !this.isHere(hunt)) this.queue(hunt, now);
+    }
+  }
+
+  /** Somebody did something that may bring one. */
+  deed(deed: string, now: number): void {
+    for (const hunt of this.rules.hunts) {
+      const { begins } = hunt;
+      if (begins.by !== 'deed' || begins.deed !== deed || this.isHere(hunt)) continue;
+      const done = (this.done.get(hunt.id) ?? 0) + 1;
+      this.done.set(hunt.id, done % begins.times);
+      if (done >= begins.times) this.queue(hunt, now);
+    }
+  }
+
+  /** Whether one may be called now, and then it is. The room takes the price. */
+  mayCall(id: string, now: number): boolean {
+    const hunt = this.rules.hunts.find((one) => one.id === id);
+    return hunt?.begins.by === 'call' && !this.isResting(hunt, now) && !this.isHere(hunt);
+  }
+
+  call(id: string, now: number): boolean {
+    const hunt = this.rules.hunts.find((one) => one.id === id);
+    if (!hunt || !this.mayCall(id, now)) return false;
+    this.queue(hunt, now);
+    return true;
+  }
+
+  /** Development: one comes at once, whatever brings it. */
+  force(id: string, now: number, within = 0): boolean {
+    const hunt = this.rules.hunts.find((one) => one.id === id);
+    if (!hunt) return false;
+    this.waiting = this.waiting.filter((one) => one.hunt !== hunt);
+    const comes = now + within * 1000;
+    this.waiting.push({ hunt, visit: this.name(), comes, until: Number.POSITIVE_INFINITY });
+    return true;
+  }
+
+  private readonly here = new Set<Hunt>();
+  private isHere(hunt: Hunt): boolean {
+    return this.here.has(hunt) || this.waiting.some((one) => one.hunt === hunt);
+  }
+
+  /** One of those that were due has gone. It got away, or not: a meter starts part full after that. */
+  gone(hunt: Hunt, won: boolean, now: number): void {
+    this.here.delete(hunt);
+    const { begins } = hunt;
+    if (begins.by === 'meter' && !won) this.full.set(hunt.id, 1 / 3);
+    if (begins.by === 'weather' || begins.by === 'call') {
+      this.rests.set(hunt.id, now + begins.rest * 60_000);
+    }
+  }
+
+  /**
+   * Those to be told of now. `free` says whether there is room for one: it is asked
+   * again the next time if there is not. Each is given once.
+   */
+  due(now: number, free: (hunt: Hunt) => boolean): Due[] {
+    const turn = this.keepsTime ? turnAt(this.rules, now) : undefined;
+    if (turn && turn.visit !== this.clock) {
+      this.clock = turn.visit;
+      const hunt = this.rules.hunts.find(({ id }) => id === turn.hunt);
+      if (hunt) {
+        // With less than half of it left there is nothing in it for anybody.
+        const until = turn.comes + hunt.stays * 500;
+        if (now < until) this.waiting.push({ hunt, visit: turn.visit, comes: turn.comes, until });
+      }
+    }
+    this.waiting = this.waiting.filter(({ until }) => now < until);
+    const out: Due[] = [];
+    for (const one of [...this.waiting]) {
+      if (this.here.has(one.hunt) || !free(one.hunt)) continue;
+      this.waiting.splice(this.waiting.indexOf(one), 1);
+      this.here.add(one.hunt);
+      // One that had to wait still has its news before it.
+      const { notice } = this.rules.clock;
+      const comes = Number.isFinite(one.until)
+        ? (one.comes - now) / 1000
+        : Math.max(0, Math.min(notice, (one.comes - now) / 1000));
+      out.push({ hunt: one.hunt, visit: one.visit, comes });
+    }
+    return out;
+  }
+
+  /** What the notice board says of those to come: the next of the clock, the meters, and the weathers. */
+  sightings(now: number, where: (hunt: Hunt) => string, count: number): Sighting[] {
+    const list: Sighting[] = [];
+    for (let after = 0; this.keepsTime && list.length < count && after < count * 3; after++) {
+      const turn = turnAt(this.rules, now, after);
+      const hunt = this.rules.hunts.find(({ id }) => id === turn?.hunt);
+      if (!turn || !hunt) break;
+      if (after === 0 && now > turn.comes + hunt.stays * 1000) continue;
+      list.push({ where: where(hunt), within: Math.round((turn.comes - now) / 1000) });
+    }
+    for (const hunt of this.rules.hunts) {
+      const { begins } = hunt;
+      if (this.isHere(hunt)) continue;
+      if (begins.by === 'meter') {
+        const full = Math.round((this.full.get(hunt.id) ?? 0) * 100) / 100;
+        list.push({ where: where(hunt), full });
+      } else if (begins.by === 'weather' && !this.isResting(hunt, now)) {
+        list.push({ where: where(hunt), weather: begins.weather });
+      }
+    }
+    return list;
+  }
+}
