@@ -1,3 +1,5 @@
+import type { Recipe } from '../gearTypes.ts';
+import type { HazardGround } from '../hazardTypes.ts';
 import { sideWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
 import { type Row, scatter, seeded } from '../maps/rows.ts';
@@ -115,6 +117,55 @@ const box = (x: number, z: number, halfX: number, halfZ: number): Corner[] => [
   [x - halfX, z + halfZ],
 ];
 
+/** The other way to its first coat, out of parts that there are already. */
+export const PROVING_RECIPES: readonly Recipe[] = [
+  {
+    id: 'felted-coat',
+    makes: { kind: 'key', id: 'felted-coat' },
+    level: 10,
+    area: 'lanternquay',
+    parts: [
+      { id: 'tarred-twine', count: 12 },
+      { id: 'dream-down', count: 4 },
+    ],
+    coins: 5_000,
+  },
+];
+
+/**
+ * Cold in the two columns to the west, storm and depth in the two to the
+ * east, each band a grade worse than the one before. The beach and the column
+ * in the middle ask for nothing.
+ */
+function hazardsOf(id: PartId): HazardGround[] {
+  const [minX = 0, minZ = 0, maxX = 0] = shape.parts[id].box;
+  const column = id[0] ?? '';
+  const kind = ({ a: 'cold', b: 'cold', d: 'storm', e: 'depth' } as const)[column];
+  if (!kind) return [];
+  const grades: readonly [grade: number, from: number, to: number][] =
+    kind === 'depth'
+      ? [
+          [1, 20, 60],
+          [2, -20, 20],
+          [3, -100, -20],
+        ]
+      : [
+          [1, -20, 60],
+          [2, -100, -20],
+        ];
+  return grades.flatMap(([grade, from, to]) => {
+    const [low, high] = [Math.max(from, minZ), Math.min(to, minZ + 100)];
+    if (low >= high) return [];
+    const outline: Corner[] = [
+      [minX, low],
+      [maxX, low],
+      [maxX, high],
+      [minX, high],
+    ];
+    return [{ kind, grade, outline }];
+  });
+}
+
 function partOf(id: PartId): PlacePart {
   const { box: covers, bands } = shape.parts[id];
   const [minX = 0, minZ = 0, maxX = 0, maxZ = 0] = covers;
@@ -150,7 +201,7 @@ function partOf(id: PartId): PlacePart {
       ['dock-straight', 0, 0, 100.5],
       ['dock-end', 0, 0, 103.8],
     );
-    clear.push(box(0, 88, 4, 12));
+    clear.push(box(0, 88, 4, 12), box(-14, 84, 4, 5), box(12, 84, 4, 5));
   }
   // A way along the middle of every band, from end to end.
   for (const z of [80, 40, 0, -40, -80]) clear.push(box(0, z, 200, 3.2));
@@ -187,10 +238,18 @@ function partOf(id: PartId): PlacePart {
     shore: [[`isle-proving-ground-${id}`, 0, 0, 0]],
     lawn: [[`isle-proving-ground-${id}-green`, 0, 0, 0]],
     walkways,
-    lamps: lamps.map(rowOf),
+    lamps: [
+      ...lamps.map(rowOf),
+      ...(id === 'c1' ? [['dream-shrine', -14, LEVELS[0], 83, 0] as Row] : []),
+    ],
     things: [
       ...things.map(rowOf),
-      ...(id === 'c1' ? [['landing-bell', 3.4, LEVELS[0], 91, -15] as Row] : []),
+      ...(id === 'c1'
+        ? [
+            ['landing-bell', 3.4, LEVELS[0], 91, -15] as Row,
+            ['step-stall', 12, LEVELS[0], 83, 0, 1] as Row,
+          ]
+        : []),
     ],
     land: Object.fromEntries(
       bands.flatMap((outline, band) =>
@@ -228,6 +287,7 @@ function partOf(id: PartId): PlacePart {
       },
     ],
     blocking: { 'stone-lantern': 0.5, 'dream-shrine': 0.9 },
+    hazards: hazardsOf(id),
   };
 }
 
@@ -298,6 +358,27 @@ export function makeProvingGround(): LargePlaceData {
       moorings: [
         { x: -4.4, z: 101, turn: 0, length: 6.3, beam: 2.4 },
         { x: 0, z: 109, turn: -90, length: 15, beam: 4.7 },
+      ],
+    },
+    wakes: [
+      [-14, 87],
+      [-12.6, 87.4],
+      [-15.4, 87.4],
+      [-14, 88.4],
+    ],
+    gearShop: {
+      x: 12,
+      z: 85.4,
+      reach: 2.2,
+      name: 'Weather gear',
+      sells: [
+        'felted-coat',
+        'down-suit',
+        'oilskins',
+        'glass-clogs',
+        'canvas-suit',
+        'brass-suit',
+        'pressure-suit',
       ],
     },
     parts: NEAREST_FIRST.flatMap((column) => [partOf(`${column}1`), partOf(`${column}2`)]),

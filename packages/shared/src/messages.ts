@@ -177,6 +177,8 @@ export const ROOM = {
   shrine: 'shrine',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
   altar: 'altar',
+  /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm and depth. */
+  hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */

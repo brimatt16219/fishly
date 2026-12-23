@@ -99,6 +99,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hands: false,
   scales: true,
   swap: true,
+  // Gear against cold, storm and depth is paid for; `Hazards` asks `isTrading` for itself.
+  hazard: true,
   // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
   boss: false,
   look: false,

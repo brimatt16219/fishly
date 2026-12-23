@@ -323,6 +323,21 @@ export {
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
+export {
+  ailing,
+  ailStep,
+  asksMore,
+  bestGear,
+  endured,
+  gearFor,
+  HazardMap,
+  type HazardMessage,
+  type HazardProblem,
+  type HazardRequest,
+  lineWords,
+  readAiling,
+  readHazardRequest,
+} from './hazard.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
 export {
   type EarningFish,

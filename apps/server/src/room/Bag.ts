@@ -451,6 +451,14 @@ export class Bag {
     return { ok: true, id: boat.id, count: 1, price: boat.price };
   }
 
+  /** Pays for a key thing, and it is theirs for good. Says whether they had the coins. */
+  buyKey(id: string, price: number): boolean {
+    if (this.coinsHeld < price) return false;
+    this.coinsHeld -= price;
+    this.keys.add(id);
+    return true;
+  }
+
   /** Puts a bait on the hook from the next cast, or none. */
   useBait(baitId: string | null): Done {
     if (baitId !== null && !(this.baitOf(baitId) && (this.baits.get(baitId) ?? 0) > 0)) {

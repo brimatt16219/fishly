@@ -1,6 +1,8 @@
 import { ALTAR_LANTERN } from './altar.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
+import { GEAR_KEYS } from './hazards.ts';
+import { PROVING_RECIPES } from './places/provingGround.ts';
 
 export const BENCH: BenchRules = {
   level: 10,
@@ -16,7 +18,7 @@ export const BENCH: BenchRules = {
 };
 
 /** Things made or bought once that open something. */
-export const KEY_THINGS: readonly KeyThing[] = [ALTAR_LANTERN];
+export const KEY_THINGS: readonly KeyThing[] = [ALTAR_LANTERN, ...GEAR_KEYS];
 
 /**
  * What the workbench makes. Parts are the price and the coins are a small fee, but
@@ -265,4 +267,5 @@ export const RECIPES: readonly Recipe[] = [
     needs: { by: 'coats', coats: 12 },
   },
   ...(FEN_OPEN ? FEN_RECIPES : []),
+  ...(globalThis.__FISHLY_PROVING__ ? PROVING_RECIPES : []),
 ];

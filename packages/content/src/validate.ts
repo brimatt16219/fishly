@@ -59,6 +59,7 @@ import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkHazards } from './validateHazards.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -118,6 +119,7 @@ export function validate(content: Content): string[] {
   checkWander(content, problems);
   checkTrade(content, problems);
   checkLargePlaces(LARGE_PLACES, problems);
+  checkHazards(content, problems);
   return problems;
 }
 

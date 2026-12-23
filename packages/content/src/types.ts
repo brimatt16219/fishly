@@ -28,6 +28,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HazardRules } from './hazardTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -1126,6 +1127,7 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  hazards: HazardRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1935,6 +1937,8 @@ export interface QuestPrize {
   rod?: string;
   /** A trap of a kind the workbench makes, for whoever has none of it. */
   trap?: string;
+  /** Gear against cold, storm or depth, for whoever has none of it. */
+  gear?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

@@ -200,28 +200,23 @@ class Cells<T> {
   }
 }
 
-/** Outlines filed by the squares they reach into, each with the box it fits in. */
-function filed<T extends { outline: readonly Corner[] }>(
-  items: readonly T[],
-  past = 0,
-): Cells<{ item: T; bounds: Bounds }> {
-  const cells = new Cells<{ item: T; bounds: Bounds }>(LAND_CELL);
-  for (const item of items) {
-    const bounds = boundsOf(item.outline);
-    cells.add({ item, bounds }, bounds, past);
-  }
-  return cells;
-}
+/** Outlines filed by the squares they reach into, to find which of them a spot is in. */
+export class Outlines<T extends { outline: readonly Corner[] }> {
+  private readonly cells = new Cells<{ item: T; bounds: Bounds }>(LAND_CELL);
 
-/** The first of some filed outlines that a spot is in. */
-function firstAt<T extends { outline: readonly Corner[] }>(
-  cells: Cells<{ item: T; bounds: Bounds }>,
-  x: number,
-  z: number,
-): T | undefined {
-  return cells
-    .at(x, z)
-    .find(({ item, bounds }) => within(bounds, x, z) && inside(item.outline, x, z))?.item;
+  constructor(items: readonly T[]) {
+    for (const item of items) {
+      const bounds = boundsOf(item.outline);
+      this.cells.add({ item, bounds }, bounds);
+    }
+  }
+
+  /** The first of them that a spot is in. */
+  at(x: number, z: number): T | undefined {
+    return this.cells
+      .at(x, z)
+      .find(({ item, bounds }) => within(bounds, x, z) && inside(item.outline, x, z))?.item;
+  }
 }
 
 /** How far around a spot anything is looked for: a body, the slack and some spare. */
@@ -235,19 +230,18 @@ function footprintOf(map: IslandMap, spot: Placement): readonly number[] {
 }
 
 type MapPool = NonNullable<IslandMap['pools']>[number];
-type Filed<T extends { outline: readonly Corner[] }> = Cells<{ item: T; bounds: Bounds }>;
 
 /** Everything about a map that is the same whichever of its ways are open. */
 interface Ground {
   land: Piece[];
   /** By the squares it reaches into, as all that follows. */
   landIn: Cells<Piece>;
-  pools: Filed<MapPool>;
+  pools: Outlines<MapPool>;
   /** Those of them that are lava. */
-  lava: Filed<MapPool>;
-  terraces: Filed<{ y: number; outline: readonly Corner[] }>;
-  waters: Filed<IslandMap['waters'][number]>;
-  stillWaters: Filed<{ outline: readonly Corner[] }>;
+  lava: Outlines<MapPool>;
+  terraces: Outlines<{ y: number; outline: readonly Corner[] }>;
+  waters: Outlines<IslandMap['waters'][number]>;
+  stillWaters: Outlines<{ outline: readonly Corner[] }>;
   walkways: Deck[];
   walkwaysIn: Cells<Deck>;
   obstacles: Cells<Box>;
@@ -310,11 +304,11 @@ function groundOf(map: IslandMap): Ground {
   return {
     land,
     landIn,
-    pools: filed(pools),
-    lava: filed(pools.filter(({ liquid }) => liquid === 'lava')),
-    terraces: filed(map.terraces ?? []),
-    waters: filed(map.waters),
-    stillWaters: filed(map.stillWaters.map((outline) => ({ outline }))),
+    pools: new Outlines(pools),
+    lava: new Outlines(pools.filter(({ liquid }) => liquid === 'lava')),
+    terraces: new Outlines(map.terraces ?? []),
+    waters: new Outlines(map.waters),
+    stillWaters: new Outlines(map.stillWaters.map((outline) => ({ outline }))),
     walkways,
     walkwaysIn,
     obstacles,
@@ -623,18 +617,18 @@ export class WalkMap {
 
   /** The pool on raised ground a spot is in, if any, and how high its water lies. */
   poolAt(x: number, z: number): MapPool | undefined {
-    const pool = firstAt(this.ground.pools, x, z);
+    const pool = this.ground.pools.at(x, z);
     return pool && !this.onWalkway(x, z) ? pool : undefined;
   }
 
   /** Whether a spot is over lava, and not on a bridge across it. Asked at every step, so only lava is looked at. */
   inLava(x: number, z: number): boolean {
-    return firstAt(this.ground.lava, x, z) !== undefined && !this.onWalkway(x, z);
+    return this.ground.lava.at(x, z) !== undefined && !this.onWalkway(x, z);
   }
 
   /** How high the ground is at a spot, where it is raised beside a pool: 0 for the shore, a deck or the sea. */
   private terraceAt(x: number, z: number): number {
-    return firstAt(this.ground.terraces, x, z)?.y ?? 0;
+    return this.ground.terraces.at(x, z)?.y ?? 0;
   }
 
   /** Whether a line thrown from one spot can land at another: not up onto a step higher than its thrower's. */
@@ -654,9 +648,9 @@ export class WalkMap {
       return { area, habitat, ...(liquid && { liquid }) };
     }
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
-    if (firstAt(this.ground.stillWaters, x, z)) return undefined;
+    if (this.ground.stillWaters.at(x, z)) return undefined;
     const { area, openWater, beyond } = this.map;
-    const named = firstAt(this.ground.waters, x, z);
+    const named = this.ground.waters.at(x, z);
     const out = Math.hypot(x, z);
     if (!beyond || out < beyond.from) {
       return { area: named?.area ?? area, habitat: named?.habitat ?? openWater };

@@ -1,3 +1,4 @@
+import type { GearShop, HazardGround } from '../hazardTypes.ts';
 import type { Fall } from '../maps/coralSteps.ts';
 import type { Row } from '../maps/rows.ts';
 import type {
@@ -46,6 +47,8 @@ export interface GroundData {
   ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
   /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */
   blocking?: Readonly<Record<string, number>>;
+  /** Where it asks for gear against cold, storm or depth. Of two that lie over each other the first counts. */
+  hazards?: readonly HazardGround[];
 }
 
 /** A small place as its file writes it, round its own middle. A boat lands on its +z side. */
@@ -56,6 +59,8 @@ export interface PlaceData extends GroundData {
   area: AreaId;
   /** Where a boat is called, round the place's own middle like everything else. */
   dock: Omit<BoatDock, 'area'>;
+  /** By its shrine, if it has one: where whoever is knocked out near here wakes. */
+  wakes?: readonly Corner[];
 }
 
 /** Something that is heard at a spot now and then while a player is near, such as a drip or a creak. */
@@ -91,6 +96,10 @@ export interface LargePlaceData {
   /** Whose fish its waters hold. */
   area: AreaId;
   dock: Omit<BoatDock, 'area'>;
+  /** By its shrine: where whoever is knocked out near here wakes. */
+  wakes?: readonly Corner[];
+  /** Where its gear against cold, storm or depth is sold. */
+  gearShop?: Omit<GearShop, 'place'>;
   /** Those that lie nearest the dock first: they are built first for a player who is put down there. */
   parts: readonly PlacePart[];
 }
