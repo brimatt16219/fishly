@@ -7,6 +7,7 @@ import {
   arrowhead,
   CHART_COLORS,
   chartFrame,
+  chartName,
   drawChart,
   METRES_PER_PIXEL,
   nameSpots,
@@ -39,12 +40,13 @@ describe('the sea chart', () => {
   });
 
   it('writes no name over another, and none over a place', () => {
-    const marks = SEA.places.map(({ name, x, z, radius }) => ({
+    const marks = SEA.places.map((place) => ({ ...place, name: chartName(SEA, place) }));
+    const drawn = marks.map(({ name, x, z, radius }) => ({
       name,
       ...onChart(frame, x, z),
       half: Math.max(5, Math.round(radius / METRES_PER_PIXEL)),
     }));
-    const spots = nameSpots(marks, frame.width, frame.height);
+    const spots = nameSpots(drawn, frame.width, frame.height);
     expect(spots[0]).toBeDefined();
     // Most have room for theirs. The rest are in the list under the chart.
     expect(spots.filter(Boolean).length).toBeGreaterThan(marks.length * 0.6);

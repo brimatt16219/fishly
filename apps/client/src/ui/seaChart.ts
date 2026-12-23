@@ -10,10 +10,10 @@ import { drawText, measureText } from './pixelFont';
  */
 
 /**
- * Metres of sea to a pixel of the chart, and the sea shown round the outermost places. With
- * these every place planned in section 8 of the build plan fits on a phone held upright.
+ * Metres of sea to a pixel of the chart, and the sea shown round the outermost places. It has to
+ * fit on a phone held upright: with places farther out to the east than Stopclock it takes 8.
  */
-export const METRES_PER_PIXEL = 8;
+export const METRES_PER_PIXEL = 7;
 const MARGIN = 56;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
@@ -296,7 +296,7 @@ export function drawChart(
       .map((place) => {
         const { x, y } = onChart(frame, place.x, place.z);
         const bottom = lowest.get(place.id) ?? y + 5;
-        return { name: place.name, x, y, half: bottom - y, been };
+        return { name: chartName(sea, place), x, y, half: bottom - y, been };
       }),
   );
   const spots = nameSpots(marks, width, height);
@@ -308,6 +308,10 @@ export function drawChart(
   label(picture, 'The Deep', Math.round(width * 0.46), height - 22, FAINT);
   return picture;
 }
+
+/** What the chart writes by a place. There is no room for Lanternquay's whole name among all that lies round it. */
+export const chartName = (sea: SeaRules, place: SeaPlace): string =>
+  place === sea.places[0] ? 'Home' : place.name;
 
 /** How high a name is, with the dark edge round it. */
 const NAME_HIGH = 9;

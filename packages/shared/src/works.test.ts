@@ -45,7 +45,7 @@ describe('the clock of Stopclock', () => {
   it('has a fish for every part of the day, and one that minds none', () => {
     const wishes = FISH.filter(({ id }) =>
       CONTENT.secrets[id]?.habitats.includes(STOPCLOCK.water),
-    ).flatMap(({ id }) => CONTENT.secrets[id]?.prefers.time ?? ['any']);
+    ).flatMap(({ id }): string[] => [...(CONTENT.secrets[id]?.prefers.time ?? ['any'])]);
     expect(new Set(wishes)).toEqual(new Set(['any', 'dawn', 'day', 'dusk', 'night']));
   });
 
