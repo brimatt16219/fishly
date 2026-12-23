@@ -98,6 +98,10 @@ const MOTE_LIGHT = 1.3;
 const FOG_CLEAR = 6.5;
 const FOG_FULL = 19;
 const FOG_STEPS = 7;
+/** Lying mist keeps this many metres off the player, comes in over the next few, in so many steps. */
+const MIST_CLEAR = 2.2;
+const MIST_FADE = 3.5;
+const MIST_STEPS = 3;
 /** The most of what is behind that fog hides. */
 const FOG_MOST = 0.86;
 /** Rain patters: how many pixels in a thousand flash at once, and how often they change. */
@@ -140,6 +144,13 @@ export class PixelPipeline {
   readonly mistFloor = uniform(0.1);
   /** Mist is gone above this height. */
   readonly mistCeiling = uniform(1.5);
+  /**
+   * How far the mist lies in large soft ribbons, wider than a person is tall,
+   * instead of thin wisps, 0 to 1. They leave a clear space round the player
+   * and over one circle of water, as (x, z, radius).
+   */
+  readonly mistLying = uniform(0);
+  readonly mistClear = uniform(new THREE.Vector3(0, 0, 0));
   /** How thick the fog is away from the player, 0 to 1, and what it is thick round. */
   readonly fogAmount = uniform(0);
   readonly fogColor = uniform(new THREE.Color(1, 1, 1));
@@ -486,7 +497,30 @@ export class PixelPipeline {
         ),
       );
       const patches = step(0.3, patch).mul(0.5).add(step(0.5, patch).mul(0.5));
-      const mist = layers.mul(patches).mul(this.mistAmount);
+      // Lying mist: wide ribbons with stepped edges, torn where the noise is thin.
+      const ribbon = mx_noise_float(
+        vec3(
+          world.xz.add(this.seconds.mul(vec2(0.2, 0.07))).mul(vec2(0.05, 0.13)),
+          this.seconds.mul(0.018),
+        ),
+      ).add(
+        mx_noise_float(world.xz.add(this.seconds.mul(vec2(0.12, 0.2))).mul(vec2(0.2, 0.42))).mul(
+          0.32,
+        ),
+      );
+      const nearClear = world.xz.sub(this.fogCentre).length().sub(MIST_CLEAR);
+      const poolClear = world.xz.sub(this.mistClear.xy).length().sub(this.mistClear.z);
+      const open = nearClear.min(poolClear).div(MIST_FADE).clamp(0, 1);
+      const thickness = ribbon
+        .add(0.42)
+        .mul(open)
+        .mul(MIST_STEPS)
+        .add(bayerThreshold().mul(0.45))
+        .floor()
+        .div(MIST_STEPS)
+        .clamp(0, 1);
+      const lying = step(0.05, lowness).mul(lowness.mul(0.5).add(0.5)).mul(thickness);
+      const mist = mix(layers.mul(patches), lying, this.mistLying).mul(this.mistAmount);
       const misted = mix(color.rgb, this.mistColor, mist);
 
       // --- Rain ---

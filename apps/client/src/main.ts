@@ -107,6 +107,8 @@ import { GearSparks, ROD_SPARKS_FROM } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
+import { FenShow } from './fen/FenShow';
+import { FEN_WATER } from './fen/look';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -513,6 +515,9 @@ async function start(): Promise<void> {
       ? new HallScene(AQUARIUM, models, curator, TOWNSFOLK.greetReach, others.names)
       : undefined;
   if (hall) scene.add(hall.group);
+  /** Mistmere Fen's own: its bell, and the village the water remembers. The gallery has none. */
+  const fen = world ? new FenShow(models) : undefined;
+  if (fen) scene.add(fen.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -750,7 +755,7 @@ async function start(): Promise<void> {
     water.setReflection(on ? pipeline.reflection : undefined);
   };
   // The sea is not in its own reflection, and neither is the stand-in shadow.
-  pipeline.unreflected.push(water.mesh, blobShadow);
+  pipeline.unreflected.push(water.mesh, blobShadow, ...(fen?.unmirrored ?? []));
   pipeline.reflection.shadows.push(sun.light.shadow);
 
   const [firstFish] = DEMO_FISH;
@@ -2641,6 +2646,7 @@ async function start(): Promise<void> {
       visitPanel,
       bagPanel,
       seaShoals,
+      fen,
       seaFinds,
       quests: questLog,
       questPanel,
@@ -3132,6 +3138,20 @@ async function start(): Promise<void> {
       rainbowSeen = !rainbowSeen;
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
+    sky.place = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
+    water.setPlace(FEN_WATER, sky.place?.share ?? 0);
+    const [green] = FEN_WATER.pools;
+    pipeline.mistClear.value.set(green.x, green.z, green.radius + 0.5);
+    fen?.update(
+      rig.camera,
+      seconds,
+      delta,
+      sky.place && {
+        ...sky.place,
+        rain: weatherShow.look.rain,
+        ruffle: weatherShow.look.wind,
+      },
+    );
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
     const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';

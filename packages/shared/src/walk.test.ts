@@ -206,8 +206,18 @@ describe('the walk map of Lanternquay', () => {
     expect(at.z).toBeLessThan(lamp.z - 0.5);
   });
 
-  it('lets a player out who is somewhere they should not be', () => {
-    expect(walk.step(2, 40, 2, 39.5)).toEqual({ x: 2, z: 39.5 });
+  it('lets nobody walk over deep water, not even somebody who is there already', () => {
+    expect(walk.step(2, 40, 2, 39.5)).toEqual({ x: 2, z: 40 });
+  });
+
+  it('lets a player back who is a hair past an edge, where the room allows it', () => {
+    // Along the dock's edge: the farthest spot out that only the slack holds.
+    let x = 2;
+    while (walk.fits(x, 24)) x += 0.01;
+    expect(walk.fits(x, 24, ROOM_SLACK)).toBe(true);
+    const back = walk.step(x, 24, x - 0.06, 24);
+    expect(back.x).toBeLessThan(x);
+    expect(walk.fits(back.x, back.z)).toBe(true);
   });
 
   it('knows whose water is where, out to the deep', () => {

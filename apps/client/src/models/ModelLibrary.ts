@@ -1,5 +1,15 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { attribute, color, mix, modelPosition, positionLocal, vec3, vertexColor } from 'three/tsl';
+import {
+  attribute,
+  color,
+  floor,
+  mix,
+  modelPosition,
+  positionLocal,
+  sin,
+  vec3,
+  vertexColor,
+} from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
@@ -10,12 +20,13 @@ import { PALETTE } from './palette';
 /**
  * What a surface of a model does. Most are `solid`. Leaves sway in the wind;
  * lamp glass and windows light up with the lamps at dusk; a flame burns by day
- * as well. The Blender scripts
- * give each face one of these, as the name of its material.
+ * as well, and the glow of a plant's tip breathes and sways with its leaves.
+ * The Blender scripts give each face one of these, as the name of its material.
  */
 export const SLOTS = [
   'solid',
   'leaves',
+  'glow',
   'lamp',
   'flame',
   'window',
@@ -95,10 +106,12 @@ export interface Placed {
 }
 
 /** Surfaces that give light, which no shadow falls on or comes from. */
-const SHINES: ReadonlySet<Slot> = new Set(['lamp', 'flame']);
+const SHINES: ReadonlySet<Slot> = new Set(['glow', 'lamp', 'flame']);
 
 /** How far the top of a tree moves in a full wind, for each metre of its height. */
 const LEAF_LEAN = 0.075;
+/** How fast glowing tips breathe: once in four seconds. */
+const BREATH = (Math.PI * 2) / 4;
 /** Groups named so hold what stands on one islet alone, or in the aquarium halls: fetched when needed. */
 const LATER_PACKS = ['islet-', 'aquarium'];
 /** Milliseconds before a file that did not come is asked for again. */
@@ -107,8 +120,9 @@ const RETRY_MS = 5000;
 const BASE = 'base';
 
 type Materials = Record<Slot, THREE.Material> & {
-  /** Leaves for copies that have been joined together. */
+  /** Leaves, and glowing tips, for copies that have been joined together. */
   leavesTogether: THREE.Material;
+  glowTogether: THREE.Material;
 };
 
 function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
@@ -117,15 +131,15 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   // Leaves lean with the gusts, further the higher up they are, so a crown
   // rocks on its trunk without changing shape. Every leaf of a tree has to
   // feel the same gust, which is the one where the tree stands.
-  const leafMaterial = (
-    place: Parameters<Wind['pushNode']>[0],
-    height: typeof positionLocal.y,
-  ): ToonMaterial => {
-    const material = new ToonMaterial({ vertexColors: true });
+  type Place = Parameters<Wind['pushNode']>[0];
+  type Height = typeof positionLocal.y;
+  const swaying = (place: Place, height: Height) => {
     const sway = wind.pushNode(place).mul(height).mul(LEAF_LEAN);
-    material.positionNode = positionLocal.add(
-      vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)),
-    );
+    return positionLocal.add(vec3(wind.direction.x.mul(sway), 0, wind.direction.y.mul(sway)));
+  };
+  const leafMaterial = (place: Place, height: Height): ToonMaterial => {
+    const material = new ToonMaterial({ vertexColors: true });
+    material.positionNode = swaying(place, height);
     return material;
   };
   const leaves = leafMaterial(modelPosition.xz, positionLocal.y);
@@ -133,6 +147,21 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   // the world, so each one carries the spot where its own tree stands.
   const base = attribute(BASE, 'vec3');
   const leavesTogether = leafMaterial(base.xz, positionLocal.y.sub(base.y));
+
+  // The tips of glowing plants breathe slowly, each stand in its own time, in
+  // three steps of light. By day they only show their colour.
+  const glowMaterial = (place: Place, height: Height): THREE.MeshBasicNodeMaterial => {
+    const material = new THREE.MeshBasicNodeMaterial();
+    material.positionNode = swaying(place, height);
+    const breath = sin(wind.seconds.mul(BREATH).add(place.x.mul(0.9)).add(place.y.mul(1.7)));
+    const strength = floor(breath.mul(0.5).add(0.5).mul(2.99)).mul(0.14).add(0.72);
+    const tip = vertexColor().rgb.mul(strength);
+    material.colorNode = tip.mul(lampLevel.mul(0.3).add(0.7));
+    glows(material, tip.mul(lampLevel.mul(0.75)));
+    return material;
+  };
+  const glow = glowMaterial(modelPosition.xz, positionLocal.y);
+  const glowTogether = glowMaterial(base.xz, positionLocal.y.sub(base.y));
 
   // Lamp glass is dull by day, and its own colour and glowing at night.
   const lamp = new THREE.MeshBasicNodeMaterial();
@@ -153,6 +182,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
   return {
     solid,
     leaves,
+    glow,
     lamp,
     flame,
     window,
@@ -162,6 +192,7 @@ function createMaterials(wind: Wind, lampLevel: LampLevel): Materials {
     hair: solid,
     crown: solid,
     leavesTogether,
+    glowTogether,
   };
 }
 
@@ -379,10 +410,12 @@ export class ModelLibrary {
     for (const slot of SLOTS) {
       const list = parts.get(slot);
       if (!list) continue;
-      const leafy = slot === 'leaves';
+      // What sways has to know which of the copies it belongs to.
+      const sways = slot === 'leaves' || slot === 'glow';
+      const together = slot === 'glow' ? 'glowTogether' : 'leavesTogether';
       const mesh = new THREE.Mesh(
-        yield* join(list, leafy),
-        leafy ? this.materials.leavesTogether : this.materials[slot],
+        yield* join(list, sways),
+        this.materials[sways ? together : slot],
       );
       mesh.name = slot;
       mesh.castShadow = !SHINES.has(slot);

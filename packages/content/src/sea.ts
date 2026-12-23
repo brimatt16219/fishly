@@ -13,7 +13,8 @@ export const SEA: SeaRules = {
   reach: 620,
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
-  keptClear: [],
+  // Nothing drifts in the mist round Mistmere Fen, or behind it.
+  keptClear: [{ x: -316, z: -236, radius: 122 }],
   places: [
     {
       id: 'lanternquay',
@@ -62,6 +63,14 @@ export const SEA: SeaRules = {
       x: 128,
       z: 380,
       radius: 60,
+    },
+    {
+      id: 'mistmere-fen',
+      name: 'Mistmere Fen',
+      note: 'A drowned village behind a mist. Ring the bell. For levels 35 to 60.',
+      x: -316,
+      z: -236,
+      radius: 66,
     },
   ],
 };

@@ -902,6 +902,13 @@ Rules:
 
 - **A drowned village in a spirit marsh,** eerie and beautiful: teal water, violet mist at dusk, warm paper lamps, leaning shrines, half-sunk roofs, giant roots and glowing reeds. Haunting, never gory. Every model is built through the Blender MCP server, as many as it needs.
 - **The spirit bell** is what the place is remembered by. Ringing the old bell shows the village as it was for a minute or two: ghostly houses and townsfolk, bridges that can be walked on, and fish that bite only then. Its puzzles and quests are built round it.
+- **Decided (2026-12-22), after seeing the first pictures:** the look, which the rest is built in: dark teal water, violet mist lying on it at dusk, warm paper lamps, and pale blue for whatever is of the past.
+  - **The water always shows the old houses,** whole and lit, under what is left of their roofs. Ringing the bell makes them stand up.
+  - **The past lasts two minutes and rests two minutes.** It stands for everybody in the room at once.
+  - **One lantern aboard lets the whole boat in.** A guest is told where to earn one of their own.
+  - **The three fish that bite only while the bell rings count for the page.**
+  - **A fight with the great boss lasts 5 to 8 minutes.**
+  - **Dusk holds from 17:30 to about 21:00 in the Fen, in its light only.** The clock, and what bites when, are the same as everywhere.
 - **The way in is a quest.** A short tale gives a spirit lantern that leads a boat through the mist. Without it the mist gently turns the boat round. No level or book page is asked for; the tale says plainly which levels the place is made for (35 to 60).
 - **Its boss** is Ithmere, below.
 

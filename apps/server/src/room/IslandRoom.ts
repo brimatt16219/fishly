@@ -48,6 +48,7 @@ import {
   type QuestProblem,
   type QuestRequest,
   ROOM,
+  ROOM_SLACK,
   readBagRequest,
   readBoatRequest,
   readBookRequest,
@@ -174,6 +175,8 @@ interface Seat {
   bag: Bag;
   /** Where they are on the island, or over the sea when aboard a boat. */
   placed: Placed;
+  /** The last firm ground they stood on, where they are put if theirs is taken away. */
+  firm?: { x: number; z: number };
   /** The boat they are aboard, by its owner's id, and where on it. */
   aboard?: { ownerId: string; on: Placed };
   /** The player's own aquarium hall, and the one they are in now, if any. */
@@ -663,16 +666,39 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
       return;
     }
+    const walk = seat.inside?.hall.walk ?? this.walk;
+    if (this.sinking(seat, walk)) return;
     const { placed, corrected } = acceptMove(
       seat.placed,
       move,
       performance.now(),
       islandSettings.content.world.walkSpeed,
-      seat.inside?.hall.walk ?? this.walk,
+      walk,
     );
     seat.placed = placed;
+    if (!seat.inside) seat.firm = { x: placed.x, z: placed.z };
     this.showPlace(seat);
     if (corrected) this.tellPlace(seat);
+  }
+
+  /**
+   * Puts a player who stands where nobody can stand back on the last firm
+   * ground they were on. Says whether they had to be.
+   */
+  private sinking(seat: Seat, walk: WalkMap | undefined): boolean {
+    const { x, z } = seat.placed;
+    if (!walk || walk.fits(x, z, ROOM_SLACK)) return false;
+    const { firm, inside } = seat;
+    const { entrance } = islandSettings.content.aquarium;
+    const holds = firm && walk.fits(firm.x, firm.z, ROOM_SLACK) ? firm : undefined;
+    // In a hall a new tank may stand on the very spot: back to the mat.
+    const to = inside
+      ? { x: HALL_AT.x + entrance.x, z: HALL_AT.z + entrance.z }
+      : (holds ?? this.fleet.nearestDock(x, z) ?? SPAWN);
+    seat.placed = { ...seat.placed, x: to.x, z: to.z, at: performance.now() };
+    this.showPlace(seat);
+    this.tellPlace(seat);
+    return true;
   }
 
   /** Puts a player's place into the shared state, and works out where a deck has taken them. */

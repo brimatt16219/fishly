@@ -1,5 +1,6 @@
 /**
- * The islets between the big islands, and Coral Steps (`coralSteps.ts`): what stands on each, the shape of its
+ * The islets between the big islands, and the big ones themselves (`coralSteps.ts`,
+ * `mistmereFen.ts`): what stands on each, the shape of its
  * land and its waters (`islets.json`, which Blender also reads to build the
  * ground). Each is written round its own middle and moved to its place in the
  * sea (`sea.ts`), so it can be moved without rewriting it.
@@ -9,9 +10,10 @@
  */
 
 import { SEA } from '../sea.ts';
-import type { Corner, IslandMap, Placement, SeaPlace } from '../types.ts';
+import type { AreaId, Corner, IslandMap, Placement, SeaPlace } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import shapes from './islets.json' with { type: 'json' };
+import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { DECK, LAWN, placements, ROCK, type Row, SAND, TERRACE } from './rows.ts';
 
 /** The top of the reef's ridge, over its sand. */
@@ -238,17 +240,36 @@ function islet(id: IsletId): Islet {
   };
 }
 
-/** Coral Steps, which is written in a file of its own and is far more than an islet. */
-function coralSteps(): Islet {
-  const { x, z } = placeOf(CORAL_STEPS.id);
+/** A big island, which is written in a file of its own and is far more than an islet. */
+interface BigIsland {
+  id: Extract<AreaId, 'coral-steps' | 'mistmere-fen'>;
+  shore: readonly Row[];
+  cliffs: readonly Row[];
+  lawn: readonly Row[];
+  walkways: readonly Placement[];
+  lamps: readonly Placement[];
+  things: readonly Placement[];
+  afloat: readonly Placement[];
+  land: Readonly<Record<string, readonly Corner[]>>;
+  walls: readonly (readonly Corner[])[];
+  waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  terraces?: NonNullable<IslandMap['terraces']>;
+  pools?: readonly Pool[];
+  falls?: readonly Fall[];
+}
+
+/** A big island as it stands in the sea. Its waters are its own area's. */
+function bigIsland(island: BigIsland): Islet {
+  const { x, z } = placeOf(island.id);
   const move = <T extends { x: number; z: number }>(list: readonly T[]): T[] =>
     list.map((spot) => ({ ...spot, x: spot.x + x, z: spot.z + z }));
   const line = (corners: readonly Corner[]): Corner[] =>
     corners.map(([cx, cz]) => [cx + x, cz + z] as const);
-  const { shore, cliffs, lawn, walkways, lamps, things, afloat, falls } = CORAL_STEPS;
+  const { id, shore, cliffs, lawn, walkways, lamps, things, afloat } = island;
+  const { terraces, pools, falls } = island;
   return {
-    id: CORAL_STEPS.id,
-    pack: `islet-${CORAL_STEPS.id}`,
+    id,
+    pack: `islet-${id}`,
     ground: move(placements(shore)),
     cliffs: move(placements(cliffs)),
     lawn: move(placements(lawn)),
@@ -257,23 +278,26 @@ function coralSteps(): Islet {
     things: move(things),
     afloat: move(afloat),
     land: Object.fromEntries(
-      Object.entries(CORAL_STEPS.land).map(([name, outline]) => [name, line(outline)]),
+      Object.entries(island.land).map(([name, outline]) => [name, line(outline)]),
     ),
-    walls: CORAL_STEPS.walls.map(line),
-    waters: CORAL_STEPS.waters.map(({ habitat, outline }) => ({
+    walls: island.walls.map(line),
+    waters: island.waters.map(({ habitat, outline }) => ({
       habitat,
-      area: 'coral-steps',
+      area: id,
       outline: line(outline),
     })),
-    terraces: CORAL_STEPS.terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
-    pools: CORAL_STEPS.pools.map((pool) => ({ ...pool, outline: line(pool.outline) })),
-    falls: move(falls),
+    ...(terraces && {
+      terraces: terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
+    }),
+    ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
+    ...(falls && { falls: move(falls) }),
   };
 }
 
 export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
-  coralSteps(),
+  bigIsland(CORAL_STEPS),
+  bigIsland(MISTMERE_FEN),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -287,4 +311,5 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-bow': 0.9,
   driftwood: 0.6,
   ...CORAL_STEPS_BLOCKING,
+  ...MISTMERE_FEN_BLOCKING,
 };

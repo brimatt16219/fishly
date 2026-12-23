@@ -10,7 +10,7 @@ import { drawText, measureText } from './pixelFont';
  */
 
 /** Metres of sea to a pixel of the chart, and the sea shown round the outermost places. */
-export const METRES_PER_PIXEL = 4.1;
+export const METRES_PER_PIXEL = 4.4;
 const MARGIN = 62;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
