@@ -1154,20 +1154,20 @@ One page for the middle places. Task 4.4 writes nine of them (proposed): at the 
 
 One page for the far places. Task 4.7 writes twelve of them (proposed), all on Quarterholm. Base XP is 28.
 
-| Fish           | Tier      | Weight, kg   | Coins per kg | Water           | Prefers             | Fights as                  |
-| -------------- | --------- | ------------ | ------------ | --------------- | ------------------- | -------------------------- |
-| Workaday Roach | Common    | 0.08 to 0.6  | 28.5         | All four ponds  |                     | Drifter                    |
-| Catkin Catfish | Uncommon  | 0.3 to 1.8   | 23           | Blossom Pond    | Spring              | Sulker, drifter            |
-| Petalskirt     | Rare      | 0.3 to 1.9   | 77           | Blossom Pond    | Spring              | Circler, drifter           |
-| Dogday Bream   | Uncommon  | 0.4 to 2.2   | 18           | Midsummer Pool  | Summer              | Sulker                     |
-| Haymaker       | Epic      | 2 to 9       | 48           | Midsummer Pool  | Summer, dawn, day   | Thrasher, darter           |
-| Conkerhead     | Uncommon  | 0.4 to 2.2   | 18           | Leaffall Tarn   | Autumn              | Diver, sulker              |
-| Stagleaf       | Rare      | 1 to 5       | 29           | Leaffall Tarn   | Autumn              | Leaper, diver              |
-| Bobble Cod     | Uncommon  | 0.3 to 1.6   | 26           | The Ice Hole    | Winter              | Drifter, diver             |
-| Solstice Pike  | Epic      | 3 to 11      | 37           | The Ice Hole    | Winter, dusk, night | Feinter, darter, sulker    |
-| Leapling       | Common    | 0.04 to 0.3  | 56           | **The Odd Day** |                     | Darter                     |
-| Yesterfin      | Rare      | 0.5 to 3     | 49           | **The Odd Day** |                     | Feinter, circler           |
-| Yearwheel      | Legendary | 12 to 48     | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
+| Fish           | Tier      | Weight, kg  | Coins per kg | Water           | Prefers             | Fights as                  |
+| -------------- | --------- | ----------- | ------------ | --------------- | ------------------- | -------------------------- |
+| Workaday Roach | Common    | 0.08 to 0.6 | 28.5         | All four ponds  |                     | Drifter                    |
+| Catkin Catfish | Uncommon  | 0.3 to 1.8  | 23           | Blossom Pond    | Spring              | Sulker, drifter            |
+| Petalskirt     | Rare      | 0.3 to 1.9  | 77           | Blossom Pond    | Spring              | Circler, drifter           |
+| Dogday Bream   | Uncommon  | 0.4 to 2.2  | 18           | Midsummer Pool  | Summer              | Sulker                     |
+| Haymaker       | Epic      | 2 to 9      | 48           | Midsummer Pool  | Summer, dawn, day   | Thrasher, darter           |
+| Conkerhead     | Uncommon  | 0.4 to 2.2  | 18           | Leaffall Tarn   | Autumn              | Diver, sulker              |
+| Stagleaf       | Rare      | 1 to 5      | 29           | Leaffall Tarn   | Autumn              | Leaper, diver              |
+| Bobble Cod     | Uncommon  | 0.3 to 1.6  | 26           | The Ice Hole    | Winter              | Drifter, diver             |
+| Solstice Pike  | Epic      | 3 to 11     | 37           | The Ice Hole    | Winter, dusk, night | Feinter, darter, sulker    |
+| Leapling       | Common    | 0.04 to 0.3 | 56           | **The Odd Day** |                     | Darter                     |
+| Yesterfin      | Rare      | 0.5 to 3    | 49           | **The Odd Day** |                     | Feinter, circler           |
+| Yearwheel      | Legendary | 12 to 48    | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
 
 `pnpm pacing far-isles` (with a day taken as average over the seasons) gives 2,750 coins an hour with the Quayside Rod, 3,770 with the Stairwright, 5,700 with the Reefheart and 8,400 with the Moonrake over all five waters. With the Moonrake the ponds pay 5,900 to 7,200 an hour and the Odd Day 15,600, so that going round and round comes to about 12,000 with the walking counted: what the Fen pays (11,900), and nobody earns more by standing still.
 
