@@ -538,6 +538,15 @@ export class OtherPlayers {
     return [...this.others.values()].filter((other) => other.aboard === ownerId).length;
   }
 
+  /** Where everyone ashore stands. */
+  *ashore(): Generator<{ x: number; z: number; facing: number }> {
+    for (const { aboard, character } of this.others.values()) {
+      if (aboard || !character.root.visible) continue;
+      const { position, rotation } = character.root;
+      yield { x: position.x, z: position.z, facing: rotation.y };
+    }
+  }
+
   /** The names of everyone else, for tests and the readout. */
   get list(): string[] {
     return [...this.others.values()].map((other) => other.name);

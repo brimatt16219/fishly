@@ -127,6 +127,7 @@ import { ANSWER_EACH, FenShow } from './fen/FenShow';
 import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
+import { Planks } from './fen/Planks';
 import { Voices } from './fen/Voices';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
@@ -293,6 +294,8 @@ const BELL_PROBLEMS = {
 const FEN_SEEN_STORE = 'fishly.fen';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
+/** The hour at which the old houses say good night to whoever has said it to them. */
+const GOOD_NIGHT_HOUR = 21;
 /** Seconds after the stroke that the other bell is heard. */
 const DEEP_BELL_AFTER = 2;
 /** Seconds the picture stays dark as a player wakes at the shrine. */
@@ -519,6 +522,10 @@ async function start(): Promise<void> {
   const sky = new Sky(scene, sun, pipeline, water, lamps);
   const startHour = Number(params.get('hour'));
   if (params.has('hour') && Number.isFinite(startHour)) sky.setHour(startHour);
+  /** Where others walk on an old way that this player has not earned, and the map this player walks by. */
+  const planks = world ? new Planks(walk) : undefined;
+  let waysNow: WalkMap | undefined;
+  if (planks) scene.add(planks.mesh);
   const others = new OtherPlayers(
     {
       parts: models,
@@ -530,9 +537,12 @@ async function start(): Promise<void> {
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
       news: (id, words) => chatPanel.news(words, id),
-      groundAt: (x, feet, z) => (isInHall(z) ? 0 : footing?.heightAt(x, feet, z)),
+      groundAt: (x, feet, z) =>
+        isInHall(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
       highestAt: (x, feet, z) => {
         if (isInHall(z)) return 0;
+        const plank = planks?.heightAt(x, z, waysNow);
+        if (plank !== undefined) return plank;
         const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
         return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
       },
@@ -1178,6 +1188,7 @@ async function start(): Promise<void> {
         child !== sparks.mesh &&
         child !== blueLight?.group &&
         child !== fen?.group &&
+        child !== planks?.mesh &&
         child !== bank?.group &&
         child !== questThings?.group &&
         child !== line.object &&
@@ -1761,7 +1772,17 @@ async function start(): Promise<void> {
   };
   /** The old houses saying good night back: since when, whose turn is next, and whether it is told in words. */
   let answered: { at: number; next: number; aloud: boolean } | undefined;
+  /** The hour of the last frame, to notice the evening. */
+  let hourBefore = sky.hour;
   const hearAnswer = (): void => {
+    // Every evening they say it to whoever said it first, without a word of ours.
+    const isEvening = hourBefore < GOOD_NIGHT_HOUR && sky.hour >= GOOD_NIGHT_HOUR;
+    hourBefore = sky.hour;
+    const here = fenShare(player.position.x, player.position.z) > 0.5;
+    if (isEvening && here && questLog.isDone('good-night-mistmere') && !bell.holds(seconds)) {
+      answered = { at: seconds, next: 0, aloud: false };
+      fen?.answer();
+    }
     if (!answered) return;
     const house = GOOD_NIGHTS[answered.next];
     if (!house) {
@@ -3799,7 +3820,9 @@ async function start(): Promise<void> {
       dark: sky.dark,
     });
     labels?.update(rig.camera, pipeline.canvas);
+    waysNow = walkNow();
     others.update(delta, seconds, frameNow, right, rig.camera, pipeline.canvas);
+    planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
