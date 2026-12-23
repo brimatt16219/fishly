@@ -278,6 +278,29 @@ const BROKEN = [
   '.........',
 ] as const;
 
+/** Its faces for the book, or their shapes alone. */
+export function drawFaces(met: boolean): Sprite {
+  const each = 12;
+  const sprite = blank(FACES.length * each + 1, 13);
+  FACES.forEach((rows, i) => {
+    const at = 2 + i * each;
+    const whole = rows.map((row) =>
+      row.replace(/(?<=#)\.+(?=#)/g, (gap) => '#'.repeat(gap.length)),
+    );
+    for (const [dx, dy] of [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ] as const) {
+      overlay(sprite, shape(whole, DARK), at + dx, 2 + dy);
+    }
+    overlay(sprite, shape(whole, met ? NAVY : DARK), at, 2);
+    if (met) overlay(sprite, shape(rows, i === 3 ? BLUE : CREAM), at, 2);
+  });
+  return sprite;
+}
+
 /** The four faces in a row, and what is left of the one in front. */
 export function drawStrength(
   width: number,

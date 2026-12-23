@@ -3,6 +3,8 @@ import {
   type AreaId,
   BAITS,
   BOOK,
+  BOSSES,
+  type Boss,
   FISH,
   type FishSpecies,
   RARITIES,
@@ -12,6 +14,7 @@ import {
 import {
   type BookEntry,
   type BookMessage,
+  type BossRecord,
   type FishVariant,
   masterTitle,
   titleWords,
@@ -19,6 +22,7 @@ import {
 } from '@fishly/shared';
 import { AuraPicture } from '../aura/AuraPicture';
 import type { Aura } from '../aura/painter';
+import { bossLines, bossPicture } from '../boss/bookPage';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
@@ -32,6 +36,8 @@ export interface BookPanelOptions {
   /** Asks the room to put a title under the player's name, or to take it off. */
   wear: (title: string | null) => void;
   closed?: () => void;
+  /** What the player has done against the great bosses. */
+  bosses?: () => readonly BossRecord[];
 }
 
 /** A fish not yet caught: its shape in the interface's darkest colour, rimmed darker still. */
@@ -161,7 +167,8 @@ export class BookPanel {
   private book: Map<string, BookEntry> | undefined;
   /** The title the room says the player wears. */
   private worn: string | undefined;
-  private page: AreaId = PAGES[0]?.id ?? 'lanternquay';
+  /** The area whose page is open, or the boss. */
+  private page: string = PAGES[0]?.id ?? 'lanternquay';
   private chosen: string | undefined;
   /** Which of the looks caught the chosen fish is shown in. */
   private look: FishVariant = {};
@@ -278,7 +285,7 @@ export class BookPanel {
       const tabs = document.createElement('div');
       tabs.className = 'tabs';
       tabs.setAttribute('role', 'tablist');
-      for (const area of PAGES) {
+      for (const area of [...PAGES, ...BOSSES]) {
         const tab = this.button(area.name, () => {
           this.page = area.id;
           this.render();
@@ -289,6 +296,11 @@ export class BookPanel {
       }
       this.panel.append(tabs);
     }
+    const boss = BOSSES.find((entry) => entry.id === this.page);
+    if (boss) {
+      this.renderBoss(boss);
+      return;
+    }
     const area = PAGES.find((entry) => entry.id === this.page);
     const fish = FISH.filter((entry) => entry.area === this.page);
     const caught = fish.filter((entry) => this.book?.has(entry.id)).length;
@@ -297,7 +309,7 @@ export class BookPanel {
     heading.append(
       this.text(`${area?.name ?? ''}   ${caught} of ${fish.length} caught`, 'summary'),
     );
-    if (this.finished(this.page)) {
+    if (area && this.finished(area.id)) {
       // Said in words, not by colour alone.
       const stamp = document.createElement('span');
       stamp.className = 'stamp';
@@ -326,6 +338,25 @@ export class BookPanel {
     }
     this.panel.append(grid);
     this.panel.append(this.actions(this.button('Close', () => this.close())));
+  }
+
+  /** A great boss has a page to itself. */
+  private renderBoss(boss: Boss): void {
+    const record = this.options.bosses?.().find((one) => one.boss === boss.id);
+    const met = record !== undefined && record.wins > 0;
+    const picture = bossPicture(
+      met,
+      window.devicePixelRatio >= 2 ? 10 : 5,
+      window.devicePixelRatio,
+    );
+    picture.classList.add('big');
+    this.panel.append(picture);
+    this.panel.append(this.text(met ? boss.title : 'Not yet beaten', 'fish-name'));
+    this.panel.append(this.text('Primordial', 'label'));
+    const lines = document.createElement('div');
+    lines.className = 'fish-lines';
+    for (const words of bossLines(boss, record)) lines.append(this.text(words));
+    this.panel.append(lines, this.actions(this.button('Close', () => this.close())));
   }
 
   private renderFish(species: FishSpecies): void {

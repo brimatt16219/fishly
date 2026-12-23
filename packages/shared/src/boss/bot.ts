@@ -62,7 +62,8 @@ export class BossBot {
   private hooked = false;
   private marks: { mark: Mark; at: number; from: number }[] = [];
   private downUntil = 0;
-  private way: Spot[] = [];
+  /** Spots it walks to one after another before anything else, such as the way back from the shrine. */
+  way: Spot[] = [];
 
   constructor(boss: Boss, skill: BotSkill, random: Random, walks: number) {
     this.boss = boss;

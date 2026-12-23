@@ -643,6 +643,7 @@ async function start(): Promise<void> {
     refresh: () => link.askBook(),
     wear: (title) => link.wearTitle(title),
     portrait: (species, variant) => shelf.get(species, variant),
+    bosses: () => bossShow?.records ?? [],
   });
   document.body.append(bookPanel.element);
   auras.calm = settings.lessFlashing;
