@@ -1,10 +1,13 @@
 import { CONTENT } from '@fishly/content/secret';
 import { WalkMap } from '@fishly/shared';
 
+let made: WalkMap | undefined;
 function walkMap(): WalkMap {
+  if (made) return made;
   const map = CONTENT.maps.find((one) => one.area === 'lanternquay');
   if (!map) throw new Error('No map of Lanternquay');
-  return new WalkMap(map);
+  made = new WalkMap(map);
+  return made;
 }
 
 /**
