@@ -68,8 +68,8 @@ export class Weighhouse {
 
   private lay(seat: Seat, ids: readonly string[]): ScalesProblem | undefined {
     const { rules } = this;
-    if (!this.room.stands(seat, rules.bowl, rules.bowl.reach)) return 'away';
     if (this.room.isTrading(seat)) return 'trading';
+    if (!this.room.stands(seat, rules.bowl, rules.bowl.reach)) return 'away';
     if (this.leftOf(seat.id) > 0) return 'open';
     const fish = ids.map((id) => seat.bag.fishOf(id));
     if (ids.length > rules.most || !fish.every((one) => one !== undefined && mayLay(one))) {
