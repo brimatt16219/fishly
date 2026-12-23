@@ -3,7 +3,15 @@ import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { toEdge } from './edge';
 import { besidePlayer, clearOf, metresAway, placesAhead } from './SeaMarks';
-import { arrowhead, CHART_COLORS, chartFrame, drawChart, onChart, withPlayer } from './seaChart';
+import {
+  arrowhead,
+  CHART_COLORS,
+  chartFrame,
+  drawChart,
+  nameSpots,
+  onChart,
+  withPlayer,
+} from './seaChart';
 
 const walk = new WalkMap(SEA_MAP);
 const landAt = (x: number, z: number) => walk.landAt(x, z);
@@ -27,6 +35,27 @@ describe('the sea chart', () => {
     if (!sands) throw new Error('No sandbar');
     expect(cellAt(all, sands.x, sands.z)).toBe(5);
     expect(cellAt(['lanternquay'], sands.x, sands.z)).not.toBe(5);
+  });
+
+  it('writes no name over another, and none over a place', () => {
+    const marks = SEA.places.map(({ name, x, z, radius }) => ({
+      name,
+      ...onChart(frame, x, z),
+      half: Math.max(5, Math.round(radius / 6)),
+    }));
+    const spots = nameSpots(marks, frame.width, frame.height);
+    expect(spots[0]).toBeDefined();
+    // Most have room for theirs. The rest are in the list under the chart.
+    expect(spots.filter(Boolean).length).toBeGreaterThan(marks.length * 0.6);
+    spots.forEach((one, i) => {
+      if (!one) return;
+      expect(one.x - one.wide / 2).toBeGreaterThanOrEqual(-1);
+      expect(one.x + one.wide / 2).toBeLessThanOrEqual(frame.width + 1);
+      for (const other of spots.slice(i + 1)) {
+        if (!other || Math.abs(one.y - other.y) >= 9) continue;
+        expect(Math.abs(one.x - other.x)).toBeGreaterThanOrEqual((one.wide + other.wide) / 2 - 1);
+      }
+    });
   });
 
   it('uses only its own colours', () => {

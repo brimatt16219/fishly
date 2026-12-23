@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { NEAR_FOLK } from './places/nearFolk.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
@@ -460,5 +461,6 @@ export const TOWNSFOLK: TownsfolkRules = {
         line: 'There is a chair with your name on it under the long roof. Ring the bell and go and sit down.',
       },
     },
+    ...NEAR_FOLK,
   ],
 };

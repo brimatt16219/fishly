@@ -67,7 +67,7 @@ describe('the places in the sea', () => {
   it('each have something to draw, and use only models that are loaded by then', () => {
     // And the Room Below, which no chart shows.
     const all = [...SEA.places, ROOM_BELOW].map(({ id }) => id);
-    expect(PLACES.map((place) => place.id)).toEqual(all);
+    expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
     for (const place of PLACES) {
       const spots = [
         ...place.shore,

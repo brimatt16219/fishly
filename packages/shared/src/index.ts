@@ -272,7 +272,20 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export {
+  beamAngle,
+  beamCovers,
+  handAt,
+  hasOil,
+  type IsleRequest,
+  type KettleState,
+  kettleAt,
+  lampHolds,
+  readIsleRequest,
+  waterNow,
+} from './isles.ts';
 export { nextLight } from './light.ts';
+export { type Liquid, mayCastInto } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
