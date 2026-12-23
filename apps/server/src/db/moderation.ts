@@ -3,6 +3,7 @@ import { guildNameKey } from '@fishly/shared';
 import type { GainsView, OwnerDeed, OwnerProblem } from '@fishly/shared/owner';
 import { and, eq, gte, inArray, isNull, type SQL, sql } from 'drizzle-orm';
 import { WATCH } from '../watching/signs.ts';
+import { pruneBars } from './bars.ts';
 import type { Database, Transaction } from './database.ts';
 import { databaseCode, idOf, moving, type Who } from './moving.ts';
 import { coinsChange } from './PlayerStore.ts';
@@ -444,6 +445,7 @@ export const TALLY_DAYS = 400;
 
 /** Deletes what has been kept long enough. */
 export async function pruneModeration(db: Database, now = new Date()): Promise<void> {
+  await pruneBars(db, now);
   const before = (days: number): string =>
     new Date(now.getTime() - days * 24 * 60 * 60_000).toISOString();
   await db.execute(

@@ -35,6 +35,7 @@ import { listWatched, loadWatch } from './watch.ts';
 /** What the owner's page shows. Reading only; nobody's email address is ever among it. */
 
 const NO_NAME = 'Unnamed player';
+const NOBODY = 'Somebody who has left';
 const levelOf = (xp: number): number => levelAt(xp, LEVELS).level;
 
 function givenOf(row: SanctionRow, now = Date.now()): Given {
@@ -75,8 +76,8 @@ function reportOf(
     said: row.said,
     ...(row.shown !== row.said && { shown: row.shown }),
     lines,
-    by: by ?? NO_NAME,
-    byId: row.reporterId,
+    by: by ?? (row.reporterId ? NO_NAME : NOBODY),
+    ...(row.reporterId && { byId: row.reporterId }),
     byNothing,
     ...(typeof aboutId === 'string' && { about: aboutId }),
     status: row.status as ReportView['status'],
@@ -84,7 +85,12 @@ function reportOf(
 }
 
 /** How many reports of each of these players were put away as nothing. */
-async function nothingBy(db: Database, ids: readonly string[]): Promise<Map<string, number>> {
+async function nothingBy(
+  db: Database,
+  all: readonly (string | null)[],
+): Promise<Map<string | null, number>> {
+  // Whoever sent a report may have deleted their account since.
+  const ids = all.filter((id) => id !== null);
   if (ids.length === 0) return new Map();
   const rows = await db
     .select({ id: reports.reporterId, count: sql<number>`count(*)::int` })
@@ -118,7 +124,7 @@ export async function openCases(
       await db
         .select({ id: players.id, name: players.name })
         .from(players)
-        .where(inArray(players.id, [...new Set(reporterIds)]))
+        .where(inArray(players.id, [...new Set(reporterIds.filter((id) => id !== null))]))
     ).map(({ id, name }) => [id, name]),
   );
   const nothing = await nothingBy(db, reporterIds);
@@ -133,7 +139,7 @@ export async function openCases(
     const mine = open.filter(({ row }) => row.reportedId === playerId);
     const views = mine
       .map(({ row }) =>
-        reportOf(row, names.get(row.reporterId) ?? null, nothing.get(row.reporterId) ?? 0),
+        reportOf(row, names.get(row.reporterId ?? '') ?? null, nothing.get(row.reporterId) ?? 0),
       )
       .sort(byWeight);
     const isAll = (test: (view: ReportView) => boolean): boolean => views.every(test);
@@ -270,6 +276,7 @@ export async function playerFile(
     coins: player.coins,
     madeAt: player.createdAt.getTime(),
     seenAt: player.lastSeenAt.getTime(),
+    ...(player.leavesAt && { leavesAt: player.leavesAt.getTime() }),
     ...(guild && { guild }),
     given,
     reports: about.map(({ row, by }) => reportOf(row, by, nothing.get(row.reporterId) ?? 0)),

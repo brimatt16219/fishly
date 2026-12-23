@@ -375,9 +375,10 @@ interface Deed<P extends Price> {
   refused: (why: string) => void;
 }
 
-/** Turns away a player who is suspended or banned, with all their page needs to say why. */
+/** Turns away a player who is suspended or banned, with all their page needs to say why, or who is leaving for good. */
 async function refuseHeld(store: PlayerStore, playerId: string): Promise<void> {
   const standing = (await standingOf(store.db, [playerId])).get(playerId);
+  if (standing?.leaving) throw new ServerError(403, 'This account is being deleted');
   const word = standing && heldBy(standing.words);
   if (!word) return;
   const { appeals } = islandSettings;

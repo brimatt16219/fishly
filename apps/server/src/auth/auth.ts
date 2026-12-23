@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { barKeyOf } from '../db/bars.ts';
 import type { Database } from '../db/database.ts';
 import { authAccount, authSession, authUser, authVerification } from '../db/schema.ts';
 import { quietLog } from '../edge/faults.ts';
@@ -138,7 +139,7 @@ export function makeAuth(options: AuthOptions) {
     google: options.google !== undefined,
     discord: options.discord !== undefined,
   };
-  return { auth, methods, trusts };
+  return { auth, methods, trusts, barKey: barKeyOf(options.secret) };
 }
 
 export type Auth = ReturnType<typeof makeAuth>['auth'];

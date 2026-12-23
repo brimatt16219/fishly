@@ -37,6 +37,7 @@ import {
 import { nextNameChange } from '../auth/names.ts';
 import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { SavedTrap } from '../room/Traps.ts';
+import { carryOver } from './bars.ts';
 import { standBook } from './boards.ts';
 import type { Database, Transaction } from './database.ts';
 import {
@@ -305,7 +306,10 @@ export class NotEnoughCoins extends Refused {
 }
 
 /** A player as sign-in knows them: enough to greet them, without all they own. */
-export type KnownPlayer = Pick<SavedPlayer, 'id' | 'name' | 'look' | 'canRemake'>;
+export type KnownPlayer = Pick<SavedPlayer, 'id' | 'name' | 'look' | 'canRemake'> & {
+  /** When their account is deleted, if they have asked for it. */
+  leavesAt: Date | null;
+};
 
 /** Where a signed-in person stands: not set up yet, or a player. */
 export type SignedIn = { state: 'new' } | { state: 'ready'; player: KnownPlayer };
@@ -570,7 +574,7 @@ export class PlayerStore {
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),
-        open: hall?.open ?? true,
+        open: (hall?.open ?? true) && player.leavesAt === null,
         store: hall
           ? {
               coins: hall.coins,
@@ -653,6 +657,7 @@ export class PlayerStore {
         name: players.name,
         look: players.look,
         canRemake: players.canRemake,
+        leavesAt: players.leavesAt,
         checked: accounts.ageCheckedAt,
       })
       .from(accounts)
@@ -667,12 +672,14 @@ export class PlayerStore {
   /**
    * Makes the player for someone who has signed in, passed the age check and
    * picked a free name. Only now is anything about them kept besides sign-in.
-   * The name must already have passed `checkName`.
+   * The name must already have passed `checkName`. With `barKey`, what held of
+   * somebody who signed in the same way and deleted their account holds again.
    */
   async setUp(
     userId: string,
     name: string,
     firstRodId: string,
+    barKey?: Buffer,
   ): Promise<{ ok: true; player: SavedPlayer } | { ok: false; problem: 'taken' }> {
     try {
       const id = await this.db.transaction(async (tx) => {
@@ -695,6 +702,7 @@ export class PlayerStore {
           })
           .returning({ id: players.id });
         if (!player) throw new Error('No player was made or found');
+        if (barKey) await carryOver(tx, { playerId: player.id, userId }, barKey);
         return player.id;
       });
       return { ok: true, player: await this.load(id) };
@@ -1534,6 +1542,8 @@ export class PlayerStore {
         and(
           ne(players.id, viewerId),
           isNotNull(players.name),
+          // Nobody visits somebody who is about to be deleted.
+          isNull(players.leavesAt),
           sql`coalesce(${halls.open}, true)`,
           sql`exists (
             select 1 from ${items}

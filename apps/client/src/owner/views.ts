@@ -56,7 +56,7 @@ function reportCard(shell: Shell, report: ReportView): HTMLElement {
       'p',
       'hint',
       'Reported by ',
-      link(shell, byId, by),
+      byId ? link(shell, byId, by) : by,
       byNothing > 0 && ` (${plural(byNothing, 'report', 'reports')} of theirs came to nothing)`,
     ),
     kind === 'guild' &&

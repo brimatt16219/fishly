@@ -123,6 +123,8 @@ export const players = pgTable(
     /** Points earned for guilds over all months, for titles; and when they last left a guild by choice. */
     guildPoints: integer('guild_points').notNull().default(0),
     guildLeftAt: when('guild_left_at'),
+    /** When everything about them is deleted, if they have asked for it (`leaving.ts`). */
+    leavesAt: when('leaves_at'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -130,6 +132,7 @@ export const players = pgTable(
     uniqueIndex('players_name_unique').on(sql`lower(${table.name})`),
     // For the list of halls to visit, those played most lately first.
     index('players_last_seen').on(table.lastSeenAt),
+    index('players_leaving').on(table.leavesAt).where(sql`${table.leavesAt} is not null`),
     check('players_xp_not_negative', sql`${table.xp} >= 0`),
     check('players_coins_not_negative', sql`${table.coins} >= 0`),
   ],
@@ -659,9 +662,8 @@ export const reports = pgTable(
   'reports',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    reporterId: uuid('reporter_id')
-      .notNull()
-      .references(() => players.id, { onDelete: 'cascade' }),
+    /** Empty once whoever sent it has deleted their account. */
+    reporterId: uuid('reporter_id').references(() => players.id, { onDelete: 'set null' }),
     reportedId: uuid('reported_id')
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
@@ -1106,6 +1108,29 @@ export const sanctions = pgTable(
       'sanctions_ends',
       sql`(${table.kind} in ('mute', 'suspension')) = (${table.until} is not null)`,
     ),
+  ],
+);
+
+/**
+ * What held of somebody who has deleted their account, so that a ban is not
+ * washed off by signing up again (`bars.ts`). It says nothing of whose it is: only a hash,
+ * made with a key that is not in the database, of one way they signed in.
+ */
+export const bars = pgTable(
+  'bars',
+  {
+    hash: text('hash').notNull(),
+    /** 'ban', 'suspension' or 'mute', and why, as in `sanctions`. */
+    kind: text('kind').notNull(),
+    why: text('why').notNull(),
+    /** When it ends by itself. Empty for a ban. */
+    until: when('until'),
+    /** When this row is deleted. */
+    keptUntil: when('kept_until').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.hash, table.kind] }),
+    check('bars_kinds', sql`${table.kind} in ('ban', 'suspension', 'mute')`),
   ],
 );
 

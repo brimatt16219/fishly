@@ -9,6 +9,7 @@ import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { pruneFriends } from './db/friends.ts';
 import { tendGuilds } from './db/guildMonth.ts';
+import { deleteDue } from './db/leaving.ts';
 import { pruneModeration } from './db/moderation.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
@@ -139,12 +140,29 @@ const tend = (): void => {
     },
   );
 };
+// Accounts whose players asked for it, and whose day has come. Two servers at once delete each once.
+const letGo = (): void => {
+  const failed = (error: unknown): void => {
+    sayFault('Deleting an account failed:', error);
+    report(error, 'deleting an account');
+  };
+  deleteDue(database.db, signIn.barKey, failed).then((gone) => {
+    if (gone > 0) console.log(`Deleted accounts: ${gone}`);
+  }, failed);
+};
 standEverybody(database.db, BOOK.mastery).catch((error: unknown) => {
   sayFault('Counting the books failed:', error);
   report(error, 'counting the books');
 });
 tend();
-const tending = setInterval(tend, 60 * 60 * 1000);
+letGo();
+const tending = setInterval(
+  () => {
+    tend();
+    letGo();
+  },
+  60 * 60 * 1000,
+);
 
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)

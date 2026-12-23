@@ -7,6 +7,7 @@ import { standEverybody } from './db/boards.ts';
 import { openDatabase } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { tendGuilds } from './db/guildMonth.ts';
+import { deleteDue } from './db/leaving.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { faultSettings, sayFault } from './edge/faults.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
@@ -65,6 +66,8 @@ const tend = (): void => {
   tendGuilds(database.db, GUILDS).catch((error: unknown) => {
     sayFault('Tending the guilds failed:', error);
   });
+  const failed = (error: unknown): void => sayFault('Deleting an account failed:', error);
+  deleteDue(database.db, signIn.barKey, failed).catch(failed);
 };
 void standEverybody(database.db, BOOK.mastery);
 tend();

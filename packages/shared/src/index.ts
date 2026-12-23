@@ -352,6 +352,7 @@ export {
   kiteWater,
   stringOut,
 } from './kite.ts';
+export * from './leaving.ts';
 export { nextLight } from './light.ts';
 export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
 export {

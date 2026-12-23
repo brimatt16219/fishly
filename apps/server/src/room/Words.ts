@@ -104,10 +104,15 @@ export class Words {
     });
   }
 
-  private heard(seat: Seat, { name, words }: Standing): void {
+  private heard(seat: Seat, { name, words, leaving }: Standing): void {
     const known = this.known.get(seat);
     // They may have left while it was read.
     if (!known) return;
+    // They asked for their account to be deleted, on this page or another: they are signed out.
+    if (leaving) {
+      this.room.reload(seat);
+      return;
+    }
     const player = this.room.player(seat.id);
     // A name that was taken away, or changed in Settings, is seen by everybody at once.
     if (player && name !== null && player.name !== name) player.name = name;

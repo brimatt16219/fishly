@@ -29,6 +29,8 @@ export type Me =
       look: CharacterLook | null;
       /** Whether the body may be chosen once more, at the wardrobe. */
       canRemake: boolean;
+      /** When the account is deleted, if that was asked for: until then it can be taken back. */
+      leaves: string | null;
     };
 
 /** Why the server refused something, for the page to explain. */
@@ -47,6 +49,9 @@ export type Problem =
   | 'look'
   | 'made'
   | 'many'
+  | 'set-up'
+  | 'typed'
+  | 'files'
   | 'offline';
 
 export type Answer<T = object> =
@@ -63,6 +68,12 @@ export interface AccountApi {
   changeName(name: string): Promise<Answer<{ name: string }>>;
   /** Keeps the character made at sign-up. */
   makeLook(look: CharacterLook): Promise<Answer>;
+  /** Everything held about the player, as a file to save. */
+  data(): Promise<Answer<{ file: Blob; name: string }>>;
+  /** Asks for the account to be deleted, with the player's name as they typed it. Signs them out. */
+  leave(name: string): Promise<Answer<{ leaves: string }>>;
+  /** Takes that back. */
+  stay(): Promise<Answer>;
   signOut(): Promise<void>;
 }
 
@@ -153,6 +164,28 @@ export const accountApi: AccountApi = {
       if (status === 200) return { ok: true };
       return { ok: false, problem: problemOf(data, 'offline') };
     }),
+  data: () =>
+    attempt<{ file: Blob; name: string }>(async () => {
+      const response = await fetch(`${ACCOUNT}/data`, { credentials: 'same-origin' });
+      if (!response.ok) {
+        const data: unknown = await response.json().catch(() => undefined);
+        return { ok: false, problem: problemOf(data, 'offline') };
+      }
+      const given = /filename="([^"]+)"/.exec(response.headers.get('content-disposition') ?? '');
+      return { ok: true, file: await response.blob(), name: given?.[1] ?? 'fishly.txt' };
+    }),
+  leave: (name) =>
+    attempt<{ leaves: string }>(async () => {
+      const { status, data } = await call(`${ACCOUNT}/leave`, { name });
+      if (status === 200) return { ok: true, leaves: (data as { leaves: string }).leaves };
+      return { ok: false, problem: problemOf(data, 'offline') };
+    }),
+  stay: () =>
+    attempt<object>(async () => {
+      const { status, data } = await call(`${ACCOUNT}/stay`, {});
+      if (status === 200) return { ok: true };
+      return { ok: false, problem: problemOf(data, 'offline') };
+    }),
   async signOut() {
     try {
       await call(`${AUTH}/sign-out`, {});
@@ -195,6 +228,12 @@ export function explain(problem: Problem, until?: string): string {
       return 'Your character is already made.';
     case 'many':
       return 'Too many codes were asked for. The last one may still work, or try again in a quarter of an hour.';
+    case 'set-up':
+      return 'Your player is made already. Load the page again.';
+    case 'typed':
+      return 'That is not your name. Nothing has been deleted.';
+    case 'files':
+      return 'You have had it a few times today. Try again tomorrow.';
     case 'offline':
       return 'The game server cannot be reached. Try again in a moment.';
   }

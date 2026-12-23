@@ -4,7 +4,7 @@ import { WebSocketTransport } from '@colyseus/ws-transport';
 import { ROOM_NAME } from '@fishly/shared';
 import express from 'express';
 import { ACCOUNT_PATH, addAccountRoutes } from './auth/accountRoutes.ts';
-import type { Auth, SignInMethods } from './auth/auth.ts';
+import type { makeAuth } from './auth/auth.ts';
 import { addAuthRoutes } from './auth/authRoutes.ts';
 import type { ErrorLog, ErrorReport } from './db/ErrorLog.ts';
 import type { PlayerStore } from './db/PlayerStore.ts';
@@ -73,7 +73,7 @@ export async function startGameServer(options: {
   host?: string;
   devTools?: boolean;
   store?: PlayerStore;
-  signIn?: { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean };
+  signIn?: ReturnType<typeof makeAuth>;
   errors?: ErrorLog;
   owners?: ReadonlySet<string>;
   appeals?: string | undefined;
@@ -121,6 +121,7 @@ export async function startGameServer(options: {
             trusts: signIn.trusts,
             store,
             content: islandSettings.content,
+            barKey: signIn.barKey,
           });
           addOwnerRoutes(app, {
             auth: signIn.auth,

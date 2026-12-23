@@ -109,7 +109,18 @@ export class Desk {
     const { title, lines } = wordLines(word, about, moment);
     this.world.signIn.stopped(title, 'Look again', () => window.location.reload(), {
       lines,
-      others: [['Sign out', this.world.signOut]],
+      others: [
+        [
+          'Your data and account',
+          () =>
+            this.world.signIn.account(
+              about.name,
+              () => this.held({ ...about, word }),
+              () => window.location.reload(),
+            ),
+        ],
+        ['Sign out', this.world.signOut],
+      ],
     });
   }
 
