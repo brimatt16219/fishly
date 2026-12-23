@@ -31,6 +31,7 @@ import {
   type GuildRequest,
   type HallMessage,
   type HallRequest,
+  type IsleMessage,
   type IsleRequest,
   type LineSight,
   type LookAnswer,
@@ -98,6 +99,8 @@ export interface PlayerView {
    * `z` and `facing` are places on that boat.
    */
   aboard: string;
+  /** In the Low Hold: whether their lamp is out. */
+  dark: boolean;
   /** The key of the aquarium hall they are in, `grotto` down at the altar, or empty. */
   inside: string;
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
@@ -238,6 +241,8 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
+  /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
+  isle(message: IsleMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -371,7 +376,7 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bell, request);
   }
 
-  /** Lights the lamp of the Snuffed Light, which the player stands by. */
+  /** Asks for something on one of the small places, which the player stands by. */
   askIsle(request: IsleRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
   }
@@ -561,6 +566,7 @@ export class Connection implements FishingLink {
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));

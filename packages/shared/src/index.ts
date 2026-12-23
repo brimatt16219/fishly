@@ -239,6 +239,7 @@ export {
   type HallProblem,
   type HallRequest,
   type HallView,
+  HOLD_AT,
   hallWalkMap,
   type IncomeView,
   insideOf,
@@ -260,6 +261,7 @@ export {
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
+export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -277,6 +279,7 @@ export {
   beamCovers,
   handAt,
   hasOil,
+  type IsleMessage,
   type IsleRequest,
   type KettleState,
   kettleAt,
@@ -428,6 +431,18 @@ export {
   type Waters,
   walkDeck,
 } from './sail.ts';
+export {
+  aheadOf,
+  castAmong,
+  frightens,
+  type ShadowAt,
+  type ShadowDoes,
+  type ShadowMove,
+  type ShadowsMessage,
+  shadowKind,
+  type Tempt,
+  temptedBy,
+} from './shadows.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
 export {
   lightAt,
@@ -500,7 +515,7 @@ export {
   variantPrices,
   variantWords,
 } from './variants.ts';
-export { BODY, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
+export { BODY, inside, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
 export {
   DAWN_HOUR,
   DUSK_HOUR,

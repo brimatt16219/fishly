@@ -1,5 +1,6 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { SMALL_PLACES } from './places/index.ts';
+import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
@@ -114,3 +115,6 @@ export const ROOM_BELOW: SeaPlace = {
   z: 1400,
   radius: 60,
 };
+
+/** Every place that no chart shows and nobody can sail to. */
+export const OFF_CHART: readonly SeaPlace[] = [ROOM_BELOW, LOW_HOLD_AT];

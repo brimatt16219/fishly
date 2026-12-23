@@ -114,6 +114,19 @@ export const AREAS: readonly Area[] = [
     ],
   },
   { id: 'midway-isles', name: 'The Midway Isles', levels: null, baseXp: 0, habitats: [] },
-  { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'far-isles',
+    name: 'The Far Isles',
+    levels: null,
+    baseXp: 28,
+    habitats: [
+      { id: 'skyglass', name: 'The Skyglass' },
+      { id: 'dart-shadow', name: 'A Quick Shadow' },
+      { id: 'leaf-shadow', name: 'A Broad Shadow' },
+      { id: 'kite-shadow', name: 'A Wide Shadow' },
+      { id: 'lamplit-hold', name: 'The Lamplit Hold' },
+      { id: 'dark-hold', name: 'The Dark Hold' },
+    ],
+  },
   { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
 ];

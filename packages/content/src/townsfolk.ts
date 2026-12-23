@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { FAR_FOLK } from './places/farFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -462,5 +463,6 @@ export const TOWNSFOLK: TownsfolkRules = {
       },
     },
     ...NEAR_FOLK,
+    ...FAR_FOLK,
   ],
 };

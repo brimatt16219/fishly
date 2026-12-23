@@ -2,8 +2,6 @@ import { mrt, output, vec4 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { placeMirrorCamera } from './mirror';
 
-/** Height of the still sea, in metres. */
-const SEA_LEVEL = 0;
 /**
  * The cut sits this far under the still surface, so that a post still has a
  * reflection to stand on when a wave trough passes it.
@@ -33,6 +31,9 @@ export class Reflection {
    * reflections only.
    */
   readonly shadows: THREE.LightShadow[] = [];
+
+  /** Height of the still water that mirrors, in metres: 0 for the sea. */
+  level = 0;
 
   private readonly target: THREE.RenderTarget;
   private readonly camera = new THREE.OrthographicCamera();
@@ -70,7 +71,7 @@ export class Reflection {
     placeMirrorCamera(
       this.gameCamera,
       this.camera,
-      SEA_LEVEL,
+      this.level,
       CUT_BELOW,
       renderer.coordinateSystem,
     );

@@ -17,7 +17,9 @@ import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquay
 import { placements } from './rows.ts';
 
 export { KETTLE } from '../places/kettleRock.ts';
+export { HOLD } from '../places/lowHold.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
+export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';

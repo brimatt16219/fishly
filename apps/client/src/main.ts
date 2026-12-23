@@ -22,6 +22,7 @@ import {
   GUIDE,
   GUILDS,
   HIDDEN_PLACES,
+  HOLD_RULES,
   ISLAND_PATHS,
   ISLES,
   LEVELS,
@@ -55,7 +56,7 @@ import {
   type Weather,
   WORLD_RULES,
 } from '@fishly/content';
-import { TOWER } from '@fishly/content/lanternquay';
+import { FLATS, TOWER } from '@fishly/content/lanternquay';
 import {
   ashoreFrom,
   BOARD_REACH,
@@ -76,6 +77,7 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
+  HOLD_AT,
   hasOil,
   insideOf,
   isIndoors,
@@ -174,6 +176,7 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -211,6 +214,7 @@ import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
+import { Skyglass } from './skyglass/Skyglass';
 import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { Buoys } from './traps/Buoys';
@@ -346,6 +350,11 @@ const DEEP_BELL_AFTER = 2;
 const WAKE_SECONDS = 0.9;
 /** And on a step down or up between the pond and the Room Below. */
 const STEP_SECONDS = 0.7;
+/** How much of a stride is left to somebody going softly, and seconds they are told of it. */
+const SOFTLY = 0.5;
+const SOFTLY_NOTE_SECONDS = 6;
+/** How quickly a player turns with the shadow they aim at. */
+const AIM_TURNS = 7;
 /** Nothing to point to. */
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
@@ -419,6 +428,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   now: 'There is nothing to be done there just now.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
+  locked: HOLD_RULES.locked,
   trading: 'Finish your trade first.',
 };
 
@@ -528,7 +538,8 @@ async function start(): Promise<void> {
   const water = new Water();
   /** Starts a ring spreading over the sea, or the pool at that spot. */
   const ripple = (x: number, z: number): void => {
-    if (poolLevel(x, z) === undefined) water.addRipple(x, z);
+    if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else ripplePool(x, z);
   };
   water.setCameraPitch(CAMERA_PITCH);
@@ -608,9 +619,8 @@ async function start(): Promise<void> {
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       sees: (inside, x, z) => {
         const { position } = player;
-        return isIndoors(position.z)
-          ? floorAt(position)?.sees(inside, x, z) === true
-          : inside === '';
+        if (isIndoors(position.z)) return floorAt(position)?.sees(inside, x, z) === true;
+        return inside === (inHold(position.x, position.z) ? 'hold' : '');
       },
     },
     CAST_RULES.flightSeconds,
@@ -643,7 +653,7 @@ async function start(): Promise<void> {
   /** The indoor floor that a spot is on, if it is on one. */
   const floorAt = ({ x, z }: { x: number; z: number }): Indoors | undefined => {
     const floor = insideOf(x, z);
-    return floor === 'grotto' ? grotto : floor && hall;
+    return floor === 'grotto' ? grotto : floor === 'hall' ? hall : undefined;
   };
   /** Mistmere Fen's own: its bell, and the village the water remembers. The gallery has none. */
   const fen = world ? new FenShow(models, lampLevel) : undefined;
@@ -708,6 +718,13 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (isles) scene.add(isles.group);
+  /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
+  const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
+  const hold = world ? new HoldShow(models, sparks) : undefined;
+  if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
+  /** Whether the player's own lamp burns in the hold, as the room has it. */
+  let holdLit = true;
+  let toldSoftly = false;
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -977,6 +994,7 @@ async function start(): Promise<void> {
     water.mesh,
     blobShadow,
     ...(fen?.unmirrored ?? []),
+    ...(skyglass?.unmirrored ?? []),
     ...(bossShow ? [bossShow.marks.group, bossShow.lair.group] : []),
     ...(bank ? [bank.group] : []),
   );
@@ -2519,7 +2537,7 @@ async function start(): Promise<void> {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
     if (!floor) return { x, z };
-    const way = floor === 'grotto' ? ALTAR.way : AQUARIUM.doors;
+    const way = floor === 'grotto' ? ALTAR.way : floor === 'hold' ? HOLD_RULES.out : AQUARIUM.doors;
     return { x: way.x, z: way.z };
   };
   /** Where the player is and the way they face, or the way their boat points. */
@@ -2581,6 +2599,7 @@ async function start(): Promise<void> {
     if (from === 'chest') {
       chestHolds = held;
       chestParts = message.stock ?? {};
+      chestKey = message.key === true;
       sound.play('dig');
       seaFinds.dugUp(x, z, rig.yawAngle);
       return;
@@ -2595,6 +2614,7 @@ async function start(): Promise<void> {
   };
   /** A bottle has just been taken: the map it held comes in the next message. */
   let bottleTaken = false;
+  let chestKey = false;
   const chestOpened = (): void => {
     sound.play('chest');
     if (!settings.lessFlashing) {
@@ -2610,6 +2630,8 @@ async function start(): Promise<void> {
         ...stockList(chestParts),
         `Chests dug up: ${chestsDug}`,
       ]);
+      if (chestKey) noticePanel.open('A green key', HOLD_RULES.found);
+      chestKey = false;
     }
     markEarned();
   };
@@ -2633,6 +2655,15 @@ async function start(): Promise<void> {
     /** A second thing to do there, with a button of its own over the first. */
     also?: { label: string; use: () => void } | undefined;
   }
+  /** The player's own lamp in the hold, to be lit or put out. */
+  const holdLamp = (): { label: string; use: () => void } => ({
+    label: holdLit ? 'Put out lamp' : 'Light lamp',
+    use: () => {
+      if (loop.busy) return;
+      loop.walk();
+      link.askIsle({ type: 'lamp', lit: !holdLit });
+    },
+  });
   const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
     ...BOAT_DOCKS.map((dock) => ({
@@ -2791,6 +2822,27 @@ async function start(): Promise<void> {
           visitPanel.openHalls();
         },
       },
+    },
+    {
+      label: 'Climb out',
+      places: [{ area: 'lanternquay' as const, ...HOLD_RULES.ladder }],
+      use: () => {
+        if (seconds < pressAgainAt) return;
+        pressAgainAt = seconds + ANSWER_WITHIN;
+        loop.walk();
+        link.askIsle({ type: 'climb' });
+      },
+      get also() {
+        return holdLamp();
+      },
+    },
+    {
+      // Anywhere else down there. The ladder, where it is near, comes first.
+      get label() {
+        return holdLamp().label;
+      },
+      places: [{ area: 'lanternquay' as const, x: HOLD_AT.x, z: HOLD_AT.z + 30, reach: 40 }],
+      use: () => holdLamp().use(),
     },
     ...PASSAGES.map(({ id, label, quest, x, z, reach }) => ({
       label,
@@ -3098,6 +3150,7 @@ async function start(): Promise<void> {
       island = undefined;
       myName = '';
       others.clear();
+      skyglass?.shadows.forget();
       abandonShip();
       chatPanel.clear();
       social.left();
@@ -3124,6 +3177,16 @@ async function start(): Promise<void> {
       buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has }),
     buoyGone: (id) => buoys.remove(id),
     changedOwn: (view) => boats.carry(link.id ?? '', view.net, view.towing),
+    isle: (message) => {
+      if (message.type === 'shadows') {
+        skyglass?.shadows.hear(message);
+        return;
+      }
+      if (message.inside && message.lit !== holdLit) {
+        sound.play(message.lit ? 'pickUp' : 'nibble');
+      }
+      holdLit = message.lit;
+    },
     trap: (message) => trapDesk.hearTrap(message),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
@@ -3173,9 +3236,16 @@ async function start(): Promise<void> {
         if (mist && !hasLight(mist)) say(mist.guest);
       } else {
         // In by a door or out of it, their feet are on another floor.
-        if (isIndoors(move.z) !== isIndoors(player.position.z)) {
+        const { x: wasX, z: wasZ } = player.position;
+        if (insideOf(move.x, move.z) !== insideOf(wasX, wasZ)) {
           player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
+          if (inHold(move.x, move.z) || inHold(wasX, wasZ)) {
+            // Up or down the ladder, dark for as long as it takes.
+            fade.classList.add('dark');
+            wakesAt = seconds + STEP_SECONDS;
+            sound.play('step', { surface: 'boards' });
+          }
         }
         player.position.x = move.x;
         player.position.z = move.z;
@@ -3633,6 +3703,8 @@ async function start(): Promise<void> {
       driftingLight,
       fen,
       isles,
+      skyglass,
+      hold,
       boss: bossShow,
       seaFinds,
       quests: questLog,
@@ -3817,7 +3889,9 @@ async function start(): Promise<void> {
       helmTip = null;
     }
     // Keys push fully; the stick can push part of the way, for a slower walk.
-    const push = Math.min(1, move.length());
+    // Shift goes softly on the keys, as half a push does on the stick.
+    const shiftHeld = keys.isHeld('ShiftLeft') || keys.isHeld('ShiftRight');
+    const push = Math.min(1, move.length()) * (shiftHeld && !crew.aboard ? SOFTLY : 1);
     // Walking or sailing off puts a catch's card away. A brush of the stick does not.
     movedWithCard = card.visible && push > 0 ? movedWithCard + delta : 0;
     if (movedWithCard >= CARD_CLOSES_AFTER) closeCard();
@@ -3846,6 +3920,8 @@ async function start(): Promise<void> {
     } else if (rocking && !actionWasHeld && (actionHeld || tapped)) {
       say('Wait for the boat to stop before you cast.');
     } else if (actionHeld && !actionWasHeld) {
+      const { x, z } = player.position;
+      if (loop.stage === 'idle' && skyglass?.near) skyglass.shadows.begin(x, z, facing);
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
       loop.release();
@@ -3906,6 +3982,14 @@ async function start(): Promise<void> {
 
     // The mark on the water where the cast will land.
     if (loop.stage === 'charging') {
+      // On the flats the player turns with the shadow they mean, a little ahead of it.
+      const { x, z } = player.position;
+      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : undefined;
+      if (way !== undefined) {
+        const turn = Math.atan2(Math.sin(way - facing), Math.cos(way - facing));
+        facing += turn * Math.min(1, delta * AIM_TURNS);
+        player.rotation.y = facing;
+      }
       const spot = landingFor(loop.charge);
       if (seconds - aimChecked >= AIM_CHECK_EVERY) {
         aimChecked = seconds;
@@ -3914,7 +3998,11 @@ async function start(): Promise<void> {
       }
       // Over ground the mark lies on the ground, so it is not hidden under it.
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
-      aim.show(spot.x, height + 0.06, spot.z, aimOpen);
+      const says = skyglass?.covers(spot.x, spot.z)
+        ? skyglass.shadows.castSays(spot.x, spot.z)
+        : undefined;
+      const level = says ? Math.max(height, FLATS.water) : height;
+      aim.show(spot.x, level + 0.06, spot.z, aimOpen, says);
     } else {
       aim.hide();
       aimChecked = Number.NEGATIVE_INFINITY;
@@ -4177,7 +4265,23 @@ async function start(): Promise<void> {
       lookAs.season ?? overhead.season ?? seasonSeen(),
       roomWeather === undefined,
     );
-    const below = !inHall && isBelow(player.position.x, player.position.z);
+    const holdHere = !inHall && inHold(player.position.x, player.position.z);
+    const below = holdHere || (!inHall && isBelow(player.position.x, player.position.z));
+    hold?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      player: player.position,
+      facing,
+      lit: holdLit,
+      lamps: holdHere
+        ? others.all.flatMap(({ id, inside, at, facing: way }) =>
+            inside === 'hold' && island?.players.get(id)?.dark === false
+              ? [{ x: at.x, y: at.y, z: at.z, facing: way }]
+              : [],
+          )
+        : [],
+    });
     sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
     sky.heldHour = below ? HOUR_BELOW : undefined;
     if (!inHall) weatherShow.group.visible = !below;
@@ -4189,7 +4293,8 @@ async function start(): Promise<void> {
     }
     const fenPlace = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
     if (fenPlace && bossShow) fenPlace.look = bossShow.tint(fenPlace.look);
-    sky.place = below ? { look: LOOK_BELOW, share: 1 } : fenPlace;
+    const belowLook = holdHere && hold ? hold.look : LOOK_BELOW;
+    sky.place = below ? { look: belowLook, share: 1 } : fenPlace;
     // The water below is as dark and still as the Fen's.
     water.setPlace(FEN_WATER, sky.place?.share ?? 0);
     const [green] = FEN_WATER.pools;
@@ -4221,6 +4326,33 @@ async function start(): Promise<void> {
       camera: rig.camera,
       lampLit: island?.beam === true,
     });
+    if (skyglass) {
+      skyglass.update({
+        delta,
+        seconds,
+        hour: sky.hour,
+        dark: sky.dark,
+        player: player.position,
+        camera: rig.camera,
+        weather: weatherShow.look,
+        others: others.ashore(),
+        picture: { ...pipeline.internal, mirrored: pipeline.reflections },
+      });
+      pipeline.reflection.level = skyglass.level;
+      // A mirror is worth the drawing of what little stands round it on a phone as well.
+      if (quality === 'medium' && skyglass.near !== pipeline.reflections && !sky.indoors) {
+        pipeline.reflections = skyglass.near;
+      }
+      if (!toldSoftly && !crew.aboard && skyglass.covers(player.position.x, player.position.z)) {
+        toldSoftly = true;
+        say(
+          touch.visible
+            ? 'Go softly, with a small push of the stick, or the shadows bolt.'
+            : 'Go softly, holding Shift, or the shadows bolt.',
+          SOFTLY_NOTE_SECONDS,
+        );
+      }
+    }
     hearBell();
     lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
@@ -4476,11 +4608,17 @@ async function start(): Promise<void> {
     // hall the island is still there, just outside its doors.
     const { doors } = AQUARIUM;
     const airAt = outOfDoors();
-    world?.update(airAt.x, airAt.z);
+    // The hold is a place of the world, as what is under the sky is.
+    const builtAt = inHold(player.position.x, player.position.z) ? player.position : airAt;
+    world?.update(builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
     ) {
       grotto?.prepare();
+    }
+    const { x: hatchX, z: hatchZ } = HOLD_RULES.out;
+    if (Math.hypot(hatchX - player.position.x, hatchZ - player.position.z) < HALL_WITHIN) {
+      hold?.prepare();
     }
     if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
       hall?.prepare();
@@ -4621,7 +4759,9 @@ async function start(): Promise<void> {
       }
     }
     // Once there is something to see, the dark over the doors lifts.
-    if ((!inHall || indoors?.ready) && seconds >= wakesAt) fade.classList.remove('dark');
+    const canSee =
+      (!inHall || indoors?.ready) && (!holdHere || world?.standing.includes('low-hold'));
+    if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;
@@ -4658,7 +4798,7 @@ async function start(): Promise<void> {
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // Before all of them comes the friend the player has just asked to be led to.
-    const toFriend = inHall ? undefined : social.lead(friendTarget);
+    const toFriend = inHall || holdHere ? undefined : social.lead(friendTarget);
     guideBar.goal(
       fishingNow || guideSpeaks || inFight ? undefined : (toFriend ?? goal),
       toFriend === undefined && lead !== undefined,
@@ -4672,7 +4812,7 @@ async function start(): Promise<void> {
     const questAt = questing ? questLead : undefined;
     // Nothing leads anywhere from inside the hall but its own doors.
     const going =
-      panelOpen || card.visible || inHall || inFight
+      panelOpen || card.visible || inHall || holdHere || inFight
         ? undefined
         : lead
           ? guidePlace()
@@ -4741,13 +4881,17 @@ async function start(): Promise<void> {
       },
     );
     sun.update(rig.focus);
+    // In the hold they are carried about, and go with whoever carries them.
+    if (hold?.group.visible) {
+      lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
+    }
     // A few times a second, the lamp lights move to the lanterns nearest the player.
     lampClock += delta;
     if (lampClock > 0.25) {
       lampClock = 0;
       if (indoors) {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
-      } else lightNearest(lamps, rig.focus.x, rig.focus.z);
+      } else if (!hold?.group.visible) lightNearest(lamps, rig.focus.x, rig.focus.z);
       if (world) castNearView(world.cells, rig.camera);
     }
     for (const shoal of shoals) shoal.update(seconds);

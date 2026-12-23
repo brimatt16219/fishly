@@ -1,6 +1,7 @@
 import { DRIZZLE_END } from './drizzleEnd.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
 import { OPEN_PALM } from './openPalm.ts';
+import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import type { PlaceData } from './types.ts';
 
@@ -17,4 +18,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   KETTLE_ROCK,
   SNUFFED_LIGHT,
   OPEN_PALM,
+  SKYGLASS_FLATS,
 ];

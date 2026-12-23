@@ -570,12 +570,19 @@ export class OtherPlayers {
   }
 
   /** Everybody else, with where they are, and the hall they are in, if any. */
-  get all(): { id: string; name: string; inside: string; at: THREE.Vector3 }[] {
+  get all(): {
+    id: string;
+    name: string;
+    inside: string;
+    at: THREE.Vector3;
+    facing: number;
+  }[] {
     return [...this.others].map(([id, { name, inside, character }]) => ({
       id,
       name,
       inside,
       at: character.root.position,
+      facing: character.root.rotation.y,
     }));
   }
 

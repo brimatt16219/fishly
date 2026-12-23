@@ -20,7 +20,7 @@ export interface PlaceData {
   walls?: readonly (readonly Corner[])[];
   waters: readonly { habitat: string; outline: readonly Corner[] }[];
   /** Water lying on its land that is fished, and how high over the sea. */
-  pools?: readonly { habitat: string; y: number; outline: readonly Corner[] }[];
+  pools?: readonly { habitat: string; y: number; outline: readonly Corner[]; still?: true }[];
   terraces?: NonNullable<IslandMap['terraces']>;
   ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
   /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */
