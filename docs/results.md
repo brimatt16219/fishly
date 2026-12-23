@@ -204,6 +204,17 @@ Before task 1.17, the server allowed a quarter of a second on top of the 1.5-sec
 
 The bots fight about as well at a 1-second round trip as with none: the reel plays on the page and only the result waits for the server, so delay does not make the fight harder. The landed share moves by a few fights either way from run to run. A typical phone connection is 50 to 300 ms; 1.6 seconds is a very poor one, and there one fight in twenty was lost as late, when the random extra delay and a pause in the bot's own loop added up past 2 seconds. Past a 2-second round trip the game is not playable, as chosen in task 1.6. "Bite to fight on screen" is the time from the bobber going under on the bot's screen to its fight starting there: the reaction plus one round trip, which is what a player on that connection sees.
 
+Taken again after tasks 3.13 to 3.19, 2026-12-23. One join at 500 ms had to be tried again:
+
+| Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| ---------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 0 ms       | 22     | 100%   | 0%      | 0%           | 0 of 22      | 0.37 s                  |
+| 200 ms     | 22     | 86%    | 0%      | 0%           | 0 of 22      | 0.59 s                  |
+| 500 ms     | 21     | 95%    | 0%      | 0%           | 0 of 21      | 0.97 s                  |
+| 1000 ms    | 21     | 81%    | 5%      | 0%           | 0 of 21      | 1.49 s                  |
+| 1600 ms    | 20     | 85%    | 5%      | 0%           | 0 of 21      | 2.17 s                  |
+| 2400 ms    | 0      | -      | -       | -            | 28 of 28     | -                       |
+
 Taken again after task 2.7, 2026-12-21, with the weather as it came:
 
 | Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
