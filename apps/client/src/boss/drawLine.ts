@@ -65,7 +65,13 @@ function frame(width: number, height: number, inside: number): Sprite {
 }
 
 /** The bar in a fight: the grip over the track, with whatever attacks it drawn into the track. */
-export function drawLine(width: number, picture: LinePicture, dark: boolean): Sprite {
+export function drawLine(
+  width: number,
+  picture: LinePicture,
+  dark: boolean,
+  /** What everybody pulls against. */
+  pulled: readonly string[] = MARK,
+): Sprite {
   const sprite = blank(width, GRIP_HEIGHT + GAP + TRACK_HEIGHT);
   const room = width - 4;
   overlay(sprite, frame(width, GRIP_HEIGHT, NAVY), 0, 0);
@@ -98,7 +104,7 @@ export function drawLine(width: number, picture: LinePicture, dark: boolean): Sp
     if (attack.kind === 'hands') drawHands(sprite, attack, picture.step, top + 2, room, tall);
   }
 
-  const mark = shape(MARK, picture.inside ? DARK : GOLD);
+  const mark = shape(pulled, picture.inside ? DARK : GOLD);
   const centre = 2 + Math.round(Math.min(1, Math.max(0, picture.mark)) * (room - 1));
   const at = Math.min(Math.max(centre - 3, 2), 2 + room - mark.width);
   overlay(sprite, mark, at, top + Math.floor((TRACK_HEIGHT - mark.height) / 2));

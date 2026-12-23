@@ -16,8 +16,8 @@ const DECK_UP = 3;
  * through the gap between two planks.
  */
 const FOOT = 0.14;
-/** No land a player can stand on is higher than this. */
-const HIGHEST_LAND = 12;
+/** No land a player can stand on is higher than this. The late areas climb. */
+const HIGHEST_LAND = 32;
 const FEELERS: readonly (readonly [number, number])[] = [
   [0, 0],
   [FOOT, 0],

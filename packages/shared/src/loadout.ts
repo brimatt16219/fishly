@@ -106,6 +106,8 @@ export interface Deeds {
   guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
   bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
+  /** Great fish landed in the hunts. */
+  hunts?: readonly { hunt: string; landings: number }[];
 }
 
 /**
@@ -181,6 +183,10 @@ export function earnProgress(
       const beaten = deeds.bosses?.find(({ boss }) => boss === earn.boss);
       return out(earn.unhurt && !beaten?.unhurt ? 0 : (beaten?.wins ?? 0), earn.wins);
     }
+    case 'hunt':
+      return out(deeds.hunts?.find(({ hunt }) => hunt === earn.hunt)?.landings ?? 0, earn.landings);
+    case 'hunts':
+      return out(deeds.hunts?.filter(({ landings }) => landings > 0).length ?? 0, earn.kinds);
   }
 }
 

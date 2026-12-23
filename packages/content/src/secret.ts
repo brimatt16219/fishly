@@ -30,8 +30,10 @@ import { FLOTSAM } from './flotsam.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
+import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
@@ -59,6 +61,8 @@ import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
+import { GREAT_FISH_SECRETS } from './secret/greatFish.ts';
+import { HUNT_SECRETS } from './secret/hunts.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
@@ -105,6 +109,7 @@ import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export type { HuntSecret } from './huntTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
@@ -162,6 +167,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...STOPCLOCK_SECRETS,
   ...WEIGHHOUSE_SECRETS,
   ...RAFTMARKET_SECRETS,
+  ...GREAT_FISH_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -230,6 +236,8 @@ export const CONTENT: Content = {
   guilds: GUILDS,
   bosses: BOSSES,
   bossSecrets: BOSS_SECRETS,
+  hunts: HUNTS,
+  huntSecrets: HUNT_SECRETS,
   bell: BELL,
   arches: ARCHES,
   dawdler: DAWDLER,
@@ -243,4 +251,5 @@ export const CONTENT: Content = {
   enchants: ENCHANTS,
   altar: ALTAR,
   week: WEEK,
+  hazards: HAZARDS,
 };

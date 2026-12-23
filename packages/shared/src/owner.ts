@@ -45,7 +45,8 @@ export interface ReportView {
   lines: ReportLine[];
   /** Who reported it, and how many of their reports before were put away as nothing. */
   by: string;
-  byId: string;
+  /** Nothing for somebody who has deleted their account since. */
+  byId?: string;
   byNothing: number;
   /** For a guild, its id; for a trade, its id. */
   about?: string;
@@ -100,6 +101,8 @@ export interface PlayerFile {
   coins: number;
   madeAt: number;
   seenAt: number;
+  /** When their account is deleted, if they have asked for it: with it go the reports about them. */
+  leavesAt?: number;
   playing: boolean;
   guild?: { id: string; name: string; tag: string };
   given: Given[];

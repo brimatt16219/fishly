@@ -78,7 +78,7 @@ export function cleanChat(text: string): string {
   return [...clean].length <= CHAT_LONGEST ? clean : '';
 }
 
-const BLOCK_ID = /^[0-9a-f-]{36}$/;
+const BLOCK_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
 
 /** A chat request from a browser, checked, or nothing if it is not one. */

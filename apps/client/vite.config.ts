@@ -83,6 +83,32 @@ function saveResults(): Plugin {
   };
 }
 
+/**
+ * Development only: with `FISHLY_PROVING=1` in `apps/server/.env`, or set
+ * before `pnpm dev`, the page has the proving ground in its sea, as the game
+ * server has (`apps/server/src/tools/proving.ts`).
+ */
+function provingGround(): Plugin {
+  const env = resolve(import.meta.dirname, '../server/.env');
+  const isOn =
+    process.env.FISHLY_PROVING === '1' ||
+    (existsSync(env) && /^FISHLY_PROVING=1\s*$/m.test(readFileSync(env, 'utf8')));
+  return {
+    name: 'fishly-proving-ground',
+    apply: 'serve',
+    transformIndexHtml: () =>
+      isOn
+        ? [
+            {
+              tag: 'script',
+              children: 'globalThis.__FISHLY_PROVING__ = true;',
+              injectTo: 'head-prepend',
+            },
+          ]
+        : [],
+  };
+}
+
 /** Puts a packed copy beside every model file of a finished build (`src/models/packed.ts`). */
 function packModels(): Plugin {
   let models = '';
@@ -101,13 +127,13 @@ function packModels(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ command, mode }) => {
   // `pnpm dev:phone` serves the demo to other devices on the same network,
   // over https with a certificate made on this computer. A phone only allows
   // WebGPU on a secure address, and it will ask once whether to trust this one.
   const phone = mode === 'phone';
   return {
-    plugins: [...(phone ? [basicSsl()] : []), saveResults(), packModels()],
+    plugins: [...(phone ? [basicSsl()] : []), saveResults(), provingGround(), packModels()],
     server: {
       ...(phone ? { host: true, port: 5174 } : { port: PAGE_PORT }),
       strictPort: true,
@@ -134,6 +160,8 @@ export default defineConfig(({ mode }) => {
       __FISHLY_VERSION__: JSON.stringify(
         (process.env.VERCEL_GIT_COMMIT_SHA ?? 'local').slice(0, 12),
       ),
+      // What only development has is left out of a build.
+      ...(command === 'build' && { 'globalThis.__FISHLY_PROVING__': 'false' }),
     },
   };
 });

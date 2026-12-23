@@ -56,7 +56,7 @@ function reportCard(shell: Shell, report: ReportView): HTMLElement {
       'p',
       'hint',
       'Reported by ',
-      link(shell, byId, by),
+      byId ? link(shell, byId, by) : by,
       byNothing > 0 && ` (${plural(byNothing, 'report', 'reports')} of theirs came to nothing)`,
     ),
     kind === 'guild' &&
@@ -244,6 +244,12 @@ export async function playerPage(shell: Shell, id: string): Promise<Part[]> {
         ...(guild ? [`in ${guild.name} [${guild.tag}]`] : []),
       ].join(', '),
     ),
+    file.leavesAt !== undefined &&
+      el(
+        'p',
+        'warning',
+        `They have asked for their account to be deleted. It goes on ${new Date(file.leavesAt).toLocaleDateString('en-GB')}, and the reports about them with it. A ban, a suspension or a mute given before then stays in force.`,
+      ),
     file.owner
       ? el('p', 'quiet', 'This is an owner. Nothing can be done to them here.')
       : el(
@@ -379,7 +385,7 @@ export async function recordPage(shell: Shell): Promise<Part[]> {
           'div',
           'line',
           el('span', 'hint', moment(at)),
-          playerId && name ? link(shell, playerId, name) : undefined,
+          playerId && name ? link(shell, playerId, name) : name,
           words,
         ),
       );

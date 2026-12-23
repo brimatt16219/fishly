@@ -17,6 +17,20 @@ const NEAR_METRES = 4;
 const NEAR_WIDE = 164;
 const NEAR_HIGH = 140;
 const MARGIN = 62;
+/**
+ * With more metres than this to a pixel the whole sea holds more places than
+ * there is room to name. Only those at least so large are named then, and the
+ * rest are small marks: the part round the player, at the press of a button,
+ * has every name.
+ */
+const FAR_METRES = 10;
+const LARGE = 60;
+/** Whether some places have a mark and no name on a chart this coarse. */
+export const leavesOut = (frame: ChartFrame): boolean => frame.metres > FAR_METRES;
+const isMinor = (frame: ChartFrame, { id, radius }: SeaPlace): boolean =>
+  leavesOut(frame) && radius < LARGE && id !== HOME;
+/** Where everybody sets out from, and what they look for first. */
+const HOME = 'lanternquay';
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
 
@@ -180,6 +194,41 @@ export function withWalker(
   return picture;
 }
 
+/** A great fish that has come by: nobody has drawn it, so it is a splash with a question in it. */
+const VISITOR = [
+  '.kkkkkkk.',
+  'kGGGGGGGk',
+  'kGGkkkGGk',
+  'kGGGGkGGk',
+  'kGGGkGGGk',
+  'kGGGGGGGk',
+  'kGGGkGGGk',
+  'kGGGGGGGk',
+  '.kkkkkkk.',
+];
+
+export function withVisitors(
+  frame: ChartFrame,
+  chart: Sprite,
+  spots: readonly { x: number; z: number }[],
+): Sprite {
+  if (spots.length === 0) return chart;
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  for (const spot of spots) {
+    const at = onChart(frame, spot.x, spot.z);
+    VISITOR.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const mark = row[x];
+        const [cellX, cellY] = [at.x - 4 + x, at.y - 4 + y];
+        if (mark === '.' || cellX < 0 || cellY < 0) continue;
+        if (cellX >= picture.width || cellY >= picture.height) continue;
+        picture.cells[cellY * picture.width + cellX] = mark === 'k' ? INK : GOLD;
+      }
+    });
+  }
+  return picture;
+}
+
 /** Raftmarket from above: three awnings on a square of boards. */
 const RAFTS = ['kkkkkkkkk', 'kRRbBBbYk', 'kRRbBBbYk', 'kbbbbbbbk', 'kbbbbbbbk', 'kkkkkkkkk'];
 const RAFT_COLORS: Readonly<Record<string, number>> = {
@@ -325,6 +374,17 @@ export function drawChart(
       mistBank(picture, middle, Math.round((place.radius * 1.5) / metres));
       continue;
     }
+    if (isMinor(frame, place)) {
+      const been = visited.includes(place.id);
+      const land = been ? landColour(landAt(place.x, place.z)) : SEA;
+      overlay(
+        picture,
+        been ? disc(5, land, SHALLOW) : disc(5, SEA, FAINT),
+        middle.x - 2,
+        middle.y - 2,
+      );
+      continue;
+    }
     if (!visited.includes(place.id)) {
       const ring = disc(11, SEA, FAINT);
       overlay(picture, ring, middle.x - 5, middle.y - 5);
@@ -374,9 +434,6 @@ interface Mark {
   half: number;
 }
 
-/** Where everybody sets out from, and what they look for first. */
-const HOME = 'lanternquay';
-
 /** The places as they are named: the largest first, which are what players find their way by. */
 function chartMarks(
   sea: SeaRules,
@@ -384,21 +441,24 @@ function chartMarks(
   hidden: readonly string[],
   lowest: ReadonlyMap<string, number> = new Map(),
 ): Mark[] {
-  return sea.places
-    .filter(({ id }) => !hidden.includes(id))
-    .sort((a, b) => b.radius - a.radius)
-    .map(({ id, name, x, z, radius }) => {
-      const at = onChart(frame, x, z);
-      const half = Math.max(5, Math.round(radius / frame.metres));
-      return {
-        id,
-        name,
-        ...(id === HOME && { short: 'Home' }),
-        ...at,
-        half: Math.max(half, (lowest.get(id) ?? 0) - at.y),
-      };
-    })
-    .filter(({ x, y }) => x >= 4 && y >= 4 && x < frame.width - 4 && y < frame.height - 4);
+  return (
+    sea.places
+      .filter((place) => !hidden.includes(place.id) && !isMinor(frame, place))
+      // Home before all, which everybody finds their way by.
+      .sort((a, b) => Number(b.id === HOME) - Number(a.id === HOME) || b.radius - a.radius)
+      .map(({ id, name, x, z, radius }) => {
+        const at = onChart(frame, x, z);
+        const half = Math.max(5, Math.round(radius / frame.metres));
+        return {
+          id,
+          name,
+          ...(id === HOME && { short: 'Home' }),
+          ...at,
+          half: Math.max(half, (lowest.get(id) ?? 0) - at.y),
+        };
+      })
+      .filter(({ x, y }) => x >= 4 && y >= 4 && x < frame.width - 4 && y < frame.height - 4)
+  );
 }
 
 /** The number that stands on the chart for each place whose name has no room there, for the list below it. */

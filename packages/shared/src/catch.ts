@@ -54,6 +54,8 @@ export interface CatchConditions {
   past?: boolean;
   /** The fallen fruit the bobber lies among, in Windfall Orchard. */
   fruit?: FruitId;
+  /** The great fish of a hunt have a base XP each, in place of their area's. */
+  hunt?: { baseXp: number };
 }
 
 export interface CatchChance {
@@ -161,14 +163,15 @@ export function rollCatch(
   const area = content.areas.find((entry) => entry.id === fish.area);
   if (!rarity || !area) throw new Error(`Fish ${fish.id} names a rarity or area that is missing`);
 
+  const baseXp = conditions.hunt?.baseXp ?? area.baseXp;
   return {
     fishId: fish.id,
     rarity: fish.rarity,
     grams,
     size,
     value: saleValue(fish.pricePerKg, grams, content.rules),
-    xp: catchXp(area.baseXp, rarity.xp, false, content.rules, conditions.gear?.xp),
-    cleanXp: catchXp(area.baseXp, rarity.xp, true, content.rules, conditions.gear?.xp),
+    xp: catchXp(baseXp, rarity.xp, false, content.rules, conditions.gear?.xp),
+    cleanXp: catchXp(baseXp, rarity.xp, true, content.rules, conditions.gear?.xp),
     waitMs: rollWait(stream(seed, 'wait')(), conditions.rod.lure, content.rules, conditions.wait),
   };
 }

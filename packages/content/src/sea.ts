@@ -1,6 +1,7 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { BELLOWS_PLACE } from './places/bellows.ts';
 import { SMALL_PLACES } from './places/index.ts';
+import { LARGE_PLACES } from './places/large.ts';
 import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
@@ -22,7 +23,7 @@ const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
  * between, each with one clear reason to stop.
  */
 export const SEA: SeaRules = {
-  reach: 900,
+  reach: 1300,
   wanderers: ['dawdler', 'raftmarket'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
@@ -110,6 +111,7 @@ export const SEA: SeaRules = {
       radius: 72,
     },
     ...SMALL_PLACES.map(({ sea }) => sea),
+    ...LARGE_PLACES.map(({ sea }) => sea),
   ],
 };
 
@@ -122,8 +124,8 @@ export const ROOM_BELOW: SeaPlace = {
   id: 'room-below',
   name: 'The Room Below',
   note: 'A round room of still water, a step down from the pond.',
-  x: 0,
-  z: 1400,
+  x: 320,
+  z: 1700,
   radius: 60,
 };
 

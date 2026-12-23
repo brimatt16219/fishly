@@ -236,6 +236,11 @@ export const LOOKS: LookCatalogue = {
       { id: 'crestcape', name: 'Crest cape', earn: { by: 'guild', thing: 'crestcape' } },
       { id: 'chart', name: 'Rolled chart', earn: { by: 'cards', cards: 6 } },
       { id: 'tide', name: 'Tide mane', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
+      {
+        id: 'longlights',
+        name: 'Long lights',
+        earn: { by: 'hunt', hunt: 'long-lantern', landings: 7 },
+      },
     ],
   },
   swatches: {

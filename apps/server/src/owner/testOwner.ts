@@ -3,7 +3,9 @@ import type { OwnerAnswers, OwnerAsk, OwnerDeed } from '@fishly/shared/owner';
 import { eq } from 'drizzle-orm';
 import { ACCOUNT_PATH } from '../auth/accountRoutes.ts';
 import { AUTH_PATH, makeAuth } from '../auth/auth.ts';
+import type { Database } from '../db/database.ts';
 import { authSession, authUser } from '../db/schema.ts';
+import type { startGameServer } from '../gameServer.ts';
 import { TestPages } from '../room/testPages.ts';
 import { OWNER_PATH, readOwners } from './ownerRoutes.ts';
 
@@ -18,7 +20,10 @@ export class TestOwner {
   readonly game = new TestPages();
   private readonly codes = new Map<string, string>();
 
-  async open(): Promise<void> {
+  /** `more`: further settings of the server, such as no development tools. */
+  async open(
+    more: (db: Database) => Partial<Parameters<typeof startGameServer>[0]> = () => ({}),
+  ): Promise<void> {
     await this.game.open((db) => ({
       signIn: makeAuth({
         db,
@@ -30,6 +35,7 @@ export class TestOwner {
       }),
       owners: readOwners(` ${OWNER.toUpperCase()}, second@example.test`),
       appeals: APPEALS,
+      ...more(db),
     }));
   }
 

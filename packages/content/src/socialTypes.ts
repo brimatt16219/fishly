@@ -15,6 +15,8 @@ export interface Emote {
   seconds: number;
   /** The rod goes out of their hand, for anything done with both. */
   handsFree?: boolean;
+  /** Not in the tray: they do it only where there is something it is for. */
+  apart?: true;
 }
 
 /** Where players may sit. */

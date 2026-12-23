@@ -12,6 +12,7 @@ import {
   fishName,
   hangsAt,
   isNews,
+  readAiling,
   readLook,
   type Shown,
   titleWords,
@@ -32,6 +33,7 @@ import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
+import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
 import type { PlayerView } from './Connection';
@@ -196,6 +198,7 @@ class Other {
   /** The aquarium hall they are in, or empty. */
   inside = '';
   private readonly hop = new Hop();
+  private readonly breath: Breath;
   /** Where they were last frame, on the island or on the boat. */
   private readonly last = { x: 0, z: 0 };
   name = '';
@@ -238,6 +241,7 @@ class Other {
   ) {
     this.character = new Character(LOOKS.starting, world.parts);
     this.actor = new Actor(this.character);
+    this.breath = new Breath(world.sparks);
     this.line = new FishingLine(flightSeconds, world.bobbers, world.makeKite);
     this.rodSparks = new GearSparks(world.sparks);
     this.bobberSparks = new GearSparks(world.sparks);
@@ -280,6 +284,8 @@ class Other {
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
     this.line.setBobber(view.bobber, view.crest);
     this.character.setCrest(view.crest);
+    this.character.setSuit(view.suit);
+    this.character.ailment = readAiling(view.ails);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);
     this.character.setPole(view.flame);
@@ -391,6 +397,9 @@ class Other {
     }
     root.visible = this.world.sees(this.inside, root.position.x, root.position.z);
     this.character.update(delta, seconds, moved);
+    if (root.visible) {
+      this.breath.update(this.character.ailment, seconds, root.position, root.rotation.y);
+    }
 
     // The bobber shows what their fish is doing, as the player's own does.
     let pull = { sink: 0, side: 0 };

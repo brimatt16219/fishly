@@ -1,5 +1,6 @@
 import { emberjaw } from './caldera.ts';
 import { SMALL_PLACES } from './places/index.ts';
+import { LARGE_PLACES } from './places/large.ts';
 import type { Boat, BoatDock } from './types.ts';
 
 /**
@@ -438,7 +439,7 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { ...emberjaw(-6, 54.4), turn: -45, length: 15, beam: 4.7 },
     ],
   },
-  ...SMALL_PLACES.map(
+  ...[...SMALL_PLACES, ...LARGE_PLACES].map(
     ({ sea, dock }): BoatDock => ({
       ...dock,
       area: 'lanternquay',

@@ -1,5 +1,6 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
@@ -147,4 +148,5 @@ export const TITLES: readonly Title[] = [
   { id: 'never-alone', name: 'Never Rows Alone', earn: { by: 'guildPoints', points: 50_000 } },
   { id: 'ten-hands', name: 'Worth Ten Hands', earn: { by: 'guildPoints', points: 200_000 } },
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
+  ...HUNT_TITLES,
 ];

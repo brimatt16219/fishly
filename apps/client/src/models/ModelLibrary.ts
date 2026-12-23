@@ -114,8 +114,8 @@ const SHINES: ReadonlySet<Slot> = new Set(['glow', 'lamp', 'flame']);
 const LEAF_LEAN = 0.075;
 /** How fast glowing tips breathe: once in four seconds. */
 const BREATH = (Math.PI * 2) / 4;
-/** Groups named so hold what stands on one islet alone, in the aquarium halls or at the altar, or a boss: fetched when needed. */
-const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere'];
+/** Groups named so hold what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, or what is worn against the weather: fetched when needed. */
+const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere', 'hunts', 'weather-gear'];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */
@@ -266,6 +266,11 @@ function* join(parts: readonly Part[], bases: boolean): Generator<void, THREE.Bu
   joined.setAttribute('color', new THREE.BufferAttribute(colours, 3));
   if (stands) joined.setAttribute(BASE, new THREE.BufferAttribute(stands, 3));
   joined.setIndex(new THREE.BufferAttribute(index, 1));
+  // Asked for as soon as it is drawn, and too long over a large shape for the same frame.
+  yield;
+  joined.computeBoundingBox();
+  yield;
+  joined.computeBoundingSphere();
   return joined;
 }
 
@@ -434,6 +439,14 @@ export class ModelLibrary {
   /** The shapes of a model, one for each kind of surface, to build with. */
   partsOf(name: string, variant = 0): readonly Piece[] {
     return this.version(name, variant).pieces;
+  }
+
+  /** Whether a model is here. If its file has yet to come, it is sent for. */
+  ready(name: string): boolean {
+    const group = this.entries.get(name)?.group;
+    if (!group) return false;
+    if (!this.holds(group)) this.fetch(group);
+    return this.holds(group);
   }
 
   /** Whether the catalogue has a model of this name. */

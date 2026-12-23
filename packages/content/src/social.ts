@@ -11,6 +11,8 @@ const EMOTES: readonly Emote[] = [
   { id: 'shrug', name: 'Shrug', seconds: 1.6, handsFree: true },
   { id: 'dance', name: 'Dance', seconds: 20, handsFree: true },
   { id: 'sit', name: 'Sit', seconds: 0 },
+  // At the great shell of Coral Steps, which cannot help but answer (`hunts.ts`).
+  { id: 'yawn', name: 'Yawn', seconds: 2.8, handsFree: true, apart: true },
 ];
 
 /** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */

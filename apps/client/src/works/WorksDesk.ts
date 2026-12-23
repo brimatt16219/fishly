@@ -15,7 +15,10 @@ import { ScalesPanel, type ScalesPanelOptions } from './ScalesPanel';
 import { isThere, newWorks, SkyHour } from './state';
 
 export interface WorksDeskOptions
-  extends Pick<ScalesPanelOptions, 'askBoard' | 'openBoard' | 'picture' | 'best' | 'seconds'> {
+  extends Pick<
+    ScalesPanelOptions,
+    'askBoard' | 'openBoard' | 'picture' | 'best' | 'heaviest' | 'seconds'
+  > {
   /** The hour on the room's clock. */
   hour: () => number;
   records: () => Iterable<QuestRecord>;
@@ -124,7 +127,7 @@ export class WorksDesk {
   /** What follows from the quests done and the fish caught, looked at now and then. */
   settle(): void {
     this.state.hasHands = hasHands(STOPCLOCK, this.options.records());
-    this.state.stone = stoneGrams(WEIGHHOUSE, this.options.best());
+    this.state.stone = stoneGrams(WEIGHHOUSE, this.options.heaviest());
   }
 
   /** Whether a water is there for this player now. */

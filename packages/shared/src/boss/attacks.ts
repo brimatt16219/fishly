@@ -22,7 +22,7 @@ const TIMES = {
 } as const;
 
 export function createAttacks(
-  phase: BossPhaseSecret,
+  phase: Pick<BossPhaseSecret, 'attacks' | 'gap'>,
   seed: number,
   stepsPerSecond: number,
 ): AttackSource {
@@ -48,7 +48,11 @@ export function createAttacks(
   };
 }
 
-function oneAttack({ attacks }: BossPhaseSecret, random: Random, shown: number): LineAttack {
+function oneAttack(
+  { attacks }: Pick<BossPhaseSecret, 'attacks'>,
+  random: Random,
+  shown: number,
+): LineAttack {
   const between = (least: number, most: number): number => least + (most - least) * random();
   const whole = (share: number): number => Math.round(share * TRACK);
   const kind = attacks[Math.floor(random() * attacks.length)] ?? 'whirl';

@@ -7,6 +7,7 @@ import {
   type Boss,
   FISH,
   type FishSpecies,
+  GREAT_PAGE,
   ORCHARD,
   RARITIES,
   TITLES,
@@ -18,6 +19,7 @@ import {
   type BookMessage,
   type BossRecord,
   type FishVariant,
+  type HuntRecord,
   masterTitle,
   titleWords,
   variantWords,
@@ -29,6 +31,7 @@ import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
+import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { carriedWords } from './pouchWords';
 
 export interface BookPanelOptions {
@@ -45,6 +48,8 @@ export interface BookPanelOptions {
   closed?: () => void;
   /** What the player has done against the great bosses. */
   bosses?: () => readonly BossRecord[];
+  /** What they have done in the hunts. */
+  hunts?: () => readonly HuntRecord[];
   /** How many of a part the player has. */
   partsHeld?: (id: string) => number;
 }
@@ -54,6 +59,10 @@ const SHADOW_BODY: Rgb = [16, 32, 43];
 const SHADOW_RIM: Rgb = [6, 12, 18];
 /** The portrait on a fish's own page is drawn this many times over, where it fits. */
 const BIG_SCALE = 2;
+
+/** Lines of an entry that say when and where a fish bites, which only its hunt says of a great one. */
+const OF_WATERS =
+  /^(When it bites|Its season|Exact odds|Bites best|In weather|In season|Likes|Chance )/;
 
 /** The areas that have fish: each is a page of the book. */
 /** Pages of waters that the game says nothing of until something has been caught there. */
@@ -224,6 +233,11 @@ export class BookPanel {
   }
 
   /** The species the room has said are caught, for tests. */
+  /** Whether a species is in the book. */
+  has(fishId: string): boolean {
+    return this.book?.has(fishId) === true;
+  }
+
   get caught(): string[] {
     return [...(this.book?.keys() ?? [])];
   }
@@ -236,7 +250,7 @@ export class BookPanel {
   /** Whether every fish of an area is in the book. */
   finished(area: AreaId): boolean {
     const page = FISH.filter((fish) => fish.area === area);
-    return page.length > 0 && page.every((fish) => this.book?.has(fish.id));
+    return area !== GREAT_PAGE && page.length > 0 && page.every((fish) => this.book?.has(fish.id));
   }
 
   open(fishId?: string): void {
@@ -415,10 +429,15 @@ export class BookPanel {
       if (looks.length > 1) this.panel.append(this.lookRow(looks));
       const lines = document.createElement('div');
       lines.className = 'fish-lines';
-      for (const words of entryLines(entry)) lines.append(this.text(words));
+      const great = this.great(species);
+      const own = entryLines(entry);
+      // A great fish has a page of its own to read, and nothing to say of hours, baits and odds.
+      const rest = great.length > 0 ? own.filter((words) => !OF_WATERS.test(words)) : own;
+      for (const words of [...great, ...rest]) lines.append(this.text(words));
       this.panel.append(lines);
     } else {
       this.panel.append(this.text(species.hint, 'hint'));
+      for (const words of this.great(species)) this.panel.append(this.text(words, 'label'));
     }
     this.panel.append(
       this.actions(
@@ -426,6 +445,16 @@ export class BookPanel {
         ...(entry ? [this.button('Records', () => this.options.records(species.id))] : []),
         this.button('Close', () => this.close()),
       ),
+    );
+  }
+
+  /** What there is to say of a great fish besides: when one was met, with how many, and what is still to come of it. */
+  private great(species: FishSpecies): string[] {
+    const hunt = huntOfFish(species.id);
+    if (!hunt) return [];
+    return huntLines(
+      hunt,
+      this.options.hunts?.().find((record) => record.hunt === hunt.id),
     );
   }
 

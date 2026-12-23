@@ -1,3 +1,4 @@
+import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
@@ -178,6 +179,8 @@ export interface InsideRoom {
   walls?: readonly (readonly Corner[])[];
   /** How much of its box each of its own models blocks. */
   blocking?: Readonly<Record<string, number>>;
+  /** Where it asks for gear against cold, storm or depth, round the room's own middle. */
+  hazards?: readonly HazardGround[];
 }
 
 export interface Inside {

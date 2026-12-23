@@ -1,5 +1,6 @@
 import { type CharacterLook, RULES } from '@fishly/content';
 import { type AccountApi, explain, type Me, type Problem } from '../online/account';
+import { dataButton, dayOf, justLeft, Leaving } from './leaving';
 
 /** How the player comes into the game. */
 export type Entry =
@@ -84,6 +85,7 @@ export class SignIn {
   private follow(me: Me): void {
     if (!me.signedIn) this.start(me.methods);
     else if (!me.setUp) this.setUp();
+    else if (me.leaves) this.leaving(me.leaves);
     else {
       this.finish({
         mode: 'signed-in',
@@ -93,6 +95,41 @@ export class SignIn {
         canRemake: me.canRemake,
       });
     }
+  }
+
+  /** They asked for their account to be deleted, and the day has not come. */
+  private leaving(at: string, problem?: Problem): void {
+    this.show(
+      'Your account is being deleted',
+      line(
+        `You asked for that. It will be gone on ${dayOf(at)}. Until then you can take it back, with everything as you left it.`,
+      ),
+      button('Keep my account', async () => {
+        const kept = await this.options.api.stay();
+        if (kept.ok) await this.next();
+        else this.leaving(at, kept.problem);
+      }),
+      dataButton(this.options.api),
+      button('Sign out', async () => {
+        await this.options.api.signOut();
+        await this.next();
+      }),
+      ...(problem ? [warning(explain(problem))] : []),
+    );
+  }
+
+  /** For somebody who may not play: their data and their account are theirs all the same. */
+  account(name: string, back: () => void, restart: () => void): void {
+    const begin = (): void =>
+      this.show('Your data and account', ...leaving.buttons(), button('Back', back));
+    const leaving = new Leaving({
+      api: this.options.api,
+      name,
+      show: (title, parts) => this.show(title, ...parts),
+      back: begin,
+      restart,
+    });
+    begin();
   }
 
   private unreachable(): void {
@@ -132,8 +169,12 @@ export class SignIn {
       ),
       submit('Send code'),
     );
+    const left = justLeft();
     this.show(
       'Sign in to Fishly',
+      ...(left
+        ? [line(`Your account will be deleted on ${dayOf(left)}. Sign in before then to keep it.`)]
+        : []),
       ...providers,
       form,
       ...(problem ? [warning(explain(problem))] : []),

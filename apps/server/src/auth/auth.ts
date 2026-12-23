@@ -1,8 +1,10 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { emailOTP } from 'better-auth/plugins/email-otp';
+import { barKeyOf } from '../db/bars.ts';
 import type { Database } from '../db/database.ts';
 import { authAccount, authSession, authUser, authVerification } from '../db/schema.ts';
+import { quietLog } from '../edge/faults.ts';
 
 /** Where sign-in answers, on the page's own address. */
 export const AUTH_PATH = '/game/auth';
@@ -60,6 +62,8 @@ export function makeAuth(options: AuthOptions) {
     basePath: AUTH_PATH,
     secret: options.secret,
     telemetry: { enabled: false },
+    // Its errors can carry the address somebody signs in with.
+    logger: { level: 'error', log: (_level, message, ...more) => quietLog.error(message, ...more) },
     database: drizzleAdapter(options.db, {
       provider: 'pg',
       schema: { authUser, authSession, authAccount, authVerification },
@@ -135,7 +139,7 @@ export function makeAuth(options: AuthOptions) {
     google: options.google !== undefined,
     discord: options.discord !== undefined,
   };
-  return { auth, methods, trusts };
+  return { auth, methods, trusts, barKey: barKeyOf(options.secret) };
 }
 
 export type Auth = ReturnType<typeof makeAuth>['auth'];

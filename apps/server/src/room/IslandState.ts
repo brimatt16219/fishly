@@ -2,6 +2,7 @@ import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
 import { BossState } from './BossState.ts';
+import { HuntState } from './HuntState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -31,6 +32,10 @@ export const PlayerState = schema(
     inside: t.string().default(''),
     /** In the Low Hold: whether their lamp is out. */
     dark: t.boolean().default(false),
+    /** The gear against cold, storm or depth they have on over their clothes, by its id, or empty. */
+    suit: t.string().default(''),
+    /** How cold, storm or depth has hold of them, as `ailing` writes it, or 0. */
+    ails: t.uint8().default(0),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),
@@ -153,6 +158,8 @@ export const IslandState = schema(
     statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
+    /** The great fish about now, or on their way. A new one always has a new id. */
+    hunts: t.map(HuntState),
   },
   'IslandState',
 );

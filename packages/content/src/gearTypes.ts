@@ -304,7 +304,10 @@ export type WeekCount =
         | 'drawn'
         | 'visited'
         /** The giant of Emberjaw sung back to sleep while the player is there. */
-        | 'lulled';
+        | 'lulled'
+        /** A great fish landed, and one landed or helped with. */
+        | 'great'
+        | 'helped';
     };
 
 /** What a player must have before a kind of task is dealt to them. */

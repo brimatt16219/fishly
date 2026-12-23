@@ -240,6 +240,21 @@ export const WEEK: WeekRules = {
       // Only while the list at the aquarium's doors has five or more to choose from.
       needs: 'halls',
     },
+    // The great fish that come by (`hunts.ts`): any will do, and never one by name.
+    {
+      id: 'great',
+      group: 'else',
+      words: 'Land a great fish',
+      count: { on: 'great' },
+      goal: 1,
+    },
+    {
+      id: 'sightings',
+      group: 'else',
+      words: 'Help with {n} great fish',
+      count: { on: 'helped' },
+      goal: 2,
+    },
   ],
   prizes: [
     { tasks: 3, bait: 60 },

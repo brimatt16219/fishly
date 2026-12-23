@@ -1,6 +1,7 @@
 import type { AreaId, WeighhouseRules } from '@fishly/content';
 import {
   hangsLevel,
+  heaviestForStone,
   mayLay,
   newQuest,
   type QuestRecord,
@@ -62,8 +63,7 @@ export class Weighhouse {
 
   /** The heaviest fish a player ever caught, in grams, which their stone goes by. */
   private stoneOf(seat: Seat): number {
-    const best = Math.max(0, ...[...seat.book.values()].map(({ heaviestGrams }) => heaviestGrams));
-    return stoneGrams(this.rules, best);
+    return stoneGrams(this.rules, heaviestForStone(seat.book.values()));
   }
 
   private lay(seat: Seat, ids: readonly string[]): ScalesProblem | undefined {

@@ -90,13 +90,13 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   ...ISLET_BLOCKING,
   ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.
-  ...Object.fromEntries(TOWNSFOLK.people.map((person) => [`townsfolk-${person.id}`, 0.7])),
+  ...Object.fromEntries(TOWNSFOLK.people.map(({ id, model }) => [`townsfolk-${model ?? id}`, 0.7])),
 };
 
 /** Where the townsfolk stand, on every island, as models in the way. */
 export const TOWNSFOLK_PLACED = placements(
   TOWNSFOLK.people.map(
-    (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
+    ({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const,
   ),
 );
 

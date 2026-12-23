@@ -1,8 +1,13 @@
+import { matchMaker } from '@colyseus/core';
 import type { Content } from '@fishly/content/secret';
 import { type CharacterLook, readLook, savedLook, unearnedParts } from '@fishly/shared';
 import type { Application, Request, Response } from 'express';
+import { askToLeave, stay } from '../db/leaving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { fileInWords, playersFile } from '../db/playersFile.ts';
 import { heldBy, standingOf } from '../db/sanctions.ts';
+import { Allowance } from '../edge/Allowance.ts';
+import { Social } from '../social/Social.ts';
 import type { Auth, SignInMethods } from './auth.ts';
 import { ageOn, checkName, YOUNGEST } from './names.ts';
 
@@ -22,6 +27,8 @@ export type Me =
       look: CharacterLook | null;
       /** Whether the body may be chosen once more, at the wardrobe. */
       canRemake: boolean;
+      /** When the account is deleted, if that was asked for: until then it can be taken back. */
+      leaves: string | null;
     };
 
 export interface AccountRouteOptions {
@@ -31,6 +38,8 @@ export interface AccountRouteOptions {
   trusts: (origin: string | undefined) => boolean;
   store: PlayerStore;
   content: Content;
+  /** The key that a ban is remembered by once its player is gone (`db/bars.ts`). */
+  barKey: Buffer;
   /** The time now. Tests set it. */
   now?: () => Date;
 }
@@ -48,6 +57,12 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
   app.post(`${ACCOUNT_PATH}/{*rest}`, (request, response, next) => {
     if (options.trusts(request.headers.origin)) next();
     else send(response, 403, { problem: 'origin' });
+  });
+
+  // What is said here is of one person: nobody on the way keeps a copy.
+  app.use(ACCOUNT_PATH, (_request, response, next) => {
+    response.setHeader('Cache-Control', 'no-store');
+    next();
   });
 
   const userOf = async (request: Request): Promise<string | undefined> => {
@@ -68,6 +83,7 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
       nextNameChange: next ? next.toISOString() : null,
       look: savedLook(standing.player.look, options.content.looks) ?? null,
       canRemake: standing.player.canRemake,
+      leaves: standing.player.leavesAt?.toISOString() ?? null,
     } satisfies Me);
   });
 
@@ -76,6 +92,10 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
   app.post(`${ACCOUNT_PATH}/setup`, async (request, response) => {
     const userId = await userOf(request);
     if (!userId) return send(response, 401, { problem: 'signed-out' });
+    // Only once: past here a name changes under its own rules, and nobody's sign-in is forgotten.
+    if ((await store.signedIn(userId)).state !== 'new') {
+      return send(response, 409, { problem: 'set-up' });
+    }
     const body = readBody(request);
     const birthDate = typeof body.birthDate === 'string' ? body.birthDate : '';
     const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -89,7 +109,7 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
     if (problem) return send(response, 400, { problem });
     const first = options.content.rods[0];
     if (!first) throw new Error('The game data has no rods');
-    const made = await store.setUp(userId, name, first.id);
+    const made = await store.setUp(userId, name, first.id, options.barKey);
     if (!made.ok) return send(response, 409, { problem: made.problem });
     return send(response, 200, { name });
   });
@@ -134,7 +154,47 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
     }
     return send(response, 200, { name });
   });
+
+  // Everything held about them, as a file. Also for somebody who may not play.
+  app.get(`${ACCOUNT_PATH}/data`, async (request, response) => {
+    const userId = await userOf(request);
+    if (!userId) return send(response, 401, { problem: 'signed-out' });
+    if (!files.take(userId)) return send(response, 429, { problem: 'files' });
+    const file = await playersFile(store.db, userId, now());
+    const asData = request.query.as === 'data';
+    response.setHeader(
+      'Content-Disposition',
+      `attachment; filename="fishly-${file.made.slice(0, 10)}.${asData ? 'json' : 'txt'}"`,
+    );
+    response.type(asData ? 'json' : 'text/plain; charset=utf-8');
+    response.send(asData ? JSON.stringify(file, null, 1) : fileInWords(file));
+    return undefined;
+  });
+
+  // Asks for the account to be deleted. It signs them out everywhere, this browser too.
+  app.post(`${ACCOUNT_PATH}/leave`, async (request, response) => {
+    const userId = await userOf(request);
+    if (!userId) return send(response, 401, { problem: 'signed-out' });
+    const { name } = readBody(request);
+    const asked = await askToLeave(store.db, userId, typeof name === 'string' ? name : '');
+    if (!asked.ok) {
+      return send(response, 409, { problem: asked.problem === 'typed' ? 'typed' : 'not-set-up' });
+    }
+    // Whatever room has them, on this server or another, closes their page.
+    new Social(matchMaker.presence).tell(asked.playerId, { kind: 'away' });
+    return send(response, 200, { leaves: asked.at.toISOString() });
+  });
+
+  app.post(`${ACCOUNT_PATH}/stay`, async (request, response) => {
+    const userId = await userOf(request);
+    if (!userId) return send(response, 401, { problem: 'signed-out' });
+    await stay(store.db, userId);
+    return send(response, 200, {});
+  });
 }
+
+/** Files one person may ask for in a day: each reads every table. */
+const files = new Allowance(6, 24 * 60 * 60_000);
 
 /** A Node request's headers as the Fetch `Headers` Better Auth reads. */
 export function headersOf(request: { headers: Record<string, string | string[] | undefined> }) {

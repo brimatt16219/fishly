@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
 
+# They only read.
+permissions:
+  contents: read
+
 jobs:
   checks:
     runs-on: ubuntu-latest

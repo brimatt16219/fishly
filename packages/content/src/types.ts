@@ -29,6 +29,8 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HazardRules } from './hazardTypes.ts';
+import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { FruitId } from './orchard.ts';
@@ -64,6 +66,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -505,7 +508,10 @@ export type Earn =
   /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
   | { by: 'lamps'; swift: true }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
-  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true }
+  /** One of the great fish of a hunt landed so many times, or so many different ones. */
+  | { by: 'hunt'; hunt: string; landings: number }
+  | { by: 'hunts'; kinds: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -1134,6 +1140,9 @@ export interface Content {
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
+  /** The great fish that come by, and how each fights, by its id. */
+  hunts: HuntRules;
+  huntSecrets: Readonly<Record<string, HuntSecret>>;
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
@@ -1147,6 +1156,7 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  hazards: HazardRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1420,6 +1430,8 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** Half its length along x and along z, for a place that is far longer than it is wide: how near it is goes by these. */
+  half?: readonly [x: number, z: number];
   /** A sky of its own over it, whatever it does elsewhere. */
   sky?: PlaceSky;
 }
@@ -1758,6 +1770,8 @@ export interface NoticeRules {
 export interface Townsperson extends Place {
   /** A short word, unique, that also names the models: `townsfolk-<id>`. */
   id: string;
+  /** Whose models they have, if not their own: for people who only stand in while a place is tried out. */
+  model?: string;
   /** Their name, as the talk panel heads it. */
   name: string;
   /** What they do, a word or two: "Shipwright". */
@@ -1957,6 +1971,8 @@ export interface QuestPrize {
   rod?: string;
   /** A trap of a kind the workbench makes, for whoever has none of it. */
   trap?: string;
+  /** Gear against cold, storm or depth, for whoever has none of it. */
+  gear?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */
@@ -2157,6 +2173,11 @@ export interface AquariumIncome {
   earners: number;
   /** Each hour, this share of what a usual fish of the species sells for. */
   coins: number;
+  /**
+   * The most coins that a great fish of the hunts counts as, before its weight and
+   * looks. They come by the clock, so a tank is not to live off them alone.
+   */
+  great: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

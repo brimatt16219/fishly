@@ -1,6 +1,7 @@
 import { SEA, SEA_MAP } from '@fishly/content';
 import { WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
+import { PLANNED } from '../../../../packages/content/src/planned.ts';
 import { toEdge } from './edge';
 import { besidePlayer, clearOf, metresAway, placesAhead } from './SeaMarks';
 import {
@@ -9,6 +10,7 @@ import {
   chartFrame,
   chartNumbers,
   drawChart,
+  leavesOut,
   nameSpots,
   nearFrame,
   onChart,
@@ -39,36 +41,14 @@ describe('the sea chart', () => {
     expect(cellAt(['lanternquay'], sands.x, sands.z)).not.toBe(5);
   });
 
-  /** With the places still to be built where the plan has them (docs/build-plan.md, section 8). */
+  /** With the places still to be built where the plan has them (`packages/content/src/planned.ts`). */
   const whole = {
     ...SEA,
     places: [
       ...SEA.places,
-      ...(
-        [
-          ['Windfall Orchard', 276, 96, 36],
-          ['Long Legs', -392, 54, 36],
-          ['Mothwick Wood', -96, -352, 36],
-          ['Skyglass Flats', 388, 300, 40],
-          ['Quarterholm', -470, -478, 38],
-          ['Stopclock', 500, 60, 16],
-          ['The Weighhouse', -470, 238, 16],
-          ['Emberjaw Caldera', 520, -470, 72],
-          ['Glasswrack', 660, -330, 18],
-          ['Slagwater Cut', 340, -440, 36],
-          ['Cinderbloom Beds', 430, -640, 18],
-          ['Kitehook Bluff', 226, -566, 36],
-        ] as const
-      )
-        .filter(([name]) => !SEA.places.some((place) => place.name === name))
-        .map(([name, x, z, radius]) => ({
-          ...(SEA.places[0] as (typeof SEA.places)[number]),
-          id: name,
-          name,
-          x,
-          z,
-          radius,
-        })),
+      ...PLANNED.filter(({ id }) => !SEA.places.some((place) => place.id === id)).map(
+        ({ id, name, x, z, radius }) => ({ id, name, note: name, x, z, radius }),
+      ),
     ],
   };
 
@@ -79,8 +59,11 @@ describe('the sea chart', () => {
     const all = chartFrame(sea);
     expect(all.width * 2).toBeLessThanOrEqual(340);
     expect(all.height * 2).toBeLessThanOrEqual(400);
+    // Far out only the large are named, and home, which comes first.
+    const isHome = (id: string) => Number(id === 'lanternquay');
     const marks = [...sea.places]
-      .sort((a, b) => b.radius - a.radius)
+      .filter(({ id, radius }) => !leavesOut(all) || radius >= 60 || isHome(id))
+      .sort((a, b) => isHome(b.id) - isHome(a.id) || b.radius - a.radius)
       .map(({ name, x, z, radius }) => ({
         name,
         ...(name === 'Lanternquay' && { short: 'Home' }),
@@ -112,8 +95,23 @@ describe('the sea chart', () => {
         return at.x >= 4 && at.y >= 4 && at.x < near.width - 4 && at.y < near.height - 4;
       });
       expect(beside.length).toBeGreaterThan(0);
-      expect([...chartNumbers(whole, [], near).values()].length).toBeLessThanOrEqual(2);
+      expect([...chartNumbers(whole, [], near).values()].length).toBeLessThanOrEqual(3);
     }
+  });
+
+  it('marks the small places without a name once the sea is too wide for all of them', () => {
+    expect(leavesOut(chartFrame(whole))).toBe(true);
+    const wide = chartFrame(whole);
+    expect(chartNumbers(whole).size).toBeLessThanOrEqual(3);
+    const cellAt = (visited: readonly string[], { x, z }: { x: number; z: number }) => {
+      const picture = drawChart(whole, visited, landAt);
+      const at = onChart(wide, x, z);
+      return picture.cells[at.y * picture.width + at.x];
+    };
+    const sands = whole.places.find(({ id }) => id === 'cinderbloom-beds') ?? { x: 0, z: 0 };
+    expect(cellAt(['lanternquay', 'cinderbloom-beds'], sands)).not.toBe(
+      cellAt(['lanternquay'], sands),
+    );
   });
 
   it('keeps that part still until the player has gone some way', () => {

@@ -1,15 +1,18 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { guildNameKey } from '@fishly/shared';
 import type { GainsView, OwnerDeed, OwnerProblem } from '@fishly/shared/owner';
-import { and, eq, gte, inArray, isNull, type SQL, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNull, lt, type SQL, sql } from 'drizzle-orm';
 import { WATCH } from '../watching/signs.ts';
+import { pruneBars } from './bars.ts';
 import type { Database, Transaction } from './database.ts';
 import { databaseCode, idOf, moving, type Who } from './moving.ts';
 import { coinsChange } from './PlayerStore.ts';
 import { type SanctionRow, type Taken, takenOf } from './sanctions.ts';
 import {
   accounts,
+  authSession,
   authUser,
+  authVerification,
   guildMembers,
   guilds,
   items,
@@ -434,6 +437,28 @@ export async function playersOf(
   return new Set(rows.map(({ id }) => id));
 }
 
+/** Days somebody may take over the age check and a name after they first signed in. */
+export const UNFINISHED_DAYS = 30;
+
+/**
+ * Forgets sign-ins that are over, codes that nobody used, and the address of
+ * whoever signed in once and never went on to have a player.
+ */
+async function pruneSignIns(db: Database, now: Date): Promise<void> {
+  await db.delete(authSession).where(lt(authSession.expiresAt, now));
+  await db.delete(authVerification).where(lt(authVerification.expiresAt, now));
+  const long = new Date(now.getTime() - UNFINISHED_DAYS * 24 * 60 * 60_000);
+  await db.delete(authUser).where(
+    and(
+      lt(authUser.createdAt, long),
+      sql`not exists (select 1 from ${accounts}
+        where ${accounts.provider} = 'auth' and ${accounts.subject} = ${authUser.id})`,
+      // Somebody who is signed in now is only slow.
+      sql`not exists (select 1 from ${authSession} where ${authSession.userId} = ${authUser.id})`,
+    ),
+  );
+}
+
 /** Days a report, with the chat round it, is kept after it was dealt with: long enough for an appeal. */
 export const REPORT_DAYS = 90;
 /** Days a note is kept after it was put away, and at the most. */
@@ -444,6 +469,8 @@ export const TALLY_DAYS = 400;
 
 /** Deletes what has been kept long enough. */
 export async function pruneModeration(db: Database, now = new Date()): Promise<void> {
+  await pruneBars(db, now);
+  await pruneSignIns(db, now);
   const before = (days: number): string =>
     new Date(now.getTime() - days * 24 * 60 * 60_000).toISOString();
   await db.execute(

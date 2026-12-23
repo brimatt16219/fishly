@@ -24,8 +24,8 @@ import { WalkMap } from './walk.ts';
 export const HALL_AT = { x: 0, z: -2000 } as const;
 /** The same for the altar's grotto (`altar.ts`): as far out, and well clear of the widest hall. */
 export const GROTTO_AT = { x: 400, z: -2000 } as const;
-/** Anything farther out than this in that direction is indoors: in a hall or in the grotto. */
-const INDOORS_FROM = -1000;
+/** Anything farther out than this in that direction, well past the edge of the sea, is indoors: in a hall or in the grotto. */
+const INDOORS_FROM = -1700;
 
 export const isIndoors = (z: number): boolean => z < INDOORS_FROM;
 
@@ -226,7 +226,7 @@ export type HallMessage =
   | { type: 'refused'; problem: HallProblem };
 
 const CONTENT_ID = /^[a-z0-9:-]{1,60}$/;
-const ITEM_ID = /^[0-9a-f-]{36}$/;
+const ITEM_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** As much of a player's name as may be looked for. */
 const LONGEST_SEARCH = 24;
 /** More places than any tank has. */
