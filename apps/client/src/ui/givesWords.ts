@@ -68,6 +68,7 @@ const WORDS: Words = {
   coat: ({ id, chance }) => [
     `Turns ${percent(chance)} of plain fish ${VARIANTS.coats.find((one) => one.id === id)?.name ?? 'special'}`,
   ],
+  cast: (times) => [`Casts go ${percent(times - 1)} farther`],
   shiny: (times) => [`Shiny ${often(times)}`],
   blessed: (times) => [`Blessed ${often(times)}`],
   xp: (times) => [`XP ${times > 1 ? '+' : '-'}${percent(Math.abs(times - 1))}`],

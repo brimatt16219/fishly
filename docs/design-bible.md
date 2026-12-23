@@ -417,6 +417,40 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
 
+### The fish of the Midway Isles
+
+**Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
+
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water           | Prefers                           | Fights as                |
+| ----------------- | --------- | ------------ | ------------ | --------------- | --------------------------------- | ------------------------ |
+| Stalkling         | Common    | 0.02 to 0.14 | 119          | Windfall Stream |                                   | Darter                   |
+| Leafturn          | Common    | 0.05 to 0.4  | 42           | Windfall Stream | Autumn                            | Drifter                  |
+| Russet Rudd       | Common    | 0.1 to 0.8   | 21.5         | Windfall Stream | **Apples**                        | Diver                    |
+| Pearbelly         | Uncommon  | 0.3 to 1.8   | 23.5         | Windfall Stream | **Pears**                         | Sulker                   |
+| Damson Loach      | Uncommon  | 0.1 to 0.7   | 61           | Windfall Stream | **Plums**, dusk, night            | Drifter, diver           |
+| Coreling          | Rare      | 0.2 to 1.2   | 121          | Windfall Stream | **Apples**, dawn, day             | Feinter, drifter         |
+| Waspwaist         | Rare      | 0.15 to 0.9  | 162          | Windfall Stream | **Pears**, clear, wind, summer    | Darter, circler          |
+| Stonedrop         | Epic      | 0.8 to 4     | 108          | Windfall Stream | **Plums**, dusk, night            | Diver, sulker            |
+| The Unpicked      | Legendary | 12 to 48     | 31           | Windfall Stream | **Any fruit**, dawn, dusk, autumn | Circler, sulker, diver   |
+| Splinterback      | Common    | 0.1 to 0.7   | 24           | Under the Legs  |                                   | Darter                   |
+| Pailmouth         | Common    | 0.3 to 2.2   | 7.6          | Under the Legs  | Rain, storm                       | Sulker                   |
+| Ropewalker        | Uncommon  | 0.2 to 1.2   | 35           | Under the Legs  | Dusk, night                       | Diver, drifter           |
+| Washline Wrasse   | Uncommon  | 0.3 to 1.6   | 26           | Under the Legs  | Dawn, day, clear, wind            | Drifter, darter          |
+| Stiltstander      | Rare      | 0.5 to 3     | 49           | Under the Legs  | Fog, clear                        | Sulker, feinter          |
+| Plumbline         | Epic      | 6 to 28      | 15.5         | Under the Legs  | Dawn, dusk                        | Diver, circler           |
+| Old Counterweight | Legendary | 90 to 380    | 3.9          | Under the Legs  | Night, winter                     | Sulker, diver, thrasher  |
+| Birchbark Dace    | Common    | 0.05 to 0.45 | 38           | Lamplit Pools   |                                   | Darter                   |
+| Snuffling         | Common    | 0.04 to 0.3  | 56           | Lamplit Pools   | Dusk, night, dawn                 | Drifter                  |
+| Paperfin          | Uncommon  | 0.2 to 1.4   | 30.5         | Lamplit Pools   | The Paper Moth                    | Drifter, darter          |
+| Wickwhisker       | Uncommon  | 0.4 to 2.6   | 16.4         | Lamplit Pools   | Dusk, night, the Candle Moth      | Sulker, diver            |
+| Fernfeather       | Rare      | 0.3 to 1.9   | 77           | Lamplit Pools   | Spring, the Fern Moth             | Circler, drifter         |
+| Gloamwing         | Rare      | 0.4 to 2.4   | 61           | Lamplit Pools   | Dusk, night, the Dusk Moth        | Leaper, drifter          |
+| Cinderowl         | Epic      | 1.5 to 7.5   | 58           | Lamplit Pools   | Night, the Cinder Moth            | Feinter, sulker, darter  |
+| Lampeater         | Legendary | 14 to 60     | 25           | Lamplit Pools   | Night, fog, clear                 | Sulker, thrasher, diver  |
+| Grandmoth         | Mythic    | 95 to 270    | 30           | Lamplit Pools   | Night, summer, autumn             | Circler, leaper, drifter |
+
+Seven more come only from the deeper hooks of the winches of Long Legs, on the page of Pot Luck: Mopstar, Cooper Shrimp and Mittenclaw on the half rope, and Cellar Pig, Cobweb Crab, Gramophone Whelk and Nightcap Octopus on the long one. The octopus weighs 12 kg or more, so only a Slatted Pot or better brings it up.
+
 ### The fish of the Near Isles
 
 **Proposed (task 4.2):** 19, on one page for the four places. Prices follow the rarity as everywhere.
@@ -727,6 +761,8 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
 
+**Five more are caught and never sold (task 4.3):** the Paper, Candle, Fern, Dusk and Cinder Moth of Mothwick Wood. Each makes the fish that like it bite twice as often.
+
 ### Bobbers
 
 **Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
@@ -756,6 +792,10 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Folded Fish    | The Shy Pond, an errand for Pip                                    |
 | Big Toe        | The Other Foot, an errand for Fig                                  |
 | Humming Bowl   | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
+| Bitten Apple   | What Fell Today, an errand in Windfall Orchard                     |
+| Little Keg     | 1,400 coins, only at Long Legs                                     |
+| Plumb Bell     | The Long Rope, an errand at Long Legs. It gives off bubbles        |
+| Moth Lamp      | 15 of the 25 fish on the page of the Midway Isles                  |
 
 **Decided (2026-12-22): bobbers get better-looking as they get dearer or harder to earn,** by effects and auras alone. The Fallen Star, Golden Float, Pearl Clam and Dreaming God give off a few sparks now, and throw a handful at a bite. Later ones give off more.
 
@@ -835,6 +875,8 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Strayfire Rod   | 60,000  | 42   | 200  | 4       | 18   | 2,500 kg  | The luckiest, with a small bar                                                            |
 | Ferrypole Rod   | 75,000  | 50   | 100  | 24      | 24   | 4,000 kg  | All-round                                                                                 |
 | Moonrake Rod    | 200,000 | 56   | 130  | 28      | 28   | 8,000 kg  | The best all round. Needs 9 of the page's 17 fish, and turns 16% of plain fish Bogwrapped |
+
+**Built (task 4.3), proposed: two rods of the Midway Isles,** each good at one thing that no other does. The **Derrick Rod** (9,500 coins from Una at Long Legs: Lure 18, Luck 28, Control 12, Calm 16, 3,000 kg) casts half as far again. The **Mothwing Rod** (for _Five Colours_ in Mothwick Wood: Lure 26, Luck 40, Control 12, Calm 10, 700 kg) brings back 30% of the bait and makes it work 30% better.
 
 The Bogoak has less Control and Calm than first planned (40 and 40), so that enchants cannot make it land fish by itself. With nobody steering, the steadiest rods land up to about one easy Common fish in five, one Rare in ten at the most, and nothing rarer to speak of.
 
@@ -1082,6 +1124,43 @@ Rules:
 - **The long riddle, A Step Down.** One light has left the others at the pond on Lanternquay and waits by the footbridge after dark, for whoever has the lantern of the Fen and has played the song of Coral Steps. Ten lamps went out, and its nine steps look for them: the lighthouse in fog, the far bar at dawn, half a name on the wreck, a coin on Pedlar's Stack, the Knoll in a storm, the bowls played from end to start, the highest pool under falling stars or northern lights, a house that is there only while the bell rings, and the pond again. Nothing marks the places, but Morwen has a word on each. Every sky it waits for can be had at the Fen's shrine. It ends in **the Room Below**, a round pool under the pond, with four fish of its own: Wick Minnow, Stair Loach, Roofslater and Longvigil. It pays 25,000 coins, 12,000 XP and The Tenth Lamp, the quickest strong rod there is.
 - **Seven hidden places,** which nothing on the chart or the goal line leads to. The quest book has a page that lists them by their hints until they are found. They give a mask to wear, an ornament, 3,000 coins and bait, a short way by a chimney, and two titles: Sooty, and for all seven Knows the Way.
 - **Its boss** is Ithmere, below.
+
+### The Midway Isles
+
+**Decided (2026-12-23):** three places for levels 10 to 38, beside the Dawdler and the Arches. **Built (task 4.3), names, people and numbers proposed.** Each has one thing that can be done nowhere else, and the room decides it.
+
+- **Windfall Orchard.** Crooked trees over a slow stream that falls into the sea beside the dock. Shake one of eight trees and its fruit drops in the water, for everybody: for a minute the fish that come up for that fruit bite within 2.4 m of it, and the tree bears again after two and a half minutes. Without fruit only two small fish are about. The oldest tree bears a bit of everything, and by the seventh shake at the latest it drops gold, which brings them all with twice the luck. The fruit in the water is eaten one by one, which shows how much of the minute is left. Damaris Pomeroy keeps the place and Tib finds windfalls. _What Fell Today_ asks for one fish of each fruit and gives a bobber, the Bitten Apple. A cup at the spring is hidden.
+- **Long Legs.** A village on crossed stilts with no ground under it: a floor, a yard and homes 3.4 m up, a top deck and a lookout at 5.8 m, two flights and three bridges, so that one can walk a round. One can fish through the hole in its floor. **Traps are hauled by winch:** each of four winches has a rope with three hooks. The first hangs in the water a line reaches; the half rope and the long rope hang deeper, among creatures of their own. A trap on a hook is one of the player's own four and fills by the clock as any other. Abel Creel gives a first Wicker Pot to whoever has none (_Something to Put in It_, level 10), Ottoline Strake wants to show off what lives down there (_The Long Rope_), Una Halyard buys fish and sells bait and a rod, and Midge looks after the hole.
+- **Mothwick Wood.** Birches with paper lamps, two dark pools and a house that is a lamp itself. **Bait is caught here and not bought:** Eudora Wane lends a hand net, for good, to whoever takes _A Borrowed Net_. Moths of five colours go round the lamps, ten at night and three by day, when only the two palest are up; the rarer ones come after dark. A ring shows which one the net would go for and grows when it would reach it. The body turns to the moth by itself, so that one thumb is enough. A miss sends those nearby to another lamp. Each caught is one piece of a bait that no shop sells, and each colour is the favourite of one fish. They bring no coins, and a trade counts one at 3 to 9. _Five Colours_ gives the Mothwing Rod, and one lamp is left dark for somebody to find.
+
+By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here than on Coral Steps (18 to 24%), and as much XP. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
+
+### The Whistling Arches
+
+**Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
+
+- **What it is:** three arches of banded stone in a row, tall enough for the Old Galleon's masts, each with a line of holes through its top like a flute, and a spit of the same stone where people land.
+- **The one that hums.** The wind of the day plays one arch: still weather and clear nights the small one, a breeze the middle one, wind and storm the great one. Under it fish bite 30% sooner, and two of the four fish live only there. A brass fish on the weather vane swims towards it, and air and rings on the water show it. It hums in gusts, never as a drone.
+- **The course.** North under the small arch, south under the middle, north under the great one, and back the same way. It begins whenever a boat goes in by the small arch: a line at the top gives the seconds and the next arch, and the marker stands in it. The room times it. The player's last run goes with them as a pale boat that only they see, kept in the browser.
+- **Each boat has its own times,** a fair and a swift one, set from a stand-in who steers well (`pnpm arches`), so no boat is better placed than another. The slate shows them with the player's best.
+- **Bryony Fetch,** the timekeeper, gives two errands: a fair time brings the Weathercock bobber, and a swift one the **Windpipe Rod**, plain on a still day and the best of its worth in wind and storm. Any boat will do for both.
+
+### The Dawdler
+
+**Proposed values (task 4.4),** for levels 12 to 40. The place that walks: `packages/content/src/dawdler.ts`, the rule in `packages/shared/src/dawdler.ts`.
+
+- **What it is:** a hermit crab as big as a house, with a garden, a bench and a pond on its shell, that wades once round the whole sea in 48 minutes, which is two days of the game. Where it is follows from the time alone, so it is in the same spot on every server. It keeps 34 m or more clear of every place, those planned included, of the mist and of the edge.
+- **Finding it.** Until a player has been on it the chart has only a rumour, and from a boat within 170 m the arrows say "Gulls": five of them go about with it. A tip on the notice board, a line of Tamsin Rook's and its tracks across Gullwing Bar speak of it too. After that the chart shows where it is, and an arrow names it within 320 m.
+- **Climbing on.** Sail within 3 m of its side, under way or not, and climb. The boat is tied up beside it and comes along, with whoever is still aboard. From either ledge a player steps down into their boat, and it casts off as they steer.
+- **Nobody is ever stranded.** The bell in the garden calls a player's boat to it wherever it is, and takes home a player who owns none. If a boat goes with its owner, its guests are put on the shell.
+- **A boat in its way** is moved along its side, slowly, and lines stay out.
+- **Two waters go where it goes:** the pond on its shell, which only those on it can reach, and the sea its feet stir up, 19 m from its middle, for boats alongside as well. A line that is out goes along with it.
+- **Perpetua Loam,** who lives on it, asks to have her Crumbchasers looked at (the Little Dawdler bobber), then sends a letter to Bryony Fetch, and by the time the answer is back the Dawdler has gone on. For that the **Slowcoach Rod**: slow to a bite, and the fish are slow too. She also asks for one fish after another from the Midway Isles' page.
+- **It is alive:** eyes that turn to whoever is near, blink, and droop at night; a claw that snaps; a groan every half minute or so; feet that come down in a few poses, the shell heaving by whole pixels.
+
+### The fish of the Midway Isles
+
+One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
 
 ### The Near Isles
 
@@ -1397,6 +1476,15 @@ Minimum to ship with chat:
 
 **Proposed (task 1.11), limits the owner can change:** a message is at most 120 characters; at most 4 messages in 10 seconds, and the same message is not sent twice within 30 seconds; the server keeps 5 minutes of chat, at most 200 lines; a report keeps up to 15 lines before the message and 5 after; a report gives one of four reasons (rude, asking for or sharing personal details, spam, other); a player can report a message once, and at most 10 times an hour.
 
+**Built (tasks 4.14 and 4.15, 2026-12-23):**
+
+- **The owner's page** has five tabs: reports, players, notes, numbers and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
+- **What the player reads** is shown to the owner before it is sent: what happened, for how long, why, and where to say that it is wrong. A warning, a mute or a thing taken back comes up in the game once and stays until it is read. Somebody suspended or banned sees only that, and can sign out.
+- **A mute** stops the chat of the sea and of the guild. All else goes on.
+- **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
+- **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
+- **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
 ### Enforcement
@@ -1409,6 +1497,10 @@ Minimum to ship with chat:
 | Cheating or automation | Gains removed, leaderboard ban | Suspension | Account ban          |
 
 Appeals go by email. Bans for cheating are reviewed by a person and issued in batches.
+
+**Proposed (task 4.14), limits the owner can change:** the page offers a mute of a day, a suspension of 3 days for chat and of 7 for cheating, and the owner may choose others up to 30 days. The two rows are counted apart, and what was undone does not count. "Leaderboard ban" has no end until it is undone.
+
+**What "gains removed" takes (task 4.14):** from a day the owner chooses, the coins got for fish since then, as far as the player still has them, and the fish they caught since and still have. A fish that was ever traded is left where it is, and so is what others got for theirs, because nobody else's things may be touched. XP and the book stay, as they are not written down by day, and so do things already bought. All of it can be undone, and the very same comes back.
 
 ### Cheating and macros
 

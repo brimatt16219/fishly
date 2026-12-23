@@ -1084,6 +1084,15 @@ export class PlayerStore {
     });
   }
 
+  /** Keeps bait a player caught with their own hands, as moths are. */
+  async caughtBait(who: Who, caught: Readonly<Record<string, number>>): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      for (const [id, count] of Object.entries(caught)) {
+        if (count > 0) await addBait(tx, playerId, id, count);
+      }
+    });
+  }
+
   /** Keeps the title a player wears, or none. The room checks it was earned. */
   async setTitle(who: Who, title: string | null): Promise<void> {
     await this.change(who, async (tx, playerId) => {

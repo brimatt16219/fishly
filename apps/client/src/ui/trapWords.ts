@@ -9,6 +9,7 @@ export const TRAP_PROBLEMS: Readonly<Record<TrapProblem, string>> = {
   fishing: 'Bring your line in first.',
   water: 'Face open water to set a trap.',
   apart: 'Too near your other trap.',
+  hook: 'Your other trap hangs on that hook.',
   places: 'All your trap places are taken.',
   bag: 'Your bag is full. Sell some fish first.',
   empty: 'Nothing in it yet.',

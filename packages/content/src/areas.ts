@@ -57,7 +57,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     id: 'stormcrown-isles',
-    name: 'Stormcrown Isles',
+    name: 'Stormcrown Midway',
     levels: { from: 135, to: 180 },
     baseXp: 0,
     habitats: [],
@@ -113,7 +113,21 @@ export const AREAS: readonly Area[] = [
       { id: 'closed-hand', name: 'The Closed Hand' },
     ],
   },
-  { id: 'midway-isles', name: 'The Midway Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'midway-isles',
+    name: 'The Midway Isles',
+    levels: null,
+    baseXp: 24,
+    habitats: [
+      { id: 'windfall-stream', name: 'Windfall Stream' },
+      { id: 'under-the-legs', name: 'Under the Legs' },
+      { id: 'lamplit-pools', name: 'Lamplit Pools' },
+      { id: 'arch-water', name: 'Under the Arches' },
+      { id: 'humming-water', name: 'Humming Water' },
+      { id: 'stirred-water', name: 'Stirred Water' },
+      { id: 'shell-pond', name: 'The Shell Pond' },
+    ],
+  },
   {
     id: 'far-isles',
     name: 'The Far Isles',

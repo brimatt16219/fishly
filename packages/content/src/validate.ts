@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { MOTHS } from './moths.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -56,6 +57,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkWander } from './validateWander.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -103,6 +105,7 @@ export function validate(content: Content): string[] {
   }
   checkSocial(content, (where) => new Entry(where, problems));
   checkGuilds(content, (where) => new Entry(where, problems));
+  checkWander(content, problems);
   return problems;
 }
 
@@ -491,7 +494,10 @@ function checkLoadout(content: Content, problems: string[]): void {
     entry.id('id', bait.id);
     entry.text('name', bait.name, LONGEST_NAME);
     entry.text('description', bait.description, LONGEST_DESCRIPTION);
-    entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    else if (!MOTHS.kinds.some((moth) => moth.bait === bait.id)) {
+      entry.fail('it is not sold, and no moth is this bait.');
+    }
     entry.whole('price', bait.price, 1, 1_000_000);
     entry.whole('level', bait.level, 1, levels.cap);
     checkStats(entry, bait.stats, MOST_BAIT_LUCK);
@@ -700,6 +706,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
           // Bait only ever helps, so liking one does not count.
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
           !secret.only &&
+          !secret.under &&
           species.weight.min <= weakest
         );
       });
@@ -1303,7 +1310,7 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
       (map) =>
         map.area === area.id ||
         map.beyond?.area === area.id ||
-        map.waters.some((water) => water.area === area.id),
+        [...map.waters, ...(map.pools ?? [])].some((water) => water.area === area.id),
     );
     if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
       problems.push(`Maps: area ${area.id} has no map.`);
@@ -1942,7 +1949,8 @@ function checkQuests(content: Content, problems: string[]): void {
   /** Somebody of the past is there only while the bell rings, so only such a step may end with them. */
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
-  const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
+  const isPerson = (id: string): boolean =>
+    [...townsfolk.people, ...content.dawdler.people].some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));
@@ -1977,13 +1985,17 @@ function checkQuests(content: Content, problems: string[]): void {
       }
     }
     const { visited } = quest.needs ?? {};
-    if (visited !== undefined && !content.sea.places.some(({ id }) => id === visited)) {
+    const known = [...content.sea.places.map(({ id }) => id), ...content.sea.wanderers];
+    if (visited !== undefined && !known.includes(visited)) {
       entry.fail(`needs.visited is ${show(visited)}, which is no place in the sea.`);
     }
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
     entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
     checkBait(entry, quest.prize.bait);
-    const { rod } = quest.prize;
+    const { rod, trap } = quest.prize;
+    if (trap !== undefined && !content.traps.kinds.some(({ id }) => id === trap)) {
+      entry.fail(`its trap ${show(trap)} is no kind of trap.`);
+    }
     if (rod !== undefined && content.rods.find(({ id }) => id === rod)?.path !== 'quest') {
       entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
     }
@@ -2055,6 +2067,11 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
           break;
         }
+        case 'net':
+          entry.whole('the count of moths', task.count, 1, 50);
+          break;
+        case 'sail':
+          break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {
             entry.fail(`${show(task.puzzle)} is not a puzzle.`);

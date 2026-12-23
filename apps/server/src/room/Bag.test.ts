@@ -286,6 +286,7 @@ describe('gear', () => {
       { kind: 'bobber', id: 'little-whale' },
       { kind: 'bobber', id: 'dreaming-god' },
       { kind: 'bobber', id: 'swallowed-bell' },
+      { kind: 'bobber', id: 'moth-lamp' },
       { kind: 'boat', id: 'paper-ship' },
     ]);
     expect(bag.earn(all)).toEqual([]);

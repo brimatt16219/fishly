@@ -165,6 +165,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['rock', 17.6, SAND, 1.4, 50, 2],
       // The other foot (`the-other-foot` in quests.ts), as long as the one full of rain on Coral Steps.
       ['giant-footprint', -11, SAND, 2.5, -80, 0, 1.65],
+      // Something has been across here, and into the sea again.
+      ['dawdler-tracks', 15.6, SAND, -0.4, 8],
       ['gull', -3.2, SAND, 0.4, 30],
       ['gull', -4.4, SAND, 1.6, 110],
       ['gull', 10.2, SAND, -1.6, -60],
@@ -218,9 +220,11 @@ export interface Pool {
   warm: boolean;
   /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
   still?: true;
-  /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
+  /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
+  flow?: readonly Corner[];
 }
 
 function islet(id: IsletId): Islet {
@@ -307,7 +311,13 @@ function bigIsland(island: BigIsland): Islet {
     ...(terraces && {
       terraces: terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
     }),
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
+    ...(pools && {
+      pools: pools.map((pool) => ({
+        ...pool,
+        outline: line(pool.outline),
+        ...(pool.flow && { flow: line(pool.flow) }),
+      })),
+    }),
     ...(falls && { falls: move(falls) }),
     ...(ways && {
       ways: ways.map((way) => ({
@@ -322,7 +332,7 @@ function bigIsland(island: BigIsland): Islet {
 /** A small place as it stands in the sea (`places/`). */
 function smallPlace(place: Omit<PlaceData, 'dock'>): Islet {
   const { sea, area, shore, land, waters } = place;
-  const { cliffs = [], lawn = [], walls = [], pools, terraces, ways } = place;
+  const { cliffs = [], lawn = [], walls = [], terraces, ways, pools, falls } = place;
   return bigIsland({
     id: sea.id,
     area,
@@ -339,6 +349,8 @@ function smallPlace(place: Omit<PlaceData, 'dock'>): Islet {
     ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
     ...(terraces && { terraces }),
     ...(ways && { ways }),
+    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
+    ...(falls && { falls }),
   });
 }
 
@@ -346,8 +358,9 @@ export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
-  bigIsland(ROOM_BELOW_ISLAND),
   ...SMALL_PLACES.map(smallPlace),
+  // On no chart, so after everything that is.
+  bigIsland(ROOM_BELOW_ISLAND),
   smallPlace(LOW_HOLD),
 ];
 

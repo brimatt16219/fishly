@@ -55,6 +55,11 @@ function firstOf(store: PlayerStore, board: PlayerBoard): First['rows'] {
   return rows;
 }
 
+/** Has the boards of a database read afresh, after the owner put somebody off them or back on. */
+export function forgetBoards(db: object): void {
+  kept.delete(db);
+}
+
 /** The boards: a player asks for one, and is sent it with nobody's id in it. */
 export class Boards {
   private readonly room: Around;
@@ -97,20 +102,22 @@ export class Boards {
     request: BoardsRequest,
   ): Promise<BoardsMessage | undefined> {
     if (request.type === 'guilds') return this.ofGuilds(seat, store, request);
-    if (request.type === 'books') return this.ofPlayers(me, store, request, 'books');
+    if (request.type === 'books') return this.ofPlayers(seat, me, store, request, 'books');
     // The board of a fish still dark in the book would give its name away.
     if ((seat.book.get(request.fishId)?.catches ?? 0) === 0) return Promise.resolve(undefined);
-    return this.ofPlayers(me, store, request, { fishId: request.fishId });
+    return this.ofPlayers(seat, me, store, request, { fishId: request.fishId });
   }
 
   private async ofPlayers(
+    seat: Seat,
     me: string,
     store: PlayerStore,
     request: BoardsRequest,
     board: PlayerBoard,
   ): Promise<BoardsMessage> {
     const { standings, tags } = await firstOf(store, board);
-    const near = await readNear(store.db, board, me);
+    // Somebody the owner put off the boards was told so: they have no place to be shown.
+    const near = this.room.isOffBoards(seat) ? undefined : await readNear(store.db, board, me);
     const apart = await blockedEitherWay(store.db, me);
     const row = (
       { playerId, name, privacy, a, b }: Standing,

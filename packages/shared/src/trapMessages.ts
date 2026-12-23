@@ -1,5 +1,6 @@
 import type { AreaId } from '@fishly/content';
 import type { CaughtFish } from './messages.ts';
+import type { HookIndex } from './winches.ts';
 
 /** What the page and the room say to each other about traps and nets. */
 
@@ -7,8 +8,11 @@ import type { CaughtFish } from './messages.ts';
 
 /** From the browser. */
 export type TrapRequest =
-  /** Let one down before the player, into the first free place, with bait or none. */
-  | { type: 'set'; kindId: string; baitId?: string }
+  /**
+   * Let one down before the player, into the first free place, with bait or none. With
+   * `hook`, on that hook of the winch the player stands at.
+   */
+  | { type: 'set'; kindId: string; baitId?: string; hook?: HookIndex }
   /** Take out of every trap in reach what fits the bag. */
   | { type: 'empty' }
   /** Put as much of a bait as it holds into one that is empty. */
@@ -27,6 +31,8 @@ export type TrapProblem =
   | 'fishing'
   | 'water'
   | 'apart'
+  /** Something hangs on that hook already. */
+  | 'hook'
   | 'places'
   | 'bag'
   | 'empty'
@@ -96,11 +102,17 @@ const fieldsOf = (value: unknown): Record<string, unknown> =>
 
 /** A request from a browser, or nothing if it is not one. */
 export function readTrapRequest(value: unknown): TrapRequest | undefined {
-  const { type, kindId, baitId, place } = fieldsOf(value);
+  const { type, kindId, baitId, place, hook } = fieldsOf(value);
   switch (type) {
     case 'set':
       if (!isId(kindId) || !(baitId === undefined || isId(baitId))) return undefined;
-      return baitId === undefined ? { type, kindId } : { type, kindId, baitId };
+      if (!(hook === undefined || hook === 0 || hook === 1 || hook === 2)) return undefined;
+      return {
+        type,
+        kindId,
+        ...(baitId !== undefined && { baitId }),
+        ...(hook !== undefined && { hook }),
+      };
     case 'empty':
       return { type };
     case 'lift':

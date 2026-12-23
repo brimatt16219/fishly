@@ -6,7 +6,7 @@
 // reel.mjs), which gives how often it is landed, how often cleanly, and how
 // long the fight takes. A person will differ; the reel has to be tuned by hand.
 
-import { BOOK, FISH } from '../../packages/content/src/index.ts';
+import { BOOK, FISH, ORCHARD } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
   coatChances,
@@ -144,6 +144,19 @@ export function rowOf(rod, tally, hours) {
 }
 
 /**
+ * What casts in Windfall Orchard land among, for a player who goes from tree to tree: what
+ * the trees there bear, and now and then a cast that comes too late.
+ */
+const FRUIT = [...ORCHARD.trees.map(({ bears }) => bears), undefined];
+const GRAFTED_FRUIT = ['apple', 'pear', 'plum', 'apple', 'pear', 'plum', 'golden'];
+function amongFruit(cast) {
+  const bears = FRUIT[cast % FRUIT.length];
+  const fruit = bears === 'grafted' ? GRAFTED_FRUIT[cast % GRAFTED_FRUIT.length] : bears;
+  if (!fruit) return {};
+  return { fruit, ...(fruit === 'golden' && { temporaryLuck: ORCHARD.goldenLuck }) };
+}
+
+/**
  * Plays `casts` casts in every water and part of the day of an area with one
  * rod, bait, charms and enchants (in the loadout): for a player who has mastered nothing, and for one
  * with quick-reel and the better price on every species that can have them.
@@ -206,6 +219,7 @@ export function play(
           gear,
           bait: loadout.bait?.id,
           wait,
+          ...(habitat.id === 'windfall-stream' && amongFruit(i)),
         };
         const result = rollCatch(CONTENT, conditions, seed++);
         // Nothing in this water that the rod can hook: no catch at all.

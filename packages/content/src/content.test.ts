@@ -250,7 +250,12 @@ describe('bait, charms and bobbers', () => {
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(({ earn }) => !['quest', 'made', 'cards', 'guild'].includes(earn?.by ?? ''));
     expect(own(CONTENT.charms)).toHaveLength(9);
-    expect(own(CONTENT.bobbers)).toHaveLength(20);
+    // And so are those that belong to the small places.
+    const local = CONTENT.bobbers.filter(
+      ({ soldIn, earn }) =>
+        soldIn === 'midway-isles' || (earn?.by === 'page' && earn.area === 'midway-isles'),
+    );
+    expect(own(CONTENT.bobbers).filter((bobber) => !local.includes(bobber))).toHaveLength(20);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
   });
 
@@ -307,7 +312,14 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon', 'longvigil'])
+        for (const mythic of [
+          'isleback',
+          'godsash',
+          'harbourlight',
+          'bourdon',
+          'longvigil',
+          'grandmoth',
+        ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),

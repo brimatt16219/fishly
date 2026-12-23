@@ -105,6 +105,12 @@ describe('the places in the sea', () => {
         // At most three to build, and two more still standing after a turn about.
         expect(placesWanted(SEA.places, none, x, z).length).toBeLessThanOrEqual(3);
         expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(5);
+        // Whatever could be in the picture, which reaches about 35 m, is always among them.
+        const seen = SEA.places.filter(
+          (place) => Math.hypot(place.x - x, place.z - z) - place.radius < 45,
+        );
+        const wanted = placesWanted(SEA.places, none, x, z);
+        expect(seen.every(({ id }) => wanted.includes(id))).toBe(true);
       }
     }
   });

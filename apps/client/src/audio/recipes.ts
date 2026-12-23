@@ -1,5 +1,7 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
+import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import type { Surface } from './surface';
+import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 
 /**
  * Fishly's sound effects, made in code from tones and filtered noise, the
@@ -173,7 +175,9 @@ export type Effect =
   | 'spiritToll'
   | 'doorBell'
   | 'step'
-  | BossEffect;
+  | BossEffect
+  | MidwayEffect
+  | WanderEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -701,6 +705,8 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
+  ...midwayRecipes(tone, hiss),
+  ...wanderRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

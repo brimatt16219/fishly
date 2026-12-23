@@ -12,6 +12,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 94.4, z: 188, reach: 1.9 },
     // The blue stall in the village on Coral Steps.
     { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
+    // Una's stall on the floor of Long Legs.
+    { area: 'lanternquay', x: -388.4, z: 59.9, reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
   ],
@@ -36,6 +38,16 @@ export const SHOPS: ShopRules = {
       wares: 'coral-steps',
       bags: false,
     },
+    // The rack at the other end of Una's stall.
+    {
+      area: 'lanternquay',
+      x: -384.1,
+      z: 59.8,
+      reach: 1.7,
+      name: "Una's rods",
+      wares: 'midway-isles',
+      bags: false,
+    },
     // Before the mouth of the reed hall in Mistmere Fen.
     {
       area: 'lanternquay',
@@ -50,6 +62,8 @@ export const SHOPS: ShopRules = {
   // The same hut's bait barrel, by its other side.
   baitShops: [
     { area: 'lanternquay', x: 91.4, z: 188.4, reach: 1.7 },
+    // The barrel with the cat on it, beside Una's stall.
+    { area: 'lanternquay', x: -389.4, z: 57.4, reach: 1.6 },
     // The barrel past the paper umbrella on the quay of Mistmere Fen.
     { area: 'lanternquay', x: -276.6, z: -218.4, reach: 1.6 },
   ],

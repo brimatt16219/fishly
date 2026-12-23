@@ -38,6 +38,10 @@ export interface CrewWorld {
   /** The mist has just taken the helm, to turn the boat round. */
   turnedBack(mist: Mist): void;
   walkSpeed: number;
+  /** Where the player's own boat lies tied up beside the Dawdler, or nothing if it is not. */
+  tiedAt(ownerId: string): Pose | undefined;
+  /** Where a boat in the Dawdler's way is moved to, or nothing if it is clear of it. */
+  keepOff(boat: Boat, at: Pose): Pose | undefined;
 }
 
 /**
@@ -56,6 +60,8 @@ export class Crew {
   private heldFor = 0;
   /** Seconds since the boat last went ahead. */
   private rested = BACKS_AFTER;
+  /** Cast off from the Dawdler by this page, though the room has yet to say so. */
+  private castOff = false;
   /** The mist that is steering the boat out again. */
   private turning: Mist | undefined;
 
@@ -78,7 +84,13 @@ export class Crew {
 
   /** The player's own boat, where this page has it, while they are aboard. */
   get own(): { id: string; at: Pose } | undefined {
-    return this.sailing && this.aboard ? { id: this.aboard.ownerId, at: this.sailing } : undefined;
+    // Tied up, it is drawn where the Dawdler has it.
+    if (!this.sailing || !this.aboard || this.tied) return undefined;
+    return { id: this.aboard.ownerId, at: this.sailing };
+  }
+
+  private get tied(): Pose | undefined {
+    return this.aboard && !this.castOff ? this.world.tiedAt(this.aboard.ownerId) : undefined;
   }
 
   /** The room says where the player is: on a deck, or ashore when no boat is named. */
@@ -108,6 +120,8 @@ export class Crew {
   corrected(at: Pose): void {
     if (this.sailing) this.sailing = { ...at, vx: 0, vz: 0, spin: 0 };
     this.sent = { ...at };
+    // Not let go from beside the Dawdler, it is still tied up there.
+    this.castOff = false;
   }
 
   /** The room would not let the boat set off: someone aboard has a fish on. */
@@ -121,6 +135,7 @@ export class Crew {
     this.sailing = undefined;
     this.sent = undefined;
     this.wantsHelm = false;
+    this.castOff = false;
     this.turning = undefined;
   }
 
@@ -162,17 +177,14 @@ export class Crew {
     if (this.sailing) {
       const asked = this.atHelm && this.heldFor === 0 ? steer : DRIFT;
       const astern = this.rested >= BACKS_AFTER;
-      this.meetMist(aboard.ownerId, this.sailing);
-      this.sailing = this.turning
-        ? sail(boat, this.sailing, steerOut(this.turning, this.sailing), delta, EMPTY_WATER)
-        : sail(boat, this.sailing, { ...asked, astern }, delta, this.waters);
-      const { vx, vz, facing } = this.sailing;
-      const goingAhead = vx * Math.sin(facing) + vz * Math.cos(facing) > STOPS_UNDER;
-      this.rested = goingAhead ? 0 : this.rested + delta;
-      const stopping = !this.turning && (asked.ahead === 0 || (asked.ahead < 0 && !astern));
-      if (stopping && Math.hypot(vx, vz) < STOPS_UNDER) {
-        Object.assign(this.sailing, { vx: 0, vz: 0 });
-      }
+      const tied = this.world.tiedAt(aboard.ownerId);
+      if (!tied) this.castOff = false;
+      else if (asked.ahead !== 0 || asked.turn !== 0) this.castOff = true;
+      if (tied && !this.castOff) {
+        // Tied up it goes where the Dawdler goes, and there is nothing to tell the room.
+        this.sailing = { ...tied, vx: 0, vz: 0, spin: 0 };
+        this.sent = { x: tied.x, z: tied.z, facing: tied.facing };
+      } else this.sailOn(boat, aboard.ownerId, this.sailing, asked, astern, delta);
     }
     if (this.atHelm || !push) return 0;
     // Pushed across the island; the deck is turned as the boat is.
@@ -191,6 +203,35 @@ export class Crew {
       aboard.facing + oneTurn(wanted - aboard.facing) * Math.min(1, delta * turnRate),
     );
     return moved;
+  }
+
+  /** Sails the player's own boat for one frame. */
+  private sailOn(
+    boat: Boat,
+    ownerId: string,
+    from: Sailing,
+    asked: Steer,
+    astern: boolean,
+    delta: number,
+  ): void {
+    this.meetMist(ownerId, from);
+    const next = this.turning
+      ? sail(boat, from, steerOut(this.turning, from), delta, EMPTY_WATER)
+      : sail(boat, from, { ...asked, astern }, delta, this.waters);
+    this.sailing = next;
+    const { vx, vz, facing } = next;
+    const goingAhead = vx * Math.sin(facing) + vz * Math.cos(facing) > STOPS_UNDER;
+    this.rested = goingAhead ? 0 : this.rested + delta;
+    const stopping = !this.turning && (asked.ahead === 0 || (asked.ahead < 0 && !astern));
+    const isStill = stopping && Math.hypot(vx, vz) < STOPS_UNDER;
+    if (isStill) Object.assign(next, { vx: 0, vz: 0 });
+    // The Dawdler stops for nobody: a boat in its way is moved along its side.
+    const there = this.world.keepOff(boat, next);
+    if (!there) return;
+    const slow = Math.max(0, 1 - 2 * delta);
+    Object.assign(next, there, { vx: next.vx * slow, vz: next.vz * slow });
+    // The room moves a boat that lies still by the same rule, and need not hear of it.
+    if (isStill) this.sent = { x: there.x, z: there.z, facing: there.facing };
   }
 
   /** Lets the mist take the helm of a boat it does not know, until it is out again. */

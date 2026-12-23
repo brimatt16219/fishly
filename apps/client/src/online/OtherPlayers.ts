@@ -122,6 +122,8 @@ export interface OthersWorld {
     facing: number,
     out: THREE.Vector3,
   ): number | undefined;
+  /** Where the bobber lies of somebody aboard a boat: over the sea, whatever ground the room gave it on. */
+  bobberAt?: (aboard: string, spot: { x: number; z: number }) => { x: number; z: number };
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
@@ -231,7 +233,9 @@ class Other {
       const at = this.character.root.position;
       world.sound?.('cast', at.x, at.z);
       this.character.rodTip(this.tip);
-      this.line.cast(this.tip, this.bobber.x, this.bobber.z);
+      // On the Dawdler it lies where that has got to.
+      const { x, z } = world.bobberAt?.(this.aboard, this.bobber) ?? this.bobber;
+      this.line.cast(this.tip, x, z);
     };
     this.line.onLand = (x, z) => {
       world.sound?.('plunk', x, z);
@@ -444,6 +448,11 @@ class Other {
     this.tag.remove();
   }
 
+  /** Takes their line along with what carries them. */
+  carryLine(move: (x: number, z: number) => { x: number; z: number }): void {
+    this.line.carry(move);
+  }
+
   private throwTo(x: number, z: number): void {
     this.bobber = { x, z };
     // Nobody casts with a fish still over their head.
@@ -564,6 +573,11 @@ export class OtherPlayers {
     return this.others.get(id)?.name;
   }
 
+  /** Another player swings a net. */
+  swingNet(id: string): void {
+    this.others.get(id)?.character.swingNet();
+  }
+
   /** Where another player is drawn now, or nothing if they are not here. */
   whereIs(id: string): THREE.Vector3 | undefined {
     return this.others.get(id)?.character.root.position;
@@ -584,6 +598,16 @@ export class OtherPlayers {
       at: character.root.position,
       facing: character.root.rotation.y,
     }));
+  }
+
+  /** Takes along the lines of everybody whom something carries. */
+  carryLines(
+    isCarried: (aboard: string) => boolean,
+    move: (x: number, z: number) => { x: number; z: number },
+  ): void {
+    for (const other of this.others.values()) {
+      if (other.aboard && isCarried(other.aboard)) other.carryLine(move);
+    }
   }
 
   /** How many others are aboard a player's boat. */

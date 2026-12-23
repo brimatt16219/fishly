@@ -11,6 +11,7 @@ import type {
   Weather,
 } from '@fishly/content';
 import type { PuzzleAnswer } from '@fishly/content/secret';
+import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
 import type { FishVariant } from './variants.ts';
 
@@ -81,6 +82,7 @@ export function stepCount(
   held = 0,
 ): { have: number; need: number } {
   switch (task.by) {
+    case 'net':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
     case 'bring':
@@ -117,6 +119,10 @@ export type QuestEvent =
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
+  /** So many moths in one swing of a net. */
+  | { type: 'netted'; count: number }
+  /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
+  | { type: 'sailed'; mark?: CourseMark }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
 
@@ -173,7 +179,8 @@ export function questAfter(
     const step = record.step + 1;
     return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
   };
-  if (event.type !== 'landed' && event.type !== 'solved' && !bellHolds(task, event.bell)) {
+  const hasBell = event.type === 'at' || event.type === 'used' || event.type === 'told';
+  if (hasBell && !bellHolds(task, event.bell)) {
     return undefined;
   }
   switch (task.by) {
@@ -204,8 +211,19 @@ export function questAfter(
       if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
       return holdsNow(task, event) ? next() : undefined;
     }
+    case 'net': {
+      if (event.type !== 'netted') return undefined;
+      const count = record.count + event.count;
+      return count >= task.count ? next() : { ...record, count };
+    }
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
+    case 'sail': {
+      if (event.type !== 'sailed') return undefined;
+      const { within } = task;
+      const good = !within || event.mark === 'swift' || event.mark === within;
+      return good ? next() : undefined;
+    }
   }
 }
 

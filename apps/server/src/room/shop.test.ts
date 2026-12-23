@@ -270,6 +270,7 @@ describe('the bag in the room', () => {
         { kind: 'bobber', id: 'little-whale' },
         { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'bobber', id: 'swallowed-bell' },
+        { kind: 'bobber', id: 'moth-lamp' },
         { kind: 'boat', id: 'paper-ship' },
         { kind: 'decor', id: 'quay-in-a-bottle' },
         { kind: 'decor', id: 'whale-bones' },
@@ -311,6 +312,7 @@ describe('the bag in the room', () => {
         'little-whale',
         'dreaming-god',
         'swallowed-bell',
+        'moth-lamp',
       ],
       bobber: 'bath-duck',
     });

@@ -21,9 +21,12 @@ import {
   type ChartMessage,
   type ChatMessage,
   type ChatRequest,
+  CLOSE_HELD,
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type CourseMessage,
+  type Device,
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
@@ -35,15 +38,19 @@ import {
   type IsleRequest,
   type LineSight,
   type LookAnswer,
+  type MidwayMessage,
+  type MidwayRequest,
   type Move,
   type NetMessage,
   type NetRequest,
+  type NoteMessage,
   type PeopleMessage,
   type PeopleRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
   ROOM_NAME,
+  readHeld,
   type ServerMessage,
   type Shown,
   type ShrineMessage,
@@ -54,6 +61,7 @@ import {
   type TrapRequest,
   type WeekMessage,
   type WeekRequest,
+  type WordMessage,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -125,6 +133,8 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
+  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  hitch: number;
 }
 
 /** A buoy as the room shows it to everybody. */
@@ -171,6 +181,8 @@ export interface IslandView {
   season: Season;
   /** Whole minutes of real time until the season turns. */
   seasonMinutes: number;
+  /** Seconds the Dawdler is into its round. Written every few seconds. */
+  dawdler: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
@@ -216,6 +228,8 @@ export interface RoomEvents {
   lightGone(id: string): void;
   /** What the player finds afloat, their map, and what they took. */
   finds(message: FindsMessage): void;
+  /** The player's run through the Whistling Arches. */
+  course(message: CourseMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -243,6 +257,8 @@ export interface RoomEvents {
   bell(message: BellMessage): void;
   /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
   isle(message: IsleMessage): void;
+  /** What goes on at the small places with a rule of their own. */
+  midway(message: MidwayMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -255,6 +271,9 @@ export interface RoomEvents {
   trade(message: TradeMessage): void;
   guild(message: GuildMessage): void;
   boards(message: BoardsMessage): void;
+  /** What the owner of the game has said of this player; `held` when they cannot play. */
+  word(message: WordMessage): void;
+  note(message: NoteMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -369,6 +388,11 @@ export class Connection implements FishingLink {
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest): void {
     if (this.available) this.room?.send(ROOM.boss, request);
+  }
+
+  /** Asks for what only one of the small places has, such as shaking a tree. */
+  askMidway(request: MidwayRequest): void {
+    if (this.available) this.room?.send(ROOM.midway, request);
   }
 
   /** Pulls the bell rope the player stands at, or calls the punt. */
@@ -492,6 +516,18 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.finds, { type: 'dig' });
   }
 
+  /** The player has read what the owner said. */
+  readWord(id: string): void {
+    if (this.available) this.room?.send(ROOM.word, { type: 'read', id });
+  }
+
+  /** Sends a note to the owner. Says whether there was a room to send it to. */
+  sendNote(text: string, device: Device): boolean {
+    if (!this.available) return false;
+    this.room?.send(ROOM.note, { type: 'note', text, device });
+    return true;
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -513,6 +549,13 @@ export class Connection implements FishingLink {
     } catch (error) {
       // Not signed in, or not set up: joining again will not help.
       const code = (error as { code?: unknown }).code;
+      // Suspended or banned, with why.
+      const held = code === CLOSE_HELD && readHeld((error as Error).message);
+      if (held) {
+        this.closed = true;
+        this.events.word(held);
+        return;
+      }
       if (code === 401 || code === 403) {
         this.closed = true;
         this.events.refused();
@@ -567,6 +610,7 @@ export class Connection implements FishingLink {
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
+    on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
@@ -576,11 +620,14 @@ export class Connection implements FishingLink {
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
+    on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
     on(ROOM.boards, (message: BoardsMessage) => this.events.boards(message));
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
+    on(ROOM.word, (message: WordMessage) => this.events.word(message));
+    on(ROOM.note, (message: NoteMessage) => this.events.note(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {
@@ -693,6 +740,8 @@ export class Connection implements FishingLink {
         return;
       }
       this.events.left();
+      // Also after CLOSE_HELD: the room said why just before, and if that was lost, being
+      // refused says it again.
       this.retry();
     });
   }

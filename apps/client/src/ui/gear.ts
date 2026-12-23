@@ -18,6 +18,7 @@ import {
   QUESTS,
   RARITIES,
   type Rod,
+  TRAPS,
   VARIANTS,
 } from '@fishly/content';
 import type { Thing } from '@fishly/shared';
@@ -195,9 +196,10 @@ export function thingWords(thing: Thing): string {
     ...BOBBERS,
     ...BOATS,
     ...AQUARIUM.decor,
+    ...TRAPS.kinds,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
   // A boat's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  return thing.kind === 'boat' ? name : `${name} ${thing.kind}`;
+  return thing.kind === 'boat' || thing.kind === 'trap' ? name : `${name} ${thing.kind}`;
 }

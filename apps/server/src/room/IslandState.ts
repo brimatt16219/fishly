@@ -41,6 +41,7 @@ export const PlayerState = schema(
     poses: t.uint16().default(0),
     /** Counts casts, so a new cast shows even when the line was already out. */
     casts: t.uint16().default(0),
+    /** Where their bobber lies: in the sea, or on the Dawdler's own ground for whoever it carries. */
     bobberX: t.float32().default(0),
     bobberZ: t.float32().default(0),
     /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
@@ -68,6 +69,8 @@ export const BoatState = schema(
     flag: t.string().default(''),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
+    /** Tied up beside the Dawdler: one more than the number of its spot, or 0. It goes where that goes. */
+    hitch: t.uint8().default(0),
   },
   'BoatState',
 );
@@ -127,6 +130,8 @@ export const IslandState = schema(
     /** The weathers forecast, soonest first. Never says that a rare one is coming. */
     forecast: t.array('string'),
     season: t.string<Season>().default('spring'),
+    /** Seconds the Dawdler is into its round, written now and then; pages walk it on between. */
+    dawdler: t.float32().default(0),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
     /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */

@@ -7,7 +7,9 @@ import { ACCOUNT_PATH, addAccountRoutes } from './auth/accountRoutes.ts';
 import { AUTH_PATH, type Auth, type SignInMethods } from './auth/auth.ts';
 import type { ErrorLog, ErrorReport } from './db/ErrorLog.ts';
 import type { PlayerStore } from './db/PlayerStore.ts';
+import { Tallies } from './db/tallies.ts';
 import { addErrorRoutes } from './errorRoutes.ts';
+import { addOwnerRoutes } from './owner/ownerRoutes.ts';
 import { IslandRoom, islandSettings } from './room/IslandRoom.ts';
 
 /** The port the game server listens on in development. The page reaches it through Vite. */
@@ -55,6 +57,10 @@ export interface GameServer {
  * players may join (and, with `devTools`, stand-ins). Without it the room is
  * open to anyone, for tests. With `errors`, the page's error reports are kept.
  *
+ * `owners` are the email addresses that open the owner's page, and `appeals`
+ * the one players are told to write to; without them there is no such page, and
+ * players are told to ask whoever invited them.
+ *
  * `publicAddress` is the server's own address, such as
  * `game.example.com`, when the page reaches the rest of it through another
  * address: browsers then open the live game connection straight to it.
@@ -66,6 +72,8 @@ export async function startGameServer(options: {
   store?: PlayerStore;
   signIn?: { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean };
   errors?: ErrorLog;
+  owners?: ReadonlySet<string>;
+  appeals?: string | undefined;
   publicAddress?: string;
 }): Promise<GameServer> {
   islandSettings.devTools = options.devTools === true;
@@ -77,6 +85,14 @@ export async function startGameServer(options: {
         log.record(serverReport(error, place)).catch(() => {});
       }
     : undefined;
+  islandSettings.appeals = options.appeals || undefined;
+  const tallies = options.store && new Tallies(options.store.db);
+  islandSettings.tallies = tallies;
+  const countingFailed = (error: unknown): void => {
+    console.error('Writing the counts failed:', error);
+    islandSettings.reportError?.(error, 'writing the counts');
+  };
+  tallies?.start(countingFailed);
   const transport = new WebSocketTransport();
   const { signIn, store, errors } = options;
   const server = new Server({
@@ -101,6 +117,15 @@ export async function startGameServer(options: {
             store,
             content: islandSettings.content,
           });
+          addOwnerRoutes(app, {
+            auth: signIn.auth,
+            trusts: signIn.trusts,
+            store,
+            owners: options.owners ?? new Set(),
+            appeals: islandSettings.appeals,
+            devTools: options.devTools === true,
+            report: islandSettings.reportError,
+          });
         },
       }),
   });
@@ -109,5 +134,10 @@ export async function startGameServer(options: {
   await server.listen(options.port, options.host ?? '127.0.0.1');
   const address = transport.server?.address();
   const port = typeof address === 'object' && address ? address.port : options.port;
-  return { port, close: () => server.gracefullyShutdown(false) };
+  const close = async (): Promise<void> => {
+    await server.gracefullyShutdown(false);
+    // The last players have left by now, and their visits are counted.
+    await tallies?.stop().catch(countingFailed);
+  };
+  return { port, close };
 }
