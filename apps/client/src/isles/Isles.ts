@@ -1,15 +1,17 @@
-import { ORCHARD, WINCHES } from '@fishly/content';
+import { MOTHS, ORCHARD, WINCHES } from '@fishly/content';
 import type { IslesMessage, IslesProblem, IslesRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { IslesEffect } from '../audio/islesRecipes';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
+import { Moths } from './Moths';
 import { Orchard } from './Orchard';
 import { Winches } from './Winches';
 
 const PROBLEMS: Record<IslesProblem, string> = {
-  away: 'Stand closer to the tree.',
+  away: 'Stand closer.',
+  net: 'You need a net for that. Eudora Wane lends them.',
   bare: 'It has nothing left. Give it a couple of minutes.',
 };
 
@@ -29,6 +31,14 @@ export interface IslesOptions {
   traps: () => readonly TrapView[];
   emptyTraps: () => void;
   chooseTrap: () => void;
+  groundAt: (x: number, z: number) => number | undefined;
+  /** Whether a quest was ever taken. */
+  hasTaken: (quest: string) => boolean;
+  facing: () => number;
+  /** Turns the player, and swings the net in their hand. */
+  swing: (facing: number) => void;
+  swingOther: (id: string) => void;
+  whereIs: (id: string) => { x: number; y: number; z: number } | undefined;
 }
 
 /**
@@ -40,6 +50,7 @@ export class Isles {
   readonly group = new THREE.Group();
   readonly orchard: Orchard;
   readonly winches: Winches;
+  readonly moths: Moths;
 
   constructor(private readonly options: IslesOptions) {
     this.group.name = 'isles';
@@ -61,7 +72,16 @@ export class Isles {
         options.chooseTrap();
       },
     });
-    this.group.add(this.orchard.group, this.winches.group);
+    this.moths = new Moths({
+      ...options,
+      rules: MOTHS,
+      hasNet: () => options.hasTaken(MOTHS.quest),
+      ask: (facing) => {
+        options.stopFishing();
+        options.ask({ type: 'swing', facing });
+      },
+    });
+    this.group.add(this.orchard.group, this.winches.group, this.moths.group);
   }
 
   hear(message: IslesMessage, player: { x: number; z: number }): void {
@@ -74,6 +94,25 @@ export class Isles {
         if (isHere && fruit && message.ago < 1) this.options.say(fruit.words, 5);
         break;
       }
+      case 'moths':
+      case 'fly':
+        this.moths.hear(message.moths, message.type === 'moths');
+        break;
+      case 'gone':
+        this.moths.gone(message.ids, message.by);
+        break;
+      case 'swung':
+        this.moths.swung(message.by);
+        break;
+      case 'caught': {
+        this.moths.caught();
+        const names = message.kinds.map(
+          (kind) => MOTHS.kinds.find(({ id }) => id === kind)?.name ?? 'Moth',
+        );
+        const words = names.length > 1 ? `${names.length} at once! ${names.join(', ')}` : names[0];
+        this.options.say(message.kept > 0 ? `${words}` : `${words}, but the jar is full.`, 2.5);
+        break;
+      }
       case 'refused':
         this.options.say(PROBLEMS[message.problem]);
         break;
@@ -84,14 +123,17 @@ export class Isles {
   left(): void {
     this.orchard.clear();
     this.winches.clear();
+    this.moths.clear();
   }
 
   use(x: number, z: number): TrapUse | undefined {
-    return this.orchard.use(x, z) ?? this.winches.use(x, z);
+    return this.orchard.use(x, z) ?? this.winches.use(x, z) ?? this.moths.use();
   }
 
-  update(seconds: number, x: number, z: number): void {
+  update(seconds: number, delta: number, player: THREE.Vector3): void {
+    const { x, z } = player;
     this.orchard.update(seconds, x, z);
     this.winches.update(seconds, x, z);
+    this.moths.update(seconds, delta, player);
   }
 }

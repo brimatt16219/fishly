@@ -584,6 +584,16 @@ async function start(): Promise<void> {
       openBag('bag');
       bagPanel.turnTo('traps');
     },
+    groundAt: (x, z) => footing?.landAt(x, z),
+    hasTaken: (quest) => questLog.hasTaken(quest),
+    facing: () => facing,
+    swing: (way) => {
+      facing = way;
+      player.rotation.y = way;
+      character.swingNet();
+    },
+    swingOther: (id) => others.swingNet(id),
+    whereIs: (id) => (id === link.id ? player.position : others.whereIs(id)),
   });
   scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, isles.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
@@ -4182,7 +4192,7 @@ async function start(): Promise<void> {
     driftingLight.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
-    isles.update(seconds, player.position.x, player.position.z);
+    isles.update(seconds, drawnDelta, player.position);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;

@@ -15,6 +15,7 @@ import {
 import { buildOf, dress, type Limb, type WornLibrary } from './dress';
 import { emotePose, GROUND_HIPS, hasEmote, sitDown } from './emotes';
 import type { CharacterLook } from './look';
+import { NET_SECONDS, swingOver } from './net';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
 
 const THIGH = 0.34;
@@ -74,6 +75,9 @@ export class Character {
   private readonly hipR = joint(this.hips);
   private readonly kneeR = joint(this.hipR);
   private readonly rod = new THREE.Group();
+  /** What is in the hand in place of the rod while a net is swung, and how long ago that began. */
+  private readonly net = new THREE.Group();
+  private sinceSwing = Number.POSITIVE_INFINITY;
   private rodId = '';
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
   private readonly rodSurfaces: { geometry: THREE.BufferGeometry; rest: Float32Array }[] = [];
@@ -105,6 +109,8 @@ export class Character {
   /** What they do of the emote tray: an emote, or sitting, on a seat or where they stand. */
   private doing: { id: string; seat?: SeatSpot | undefined; seconds: number } | undefined;
   private sinceDoing = 0;
+  /** An emote that needs both hands has put the rod away. */
+  private hidesRod = false;
   private readonly placeFrom = new THREE.Vector3();
   private readonly placeTo = new THREE.Vector3();
 
@@ -120,7 +126,9 @@ export class Character {
 
     this.setRod('');
     this.rod.position.y = -FOREARM;
-    this.elbowR.add(this.rod);
+    this.net.position.y = -FOREARM;
+    this.net.visible = false;
+    this.elbowR.add(this.rod, this.net);
 
     this.setLook(look);
     copyPose(idlePose(0), this.shown);
@@ -165,7 +173,8 @@ export class Character {
     const emote = SOCIAL.emotes.find((one) => one.id === id);
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
-    this.rod.visible = !(emote?.handsFree ?? false);
+    this.hidesRod = emote?.handsFree ?? false;
+    this.rod.visible = !this.hidesRod;
   }
 
   get isSitting(): boolean {
@@ -270,6 +279,12 @@ export class Character {
     }
   }
 
+  /** Swings a net round from right to left, in place of the rod. Walking goes on under it. */
+  swingNet(): void {
+    if (this.net.children.length === 0) this.net.add(this.library.spawn('hand-net'));
+    this.sinceSwing = 0;
+  }
+
   /** Where the tip of the rod is in the world. */
   rodTip(out: THREE.Vector3): THREE.Vector3 {
     return this.rodPoint(1, out);
@@ -345,6 +360,11 @@ export class Character {
     const pose = eased < 1 ? blendPose(this.changeFrom, this.target, eased) : this.target;
 
     copyPose(pose, this.shown);
+    this.sinceSwing += deltaSeconds;
+    const isSwinging = this.sinceSwing < NET_SECONDS;
+    if (isSwinging) swingOver(this.shown, this.sinceSwing / NET_SECONDS);
+    this.net.visible = isSwinging;
+    if (this.net.children.length > 0) this.rod.visible = !isSwinging && !this.hidesRod;
     this.applyPose(this.shown);
   }
 
@@ -375,5 +395,6 @@ export class Character {
     this.hipR.rotation.x = -pose.legRSwing;
     this.kneeR.rotation.x = pose.legRKnee;
     this.rod.rotation.x = -pose.rodTilt;
+    this.net.rotation.x = -pose.rodTilt;
   }
 }

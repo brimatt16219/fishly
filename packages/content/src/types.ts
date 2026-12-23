@@ -424,8 +424,9 @@ export interface Bait {
   id: string;
   name: string;
   description: string;
-  soldIn: AreaId;
-  /** Coins for one piece. */
+  /** `null` for one that is caught and never sold (`moths.ts`). */
+  soldIn: AreaId | null;
+  /** Coins for one piece. For one that is not sold, what a trade counts it as. */
   price: number;
   /** The level needed to buy it. */
   level: number;
@@ -1754,7 +1755,9 @@ export type QuestTask =
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
-  | { by: 'solve'; puzzle: string };
+  | { by: 'solve'; puzzle: string }
+  /** Catch so many moths in Mothwick Wood. */
+  | { by: 'net'; count: number };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */

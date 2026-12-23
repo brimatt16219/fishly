@@ -3,6 +3,7 @@ import { type AuthContext, type Client, Deferred, Room, ServerError } from '@col
 import {
   type AreaId,
   type HiddenPlace,
+  MOTHS,
   type Place,
   type Recipe,
   SEASONS,
@@ -178,6 +179,7 @@ import {
   ShoalState,
 } from './IslandState.ts';
 import { Lights } from './Lights.ts';
+import { Moths } from './Moths.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
 import { pickName } from './names.ts';
@@ -407,6 +409,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
   private readonly orchard = new Orchard(newSeed);
+  private readonly moths = new Moths(newSeed);
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
   private off: ReadonlySet<string> = new Set();
@@ -432,6 +435,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
       this.showLight();
+      this.stirMoths();
       this.clearDocks();
       this.endPast();
       for (const seat of this.seats.values()) {
@@ -1102,6 +1106,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.seats.delete(client.sessionId);
     seat?.host.close();
     this.boss.left(client.sessionId);
+    this.moths.left(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.showBuoys(client.sessionId, undefined);
     // Their boat goes with them, and whoever was aboard is put ashore.
@@ -1473,6 +1478,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellIsles(seat, { type: 'refused', problem: 'away' });
       return;
     }
+    if (request.type === 'swing') {
+      this.swingNet(seat, request.facing);
+      return;
+    }
     const done = this.orchard.shake(request.tree, seat.placed, REACH_SLACK, seconds());
     if ('problem' in done) this.tellIsles(seat, { type: 'refused', problem: done.problem });
     else {
@@ -1483,11 +1492,58 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  /** Moths come and go in Mothwick Wood, and every page is told. */
+  private stirMoths(): void {
+    const { come, gone } = this.moths.tick(seconds(), timeOfDay(this.state.hour));
+    for (const seat of this.seats.values()) {
+      if (gone.length > 0) this.tellIsles(seat, { type: 'gone', ids: gone });
+      if (come) this.tellIsles(seat, { type: 'fly', moths: [come] });
+    }
+  }
+
+  /** The keeper's net goes round, and whatever is in it is the player's, one piece of bait a moth. */
+  private swingNet(seat: Seat, facing: number): void {
+    const { x, z } = seat.placed;
+    if (placeAt(islandSettings.content.sea, x, z)?.id !== MOTHS.place) {
+      this.tellIsles(seat, { type: 'refused', problem: 'away' });
+      return;
+    }
+    if (![...seat.quests.taken].some(({ quest }) => quest === MOTHS.quest)) {
+      this.tellIsles(seat, { type: 'refused', problem: 'net' });
+      return;
+    }
+    if (seat.host.busy) return;
+    const swung = this.moths.swing(seat.id, { x, z, facing }, seconds());
+    if (!swung) return;
+    const { caught, startled } = swung;
+    const ids = caught.map(({ id }) => id);
+    const kinds = caught.map(({ kind }) => kind);
+    for (const one of this.seats.values()) {
+      if (one !== seat) this.tellIsles(one, { type: 'swung', by: seat.id });
+      if (ids.length > 0) this.tellIsles(one, { type: 'gone', ids, by: seat.id });
+      if (startled.length > 0) this.tellIsles(one, { type: 'fly', moths: startled });
+    }
+    if (kinds.length === 0) return;
+    const kept: Record<string, number> = {};
+    for (const kind of kinds) {
+      const id = MOTHS.kinds.find((moth) => moth.id === kind)?.bait;
+      if (!id) continue;
+      const { bait } = seat.bag.keep({ coins: 0, bait: { id, count: 1 } });
+      kept[id] = (kept[id] ?? 0) + bait.count;
+    }
+    this.write(seat, (store, who) => store.caughtBait(who, kept));
+    const pieces = Object.values(kept).reduce((sum, count) => sum + count, 0);
+    this.tellIsles(seat, { type: 'caught', kinds, kept: pieces });
+    this.sendBag(seat);
+    this.quest(seat, { type: 'netted', count: kinds.length });
+  }
+
   /** How things stand at the small places, for a page that has just come. */
   private sendIsles(seat: Seat): void {
     for (const fall of this.orchard.falls(seconds())) {
       this.tellIsles(seat, { type: 'fell', ...fall });
     }
+    this.tellIsles(seat, { type: 'moths', moths: this.moths.all(seconds()) });
   }
 
   private tellIsles(seat: Seat, message: IslesMessage): void {

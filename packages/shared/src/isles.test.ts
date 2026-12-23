@@ -1,17 +1,21 @@
-import { FISH, ORCHARD, TOWNSFOLK, WINCHES } from '@fishly/content';
+import { FISH, MOTHS, ORCHARD, TOWNSFOLK, WINCHES } from '@fishly/content';
 import {
   LONG_LEGS,
+  MOTHWICK_POOLS,
+  MOTHWICK_WOOD,
   ORCHARD_TREES,
   SEA_MAP,
   STREAM_COURSE,
   WINDFALL_ORCHARD,
 } from '@fishly/content/lanternquay';
-import { CONTENT, GRAFTED } from '@fishly/content/secret';
+import { CONTENT, GRAFTED, MOTH_ODDS } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { castDistance, castRulesWith } from './cast.ts';
 import { catchTable } from './catch.ts';
 import { trapFish } from './haul.ts';
+import { mothAt, mothKind, netTakes } from './moths.ts';
 import { bearsAgain, floats, fruitAt, fruitOf, treeAt } from './orchard.ts';
+import { questAfter } from './quests.ts';
 import { readTrapRequest } from './trapMessages.ts';
 import { WalkMap } from './walk.ts';
 import { freeHooks, hookOf, winchAt, winchOf } from './winches.ts';
@@ -236,5 +240,143 @@ describe('Long Legs', () => {
     expect(castDistance(1, long)).toBe(CONTENT.cast.distance.most * 1.5);
     expect(castDistance(0, long)).toBe(CONTENT.cast.distance.least);
     expect(CONTENT.rods.filter(({ gives }) => gives?.cast)).toHaveLength(1);
+  });
+});
+
+describe('Mothwick Wood', () => {
+  const { sea } = MOTHWICK_WOOD;
+  const from = ashore(MOTHWICK_WOOD);
+  const at = (x: number, z: number) => ({ x: sea.x + x, z: sea.z + z });
+
+  it('is walked to every lamp, the keeper, the dark lamp and round both pools', () => {
+    for (const [i, lamp] of MOTHS.lamps.entries()) {
+      const spots = [0, 1, 2, 3, 4, 5].map((k) => ({
+        x: lamp.x + Math.cos(k) * 1.1,
+        z: lamp.z + Math.sin(k) * 1.1,
+      }));
+      expect(
+        spots.some((spot) => walk.fits(spot.x, spot.z) && walk.route(from, spot)),
+        `${i}`,
+      ).toBe(true);
+    }
+    for (const [x, z] of [
+      [-6.2, -7.4],
+      [18.6, -10.4],
+      [0, 5.2],
+      [0, -7.4],
+      [-8.4, -1],
+      [13, -5],
+    ] as const) {
+      expect(walk.route(from, at(x, z)), `${x}, ${z}`).toBeDefined();
+    }
+  });
+
+  it('has two pools that are fished from their banks and not walked into', () => {
+    for (const [name, pool] of Object.entries(MOTHWICK_POOLS)) {
+      const [x, z] = [0, 1].map(
+        (k) => pool.reduce((sum, spot) => sum + (spot[k] ?? 0), 0) / pool.length,
+      );
+      const middle = at(x ?? 0, z ?? 0);
+      expect(walk.waterAt(middle.x, middle.z), name).toEqual({
+        area: 'midway-isles',
+        habitat: 'lamplit-pools',
+      });
+      expect(walk.route(from, middle, 0.5), name).toBeUndefined();
+    }
+  });
+
+  it('flies a moth the same way for everybody, without a jump and never far from the lamps', () => {
+    for (let seed = 1; seed <= 25; seed++) {
+      let before = mothAt(MOTHS, { seed }, 0);
+      let fastest = 0;
+      for (let t = 0.05; t < MOTHS.stays; t += 0.05) {
+        const now = mothAt(MOTHS, { seed }, t);
+        fastest = Math.max(fastest, Math.hypot(now.x - before.x, now.z - before.z) / 0.05);
+        if (t > 3) {
+          const off = Math.min(
+            ...MOTHS.lamps.map((lamp) => Math.hypot(lamp.x - now.x, lamp.z - now.z)),
+          );
+          expect(off).toBeLessThan(9);
+        }
+        before = now;
+      }
+      expect(fastest).toBeLessThan(9);
+      expect(mothAt(MOTHS, { seed }, 77.7)).toEqual(mothAt(MOTHS, { seed }, 77.7));
+    }
+    // Startled, it goes from where it was.
+    const here = { x: sea.x + 3, z: sea.z + 12 };
+    const off = mothAt(MOTHS, { seed: 5, from: here }, 0);
+    expect(Math.hypot(off.x - here.x, off.z - here.z)).toBeLessThan(0.01);
+  });
+
+  it('lets somebody who waits by a lamp reach a moth, but not all the time', () => {
+    let near = 0;
+    let steps = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      for (let t = 5; t < 60; t += 0.5) {
+        const moth = mothAt(MOTHS, { seed }, t);
+        const lamp = MOTHS.lamps.reduce((a, b) =>
+          Math.hypot(a.x - moth.x, a.z - moth.z) < Math.hypot(b.x - moth.x, b.z - moth.z) ? a : b,
+        );
+        // Two steps from the lamp it is at, facing it.
+        const stand = { x: lamp.x, z: lamp.z + 2, facing: Math.PI };
+        steps++;
+        if (netTakes(MOTHS, stand, moth)) near++;
+      }
+    }
+    expect(near / steps).toBeGreaterThan(0.25);
+    expect(near / steps).toBeLessThan(0.7);
+  });
+
+  it('takes into the net what is before the player and near enough', () => {
+    const me = { x: 0, z: 0, facing: 0 };
+    expect(netTakes(MOTHS, me, { x: 0, z: 1.8 })).toBe(true);
+    expect(netTakes(MOTHS, me, { x: 0, z: 2.6 })).toBe(false);
+    expect(netTakes(MOTHS, me, { x: 0, z: -1.5 })).toBe(false);
+    expect(netTakes(MOTHS, me, { x: 0, z: -0.4 })).toBe(true);
+    expect(netTakes(MOTHS, me, { x: 0, z: 2.3 }, 0.3)).toBe(true);
+  });
+
+  it('has the rare colours only when it is dark', () => {
+    const kinds = (time: 'day' | 'night') =>
+      new Set(Array.from({ length: 400 }, (_, seed) => mothKind(MOTH_ODDS.shares[time], seed)));
+    expect([...kinds('day')].sort()).toEqual(['candle', 'paper']);
+    expect(kinds('night').size).toBe(5);
+    expect(MOTH_ODDS.about.night).toBeGreaterThan(MOTH_ODDS.about.day);
+  });
+
+  it('makes each moth the favourite of a fish, so that it bites twice as often', () => {
+    const favourites = new Set<string>();
+    for (const { bait } of MOTHS.kinds) {
+      const conditions = {
+        area: 'midway-isles',
+        habitat: 'lamplit-pools',
+        time: 'night',
+        weather: 'clear',
+        season: 'spring',
+        rod: { lure: 0, luck: 0, control: 0, calm: 0, strength: 900 },
+      } as const;
+      const plain = catchTable(CONTENT, conditions);
+      const drawn = catchTable(CONTENT, { ...conditions, bait });
+      const most = plain
+        .map(({ fish, chance }, i) => ({ fish, times: (drawn[i]?.chance ?? 0) / chance }))
+        .sort((a, b) => b.times - a.times)
+        .filter(({ fish }) => !['legendary', 'mythic'].includes(fish.rarity))[0];
+      expect(most?.times, bait).toBeGreaterThan(1.5);
+      favourites.add(most?.fish.id ?? '');
+    }
+    expect(favourites.size).toBe(5);
+  });
+
+  it('counts moths for the quest that lends the net, more than one in a swing', () => {
+    const quest = CONTENT.quests.find(({ id }) => id === MOTHS.quest);
+    if (!quest) throw new Error('No quest lends the net');
+    const record = { quest: quest.id, step: 0, count: 0, found: [], done: false };
+    const once = questAfter(quest, record, { type: 'netted', count: 2 }, CONTENT);
+    expect(once).toMatchObject({ step: 0, count: 2 });
+    if (!once) throw new Error('It did not count');
+    expect(questAfter(quest, once, { type: 'netted', count: 1 }, CONTENT)).toMatchObject({
+      step: 1,
+    });
   });
 });

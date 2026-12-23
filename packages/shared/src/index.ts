@@ -264,6 +264,7 @@ export {
   type Standing,
 } from './messages.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
+export * from './moths.ts';
 export * from './orchard.ts';
 export {
   type ActRequest,

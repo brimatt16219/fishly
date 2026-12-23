@@ -115,4 +115,81 @@ export const ISLES_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 600, xp: 700, bait: { id: 'peeler-crab', count: 15 } },
   },
+  // The net is lent the moment this is taken (`MOTHS.quest`), and never asked back.
+  {
+    id: 'a-borrowed-net',
+    name: 'A Borrowed Net',
+    kind: 'errand',
+    giver: 'eudora',
+    ask: [
+      'You are holding a rod in a wood. Either you are lost, or you want bait that nobody sells.',
+      'Take one of my nets. Bring me three moths, any three, so I can see that you do it gently.',
+    ],
+    steps: [
+      {
+        goal: 'Catch moths by the lamps of Mothwick Wood',
+        waiting: 'Stand by a lamp and let them come round. Most are about after dark.',
+        task: { by: 'net', count: 3 },
+      },
+      {
+        goal: 'Show Eudora your moths',
+        task: {
+          by: 'talk',
+          person: 'eudora',
+          lines: [
+            'Not a scale out of place. Keep them. Put one on your hook, and see who has been waiting for it.',
+            'Keep the net as well. It has been bored since the last one left.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 250, xp: 400, bait: { id: 'dusk-moth', count: 5 } },
+  },
+  {
+    id: 'five-colours',
+    name: 'Five Colours',
+    kind: 'chain',
+    giver: 'eudora',
+    needs: { quests: ['a-borrowed-net'] },
+    ask: [
+      'I know who comes for the lamps. I have never been sure who comes for the moths.',
+      'Four of them I can guess, by the ripples. Land each and tell me I am right. I do so like it.',
+    ],
+    steps: [
+      {
+        goal: 'Find out who comes for the Paper Moth',
+        waiting: 'Something pale and folded comes for the Paper Moth. I would call it a Paperfin.',
+        task: { by: 'catch', count: 1, fish: 'paperfin' },
+      },
+      {
+        goal: 'Find out who comes for the Candle Moth',
+        waiting: 'After dark, on a Candle Moth, two little lights come up. A Wickwhisker, surely.',
+        task: { by: 'catch', count: 1, fish: 'wickwhisker' },
+      },
+      {
+        goal: 'Find out who comes for the Dusk Moth',
+        waiting:
+          'The Dusk Moth has something with wings after it. Not feathers. Wings. A Gloamwing.',
+        task: { by: 'catch', count: 1, fish: 'gloamwing' },
+      },
+      {
+        goal: 'Find out who comes for the Fern Moth',
+        waiting:
+          'Something green uncurls for the Fern Moth. A Fernfeather. It is in no hurry at all.',
+        task: { by: 'catch', count: 1, fish: 'fernfeather' },
+      },
+      {
+        goal: 'Tell Eudora who it was',
+        task: {
+          by: 'talk',
+          person: 'eudora',
+          lines: [
+            'All four! And the Cinder Moth? No, do not tell me. I should like to have one left to wonder about.',
+            'This was hung over my door. Things settle on it. I think that it would rather be out with you.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 1500, xp: 1600, rod: 'mothwing-rod' },
+  },
 ];

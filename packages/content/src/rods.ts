@@ -179,6 +179,20 @@ export const RODS: readonly Rod[] = [
     stats: { lure: 72, luck: 125, control: 22, calm: 26, strength: 9000 },
     effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0, 0xe08a50], rate: 2.4, burst: 14 },
   },
+  // Eudora's, for whoever finds out who comes for her moths (`five-colours`).
+  {
+    id: 'mothwing-rod',
+    name: 'Mothwing Rod',
+    description: 'It weighs less when nobody is looking. Whatever you put on it is wanted.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 13_000,
+    level: 1,
+    stats: { lure: 26, luck: 40, control: 12, calm: 10, strength: 700 },
+    gives: { bait: { kept: 0.3, stronger: 1.3 } },
+    effect: { kind: 'petals', colors: [0xfffaf0, 0xcfe4ff, 0x7f78d8], rate: 0.9, burst: 8 },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'bollard-rod',

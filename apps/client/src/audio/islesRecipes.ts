@@ -1,7 +1,15 @@
 import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
 
 /** The sounds that only the small places make. */
-export const ISLES_EFFECTS = ['treeShake', 'fruitPlop', 'winchClank', 'winchRise'] as const;
+export const ISLES_EFFECTS = [
+  'treeShake',
+  'fruitPlop',
+  'winchClank',
+  'winchRise',
+  'netSwing',
+  'mothCaught',
+  'mothMissed',
+] as const;
 export type IslesEffect = (typeof ISLES_EFFECTS)[number];
 
 type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
@@ -66,6 +74,54 @@ export function islesRecipes(tone: Tone, hiss: Hiss): Record<IslesEffect, Recipe
         attack: 0.05,
         decay: 0.4,
       });
+    },
+    // Cloth through the air.
+    netSwing: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 380,
+        to: 1500,
+        glide: 0.13,
+        q: 1.1,
+        peak: 0.34,
+        attack: 0.05,
+        decay: 0.16,
+      }),
+    // Soft wings against the cloth, and three small notes for a soft thing.
+    mothCaught: (kit, out, when) => {
+      for (let i = 0; i < 4; i++) {
+        hiss(kit, out, when + i * 0.045, {
+          filter: 'highpass',
+          from: 3200,
+          peak: 0.075,
+          attack: 0.008,
+          decay: 0.028,
+        });
+      }
+      let end = when;
+      [783.99, 987.77, 1174.66].forEach((from, i) => {
+        end = tone(kit, out, when + 0.07 + i * 0.07, {
+          wave: 'triangle',
+          from,
+          peak: 0.15 - i * 0.02,
+          decay: 0.2,
+        });
+      });
+      return end;
+    },
+    // A flutter that goes away.
+    mothMissed: (kit, out, when) => {
+      let end = when;
+      for (let i = 0; i < 5; i++) {
+        end = hiss(kit, out, when + i * 0.07, {
+          filter: 'highpass',
+          from: 2600 + i * 500,
+          peak: 0.05 - i * 0.008,
+          attack: 0.01,
+          decay: 0.03,
+        });
+      }
+      return end;
     },
     // Something the size of a fist going under and bobbing up.
     fruitPlop: (kit, out, when) => {

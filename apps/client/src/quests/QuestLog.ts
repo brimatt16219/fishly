@@ -264,6 +264,11 @@ export class QuestLog {
     return this.found;
   }
 
+  /** Whether a quest has been taken, finished or not. */
+  hasTaken(id: string): boolean {
+    return this.records.some(({ quest }) => quest === id);
+  }
+
   isDone(quest: string): boolean {
     return this.taken.some(({ record }) => record.quest === quest && record.done);
   }
@@ -366,6 +371,7 @@ export class QuestLog {
         const person = this.options.people.find(({ id }) => id === task.person);
         return person && { x: person.x, z: person.z, reach: person.reach, person: person.id };
       }
+      case 'net':
       case 'catch':
         return undefined;
       case 'find': {

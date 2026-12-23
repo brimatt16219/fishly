@@ -9,6 +9,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/long-legs.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
+import { MOTHWICK_WOOD_FISH } from './fish/mothwick-wood.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
@@ -68,6 +69,7 @@ export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
+export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';
 export {
   FRUIT_IDS,
@@ -235,4 +237,5 @@ export const FISH: readonly FishSpecies[] = [
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,
   ...LONG_LEGS_FISH,
+  ...MOTHWICK_WOOD_FISH,
 ];

@@ -275,3 +275,85 @@ def derrick(m, v):
         m.cylinder(0.09, 0.05, 8).at(0, -0.025, 0).paint("brass")
     wheel.tilt(z=90).at(0, -0.09, 1.78)
     m.box(0.1, 0.1, 0.12).at(0, -0.05, -0.24).paint("iron")
+
+
+# --- Mothwick Wood ------------------------------------------------------------
+
+
+@townsperson("eudora")
+def eudora(m, v):
+    """Eudora Wane, keeper of the lamps: tall, in a long dusk-blue gown with wide sleeves, a paper lamp on a stick."""
+    m.lathe([(0.36, 0.0), (0.31, 0.4), (0.24, HIP + 0.1)], 9).paint("clothPurple")
+    m.cylinder(0.375, 0.07, 9).at(0, 0.02, 0).paint("sunGold")
+    body(m, "clothPurple", width=0.46, depth=0.28)
+    m.box(0.16, TORSO, 0.03).at(0, HIP, 0.15).paint("mothDusk")
+    m.box(0.5, 0.12, 0.32).at(0, HIP + 0.02, 0).paint("sunGold")
+    # A shawl of moth wings, laid over the shoulders.
+    for side in (-1, 1):
+        m.pyramid(0.46, 0.4, 0.12).tilt(x=180, z=side * 16).at(side * 0.2, HIP + TORSO + 0.03, -0.12).paint("lampSky")
+        m.box(0.3, 0.1, 0.34).at(side * 0.16, HIP + TORSO - 0.05, 0).paint("lampSky")
+        m.box(0.07, 0.07, 0.03).at(side * 0.2, HIP + 0.36, 0.17).paint("sunGold")
+    left = arm(m, 1, "clothPurple", "skinLight", width=0.46, thick=0.14, forward=20, bend=52, out=6)
+    with left:
+        m.box(0.2, 0.16, 0.22).at(0, -0.14, -0.02).paint("mothDusk")
+    hand = arm(m, -1, "clothPurple", "skinLight", width=0.46, thick=0.14, forward=48, bend=36, out=4)
+    with hand:
+        m.box(0.2, 0.16, 0.22).at(0, -0.14, -0.02).paint("mothDusk")
+        with m.group() as lamp:
+            m.box(0.05, 0.9, 0.05).paint("birchBark")
+            m.box(0.03, 0.12, 0.03).at(0, 0.8, 0.05).paint("rope")
+            m.lathe([(0.07, 0), (0.15, 0.08), (0.15, 0.2), (0.07, 0.28)], 8).at(0, 0.5, 0.18).paint("lampPaper").use("lamp")
+            m.box(0.05, 0.05, 0.2).at(0, 0.8, 0.09).paint("birchBark")
+        lamp.at(0, -0.34, 0).tilt(x=82)
+    m.light(-0.2, 1.1, 0.6)
+
+
+@head_of("eudora")
+def eudora_head(m, v):
+    skull(m, "skinLight")
+    # Eyes nearly shut.
+    for x in (-0.11, 0.11):
+        m.box(0.11, 0.04, 0.03).at(x, 0.23, FRONT).paint("eye")
+        m.box(0.09, 0.05, 0.03).at(x * 1.3, 0.13, FRONT).paint("lampRose")
+    # Long white hair, parted, with two moths asleep in it.
+    hair_cap(m, "paintWhite", height=0.12, back=0.62)
+    for x in (-0.255, 0.255):
+        m.box(0.09, 0.56, 0.2).at(x, -0.14, -0.04).paint("paintWhite")
+    m.box(0.05, 0.03, 0.46).at(0, 0.53, 0).paint("ivoryDark")
+    for x, y, colour in ((0.2, 0.48, "sunGold"), (-0.24, 0.36, "mothDusk")):
+        for side in (-1, 1):
+            m.pyramid(0.15, 0.16, 0.04).tilt(x=-60, z=side * 62).at(x + side * 0.03, y + 0.06, 0.1).paint(colour)
+        m.box(0.04, 0.04, 0.14).at(x, y + 0.08, 0.1).paint("ivoryLight")
+
+
+@bobber("moth-lamp")
+def moth_lamp(m, v):
+    m.cylinder(0.12, 0.05, 8).at(0, -0.06, 0).paint("hairDark")
+    m.lathe([(0.1, 0), (0.18, 0.09), (0.18, 0.2), (0.1, 0.3)], 9).at(0, -0.02, 0).paint("lampPaper").use("lamp")
+    m.cylinder(0.105, 0.04, 8).at(0, 0.27, 0).paint("canvasRed")
+    for side in (-1, 1):
+        m.pyramid(0.16, 0.18, 0.04).tilt(x=-20, z=side * 70).at(side * 0.03, 0.18, 0.18).paint("mothDusk")
+    m.box(0.035, 0.09, 0.035).at(0, 0.3, 0).paint("rope")
+
+
+@rod("mothwing-rod")
+def mothwing(m, v):
+    """A thin birch wand; two pale wings folded along the grip, and dust where they have been."""
+    shaft(m, 0.05, 0.04, ["birchBark", "birchBark", "lampSky"])
+    for z in (0.42, 0.74, 1.06, 1.4):
+        length(m, 0.054, 0.054, z - 0.02, z + 0.02, "hairDark")
+    length(m, 0.058, 0.058, BUTT, 0.12, "clothPurple")
+    length(m, 0.07, 0.07, BUTT - 0.03, BUTT + 0.03, "sunGold")
+    for side in (-1, 1):
+        flat = [(0.02, 0.12), (0.2, 0.2), (0.27, 0.46), (0.13, 0.62), (0.02, 0.4)]
+        inner = [(0.03, 0.17), (0.17, 0.23), (0.215, 0.44), (0.11, 0.55), (0.03, 0.38)]
+        for corners, low, high, colour in ((flat, 0.0, 0.03, "mothDusk"), (inner, -0.006, 0.036, "lampPaper")):
+            with m.group() as wing:
+                m.loft([[(side * x, low, z) for x, z in corners], [(side * x, high, z) for x, z in corners]]).paint(colour)
+            wing.tilt(z=side * -24).at(0, 0.05, 0)
+        m.box(0.05, 0.05, 0.05).at(side * 0.13, 0.12, 0.38).paint("sunGold")
+    with m.group() as whole:
+        m.cylinder(0.1, 0.11, 8).at(0, -0.055, 0).paint("sunGold")
+        m.cylinder(0.06, 0.15, 6).at(0, -0.075, 0).paint("clothPurple")
+    whole.tilt(z=90).at(0, -0.13, 0.2)
+    m.box(0.08, 0.1, 0.08).at(0, -0.1, 1.78).paint("lampRose").use("lamp")

@@ -1,8 +1,16 @@
-import { ORCHARD, WINCHES } from '@fishly/content';
+import { MOTHS, ORCHARD, SEA, WINCHES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
-import { type IslesMessage, ROOM, type TrapMessage, xpToReach } from '@fishly/shared';
+import {
+  type IslesMessage,
+  type MothSeen,
+  mothAt,
+  ROOM,
+  type TrapMessage,
+  xpToReach,
+} from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
+import { Moths } from './Moths.ts';
 import { type Page, TestPages, until } from './testPages.ts';
 
 /** The rules of the small places through real room connections. */
@@ -146,5 +154,85 @@ describe('the winches of Long Legs', () => {
     await page.leave();
     const back = await pages.join('winch-new');
     expect(back.seat.bag.ownsMade('trap', 'wicker-pot')).toBe(true);
+  });
+});
+
+describe('the moths of Mothwick Wood', () => {
+  type Caught = Extract<IslesMessage, { type: 'caught' }>;
+  type Gone = Extract<IslesMessage, { type: 'gone' }>;
+  const wood = SEA.places.find(({ id }) => id === MOTHS.place);
+  if (!wood) throw new Error('No wood');
+  /** The moths of the room a page is in, as the room has them. */
+  const mothsOf = (page: Page): Moths => (page.server as unknown as { moths: Moths }).moths;
+  const now = (): number => performance.now() / 1000;
+  const spotOf = (moth: MothSeen) => mothAt(MOTHS, moth, moth.ago);
+
+  it('come by the hour, and leave again', () => {
+    let seed = 1;
+    const moths = new Moths(() => seed++);
+    let time = 0;
+    for (; time < 200; time++) moths.tick(time, 'night');
+    const byNight = moths.all(time).length;
+    expect(byNight).toBeGreaterThan(6);
+    for (; time < 260; time++) moths.tick(time, 'day');
+    expect(moths.all(time).length).toBeLessThan(byNight);
+    expect(moths.all(time).length).toBeGreaterThan(0);
+  });
+
+  it('are for whoever has the net, and for the first to swing it', async () => {
+    const [ann, bob] = [await pages.join('moth-ann'), await pages.join('moth-bob')];
+    ann.room.send(ROOM.clock, { hour: 23, paused: true });
+    const moths = mothsOf(ann);
+    await until(() => moths.all(now()).length >= 4, 'moths to come', 15_000);
+
+    const swing = { type: 'swing', facing: 0 };
+    const refused = async (page: Page) =>
+      (await page.ask<Refused>(ROOM.isles, swing, 'refused')).problem;
+    expect(await refused(ann)).toBe('away');
+    ann.stand(wood.x, wood.z + 12);
+    expect(await refused(ann)).toBe('net');
+
+    // Taking the errand is what lends the net.
+    for (const page of [ann, bob]) {
+      const eudora = CONTENT.townsfolk.people.find(({ id }) => id === 'eudora');
+      page.stand((eudora?.x ?? 0) + 1, (eudora?.z ?? 0) + 1);
+      await page.ask(ROOM.quest, { type: 'take', quest: MOTHS.quest }, 'quests');
+    }
+    // Right under one: whichever way they face, it is in the net.
+    const [first] = moths.all(now());
+    if (!first) throw new Error('No moths');
+    const kindBefore = first.kind;
+    const at = spotOf(first);
+    ann.stand(at.x, at.z);
+    bob.stand(at.x, at.z);
+    const caught = await ann.ask<Caught>(ROOM.isles, swing, 'caught');
+    expect(caught.kinds).toContain(kindBefore);
+    expect(caught.kept).toBe(caught.kinds.length);
+    await until(() => bob.last<Gone>(ROOM.isles, 'gone')?.by === ann.id, 'the other to see it go');
+    expect(bob.last(ROOM.isles, 'swung')).toEqual({ type: 'swung', by: ann.id });
+    expect(moths.all(now()).some(({ id }) => id === first.id)).toBe(false);
+    const bait = MOTHS.kinds.find(({ id }) => id === kindBefore)?.bait ?? '';
+    expect(ann.seat.bag.baitCount(bait)).toBeGreaterThan(0);
+
+    // A second swing at once is no swing at all.
+    const before = ann.count(ROOM.isles, 'caught');
+    for (let i = 0; i < 5; i++) ann.room.send(ROOM.isles, swing);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(ann.count(ROOM.isles, 'caught')).toBeLessThanOrEqual(before + 1);
+
+    // What was caught is saved, and counts for the errand.
+    const record = [...ann.seat.quests.taken].find(({ quest }) => quest === MOTHS.quest);
+    expect(record && record.step * 3 + record.count).toBeGreaterThan(0);
+    const held = ann.seat.bag.baitCount(bait);
+    await ann.seat.saving;
+    await ann.leave();
+    const back = await pages.join('moth-ann');
+    expect(back.seat.bag.baitCount(bait)).toBe(held);
+  }, 40_000);
+
+  it('are sold in no shop', async () => {
+    const page = await pages.join('moth-shop');
+    const bought = page.seat.bag.buyBait('paper-moth', 1, 300);
+    expect(bought).toEqual({ ok: false, problem: 'unknown' });
   });
 });

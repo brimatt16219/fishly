@@ -1,6 +1,7 @@
 import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
 import { LONG_LEGS_AT, LONG_LEGS_DECKS } from './long-legs.ts';
+import { MOTHWICK_AT } from './mothwick-wood.ts';
 import { ORCHARD_AT } from './windfall-orchard.ts';
 
 /** Somebody at a spot round the middle of their own place. */
@@ -123,5 +124,27 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'My gran says the long rope goes to the bottom. I asked what the bottom is on.',
       'When you go up the stairs and over the bridge and down the other stairs, you are back. I have checked.',
     ],
+  },
+  // ------------------------------------------------------------ Mothwick Wood
+  {
+    id: 'eudora',
+    name: 'Eudora Wane',
+    role: 'Keeper of the lamps',
+    // Before her door, by the stand of nets.
+    ...at(MOTHWICK_AT, -7.0, -8.6),
+    y: LAWN,
+    turn: 45,
+    reach: 2.3,
+    greeting: 'Shh. That one is thinking.',
+    lines: [
+      'I hang the lamps and they come to look. Nobody has ever told me what they think it is.',
+      'They fly by night, and a few by day. Wait by a lamp till one comes round, then swing. Do not chase.',
+      'Five colours, and each has a fish down there that would rather have it than anything.',
+      'Miss, and they take themselves off to another lamp. I would, too.',
+    ],
+    after: {
+      quest: 'five-colours',
+      line: 'They still settle on your sleeve, have you noticed? You must have started to look like a lamp.',
+    },
   },
 ];

@@ -1,4 +1,5 @@
 import { LONG_LEGS } from './long-legs.ts';
+import { MOTHWICK_WOOD } from './mothwick-wood.ts';
 import type { PlaceData } from './types.ts';
 import { WINDFALL_ORCHARD } from './windfall-orchard.ts';
 
@@ -10,4 +11,4 @@ import { WINDFALL_ORCHARD } from './windfall-orchard.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [WINDFALL_ORCHARD, LONG_LEGS];
+export const SMALL_PLACES: readonly PlaceData[] = [WINDFALL_ORCHARD, LONG_LEGS, MOTHWICK_WOOD];

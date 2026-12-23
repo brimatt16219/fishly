@@ -43,6 +43,7 @@ import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/long-legs.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
+import { MOTHWICK_WOOD_SECRETS } from './secret/mothwick-wood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
@@ -64,6 +65,7 @@ import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export type {
   Behaviour,
@@ -98,6 +100,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
+  ...MOTHWICK_WOOD_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */

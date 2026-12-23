@@ -197,6 +197,15 @@ export const BOBBERS: readonly Bobber[] = [
   },
   // From the small places.
   {
+    id: 'moth-lamp',
+    name: 'Moth Lamp',
+    description: 'It was never lit. Something keeps coming to look at it anyway.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'page', area: 'midway-isles', share: 0.6 },
+    effect: { kind: 'petals', colors: [0xffe9c4, 0xffc9b8, 0x7f78d8], rate: 0.9, burst: 10 },
+  },
+  {
     id: 'little-keg',
     name: 'Little Keg',
     description: 'It holds one swallow of something. Nobody has got it open to ask.',

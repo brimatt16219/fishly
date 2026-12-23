@@ -54,6 +54,7 @@ MODULES = (
     "grotto",
     "place_windfall_orchard",
     "place_long_legs",
+    "place_mothwick_wood",
     "isles_folk",
 )
 COLLECTION = "Fishly models"

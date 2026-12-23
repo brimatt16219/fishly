@@ -382,7 +382,7 @@ export class Bag {
 
   buyBait(baitId: string, count: number, level: number): Purchase {
     const bait = this.baitOf(baitId);
-    if (!bait) return { ok: false, problem: 'unknown' };
+    if (!bait || bait.soldIn === null) return { ok: false, problem: 'unknown' };
     if (level < bait.level) return { ok: false, problem: 'level' };
     const held = this.baits.get(bait.id) ?? 0;
     if (held + count > MOST_BAIT) return { ok: false, problem: 'full' };

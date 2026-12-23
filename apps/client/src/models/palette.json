@@ -128,5 +128,16 @@
   "inkRed": "#b8505a",
   "voidBlack": "#0a0e18",
   "spiritPale": "#c4ecf0",
-  "moonlight": "#e6f6ff"
+  "moonlight": "#e6f6ff",
+  "mossBlue": "#4a8468",
+  "mossBlueDark": "#376a58",
+  "birchBark": "#f0ebe0",
+  "birchLeaf": "#a9cf86",
+  "birchLeafPale": "#cfe6ac",
+  "lampPaper": "#ffe9c4",
+  "lampRose": "#ffc9b8",
+  "lampSky": "#cfe4ff",
+  "mothDusk": "#7f78d8",
+  "mothFern": "#8fd0a0",
+  "mothCinder": "#e0603c"
 }

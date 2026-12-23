@@ -16,6 +16,7 @@ import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquay
 import { placements } from './rows.ts';
 
 export { LONG_LEGS } from '../places/long-legs.ts';
+export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwick-wood.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfall-orchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';

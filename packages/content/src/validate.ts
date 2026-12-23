@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { MOTHS } from './moths.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -479,7 +480,10 @@ function checkLoadout(content: Content, problems: string[]): void {
     entry.id('id', bait.id);
     entry.text('name', bait.name, LONGEST_NAME);
     entry.text('description', bait.description, LONGEST_DESCRIPTION);
-    entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    else if (!MOTHS.kinds.some((moth) => moth.bait === bait.id)) {
+      entry.fail('it is not sold, and no moth is this bait.');
+    }
     entry.whole('price', bait.price, 1, 1_000_000);
     entry.whole('level', bait.level, 1, levels.cap);
     checkStats(entry, bait.stats, MOST_BAIT_LUCK);
@@ -2047,6 +2051,9 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
           break;
         }
+        case 'net':
+          entry.whole('the count of moths', task.count, 1, 50);
+          break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {
             entry.fail(`${show(task.puzzle)} is not a puzzle.`);
