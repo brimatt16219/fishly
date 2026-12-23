@@ -62,7 +62,7 @@ export interface When {
 export interface Reply {
   /** On the button. */
   say: string;
-  then: string;
+  answer: string;
 }
 
 /** Something a person says when the time is right for it. */

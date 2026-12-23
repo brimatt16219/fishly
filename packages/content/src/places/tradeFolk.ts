@@ -30,6 +30,25 @@ export const TRADE_FOLK: readonly Townsperson[] = [
       quest: 'what-stopped-the-clock',
       line: 'Turn the wheel, and it is whatever hour you like in there. Only for you. I still have to have mine.',
     },
+    says: [
+      {
+        when: { been: 'whistling-arches' },
+        line: 'Bryony Fetch sends me the right time, once a month. It is very kind of her, and it is always late.',
+      },
+      {
+        when: { time: ['dawn'] },
+        greet: 'Do not tell me. Is it?',
+        line: "You say that it is dawn. I have only your word for it, and the window's.",
+      },
+      {
+        when: { done: 'all-hours', days: 2 },
+        line: 'I thought about that morning of yours, and I very nearly got up.',
+      },
+      {
+        when: { met: 'long' },
+        line: 'Have you been away? It has been either a week or an hour. I had two clocks on it, and they fell out.',
+      },
+    ],
   },
   {
     id: 'hester',
@@ -52,5 +71,23 @@ export const TRADE_FOLK: readonly Townsperson[] = [
       quest: 'on-the-level',
       line: 'I put you in the book. "Level," it says. I do not write that often.',
     },
+    says: [
+      {
+        when: { been: 'long-legs' },
+        line: 'I have tested both sisters, Una and Petra. The two scales agree to the gram. They were furious.',
+      },
+      {
+        when: { been: 'coral-steps' },
+        line: 'Marisol Quill\'s scale is two grams too kind. I thought about it for a night. I wrote "acceptable".',
+      },
+      {
+        when: { been: 'quarterholm' },
+        line: 'Tobit Candlemas sent me a bream to weigh. It was from last year. It was very calm about it.',
+      },
+      {
+        when: { number: { of: 'landed', least: 300 } },
+        line: 'You have landed {n} fish. Not "a good many". {n}. You are welcome.',
+      },
+    ],
   },
 ];

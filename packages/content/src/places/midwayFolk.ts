@@ -34,6 +34,25 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       quest: 'what-fell-today',
       line: 'The stream has been asking after you. It does that by going round your ankles twice.',
     },
+    says: [
+      {
+        when: { season: ['autumn'] },
+        greet: 'Everybody ducks in autumn.',
+        line: 'Gideon Burr made me a shelf, and never wrote a word with it. I put it up. It is for the letter.',
+      },
+      {
+        when: { season: ['winter'] },
+        line: 'They bear in winter too. I do not ask them how. I asked once, and they went very quiet.',
+      },
+      {
+        when: { weather: ['wind', 'storm'] },
+        line: 'Wind does not count. What the wind shakes down is between the wind and Tib.',
+      },
+      {
+        when: { done: 'what-fell-today', days: 2 },
+        line: 'My book has a new column: who comes up twice. So far it is all Rudds. They have no shame.',
+      },
+    ],
   },
   {
     id: 'tib',
@@ -49,6 +68,26 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'I am only allowed what falls. So I stand where it falls.',
       "Whatever anybody shakes down is everybody's. That is the rule. I made it up, but it is the rule.",
       'There is a brass cup up at the spring. It is older than Damaris, and nobody is allowed to say how old that is.',
+    ],
+    says: [
+      {
+        when: { weather: ['wind', 'storm'] },
+        greet: 'It is raining LUNCH!',
+        line: 'Nobody shook it, so nobody can say whose it is. So it is mine. I am on my ninth.',
+      },
+      {
+        when: { time: ['day'] },
+        line: 'Midge wrote and asked for an apple. I put one in the letter. Most of one. All right, the middle.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'I sleep under the pear tree. You would be surprised how often that is a mistake.',
+      },
+      {
+        when: { holding: { special: 'any' } },
+        greet: 'Did that FALL?',
+        line: 'If it fell, it is mine. That is the rule. Did it fall? Are you sure? Did it not even slip?',
+      },
     ],
   },
   // ------------------------------------------------------------ Long Legs
@@ -72,6 +111,25 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       quest: 'the-long-rope',
       line: 'They ask after you down there. I do not know how I know that. It comes up the rope.',
     },
+    says: [
+      {
+        when: { weather: ['storm', 'wind'] },
+        greet: 'Lean with it. Not against.',
+        line: 'In a blow the whole village leans. Do not lean the other way. It takes it personally.',
+      },
+      {
+        when: { been: 'raftmarket' },
+        line: 'Osric Lash asked to see our anchor rope. He looked at the knot for an hour, and then he wept a little.',
+      },
+      {
+        when: { carrying: { area: 'pot-luck' } },
+        line: 'You have something from the deep hooks there. Do not give it a name. They come up by themselves after that.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'At night the ropes creak in turn, one, two, three, four. It is when I hear five that I put my boots on.',
+      },
+    ],
   },
   {
     id: 'abel',
@@ -92,6 +150,24 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       quest: 'something-to-put-in-it',
       line: 'How is she holding? If a withy pops, turn that side to the wall. That is what I do.',
     },
+    says: [
+      {
+        when: { weather: ['rain'] },
+        line: 'Withies like the wet. I do not, but nobody asked me. I am only the one who weaves them.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'I can do this with my eyes shut. The trouble is that I then do. Look at that lid. Look at it.',
+      },
+      {
+        when: { number: { of: 'lost', least: 20 } },
+        line: '{n} have got off your line. Nothing has ever got out of a basket of mine. I say it kindly.',
+      },
+      {
+        when: { season: ['spring'] },
+        line: 'New withies, this time of year. They still think they are going to be trees. I let them down gently.',
+      },
+    ],
   },
   {
     id: 'una',
@@ -108,6 +184,25 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'Rods are at this end, bait is in the barrel. The cat is not for sale. The cat has been asked.',
       'Fish through the hole in the floor if it rains. Everybody does. It is the best seat in the village.',
     ],
+    says: [
+      {
+        when: { done: 'supper-for-six' },
+        line: "You caught the sprats for Petra's supper? I am the sister! I had four. I told her they were a little dry.",
+      },
+      {
+        when: { weather: ['rain', 'storm'] },
+        greet: 'Get under! Bring the rain, do.',
+        line: 'When it blows in we put the good rug over the hole. Then we remember, and somebody goes to look for Midge.',
+      },
+      {
+        when: { carrying: { special: 'any' } },
+        line: 'One of those in your bag has dressed for the occasion. I pay more for that sort. I should keep it, myself.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'The cat goes down the steps at night, and comes back up in the morning, dry. I have never asked.',
+      },
+    ],
   },
   {
     id: 'midge',
@@ -123,6 +218,35 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'You can fish down it, but you have to say what you see. Yesterday I saw a boot, going up.',
       'My gran says the long rope goes to the bottom. I asked what the bottom is on.',
       'When you go up the stairs and over the bridge and down the other stairs, you are back. I have checked.',
+    ],
+    says: [
+      {
+        when: { time: ['day'] },
+        line: 'If you fell in, would you rather know how deep it is, or not?',
+        replies: [
+          {
+            say: 'I would want to know.',
+            answer: 'So would I! Gran says that is why I am on a string.',
+          },
+          { say: 'I would rather not fall in.', answer: 'That was not one of the answers.' },
+          { say: 'I have no time for this.', answer: 'You would have. On the way down.' },
+        ],
+        off: 'It was only a QUESTION!',
+      },
+      {
+        when: { time: ['night'] },
+        greet: 'It is deeper at night.',
+        line: 'At night you can see a star in it, right at the bottom. It might be a fish. I waved, in case.',
+      },
+      {
+        when: { time: ['dusk', 'dawn'] },
+        line: 'Tib sent me an apple core in a letter. I planted it in the hole. It went all the way down.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'Rain is only the sky trying to go down my hole. I let it.',
+      },
+      { when: { holding: { special: 'any' } }, greet: 'Say what you see! It is a RULE!' },
     ],
   },
   // ------------------------------------------------------------ Mothwick Wood
@@ -146,5 +270,25 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       quest: 'five-colours',
       line: 'They still settle on your sleeve, have you noticed? You must have started to look like a lamp.',
     },
+    says: [
+      { when: { time: ['dusk'] }, greet: 'Not yet... not yet... now.' },
+      {
+        when: { time: ['day'] },
+        line: 'By day they sleep on the bark and look like bark. I say good morning to most of the tree, to be safe.',
+      },
+      {
+        when: { weather: ['clear'] },
+        line: 'Morwen Hale posted me four moths from her lamp, in a matchbox. Two of them were mine.',
+      },
+      {
+        when: { weather: ['stars'] },
+        greet: 'They have all stopped to look.',
+        line: 'Every one of them is facing up. It must be like hearing your own name in a crowd.',
+      },
+      {
+        when: { friend: true },
+        line: 'One of you hold the lamp still, and the other hold still. No, the other way about. No. You had it right.',
+      },
+    ],
   },
 ];

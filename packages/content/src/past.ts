@@ -232,6 +232,16 @@ export const PAST_FOLK: readonly Townsperson[] = [
       'Eight at the table and seven to eat. I always lay for eight. One does not like to ask.',
       'Mind the soup. It has been hot for longer than I care to say.',
     ],
+    says: [
+      {
+        when: { done: 'one-fish-short' },
+        line: 'Eight at the table, and somebody in every chair. Eat. It is because of you that I have stopped counting.',
+      },
+      {
+        when: { friend: true },
+        line: 'There are two of you, and I have laid for one. Sit close. We have all had to learn that.',
+      },
+    ],
   },
 ];
 

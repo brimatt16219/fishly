@@ -56,6 +56,25 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       quest: 'under-the-pillow',
       line: 'I have eleven left on top. I worked it out. I am going to be so rich.',
     },
+    says: [
+      {
+        when: { time: ['dusk', 'night'] },
+        line: 'Wick is allowed up ALL NIGHT. I showed Gran the letter. She says Wick must be very good. I am very good!',
+      },
+      {
+        when: { rod: 'pothook-rod' },
+        greet: 'Is that the POTHOOK?',
+        line: 'From Berrin? Does it burn? Does it smell? Can I lick it? Gran always says no to that one.',
+      },
+      {
+        when: { done: 'under-the-pillow', days: 2 },
+        line: 'There is another one loose. I am not pulling it. I am only reminding it.',
+      },
+      {
+        when: { number: { of: 'lost', least: 30 } },
+        line: '{n} got away from you? That is more than I am years old. That is more than Gran can hold her breath.',
+      },
+    ],
   }),
   at(9.2, 7.6, 6, {
     id: 'maud',
@@ -73,6 +92,25 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       quest: 'something-loud',
       line: 'Ambrose has written. He wants to know, very politely, when MY birthday is.',
     },
+    says: [
+      {
+        when: { time: ['dawn'] },
+        line: 'His breath is best at dawn, long and even. I do the big ones then, and I hum, so that he does not turn over.',
+      },
+      {
+        when: { weather: ['fog'] },
+        greet: 'Follow the smell!',
+        line: 'People ask me if that is fog or if it is me. It is him. It is nearly always him.',
+      },
+      {
+        when: { done: 'something-loud', days: 3 },
+        line: 'I have begun on a waistcoat. Do not warn him.',
+      },
+      {
+        when: { carrying: { area: 'emberjaw-caldera' } },
+        line: 'Warm already! You have saved me the fuel. There is no fuel. Then you have saved HIM the trouble.',
+      },
+    ],
   }),
   at(-3.4, 6.2, -8, {
     id: 'ysolt',
@@ -92,6 +130,24 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       quest: 'he-said-hm',
       line: 'I have had it lettered on a card and hung it over the door of the forge. It says: hm.',
     },
+    says: [
+      {
+        when: { done: 'he-said-hm', days: 2 },
+        line: 'Berrin has sent me a letter. It is an empty sheet, and he has signed it. I have read it nine times.',
+      },
+      {
+        when: { rod: 'hundredheat-rod' },
+        line: 'A hundred times in the fire, and you lean it against a wall. I saw. It forgives you.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'The rain comes in at the door and goes out by the roof, as a cloud. I have never owned a mop.',
+      },
+      {
+        when: { number: { of: 'rods', least: 8 } },
+        line: 'You own {n} rods. And which of them do you talk to? ... No, no. It is always the one people do not say.',
+      },
+    ],
   }),
   at(0, 10.4, 0, {
     id: 'barnaby',
@@ -111,6 +167,25 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       quest: 'something-to-hold',
       line: 'He is smiling. You cannot tell from here, but I have known that mouth all my life.',
     },
+    says: [
+      {
+        when: { time: ['night'] },
+        greet: 'He is well under. Listen.',
+        line: 'Four in the morning is the worst of the three. He does it with such an innocent look on his face.',
+      },
+      {
+        when: { weather: ['storm'] },
+        line: 'Thunder has never woken him. It is somebody putting down a spoon that does it.',
+      },
+      {
+        when: { done: 'something-to-hold', days: 2 },
+        line: 'I played it slower last night, and he patted the whale in time. I had to stop. Something in my eye. Ash.',
+      },
+      {
+        when: { friend: true },
+        line: 'Two of you, and four anvils. My family has waited two hundred years for a second pair of hands.',
+      },
+    ],
   }),
   at(-9.2, 25.2, 160, {
     id: 'posy',
@@ -129,6 +204,35 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       quest: 'thirty-teeth',
       line: 'The Tuesdays are a great success. We do not talk much, but we have the same standards.',
     },
+    says: [
+      {
+        when: { time: ['day'] },
+        line: 'Show me your teeth. ... Thank you. And how often do you brush?',
+        replies: [
+          {
+            say: 'Twice a day.',
+            answer: 'Nobody ever says once. In all these years, not one person has ever said once.',
+          },
+          {
+            say: 'That is my own business.',
+            answer: 'That is what HE said. More or less. He was asleep.',
+          },
+          {
+            say: 'I forget, when I am tired.',
+            answer: 'Thank you. That is the first honest mouth this week. Do the backs.',
+          },
+        ],
+        off: 'I could see from here!',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'The rain does the fronts for me. It never does the backs. Nobody ever does the backs.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'They put their lamps out in the molars about now. I go round on my toes. People have work in the morning.',
+      },
+    ],
   }),
   at(2.4, -31.6, 20, {
     id: 'amity',
@@ -141,6 +245,25 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       'The others sleep in the sea and are forgotten. This one snores, so somebody has to look after him.',
       'What you lay in the bowl here is heard in the Fen too. The sleeping gods share a dream, and a price list.',
       'He opens an eye now and then. It is quite all right. He has never yet seen anything he did not like.',
+    ],
+    says: [
+      {
+        when: { been: 'coral-steps' },
+        line: 'Ilo writes to me every month, to ask after the noise. At least ours is still HERE, I write back.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'He is deeper under at night. I can dust right up to the lashes.',
+      },
+      {
+        when: { weather: ['stars'] },
+        greet: 'Make one for him, too.',
+        line: 'They fall all round him, and he has never once made a wish. So I do it. It is always the same one.',
+      },
+      {
+        when: { done: 'something-to-hold', days: 1 },
+        line: 'I dusted that shut hand for nineteen years. I thought that he was waving.',
+      },
     ],
   }),
 ];

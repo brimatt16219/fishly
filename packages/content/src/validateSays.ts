@@ -26,9 +26,9 @@ export function checkReplies(entry: Entry, what: string, replies: readonly Reply
   if (replies.length < REPLIES[0] || replies.length > REPLIES[1]) {
     entry.fail(`${what} must have ${REPLIES[0]} or ${REPLIES[1]} answers.`);
   }
-  for (const { say, then } of replies) {
+  for (const { say, answer } of replies) {
     entry.text(`an answer to ${what}`, say, LONGEST_REPLY);
-    entry.text(`what is said to an answer to ${what}`, then, LONGEST_LINE);
+    entry.text(`what is said to an answer to ${what}`, answer, LONGEST_LINE);
   }
   if (new Set(replies.map(({ say }) => say)).size < replies.length) {
     entry.fail(`${what} has the same answer twice.`);
@@ -146,7 +146,11 @@ function checkSecrets(entry: Entry, say: Say, content: Content): void {
     content.quests.some(
       (quest) => quests.includes(quest.id) && JSON.stringify(quest.steps).includes(`"${id}"`),
     );
-  const words = [say.greet, say.line, ...(say.replies ?? []).flatMap((one) => [one.say, one.then])];
+  const words = [
+    say.greet,
+    say.line,
+    ...(say.replies ?? []).flatMap((one) => [one.say, one.answer]),
+  ];
   for (const { id, name } of content.fish) {
     if (!words.some((line) => line?.includes(name)) || met.includes(id) || inQuest(id)) continue;
     entry.fail(`a line names the ${name} to somebody who may never have seen one.`);

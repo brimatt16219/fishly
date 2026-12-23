@@ -37,6 +37,25 @@ export const EMBER_FOLK: readonly Townsperson[] = [
       quest: 'a-coal-that-kept',
       line: 'Your coal is still in. I blow on it in the mornings, and it blows back.',
     },
+    says: [
+      {
+        when: { weather: ['storm'] },
+        greet: 'DUCK!',
+        line: 'Every one that comes down is another tree by the morning. I have a forest. I had wanted a lawn.',
+      },
+      {
+        when: { weather: ['clear'] },
+        line: 'There is nothing in the sky at all. I do not trust it. It is only taking aim.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'I blow the best ones at night. By day one sees the glass. At night one sees what is in it.',
+      },
+      {
+        when: { done: 'a-coal-that-kept', days: 3 },
+        line: 'The driftwood is out of work, so I made a chair of it. I sit and look at the coal. We are both warm.',
+      },
+    ],
   }),
   at(CINDERBLOOM_AT, 2.9, -2.7, {
     id: 'fennimore',
@@ -56,6 +75,24 @@ export const EMBER_FOLK: readonly Townsperson[] = [
       quest: 'three-callers',
       line: 'There is a fourth. It needs a scale from something people tell stories about, and most of a day.',
     },
+    says: [
+      {
+        when: { been: 'quarterholm' },
+        line: 'Hesper Lammas sent me a snowdrop. I have never seen anything try so hard. I kept the ash. It has a pot.',
+      },
+      {
+        when: { weather: ['wind', 'storm'] },
+        line: 'The wind is how they travel. I found one in my hat once. It had already put down roots.',
+      },
+      {
+        when: { season: ['spring'] },
+        line: 'Is it spring where you come from? In ash there is only the one season. It is called careful.',
+      },
+      {
+        when: { done: 'room-for-one-more', days: 2 },
+        line: 'Your name is on the slate now. I found the chalk. It was behind my ear, where I look last.',
+      },
+    ],
   }),
   at(KITEHOOK_AT, 1.6, -3, {
     id: 'swithin',
@@ -75,6 +112,25 @@ export const EMBER_FOLK: readonly Townsperson[] = [
       quest: 'three-heights',
       line: 'That is your own kite up there now. I only hold on to it when you are out.',
     },
+    says: [
+      {
+        when: { weather: ['wind', 'storm'] },
+        greet: 'Hold on to my legs!',
+        line: 'In a wind like this she could lift a cow. I know, because of the cow.',
+      },
+      {
+        when: { weather: ['fog'] },
+        line: 'The cloud has come down to us today. It saves a great deal of string.',
+      },
+      {
+        when: { been: 'mistmere-fen' },
+        line: 'Her bones are Fen reed, from Jory Withy. They bend, and they do not complain. I had an aunt like that.',
+      },
+      {
+        when: { done: 'three-heights', days: 2 },
+        line: 'Dorcas says that a sheet went over last night with nobody holding it. We both took off our hats.',
+      },
+    ],
   }),
   at(KITEHOOK_AT, -2.7, 4.5, {
     id: 'dorcas',
@@ -93,5 +149,20 @@ export const EMBER_FOLK: readonly Townsperson[] = [
       quest: 'what-the-wind-had',
       line: 'All five are back on the line. Three are gone again, but that is the wind for you.',
     },
+    says: [
+      {
+        when: { weather: ['rain', 'storm'] },
+        greet: 'Get it IN! Get it IN!',
+        line: 'Forty pegs! It waits until I have done the last one. I have tried stopping at thirty-nine. It knows.',
+      },
+      {
+        when: { been: 'slagwater-cut' },
+        line: "Crispin Scaldwell's shirts are mostly hole. I wash round the edges, and hang them up by what is left.",
+      },
+      {
+        when: { done: 'what-the-wind-had', days: 3 },
+        line: "Nobody has come for the fifth one. I have ironed it all the same. It must be somebody's best.",
+      },
+    ],
   }),
 ];

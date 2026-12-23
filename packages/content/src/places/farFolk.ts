@@ -25,5 +25,23 @@ export const FAR_FOLK: readonly Townsperson[] = [
       quest: 'three-shadows',
       line: 'I had two visitors at once last week, and one shadow. It went to whoever was quieter.',
     },
+    says: [
+      {
+        when: { been: 'mistmere-fen' },
+        line: 'There is a cook in the Fen who takes three sacks a year. There are six of them. I have begun to worry.',
+      },
+      {
+        when: { number: { of: 'lost', least: 30 } },
+        line: 'You have lost {n}. Each of them went home and told the others how you walk.',
+      },
+      {
+        when: { weather: ['stars'] },
+        line: 'One sky above and one below, and both of them falling. I have put my rake away. One should not interfere.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'Every drop makes a ring, and I like to count them. I have never got to the end. It always stops first.',
+      },
+    ],
   },
 ];

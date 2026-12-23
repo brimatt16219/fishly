@@ -356,9 +356,9 @@ class Talk {
 
   /** The player's answers to something, each with what is said to it, after which the talk goes on. */
   private answers(replies: readonly Reply[], { hasMore }: Page = { lines: [] }): Choice[] {
-    return replies.map(({ say, then }) => ({
+    return replies.map(({ say, answer }) => ({
       label: say,
-      use: () => this.show({ lines: [then], ...(hasMore && { hasMore }) }),
+      use: () => this.show({ lines: [answer], ...(hasMore && { hasMore }) }),
     }));
   }
 
@@ -469,7 +469,7 @@ class Talk {
           .filter((reply) => !used.includes(reply))
           .map((reply) => ({
             label: reply.say,
-            use: () => this.offer(quest, reply.then, [...used, reply]),
+            use: () => this.offer(quest, reply.answer, [...used, reply]),
           })),
         ...(no === undefined
           ? []
