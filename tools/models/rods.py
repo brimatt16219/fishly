@@ -228,3 +228,94 @@ def reefheart(m, v):
         m.box(0.045, 0.2, 0.08).at(x, -0.25, 0.24).paint("poolDeep")
     m.box(0.22, 0.05, 0.14).at(0, -0.08, 0.24).paint("poolTurquoise")
     m.box(0.16, 0.04, 0.12).at(0, -0.29, 0.24).paint("poolTurquoise")
+
+
+# Made at the workbench (task 3.10).
+
+
+@rod("bollard-rod")
+def bollard(m, v):
+    # Short in the wood and thick: a mooring post that took up fishing.
+    for i in range(3):
+        z0 = 0.12 + i * 0.36
+        length(m, 0.105 - i * 0.014, 0.098 - i * 0.014, z0, z0 + 0.36, "plankDark" if i % 2 else "trunk")
+    shaft(m, 0.056, 0.045, ["trunk"], z0=1.2, pieces=3)
+    grip(m, "rope", 0.075)
+    ring_on(m, BUTT, "iron", 0.1, 0.09)
+    # Tarred twine, wound on in bands.
+    for z in (0.32, 0.4, 0.84, 1.18):
+        ring_on(m, z, "eye", 0.115 - z * 0.03, 0.06)
+    ring_on(m, 1.24, "iron", 0.085, 0.08)
+    # The ring a ship would lie at. The line runs through it.
+    m.lathe([(0.08, 0), (0.12, 0.04), (0.08, 0.08)], 8).tilt(x=90).at(0, -0.17, 0.98).paint("iron")
+    reel(m, "iron", "rope", 0.125, 0.22, -0.16)
+    ring_on(m, TIP - 0.04, "iron", 0.056, 0.08)
+
+
+@rod("mosaic-rod")
+def mosaic(m, v):
+    # Pale stone, inlaid. No two tiles next to each other agree.
+    tiles = ["coralRed", "coralYellow", "poolTurquoise", "blossom", "paintBlue", "coralOrange"]
+    pieces = 12
+    for i in range(pieces):
+        z0, z1 = 0.12 + 1.78 * i / pieces, 0.12 + 1.78 * (i + 1) / pieces
+        r = 0.066 - 0.022 * i / pieces
+        length(m, r, r - 0.002, z0, z1, tiles[(i // 2) % 6] if i % 2 else "ivoryLight", 4)
+    for i in range(5):
+        z = 0.3 + i * 0.28
+        m.box(0.05, 0.05, 0.07).at(0.05 if i % 2 else -0.05, 0.02, z).paint(tiles[(i + 3) % 6])
+    grip(m, "ivoryDark", 0.06)
+    m.box(0.14, 0.14, 0.08).at(0, -0.07, BUTT).paint("poolTurquoise")
+    m.box(0.08, 0.08, 0.1).at(0, -0.04, BUTT - 0.01).paint("coralYellow")
+    reel(m, "ivoryLight", "coralRed", 0.115)
+    ring_on(m, TIP - 0.03, "coralYellow", 0.058, 0.06)
+
+
+@rod("gullwake-rod")
+def gullwake(m, v):
+    shaft(m, 0.056, 0.042, ["paintWhite", "paintWhite", "fishSilver"])
+    # Sailcloth round the grip, tied down with blue.
+    grip(m, "canvas", 0.066)
+    for z in (-0.18, -0.04, 0.1):
+        ring_on(m, z, "canvasBlue", 0.072, 0.04)
+    ring_on(m, BUTT, "bronze", 0.075, 0.06)
+    reel(m, "bronze", "paintWhite", 0.105)
+    for z in (0.62, 1.12):
+        ring_on(m, z, "bronze", 0.062)
+    # A gull's wing laid back along the shaft, black at its ends.
+    for i, long in enumerate((0.34, 0.28, 0.2)):
+        for side in (1, -1):
+            with m.group() as feather:
+                m.box(0.045, 0.03, long).at(0, 0, -long / 2).paint("paintWhite" if i % 2 else "fishSilver")
+                m.box(0.05, 0.032, 0.08).at(0, 0, -long).paint("clothNavy")
+            feather.tilt(x=16 + i * 6).turn(side * -(20 + i * 9)).at(side * 0.03, 0.04, 0.66 - i * 0.05)
+    # One feather near the tip.
+    m.box(0.03, 0.16, 0.07).tilt(x=-24).at(0, 0.02, 1.56).paint("paintWhite")
+    m.box(0.032, 0.05, 0.05).tilt(x=-24).at(0, 0.15, 1.5).paint("clothNavy")
+    ring_on(m, TIP - 0.03, "canvasBlue", 0.052, 0.06)
+
+
+@rod("fourwater-rod")
+def fourwater(m, v):
+    # One length from each water, and brass to keep them from quarrelling:
+    # amber, down under glass, star iron, drowned silver.
+    lengths = [
+        (0.12, 0.6, "coralOrange", "emberFilm"),
+        (0.6, 1.05, "ivoryLight", "blossomLight"),
+        (1.05, 1.5, "clothNavy", "iron"),
+        (1.5, TIP, "ice", "moonWhite"),
+    ]
+    for i, (z0, z1, one, two) in enumerate(lengths):
+        r = 0.068 - i * 0.007
+        middle = (z0 + z1) / 2
+        length(m, r, r - 0.002, z0, middle, one)
+        length(m, r - 0.002, r - 0.006, middle, z1, two)
+        ring_on(m, z0 + 0.02, "sunGold", r + 0.022, 0.07)
+    grip(m, "clothTeal", 0.06)
+    ring_on(m, BUTT, "sunGold", 0.08, 0.07)
+    reel(m, "sunGold", "clothNavy", 0.125)
+    # What each is made of, held in the brass and still faintly lit.
+    for z, color in ((0.36, "windowLit"), (0.82, "sparkWhite"), (1.28, "sparkAqua")):
+        m.box(0.05, 0.05, 0.1).at(0, 0.055, z).paint("sunGold")
+        m.ball(0.045).at(0, 0.075, z).paint(color).use("flame")
+    m.ball(0.045).at(0, -0.12, TIP - 0.1).paint("moonWhite").use("flame")
