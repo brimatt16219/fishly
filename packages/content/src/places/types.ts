@@ -1,3 +1,4 @@
+import type { Fall } from '../maps/coralSteps.ts';
 import type { Row } from '../maps/rows.ts';
 import type { AreaId, BoatDock, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 
@@ -19,6 +20,15 @@ export interface PlaceData {
   land: Readonly<Record<string, readonly Corner[]>>;
   walls?: readonly (readonly Corner[])[];
   waters: readonly { habitat: string; outline: readonly Corner[] }[];
+  /** Water on its land that is fished, over the sea; `flow` is the middle of a stream, from its spring on. */
+  pools?: readonly {
+    habitat: string;
+    y: number;
+    outline: readonly Corner[];
+    flow?: readonly Corner[];
+  }[];
+  /** Water falling from one level to the next, for the page to draw. */
+  falls?: readonly Fall[];
   terraces?: NonNullable<IslandMap['terraces']>;
   ways?: readonly (Omit<Way, 'walkways'> & { walkways: readonly Placement[] })[];
   /** How much of its box each of its own models blocks, as `BLOCKING` for Lanternquay. */

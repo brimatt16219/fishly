@@ -50,6 +50,7 @@ import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
+import { WINDFALL_ORCHARD_SECRETS } from './secret/windfall-orchard.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
@@ -62,6 +63,7 @@ import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
+export { GRAFTED } from './secret/orchard.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -93,6 +95,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
+  ...WINDFALL_ORCHARD_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */

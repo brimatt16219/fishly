@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { ISLES_FOLK } from './places/folk.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
@@ -307,6 +308,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'One foot is here. I think about the other one a LOT.',
       ],
     },
+    ...ISLES_FOLK,
     {
       id: 'emlyn',
       name: 'Emlyn Toll',

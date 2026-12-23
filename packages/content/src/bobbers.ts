@@ -195,6 +195,15 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'quest', quest: 'what-grandmother-hid' },
   },
+  // From the small places.
+  {
+    id: 'bitten-apple',
+    name: 'Bitten Apple',
+    description: 'One bite is yours. You are almost sure that the others are not.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'what-fell-today' },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'glass-float',

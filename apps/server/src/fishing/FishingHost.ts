@@ -1,4 +1,4 @@
-import type { AreaId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { AreaId, FruitId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
@@ -78,6 +78,9 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** The fallen fruit it lies among, and the luck that golden fruit brings. */
+  fruit?: FruitId;
+  temporaryLuck?: number;
 }
 
 /**

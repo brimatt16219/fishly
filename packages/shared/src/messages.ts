@@ -166,6 +166,8 @@ export const ROOM = {
   altar: 'altar',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
+  /** Browser to room: an IslesRequest. Room to browser: an IslesMessage. */
+  isles: 'isles',
 } as const;
 
 /**

@@ -2,6 +2,7 @@ import type {
   AreaId,
   BookRules,
   FishSpecies,
+  FruitId,
   RarityId,
   RodStats,
   Season,
@@ -58,6 +59,8 @@ export interface BookEntry extends BookRecord {
     bait?: readonly string[];
     /** Said with its hours: it bites only while the Spirit Bell rings. */
     only?: 'bell';
+    /** The same for one that comes up only for fallen fruit. */
+    under?: readonly FruitId[];
   };
   /** Its chance in each water it lives in, now, with the rod, bait and charms in use. */
   odds?: { habitat: string; chance: number }[];
@@ -168,6 +171,7 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
       prefers.time = secret.prefers.time ?? [];
       prefers.weather = secret.prefers.weather ?? [];
       if (secret.only) prefers.only = secret.only;
+      if (secret.under) prefers.under = secret.under;
     }
     if (tier >= reveal.seasonAndBait) {
       prefers.season = secret.prefers.season ?? [];
@@ -179,7 +183,15 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
     entry.odds = secret.habitats.map((habitat) => {
       // One that bites only while the bell rings is shown as if it rang.
       const past = secret.only !== undefined;
-      const table = catchTable(content, { area: species.area, habitat, past, ...now });
+      // And one that comes up only for fruit as if that lay there.
+      const fruit = secret.under?.[0];
+      const table = catchTable(content, {
+        area: species.area,
+        habitat,
+        past,
+        ...(fruit && { fruit }),
+        ...now,
+      });
       const chance = table.find((row) => row.fish.id === species.id)?.chance ?? 0;
       return { habitat, chance };
     });

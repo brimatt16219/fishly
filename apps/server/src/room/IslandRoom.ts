@@ -61,6 +61,7 @@ import {
   HELM_REACH,
   halfDay,
   holdsNow,
+  type IslesMessage,
   insideOf,
   isAwake,
   isEarned,
@@ -98,6 +99,7 @@ import {
   readFindsRequest,
   readGuideRequest,
   readHallRequest,
+  readIslesRequest,
   readLook,
   readNetRequest,
   readQuestRequest,
@@ -175,6 +177,7 @@ import { Lights } from './Lights.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
 import { pickName } from './names.ts';
+import { Orchard } from './Orchard.ts';
 import { People, type Ticket } from './People.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
@@ -399,6 +402,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
+  private readonly orchard = new Orchard(newSeed);
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
   private off: ReadonlySet<string> = new Set();
@@ -470,6 +474,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
     this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
     this.onMessage(ROOM.week, (client, message: unknown) => this.weekRequest(client, message));
+    this.onMessage(ROOM.isles, (client, message: unknown) => this.islesRequest(client, message));
     this.onMessage(ROOM.people, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.people.receive(seat, message);
@@ -605,6 +610,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.soonerAt(x, z, water.area),
           past: this.bell.rings(seconds()),
           borrowed: placeSky(islandSettings.content.sea, x, z),
+          ...this.orchard.under(x, z, seconds()),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -671,6 +677,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendFinds(seat);
     this.sendQuests(seat);
     this.sendBell(seat);
+    this.sendIsles(seat);
     this.sendBosses(seat);
     this.sendTraps(seat);
     this.sendWeek(seat);
@@ -1066,6 +1073,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!seat) return;
     delete seat.held;
     seat.host.start();
+    this.sendIsles(seat);
     this.sendBag(seat);
     this.sendBook(seat);
     this.sendBlocked(seat);
@@ -1449,6 +1457,37 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
+  // ------------------------------------------------------------ small places with a rule of their own
+
+  private islesRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readIslesRequest(raw);
+    if (!seat || !request) return;
+    if (seat.aboard || seat.inside) {
+      this.tellIsles(seat, { type: 'refused', problem: 'away' });
+      return;
+    }
+    const done = this.orchard.shake(request.tree, seat.placed, REACH_SLACK, seconds());
+    if ('problem' in done) this.tellIsles(seat, { type: 'refused', problem: done.problem });
+    else {
+      const by = this.state.players.get(seat.id)?.name ?? '';
+      for (const one of this.seats.values()) {
+        this.tellIsles(one, { type: 'fell', ...done.fell, by });
+      }
+    }
+  }
+
+  /** How things stand at the small places, for a page that has just come. */
+  private sendIsles(seat: Seat): void {
+    for (const fall of this.orchard.falls(seconds())) {
+      this.tellIsles(seat, { type: 'fell', ...fall });
+    }
+  }
+
+  private tellIsles(seat: Seat, message: IslesMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.isles, message);
   }
 
   // ------------------------------------------------------------ the shrine
@@ -3154,7 +3193,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         open.has(id) ? habitats.map((habitat) => ({ area: id, habitat: habitat.id })) : [],
       ),
       // Nobody is sent for a fish that bites only now and then.
-      fish: weekFish(fish, open, caught, (id) => secrets[id]?.only === undefined),
+      fish: weekFish(fish, open, caught, (id) => !secrets[id]?.only && !secrets[id]?.under),
     };
   }
 

@@ -11,6 +11,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { WINDFALL_ORCHARD_FISH } from './fish/windfall-orchard.ts';
 import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';
@@ -67,6 +68,13 @@ export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
+export {
+  FRUIT_IDS,
+  type FruitId,
+  ORCHARD,
+  type OrchardRules,
+  type OrchardTree,
+} from './orchard.ts';
 export { PARTS, STOCK } from './parts.ts';
 export {
   GHOSTS,
@@ -223,4 +231,5 @@ export const FISH: readonly FishSpecies[] = [
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
+  ...WINDFALL_ORCHARD_FISH,
 ];

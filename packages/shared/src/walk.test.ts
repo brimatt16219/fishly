@@ -411,7 +411,8 @@ describe('Coral Steps', () => {
       return { x: i * STEP, z: j * STEP };
     });
     for (const pool of SEA_MAP.pools ?? []) {
-      const { outline, y } = pool;
+      const { outline, y, habitat } = pool;
+      if (habitat !== 'pools') continue;
       const [x, z] = [0, 1].map(
         (axis) => outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / outline.length,
       ) as [number, number];

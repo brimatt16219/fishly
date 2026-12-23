@@ -166,6 +166,7 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { Isles } from './isles/Isles';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
@@ -556,7 +557,19 @@ async function start(): Promise<void> {
     isUnder: (x, z) => boats.isOver(x, z),
     ownId: () => link.id,
   });
-  scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group);
+  /** What only the small places have: trees to shake, moths to catch. */
+  const isles = new Isles({
+    models,
+    sparks,
+    ripple: (x, z) => ripple(x, z),
+    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    sound: (name, x, z) => sound.playAt(name, x, z),
+    poolLevel,
+    ask: (request) => link.askIsles(request),
+    say: (words, lasts) => say(words, lasts),
+    stopFishing: () => loop.walk(),
+  });
+  scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, isles.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1323,6 +1336,7 @@ async function start(): Promise<void> {
         child !== aim.mesh &&
         child !== trapRing.mesh &&
         child !== buoys.group &&
+        child !== isles.group &&
         child !== hooked?.root &&
         child !== auras.group,
     );
@@ -2862,6 +2876,7 @@ async function start(): Promise<void> {
   /** The boat's button is worked out a few times a second: it looks round the shore. */
   let boatHere: ReturnType<typeof boatUse>;
   let trapsHere: ReturnType<TrapDesk['use']>;
+  let islesHere: ReturnType<Isles['use']>;
   const trapRing = new AimMark();
   scene.add(trapRing.mesh);
   let boatLookedAt = 0;
@@ -2925,6 +2940,7 @@ async function start(): Promise<void> {
     seaFinds.clear();
     buoys.clear();
     trapDesk.left();
+    isles.left();
     bell.forget();
     bossShow?.clear();
     questThings?.clear();
@@ -2998,6 +3014,7 @@ async function start(): Promise<void> {
     buoyGone: (id) => buoys.remove(id),
     changedOwn: (view) => boats.carry(link.id ?? '', view.net, view.towing),
     trap: (message) => trapDesk.hearTrap(message),
+    isles: (message) => isles.hear(message, player.position),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
       driftingLight.apply(id, light);
@@ -3502,6 +3519,7 @@ async function start(): Promise<void> {
       altar: altarDesk,
       grotto,
       buoys,
+      isles,
       social,
     });
   }
@@ -4127,6 +4145,7 @@ async function start(): Promise<void> {
     driftingLight.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
+    isles.update(seconds, player.position.x, player.position.z);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
@@ -4219,6 +4238,7 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
       trapsHere = trapDesk.use();
+      islesHere = crew.aboard ? undefined : isles.use(player.position.x, player.position.z);
     }
     const usable =
       island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
@@ -4244,7 +4264,7 @@ async function start(): Promise<void> {
         )
       : Number.POSITIVE_INFINITY;
     // The nearest of what the boat, the traps and the place have to offer.
-    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere] : [];
+    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere, islesHere] : [];
     const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)

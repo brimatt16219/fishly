@@ -175,8 +175,10 @@ describe('the model files', () => {
               model.name,
             );
           if (model.sits === 'ground') {
-            // On the ground, or sunk into it a little as bushes are.
-            expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.6 : -0.2);
+            // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
+            // which have no ground, hang their beams under the planks one walks on.
+            const hangs = ofHall || /^legs-(deck|stair|bridge)/.test(model.name);
+            expect(lowY).toBeGreaterThanOrEqual(hangs ? -0.6 : -0.2);
             expect(lowY).toBeLessThanOrEqual(0.01);
           } else if (model.group === 'rods') {
             // Held at the origin, its tip exactly where the line leaves it.
@@ -203,8 +205,8 @@ describe('the model files', () => {
             expect(lowZ).toBeGreaterThanOrEqual(ofHall ? -0.8 : -0.6);
             expect(highZ).toBeGreaterThan(0);
           } else if (model.sits === 'air') {
-            // Over every head.
-            expect(lowY).toBeGreaterThan(2.5);
+            // Over every head, though the boughs of an orchard may brush a hat.
+            expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);
           } else {
             // Partly under the sea's surface and partly above it.
             expect(lowY).toBeLessThan(0);

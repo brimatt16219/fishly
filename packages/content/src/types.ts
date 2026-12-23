@@ -24,6 +24,7 @@ import type {
   TrapRules,
   WeekRules,
 } from './gearTypes.ts';
+import type { FruitId } from './orchard.ts';
 import type { SocialRules } from './socialTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -557,6 +558,8 @@ export interface FishSecret {
   habitats: readonly string[];
   /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
   only?: 'bell';
+  /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
+  under?: readonly FruitId[];
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**

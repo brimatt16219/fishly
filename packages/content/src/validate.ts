@@ -688,6 +688,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
           // Bait only ever helps, so liking one does not count.
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
           !secret.only &&
+          !secret.under &&
           species.weight.min <= weakest
         );
       });
@@ -1291,7 +1292,7 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
       (map) =>
         map.area === area.id ||
         map.beyond?.area === area.id ||
-        map.waters.some((water) => water.area === area.id),
+        [...map.waters, ...(map.pools ?? [])].some((water) => water.area === area.id),
     );
     if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
       problems.push(`Maps: area ${area.id} has no map.`);

@@ -7,6 +7,7 @@ import {
   type Boss,
   FISH,
   type FishSpecies,
+  ORCHARD,
   RARITIES,
   TITLES,
   VARIANTS,
@@ -98,6 +99,9 @@ function variantLines(entry: BookEntry): string[] {
 const namesOf = (all: readonly { id: string; name: string }[], ids: readonly string[]): string[] =>
   all.filter((entry) => ids.includes(entry.id)).map((entry) => entry.name);
 
+const fruitNames = (ids: readonly string[]): string[] =>
+  namesOf(ORCHARD.fruits, ids).map((name) => name.toLowerCase());
+
 /**
  * What the book says of one caught species, line by line. What mastery has
  * not yet shown says how many catches will show it.
@@ -118,6 +122,8 @@ export function entryLines(entry: BookEntry): string[] {
   const prefers = entry.prefers;
   if (prefers?.time && prefers.weather) {
     if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
+    if (prefers.under)
+      lines.push(`Comes up only for fallen fruit: ${either(fruitNames(prefers.under), '')}`);
     lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
     lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
@@ -139,7 +145,7 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    const when = prefers?.only ? 'while it rings' : 'now';
+    const when = prefers?.only ? 'while it rings' : prefers?.under ? 'among its fruit' : 'now';
     lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
