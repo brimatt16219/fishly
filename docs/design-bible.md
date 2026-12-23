@@ -1350,12 +1350,12 @@ Rules:
 - **Coral Steps** stands about 400 m from Lanternquay, in the place the sea kept clear for it: see below.
 - **Four islets**, each with one clear reason to stop. The owner chose what they are; their names and places are proposals, in `packages/content/src/sea.ts`.
 
-| Islet           | What it is                                                                                                             |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                                |
-| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                      |
-| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story and fast travel |
-| Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water    |
+| Islet           | What it is                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Pedlar's Stack  | The trader's rock: Tamsin Rook buys fish and sells bait                                                             |
+| Brokenback Reef | A wreck on a reef, to climb about on. Its rocky water is good for particular fish                                   |
+| Tidelight Knoll | A shrine on a green knoll whose flame never goes out, a landmark at night. Later a place for the story              |
+| Gullwing Bar    | A long bare sandbar, far out at the edge of the deep, with driftwood and shells. The last landing before deep water |
 
 - **Finding the way (decided):** aboard a boat, arrows at the edge of the screen name the places near and say how far they are. The way home is always among them. A computer shows four and a phone two, and they are put away alongside a place. The **sea chart** (`M`, or its button) shows a ring for every place not yet landed on, and draws a place as it is, with what it is good for, once the player has stood on it. The room keeps which those are.
 - **Landings (proposed):** a boat can be called at every islet's landing. A player who came aboard someone else's boat and owns none is offered a ride home there, so nobody is stranded.
@@ -2024,13 +2024,13 @@ One currency: coins. No second currency. Coins cannot be traded.
 
 **Sinks:**
 
-| Sink                                  | Share of spending (proposed) |
-| ------------------------------------- | ---------------------------- |
-| Rods and crafting fees                | 40%                          |
-| Aquarium tanks, habitats and decor    | 25%                          |
-| Boats, bag upgrades and gear          | 15%                          |
-| Offerings                             | 10%                          |
-| Relics, bait, fast travel, guild fees | 10%                          |
+| Sink                               | Share of spending (proposed) |
+| ---------------------------------- | ---------------------------- |
+| Rods and crafting fees             | 40%                          |
+| Aquarium tanks, habitats and decor | 25%                          |
+| Boats, bag upgrades and gear       | 15%                          |
+| Offerings                          | 10%                          |
+| Relics, bait, guild fees           | 10%                          |
 
 Rules:
 
