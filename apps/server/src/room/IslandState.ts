@@ -14,6 +14,9 @@ export const PlayerState = schema(
     name: t.string().default(''),
     /** The id of the title worn under the name, or empty. The room checks it was earned. */
     title: t.string().default(''),
+    /** Their guild's tag and crest (`crestText`), or empty. */
+    tag: t.string().default(''),
+    crest: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
     /** The id of the rod in their hand. */
@@ -59,6 +62,8 @@ export const BoatState = schema(
     facing: t.float32().default(0),
     /** Somebody aboard has a spirit lantern, which hangs at the bow. */
     lantern: t.boolean().default(false),
+    /** Its owner's Crest Flag: empty for none, 'plain' for somebody in no guild, or their guild's crest. */
+    flag: t.string().default(''),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
   },
@@ -120,6 +125,8 @@ export const IslandState = schema(
     season: t.string<Season>().default('spring'),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
+    /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */
+    statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
   },

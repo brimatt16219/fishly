@@ -195,6 +195,14 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'quest', quest: 'what-grandmother-hid' },
   },
+  {
+    id: 'pennant-float',
+    name: 'Pennant Float',
+    description: 'Your colours go out ahead of you.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'guild', thing: 'pennant-float' },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'glass-float',

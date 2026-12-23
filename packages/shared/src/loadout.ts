@@ -96,6 +96,10 @@ export interface Deeds {
   quests?: readonly string[];
   /** Hidden places found, by id. */
   places?: readonly string[];
+  /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
+  guild?: readonly string[];
+  /** Points earned for guilds, over all months. */
+  guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
   bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
 }
@@ -159,6 +163,10 @@ export function earnProgress(
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
+    case 'guild':
+      return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
+    case 'guildPoints':
+      return out(deeds.guildPoints ?? 0, earn.points);
     case 'boss': {
       const beaten = deeds.bosses?.find(({ boss }) => boss === earn.boss);
       return out(earn.unhurt && !beaten?.unhurt ? 0 : (beaten?.wins ?? 0), earn.wins);

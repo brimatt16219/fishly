@@ -896,6 +896,52 @@ def posset_head(m, v):
     m.lathe([(0.24, 0.52), (0.27, 0.62), (0.16, 0.74), (0.0, 0.77)], 9).at(0, 0, -0.03).paint("paintWhite")
 
 
+# --- The guild clerk, on her square between the statues --------------------------------------------------------
+
+
+@townsperson("ida")
+def ida(m, v):
+    """Ida Fairlead, guild clerk: tall, a long slate-blue coat, a brass chain of office, a ledger under her arm."""
+    legs(m, "clothGrey", "post", leg=0.17)
+    body(m, "roofBlue", width=0.46, depth=0.29)
+    # The coat to the calf, open at the front over a pale shirt.
+    m.lathe([(0.34, 0.24), (0.29, 0.5), (0.25, 0.72)], 8).scale(1, 1, 0.76).paint("roofBlue")
+    m.box(0.13, 0.42, 0.03).at(0, 0.8, 0.145).paint("paintWhite")
+    for x in (-0.12, 0.12):
+        m.box(0.11, 0.36, 0.04).tilt(z=8 if x > 0 else -8).at(x, 0.86, 0.15).paint("clothNavy")
+    # The chain of office, link by link, and its plate.
+    for x, y in ((-0.15, 1.08), (-0.1, 1.0), (0.1, 1.0), (0.15, 1.08)):
+        m.box(0.06, 0.07, 0.04).at(x, y, 0.175).paint("brass")
+    m.box(0.13, 0.13, 0.05).at(0, 0.88, 0.17).paint("sunGold")
+    hand = arm(m, 1, "roofBlue", "skinLight", width=0.46, thick=0.14, forward=16, bend=78)
+    with hand, m.group() as book:
+        m.box(0.09, 0.36, 0.28).paint("canvasRed")
+        m.box(0.06, 0.32, 0.03).at(0, 0.02, 0.14).paint("paintWhite")
+    book.tilt(x=80).at(-0.04, -0.3, 0.1)
+    arm(m, -1, "roofBlue", "skinLight", width=0.46, thick=0.14, out=6, bend=12)
+
+
+@head_of("ida")
+def ida_head(m, v):
+    skull(m, "skinLight")
+    eyes(m, y=0.26, height=0.08)
+    hair_cap(m, "hairGrey", height=0.13, back=0.24)
+    # The knot on top, with two pens through it.
+    m.ball(0.13, 1).at(0, 0.5, -0.14).paint("hairGrey")
+    for lean, color in ((58, "brass"), (-58, "paintRed")):
+        m.box(0.045, 0.42, 0.045).tilt(z=lean).at(0.18 if lean > 0 else -0.18, 0.52, -0.14).paint(color)
+    # Round glasses.
+    for x in (-0.11, 0.11):
+        for y, wide, tall in ((0.32, 0.13, 0.025), (0.17, 0.13, 0.025), (0.19, 0.0, 0.13)):
+            if wide:
+                m.box(wide, tall, 0.03).at(x, y, FRONT + 0.03).paint("brass")
+            else:
+                for side in (-0.075, 0.075):
+                    m.box(0.025, tall, 0.03).at(x + side, y, FRONT + 0.03).paint("brass")
+    m.box(0.07, 0.03, 0.03).at(0, 0.26, FRONT + 0.03).paint("brass")
+    m.box(0.16, 0.035, 0.03).at(0, 0.09, FRONT).paint("blush")
+
+
 # --- Enid, who keeps the altar under Tidelight Knoll (task 3.9) ----------------------------------------------
 
 

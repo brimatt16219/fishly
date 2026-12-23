@@ -1,4 +1,5 @@
 import { wordFilter } from '../chat/filter.ts';
+import { BARRED_TAGS } from './tags.ts';
 
 /** Display names: letters, numbers and underscores. */
 export const NAME_SHORTEST = 3;
@@ -67,4 +68,25 @@ function readDate(text: string): { year: number; month: number; day: number } | 
     return undefined;
   }
   return { year, month, day };
+}
+
+/**
+ * Whether a guild may have a name of the right shape: the words in it go
+ * through the same filter as a player's name, as they stand and with the
+ * spaces taken out, so that one word cannot be hidden in two.
+ */
+export function checkGuildName(name: string): 'rude' | 'reserved' | undefined {
+  const joined = name.replaceAll(' ', '');
+  if ([name, joined].some((reading) => wordFilter.hasMatch(reading))) return 'rude';
+  const plain = joined.toLowerCase();
+  if (RESERVED.some((word) => plain.includes(word))) return 'reserved';
+  // Each word that is on the list of tags is rude by itself, too.
+  return name.split(' ').some((word) => word.length > 2 && BARRED_TAGS.has(word.toUpperCase()))
+    ? 'rude'
+    : undefined;
+}
+
+/** Whether a guild may have a tag of the right shape. */
+export function checkTag(tag: string): 'rude' | undefined {
+  return BARRED_TAGS.has(tag) || wordFilter.hasMatch(tag) ? 'rude' : undefined;
 }

@@ -13,6 +13,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  GUILDS,
   HIDDEN_PLACES,
   QUESTS,
   RARITIES,
@@ -141,6 +142,13 @@ export function earnWords(earn: Earn): string {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;
     }
+    case 'guildPoints':
+      return `Bring your guilds ${number(earn.points)} points, over all months`;
+    case 'guild':
+      if (earn.thing.startsWith('trophy-')) return 'For the first 50 guilds of a month';
+      return GUILDS.gear.some(({ id }) => id === earn.thing)
+        ? 'From the guild clerk'
+        : "A gift for a guild's great month";
     case 'boss': {
       const name = BOSSES.find((boss) => boss.id === earn.boss)?.name ?? earn.boss;
       const most = BOSSES.find((boss) => boss.id === earn.boss)?.prizes.unhurt ?? 0;

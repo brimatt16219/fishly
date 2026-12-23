@@ -51,6 +51,7 @@ MODULES = (
     "flotsam",
     "quests",
     "aquarium",
+    "guilds",
     "grotto",
 )
 COLLECTION = "Fishly models"

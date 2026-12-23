@@ -30,12 +30,15 @@ import {
   decorName,
   HALL_PROBLEMS,
   hoursLong,
+  KIND_NAMES,
   lengthOf,
   metres,
   nameOfFish,
   setOut,
+  swatch,
   tankWaits,
   tankWords,
+  trophySigns,
 } from './hallWords';
 import { coins, ListPanel } from './ListPanel';
 
@@ -52,15 +55,8 @@ const TAB_NAMES: Record<Tab, string> = {
 };
 const TANK_TABS = ['fish', 'decorate', 'water'] as const;
 const KEEPER_TABS = ['earnings', 'tanks', 'habitats', 'decor'] as const;
-const KIND_NAMES: Record<DecorKind, string> = {
-  plant: 'Plant',
-  ornament: 'Ornament',
-  light: 'Light',
-};
 /** A dearer purchase than this asks first. */
 const ASK_OVER = 5_000;
-/** The size of a habitat's swatch, and CSS pixels to each of its pixels. */
-const SWATCH = { width: 12, height: 14, scale: 4 } as const;
 
 export interface HallPanelOptions {
   rules: AquariumRules;
@@ -221,6 +217,7 @@ export class HallPanel extends ListPanel {
     const rows = [
       this.text('In the tank', 'label'),
       ...(inTank.length > 0 ? inTank : [this.text('Nothing swims here yet.')]),
+      ...this.signs(hall, view),
     ];
     if (!hall.mine) return rows;
     const bag = this.options.bag()?.fish ?? [];
@@ -243,6 +240,14 @@ export class HallPanel extends ListPanel {
       );
     }
     return rows;
+  }
+
+  /** What the signs of the trophies in a tank say, for whoever looks into it. */
+  private signs(hall: HallView, view: TankView): HTMLElement[] {
+    const set = view.places.ornament.filter((id) => id?.startsWith('trophy-'));
+    return set.flatMap((id) =>
+      id ? [this.row(undefined, decorName(this.options.rules, id), trophySigns(hall, id))] : [],
+    );
   }
 
   /** One place in the tank, with buttons that step through what can stand there. */
@@ -407,7 +412,7 @@ export class HallPanel extends ListPanel {
     const held = hall.decor[decor.id] ?? 0;
     const have = held > 0 ? [this.count(hall, decor.id)] : [];
     if (decor.earn) {
-      if (held > 0) return this.row(picture, decor.name, have);
+      if (held > 0) return this.row(picture, decor.name, [...have, ...trophySigns(hall, decor.id)]);
       const { book, deeds } = this.options;
       const { have: done, need } = earnProgress(
         decor.earn,
@@ -433,26 +438,4 @@ export class HallPanel extends ListPanel {
   private picture(id: string): HTMLCanvasElement {
     return this.modelPicture(this.options.decor(id), DECOR_PICTURE);
   }
-}
-
-/** A habitat's colours: its water in bands from the top down, over its bed. */
-function swatch({ colors }: TankHabitat): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'picture';
-  canvas.setAttribute('aria-hidden', 'true');
-  const { width, height, scale } = SWATCH;
-  Object.assign(canvas, { width, height });
-  canvas.style.width = `${width * scale}px`;
-  canvas.style.height = `${height * scale}px`;
-  const context = canvas.getContext('2d');
-  if (!context) return canvas;
-  const paint = (color: number, top: number, tall: number): void => {
-    context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
-    context.fillRect(0, top, width, tall);
-  };
-  colors.water.forEach((color, index) => {
-    paint(color, index * 4, 4);
-  });
-  paint(colors.bed, 12, 2);
-  return canvas;
 }

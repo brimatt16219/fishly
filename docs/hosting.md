@@ -90,6 +90,8 @@ The server will not start without the first five. It says which are missing, nev
 - **Health:** Railway calls `/health` after each start and keeps the old version running until the new one answers.
 - **Error reports:** `pnpm errors` prints the latest. It reads `DATABASE_URL` from the environment or from `apps/server/.env.production`, which git ignores. `pnpm errors 100` prints more. A report keeps the message, where in the code it happened and the version, cleaned of email addresses, query strings and long numbers; no player, IP address or browser. Reports are deleted 30 days after they were last seen.
 - **By itself** the server deletes, every 6 hours, what has been kept long enough (error reports, lapsed friend asks, the fights of flagged players), and once a day looks for trades and items that cannot be. A fault found is an error report.
+- **Once an hour** the server closes the months of guilds that are over, from the 2nd of the next month, hands on guilds whose founder is gone, and forgets old news. A month missed while the server was down is closed when it is back.
+- **A bad guild name:** `pnpm guild <tag>` shows a guild and `pnpm guild <tag> reset` gives it a plain name, tag and crest.
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
