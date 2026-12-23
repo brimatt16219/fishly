@@ -129,7 +129,11 @@ export interface Boss {
   line: BossLineRules;
   /** The visible meter. `lost` is where it starts after a fight that ran out of time. */
   stir: { lost: number; gifts: number; giftRestSeconds: number };
-  prizes: { won: BossPrize; lost: BossPrize; /** Hits or fewer for the gold trophy. */ unhurt: number };
+  prizes: {
+    won: BossPrize;
+    lost: BossPrize /** Hits or fewer for the gold trophy. */;
+    unhurt: number;
+  };
 }
 
 // ---------------------------------------------------------------- secret

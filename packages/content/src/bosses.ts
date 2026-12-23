@@ -39,10 +39,26 @@ export const ITHMERE: Boss = {
   shard: { name: 'Mask Shard', names: 'Mask Shards' },
   rod: { id: 'ithmere-rod', shards: 12 },
   phases: [
-    { id: 'tide', name: 'The Tide Mask', says: 'The water turns. Keep the bar out of the whirlpools.' },
-    { id: 'moon', name: 'The Moon Mask', says: 'The mirrors light up. Be gone before the light burns.' },
-    { id: 'hollow', name: 'The Hollow Mask', says: 'The lamps go out. Something reaches from both ends.' },
-    { id: 'bare', name: 'The Bare Face', says: 'No mask is left. It does all it ever did at once.' },
+    {
+      id: 'tide',
+      name: 'The Tide Mask',
+      says: 'The water turns. Keep the bar out of the whirlpools.',
+    },
+    {
+      id: 'moon',
+      name: 'The Moon Mask',
+      says: 'The mirrors light up. Be gone before the light burns.',
+    },
+    {
+      id: 'hollow',
+      name: 'The Hollow Mask',
+      says: 'The lamps go out. Something reaches from both ends.',
+    },
+    {
+      id: 'bare',
+      name: 'The Bare Face',
+      says: 'No mask is left. It does all it ever did at once.',
+    },
   ],
   arena: {
     x: middleX,
@@ -107,7 +123,7 @@ export const ITHMERE: Boss = {
   prizes: {
     won: { coins: 6_000, xp: 5_000, shards: 2, coated: 1 },
     lost: { coins: 900, xp: 900, shards: 0, coated: 0 },
-    unhurt: 2,
+    unhurt: 1,
   },
 };
 

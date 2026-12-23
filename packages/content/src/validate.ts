@@ -518,6 +518,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
       }
       break;
+    case 'boss':
+      if (!content.bosses.some((boss) => boss.id === earn.boss)) {
+        entry.fail(`earn names the boss ${show(earn.boss)}, which does not exist.`);
+      }
+      entry.whole('earn.wins', earn.wins, 1, 100);
+      break;
   }
 }
 
