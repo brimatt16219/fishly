@@ -557,7 +557,7 @@ export function chooseMooring(
 }
 
 /** How much water is between two hulls, in metres; below nothing when they overlap. */
-function between(a: Boat, atA: Pose, b: Boat, atB: Pose): number {
+export function between(a: Boat, atA: Pose, b: Boat, atB: Pose): number {
   let least = Number.POSITIVE_INFINITY;
   const hullB = hull(b).map(({ z, r }) => ({ ...toSea(atB, 0, z), r }));
   for (const part of hull(a)) {

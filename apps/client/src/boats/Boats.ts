@@ -65,6 +65,8 @@ class Afloat {
   heel = 0;
   sinceFoam = 0;
   placed = false;
+  /** Metres it lies under where it would float, on its way down a whirlpool. */
+  sunk = 0;
   /** Whether the mist lets it through, as the room has it. */
   letIn = false;
   lit = false;
@@ -193,6 +195,8 @@ export class Boats {
       const boat = BOATS.find((entry) => entry.id === view.kind);
       if (!boat) return;
       afloat = new Afloat(boat, this.world.models);
+      // Known at once to whoever is put aboard in the same moment, before it is first drawn.
+      Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
       if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
@@ -228,6 +232,12 @@ export class Boats {
     this.boats.delete(ownerId);
     this.world.splash(afloat.at.x, afloat.at.z, 12, 1.2);
     this.world.ripple(afloat.at.x, afloat.at.z);
+  }
+
+  /** Draws a boat so many metres down in the water. */
+  sink(ownerId: string, metres: number): void {
+    const afloat = this.boats.get(ownerId);
+    if (afloat) afloat.sunk = metres;
   }
 
   clear(): void {
@@ -440,7 +450,7 @@ export class Boats {
     const swell = rideSwell(boat, at, seconds);
     afloat.risen += delta;
     const under = Math.max(0, 1 - afloat.risen / RISE_SECONDS);
-    root.position.set(at.x, swell.lift - under * under * RISE_FROM, at.z);
+    root.position.set(at.x, swell.lift - under * under * RISE_FROM - afloat.sunk, at.z);
     const lean = boat.sails ? afloat.turning * HEEL : 0;
     afloat.heel += (lean - afloat.heel) * Math.min(1, delta * 3);
     root.rotation.set(swell.pitch, at.facing, swell.roll + afloat.heel);

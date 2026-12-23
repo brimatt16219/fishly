@@ -41,6 +41,7 @@ import {
   trophySigns,
 } from './hallWords';
 import { coins, ListPanel } from './ListPanel';
+import { rateRow } from './rarity';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'earnings' | 'tanks' | 'habitats' | 'decor';
 
@@ -203,15 +204,18 @@ export class HallPanel extends ListPanel {
       out.setAttribute('aria-label', `Take ${name} out`);
       const each = hall.income?.each[fish.id];
       const earns = each ? `Earns ${coins(each)} an hour` : 'Here for show';
-      return this.row(
-        undefined,
-        name,
-        [
-          line(fish),
-          ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
-          ...(hall.mine ? [earns] : []),
-        ],
-        ...(hall.mine ? [out] : []),
+      return rateRow(
+        this.row(
+          undefined,
+          name,
+          [
+            line(fish),
+            ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+            ...(hall.mine ? [earns] : []),
+          ],
+          ...(hall.mine ? [out] : []),
+        ),
+        fish.fishId,
       );
     });
     const rows = [
@@ -236,7 +240,15 @@ export class HallPanel extends ListPanel {
       put.disabled = full || long;
       put.setAttribute('aria-label', `Put ${name} in`);
       rows.push(
-        this.row(undefined, name, [`${line(fish)}${long ? ', too long for this tank' : ''}`], put),
+        rateRow(
+          this.row(
+            undefined,
+            name,
+            [`${line(fish)}${long ? ', too long for this tank' : ''}`],
+            put,
+          ),
+          fish.fishId,
+        ),
       );
     }
     return rows;

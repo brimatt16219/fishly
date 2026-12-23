@@ -2,6 +2,7 @@ import { FISH, VARIANTS } from '@fishly/content';
 import { type CaughtFish, fishName } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { rateRow } from './rarity';
 
 export interface HaulPanelOptions {
   /** A small picture of a fish as it came out. */
@@ -82,7 +83,7 @@ export class HaulPanel extends ListPanel {
       ...(fish.tier === undefined ? [] : [`Mastery ${fish.tier}`]),
       ...(fish.pageDone ? ['A page of your book is finished!'] : []),
     ];
-    const row = this.row(this.options.picture(fish), name, [haulLine(fish)]);
+    const row = rateRow(this.row(this.options.picture(fish), name, [haulLine(fish)]), fish.fishId);
     const words = row.querySelector('.words');
     words?.append(...news.map((line) => this.text(line, 'news')));
     return row;
