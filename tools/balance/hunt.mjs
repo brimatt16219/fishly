@@ -1,0 +1,272 @@
+// Plays whole hunts with stand-in players. Run: node tools/balance/hunt.mjs
+//
+// The very visit the room runs. Its players do not tire, look away or come
+// late, so read the numbers as which hunt is harder than which, and as what one
+// brings beside an hour of fishing in the same waters.
+//
+// `node tools/balance/hunt.mjs yawnshell 40` plays one hunt 40 times for each
+// small group, and `node tools/balance/hunt.mjs yawnshell 40 '{"seconds":60}'`
+// tries other numbers of its pull.
+
+import { CONTENT } from '../../packages/content/src/secret.ts';
+import { BOT_SKILLS } from '../../packages/shared/src/boss/bot.ts';
+import { HuntBot } from '../../packages/shared/src/hunt/bot.ts';
+import { HuntRun } from '../../packages/shared/src/hunt/run.ts';
+import { averageGrams, catchXp, startFight } from '../../packages/shared/src/index.ts';
+import { stream } from '../../packages/shared/src/random.ts';
+import { playReel } from '../../packages/shared/src/reelBot.ts';
+import { averageWorth } from './play.mjs';
+import { TARGETS } from './targets.mjs';
+
+const TICK = 0.05;
+/** What a player of the hunt's level has in hand. */
+const STATS = { lure: 0, luck: 0, control: 10, calm: 10, strength: 600 };
+const REACH = CONTENT.cast.distance.most;
+
+const { hunts: RULES, huntSecrets: SECRETS } = CONTENT;
+const lightest = ({ fish }) => CONTENT.fish.find(({ id }) => id === fish).weight.min;
+
+/**
+ * Where a stand-in is: ashore in a ring round a spot, or in a boat that lies still
+ * while the great fish is up and sails on ahead of it while it is not.
+ */
+function placed(hunt, run, i, count) {
+  const angle = (i / count) * Math.PI * 2;
+  const at = run.at();
+  if (hunt.thing.kind === 'yawn') {
+    const out = 7 + (i % 3);
+    return { x: at.x + Math.sin(angle) * out, z: at.z + Math.cos(angle) * out, ready: true };
+  }
+  return undefined;
+}
+
+/** Plays one visit of a hunt where all pull together. `who`: the skill of each, or 'works' for no rod. */
+export function playTogether(hunt, who, seed, { secret = SECRETS[hunt.id], lag = 0.1 } = {}) {
+  const run = new HuntRun({
+    hunt,
+    secret,
+    rules: RULES,
+    moves: CONTENT.fight,
+    seed,
+    now: 0,
+    players: who.length,
+    kg: lightest(hunt),
+  });
+  const boatSpeed = 4;
+  const bots = who.map((skill, i) => {
+    const canHold = skill !== 'works';
+    const bot = new HuntBot({
+      hunt,
+      rules: RULES,
+      skill: BOT_SKILLS[canHold ? skill : 'steady'],
+      random: stream(seed, `bot ${i}`),
+      canHold,
+    });
+    const start = run.way.at(20 + (i % 5) * 4);
+    return { id: `bot ${i}`, bot, post: [], back: [], x: start.x + 9, z: start.z, still: 0 };
+  });
+  let now = 0;
+  let snaps = 0;
+  let good = 0;
+  while (!run.isOver) {
+    now += TICK;
+    for (const [i, one] of bots.entries()) {
+      while (one.back[0] && one.back[0].at <= now) {
+        const { act } = one.back.shift();
+        if (act.type === 'cast') run.cast(one.id, now);
+        else if (act.type === 'work') run.work(one.id, now);
+        else run.press(one.id, act.turn, act.step, act.held);
+      }
+      const stands = placed(hunt, run, i, who.length);
+      let ready = true;
+      if (stands) Object.assign(one, stands);
+      else if (run.mood !== 'up') {
+        // On ahead to where it will come up, beside its way.
+        const next = run.way.at((run.thing.sight.next || run.along() + 60) + 4);
+        const side = i % 2 ? 1 : -1;
+        const out = 8 + (i % 4);
+        const to = {
+          x: next.x + Math.cos(next.heading) * out * side,
+          z: next.z - Math.sin(next.heading) * out * side,
+        };
+        const far = Math.hypot(to.x - one.x, to.z - one.z);
+        const share = Math.min(1, (boatSpeed * TICK) / Math.max(0.001, far));
+        one.x += (to.x - one.x) * share;
+        one.z += (to.z - one.z) * share;
+        ready = far < 0.5;
+        one.still = 0;
+      }
+      run.put({ id: one.id, x: one.x, z: one.z, rod: STATS, casts: REACH, ready });
+    }
+    const said = run.tick(now);
+    for (const one of bots) {
+      for (const { to, event } of said) {
+        if (to !== undefined && to !== one.id) continue;
+        if (event.type === 'snapped') snaps++;
+        if (event.type === 'worked' && event.good) good++;
+        one.post.push({ at: now + lag / 2, event });
+      }
+      while (one.post[0] && one.post[0].at <= now) one.bot.hear(one.post.shift().event, now);
+      const at = run.at();
+      const reaches = run.away(one.x, one.z) <= REACH + hunt.reach;
+      const away = Math.hypot(at.x - one.x, at.z - one.z);
+      const sees = { mood: run.mood, since: now - run.moodAt - lag / 2, away, reaches };
+      for (const act of one.bot.tick(now, sees)) one.back.push({ at: now + lag / 2, act });
+    }
+  }
+  const parts = bots.map(({ id }) => run.partOf(id));
+  return {
+    won: run.won,
+    seconds: now,
+    turns: run.pull.turn,
+    snaps: snaps / who.length,
+    pulled: run.everybody().reduce((sum, one) => sum + one.pulled, 0) / who.length,
+    worked: good / who.length,
+    lands: parts.filter((part) => part === 'lands').length,
+    helped: parts.filter((part) => part === 'helped').length,
+    none: parts.filter((part) => part === 'none').length,
+  };
+}
+
+/** Plays one visit of a hunt where everybody lands their own: throws from one spot on its way. */
+export function playEach(hunt, who, seed) {
+  const secret = SECRETS[hunt.id];
+  const run = new HuntRun({
+    hunt,
+    secret,
+    rules: RULES,
+    moves: CONTENT.fight,
+    seed,
+    now: 0,
+    players: who.length,
+    kg: lightest(hunt),
+  });
+  const random = stream(seed, 'each');
+  const reaction = { sharp: 9, steady: 15, slow: 24, careless: 15 };
+  const players = who.map((skill, i) => {
+    const spot = run.way.at((run.way.length * (i + random())) / who.length);
+    return { id: `bot ${i}`, skill, spot, until: 0, tries: 0, landed: 0, clean: false };
+  });
+  let now = 0;
+  for (; !run.isOver && players.some((one) => !one.landed); now += 0.5) {
+    run.tick(now);
+    for (const one of players) {
+      if (one.landed || now < one.until) continue;
+      const light = run.thing.hold(one.spot.x, one.spot.z, now + 0.6);
+      if (light === undefined) continue;
+      one.tries++;
+      const { setup, path } = startFight(CONTENT, hunt.fish, STATS, Math.floor(random() * 2 ** 32));
+      const fight = playReel(setup, path, reaction[one.skill]);
+      const took = 0.6 + 1.1 + 0.5 + fight.steps / setup.stepsPerSecond;
+      one.until = now + took + 2;
+      if (fight.outcome !== 'landed') continue;
+      run.thing.take(light);
+      one.landed = now + took;
+      one.clean = fight.clean;
+    }
+  }
+  const lands = players.filter((one) => one.landed);
+  const mean = (of) => lands.reduce((sum, one) => sum + of(one), 0) / Math.max(1, lands.length);
+  return {
+    won: lands.length > 0,
+    seconds: mean((one) => one.landed),
+    turns: players.reduce((sum, one) => sum + one.tries, 0) / players.length,
+    clean: mean((one) => (one.clean ? 1 : 0)),
+    lands: lands.length,
+    helped: 0,
+    none: players.length - lands.length,
+    snaps: 0,
+    pulled: 0,
+    worked: 0,
+  };
+}
+
+const mixed = (count) =>
+  Array.from({ length: count }, (_, i) => ['sharp', 'steady', 'steady', 'slow', 'careless'][i % 5]);
+export const GROUPS = [
+  ['1 sharp', ['sharp']],
+  ['1 steady', ['steady']],
+  ['1 slow', ['slow']],
+  ['2 slow', ['slow', 'slow']],
+  ['1 steady, 1 without', ['steady', 'works']],
+  ['5 mixed', mixed(5)],
+  ['20 mixed', mixed(20)],
+  ['14 mixed, 6 without', [...mixed(14), ...Array(6).fill('works')]],
+];
+
+/** What one of its fish brings, in coins with its variants and in XP, plain and clean. */
+function worth(hunt) {
+  const species = CONTENT.fish.find(({ id }) => id === hunt.fish);
+  const { rules, rarities } = CONTENT;
+  const plain = (species.pricePerKg * averageGrams(species, rules)) / 1000;
+  const more =
+    ['dawn', 'day', 'dusk', 'night'].reduce(
+      (sum, time) => sum + averageWorth('great-fish', time, false),
+      0,
+    ) / 4;
+  const rarity = rarities.find(({ id }) => id === species.rarity);
+  const { baseXp } = SECRETS[hunt.id];
+  const xp = (clean) => catchXp(baseXp, rarity.xp, clean, rules);
+  return {
+    coins: Math.round(plain * more),
+    plain: Math.round(plain),
+    xp: xp(false),
+    clean: xp(true),
+  };
+}
+
+if (import.meta.main) {
+  const [only, count = '30', change = '{}'] = process.argv.slice(2);
+  const visits = Number(count);
+  const prices = [];
+  for (const hunt of RULES.hunts) {
+    if (only && only !== 'all' && hunt.id !== only) continue;
+    const pull = SECRETS[hunt.id].pull;
+    const secret = {
+      ...SECRETS[hunt.id],
+      ...(pull && { pull: { ...pull, ...JSON.parse(change) } }),
+    };
+    const groups =
+      hunt.form === 'each' ? GROUPS.filter(([, who]) => !who.includes('works')) : GROUPS;
+    const rows = groups.map(([group, who]) => {
+      const times = who.length > 5 ? Math.max(3, Math.round(visits / 6)) : visits;
+      const all = Array.from({ length: times }, (_, seed) =>
+        hunt.form === 'each'
+          ? playEach(hunt, who, seed + 1)
+          : playTogether(hunt, who, seed + 1, { secret }),
+      );
+      const mean = (of) => all.reduce((sum, one) => sum + of(one), 0) / times;
+      return {
+        group,
+        landed: `${Math.round(mean((one) => (one.won ? 100 : 0)))}%`,
+        minutes: (mean((one) => one.seconds) / 60).toFixed(1),
+        [hunt.form === 'each' ? 'throws' : 'turns']: mean((one) => one.turns).toFixed(1),
+        snaps: mean((one) => one.snaps).toFixed(1),
+        pulled: `${Math.round(mean((one) => one.pulled))} s`,
+        worked: mean((one) => one.worked).toFixed(1),
+        'lands one': `${Math.round((mean((one) => one.lands) / who.length) * 100)}%`,
+        'helped only': `${Math.round((mean((one) => one.helped) / who.length) * 100)}%`,
+        nothing: `${Math.round((mean((one) => one.none) / who.length) * 100)}%`,
+      };
+    });
+    console.log(`\n${hunt.name}, ${hunt.stays / 60} min, for level ${hunt.level}`);
+    console.table(rows);
+    const { coins, plain, xp, clean } = worth(hunt);
+    const { catchesPerHour, xpPerCatch, coinsPerCatch } = TARGETS[hunt.area];
+    const minutes = (value, each) => ((value / (each * catchesPerHour)) * 60).toFixed(1);
+    prices.push({
+      hunt: hunt.id,
+      plain,
+      coins,
+      'min. of coins': minutes(coins, coinsPerCatch),
+      xp: hunt.form === 'each' ? `${xp} or ${clean}` : `${xp}`,
+      'min. of XP': minutes(hunt.form === 'each' ? (xp + clean) / 2 : xp, xpPerCatch),
+      helped: `${hunt.pays.helped.coins} / ${hunt.pays.helped.xp}`,
+    });
+  }
+  console.log('\nWhat one brings, beside the target of an hour of fishing in the same area:');
+  console.table(prices);
+  console.log(
+    'Coins count the variants. Times are from the moment it comes up. Snaps, seconds pulled and work are for each player.',
+  );
+}

@@ -50,6 +50,7 @@ export const GUILDS: GuildRules = {
     task: 100,
     fish: { epic: 5, legendary: 40, mythic: 250 },
     boss: 50,
+    hunt: 20,
     goal: 50,
     aWeek: 2_000,
   },

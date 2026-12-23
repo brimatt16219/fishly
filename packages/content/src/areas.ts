@@ -1,3 +1,4 @@
+import { GREAT_WATERS } from './fish/greatFish.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Area } from './types.ts';
 
@@ -178,5 +179,14 @@ export const AREAS: readonly Area[] = [
       { id: 'open-air', name: 'Over the Cloud' },
       { id: 'high-air', name: 'High over the Cloud' },
     ],
+  },
+  // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
+  // of each is its hunt's own; what one earns in an aquarium goes by this.
+  {
+    id: 'great-fish',
+    name: 'Great Fish',
+    levels: null,
+    baseXp: 24,
+    habitats: GREAT_WATERS,
   },
 ];

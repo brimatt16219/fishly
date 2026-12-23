@@ -56,6 +56,7 @@ const server = await startGameServer({
   errors: new ErrorLog(database.db),
   owners: readOwners(process.env.FISHLY_OWNERS),
   appeals: process.env.FISHLY_APPEALS_EMAIL,
+  huntClock: true,
 });
 // As the public server does, once an hour.
 const tend = (): void => {

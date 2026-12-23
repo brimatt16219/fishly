@@ -86,6 +86,7 @@ const server = await startGameServer({
   owners: readOwners(process.env.FISHLY_OWNERS),
   appeals: process.env.FISHLY_APPEALS_EMAIL,
   publicAddress,
+  huntClock: true,
 });
 
 // What is kept only for a while is deleted, now and then every six hours.

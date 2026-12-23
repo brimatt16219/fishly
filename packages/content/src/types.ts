@@ -28,6 +28,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -56,6 +57,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -493,7 +495,10 @@ export type Earn =
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
-  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true }
+  /** One of the great fish of a hunt landed so many times, or so many different ones. */
+  | { by: 'hunt'; hunt: string; landings: number }
+  | { by: 'hunts'; kinds: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -1113,6 +1118,9 @@ export interface Content {
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
+  /** The great fish that come by, and how each fights, by its id. */
+  hunts: HuntRules;
+  huntSecrets: Readonly<Record<string, HuntSecret>>;
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;

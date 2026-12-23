@@ -1,6 +1,7 @@
 import { CALDERA_DECOR } from './calderaGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { GUILDS } from './guilds.ts';
+import { HUNT_DECOR } from './huntGear.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
 import type { AquariumRules, Decor, HallRoom, Tank } from './types.ts';
 
@@ -384,6 +385,7 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'boss', boss: 'ithmere', wins: 1, unhurt: true },
     },
+    ...HUNT_DECOR,
     // Made at the workbench (`recipes.ts`), as many as anybody cares to.
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },

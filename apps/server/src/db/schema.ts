@@ -534,6 +534,32 @@ export const bossRecords = pgTable(
   ],
 );
 
+/** What a player has done in each of the hunts (task 5.5). */
+export const huntRecords = pgTable(
+  'hunt_records',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The hunt's id in the game data. */
+    huntId: text('hunt_id').notNull(),
+    /** Visits they had a part in, and those they landed one in. */
+    met: integer('met').notNull().default(0),
+    landings: integer('landings').notNull().default(0),
+    /** The last visit they were paid for, on whatever server: none is ever paid for twice. */
+    lastVisit: text('last_visit').notNull(),
+    firstLandedAt: timestamp('first_landed_at', { withTimezone: true }),
+    /** How many had a part in the visit they landed their first in, with them. */
+    company: smallint('company').notNull().default(0),
+    /** The last week that one of these brought their guild something. */
+    scoredWeek: integer('scored_week').notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.huntId] }),
+    check('hunt_records_landings', sql`${table.landings} between 0 and ${table.met}`),
+  ],
+);
+
 /**
  * Every change to a player's coins, with why and the balance after. Never
  * edited: it is how the coins in the game are counted and exploits traced.

@@ -316,6 +316,35 @@ export {
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
+export { HuntBot } from './hunt/bot.ts';
+export { type Due, HuntCalls } from './hunt/calls.ts';
+export {
+  type HuntMessage,
+  type HuntRecord,
+  type HuntRequest,
+  huntDeeds,
+  readHuntRequest,
+  type Sighting,
+} from './hunt/messages.ts';
+export { type Turn, turnAt } from './hunt/rota.ts';
+export {
+  type HuntEvent,
+  type HuntPart,
+  type HuntPlayer,
+  HuntRun,
+  type HuntSaid,
+} from './hunt/run.ts';
+export { untilRing } from './hunt/things/meetings.ts';
+export type { HuntMood } from './hunt/things/thing.ts';
+export {
+  fromBody,
+  type Going,
+  goneBy,
+  HuntWay,
+  liesAfloat,
+  type OnWay,
+  wayOf,
+} from './hunt/way.ts';
 export {
   type EarningFish,
   emptyOut,

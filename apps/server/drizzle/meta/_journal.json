@@ -183,6 +183,13 @@
       "when": 1798038013011,
       "tag": "0025_the_flower_beds",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798049498715,
+      "tag": "0026_the_hunts",
+      "breakpoints": true
     }
   ]
 }

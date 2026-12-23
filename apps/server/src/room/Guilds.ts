@@ -685,7 +685,13 @@ export class Guilds {
    * saved. Nothing for a player in no guild. Fish out of traps and nets are
    * never asked about: they bring a guild nothing.
    */
-  landed(seat: Seat, fishes: readonly CaughtFish[], time: TimeOfDay): Scoring | undefined {
+  landed(
+    seat: Seat,
+    fishes: readonly CaughtFish[],
+    time: TimeOfDay,
+    /** They are a great fish of a hunt. Only the first of its kind in a week scores. */
+    hunt?: { scores?: number },
+  ): Scoring | undefined {
     const house = this.members.get(seat)?.house;
     if (!house) return undefined;
     const { rules } = this;
@@ -702,7 +708,11 @@ export class Guilds {
         guildId: house.id,
         month: monthOf(now),
         week,
-        points: fishPoints(species, rules, bounty),
+        points: hunt
+          ? hunt.scores === undefined
+            ? 0
+            : rules.points.hunt
+          : fishPoints(species, rules, bounty),
         catches: 1 as const,
         grams: fish.grams,
         rarest: this.room.rarenessOf(fish),
