@@ -6,11 +6,13 @@ import {
   type Earn,
   FISH,
   LOOKS,
+  QUESTS,
   type Quest,
   type QuestPrize,
   type QuestTask,
   REQUESTS,
   type RequestRules,
+  RODS,
   type Townsperson,
 } from '@fishly/content';
 import {
@@ -61,6 +63,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   now: 'There is nothing to be done there just now.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
+  trading: 'Finish your trade first.',
 };
 
 /** Everything that finishing a quest could earn. */
@@ -125,6 +128,8 @@ export function questThing(questId: string): string | undefined {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
+  const rod = QUESTS.find(({ id }) => id === questId)?.prize.rod;
+  if (rod) return RODS.find(({ id }) => id === rod)?.name;
   const style = questStyle(questId);
   return style && `${style} to wear`;
 }

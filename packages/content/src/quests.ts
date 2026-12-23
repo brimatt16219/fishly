@@ -920,7 +920,7 @@ export const QUESTS: readonly Quest[] = [
         },
       },
     ],
-    prize: { coins: 25_000, xp: 12_000 },
+    prize: { coins: 25_000, xp: 12_000, rod: 'tenth-lamp-rod' },
   },
 ];
 

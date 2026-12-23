@@ -210,7 +210,11 @@ export class HallPanel extends ListPanel {
       return this.row(
         undefined,
         name,
-        [line(fish), ...(hall.mine ? [earns] : [])],
+        [
+          line(fish),
+          ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+          ...(hall.mine ? [earns] : []),
+        ],
         ...(hall.mine ? [out] : []),
       );
     });

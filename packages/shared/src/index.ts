@@ -66,6 +66,7 @@ export {
   type ChatProblem,
   type ChatRequest,
   cleanChat,
+  REASONS_FOR_PLAYERS,
   REPORT_REASONS,
   type ReportReason,
   readChatRequest,
@@ -186,6 +187,24 @@ export {
 } from './messages.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  type ActRequest,
+  type FriendView,
+  hallSeats,
+  lets,
+  type PeopleMessage,
+  type PeopleProblem,
+  type PeopleRequest,
+  PRIVACY,
+  type Privacy,
+  type Reach,
+  readActRequest,
+  readPeopleRequest,
+  readPrivacy,
+  type SeatSpot,
+  seatNear,
+  seatsOf,
+} from './people.ts';
+export {
   bellHolds,
   FACES,
   freshPuzzle,
@@ -282,6 +301,29 @@ export {
 } from './shrine.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export {
+  mayTradeFish,
+  newTrade,
+  type PastTrade,
+  readTradeRequest,
+  type Told,
+  type TradeEvent,
+  type TradeMessage,
+  type TradeProblem,
+  type TradeRequest,
+  type TradeSide,
+  type TradeSideView,
+  type TradeStage,
+  type TradeState,
+  type TradeStep,
+  type TradeStop,
+  type TradeThing,
+  type TradeWarning,
+  thingWorth,
+  tradeAfter,
+  tradesLeft,
+  tradeWarnings,
+} from './trade.ts';
 export {
   type CoatConditions,
   coatChances,

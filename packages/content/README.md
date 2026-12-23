@@ -101,6 +101,10 @@ In the game, `F` shows a fish and `G` steps it through every look.
 
 Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
 
+## Adding an emote or a seat
+
+Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
+
 ## Rules worth knowing
 
 - Fish get stranger with rarity: Common fish are plausible fish with invented names, and the rarer a fish, the more it shows the touch of the sleeping gods. Names are Fishly's own.

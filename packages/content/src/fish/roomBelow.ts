@@ -69,7 +69,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
       pelvic: 0.08,
       eye: 0.12,
       colors: { back: 0x5a6a78, side: 0x98a8a4, belly: 0xdfe6e0, fin: 0x6d7f80, eye: 0x120e14 },
-      pattern: { kind: 'bars', color: 0x48585e, amount: 0.9 },
+      pattern: { kind: 'bars', color: 0x48585e, amount: 6 },
       spine: [
         [0.5, 0.3],
         [0.16, 0.3],
@@ -116,7 +116,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
       eye: 0.12,
       eyesAt: { along: 0.05, up: 0.3 },
       colors: { back: 0x4a6078, side: 0x3f5a7a, belly: 0x8a94a0, fin: 0x2c3a4c, eye: 0xffe0a0 },
-      pattern: { kind: 'bars', color: 0x2c3a4c, amount: 1 },
+      pattern: { kind: 'bars', color: 0x2c3a4c, amount: 8 },
       marks: [
         { color: GLASS, from: 0.16, to: 0.19, rows: [0, 1], glows: true },
         { color: 0x6f86b8, from: 0.46, to: 0.58, rows: [0, 1] },
@@ -149,7 +149,7 @@ export const ROOM_BELOW_FISH: readonly FishSpecies[] = [
       length: 5.2,
       depth: 0.055,
       girth: 0.8,
-      peak: 0.08,
+      peak: 0.15,
       snout: 0.8,
       stalk: 0.3,
       belly: 0.5,

@@ -18,10 +18,19 @@ export type ShrineRequest =
  * wish was granted less than a day ago. `held`: a sky somebody paid for holds.
  * `already`: it is so now. `busy`: the bell rings, or something great is
  * awake. `coins`: not enough. `fish`: one of them is not there to give.
- * `full`: the meter takes no more gifts now.
+ * `full`: the meter takes no more gifts now. `trading`: a trade is open.
  */
 export type ShrineProblem =
-  'away' | 'rests' | 'held' | 'already' | 'busy' | 'coins' | 'fish' | 'full' | 'unknown';
+  | 'away'
+  | 'rests'
+  | 'held'
+  | 'already'
+  | 'busy'
+  | 'coins'
+  | 'fish'
+  | 'full'
+  | 'unknown'
+  | 'trading';
 
 /** One wish as it stands: whether it may be asked, and if not why and for how many seconds. */
 export interface WishView {

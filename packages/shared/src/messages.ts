@@ -140,6 +140,12 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */
+  people: 'people',
+  /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */
+  act: 'act',
+  /** Browser to room: a TradeRequest. Room to browser: a TradeMessage. */
+  trade: 'trade',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -198,4 +204,8 @@ export interface Shown extends FishVariant {
   level?: number;
   /** So rare that chat says who caught it. */
   news?: true;
+  /** Held up out of the bag, for this many seconds, rather than just landed. */
+  seconds?: number;
+  /** Who caught it, if it was somebody else. */
+  catcher?: string;
 }

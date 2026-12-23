@@ -49,6 +49,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkSocial } from './validateSocial.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -87,6 +88,7 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkLights(content, problems);
   checkAquarium(content, problems);
+  checkSocial(content, (where) => new Entry(where, problems));
   return problems;
 }
 
@@ -108,7 +110,7 @@ const MOST_COLOR = 0xffffff;
 // ---------------------------------------------------------------- helpers
 
 /** Collects problems for one entry, so each message starts with its name. */
-class Entry {
+export class Entry {
   private readonly where: string;
   private readonly problems: string[];
 
@@ -2036,6 +2038,10 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
     entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
     checkBait(entry, quest.prize.bait);
+    const { rod } = quest.prize;
+    if (rod !== undefined && content.rods.find(({ id }) => id === rod)?.path !== 'quest') {
+      entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
+    }
 
     const last = quest.steps.at(-1)?.task;
     // A riddle keeps to itself where it ends.

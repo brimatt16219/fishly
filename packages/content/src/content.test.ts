@@ -131,7 +131,7 @@ describe('the shipped data', () => {
   );
 
   it('gives a rod light only from the dearer ones up, and never to the first three', () => {
-    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.price);
+    const lit = RODS.filter((rod) => rod.effect && rod.soldIn !== null).map((rod) => rod.price);
     expect(Math.min(...lit)).toBeGreaterThan(10_000);
   });
 });
@@ -307,7 +307,7 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon'])
+        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon', 'longvigil'])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),

@@ -1,6 +1,7 @@
 import type { BagSize, Bait, Boat, Bobber } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
+  type BagFish,
   type BagProblem,
   type BagView,
   type BookRecord,
@@ -45,6 +46,13 @@ export type Sale =
 
 export type Purchase =
   { ok: true; id: string; count: number; price: number } | { ok: false; problem: BagProblem };
+
+/** What one side of a trade hands over. */
+export interface Handed {
+  fish: readonly SavedFish[];
+  bobbers: readonly string[];
+  bait: Readonly<Record<string, number>>;
+}
 
 /** What goes into the shrine's bowl: these fish and these coins. */
 export type Offering =
@@ -125,10 +133,12 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** Every player owns the first rod of the main path, and those they bought, made or won. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    if (!rod) return false;
+    // A rod that is made or won has no price either, and is nobody's until then.
+    return this.rods.has(rod.id) || (rod.path === 'main' && rod.price === 0);
   }
 
   /** A landed fish, under the item id the room gave it. */
@@ -150,14 +160,74 @@ export class Bag {
    * species the player has mastered.
    */
   valueOf(fish: SavedFish): number {
+    return this.priceOf(fish, masterySale(this.catchesOf(fish.fishId), this.content.book));
+  }
+
+  /** What the merchant pays anybody for a fish: what it counts as in a trade. */
+  worthOf(fish: SavedFish): number {
+    return this.priceOf(fish, []);
+  }
+
+  private priceOf(fish: SavedFish, more: readonly number[]): number {
     const species = this.content.fish.find((entry) => entry.id === fish.fishId);
     // A species since taken out of the game still sells for something.
     if (!species) return 1;
-    const { rules, book, variants } = this.content;
+    const { rules, variants } = this.content;
     return saleValue(species.pricePerKg, fish.grams, rules, [
       ...variantPrices(fish, variants),
-      ...masterySale(this.catchesOf(species.id), book),
+      ...more,
     ]);
+  }
+
+  /** A fish as the page is shown it, at this price. */
+  fishView(fish: SavedFish, value = this.valueOf(fish)): BagFish {
+    const { tradedAt, catcher } = fish;
+    const keeps = this.content.social.trading.keepHours * 60 * 60_000;
+    const rests = tradedAt === undefined ? 0 : tradedAt + keeps - Date.now();
+    return {
+      id: fish.id,
+      fishId: fish.fishId,
+      grams: fish.grams,
+      size: fish.size,
+      value,
+      favourite: fish.favourite,
+      ...variantOf(fish),
+      ...(catcher !== undefined && { catcher }),
+      ...(rests > 0 && { rests }),
+    };
+  }
+
+  /** How many pieces of a bait there are. */
+  baitCount(baitId: string): number {
+    return this.baits.get(baitId) ?? 0;
+  }
+
+  hasBobber(bobberId: string): boolean {
+    const bobber = this.bobberOf(bobberId);
+    return bobber !== undefined && this.ownsBobber(bobber);
+  }
+
+  get fishCount(): number {
+    return this.fish.size;
+  }
+
+  /** Lets go of what was given away in a trade, once the database has moved it. Says whether the hook is bare now. */
+  gave({ fish, bobbers, bait }: Handed): boolean {
+    for (const { id } of fish) this.fish.delete(id);
+    for (const id of bobbers) this.bobbers.delete(id);
+    for (const [id, count] of Object.entries(bait)) {
+      this.baits.set(id, Math.max(0, this.baitCount(id) - count));
+    }
+    const bare = this.baitId !== null && this.baitCount(this.baitId) === 0;
+    if (bare) this.baitId = null;
+    return bare;
+  }
+
+  /** Takes in what a trade brought. */
+  got({ fish, bobbers, bait }: Handed): void {
+    for (const one of fish) this.fish.set(one.id, one);
+    for (const id of bobbers) this.bobbers.add(id);
+    for (const [id, count] of Object.entries(bait)) this.baits.set(id, this.baitCount(id) + count);
   }
 
   sell(itemId: string): Sale {
@@ -429,6 +499,11 @@ export class Bag {
     return { coins };
   }
 
+  /** A rod that nothing else gives. */
+  win(rodId: string): void {
+    this.rods.add(rodId);
+  }
+
   /** Puts in what the aquarium earned. Gives what went in: a full bait box takes no more. */
   collect({ coins, xp, bait }: Rate): Rate {
     const kept: Record<string, number> = {};
@@ -452,15 +527,7 @@ export class Bag {
       coins: this.coinsHeld,
       bagId: this.size.id,
       capacity: this.capacity,
-      fish: [...this.fish.values()].map((fish) => ({
-        id: fish.id,
-        fishId: fish.fishId,
-        grams: fish.grams,
-        size: fish.size,
-        value: this.valueOf(fish),
-        favourite: fish.favourite,
-        ...variantOf(fish),
-      })),
+      fish: [...this.fish.values()].map((fish) => this.fishView(fish)),
       rods: this.content.rods.filter((rod) => this.owns(rod.id)).map((rod) => rod.id),
       baits: this.content.baits
         .map(({ id }) => ({ id, count: this.baits.get(id) ?? 0 }))

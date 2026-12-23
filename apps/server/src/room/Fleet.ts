@@ -214,6 +214,16 @@ export class Fleet {
     return [...this.docks].sort((a, b) => away(a) - away(b))[0];
   }
 
+  /** The landing nearest to a place among those a player has been to. */
+  landingNear(
+    x: number,
+    z: number,
+    known: (dock: BoatDock) => boolean,
+  ): { x: number; z: number } | undefined {
+    const away = (dock: BoatDock): number => Math.hypot(dock.x - x, dock.z - z);
+    return this.docks.filter(known).sort((a, b) => away(a) - away(b))[0];
+  }
+
   /** Whether a spot on the sea is under a boat's hull, where no bobber can lie. */
   covers(ownerId: string, x: number, z: number): boolean {
     const afloat = this.boats.get(ownerId);

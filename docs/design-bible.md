@@ -891,6 +891,8 @@ Prestige. If added later, it must never remove collections, rods or cosmetics.
 
 One continuous sea that players sail. **Decided:** these eight areas, in this order, each with a different kind of gate. The gates themselves are proposed.
 
+**Decided (2026-12-23):** the order is loosened from milestone 4 on. The sea gets many more places, large and small, and at most levels a player can choose between several. Emberjaw Caldera opens without Mistmere Fen: anybody may land there, and its lava asks for a heat-proof rod. The table below is brought up to date when the places are chosen.
+
 | #   | Area             | What it is                                    | Gate type   | Gate                                                        |
 | --- | ---------------- | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
 | 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
@@ -1190,7 +1192,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 **Decided:** friends with join-a-friend, guilds and leaderboards at launch. No private servers.
 
-- **Friends:** a friend list, online status, and joining a friend's server if it has room.
+- **Friends (built, task 3.13):** at most 100, by asking somebody nearby or by their exact name; both have to say yes. An ask lapses after 14 days, and after a no or an ending the same one cannot ask again for 30 days. Whoever asks is told "Sent" whatever stands in the way, so that nobody learns they were blocked or refused. A friend's row says here, in another sea, or offline, and never when they were last seen. **Find** leads the way to a friend in the same sea, and **Join** moves the player to a friend's sea at their nearest landing, free, once in 10 seconds, if it has room; two of a sea's 20 places are kept for friends. Each player chooses who may ask, who may trade, whether friends may join or find them, and whether friends see them online. A block ends everything between two players.
 - **Guilds (decided 2026-12-22):** after Fisch's crews, with the goals and hall already decided. Numbers are proposed.
   - Creating one needs level 50 and 50,000 coins. It has a name, a short tag shown by a member's name, a crest, a chat channel, and three ranks: founder, officer, member. It is open, by request or closed.
   - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for rating and coins.
@@ -1205,8 +1207,8 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 **Decided:** emotes and sitting, showing off a catch, and titles with name badges. No gifting.
 
-- Emotes include waving, cheering and dancing. Players can sit on docks and benches.
-- A player can hold up their latest catch so others nearby see its size and variant.
+- **Built (task 3.13):** nine emotes: wave, cheer, clap, bow, point, laugh, shrug, dance and sit. A player sits on a bench, on a dock's edge with their legs over the water, or on the ground or a deck, and can fish from there; walking ends it.
+- A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.
 - Titles are earned from mastery (built, task 2.3), bosses and collection milestones and appear under the player's name.
 
 ### Boss events
@@ -1226,14 +1228,18 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 
 **Decided:** at launch, level-gated, no tax, items only.
 
-**Proposed rules:**
+**Built (task 3.14); the numbers can change:**
 
-- Both players at level 20 or above with accounts at least 3 days old.
+- Both players at level 20 or above with accounts at least 3 days old, within 4 m of each other. Six slots a side, 30 trades a day.
+- In a player's first 7 days of trading: 5 trades a day, and at most 900 coins' worth a day given away beyond what comes back. A stolen or bought account cannot be emptied at once.
+- What was traded rests with its new owner for 24 hours before it can be traded on.
+- Nothing can be readied within 3 seconds of a change, and the review stands for 5 seconds before Trade can be pressed. It says every item in words, and warns when one side gives four times the other or both give the same kind of fish. Any change takes both back.
+- A trade is for good, and says so. Each player can read their trades of the last 30 days and report one.
+- Trading can be turned off for everybody within half a minute (`pnpm switch trading off`).
 - **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards. It earns whether or not they have ever caught its kind: asked twice, the owner chose so knowing that a rich friend's fish can out-earn fishing.
 - **Decided (2026-12-22):** guilds have a chat of their own, with the filter, limits, blocks and reports of open chat, and nothing kept but reports; it goes to the lawyer's review before the open beta. The last ten reel fights of a player flagged for playing by script are kept for up to 30 days, for the person who judges them, and the privacy notice says so.
-- Tradeable: fish, crafting parts, bait, cosmetics. Not tradeable: coins, rods, enchants, charms, offerings.
-- A two-step confirm screen showing exactly what changes hands.
-- The server performs each trade as one indivisible database operation and writes it to a permanent log.
+- Tradeable: fish, bait and bobbers now, crafting parts once there are any (task 3.10). Not tradeable: coins, rods, enchants, charms, clothes, boats, offerings.
+- The server performs each trade as one indivisible database operation and writes it to a permanent log. Once a day it looks for anything that cannot be, such as one fish with two owners.
 
 Because coins cannot be traded, selling coins for real money is much harder, and the missing tax matters less.
 
@@ -1282,7 +1288,7 @@ There is no official idle fishing and no idle kick, so macros will be tempting. 
 - The server decides every catch. The client is never told the species before the reveal.
 - Quick-reel removes the most repetitive catches for honest players. It also leaves a macro only the bite to press on those fish, so the scoring of unnatural input must watch the timing of that press, not the reel alone.
 - Drifting shoals make unattended fishing pay less over time.
-- The server quietly scores unnatural input. Scores first limit trading and leaderboards.
+- The server quietly scores unnatural input (built, task 3.19): how soon and how evenly a player strikes, how the reel follows the fish, casts held for the very same time, and hours without a pause. No one sign is enough. A flag keeps the player's last ten fights for a person to judge, for at most 30 days, and will limit trading and leaderboards. **The limits start off:** the first weeks only watch, so that the numbers can be set by real players. `pnpm watch` lists who is flagged and `pnpm switch limits on` turns the limits on.
 - No pop-up tests in the middle of fishing. RuneScape's were hated and macros solved them anyway.
 - The rules say in plain words that automation is not allowed.
 
@@ -1490,7 +1496,7 @@ Few remain. None blocks the visual demo.
 
 1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
-3. **Switching servers.** Whether players may pick a server freely, and whether a short wait should stop hopping in search of rare weather.
+3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **The gods.** Their names, and how much of them is ever told. The stories are light flavour only (decided 2026-12-22).
 5. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
 6. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.

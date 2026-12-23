@@ -5,7 +5,7 @@ export const ROOM_BELOW_SECRETS: Readonly<Record<string, FishSecret>> = {
   'wick-minnow': {
     habitats: ['still-water'],
     share: 1,
-    prefers: {},
+    prefers: { bait: ['glow-grub'] },
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.45, stamina: 0.3 },
   },
   'stair-loach': {

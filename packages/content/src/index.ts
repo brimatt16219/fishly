@@ -47,6 +47,8 @@ export { RODS } from './rods.ts';
 export { ROOM_BELOW, SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
+export { SOCIAL } from './social.ts';
+export type * from './socialTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type {
   AquariumRules,
