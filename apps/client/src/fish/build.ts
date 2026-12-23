@@ -37,6 +37,8 @@ const FIN_BLOCKS = 9;
 const STREAMER_PIECES = 8;
 /** The share of a fin its edge's own colour takes. */
 const EDGE = 0.26;
+/** How much light a glowing band gives off, beside a glowing patch's 1. */
+const BAND_GLOW = 0.4;
 /** Patches of a variant start behind the eye, so a face always reads. */
 const PATCHES_START = 0.17;
 /** Where eight arms begin, along the body. */
@@ -134,11 +136,18 @@ function addBody({ design, surface, zAt, colors, paint }: Making, dressed: Dress
   );
   const [firstRow, lastRow] =
     design.pattern.rows ?? (design.pattern.kind === 'net' ? [0, 3] : [0, 1]);
+  /** The band of paint over a place, the first of those there are. */
+  const bandAt = (station: number, zone: number) => {
+    const t = (station + 0.5) / (STATIONS - 1);
+    return bands.find(
+      ({ from, to, rows }) =>
+        t >= from && t < to && zone >= (rows?.[0] ?? 0) && zone <= (rows?.[1] ?? 4),
+    );
+  };
   const colorAt = (station: number, zone: number): THREE.Color => {
     const t = (station + 0.5) / (STATIONS - 1);
-    for (const { color, from, to, rows } of bands) {
-      if (t >= from && t < to && zone >= (rows?.[0] ?? 0) && zone <= (rows?.[1] ?? 4)) return color;
-    }
+    const band = bandAt(station, zone);
+    if (band) return band.color;
     const { kind, amount } = design.pattern;
     if (kind === 'stripe' && zone === 2 && t > 0.12) return mark;
     // Lines from the nose to the tail, all round it.
@@ -181,7 +190,7 @@ function addBody({ design, surface, zAt, colors, paint }: Making, dressed: Dress
         if (shade) return { color: shade, lit };
       }
     }
-    return { color: colorAt(station, zone), lit: 0 };
+    return { color: colorAt(station, zone), lit: bandAt(station, zone)?.glows ? BAND_GLOW : 0 };
   };
 
   const corners = RING_DEGREES.length;

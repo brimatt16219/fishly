@@ -39,6 +39,8 @@ export interface CatchConditions {
   wait?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
+  /** Whether the Spirit Bell has the past standing, when three fish of Mistmere Fen bite that never do else. */
+  past?: boolean;
 }
 
 export interface CatchChance {
@@ -76,7 +78,8 @@ export interface Catch {
  * though a rarity as a whole is never drawn past the ceiling luck has. The
  * other fish are as likely as ever beside each other.
  *
- * A species whose lightest fish is heavier than the rod's strength is left
+ * A species that bites only at some moment is left out at every other, and
+ * one whose lightest fish is heavier than the rod's strength is left
  * out before any of this, as if it did not live here. If that leaves
  * nothing the table is empty: this rod cannot catch any fish in this water.
  */
@@ -84,7 +87,8 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
   const living = content.fish.filter(
     (species) =>
       species.area === conditions.area &&
-      secretOf(content, species).habitats.includes(conditions.habitat),
+      secretOf(content, species).habitats.includes(conditions.habitat) &&
+      (conditions.past || !secretOf(content, species).only),
   );
   if (living.length === 0) {
     throw new Error(`No fish live in ${conditions.habitat} of ${conditions.area}`);

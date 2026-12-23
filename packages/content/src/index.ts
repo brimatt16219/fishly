@@ -7,6 +7,7 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -159,5 +160,6 @@ export { WORLD_RULES } from './world.ts';
 export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
+  ...MISTMERE_FEN_FISH,
   ...OPEN_SEA_FISH,
 ];

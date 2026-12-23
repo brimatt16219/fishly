@@ -21,5 +21,7 @@ export const NOTICES: NoticeRules = {
     'Hattie sells boats at the boat dock. Stop anywhere on the water and cast from the deck.',
     'From level 8 the doors at the end of the market lane lead to an aquarium hall of your own, with its first tank as a gift.',
     'Change your clothes at the wardrobe here among the market stalls.',
+    'A light has been seen far out to the west, in the mist. Ask Morwen Hale at the lighthouse.',
+    'In Mistmere Fen, where the old boards stop short, ring the bell.',
   ],
 };

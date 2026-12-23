@@ -19,6 +19,7 @@ import {
   ISLAND_PATHS,
   LEVELS,
   LOOKS,
+  type MistRules,
   NOTICES,
   type Place,
   PUZZLES,
@@ -65,6 +66,7 @@ import {
   isSpecial,
   type LookAnswer,
   mistAt,
+  mistKnows,
   mistsOf,
   openWays,
   type QuestMessage,
@@ -116,6 +118,7 @@ import { Feel } from './feel/Feel';
 import { BellCount, countWords } from './fen/BellCount';
 import { BellWatch } from './fen/BellWatch';
 import { BlueLight } from './fen/BlueLight';
+import { DriftingLight } from './fen/DriftingLight';
 import { FenShow } from './fen/FenShow';
 import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
@@ -491,7 +494,9 @@ async function start(): Promise<void> {
     groundAt: (x, z) => footing?.landAt(x, z),
     opened: () => chestOpened(),
   });
-  scene.add(seaShoals.group, seaFinds.group);
+  /** The pale light that settles about the Fen. */
+  const driftingLight = new DriftingLight(sparks);
+  scene.add(seaShoals.group, seaFinds.group, driftingLight.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1158,6 +1163,12 @@ async function start(): Promise<void> {
         child !== boats.group &&
         child !== seaShoals.group &&
         child !== seaFinds.group &&
+        // Mist, light and the village as it was: a bobber falls through all of it.
+        child !== driftingLight.group &&
+        child !== sparks.mesh &&
+        child !== blueLight?.group &&
+        child !== fen?.group &&
+        child !== bank?.group &&
         child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&
@@ -1696,7 +1707,7 @@ async function start(): Promise<void> {
    */
   let placesSeen: readonly string[] = [];
   let seaHeardOf = SEA;
-  const hasLight = (quest: string): boolean => questLog.done().some(({ id }) => id === quest);
+  const hasLight = (mist: MistRules): boolean => mistKnows(mist, questLog.records);
   /** Aboard a friend's boat, inside a mist the player has not heard of: nothing points out of it. */
   const inUnheardMist = (x: number, z: number): boolean => {
     const found = mistAt(crewMists, { x, z });
@@ -1704,7 +1715,7 @@ async function start(): Promise<void> {
   };
   const showChart = (): void => {
     const hidden = SEA.mists
-      .filter(({ place, quest }) => !placesSeen.includes(place) && !hasLight(quest))
+      .filter((mist) => !placesSeen.includes(mist.place) && !hasLight(mist))
       .map(({ place }) => place);
     seaHeardOf = { ...SEA, places: SEA.places.filter(({ id }) => !hidden.includes(id)) };
     chartPanel.setVisited(placesSeen, hidden);
@@ -2343,6 +2354,7 @@ async function start(): Promise<void> {
     boats.cutAway(undefined);
     boats.clear();
     seaShoals.clear();
+    driftingLight.clear();
     seaFinds.clear();
     bell.forget();
     questThings?.clear();
@@ -2356,6 +2368,8 @@ async function start(): Promise<void> {
       player.position.set(x, landHeight(x, z), z);
     }
   };
+  /** Whether the room has yet said where the drifting light lies. */
+  let roomLit = false;
   const link = new Connection(look, {
     joined: (_id, name, state) => {
       island = state;
@@ -2401,6 +2415,14 @@ async function start(): Promise<void> {
     boatGone: (ownerId) => boats.depart(ownerId),
     shoalSeen: (id, shoal) => seaShoals.apply(id, shoal),
     shoalGone: (id) => seaShoals.remove(id),
+    lightSeen: (id, light) => {
+      driftingLight.apply(id, light);
+      // Whoever walks about there hears of it. One that lay there as they joined is not news.
+      const isNews = roomLit && fenShare(player.position.x, player.position.z) > 0 && !crew.aboard;
+      if (isNews) say(`A pale light has settled on the water ${light.words}.`);
+      roomLit = true;
+    },
+    lightGone: (id) => driftingLight.remove(id),
     finds: (message) => foundAtSea(message),
     boat: (message) => {
       switch (message.type) {
@@ -2437,7 +2459,7 @@ async function start(): Promise<void> {
       if (was) {
         landAt(move.x, move.z);
         const mist = mistAt(crewMists, move)?.mist;
-        if (mist && !hasLight(mist.quest)) say(mist.guest);
+        if (mist && !hasLight(mist)) say(mist.guest);
       } else {
         // Through the hall's doors, their feet are on another floor.
         if (isInHall(move.z) !== isInHall(player.position.z)) {
@@ -2841,6 +2863,7 @@ async function start(): Promise<void> {
       visitPanel,
       bagPanel,
       seaShoals,
+      driftingLight,
       fen,
       seaFinds,
       quests: questLog,
@@ -3409,6 +3432,7 @@ async function start(): Promise<void> {
     }
     splashes.update(drawnDelta, seconds);
     seaShoals.update(drawnDelta, seconds, player.position.x, player.position.z);
+    driftingLight.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {

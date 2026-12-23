@@ -741,6 +741,27 @@ def tiny_stair(m, v):
     m.box(0.34, 0.06, 0.12).at(0, 0.94, -0.24).paint("sunGold")
 
 
+@decor("bell-in-the-weeds")
+def bell_in_the_weeds(m, v):
+    """A green bell on its side, its mouth to the glass, with weed up through its crown."""
+    with m.group() as bell:
+        # Hollow: rings for a wall and a dark floor well inside, so that it reads as a way in.
+        m.lathe([(0.46, 0.0), (0.4, 0.12), (0.31, 0.42), (0.27, 0.62), (0.12, 0.76)], 10).paint("bronze")
+        m.lathe([(0.48, -0.03), (0.49, 0.05), (0.42, 0.11)], 10).paint("sunGold")
+        m.lathe([(0.335, 0.36), (0.33, 0.42), (0.3, 0.44)], 10).paint("sunGold")
+        m.cylinder(0.4, 0.02, 10).at(0, -0.045, 0).paint("eye")
+        m.box(0.2, 0.14, 0.08).at(0, 0.74, 0).paint("sunGold")
+        m.ball(0.1, 1).at(0, -0.15, 0.1).paint("bronzeDark")
+    bell.tilt(x=74, z=0).turn(180 + 34).at(-0.02, 0.4, 0.3)
+    m.rock(0.2).at(0.42, -0.06, 0.24).paint("fenStone")
+    m.rock(0.14).at(-0.5, -0.04, 0.3).paint("fenStoneTop")
+    for x, z, tall, lean, colour in (
+        (-0.36, -0.22, 0.72, 8, "fenMoss"), (-0.24, -0.34, 0.95, -6, "leaves"), (-0.1, -0.3, 0.8, 7, "fenMossSun"),
+        (0.36, -0.2, 0.5, -10, "leaves"), (0.24, -0.3, 0.66, 5, "fenMoss"), (-0.6, 0.04, 0.4, 9, "leaves"),
+    ):
+        m.box(0.07, tall, 0.05).tilt(z=lean).at(x, 0, z).paint(colour)
+
+
 @decor("statue-plinth")
 def statue_plinth(m, v):
     """What the gold statue of a mastered fish stands on. The page adds the fish."""
@@ -876,6 +897,38 @@ def wreck_dusk(m, v):
         for i in range(4):
             m.box(0.75, 0.05, 0.15).turn(i * 38 - 40).at(m.between(-0.1, 0.1), i * 0.05, 0).paint("plank" if i % 2 else "plankDark")
         m.lathe([(0.2, 0), (0.24, 0.05), (0.16, 0.09)], 8).at(0.2, 0.2, 0.05).paint("rope")
+
+
+@habitat("drowned-lane")
+def drowned_lane(m, v):
+    if v == 0:
+        # A doorstep, with the door still in its frame and a little open.
+        m.box(0.7, 0.1, 0.44).paint("fenStoneTop")
+        m.box(0.52, 0.1, 0.3).at(0, 0.1, -0.05).paint("fenStone")
+        for x in (-0.24, 0.24):
+            m.box(0.08, 0.8, 0.1).at(x, 0.18, -0.12).paint("bogWood")
+        m.box(0.62, 0.09, 0.14).at(0, 0.96, -0.12).paint("bogWood")
+        m.box(0.36, 0.72, 0.05).turn(34).at(0.03, 0.2, 0.0).paint("clothTeal")
+        m.box(0.05, 0.05, 0.05).at(0.13, 0.5, -0.02).paint("sunGold")
+    elif v == 1:
+        # Garden wall, with a lamp nobody has put out.
+        for i in range(4):
+            m.box(0.24, 0.2 + 0.05 * (i % 2), 0.2).at(-0.4 + i * 0.25, 0, 0).paint("fenStone" if i % 2 else "fenStoneTop")
+        for i in range(2):
+            m.box(0.22, 0.16, 0.18).at(-0.28 + i * 0.25, 0.2, 0).paint("fenStoneWet")
+        m.box(0.06, 0.5, 0.06).at(0.42, 0.1, 0.02).paint("bogWood")
+        m.box(0.17, 0.2, 0.17).at(0.42, 0.6, 0.02).paint("lantern").use("flame")
+        m.pyramid(0.28, 0.12, 0.28).at(0.42, 0.8, 0.02).paint("bogWood")
+    else:
+        # Paving heaved up by reeds.
+        for i in range(5):
+            m.box(0.3, 0.07, 0.26).turn(i * 17 - 30).tilt(z=(6, -5, 9, -7, 4)[i]).at(-0.38 + i * 0.19, 0.01, m.between(-0.18, 0.18)).paint(
+                "fenStoneTop" if i % 2 else "fenStone")
+        for i in range(4):
+            m.box(0.045, m.between(0.45, 0.8), 0.045).tilt(z=m.between(-9, 9)).at(m.between(-0.3, 0.3), 0, -0.2).paint("reedStem" if i % 2 else "leaves")
+        # One of them still alight.
+        m.box(0.045, 0.62, 0.045).at(0.05, 0, -0.14).paint("reedStem")
+        m.box(0.07, 0.16, 0.07).at(0.05, 0.6, -0.14).paint("reedGlow").use("flame")
 
 
 @habitat("moonlit-deep")

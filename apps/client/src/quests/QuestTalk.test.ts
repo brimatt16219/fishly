@@ -225,6 +225,18 @@ describe('talking to somebody', () => {
     expect(asked).toEqual([]);
   });
 
+  it('ends with what they mean to ask later, until they can ask it', () => {
+    const { panel, meet, lists } = island();
+    const { soon } = questOf('a-light-that-answers');
+    if (!soon) throw new Error('She says nothing of it');
+    lists([]);
+    meet('morwen');
+    expect(panel.lines).toEqual([...personOf('morwen').lines, soon]);
+    lists([at('a-light-that-answers')]);
+    meet('morwen');
+    expect(panel.lines).not.toContain(soon);
+  });
+
   it('offers a quest by its name, and asks the room only for a yes', () => {
     const { panel, asked, meet, lists } = island();
     lists([]);

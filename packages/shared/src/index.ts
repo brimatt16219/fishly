@@ -147,6 +147,7 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export { nextLight } from './light.ts';
 export {
   baitKept,
   charmSlots,
@@ -183,7 +184,7 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
-export { keepsToLane, type Mist, mistAt, mistsOf, steerOut } from './mist.ts';
+export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
   FACES,
   freshPuzzle,

@@ -1,4 +1,5 @@
 import type { MistRules, SeaRules } from '@fishly/content';
+import type { QuestRecord } from './quests.ts';
 import { oneTurn, type Pose, type Steer } from './sail.ts';
 import { inside } from './walk.ts';
 
@@ -26,6 +27,17 @@ export function mistsOf(sea: SeaRules): Mist[] {
     if (!place) throw new Error(`The mist round ${mist.place} is round no place`);
     return { ...mist, x: place.x, z: place.z };
   });
+}
+
+/** Whether a player has a light that the mist knows: from the step of its quest that gives it, for good. */
+export function mistKnows(
+  { quest, from }: Pick<MistRules, 'quest' | 'from'>,
+  records: Iterable<Pick<QuestRecord, 'quest' | 'step' | 'done'>>,
+): boolean {
+  for (const record of records) {
+    if (record.quest === quest) return record.done || record.step >= from;
+  }
+  return false;
 }
 
 /** The mist a spot is in, if any, and how far from its middle. */
