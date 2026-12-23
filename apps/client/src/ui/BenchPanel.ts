@@ -43,6 +43,7 @@ export interface BenchPanelOptions {
 
 /** The names of the pages, short enough for a row of tabs on a phone. */
 const PAGE_NAMES: Partial<Record<AreaId, string>> = {
+  lanternquay: 'Quay',
   'open-sea': 'Sea',
   'coral-steps': 'Coral',
   'mistmere-fen': 'Fen',

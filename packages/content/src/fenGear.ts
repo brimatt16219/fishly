@@ -1,4 +1,4 @@
-import type { KeyThing, NetKind, Part, Recipe, TrapKind } from './gearTypes.ts';
+import type { NetKind, Part, Recipe, TrapKind } from './gearTypes.ts';
 import type { Bobber, Charm, Decor, Rod } from './types.ts';
 
 /**
@@ -6,12 +6,10 @@ import type { Bobber, Charm, Decor, Rod } from './types.ts';
  * goes into the game's own list by a switch here and nothing else has to change.
  *
  * READY, AND WAITING. `BOSS_OPEN` waits for Ithmere (tasks 3.6 and 3.7), who gives the
- * Mask Shards. `LAVA_OPEN` waits for the first water of fire: until then the Cinderproof
- * Line would be 20,000 coins for nothing. A test keeps what waits sound.
+ * Mask Shards. A test keeps what waits sound.
  */
 export const FEN_OPEN: boolean = true;
 export const BOSS_OPEN: boolean = false;
-export const LAVA_OPEN: boolean = false;
 
 export const BOSS_PARTS: readonly Part[] = [
   {
@@ -110,23 +108,6 @@ export const FEN_PARTS: readonly Part[] = [
     from: { by: 'area', every: 150 },
   },
   ...(BOSS_OPEN ? BOSS_PARTS : []),
-];
-
-export const LAVA_RECIPES: readonly Recipe[] = [
-  {
-    id: 'cinderproof-line',
-    makes: { kind: 'key', id: 'cinderproof-line' },
-    level: 10,
-    area: 'mistmere-fen',
-    parts: [
-      { id: 'tarred-twine', count: 5 },
-      { id: 'coral-twig', count: 5 },
-      { id: 'torn-sailcloth', count: 5 },
-      { id: 'singing-reed', count: 5 },
-    ],
-    coins: 20_000,
-    xp: 5_000,
-  },
 ];
 
 export const FEN_RECIPES: readonly Recipe[] = [
@@ -274,16 +255,7 @@ export const FEN_RECIPES: readonly Recipe[] = [
     ],
     coins: 300_000,
   },
-  ...(LAVA_OPEN ? LAVA_RECIPES : []),
   ...(BOSS_OPEN ? BOSS_RECIPES : []),
-];
-
-export const LAVA_KEYS: readonly KeyThing[] = [
-  {
-    id: 'cinderproof-line',
-    name: 'Cinderproof Line',
-    description: 'Twine, coral, sail and reed in one cord. It will hold over fire.',
-  },
 ];
 
 export const FEN_RODS: readonly Rod[] = [

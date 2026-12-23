@@ -147,7 +147,7 @@ export function withBuoys(
         else if (on(1, 0) || on(-1, 0) || on(0, 1) || on(0, -1)) picture.cells[cell] = INK;
       }
     }
-    label(picture, `${fish}/${holds}`, at.x + 11, at.y - 7, PAPER);
+    label(picture, `${fish}/${holds}`, at.x + 14, at.y - 8, PAPER);
   }
   return picture;
 }

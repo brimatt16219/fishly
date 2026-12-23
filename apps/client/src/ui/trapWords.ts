@@ -41,7 +41,7 @@ export function trapLines(trap: TrapView, minutes: number | undefined): string[]
   if (trap.lost) return ['There is no water there any more.'];
   const bait = BAITS.find(({ id }) => id === trap.baitId)?.name;
   return [
-    minutes === undefined ? 'Full' : `Next fish in ${minutes} min`,
+    `${waterName(trap)}: ${minutes === undefined ? 'full' : `next fish in ${minutes} min`}`,
     bait ? `${bait}, ${trap.baitLeft} left` : 'No bait',
   ];
 }
@@ -49,7 +49,7 @@ export function trapLines(trap: TrapView, minutes: number | undefined): string[]
 /** The button beside traps with fish in them. */
 export function emptyLabel(near: readonly TrapView[]): string {
   const fish = near.reduce((sum, one) => sum + one.fish, 0);
-  return near.length > 1 ? `Empty all (${fish})` : `Empty the trap (${fish})`;
+  return near.length > 1 ? `Empty all (${fish})` : `Empty trap (${fish})`;
 }
 
 /** Said on coming back to the game, when something waits. */

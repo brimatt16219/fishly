@@ -511,6 +511,11 @@
       :is(.list-panel, #screen) .tabs > * {
         flex-basis: var(--tab, 30%);
       }
+      /* A bag has seven: four and three. */
+      #bag[data-mode='bag'],
+      #bench {
+        --tab: 21%;
+      }
       /* The shop's four and the aquarium keeper's, two and two. */
       #bag[data-mode='shop'],
       #hall[data-mode='keeper'] {
@@ -1609,6 +1614,10 @@
         #chart {
           max-height: 80vh;
         }
+      }
+      /* The sea has grown to the west: its picture may need more than a list does. */
+      #chart {
+        width: min(446px, calc(100vw - 24px));
       }
       #chart canvas {
         display: block;

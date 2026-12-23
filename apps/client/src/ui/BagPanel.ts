@@ -61,7 +61,7 @@ import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } fr
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
-import { trapLines, trapName, waterName } from './trapWords';
+import { trapLines, trapName } from './trapWords';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
@@ -655,7 +655,7 @@ export class BagPanel extends ListPanel {
     const { traps, trapsNear, askTrap } = this.options;
     const { place, kindId, fish } = trap;
     const holds = TRAPS.kinds.find(({ id }) => id === kindId)?.holds ?? fish;
-    const name = `${trapName(kindId)}, ${waterName(trap)}   ${fish}/${holds}`;
+    const name = `${trapName(kindId)}   ${fish}/${holds}`;
     const buttons: HTMLButtonElement[] = [];
     const ask = (label: string, request: TrapRequest): void => {
       const button = this.button(label, () => askTrap(request));

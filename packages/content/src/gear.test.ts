@@ -145,7 +145,7 @@ describe('what only a trap would bring', () => {
   });
 });
 
-describe('what waits for the boss and for the fire', () => {
+describe('what waits for the boss', () => {
   /** The lists as they are once the switches of `fenGear.ts` are thrown. */
   const opened = <T extends { id: string }>(
     list: readonly T[],
@@ -157,8 +157,7 @@ describe('what waits for the boss and for the fire', () => {
   const all: Content = {
     ...CONTENT,
     parts: opened(CONTENT.parts, fen.BOSS_PARTS),
-    recipes: opened(CONTENT.recipes, fen.BOSS_RECIPES, fen.LAVA_RECIPES),
-    keyThings: opened(CONTENT.keyThings, fen.LAVA_KEYS),
+    recipes: opened(CONTENT.recipes, fen.BOSS_RECIPES),
     aquarium: {
       ...CONTENT.aquarium,
       decor: opened(CONTENT.aquarium.decor, fen.BOSS_DECOR),
