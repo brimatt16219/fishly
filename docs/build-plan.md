@@ -465,6 +465,27 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 | 5.33 | New ways for fish to fight, up to twelve                                                                                                                                          | L    |       |
 | 5.34 | A short phrase of music on arriving at each place                                                                                                                                 | M    |       |
 
+**Chosen by the owner from the whole Fisch wiki** (2026-12-23; what each is stands in `docs/research/m5-wiki.md`, sections 2 and 3):
+
+| #    | Task                                                                                                                                                                                                      | Size | Needs |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
+| 5.43 | People who notice: lines with a condition for all townsfolk; new steps for quests (show and keep, wait some days, choose a reply, gather in any order); poses that sit, sleep and work                    | M    |       |
+| 5.44 | Fish one can see in every water: outlines and small schools that swim about, a cast near one makes its kind likelier, nothing rolled before the cast                                                      | L    |       |
+| 5.45 | A diving bird, the seventh way to catch, with a page of quick surface swimmers no hook takes                                                                                                              | M    | 5.44  |
+| 5.46 | Rods that change the hand's work, tried by hand as part of 5.31; six to eight of its rods stand somewhere in the world, seen long before one can have them                                                | L    |       |
+| 5.47 | Fish that do something in the hand, a dozen acts as data; a fish's line kept on its card and in the book, a second one at mastery; a Shiny with a part of its own; four things the drawing kit cannot yet | L    |       |
+| 5.48 | Animals won by kindness: eight to ten aboard, one small meeting each, no powers                                                                                                                           | L    |       |
+| 5.49 | Fireworks and toys for coins, a draughts board on the quay, with a limit and a setting to dim other people's                                                                                              | M    |       |
+| 5.50 | Boats with character: a sail that wears a fish's coat, one act for each boat, races side by side at the Arches without a fee                                                                              | M    |       |
+| 5.51 | Puzzles whose answer the room draws for each player, for new puzzles only; what One Root gives when all six caves are found                                                                               | M    |       |
+| 5.52 | A shed that fills with tired sea animals, one from every hunt one helps in; somebody taken home by boat, and something small walked home                                                                   | M    | 5.5   |
+| 5.53 | The festival kit, run by dates alone, with the first festival                                                                                                                                             | L    |       |
+| 5.54 | A page of Firsts, about a hundred, seen, done, met and daft; the day of each first catch in the book; a pennant where a great one was landed                                                              | M    |       |
+| 5.55 | Weather that opens places: hollows that rain fills, an isle at the rainbow's foot; something odd in the sea before each new area                                                                          | M    |       |
+| 5.56 | Everything Fisch has, set against what we have, line by line, for the owner to choose from again                                                                                                          | S    |       |
+
+5.43 comes first: every later quest gains by it. 5.44 comes before the bird, and before the fish of the later areas are finished.
+
 **What an open beta needs:**
 
 | #    | Task                                                                         | Size |

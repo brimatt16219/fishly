@@ -130,4 +130,12 @@ All by date, every year again, half the days enough for everything, no daily dut
 
 ## 7. What the owner chose
 
-To be written.
+Asked 2026-12-23. The tasks are 5.43 to 5.56 in section 9 of the build plan.
+
+- **Fishing:** all four offered: fish one can see, the diving bird, rods that change the reel, rods found in the world.
+- **People and places:** people who notice and puzzles of one's own, and "do what Fisch does too": so the shed that fills, and somebody taken or walked home, as Fisch has both. Townsfolk who visit one's aquarium are not in Fisch and were left out. A person may therefore sit on a deck or turn up elsewhere after a quest; otherwise they still stand in their spot.
+- **Things to own and to show:** all four: fish that do something, animals on the boat, fireworks and toys, boats with character. None gives any power.
+- **The year and feats:** all: the festival kit, the page of Firsts, weather that opens places, signs before new areas.
+- **"And look into other things Fisch has that we don't":** the complete list, kind by kind, is task 5.56.
+
+What stands in section 2 and was not among the questions (the bucket, the rod with several heads, the travelling family, the rescue for everybody, beaches, a frame for the reel bar) waits for that list. The small ones of section 3 are done in passing.
