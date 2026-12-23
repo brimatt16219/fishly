@@ -132,7 +132,7 @@ export const RAFTMARKET_FISH: readonly FishSpecies[] = [
       length: 1.9,
       depth: 0.05,
       girth: 0.8,
-      peak: 0.08,
+      peak: 0.15,
       snout: 0.7,
       stalk: 0.4,
       belly: 0.5,

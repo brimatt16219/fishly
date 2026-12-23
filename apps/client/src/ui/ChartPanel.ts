@@ -1,6 +1,14 @@
 import type { SeaRules } from '@fishly/content';
 import { paint, type Sprite } from './pixelArt';
-import { CHART_COLORS, drawChart, withBuoys, withCross, withPlayer, withWalker } from './seaChart';
+import {
+  CHART_COLORS,
+  drawChart,
+  withBuoys,
+  withCross,
+  withPlayer,
+  withRafts,
+  withWalker,
+} from './seaChart';
 
 export interface ChartPanelOptions {
   sea: SeaRules;
@@ -8,6 +16,8 @@ export interface ChartPanelOptions {
   landAt: (x: number, z: number) => readonly string[];
   /** A place that is never where it was, and where it is now. The chart has it once the player has been on it. */
   walker?: Walker;
+  /** The rafts that tie up somewhere else every day, and where they are now, which everybody may know. */
+  rafts?: Omit<Walker, 'rumour'>;
 }
 
 export interface Walker {
@@ -99,8 +109,8 @@ export class ChartPanel {
     this.chart = undefined;
     this.shown = '';
     const { places } = this.options.sea;
-    const { walker } = this.options;
-    const all = [...places, ...(walker ? [walker] : [])];
+    const { walker, rafts } = this.options;
+    const all = [...places, ...(walker ? [walker] : []), ...(rafts ? [rafts] : [])];
     this.count.textContent = `${visited.length} of ${all.length} places landed on`;
     this.list.replaceChildren(
       ...all.map((place) => {
@@ -155,15 +165,19 @@ export class ChartPanel {
     if (!this.isOpen) return;
     this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt, this.hidden);
     const eighth = Math.round(at.facing / (Math.PI / 4));
-    const { walker } = this.options;
+    const { walker, rafts } = this.options;
+    // Everybody may know where the rafts are: the notice board says so.
+    const lies = rafts?.at();
     const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
     const spot = walks ? ` ${Math.round(walks.x / 3)} ${Math.round(walks.z / 3)}` : '';
-    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}`;
+    const berth = lies ? ` ${lies.x} ${lies.z}` : '';
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}${berth}`;
     if (key === this.shown) return;
     this.shown = key;
     const { sea } = this.options;
     const buoyed = withBuoys(sea, this.chart, this.traps);
-    const walked = walks && walker ? withWalker(sea, buoyed, walks, walker.name) : buoyed;
+    const tied = lies && rafts ? withRafts(sea, buoyed, lies, rafts.name) : buoyed;
+    const walked = walks && walker ? withWalker(sea, tied, walks, walker.name) : tied;
     const chart = this.spot ? withCross(sea, walked, this.spot) : walked;
     paint(this.canvas, withPlayer(sea, chart, at), CHART_COLORS, this.pixel, this.devicePixelRatio);
   }

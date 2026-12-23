@@ -417,6 +417,22 @@ export {
   toHandOver,
   touchPuzzle,
 } from './quests.ts';
+export {
+  berthOf,
+  hitchCode,
+  raftAt,
+  raftWater,
+  readHitch,
+  readSwapRequest,
+  type Stay,
+  type SwapMessage,
+  type SwapProblem,
+  type SwapRequest,
+  shadeOf,
+  stayAt,
+  wantOf,
+  whyNoSwap,
+} from './raftmarket.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,

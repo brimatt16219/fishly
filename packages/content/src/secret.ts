@@ -34,6 +34,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PAST_FOLK } from './past.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
@@ -54,6 +55,7 @@ import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
+import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -115,6 +117,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...DAWDLER_SECRETS,
   ...STOPCLOCK_SECRETS,
   ...WEIGHHOUSE_SECRETS,
+  ...RAFTMARKET_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -178,6 +181,7 @@ export const CONTENT: Content = {
   dawdler: DAWDLER,
   stopclock: STOPCLOCK,
   weighhouse: WEIGHHOUSE,
+  raftmarket: RAFTMARKET,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

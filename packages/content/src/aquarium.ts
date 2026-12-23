@@ -385,6 +385,10 @@ export const AQUARIUM: AquariumRules = {
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'little-stair', name: 'Little Stair', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    // Given for fish at Raftmarket (`raftmarket.ts`), as often as anybody cares to.
+    { id: 'grand-knot', name: 'Grand Knot', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    { id: 'tiny-stall', name: 'Tiny Stall', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',

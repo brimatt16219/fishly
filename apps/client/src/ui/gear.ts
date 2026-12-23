@@ -130,6 +130,8 @@ export function earnWords(earn: Earn): string {
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
     case 'made':
       return 'Make it at a workbench';
+    case 'swap':
+      return 'Given for fish at Raftmarket';
     case 'cards':
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'places': {

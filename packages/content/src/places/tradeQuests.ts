@@ -96,6 +96,34 @@ export const TRADE_QUESTS: readonly Quest[] = [
     prize: { coins: 700, xp: 1_800, rod: 'pendulum-rod' },
   },
   {
+    id: 'the-cats-share',
+    name: "The Cat's Share",
+    kind: 'errand',
+    giver: 'juno',
+    ask: [
+      'That is Ballast. She keeps the front raft down. She was thinner when we took her on, and it floated better.',
+      'She eats Fenderfish and nothing else, and they live right under us. Four would see her to the next berth.',
+    ],
+    steps: [
+      {
+        goal: 'Bring Juno 4 Fenderfish',
+        waiting:
+          'Under the rafts, or in the well there. Do not let her see you bring them. She gets loud.',
+        task: {
+          by: 'bring',
+          person: 'juno',
+          fish: 'fenderfish',
+          count: 4,
+          lines: [
+            'She has not looked up. That means she is overcome.',
+            'I carved you this. It is a very good likeness, in that it is asleep.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 350, xp: 900 },
+  },
+  {
     id: 'on-the-level',
     name: 'On the Level',
     kind: 'errand',
@@ -134,6 +162,31 @@ export const TRADE_BOBBERS: readonly Bobber[] = [
     soldIn: null,
     price: 0,
     earn: { by: 'quest', quest: 'what-stopped-the-clock' },
+  },
+  {
+    id: 'stowaway',
+    name: 'Stowaway',
+    description: 'She was on the lid when you bought it. There has been no talk of a fare.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-cats-share' },
+  },
+  {
+    id: 'small-business',
+    name: 'Small Business',
+    description: 'Open all hours, until somebody comes.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'swap' },
+  },
+  {
+    id: 'mended-teapot',
+    name: 'Mended Teapot',
+    description: 'Dropped once, and loved a good deal more since. It says when it is ready.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'swap' },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf2c14e], rate: 0.5, burst: 7 },
   },
   {
     id: 'pocket-scales',

@@ -101,6 +101,7 @@ describe('a curved body', () => {
       'snuffercap',
       'stair-loach',
       'staybehind',
+      'strungalong',
       'thatchdrift',
       'volute-seahorse',
       'wedding-guest',

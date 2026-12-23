@@ -148,6 +148,36 @@ export function withWalker(
   return picture;
 }
 
+/** Raftmarket from above: three awnings on a square of boards. */
+const RAFTS = ['kkkkkkkkk', 'kRRbBBbYk', 'kRRbBBbYk', 'kbbbbbbbk', 'kbbbbbbbk', 'kkkkkkkkk'];
+const RAFT_COLORS: Readonly<Record<string, number>> = {
+  k: INK,
+  b: SAND,
+  R: RED,
+  B: SHALLOW,
+  Y: GOLD,
+};
+
+/** The chart with the rafts where they are tied up now. */
+export function withRafts(
+  sea: SeaRules,
+  chart: Sprite,
+  spot: { x: number; z: number },
+  name: string,
+): Sprite {
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  const at = onChart(chartFrame(sea), spot.x, spot.z);
+  RAFTS.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const [cellX, cellY] = [at.x - 4 + x, at.y - 3 + y];
+      if (cellX < 0 || cellY < 0 || cellX >= picture.width || cellY >= picture.height) continue;
+      picture.cells[cellY * picture.width + cellX] = RAFT_COLORS[row[x] ?? 'k'] ?? INK;
+    }
+  });
+  label(picture, name, at.x, at.y + 5, GOLD);
+  return picture;
+}
+
 /** Buoys nearer than this many pixels of the chart are one mark on it. */
 const TOGETHER = 9;
 /** A buoy, its flag up over a trap with something in it. */

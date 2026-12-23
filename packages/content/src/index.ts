@@ -14,6 +14,7 @@ import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
+import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
@@ -94,6 +95,7 @@ export {
   TOLLS,
 } from './past.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
@@ -251,4 +253,5 @@ export const FISH: readonly FishSpecies[] = [
   ...DAWDLER_FISH,
   ...STOPCLOCK_FISH,
   ...WEIGHHOUSE_FISH,
+  ...RAFTMARKET_FISH,
 ];

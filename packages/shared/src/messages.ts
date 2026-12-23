@@ -181,6 +181,8 @@ export const ROOM = {
   hands: 'hands',
   /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */
   scales: 'scales',
+  /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
+  swap: 'swap',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
@@ -214,6 +216,11 @@ export interface ClockChange {
   dawdler?: true | 'on';
   /** Fills the player's basin at the Weighhouse for so many seconds. */
   basin?: number;
+  /**
+   * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
+   * or this player is put on it.
+   */
+  raft?: number | 'leaves' | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */

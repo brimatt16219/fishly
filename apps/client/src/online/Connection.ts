@@ -56,6 +56,8 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type SwapMessage,
+  type SwapRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -132,7 +134,7 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
-  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
   hitch: number;
 }
 
@@ -182,6 +184,9 @@ export interface IslandView {
   seasonMinutes: number;
   /** Seconds the Dawdler is into its round. Written every few seconds. */
   dawdler: number;
+  /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
+  raft: number;
+  raftLeft: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
@@ -229,6 +234,8 @@ export interface RoomEvents {
   finds(message: FindsMessage): void;
   /** The player's run through the Whistling Arches. */
   course(message: CourseMessage): void;
+  /** A stall of Raftmarket gave something, or did not. */
+  swap(message: SwapMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -407,6 +414,11 @@ export class Connection implements FishingLink {
   /** Lays fish in the bowl of the Weighhouse. */
   askScales(request: ScalesRequest): void {
     if (this.available) this.room?.send(ROOM.scales, request);
+  }
+
+  /** Gives a stall of Raftmarket its fish for something. */
+  askSwap(request: SwapRequest): void {
+    if (this.available) this.room?.send(ROOM.swap, request);
   }
 
   /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
@@ -623,6 +635,7 @@ export class Connection implements FishingLink {
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
+    on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
