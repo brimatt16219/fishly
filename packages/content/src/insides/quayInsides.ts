@@ -33,7 +33,7 @@ const FAR_DOWN = -9.4;
 const FOOT = { x: 0, z: 0 } as const;
 
 /** What keeps the door of the old harbour shut: three lamps over it, from left to right. */
-export const LOW_DOOR = { x: 16.4, z: -6.6, turn: 90 } as const;
+export const LOW_DOOR = { x: 16.7, z: -7.8, turn: 0 } as const;
 export const LOW_LIGHTS = 'three-lights-down';
 /** The step of the tale from which it is open. */
 export const LOW_OPENS_FROM = 4;
@@ -123,7 +123,7 @@ export const QUAY_INSIDES: readonly Inside[] = [
           ['tower-stair', -1.9, FLOOR, 1.7, 180],
           ['stair-head', 1.9, FLOOR, 1.9, 0],
           ['great-clockwork', 0, FLOOR, -2.3, 0],
-          ['clock-weight', 0, FLOOR, -0.4, 0],
+          ['clock-weight', 1.5, FLOOR, -0.8, 0],
         ],
         hung: [
           ['clock-lamp', -2.55, FLOOR, -2.55, 45],
@@ -227,9 +227,9 @@ export const QUAY_INSIDES: readonly Inside[] = [
         kind: 'stairs',
         a: {
           room: 'clock-room',
-          x: -1.6,
-          z: -0.1,
-          reach: 0.55,
+          x: -1.1,
+          z: -0.05,
+          reach: 0.7,
           label: 'Climb on',
           stand: { x: 0.4, z: 1.6, facing: 0 },
         },
@@ -514,11 +514,11 @@ export const QUAY_INSIDES: readonly Inside[] = [
         opens: { quest: { id: LOW_LIGHTS, from: LOW_OPENS_FROM } },
         shut: 'Cold iron. Three dark lamps hang over it, and warm light comes in under it.',
         a: {
-          x: LOW_DOOR.x + 1.5,
-          z: LOW_DOOR.z,
+          x: LOW_DOOR.x,
+          z: LOW_DOOR.z + 1.5,
           reach: 1.7,
           label: 'Try the low door',
-          stand: { x: LOW_DOOR.x + 2.5, z: LOW_DOOR.z, facing: 90 },
+          stand: { x: LOW_DOOR.x, z: LOW_DOOR.z + 2.5, facing: 0 },
         },
         b: {
           room: 'under-lane',

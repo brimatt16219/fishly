@@ -10,19 +10,19 @@ export const LOW_HARBOUR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['sunk-light'],
     share: 1,
     prefers: { bait: ['shore-shrimp'] },
-    fight: { behaviours: ['drifter', 'darter'], tempo: 0.5, stamina: 0.4 },
+    fight: { behaviours: ['drifter', 'darter'], tempo: 0.5, stamina: 0.3 },
   },
   quaystreak: {
     habitats: ['sunk-light'],
     share: 1,
     prefers: { time: ['night'], bait: ['lugworm'] },
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.62, stamina: 0.5 },
+    fight: { behaviours: ['darter', 'circler'], tempo: 0.6, stamina: 0.42 },
   },
   'fanlight-ray': {
     habitats: ['sunk-light'],
     share: 1,
     prefers: { bait: ['glow-grub'] },
-    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.48, stamina: 0.62 },
+    fight: { behaviours: ['sulker', 'drifter'], tempo: 0.48, stamina: 0.5 },
   },
   'pierglass-pike': {
     habitats: ['sunk-light'],

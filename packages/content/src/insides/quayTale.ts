@@ -56,9 +56,9 @@ export const QUAY_FOLK: readonly Townsperson[] = [
 /** The tops of the three lamps over the low door, from left to right as one stands before it. */
 const doorLamps = [-0.72, 0, 0.72].map((along, i) => ({
   id: ['from-the-stair', 'from-the-fen', 'from-the-mountain'][i] as string,
-  x: LOW_DOOR.x + 1.42,
+  x: LOW_DOOR.x + along,
   y: LAWN + (i === 1 ? 2.3 : 2.12),
-  z: LOW_DOOR.z - along,
+  z: LOW_DOOR.z + 1.42,
   turn: LOW_DOOR.turn,
 }));
 
@@ -157,7 +157,7 @@ export const QUAY_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 260, xp: 300, bait: { id: 'shore-shrimp', count: 15 } },
     leaves: [
-      { id: 'toy-boat', model: 'toy-boat', x: -6.3, y: 0, z: -14.9, turn: 35 },
+      { id: 'toy-boat', model: 'toy-boat', x: -9, y: 0, z: -17.8, turn: 70 },
       { id: 'tin-cock', model: 'tin-cock', x: -11.6, y: LAWN + 4.25, z: -3.2, turn: 20 },
       { id: 'parasol', model: 'nells-parasol', x: 1.7, y: SAND, z: -49, turn: 0 },
     ],

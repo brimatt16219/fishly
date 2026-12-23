@@ -109,7 +109,7 @@ export const AREAS: readonly Area[] = [
     id: 'low-harbour',
     name: 'The Low Harbour',
     levels: null,
-    baseXp: 30,
+    baseXp: 34,
     habitats: [{ id: 'sunk-light', name: 'The Sunk Light' }],
   },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
