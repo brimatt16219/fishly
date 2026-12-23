@@ -139,3 +139,12 @@ Asked 2026-12-23. The tasks are 5.43 to 5.56 in section 9 of the build plan.
 - **"And look into other things Fisch has that we don't":** the complete list, kind by kind, is `docs/research/m5-fisch-list.md` (task 5.56): 480 lines, of which we have 131, have planned 104, have 51 in a weaker form, lack 63 that are worth it and 68 that are not, and rule out 63.
 
 What stands in section 2 and was not among the questions (the bucket, the rod with several heads, the travelling family, the rescue for everybody, beaches, a frame for the reel bar) waits for that list. The small ones of section 3 are done in passing.
+
+**Second round, the same day,** from the complete list. The owner took everything offered and added three times "Anything else Fisch has, let's add!":
+
+- **Together:** townsfolk in one's aquarium, the swap board, more ways to show oneself, things to do in twos.
+- **The world:** a bed in each big area (it bends "by sailing only" as far as where a visit begins; the sea itself is still crossed by boat), a star that lands, beaches and a bucket, one goal for every sea.
+- **Fishing and gear:** the one that got away, bait for one fish, a reel bar and bobber sounds of one's own, the rod with flower heads.
+- **All of the small comforts.**
+
+So **every line that is "missing, and worth it", and every weaker form, is to be built** (tasks 5.57 to 5.63). Lines marked "small loss" are taken when they come cheaply with something else. Lines ruled out by our own rules stay out: they would undo decisions such as no paid power, no gambling, no teleporting and no trading of coins, and only the owner naming one of them can change that.
