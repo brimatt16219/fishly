@@ -2,12 +2,13 @@ import { SEA, SHADOWS } from '@fishly/content';
 import { FLATS, FLATS_PAN } from '@fishly/content/lanternquay';
 import { inside } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { SEEN_FAR } from '../view/seen';
 import { FlatShadows } from './FlatShadows';
 import { Mirror, type MirrorWeather } from './Mirror';
 import { acrossTheSky, mirroredSkyAt } from './skyColors';
 
 /** Farther from its shore than this, nothing of it is in any picture. */
-const SEEN_WITHIN = 45;
+const SEEN_WITHIN = SEEN_FAR;
 /** Metres between the rings of somebody wading. */
 const RING_EVERY = 0.55;
 

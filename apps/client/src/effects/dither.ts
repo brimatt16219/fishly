@@ -20,9 +20,8 @@ export function bayer4(x: number, y: number): number {
   return (fine * 4 + coarse + 0.5) / 16;
 }
 
-/** `bayer4` for the pixel being drawn, in the picture it is drawn into. */
-export const bayerThreshold = Fn(() => {
-  const pixel = floor(screenCoordinate.xy);
+/** `bayer4` for a whole pixel. */
+export const bayerAt = (pixel: THREE.Node<'vec2'>): THREE.Node<'float'> => {
   const x = mod(pixel.x, 4);
   const y = mod(pixel.y, 4);
   // XOR of two 0-or-1 values is their difference, made positive.
@@ -30,4 +29,7 @@ export const bayerThreshold = Fn(() => {
   const fine = level(mod(x, 2), mod(y, 2));
   const coarse = level(floor(x.div(2)), floor(y.div(2)));
   return fine.mul(4).add(coarse).add(0.5).div(16);
-});
+};
+
+/** `bayer4` for the pixel being drawn, in the picture it is drawn into. */
+export const bayerThreshold = Fn(() => bayerAt(floor(screenCoordinate.xy)));

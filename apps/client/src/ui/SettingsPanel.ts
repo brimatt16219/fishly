@@ -1,5 +1,6 @@
 import type { Privacy } from '@fishly/shared';
 import {
+  type FirstLandingChoice,
   type Reeling,
   type Settings,
   type TextSize,
@@ -52,6 +53,17 @@ const VOLUME_LABELS: Record<VolumeName, string> = {
 const FLASH_CHOICES: Choice<boolean>[] = [
   { value: false, label: 'Blinks' },
   { value: true, label: 'Stays lit' },
+];
+
+const HELM_CHOICES: Choice<boolean>[] = [
+  { value: true, label: 'Wide' },
+  { value: false, label: 'As ashore' },
+];
+
+const LANDING_CHOICES: Choice<FirstLandingChoice>[] = [
+  { value: 'glide', label: 'Flies over' },
+  { value: 'still', label: 'One look' },
+  { value: 'name', label: 'Stays put' },
 ];
 
 const DOOR_CHOICES: Choice<boolean>[] = [
@@ -221,6 +233,12 @@ export class SettingsPanel {
       row('Reeling', REEL_CHOICES, this.settings.reeling, (reeling) => change({ reeling })),
       row('Bite mark', FLASH_CHOICES, this.settings.lessFlashing, (lessFlashing) =>
         change({ lessFlashing }),
+      ),
+      row('View at the helm', HELM_CHOICES, this.settings.wideHelm, (wideHelm) =>
+        change({ wideHelm }),
+      ),
+      row('Camera at a new place', LANDING_CHOICES, this.settings.firstLanding, (firstLanding) =>
+        change({ firstLanding }),
       ),
     ];
     if (this.doorsOpen !== undefined) {

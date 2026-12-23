@@ -1370,6 +1370,23 @@ export interface BagSize {
 
 // ---------------------------------------------------------------- the sea
 
+/** Round a place's own middle: metres to +x, over the sea, and to +z. */
+export type FlightStop = readonly [x: number, y: number, z: number];
+
+/** What the camera shows of a place at the first landing on it. */
+export interface Flight {
+  /** The place's id on the chart, or of a room that is on none. */
+  place: string;
+  /** Said under its name. */
+  line: string;
+  /** From leaving the player to being back with them. */
+  seconds: number;
+  /** What it passes on its way, and last what it rests at. */
+  stops: readonly FlightStop[];
+  /** Something heard as it sets off. */
+  sound?: 'spiritToll';
+}
+
 /** An island or an islet in the sea. */
 export interface SeaPlace {
   /** A short word, unique, that players' charts are saved with. Never change one. */

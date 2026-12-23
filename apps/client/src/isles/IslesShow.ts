@@ -9,6 +9,7 @@ import { KilnSmoke } from '../glasswrack/KilnSmoke';
 import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Crust } from '../slagwater/Crust';
+import { SEEN_FAR } from '../view/seen';
 import { ClockFace } from '../works/ClockFace';
 import { Scales } from '../works/Scales';
 import type { WorksState } from '../works/state';
@@ -58,7 +59,7 @@ export interface IsleShow {
 }
 
 /** Farther from a place's edge than this, nothing of it is in any picture. */
-const SEEN_WITHIN = 45;
+const SEEN_WITHIN = SEEN_FAR;
 
 /**
  * The places that do something by themselves, as far as they move: the cloud over Drizzle

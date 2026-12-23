@@ -2,6 +2,7 @@ import { SEA } from '@fishly/content';
 import { length, mx_noise_float, positionWorld, step, uniform, vec2, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Rgb } from '../sky/dayCycle';
+import { SEEN_FAR } from '../view/seen';
 import { FEN_AT } from './look';
 
 const [MIST] = SEA.mists;
@@ -18,7 +19,7 @@ const LAYERS = [
 /** How much of what is behind one layer hides. */
 const HIDES = 0.5;
 /** Farther from the bank than this it is out of every picture. */
-const SEEN_WITHIN = 60;
+const SEEN_WITHIN = SEEN_FAR;
 /** The mist parts this far round a boat with a light, in metres. */
 const PARTS = 14;
 

@@ -883,6 +883,10 @@
         font: var(--text) / 1.2 Fishly, monospace;
         pointer-events: none;
       }
+      /* While the camera is away over a new place, only its name is over the picture. */
+      body.in-flight > :not(#game, #level-banner, #flash, #overlay) {
+        visibility: hidden !important;
+      }
       /* In a fight what matters over a head is how many flames are left. */
       body.in-fight .name-tag {
         visibility: hidden;

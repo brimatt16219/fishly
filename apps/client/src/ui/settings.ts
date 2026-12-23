@@ -11,6 +11,10 @@ export type TextSize = (typeof TEXT_SIZES)[number];
 export const REELINGS = ['hold', 'toggle'] as const;
 export type Reeling = (typeof REELINGS)[number];
 
+/** What the camera does at the first landing on a place: fly over it, show it once, or neither. */
+export const FIRST_LANDINGS = ['glide', 'still', 'name'] as const;
+export type FirstLandingChoice = (typeof FIRST_LANDINGS)[number];
+
 /** The volume channels, each from 0 (silent) to `VOLUME_TOP`. */
 export const VOLUMES = ['master', 'effects', 'ambience'] as const;
 export type VolumeName = (typeof VOLUMES)[number];
@@ -21,6 +25,9 @@ export interface Settings {
   reeling: Reeling;
   /** The bite mark stays lit instead of blinking. */
   lessFlashing: boolean;
+  /** At the helm the picture shows more of the sea. */
+  wideHelm: boolean;
+  firstLanding: FirstLandingChoice;
   /** Volumes in whole steps. */
   master: number;
   effects: number;
@@ -31,6 +38,8 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = {
   textSize: 1,
   reeling: 'hold',
   lessFlashing: false,
+  wideHelm: true,
+  firstLanding: 'glide',
   master: 8,
   effects: 10,
   ambience: 8,
@@ -60,12 +69,15 @@ export function readSettings(stored: string | null): Settings {
     // Damaged: every setting takes its default.
   }
   const textSize = TEXT_SIZES.find((size) => size === found.textSize);
+  const firstLanding = FIRST_LANDINGS.find((way) => way === found.firstLanding);
   const reeling = REELINGS.find((way) => way === found.reeling);
   return {
     textSize: textSize ?? DEFAULT_SETTINGS.textSize,
     reeling: reeling ?? DEFAULT_SETTINGS.reeling,
     lessFlashing:
       typeof found.lessFlashing === 'boolean' ? found.lessFlashing : DEFAULT_SETTINGS.lessFlashing,
+    wideHelm: typeof found.wideHelm === 'boolean' ? found.wideHelm : DEFAULT_SETTINGS.wideHelm,
+    firstLanding: firstLanding ?? DEFAULT_SETTINGS.firstLanding,
     master: volumeOf(found.master, DEFAULT_SETTINGS.master),
     effects: volumeOf(found.effects, DEFAULT_SETTINGS.effects),
     ambience: volumeOf(found.ambience, DEFAULT_SETTINGS.ambience),
