@@ -1134,12 +1134,12 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Five mixed | 100% | 6.2     | 1 to 2    |
 | Twenty     | 100% | 6.0     | 1 to 2    |
 
-- **Won:** 6,000 coins, 5,000 XP, 2 Mask Shards of the 12 its rod takes, and the next fish landed wears Moonmasked. The first win gives the statue, the page in the book, the title Saw Its Face and the Tide mane; the second the crescent; the third the Hollow Mask. The gold trophy is for one hit at most.
+- **Won:** 6,000 coins, 5,000 XP, 2 Mask Shards into the pouch, and the next fish landed wears Moonmasked. The workbench makes three things of shards: the rod (12, six wins), a Two-Faced Relic (4) and the Quiet Mask (3). Shards are never traded. The first win gives the statue, the page in the book, the title Saw Its Face and the Tide mane; the second the crescent; the third the Hollow Mask. The gold trophy is for one hit at most.
 - **Its rod, Fourth Face,** has Control 30 and Calm 33, below the Bogoak Rod, so that with the best enchants it still lands nothing by itself. In coins and luck it stays behind the Moonrake Rod.
 - **A trade ends** when the fight starts over one of the two, with nothing moved, and none can be begun in the lair while it lasts.
 - **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
 
-**What a win gives (decided):** each player their own: mask shards every time, enough for a serpent rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
+**What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
 ## 9. The aquarium
 
