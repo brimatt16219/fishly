@@ -231,6 +231,7 @@ import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
 import { People, type Ticket } from './People.ts';
+import { PLAYTEST_TICK_MS, Playtest } from './Playtest.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shadows } from './Shadows.ts';
@@ -295,7 +296,7 @@ const bookings = new Allowance(8, 20_000);
 const ASKS_AT_ONCE = 60;
 const ASKS_A_SECOND = 10;
 /** Said many times a second by a page that does nothing out of the way. */
-const STEADY: ReadonlySet<string | number> = new Set([ROOM.move, ROOM.boss]);
+const STEADY: ReadonlySet<string | number> = new Set([ROOM.move, ROOM.boss, ROOM.playtest]);
 const isSteady = (channel: string | number, message: unknown): boolean => {
   const { type } = (message ?? {}) as { type?: unknown };
   if (channel === ROOM.fishing) return type !== 'equip' && type !== 'cast';
@@ -821,6 +822,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat) this.hunts.request(seat, message, seconds());
     });
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
+    if (islandSettings.devTools) this.playtest = this.makePlaytest();
   }
 
   /**
@@ -1536,6 +1538,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const seat = this.seats.get(client.sessionId);
     seat?.host.drop();
     this.boss.dropped(client.sessionId);
+    this.playtest?.dropped(client.sessionId);
     if (seat) this.hunts.dropped(seat);
     if (seat) this.trades.left(seat);
     // Closed for a page that took the player over: nothing to hold.
@@ -1575,6 +1578,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.guilds.returned(seat);
     this.words.returned(seat);
     this.arches.greet(seat);
+    this.playtest?.returned(seat.id, seconds());
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
     this.hunts.returned(seat);
@@ -1603,6 +1607,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.showBuoys(client.sessionId, undefined);
     // Their boat goes with them, and whoever was aboard is put ashore.
     this.putAway(client.sessionId);
+    this.playtest?.left(client.sessionId, seconds());
     this.tidyHalls();
     if (seat) {
       this.takeStock(seat);
@@ -2757,6 +2762,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'sail': {
         // Only the owner sails, and only from aboard.
         if (seat.aboard?.ownerId !== seat.id) return undefined;
+        const drawn = this.playtest?.drawn(seat.id, seconds());
+        if (drawn === false) return undefined;
         const aboard = this.aboardOf(seat.id);
         if (this.fleet.moves(seat.id, request) && aboard.some((one) => one.host.busy)) {
           this.tellSail(seat);
@@ -2769,12 +2776,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           request,
           now,
           this.boss.awake || aboard.some(hasLight),
+          drawn,
         );
         const afloat = this.fleet.of(seat.id);
         const shown = this.state.boats.get(seat.id);
         if (!afloat || !shown) return undefined;
         const { at } = afloat;
         this.showBoat(seat.id);
+        this.playtest?.sailed(seat.id, at, seconds());
         if (was) {
           this.arches.moved(seat, afloat.boat, was.at, at, was.heardAt / 1000, now / 1000);
         }
@@ -4903,6 +4912,49 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.state.seasonMinutes = Math.ceil(secondsLeft / 60);
   }
 
+  /** Development tools: the rough tests of the tow and of a whirlpool. A public server has none. */
+  private playtest: Playtest | undefined;
+
+  private makePlaytest(): Playtest {
+    const playtest = new Playtest({
+      content: islandSettings.content,
+      fleet: this.fleet,
+      seat: (id) => this.seats.get(id),
+      tell: (id, message) => this.clients.getById(id)?.send(ROOM.playtest, message),
+      float: (ownerId, boat, at) => {
+        this.fleet.float(ownerId, boat, at, performance.now());
+        const shown = new BoatState();
+        shown.kind = boat.id;
+        Object.assign(shown, { x: at.x, z: at.z, facing: at.facing });
+        this.state.boats.set(ownerId, shown);
+      },
+      sink: (ownerId) => this.putAway(ownerId),
+      show: (ownerId) => {
+        this.showBoat(ownerId);
+        for (const one of this.aboardOf(ownerId)) this.placeAboard(one);
+      },
+      put: (ownerId) => {
+        const owner = this.seats.get(ownerId);
+        if (owner) this.tellSail(owner);
+      },
+      board: (seat, ownerId, on) => {
+        seat.host.pullIn('You are lent a boat.');
+        this.arches.stop(seat);
+        seat.aboard = { ownerId, on: { ...on, at: performance.now() } };
+        this.showPlace(seat);
+        this.tellPlace(seat);
+      },
+      ashore: (seat, spot) => this.putAshore(seat, spot),
+      seed: newSeed,
+    });
+    this.onMessage(ROOM.playtest, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) playtest.receive(seat, message, seconds());
+    });
+    this.clock.setInterval(() => playtest.tick(seconds()), PLAYTEST_TICK_MS);
+    return playtest;
+  }
+
   /** Development tools: what it takes to look at something without playing up to it. */
   private giveForLooking(
     seat: Seat,
@@ -4994,6 +5046,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.fill(seat, basin);
     }
     if (boss !== undefined) this.boss.force(boss, seconds());
+    if (seat) this.playtest?.choose(seat, raw, seconds());
     if (hunt !== undefined) this.hunts.force(hunt, seconds());
     const lies = boatAt as { x?: unknown; z?: unknown } | undefined;
     const own = seat?.aboard?.ownerId === seat?.id ? this.fleet.of(seat?.id ?? '') : undefined;

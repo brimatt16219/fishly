@@ -45,6 +45,8 @@ const STILL = 0.02;
 /** How much farther than the page the room lets a player board from, in metres. */
 const BOARD_SLACK = 0.5;
 
+const STILL_WATER: Drawn = { x: 0, z: 0, more: 0 };
+
 /** A boat this near a dock's spot lies at it, in metres. */
 const AT_DOCK = 18;
 
@@ -62,6 +64,13 @@ export interface Afloat {
   emptySince: number;
   /** Tied up beside the Dawdler or Raftmarket, by which of its spots. It goes where that goes. */
   hitch?: { to: Carrier; spot: number };
+}
+
+/** Water that goes along, or something that draws a boat: metres a second, and how much faster than itself it may go. */
+export interface Drawn {
+  x: number;
+  z: number;
+  more: number;
 }
 
 export class Fleet {
@@ -187,6 +196,29 @@ export class Fleet {
       .sort((a, b) => away(a) - away(b))[0];
   }
 
+  /** Puts a boat out on open water, in place of the one under that id: for the rough tests. */
+  float(ownerId: string, boat: Boat, at: Pose, now: number): Afloat {
+    const afloat: Afloat = {
+      boat,
+      at,
+      saved: 0,
+      heardAt: now,
+      movedAt: Number.NEGATIVE_INFINITY,
+      letIn: false,
+      emptySince: now,
+    };
+    this.boats.set(ownerId, afloat);
+    return afloat;
+  }
+
+  /** Has a boat somewhere else, which nobody's page sails: for the rough tests. */
+  carry(ownerId: string, to: Pose, now: number): void {
+    const afloat = this.boats.get(ownerId);
+    if (!afloat) return;
+    if (this.moves(ownerId, to)) afloat.movedAt = now;
+    afloat.at = to;
+  }
+
   /** Brings a player's boat to a dock, putting away the one they had out. */
   call(ownerId: string, boat: Boat, dock: BoatDock, now: number): Afloat | undefined {
     const others = [...this.boats].filter(([id]) => id !== ownerId).map(([, other]) => other);
@@ -244,21 +276,30 @@ export class Fleet {
   /**
    * Where a reported place puts a boat. Farther than it could have sailed, it
    * stops where it would have got to; onto land or through a dock, it stays.
-   * `lit`: somebody aboard has a light that the mist knows.
+   * `lit`: somebody aboard has a light that the mist knows. `drawn`: what
+   * draws it along besides its own sails, which it is measured against.
    */
-  sail(ownerId: string, to: Pose, now: number, lit = false): { corrected: boolean } {
+  sail(
+    ownerId: string,
+    to: Pose,
+    now: number,
+    lit = false,
+    drawn: Drawn = STILL_WATER,
+  ): { corrected: boolean } {
     const afloat = this.of(ownerId);
     if (!afloat || this.carrier(ownerId)) return { corrected: false };
     const { boat, at } = afloat;
-    const speed = boat.speed * SPEED_SLACK;
+    const speed = boat.speed * SPEED_SLACK + drawn.more;
     const passed = Math.max(0, now - afloat.heardAt) / 1000;
+    const carried = Math.min(MOST_SAVED_SECONDS, passed);
+    const from = { x: at.x + drawn.x * carried, z: at.z + drawn.z * carried };
     afloat.saved = Math.min(speed * MOST_SAVED_SECONDS, afloat.saved + speed * passed);
     afloat.heardAt = now;
-    const far = Math.hypot(to.x - at.x, to.z - at.z);
+    const far = Math.hypot(to.x - from.x, to.z - from.z);
     const share = far > afloat.saved ? afloat.saved / far : 1;
     const there: Pose = {
-      x: at.x + (to.x - at.x) * share,
-      z: at.z + (to.z - at.z) * share,
+      x: from.x + (to.x - from.x) * share,
+      z: from.z + (to.z - from.z) * share,
       facing: oneTurn(to.facing),
     };
     afloat.letIn = lit || (afloat.letIn && mistAt(this.mists, at) !== undefined);
