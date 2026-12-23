@@ -1056,7 +1056,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 | Long chain          | 1                  | About 10 steps of riddles across every island and the sea. It ends in a rod nothing else gives, a secret pool, a title and an outfit piece |
 | Repeatable requests | No end             | Townsfolk ask for a specific fish and pay more than a merchant. What they ask for gets rarer as the player completes more                  |
 
-- **Each quest is a small tale of its own.** No plot runs through the areas, and none needs another to be understood. The sleeping gods stay a mystery in the background.
+- **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-hunts.md`, part 2). Their names are Lucere, Lavere, Silere, Ardere, Algere, Fulgere, Canere and Manere, one for each big area in order; townsfolk say "the eight" or "the sleepers", and nobody says the last name until the player has been down there.
 - **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
 - **Quest prizes never weaken the rods sold in shops.**
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
@@ -1100,16 +1100,16 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 
 **Decided (2026-12-23):** the order is loosened from milestone 4 on. The sea gets many more places, large and small, and at most levels a player can choose between several. Emberjaw Caldera opens without Mistmere Fen: anybody may land there, and its lava asks for a heat-proof rod. The table below is brought up to date when the places are chosen.
 
-| #   | Area             | What it is                                    | Gate type   | Gate                                                        |
-| --- | ---------------- | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
-| 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
-| 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins       | Buy a first boat                                            |
-| 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest       | A short tale that gives a spirit lantern (decided)          |
-| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear        | None to land; its lava asks for a heat-proof rod            |
-| 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat        | An ice-breaking hull, plus warm clothing                    |
-| 6   | Stormcrown Isles | Islands inside a permanent storm              | Collection  | 75% of the first four book pages                            |
-| 7   | The Sunken Choir | Drowned temple city                           | Crafted key | Diving gear and a key made from Caldera and Frostspire fish |
-| 8   | The Godsdeep     | Trench where a sea god sleeps                 | Group feat  | Take part in defeating the Stormcrown boss, plus level 235  |
+| #   | Area             | What it is                                    | Gate type | Gate                                                                                 |
+| --- | ---------------- | --------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start     | None                                                                                 |
+| 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins     | Buy a first boat                                                                     |
+| 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest     | A short tale that gives a spirit lantern (decided)                                   |
+| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear      | None to land; its lava asks for a heat-proof rod                                     |
+| 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat      | An ice-breaking hull, plus warm clothing                                             |
+| 6   | Stormcrown Isles | Islands inside a permanent storm              | Gear      | None to land. Oilskins and glass clogs to go further (decided 2026-12-23)            |
+| 7   | The Sunken Choir | Drowned temple city                           | Gear      | A whirlpool takes a ship down; a diving suit to live through it (decided 2026-12-23) |
+| 8   | The Godsdeep     | Trench where a sea god sleeps                 | Gear      | None to the town above. A suit for the depth to go down (decided 2026-12-23)         |
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
 
@@ -1449,8 +1449,10 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Boss   | Area             | Role                                                                                    |
 | ------ | ---------------- | --------------------------------------------------------------------------------------- |
 | First  | Mistmere Fen     | Ithmere, the three-masked serpent. Teaches boss fights. Its mask shards make a boss rod |
-| Second | Stormcrown Isles | Taking part opens The Godsdeep                                                          |
-| Third  | The Godsdeep     | The final fish of the launch game                                                       |
+| Second | Stormcrown Isles | The giant ray, fought from boats                                                        |
+| Third  | The Godsdeep     | The fish still on the sleeper's line, landed together and let go                        |
+
+**Decided (2026-12-23):** bosses are of two kinds, as in Fisch. **Hunts** turn up in the sea by a clock, a call or a condition, at every level, and everybody near may join and is paid. **Staged encounters** belong to an area: one for each of the four late areas, and one for each area that comes after launch. A gauntlet of bosses comes too. The game keeps growing, so none is called the last.
 
 **Bosses are mythical, strange and grand (decided 2026-12-22),** not big ordinary fish. Fisch's were studied for this (`docs/research/bosses-quests-places.md`).
 
@@ -1900,9 +1902,8 @@ Few remain. None blocks the visual demo.
 1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
-4. **The gods.** Their names, and how much of them is ever told. The stories are light flavour only (decided 2026-12-22).
-5. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
-6. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
+4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
+5. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
 
 ## 17. Lessons from the research
 
