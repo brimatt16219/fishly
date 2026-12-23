@@ -79,23 +79,21 @@ export const BELLOWS: Omit<PlaceData, 'dock'> = {
     ['heart-shelf', shelf.x, CHEST.bone, shelf.z, 0],
   ]),
   lamps: rows([
-    ['bellows-stair', -15.8, CHEST.floor, 7.2, 38],
-    ['chest-lamp', -13.4, CHEST.floor, 9.9, 0],
-    ['chest-lamp', -4.4, CHEST.floor, 10.2, 0],
+    ['bellows-stair', -10.9, CHEST.floor, 6.9, 38],
+    ['chest-lamp', -16.4, CHEST.floor, 9.8, 0],
+    ['chest-lamp', -5.4, CHEST.floor, 10.2, 0],
     ['chest-lamp', 6.6, CHEST.floor, 9.9, 0],
     ['chest-lamp', 0.9, CHEST.bone, -2.9, 0],
+    ['swallowed-boat', 13.2, CHEST.bone, -8.2, 118],
   ]),
-  things: [
-    ...rows([
-      ['isle-bellows-ribs', 0, 0, 0],
-      ['chart-stand', -10.6, CHEST.floor, 9.8, 160],
-      ['listening-stool', -7.2, CHEST.floor, 9.6, 200],
-      ['tonic-crate', -11.8, CHEST.floor, 6.9, 12],
-      ['swallowed-anchor', 3.4, CHEST.floor, 9.9, 24],
-      ['swallowed-boat', 13.2, CHEST.bone - 0.1, -8.2, 118],
-      ['drip-rib', 15.4, CHEST.floor, 8.8, 0],
-    ]),
-  ],
+  things: rows([
+    ['isle-bellows-ribs', 0, 0, 0],
+    ['chart-stand', -14.9, CHEST.floor, 9.9, 164],
+    ['listening-stool', -12.2, CHEST.floor, 10.2, 200],
+    ['tonic-crate', -15.9, CHEST.floor, 7, 12],
+    ['swallowed-anchor', 3.4, CHEST.floor, 9.9, 24],
+    ['drip-rib', 15.4, CHEST.floor, 8.8, 0],
+  ]),
   land: {
     rock: line([
       [-DARK_TO, -DARK_TO],

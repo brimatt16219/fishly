@@ -66,7 +66,8 @@ describe('Emberjaw Caldera', () => {
     });
     // Under the chain bridge nobody fishes.
     expect(walk.waterAt(at(0, 18.2).x, at(0, 18.2).z)).toBeUndefined();
-    const lava = AREAS.flatMap(({ habitats }) => habitats.filter(({ liquid }) => liquid));
+    const { habitats = [] } = AREAS.find(({ id }) => id === 'emberjaw-caldera') ?? {};
+    const lava = habitats.filter(({ liquid }) => liquid);
     expect(lava.map(({ id }) => id)).toEqual(['slowfire', 'throat']);
   });
 

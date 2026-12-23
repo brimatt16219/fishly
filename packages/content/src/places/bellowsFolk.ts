@@ -8,9 +8,9 @@ export const BELLOWS_FOLK: readonly Townsperson[] = [
     name: 'Phyllida Rales',
     role: 'Chest doctor',
     area: 'lanternquay',
-    ...inChest(-9, 8.4),
+    ...inChest(-14.2, 8.1),
     y: CHEST.floor,
-    turn: 90,
+    turn: 105,
     reach: 2.2,
     greeting: 'Hush. He is about to breathe.',
     lines: [

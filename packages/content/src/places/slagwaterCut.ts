@@ -79,8 +79,8 @@ const AFLOAT: readonly Row[] = [
   ['pumice', -5, 0, 14.6, 40, 1, 0.9],
   ['pumice', 12, 0, 13.4, 100, 0, 0.8],
   ['pumice', 27, 0, 12.4, 10, 1, 1.3],
-  ['buoy', -11, 0, 20],
-  ['buoy', -26.6, 0, 20],
+  ['buoy', -8.6, 0, 21],
+  ['buoy', -29.6, 0, 21],
 ];
 
 const standing = placements([...THINGS, ...LAMPS]);

@@ -48,9 +48,8 @@ def bar(m, x0, y0, z0, x1, y1, z1, w0, w1, colour, sides=6):
 @chest("isle-bellows", sits="water")
 def isle_bellows(m, v):
     """The dark, the bed of the lake, the shelf one stands on, and the pool of dew in it."""
-    m.box(116, 1, 116).at(0, -1.9, 0).paint("voidBlack")
-    far = [corner for corner in LAKE]
-    m.land(grow(far, 1.4), -0.5, -1.0, 0.2).paint(FLESH_DEEP)
+    # Over the waves of the sea, which goes on under everything, and just under the lava at its lowest.
+    m.box(116, 1, 116).at(0, -0.7, 0).paint("voidBlack")
     # His side, going up in rolls behind the lake: low in front and dark behind.
     band(m, LAKE, ((3.4, -0.9), (2.2, 0.3), (0.9, 1.3), (0.3, 1.45), (0.02, 1.2), (-0.1, -0.5))).paint(FLESH_DARK)
     # The shelf: lung-red rock, worn pale where the doctor walks.
@@ -74,6 +73,11 @@ def isle_bellows(m, v):
     for i in range(18):
         x = -17.4 + i * 2.05
         m.ball(1.25, 1).scale(1.1, 0.5, 0.7).at(x, FLOOR - 0.75, 11.5 + 0.12 * math.sin(i * 2.3)).paint(FLESH_DARK if i % 2 else FLESH_DEEP)
+    # And below that, down into the dark.
+    for z, y, colours in ((13.0, 0.0, (FLESH_DEEP, "eye")), (14.7, -0.5, ("eye", "voidBlack"))):
+        for i in range(16):
+            x = -16.4 + i * 2.2 + (0.9 if z > 14 else 0)
+            m.ball(1.3, 1).scale(1.15, 0.5, 0.75).at(x, y + 0.1 * math.sin(i * 1.7), z).paint(colours[i % 2])
     # The pool of dew: clear, in a basin of pale lime.
     dew = outline(SHAPE["dew"])
     m.land(grow(dew, 0.42), FLOOR + 0.12, FLOOR - 0.3, 0.12).paint("ivoryShade")
@@ -98,6 +102,8 @@ def ribs(m, v):
         m.ball(1.0, 1).scale(1, 0.7, 1).at(spots[1][0], spots[1][1] - 0.65, spots[1][2]).paint("ivoryWarm")
         m.lathe([(1.35, 0.0), (1.2, 1.25), (0.95, 1.55)], 7).at(x, 0, z).paint(FLESH_DARK)
         m.lathe([(1.4, 1.0), (1.36, 1.3)], 7).at(x, 0, z).paint("coralOrange").use("flame")
+    # What light the heart gives.
+    m.light(12.0, 3.2, -9.6)
     # Gristle strung from rib to rib, high up.
     for (x0, z0), (x1, z1), y in (((-16.4, -9.0), (-12, -13.3), 5.2), ((-12, -13.3), (-6.2, -15.3), 6.2), ((0.2, -15.6), (6.6, -15.5), 6.2)):
         bar(m, x0, y, z0, (x0 + x1) / 2, y - 0.8, (z0 + z1) / 2, 0.2, 0.14, FLESH_DARK, 5)
@@ -294,6 +300,10 @@ def swallowed_boat(m, v):
     for x in (-0.34, 0.34):
         m.box(0.08, 0.07, 2.5).at(x, 0.7, 0).turn(-3 if x < 0 else 3).paint("woodPale")
     m.box(0.62, 0.16, 0.05).at(0, 0.44, -1.53).paint("ivoryLight")
+    # Its lantern, which nobody has put out.
+    m.box(0.2, 0.26, 0.2).at(-0.2, 0.62, 0.9).paint("lantern").use("flame")
+    m.box(0.28, 0.07, 0.28).at(-0.2, 0.88, 0.9).paint("iron")
+    m.light(-0.2, 1.3, 0.9)
 
 
 @chest("drip-rib")

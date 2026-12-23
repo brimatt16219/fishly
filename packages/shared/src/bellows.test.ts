@@ -86,6 +86,17 @@ describe('the Bellows', () => {
     expect((2 * length) / CONTENT.world.walkSpeed).toBeLessThan(seconds / 2);
   });
 
+  it('has a doctor who stands in the way, and can be walked up to', () => {
+    const doctor = CONTENT.townsfolk.people.find(({ id }) => id === 'phyllida');
+    if (!doctor) throw new Error('No doctor');
+    expect(shut.fits(doctor.x, doctor.z)).toBe(false);
+    const near = Array.from({ length: 16 }, (_, i) => ({
+      x: doctor.x + (doctor.reach - 0.6) * Math.sin((i * Math.PI) / 8),
+      z: doctor.z + (doctor.reach - 0.6) * Math.cos((i * Math.PI) / 8),
+    }));
+    expect(near.some((spot) => shut.fits(spot.x, spot.z) && shut.route(entrance, spot))).toBe(true);
+  });
+
   it('lets nobody out of it but by the door', () => {
     for (const [x, z] of [
       [0, 30],

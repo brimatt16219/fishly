@@ -50,8 +50,8 @@ const DROP = ramp('sparkWhite', 'sparkAqua');
 
 /** With the lava low it is dim and red-brown; as it rises the whole chest lights up. */
 const LOW: PlaceLook = {
-  light: 0.75,
-  ambient: 1.9,
+  light: 0.8,
+  ambient: 2.4,
   saturation: 1.05,
   tint: [1.05, 0.96, 0.94],
   sun: [0.95, 0.55, 0.38],
@@ -71,7 +71,7 @@ const LOW: PlaceLook = {
 const HIGH: PlaceLook = {
   ...LOW,
   light: 1.15,
-  ambient: 2.7,
+  ambient: 3.1,
   saturation: 1.12,
   tint: [1.08, 0.98, 0.9],
   sun: [1, 0.7, 0.42],
