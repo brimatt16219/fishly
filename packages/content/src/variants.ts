@@ -843,5 +843,27 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Only Ithmere gives it: on one fish for each win, and now and then by the rod made of its masks.
+      id: 'moonmasked',
+      name: 'Moonmasked',
+      price: 5,
+      announce: true,
+      look: {
+        colors: { back: 0x131c30, side: 0x2a3f68, belly: 0xf4f0e7, fin: 0x4b4f96 },
+        blend: 0.94,
+        mark: 0xe0b650,
+        patches: { colors: [0xf4f0e7, 0xcfdcf6], amount: 0.3, where: 'all' },
+        glow: { color: 0x7fa8e0, strength: 0.16 },
+        eye: 0xffe39a,
+        sparks: [0xffffff, 0xcfdcf6, 0xe0b650],
+        aura: [
+          { kind: 'halo', colors: [0xffffff, 0xcfdcf6, 0x6f86b8] },
+          { kind: 'haze', colors: [0xcfdcf6, 0x4b4f96, 0x131c30] },
+          { kind: 'orbit', colors: [0xffffff, 0xf4f0e7, 0xe0b650], shape: 'shard', count: 3 },
+          { kind: 'glints', colors: [0xffffff, 0xffe39a], count: 4 },
+        ],
+      },
+    },
   ],
 };

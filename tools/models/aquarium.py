@@ -741,6 +741,50 @@ def tiny_stair(m, v):
     m.box(0.34, 0.06, 0.12).at(0, 0.94, -0.24).paint("sunGold")
 
 
+def small_serpent(m, dark, light, fin, face, glow):
+    """Ithmere, no taller than a hand is long: two loops of it out of the bed, and three faces round its head."""
+    def coil(points, r):
+        n = len(points)
+        for i, (x, y, z) in enumerate(points[:-1]):
+            bx, by, bz = points[i + 1]
+            s = r * (1 - 0.25 * i / n)
+            m.loft([[(x - s, y, z - s), (x + s, y, z - s), (x + s, y, z + s), (x - s, y, z + s)],
+                    [(bx - s, by, bz - s), (bx + s, by, bz - s), (bx + s, by, bz + s), (bx - s, by, bz + s)]]).paint(dark if i % 2 else light)
+    for x0, x1, tall in ((0.72, 0.28, 0.34), (-0.3, -0.78, 0.28)):
+        arch = [(x0 + (x1 - x0) * t / 6, 0.02 + tall * math.sin(math.pi * t / 6), 0.06) for t in range(7)]
+        for i, (x, y, z) in enumerate(arch):
+            m.ball(0.12, 1).at(x, y - 0.06, z).paint(dark if i % 2 else light)
+            if 0 < i < 6:
+                m.pyramid(0.06, 0.16, 0.1).at(x, y + 0.12, z).paint(fin)
+    coil([(0.1, 0, -0.1), (0.02, 0.24, -0.12), (-0.04, 0.46, -0.06), (0, 0.66, 0)], 0.12)
+    for i in range(3):
+        a = i * 120
+        r = math.radians(a)
+        with m.group() as one:
+            m.lathe([(0.0, -0.2), (0.12, -0.13), (0.165, 0.02), (0.13, 0.15), (0.0, 0.2)], 8).scale(1, 1, 0.5).at(0, 0, 0).paint(face)
+            for x in (-0.06, 0.06):
+                m.box(0.05, 0.035, 0.03).at(x, 0.0, 0.075).paint("inkIndigo" if face == "porcelain" else "brass")
+        one.turn(a).at(0.13 * math.sin(r), 0.86, 0.13 * math.cos(r))
+        m.pyramid(0.09, 0.3, 0.05).tilt(z=(i - 1) * 24).at((i - 1) * -0.09, 0.98, -0.02).paint(fin)
+    m.lathe([(0.07, 0), (0.07, 0.04)], 8).tilt(x=90).at(0, 1.0, 0.16).paint(glow).use("flame")
+
+
+@decor("three-masked")
+def three_masked(m, v):
+    """Ithmere, for whoever has beaten it."""
+    small_serpent(m, "serpentDeep", "serpentMid", "finViolet", "porcelain", "moonlight")
+
+
+@decor("golden-serpent")
+def golden_serpent(m, v):
+    """The same in gold on a dark stone, for whoever was hardly touched."""
+    slab(m, -0.92, -0.3, 0.92, 0.42, 0, 0.12).paint("clothNavy")
+    slab(m, -0.84, -0.24, 0.84, 0.36, 0.12, 0.17).paint("sunGold")
+    with m.group() as up:
+        small_serpent(m, "brass", "sunGold", "lantern", "sunGold", "sparkWhite")
+    up.at(0, 0.16, 0)
+
+
 @decor("statue-plinth")
 def statue_plinth(m, v):
     """What the gold statue of a mastered fish stands on. The page adds the fish."""

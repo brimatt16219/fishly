@@ -2,7 +2,6 @@ import type {
   AreaId,
   Bait,
   BookRules,
-  Boss,
   Charm,
   Earn,
   FishSpecies,
@@ -80,7 +79,6 @@ export function charmSlots(level: number, levels: Levels): number {
 
 /** The game data that earning a thing is measured by. All of it public. */
 export interface EarnRules {
-  bosses?: readonly Pick<Boss, 'id' | 'prizes'>[];
   fish: readonly FishSpecies[];
   book: BookRules;
 }
@@ -91,8 +89,8 @@ export interface Deeds {
   chests?: number;
   /** Quests finished, by id. */
   quests?: readonly string[];
-  /** Bosses beaten: how often, and the fewest hits taken in it. */
-  bosses?: readonly { boss: string; wins: number; fewestHits: number }[];
+  /** Bosses beaten: how often, and whether ever nearly unhurt. */
+  bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
 }
 
 /**
@@ -149,9 +147,7 @@ export function earnProgress(
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
     case 'boss': {
       const beaten = deeds.bosses?.find(({ boss }) => boss === earn.boss);
-      const most = rules.bosses?.find(({ id }) => id === earn.boss)?.prizes.unhurt ?? 0;
-      const counts = !earn.unhurt || (beaten !== undefined && beaten.fewestHits <= most);
-      return out(counts ? (beaten?.wins ?? 0) : 0, earn.wins);
+      return out(earn.unhurt && !beaten?.unhurt ? 0 : (beaten?.wins ?? 0), earn.wins);
     }
   }
 }

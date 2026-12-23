@@ -105,6 +105,12 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'page', area: 'coral-steps' },
       },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
+      {
+        id: 'moon',
+        name: 'Crescent',
+        showsHair: true,
+        earn: { by: 'boss', boss: 'ithmere', wins: 2 },
+      },
     ],
     glasses: [
       { id: 'none', name: 'None' },
@@ -116,6 +122,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'monocle', name: 'Monocle' },
       { id: 'eyepatch', name: 'Eyepatch' },
       { id: 'mask', name: 'Dive mask' },
+      { id: 'hollow', name: 'Hollow Mask', earn: { by: 'boss', boss: 'ithmere', wins: 3 } },
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -216,6 +223,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'shell', name: 'Turtle shell', earn: { by: 'mastery', tier: 3, species: 1 } },
       { id: 'bigfish', name: 'Big catch', earn: { by: 'giant', species: 10 } },
       { id: 'rays', name: 'Ray wings', earn: { by: 'rarity', rarity: 'mythic' } },
+      { id: 'tide', name: 'Tide mane', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
     ],
   },
   swatches: {

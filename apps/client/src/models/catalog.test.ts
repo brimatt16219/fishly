@@ -21,10 +21,13 @@ const MOST_TRIANGLES_OF_LAND = 6000;
 const MOST_TRIANGLES_OF_A_BOAT = 1000;
 /** A wall of the Great Hall is 38 m long, and only one or two walls are seen at once. */
 const MOST_TRIANGLES_OF_A_HALL = 1000;
+/** A great boss is one of a kind, as tall as a house and looked at for minutes. */
+const MOST_TRIANGLES_OF_A_BOSS = 1000;
 const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   terrain: MOST_TRIANGLES_OF_LAND,
   fleet: MOST_TRIANGLES_OF_A_BOAT,
   aquarium: MOST_TRIANGLES_OF_A_HALL,
+  ithmere: MOST_TRIANGLES_OF_A_BOSS,
 };
 
 const folder = new URL('../../public/models/', import.meta.url);
@@ -177,6 +180,11 @@ describe('the model files', () => {
             expect(highZ).toBeCloseTo(1.9, 2);
             for (const value of [lowX, highX, lowY, highY]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(0.45);
+            }
+          } else if (model.group === 'ithmere') {
+            // Hung on the serpent's own joints, a body's radius being one metre.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(6);
             }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within

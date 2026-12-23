@@ -330,6 +330,20 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'page', area: 'coral-steps' },
     },
+    {
+      id: 'three-masked',
+      name: 'The Three-Masked',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'boss', boss: 'ithmere', wins: 1 },
+    },
+    {
+      id: 'golden-serpent',
+      name: 'Golden Serpent',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'boss', boss: 'ithmere', wins: 1, unhurt: true },
+    },
     // --- Lights ---
     { id: 'quay-lamp', name: 'Quay Lamp', kind: 'light', price: 500, tint: 0xffd890 },
     { id: 'green-glass', name: 'Green Glass', kind: 'light', price: 2_500, tint: 0x9af0b0 },

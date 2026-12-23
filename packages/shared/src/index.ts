@@ -79,6 +79,7 @@ export {
   type BossMessage,
   type BossRecord,
   type BossRequest,
+  bossDeeds,
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';

@@ -94,4 +94,24 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'reefgrown', chance: 0.2 },
     effect: { kind: 'bubbles', colors: [0xffd9a0, 0xff8f86, 0x6fd3d6], rate: 1.6, burst: 10 },
   },
+  // Made of Ithmere's shards at Linnet's bench (`docs/research/gear-systems.md`, B.4). For whoever
+  // fights the bosses: a wide, calm bar and great strength, and a coat of its own. In coins and
+  // luck it stays behind the best rod sold at its level.
+  {
+    id: 'ithmere-rod',
+    name: 'Fourth Face',
+    description: 'Shards of three masks, joined with gold. The eyes on it never look the same way.',
+    path: 'boss',
+    soldIn: null,
+    price: 0,
+    level: 45,
+    stats: { lure: 46, luck: 105, control: 34, calm: 34, strength: 12_000 },
+    coat: { id: 'moonmasked', chance: 0.05 },
+    effect: {
+      kind: 'embers',
+      colors: [0xffffff, 0xcfdcf6, 0xf2c14e, 0x6f86b8],
+      rate: 2,
+      burst: 13,
+    },
+  },
 ];

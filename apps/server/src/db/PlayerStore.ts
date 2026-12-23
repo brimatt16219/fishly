@@ -1,6 +1,7 @@
 import type { CharacterLook } from '@fishly/content';
 import {
   type BookRecord,
+  type BossRecord,
   type CaughtFish,
   emptyStore,
   type FindCount,
@@ -22,6 +23,7 @@ import {
   authUser,
   bait,
   blocks,
+  bossRecords,
   guestStickers,
   halls,
   items,
@@ -77,6 +79,24 @@ export interface SavedPlayer {
   hall: SavedHall;
   quests: QuestRecord[];
   requests: RequestRecord[];
+  bosses: SavedBossRecord[];
+}
+
+/** What a player has done against a boss, with the fish it still owes them in its coat. */
+export interface SavedBossRecord extends BossRecord {
+  coated: number;
+}
+
+/** What one fight against a boss brought a player. */
+export interface BossSpoils {
+  boss: string;
+  /** The fight's own id. */
+  fight: string;
+  won: boolean;
+  hits: number;
+  shards: number;
+  coated: number;
+  pay: Pay;
 }
 
 /** What a quest or a delivery pays. */
@@ -309,6 +329,10 @@ export class PlayerStore {
       .where(eq(quests.playerId, playerId))
       .orderBy(asc(quests.createdAt), asc(quests.questId));
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
+    const fought = await this.db
+      .select()
+      .from(bossRecords)
+      .where(eq(bossRecords.playerId, playerId));
     const fish = owned
       .filter((item) => item.kind === 'fish')
       .map((item) => ({
@@ -384,6 +408,14 @@ export class PlayerStore {
         fish: fishId,
         done,
         restUntil: restUntil?.getTime() ?? 0,
+      })),
+      bosses: fought.map(({ bossId, wins, shards, coated, fewestHits, firstWonAt }) => ({
+        boss: bossId,
+        wins,
+        shards,
+        coated,
+        fewestHits,
+        firstWon: firstWonAt?.getTime() ?? 0,
       })),
     };
   }
@@ -583,8 +615,20 @@ export class PlayerStore {
    * Saves a landed fish: it goes into the player's items, counts in their
    * species book, and adds its XP, all at once or not at all.
    */
-  async recordCatch(who: Who, fish: CaughtFish, itemId: string): Promise<void> {
+  async recordCatch(
+    who: Who,
+    fish: CaughtFish,
+    itemId: string,
+    /** The boss that owed the player a fish in this coat. */
+    owedBy?: string,
+  ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
+      if (owedBy) {
+        await tx
+          .update(bossRecords)
+          .set({ coated: sql`greatest(0, ${bossRecords.coated} - 1)` })
+          .where(and(eq(bossRecords.playerId, playerId), eq(bossRecords.bossId, owedBy)));
+      }
       await tx.insert(items).values({
         id: itemId,
         playerId,
@@ -825,6 +869,50 @@ export class PlayerStore {
       }
       await handOver(tx, playerId, given);
       if (pay) await payOut(tx, playerId, pay, `request of ${personId}`);
+    });
+  }
+
+  /**
+   * What a fight against a boss brought: its coins, XP, shards and the things
+   * it earned, all at once or not at all. A fight is never paid for twice.
+   */
+  async bossFought(who: Who, spoils: BossSpoils, things: readonly Thing[] = []): Promise<void> {
+    const { boss: bossId, fight: lastFight, won, hits, shards, coated, pay } = spoils;
+    await this.change(who, async (tx, playerId) => {
+      const kept = await tx
+        .insert(bossRecords)
+        .values({
+          playerId,
+          bossId,
+          lastFight,
+          wins: won ? 1 : 0,
+          // The seam for the pouch of crafting parts (docs/research/gear-systems.md, 4.3): once
+          // it is there, `mask-shard` goes into `stock` with a line of `stock_log` in this
+          // same transaction, and this column goes.
+          shards,
+          coated,
+          fewestHits: won ? hits : 0,
+          firstWonAt: won ? sql`now()` : null,
+        })
+        .onConflictDoUpdate({
+          target: [bossRecords.playerId, bossRecords.bossId],
+          set: {
+            lastFight,
+            shards: sql`${bossRecords.shards} + ${shards}`,
+            coated: sql`${bossRecords.coated} + ${coated}`,
+            ...(won && {
+              wins: sql`${bossRecords.wins} + 1`,
+              fewestHits: sql`case when ${bossRecords.wins} = 0 then ${hits} else least(${bossRecords.fewestHits}, ${hits}) end`,
+              firstWonAt: sql`coalesce(${bossRecords.firstWonAt}, now())`,
+            }),
+          },
+          setWhere: ne(bossRecords.lastFight, lastFight),
+        })
+        .returning({ bossId: bossRecords.bossId });
+      if (kept.length === 0)
+        throw new Error(`Player ${playerId} was paid for ${lastFight} already`);
+      await payOut(tx, playerId, pay, won ? `beat ${bossId}` : `fought ${bossId}`);
+      await giveThings(tx, playerId, things);
     });
   }
 

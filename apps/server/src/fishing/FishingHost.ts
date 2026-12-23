@@ -87,7 +87,8 @@ export interface Progress {
 
 /** Something to save. The host keeps its own count; the room writes these to the database. */
 export type Change =
-  { type: 'catch'; fish: CaughtFish; water?: LandedIn } | { type: 'rod'; rodId: string };
+  | { type: 'catch'; fish: CaughtFish; water?: LandedIn; owedBy?: string }
+  | { type: 'rod'; rodId: string };
 
 export interface HostOptions {
   content: Content;
@@ -114,6 +115,8 @@ export interface HostOptions {
   baitTaken?: (baitId: string) => void;
   /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
   held?: () => string | undefined;
+  /** A coat the next fish is owed, and by which boss, whatever else it would have worn. */
+  owedCoat?: () => { coat: string; boss: string } | undefined;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -437,7 +440,8 @@ export class FishingHost {
     if (!this.hooked) return;
     const { fish, seed, water, loadout, rodCoat } = this.hooked;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
-    const variant = rollVariant(
+    const owed = this.options.owedCoat?.();
+    const rolled = rollVariant(
       content,
       {
         area: water.area,
@@ -452,6 +456,7 @@ export class FishingHost {
       },
       seed,
     );
+    const variant = owed ? { ...rolled, coat: owed.coat } : rolled;
     this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);
     const xp = clean ? fish.cleanXp : fish.xp;
     const before = this.caught.get(fish.fishId) ?? 0;
@@ -489,6 +494,7 @@ export class FishingHost {
       type: 'catch',
       fish: caught,
       water: { area, habitat, time, weather },
+      ...(owed && { owedBy: owed.boss }),
     });
     const standing = this.standing();
     send({ type: 'result', outcome: 'landed', fish: caught, standing });

@@ -134,6 +134,13 @@
       "when": 1797990765598,
       "tag": "0018_heaviest_off_the_line",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797995724680,
+      "tag": "0019_boss_records",
+      "breakpoints": true
     }
   ]
 }

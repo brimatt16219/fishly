@@ -40,6 +40,7 @@ MODULES = (
     "fen_lair",
     "fen_past",
     "fen_small",
+    "ithmere",
     "character",
     "clothes",
     "townsfolk",

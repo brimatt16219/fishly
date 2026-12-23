@@ -1,3 +1,5 @@
+import type { Boss } from '@fishly/content';
+import type { Deeds } from '../loadout.ts';
 import type { BossEvent } from './fight.ts';
 
 /**
@@ -48,6 +50,17 @@ export type BossMessage =
       fighters: number;
     }
   | { type: 'records'; records: BossRecord[] };
+
+/** What a player's wins count for, among the things they can earn. */
+export function bossDeeds(
+  records: readonly BossRecord[],
+  bosses: readonly Pick<Boss, 'id' | 'prizes'>[],
+): NonNullable<Deeds['bosses']> {
+  return records.map(({ boss, wins, fewestHits }) => {
+    const most = bosses.find(({ id }) => id === boss)?.prizes.unhurt ?? 0;
+    return { boss, wins, unhurt: wins > 0 && fewestHits <= most };
+  });
+}
 
 export function readBossRequest(value: unknown): BossRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;

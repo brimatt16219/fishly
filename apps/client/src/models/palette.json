@@ -114,5 +114,18 @@
   "ghostWall": "#6f86b8",
   "ghostCloth": "#4f5f94",
   "wisp": "#a8d8ff",
-  "kilnBrick": "#a3705a"
+  "kilnBrick": "#a3705a",
+  "serpentDeep": "#1c2c48",
+  "serpentMid": "#2a4a72",
+  "serpentSheen": "#4a7eae",
+  "serpentBelly": "#6f9fb0",
+  "finViolet": "#4b4f96",
+  "finEdge": "#9aa6ee",
+  "porcelain": "#f4f0e7",
+  "porcelainShade": "#cfc7d9",
+  "inkIndigo": "#2f3a70",
+  "inkRed": "#b8505a",
+  "voidBlack": "#0a0e18",
+  "spiritPale": "#c4ecf0",
+  "moonlight": "#e6f6ff"
 }
