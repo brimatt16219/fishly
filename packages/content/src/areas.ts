@@ -45,8 +45,12 @@ export const AREAS: readonly Area[] = [
     id: 'emberjaw-caldera',
     name: 'Emberjaw Caldera',
     levels: { from: 60, to: 95 },
-    baseXp: 0,
-    habitats: [],
+    baseXp: 32,
+    habitats: [
+      { id: 'warm-shore', name: 'Warm Shore' },
+      { id: 'slowfire', name: 'The Slowfire', liquid: 'lava' },
+      { id: 'throat', name: 'The Throat', liquid: 'lava' },
+    ],
   },
   {
     id: 'frostspire-reach',

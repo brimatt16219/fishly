@@ -292,7 +292,7 @@ Verdicts:
 | Underwater fog                                  | Use     | For The Sunken Choir                                                                                                                                        |
 | Refraction                                      | Use     | Off on low quality                                                                                                                                          |
 | Water reflections                               | High    | See Reflections                                                                                                                                             |
-| Flow maps                                       | Later   | Rivers and lava                                                                                                                                             |
+| Flow maps                                       | Later   | Rivers; lava does without (`water/Lava.ts`)                                                                                                                 |
 | Wet surfaces                                    | Later   | With the rain wetness work                                                                                                                                  |
 | FFT ocean                                       | Skip    | Realistic open-ocean detail that the pixel grid cannot show                                                                                                 |
 
@@ -443,3 +443,7 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 4. Does glow look better before or after scaling up? Both are built: blurred at the small size, then read either smoothly after scaling up (soft) or once per game pixel (pixel). `B` switches between them. Soft is the default until the owner chooses.
 5. Do the starting values for internal size, world scale and camera pitch read well in portrait?
 6. Which tone-mapping curve suits the palette?
+
+## Lava
+
+`apps/client/src/water/Lava.ts` holds the one material of all lava, for every quality level and both renderers. Two slow noises make dark plates of crust; where they pass through nothing there is a crack, and how near a spot is to one picks its colour from five steps of the palette, so nothing is blended. The picture changes eight times a second. It is unlit, as flames are, and its bright steps go into the glow picture. How hot it runs is one number a frame (`runLava`), which rises as the giant breathes out. Rings in it are slow and thick (`ringLava`), and up to six floating things each lie in a dark patch with a pale edge (`coolLava`), which makes a bobber of any colour stand out by brightness.

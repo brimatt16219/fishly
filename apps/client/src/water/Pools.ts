@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
+import { heatOf, lavaMaterial } from './Lava';
 import { RIPPLE_SECONDS, RIPPLE_SPEED } from './Water';
 
 /**
@@ -38,6 +39,8 @@ const FALL_COLORS = { body: 0x7fd9d0, streak: 0xc9f2e0, foam: 0xfffdf2 } as cons
 const MOST_LANDINGS = 12;
 /** The longest side of a piece of a pool's surface, in metres. */
 const PIECE = 0.9;
+/** Lava lies in far wider sheets, and has no fine foam along its shore. */
+const LAVA_PIECE = 1.7;
 /** How many pieces a fall's sheet is cut into, so that it can bend as it drops. */
 const FALL_PIECES = 6;
 
@@ -154,11 +157,28 @@ function fallMaterial(): ToonMaterial {
   return material;
 }
 
-/** Metres from a spot to the nearest edge of an outline. */
-function toRim(outline: Pool['outline'], x: number, z: number): number {
+type Edge = readonly [from: Pool['outline'][number], to: Pool['outline'][number]];
+const edgesOf = ({ outline }: Pool): Edge[] =>
+  outline.map((from, index) => [from, outline[(index + 1) % outline.length] ?? from]);
+
+/**
+ * The edges of a pool that are a shore: all of them, but for those where it
+ * runs into another pool of the same liquid beside it.
+ */
+export function shoreOf(pool: Pool, others: readonly Pool[]): Edge[] {
+  const beside = others.filter((other) => other !== pool && other.liquid === pool.liquid);
+  const met = beside.flatMap(edgesOf);
+  const same = ([ax, az]: Edge[0], [bx, bz]: Edge[0]): boolean =>
+    Math.hypot(ax - bx, az - bz) < 1e-6;
+  return edgesOf(pool).filter(
+    ([a, b]) => !met.some(([c, d]) => (same(a, c) && same(b, d)) || (same(a, d) && same(b, c))),
+  );
+}
+
+/** Metres from a spot to the nearest of some edges. */
+function toRim(edges: readonly Edge[], x: number, z: number): number {
   let nearest = Number.POSITIVE_INFINITY;
-  outline.forEach(([ax, az], index) => {
-    const [bx, bz] = outline[(index + 1) % outline.length] ?? [ax, az];
+  edges.forEach(([[ax, az], [bx, bz]]) => {
     const dx = bx - ax;
     const dz = bz - az;
     const along = dx * dx + dz * dz || 1;
@@ -173,8 +193,10 @@ function toRim(outline: Pool['outline'], x: number, z: number): number {
  * are from the rim. A plain cut of the outline would not do: all its corners
  * lie on the rim.
  */
-export function poolShape(pool: Pool): THREE.BufferGeometry {
+export function poolShape(pool: Pool, others: readonly Pool[] = []): THREE.BufferGeometry {
   const { outline, y } = pool;
+  const shore = shoreOf(pool, others);
+  const piece = pool.liquid === 'lava' ? LAVA_PIECE : PIECE;
   const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)));
   const flat = new THREE.ShapeGeometry(shape);
   const corners = flat.getAttribute('position');
@@ -185,7 +207,7 @@ export function poolShape(pool: Pool): THREE.BufferGeometry {
   const measured = new Map<string, number>();
   const put = (x: number, z: number): void => {
     const key = `${x},${z}`;
-    const far = measured.get(key) ?? toRim(outline, x, z);
+    const far = measured.get(key) ?? toRim(shore, x, z);
     measured.set(key, far);
     positions.push(x, y, z);
     inward.push(far);
@@ -199,7 +221,7 @@ export function poolShape(pool: Pool): THREE.BufferGeometry {
       [c, a],
     ].map(([p, q]) => (p && q ? Math.hypot(p[0] - q[0], p[1] - q[1]) : 0));
     const longest = Math.max(...sides);
-    if (longest > PIECE) {
+    if (longest > piece) {
       // Across the longest side, so that slivers become small and even.
       if (longest === sides[0]) {
         const middle = between(a, b);
@@ -286,7 +308,16 @@ export function* buildPools(
   const group = new THREE.Group();
   group.name = 'pools';
   for (const pool of pools) {
-    const mesh = new THREE.Mesh(poolShape(pool), materials.pool);
+    const shape = poolShape(pool, pools);
+    if (pool.liquid === 'lava') {
+      const corners = shape.getAttribute('position').count;
+      const heat = new Float32Array(corners).fill(heatOf(pool));
+      shape.setAttribute('heat', new THREE.BufferAttribute(heat, 1));
+      group.add(new THREE.Mesh(shape, lavaMaterial()));
+      yield;
+      continue;
+    }
+    const mesh = new THREE.Mesh(shape, materials.pool);
     mesh.receiveShadow = true;
     group.add(mesh);
     yield;

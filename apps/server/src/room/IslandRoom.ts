@@ -90,6 +90,7 @@ import {
   ROOM,
   ROOM_SLACK,
   readAltarRequest,
+  readAnvilRequest,
   readBagRequest,
   readBellRequest,
   readBenchRequest,
@@ -186,6 +187,7 @@ import { People, type Ticket } from './People.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
+import { Sleeper } from './Sleeper.ts';
 import { SnuffedLight } from './SnuffedLight.ts';
 import { Trades } from './Trades.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
@@ -249,6 +251,9 @@ function walkMapOf(content: Content): WalkMap {
   if (!map) throw new Error('The game data has no map of Lanternquay');
   return new WalkMap(map);
 }
+
+const sleeperOf = ({ sleeper, world }: Content): Sleeper =>
+  new Sleeper(sleeper, world.dayLengthSeconds / 24);
 
 /**
  * What `onAuth` learns of a joining browser: which player is signed in, if
@@ -427,6 +432,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
+  private sleeper = sleeperOf(islandSettings.content);
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
   private off: ReadonlySet<string> = new Set();
@@ -448,6 +454,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.lights = new Lights(islandSettings.content, newSeed);
     this.lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
+    this.sleeper = sleeperOf(islandSettings.content);
     this.acts = new Acts(this.around);
     this.showShoals();
     this.showLight();
@@ -458,6 +465,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showShoals();
       this.showLight();
       this.state.beam = this.lamp.burns(this.state.hour);
+      this.showSleeper();
       this.clearDocks();
       this.endPast();
       for (const seat of this.seats.values()) {
@@ -534,7 +542,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
     this.onMessage(ROOM.isle, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
-      if (seat && readIsleRequest(message)) this.lightLamp(seat);
+      if (!seat) return;
+      if (readIsleRequest(message)) this.lightLamp(seat);
+      const strike = readAnvilRequest(message);
+      if (strike) this.strikeAnvil(seat, strike.anvil);
     });
     this.boss = this.makeBoss();
     this.clock.setInterval(() => {
@@ -931,7 +942,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (change.type === 'catch') {
       // Into the bag now; the browser hears of the bag after the reveal (see `show`).
       const { drops = [] } = change;
-      const { second, ...fish } = change.fish;
+      const { second, gold, ...fish } = change.fish;
       if (change.water)
         seat.water = { ...change.water, shoal: false, baited: false, ...change.how };
       const { owedBy } = change;
@@ -943,7 +954,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       // A second fish off the same line counts for a guild like the first.
       const all = second ? [fish, second] : [fish];
       const more = this.guilds.landed(seat, all, timeOfDay(this.state.hour));
-      const extra = { drops, second: other, owedBy };
+      if (gold) seat.bag.paid({ coins: gold });
+      const extra = { drops, second: other, owedBy, ...(gold && { gold }) };
       if (more) {
         seat.landing = this.writingFor(seat, (store, who) =>
           store.recordCatch(who, fish, landed.itemId, { ...extra, more }),
@@ -1556,7 +1568,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /**
    * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
    * drifting light, and the bell while it rings, and the beam of the Snuffed
-   * Light. They never add up: the shortest wait counts.
+   * Light, and the sigh of the giant of Emberjaw. They never add up: the shortest wait counts.
    */
   private soonerAt(
     x: number,
@@ -1564,7 +1576,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     area: string,
   ): { wait?: number; shoal?: boolean; light?: boolean } {
     const now = seconds();
-    const { shoals, lights, bell, isles } = islandSettings.content;
+    const { shoals, lights, bell, isles, sleeper } = islandSettings.content;
     const shoal = this.shoals.covers(x, z, now);
     const drifting = this.lights.covers(x, z, now);
     const beam = this.lamp.covers(x, z, this.state.hour);
@@ -1574,6 +1586,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(drifting ? [lights.wait] : []),
       ...(beam ? [isles.beam.wait] : []),
       ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
+      ...(area === sleeper.area && this.sleeper.sighs(now) ? [sleeper.wait] : []),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
@@ -1584,6 +1597,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { lamp } = isles.beam;
     if (!hasOil(isles, seat.quests.taken) || !this.stands(seat, lamp, lamp.reach)) return;
     this.state.beam = this.lamp.light(this.state.hour);
+  }
+
+  /** Somebody by one of the four anvils of Emberjaw strikes it while the giant stirs. */
+  private strikeAnvil(seat: Seat, anvil: number): void {
+    const place = islandSettings.content.sleeper.anvils[anvil];
+    if (!place || !this.stands(seat, place, place.reach)) return;
+    if (this.sleeper.strike(anvil, this.state.hour, seconds())) this.showSleeper();
+  }
+
+  /** Shows everybody how far the lullaby has got, and whether his warm breath hangs there. */
+  private showSleeper(): void {
+    this.state.lullaby = this.sleeper.struck(this.state.hour);
+    this.state.sighs = this.sleeper.sighs(seconds());
   }
 
   // ------------------------------------------------------------ the shrine
@@ -1608,8 +1634,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.followLight(seat);
       return;
     }
-    const { altar } = islandSettings.content.shrine;
-    const near = this.stands(seat, altar, altar.reach);
+    const { altar, elsewhere } = islandSettings.content.shrine;
+    const near = [altar, ...elsewhere].some((one) => this.stands(seat, one, one.reach));
     const problem = !near
       ? 'away'
       : request.type === 'offer'
@@ -3319,11 +3345,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ['altar', boat && host.level >= altar.level],
       ['halls', (seat.hallsOpen ?? 0) >= HALLS_FOR_A_JOB],
     ];
+    const heatproof = islandSettings.content.rods.some(
+      (rod) => rod.heatproof && seat.bag.owns(rod.id),
+    );
     return {
       areas: open,
       has: new Set(has.flatMap(([need, held]) => (held ? need : []))),
       waters: areas.flatMap(({ id, habitats }) =>
-        open.has(id) ? habitats.map((habitat) => ({ area: id, habitat: habitat.id })) : [],
+        open.has(id)
+          ? // Nor is anybody sent to fish in lava who has no rod for it.
+            habitats
+              .filter(({ liquid }) => !liquid || heatproof)
+              .map((habitat) => ({ area: id, habitat: habitat.id }))
+          : [],
       ),
       // Nobody is sent for a fish that bites only now and then.
       fish: weekFish(fish, open, caught, (id) => secrets[id]?.only === undefined),
@@ -3880,8 +3914,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Development tools: what it takes to look at something without playing up to it. */
-  private giveForLooking(seat: Seat, give: { level?: unknown; coins?: unknown; parts?: unknown }) {
-    const { levels, parts, relics, stock } = islandSettings.content;
+  private giveForLooking(
+    seat: Seat,
+    give: { level?: unknown; coins?: unknown; parts?: unknown; rod?: unknown },
+  ) {
+    const { levels, parts, relics, stock, rods } = islandSettings.content;
+    const rod = rods.find(({ id }) => id === give.rod);
+    if (rod) seat.bag.gotGear('rod', rod.id);
     const whole = (value: unknown, most: number): number =>
       Number.isInteger(value) ? Math.max(0, Math.min(value as number, most)) : 0;
     const xp = Math.max(0, xpToReach(whole(give.level, levels.cap), levels) - seat.host.xp);

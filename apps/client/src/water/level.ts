@@ -15,3 +15,9 @@ export function poolLevel(x: number, z: number): number | undefined {
 export function waterLevel(x: number, z: number, seconds: number): number {
   return poolLevel(x, z) ?? waveHeight(x, z, seconds);
 }
+
+/** Whether what lies at a spot is lava. */
+export function isLava(x: number, z: number): boolean {
+  map ??= new WalkMap(SEA_MAP);
+  return map.inLava(x, z);
+}

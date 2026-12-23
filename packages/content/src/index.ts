@@ -7,6 +7,7 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
@@ -38,6 +39,7 @@ export {
   MARK_KINDS,
   type MarkKind,
 } from './bosses.ts';
+export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -182,6 +184,7 @@ export type {
   Season,
   ShopRules,
   ShrineRules,
+  SleeperRules,
   Span,
   StatChange,
   Tank,
@@ -229,6 +232,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
   ...MISTMERE_FEN_FISH,
+  ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,

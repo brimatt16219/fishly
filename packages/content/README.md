@@ -59,6 +59,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/caldera.ts`        | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
 | `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
@@ -92,6 +93,10 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
 7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
 8. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+
+## Lava
+
+A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everything goes by that one mark: only a heat-proof rod may be cast into it (`mayCastInto` in `packages/shared/src/liquid.ts`), nobody can stand in it, no trap lies in it, now and then gold comes up with a fish (`slag` in `src/secret/rules.ts`), and the page draws, splashes and cools it as lava. It has to lie in a map's `pools`, over the sea. Two pools of it whose outlines share an edge are drawn as one sheet. Its Common fish must still be light enough for the weakest rod.
 
 ## Adding a coat
 

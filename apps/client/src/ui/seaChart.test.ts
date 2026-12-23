@@ -8,6 +8,7 @@ import {
   CHART_COLORS,
   chartFrame,
   drawChart,
+  METRES_PER_PIXEL,
   nameSpots,
   onChart,
   withPlayer,
@@ -41,7 +42,7 @@ describe('the sea chart', () => {
     const marks = SEA.places.map(({ name, x, z, radius }) => ({
       name,
       ...onChart(frame, x, z),
-      half: Math.max(5, Math.round(radius / 6)),
+      half: Math.max(5, Math.round(radius / METRES_PER_PIXEL)),
     }));
     const spots = nameSpots(marks, frame.width, frame.height);
     expect(spots[0]).toBeDefined();

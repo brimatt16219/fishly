@@ -1,4 +1,5 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
+import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import type { Surface } from './surface';
 
 /**
@@ -173,7 +174,8 @@ export type Effect =
   | 'spiritToll'
   | 'doorBell'
   | 'step'
-  | BossEffect;
+  | BossEffect
+  | CalderaEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -701,6 +703,7 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
+  ...calderaRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

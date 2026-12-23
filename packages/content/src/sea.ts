@@ -3,6 +3,8 @@ import { SMALL_PLACES } from './places/index.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
+/** The middle of Emberjaw Caldera. */
+export const EMBERJAW_AT = { x: 520, z: -470 } as const;
 /** The way in through the mist round Mistmere Fen, in the sea. */
 const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
   ([x, z]): Corner => [x + FEN_AT.x, z + FEN_AT.z],
@@ -96,6 +98,13 @@ export const SEA: SeaRules = {
       note: 'A drowned village behind a mist. Ring the bell. For levels 35 to 60.',
       ...FEN_AT,
       radius: 66,
+    },
+    {
+      id: 'emberjaw-caldera',
+      name: 'Emberjaw Caldera',
+      note: 'A forge town in a sleeping giant. Its lava asks for a heat-proof rod.',
+      ...EMBERJAW_AT,
+      radius: 72,
     },
     ...SMALL_PLACES.map(({ sea }) => sea),
   ],

@@ -10,7 +10,7 @@ import { drawText, measureText } from './pixelFont';
  */
 
 /** Metres of sea to a pixel of the chart, and the sea shown round the outermost places. */
-export const METRES_PER_PIXEL = 6;
+export const METRES_PER_PIXEL = 8;
 const MARGIN = 62;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
@@ -31,6 +31,9 @@ const DEEP = 13;
 const PALE = 14;
 const STONE = 15;
 const MIST = 16;
+const ASH = 17;
+const CINDER = 18;
+const LAVA = 19;
 
 export const CHART_COLORS: readonly string[] = [
   '',
@@ -50,6 +53,9 @@ export const CHART_COLORS: readonly string[] = [
   '#efe6d3',
   '#c6b49c',
   '#7f7a9c',
+  '#8a7468',
+  '#4a505c',
+  '#f79a3e',
 ];
 
 export interface ChartFrame {
@@ -157,6 +163,10 @@ function landColour(names: readonly string[]): number {
   // The stone hand, and the ring of the Snuffed Light.
   const ofStone = names.some((name) => /:(palm|core|stone\d)$/.test(name));
   if (has('cliff') || has('rock') || ofStone) return ROCK;
+  // The giant of Emberjaw: his face, the black shore under his chin, and his open mouth.
+  if (has('lava')) return LAVA;
+  if (has('face') || has('jaw')) return ASH;
+  if (has('shore')) return CINDER;
   // The steps of Coral Steps, turn about, so that the stair shows.
   if (has('summit') || has('step2')) return PALE;
   if (has('step3') || has('step1')) return STONE;
@@ -266,8 +276,26 @@ export function drawChart(
     const spot = spots[i];
     if (spot) label(picture, name, spot.x, spot.y, been ? PAPER : FAINT);
   });
-  // In the dark water between the two southern places.
-  label(picture, 'The Deep', Math.round(width * 0.46), height - 22, FAINT);
+  // Somewhere in the dark water, where it covers neither a place nor a name.
+  const [first] = FONTS;
+  const long = (first ? measureText(first, DEEP_NAME) : 0) + 2;
+  const deepAt = DEEP_SPOTS.map(([x, y]) => ({
+    x: Math.round(width * x),
+    y: Math.round(height * y),
+  })).find(
+    ({ x, y }) =>
+      marks.every(
+        (mark) =>
+          Math.abs(mark.x - x) > mark.half + long / 2 || Math.abs(mark.y - y - 4) > mark.half + 5,
+      ) &&
+      spots.every(
+        (spot) =>
+          !spot ||
+          Math.abs(spot.x - x) > (spot.wide + long) / 2 ||
+          Math.abs(spot.y - y) > NAME_HIGH,
+      ),
+  );
+  if (deepAt) label(picture, DEEP_NAME, deepAt.x, deepAt.y, FAINT);
   return picture;
 }
 
@@ -287,7 +315,8 @@ export function nameSpots(
   const font = FONTS.find((entry) => entry.name === 'Narrow') ?? FONTS[0];
   type Box = readonly [left: number, top: number, right: number, bottom: number];
   const places = marks.map(
-    ({ x, y, half }): Box => [x - half, y - half, x + half + 1, y + half + 1],
+    // A name may touch the outermost pixel of a place, which is only its shallows or a ring.
+    ({ x, y, half }): Box => [x - half + 1, y - half + 1, x + half, y + half],
   );
   const taken: Box[] = [];
   const meets = (a: Box, b: Box): boolean =>
@@ -303,6 +332,11 @@ export function nameSpots(
       [x + aside, y - 4],
       [x - aside, y - 4],
       [within(x), y + half + 9],
+      // Close under or over it, where its neighbours leave no more.
+      [within(x), y + half + 2],
+      [within(x), y - half - NAME_HIGH],
+      [within(x - wide * 0.3), y + half + 2],
+      [within(x + wide * 0.3), y + half + 2],
     ] as const) {
       const box: Box = [atX - wide / 2, atY - 1, atX + wide / 2, atY - 1 + NAME_HIGH];
       if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) continue;
@@ -314,6 +348,17 @@ export function nameSpots(
     return undefined;
   });
 }
+
+const DEEP_NAME = 'The Deep';
+/** Where the deep may be named, as shares of the picture, the best first. */
+const DEEP_SPOTS = [
+  [0.8, 0.86],
+  [0.46, 0.84],
+  [0.8, 0.7],
+  [0.3, 0.92],
+  [0.45, 0.06],
+  [0.16, 0.08],
+] as const;
 
 /** A name in the narrow font with a dark edge, kept inside the picture. */
 function label(picture: Sprite, text: string, middle: number, top: number, colour: number): void {

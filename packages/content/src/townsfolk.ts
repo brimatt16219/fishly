@@ -1,3 +1,4 @@
+import { EMBERJAW_FOLK } from './caldera.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -5,7 +6,7 @@ import { NEAR_FOLK } from './places/nearFolk.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
- * The people of Lanternquay, Pedlar's Stack, Coral Steps and Mistmere Fen. Each stands in one spot all day and greets a
+ * The people of Lanternquay, Pedlar's Stack, Coral Steps, Mistmere Fen and Emberjaw Caldera (`caldera.ts`). Each stands in one spot all day and greets a
  * player who comes near; talking to them shows their lines. Every line must be
  * true of the game as it is: change a line when the rule it speaks of changes.
  * Their quests come in milestone 3, and the shipwright brings out boats in
@@ -461,6 +462,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         line: 'There is a chair with your name on it under the long roof. Ring the bell and go and sit down.',
       },
     },
+    ...EMBERJAW_FOLK,
     ...NEAR_FOLK,
   ],
 };

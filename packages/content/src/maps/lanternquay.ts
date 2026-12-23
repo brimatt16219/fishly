@@ -21,6 +21,7 @@ export { FINGERS, PALM } from '../places/openPalm.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
+export { ANVILS, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
@@ -138,11 +139,12 @@ export const SEA_MAP: IslandMap = {
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
-    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps' }) => ({
+    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid }) => ({
       habitat,
       area,
       y,
       outline,
+      ...(liquid && { liquid }),
     })),
   ),
   // The highest first, whichever place it is on.

@@ -956,4 +956,26 @@ describe('what the gear and the water bring with a fish', () => {
     }
     expect(seconds).toBeGreaterThan(5);
   });
+
+  it('brings gold only out of lava, the same on the card and in what is saved', () => {
+    const waterAt = () => ({ ...HARBOUR, liquid: 'lava' as const });
+    const progress = {
+      xp: 5_000_000,
+      book: caught(
+        CONTENT.fish.map(({ id }) => id),
+        200,
+      ),
+      rodId: 'pothook-rod',
+    };
+    let gilded = 0;
+    for (let seed = 0; seed < 120; seed++) {
+      const got = landed(seed, { waterAt, progress });
+      if (got?.fish.gold) gilded++;
+      if (got) expect(got.change.fish.gold).toBe(got.fish.gold);
+      expect(landed(seed, { progress })?.fish.gold).toBeUndefined();
+      // With a rod that would burn there is no catch at all.
+      expect(landed(seed, { waterAt })).toBeUndefined();
+    }
+    expect(gilded).toBeGreaterThan(4);
+  });
 });

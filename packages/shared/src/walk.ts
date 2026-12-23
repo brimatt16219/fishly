@@ -184,6 +184,8 @@ export class WalkMap {
     pool: NonNullable<IslandMap['pools']>[number];
     bounds: readonly [number, number, number, number];
   }[];
+  /** Those of them that are lava. */
+  private readonly lava: WalkMap['pools'];
   private readonly walkways: Box[];
   /** The same walkways as they were placed. */
   private readonly decks: readonly Placement[];
@@ -207,9 +209,10 @@ export class WalkMap {
       .flatMap(({ walls = [] }) => walls.flatMap((wall) => segmentsOf(wall, false)));
     if (from) {
       const base = this.made.get('') ?? from;
-      const { land, pools, obstacles, walls, allWalls } = base;
+      const { land, pools, lava, obstacles, walls, allWalls } = base;
       this.land = land;
       this.pools = pools;
+      this.lava = lava;
       this.obstacles = obstacles;
       this.walls = walls;
       this.allWalls = allWalls;
@@ -233,6 +236,7 @@ export class WalkMap {
       bounds: boundsOf(outline),
     }));
     this.pools = (map.pools ?? []).map((pool) => ({ pool, bounds: boundsOf(pool.outline) }));
+    this.lava = this.pools.filter(({ pool }) => pool.liquid === 'lava');
     const footprint = (spot: Placement): readonly number[] => footprintOf(map, spot);
     this.walkways = map.walkways.map((spot) => boxOf(spot, footprint(spot), 1));
     for (const spot of map.obstacles) {
@@ -318,6 +322,8 @@ export class WalkMap {
    * allows that much more, in metres; the room uses `ROOM_SLACK`.
    */
   fits(x: number, z: number, slack = 0): boolean {
+    // Whatever else the map says of a spot, and however much slack there is, lava is no ground.
+    if (this.inLava(x, z)) return false;
     // There is ground under the spot and a little way round it, so a player
     // keeps back from the edge of a dock but walks across where two pieces of
     // it join.
@@ -522,6 +528,15 @@ export class WalkMap {
     return pool && !this.onWalkway(x, z) ? pool : undefined;
   }
 
+  /** Whether a spot is over lava, and not on a bridge across it. Asked at every step, so only lava is looked at. */
+  inLava(x: number, z: number): boolean {
+    for (const { bounds, pool } of this.lava) {
+      if (x < bounds[0] || z < bounds[1] || x > bounds[2] || z > bounds[3]) continue;
+      if (inside(pool.outline, x, z)) return !this.onWalkway(x, z);
+    }
+    return false;
+  }
+
   /** How high the ground is at a spot, where it is raised beside a pool: 0 for the shore, a deck or the sea. */
   private terraceAt(x: number, z: number): number {
     return this.map.terraces?.find(({ outline }) => inside(outline, x, z))?.y ?? 0;
@@ -534,11 +549,15 @@ export class WalkMap {
 
   /**
    * Whose water is at a spot and which of its habitats, or nothing where it
-   * is not water (on land or on a walkway) or where it is not fished.
+   * is not water (on land or on a walkway) or where it is not fished. `liquid`
+   * says so where it is lava.
    */
-  waterAt(x: number, z: number): { area: AreaId; habitat: string } | undefined {
+  waterAt(x: number, z: number): { area: AreaId; habitat: string; liquid?: 'lava' } | undefined {
     const pool = this.poolAt(x, z);
-    if (pool) return { area: pool.area ?? this.map.area, habitat: pool.habitat };
+    if (pool) {
+      const { area = this.map.area, habitat, liquid } = pool;
+      return { area, habitat, ...(liquid && { liquid }) };
+    }
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
     if (this.map.stillWaters.some((outline) => inside(outline, x, z))) return undefined;
     const { area, waters, openWater, beyond } = this.map;

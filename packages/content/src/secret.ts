@@ -17,6 +17,7 @@ import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
+import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { ENCHANTS } from './enchants.ts';
@@ -40,6 +41,7 @@ import { SEA } from './sea.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
+import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
@@ -96,6 +98,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
+  ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
@@ -141,6 +144,7 @@ export const CONTENT: Content = {
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
   isles: ISLES,
+  sleeper: SLEEPER,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

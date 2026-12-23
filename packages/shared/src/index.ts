@@ -285,7 +285,7 @@ export {
   waterNow,
 } from './isles.ts';
 export { nextLight } from './light.ts';
-export { type Liquid, mayCastInto } from './liquid.ts';
+export { type Liquid, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
@@ -439,6 +439,13 @@ export {
   type ShrineRequest,
   type WishView,
 } from './shrine.ts';
+export {
+  type AnvilRequest,
+  anvilNext,
+  readAnvilRequest,
+  type SleeperState,
+  sleeperAt,
+} from './sleeper.ts';
 export {
   chestStock,
   type DropRoll,

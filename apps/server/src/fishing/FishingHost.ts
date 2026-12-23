@@ -17,6 +17,7 @@ import {
   markOf,
   masterySale,
   masteryTier,
+  mayCastInto,
   pageFinished,
   quickReels,
   type ReelResult,
@@ -30,6 +31,7 @@ import {
   type ServerMessage,
   type Standing,
   saleValue,
+  slagOf,
   startFight,
   streakAfter,
   stream,
@@ -37,6 +39,7 @@ import {
   type Tell,
   tellOf,
   variantPrices,
+  WOULD_BURN,
   type Worn,
   weatherKind,
 } from '@fishly/shared';
@@ -66,6 +69,8 @@ export const LATE_SECONDS = 2;
 export interface Water {
   area: AreaId;
   habitat: string;
+  /** What it is, if not water. */
+  liquid?: 'lava';
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -363,6 +368,11 @@ export class FishingHost {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
       return;
     }
+    // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
+    if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
+      send({ type: 'refused', reason: WOULD_BURN });
+      return;
+    }
     const seed = this.options.seed();
     const worn = this.worn();
     const gear = this.gearIn(water, worn);
@@ -552,8 +562,10 @@ export class FishingHost {
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
+    const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
     const caught: CaughtFish = {
       ...first,
+      ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
     };

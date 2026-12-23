@@ -9,11 +9,13 @@
  * player's boat, and fronts face it.
  */
 
+import { AREAS } from '../areas.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import type { PlaceData } from '../places/types.ts';
 import { ROOM_BELOW, SEA } from '../sea.ts';
 import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
+import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
@@ -216,6 +218,8 @@ export interface Pool {
   /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** What it is, if not water. It is drawn, walked round and fished by that. */
+  liquid?: 'lava';
 }
 
 function islet(id: IsletId): Islet {
@@ -248,6 +252,12 @@ function islet(id: IsletId): Islet {
       outline: line(outline),
     })),
   };
+}
+
+/** What is in a pool, if not water: its habitat says so. */
+function liquidIn(area?: AreaId, habitat?: string): { liquid?: 'lava' } {
+  const found = AREAS.find(({ id }) => id === area)?.habitats.find(({ id }) => id === habitat);
+  return found?.liquid ? { liquid: found.liquid } : {};
 }
 
 /** A big island, which is written in a file of its own and is far more than an islet. */
@@ -302,7 +312,13 @@ function bigIsland(island: BigIsland): Islet {
     ...(terraces && {
       terraces: terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
     }),
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
+    ...(pools && {
+      pools: pools.map((pool) => ({
+        ...pool,
+        outline: line(pool.outline),
+        ...liquidIn(pool.area, pool.habitat),
+      })),
+    }),
     ...(falls && { falls: move(falls) }),
     ...(ways && {
       ways: ways.map((way) => ({
@@ -341,6 +357,7 @@ export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
+  bigIsland(EMBERJAW_CALDERA),
   bigIsland(ROOM_BELOW_ISLAND),
   ...SMALL_PLACES.map(smallPlace),
 ];
@@ -358,6 +375,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   driftwood: 0.6,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
+  ...EMBERJAW_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
   ...Object.assign({}, ...SMALL_PLACES.map(({ blocking = {} }) => blocking)),
 };

@@ -961,7 +961,7 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 | 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
 | 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins       | Buy a first boat                                            |
 | 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest       | A short tale that gives a spirit lantern (decided)          |
-| 4   | Emberjaw Caldera | Volcano with lava fishing                     | Gear        | None to land; its lava asks for a heat-proof rod            |
+| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear        | None to land; its lava asks for a heat-proof rod            |
 | 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat        | An ice-breaking hull, plus warm clothing                    |
 | 6   | Stormcrown Isles | Islands inside a permanent storm              | Collection  | 75% of the first four book pages                            |
 | 7   | The Sunken Choir | Drowned temple city                           | Crafted key | Diving gear and a key made from Caldera and Frostspire fish |
@@ -1071,6 +1071,27 @@ Rules:
 - **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
+### Emberjaw Caldera
+
+**Decided (2026-12-23):** a forge town in a sleeping fire giant's open jaw. Anybody may land and see the town, and nothing of it waits for Mistmere Fen. Lava is fished as any water is, but only with a rod that was born heat-proof; the first is the free one of Kettle Rock.
+
+**Proposed (tasks 4.8 and 4.9), and built as a first version.** It lies far out to the north-east. He sleeps on his back in the sea, and the first camera sees his face upright: chin, mouth, nose, two shut eyes, and hair of basalt. He has pulled the beach up to his chin like a blanket: whoever comes by boat sees his fingers over its hem first.
+
+- **Four heights.** A shore of black sand under his chin, with the dock (0.5 m); the ring of his jaw, up the chin stair, with a way behind the teeth (2.2 m); his tongue, over a chain bridge from the gap of a missing tooth, which is the town's square (1.7 m); and his face, up the stairs by the corners of the mouth (4.8 m), with the ridge of the nose to walk up (8 m) and look down on the town from.
+- **The town.** People live in his back teeth. On the tongue are the forge, which has no fire of its own but a door at the back, a fish buyer, four anvils, and Ysolt's stall with empty pegs, where the rods of task 4.10 are to be sold. Two houses stand on the jaw and two on the cheeks.
+- **Its people:** Tam Wicket on the dock, who has lost a rod and is losing a tooth, and says what lava asks for; Maud Kippering, who smokes fish in his breath and buys them; Ysolt Hammerlow, the smith, whom Berrin Hobday taught; Abel Thrum, who keeps the lullaby; Dilly Brushett, who brushes the teeth; and Keeper Sorrel at the shrine. Names were looked up; the lines are proposals.
+- **The lullaby, which belongs to nowhere else.** At four, at noon and at eight he stirs for a minute: an eye opens, the ground shakes a little, the lava runs hot. The four anvils have to sing him down in eight strokes, always the same tune, and the next anvil glows. Whoever is there strikes it, one player alone or many together. Played to its end he sighs, and for three minutes fish bite after 0.65 of the wait in his lava and off his shore, for everybody; it never adds up with a shoal or a light. If nobody plays it, Abel hushes him, and nothing is lost. The room decides every stroke. The numbers are in `packages/content/src/caldera.ts`.
+- **The shrine** lies between his brows, a pillow under a nightcap. It takes the same offerings as the Fen's, at the same prices and with the same rest: one list of wishes for the whole server.
+- **Light and sound of its own:** clear and dusty by day, lit red from below after dark; embers, steam from his pores, smoke from his nostrils in time with the lava's glow. A breath is heard about twice a minute and a hammer now and then by day. Nothing sounds without a pause, by the owner's rule.
+
+**Lava (task 4.9, proposed where not decided above):**
+
+- **Two waters of it,** the Slowfire round the tongue and the Throat under the upper teeth, and the Warm Shore, which is sea and takes any rod.
+- **The wrong rod costs nothing.** While the cast is charging, the mark over the lava is crossed out and a line says that this rod would burn; let go, and the rod is lowered. The room refuses such a cast by the same rule before anything is rolled. No bait, wait or run of clean catches is lost.
+- **Gold in the slag.** One fish in eight out of lava has gold stuck to it, 30 to 100 coins, about 8 coins a cast, paid at once. No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger. It is about an eighth on top of what fish bring at these levels, a small answer to the gap that `docs/research/m4-progression.md` finds.
+- **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
+- **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
 
 ### Hazards
 
