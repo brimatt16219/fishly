@@ -15,6 +15,7 @@
     "pacing": "node tools/balance/pacing.mjs",
     "economy": "node tools/balance/economy.mjs",
     "reel": "node tools/balance/reel.mjs",
+    "gear": "node tools/balance/gear.mjs",
     "models": "node tools/models/run.mjs",
     "errors": "node apps/server/src/showErrors.ts",
     "load": "node apps/server/src/load/run.ts",

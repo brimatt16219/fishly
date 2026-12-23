@@ -102,7 +102,7 @@ def grotto_back(m, v):
     for lean in (-1, 1):
         m.box(0.2, 0.75, 0.1).tilt(z=90 + lean * 48).at(-1.75, 2.05, 0.17).paint("poolTurquoise").use("lamp")
     m.box(0.13, 0.13, 0.08).at(0.95, 2.1, 0.24).paint("eye")
-    m.light(0, 2.1, 0.9)
+    m.light(0, 2.1, 0.7)
 
 
 @piece("grotto-left", sits="wall")
