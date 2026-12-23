@@ -3720,8 +3720,8 @@ async function start(): Promise<void> {
         )
       : Number.POSITIVE_INFINITY;
     // The nearest of what the boat, the traps and the place have to offer.
-    const others_ = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere] : [];
-    const first = others_
+    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere] : [];
+    const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)
       .find(({ away }) => away < placeAway);
