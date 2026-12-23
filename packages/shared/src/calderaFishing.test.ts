@@ -13,6 +13,7 @@ import {
 import { CONTENT } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
 import { catchTable } from './catch.ts';
+import { insideOf } from './hall.ts';
 import { liquidOf, mayCastInto } from './liquid.ts';
 import { newQuest, type QuestEvent, questAfter, stepOf, touchPuzzle } from './quests.ts';
 import { WalkMap } from './walk.ts';
@@ -182,9 +183,10 @@ describe('the errands of the Caldera', () => {
     });
   });
 
-  it('hide four places that can be walked to, one of which sneezes', { timeout: 60_000 }, () => {
-    const hidden = HIDDEN_PLACES.filter(({ island }) => island === AREA);
-    expect(hidden).toHaveLength(4);
+  it('hide places that can be walked to, one of which sneezes', { timeout: 60_000 }, () => {
+    // What is hidden in his chest is on a floor of its own, and tested with it.
+    const hidden = HIDDEN_PLACES.filter(({ island, x, z }) => island === AREA && !insideOf(x, z));
+    expect(hidden).toHaveLength(5);
     for (const { id, x, z, reach } of hidden) expect(comes(x, z, reach), id).toBe(true);
     const out = hidden.find(({ leads }) => leads)?.leads;
     expect(out && walk.fits(out.x, out.z)).toBe(true);

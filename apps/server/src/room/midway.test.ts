@@ -50,6 +50,7 @@ describe('Windfall Orchard', () => {
         area: 'midway-isles',
         habitat: 'windfall-stream',
         fruit: 'pear',
+        wait: ORCHARD.wait,
       });
     }
     const other = ORCHARD.trees.find(({ bears }) => bears === 'apple');
