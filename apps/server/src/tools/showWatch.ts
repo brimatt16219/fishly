@@ -1,10 +1,8 @@
-import { CONTENT } from '@fishly/content/secret';
-import { startFight } from '@fishly/shared';
 import { sql } from 'drizzle-orm';
 import { players } from '../db/schema.ts';
 import { decide, listWatched } from '../db/watch.ts';
-import { delayOf, type Sign, WATCH, type WatchNumbers } from '../watching/signs.ts';
-import type { KeptFight } from '../watching/Watch.ts';
+import { WATCH } from '../watching/signs.ts';
+import { fightInWords, signInWords } from '../watching/words.ts';
 import { openLiveDatabase, stamp } from './liveDatabase.ts';
 
 /**
@@ -14,35 +12,6 @@ import { openLiveDatabase, stamp } from './liveDatabase.ts';
  * only a reason to look: some of those named here are people.
  */
 const [what = '', name = ''] = process.argv.slice(2);
-
-const middle = (list: readonly number[]): number =>
-  Math.round([...list].sort((a, b) => a - b)[Math.floor(list.length / 2)] ?? 0);
-
-function inWords(sign: Sign, numbers: WatchNumbers): string {
-  switch (sign) {
-    case 'fast':
-      return `strikes after ${middle(numbers.strikes)} ms, ${numbers.strikes.filter((ms) => ms < WATCH.tooFastMs).length} of ${numbers.strikes.length} faster than a person can`;
-    case 'even':
-      return `strikes always after the same time, ${middle(numbers.strikes)} ms`;
-    case 'soon':
-      return `steers the reel ${Math.round(delayOf(numbers) ?? 0)} ms behind the fish, where a person needs ${WATCH.personMs} or more`;
-    case 'power':
-      return `${numbers.same} casts in a row charged exactly alike`;
-    case 'pause':
-      return `waits ${middle(numbers.pauses)} ms before each cast, every time`;
-    case 'long':
-      return `${WATCH.longHours} hours without five quiet minutes`;
-  }
-}
-
-function fightInWords(fight: KeptFight): string {
-  const species = CONTENT.fish.find(({ id }) => id === fight.fishId);
-  const { toggles, strike, landed, at } = fight;
-  const last = toggles[toggles.length - 1] ?? 0;
-  const setup = species && startFight(CONTENT, fight.fishId, fight.rod, fight.seed).setup;
-  const seconds = (last / (setup?.stepsPerSecond ?? 60)).toFixed(1);
-  return `${stamp(at)}  ${(species?.name ?? fight.fishId).padEnd(24)} struck after ${String(strike).padStart(4)} ms, ${toggles.length} presses and releases in ${seconds} s, ${landed ? 'landed' : 'lost'}`;
-}
 
 const database = await openLiveDatabase();
 try {
@@ -73,7 +42,7 @@ try {
     for (const { name: who, playerId, standing, signs, found, fights } of shown) {
       const until = standing.until ? `, until ${stamp(standing.until)}` : '';
       console.log(`\n${who ?? playerId}: ${standing.state} since ${stamp(standing.since)}${until}`);
-      if (found) for (const sign of signs) console.log(`  ${inWords(sign, found)}`);
+      if (found) for (const sign of signs) console.log(`  ${signInWords(sign, found)}`);
       if (what !== 'show') continue;
       if (found) console.log(`  strikes: ${found.strikes.map(Math.round).join(' ')}`);
       if (found) console.log(`  pauses:  ${found.pauses.map(Math.round).join(' ')}`);

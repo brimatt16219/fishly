@@ -1,5 +1,5 @@
-import { guildNameKey } from '@fishly/shared';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull } from 'drizzle-orm';
+import { resetGuild } from '../db/moderation.ts';
 import { guildMembers, guilds, players } from '../db/schema.ts';
 import { openLiveDatabase } from './liveDatabase.ts';
 
@@ -10,12 +10,6 @@ import { openLiveDatabase } from './liveDatabase.ts';
  * when somebody next opens the guild's page.
  */
 const [tag = '', what] = process.argv.slice(2);
-/** Letters made of a number, for a name and a tag that nobody has. */
-const lettersOf = (n: number, count: number): string =>
-  Array.from({ length: count }, (_, i) =>
-    String.fromCharCode(65 + (Math.floor(n / 26 ** i) % 26)),
-  ).join('');
-
 const database = await openLiveDatabase();
 try {
   const { db } = database;
@@ -32,22 +26,8 @@ try {
       .where(and(eq(guildMembers.guildId, guild.id), eq(guildMembers.rank, 'founder')));
     console.log(`${guild.name} [${guild.tag}], crest ${guild.crest}, led by ${founder?.name}`);
     if (what === 'reset') {
-      for (let tried = 0; ; tried++) {
-        const n = Math.floor(Math.random() * 26 ** 4);
-        // Spelled with letters nobody chose; X first, so that it makes no word.
-        const name = `Guild X${lettersOf(n, 4).toLowerCase()}`;
-        const plain = { name, nameKey: guildNameKey(name), tag: `X${lettersOf(n, 3)}` };
-        try {
-          await db
-            .update(guilds)
-            .set({ ...plain, crest: 'round/shell/0/9', renamedAt: sql`now()` })
-            .where(eq(guilds.id, guild.id));
-          console.log(`It is now ${plain.name} [${plain.tag}].`);
-          break;
-        } catch (error) {
-          if (tried >= 5) throw error;
-        }
-      }
+      const plain = await resetGuild(db, guild.id);
+      console.log(`It is now ${plain.name} [${plain.tag}].`);
     }
   }
 } finally {

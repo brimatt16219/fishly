@@ -3,7 +3,7 @@ import { Client, type Room } from '@colyseus/sdk';
 import { LOOKS } from '@fishly/content';
 import { type CaughtFish, ROOM, ROOM_NAME } from '@fishly/shared';
 import { eq } from 'drizzle-orm';
-import { type OpenDatabase, openDatabase } from '../db/database.ts';
+import { type Database, type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { players } from '../db/schema.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
@@ -140,10 +140,18 @@ export class TestPages {
   private server: GameServer | undefined;
   private readonly pages: Page[] = [];
 
-  async open(): Promise<void> {
+  /** `more` gives further settings of the server, once there is a database for them. */
+  async open(
+    more: (db: Database) => Partial<Parameters<typeof startGameServer>[0]> = () => ({}),
+  ): Promise<void> {
     this.database = await openDatabase();
     this.store = new PlayerStore(this.database.db);
-    this.server = await startGameServer({ port: 0, devTools: true, store: this.store });
+    this.server = await startGameServer({
+      port: 0,
+      devTools: true,
+      store: this.store,
+      ...more(this.database.db),
+    });
     this.endpoint = `http://127.0.0.1:${this.server.port}`;
   }
 

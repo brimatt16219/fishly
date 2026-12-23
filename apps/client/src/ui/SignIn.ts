@@ -1,4 +1,4 @@
-import type { CharacterLook } from '@fishly/content';
+import { type CharacterLook, RULES } from '@fishly/content';
 import { type AccountApi, explain, type Me, type Problem } from '../online/account';
 
 /** How the player comes into the game. */
@@ -59,9 +59,19 @@ export class SignIn {
     });
   }
 
-  /** Play has stopped, for a reason given, until the player presses the one button. */
-  stopped(title: string, action: string, onPress: () => void): void {
-    this.show(title, button(action, onPress));
+  /** Play has stopped, for a reason given, until the player presses a button. */
+  stopped(
+    title: string,
+    action: string,
+    onPress: () => void,
+    more: { lines?: readonly string[]; others?: readonly [string, () => void][] } = {},
+  ): void {
+    this.show(
+      title,
+      ...(more.lines ?? []).map(line),
+      button(action, onPress),
+      ...(more.others ?? []).map(([label, press]) => button(label, press)),
+    );
   }
 
   /** Asks the server where this browser stands, and shows the matching screen. */
@@ -174,10 +184,19 @@ export class SignIn {
       },
       label('Date of birth', born),
       label('Choose a name: 3 to 16 letters, numbers or _', name),
+      line(`By playing you agree to the rules. ${RULES.short}`),
+      button('Read the rules', () =>
+        this.rules(() => this.setUp(problem, { birthDate: born.value, name: name.value })),
+      ),
       submit('Next'),
     );
     this.show('Welcome to Fishly', form, ...(problem ? [warning(explain(problem))] : []));
     (typed ? name : born).focus();
+  }
+
+  /** The rules in full, with a way back to what was being filled in. */
+  private rules(back: () => void): void {
+    this.show(RULES.title, ...RULES.lines.map(line), button('Back', back));
   }
 
   /** Under 13. Nothing about them was kept, and they may go back to the start. */
