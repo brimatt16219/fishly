@@ -32,6 +32,7 @@ import {
   SEA_MAP,
   type Season,
   SHOPS,
+  SHRINE,
   TOWNSFOLK,
   type Townsperson,
   VARIANTS,
@@ -114,6 +115,7 @@ import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
 import { BellCount, countWords } from './fen/BellCount';
 import { BellWatch } from './fen/BellWatch';
+import { BlueLight } from './fen/BlueLight';
 import { FenShow } from './fen/FenShow';
 import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
@@ -197,6 +199,7 @@ import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, SeaMarks } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
+import { ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
@@ -281,6 +284,8 @@ const BELL_PROBLEMS = {
 } as const;
 /** Whether this browser has shown Mistmere Fen to its player before. */
 const FEN_SEEN_STORE = 'fishly.fen';
+/** Seconds the picture stays dark as a player wakes at the shrine. */
+const WAKE_SECONDS = 0.9;
 /** Nothing to point to. */
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
@@ -545,6 +550,12 @@ async function start(): Promise<void> {
   const bellCount = new BellCount(BELL.rings);
   const voices = new Voices(others.names);
   const firstSight = new FirstSight();
+  const blueLight = world ? new BlueLight(sparks) : undefined;
+  if (blueLight) scene.add(blueLight.group);
+  /** The blue light that hangs now, by its place in the list. */
+  let lightHere: number | undefined;
+  /** Until this page second the player is only just waking at the shrine. */
+  let wakesAt = 0;
   const FEN_TOWER = { x: FEN_AT.x + TOWER.x, y: 2.5, z: FEN_AT.z + TOWER.z };
   document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
@@ -1457,6 +1468,8 @@ async function start(): Promise<void> {
     lampClock = 1;
     fade.classList.add('dark');
   };
+  const shrinePanel = new ShrinePanel(SHRINE, WEATHER, (request) => link.askShrine(request));
+  document.body.append(shrinePanel.element);
   // The notice board's tips: reading only.
   const noticePanel = new NoticePanel();
   document.body.append(noticePanel.element);
@@ -2062,6 +2075,22 @@ async function start(): Promise<void> {
       use: () => link.askBell({ type: 'ring' }),
     })),
     {
+      label: 'Make an offering',
+      places: [SHRINE.altar],
+      use: () => {
+        loop.walk();
+        shrinePanel.open();
+      },
+    },
+    {
+      label: 'Follow the light',
+      get places(): readonly Place[] {
+        const light = lightHere === undefined ? undefined : SHRINE.lights[lightHere];
+        return light ? [light] : [];
+      },
+      use: () => link.askShrine({ type: 'follow' }),
+    },
+    {
       label: 'Call the punt',
       get places(): readonly Place[] {
         return bell.holds(seconds) ? [] : BELL.stranded;
@@ -2438,6 +2467,21 @@ async function start(): Promise<void> {
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
+    shrine: (message) => {
+      shrinePanel.hear(message);
+      if (message.type === 'granted') {
+        const wish = SHRINE.wishes.find(({ id }) => id === message.wish);
+        const words = `${message.by} made an offering in Mistmere Fen: ${wish?.name.toLowerCase() ?? 'a wish'}.`;
+        chatPanel.news(words);
+        sound.play('spiritToll');
+      } else if (message.type === 'woke') {
+        // The mist closes over the picture, and opens at the shrine.
+        fade.classList.add('dark');
+        wakesAt = seconds + WAKE_SECONDS;
+        say(message.words, HELM_NOTE_SECONDS);
+        sound.play('spiritToll');
+      }
+    },
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
       else if (message.type === 'sank') {
@@ -2471,6 +2515,7 @@ async function start(): Promise<void> {
             baitGone = BAITS.find((entry) => entry.id === was)?.name;
           }
           bagPanel.update(message.bag);
+          shrinePanel.setBag(message.bag);
           showBag();
           hallPanel.refresh();
           questsDue = true;
@@ -2910,6 +2955,7 @@ async function start(): Promise<void> {
       bagPanel.isOpen ||
       hallPanel.isOpen ||
       visitPanel.isOpen ||
+      shrinePanel.isOpen ||
       bookPanel.isOpen ||
       questPanel.isOpen ||
       chartPanel.isOpen ||
@@ -3312,6 +3358,7 @@ async function start(): Promise<void> {
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
     hearBell();
+    lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
     const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
@@ -3630,7 +3677,7 @@ async function start(): Promise<void> {
       }
     }
     // Once there is something to see, the dark over the doors lifts.
-    if (!inHall || hall?.ready) fade.classList.remove('dark');
+    if ((!inHall || hall?.ready) && seconds >= wakesAt) fade.classList.remove('dark');
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;
     if (questsDue && seen) showQuests();

@@ -33,6 +33,7 @@ export class NoticePanel {
 
   constructor() {
     this.element.id = 'notice';
+    this.element.className = 'screen';
     this.element.hidden = true;
     this.panel.className = 'panel';
     this.panel.setAttribute('role', 'dialog');

@@ -23,7 +23,9 @@ import {
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   chartOf,
+  DAWN_HOUR,
   type Deeds,
+  DUSK_HOUR,
   type FindsMessage,
   type GuideEvent,
   type GuideMessage,
@@ -39,6 +41,7 @@ import {
   isNews,
   type LandedIn,
   type LookAnswer,
+  lightAt,
   loadoutStats,
   type Move,
   nearestDeck,
@@ -62,8 +65,11 @@ import {
   readHallRequest,
   readLook,
   readQuestRequest,
+  readShrineRequest,
   type ServerMessage,
   type Shown,
+  type ShrineMessage,
+  type ShrineProblem,
   savedLook,
   seasonAt,
   settledGuide,
@@ -97,6 +103,7 @@ import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './move
 import { pickName } from './names.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
+import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 
 /** One room is one game server, as the design bible sets it. */
 export const MAX_PLAYERS = 20;
@@ -257,6 +264,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private walk = walkMapOf(islandSettings.content);
   /** The boats out on the water. */
   private bell!: Bell;
+  private shrine!: Shrine;
+  /** The clock runs on to a wished dawn or dusk. */
+  private runsOn = false;
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private readonly halls = new Halls();
@@ -265,6 +275,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
     this.bell = new Bell(islandSettings.content.bell);
+    this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.showShoals();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
@@ -302,6 +313,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
+    this.onMessage(ROOM.shrine, (client, message: unknown) => this.shrineRequest(client, message));
     this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
@@ -839,6 +851,103 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { shoals, bell } = islandSettings.content;
     if (this.shoals.covers(x, z, seconds())) return { wait: shoals.wait };
     return area === bell.area && this.bell.rings(seconds()) ? { wait: bell.wait } : {};
+  }
+
+  // ------------------------------------------------------------ the shrine
+
+  /** The sky as the shrine has to know it. */
+  private get skyNow(): ShrineSky {
+    const { hour, weather } = this.state;
+    const hourSeconds = islandSettings.content.world.dayLengthSeconds / 24;
+    return { hour, weather, hourSeconds, busy: this.bell.rings(seconds()) || this.runsOn };
+  }
+
+  private shrineRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readShrineRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'follow') {
+      this.followLight(seat);
+      return;
+    }
+    const { altar } = islandSettings.content.shrine;
+    const near = this.stands(seat, altar, altar.reach);
+    const problem = !near
+      ? 'away'
+      : request.type === 'offer'
+        ? this.offer(seat, request.wish, request.fish)
+        : undefined;
+    if (problem) this.tellOfShrine(seat, { type: 'refused', problem });
+    if (near) this.sendShrine(seat);
+  }
+
+  /** Takes an offering for a wish and grants it, or says why not. */
+  private offer(seat: Seat, id: string, fish: readonly string[]): ShrineProblem | undefined {
+    const { shrine } = islandSettings.content;
+    const wish = this.shrine.wishOf(id);
+    if (!wish) return 'unknown';
+    const sky = this.skyNow;
+    const { problem } = this.shrine.look(wish, sky, seconds());
+    if (problem) return problem;
+    const given = seat.bag.offer(fish, wish.price, shrine.fishWorth);
+    if (!given.ok) return given.problem;
+    const { itemIds, coins } = given;
+    this.write(seat, (store, who) => store.offer(who, itemIds, coins, wish.id));
+    this.sendBag(seat);
+    this.shrine.grant(wish, sky, seconds());
+    if (wish.by === 'weather') this.setWeather({ ...this.sky, weather: wish.weather });
+    else if (wish.by === 'hour') this.runOnTo(wish.part === 'dawn' ? DAWN_HOUR : DUSK_HOUR);
+    const by = this.state.players.get(seat.id)?.name ?? '';
+    for (const one of this.seats.values()) {
+      this.tellOfShrine(one, { type: 'granted', wish: wish.id, by });
+    }
+    return undefined;
+  }
+
+  /** Lets the clock run to an hour within a few seconds. `turnClock` stops it there. */
+  private runOnTo(hour: number): void {
+    const hours = (hour - this.state.hour + 24) % 24;
+    const { dayLengthSeconds } = islandSettings.content.world;
+    this.state.speed = Math.max(1, (hours / 24) * (dayLengthSeconds / RUNS_ON));
+    this.runsOn = true;
+  }
+
+  private sendShrine(seat: Seat): void {
+    const { wishes } = islandSettings.content.shrine;
+    const sky = this.skyNow;
+    this.tellOfShrine(seat, {
+      type: 'shrine',
+      wishes: wishes.map((wish) => this.shrine.look(wish, sky, seconds())),
+    });
+  }
+
+  private tellOfShrine(seat: Seat, message: ShrineMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.shrine, message);
+  }
+
+  /** A player by one of the ways that stop short follows the blue light over the water. */
+  private followLight(seat: Seat): void {
+    const { shrine } = islandSettings.content;
+    const index = lightAt(shrine, this.state.hour);
+    const light = index === undefined ? undefined : shrine.lights[index];
+    if (!light || !this.stands(seat, light, light.reach) || seat.host.busy) return;
+    seat.host.pullIn('You followed the light.');
+    this.wakeAtShrine(
+      seat,
+      'You followed it. You wake at the shrine, a little damp, with everything you had.',
+    );
+  }
+
+  /** Stands a player on a free spot by the shrine, where whoever is knocked out wakes, and tells them why. */
+  private wakeAtShrine(seat: Seat, words: string): void {
+    const { wakes } = islandSettings.content.shrine;
+    const others = [...this.seats.values()].filter((one) => one !== seat && !one.aboard);
+    const crowd = (spot: { x: number; z: number }): number =>
+      others.filter(({ placed }) => Math.hypot(placed.x - spot.x, placed.z - spot.z) < 0.8).length;
+    const spot = [...wakes].sort((a, b) => crowd(a) - crowd(b))[0];
+    if (!spot) return;
+    this.putAshore(seat, spot);
+    this.tellOfShrine(seat, { type: 'woke', words });
   }
 
   // ------------------------------------------------------------ shoals and finds
@@ -2076,7 +2185,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // The weather changes at dawn and at dusk. A cast keeps the weather it was made in.
     const half = halfDay(this.state.hour);
     if (half === before) return;
-    this.setWeather(turnWeather(islandSettings.content, this.sky, half, newSeed()));
+    if (this.runsOn) {
+      this.runsOn = false;
+      this.state.speed = 1;
+      this.state.hour = half === 'day' ? DAWN_HOUR : DUSK_HOUR;
+    }
+    const due = turnWeather(islandSettings.content, this.sky, half, newSeed());
+    this.setWeather(this.shrine.turned(half, this.sky, due));
   }
 
   private setWeather(sky: WeatherNow): void {

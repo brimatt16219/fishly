@@ -914,6 +914,7 @@ Rules:
   - **A fight with the great boss lasts 5 to 8 minutes.**
   - **Dusk holds from 17:30 to about 21:00 in the Fen, in its light only.** The clock, and what bites when, are the same as everywhere.
 - **The way in is a quest.** A short tale gives a spirit lantern that leads a boat through the mist. Without it the mist gently turns the boat round. No level or book page is asked for; the tale says plainly which levels the place is made for (35 to 60).
+- **Built (2026-12-22):** the place, the bell and the shrine. An empty boat is put away after two minutes at its dock. At the shrine a weather, dawn or dusk costs 5,000 coins and a rare weather, which the player chooses, 40,000; a fish in the bowl counts twice what a stall pays. Each wish rests 24 minutes for the whole server, and nobody can cut short a sky that somebody else has paid for. The first hazard is a blue light that leads whoever follows it to the shrine, and costs nothing.
 - **Its boss** is Ithmere, below.
 
 ### Hazards

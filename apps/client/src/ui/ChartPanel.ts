@@ -36,6 +36,7 @@ export class ChartPanel {
 
   constructor(private readonly options: ChartPanelOptions) {
     this.element.id = 'chart';
+    this.element.className = 'screen';
     this.element.hidden = true;
     const { panel } = this;
     panel.className = 'panel';

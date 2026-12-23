@@ -265,6 +265,16 @@ export {
   walkDeck,
 } from './sail.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export {
+  lightAt,
+  MOST_OFFERED,
+  priceOf,
+  readShrineRequest,
+  type ShrineMessage,
+  type ShrineProblem,
+  type ShrineRequest,
+  type WishView,
+} from './shrine.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {
