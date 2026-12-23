@@ -49,6 +49,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkBosses } from './validateBosses.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -86,6 +87,7 @@ export function validate(content: Content): string[] {
   checkSea(content, problems);
   checkFlotsam(content, problems);
   checkAquarium(content, problems);
+  checkBosses(content, problems);
   return problems;
 }
 
