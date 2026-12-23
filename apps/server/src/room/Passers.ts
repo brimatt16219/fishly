@@ -81,6 +81,8 @@ const POOL_ROAM = 2.1;
 const SOON = 3;
 /** A school of fewer than this breaks up. */
 const SCHOOL = 3;
+/** One larger than small fry swims in a school only where its beat is so many times its length. */
+const SCHOOL_ROAM = 2.4;
 /** For every so many players about a spot, one more. */
 const CROWD = 5;
 const CROWD_MOST = 2;
@@ -397,8 +399,10 @@ export class Passers {
   ): number {
     const { schools, lasts: usual } = this.content.passerOdds;
     const school = schools[kind];
-    const isSchool = school !== undefined && this.random() < school.share;
-    // A small pool has room for a small school.
+    // A small pool has room for a small school of small fish, and for one that is larger.
+    const hasRoom =
+      kind === 'fry' || roam >= outlineRule(this.content.passers, kind).length * SCHOOL_ROAM;
+    const isSchool = school !== undefined && hasRoom && this.random() < school.share;
     const fits = Math.round(3 + roam * 4);
     const many = isSchool
       ? Math.max(5, Math.min(fits, Math.round(between(school, this.random()))))

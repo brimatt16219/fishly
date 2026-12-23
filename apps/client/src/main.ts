@@ -5063,7 +5063,7 @@ async function start(): Promise<void> {
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
       const says = skyglass?.covers(spot.x, spot.z)
         ? skyglass.shadows.castSays(spot.x, spot.z)
-        : passers.beside(spot.x, spot.z, CAST_RULES.flightSeconds)
+        : aimOpen && passers.beside(spot.x, spot.z, CAST_RULES.flightSeconds)
           ? 'takes'
           : undefined;
       if (says === 'takes' && !toldOfPassers && !skyglass?.near && noteElement.hidden) {
