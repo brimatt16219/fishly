@@ -20,6 +20,8 @@ export const TRADE_FOLK: readonly Townsperson[] = [
     z: round(clock.z + minder.z),
     turn: 45,
     reach: 1.8,
+    pose: 'works',
+    asleep: ['dawn'],
     greeting: 'You are early. Or late.',
     lines: [
       'It lay down for a minute, to look at the sky. That was before my grandmother, and she was always late.',
@@ -37,7 +39,7 @@ export const TRADE_FOLK: readonly Townsperson[] = [
       },
       {
         when: { time: ['dawn'] },
-        greet: 'Do not tell me. Is it?',
+
         line: "You say that it is dawn. I have only your word for it, and the window's.",
       },
       {

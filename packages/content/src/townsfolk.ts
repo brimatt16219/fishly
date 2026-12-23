@@ -41,6 +41,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: 5.0,
       turn: -90,
       reach: 2.2,
+      pose: 'works',
       greeting: 'Mind the shavings!',
       lines: [
         'I build the boats on this island, and mend what the sea sends back.',
@@ -146,6 +147,8 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: 14.8,
       turn: 90,
       reach: 2.2,
+      pose: 'sits',
+      neck: 1.02,
       greeting: 'Bite is on, if you are patient.',
       lines: [
         'Sixty years I have fished off these boards.',
@@ -277,6 +280,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: 0.8,
       turn: -150,
       reach: 2.2,
+      pose: 'away',
       greeting: 'Grand view from up here.',
       lines: [
         'I keep the light burning from dusk till dawn.',
@@ -317,6 +321,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -0.6,
       turn: 0,
       reach: 2.2,
+      pose: 'leans',
       greeting: 'Fine day for it.',
       lines: [
         'I cut what the storms bring down, and no more.',
@@ -396,6 +401,8 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -21.4,
       turn: -53,
       reach: 2.2,
+      pose: 'away',
+      neck: 0.64,
       greeting: 'Shh! You will scare them.',
       lines: [
         'I am fishing the pond. Nothing has bitten yet.',
@@ -497,6 +504,9 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -167.2,
       turn: 50,
       reach: 2,
+      pose: 'sits',
+      neck: 1.02,
+      asleep: ['dawn', 'day'],
       greeting: 'Do you hear it too?',
       lines: [
         'There is a stair under the shrine, and at the foot of it a stone that whispers to rods.',
@@ -695,6 +705,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: 378.2,
       turn: 20,
       reach: 2.2,
+      pose: 'works',
       greeting: 'Hold still, the light is good.',
       lines: [
         'Every step has its own colour of water. I have run out of blue twice this week.',
@@ -754,6 +765,8 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: 387.4,
       turn: 60,
       reach: 2,
+      pose: 'sits',
+      neck: 0.64,
       greeting: 'It is a FOOT!',
       lines: [
         'This puddle is a footprint. Look, those are the toes!',
@@ -874,6 +887,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -190.2,
       turn: 90,
       reach: 2,
+      pose: 'works',
       greeting: 'Hush. That reed is nearly a rod.',
       lines: [
         'Everything in the hall is for sale, except the hall. My father grew the hall.',
@@ -915,6 +929,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -246.3,
       turn: -15,
       reach: 2.2,
+      pose: 'works',
       greeting: 'Come closer, the kiln is warm.',
       lines: [
         'I mend with gold, so that nobody can pretend it never broke.',
@@ -956,6 +971,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       z: -212.3,
       turn: 45,
       reach: 2.2,
+      asleep: ['day'],
       greeting: 'I am allowed up this late.',
       lines: [
         'I light every lamp in Mistmere. When I get to the last one, the first one wants me again.',

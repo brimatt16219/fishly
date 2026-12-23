@@ -140,6 +140,8 @@ export const ISLES_FOLK: readonly Townsperson[] = [
     y: LONG_LEGS_DECKS.main,
     turn: 45,
     reach: 2.2,
+    pose: 'works',
+    neck: 1.02,
     greeting: 'Under, over, under, ow.',
     lines: [
       'A trap is a house with one good idea. They come in because it is nice, and then it is still nice.',
@@ -213,6 +215,8 @@ export const ISLES_FOLK: readonly Townsperson[] = [
     y: LONG_LEGS_DECKS.main,
     turn: 135,
     reach: 2.2,
+    pose: 'sits',
+    neck: 0.74,
     greeting: 'Mind the hole! It is mine.',
     lines: [
       'You can fish down it, but you have to say what you see. Yesterday I saw a boot, going up.',

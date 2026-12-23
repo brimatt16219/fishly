@@ -59,6 +59,7 @@ export const CUP_FOLK: readonly Townsperson[] = [
     y: FLOOR,
     turn: 0,
     reach: 2.6,
+    pose: 'works',
     greeting: 'Touch nothing blue. It is hot.',
     lines: [
       'Every cup that goes down the stream is mine. They come back chipped, or they do not come back.',

@@ -173,6 +173,9 @@ export function checkSays(content: Content, problems: string[]): void {
       checkSecrets(entry, say, content);
       if (greet === undefined && line === undefined) entry.fail('a say has nothing to say.');
       if (greet !== undefined) entry.text('a greeting', greet, LONGEST_GREETING);
+      if (greet !== undefined && when.time?.every((time) => person.asleep?.includes(time))) {
+        entry.fail(`nobody hears "${greet}": they are asleep then, and only snore.`);
+      }
       if (line !== undefined) entry.text('a line', line, LONGEST_LINE);
       if (off !== undefined) entry.text('what is called after them', off, LONGEST_GREETING);
       if (replies) {

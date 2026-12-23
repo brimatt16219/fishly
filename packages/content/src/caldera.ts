@@ -82,6 +82,7 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     role: 'Fish smoker',
     y: JAW.tongue,
     reach: 2.2,
+    pose: 'works',
     greeting: 'Smoked while you wait!',
     lines: [
       'I buy whatever you catch. He does the smoking. One breath and a herring is done.',
@@ -118,6 +119,7 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     role: 'Smith',
     y: JAW.tongue,
     reach: 2.2,
+    pose: 'works',
     greeting: 'Stand clear of the sparks.',
     lines: [
       'We light nothing here. We open the door at the back and there is the fire.',

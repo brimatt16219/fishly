@@ -101,6 +101,8 @@ export const EMBER_FOLK: readonly Townsperson[] = [
     y: BLUFF.top,
     turn: 70,
     reach: 2.2,
+    pose: 'leans',
+    neck: 1.23,
     greeting: 'She is pulling well today!',
     lines: [
       'You cannot throw a line into a cloud. It has nothing to land on. So we hang it from a kite.',
