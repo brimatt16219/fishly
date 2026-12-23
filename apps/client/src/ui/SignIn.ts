@@ -88,7 +88,7 @@ export class SignIn {
   private unreachable(): void {
     this.show(
       'Fishly',
-      line('The game server cannot be reached. Trying again…'),
+      line('The game server cannot be reached. Trying again.'),
       ...this.standInButton(),
     );
     setTimeout(() => void this.next(), this.options.retryMs ?? 2000);

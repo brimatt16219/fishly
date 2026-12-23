@@ -172,6 +172,7 @@ import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
+import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
@@ -365,6 +366,7 @@ async function start(): Promise<void> {
   });
   // Our own pixel font, built from its glyphs, for every HTML screen.
   setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
+  setFrames(document.documentElement, window.devicePixelRatio);
   const fontReady = loadInterfaceFont().catch((error: unknown) => {
     console.error('The interface font could not be built', error);
   });
@@ -723,6 +725,7 @@ async function start(): Promise<void> {
     weatherShow.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
+    setFrames(document.documentElement, window.devicePixelRatio);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     chartPanel.setPixel(
       chooseInterfacePixel(window.devicePixelRatio, TEXT_POINTS),

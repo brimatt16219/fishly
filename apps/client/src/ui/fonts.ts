@@ -41,6 +41,8 @@ const MARKS: Record<string, string> = {
   '#': '.#.#./.#.#./#####/.#.#./#####/.#.#./.#.#.',
   $: '..#../.####/#.#../.###./..#.#/####./..#..',
   '@': '.###./#...#/#.###/#.#.#/#.###/#..../.###.',
+  // Not on a keyboard: the mark beside what is special about a fish.
+  '✦': '..#../..#../.###./#####/.###./..#../..#..',
 };
 
 /** Regular: capitals five pixels wide, small letters mostly four. */

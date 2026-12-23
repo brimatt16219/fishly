@@ -23,6 +23,7 @@ import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
+import { paintStamp } from './stamps';
 
 export interface BookPanelOptions {
   /** Asks the room for the book again: the odds it shows are for now. */
@@ -298,9 +299,9 @@ export class BookPanel {
     );
     if (this.finished(this.page)) {
       // Said in words, not by colour alone.
-      const stamp = document.createElement('span');
+      const stamp = document.createElement('canvas');
       stamp.className = 'stamp';
-      stamp.textContent = 'Finished';
+      paintStamp(stamp, 'Finished');
       heading.append(stamp);
     }
     this.panel.append(heading);

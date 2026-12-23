@@ -20,6 +20,7 @@ interface Spot {
  */
 export class ChartPanel {
   readonly element = document.createElement('div');
+  private readonly panel = document.createElement('div');
   private readonly canvas = document.createElement('canvas');
   private readonly count = document.createElement('p');
   private readonly list = document.createElement('ul');
@@ -35,7 +36,7 @@ export class ChartPanel {
   constructor(private readonly options: ChartPanelOptions) {
     this.element.id = 'chart';
     this.element.hidden = true;
-    const panel = document.createElement('div');
+    const { panel } = this;
     panel.className = 'panel';
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', 'Sea chart');
@@ -109,7 +110,7 @@ export class ChartPanel {
 
   open(at: Spot): void {
     this.element.hidden = false;
-    this.element.scrollTop = 0;
+    this.panel.scrollTop = 0;
     this.shown = '';
     this.update(at);
     this.done.focus({ preventScroll: true });

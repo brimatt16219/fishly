@@ -3,6 +3,7 @@ import { type FishVariant, variantWords } from '@fishly/shared';
 import { AuraPicture } from '../aura/AuraPicture';
 import type { Aura } from '../aura/painter';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
+import { paintStamp } from './stamps';
 
 /** Largest whole-number scale for the portrait. */
 const MAX_SCALE = 3;
@@ -17,7 +18,7 @@ export class CatchCard {
   private readonly title = document.createElement('div');
   private readonly tag = document.createElement('div');
   private readonly details = document.createElement('div');
-  private readonly stamp = document.createElement('div');
+  private readonly stamp = document.createElement('canvas');
   private readonly special = document.createElement('div');
   /** Draws the fish with its aura, if it has one. */
   private picture: AuraPicture | undefined;
@@ -48,7 +49,7 @@ export class CatchCard {
 
   /** The stamp on the card, if any. */
   get stamped(): string {
-    return this.stamp.hidden ? '' : (this.stamp.textContent ?? '');
+    return this.stamp.hidden ? '' : (this.stamp.getAttribute('aria-label') ?? '');
   }
 
   /**
@@ -65,7 +66,7 @@ export class CatchCard {
     aura?: Aura,
   ): void {
     this.stamp.hidden = !stamp;
-    this.stamp.textContent = stamp ?? '';
+    if (stamp) paintStamp(this.stamp, stamp);
     this.picture = aura && new AuraPicture(aura);
     // An aura needs room round the fish, so its card is larger.
     this.canvas.width = this.picture?.width ?? PORTRAIT_WIDTH;

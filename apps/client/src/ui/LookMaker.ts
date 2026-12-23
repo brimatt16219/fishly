@@ -408,7 +408,7 @@ export class LookMaker {
     this.looks.swatches[part].forEach((colour, index, all) => {
       const swatch = this.button('', () => this.set(part, colour));
       swatch.className = 'swatch';
-      swatch.style.background = hex(colour);
+      swatch.style.backgroundColor = hex(colour);
       swatch.setAttribute('role', 'radio');
       swatch.setAttribute('aria-checked', String(this.look[part] === colour));
       swatch.setAttribute('aria-label', `Colour ${index + 1} of ${all.length}`);

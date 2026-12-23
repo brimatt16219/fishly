@@ -8,6 +8,92 @@
     />
     <title>Fishly</title>
     <style>
+      /*
+       * Everything here is pixel art. The edge of every panel, button and field is a picture
+       * drawn in code (ui/frames.ts), with its corners cut a pixel at a time; it covers the
+       * border, whose own colour is never seen, and one pixel inside it. So give these boxes
+       * a background-color and never a border, a radius, a turn or a blur: "border" and
+       * "background" by themselves would take the picture or its clear corners away.
+       */
+      .panel,
+      #player,
+      #catch,
+      #note,
+      #goal,
+      #results,
+      #chat.open,
+      #chart canvas,
+      #sea-marks > div,
+      #settings .steps,
+      input {
+        border: calc(var(--px) * 2) solid transparent;
+        border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
+        background-color: #1c2a3a;
+        background-clip: padding-box;
+      }
+      button {
+        box-sizing: border-box;
+        margin: 0;
+        color: #f4ead0;
+        background-color: #2f4a63;
+        background-clip: padding-box;
+        border: solid transparent;
+        border-width: calc(var(--px) * 2) calc(var(--px) * 2) calc(var(--px) * 3);
+        border-image: var(--frame-key) var(--cut-key) / calc(var(--px) * 3) calc(var(--px) * 3)
+          calc(var(--px) * 4) stretch;
+        border-radius: 0;
+        /* Light along its top and shade along its foot. */
+        box-shadow:
+          inset 0 var(--px) var(--light, #46698a),
+          inset 0 calc(var(--px) * -1) var(--shade, #243a50);
+        cursor: var(--hand);
+      }
+      /* Held down, or the one of several that is chosen: a pixel lower, with no foot. */
+      button:active:not(:disabled),
+      [aria-selected='true'],
+      [aria-pressed='true'] {
+        border-width: calc(var(--px) * 3) calc(var(--px) * 2) calc(var(--px) * 2);
+        border-image: var(--frame-down) var(--cut-down) / calc(var(--px) * 4) calc(var(--px) * 3)
+          calc(var(--px) * 3) stretch;
+      }
+      input {
+        box-sizing: border-box;
+        margin: 0;
+        color: #1c2a3a;
+        background-color: #f4ead0;
+        border-radius: 0;
+        box-shadow: inset 0 var(--px) #cdbf9c;
+        cursor: var(--caret);
+      }
+      :focus-visible {
+        outline: var(--px) solid #fff8e2;
+        outline-offset: var(--px);
+      }
+      ::-webkit-scrollbar {
+        width: calc(var(--px) * 6);
+        height: calc(var(--px) * 6);
+      }
+      @media (pointer: coarse) {
+        ::-webkit-scrollbar {
+          width: calc(var(--px) * 4);
+        }
+      }
+      ::-webkit-scrollbar-track {
+        background-color: #10202b;
+      }
+      ::-webkit-scrollbar-thumb {
+        background-color: #93a7b8;
+        border: var(--px) solid #10202b;
+      }
+      ::-webkit-scrollbar-corner {
+        background-color: #10202b;
+      }
+      /* For browsers that cannot have theirs drawn. */
+      @supports not selector(::-webkit-scrollbar) {
+        * {
+          scrollbar-color: #93a7b8 #10202b;
+        }
+      }
       /* The character creator, the wardrobe and the bag: beside the character
          on a computer, below it on a phone held upright. */
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) {
@@ -18,7 +104,9 @@
         transform: translateY(-50%);
         width: min(400px, calc(100vw - 24px));
         max-height: calc(100vh - 24px);
-        overflow-y: auto;
+      }
+      :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests):not([hidden]) {
+        display: flex;
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests)[hidden],
       #place[hidden],
@@ -37,13 +125,15 @@
           max-height: 50vh;
         }
       }
+      /* What is too long for the screen scrolls inside the frame, which stays whole. */
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) .panel {
         box-sizing: border-box;
+        flex: 1 1 auto;
+        min-width: 0;
         padding: 12px 14px;
+        overflow-y: auto;
         font: var(--text) / 1.3 Fishly, monospace;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 3px solid #f4ead0;
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) h1 {
         margin: 0 0 8px;
@@ -55,12 +145,8 @@
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) button {
         min-height: 40px;
-        padding: 0 10px;
+        padding: 0 8px;
         font: inherit;
-        color: #f4ead0;
-        background: #2f4a63;
-        border: 2px solid #f4ead0;
-        cursor: pointer;
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) :disabled {
         opacity: 0.6;
@@ -76,8 +162,10 @@
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) [aria-selected='true'],
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) .go {
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #e8c25a;
+        background-color: #e8c25a;
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) .row {
         margin: 8px 0;
@@ -104,9 +192,6 @@
       }
       /* On a phone the choices scroll between the tabs and the buttons, which stay in place. */
       @media (max-aspect-ratio: 1/1) {
-        #looks {
-          overflow: hidden;
-        }
         #looks .panel {
           display: flex;
           flex-direction: column;
@@ -136,11 +221,13 @@
         min-height: 34px;
         height: 34px;
         padding: 0;
-        border: 2px solid #0e1620;
+        border-width: var(--px);
+        border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
+        box-shadow: inset 0 calc(var(--px) * -2) rgb(16 32 43 / 0.25);
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) .swatch[aria-checked='true'] {
-        border: 3px solid #f4ead0;
-        box-shadow: 0 0 0 2px #0e1620;
+        border-width: calc(var(--px) * 2);
+        border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
       }
       :is(#looks, #bag, #book, #chart, #notice, #settings, #hall, #visits, #quests) .actions {
         display: flex;
@@ -169,13 +256,8 @@
         align-items: center;
         gap: 10px;
       }
-      #book .stamp,
-      #catch .catch-stamp {
-        display: inline-block;
-        padding: 2px 8px;
-        color: #ffd84a;
-        border: 3px solid #ffd84a;
-        transform: rotate(-6deg);
+      #book .stamp {
+        flex: none;
       }
       #book .fish-grid {
         display: grid;
@@ -189,18 +271,19 @@
         align-items: center;
         gap: 2px;
         min-height: 0;
-        padding: 4px 2px;
-        background: #2f4a63;
-        border-color: #1c2a3a;
+        padding: 2px 0;
+        border-width: calc(var(--px) * 2);
+        border-image: var(--frame-quiet) var(--cut-quiet) / calc(var(--px) * 3) stretch;
+        box-shadow: none;
       }
       #book .fish-grid .fish.caught {
-        border-color: #f4ead0;
+        border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
       }
       /* Mastered: a gold frame on a darker gold page. */
       #book .fish-grid .fish.golden {
         color: #ffd84a;
-        background: #5a4420;
-        border-color: #ffd84a;
+        background-color: #5a4420;
+        border-image: var(--frame-gold) var(--cut-gold) / calc(var(--px) * 3) stretch;
       }
       #book .title-row {
         display: flex;
@@ -218,8 +301,10 @@
         margin: 6px 0;
       }
       #book [aria-pressed='true'] {
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #ffd84a;
+        background-color: #e8c25a;
       }
       #book .title-words {
         margin: 0;
@@ -231,11 +316,14 @@
       }
       #book canvas.big {
         margin: 0 auto 6px;
-        background: #2f4a63;
+        background-color: #2f4a63;
+        background-clip: padding-box;
+        border: calc(var(--px) * 2) solid transparent;
+        border-image: var(--frame-quiet) var(--cut-quiet) / calc(var(--px) * 3) stretch;
       }
       #book canvas.big.golden {
-        background: #5a4420;
-        outline: 3px solid #ffd84a;
+        background-color: #5a4420;
+        border-image: var(--frame-gold) var(--cut-gold) / calc(var(--px) * 3) stretch;
       }
       #book .fish-name {
         margin: 0;
@@ -250,12 +338,12 @@
         margin: 3px 0;
         white-space: pre-wrap;
       }
-      /* A fish new to the book: the stamp comes down hard, in steps. */
+      /* A fish new to the book: the stamp comes down hard, in steps, by whole pixels. */
       #catch .catch-stamp {
         position: absolute;
         top: 10px;
         right: 10px;
-        background: #1c2a3a;
+        transform-origin: 100% 0;
         animation: stamp 0.5s steps(1, end) both;
       }
       #catch .catch-stamp[hidden] {
@@ -264,17 +352,17 @@
       @keyframes stamp {
         0% {
           opacity: 0;
-          transform: rotate(-6deg) scale(2);
+          transform: scale(3);
         }
         33% {
           opacity: 1;
-          transform: rotate(-6deg) scale(1.5);
+          transform: scale(2);
         }
         66% {
-          transform: rotate(-6deg) scale(0.9);
+          transform: translateY(var(--px));
         }
         100% {
-          transform: rotate(-6deg) scale(1);
+          transform: none;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -286,7 +374,7 @@
         margin: 0 0 10px;
         padding: 0 0 4px;
         list-style: none;
-        border-bottom: 2px solid #2f4a63;
+        border-bottom: var(--px) solid #2f4a63;
       }
       #notice .forecast li {
         display: flex;
@@ -309,10 +397,23 @@
       }
       #notice .notes {
         margin: 0;
-        padding: 0 0 0 1.1em;
+        padding: 0;
+        list-style: none;
       }
       #notice .notes li {
+        position: relative;
         margin: 0 0 8px;
+        padding-left: calc(var(--dot) * 7);
+      }
+      /* A square pixel or two for a point. */
+      #notice .notes li::before {
+        content: '';
+        position: absolute;
+        top: calc(var(--dot) * 4);
+        left: var(--dot);
+        width: calc(var(--dot) * 3);
+        height: calc(var(--dot) * 3);
+        background-color: #e8c25a;
       }
       #notice h1:has(+ .role) {
         margin-bottom: 2px;
@@ -331,15 +432,9 @@
       }
       /* With answers to choose from, what is said gives way, so that the buttons are always
          in sight. */
-      #notice:has(.choices):not([hidden]) {
-        display: flex;
-      }
       #notice:where(:has(.choices)) .panel {
         display: flex;
-        flex: 1 1 auto;
         flex-direction: column;
-        min-width: 0;
-        overflow-y: auto;
       }
       #notice:where(:has(.choices)) .panel > * {
         flex: none;
@@ -348,7 +443,6 @@
         flex: 0 1 auto;
         min-height: 2.6em;
         overflow-y: auto;
-        scrollbar-color: #93a7b8 #10202b;
       }
       /* One under another, each as wide as the panel, where a long one may wrap. */
       #notice .choices {
@@ -369,15 +463,9 @@
         color: #b9c8d4;
       }
       /* The list gives way, so that the buttons under it are always in sight. */
-      :is(#bag, #hall, #visits, #quests):not([hidden]) {
-        display: flex;
-      }
       :is(#bag, #hall, #visits, #quests) .panel {
         display: flex;
-        flex: 1 1 auto;
         flex-direction: column;
-        min-width: 0;
-        overflow-y: auto;
       }
       :is(#bag, #hall, #visits, #quests) .panel > :not(.list) {
         flex: none;
@@ -388,7 +476,6 @@
         max-height: 440px;
         overflow-y: auto;
         margin: 6px 0;
-        scrollbar-color: #93a7b8 #10202b;
       }
       :is(#bag, #hall, #visits, #quests) .top {
         display: flex;
@@ -429,7 +516,7 @@
         align-items: center;
         gap: 6px;
         padding: 4px 0;
-        border-bottom: 2px solid #2f4a63;
+        border-bottom: var(--px) solid #2f4a63;
       }
       :is(#bag, #hall, #visits, #quests) .item > :not(.words) {
         flex: none;
@@ -499,8 +586,10 @@
         opacity: 0.45;
       }
       :is(#bag, #hall, #visits, #quests) [aria-pressed='true'] {
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #e8c25a;
+        background-color: #e8c25a;
       }
       /* The guest book's stickers to choose from, and the name to look for. */
       #visits .stickers {
@@ -527,12 +616,8 @@
         flex: 1 1 auto;
         min-width: 0;
         min-height: 44px;
-        box-sizing: border-box;
-        padding: 0 8px;
+        padding: 0 6px;
         font: inherit;
-        color: #f4ead0;
-        background: #10202b;
-        border: 2px solid #2f4a63;
       }
       /* Chat: a log in a corner on a computer, opened to type; on a phone,
          shut until the Chat button opens it below the island. */
@@ -549,14 +634,16 @@
       }
       #chat.open {
         padding: 8px;
-        background: rgba(12, 22, 32, 0.92);
-        border: 3px solid #e8f4f0;
         pointer-events: auto;
       }
       #chat .log {
         max-height: calc(6 * 1.3em);
         overflow: hidden;
-        text-shadow: 0 0 2px #000, 0 1px 2px #000;
+        text-shadow:
+          var(--dot) 0 #10202b,
+          calc(var(--dot) * -1) 0 #10202b,
+          0 var(--dot) #10202b,
+          0 calc(var(--dot) * -1) #10202b;
         overflow-wrap: anywhere;
       }
       #chat.open .log {
@@ -575,11 +662,11 @@
         color: #ffcf8a;
       }
       #chat.open .log > [role='button'] {
-        cursor: pointer;
+        cursor: var(--hand);
       }
       #chat.open .log > [role='button']:hover,
       #chat.open .log > [role='button']:focus-visible {
-        background: #2f4a63;
+        background-color: #2f4a63;
         outline: none;
       }
       #chat .tools,
@@ -605,19 +692,12 @@
       }
       #chat :is(.tools, .say, .blocked) > :is(button, input) {
         min-height: 36px;
-        padding: 0 10px;
+        padding: 0 8px;
         font: inherit;
-        color: #e8f4f0;
-        background: #2f4a63;
-        border: 2px solid #e8f4f0;
-        cursor: pointer;
       }
       #chat .say > input {
         flex: 1 1 auto;
         min-width: 0;
-        color: #1c2a3a;
-        background: #e8f4f0;
-        cursor: text;
       }
       body.touch #chat:not(.open) {
         display: none;
@@ -644,8 +724,10 @@
         text-shadow: none;
         white-space: normal;
         overflow-wrap: anywhere;
-        background: #f4f1e4;
-        border: 2px solid #1c2a3a;
+        background-color: #f4f1e4;
+        background-clip: padding-box;
+        border: var(--px) solid transparent;
+        border-image: var(--frame-chip) var(--cut-chip) / calc(var(--px) * 2) stretch;
       }
       #names .name-tag > .bubble[hidden] {
         display: none;
@@ -668,11 +750,9 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 4px 4px 4px 10px;
+        padding: 2px 2px 2px 8px;
         font: var(--text) / 1.2 Fishly, monospace;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 2px solid #f4ead0;
       }
       #goal[hidden],
       #goal [hidden],
@@ -680,12 +760,12 @@
         display: none;
       }
       #goal.told {
-        padding-right: 10px;
+        padding-right: 8px;
       }
       #goal.done {
-        padding-right: 10px;
+        padding-right: 8px;
         color: #1c2a3a;
-        background: #ffd27a;
+        background-color: #ffd27a;
       }
       #goal .text,
       #goal .sure {
@@ -699,8 +779,7 @@
       }
       #goal button {
         min-height: 32px;
-        padding: 0 10px;
-        border-radius: 0;
+        padding: 0 8px;
         font: inherit;
         pointer-events: auto;
       }
@@ -749,10 +828,10 @@
         min-height: 44px;
         padding: 0 16px;
         font: var(--text) / 1.3 Fishly, monospace;
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #e8c25a;
-        border: 3px solid #1c2a3a;
-        cursor: pointer;
+        background-color: #e8c25a;
       }
       body.touch #place {
         bottom: 260px;
@@ -767,10 +846,6 @@
         min-height: 44px;
         padding: 0 16px;
         font: var(--text) / 1.3 Fishly, monospace;
-        color: #f4ead0;
-        background: #1c2a3a;
-        border: 3px solid #f4ead0;
-        cursor: pointer;
       }
       body.touch #helm {
         bottom: 312px;
@@ -787,6 +862,7 @@
         -webkit-user-select: none;
         -webkit-touch-callout: none;
         -webkit-tap-highlight-color: transparent;
+        cursor: var(--pointer);
       }
       #game {
         display: block;
@@ -799,7 +875,7 @@
       }
       #overlay {
         padding: 6px 8px;
-        font: 12px/1.4 ui-monospace, Consolas, monospace;
+        font: var(--text) / 1.2 Fishly, monospace;
         color: #e8f4f0;
         background: rgba(8, 16, 22, 0.7);
         white-space: pre;
@@ -810,7 +886,6 @@
       }
       body.touch #overlay {
         max-width: 100%;
-        font-size: 11px;
         white-space: pre-wrap;
       }
 
@@ -886,14 +961,10 @@
       #demo button {
         min-width: 76px;
         min-height: 36px;
-        padding: 0 10px;
-        font: 12px/1 ui-monospace, Consolas, monospace;
-        color: #e8f4f0;
-        background: rgba(8, 16, 22, 0.7);
-        border: 1px solid rgba(232, 244, 240, 0.4);
-        border-radius: 0;
+        padding: 0 8px;
+        font: var(--text) / 1 Fishly, monospace;
       }
-      /* What the measurement found. A test tool, so it is ordinary text. */
+      /* What the measurement found. */
       #results {
         position: fixed;
         left: 50%;
@@ -903,14 +974,13 @@
         width: max-content;
         max-width: calc(100vw - 16px);
         padding: 10px 12px;
-        font: 12px/1.5 ui-monospace, Consolas, monospace;
-        color: #e8f4f0;
-        background: rgba(8, 16, 22, 0.92);
-        border: 1px solid rgba(232, 244, 240, 0.4);
+        font: var(--text) / 1.3 Fishly, monospace;
+        color: #f4ead0;
       }
       #results h2 {
         margin: 0 0 6px;
-        font-size: 13px;
+        font: inherit;
+        color: #ffd84a;
       }
       #results pre {
         margin: 0;
@@ -933,12 +1003,8 @@
       }
       #results button {
         min-height: 36px;
-        padding: 0 10px;
+        padding: 0 8px;
         font: inherit;
-        color: #e8f4f0;
-        background: rgba(8, 16, 22, 0.7);
-        border: 1px solid rgba(232, 244, 240, 0.4);
-        border-radius: 0;
       }
       /* Other players' names, and the fish they hold up, in the game's font with a dark edge. */
       #names {
@@ -953,7 +1019,11 @@
         top: 0;
         font: var(--text) / 1.1 Fishly, monospace;
         color: #fff;
-        text-shadow: 0 0 2px #000, 0 1px 2px #000;
+        text-shadow:
+          var(--dot) 0 #10202b,
+          calc(var(--dot) * -1) 0 #10202b,
+          0 var(--dot) #10202b,
+          0 calc(var(--dot) * -1) #10202b;
         text-align: center;
         white-space: pre;
       }
@@ -977,9 +1047,6 @@
         font: var(--text) / 1.3 Fishly, monospace;
         text-align: center;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 3px solid #f4ead0;
-        box-shadow: 0 0 0 3px #10202b;
         pointer-events: none;
       }
       #catch[hidden] {
@@ -1046,8 +1113,6 @@
         font: var(--text) / 1.3 Fishly, monospace;
         text-align: center;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 2px solid #f4ead0;
         pointer-events: none;
       }
       body.touch #note {
@@ -1102,11 +1167,10 @@
         text-align: center;
         white-space: pre-line;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: var(--px) solid #ffd27a;
-        box-shadow:
-          0 0 0 var(--px) #10202b,
-          0 var(--px) 0 var(--px) #10202b;
+        background-color: #1c2a3a;
+        background-clip: padding-box;
+        border: calc(var(--px) * 2) solid transparent;
+        border-image: var(--frame-gold) var(--cut-gold) / calc(var(--px) * 3) stretch;
         pointer-events: none;
       }
       #level-banner[hidden] {
@@ -1252,8 +1316,6 @@
         padding: 14px 16px 16px;
         font: var(--text) / 1.3 Fishly, monospace;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 2px solid #f4ead0;
       }
       #signin .panel h1 {
         margin: 0 0 12px;
@@ -1285,10 +1347,6 @@
         padding: 6px 8px;
         /* 16px stops phones zooming in on the field. */
         font: var(--text) / 1.3 Fishly, monospace;
-        color: #1c2a3a;
-        background: #f4ead0;
-        border: 2px solid #f4ead0;
-        border-radius: 0;
       }
       #signin .panel button,
       #settings .account button {
@@ -1297,23 +1355,20 @@
         width: 100%;
         min-height: 40px;
         margin: 8px 0 0;
-        padding: 6px 10px;
+        padding: 6px 8px;
         font: var(--text) / 1.3 Fishly, monospace;
-        color: #f4ead0;
-        background: #2f4a63;
-        border: 2px solid #f4ead0;
-        border-radius: 0;
-        cursor: pointer;
       }
       #signin .panel button[type='submit'],
       #settings .account button[type='submit'] {
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #e8c25a;
+        background-color: #e8c25a;
       }
       #signin .panel button:disabled,
       #settings .account button:disabled {
         opacity: 0.6;
-        cursor: default;
+        cursor: var(--pointer);
       }
       #signin .panel .warning,
       #settings .account .warning {
@@ -1353,9 +1408,6 @@
         padding: calc(var(--px) * 2) calc(var(--px) * 3);
         font: var(--text) / 1.25 Fishly, monospace;
         color: #f4ead0;
-        background: #1c2a3a;
-        border: 3px solid #f4ead0;
-        box-shadow: 0 0 0 2px #10202b;
       }
       #player > div {
         display: flex;
@@ -1432,15 +1484,11 @@
         padding: 0;
         background: none;
         border: 0;
-        cursor: pointer;
+        box-shadow: none;
       }
       #top .icon canvas {
         display: block;
         image-rendering: pixelated;
-      }
-      #top .icon:focus-visible {
-        outline: 2px solid #ffd84a;
-        outline-offset: 2px;
       }
       #settings h2 {
         margin: 14px 0 4px;
@@ -1449,8 +1497,10 @@
         color: #b9c8d4;
       }
       #settings [aria-pressed='true'] {
+        --light: #ffe69a;
+        --shade: #b88a34;
         color: #1c2a3a;
-        background: #e8c25a;
+        background-color: #e8c25a;
       }
       #settings .account p {
         margin: 6px 0;
@@ -1472,13 +1522,8 @@
         height: 34px;
         padding: 3px;
         box-sizing: border-box;
-        background: #0e1620;
-        border: 2px solid #f4ead0;
-        cursor: pointer;
-      }
-      #settings .steps:focus-visible {
-        outline: 2px solid #ffd84a;
-        outline-offset: 2px;
+        background-color: #10202b;
+        cursor: var(--hand);
       }
       #settings .steps span {
         flex: 1 1 0;
@@ -1501,7 +1546,6 @@
       #chart canvas {
         display: block;
         margin: 0 auto;
-        border: 2px solid #f4ead0;
         image-rendering: pixelated;
       }
       #chart ul {
@@ -1546,9 +1590,6 @@
         gap: 6px;
         padding: 3px 8px 3px 4px;
         white-space: nowrap;
-        background: #1c2a3a;
-        border: 2px solid #f4ead0;
-        box-shadow: 0 0 0 2px #10202b;
       }
       #sea-marks > .from-right {
         flex-direction: row-reverse;
