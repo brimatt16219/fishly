@@ -333,6 +333,16 @@ Every place below follows the checklist in section 11 at its own size, and start
 
 Goal: the complete game, open to everyone, with progress that carries into launch.
 
+**Decided with the owner (2026-12-23), as the hardening of this milestone began:**
+
+- **All four big areas come before the open beta, and more places if they are needed.** So do the smaller late places, each with its area.
+- **The measure is Fisch's locations** (fischipedia.org, Locations): our places, those built and those to come, must be as vast, intricate and beautiful, with stories, fish, rods, quests and items to match, and all of it our own. Three studies of that wiki come first: `docs/research/m5-places.md`, `m5-late-game.md` and `m5-gear-quests.md`.
+- **Places we already have are held against the same measure,** and every one that falls short is improved.
+- **Size:** each late area is between our present sizes and 400 m or more, by what that island gains from it, and never at the cost of detail.
+- **How they open:** anybody may sail to a late area and see its shore and town. Cold, storm or depth stops them going further until they have the right gear.
+- **That gear is bought for coins** first of all, in grades, as Fisch does with its diving equipment.
+- **The way down to the Sunken Choir is a whirlpool.** Several move about in the sea round the drowned temple. A ship that is caught is sucked in with everybody aboard. Whoever has a diving suit goes on below. Whoever has none is knocked out: they wake at the nearest shrine and keep everything. This replaces the locks written in section 8 of the design bible for Stormcrown, the Sunken Choir and the Godsdeep.
+
 | #    | Task                                                              | Size |
 | ---- | ----------------------------------------------------------------- | ---- |
 | 5.1  | Frostspire Reach                                                  | L    |
