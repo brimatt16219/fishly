@@ -1501,6 +1501,18 @@ async function start(): Promise<void> {
           );
         },
       ],
+      [
+        'Test view',
+        () => {
+          if (!playtest) return;
+          playtest.turnsCamera = !playtest.turnsCamera;
+          say(
+            playtest.turnsCamera
+              ? 'On an upright phone the camera turns after the tow.'
+              : 'The camera stays as you turn it.',
+          );
+        },
+      ],
       ['End test', () => link.changeClock({ tow: false })],
     ],
   );
@@ -5683,7 +5695,11 @@ async function start(): Promise<void> {
     const upright = window.innerHeight > window.innerWidth;
     bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
     views.lead(rig.focus);
-    playtest?.lead(rig.focus, rig.span);
+    if (playtest?.isOn) {
+      const steps = upright && !rig.isTurning ? playtest.turns(rig.yawAngle, delta) : 0;
+      if (steps !== 0) rig.turn(steps);
+      playtest.lead(rig.focus, rig);
+    }
     const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.

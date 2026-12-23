@@ -917,6 +917,7 @@
       }
       /* Nothing else is told meanwhile, and what is said lies clear of the button. */
       body.in-playtest #overlay,
+      body.in-playtest #player,
       body.in-playtest #goal {
         visibility: hidden;
       }
@@ -973,7 +974,10 @@
         font: var(--text) / 1.3 Fishly, monospace;
       }
       body.touch #playtest-button {
-        bottom: 260px;
+        left: auto;
+        right: calc(8px + env(safe-area-inset-right));
+        bottom: calc(196px + env(safe-area-inset-bottom));
+        transform: none;
       }
       #playtest[hidden],
       #playtest-button[hidden],

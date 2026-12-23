@@ -20,6 +20,7 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { Boats } from '../boats/Boats';
+import type { CameraRig } from '../render/CameraRig';
 import type { SeaMark } from '../ui/SeaMarks';
 import { type HudView, PlaytestHud } from './PlaytestHud';
 import {
@@ -73,6 +74,11 @@ const TINTS = {
   rests: 0x93a59a,
 };
 const SAYS_EVERY = 0.1;
+/** The sea is drawn this much shorter up the screen than it is: the sine of the camera's slant. */
+const SQUEEZED = 0.53;
+/** The camera turns once the thing has swum so far off the way up the screen, in radians, for so long. */
+const ASIDE = 0.6;
+const ASIDE_SECONDS = 0.5;
 /** A rope is drawn in three colours by how much it bears. */
 const ROPES = [0xf4ead0, 0xffd84a, 0xff6a5a] as const;
 const COATS = [0x3f7fae, 0xa8553f] as const;
@@ -103,6 +109,8 @@ export class PlaytestShow {
   readonly hud: PlaytestHud;
   /** Leaning by where the boat should go on the screen, rather than by the boat's own left and right. */
   byScreen = true;
+  /** Whether the camera turns after the tow on an upright phone. */
+  turnsCamera = true;
   /** Where the stick or the keys push, over the sea, up to 1 long. */
   readonly push = { x: 0, z: 0 };
 
@@ -552,25 +560,51 @@ export class PlaytestShow {
 
   // ------------------------------------------------------------ for the page
 
-  /** Moves the camera between the player and what matters, as far as both stay in the picture. */
-  lead(focus: THREE.Vector3, span: { width: number; height: number }): void {
+  /**
+   * Moves the camera between the player and what matters, as far as both stay
+   * in the picture: less to the sides of an upright phone than up and down it.
+   */
+  lead(focus: THREE.Vector3, rig: Pick<CameraRig, 'span' | 'yawAngle'>): void {
     const now = this.world.page();
     const there = this.tow?.page.beast(now) ?? this.pool?.course.at(this.clock.at(now));
-    if (!there) return;
+    if (!there) {
+      this.led.set(0, 0);
+      return;
+    }
     const { x, z } = this.world.player;
     const [dx, dz] = [there.x - x, there.z - z];
     const far = Math.hypot(dx, dz);
-    if (far < 0.1) return;
-    // On the phone's narrow side the player must stay in it.
-    const most = Math.min(span.width, span.height) * 0.24;
     const share = this.tow ? 0.5 : far < PLAYTEST.whirl.strengths.fair.curl ? 0.3 : 0;
-    const wanted = Math.min(most, far * share);
-    this.led += (wanted - this.led) * 0.06;
-    focus.x += (dx / far) * this.led;
-    focus.z += (dz / far) * this.led;
+    const { span, yawAngle } = rig;
+    const [sin, cos] = [Math.sin(yawAngle), Math.cos(yawAngle)];
+    const within = (value: number, most: number): number =>
+      Math.max(-most, Math.min(most, value * share));
+    const right = within(dx * cos - dz * sin, span.width * 0.24);
+    const up = within(-dx * sin - dz * cos, (span.height / SQUEEZED) * 0.12);
+    this.led.x += (right - this.led.x) * 0.06;
+    this.led.y += (up - this.led.y) * 0.06;
+    focus.x += this.led.x * cos - this.led.y * sin;
+    focus.z += -this.led.x * sin - this.led.y * cos;
   }
 
-  private led = 0;
+  private readonly led = new THREE.Vector2();
+
+  /**
+   * On an upright phone, steps of an eighth to turn the camera by so that the
+   * thing swims up the picture, where there is room for it, and not out of its side.
+   */
+  turns(yaw: number, delta: number): number {
+    const beast = this.turnsCamera && this.tow?.page.beast(this.world.page());
+    if (!beast || !this.tow?.page.line?.on) return 0;
+    // Up the screen is away from the camera, which stands at `yaw`.
+    const off = oneTurn(beast.facing + Math.PI - yaw);
+    this.asideFor = Math.abs(off) > ASIDE ? this.asideFor + delta : 0;
+    if (this.asideFor < ASIDE_SECONDS) return 0;
+    this.asideFor = 0;
+    return Math.round(off / (Math.PI / 4));
+  }
+
+  private asideFor = 0;
 
   /** The way out, a little ahead of the boat, for the marker in the world. */
   wayOut(out: THREE.Vector3): THREE.Vector3 | undefined {
