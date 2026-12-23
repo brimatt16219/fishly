@@ -43,6 +43,7 @@ import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
+import { PASSERS } from './passers.ts';
 import { PAST_FOLK } from './past.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RAFTMARKET } from './raftmarket.ts';
@@ -75,6 +76,7 @@ import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { PASSER_ODDS } from './secret/passers.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
@@ -110,6 +112,7 @@ import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export type { HuntSecret } from './huntTypes.ts';
+export type { Haunt, Kinds, PasserOdds } from './passerTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
 export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
@@ -210,6 +213,8 @@ export const CONTENT: Content = {
   sleeper: SLEEPER,
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
+  passers: PASSERS,
+  passerOdds: PASSER_ODDS,
   hold: HOLD_RULES,
   crust: CRUST,
   breath: BREATH,

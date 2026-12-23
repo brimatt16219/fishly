@@ -140,6 +140,8 @@ export {
   type OrchardTree,
 } from './orchard.ts';
 export { PARTS, STOCK } from './parts.ts';
+export { PASSERS } from './passers.ts';
+export { OUTLINE_IDS, type Outline, type OutlineId, type PasserRules } from './passerTypes.ts';
 export {
   GHOSTS,
   type Ghost,
