@@ -1,9 +1,9 @@
 import type { FishSecret } from '../types.ts';
 
 /**
- * How and when each fish of the Open Palm is caught. Server only. Two live in
- * the hollow while the hand is open and three rise when it has closed, which
- * is a water of its own from dusk to dawn (`isles.ts`).
+ * How and when each fish of the Open Palm is caught. Server only. The Thumbling
+ * is there while the hand is open and three rise when it has closed, which is a
+ * water of its own from dusk to dawn (`isles.ts`). The Ringfinger Wrasse stays.
  */
 export const OPEN_PALM_SECRETS: Readonly<Record<string, FishSecret>> = {
   thumbling: {
@@ -13,9 +13,9 @@ export const OPEN_PALM_SECRETS: Readonly<Record<string, FishSecret>> = {
     fight: { behaviours: ['sulker'], tempo: 0.25, stamina: 0.15 },
   },
   'ringfinger-wrasse': {
-    habitats: ['hollow'],
+    habitats: ['hollow', 'closed-hand'],
     share: 1,
-    prefers: { time: ['dawn', 'day'], bait: ['shore-shrimp'] },
+    prefers: { bait: ['shore-shrimp'] },
     fight: { behaviours: ['darter'], tempo: 0.4, stamina: 0.3 },
   },
   'knucklebone-goby': {

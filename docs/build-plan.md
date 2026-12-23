@@ -234,6 +234,7 @@ Planned again with the owner on 2026-12-22: the world first, then gear, then the
 | 3.17 | The guild's shared aquarium hall                                                                                                   | M    |
 | 3.18 | Leaderboards: heaviest per species, collection completion, guilds                                                                  | M    |
 | 3.19 | Input scoring for automation, limiting trades and leaderboards                                                                     | L    |
+| 4.2      | First version     | The Near Isles: The Open Palm, Drizzle End, Kettle Rock and The Snuffed Light (`packages/content/src/places`), with 19 fish on a page of their own, three people, three errands, two bobbers, a hidden place and the Pothook Rod, the first that is heat-proof. What they do by the hour of the day, the boil, the closing hand and the beam, is data in `packages/content/src/isles.ts` and rules in `packages/shared/src/isles.ts`, which the page and the room share, so nothing is sent but whether the lamp burns. The page's side is `apps/client/src/isles`. A place's own sky may reach past its shore, a small place may have pools to fish on its land, and small places are built nearer to than big ones. |
 | 3.20 | The milestone as a whole: 20 stand-ins beat the boss under load, and the economy with the new gains and sinks                      | M    |
 
 **Exit:** twenty testers on one server fill the Stir meter, beat the boss, and each receives a reward.
