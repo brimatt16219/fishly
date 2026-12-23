@@ -9,6 +9,8 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { Boss, BossSecret } from './bossTypes.ts';
+
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
@@ -428,7 +430,9 @@ export type Earn =
   /** Buried chests dug up: certain by this many, and with luck sooner. */
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
-  | { by: 'quest'; quest: string };
+  | { by: 'quest'; quest: string }
+  /** A boss beaten so many times, or once with at most the hits its trophy allows. */
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -960,6 +964,9 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  bosses: readonly Boss[];
+  /** How each fights, by its id. */
+  bossSecrets: Readonly<Record<string, BossSecret>>;
 }
 
 // ---------------------------------------------------------------- looks
