@@ -20,7 +20,8 @@ GREEN = (1, 2)
 def slab(m, corners, band):
     """One band of a part, its cliff a shade darker than its top."""
     top, side = COLOURS[band]
-    foot = -1.2 if band == 0 else TOPS[band - 1] - 0.15
+    # Down to below the sea, so that it stands on its own whatever lies beside it.
+    foot = -1.2 if band == 0 else -0.3
     m.land(corners, TOPS[band] - 0.12, foot, 1.8 if band == 0 else 0.3).paint(side)
     m.land(corners, TOPS[band], TOPS[band] - 0.14, 0.02).paint(top)
 

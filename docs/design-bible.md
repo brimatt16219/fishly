@@ -79,7 +79,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                                                        |
 | Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                                                              |
 | The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                                                             |
-| Crossing the sea     | By sailing only. No fast travel and no ferry, also as the sea grows, to 1,300 m since task 5.2 (decided 2026-12-23)                                                                       |
+| Crossing the sea     | By sailing only. No fast travel and no ferry, also as the sea grows, to 1,300 m since task 5.2 (decided 2026-12-23)                                                             |
 | Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
 | World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
 | Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
@@ -1453,7 +1453,8 @@ Each has something hidden.
 | Brass Suit    | Depth, 2       | 1,800,000 | 42 min        | 4.4 h         | A quest of the bell-founder                         |
 | Pressure Suit | Depth, 3       | 3,000,000 | 70 min        | 7.3 h         | Riveted from rare parts, and 300,000 coins          |
 
-  Together 6.4 million, about one in ninety of the coins a player earns on the way to level 300: a toll, and rods stay the goal. The Pressure Suit is long for somebody who only fishes, which is what its other way is for. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
+Together 6.4 million, about one in ninety of the coins a player earns on the way to level 300: a toll, and rods stay the goal. The Pressure Suit is long for somebody who only fishes, which is what its other way is for. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
+
 - **Three more pieces** of the study, an Iron Nose for thin ice, Fins, and a Sounding Lamp for the dark ledge, guard against nothing and come with the areas that need them.
 
 ### Time, weather and seasons
