@@ -28,7 +28,9 @@ const make = () => {
   const passers = new Passers({
     poolAt: () => undefined,
     isLava: () => false,
+    isLamp: () => false,
     ripple: (x) => rings.push(x),
+    flick: (x) => rings.push(x),
   });
   return { passers, rings };
 };

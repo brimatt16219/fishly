@@ -320,7 +320,7 @@ import { Lookout } from './view/Lookout';
 import { Views } from './view/Views';
 import { WideView } from './view/WideView';
 import { coolLava, ringLava } from './water/Lava';
-import { carryPool, isLava, poolLevel } from './water/level';
+import { carryPool, isLamp, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -743,7 +743,13 @@ async function start(): Promise<void> {
     say: (words, lasts) => say(words, lasts),
   });
   /** Fish one can see, in every water, as the room says. */
-  const passers = new Passers({ poolAt: poolLevel, isLava, ripple: (x, z) => ripple(x, z) });
+  const passers = new Passers({
+    poolAt: poolLevel,
+    isLava,
+    isLamp,
+    ripple: (x, z) => ripple(x, z),
+    flick: (x, z) => splashes.burst(x, z, 3, 0.55),
+  });
   scene.add(
     passers.group,
     seaShoals.group,

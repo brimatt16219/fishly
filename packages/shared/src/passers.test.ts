@@ -234,11 +234,16 @@ describe('how one swims', () => {
   it('is beside a bobber that is near its middle, and its school lies about that', () => {
     const school = one('fry', { count: 15 });
     const at = passerAt(PASSERS, school, 40);
-    expect(isBeside(PASSERS, 'fry', at, at.x + 2.5, at.z)).toBe(true);
+    expect(isBeside(PASSERS, 'fry', at, at.x + 3, at.z)).toBe(true);
     expect(isBeside(PASSERS, 'fry', at, at.x + 3.5, at.z)).toBe(false);
     for (let i = 0; i < 15; i++) {
       const fishAt = memberAt(PASSERS, school, i, 40);
-      expect(Math.hypot(fishAt.x - at.x, fishAt.z - at.z)).toBeLessThan(2.6);
+      expect(Math.hypot(fishAt.x - at.x, fishAt.z - at.z)).toBeLessThan(3.2);
+      // None swims in another.
+      for (let j = 0; j < i; j++) {
+        const other = memberAt(PASSERS, school, j, 40);
+        expect(Math.hypot(fishAt.x - other.x, fishAt.z - other.z)).toBeGreaterThan(0.15);
+      }
       expect(lengthOf(school, i)).toBeGreaterThan(0.8);
       expect(lengthOf(school, i)).toBeLessThan(1.2);
     }

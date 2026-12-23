@@ -65,12 +65,16 @@ const ABOUT = 21;
 const FORGOTTEN = 12;
 /** Where one comes to somebody: no nearer than this and no farther, in metres. */
 const COMES = { ashore: { least: 3.5, most: 14 }, sailing: { least: 14, most: 32 } };
+/** What a metre farther off counts for, beside where it likes to be. */
+const NEARER = 0.12;
 const TRIES = 18;
 /** Of the spots that would do, so many are looked at, and the one it likes best is taken. */
 const CHOOSES = 4;
 /** Room left between its beat and a shore: more by the sea, which is shallow there. */
 const SHORE = 1.3;
 const RIM = 0.4;
+/** Of those twelve ways, so many may be under a dock. */
+const SHADE = 5;
 /** A pool on the land is no place for a wide beat. */
 const POOL_ROAM = 2.1;
 /** Whoever has none at all about them waits no longer than this for the first, in seconds. */
@@ -373,7 +377,8 @@ export class Passers {
       if (roam === undefined || !this.isFree(x, z, roam)) continue;
       if (this.world.dangerFrom(x, z) < roam + this.content.passerOdds.boat) continue;
       looked++;
-      const likes = this.likes(kind, x, z, roam);
+      // Of two it likes alike, the one nearer to whoever is there to see it.
+      const likes = this.likes(kind, x, z, roam) - (isSailing ? 0 : far * NEARER);
       if (!best || likes > best.likes) best = { x, z, roam, kind, water, likes };
     }
     if (!best) return;
@@ -392,8 +397,12 @@ export class Passers {
   ): number {
     const { schools, lasts: usual } = this.content.passerOdds;
     const school = schools[kind];
-    const many =
-      school && this.random() < school.share ? Math.round(between(school, this.random())) : 1;
+    const isSchool = school !== undefined && this.random() < school.share;
+    // A small pool has room for a small school.
+    const fits = Math.round(3 + roam * 4);
+    const many = isSchool
+      ? Math.max(5, Math.min(fits, Math.round(between(school, this.random()))))
+      : 1;
     const id = ++this.made;
     const round = (value: number): number => Math.round(value * 100) / 100;
     const passer: Passer = {
@@ -468,7 +477,11 @@ export class Passers {
   private isWater({ water }: Pick<Swim, 'water'>, x: number, z: number): boolean {
     const found = this.world.waterAt(x, z);
     if (found) return found.area === water.area && found.habitat === water.habitat;
-    // A dock has water under it, and fish go through below.
+    return this.isUnderDock(x, z);
+  }
+
+  /** A dock has water under it, and fish go through below. */
+  private isUnderDock(x: number, z: number): boolean {
     return this.walk.onWalkway(x, z) && !this.walk.onLand(x, z);
   }
 
@@ -476,6 +489,8 @@ export class Passers {
   private roamAt(water: Swim['water'], x: number, z: number, kind: OutlineId): number | undefined {
     const { roam } = outlineRule(this.content.passers, kind);
     const pool = this.walk.poolAt(x, z);
+    // Where one is under boards nobody sees it: only what likes the shade goes there, and never for long.
+    const shade = this.content.passerOdds.haunts[kind].includes('shade') ? SHADE : 0;
     const most = pool ? Math.max(roam.least, Math.min(roam.most, POOL_ROAM)) : roam.most;
     for (const wide of [most, (most + roam.least) / 2, roam.least]) {
       const suits = [
@@ -488,7 +503,10 @@ export class Passers {
           return this.isWater({ water }, px, pz) && this.walk.poolAt(px, pz) === pool;
         }),
       );
-      if (suits) return wide;
+      const under = ROUND.filter((way) =>
+        this.isUnderDock(x + way.x * wide * 0.8, z + way.z * wide * 0.8),
+      );
+      if (suits && under.length <= shade) return wide;
     }
     return undefined;
   }

@@ -187,26 +187,48 @@ function wayOf(passer: Passer): Way {
     from: angle(),
     slow: angle(),
     wide: angle(),
-    members: Array.from({ length: passer.count }, (_, i) => ({
-      // The first is the middle of it. The others lie before, behind and beside.
-      lag: i === 0 ? 0 : random() * 2 - 1,
-      side: i === 0 ? 0 : random() * 2 - 1,
-      sway: angle(),
-      rate: 0.25 + random() * 0.4,
-      size: 0.82 + random() * 0.36,
-    })),
+    members: Array.from({ length: passer.count }, (_, i) => {
+      // Laid out as the seeds of a sunflower, a little astray: a school keeps its distance within itself.
+      const out = Math.sqrt(i / Math.max(1, passer.count - 1));
+      const turn = i * 2.4 + (random() - 0.5) * 0.5;
+      return {
+        lag: Math.sin(turn) * out,
+        side: Math.cos(turn) * out,
+        sway: angle(),
+        rate: 0.25 + random() * 0.4,
+        size: 0.82 + random() * 0.36,
+      };
+    }),
   };
   ways.set(passer, way);
   return way;
 }
 
+/** A school is this many times as long, the way it goes, as it is wide, and never shorter than this each way, in metres. */
+const LONG = 1.8;
+const LEAST_LONG = 1.2;
+
+/** Half as wide as a school lies: no wider than there is room for on its beat. */
+const halfOf = (outline: Outline, { count, roam }: Passer): number =>
+  count > 1 ? Math.min(outline.spread, roam * 1.1) / 2 : 0;
+
+/** How far from the middle of the beat a school goes by, on the whole, so that all of it keeps to the beat. */
+const wayOut = (outline: Outline, passer: Passer): number =>
+  (passer.roam - halfOf(outline, passer) * 1.1) / 1.02;
+
 /** The point a school goes by, so many seconds after it came: round its beat, now wide and now narrow, now slow and now quick. */
-function pointAt(outline: Outline, passer: Passer, way: Way, seconds: number): [number, number] {
-  const { x, z, roam } = passer;
-  const rate = Math.min(ROUND, outline.speed / (roam * 0.75));
-  const turn = way.from + way.turns * (rate * seconds + 0.8 * Math.sin(0.23 * seconds + way.slow));
-  const out = roam * (0.74 + 0.26 * Math.sin(0.17 * seconds + way.wide));
-  return [x + Math.sin(turn) * out, z + Math.cos(turn) * out];
+function pointAt(
+  outline: Outline,
+  passer: Passer,
+  way: Way,
+  seconds: number,
+): { turn: number; out: number } {
+  const most = wayOut(outline, passer);
+  const rate = Math.min(ROUND, outline.speed / (most * 0.75));
+  return {
+    turn: way.from + way.turns * (rate * seconds + 0.8 * Math.sin(0.23 * seconds + way.slow)),
+    out: most * (0.74 + 0.26 * Math.sin(0.17 * seconds + way.wide)),
+  };
 }
 
 /** Where the middle of it is, so many seconds after it came. */
@@ -225,20 +247,17 @@ export function memberAt(
   const way = wayOf(passer);
   const member = way.members[index] ?? way.members[0];
   if (!member) return { x: passer.x, z: passer.z, heading: way.from };
-  const rate = Math.min(ROUND, outline.speed / (passer.roam * 0.75));
-  const pace = Math.max(0.1, rate * passer.roam * 0.75);
-  // No wider than the beat it goes on, so that a school in a small pool stays in it.
-  const half = Math.min(outline.spread, passer.roam * 1.1) / 2;
+  const most = wayOut(outline, passer);
+  const pace = Math.max(0.1, Math.min(ROUND, outline.speed / (most * 0.75)) * most * 0.75);
+  const half = halfOf(outline, passer);
+  const long = Math.max(LEAST_LONG, half * LONG);
   const at = (when: number): [number, number] => {
-    const loose = 0.8 + 0.3 * Math.sin(0.19 * when + way.slow);
-    const [px, pz] = pointAt(outline, passer, way, when - (member.lag * half * loose) / pace);
-    const side = member.side * half * loose + Math.sin(when * member.rate + member.sway) * 0.12;
-    const dx = px - passer.x;
-    const dz = pz - passer.z;
-    const out = Math.hypot(dx, dz) || 1;
+    const loose = 0.85 + 0.25 * Math.sin(0.19 * when + way.slow);
+    const { turn, out } = pointAt(outline, passer, way, when - (member.lag * long * loose) / pace);
     // In and out from the middle of the beat is beside the way it goes.
-    const kept = Math.min(passer.roam, Math.max(0.15, out + (index === 0 ? 0 : side)));
-    return [passer.x + (dx / out) * kept, passer.z + (dz / out) * kept];
+    const side = member.side * half * loose + Math.sin(when * member.rate + member.sway) * 0.1;
+    const kept = Math.min(passer.roam, Math.max(0.15, out + side));
+    return [passer.x + Math.sin(turn) * kept, passer.z + Math.cos(turn) * kept];
   };
   const [x, z] = at(seconds);
   const [toX, toZ] = at(seconds + AHEAD);

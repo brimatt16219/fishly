@@ -4,6 +4,7 @@ import {
   type AreaId,
   type HiddenPlace,
   MOTHS,
+  OUTLINE_IDS,
   type Place,
   type Recipe,
   SEASONS,
@@ -2685,6 +2686,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clients.getById(seat.id)?.send(ROOM.finds, seat.finds.view());
   }
 
+  /** Development tools: fish that one can see, at a spot or as near ahead of a player as there is room. */
+  private callFish({ placed }: Seat, fish: unknown): void {
+    const asked = (typeof fish === 'object' && fish !== null ? fish : { kind: fish }) as {
+      [key: string]: unknown;
+    };
+    const kind = OUTLINE_IDS.find((id) => id === asked.kind);
+    const more = {
+      ...(kind && { kind }),
+      ...(typeof asked.count === 'number' && { count: Math.max(1, Math.min(15, asked.count)) }),
+      lasts: 600,
+    };
+    if (typeof asked.x === 'number' && typeof asked.z === 'number') {
+      this.passers.call(asked.x, asked.z, seconds(), more);
+      return;
+    }
+    for (let i = 0; i < 60; i++) {
+      const turn = placed.facing + (i % 2 === 0 ? 1 : -1) * Math.floor((i % 12) / 2) * 0.5;
+      const far = 5 + Math.floor(i / 12) * 2;
+      const at = { x: placed.x + Math.sin(turn) * far, z: placed.z + Math.cos(turn) * far };
+      if (this.passers.call(at.x, at.z, seconds(), more) !== undefined) return;
+    }
+  }
+
   /** Development tools: a shoal, or a find, just ahead of a player. */
   private bringToSea(seat: Seat | undefined, shoal: boolean, find: unknown): void {
     if (!seat) return;
@@ -5026,6 +5050,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       weather,
       season,
       shoal,
+      fish,
       find,
       hall,
       lantern,
@@ -5107,6 +5132,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showLight();
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
+    if (seat && fish !== undefined) this.callFish(seat, fish);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof paused === 'boolean') this.state.paused = paused;
     if (typeof fast === 'boolean') this.state.speed = fast ? FAST_CLOCK : 1;

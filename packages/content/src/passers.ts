@@ -14,11 +14,11 @@ export const PASSERS: PasserRules = {
       id: 'fry',
       name: 'one of a school of small fry',
       turns: 'One of the school turns to your bobber.',
-      length: 0.66,
+      length: 0.62,
       speed: 0.85,
       roam: { least: 0.8, most: 3 },
-      spread: 1.9,
-      near: 3,
+      spread: 3,
+      near: 3.2,
     },
     {
       id: 'fish',
@@ -27,7 +27,7 @@ export const PASSERS: PasserRules = {
       length: 1.05,
       speed: 0.6,
       roam: { least: 0.9, most: 3.6 },
-      spread: 2.5,
+      spread: 3.8,
       near: 2.8,
     },
     {

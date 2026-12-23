@@ -262,6 +262,8 @@ export interface ClockChange {
   /** Moves a shoal to just ahead of the player, or sends them a find at once. */
   shoal?: true;
   find?: 'crate' | 'bottle';
+  /** Calls fish that one can see to a spot, or to just ahead of the player, of an outline or of any. */
+  fish?: OutlineId | true | { kind: OutlineId; x: number; z: number; count?: number };
   /** Settles the drifting light of Mistmere Fen on another water, or at the place named. */
   light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */

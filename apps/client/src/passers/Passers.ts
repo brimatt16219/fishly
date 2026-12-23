@@ -52,13 +52,14 @@ const PARTS = { player: 1.7, bobber: 0.9 };
 /** Now and then a side flashes: how often a fish may, the chance that it does, and for how long, in seconds. */
 const FLASH = { every: 2.4, chance: 0.11, lasts: 0.22 };
 /** A small one flicks the surface, and a great one's back leaves a ring, about once in so many seconds. */
-const RINGS = { fry: 9, great: 6 };
+const RINGS = { fry: 14, great: 6 };
 
 /** The colours by what they swim in. By night the moon is on their backs. */
 const TONES = {
-  day: { color: 0x0c2c40, thick: 0.44 },
+  day: { color: 0x071c2e, thick: 0.6 },
   night: { color: 0x9ab4f0, thick: 0.34 },
-  lava: { color: 0x2a0a06, thick: 0.6 },
+  /** Hotter than what they swim in, or its crust would hide them. */
+  lava: { color: 0xffe28c, thick: 0.6 },
 } as const;
 const FLANK = 0xeaf7f2;
 
@@ -81,14 +82,18 @@ interface Swim {
   ways: number[];
   rings: number;
   level: number;
-  lava: boolean;
+  in: 'water' | 'lava' | 'lamp';
 }
 
 export interface PassersOptions {
   /** How high still water lies at a spot, or nothing for the sea. */
   poolAt: (x: number, z: number) => number | undefined;
   isLava: (x: number, z: number) => boolean;
+  /** Water that is the lamp of the room it is in: what swims in it is dark at any hour. */
+  isLamp: (x: number, z: number) => boolean;
   ripple: (x: number, z: number) => void;
+  /** Drops thrown up where a small one breaks the surface. */
+  flick: (x: number, z: number) => void;
 }
 
 export interface PassersFrame {
@@ -234,7 +239,11 @@ export class Passers {
         ways: [],
         rings: now + 2 + Math.random() * 5,
         level: pool ?? 0,
-        lava: this.options.isLava(passer.x, passer.z),
+        in: this.options.isLava(passer.x, passer.z)
+          ? 'lava'
+          : this.options.isLamp(passer.x, passer.z)
+            ? 'lamp'
+            : 'water',
       });
     }
     for (const { id, fright } of gone) {
@@ -329,7 +338,7 @@ export class Passers {
         one,
         one.length,
         0,
-        false,
+        'water',
         { phase, flash: flashes(i, now) },
         frame.dark,
         1,
@@ -339,7 +348,7 @@ export class Passers {
   }
 
   private draw(swim: Swim, frame: PassersFrame, now: number): void {
-    const { passer, born, going, taken, turned, ways, level, lava } = swim;
+    const { passer, born, going, taken, turned, ways, level } = swim;
     const { kind, count } = passer;
     const rule = outlineRule(PASSERS, kind);
     const age = now - born;
@@ -378,17 +387,18 @@ export class Passers {
         { x: at.x, z: at.z, heading },
         size,
         level,
-        lava,
+        swim.in,
         { phase, flash },
         frame.dark,
         share,
       );
     }
     const every = kind === 'fry' ? RINGS.fry : kind === 'great' ? RINGS.great : 0;
-    if (!every || lava || going || now < swim.rings) return;
+    if (!every || swim.in === 'lava' || going || now < swim.rings) return;
     swim.rings = now + every * (0.6 + Math.random() * 0.8);
     const { x, z } = memberAt(PASSERS, passer, Math.floor(Math.random() * count), age);
-    this.options.ripple(x, z);
+    if (kind === 'great') this.options.ripple(x, z);
+    else this.options.flick(x, z);
   }
 
   /** Aside from whoever is in the water, and from bobbers: a school parts, and closes behind them. */
@@ -414,7 +424,7 @@ export class Passers {
     { x, z, heading }: SwimsAt,
     length: number,
     level: number,
-    lava: boolean,
+    within: Swim['in'],
     { phase, flash }: { phase: number; flash: number },
     dark: number,
     share: number,
@@ -432,13 +442,15 @@ export class Passers {
       .multiplyScalar(across)
       .addScaledVector(up, upward)
       .addScaledVector(toward, depth);
-    const night = dark > 0.5;
-    const { color, thick } = lava ? TONES.lava : night ? TONES.night : TONES.day;
+    const night = dark > 0.5 && within === 'water';
+    // As day turns to night the water is as dark as they are: they are lost for a while, and come back pale.
+    const turns = within !== 'water' ? 1 : Math.min(1, 0.35 + Math.abs(dark - 0.5) * 5);
+    const { color, thick } = within === 'lava' ? TONES.lava : night ? TONES.night : TONES.day;
     this.tone.setHex(color);
-    const steps = Math.ceil(Math.max(0, Math.min(1, share)) * FADES) / FADES;
+    const steps = Math.ceil(Math.max(0, Math.min(1, share * turns)) * FADES) / FADES;
     flock.add(
       spot,
-      { way: heading, length, phase, flash: lava ? 0 : flash },
+      { way: heading, length, phase, flash: within === 'lava' ? 0 : flash },
       this.tone,
       thick * steps,
     );
