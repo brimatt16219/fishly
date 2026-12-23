@@ -169,7 +169,7 @@ export const ANVILS = [
 
 const TOWN: readonly Row[] = [
   ...ANVILS.map(({ x, z }, note): Row => ['lullaby-anvil', x, TONGUE, z, 0, note]),
-  // Ysolt's side: what she makes hangs here once it is made.
+  // Ysolt's side: her five rods, and one that is still cooling.
   ['rod-front', -1.4, TONGUE, 4.4, 0],
   ['quench-trough', -11.8, TONGUE, 6.9, 20],
   ['coal-heap', -11.2, TONGUE, 4.6, 0, 0],
@@ -196,6 +196,8 @@ const ON_THE_LIP: readonly Row[] = [
   ['washing-pole', -17.6, LIP, 20.4, -52],
   ['coal-heap', -25.8, LIP, 13.2, 40, 1],
   ['ingot-stack', 25.4, LIP, 12.6, 70],
+  // Behind the last tooth on that side, where hardly anybody looks.
+  ['very-small-door', -22.6, LIP, -8.6, 0],
   ['bench', 6.6, LIP, 27, 160],
   ['bench', 25.4, LIP, -1.4, -90],
   ['log-pile', -27, LIP, -1.4, 90],
@@ -216,10 +218,10 @@ const ON_THE_LIP: readonly Row[] = [
 const BEACH: readonly Row[] = [
   ['landing-bell', -2.6, SAND, 38.6, -10],
   ['signpost', 2.2, SAND, 37.4, 30],
-  ['crate', -11, SAND, 38, 20, 1],
-  ['crate', -12.2, SAND, 37, -10],
-  ['barrel', -10.2, SAND, 36.8],
-  ['fish-crate', -13, SAND, 38.4, 15],
+  ['crate', -9.6, SAND, 37.4, 20, 1],
+  ['crate', -10.8, SAND, 36.4, -10],
+  ['barrel', -8.8, SAND, 36.2],
+  ['fish-crate', -10.7, SAND, 38.6, 15],
   ['net-rack', -21.4, SAND, 33.2, 40],
   ['rowboat', 24.2, SAND, 31, 58],
   // He has pulled the beach up to his chin like a blanket, and holds on to it.
@@ -243,6 +245,8 @@ const BEACH: readonly Row[] = [
   ['slag-stones', 29.6, SAND, 15.6, 200, 0],
   ['steam-vent', -24.4, SAND, 27.6, 0, 0],
   ['steam-vent', 21.4, SAND, 33.4, 40, 1],
+  // What is left of what he once held (`calderaQuests.ts`).
+  ['blue-thread', -15.1, SAND, 37.7, 0],
   ['gull', -19.4, SAND + 2.3, 37.6, 120],
   ['gull', 12, SAND + 2.3, 39, -40],
 ];
@@ -271,6 +275,10 @@ const ON_THE_FACE: readonly Row[] = [
   ['washing-pole', 23.6, FACE, -16.8, 0],
   ['wish-hammers', -5.8, FACE, -37, 20],
   ['wish-hammers', 5.8, FACE, -37, -20],
+  // One nostril is clear, and somebody has put a cork in the other.
+  ['nose-ladder', -1.95, FACE, -12, 0],
+  ['nose-cork', 1.95, FACE + 0.32, -12.5, 0],
+  ['eye-sand', 6.1, FACE, -24.6, 10],
   // His hair, swept back over the sea.
   ['basalt-curl', -26, FACE - 0.9, -36.2, 40, 0],
   ['basalt-curl', -20.6, FACE - 0.9, -40.6, 25, 1],
@@ -417,4 +425,6 @@ export const EMBERJAW_BLOCKING: Readonly<Record<string, number>> = {
   'basalt-curl': 0.85,
   'sleep-shrine': 0.9,
   'wish-hammers': 0.9,
+  'very-small-door': 0.9,
+  'eye-sand': 0.8,
 };

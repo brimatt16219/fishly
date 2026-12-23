@@ -75,6 +75,7 @@ MODULES = (
     "emberjaw",
     "emberjaw_town",
     "emberjaw_folk",
+    "emberjaw_things",
     "place_skyglass_flats",
     "place_low_hold",
     "far_folk",

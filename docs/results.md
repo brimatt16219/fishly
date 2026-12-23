@@ -119,31 +119,31 @@ Taken 2026-12-23 (task 5.1) in Chrome on the development desktop with WebGPU, at
 
 Milliseconds for one frame, usual view and wide:
 
-| Level  | Where        | 1440 x 900, scale 3 to 2 | 390 x 844 at a ratio of 3, scale 5 to 3 |
-| ------ | ------------ | ------------------------ | --------------------------------------- |
-| Low    | Open sea     | 0.80, 1.29               | 2.04, 2.07                              |
-| Low    | Lanternquay  | 3.38, 3.69               | 2.05, 2.42                              |
-| Low    | Coral Steps  | 3.10, 3.28               | 1.36, 1.44                              |
-| Low    | Emberjaw     | 3.08, 3.15               | 2.06, 2.58                              |
-| Medium | Open sea     | 1.35, 1.81               | 2.23, 2.37                              |
-| Medium | Lanternquay  | 5.64, 5.71               | 3.02, 4.25                              |
-| Medium | Coral Steps  | 4.80, 4.97               | 2.71, 2.88                              |
-| Medium | Emberjaw     | 5.04, 5.39               | 2.78, 2.71                              |
-| High   | Open sea     | 2.30, 3.10               | 3.17, 3.17                              |
-| High   | Lanternquay  | 5.19, 4.59               | 3.20, 3.48                              |
-| High   | Coral Steps  | 5.36, 3.93               | 2.67, 2.81                              |
-| High   | Emberjaw     | not finished             | 2.85, 3.03                              |
+| Level  | Where       | 1440 x 900, scale 3 to 2 | 390 x 844 at a ratio of 3, scale 5 to 3 |
+| ------ | ----------- | ------------------------ | --------------------------------------- |
+| Low    | Open sea    | 0.80, 1.29               | 2.04, 2.07                              |
+| Low    | Lanternquay | 3.38, 3.69               | 2.05, 2.42                              |
+| Low    | Coral Steps | 3.10, 3.28               | 1.36, 1.44                              |
+| Low    | Emberjaw    | 3.08, 3.15               | 2.06, 2.58                              |
+| Medium | Open sea    | 1.35, 1.81               | 2.23, 2.37                              |
+| Medium | Lanternquay | 5.64, 5.71               | 3.02, 4.25                              |
+| Medium | Coral Steps | 4.80, 4.97               | 2.71, 2.88                              |
+| Medium | Emberjaw    | 5.04, 5.39               | 2.78, 2.71                              |
+| High   | Open sea    | 2.30, 3.10               | 3.17, 3.17                              |
+| High   | Lanternquay | 5.19, 4.59               | 3.20, 3.48                              |
+| High   | Coral Steps | 5.36, 3.93               | 2.67, 2.81                              |
+| High   | Emberjaw    | not finished             | 2.85, 3.03                              |
 
 Other work ran on the computer meanwhile. Compare the two numbers of one cell, not one row or column with another: the 1440 x 900 rows by the islands were taken while it was busiest, and two of them even have the wide view cheaper, which it cannot be. High at Emberjaw on 1440 x 900 was still being measured when the page was reloaded.
 
 Counted exactly, at medium on the phone's size, for one frame:
 
-| Where       | Draws    | Triangles          | Pixels of the small picture |
-| ----------- | -------- | ------------------ | --------------------------- |
-| Open sea    | 78, 82   | 168,868, 222,432   | 120,124, 331,632            |
-| Lanternquay | 172, 206 | 337,340, 404,882   | the same                    |
-| Coral Steps | 132, 150 | 366,684, 427,708   | the same                    |
-| Emberjaw    | 152, 186 | 314,216, 404,408   | the same                    |
+| Where       | Draws    | Triangles        | Pixels of the small picture |
+| ----------- | -------- | ---------------- | --------------------------- |
+| Open sea    | 78, 82   | 168,868, 222,432 | 120,124, 331,632            |
+| Lanternquay | 172, 206 | 337,340, 404,882 | the same                    |
+| Coral Steps | 132, 150 | 366,684, 427,708 | the same                    |
+| Emberjaw    | 152, 186 | 314,216, 404,408 | the same                    |
 
 - **On this computer it costs little:** mostly between nothing and a third more, and 0.8 ms at the most at high in the open sea, 1.2 ms at worst elsewhere.
 - **On a phone it will cost more than that,** and how much is not known. It draws 5 to 22% more shapes and 17 to 32% more triangles, but 2.8 times the pixels. This graphics card hardly notices pixels; a phone's does. Where a phone is held back by pixels alone, the wide view could take up to 2.8 times as long.
