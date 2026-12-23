@@ -106,7 +106,7 @@ keptClear: [{ x: -316, z: -236, radius: 122 }]
 
 - It is 394 m from the middle of Lanternquay, past the long beach and to the west: about 1 min 40 s by Rowboat, 37 s by Racing Cutter.
 - Distance and radius make 460 m, and the checker allows 580. The mist's outer edge is 516 m out, of 620. **The sea need not grow.** The nearest other place is Brokenback Reef, with 303 m of clear water between.
-- **The sea chart** needs 4.4 m a pixel instead of 4.1 (`METRES_PER_PIXEL` in `seaChart.ts`): the drawn sea becomes 716 × 866 m, or 163 × 197 pixels of the 170 × 200 allowed. Until a player has the lantern the chart draws a patch of mist there, with no name, and no arrow points at it.
+- **The sea chart** needs 4.4 m a pixel instead of 4.1 (`METRES_PER_PIXEL` in `seaChart.ts`): the drawn sea becomes 716 × 866 m, or 163 × 197 pixels of the 170 × 200 allowed. Until a player has the lantern the chart draws a patch of mist there, with no name, and no arrow points at it, except while Ithmere is awake (2.2).
 - No chest is buried in the Fen, because a bottle's map could lead somebody who cannot get in.
 
 ### 2.2 The mist and the way through
@@ -119,13 +119,15 @@ The mist is a ring from 122 m in to 74 m from the middle, drawn as four flat dri
 
 **Going out is always free.** A boat that came in with a lantern, or that was called at the Fen's own dock, counts as let through until it passes 122 m. A friend without a lantern who steps ashore reads "You came in as a guest. Morwen Hale can find you a light of your own."
 
+**While Ithmere is awake the mist lets every boat in by the lane [ask].** From the call (5.2) until the fight has ended, a boat without a lantern may use the lane as one with a lantern does. All eight of its lamps burn, and the chart marks the lane's mouth for everybody. The lair is open to all then [D], and it would be worth little if the mist still turned them round. A boat that is inside when the fight ends may stay and may leave freely, by the rule above, but once out it needs a lantern again. If the owner says no, the call must tell somebody without one: "A lantern leads you in. Ask Morwen Hale at the lighthouse."
+
 **The lane,** corners going round:
 
 > (26.4, 33) (29, 30.4) (33.4, 31.1) (41.7, 23.3) (53.7, 33.9) (53, 43.1) (60.8, 45.3) (71.1, 47.7) (81.7, 51.2) (91.2, 57.3) (99, 67.9) (91.9, 75) (84.9, 65.1) (76.1, 59.7) (66, 57) (55.6, 54.7) (46.7, 49.5) (37.8, 44.3)
 
 **Its middle line,** 70 m:
 
-> (95.5, 71.4) → (87.7, 60.8) → (78.9, 55.4) → (68.5, 52.4) → (58.2, 50) → (49.9, 46.2) → (43.1, 43.1) → (36.1, 38.9)
+> (95.5, 71.4) → (87.7, 60.8) → (78.9, 55.4) → (68.5, 52.4) → (58.2, 50) → (49.9, 46.2) → (42.3, 44.4) → (35.3, 40.2)
 
 A Racing Cutter needs 7 s, a Skiff 12, a Rowboat 17 and a Barrel Raft 20.
 
@@ -326,7 +328,7 @@ The gate's wall has a name and is opened player by player (section 5.4). Elsewhe
 
 ### 2.10 The three waters and what lies under them
 
-First match wins, so the Candlereeds are listed last. Every row needs `area: 'mistmere-fen'`. Open water in this map is `candlereeds`, wading 1.2 m.
+First match wins, so the Candlereeds are listed last. Every row needs `area: 'mistmere-fen'`. The sea is one map (`SEA_MAP`) with one kind of open water, the open sea's, so every water of the Fen is an outline of its own. The Candlereeds' outline reaches 70 m from the middle, and beyond it the water is the open sea's. Wading is 1.2 m, as elsewhere.
 
 | Water | Outline |
 | --- | --- |
@@ -495,7 +497,7 @@ Greetings fit 32 letters and lines 110. The fourth line is a new one that comes 
   - "She rests two minutes between rings. So do I. It is the only thing we agree on."
   - After The Second Bell, first: "I hear her at night now, a long way down. I still count two bells. I count them more cheerfully."
 - **Dorrit** greets with "Lift your feet, love. Thank you."
-  - "I buy by the pier, and I pay what they pay on Lanternquay. Bait is in the barrel round the side."
+  - "I buy by the pier, and I pay what they pay on Lanternquay. Bait is in the barrel past the umbrella."
   - "The square lamps are ours. The round blue ones are not, and you should not follow them. I do."
   - "My doormat got up one morning and swam away. You would be surprised how common that is."
   - After A New Doormat, first: "He is settling in. He moved an inch on Thursday, and we were all very proud."
@@ -520,7 +522,7 @@ Greetings fit 32 letters and lines 110. The fourth line is a new one that comes 
   - "I lay six places, and five of us come. The sixth plate is always clean by morning."
   - After One Fish Short, first: "There is a chair with your name on it under the long roof. Ring the bell and go and sit down."
 
-- **Buys fish:** Dorrit, at the price paid everywhere. **Sells bait:** her barrel round the side. **Sells rods and bobbers:** Jory. **Asks for fish again and again:** Aunt Posset. **Keeps the bell and the main quest:** Emlyn.
+- **Buys fish:** Dorrit, at the price paid everywhere. **Sells bait:** her barrel, 8 m off, past the paper umbrella. **Sells rods and bobbers:** Jory. **Asks for fish again and again:** Aunt Posset. **Keeps the bell and the main quest:** Emlyn.
 - Six and not seven: the winning plan's ferryman went with his islet, and his warning about levels is now Morwen's.
 - Nobody explains the lamps, the water or the gods. Everybody has a view on doormats.
 
@@ -541,7 +543,7 @@ Where a player presses, reach and all, is in the tables of the parts they belong
 
 ### 2.17 The models
 
-**95 new models in 164 shapes, about 45,000 triangles.** That is twice as many models as Coral Steps (47 in 98 shapes) at about the same weight (42,000). Every one is built through the Blender window [D] by scripts in `tools/models`. Limits: 600 triangles a model, 6,000 for an `isle-*`. The numbers below are aims. Sizes are across × along × high.
+**95 new models in 165 shapes, about 45,000 triangles.** That is twice as many models as Coral Steps (47 in 98 shapes) at about the same weight (42,000). Every one is built through the Blender window [D] by scripts in `tools/models`. Limits: 600 triangles a model, 6,000 for an `isle-*`. The numbers below are aims. Sizes are across × along × high.
 
 **Ground (2)**
 
@@ -650,7 +652,7 @@ Where a player presses, reach and all, is in the tables of the parts they belong
 | --- | --- | --- | --- | --- | --- |
 | `mask-gate` | 1 | 7.6 × 1.6 × 5.5 | 520 | bogWood, fenRoot | Four leaning black timbers, 1.3 m deep, so that it never thins to one pole |
 | `gate-roots` | 2 | 6.4 × 1.4 × 3.4 | 380 | fenRoot, fenRootTop | A knot; and the same roots drawn aside |
-| `gate-mask` | 2 | 1.3 × 0.4 × 1.6 | 150 | paintWhite, paintBlue, sunGold | A great white face, eyes shut; eyes open |
+| `gate-mask` | 3 | 1.3 × 0.4 × 1.6 | 150 | paintWhite, paintBlue, sunGold | A great white face. Eyes shut; one eye open; both open |
 | `lair-lamp` | 2 | 0.4 × 0.4 × 2.2 | 140 | fenStoneTop, moonWhite | A thin stone post with a round lamp; out, and lit |
 | `lair-well` | 1 | 1.6 × 1.6, flush | 70 | fenStoneWet | A dark round grate, flush with the stone |
 | `moon-mirror` | 2 | 0.8 × 0.6 × 1 | 110 | bronzeDark, ice | A broken disc on a foot. It shows a full moon at any hour |
@@ -693,7 +695,7 @@ Where a player presses, reach and all, is in the tables of the parts they belong
 | `ghost-supper` | 1 | 3.4 × 1.6 × 1.4 | 420 | ghostPath, windowLit | A long table with lit plates, steam, eight chairs, the eighth pulled out |
 | `ghost-garlands` | 1 | 4 strings, 48 m | 480 | wisp, windowLit | Four sagging strings of small lights that meet at the tower |
 
-**Made elsewhere:** six bodies and heads for the townsfolk; five rods and six bobbers (3.6, 3.7); the Night Light, a hat, and the Blank Face, a mask; Ithmere and its marks, with task 3.7.
+**Made elsewhere:** six bodies and heads for the townsfolk; five rods, six bobbers and the ornament of the finished page (3.6, 3.7); the Night Light, a hat, and the Blank Face, a mask; Ithmere and its marks, with task 3.7.
 
 **Used again from the first load:** barrel, crate, fish-crate, bucket, net-rack, rope-coil, bench, signpost, washing-line, rowboat, log-pile, dock-post, chest, rock, driftwood. Coral Steps' own models may not be used here unless they move to a shared group, because each big place loads as a file of its own.
 
@@ -725,13 +727,14 @@ Not in the way: every deck and floor of 2.8; `long-roof` (its wall is in 2.9); `
 | --- | --- | --- | --- | --- |
 | Dawn, 5:00 to 7:00 | Sun × 0.8, a soft rose tint | 2.0 m, 0.45, `#d8c9cf` | The houses fading | Only roofs, the tower and lamp heads stand out of white |
 | Day | Sun × 0.72, colour × 0.86, tint (0.93, 1, 0.985) | 1.5 m, 0.2, `#c9d6d4` | Houses faint, the second bell clear, the sky half turned to `#d6ebe2` | Silver boards on teal; shapes |
-| **Dusk, held 17:30 to 22:00** [ask] | Sun × 0.7, soft light × 1.4, tint (0.96, 0.99, 1.05) | 1.7 m, 0.33, violet `#a58fc4` | Houses clear, the sky 80% turned to `#6fc4c4` | Amber on teal under violet. The place's best hour |
+| **Dusk, held 17:30 to 21:00** [ask] | Sun × 0.7, soft light × 1.4, tint (0.96, 0.99, 1.05) | 1.7 m, 0.33, violet `#a58fc4` | Houses clear, the sky 80% turned to `#6fc4c4` | Amber on teal under violet. The place's best hour |
 | Night | Soft light × 1.15, colour × 1.1, tint (0.98, 1.04, 1) | 1.6 m, 0.3, `#5d5a92` | Houses at their clearest, the sky 80% turned to `#2f6f7c` | Lit windows with nothing above them; mint reeds |
 | Fog | The fog's own haze, lying mist halved | | The second bell only | Lamps and roofs, with a clear circle of 9 m round the player and the bobber |
 | Rain | Thatch 15% darker, reeds 20% brighter | 0.2 | Rings break the houses up; the bell at half | The water forgets. Long streaks under the lamps |
 | Storm | The storm's own | 0.2 | Nothing | If time allows: with each lightning the old houses stand for a quarter of a second at 30%. Off with less flashing |
 | Rare nights | | | Falling stars rise in the black pool; northern lights lie in it | The Green is the sky's mirror |
 
+- Dusk fades into night over its last half hour, and the night look is full at 21:00. The game's night begins then, and with it the houses' good night (7.4), the blue light (5.5) and the fish of the night.
 - These looks blend in by distance as a boat passes the mist. They change the light only. The clock, and what bites at which hour, stay the same as everywhere.
 - **Lying mist is made of large soft ribbons,** wider than a player is tall, with stepped edges. It never lies on the Green and leaves a clear circle round the player. In the first pictures it was thin and curled, and looked like oil.
 - Seasons only drift and tint, as elsewhere.
@@ -773,7 +776,7 @@ Sixteen `fen-lamp`, a square paper lamp on a bent pole. They stand 1.3 to 1.5 m 
 
 ## 3. The fishing (task 3.3)
 
-Seventeen fish, three waters, a coat, five rods, four bobbers to buy, a charm and a bobber for the finished page, and the tale that leads in. **Every fish is a part, a person or a habit of a drowned village.** Reading down the page is a walk through it: the eaves, the doormat, the thatch, the key, the pot lid, the rafters, the chimney, the sill, the door knocker, the pet, the noise on the stairs, the bell pull, those who stayed, the pilgrim, the wedding guest, the ferryman, the bell.
+Seventeen fish, three waters, a coat, five rods, four bobbers to buy, a charm, a bobber and an ornament for the finished page, and the tale that leads in. **Every fish is a part, a person or a habit of a drowned village.** Reading down the page is a walk through it: the eaves, the doormat, the thatch, the key, the pot lid, the rafters, the chimney, the sill, the door knocker, the pet, the noise on the stairs, the bell pull, those who stayed, the pilgrim, the wedding guest, the ferryman, the bell.
 
 **From Rare up each wears a porcelain face** like Ithmere's masks: ivory `0xf6eedf` with one cobalt stroke `0x3a62b4`, and from Epic up a mended gold seam `0xf2c04c`. It is only paint. The book never explains it. The main quest asks for one, and they are the natural offering for the Stir.
 
@@ -781,12 +784,12 @@ Seventeen fish, three waters, a coat, five rods, four bobbers to buy, a charm an
 
 | Water | Colour | Fish it from | A cast can reach, m² (while the bell rings) | Coins a cast: Reefheart, Ferrypole, Moonrake |
 | --- | --- | --- | --- | --- |
-| **Drowned Lanes** `lanes` | Clear teal over pale paving, doorsteps and garden walls | Pier, quay, Long Roof, flood wall, far way | 2,100 (2,158) | 51, 51, 68 |
-| **Candlereeds** `candlereeds` | Dark teal, lit reeds, the thickest mist | Crook Bridge outwards, both reed walks, the Elder's Foot | 1,655 (2,004) | 46, 47, 61 |
-| **Sunken Green** `green` | Black | Ringing stage, Crook Bridge inwards, the mound's front, the lair's ring | 342 (311), and the basin once the gate is open | 62, 69, 95 |
+| **Drowned Lanes** `lanes` | Clear teal over pale paving, doorsteps and garden walls | Pier, quay, Long Roof, flood wall, far way | 2,100 (2,158) | 49, 50, 67 |
+| **Candlereeds** `candlereeds` | Dark teal, lit reeds, the thickest mist | Crook Bridge outwards, both reed walks, the Elder's Foot | 1,655 (2,004) | 46, 46, 62 |
+| **Sunken Green** `green` | Black | Ringing stage, Crook Bridge inwards, the mound's front, the lair's ring | 342 (311), and the basin once the gate is open | 60, 67, 93 |
 
 - Each water has a Common fish with no wish but a bait that the first rod can hook, as the checker asks.
-- The Green holds no Uncommon fish on purpose, so it pays best, and it is small, so it is where players meet. With the Moonrake it makes 110 coins a cast at night and 132 on a windy or stormy night.
+- The Green holds no Uncommon fish on purpose, so it pays best, and it is small, so it is where players meet. With the Moonrake it makes about 110 coins a cast at night and about 130 on a windy or stormy night.
 - The basin in the lair counts as the Green. It has no fish of its own, so nobody needs the lair for the page.
 - A cast flies 2.5 to 9 m. The Green is a pool about 18 m across with the tower in its middle, so any bank reaches the black water.
 
@@ -867,7 +870,7 @@ From seven of the nine, every cast in a quarter circle at any strength lands in 
 
 Five or six casts fit into a ring, and about five rings bring all three. They wish only for a bait, so the bell never has to wait for the weather. They count for the page [ask].
 
-**What a wish at the shrine wakes:** fog brings the Oarfather (1 in 86 casts in fog, 1 in 213 on average) and the Pilgrim Snail; rain the Chimneyclaw and the Snail; a windy night the Bourdon (1 cast in 1,139 at any time, 1 in 238 on such a night, 1 in 143 with Eel Strip too). Night brings the Knockernose, dusk or night the Hushabye and the Rafter Catfish, day the Latchkey Tadpole. Each season has one: Chimneyclaw in spring, Bellpull Gourami in summer, Knockernose in autumn, Oarfather in winter.
+**What a wish at the shrine wakes:** fog brings the Oarfather (1 in 86 casts in fog, 1 in 213 on average) and the Pilgrim Snail; rain the Chimneyclaw and the Snail; a windy or a stormy night the Bourdon: 1 cast in 1,139 at any time, 1 in 286 on a windy night and 1 in 191 on a stormy one, or 1 in 166 and 1 in 118 with Eel Strip. Night brings the Knockernose, dusk or night the Hushabye and the Rafter Catfish, day the Latchkey Tadpole. Each season has one: Chimneyclaw in spring, Bellpull Gourami in summer, Knockernose in autumn, Oarfather in winter.
 
 ### 3.5 The coat, Bogwrapped
 
@@ -891,16 +894,21 @@ bogwrapped: { chance: 0.008, area: 'mistmere-fen' }
 
 | Rod | Coins | Lure | Luck | Control | Calm | Strength, kg | How it looks | What it says |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Bogoak Rod** (side) | 50,000 | -10 | 60 | 40 | 40 | 30,000 | Black wood, silver bands, no sparks | "Five thousand years under the peat. It will not bend for you, or for anything." |
+| **Bogoak Rod** (side) | 45,000 | 10 | 80 | 40 | 40 | 30,000 | Black wood, silver bands, no sparks | "Five thousand years in peat. For serpents and heavy fish. It will not make you rich." |
 | **Ferrypole Rod** (main) | 75,000 | 50 | 100 | 24 | 24 | 4,000 | A pale pole with a small lit lamp; drips | "Cut down from a ferry pole. It knows every yard of the bottom." |
-| **Strayfire Rod** (side) | 85,000 | 35 | 170 | -12 | 15 | 2,500 | A teal flame caged at the tip; embers | "It points at treasure or at a bog. Nobody can say which until they are in it." |
-| **Reedwhistle Rod** (side) | 90,000 | 66 | 65 | 12 | 10 | 300 | A glowing reed with finger holes; glints | "Hollow all the way down. The bite sings in it before you feel it." |
+| **Strayfire Rod** (side) | 60,000 | 42 | 200 | 4 | 18 | 2,500 | A teal flame caged at the tip; embers | "It points at treasure or at a bog. Nobody can say which until they are in it." |
+| **Reedwhistle Rod** (side) | 55,000 | 72 | 70 | 14 | 12 | 300 | A glowing reed with finger holes; glints | "Hollow all the way down. The bite sings in it before you feel it." |
 | **Moonrake Rod** (main) | 200,000 | 56 | 130 | 28 | 28 | 8,000 | A rake head like a glowing crescent; pale embers | "Everyone laughed at the ones who raked the mere for the moon." |
 
 - Sparks: `ferrypole-rod` { kind: 'drip', colors: [0xbfe8e0, 0x4f9a96], rate: 1.2, burst: 8 }; `strayfire-rod` { kind: 'embers', colors: [0xb8fff0, 0x5fd8d0, 0x8a7ae0], rate: 1.6, burst: 9 }; `reedwhistle-rod` { kind: 'glint', colors: [0xf4f0c0, 0x9ad8a0], rate: 1.4, burst: 9 }; `moonrake-rod` { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 }.
-- **Main path:** Ferrypole and Moonrake, 275,000 coins; all five 500,000. With the aquarium's income at this level that is about 13 and 25 hours of play.
+- **Main path:** Ferrypole and Moonrake, 275,000 coins. With the aquarium's income and the quests' coins the Ferrypole comes at about hour 4 and the Moonrake at about hour 13. All five cost 435,000, about 20 hours of everything a player earns. That is the whole stay, so nobody is meant to buy all five in one: a player picks the side rod that suits them, or none.
 - **The Moonrake asks for half of the Fen's page,** nine species, and puts Bogwrapped on 16 fish in 100 (`coat: { id: 'bogwrapped', chance: 0.16 }`, `needs: { by: 'page', area: 'mistmere-fen', share: 0.5 }`).
-- **What each is for:** Bogoak never lets go, so it is the rod for reeling against Ithmere. Strayfire is luck with a small bar. Reedwhistle is speed, too weak for a Bourdon.
+- **What each side rod wins,** by the table in 3.8. All three cost less than the Ferrypole.
+  - **Bogoak** is clean every time and bears 30,000 kg. It is the rod for reeling against Ithmere, and it earns less an hour than the Reefheart, which its own text says.
+  - **Strayfire** makes more coins a cast than any rod but the Moonrake, 62 against the Ferrypole's 55. It pays for that with a small bar: half of its catches are clean, and it brings a sixth less XP an hour.
+  - **Reedwhistle** makes more casts an hour than any rod, 184 against 152, so it is the one for mastery, for filling the Stir and for a short ring of the bell. It earns as much an hour as the Ferrypole, has the least coins a cast, and is too weak for a Bourdon.
+  - **The Ferrypole** stays worth its price: it is better all round than the Reefheart, and good at everything where each side rod is poor at something.
+- A stronger Reedwhistle (Lure 74, Luck 80, Control and Calm 16) was tried. It beat the Ferrypole in coins and in XP an hour at a lower price, so the Ferrypole became the trap.
 - Each is a Blender model that bends in the hand. A shaft is never thinner than 1/16 m.
 
 ### 3.7 Bobbers, page prizes and other things
@@ -912,32 +920,37 @@ bogwrapped: { chance: 0.008, area: 'mistmere-fen' }
 | Chipped Mask, a bobber | 28,000 | Half a porcelain face, floating face up; white and gold glint, rate 0.6, burst 10 | "It has seen the fish first every time, and says nothing." |
 | Pickled Wisp, a bobber | 45,000 | A jam jar with a marsh light in it; embers `0xb8fff0, 0x5fd8d0, 0x8a7ae0`, rate 1.4, burst 14 | "A light in a jar. It has stopped asking to be let out." |
 | Swallowed Bell, a bobber | The finished page | A little green bell on its side that stands up at a bite; glint `0xf2c04c, 0xa8e0c4, 0xffffff`, rate 0.8, burst 14 | "Goes under with a small, offended note." |
+| Bell in the Weeds, an ornament for the aquarium | The finished page | A green bell on its side with weed through its crown. Small fish may swim in at its mouth | |
 | Thimble Bell, a charm | The finished page | Lure +6 and Luck +14, only in the Fen's waters | "The bell-wright's sample, the size of a thimble. It hums when you are near home." |
 | Reed Whistle, a bobber | What Grandmother Hid (7.5) | A cut reed with three holes | "For whoever is nosy enough. Great-grandmother's own." |
 | Night Light, a hat | Good Night, Mistmere (7.4) | A hat with a lamp in it | "A hat with a lamp in it, for saying good night." |
 | The Blank Face, a mask to wear | The room of faces (4.9) | A white oval with nothing on it | |
 
-**For the aquarium (proposed, small):** a habitat, Drowned Lane, about 100,000 coins, in which the Fen's fish feel at home; and an ornament, The House in the Water, from the Water House (4.9).
+The finished page gives a charm, a bobber and an ornament, as the three pages before it do. A bobber has no text in the game today: 3.10 adds it.
+
+**For the aquarium besides (proposed, small):** a habitat, Drowned Lane, about 100,000 coins, in which the Fen's fish feel at home; and an ornament, The House in the Water, from the Water House (4.9).
 
 ### 3.8 What it earns
 
-Base XP 28. From 8,000 casts in each water by the balance tools' steady stand-in player, with no bait or charm:
+Base XP 28. From 8,000 casts in each water by the balance tools' steady stand-in player, with no bait or charm, and without the three fish of the bell. Bold is what each side rod wins, the Moonrake aside:
 
-| Rod | XP a cast | Coins a cast | Clean catches | Casts an hour | Coins an hour |
-| --- | --- | --- | --- | --- | --- |
-| Lamplighter, from the quay | 50.8 | 32 | 61% | 123 | 3,943 |
-| Reefheart, the best of Coral Steps | 62.9 | 51.6 | 81% | 145 | 7,460 |
-| Bogoak | 68.2 | 44.5 | 100% | 104 | 4,640 |
-| Ferrypole | 72.8 | 54.7 | 88% | 152 | 8,300 |
-| Strayfire | 61.6 | 60.8 | 33% | 120 | 7,267 |
-| Reedwhistle | 58.4 | 42.8 | 60% | 173 | 7,415 |
-| Moonrake | 78.6 | 73.6 | 93% | 159 | 11,705 |
+| Rod | XP a cast | Coins a cast | Clean catches | Casts an hour | XP an hour | Coins an hour |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lamplighter, from the quay | 50.8 | 32 | 61% | 123 | 6,262 | 3,941 |
+| Reefheart, the best of Coral Steps | 62.7 | 51.6 | 80% | 144 | 9,051 | 7,448 |
+| Bogoak | 73.3 | 51.1 | **100%** | 116 | 8,538 | 5,954 |
+| Ferrypole | 72.5 | 54.7 | 87% | 152 | 10,993 | 8,290 |
+| Strayfire | 68.1 | **62.4** | 54% | 134 | 9,118 | 8,359 |
+| Reedwhistle | 60.5 | 44.5 | 64% | **184** | 11,119 | 8,173 |
+| Moonrake | 78.5 | 73.5 | 93% | 159 | 12,478 | 11,691 |
 
-The design bible's target for this area is 11,700 coins an hour over about 28 hours. The aquarium brings 11,443 an hour at this level. **Two things to watch:** the Ferrypole gives only about 11% more coins an hour than the Reefheart, though 21% more XP; and more luck barely helps any more, since the ceilings are nearly reached. Run `pnpm pacing` and `pnpm reel` again once the fish are in.
+The design bible's target for this area is 11,700 coins an hour over about 28 hours. The aquarium brings 11,443 an hour at this level. **Two things to watch:** the Ferrypole gives only about 11% more coins an hour than the Reefheart, though 21% more XP an hour; and more luck barely helps any more, since the ceilings are nearly reached. Run `pnpm pacing` and `pnpm reel` again once the fish are in.
 
 ### 3.9 The tale that leads in: A Light That Answers
 
 It begins and ends with somebody who keeps a light. Morwen Hale has counted a light in the west for a month. It belongs to a boy of nine who thought that her lighthouse was saying good night. No level and no page is asked for [D].
+
+**Who is asked:** Morwen asks it only of somebody who has set foot on Coral Steps, `needs: { visited: 'coral-steps' }`, so that nobody is sent to an island they have never reached. The field exists on `Quest`. Until then one more of her lines says where to begin, since the mist and the notice board send people to her: "There is a light in the west I mean to ask about. Come by again when you have seen Coral Steps."
 
 **Asks:** "At night I count my light going round. This past month something has been counting back." / "It comes from the west, where the chart is blank. They say the mist there lets a borrowed flame by." / "I will be plain with you. What lies beyond that mist is made for levels 35 to 60."
 
@@ -959,8 +972,9 @@ It begins and ends with somebody who keeps a light. Morwen Hale has counted a li
 - Requests leave bell-only fish out by default (`apps/server/src/room/Quests.ts`), and Posset may ask for one with her warning line (7.5).
 - The book (`packages/shared/src/book.ts`) works out a bell-only fish's odds as if the bell were ringing, and says "only while the bell rings".
 - The coat rule of 3.5.
+- `description?` on `Bobber` (`types.ts`, line 451), at most 90 letters as for a charm, shown at the shop and in the bag. The fifteen old bobbers get a line each as well.
 - Worth having, both small: a glow on a painted band, so that the masks are lit at night, and see-through of about 0.35 on a fish's own look, for the three ghosts.
-- Tests with fixed lists to change: `content.test.ts` (lines 42 to 83, 216 and 217), `book.test.ts` (133), `walk.test.ts` (400), `gear.test.ts`, `loadout.test.ts`, `variants.test.ts` (69), `seaChart.test.ts`.
+- Tests with fixed lists to change: `content.test.ts` (lines 42 to 83, 90 to 105 on side rods, 216 and 217), `book.test.ts` (133), `walk.test.ts` (400), `gear.test.ts`, `loadout.test.ts`, `variants.test.ts` (69), `seaChart.test.ts`.
 
 ## 4. The spirit bell (task 3.4)
 
@@ -973,8 +987,8 @@ The bell hangs in the belfry, its lip 2.9 m over the water, 1.9 m across. Its ro
 | The ringing stage | (16.4, 11.9) | "Ring the bell" | Everybody |
 | The crossing on Crook Bridge, a second rope | (19.7, 27.6) | "Pull the bell cord" | Everybody |
 | The pier, by its first lamp | (36.4, 30.7) | the same | Who has finished Good Night, Mistmere (7.4) |
-| Kiln Bank | (17.8, -12.7) | the same | the same |
-| The outer walk's far bend | (-1.4, 48.4) | the same | the same |
+| Kiln Bank, by the end of the flood wall | (18, -11.2) | the same | the same |
+| The outer walk's far bend | (1.2, 48.4) | the same | the same |
 
 - **It rings for 90 s and rests for 120 s** [ask]. Each further player who pulls within the first 20 s adds 10 s, up to 120 s in all. So the past is there at most 43% of the time, or 50% with helpers: about 17 rings an hour.
 - **The rest can be seen.** Four small lamps on the corners of the tower light one by one, 30 s each, and the button says "The bell rests, 1:20".
@@ -984,9 +998,9 @@ The bell hangs in the belfry, its lip 2.9 m over the water, 1.9 m across. Its ro
 
 ### 4.2 The stroke
 
-1. One long low stroke, 8 s of it. Gulls and crickets stop.
+1. One long low stroke, 8 s of it. Gulls and crickets stop for the first 10 s.
 2. A pale ring of light runs out from the tower and crosses the village in 2 s. The cords swing outward as it passes, lamp after lamp.
-3. The world loses about 45% of its colour, all but lamps, players and their fish. The mist sinks.
+3. The world loses about 45% of its colour for the first 10 s, all but lamps, players and their fish. Then it comes back over 2 s to 15% below normal and stays there while the past stands. The mist sinks. The bell may be up nearly half of the time, by anybody's hand, and the Fen's teal and violet must not be gone for so long.
 4. Behind the ring the houses stand up out of the water in 1.2 s. Streets rise, folk are there, windows are lit.
 
 **Two looks carry the whole rule: solid with a pale edge holds you, see-through does not.** Streets and floors are 85% solid with an edge line two pixels wide in moon white. Houses, folk, tables and garlands are 55%, in three tones of moonlight, `#5f7fb5`, `#9fc4e6` and `#e4f2ff`, with windows and hand lamps in full amber. Dots are used only during the two seconds of change.
@@ -1056,7 +1070,7 @@ GARLANDS  ghost-garlands 0: 14.14 14.14 45, four strings from the tower's eaves,
 | 0 to 2 | Silence, the ring of light, eight houses stand up |
 | 4 to 44 | Five folk with hand lamps walk down the High Street over the water, towards the chimneys, and fade |
 | 6 to 40 | Four more leave through the reeds |
-| 10 | A supper bell in the loft. Steam rises |
+| 10 | Most of the colour comes back, and the gulls. A supper bell in the loft. Steam rises |
 | 15 | "A door-bell. The house with the eel baskets goes dark." |
 | 18 to 57 | Three with white faces and small lanterns leave the loft, walk in step by Hall Street, the paving and Shrine Way to the mound, bow at the gate and stay |
 | 18 to 65 | Grandmother leaves her door, goes to the Elder's Foot by Elder Street, hides a box from second 35 to 48 and goes home |
@@ -1071,7 +1085,7 @@ GARLANDS  ghost-garlands 0: 14.14 14.14 45, four strings from the tower's eaves,
 - On a longer ring the extra seconds go in after second 75, when everybody who walks has arrived. The tolls keep their distance from the end.
 - **Houses are named by the mark on the roof,** because nobody can know a name that stands nowhere. The same five marks sit on the broken roofs and on the door-bells' posts: eel baskets, blue tiles, a boat, an oar, a flower pot.
 - The net-makers' and the coopers' house have no door-bell and no mark. They stay lit to the end.
-- Water and windows show the time as well: after second 75 only two houses in the village are still lit.
+- Water and windows show the time as well: after second 75 only three houses in the village are still lit, the net-makers', the coopers' and the Water House.
 
 ### 4.6 The folk of the past
 
@@ -1204,12 +1218,13 @@ It stands at (7.1, 0) on the mound, a stone table under a small slate roof with 
 
 | Wish | Price to begin with | What it does |
 | --- | --- | --- |
-| Fog, rain, wind or a clear sky | 5,000 coins | From now to the next change at 5:00 or 18:00 |
+| Fog, rain, wind, a storm or a clear sky | 5,000 coins | At once, for a full half day: until the next change at 5:00 or 18:00, and if that is less than 6 minutes away, through the half day after it |
 | Dusk or dawn | 5,000 | The clock runs on to 18:00 or 5:00 within 10 s |
-| A rare weather | 40,000 | At the next change. Its luck stays inside the limit of 2 times |
-| The Stir | 1,000 coins do as much as 10 catches | Coins can fill at most a third of it. Fish have no limit |
+| A rare weather, **which one the player chooses** | 40,000 | At the next change that can bring it: a rainbow or an eclipse at 5:00, falling stars or northern lights at 18:00. Its luck stays inside the limit of 2 times |
+| The Stir | 1,000 coins do as much as 10 catches | Coins and fish together fill at most a third of it. After a fight it takes no gifts for 24 minutes |
 
 - **For everybody on the server [D].** Each wish then rests for one day of the game, 24 minutes, for the whole server. The same wish cannot be stacked. Chat names the giver.
+- **Nobody can cut short what somebody else has paid for.** One hour of the game is one minute, so a wished weather holds for 6 to 19 minutes. While it holds, no other weather, dusk or dawn is taken, and a rare weather comes at the first fitting change after it. The panel shows how many minutes the giver gets before they pay.
 - No wish is taken while the bell rings or while Ithmere is awake.
 - 5,000 coins are about 13 minutes of what the area earns with its aquarium. The pacing plan sets a tenth of all spending aside for offerings.
 - What each weather wakes in the Fen is in 3.4. The panel says it with the hint of one fish that likes it, for instance "He rowed your grandfather across in fog. He kept the oar.", and never with a name.
@@ -1220,13 +1235,14 @@ The meter that wakes the boss can be seen in the world and is never only a numbe
 
 | Full to | The gate, from every side | The water |
 | --- | --- | --- |
-| 1 to 5 sixths | One more eye open for each, moon-white light behind the lids | |
+| 1 to 5 sixths | One more eye open for each, face by face from the left: first one eye, then both. Moon-white light behind the lids | |
 | Over 5 sixths | | White rings run over the deep. Reeds go dark one after another |
-| Full | All six open | "All six eyes are open. Ithmere is coming up.", told to the whole server, with three minutes to get there |
+| Full | All six open | "All six eyes are open. Ithmere is coming up.", told to the whole server, with **four minutes** to get there. Somebody without a lantern also reads "The mist lets every boat in. Follow the lamps, far out to the west." |
 
-- Every catch in the Fen adds one. Needed: **200 catches, and 120 more for each further player** in the Fen. That is about an hour for twenty, an hour and a half for somebody alone, and less with offerings.
+- Every catch in the Fen adds one. Needed: **200 catches, and 120 more for each further player.** The need counts only players who landed a fish in the Fen in the last five minutes, so nobody at the shop or asleep adds to it. What is kept is the share, and each catch adds its part of the need at that moment, so the share already filled never falls when somebody arrives. That is about an hour for twenty and an hour and a half for somebody alone, and about two thirds of that with offerings up to their limit.
 - After a lost fight it starts a third full [D]. It belongs to the server's room and is forgotten when the room empties.
-- The three minutes are enough from Lanternquay, about 2 minutes to the gate by Rowboat, walking included. From Coral Steps it is nearly 3 and a half by Rowboat, too long, and 2 and a half by Skiff. Fast travel to the shrine covers the rest.
+- **Why four minutes:** from Lanternquay it is about 2 minutes to the gate by Rowboat, walking included, and from Coral Steps nearly 3 and a half, or 2 and a half by Skiff. Fast travel is not planned yet: the design bible names it, but no task of the build plan holds it.
+- **Everybody who is called can get in,** with a lantern or not: the mist opens for the fight (2.2) [ask].
 
 ### 5.3 Waking at a shrine
 
@@ -1234,7 +1250,7 @@ Knocked out, a player lies where they fell for 5 s and wakes at the nearest shri
 
 > (-1.4, 3.4) (-2.1, 4.1) (-2.8, 4.8) (3.5, -1.6) (3.4, -2.8) (-3.4, 2.6)
 
-It is 9 m from there to the gate and 10 more to the ring, about 6 s. **That is the whole punishment.** Fast travel uses the same spots.
+It is 9 m from there to the gate and 10 more to the ring, about 6 s. **That is the whole punishment.** If fast travel is ever built it can use the same spots.
 
 ### 5.4 The gate
 
@@ -1251,7 +1267,7 @@ The Gate of Three Faces stands on the mound at (-6.4, -6.4), turn 45: four leani
 
 The design bible decided on mild hazards that end at a shrine. This is the mildest, and it teaches waking before Ithmere does [ask].
 
-At night a round blue light hangs over the water just past one of three `way-end`: at the Elder's Foot (stand at (3, 25.3), the light at (4.1, 24.1)), on Kiln Bank ((18.5, -14.3), (17.4, -15.4)) or on the outer walk ((-2, 48.3), (-3.1, 49.4)). It stays for four minutes, then moves to the next. Standing there, a player may press "Follow the light". The mist closes over the picture for a second and opens at the shrine: "You followed it. You wake at the shrine, a little damp, with everything you had." It costs nothing but a fish on the line. Dorrit has warned them. It is also the quickest way to the shrine at night, which is a secret worth telling.
+At night a round blue light hangs over the water just past one of three `way-end`: at the Elder's Foot (stand at (3, 25.3), the light at (4.1, 24.1)), on Kiln Bank ((18.5, -14.3), (17.4, -15.4)) or on the outer walk ((-1.9, 48.1), (-3.1, 49.4)). It stays for four minutes, then moves to the next. Standing within 1 m of that place, a player may press "Follow the light". **No blue light lies within 2.5 m of a rope or cord,** so nobody who means to ring is sent to the shrine: the nearest cords are 3.1 m off, and the two buttons never reach over each other. The mist closes over the picture for a second and opens at the shrine: "You followed it. You wake at the shrine, a little damp, with everything you had." It costs nothing but a fish on the line. Dorrit has warned them. It is also the quickest way to the shrine at night, which is a secret worth telling.
 
 ## 6. The arena and Ithmere (tasks 3.6 and 3.7)
 
@@ -1286,7 +1302,7 @@ At night a round blue light hangs over the water just past one of three `way-end
 
 | Turn | Lasts | What happens |
 | --- | --- | --- |
-| Called | 3 min | The basin turns, the faces leave the gate. Everybody may come in |
+| Called | 4 min | The basin turns, the faces leave the gate. Mist and gate let everybody in |
 | Entrance | 8 s | Humps pass once round the belt. It rears to 10 m while the camera rests on it for 2 to 3 s. No mark in the first 5 s, and the first is one slow circle |
 | **On the line** | about 40 s | It lies low, crest 4 m or less. Any cast that lands in the basin takes hold at once. Everybody reels with the bar they know. There is no fish to land: a **grip** fills while the marker is inside the bar and falls while it is outside, and every step inside pulls the one strength they all share |
 | **Loose** | about 20 s | It breaks free and strikes at the ring in waves about 2.5 s apart. The first mark comes after 2.5 s. It ends with a lunge over the ring, after which it lies dazed and can be hooked again |
@@ -1339,14 +1355,28 @@ At night a round blue light hangs over the water just past one of three `way-end
 
 | | |
 | --- | --- |
-| A mask | 61 s of one player's pulling, the bare face 70 |
-| Needed for `n` players | 1 + 0.65 × (n - 1) times as much, worked out anew whenever somebody comes or goes |
-| Grip | Starts at 0.6, fills in 7 s, drains in 3.5 s |
+| A mask | 61 s of one player's pulling, the bare face 70. For somebody alone 49 and 56 |
+| Needed for two or more, `n` players | 1 + 0.65 × (n - 1) times as much, worked out anew whenever somebody comes or goes |
+| Grip | Starts at 0.6, fills in 7 s, drains in 4.5 s |
 | All in all | Nine minutes, then it sinks |
 
-With stand-in players: alone, a sharp one wins in 7.1 min, a steady one in 8, a slow one never. Five steady ones take 5.7 min, five slow ones 8.1 and only just, twenty mixed ones 5.6. Each is hit 2 to 5 times. **Tempo is by far the most touchy number:** 0.4 more, and every line snaps each ten seconds. Real people tire and look away, so it must be tried by hand.
+**The target: a slow player alone can win, in 8 to 9 minutes.** Alone it takes well over an hour to call the boss, this fight is meant to teach fighting bosses, and the slowest players are often on phones. With the first numbers (61 s alone too, the grip draining in 3.5 s) a slow stand-in never won. A slower grip by itself did not mend it. Both changes above together did:
 
-**The design bible disagrees with itself here.** It says that a boss fight on the bar lasts 60 to 120 s, and also that a fight goes by turns. By turns it took 5 to 8 minutes [ask].
+| Stand-ins | Wins | Minutes | Hits each |
+| --- | --- | --- | --- |
+| One sharp | 100% | 5.7 | 1 |
+| One steady | 100% | 6.1 | 2 |
+| **One slow** | 97% | 8.1 | 10 |
+| Two slow | 92% | 8.2 | 10 |
+| Five steady | 100% | 5.6 | 2 to 3 |
+| Five slow | 100% | 7.2 | 9 |
+| Twenty mixed | 100% | 5.4 | 4 |
+
+The shrine's panel says what to expect while the Stir fills: "One can do it. Five do it sooner." **A real slow player on a phone must win alone before task 3.7 is done.**
+
+**Tempo is by far the most touchy number.** With 0.2 more a slow player loses every time, and with 0.4 more a steady one alone wins 8 fights in 100. Real people tire and look away, so it must be tried by hand.
+
+**The design bible disagrees with itself here.** It says that a boss fight on the bar lasts 60 to 120 s, and also that a fight goes by turns. By turns it took 5 to 9 minutes [ask].
 
 ### 6.8 How it ends
 
@@ -1370,14 +1400,14 @@ Who the guest is, nobody says. Nobody in the past is sad, dead or lost: they wal
 
 | Quest | Kind | From | Asks for | Task | Prize |
 | --- | --- | --- | --- | --- | --- |
-| A Light That Answers (3.9) | Chain | Morwen Hale, Lanternquay | Nothing | 3.3 | The spirit lantern, 2,500 coins, 1,800 XP |
+| A Light That Answers (3.9) | Chain | Morwen Hale, Lanternquay | A landing on Coral Steps | 3.3 | The spirit lantern, 2,500 coins, 1,800 XP |
 | **The Second Bell** (7.3) | Main | Emlyn Toll | The lantern tale | 3.8 | The gate and the yard way for good, 9,000 coins, 6,000 XP |
 | Good Night, Mistmere (7.4) | Chain | Wick | The lantern tale | 3.8 | Three more ropes to ring, the Night Light, 3,500 coins, 2,200 XP |
 | One Fish Short (7.5) | Errand | Aunt Posset | The lantern tale | 3.8 | A chair at supper, 2,500 coins, 1,500 XP |
 | What Grandmother Hid (7.5) | Errand | Jory Withy | The lantern tale | 3.8 | The Reed Whistle, 2,200 coins, 1,400 XP |
 | A New Doormat (7.5) | Errand | Dorrit Slake | The lantern tale | 3.8 | The sole at her stall, 1,500 coins, 900 XP |
 
-21,200 coins and 13,800 XP in all, which is less than two hours of fishing at this level. No quest asks for a level [D]. None needs another but the lantern tale, and none needs luck without an end.
+21,200 coins and 13,800 XP in all: nearly three hours of fishing with the Reefheart, or a little over one with the aquarium's income. No quest asks for a level [D]. None needs another but the lantern tale, and none needs luck without an end.
 
 In the tables, **bold** says what a step is or does in the game. "Said when it is done" are the lines of the person at the step, or for a find the card that is read out. "Meanwhile" is what the giver says to somebody who comes back early.
 
@@ -1429,11 +1459,12 @@ It is shared by Emlyn, the seven at supper, Linnet, the bell-wright and the thre
 
 | # | Kind | Goal | Where and what | Said when it is done | Meanwhile Posset says |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Catch | Land a Lingerling while the bell rings | `lingerling`, 1. It bites in the lanes, only while the bell rings |  | "In the drowned lanes, while the bell rings. Not before and not after." |
-| 2 | Bring | Take it to the cook in the supper loft | The cook at (23.9, 3.5), sea (-292.1, -232.5), reach 1.4, while it rings | "At last. We have been one fish short all evening. It has been rather a long evening." / "Go out by the street, not by the window. And tell Posset that she salts too much." | "Straight down the pale street from the bell, while it rings. If you miss her, she will be there next time." |
-| 3 | Talk | Tell Aunt Posset what the cook said | At the far bank | "Too much SALT? Well. She would know. She taught my grandmother's grandmother." / "She has written you a card, all the same. There is a chair for you in that loft from now on." |  |
+| 1 | Bring | Take a Lingerling to the cook at supper | `lingerling`, 1, a plain one. The cook stands in the supper loft at (23.9, 3.5), sea (-292.1, -232.5), reach 1.4, while the bell rings | "At last. We have been one fish short all evening. It has been rather a long evening." / "Go out by the street, not by the window. And tell Posset that she salts too much." | "A plain one will do. They bite in the lanes, and only while the bell rings. She is under the long roof then." |
+| 2 | Talk | Tell Aunt Posset what the cook said | At the far bank | "Too much SALT? Well. She would know. She taught my grandmother's grandmother." / "She has written you a card, all the same. There is a chair for you in that loft from now on." |  |
 
 **Prize:** 2,500 coins, 1,500 XP, and a chair in the loft, with the player's name on its card.
+
+There is no step for landing the fish, as in A New Doormat. Only a plain fish can be handed over (`toHandOver` in `packages/shared/src/quests.ts` keeps back Shiny, Blessed, coated and favourite ones), so somebody who had landed a special one, or sold theirs, would have stood at the second step with nothing to say why.
 
 **What Grandmother Hid**
 
@@ -1510,6 +1541,7 @@ From the sixth fish on she may also ask for one that bites only while the bell r
 | `title?` | a prize | Today titles come only from mastery |
 | `askBell?` | a requester | Posset's warning line |
 | `after?: { quest, line }` | a townsperson | The new line that comes first (2.15) |
+| `until?: { quest, line }` | a townsperson | A line said until that quest can be taken: Morwen's, for somebody who has not seen Coral Steps (3.9) |
 | `{ by: 'secret', id }` | `Earn` | Prizes of the hidden places |
 
 - The cook is a person of the past for `bring`. Such people stand in a list of their own, `PAST_FOLK`, never in `TOWNSFOLK.people`.
@@ -1543,7 +1575,7 @@ It means the Water House. It can only be entered while the bell rings, and the d
 
 - **The secret pool** then lies under the player's own first island: a round room of still water with a ring of small lamps. Two ideas were left over from the Fen's page and fit it: the Roofslater, a water slater that lies on a roof among the slates ("Count the slates. Then look away, and count again."), and the Longvigil, a procession of forty small lamps that is one fish.
 - The design bible gives the chain a rod that nothing else gives, the pool, a title and an outfit piece.
-- Steps that wait for rare weather need a sure way, which the shrine's wish gives (5.1).
+- **Every step that waits for weather has a sure way (5.1).** Fog for link 2 and a storm for link 6 can be wished for at 5,000 coins each. Link 8 can be wished for at 40,000, or waited for. It is sure only because the giver chooses which rare weather comes; if the shrine chose, it would still be luck.
 
 ## 8. The course: what a player does here
 
@@ -1564,18 +1596,18 @@ It means the Water House. It can only be entered while the bell rings, and the d
 
 ### 8.2 Twenty-eight hours
 
-Levels from the XP curve, spread evenly. With the aquarium it takes about twenty hours.
+Levels from the XP curve, spread evenly. The two clocks count the same stay: 28 hours for somebody who only fishes, about 20 for somebody whose aquarium earns as well. **When something can be bought is told by the second clock.** By fishing alone the Moonrake would come after about 32 hours.
 
-| Hours | Level | What is new to do | What opens |
-| --- | --- | --- | --- |
-| 1 | 36 | As above | The bell, supper, the ring of ways |
-| 2 | 37 | A New Doormat, Posset's requests, the sunk lamps | The paving and Shrine Way, for good |
-| 3 to 4 | 38 to 39 | The bell-wright's yard and the tongue; the first Ithmere; the Ferrypole, about hour 4 | The gate and the yard way, for good |
-| 5 to 6 | 41 to 42 | A second charm. One Fish Short. The door-bells and the answer | Three more ropes, a chair at supper |
-| 7 to 8 | 43 to 44 | What Grandmother Hid. The Water House and its verse. The still reeds | The long riddle |
-| 9 to 14 | 45 to 49 | The other two fish of the past. Nine of the 17 species, and the Moonrake about hour 13 | Bogwrapped on 16 fish in 100 |
-| 15 to 20 | 50 to 54 | Wishes at the shrine for the fish of fog, rain and wind. A guild at 50 | |
-| 21 to 28 | 55 to 60 | The Oarfather in fog, the Bourdon on a windy night, the page with its charm and bobber, the last hidden place, Ithmere again for the shards of its rod | The rest of the sea |
+| Hours of fishing alone | Hours with the aquarium's income | Level | What is new to do | What opens |
+| --- | --- | --- | --- | --- |
+| 1 | 1 | 36 | As above | The bell, supper, the ring of ways |
+| 2 | 1 to 2 | 37 | A New Doormat, Posset's requests, the sunk lamps | The paving and Shrine Way, for good |
+| 3 to 4 | 2 to 3 | 38 to 39 | The bell-wright's yard and the tongue; the first Ithmere | The gate and the yard way, for good |
+| 5 to 6 | 4 | 41 to 42 | The Ferrypole, about hour 4. A second charm. One Fish Short. The door-bells and the answer | Three more ropes, a chair at supper |
+| 7 to 8 | 5 to 6 | 43 to 44 | What Grandmother Hid. The Water House and its verse. The still reeds | The long riddle |
+| 9 to 14 | 6 to 10 | 45 to 49 | The other two fish of the past. Nine of the 17 species | The Moonrake may be bought |
+| 15 to 20 | 11 to 14 | 50 to 54 | The Moonrake, about hour 13. Wishes at the shrine for the fish of fog, rain, wind and storm. A guild at 50 | Bogwrapped on 16 fish in 100 |
+| 21 to 28 | 15 to 20 | 55 to 60 | The Oarfather in fog, the Bourdon on a windy or stormy night, the page with its charm, bobber and ornament, the last hidden place, Ithmere again for the shards of its rod | The rest of the sea |
 
 ### 8.3 What brings somebody back
 
@@ -1585,16 +1617,16 @@ Levels from the XP curve, spread evenly. With the aquarium it takes about twenty
 | about 8 min | The drifting light settles in another water (3.2) |
 | 10 min | Posset's next fish |
 | 12 min or so | The weather turns, and the shrine can wish for it |
-| 24 min | Dusk, held from 17:30 to 22:00, the best light |
+| 24 min | Dusk, held from 17:30 to 21:00, the best light |
 | about an hour | Ithmere |
 
-**An ordinary ten minutes at hour 12:** ashore and sell; ring, or wait out the rest on the stage with whoever is there; two to four casts for the past's fish; follow the drifting light; Posset's fish; ring again by the cord at the far bend; an offering; sell. Nothing everyday needs a ring.
+**An ordinary ten minutes in the middle of the stay:** ashore and sell; ring, or wait out the rest on the stage with whoever is there; two to four casts for the past's fish; follow the drifting light; Posset's fish; ring again by the cord at the far bend; an offering; sell. Nothing everyday needs a ring.
 
 **Where people meet:** the ringing stage when its four small lamps are nearly lit; the mound when the eyes open; Dorrit's counter, which everybody passes on the way in and out.
 
 ## 9. The work in the engine
 
-Line counts are guesses for code alone, beside models and data. Without the fight, about 2,100.
+Line counts are guesses for code alone, beside models and data. Without the fight, about 2,200.
 
 | What | Where | Lines | Task |
 | --- | --- | --- | --- |
@@ -1614,7 +1646,9 @@ Line counts are guesses for code alone, beside models and data. Without the figh
 | The past's folk and houses: three tones, two draws, walks by the second | new | 250 | 3.4 |
 | The bell in the room, the fields of 7.7, puzzles that light together | `IslandRoom.ts`, `quests.ts` | 250 | 3.4, 3.8 |
 | Hidden places and titles as a way to earn | `types.ts`, `validate.ts` | 60 | 3.4 |
-| Offerings and their rests, the Stir and its eyes, waking at the shrine | the room, a panel | 250 | 3.5 |
+| Offerings, their rests and a weather that holds; the Stir, who counts for it, and its eyes; waking at the shrine | the room, a panel | 280 | 3.5 |
+| The mist open to all while the boss is awake | the rule of the lane | 10 | 3.6 |
+| A line of text for every bobber | `types.ts`, `validate.ts`, `bobbers.ts`, the shop and the bag | 30 | 3.3 |
 | The gate's mark for each player | the room | 20 | 3.5 |
 
 **Files a new big island touches, in order**
@@ -1647,14 +1681,16 @@ Line counts are guesses for code alone, beside models and data. Without the figh
 | **Phone:** the lane is steered with a thumb | 9 m wide at its narrowest, hedged with mats, and leaving it only stops the boat |
 | **Tall things hide people** | Eaves at 3 m, open corners in the tower, low reeds by the ways, the frame's great trees 8 m or more from any way, and a crown with gaps on the Elder. Every place that matters is seen from at least five of the eight sides. Only the moss vault and the dark shrine are hidden from the first, on purpose |
 | **20 players:** three berths | Empty boats are put away after two minutes, and the lamp brings them back. Needed before twenty can meet the boss |
-| **20 players:** somebody always rings | At most half of the time, and it only adds. Lengthen the rest if it wears thin |
+| **20 players:** somebody always rings | At most half of the time, and it only adds. The grey lasts 10 s and then lifts to 15% (4.2). Lengthen the rest if it wears thin |
+| **20 players:** one person's wish spoils another's | A wished weather holds, and nothing may cut it short (5.1) |
+| **20 players:** the Stir runs up with idle people, or one rich player calls the boss again and again | Only who fished in the last five minutes counts, gifts fill a third at most, and 24 minutes of rest after a fight (5.1, 5.2) |
 | **20 players:** a crowd at the rope | A stage of 6 × 4.4 m, a second rope, and players pass through each other |
 | **20 players:** the drifting light draws them all to one spot | It moves on after five minutes, and any spot within 2.5 m of it counts |
 | **Cheating or lag on the streets** | The room checks the named ways, sweeps at the end, refuses steps from somebody whose fish holds the plank up, and tells everybody their place when they come back |
 | **Somebody sees it as a chore** | Nothing everyday needs the bell. The dock, the buyer, the rods and three waters are there without it |
 | **One developer:** everything twice | Only eight houses, six short ways and about thirty folk are doubled. One script with two cuts makes house and broken roof |
-| **One developer:** 95 models in 164 shapes | Twice as many models as Coral Steps, which has 47 in 98 shapes, though hardly heavier. The first fourteen decide the look, and the owner sees them before the rest are begun. Section 13 says what to drop |
-| **Taste:** too sad, or too close to something else | No dates, graves or grief, and one light line to each ghost. The names, faces, story and fight are our own. Before release look the names up once more: only a few searches were made |
+| **One developer:** 95 models in 165 shapes | Twice as many models as Coral Steps, which has 47 in 98 shapes, though hardly heavier. The first fourteen decide the look, and the owner sees them before the rest are begun. Section 13 says what to drop |
+| **Taste:** too sad, or too close to something else | No dates, graves or grief, and one light line to each ghost. The names, faces, story and fight are our own. The names were looked up (section 12), but the townsfolk and the quests not yet |
 | **The page's income** | The Green pays above the usual ceilings on purpose, and bites come sooner while it rings. Run `pnpm pacing` with the bell rung as often as it can be |
 
 ## 11. The judges' faults, and what was done
@@ -1691,22 +1727,29 @@ Line counts are guesses for code alone, beside models and data. Without the figh
 | Folk walked through a moored ship | The large berth was moved |
 | Three fish bite only while the bell rings | Asked in section 14 |
 
+**A second reader then checked the repaired plan.** What changed for it: the mist opens to all for the fight, and the call lasts four minutes; the side rods each win something and cost less than the Ferrypole; a storm can be wished for, and a wish cannot be cut short; gifts to the Stir have a limit and a rest; a slow player alone can win; dusk ends when night begins; the tale waits for Coral Steps; the grey of the bell lifts; cords and blue lights stand apart; One Fish Short lost a step that could trap a player; the lane's middle line keeps clear of the berths; and the course is told by two clocks.
+
 ## 12. What was tried, and the tests to keep
 
 **Tried in scripts,** against the game's own `walk.ts`, `sail.ts`, `cast.ts` and `boats.ts`, with the layout above:
 
 - Every place in 2.13 is reached as listed. With the bell silent and the gate shut, not one spot of the yard, the loft, the Water House or the lair is reached.
 - Least room for the middle of a player: 1.65 to 1.85 m on the ways, 2 to 2.25 on the streets, 1.95 on the mended yard way.
-- All twelve boats fit a berth, let their crew ashore, leave, and sail the lane both ways without sticking. Sent against the mist from every side, none got nearer than 101 m or stuck.
+- All twelve boats fit a berth, let their crew ashore, leave, and sail the lane both ways without sticking. Along its middle line every one of them has at least 1.1 m to spare on either side; the Old Galleon and the Paddle Steamer have the least. Sent against the mist from every side, none got nearer than 101 m or stuck.
 - No outline crosses itself. Banks lie at least 8.4 m apart, and all joins are within 0.3 m in height.
 - Every water can be fished in the present, and from seven of the nine places every cast in a quarter circle lands where it should.
 - Every ghost's walk stays on its street but for the two over water, and none is faster than 1.4 m a second.
 - Each stripe lies within 0.33 degrees of its eighth.
-- All 274 lines, names and labels fit the checker's limits.
+- Every line, name and label fits the checker's limits: 110 letters for a line, 90 for a description, 60 for a hint, 24 for a name.
 - The rows for the place, the dock, the rod shop, the coat and Posset, and the 17 looks, fit the game's own types.
+- Every rod in 8,000 casts a water, with the balance tools (3.8).
+- Whole boss fights with stand-in players, 100 for each kind of small group and 8 for twenty (6.7).
+- Every rope, cord and place of the blue light can be stood on, and no light lies within 3 m of a rope.
 - What each of the eight cameras sees of the tower, both bells and the houses in the water (section 1), and of every spot that matters.
 
 **Keep as tests:** the table of 2.13; least room; every boat, berth and the lane; every water fished; the height rule round the lair; from every spot of the past a present way back or a button; no hull within 4 m of a street; no accepted move ever leaves anybody over deep water; every solution's stripe within 1 degree of its eighth; every Fen model named as blocking or not.
+
+**Names looked up on 2026-12-22.** A second reader searched the fish, mutation, rod and bobber pages of fischipedia.org for the 17 fish, the rods, Bogwrapped, Mistmere, Ithmere, Roofslater and Longvigil, and found none of them. The nearest there are Bog Lantern Goby, Bog Skulker, Boglin, Mossy, Shrouded and Wisps. A web search for Mistmere, Ithmere, four of the rods and four of the fish found no game that uses them. **Still to be searched before they are built:** the six townsfolk, the six quests, the bobbers and Bell in the Weeds.
 
 **Not tried:** the running game, Blender, a real phone, real water and light, frame rate, the length of a ring with real people, and whether any of it is fun.
 
@@ -1727,15 +1770,15 @@ After each step the place can be played and looked at as it is.
 ## 14. Questions for the owner
 
 1. **May the water show the old houses before the bell rings?** The best still picture depends on it, but the decision so far says that ringing shows the village. Without it they appear with the bell.
-2. **Does one lantern let a friend's whole boat in?** This plan says yes, so friends can bring friends.
+2. **Does one lantern let a friend's whole boat in?** This plan says yes, so friends can bring friends. **And does the mist let every boat in while Ithmere is awake?** This plan says yes (2.2, 5.2). Two decisions meet here: the mist turns back whoever has no lantern, and the lair is open to everybody while the boss is awake. If no, the call tells those without a lantern to ask Morwen Hale.
 3. **May three of the 17 fish bite only while the bell rings and still count for the page?** One needs about five rings for all three.
-4. **90 seconds of past and 120 of rest?**
+4. **90 seconds of past and 120 of rest?** And may a player who has seen it many times turn the greying down in Settings?
 5. **May bites come sooner while the bell rings,** as in a shoal? It is worth about 10% more fish an hour to somebody who rings all the time.
-6. **May dusk last longer in the Fen,** 17:30 to 22:00, in its light only?
+6. **May dusk last longer in the Fen,** 17:30 to 21:00, in its light only?
 7. **May an empty boat be put away after two minutes** at this dock?
-8. **How long is a boss fight?** The design bible says 60 to 120 s on the bar. By turns, as decided later, it took 5 to 8 minutes in trials.
-9. **The blue light as the first hazard** (5.5), and the four prices at the shrine (5.1)?
-10. **May townsfolk say something new** once their quest is done?
+8. **How long is a boss fight?** The design bible says 60 to 120 s on the bar. By turns, as decided later, it took 5 to 9 minutes in trials.
+9. **The blue light as the first hazard** (5.5), and at the shrine (5.1) the four prices, a storm among the wishes, and a third as the most that gifts may fill of the Stir?
+10. **May townsfolk say something new** once their quest is done, and may Morwen ask her tale only of somebody who has landed on Coral Steps?
 11. **Names, prices and prizes:** Emlyn, Dorrit, Jory, Linnet, Wick and Posset; the 17 fish; Bogwrapped; five rods; six quests; the riddle that ends under the pond at home.
 
 ## Appendix A. The looks of the 17 fish

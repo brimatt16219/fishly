@@ -9,6 +9,8 @@ import { Follow } from './Follow';
 import { rideSwell } from './swell';
 import { Wake } from './Wake';
 
+/** The model file the spirit lantern is in. */
+const LANTERN_PACK = 'islet-mistmere-fen';
 /** A boat this much from where it was has been called somewhere, not sailed there. */
 const CALLED_FAR = 6;
 /** Sails go up over this speed, in metres a second, and come down under the lower one. */
@@ -45,6 +47,11 @@ class Afloat {
   heel = 0;
   sinceFoam = 0;
   placed = false;
+  /** Whether the mist lets it through, as the room has it. */
+  letIn = false;
+  lit = false;
+  /** The spirit lantern at its bow, once it has had one. */
+  private lantern: THREE.Object3D | undefined;
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
@@ -59,6 +66,22 @@ class Afloat {
       this.set.visible = false;
       this.root.add(this.set, this.furled);
     }
+  }
+
+  /** Hangs a spirit lantern at the bow, or takes it in. It is in the Fen's own file, sent for when needed. */
+  hang(lit: boolean, models: ModelLibrary): void {
+    if (lit && !this.lantern) {
+      models.fetch(LANTERN_PACK);
+      if (!models.holds(LANTERN_PACK)) return;
+      this.lantern = models.spawn('spirit-lantern', 1);
+      const bow = this.boat.length / 2 - 0.5;
+      const { helm } = this.boat;
+      const deck =
+        deckHeight(this.boat, 0, bow - 0.3, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
+      this.lantern.position.set(0, deck ?? 0.4, bow);
+      this.root.add(this.lantern);
+    }
+    if (this.lantern) this.lantern.visible = lit;
   }
 
   setSails(up: boolean): void {
@@ -115,6 +138,8 @@ export class Boats {
       afloat.follow = new Follow();
       afloat.placed = false;
     }
+    afloat.letIn = view.letIn || view.lantern;
+    afloat.lit = view.lantern;
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -134,6 +159,11 @@ export class Boats {
   /** A player's boat and where it is drawn. */
   of(ownerId: string): { boat: Boat; at: Pose } | undefined {
     return this.boats.get(ownerId);
+  }
+
+  /** Whether the mist lets a player's boat through. */
+  letIn(ownerId: string): boolean {
+    return this.boats.get(ownerId)?.letIn ?? false;
   }
 
   underWay(ownerId: string): boolean {
@@ -210,6 +240,7 @@ export class Boats {
       }
       if (afloat.speed > SAILS_UP) afloat.setSails(true);
       else if (afloat.speed < SAILS_DOWN) afloat.setSails(false);
+      afloat.hang(afloat.lit, this.world.models);
       this.lay(afloat, delta, seconds);
       this.leaveFoam(afloat, delta);
     }

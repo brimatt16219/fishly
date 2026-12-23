@@ -13,6 +13,30 @@
       "runtimeArgs": ["dev:phone"],
       "port": 5174,
       "url": "https://localhost:5174"
+    },
+    {
+      "name": "fishly-slot-1",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev-slot.mjs", "1"],
+      "port": 5181
+    },
+    {
+      "name": "fishly-slot-2",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev-slot.mjs", "2"],
+      "port": 5182
+    },
+    {
+      "name": "fishly-slot-3",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev-slot.mjs", "3"],
+      "port": 5183
+    },
+    {
+      "name": "fishly-slot-4",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev-slot.mjs", "4"],
+      "port": 5184
     }
   ]
 }

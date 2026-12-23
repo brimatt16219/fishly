@@ -22,7 +22,13 @@ import { questMark } from '../ui/questMarks';
  * the child's shorter body.
  */
 const NECK = 1.26;
-const NECKS: Readonly<Record<string, number>> = { pip: 0.84 };
+const NECKS: Readonly<Record<string, number>> = {
+  pip: 0.84,
+  fig: 0.84,
+  wick: 0.84,
+  emlyn: 1.36,
+  posset: 1.16,
+};
 /** How far a head turns from the way the body faces, either way, in radians. */
 const MOST_TURN = (70 * Math.PI) / 180;
 /** How quickly a head turns: the share of the way it closes in a second. */

@@ -6,6 +6,7 @@
       "!**/dist",
       "!**/node_modules",
       "!docs/research",
+      "!.claude/worktrees",
       "!tools/models/.venv",
       "!tools/models/out",
       "!apps/client/public/models"

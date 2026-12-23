@@ -250,7 +250,7 @@ export class Bot {
     let answered = false;
     room.onMessage(ROOM.boat, (message: BoatMessage) => {
       answered = true;
-      if (message.type === 'refused') return;
+      if (message.type === 'refused' || message.type === 'cleared') return;
       if (message.type === 'sail') this.tally.corrected++;
       const facing = message.type === 'sail' ? message.facing : 0;
       at = { x: message.x, z: message.z, facing, vx: 0, vz: 0, spin: 0 };

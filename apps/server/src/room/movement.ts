@@ -92,12 +92,12 @@ export function acceptMove(
 }
 
 /**
- * Whether the walk map allows a move, with the room's slack. A player who is
- * somewhere they should not be may move anywhere that fits, so nobody is
- * ever stuck.
+ * Whether the walk map allows a move, with the room's slack. It has to end on
+ * ground that holds, wherever it began: the room puts a player who stands
+ * nowhere back on firm ground (`IslandRoom.move`), so nobody is ever stuck.
  */
 function walkable(walk: WalkMap, from: Placed, x: number, z: number): boolean {
-  if (!walk.fits(x, z, ROOM_SLACK)) return !walk.fits(from.x, from.z, ROOM_SLACK);
+  if (!walk.fits(x, z, ROOM_SLACK)) return false;
   // Two reports a fraction of a second apart can cut the corner round the
   // end of a wall that the walk itself went round.
   return !walk.crossesWall(from.x, from.z, x, z, BODY + ROOM_SLACK);

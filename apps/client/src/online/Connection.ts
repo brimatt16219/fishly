@@ -74,6 +74,10 @@ export interface BoatView {
   x: number;
   z: number;
   facing: number;
+  /** A spirit lantern hangs at its bow. */
+  lantern: boolean;
+  /** The mist lets it through. */
+  letIn: boolean;
 }
 
 /** A shoal in the open sea. A new one has a new id. */

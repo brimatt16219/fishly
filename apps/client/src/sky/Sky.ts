@@ -10,6 +10,7 @@ import {
   vec3,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
+import type { PlaceLook } from '../fen/look';
 import type { PixelPipeline } from '../render/PixelPipeline';
 import type { Sun } from '../render/Sun';
 import type { Water } from '../water/Water';
@@ -71,6 +72,34 @@ const INDOORS = {
   ambient: 1.5,
 } as const;
 
+/** How high mist lies where a place has no word of its own, in metres. */
+const MIST_TOP = 1.5;
+/** A look that changes nothing. */
+const NOWHERE: PlaceLook = {
+  light: 1,
+  ambient: 1,
+  saturation: 1,
+  tint: [1, 1, 1],
+  sun: [1, 1, 1],
+  sunShare: 0,
+  sky: [1, 1, 1],
+  skyShare: 0,
+  shafts: 1,
+  mist: 0,
+  mistTop: MIST_TOP,
+  mistColor: [1, 1, 1],
+  glow: [1, 1, 1],
+  glowShare: 0,
+  lanterns: 0,
+  houses: 0,
+  bell: 0,
+};
+
+const blend = (a: Rgb, b: Rgb, t: number): Rgb => [
+  a[0] + (b[0] - a[0]) * t,
+  a[1] + (b[1] - a[1]) * t,
+  a[2] + (b[2] - a[2]) * t,
+];
 const times = ([r, g, b]: Rgb, [x, y, z]: Rgb): Rgb => [r * x, g * y, b * z];
 
 function setColor(target: THREE.Color, [r, g, b]: Rgb, strength = 1): void {
@@ -96,6 +125,9 @@ export class Sky {
   flash = 0;
   /** How dark the hour is, whatever the weather: 0 by day to 1 by night. */
   dark = 0;
+
+  /** The look of the place the player is in, where it has one of its own, and how much of it, 0 to 1. */
+  place: { look: PlaceLook; share: number } | undefined;
 
   /** The player is in a room with no windows: the same lamplight at every hour. */
   indoors = false;
@@ -158,14 +190,27 @@ export class Sky {
     const { weather, season } = this;
     const hour = skyAt(this.hour);
     this.dark = hour.lanterns;
+    const { look, share } = this.place ?? { look: NOWHERE, share: 0 };
+    const part = (value: number): number => 1 + (value - 1) * share;
+    const glow = look.glowShare * share;
     const sky = {
       ...hour,
-      lightStrength: hour.lightStrength * weather.light,
-      ambientStrength: hour.ambientStrength * weather.ambient,
-      tint: times(times(hour.tint, weather.tint), season.tint),
-      saturation: hour.saturation * weather.saturation * season.saturation,
-      lanterns: Math.max(hour.lanterns, weather.lanterns),
+      lightColor: blend(hour.lightColor, look.sun, look.sunShare * share),
+      skyColor: blend(hour.skyColor, look.sky, look.skyShare * share),
+      lightStrength: hour.lightStrength * weather.light * part(look.light),
+      ambientStrength: hour.ambientStrength * weather.ambient * part(look.ambient),
+      tint: times(
+        times(times(hour.tint, weather.tint), season.tint),
+        blend([1, 1, 1], look.tint, share),
+      ),
+      saturation: hour.saturation * weather.saturation * season.saturation * part(look.saturation),
+      lanterns: Math.max(hour.lanterns, weather.lanterns, look.lanterns * share),
+      mist: hour.mist + (look.mist * (1 - weather.fog * 0.5) - hour.mist) * share,
+      mistColor: blend(hour.mistColor, look.mistColor, share),
+      waterGlow: blend(hour.waterGlow, look.glow, glow),
     };
+    this.pipeline.mistCeiling.value = MIST_TOP + (look.mistTop - MIST_TOP) * share;
+    this.pipeline.mistLying.value = share;
     this.cloudCover.value = weather.cover;
     this.eclipse.value = weather.eclipse;
     this.airLight
@@ -206,7 +251,7 @@ export class Sky {
     const cover = this.cloudCover.value;
     // Fog and rain have none: pale columns in a pale picture only hide it.
     const clear = (1 - weather.fog) * (1 - weather.rain);
-    const usual = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover) * clear;
+    const usual = SHAFT_STRENGTH * lowLight * 4 * cover * (1 - cover) * clear * part(look.shafts);
     const bow = weather.rainbow * (1 - this.dark);
     this.pipeline.rainbow.value = bow;
     this.pipeline.shaftStrength.value = usual + (RAINBOW_STRENGTH - usual) * bow;

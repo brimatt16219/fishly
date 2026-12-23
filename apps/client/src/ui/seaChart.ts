@@ -10,7 +10,7 @@ import { drawText, measureText } from './pixelFont';
  */
 
 /** Metres of sea to a pixel of the chart, and the sea shown round the outermost places. */
-export const METRES_PER_PIXEL = 4.1;
+export const METRES_PER_PIXEL = 4.4;
 const MARGIN = 62;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
@@ -30,6 +30,7 @@ const RED = 12;
 const DEEP = 13;
 const PALE = 14;
 const STONE = 15;
+const MIST = 16;
 
 export const CHART_COLORS: readonly string[] = [
   '',
@@ -48,6 +49,7 @@ export const CHART_COLORS: readonly string[] = [
   '#1a3d56',
   '#efe6d3',
   '#c6b49c',
+  '#7f7a9c',
 ];
 
 export interface ChartFrame {
@@ -119,11 +121,30 @@ function landColour(names: readonly string[]): number {
   return SAND;
 }
 
-/** The water, the land and the names. The player's own mark is laid over it. */
+/** A bank of mist: ragged bands of it, thinner towards the edge. Nothing says what is in it. */
+function mistBank(picture: Sprite, middle: { x: number; y: number }, reach: number): void {
+  for (let y = -reach; y <= reach; y++) {
+    for (let x = -reach; x <= reach; x++) {
+      const [atX, atY] = [middle.x + x, middle.y + y];
+      if (atX < 0 || atY < 0 || atX >= picture.width || atY >= picture.height) continue;
+      const far = Math.hypot(x, y * 1.35) + ((atY * 7) % 5) - 2;
+      const solid = far < reach * 0.72;
+      if (solid ? (atY + (atX >> 3)) % 4 !== 3 : far < reach && (atX + atY) % 2 === 0) {
+        picture.cells[atY * picture.width + atX] = MIST;
+      }
+    }
+  }
+}
+
+/**
+ * The water, the land and the names. The player's own mark is laid over it.
+ * `hidden` are places the player has not heard of, which are only a bank of mist.
+ */
 export function drawChart(
   sea: SeaRules,
   visited: readonly string[],
   landAt: (x: number, z: number) => readonly string[],
+  hidden: readonly string[] = [],
 ): Sprite {
   const frame = chartFrame(sea);
   const picture = blank(frame.width, frame.height);
@@ -152,6 +173,10 @@ export function drawChart(
   const lowest = new Map<string, number>();
   for (const place of sea.places) {
     const middle = onChart(frame, place.x, place.z);
+    if (hidden.includes(place.id)) {
+      mistBank(picture, middle, Math.round((place.radius * 1.5) / METRES_PER_PIXEL));
+      continue;
+    }
     if (!visited.includes(place.id)) {
       const ring = disc(11, SEA, FAINT);
       overlay(picture, ring, middle.x - 5, middle.y - 5);
@@ -181,6 +206,7 @@ export function drawChart(
     }
   }
   for (const place of sea.places) {
+    if (hidden.includes(place.id)) continue;
     const been = visited.includes(place.id);
     const middle = onChart(frame, place.x, place.z);
     const top = (lowest.get(place.id) ?? middle.y + 5) + 5;

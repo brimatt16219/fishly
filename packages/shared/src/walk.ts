@@ -313,13 +313,17 @@ export class WalkMap {
   /**
    * Where a player walking from one spot towards another gets to. Blocked
    * head on, they slide along whatever is in the way, as far as it lets them.
-   * A player already somewhere they should not be, after the room put them
-   * there, may walk anywhere that fits, so they are never stuck.
+   * A player a hair's breadth past an edge, where the room's slack lets them
+   * be, may walk back. From anywhere worse nobody walks at all: the room puts
+   * them on the last firm ground they stood on.
    */
   step(fromX: number, fromZ: number, toX: number, toZ: number): { x: number; z: number } {
     const can = (x: number, z: number) => this.fits(x, z) && !this.crossesWall(fromX, fromZ, x, z);
     if (can(toX, toZ)) return { x: toX, z: toZ };
-    if (!this.fits(fromX, fromZ)) return { x: toX, z: toZ };
+    if (!this.fits(fromX, fromZ)) {
+      const back = this.fits(toX, toZ, ROOM_SLACK) && !this.crossesWall(fromX, fromZ, toX, toZ);
+      return back ? { x: toX, z: toZ } : { x: fromX, z: fromZ };
+    }
     // Try the two halves of the step, the longer one first, if they go anywhere.
     const alongX = { x: toX, z: fromZ };
     const alongZ = { x: fromX, z: toZ };

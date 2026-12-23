@@ -32,6 +32,8 @@ export type BoatMessage =
   | { type: 'called'; boatId: string; x: number; z: number }
   /** The room has the player's boat somewhere else than it was told. */
   | { type: 'sail'; x: number; z: number; facing: number }
+  /** The player's boat lay empty at a busy dock and was put away. It can be called again. */
+  | { type: 'cleared' }
   | { type: 'refused'; problem: BoatProblem };
 
 const CONTENT_ID = /^[a-z0-9-]{1,40}$/;

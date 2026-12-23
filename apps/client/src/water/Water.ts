@@ -78,6 +78,36 @@ const AURORA_GLOW = 0.2;
 /** Metres between the rings that rain makes on the sea. */
 const RAIN_RING_SPACING = 0.75;
 
+/** What the water of a place looks like: its colours from the shore out, and how it behaves. */
+export interface PlaceWater {
+  shallow: number;
+  mid: number;
+  deep: number;
+  abyss: number;
+  foam: number;
+  /** Metres deep at which each colour gives way to the next. */
+  limits: readonly [number, number, number];
+  /** The share of foam, travelling shore lines and glints there is, 0 to 1. */
+  lively: number;
+  /** Water that is this colour at any depth, in circles. */
+  black?: number;
+  pools?: readonly { x: number; z: number; radius: number }[];
+}
+
+/** The open sea, and every place without a water of its own. */
+const OPEN: PlaceWater = {
+  shallow: 0x7fd6c8,
+  mid: 0x3fa7b0,
+  deep: 0x2a7890,
+  abyss: 0x1f5f7c,
+  foam: 0xf4fbf6,
+  limits: [0.55, 1.5, 3.2],
+  lively: 1,
+};
+const MAX_BLACK_POOLS = 2;
+/** Over how many metres black water gives way to the rest, in steps. */
+const BLACK_EDGE = 1.5;
+
 type FloatNode = THREE.Node<'float'>;
 type Vec2Node = THREE.Node<'vec2'>;
 
@@ -93,11 +123,11 @@ export class Water {
   readonly mesh: THREE.Mesh;
 
   /** Colours from the shoreline out to deep water. */
-  readonly shallowColor = uniform(new THREE.Color(0x7fd6c8));
-  readonly midColor = uniform(new THREE.Color(0x3fa7b0));
-  readonly deepColor = uniform(new THREE.Color(0x2a7890));
-  readonly abyssColor = uniform(new THREE.Color(0x1f5f7c));
-  readonly foamColor = uniform(new THREE.Color(0xf4fbf6));
+  readonly shallowColor = uniform(new THREE.Color(OPEN.shallow));
+  readonly midColor = uniform(new THREE.Color(OPEN.mid));
+  readonly deepColor = uniform(new THREE.Color(OPEN.deep));
+  readonly abyssColor = uniform(new THREE.Color(OPEN.abyss));
+  readonly foamColor = uniform(new THREE.Color(OPEN.foam));
   /**
    * The colour of the sky overhead. The sea mirrors the sky more than it
    * catches the sun, which keeps it blue under an orange sunset.
@@ -112,6 +142,18 @@ export class Water {
   readonly rain = uniform(0);
   /** How strongly the northern lights show in the sea, 0 to 1. */
   readonly aurora = uniform(0);
+
+  /** Metres deep at which the shallow colour gives way to the next, and that to the next. */
+  private readonly limits = uniform(new THREE.Vector3(...OPEN.limits));
+  /** The share of foam at the edges, lines travelling in to the shore, and glints. */
+  private readonly lively = uniform(1);
+  /** Water black at any depth: the colour, how much there is of it, and circles as (x, z, radius). */
+  private readonly blackColor = uniform(new THREE.Color(0x000000));
+  private readonly black = uniform(0);
+  private readonly blackPools = uniformArray(
+    Array.from({ length: MAX_BLACK_POOLS }, () => new THREE.Vector3(0, 0, -100)),
+  );
+  private readonly scratch = new THREE.Color();
 
   private readonly material = new ToonMaterial();
   private refraction = true;
@@ -190,6 +232,27 @@ export class Water {
         .add(reflectedGlow.mul(share))
         .add(aurora.mul(AURORA_GLOW)),
     );
+  }
+
+  /** Turns the water this far into a place's own, 0 to 1, from the open sea's. */
+  setPlace(place: PlaceWater | undefined, share: number): void {
+    const to = place ?? OPEN;
+    const blend = (target: THREE.Color, from: number, into: number): void => {
+      target.set(from).lerp(this.scratch.set(into), share);
+    };
+    blend(this.shallowColor.value, OPEN.shallow, to.shallow);
+    blend(this.midColor.value, OPEN.mid, to.mid);
+    blend(this.deepColor.value, OPEN.deep, to.deep);
+    blend(this.abyssColor.value, OPEN.abyss, to.abyss);
+    blend(this.foamColor.value, OPEN.foam, to.foam);
+    const at = (i: 0 | 1 | 2): number => OPEN.limits[i] + (to.limits[i] - OPEN.limits[i]) * share;
+    this.limits.value.set(at(0), at(1), at(2));
+    this.lively.value = 1 + (to.lively - 1) * share;
+    this.black.value = to.pools ? share : 0;
+    this.blackColor.value.set(to.black ?? 0);
+    to.pools?.slice(0, MAX_BLACK_POOLS).forEach(({ x, z, radius }, i) => {
+      (this.blackPools.array[i] as THREE.Vector3).set(x, z, radius);
+    });
   }
 
   /** Tells the water how steeply the camera looks down, in radians. */
@@ -291,14 +354,26 @@ export class Water {
     const behind = this.refraction ? viewportSharedTexture(lookUV).rgb : undefined;
 
     // --- Colour bands by depth ---
-    const band1 = step(0.55, depth);
-    const band2 = step(1.5, depth);
-    const band3 = step(3.2, depth);
-    const tint = mix(
+    const band1 = step(this.limits.x, depth);
+    const band2 = step(this.limits.y, depth);
+    const band3 = step(this.limits.z, depth);
+    let tint: THREE.Node<'vec3'> = mix(
       mix(mix(this.shallowColor, this.midColor, band1), this.deepColor, band2),
       this.abyssColor,
       band3,
     );
+    // Black water, whatever lies under it: its edge is a scatter of pixels.
+    let inBlack: FloatNode = float(0);
+    for (let i = 0; i < MAX_BLACK_POOLS; i++) {
+      const pool = this.blackPools.element(i) as unknown as THREE.Node<'vec3'>;
+      const within = pool.z
+        .sub(length(xz.sub(pool.xy)))
+        .add(drift.mul(0.5))
+        .div(BLACK_EDGE);
+      inBlack = inBlack.max(step(bayerThreshold(), within));
+    }
+    inBlack = inBlack.mul(band2).mul(this.black);
+    tint = mix(tint, this.blackColor, inBlack);
     // Shallow water is clear; deep water hides the bottom.
     const clarity = mix(
       mix(mix(float(0.5), float(0.28), band1), float(0.12), band2),
@@ -309,7 +384,7 @@ export class Water {
     // in for the real sea floor, so the shallows keep their pale look.
     const sand = uniform(new THREE.Color(SEA_FLOOR)) as unknown as THREE.Node<'vec3'>;
     const seaFloor = behind ?? sand.mul(this.bottomLight);
-    let color: THREE.Node<'vec3'> = mix(tint, seaFloor, clarity);
+    let color: THREE.Node<'vec3'> = mix(tint, seaFloor, clarity.mul(float(1).sub(inBlack)));
 
     // --- Fish under the surface ---
     // Each is a dark oval with a triangle for a tail, bending as it swims.
@@ -355,7 +430,8 @@ export class Water {
     // A steady line where water meets land or posts.
     const edgeWidth = float(0.1)
       .add(drift.mul(0.05))
-      .add(sin(t.mul(1.4)).mul(0.03));
+      .add(sin(t.mul(1.4)).mul(0.03))
+      .mul(this.lively.mul(0.6).add(0.4));
     const edgeFoam = float(1).sub(step(edgeWidth, depth));
 
     // Thin lines that travel in toward the shore, fading as they arrive.
@@ -363,13 +439,16 @@ export class Water {
     const lapping = step(travel, 0.1)
       .mul(float(1).sub(step(1.25, depth)))
       .mul(step(0.22, depth))
-      .mul(step(-0.15, mx_noise_float(vec3(xz.mul(0.8), t.mul(0.3)))));
+      .mul(step(-0.15, mx_noise_float(vec3(xz.mul(0.8), t.mul(0.3)))))
+      .mul(step(0.5, this.lively));
 
     // Small glints on open water.
     const glint = step(
       0.62,
       mx_noise_float(vec3(xz.mul(vec2(1.4, 2.6)).add(t.mul(vec2(0.5, 0.9))), t.mul(0.7))),
-    ).mul(patch);
+    )
+      .mul(patch)
+      .mul(step(0.5, this.lively));
 
     // Rings spreading from splashes.
     let ring: FloatNode = float(0);

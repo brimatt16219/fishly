@@ -173,6 +173,7 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
+export { keepsToLane, type Mist, mistAt, mistsOf, steerOut } from './mist.ts';
 export {
   FACES,
   freshPuzzle,
@@ -236,6 +237,7 @@ export {
   DRIFT,
   deckDistance,
   deckHeight,
+  EMPTY_WATER,
   fitsDeck,
   HELM_REACH,
   HULL_SLACK,
@@ -249,6 +251,7 @@ export {
   sail,
   toBoat,
   toSea,
+  type Waters,
   walkDeck,
 } from './sail.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';

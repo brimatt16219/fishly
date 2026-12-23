@@ -27,6 +27,7 @@ export class ChartPanel {
   private readonly done = document.createElement('button');
   private readonly map = document.createElement('p');
   private visited: readonly string[] = [];
+  private hidden: readonly string[] = [];
   private spot: { x: number; z: number } | undefined;
   private chart: Sprite | undefined;
   private shown = '';
@@ -77,9 +78,10 @@ export class ChartPanel {
     this.shown = '';
   }
 
-  /** The places landed on, as the room has them. */
-  setVisited(visited: readonly string[]): void {
+  /** The places landed on, as the room has them, and those the player has not heard of. */
+  setVisited(visited: readonly string[], hidden: readonly string[] = []): void {
     this.visited = visited;
+    this.hidden = hidden;
     this.chart = undefined;
     this.shown = '';
     const { places } = this.options.sea;
@@ -90,9 +92,14 @@ export class ChartPanel {
         const item = document.createElement('li');
         item.classList.toggle('been', been);
         const name = document.createElement('b');
-        name.textContent = place.name;
+        const unheard = hidden.includes(place.id);
+        name.textContent = unheard ? 'A bank of mist' : place.name;
         const note = document.createElement('span');
-        note.textContent = been ? place.note : 'Not landed on yet.';
+        note.textContent = been
+          ? place.note
+          : unheard
+            ? 'It turns every boat round. Somebody must know why.'
+            : 'Not landed on yet.';
         item.append(name, note);
         return item;
       }),
@@ -123,7 +130,7 @@ export class ChartPanel {
   /** Paints the chart again when the player has moved far enough to show. */
   update(at: Spot): void {
     if (!this.isOpen) return;
-    this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt);
+    this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt, this.hidden);
     const eighth = Math.round(at.facing / (Math.PI / 4));
     const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}`;
     if (key === this.shown) return;

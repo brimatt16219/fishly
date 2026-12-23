@@ -407,4 +407,20 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { x: 100, z: 424.4, turn: -90, length: 15, beam: 4.7 },
     ],
   },
+  {
+    area: 'lanternquay',
+    x: -282.8,
+    z: -209,
+    reach: 2.4,
+    name: 'Mistmere Fen',
+    sells: false,
+    ferry: true,
+    clears: 120,
+    calls: 'Raise the lamp',
+    moorings: [
+      { x: -283.4, z: -204, turn: 45, length: 6.3, beam: 2.4 },
+      { x: -278.7, z: -199.2, turn: 45, length: 6.3, beam: 2.4 },
+      { x: -271.9, z: -203.6, turn: 45, length: 15, beam: 4.7 },
+    ],
+  },
 ];

@@ -2,14 +2,20 @@ import type { Boat } from '@fishly/content';
 import {
   type BoatRequest,
   DRIFT,
+  EMPTY_WATER,
   HELM_REACH,
+  keepsToLane,
+  type Mist,
   type Move,
+  mistAt,
   oneTurn,
   type Pose,
   type Sailing,
   type SeaMap,
   type Steer,
   sail,
+  steerOut,
+  type Waters,
   walkDeck,
 } from '@fishly/shared';
 
@@ -26,6 +32,11 @@ export interface CrewWorld {
   boat(ownerId: string): { boat: Boat; at: Pose } | undefined;
   ask(request: BoatRequest): void;
   sea: SeaMap;
+  mists: readonly Mist[];
+  /** Whether the mist lets a player's boat through, as the room has it. */
+  letIn(ownerId: string): boolean;
+  /** The mist has just taken the helm, to turn the boat round. */
+  turnedBack(mist: Mist): void;
   walkSpeed: number;
 }
 
@@ -45,8 +56,25 @@ export class Crew {
   private heldFor = 0;
   /** Seconds since the boat last went ahead. */
   private rested = BACKS_AFTER;
+  /** The mist that is steering the boat out again. */
+  private turning: Mist | undefined;
 
-  constructor(private readonly world: CrewWorld) {}
+  /** The sea as a boat that was let in may sail it: in the mist it keeps to the way through. */
+  private readonly waters: Waters;
+
+  constructor(private readonly world: CrewWorld) {
+    const { sea, mists } = world;
+    this.waters = {
+      clearance: (boat, at) => sea.clearance(boat, at),
+      allows: (boat, from, to, there) =>
+        keepsToLane(mists, from, to) && sea.allows(boat, from, to, there),
+    };
+  }
+
+  /** Whether the mist has the helm. */
+  get isTurnedBack(): boolean {
+    return this.turning !== undefined;
+  }
 
   /** The player's own boat, where this page has it, while they are aboard. */
   get own(): { id: string; at: Pose } | undefined {
@@ -93,6 +121,7 @@ export class Crew {
     this.sailing = undefined;
     this.sent = undefined;
     this.wantsHelm = false;
+    this.turning = undefined;
   }
 
   /** Aboard their own boat, near enough to its helm to take it. */
@@ -133,11 +162,14 @@ export class Crew {
     if (this.sailing) {
       const asked = this.atHelm && this.heldFor === 0 ? steer : DRIFT;
       const astern = this.rested >= BACKS_AFTER;
-      this.sailing = sail(boat, this.sailing, { ...asked, astern }, delta, this.world.sea);
+      this.meetMist(aboard.ownerId, this.sailing);
+      this.sailing = this.turning
+        ? sail(boat, this.sailing, steerOut(this.turning, this.sailing), delta, EMPTY_WATER)
+        : sail(boat, this.sailing, { ...asked, astern }, delta, this.waters);
       const { vx, vz, facing } = this.sailing;
       const goingAhead = vx * Math.sin(facing) + vz * Math.cos(facing) > STOPS_UNDER;
       this.rested = goingAhead ? 0 : this.rested + delta;
-      const stopping = asked.ahead === 0 || (asked.ahead < 0 && !astern);
+      const stopping = !this.turning && (asked.ahead === 0 || (asked.ahead < 0 && !astern));
       if (stopping && Math.hypot(vx, vz) < STOPS_UNDER) {
         Object.assign(this.sailing, { vx: 0, vz: 0 });
       }
@@ -159,6 +191,18 @@ export class Crew {
       aboard.facing + oneTurn(wanted - aboard.facing) * Math.min(1, delta * turnRate),
     );
     return moved;
+  }
+
+  /** Lets the mist take the helm of a boat it does not know, until it is out again. */
+  private meetMist(ownerId: string, at: Pose): void {
+    const found = mistAt(this.world.mists, at);
+    if (!found || this.world.letIn(ownerId)) {
+      this.turning = undefined;
+      return;
+    }
+    if (this.turning || found.far >= found.mist.turns) return;
+    this.turning = found.mist;
+    this.world.turnedBack(found.mist);
   }
 
   /** Metres a second the player's own boat makes, and which way. */

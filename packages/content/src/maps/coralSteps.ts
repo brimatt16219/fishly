@@ -527,7 +527,7 @@ const STREWN: readonly Placement[] = [
 
 /** Coral Steps, round its own middle. `islets.ts` moves it to its place in the sea. */
 export const CORAL_STEPS = {
-  id: 'coral-steps',
+  id: 'coral-steps' as const,
   shore: [
     ['isle-coral-steps-shore', 0, 0, 0],
     ['isle-coral-steps-pools', 0, ONE, 0],
