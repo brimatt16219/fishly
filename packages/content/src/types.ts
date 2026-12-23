@@ -9,6 +9,8 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { GearGives, Part, Relic, StockRules } from './gearTypes.ts';
+
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
 
@@ -72,7 +74,7 @@ export const BILL_SHAPES = ['sword', 'saw', 'hammer', 'whorl'] as const;
 export const SHELL_SHAPES = ['dome', 'spiral', 'turret', 'fan'] as const;
 export const FEELER_WAYS = ['forward', 'back', 'up', 'down', 'out'] as const;
 
-export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss'] as const;
+export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss', 'crafted', 'guild'] as const;
 export type RodPath = (typeof ROD_PATHS)[number];
 
 // ---------------------------------------------------------------- public
@@ -351,6 +353,10 @@ export interface Rod {
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
   coat?: { id: string; chance: number };
+  /** For a rod that is never sold: what it would cost, in coins. Only the altar's fee and a trade's limits read it. */
+  worth?: number;
+  /** What it does besides its stats. */
+  gives?: GearGives;
   /** What it gives off in the hand. Only a look. */
   effect?: GearEffect;
 }
@@ -428,7 +434,11 @@ export type Earn =
   /** Buried chests dug up: certain by this many, and with luck sooner. */
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
-  | { by: 'quest'; quest: string };
+  | { by: 'quest'; quest: string }
+  /** So many weekly cards filled. Never in a row, only in all. */
+  | { by: 'cards'; cards: number }
+  /** Made at a workbench. The one recipe that makes it says what it takes. */
+  | { by: 'made' };
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -445,6 +455,8 @@ export interface Charm {
   coats?: number;
   /** The chance that a bite leaves the bait on the hook. */
   keepsBait?: number;
+  /** What else it does. */
+  gives?: GearGives;
 }
 
 /** A bobber: only a look. Its model is `bobber-<id>`, built in Blender. */
@@ -960,6 +972,9 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  stock: StockRules;
+  parts: readonly Part[];
+  relics: readonly Relic[];
 }
 
 // ---------------------------------------------------------------- looks

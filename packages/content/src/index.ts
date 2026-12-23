@@ -10,6 +10,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
 
+export { RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
@@ -20,11 +21,21 @@ export { BOOK } from './book.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';
+export {
+  type Drop,
+  ENCHANT_POOLS,
+  type EnchantPool,
+  type GearGives,
+  type Part,
+  type Relic,
+  type StockRules,
+} from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
+export { PARTS, STOCK } from './parts.ts';
 export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';

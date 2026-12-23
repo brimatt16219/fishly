@@ -1,3 +1,4 @@
+import { PART_PICTURES } from './partIcons';
 import { blank, type Sprite } from './pixelArt';
 
 /**
@@ -331,10 +332,22 @@ const LETTERS = Object.keys(INKS);
 /** The colours of these pictures, for `paint`. 0 is empty, as always. */
 export const GEAR_COLORS: readonly string[] = ['', ...Object.values(INKS)];
 
-/** The picture of a bait or charm, with its dark line. Nothing for one with no picture. */
+/** The picture of a bait, a charm, a part or a relic, with its dark line. Nothing for one with no picture. */
 export function gearIcon(id: string): Sprite | undefined {
-  const rows = PICTURES[id];
+  const rows = PICTURES[id] ?? PART_PICTURES[id];
   return rows && drawnWith(rows, 'k');
+}
+
+/** Only the shape of one, for something not found yet. */
+export function darkIcon(id: string): Sprite | undefined {
+  const rows = PICTURES[id] ?? PART_PICTURES[id];
+  return (
+    rows &&
+    drawnWith(
+      rows.map((row) => row.replace(/[^.]/g, 'i')),
+      'k',
+    )
+  );
 }
 
 /** A picture drawn in these letters, with a line round it in one of them. */

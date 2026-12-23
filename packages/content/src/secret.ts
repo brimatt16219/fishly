@@ -7,6 +7,7 @@
  * the files a browser downloads.
  */
 
+import { RELICS } from './altar.ts';
 import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
@@ -22,6 +23,7 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { PARTS, STOCK } from './parts.ts';
 import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
@@ -111,4 +113,7 @@ export const CONTENT: Content = {
   puzzles: PUZZLES,
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
+  stock: STOCK,
+  parts: PARTS,
+  relics: RELICS,
 };

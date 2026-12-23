@@ -547,6 +547,11 @@
         align-self: flex-start;
         image-rendering: pixelated;
       }
+      /* The name of an area over the parts that come from it. */
+      #bag .list > .group {
+        margin: 8px 0 0;
+        color: #ffd84a;
+      }
       /* A quest's name, what to do for it, and the rest: three colours to tell them apart. */
       #quests .name {
         color: #ffd84a;
@@ -1093,6 +1098,18 @@
       }
       #catch .catch-details:empty {
         display: none;
+      }
+      /* What came up with the fish: each with a small picture, on a line of its own. */
+      #catch .catch-also > * {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 4px;
+        color: #ffd84a;
+      }
+      #catch .catch-also canvas {
+        margin: 0;
       }
       /* The cast meter, the mark at the bite and the reel bar. */
       #fishing {

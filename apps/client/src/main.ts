@@ -175,6 +175,7 @@ import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
 import { ChartPanel } from './ui/ChartPanel';
 import { ChatPanel } from './ui/ChatPanel';
+import { type AlsoLine, cameWith } from './ui/cameWith';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
@@ -186,6 +187,7 @@ import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
+import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, SeaMarks } from './ui/SeaMarks';
@@ -222,6 +224,9 @@ const BEND_STRAINED = 0.3;
 const MARK_HEIGHT = 0.5;
 /** When the stamp for a fish new to the book lands on the catch card, after it starts. */
 const STAMP_LANDS_MS = 330;
+/** Seconds the frame round a fish stays when the rod pulls at it, and with less flashing. */
+const STRUCK_SHOWN = 0.12;
+const STRUCK_SHOWN_LONG = 0.33;
 /** CSS pixels the level-up banner needs under the player panel before the catch card. */
 const BANNER_ROOM = 100;
 /** Seconds between the stand-in fish splashes that show off ripples. */
@@ -1082,12 +1087,13 @@ async function start(): Promise<void> {
     variant: FishVariant,
     details: readonly string[] = [],
     stamp?: string,
+    also: readonly AlsoLine[] = [],
   ): void => {
     shown?.dispose();
     shown = new FishModel(design, variant);
     portraits.setFish(shown);
     const aura = auraOf(variant);
-    card.show(design.name, rarityName(design.id), variant, details, stamp, aura);
+    card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
   };
   const putAway = (): void => {
     held?.dispose();
@@ -1887,6 +1893,7 @@ async function start(): Promise<void> {
   let chestsDug = 0;
   /** What was in the chest that is coming up, told once its lid is open. */
   let chestHolds: Findings | undefined;
+  let chestParts: Readonly<Record<string, number>> = {};
   const baitWords = ({ bait }: Findings): string | undefined =>
     bait.count > 0
       ? `${bait.count} ${BAITS.find((entry) => entry.id === bait.id)?.name ?? 'bait'}`
@@ -1912,6 +1919,7 @@ async function start(): Promise<void> {
     const { from, x, z, held } = message;
     if (from === 'chest') {
       chestHolds = held;
+      chestParts = message.stock ?? {};
       sound.play('dig');
       seaFinds.dugUp(x, z, rig.yawAngle);
       return;
@@ -1938,6 +1946,7 @@ async function start(): Promise<void> {
       const bait = baitWords(held);
       banner.announce('Buried chest', `${held.coins} coins`, [
         ...(bait ? [bait] : []),
+        ...stockList(chestParts),
         `Chests dug up: ${chestsDug}`,
       ]);
     }
@@ -2606,6 +2615,9 @@ async function start(): Promise<void> {
       },
       pullIn: () => bringLineIn(false),
       escaped: () => sound.play('escape'),
+      struck: (won) => {
+        if (won) sound.play('tug');
+      },
       land: (fish) => {
         const species = FISH.find((entry) => entry.id === fish.fishId);
         if (!species) {
@@ -2748,7 +2760,12 @@ async function start(): Promise<void> {
       const stamp = fresh && catchStamp(fresh);
       const goals = nextGoals();
       const lines = fresh ? [...catchLines(fresh), ...bagLine(), ...goals] : [];
-      showCard(design, variant, lines, stamp);
+      const also = fresh ? cameWith(fresh) : [];
+      showCard(design, variant, lines, stamp, also);
+      // Small beside the reveal, and before whatever else there is to hear.
+      const { found = [] } = fresh ?? {};
+      if (found.length > 0)
+        setTimeout(() => sound.play(found.some(isRelic) ? 'relic' : 'part'), 180);
       // The stamp's own landing comes a third of a second in, as its steps do.
       if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
       // After the stamp, if there is one, so that both are heard.
@@ -3002,6 +3019,11 @@ async function start(): Promise<void> {
         progress: reel.state.progress,
         inside: reel.state.inside,
         inTheAir: reel.inTheAir,
+        held: reel.held,
+        struck:
+          reel.struckAt !== undefined &&
+          reel.state.step - reel.struckAt <
+            (settings.lessFlashing ? STRUCK_SHOWN_LONG : STRUCK_SHOWN) * reel.setup.stepsPerSecond,
       });
     } else hud.hide();
 

@@ -65,10 +65,15 @@ export {
   createFishPath,
   type FishFight,
   type FishPath,
+  HELD,
   IN_THE_AIR,
+  isHeld,
   isInTheAir,
+  isStruck,
   markOf,
   movementLeft,
+  type PathHelp,
+  STRUCK,
 } from './fishPath.ts';
 export {
   burialAt,
@@ -87,6 +92,15 @@ export {
   rollFindWait,
   rollPrize,
 } from './flotsam.ts';
+export {
+  type Gear,
+  gearOf,
+  MOST_GEAR,
+  type Moment,
+  type OwnCoat,
+  streakAfter,
+  type Worn,
+} from './gear.ts';
 export {
   GUIDE_FINISHED,
   type GuideEvent,
@@ -125,6 +139,7 @@ export {
   type TankView,
   tankDistance,
 } from './hall.ts';
+export { rollSecond } from './haul.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -210,6 +225,9 @@ export { createRandom, pick, type Random, stream, streamSeed } from './random.ts
 export {
   barWidth,
   fillSeconds,
+  HANDS_ON_SECONDS,
+  NO_HELP,
+  type ReelHelp,
   type ReelOutcome,
   type ReelResult,
   type ReelSetup,
@@ -255,6 +273,16 @@ export {
   walkDeck,
 } from './sail.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export {
+  chestStock,
+  type DropRoll,
+  hasAll,
+  mayTrade,
+  type PouchView,
+  rollDrops,
+  type StockContent,
+  sureWithin,
+} from './stock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

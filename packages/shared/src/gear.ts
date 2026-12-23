@@ -1,0 +1,207 @@
+import type { Bait, Charm, GearGives, RodStats, StatChange, WeatherKind } from '@fishly/content';
+import type { PathHelp } from './fishPath.ts';
+import { baitKept, coatBoost, loadoutStats } from './loadout.ts';
+import type { LandedIn } from './quests.ts';
+import type { ReelHelp } from './reel.ts';
+
+/** Everything a cast is made with, fixed when the bobber goes out. */
+export interface Worn {
+  rod: { stats: RodStats; coat?: { id: string; chance: number }; gives?: GearGives };
+  /** What the altar put on it, the first slot first. */
+  enchants: readonly { gives: GearGives }[];
+  charms: readonly Charm[];
+  bait?: Bait;
+}
+
+/** When and where, as far as gear cares. */
+export type Moment = Pick<LandedIn, 'area' | 'time'> & {
+  sky: WeatherKind;
+  /** Clean catches in a row before this cast. */
+  streak: number;
+};
+
+export type OwnCoat = { from: 'bait' | 'rod' | 'enchant'; id: string; chance: number };
+
+/** What all of it comes to. Every rule that gear touches reads it from here. */
+export interface Gear {
+  stats: RodStats;
+  /** Times each ordinary coat is likelier. */
+  coatBoost: number;
+  /** Coats of the gear's own, tried in this order on a fish that has none. */
+  coats: OwnCoat[];
+  shiny: number;
+  blessed: number;
+  xp: number;
+  heavier: number;
+  giants: number;
+  second: number;
+  baitKept: number;
+  baitStronger: number;
+  parts: number;
+  outOfHours: number;
+  /** What a shoal multiplies the wait by, in place of its own. */
+  shoal: number | undefined;
+  stir: number;
+  reel: ReelHelp;
+  path: PathHelp;
+}
+
+/** The most that several pieces of gear come to together. No piece reaches one alone. */
+export const MOST_GEAR = {
+  coatBoost: 4,
+  heavier: 3.2,
+  giants: 4,
+  second: 0.25,
+  parts: 3,
+  stir: 2,
+  start: 0.4,
+  nap: 4,
+  hold: 0.6,
+} as const;
+
+type Of = (gives: GearGives) => number | undefined;
+const times = (all: readonly GearGives[], of: Of): number =>
+  all.reduce((product, gives) => product * (of(gives) ?? 1), 1);
+const sum = (all: readonly GearGives[], of: Of): number =>
+  all.reduce((total, gives) => total + (of(gives) ?? 0), 0);
+
+/** Two chances of the same thing as one, so that what they win together stays the same. */
+function together(
+  each: readonly { chance: number; amount: number }[],
+  most: number,
+): { chance: number; amount: number } | undefined {
+  if (each.length === 0) return undefined;
+  const chance = Math.min(
+    most,
+    each.reduce((total, one) => total + one.chance, 0),
+  );
+  return { chance, amount: each.reduce((all, one) => all + one.chance * one.amount, 0) / chance };
+}
+
+/** Whether what gear gives only at some hour, in some weather or in some water counts now. */
+function counts({ when }: GearGives, { time, area, sky }: Moment): boolean {
+  if (!when) return false;
+  if (when.time && !when.time.includes(time)) return false;
+  if (when.weather && !when.weather.includes(sky.id)) return false;
+  return when.area === undefined || when.area === area;
+}
+
+/** What a stronger bait adds to its stats. Only what is good about it grows. */
+function strongerBait(stats: StatChange | undefined, stronger: number): StatChange {
+  const more: StatChange = {};
+  for (const stat of ['lure', 'luck', 'control', 'calm'] as const) {
+    more[stat] = Math.max(0, stats?.[stat] ?? 0) * (stronger - 1);
+  }
+  return more;
+}
+
+/**
+ * Everything the rod, its enchants, the charms and the bait do, put together once for
+ * a cast. Stats add up, "times" multiply, and `MOST_GEAR` holds the whole. With no
+ * `gives` anywhere it comes to what `loadoutStats`, `coatBoost` and `baitKept` say.
+ */
+export function gearOf(worn: Worn, at: Moment): Gear {
+  const { rod, enchants, charms, bait } = worn;
+  const loadout = { charms, ...(bait && { bait }) };
+  const all = [rod, ...enchants, ...charms].flatMap(({ gives }) => gives ?? []);
+  const stronger = times(all, (gives) => gives.bait?.stronger);
+  const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
+  for (const gives of all) {
+    if (gives.stats) more.push(gives.stats);
+    if (gives.when && counts(gives, at)) more.push(gives.when.stats);
+    if (gives.streak) {
+      more.push({ lure: gives.streak.lure * Math.min(at.streak, gives.streak.most) });
+    }
+  }
+  const strike = together(
+    all.flatMap(({ strike: one }) => (one ? { chance: one.chance, amount: one.seconds } : [])),
+    1,
+  );
+  const hold = together(
+    all.flatMap(({ hold: one }) => (one ? { chance: one.chance, amount: one.seconds } : [])),
+    MOST_GEAR.hold,
+  );
+  const nap = Math.min(
+    MOST_GEAR.nap,
+    sum(all, (gives) => gives.nap),
+  );
+  const shoals = all.flatMap(({ shoal }) => shoal ?? []);
+  const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
+    coat ? [{ from, ...coat }] : [];
+  const { shiny, blessed } = {
+    shiny: times(all, (gives) => gives.shiny),
+    blessed: times(all, (gives) => gives.blessed),
+  };
+  return {
+    stats: {
+      ...loadoutStats(rod.stats, loadout, at.time, at.sky, at.area, more),
+      strength: rod.stats.strength * times(all, (gives) => gives.strength),
+    },
+    // What a bait adds to the coats grows with it too: twice as often becomes 2.25 times.
+    coatBoost: Math.min(
+      MOST_GEAR.coatBoost,
+      coatBoost({ charms }) *
+        (1 + ((bait?.coats ?? 1) - 1) * stronger) *
+        times(all, (gives) => gives.coats),
+    ),
+    coats: [
+      ...own('bait', bait?.coat && { ...bait.coat, chance: bait.coat.chance * stronger }),
+      ...own('rod', rod.coat),
+      ...all.flatMap(({ coat }) => own('enchant', coat)),
+    ],
+    shiny,
+    blessed,
+    xp: times(all, (gives) => gives.xp),
+    heavier: Math.min(
+      MOST_GEAR.heavier,
+      times(all, (gives) => gives.heavier),
+    ),
+    giants: Math.min(
+      MOST_GEAR.giants,
+      times(all, (gives) => gives.giants),
+    ),
+    second: Math.min(
+      MOST_GEAR.second,
+      sum(all, (gives) => gives.second),
+    ),
+    baitKept: 1 - (1 - baitKept(loadout)) * times(all, (gives) => 1 - (gives.bait?.kept ?? 0)),
+    baitStronger: stronger,
+    parts: Math.min(
+      MOST_GEAR.parts,
+      times(all, (gives) => gives.parts),
+    ),
+    outOfHours: times(all, (gives) => gives.outOfHours),
+    shoal: shoals.length > 0 ? Math.min(...shoals) : undefined,
+    stir: Math.min(
+      MOST_GEAR.stir,
+      times(all, (gives) => gives.stir),
+    ),
+    reel: {
+      fill: times(all, ({ reel }) => reel?.fill),
+      start: Math.min(
+        MOST_GEAR.start,
+        sum(all, ({ reel }) => reel?.start),
+      ),
+      drain: times(all, ({ reel }) => reel?.drain),
+      slack: times(all, ({ reel }) => reel?.slack),
+      strike: strike?.amount ?? 0,
+    },
+    path: {
+      ...(strike && { strike: { chance: strike.chance } }),
+      ...(hold && { hold: { chance: hold.chance, seconds: hold.amount } }),
+      ...(nap > 0 && { nap }),
+    },
+  };
+}
+
+/**
+ * The run of clean catches after one more catch. One that is not clean ends it, but
+ * gear that lives by the run lets some of it stand.
+ */
+export function streakAfter(run: number, clean: boolean, worn: Worn): number {
+  if (clean) return run + 1;
+  const all = [worn.rod, ...worn.enchants, ...worn.charms].flatMap(
+    ({ gives }) => gives?.streak ?? [],
+  );
+  return Math.max(0, ...all.map(({ most, back }) => Math.min(run, most) - back));
+}

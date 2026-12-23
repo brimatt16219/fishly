@@ -876,7 +876,10 @@ describe('bait and charms', () => {
         const at = { area, time, weather, season, clean: true, sinceShiny: 200 };
         const { fish } = rolled(seed);
         const common = CONTENT.fish.find((entry) => entry.id === fish.fishId)?.rarity === 'common';
-        if (common && rollVariant(CONTENT, { ...at, baitCoat: own }, seed).coat === own.id) {
+        if (
+          common &&
+          rollVariant(CONTENT, { ...at, own: [{ from: 'bait', ...own }] }, seed).coat === own.id
+        ) {
           return seed;
         }
       }

@@ -21,6 +21,7 @@ import {
   variantPrices,
 } from '@fishly/shared';
 import type { SavedFish } from '../db/PlayerStore.ts';
+import { Pouch, type SavedStock, type Stock } from './Pouch.ts';
 
 /** What a player brings to the room: from the database, or nothing for a new stand-in. */
 export interface Carried {
@@ -37,6 +38,15 @@ export interface Carried {
   bait?: string | null;
   bobber?: string | null;
   worn?: readonly string[];
+  /** Parts and relics, by id. */
+  stock?: Readonly<Record<string, SavedStock>>;
+}
+
+/** What a deed costs: coins, parts or relics by id, and fish out of the bag. */
+export interface Price {
+  coins?: number;
+  stock?: Stock;
+  fish?: readonly SavedFish[];
 }
 
 /** A sale the bag agreed to: these fish go, for these coins. */
@@ -55,6 +65,8 @@ export type Done = { ok: true } | { ok: false; problem: BagProblem };
  * in order. Where a player must stand is the room's to check.
  */
 export class Bag {
+  /** Crafting parts and relics, which take no room among the fish. */
+  readonly pouch: Pouch;
   private readonly content: Content;
   private readonly fish = new Map<string, SavedFish>();
   private readonly rods = new Set<string>();
@@ -79,6 +91,7 @@ export class Bag {
   ) {
     this.content = content;
     this.catchesOf = catchesOf;
+    this.pouch = new Pouch(content, carried?.stock);
     this.coinsHeld = carried?.coins ?? 0;
     for (const fish of carried?.fish ?? []) this.fish.set(fish.id, { ...fish });
     for (const rodId of carried?.rods ?? []) this.rods.add(rodId);
@@ -121,10 +134,17 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** How many more fish there is room for. */
+  get room(): number {
+    return Math.max(0, this.capacity - this.fish.size);
+  }
+
+  /** Every player owns the first rod of the main path, and those they bought, made or won. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    if (!rod) return false;
+    // A rod that is made or won has no price either, and is nobody's until then.
+    return this.rods.has(rod.id) || (rod.path === 'main' && rod.price === 0);
   }
 
   /** A landed fish, under the item id the room gave it. */
@@ -175,6 +195,22 @@ export class Bag {
     if (this.coinsHeld < price) return false;
     this.coinsHeld -= price;
     return true;
+  }
+
+  /**
+   * Takes what a deed costs out of memory before the database is asked, so that
+   * nothing else can spend it in the meantime. `putBack` undoes it if the answer is no.
+   */
+  setAside({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld -= coins;
+    this.pouch.take(stock);
+    for (const { id } of fish) this.fish.delete(id);
+  }
+
+  putBack({ coins = 0, stock = {}, fish = [] }: Price): void {
+    this.coinsHeld += coins;
+    this.pouch.add(stock);
+    for (const one of fish) this.fish.set(one.id, one);
   }
 
   /** A fish in the bag, by its item id. */
@@ -449,6 +485,7 @@ export class Bag {
       charms: this.content.charms.map(({ id }) => id).filter((id) => this.charms.has(id)),
       worn: [...this.worn],
       boats: this.content.boats.map(({ id }) => id).filter((id) => this.boats.has(id)),
+      ...this.pouch.view(),
     };
   }
 

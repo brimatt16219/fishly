@@ -10,9 +10,11 @@ import {
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,
+  type BookConditions,
   type BookMessage,
   type BookRecord,
   bookEntry,
+  type CaughtFish,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -21,6 +23,7 @@ import {
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   chartOf,
+  chestStock,
   type Deeds,
   type FindsMessage,
   type GuideEvent,
@@ -37,7 +40,6 @@ import {
   isNews,
   type LandedIn,
   type LookAnswer,
-  loadoutStats,
   type Move,
   nearestDeck,
   type OwnerView,
@@ -74,15 +76,15 @@ import {
   WalkMap,
   type WeatherNow,
   wardrobeDistance,
-  weatherKind,
   withinReach,
+  xpToReach,
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
-import { LostSeat, type SeatKey } from '../db/moving.ts';
-import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
+import { LostSeat, Refused, type SeatKey } from '../db/moving.ts';
+import type { Landed, PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
-import { Bag } from './Bag.ts';
+import { Bag, type Price } from './Bag.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Hall } from './Hall.ts';
@@ -167,6 +169,22 @@ interface OpenPage {
  */
 const openPages = new Map<string, OpenPage>();
 
+/**
+ * Something the database decides before anybody is told, such as making a rod: what
+ * was believed here may have changed by the time its turn comes.
+ */
+interface Deed<P extends Price> {
+  /** What it costs, or why it cannot be done. Asked when its turn comes. */
+  check: () => { ok: true; price: P } | { ok: false; why: string };
+  run: (store: PlayerStore, who: SeatKey, price: P) => Promise<void>;
+  /** The room's memory and the page, once the database has agreed. */
+  done: (price: P) => void;
+  refused: (why: string) => void;
+}
+
+/** The sea hears of one player's Shiny or Blessed fish once in so long. The rarest coats are always told. */
+const NEWS_REST_MS = 10 * 60_000;
+
 interface Seat {
   /** The player's id in the room. */
   id: string;
@@ -192,6 +210,10 @@ interface Seat {
   playerId?: string;
   /** The last write for this player: each waits for the one before, so they land in order. */
   saving: Promise<void>;
+  /** The last deed asked for (`deed`): one waits for the one before it. */
+  deeds: Promise<void>;
+  /** When the sea last heard of a fish of theirs. */
+  newsAt?: number;
   /** While dropped: the place held for the browser, which can be given up early. */
   held?: Deferred<Client>;
   /** A development stand-in, whose look may change anywhere and in every part. */
@@ -392,6 +414,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       show: (sight) => this.show(id, sight),
       bagFull: () => bag.full,
+      bagRoom: () => bag.room,
+      since: () => bag.pouch.since,
       held: () => {
         if (this.seats.get(id)?.inside) return 'There is nothing to cast into in here.';
         const aboard = this.seats.get(id)?.aboard;
@@ -413,6 +437,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       placed: { ...SPAWN, at: performance.now() },
       toldAt: 0,
       saving: Promise.resolve(),
+      deeds: Promise.resolve(),
       standIn,
       canRemake: saved?.canRemake ?? false,
       blocks: saved ? [...saved.blocks] : [],
@@ -502,12 +527,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!seat) return;
     if (change.type === 'catch') {
       // Into the bag now; the browser hears of the bag after the reveal (see `show`).
-      const itemId = randomUUID();
-      seat.bag.add(itemId, change.fish);
+      const { drops = [] } = change;
+      const { second, ...fish } = change.fish;
       if (change.water) seat.water = change.water;
-      // In the book now; the browser is sent it after the reveal, with the bag.
-      seat.book.set(change.fish.fishId, addToBook(seat.book.get(change.fish.fishId), change.fish));
-      this.write(seat, (store, who) => store.recordCatch(who, change.fish, itemId));
+      const landed = this.keepFish(seat, fish);
+      const other = second && this.keepFish(seat, second);
+      seat.bag.pouch.landed(drops);
+      this.write(seat, (store, who) =>
+        store.recordCatch(who, fish, landed.itemId, { drops, second: other }),
+      );
     } else {
       const player = this.state.players.get(id);
       if (player) player.rod = change.rodId;
@@ -515,6 +543,58 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       // The odds the book shows are for the rod in hand.
       this.sendBook(seat);
     }
+  }
+
+  /** Puts a caught fish into the bag and the book. The browser is sent both after the reveal. */
+  private keepFish(seat: Seat, fish: CaughtFish): Landed {
+    const itemId = randomUUID();
+    seat.bag.add(itemId, fish);
+    seat.book.set(fish.fishId, addToBook(seat.book.get(fish.fishId), fish));
+    return { fish, itemId };
+  }
+
+  /**
+   * One deed after another for each seat, after the writes before it. What it costs
+   * leaves memory before the database is asked, so that nothing can spend it twice in
+   * the meantime, and comes back if the answer is no. Everything that is not a plain no
+   * is an error like that of any write, and closes the page.
+   */
+  private deed<P extends Price>(seat: Seat, { check, run, done, refused }: Deed<P>): void {
+    seat.deeds = seat.deeds
+      .then(async () => {
+        // Its player left before its turn came. Nothing was taken yet, so nothing is lost.
+        if (this.seats.get(seat.id) !== seat) return;
+        const may = check();
+        if (!may.ok) return refused(may.why);
+        const { price } = may;
+        seat.bag.setAside(price);
+        const refusal = await this.asked(seat, (store, who) => run(store, who, price));
+        if (refusal === undefined) return done(price);
+        seat.bag.putBack(price);
+        refused(refusal);
+      })
+      .catch((error: unknown) => this.failed(seat, error));
+  }
+
+  /** As `write`, in the same queue, but it says whether the database refused, and why. With nothing saved, all is agreed to. */
+  private asked(
+    seat: Seat,
+    run: (store: PlayerStore, who: SeatKey) => Promise<void>,
+  ): Promise<string | undefined> {
+    const { store } = islandSettings;
+    const who = this.pages.get(seat.id)?.key;
+    if (!store || !who) return Promise.resolve(undefined);
+    const asked = seat.saving
+      .then(() => run(store, who))
+      .then(
+        () => undefined,
+        (error: unknown) => {
+          if (error instanceof Refused) return error.why;
+          throw error;
+        },
+      );
+    seat.saving = this.track(asked.then(noop, noop));
+    return asked;
   }
 
   /**
@@ -798,10 +878,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private keepFound(seat: Seat, { from, x, z, held, prize }: Taken): void {
     const kept = held && seat.bag.keep(held);
     const sea = seat.finds.saved;
+    const stock =
+      from === 'chest'
+        ? seat.bag.pouch.add(chestStock(islandSettings.content, seat.finds.chests, newSeed()))
+        : undefined;
+    const reason = `found a ${from}`;
     this.write(seat, (store, who) =>
-      store.found(who, sea, kept && { ...kept, reason: `found a ${from}` }),
+      store.found(who, sea, kept && { ...kept, reason, ...(stock && { stock }) }),
     );
-    const message: FindsMessage = { type: 'found', from, x, z, ...(kept && { held: kept }) };
+    const message: FindsMessage = {
+      type: 'found',
+      from,
+      x,
+      z,
+      ...(kept && { held: kept }),
+      ...(stock && { stock }),
+    };
     this.clients.getById(seat.id)?.send(ROOM.finds, message);
     this.sendFinds(seat);
     if (from !== 'chest') {
@@ -1455,23 +1547,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
    */
   private sendBook(seat: Seat): void {
     const title = this.state.players.get(seat.id)?.title;
-    const time = timeOfDay(this.state.hour);
-    const { loadout } = seat.bag;
     const content = islandSettings.content;
-    const now = {
-      time,
-      weather: this.state.weather,
-      season: this.state.season,
-      rod: loadoutStats(
-        seat.host.rodStats,
-        loadout,
-        time,
-        weatherKind(content.weather, this.state.weather),
-      ),
-      ...(loadout.bait && { bait: loadout.bait.id }),
-    } as const;
+    const { bait } = seat.bag.loadout;
+    const { weather, season } = this.state;
+    const at = { time: timeOfDay(this.state.hour), weather };
+    // Some gear works only in the waters of one area.
+    const byArea = new Map<AreaId, BookConditions>();
+    const nowIn = (area: AreaId): BookConditions => {
+      const known = byArea.get(area);
+      if (known) return known;
+      const { stats, outOfHours, baitStronger } = seat.host.gearIn({ ...at, area });
+      const gear = { outOfHours, baitStronger };
+      const now = { ...at, season, rod: stats, gear, ...(bait && { bait: bait.id }) };
+      byArea.set(area, now);
+      return now;
+    };
+    const areaOf = new Map(content.fish.map(({ id, area }) => [id, area]));
     const message: BookMessage = {
-      entries: [...seat.book.values()].map((record) => bookEntry(content, record, now)),
+      entries: [...seat.book.values()].map((record) =>
+        bookEntry(content, record, nowIn(areaOf.get(record.fishId) ?? 'lanternquay')),
+      ),
       ...(title && { title }),
     };
     this.clients.getById(seat.id)?.send(ROOM.book, message);
@@ -1953,7 +2048,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...variantOf(sight.fish),
         };
         const seat = this.seats.get(id);
-        const news = isNews(sight.fish, islandSettings.content.variants);
+        const news =
+          isNews(sight.fish, islandSettings.content.variants) && this.mayTell(seat, sight.fish);
         for (const other of this.seats.values()) {
           if (other.id === id) continue;
           // Chat's word of a rare catch keeps to chat's blocks; the fish itself is seen by all.
@@ -1968,11 +2064,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.guide(seat, { type: 'landed' });
           const { water } = seat;
           delete seat.water;
-          if (water) this.quest(seat, { type: 'landed', fish: sight.fish, water });
+          const { fish } = sight;
+          for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
+            if (water) this.quest(seat, { type: 'landed', fish: one, water });
+          }
         }
         break;
       }
     }
+  }
+
+  /** Whether the sea hears of a rare fish: at most so often of one player's Shiny and Blessed ones. */
+  private mayTell(seat: Seat | undefined, { coat }: CaughtFish): boolean {
+    if (!seat || isNews(variantOf({ coat }), islandSettings.content.variants)) return true;
+    const now = performance.now();
+    if (seat.newsAt !== undefined && now - seat.newsAt < NEWS_REST_MS) return false;
+    seat.newsAt = now;
+    return true;
   }
 
   private turnClock(seconds: number): void {
@@ -2000,10 +2108,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.state.seasonMinutes = Math.ceil(secondsLeft / 60);
   }
 
+  /** Development tools: what it takes to look at something without playing up to it. */
+  private giveForLooking(seat: Seat, give: { level?: unknown; coins?: unknown; parts?: unknown }) {
+    const { levels, parts, relics, stock } = islandSettings.content;
+    const whole = (value: unknown, most: number): number =>
+      Number.isInteger(value) ? Math.max(0, Math.min(value as number, most)) : 0;
+    const xp = Math.max(0, xpToReach(whole(give.level, levels.cap), levels) - seat.host.xp);
+    const coins = whole(give.coins, 1_000_000_000);
+    const count = whole(give.parts, stock.most);
+    const kept = seat.bag.pouch.add(
+      Object.fromEntries([...parts, ...relics].map(({ id }) => [id, count])),
+    );
+    seat.bag.paid({ coins });
+    this.write(seat, (store, who) =>
+      store.pay(who, { coins, xp, stock: kept }, 'development tools'),
+    );
+    seat.host.gainXp(xp);
+    this.sendBag(seat);
+  }
+
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern } = raw as Record<
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, give } = raw as Record<
       string,
       unknown
     >;
@@ -2012,6 +2139,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       seat.hall.wait(hall);
       this.showHall(seat.hall);
     }
+    if (typeof give === 'object' && give !== null && seat) this.giveForLooking(seat, give);
     if (typeof lantern === 'boolean' && seat) {
       seat.lantern = lantern;
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
@@ -2027,6 +2155,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.turnSeason();
   }
 }
+
+const noop = (): void => {};
 
 /** What changes how much a hall earns, or how long it can. */
 const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([

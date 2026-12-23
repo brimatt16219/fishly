@@ -1,0 +1,55 @@
+import { FISH, VARIANTS } from '@fishly/content';
+import { type CaughtFish, fishName } from '@fishly/shared';
+import { formatWeight } from '../fishing/format';
+import { GEAR_COLORS, gearIcon } from './gearIcons';
+import { coins } from './ListPanel';
+import { paint } from './pixelArt';
+import { isRelic, thingInPouch } from './pouchWords';
+
+/** A small line on the catch card for something that came up with the fish. */
+export interface AlsoLine {
+  picture?: HTMLElement;
+  words: string;
+}
+
+/** The card stays one card for one bite, however much came with it. */
+const MOST_LINES = 3;
+const SCALE = 2;
+
+/** A part's or a relic's picture for a line of words. */
+export function smallIcon(id: string, scale = SCALE): HTMLCanvasElement | undefined {
+  const sprite = gearIcon(id);
+  if (!sprite) return undefined;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  const ratio = window.devicePixelRatio;
+  paint(canvas, sprite, GEAR_COLORS, Math.max(1, Math.round(scale * ratio)), ratio);
+  return canvas;
+}
+
+/** What to say of it, a relic before a part. A second fish says all of itself on one line. */
+export function cameWithWords({
+  found = [],
+  second,
+}: CaughtFish): { id?: string; words: string }[] {
+  const relicsFirst = [...found].sort((a, b) => Number(isRelic(b)) - Number(isRelic(a)));
+  return [
+    ...(second
+      ? [
+          {
+            words: `And a ${fishName(second, { fish: FISH, variants: VARIANTS })}, ${formatWeight(second.grams)}, ${coins(second.value)}`,
+          },
+        ]
+      : []),
+    ...relicsFirst.map((id) => ({
+      id,
+      words: `Also on the line: ${thingInPouch(id)?.name ?? id}`,
+    })),
+  ].slice(0, MOST_LINES);
+}
+
+export const cameWith = (fish: CaughtFish): AlsoLine[] =>
+  cameWithWords(fish).map(({ id, words }) => {
+    const picture = id === undefined ? undefined : smallIcon(id);
+    return { words, ...(picture && { picture }) };
+  });
