@@ -82,10 +82,16 @@ describe('a curved body', () => {
   it('is what a few fish have, and leaves the rest where they are', () => {
     expect(curved.map(({ id }) => id).sort()).toEqual([
       'baluster-eel',
+      'bourdon',
       'godsash',
+      'knockernose',
       'lampshade-jelly',
       'loosestone-octopus',
+      'pilgrim-snail',
+      'staybehind',
+      'thatchdrift',
       'volute-seahorse',
+      'wedding-guest',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);
     if (!straight) throw new Error('No straight fish');

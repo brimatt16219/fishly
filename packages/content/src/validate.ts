@@ -50,6 +50,7 @@ import {
   WEATHERS,
 } from './types.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkSocial } from './validateSocial.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -86,8 +87,10 @@ export function validate(content: Content): string[] {
   checkMaps(content, problems);
   checkSea(content, problems);
   checkFlotsam(content, problems);
+  checkLights(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
+  checkSocial(content, (where) => new Entry(where, problems));
   return problems;
 }
 
@@ -109,7 +112,7 @@ const MOST_COLOR = 0xffffff;
 // ---------------------------------------------------------------- helpers
 
 /** Collects problems for one entry, so each message starts with its name. */
-class Entry {
+export class Entry {
   private readonly where: string;
   private readonly problems: string[];
 
@@ -390,6 +393,7 @@ function checkRareParts(look: FishLook, entry: Entry): void {
     entry.color('look.arms.under', look.arms.under);
     entry.range('look.arms.curl', look.arms.curl ?? 1, 0, 1);
   }
+  if (look.seeThrough !== undefined) entry.range('look.seeThrough', look.seeThrough, 0.05, 0.6);
   if (look.lean !== undefined) entry.range('look.lean', look.lean, 0, 80);
   if (look.turn !== undefined) entry.range('look.turn', look.turn, 0, 90);
   if (look.swim !== undefined) entry.oneOf('look.swim', look.swim, SWIMS);
@@ -515,6 +519,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'places':
+      if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
+      for (const id of earn.ids) {
+        if (!content.hidden.some((place) => place.id === id)) {
+          entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
+        }
+      }
+      break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
@@ -599,6 +611,7 @@ function checkLoadout(content: Content, problems: string[]): void {
     const entry = new Entry(`Bobber ${show(bobber.id)}`, problems);
     entry.id('id', bobber.id);
     entry.text('name', bobber.name, LONGEST_NAME);
+    entry.text('description', bobber.description, LONGEST_DESCRIPTION);
     if (bobber.soldIn !== null) {
       entry.oneOf('soldIn', bobber.soldIn, AREA_IDS);
       entry.whole('price', bobber.price, 1, 1_000_000_000);
@@ -753,6 +766,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
           secret?.habitats.includes(habitat.id) &&
           // Bait only ever helps, so liking one does not count.
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
+          !secret.only &&
           species.weight.min <= weakest
         );
       });
@@ -1006,15 +1020,19 @@ function checkVariants(
       .sort((a, b) => b - a)
       .slice(0, 3)
       .reduce((product, one) => product * one, 1);
-  // In the best season for it, with the bait and charms that help most.
+  // In the best season for it, with the bait and charms that help most. A fish
+  // is in one area, so of the coats that belong to one it can wear only its own.
   for (const time of TIMES_OF_DAY) {
     for (const sky of WEATHERS) {
-      const inSeason = SEASONS.map((season) =>
-        Object.values(odds.coats)
-          .filter((entry) => !entry.time || entry.time.includes(time))
-          .filter((entry) => !entry.weather || entry.weather.includes(sky))
-          .filter((entry) => !entry.season || entry.season.includes(season))
-          .reduce((sum, entry) => sum + entry.chance * (entry.favours?.[sky] ?? 1), 0),
+      const inSeason = areas.flatMap(({ id }) =>
+        SEASONS.map((season) =>
+          Object.values(odds.coats)
+            .filter((entry) => !entry.area || entry.area === id)
+            .filter((entry) => !entry.time || entry.time.includes(time))
+            .filter((entry) => !entry.weather || entry.weather.includes(sky))
+            .filter((entry) => !entry.season || entry.season.includes(season))
+            .reduce((sum, entry) => sum + entry.chance * (entry.favours?.[sky] ?? 1), 0),
+        ),
       );
       const boost = weather.kinds.find((kind) => kind.id === sky)?.effects.coats ?? 1;
       const share = Math.max(...inSeason) * odds.clean * mostBoost * boost;
@@ -1466,6 +1484,13 @@ function checkSea(content: Content, problems: string[]): void {
     const docks = boatDocks.filter((dock) => holdsSpot(place, dock));
     if (docks.length === 0) entry.fail('no boat can be called there.');
   });
+  for (const { place, quest, from } of sea.mists) {
+    const entry = new Entry(`Mist of ${show(place)}`, problems);
+    if (!sea.places.some(({ id }) => id === place)) entry.fail('there is no such place.');
+    const steps = content.quests.find(({ id }) => id === quest)?.steps;
+    if (!steps) entry.fail(`its quest ${show(quest)} does not exist.`);
+    else entry.whole('from', from, 1, steps.length);
+  }
   const spots: [string, { x: number; z: number }][] = [
     ...boatDocks.map((dock) => [`The ${dock.name}`, dock] as [string, BoatDock]),
     ...[...shops.merchants, ...shops.rodShops, ...shops.baitShops].map(
@@ -1542,6 +1567,32 @@ function checkFlotsam(content: Content, problems: string[]): void {
 
 /** The longest line about a tank or a habitat, to fit two lines of a row on a phone. */
 const LONGEST_TANK_LINE = 80;
+
+/** The drifting light: sound numbers, on waters its area has, with another water to go to each time. */
+function checkLights({ lights, areas, cast }: Content, problems: string[]): void {
+  const entry = new Entry('Drifting light', problems);
+  entry.range('radius', lights.radius, 1, 10);
+  entry.range('wait', lights.wait, 0.3, 0.95);
+  entry.range('lasts', lights.lasts, 30, 7200);
+  entry.range('rest.least', lights.rest.least, 0, lights.rest.most);
+  entry.range('rest.most', lights.rest.most, 0, 7200);
+  const waters = areas.find(({ id }) => id === lights.area)?.habitats ?? [];
+  const twice = repeated(lights.spots.map(({ id }) => id));
+  if (twice !== undefined) entry.fail(`two of its places are called ${show(twice)}.`);
+  if (new Set(lights.spots.map(({ habitat }) => habitat)).size < 2) {
+    entry.fail('it needs places on at least two waters.');
+  }
+  for (const { id, words, habitat, x, z, stand } of lights.spots) {
+    entry.id('the id of a place', id);
+    entry.text('the words for a place', words, LONGEST_NAME);
+    if (!waters.some((water) => water.id === habitat)) {
+      entry.fail(`${habitat} is not a water of ${lights.area}.`);
+    }
+    if (Math.hypot(x - stand.x, z - stand.z) > cast.distance.most + lights.radius) {
+      entry.fail(`no cast reaches ${id} from where it is said to be fished.`);
+    }
+  }
+}
 
 /** Rooms that join up, tanks that stand in them clear of each other, and prices that rise. */
 function checkAquarium(content: Content, problems: string[]): void {
@@ -1949,7 +2000,11 @@ const SEEN_ON_A_PHONE = 6;
 
 /** Quests, the puzzles in the world, and what people ask for. */
 function checkQuests(content: Content, problems: string[]): void {
-  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels } = content;
+  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels, pastFolk } =
+    content;
+  /** Somebody of the past is there only while the bell rings, so only such a step may end with them. */
+  const isThere = (id: string, bell: number | undefined): boolean =>
+    isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
@@ -1972,6 +2027,10 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.oneOf('kind', quest.kind, QUEST_KINDS);
     if (!isPerson(quest.giver)) entry.fail(`its giver ${quest.giver} is not one of the townsfolk.`);
     checkLines(entry, 'ask', quest.ask);
+    if (quest.soon !== undefined) {
+      entry.text('what is said before it', quest.soon, LONGEST_TALK_LINE);
+      if (!quest.needs) entry.fail('it has a line for before it, but needs nothing first.');
+    }
     if (quest.needs?.level !== undefined)
       entry.whole('needs.level', quest.needs.level, 2, levels.cap);
     for (const before of quest.needs?.quests ?? []) {
@@ -2007,10 +2066,15 @@ function checkQuests(content: Content, problems: string[]): void {
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
       }
+      if ('bell' in task && task.bell !== undefined) {
+        entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
+      }
       switch (task.by) {
         case 'talk':
         case 'bring':
-          if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+          if (!isThere(task.person, task.by === 'bring' ? task.bell : undefined)) {
+            entry.fail(`${task.person} is not one of the townsfolk.`);
+          }
           checkLines(entry, `the lines of step ${at + 1}`, task.lines);
           if (task.by === 'talk') break;
           entry.whole('the count of fish', task.count, 1, 20);
@@ -2032,6 +2096,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('reach', task.reach, 0.5, 5);
           if (task.spots.length === 0) entry.fail('there is nothing to find.');
           for (const { id } of task.spots) entry.id('the id of a spot', id);
+          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
           break;
         }
         case 'visit': {
@@ -2080,6 +2145,33 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.fail('every piece must begin turned the wrong way.');
       }
     }
+  }
+
+  const twicePlace = repeated(content.hidden.map(({ id }) => id));
+  if (twicePlace) problems.push(`Hidden places: two are called ${twicePlace}.`);
+  for (const place of content.hidden) {
+    const entry = new Entry(`Hidden place ${show(place.id)}`, problems);
+    entry.id('id', place.id);
+    entry.text('name', place.name, LONGEST_NAME);
+    entry.text('hint', place.hint, LONGEST_HINT);
+    entry.range('reach', place.reach, 0.5, 5);
+    if (place.label !== undefined) entry.text('label', place.label, LONGEST_LABEL);
+    if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
+    checkLines(entry, 'what is read there', place.lines);
+    if (!content.sea.places.some(({ id }) => id === place.island)) {
+      entry.fail(`${show(place.island)} is no place in the sea.`);
+    }
+    if (place.prize) {
+      entry.whole('prize.coins', place.prize.coins, 0, 1_000_000);
+      entry.whole('prize.xp', place.prize.xp, 0, 1_000_000);
+      checkBait(entry, place.prize.bait);
+    }
+  }
+  for (const title of content.titles) {
+    const entry = new Entry(`Title ${show(title.id)}`, problems);
+    entry.id('id', title.id);
+    entry.text('name', title.name, LONGEST_NAME);
+    checkEarn(entry, title.earn, content);
   }
 
   const asked = new Entry('Requests', problems);

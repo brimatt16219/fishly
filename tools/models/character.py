@@ -566,6 +566,19 @@ def hat_lantern(m, v):
     m.box(0.15, 0.035, 0.13).at(0, TOP + 0.2, 0.3).paint("iron")
 
 
+@hat("nightlight")
+def hat_nightlight(m, v):
+    # Wick's second-best: a red hood whose tip hangs over in front, with a lamp on it.
+    cloth(m.lathe([(0.29, TOP - 0.05), (0.29, TOP + 0.03), (0.23, TOP + 0.14), (0.14, TOP + 0.26), (0.0, TOP + 0.3)], 10), "canvasRed")
+    second(m.lathe([(0.31, TOP - 0.06), (0.31, TOP + 0.0), (0.28, TOP + 0.01)], 10), "paintWhite")
+    cloth(m.box(0.17, 0.12, 0.24).tilt(x=-14).at(0, TOP + 0.21, 0.1), "canvasRed")
+    cloth(m.box(0.1, 0.09, 0.22).tilt(x=12).at(0, TOP + 0.2, 0.28), "canvasRed")
+    m.box(0.02, 0.08, 0.02).at(0, TOP + 0.12, 0.41).paint("iron")
+    m.box(0.14, 0.03, 0.14).at(0, TOP + 0.1, 0.41).paint("post")
+    m.box(0.11, 0.12, 0.11).at(0, TOP - 0.02, 0.41).paint("lantern")
+    m.box(0.14, 0.025, 0.14).at(0, TOP - 0.04, 0.41).paint("post")
+
+
 @hat("crab")
 def hat_crab(m, v):
     cloth(m.lathe([(0.24, TOP), (0.33, TOP + 0.07), (0.26, TOP + 0.17), (0.0, TOP + 0.2)], 10).scale(1.12, 1, 0.86), "coralRed")
@@ -720,6 +733,17 @@ def glasses_mask(m, v):
     m.box(0.33, 0.13, 0.03).at(0, 0.205, FRONT + 0.055).paint("ice")
     cloth(m.box(0.51, 0.05, 0.46).at(0, 0.25, -0.01), "clothTeal")
     m.box(0.05, 0.42, 0.05).at(0.29, 0.16, 0.06).paint("coralOrange")
+
+
+@glasses("blank")
+def glasses_blank(m, v):
+    # A face of white porcelain with nothing on it but two slits. Its string goes round the back.
+    cloth(m.box(0.36, 0.34, 0.04).at(0, 0.0, FRONT + 0.03), "paintWhite")
+    cloth(m.box(0.26, 0.42, 0.035).at(0, -0.04, FRONT + 0.03), "paintWhite")
+    cloth(m.box(0.2, 0.24, 0.03).at(0, 0.05, FRONT + 0.06), "paintWhite")
+    for side in (-1, 1):
+        m.box(0.09, 0.025, 0.02).at(side * 0.095, 0.17, FRONT + 0.075).paint("eye")
+    m.box(0.51, 0.03, 0.46).at(0, 0.2, -0.01).paint("canvasRed")
 
 
 @glasses("hollow")

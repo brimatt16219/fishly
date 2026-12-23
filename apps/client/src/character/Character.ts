@@ -1,4 +1,5 @@
-import { RODS } from '@fishly/content';
+import { RODS, SOCIAL } from '@fishly/content';
+import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
 import {
@@ -12,6 +13,7 @@ import {
   walkPose,
 } from './animations';
 import { buildOf, dress, type Limb, type WornLibrary } from './dress';
+import { emotePose, GROUND_HIPS, hasEmote, sitDown } from './emotes';
 import type { CharacterLook } from './look';
 import { blendPose, copyPose, type Pose, restPose } from './pose';
 
@@ -58,7 +60,9 @@ export class Character {
   /** Called at the moment in a cast when the line leaves the rod. */
   onRelease: (() => void) | undefined;
 
-  private readonly hips = joint(this.root);
+  /** Moves the whole body from where the feet stood to a seat. */
+  private readonly place = joint(this.root);
+  private readonly hips = joint(this.place);
   private readonly torso = joint(this.hips);
   private readonly head = joint(this.torso);
   private readonly shoulderL = joint(this.torso);
@@ -98,6 +102,11 @@ export class Character {
   /** True while a charging cast keeps the rod drawn back. */
   private holdingBack = false;
   private rodBend = 0;
+  /** What they do of the emote tray: an emote, or sitting, on a seat or where they stand. */
+  private doing: { id: string; seat?: SeatSpot | undefined; seconds: number } | undefined;
+  private sinceDoing = 0;
+  private readonly placeFrom = new THREE.Vector3();
+  private readonly placeTo = new THREE.Vector3();
 
   constructor(
     look: CharacterLook,
@@ -148,12 +157,36 @@ export class Character {
     this.shapes.length = 0;
   }
 
+  /** Begins an emote by its id, or sits down with 'sit': on a seat if one is given. Nothing ends either. */
+  act(id: string | undefined, seat?: SeatSpot): void {
+    if (id !== undefined && id !== 'sit' && !hasEmote(id)) return;
+    if (id === undefined && !this.doing) return;
+    this.ease();
+    const emote = SOCIAL.emotes.find((one) => one.id === id);
+    this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
+    this.sinceDoing = 0;
+    this.rod.visible = !(emote?.handsFree ?? false);
+  }
+
+  get isSitting(): boolean {
+    return this.doing?.id === 'sit';
+  }
+
+  /** Where the body is in the world, at its feet's height: on a seat, that is not where they stood. */
+  bodyAt(out: THREE.Vector3): THREE.Vector3 {
+    this.root.updateMatrixWorld();
+    out.copy(this.place.position).setY(0);
+    return this.root.localToWorld(out);
+  }
+
   /**
    * Begins a cast, if the character is free to. With `hold` the rod is drawn
    * back and kept there until `throwCast`, for a cast that is charged.
    */
   startCast(hold = false): boolean {
     if (this.action !== 'free') return false;
+    // The arms are needed. Sitting goes on.
+    if (this.doing && !this.isSitting) this.act(undefined);
     this.changeAction('casting');
     this.released = false;
     this.holdingBack = hold;
@@ -263,6 +296,10 @@ export class Character {
   update(deltaSeconds: number, seconds: number, movedMetres: number): void {
     this.sinceAction += deltaSeconds;
     this.sinceChange += deltaSeconds;
+    this.sinceDoing += deltaSeconds;
+    if (this.doing && this.doing.seconds > 0 && this.sinceDoing >= this.doing.seconds) {
+      this.act(undefined);
+    }
     this.walkPhase += movedMetres / STRIDE_METRES;
     const walking = movedMetres > 1e-6 ? 1 : 0;
     this.walkAmount += (walking - this.walkAmount) * Math.min(1, deltaSeconds * 12);
@@ -289,22 +326,44 @@ export class Character {
       copyPose(fishingPose(this.sinceAction, this.action === 'reeling'), this.target);
     }
 
+    this.placeTo.set(0, 0, 0);
+    const { doing } = this;
+    if (doing?.id === 'sit') {
+      copyPose(
+        sitDown(this.target, seconds, doing.seat !== undefined, this.action === 'free'),
+        this.target,
+      );
+      if (doing.seat) this.root.worldToLocal(this.placeTo.copy(doing.seat));
+      else this.placeTo.y = GROUND_HIPS;
+      this.placeTo.y -= THIGH + SHIN;
+    } else if (doing && this.action === 'free') {
+      copyPose(emotePose(doing.id, this.sinceDoing), this.target);
+    }
+
     const eased = smooth(this.sinceChange / CHANGE_SECONDS);
+    this.place.position.lerpVectors(this.placeFrom, this.placeTo, eased);
     const pose = eased < 1 ? blendPose(this.changeFrom, this.target, eased) : this.target;
 
     copyPose(pose, this.shown);
     this.applyPose(this.shown);
   }
 
-  private changeAction(action: CharacterAction): void {
+  /** From here the body eases from how it is into whatever comes next. */
+  private ease(): void {
     copyPose(this.shown, this.changeFrom);
+    this.placeFrom.copy(this.place.position);
     this.sinceChange = 0;
+  }
+
+  private changeAction(action: CharacterAction): void {
+    this.ease();
     this.sinceAction = 0;
     this.action = action;
   }
 
   private applyPose(pose: Pose): void {
-    this.hips.position.y = THIGH + SHIN + pose.bob;
+    this.hips.position.set(pose.sway, THIGH + SHIN + pose.bob, 0);
+    this.hips.rotation.y = pose.turn;
     this.torso.rotation.set(pose.lean, pose.twist, 0);
     this.head.rotation.set(pose.headPitch, pose.headYaw, 0);
     this.shoulderL.rotation.set(-pose.armLSwing, 0, pose.armLOut);

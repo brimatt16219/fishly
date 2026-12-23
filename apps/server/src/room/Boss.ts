@@ -158,6 +158,11 @@ export class Boss {
     return this.awake && inLair(this.boss, { x, z }) ? BOSS_HOLDS : undefined;
   }
 
+  /** Whether it fights whoever stands here now. */
+  fightsAt(x: number, z: number): boolean {
+    return this.fight !== undefined && !this.fight.isOver && inLair(this.boss, { x, z });
+  }
+
   /** Whether a player lies knocked out, and does not move. */
   isHeld(id: string): boolean {
     const { fight } = this;

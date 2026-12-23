@@ -10,6 +10,7 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { SocialRules } from './socialTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
@@ -199,6 +200,8 @@ export interface FishLook {
     /** How far they splay and curl: 1 for an octopus, which is meant if left out, and 0 for straight. */
     curl?: number;
   };
+  /** The share of it seen through, as of a ghost. */
+  seeThrough?: number;
   /** Degrees it leans towards whoever looks at it from the side, to show its back. */
   lean?: number;
   /** Degrees its face is turned towards whoever looks at it from the side. */
@@ -281,6 +284,8 @@ export interface PaintedBand {
   to: number;
   /** The first and last of the five rows it covers: 0 is the back and 4 the belly. All, if left out. */
   rows?: readonly [number, number];
+  /** It gives off a little light, as porcelain by a lamp does. */
+  glows?: boolean;
 }
 
 export interface FinLook {
@@ -431,8 +436,57 @@ export type Earn =
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
   | { by: 'quest'; quest: string }
+  /** Hidden places found, all of these. */
+  | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true };
+
+/** A few words to wear under one's name, for something other than mastering a fish. */
+export interface Title {
+  /** Saved with the player. Never change one. */
+  id: string;
+  name: string;
+  earn: Earn;
+}
+
+/**
+ * A place with something in it that nothing points to. It is found by standing
+ * there, or by a button if it has a label; each player finds it once, and
+ * comes back as often as they like.
+ */
+export interface HiddenPlace {
+  /** Saved with the player. Never change one. */
+  id: string;
+  /** The place in the sea it is on. */
+  island: string;
+  name: string;
+  /** What the quest book says of it before it is found. */
+  hint: string;
+  x: number;
+  y: number;
+  z: number;
+  reach: number;
+  /** What the button there says. Without one, being there is enough. */
+  label?: string;
+  /** It takes the flame of the lantern that the mist of its island asks for. */
+  light?: true;
+  /** Where whoever presses the button comes out. */
+  leads?: { x: number; z: number };
+  /** What is read there. */
+  lines: readonly string[];
+  /** What lies in it, once. */
+  prize?: QuestPrize;
+  /** What stands there from then on, for whoever has found it. */
+  leaves?: {
+    model: string;
+    variant?: number;
+    x: number;
+    y: number;
+    z: number;
+    turn: number;
+    scale?: number;
+  };
+}
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -455,6 +509,8 @@ export interface Charm {
 export type Bobber = {
   id: string;
   name: string;
+  /** What it says of itself in the shop and the bag. */
+  description: string;
   /** What it gives off on the water. */
   effect?: GearEffect;
 } & (
@@ -469,6 +525,8 @@ export type Bobber = {
 export interface FishSecret {
   /** Which of its area's waters it lives in. */
   habitats: readonly string[];
+  /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
+  only?: 'bell';
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -950,6 +1008,8 @@ export interface Content {
   looks: LookCatalogue;
   shops: ShopRules;
   townsfolk: TownsfolkRules;
+  /** Folk of the past, who can be talked to only while the spirit bell rings. */
+  pastFolk: readonly Townsperson[];
   guide: GuideRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
@@ -958,12 +1018,17 @@ export interface Content {
   flotsam: FlotsamRules;
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
+  lights: LightRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  hidden: readonly HiddenPlace[];
+  titles: readonly Title[];
+  /** Emotes, seats, friends and trading. */
+  social: SocialRules;
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
@@ -1150,6 +1215,8 @@ export interface BellRules {
   /** While it rings fish bite after this share of the usual wait, anywhere in this area's water. */
   area: AreaId;
   wait: number;
+  /** The fish it answers with a stroke of its own, for everybody, once somebody lands one. */
+  answers: string;
   /** Where it can be rung from, and what the button there says. Some only for whoever has done a quest. */
   ropes: readonly (Place & { label: string; quest?: string })[];
   /** Floors that stay when the only way to them has gone, and where a punt takes whoever is left there. */
@@ -1230,8 +1297,9 @@ export interface MistRules {
   /** Nearer than this, a boat with a light keeps to the way in: an outline in the sea. */
   narrows: number;
   lane: readonly Corner[];
-  /** The quest that gives the light. */
+  /** The quest that gives the light, and the first of its steps, counted from 0, on which the player has it. */
   quest: string;
+  from: number;
   /** What a turned player reads the first time, and after that. */
   turned: readonly [string, string];
   /** What a guest without a light of their own reads as they step ashore. */
@@ -1303,6 +1371,35 @@ export interface ShoalRules {
   /** How far it keeps from the edge of every place, and from the edge of the sea. */
   fromPlaces: number;
   fromEdge: number;
+}
+
+/** A spot of water where a drifting light may lie. */
+export interface LightSpot {
+  id: string;
+  /** Where that is, in words that follow "on the water". */
+  words: string;
+  /** Its area's water that it lies on. */
+  habitat: string;
+  x: number;
+  z: number;
+  /** Where somebody stands to cast into it, and which way they face, in degrees. */
+  stand: { x: number; z: number; turn: number };
+}
+
+/**
+ * A pale light that settles on the water at one place after another, where
+ * fish bite sooner. Server only: the page is told where it is, and no more.
+ */
+export interface LightRules {
+  area: AreaId;
+  /** Metres from it within which fish bite sooner, and what the wait is multiplied by there. */
+  radius: number;
+  wait: number;
+  /** Seconds it lies in one place, and seconds before it lies in the next. */
+  lasts: number;
+  rest: Span;
+  /** It never lies twice running on the same water. */
+  spots: readonly LightSpot[];
 }
 
 // ---------------------------------------------------------------- boats
@@ -1443,6 +1540,8 @@ export interface Townsperson extends Place {
   greeting: string;
   /** What they say when talked to, a line each. */
   lines: readonly string[];
+  /** What they say first, once the player has finished a quest. */
+  after?: { quest: string; line: string };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1515,8 +1614,10 @@ export interface QuestSpot {
  * - lights: a few small lights going slowly round, whenever the step's hours
  *   and weather hold, from that step until the quest is done.
  * - flare: a burst of gold light as the step ends.
+ * - answer: as the step ends, the old houses in the water of Mistmere Fen say
+ *   good night one after another.
  */
-export const QUEST_SIGHTS = ['lights', 'flare'] as const;
+export const QUEST_SIGHTS = ['lights', 'flare', 'answer'] as const;
 export interface QuestSight {
   kind: (typeof QUEST_SIGHTS)[number];
   /** Its middle, which is up in the air. */
@@ -1525,12 +1626,22 @@ export interface QuestSight {
   z: number;
 }
 
-/** What finishes a step of a quest. The room sees it done. */
+/**
+ * What finishes a step of a quest. The room sees it done. With `bell` it counts
+ * only while the spirit bell rings, from so many seconds after the stroke on.
+ */
 export type QuestTask =
   /** Talk to somebody, who says these lines. */
   | { by: 'talk'; person: string; lines: readonly string[] }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
-  | { by: 'bring'; person: string; fish: string; count: number; lines: readonly string[] }
+  | {
+      by: 'bring';
+      person: string;
+      fish: string;
+      count: number;
+      lines: readonly string[];
+      bell?: number;
+    }
   /** Land fish that fit everything named here. */
   | {
       by: 'catch';
@@ -1555,6 +1666,9 @@ export type QuestTask =
       leaves?: string;
       reach: number;
       spots: readonly QuestSpot[];
+      bell?: number;
+      /** What is written there, read out once the last of them is seen to. */
+      reads?: readonly string[];
     }
   /** Stand somewhere, at an hour or in a weather if they are named. */
   | {
@@ -1564,6 +1678,7 @@ export type QuestTask =
       reach: number;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
+      bell?: number;
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
@@ -1596,10 +1711,14 @@ export interface Quest {
   giver: string;
   /** What must come first: a level, quests finished, places landed on. */
   needs?: { level?: number; quests?: readonly string[]; visited?: string };
+  /** What the giver says, after their own lines, to a player who has not yet what it needs. */
+  soon?: string;
   /** What the giver says in asking. */
   ask: readonly string[];
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /** What stands in the world from then on, for whoever has finished it. */
+  leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }
 
 /**
@@ -1621,6 +1740,8 @@ export interface Puzzle {
   lift: number;
   /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
   pieces: readonly QuestSpot[];
+  /** No piece shows that it is right before all of them are, so that looking beats trying. */
+  together?: true;
 }
 
 /** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */

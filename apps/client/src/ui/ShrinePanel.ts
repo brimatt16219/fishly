@@ -15,6 +15,7 @@ export const SHRINE_PROBLEMS: Readonly<Record<ShrineProblem, string>> = {
   fish: 'One of those fish is not there to give.',
   full: 'It takes no more gifts now.',
   unknown: 'The shrine does not know that wish.',
+  trading: 'Finish your trade first.',
 };
 
 type View = Extract<ShrineMessage, { type: 'shrine' }>;

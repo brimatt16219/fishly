@@ -59,8 +59,11 @@ export type ServerMessage =
   | { type: 'welcome'; rodId: string; standing: Standing }
   /** The cast cannot be fished: `reason` says why in words for the player. */
   | { type: 'refused'; reason: string }
-  /** The cast is good. `habitat` is the id of the water the bobber is in; `shoal`, that it is in one. */
-  | { type: 'fishing'; habitat: string; shoal?: true }
+  /**
+   * The cast is good. `habitat` is the id of the water the bobber is in;
+   * `shoal`, that it is in one, and `light`, that it lies in the drifting light.
+   */
+  | { type: 'fishing'; habitat: string; shoal?: true; light?: true }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /** A fish has taken the bait. The player must hook it before `missed` comes. */
@@ -139,6 +142,12 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */
+  people: 'people',
+  /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */
+  act: 'act',
+  /** Browser to room: a TradeRequest. Room to browser: a TradeMessage. */
+  trade: 'trade',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -180,6 +189,8 @@ export interface ClockChange {
   /** Moves a shoal to just ahead of the player, or sends them a find at once. */
   shoal?: true;
   find?: 'crate' | 'bottle';
+  /** Settles the drifting light of Mistmere Fen on another water, or at the place named. */
+  light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
 }
@@ -200,4 +211,8 @@ export interface Shown extends FishVariant {
   level?: number;
   /** So rare that chat says who caught it. */
   news?: true;
+  /** Held up out of the bag, for this many seconds, rather than just landed. */
+  seconds?: number;
+  /** Who caught it, if it was somebody else. */
+  catcher?: string;
 }

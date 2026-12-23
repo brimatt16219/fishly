@@ -5,6 +5,10 @@
 export const POSE_KEYS = [
   /** Whole body up or down, in metres. */
   'bob',
+  /** Whole body to its own left (positive) or right, in metres. */
+  'sway',
+  /** Whole body turning on the spot. */
+  'turn',
   /** Upper body tipping forward (positive) or back. */
   'lean',
   /** Upper body turning; positive brings the right shoulder forward. */

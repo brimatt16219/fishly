@@ -3,7 +3,7 @@ import type { FishVariant } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
 import { designOf } from './design';
 import { FishModel } from './FishModel';
-import { FishPortraits } from './FishPortraits';
+import { FishPortraits, type PortraitSize } from './FishPortraits';
 
 /**
  * Still portraits of whole species, for the book: each is drawn once, the
@@ -15,8 +15,8 @@ export class PortraitShelf {
   private readonly kept = new Map<string, Promise<ImageData | undefined>>();
   private queue: Promise<unknown> = Promise.resolve();
 
-  constructor(renderer: THREE.WebGPURenderer) {
-    this.portraits = new FishPortraits(renderer);
+  constructor(renderer: THREE.WebGPURenderer, size?: PortraitSize) {
+    this.portraits = new FishPortraits(renderer, size);
   }
 
   /** The portrait of a species, still, plain or as a variant. Nothing if it could not be drawn. */

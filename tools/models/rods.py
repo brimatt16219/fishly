@@ -230,6 +230,129 @@ def reefheart(m, v):
     m.box(0.16, 0.04, 0.12).at(0, -0.29, 0.24).paint("poolTurquoise")
 
 
+# Mistmere Fen: Jory's five, each grown or dug up rather than made.
+
+
+@rod("bogoak-rod")
+def bogoak(m, v):
+    # Oak gone black in the peat: thick, square-cut, bound in silver, and nothing on it that shines.
+    shaft(m, 0.09, 0.058, ["bogWood", "eye"], pieces=6, sides=5)
+    for i, z in enumerate((0.42, 0.78, 1.14, 1.5)):
+        ring_on(m, z, "fishSilver", 0.092 - i * 0.007, 0.07)
+    ring_on(m, TIP - 0.04, "moonWhite", 0.07, 0.08)
+    grip(m, "bogWood", 0.07)
+    # The butt is the knee of a root, with its stumps left on.
+    m.ball(0.12, 1).scale(1, 0.9, 1.1).at(0, -0.11, BUTT - 0.02).paint("eye")
+    for side in (-1, 1):
+        length(m, 0.05, 0.035, BUTT, BUTT - 0.14, "bogWood", 5, 0, 0, side * 0.13, 0.05)
+    reel(m, "iron", "fishSilver", 0.135, 0.22, -0.17)
+
+
+@rod("ferrypole-rod")
+def ferrypole(m, v):
+    # A pole for sounding the channel: marked off in feet, wet at its far end.
+    colors = ["fenDeck", "fenDeck", "paintWhite", "fenDeck", "clothTeal", "fenDeck", "clothTeal"]
+    shaft(m, 0.058, 0.044, colors, pieces=7)
+    grip(m, "rope", 0.062)
+    ring_on(m, 0.1, "thatchWet", 0.07, 0.05)
+    # Its iron shoe, forked as a boathook is, behind the hand.
+    m.box(0.09, 0.09, 0.09).at(0, -0.045, BUTT - 0.03).paint("iron")
+    for side in (-1, 1):
+        length(m, 0.035, 0.022, BUTT - 0.06, BUTT - 0.2, "iron", 5, side * 0.02, 0, side * 0.09, 0)
+    reel(m, "iron", "fenDeck", 0.1)
+    # The lamp stands up over the pole on a post, as on the bow of a punt.
+    m.box(0.045, 0.16, 0.045).at(0, 0, 0.62).paint("iron")
+    m.box(0.16, 0.03, 0.16).at(0, 0.14, 0.62).paint("bogWood")
+    m.box(0.13, 0.17, 0.13).at(0, 0.17, 0.62).paint("lantern").use("lamp")
+    m.pyramid(0.22, 0.09, 0.22).at(0, 0.34, 0.62).paint("bogWood")
+    # Weed it has brought up.
+    m.box(0.03, 0.2, 0.05).tilt(z=9).at(0.03, -0.22, 1.56).paint("fenMoss")
+    m.box(0.03, 0.13, 0.05).tilt(z=-10).at(-0.03, -0.15, 1.62).paint("fenMossSun")
+
+
+@rod("strayfire-rod")
+def strayfire(m, v):
+    # A crooked stick, for it never quite points where you do, and a marsh light caged at its end.
+    bends = [(0, 0), (0.045, 0.01), (-0.03, 0.04), (0.035, 0.03), (0, 0.01), (0, 0)]
+    last = len(bends) - 1
+    for i in range(last):
+        z0, z1 = 0.12 + i / last * (TIP - 0.12), 0.12 + (i + 1) / last * (TIP - 0.12)
+        (x0, y0), (x1, y1) = bends[i], bends[i + 1]
+        length(
+            m, 0.058 - i * 0.003, 0.055 - i * 0.003, z0, z1,
+            "ghostCloth" if i % 2 else "bogWood", 5, x0, y0, x1, y1,
+        )
+    length(m, 0.04, 0.025, 0.85, 1.02, "bogWood", 5, 0, 0.03, -0.14, 0.13)
+    grip(m, "clothPurple", 0.058)
+    ring_on(m, BUTT, "bronze", 0.07, 0.06)
+    reel(m, "bronzeDark", "sparkAqua", 0.105)
+    # The flame, and three ribs that keep it from getting any farther.
+    m.ball(0.1, 2).scale(1, 1.15, 1).at(0, -0.1, 1.66).paint("sparkAqua").use("flame")
+    m.pyramid(0.1, 0.17, 0.1).at(0, 0.08, 1.66).paint("poolMint").use("flame")
+    for turn in range(3):
+        a = math.radians(90 + turn * 120)
+        x, y = 0.145 * math.cos(a), 0.145 * math.sin(a)
+        length(m, 0.026, 0.026, 1.5, 1.58, "bronzeDark", 4, 0, 0, x, y)
+        length(m, 0.026, 0.026, 1.58, 1.74, "bronzeDark", 4, x, y, x, y)
+        length(m, 0.026, 0.026, 1.74, 1.84, "bronzeDark", 4, x, y, 0, 0)
+
+
+@rod("reedwhistle-rod")
+def reedwhistle(m, v):
+    # One reed, green by the hand and alight toward its tip, with a tune's worth of holes in it.
+    colors = ["reedStem", "leavesLight", "leavesLight", "reedGlow", "reedGlow", "reedGlow"]
+    for i, color in enumerate(colors):
+        a, b = i / 6, (i + 1) / 6
+        tube = length(
+            m, 0.052 - 0.01 * a, 0.052 - 0.01 * b, 0.12 + 1.78 * a, 0.12 + 1.78 * b, color, 5
+        )
+        if color == "reedGlow":
+            tube.use("flame")
+    # The joints of the stem.
+    for z in (0.42, 0.72, 1.01, 1.31, 1.6):
+        ring_on(m, z, "sunGold" if z > 1 else "fenMoss", 0.06, 0.045)
+    for z in (0.5, 0.58, 0.8, 0.88):
+        m.box(0.05, 0.03, 0.05).at(0, 0.035, z).paint("eye")
+    grip(m, "thatch", 0.05)
+    # Its last two leaves, swept back past the hand, and a mouthpiece at the butt.
+    for side, long in ((1, 0.34), (-1, 0.26)):
+        m.box(0.035, long, 0.09).tilt(x=-62, z=side * 24).at(side * 0.03, 0.03, 0.26).paint(
+            "leaves" if side > 0 else "leavesLight"
+        )
+    ring_on(m, BUTT - 0.02, "ivoryLight", 0.062, 0.08)
+    # No reel worth the name: the line goes round a spool of cane.
+    reel(m, "thatch", "rope", 0.08, 0.2, -0.105)
+
+
+@rod("moonrake-rod")
+def moonrake(m, v):
+    shaft(m, 0.058, 0.045, ["ghostCloth", "ghostWall"], pieces=6)
+    grip(m, "clothNavy", 0.06)
+    for z in (0.34, 0.93, 1.35):
+        ring_on(m, z, "moonWhite", 0.066, 0.05)
+    # The head of the rake is a new moon laid across the end, its horns forward.
+    middle, reach, pieces = 1.755, 0.3, 8
+    points = []
+    for i in range(pieces + 1):
+        a = math.radians(-112 + 224 * i / pieces)
+        wide = 0.03 + 0.045 * math.cos(math.radians(-90 + 180 * i / pieces))
+        points.append((reach * math.sin(a), middle - reach * math.cos(a), wide))
+    for (x0, z0, r0), (x1, z1, r1) in zip(points, points[1:]):
+        m.loft(
+            [
+                [(x0, -r0, z0), (x0, 0, z0 - r0), (x0, r0, z0), (x0, 0, z0 + r0)],
+                [(x1, -r1, z1), (x1, 0, z1 - r1), (x1, r1, z1), (x1, 0, z1 + r1)],
+            ]
+        ).paint("moonWhite").use("flame")
+    # Its teeth, which have never yet brought the moon up.
+    for x, z in ((-0.24, 1.635), (-0.1, 1.495), (0.1, 1.495), (0.24, 1.635)):
+        m.box(0.045, 0.15, 0.045).at(x, -0.17, z).paint("ghostWall")
+    # A drop of the mere that kept its reflection.
+    m.ball(0.085, 2).at(0, -0.09, BUTT - 0.05).paint("moonWhite").use("flame")
+    m.box(0.16, 0.04, 0.05).at(0, -0.02, BUTT + 0.05).paint("fishSilver")
+    reel(m, "fishSilver", "moonWhite", 0.12, 0.22, -0.15)
+
+
 @rod("ithmere-rod")
 def fourth_face(m, v):
     """Black water gone hard, bound with gold, and three broken faces round the hand that look three ways."""

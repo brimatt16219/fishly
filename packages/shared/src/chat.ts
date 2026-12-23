@@ -9,8 +9,10 @@
 export const CHAT_LONGEST = 120;
 
 /** Why a message is reported. `personal`: asks for or shares personal details. */
-export type ReportReason = 'rude' | 'personal' | 'spam' | 'other';
+export type ReportReason = 'rude' | 'personal' | 'spam' | 'cheating' | 'other';
 export const REPORT_REASONS: readonly ReportReason[] = ['rude', 'personal', 'spam', 'other'];
+/** The same for a player's name, how they play, or a trade with them. */
+export const REASONS_FOR_PLAYERS: readonly ReportReason[] = ['rude', 'cheating', 'other'];
 
 /** One line of chat as others see it, after the filter. */
 export interface ChatLine {

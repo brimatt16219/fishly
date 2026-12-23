@@ -26,6 +26,8 @@ interface Sample {
   loopP50Ms: number;
   loopP99Ms: number;
   loopMaxMs: number;
+  /** Stand-ins that the watch for scripts has flagged so far. */
+  flagged: number;
 }
 
 const SERVER = fileURLToPath(new URL('./loadServer.ts', import.meta.url));
@@ -150,7 +152,14 @@ async function crowd(seconds: number, boats = false): Promise<void> {
       console.log(
         `Sailed ${Math.round(tally.sailed / 20)} m a boat on average; put back by the room ${tally.corrected} times`,
       );
-    else report(tally);
+    else {
+      report(tally);
+      // The server says it with its next sample, once the last of them has left.
+      await pause(11_000);
+      console.log(
+        `The watch for scripts flagged ${samples.at(-1)?.flagged ?? 0} of the 20; it needs 50 strikes of each before it says anything`,
+      );
+    }
   } finally {
     child.kill();
   }

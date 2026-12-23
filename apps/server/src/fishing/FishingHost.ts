@@ -12,6 +12,7 @@ import {
   type Loadout,
   levelAt,
   loadoutStats,
+  markOf,
   masterySale,
   masteryTier,
   pageFinished,
@@ -32,6 +33,8 @@ import {
   variantPrices,
   weatherKind,
 } from '@fishly/shared';
+import type { FightTrace } from '../watching/signs.ts';
+import type { WatchSight } from '../watching/Watch.ts';
 import { readClientMessage } from './readMessage.ts';
 
 /** Seconds of the fish's path the browser is given ahead of time. */
@@ -59,8 +62,13 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
-  /** In a shoal: what the wait for a bite is multiplied by. */
+  /** Where fish bite sooner: what the wait for a bite is multiplied by. */
   wait?: number;
+  /** What the player is told of why they do: a shoal, or the drifting light. */
+  shoal?: boolean;
+  light?: boolean;
+  /** Whether the Spirit Bell has the past standing: some fish bite only then. */
+  past?: boolean;
 }
 
 /**
@@ -125,6 +133,8 @@ export interface HostOptions {
    * not. Without this, a cast is taken from where it says.
    */
   standing?: () => { x: number; z: number };
+  /** Told how the player casts, strikes and reels. It decides nothing here. */
+  watch?: WatchSight;
 }
 
 /**
@@ -135,6 +145,13 @@ export const CAST_REACH = 1.5;
 
 /** What the player is told when a full bag stops a cast. */
 export const BAG_FULL = 'Your bag is full. Sell fish at the merchant, or let one go.';
+
+/** A trace while it is being written. */
+type Traced = {
+  -readonly [K in keyof FightTrace]: FightTrace[K] extends readonly (infer T)[]
+    ? T[]
+    : FightTrace[K];
+};
 
 type Stage = 'idle' | 'waiting' | 'biting' | 'fighting';
 
@@ -158,6 +175,8 @@ interface Fighting {
   sent: number;
   startedAt: number;
   toggles: number[];
+  /** Milliseconds from the bite to the press that began it. */
+  strike: number;
 }
 
 /**
@@ -182,6 +201,9 @@ export class FishingHost {
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
+  /** When the bite was sent, and when the last line came in. */
+  private bittenAt = 0;
+  private stowedAt: number | undefined;
 
   constructor(options: HostOptions) {
     this.options = options;
@@ -229,6 +251,11 @@ export class FishingHost {
     return this.stage === 'biting' || this.stage === 'fighting';
   }
 
+  /** The line is in, and nothing is being cast. */
+  get idle(): boolean {
+    return this.stage === 'idle';
+  }
+
   /** Brings the line in for a reason that is not the player's, and tells them. */
   pullIn(reason: string): void {
     const { stage } = this;
@@ -247,6 +274,7 @@ export class FishingHost {
         break;
       case 'hook':
         if (this.stage !== 'biting') break;
+        this.options.watch?.strike(this.options.now() - this.bittenAt);
         // Only now, with the fish hooked, may the browser learn it was one they have mastered.
         if (this.quickReels()) this.land(true, true);
         else this.startFight();
@@ -302,8 +330,11 @@ export class FishingHost {
     }
     this.hooked = { seed, fish, water, loadout, stats, rodCoat: this.rod.coat };
     this.stage = 'waiting';
-    const shoal = water.wait !== undefined;
-    send({ type: 'fishing', habitat: water.habitat, ...(shoal && { shoal }) });
+    const { stowedAt } = this;
+    const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;
+    this.options.watch?.cast(power, pause);
+    const { habitat, shoal, light } = water;
+    send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
     this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
 
     // The wait starts when the bobber lands.
@@ -324,6 +355,7 @@ export class FishingHost {
     this.stage = 'biting';
     const tell = tellOf(hooked.fish.grams, secret.fight.behaviours, content.rules);
     send({ type: 'bite', tell });
+    this.bittenAt = this.options.now();
     this.options.show?.({ type: 'bite', tell });
     // The bite takes the bait, whatever becomes of the fish. Pulled in before this, it is kept.
     const { bait } = hooked.loadout;
@@ -351,7 +383,14 @@ export class FishingHost {
     if (!hooked) return;
     this.clearTimers();
     const { setup, path } = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed);
-    const fighting: Fighting = { setup, stream: path, sent: 0, startedAt: now(), toggles: [] };
+    const fighting: Fighting = {
+      setup,
+      stream: path,
+      sent: 0,
+      startedAt: now(),
+      toggles: [],
+      strike: now() - this.bittenAt,
+    };
     this.fighting = fighting;
     this.stage = 'fighting';
     send({ type: 'fight', setup, path: this.take(fighting, this.lead(setup)) });
@@ -414,13 +453,27 @@ export class FishingHost {
     const { setup } = fighting;
     // A fresh path from the same seed: the one sent to the browser has moved on.
     const fresh = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed).path;
+    const trace = { setup, fish: [], bar: [], speed: [], held: [] } as Traced;
     let result: ReelResult;
     try {
-      result = replayReel(setup, fresh, fighting.toggles);
+      result = replayReel(setup, fresh, fighting.toggles, setup.mostSteps, (state, fish, held) => {
+        trace.fish.push(markOf(fish));
+        trace.bar.push(state.bar);
+        trace.speed.push(state.barSpeed);
+        trace.held.push(held);
+      });
     } catch {
       this.lose();
       return;
     }
+    this.options.watch?.fight(trace, {
+      fishId: hooked.fish.fishId,
+      seed: hooked.seed,
+      rod: hooked.stats,
+      toggles: [...fighting.toggles],
+      strike: Math.round(fighting.strike),
+      landed: result.outcome === 'landed',
+    });
     const passed = ((now() - fighting.startedAt) / 1000 + EARLY_SECONDS) * setup.stepsPerSecond;
     if (result.outcome !== 'landed' || result.steps > passed) {
       this.lose();
@@ -563,7 +616,10 @@ export class FishingHost {
 
   private reset(): void {
     this.clearTimers();
-    if (this.stage !== 'idle') this.options.show?.({ type: 'stowed' });
+    if (this.stage !== 'idle') {
+      this.stowedAt = this.options.now();
+      this.options.show?.({ type: 'stowed' });
+    }
     this.stage = 'idle';
     this.hooked = undefined;
     this.fighting = undefined;

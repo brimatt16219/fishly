@@ -138,8 +138,15 @@
     {
       "idx": 19,
       "version": "7",
-      "when": 1797995724680,
-      "tag": "0019_boss_records",
+      "when": 1797995592785,
+      "tag": "0019_friends_and_trades",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798001806665,
+      "tag": "0020_boss_records",
       "breakpoints": true
     }
   ]

@@ -19,20 +19,8 @@ import { BossHud, type FlameOver } from './BossHud';
 import { BossLine } from './BossLine';
 import { Lair } from './Lair';
 import { Marks } from './Marks';
-import { Serpent, type SerpentMood } from './Serpent';
-
-/** A great boss in the room's shared state. */
-export interface BossView {
-  mood: SerpentMood;
-  since: number;
-  left: number;
-  stir: number;
-  phase: number;
-  strength: number;
-  facing: number;
-  turn: number;
-  fighters: Map<string, { flames: number; line: boolean; down: boolean }>;
-}
+import { Serpent } from './Serpent';
+import type { BossView, SerpentMood } from './view';
 
 export interface BossHooks {
   models: ModelLibrary;

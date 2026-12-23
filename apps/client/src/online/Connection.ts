@@ -1,6 +1,7 @@
 import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import type { Season, Weather } from '@fishly/content';
 import {
+  type ActRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -25,6 +26,8 @@ import {
   type LineSight,
   type LookAnswer,
   type Move,
+  type PeopleMessage,
+  type PeopleRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -33,8 +36,10 @@ import {
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type TradeMessage,
+  type TradeRequest,
 } from '@fishly/shared';
-import type { BossView } from '../boss/BossShow';
+import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
@@ -44,6 +49,9 @@ const RETRY_SECONDS = [1, 2, 4, 8, 15] as const;
 /** Tries at getting back into the same room after a drop, and the longest wait between two. */
 const RECONNECT_TRIES = 12;
 const RECONNECT_MOST_DELAY_MS = 2000;
+/** Moving to a friend's sea: how long the old room may take to let go, and the new one to answer. */
+const LEAVE_MS = 3000;
+const ARRIVE_MS = 12_000;
 
 /** One player, as the room's shared state gives it. */
 export interface PlayerView {
@@ -72,6 +80,10 @@ export interface PlayerView {
   aboard: string;
   /** The key of the aquarium hall they are in, or empty. */
   inside: string;
+  /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
+  pose: string;
+  /** Goes up with each emote, so that the same one twice is seen twice. */
+  poses: number;
 }
 
 /** One boat on the water, under its owner's id. */
@@ -94,6 +106,14 @@ export interface ShoalView {
   radius: number;
 }
 
+/** The drifting light of Mistmere Fen. A new one has a new id. */
+export interface LightView {
+  x: number;
+  z: number;
+  /** Where that is, in words. */
+  words: string;
+}
+
 /** The room's shared state. */
 export interface IslandView {
   players: Map<string, PlayerView> & {
@@ -101,6 +121,7 @@ export interface IslandView {
   };
   boats: Map<string, BoatView>;
   shoals: Map<string, ShoalView>;
+  lights: Map<string, LightView>;
   hour: number;
   paused: boolean;
   speed: number;
@@ -141,6 +162,9 @@ export interface RoomEvents {
   /** A shoal came or drifted, or broke up. */
   shoalSeen(id: string, shoal: ShoalView): void;
   shoalGone(id: string): void;
+  /** The drifting light settled somewhere, or went out. */
+  lightSeen(id: string, light: LightView): void;
+  lightGone(id: string): void;
   /** What the player finds afloat, their map, and what they took. */
   finds(message: FindsMessage): void;
   /** The room's answers about boats. */
@@ -171,6 +195,12 @@ export interface RoomEvents {
   hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
   chart(message: ChartMessage): void;
+  /** Friends, asks, and the answers about them. */
+  people(message: PeopleMessage): void;
+  /** A trade as it stands, and the answers about it. */
+  trade(message: TradeMessage): void;
+  /** What the player's own character does, once the room has allowed it. */
+  ownPose(pose: string, poses: number): void;
 }
 
 /**
@@ -194,11 +224,13 @@ export class Connection implements FishingLink {
   /** In development, the key the server saves a stand-in under. */
   private devKey: string | undefined;
   private started = false;
+  private travelling = false;
 
-  constructor(look: CharacterLook, events: RoomEvents) {
+  /** `endpoint` is where the game server is: for the page, behind its own address (`GAME_PATH`). */
+  constructor(look: CharacterLook, events: RoomEvents, endpoint: string) {
     this.look = look;
     this.events = events;
-    this.client = new Client(`${window.location.origin}${GAME_PATH}`);
+    this.client = new Client(endpoint);
   }
 
   /**
@@ -221,6 +253,11 @@ export class Connection implements FishingLink {
   /** Joined and connected. Nothing is sent otherwise: Colyseus would keep it for later. */
   get available(): boolean {
     return this.room !== undefined && !this.dropped;
+  }
+
+  /** On the way to a friend's sea. The room there says where the player lands. */
+  get moving(): boolean {
+    return this.travelling;
   }
 
   /** The player's own id in the room, once joined. */
@@ -299,6 +336,61 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.quest, request);
   }
 
+  /** Asks about friends, or answers one who asked. */
+  askPeople(request: PeopleRequest): void {
+    if (this.available) this.room?.send(ROOM.people, request);
+  }
+
+  /** Asks somebody to trade, or does something in the trade that is open. */
+  askTrade(request: TradeRequest): void {
+    if (this.available) this.room?.send(ROOM.trade, request);
+  }
+
+  /** Plays an emote, sits down, stops, or holds up a fish. */
+  act(request: ActRequest): void {
+    if (this.available) this.room?.send(ROOM.act, request);
+  }
+
+  /**
+   * Goes to a friend's sea with the ticket the room gave. The old room is let
+   * go of first: the new one makes it close this page, which would otherwise
+   * look like the game opened in another window. If the ticket is no good any
+   * more, the page joins a sea in the usual way, with everything the player has.
+   */
+  async moveTo(ticket: unknown): Promise<void> {
+    const old = this.room;
+    if (!old || this.closed || this.travelling) return;
+    this.travelling = true;
+    this.room = undefined;
+    this.dropped = false;
+    this.events.left();
+    const within = <T>(work: Promise<T>, ms: number): Promise<T> =>
+      Promise.race([
+        work,
+        new Promise<T>((_done, late) => setTimeout(() => late(new Error('Too late')), ms)),
+      ]);
+    await within(old.leave(), LEAVE_MS).catch(() => undefined);
+    try {
+      const coming = this.client.consumeSeatReservation(ticket as never);
+      // Too late, it must not stay open beside the room joined instead.
+      let late = false;
+      coming.then(
+        (room) => {
+          if (late) void room.leave();
+        },
+        () => undefined,
+      );
+      const room = await within(coming, ARRIVE_MS).catch((error: unknown) => {
+        late = true;
+        throw error;
+      });
+      this.enter(room);
+    } catch {
+      this.travelling = false;
+      await this.join();
+    }
+  }
+
   /** Digs where the player stands. The room checks that their map says so. */
   dig(): void {
     if (this.available) this.room?.send(ROOM.finds, { type: 'dig' });
@@ -339,6 +431,11 @@ export class Connection implements FishingLink {
       this.retry();
       return;
     }
+    this.enter(room);
+  }
+
+  /** Takes a room the page has got into as its own, and listens to it. */
+  private enter(room: Room): void {
     this.attempts = 0;
     this.room = room;
     this.dropped = false;
@@ -349,52 +446,110 @@ export class Connection implements FishingLink {
     room.reconnection.maxRetries = RECONNECT_TRIES;
     const state = room.state as unknown as IslandView;
     const $ = Callbacks.get(room) as unknown as RoomCallbacks;
+    // The last words of a room this page has left are not about the one it is in.
+    const here =
+      <A extends unknown[]>(run: (...about: A) => void) =>
+      (...about: A): void => {
+        if (this.room === room) run(...about);
+      };
+    const on = <T>(channel: string, heard: (message: T) => void): void => {
+      room.onMessage(channel, here(heard));
+    };
 
-    room.onMessage(ROOM.fishing, (message: ServerMessage) => this.onMessage?.(message));
-    room.onMessage(ROOM.move, (move: Move) => this.events.corrected(move));
-    room.onMessage(ROOM.shown, (shown: Shown) => this.events.shown(shown));
-    room.onMessage(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
-    room.onMessage(ROOM.bag, (message: BagMessage) => this.events.bag(message));
-    room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
-    room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
-    room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
-    room.onMessage(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
-    room.onMessage(ROOM.boss, (message: BossMessage) => this.events.boss(message));
-    room.onMessage(ROOM.bell, (message: BellMessage) => this.events.bell(message));
-    room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
-    room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
-    room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
-    room.onMessage(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
-    room.onMessage(ROOM.hall, (message: HallMessage) => this.events.hall(message));
-    $.onAdd('shoals', (shoal, id) => {
-      this.events.shoalSeen(id, shoal);
-      $.onChange(shoal, () => this.events.shoalSeen(id, shoal));
+    on(ROOM.fishing, (message: ServerMessage) => this.onMessage?.(message));
+    on(ROOM.move, (move: Move) => {
+      this.travelling = false;
+      this.events.corrected(move);
     });
-    $.onRemove('shoals', (_shoal, id) => this.events.shoalGone(id));
+    on(ROOM.shown, (shown: Shown) => this.events.shown(shown));
+    on(ROOM.look, (answer: LookAnswer) => this.events.lookAnswered(answer));
+    on(ROOM.bag, (message: BagMessage) => this.events.bag(message));
+    on(ROOM.book, (message: BookMessage) => this.events.book(message));
+    on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
+    on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
+    on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
+    on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
+    on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
+    on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
+    on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
+    on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
+    on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
+    on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
+    $.onAdd(
+      'shoals',
+      here((shoal, id) => {
+        this.events.shoalSeen(id, shoal);
+        $.onChange(
+          shoal,
+          here(() => this.events.shoalSeen(id, shoal)),
+        );
+      }),
+    );
+    $.onRemove(
+      'shoals',
+      here((_shoal, id) => this.events.shoalGone(id)),
+    );
+    $.onAdd(
+      'lights',
+      here((light, id) => this.events.lightSeen(id, light)),
+    );
+    $.onRemove(
+      'lights',
+      here((_light, id) => this.events.lightGone(id)),
+    );
     // Boats before players, so that those aboard have a deck to stand on.
-    $.onAdd('boats', (boat, ownerId) => {
-      this.events.boatSeen(ownerId, boat);
-      $.onChange(boat, () => this.events.boatSeen(ownerId, boat));
-    });
-    $.onRemove('boats', (_boat, ownerId) => this.events.boatGone(ownerId));
-    $.onAdd('players', (player, id) => {
-      if (id === room.sessionId) {
-        this.events.joined(id, player.name, state);
-        let shownLook = player.look;
-        this.events.ownLook(shownLook);
-        $.onChange(player, () => {
-          if (player.look === shownLook) return;
-          shownLook = player.look;
+    $.onAdd(
+      'boats',
+      here((boat, ownerId) => {
+        this.events.boatSeen(ownerId, boat);
+        $.onChange(
+          boat,
+          here(() => this.events.boatSeen(ownerId, boat)),
+        );
+      }),
+    );
+    $.onRemove(
+      'boats',
+      here((_boat, ownerId) => this.events.boatGone(ownerId)),
+    );
+    $.onAdd(
+      'players',
+      here((player, id) => {
+        if (id === room.sessionId) {
+          this.events.joined(id, player.name, state);
+          let shownLook = player.look;
           this.events.ownLook(shownLook);
-        });
-        return;
-      }
-      this.events.arrived(id, player);
-      $.onChange(player, () => this.events.changed(id, player));
-    });
-    $.onRemove('players', (_player, id) => {
-      if (id !== room.sessionId) this.events.departed(id);
-    });
+          this.events.ownPose(player.pose, player.poses);
+          let { pose, poses } = player;
+          $.onChange(
+            player,
+            here(() => {
+              if (player.pose !== pose || player.poses !== poses) {
+                ({ pose, poses } = player);
+                this.events.ownPose(pose, poses);
+              }
+              if (player.look === shownLook) return;
+              shownLook = player.look;
+              this.events.ownLook(shownLook);
+            }),
+          );
+          return;
+        }
+        this.events.arrived(id, player);
+        $.onChange(
+          player,
+          here(() => this.events.changed(id, player)),
+        );
+      }),
+    );
+    $.onRemove(
+      'players',
+      here((_player, id) => {
+        if (id !== room.sessionId) this.events.departed(id);
+      }),
+    );
     room.onDrop(() => {
       if (this.room !== room) return;
       this.dropped = true;
@@ -432,6 +587,7 @@ interface Kept {
   players: PlayerView;
   boats: BoatView;
   shoals: ShoalView;
+  lights: LightView;
 }
 
 /** The parts of Colyseus's state callbacks used here. */

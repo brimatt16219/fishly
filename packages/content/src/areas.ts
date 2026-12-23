@@ -33,7 +33,7 @@ export const AREAS: readonly Area[] = [
     id: 'mistmere-fen',
     name: 'Mistmere Fen',
     levels: { from: 35, to: 60 },
-    baseXp: 0,
+    baseXp: 28,
     habitats: [
       { id: 'drowned-lanes', name: 'Drowned Lanes' },
       { id: 'candlereeds', name: 'Candlereeds' },

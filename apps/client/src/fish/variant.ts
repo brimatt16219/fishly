@@ -116,7 +116,13 @@ export function dress(design: FishDesign, variant: FishVariant): Dressed {
       (color, over) => mixColor(color, over.color, over.blend),
       variant.shiny ? shinyColor(hex) : hex,
     );
-  const dressed: Dressed = { colors, mark, paint, patches: [], seeThrough: 0 };
+  const dressed: Dressed = {
+    colors,
+    mark,
+    paint,
+    patches: [],
+    seeThrough: design.seeThrough ?? 0,
+  };
   for (const look of looksOf(variant)) {
     const blend = look.blend * (variant.shiny ? SHINY_SHOWS_THROUGH : 1);
     colors = {

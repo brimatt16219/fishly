@@ -8,6 +8,7 @@ import {
   FISH,
   type FishSpecies,
   RARITIES,
+  TITLES,
   VARIANTS,
   WEATHER,
 } from '@fishly/content';
@@ -112,6 +113,7 @@ export function entryLines(entry: BookEntry): string[] {
   ];
   const prefers = entry.prefers;
   if (prefers?.time && prefers.weather) {
+    if (prefers.only) lines.push('Bites only while the Spirit Bell rings');
     lines.push(`Bites best: ${either(prefers.time, 'at any time')}`);
     lines.push(`In weather: ${either(namesOf(WEATHER.kinds, prefers.weather), 'any')}`);
   } else {
@@ -133,7 +135,8 @@ export function entryLines(entry: BookEntry): string[] {
         area?.habitats.find((habitat) => habitat.id === row.habitat)?.name ?? row.habitat;
       return `${name} ${percent(row.chance)}`;
     });
-    lines.push(`Chance now, with your gear: ${waters.join(', ')}`);
+    const when = prefers?.only ? 'while it rings' : 'now';
+    lines.push(`Chance ${when}, with your gear: ${waters.join(', ')}`);
   } else {
     lines.push(`Exact odds: shown at ${at(reveal.odds)} caught`);
   }
@@ -169,6 +172,11 @@ export class BookPanel {
   private worn: string | undefined;
   /** The area whose page is open, or the boss. */
   private page: string = PAGES[0]?.id ?? 'lanternquay';
+
+  /** The title worn now, by its id. */
+  get title(): string | undefined {
+    return this.worn;
+  }
   private chosen: string | undefined;
   /** Which of the looks caught the chosen fish is shown in. */
   private look: FishVariant = {};
@@ -419,7 +427,7 @@ export class BookPanel {
     const row = document.createElement('div');
     row.className = 'title-row';
     row.append(
-      this.text(titleWords(title, FISH) ?? '', 'title-words'),
+      this.text(titleWords(title, { fish: FISH, titles: TITLES }) ?? '', 'title-words'),
       this.button(worn ? 'Take off' : 'Wear title', () => this.options.wear(worn ? null : title)),
     );
     return row;

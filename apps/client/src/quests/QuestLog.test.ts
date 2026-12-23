@@ -1,5 +1,6 @@
 import {
   FISH,
+  PAST_FOLK,
   PUZZLES,
   type Puzzle,
   QUESTS,
@@ -85,7 +86,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     quests: QUESTS,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: TOWNSFOLK.people,
+    people: [...TOWNSFOLK.people, ...PAST_FOLK],
     carried: () => bag,
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },
@@ -93,7 +94,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     ...changes,
   });
   const tell = (quests: QuestRecord[], requests: RequestView[] = []) =>
-    log.set({ type: 'quests', quests, requests, now: clock.room });
+    log.set({ type: 'quests', quests, requests, places: [], now: clock.room });
   return { log, bag, player, clock, written, tell };
 }
 
@@ -211,7 +212,7 @@ describe('what a new list says has just happened', () => {
   const newsOf = (news: ReturnType<QuestLog['set']>) => ({
     taken: news.taken.map(({ id }) => id),
     seen: news.seen.map(({ key }) => key),
-    ...(news.flares.length > 0 && { flares: news.flares }),
+    ...(news.ends.length > 0 && { ends: news.ends }),
   });
   const nothing = { taken: [], seen: [] };
 
@@ -522,6 +523,50 @@ describe('where the followed quest leads', () => {
   });
 });
 
+describe('what is there only while the spirit bell rings', () => {
+  const ROPE = { x: -299.6, z: -224.1, reach: 2 };
+  const ringing = (since: number | undefined, record: QuestRecord) => {
+    const one = page(record.quest, { bell: { since: () => since, rope: ROPE } });
+    const news = one.tell([record]);
+    return { ...one, news };
+  };
+
+  it('leads to the bell first, and then to the place', () => {
+    const card = at('the-second-bell', 1);
+    expect(ringing(undefined, card).log.target(QUAY)).toEqual(ROPE);
+    expect(ringing(5, card).log.target(QUAY)).toMatchObject({ reach: 1.2 });
+  });
+
+  it('is in the world only while it rings', () => {
+    const card = at('the-second-bell', 1);
+    expect(ringing(undefined, card).log.things()).toEqual([]);
+    expect(ringing(5, card).log.things()).toMatchObject([{ model: 'supper-card', open: true }]);
+  });
+
+  it('gives what was written there to read once it is seen to', () => {
+    const { tell } = ringing(5, at('the-second-bell', 1));
+    const { read } = tell([at('the-second-bell', 2)]);
+    expect(read?.title).toBe('The Second Bell');
+    expect(read?.lines).toHaveLength(1);
+  });
+
+  it('leads round the sunk lamps by those nobody has turned, as none shows that it is right', () => {
+    const { log } = ringing(undefined, at('the-second-bell', 4));
+    const lamps = PUZZLES.find(({ id }) => id === 'five-sunk-lamps')?.pieces ?? [];
+    const [first] = lamps;
+    if (!first) throw new Error('no lamps');
+    expect(log.target(first)).toMatchObject({ x: first.x, z: first.z });
+    const state = lamps.map(({ turn = 0 }, i) => (i === 0 ? turn + 1 : turn));
+    log.setPuzzle({ puzzle: 'five-sunk-lamps', state, lit: [] });
+    expect(log.target(first)).not.toMatchObject({ x: first.x, z: first.z });
+  });
+
+  it('leaves the sole at the stall for good', () => {
+    const { log } = ringing(undefined, { ...at('a-new-doormat', 1), done: true });
+    expect(log.things()).toMatchObject([{ model: 'doormat', variant: 1, open: false }]);
+  });
+});
+
 describe('the signs over heads', () => {
   it('show a quest to offer, and then who waits to be told', () => {
     const { log, tell } = page();
@@ -668,14 +713,14 @@ describe('what there is to see where a quest sends people', () => {
     const { sight } = taskOf('the-old-watchers', 1, 'visit');
     expect(sight?.kind).toBe('flare');
     const { log, tell } = page();
-    expect(tell([at('the-old-watchers', 1)]).flares).toEqual([]);
-    expect(tell([at('the-old-watchers', 1)]).flares).toEqual([]);
+    expect(tell([at('the-old-watchers', 1)]).ends).toEqual([]);
+    expect(tell([at('the-old-watchers', 1)]).ends).toEqual([]);
     expect(log.lights(night)).toEqual([]);
-    expect(tell([at('the-old-watchers', 2)]).flares).toEqual([sight]);
-    expect(tell([at('the-old-watchers', 2)]).flares).toEqual([]);
-    expect(tell([finished('the-old-watchers')]).flares).toEqual([]);
+    expect(tell([at('the-old-watchers', 2)]).ends).toEqual([sight]);
+    expect(tell([at('the-old-watchers', 2)]).ends).toEqual([]);
+    expect(tell([finished('the-old-watchers')]).ends).toEqual([]);
     // On a page opened since, it is long over.
-    expect(page().tell([at('the-old-watchers', 2)]).flares).toEqual([]);
+    expect(page().tell([at('the-old-watchers', 2)]).ends).toEqual([]);
   });
 });
 

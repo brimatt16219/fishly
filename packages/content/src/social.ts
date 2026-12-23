@@ -1,0 +1,82 @@
+import type { Emote, FriendRules, SeatRules, SocialRules, TradeRules } from './socialTypes.ts';
+
+/** The emote tray, in its order: three rows of three on a phone. */
+const EMOTES: readonly Emote[] = [
+  { id: 'wave', name: 'Wave', seconds: 2.4 },
+  { id: 'cheer', name: 'Cheer', seconds: 2.2, handsFree: true },
+  { id: 'clap', name: 'Clap', seconds: 2.4, handsFree: true },
+  { id: 'bow', name: 'Bow', seconds: 1.8 },
+  { id: 'point', name: 'Point', seconds: 2 },
+  { id: 'laugh', name: 'Laugh', seconds: 2.4 },
+  { id: 'shrug', name: 'Shrug', seconds: 1.6, handsFree: true },
+  { id: 'dance', name: 'Dance', seconds: 20, handsFree: true },
+  { id: 'sit', name: 'Sit', seconds: 0 },
+];
+
+/** Benches seat two. The dock edges were checked against the walk map: water below, boards behind, nothing in the way. */
+const SEATS: SeatRules = {
+  reach: 1.4,
+  models: {
+    bench: [
+      { x: -0.36, y: 0.5, z: 0 },
+      { x: 0.36, y: 0.5, z: 0 },
+    ],
+    'hall-bench': [
+      { x: -0.45, y: 0.6, z: 0 },
+      { x: 0.45, y: 0.6, z: 0 },
+    ],
+  },
+  edges: [
+    { id: 'quay-west-1', area: 'lanternquay', x: 0.9, y: 0.8, z: 11.7, turn: -90 },
+    { id: 'quay-west-2', area: 'lanternquay', x: 0.9, y: 0.8, z: 15.4, turn: -90 },
+    { id: 'quay-west-3', area: 'lanternquay', x: 0.9, y: 0.8, z: 18.2, turn: -90 },
+    { id: 'quay-west-4', area: 'lanternquay', x: 0.9, y: 0.8, z: 21.8, turn: -90 },
+    { id: 'quay-east-1', area: 'lanternquay', x: 3.1, y: 0.8, z: 11.7, turn: 90 },
+    { id: 'quay-east-2', area: 'lanternquay', x: 3.1, y: 0.8, z: 15.9, turn: 90 },
+    { id: 'quay-east-3', area: 'lanternquay', x: 3.1, y: 0.8, z: 19.2, turn: 90 },
+    { id: 'quay-east-4', area: 'lanternquay', x: 3.1, y: 0.8, z: 22.1, turn: 90 },
+    { id: 'quay-end-1', area: 'lanternquay', x: 1.4, y: 0.8, z: 27.35, turn: 0 },
+    { id: 'quay-end-2', area: 'lanternquay', x: 2.4, y: 0.8, z: 27.35, turn: 0 },
+    { id: 'boats-west-1', area: 'lanternquay', x: 19.9, y: 0.8, z: 13.6, turn: -90 },
+    { id: 'boats-east-1', area: 'lanternquay', x: 22.1, y: 0.8, z: 11.4, turn: 90 },
+    { id: 'boats-east-2', area: 'lanternquay', x: 22.1, y: 0.8, z: 15, turn: 90 },
+  ],
+};
+
+const FRIENDS: FriendRules = {
+  most: 100,
+  waiting: 20,
+  sent: 20,
+  aDay: 10,
+  lapseDays: 14,
+  restDays: 30,
+  moveSeconds: 10,
+  strangers: 18,
+  show: { seconds: 8, rest: 10 },
+  emotes: { most: 4, seconds: 5 },
+};
+
+/** Trading. A traded fish earns in its new owner's aquarium whether or not they ever caught its kind, by the owner's choice. */
+const TRADING: TradeRules = {
+  level: 20,
+  accountDays: 3,
+  reach: 4,
+  farthest: 8,
+  slots: 6,
+  askSeconds: 30,
+  againSeconds: 60,
+  restSeconds: 300,
+  settleSeconds: 3,
+  reviewSeconds: 5,
+  aDay: 30,
+  keepHours: 24,
+  fresh: { days: 7, trades: 5, worth: 900 },
+  lopsided: 4,
+};
+
+export const SOCIAL: SocialRules = {
+  emotes: EMOTES,
+  seats: SEATS,
+  friends: FRIENDS,
+  trading: TRADING,
+};

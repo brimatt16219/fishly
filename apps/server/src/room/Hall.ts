@@ -342,6 +342,7 @@ export class Hall {
             value: worth(fish),
             favourite: fish.favourite,
             ...variantOf(fish),
+            ...(fish.catcher !== undefined && { catcher: fish.catcher }),
             moves: this.content.secrets[fish.fishId]?.fight.behaviours[0] ?? 'drifter',
           })),
         };

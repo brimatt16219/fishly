@@ -1,5 +1,5 @@
 import { ITHMERE, type MarkKind } from '@fishly/content';
-import type { BossStage, Mark } from '@fishly/shared';
+import type { Mark } from '@fishly/shared';
 import {
   float,
   floor,
@@ -17,6 +17,7 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import { bezier, Heavy, type Hump, type Length, layAlong, layHump, matrixOf } from './spine';
+import type { SerpentMood } from './view';
 
 /** The models' own file, sent for as a boat nears the Fen. */
 export const ITHMERE_PACK = 'ithmere';
@@ -37,8 +38,6 @@ const COIL = 5.4;
 const SHARDS_FLY = 2.6;
 const TURNS_AT = 1.9;
 const GRAVITY = 11;
-
-export type SerpentMood = 'asleep' | 'called' | BossStage;
 
 export interface SerpentState {
   mood: SerpentMood;

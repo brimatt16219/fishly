@@ -41,11 +41,13 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
 | `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                                  |
 | `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
+| `src/secret/lights.ts`  | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
 | `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
 | `src/guide.ts`          | The guided first catch, step by step                                                                    |
 | `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
 | `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
@@ -65,10 +67,12 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 
 An animal that is not a fish is a body with `parts` laid on it: legs, claws, a shell, flippers, tentacles and so on (`ExtraPart` in `src/types.ts`). Start from the nearest sample in `apps/client/src/fish/menagerie.ts`, which `await fishly.menagerie()` shows.
 
+A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a ghost of the whole fish. `only: 'bell'` in its secret half keeps a fish to the time the Spirit Bell rings: it wishes for a bait at most, nobody asks for one, and it never counts as the Common fish that every water needs.
+
 ## Adding a coat
 
 1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.
-2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats together pass 33% at any time, in any weather and season, with the best bait and charm.
+2. Add its chance, and the parts of the day, weathers or seasons it keeps to if any, to `variants.coats` in `src/secret/rules.ts`. `favours` makes it likelier in a weather without keeping it to one. The build stops if all the coats that one area's fish can wear together pass 33% at any time, in any weather and season, with the best bait and charm.
 3. Run `pnpm pacing`: it prints how much variants add to the average fish's price.
 
 In the game, `F` shows a fish and `G` steps it through every look.
@@ -84,19 +88,24 @@ In the game, `F` shows a fish and `G` steps it through every look.
 
 1. Add it to `src/baits.ts`, `src/bobbers.ts` or `src/charms.ts`.
 2. A bait or charm needs a picture of 10 by 10 letters in `apps/client/src/ui/gearIcons.ts`; a bobber needs a model in `tools/models/bobbers.py`. A test fails without them.
-3. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
-4. Run `pnpm pacing`: it prints what each bait costs and brings in.
+3. A bobber has a line about itself (`description`), and a second version of its model is how it looks from a bite on.
+4. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
+5. Run `pnpm pacing`: it prints what each bait costs and brings in.
 
 ## Adding a quest
 
-1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. The last step ends beside a person, whose lines thank the player.
-2. `needs` says what must come first: a level, another quest, or a place landed on. Mark a step `hidden` when looking is the point of it: it then has a goal line and no marker. Its `waiting` line, said when the player comes back too soon, is the place for a second hint. If somebody says what there is to see where a step sends the player, give that `visit` a `sight`: `lights`, small ones that go round there while its hours last, or `flare`, a burst as the step ends. It has to be within 6 m of the place, or a phone does not show it.
+1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. With `bell` a step counts only while the spirit bell rings, from that many seconds after the stroke. The last step ends beside a person, whose lines thank the player.
+2. `needs` says what must come first: a level, another quest, or a place landed on. `soon` is a line the giver says until then, if they should. Mark a step `hidden` when looking is the point of it: it then has a goal line and no marker. Its `waiting` line, said when the player comes back too soon, is the place for a second hint. If somebody says what there is to see where a step sends the player, give that `visit` a `sight`: `lights`, small ones that go round there while its hours last, or `flare`, a burst as the step ends. It has to be within 6 m of the place, or a phone does not show it.
 3. For a charm or a bobber as its prize, give that thing `earn: { by: 'quest', quest: '<id>' }`.
 4. Things to find need a model in `tools/models/quests.py`, or no `model` for a mark that is part of the land.
 5. A puzzle goes in `PUZZLES` with a place for each piece, and its answer in `src/secret/puzzles.ts`. `turn` puzzles are solved when every piece faces the right way, `order` puzzles when the pieces are struck in the right order.
 6. Run `pnpm check`. The checker and the tests make sure that everything named exists, that every spot can be walked to, that no line is too long for a phone, and that no quest waits for itself.
 
 Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
+
+## Adding an emote or a seat
+
+Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
 
 ## Rules worth knowing
 
