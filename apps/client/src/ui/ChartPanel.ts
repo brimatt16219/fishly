@@ -11,6 +11,7 @@ import {
   withCross,
   withPlayer,
   withRafts,
+  withVisitors,
   withWalker,
 } from './seaChart';
 
@@ -22,6 +23,8 @@ export interface ChartPanelOptions {
   walker?: Walker;
   /** The rafts that tie up somewhere else every day, and where they are now, which everybody may know. */
   rafts?: Omit<Walker, 'rumour'>;
+  /** Great fish that are about, where they are now. */
+  visitors?: () => readonly { x: number; z: number }[];
 }
 
 export interface Walker {
@@ -218,13 +221,16 @@ export class ChartPanel {
     const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
     const spot = walks ? ` ${Math.round(walks.x / 3)} ${Math.round(walks.z / 3)}` : '';
     const berth = lies ? ` ${lies.x} ${lies.z}` : '';
-    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}${berth}`;
+    const visitors = this.options.visitors?.() ?? [];
+    const seen = visitors.map(({ x, z }) => ` ${Math.round(x / 4)} ${Math.round(z / 4)}`).join('');
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}${berth}${seen}`;
     if (key === this.shown) return;
     this.shown = key;
     const buoyed = withBuoys(frame, this.chart, this.traps);
     const tied = lies ? withRafts(frame, buoyed, lies) : buoyed;
     const walked = walks && walker ? withWalker(frame, tied, walks) : tied;
-    const chart = this.spot ? withCross(frame, walked, this.spot) : walked;
+    const visited = withVisitors(frame, walked, visitors);
+    const chart = this.spot ? withCross(frame, visited, this.spot) : visited;
     paint(
       this.canvas,
       withPlayer(frame, chart, at),

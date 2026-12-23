@@ -96,6 +96,7 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  huntDeeds,
   inside,
   insideOf,
   isIndoors,
@@ -204,6 +205,8 @@ import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
+import { HuntsShow } from './hunts/HuntsShow';
+import { sightingLines } from './hunts/huntWords';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
@@ -318,6 +321,8 @@ const GUIDE_SAYS_SECONDS = 6;
 const HELM_NOTE_SECONDS = 7;
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
+/** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
+const HEARD_FROM = 14;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
 const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
@@ -815,11 +820,8 @@ async function start(): Promise<void> {
         feel: () => feel,
         ask: (request) => link.askBoss(request),
         throwLine: (x, z) => {
-          bossCast = { x, z };
-          facing = Math.atan2(x - player.position.x, z - player.position.z);
-          player.rotation.y = facing;
-          character.startCast();
-          sound.play('cast', { size: 2 });
+          greatHook = bossHook;
+          throwAtGreat(x, z);
         },
         bringIn: () => bossLineIn(),
         say: (words, lasts) => say(words, lasts),
@@ -831,6 +833,57 @@ async function start(): Promise<void> {
       })
     : undefined;
   if (bossShow) scene.add(bossShow.group);
+  /** The great fish that come by, and the player's own line on one. The gallery has none. */
+  const hunts = world
+    ? new HuntsShow({
+        models,
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        spark: (spark) => sparks.add(spark),
+        playAt: (effect, x, z, note) => {
+          // What is heard from far off is heard from that side.
+          const { x: atX, z: atZ } = player.position;
+          const far = Math.hypot(x - atX, z - atZ);
+          const share = far > HEARD_FROM ? HEARD_FROM / far : 1;
+          if (far > HEARD_FROM * 4) return;
+          const spot = { x: atX + (x - atX) * share, z: atZ + (z - atZ) * share };
+          sound.playAt(effect, spot.x, spot.z, note === undefined ? {} : { note });
+        },
+        play: (effect) => sound.play(effect),
+        shake: (pixels, lasts) => {
+          if (!settings.lessFlashing) feel.shake(pixels, lasts);
+        },
+        ask: (request) => link.askHunt(request),
+        throwLine: (x, z) => {
+          greatHook = hunts?.hook ?? bossHook;
+          throwAtGreat(x, z);
+        },
+        bringIn: () => bossLineIn(),
+        say: (words, lasts) => say(words, lasts),
+        news: (words) => chatPanel.news(words),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('page')),
+        strength: () => RODS.find(({ id }) => id === loop.rodId)?.stats.strength ?? 0,
+        casts: () =>
+          castRulesWith(
+            CAST_RULES,
+            RODS.find(({ id }) => id === loop.rodId),
+          ).distance.most,
+        knows: (fishId) => bookPanel.has(fishId),
+        level: () => shownLevel ?? 1,
+        hears: () => settings.sightings,
+        held: () => {
+          const bag = bagPanel.view;
+          return bag && bag.fish.length >= bag.capacity
+            ? 'Your bag is full. Sell fish at the merchant, or let one go.'
+            : undefined;
+        },
+      })
+    : undefined;
+  if (hunts) {
+    scene.add(hunts.group, hunts.light);
+    document.body.append(hunts.hud.top, hunts.hud.line);
+  }
   const voices = new Voices(others.names);
   const blueLight = world ? new BlueLight(sparks) : undefined;
   if (blueLight) scene.add(blueLight.group);
@@ -947,6 +1000,7 @@ async function start(): Promise<void> {
   let toldSoftly = false;
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
+  if (hunts) pipeline.unreflected.push(hunts.light);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
   await pipeline.init();
   pipeline.canvas.id = 'game';
@@ -997,6 +1051,7 @@ async function start(): Promise<void> {
     records: (fishId) => openBoard({ type: 'fish', fishId }),
     fullest: () => openBoard({ type: 'books' }),
     bosses: () => bossShow?.records ?? [],
+    hunts: () => hunts?.records ?? [],
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
   });
   document.body.append(bookPanel.element);
@@ -1026,6 +1081,7 @@ async function start(): Promise<void> {
     ...(dawdler && {
       walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
     }),
+    visitors: () => hunts?.spots ?? [],
     ...(raft && {
       rafts: { ...RAFTMARKET, at: () => (raft.isKnown ? raft.at : undefined) },
     }),
@@ -1205,11 +1261,13 @@ async function start(): Promise<void> {
       window.devicePixelRatio,
     );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
-    bossShow?.hud.setScreen(
-      window.innerWidth,
-      chooseInterfacePixel(window.devicePixelRatio),
-      window.devicePixelRatio,
-    );
+    for (const one of [bossShow?.hud, hunts?.hud]) {
+      one?.setScreen(
+        window.innerWidth,
+        chooseInterfacePixel(window.devicePixelRatio),
+        window.devicePixelRatio,
+      );
+    }
     hud.setScreen(
       window.innerWidth,
       chooseInterfacePixel(window.devicePixelRatio),
@@ -1498,6 +1556,8 @@ async function start(): Promise<void> {
   /** Times at which a ring is still to spread from the bobber. */
   const ringsDue: number[] = [];
   let actionWasHeld = false;
+  /** The button went down for a great fish, and letting go of it throws nothing. */
+  let pressWasGreat = false;
   const reelInput = new ReelInput();
   let aimChecked = Number.NEGATIVE_INFINITY;
   /** The height of the ground under the aim mark, or nothing over water. */
@@ -1625,6 +1685,8 @@ async function start(): Promise<void> {
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
         child !== driftingLight.group &&
+        child !== hunts?.group &&
+        child !== hunts?.light &&
         child !== sparks.mesh &&
         child !== blueLight?.group &&
         child !== fen?.group &&
@@ -1668,7 +1730,7 @@ async function start(): Promise<void> {
     walkSpeed: WALK_SPEED,
     tiedAt: (ownerId) => boats.tiedAt(ownerId),
     keepOff: (boat, at) =>
-      carriers.reduce<Pose | undefined>(
+      [...carriers, ...(hunts ? [hunts] : [])].reduce<Pose | undefined>(
         (there, one) => one.keepOff(boat, there ?? at) ?? there,
         undefined,
       ),
@@ -2160,6 +2222,8 @@ async function start(): Promise<void> {
     loop.walk();
     noticePanel.open(title, lines, undefined, above);
   };
+  /** The great fish that come by next: where, and never what. */
+  const sightingNews = (): string[] => sightingLines(hunts?.toCome ?? []);
   /** Where Raftmarket is, and where it goes next: known a day ahead. */
   const raftNews = (): string[] => {
     const news = raft?.notice(pageSeconds());
@@ -2287,6 +2351,7 @@ async function start(): Promise<void> {
     quests: questLog.done().map(({ id }) => id),
     places: questLog.places,
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
+    hunts: huntDeeds(hunts?.records ?? []),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string): HTMLElement | undefined => {
@@ -3167,7 +3232,12 @@ async function start(): Promise<void> {
     {
       label: 'Notice board',
       places: NOTICES.boards,
-      use: () => readNotices('Notice board', [...raftNews(), ...NOTICES.tips], forecast()),
+      use: () =>
+        readNotices(
+          'Notice board',
+          [...sightingNews(), ...raftNews(), ...NOTICES.tips],
+          forecast(),
+        ),
       get also() {
         if ((shownLevel ?? 1) < WEEK.level) return undefined;
         return {
@@ -3588,6 +3658,7 @@ async function start(): Promise<void> {
     bell.forget();
     arches?.left();
     bossShow?.clear();
+    hunts?.clear();
     questThings?.clear();
     questUses = [];
     questsDue = true;
@@ -3889,6 +3960,7 @@ async function start(): Promise<void> {
       }
     },
     boss: (message) => bossShow?.receive(message),
+    hunt: (message) => hunts?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
       else if (message.type === 'sank') {
@@ -4171,6 +4243,15 @@ async function start(): Promise<void> {
   /** Where a line thrown at a great boss goes, while one is out, and what it is fast to. */
   let bossCast: { x: number; z: number } | undefined;
   const bossHook = new THREE.Vector3();
+  let greatHook = bossHook;
+  /** Throws the player's line at a great boss or a great fish. The room has it hold. */
+  const throwAtGreat = (x: number, z: number): void => {
+    bossCast = { x, z };
+    facing = Math.atan2(x - player.position.x, z - player.position.z);
+    player.rotation.y = facing;
+    character.startCast();
+    sound.play('cast', { size: 2 });
+  };
   const bossLineIn = (): void => {
     if (!bossCast) return;
     if (line.state === 'stowed') {
@@ -4291,6 +4372,16 @@ async function start(): Promise<void> {
     },
   );
   link.onMessage = (message) => {
+    if (message.type === 'great') {
+      // Theirs, though it never took a hook of theirs: it comes in on whatever line they have.
+      bossCast = undefined;
+      line.fast = undefined;
+      hunts?.line.letGo();
+      const stowed = line.state === 'stowed';
+      loop.given(message.fish, message.standing);
+      if (stowed) line.onStowed?.();
+      return;
+    }
     loop.receive(message);
     // XP that no catch brought, such as a quest's: there is no fish to wait for.
     if (message.type === 'standing' && !landed && !cardDue) markLevel();
@@ -4341,6 +4432,8 @@ async function start(): Promise<void> {
       skyglass,
       hold,
       boss: bossShow,
+      /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
+      hunts,
       seaFinds,
       arches,
       quests: questLog,
@@ -4366,7 +4459,9 @@ async function start(): Promise<void> {
   window.addEventListener('pointerdown', (event) => {
     const mouse =
       event.pointerType === 'mouse' && event.button === 0 && event.target === pipeline.canvas;
-    const thumb = event.pointerType !== 'mouse' && (loop.busy || bossShow?.isReeling === true);
+    const thumb =
+      event.pointerType !== 'mouse' &&
+      (loop.busy || bossShow?.isReeling === true || hunts?.isReeling === true);
     if (mouse || thumb) actionPointers.add(event.pointerId);
   });
   for (const type of ['pointerup', 'pointercancel'] as const) {
@@ -4389,7 +4484,7 @@ async function start(): Promise<void> {
   line.onLand = (x, z) => {
     if (bossCast) {
       splashes.burst(x, z, 9, 1.2);
-      line.fast = bossHook;
+      line.fast = greatHook;
       line.taut = true;
       character.startReel();
       return;
@@ -4548,7 +4643,10 @@ async function start(): Promise<void> {
     // Down and up again within one frame.
     const tapped = !panelOpen && !down && keys.wasPressed('Space');
     const reeling =
-      loop.stage === 'hooking' || loop.stage === 'fighting' || bossShow?.isReeling === true;
+      loop.stage === 'hooking' ||
+      loop.stage === 'fighting' ||
+      bossShow?.isReeling === true ||
+      hunts?.isReeling === true;
     const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
@@ -4563,14 +4661,26 @@ async function start(): Promise<void> {
       if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
     } else if (inHall && !actionWasHeld && (actionHeld || tapped)) {
       say('There is nothing to cast into in here.');
+    } else if (hunts?.isReeling) {
+      // A line on a great fish is all there is to the button.
     } else if (rocking && !actionWasHeld && (actionHeld || tapped)) {
       say('Wait for the boat to stop before you cast.');
+    } else if (
+      (actionHeld || tapped) &&
+      !actionWasHeld &&
+      loop.stage === 'idle' &&
+      character.action === 'free' &&
+      hunts?.press()
+    ) {
+      // Where a great fish can be held, the line is thrown at it.
+      pressWasGreat = true;
     } else if (actionHeld && !actionWasHeld) {
       const { x, z } = player.position;
       if (loop.stage === 'idle' && skyglass?.near) skyglass.shadows.begin(x, z, facing);
       loop.press();
     } else if (!actionHeld && actionWasHeld) {
-      loop.release();
+      if (!pressWasGreat) loop.release();
+      pressWasGreat = false;
     } else if (!actionHeld && tapped && !reeling) {
       loop.press();
       loop.release();
@@ -4590,7 +4700,7 @@ async function start(): Promise<void> {
       reelSound = progress >= lastProgress ? 'fast' : 'slow';
     }
     lastProgress = progress ?? 0;
-    const onBoss = bossShow?.line.picture();
+    const onBoss = bossShow?.line.picture() ?? hunts?.line.picture();
     if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
@@ -4774,9 +4884,11 @@ async function start(): Promise<void> {
     }
 
     // --- Walking ---
+    /** A line on something great keeps their feet where they are. */
+    const isTied = bossShow?.isHeld || hunts?.isHeld;
     let moved = 0;
     if (crew.aboard) {
-      const free = wantsToMove && character.action === 'free' && !hop.going;
+      const free = wantsToMove && character.action === 'free' && !hop.going && !isTied;
       moved = crew.step(
         delta,
         free
@@ -4785,7 +4897,7 @@ async function start(): Promise<void> {
         TURN_RATE,
         free ? helm : undefined,
       );
-    } else if (wantsToMove && character.action === 'free' && !hop.going && !bossShow?.isHeld) {
+    } else if (wantsToMove && character.action === 'free' && !hop.going && !isTied) {
       move.normalize();
       const stride = WALK_SPEED * push * delta;
       const fromX = player.position.x;
@@ -5122,6 +5234,18 @@ async function start(): Promise<void> {
     splashes.update(drawnDelta, seconds);
     seaShoals.update(drawnDelta, seconds, player.position.x, player.position.z);
     driftingLight.update(drawnDelta, seconds, player.position.x, player.position.z);
+    hunts?.update(island?.hunts, {
+      now: frameNow,
+      seconds,
+      delta: drawnDelta,
+      player: player.position,
+      isOut: island !== undefined && !inHall && !below && !holdHere && !bellowsHere,
+      aboard: crew.aboard !== undefined,
+      holding: actionHeld,
+      covered: panelOpen,
+      top: topBar.bottom,
+      touch: touch.visible,
+    });
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
@@ -5255,6 +5379,9 @@ async function start(): Promise<void> {
       midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
       emberHere = crew.aboard ? undefined : ember.use(player.position.x, player.position.z);
     }
+    // While there is something to do for a great fish, that comes before a boat or a net.
+    const huntUse = hunts?.use();
+    const huntHere = huntUse && { ...huntUse, away: -1 };
     const usable =
       island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
     const place =
@@ -5280,7 +5407,9 @@ async function start(): Promise<void> {
       : Number.POSITIVE_INFINITY;
     // The nearest of what the boat, the traps and the place have to offer.
     const elsewhere =
-      usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere] : [];
+      usable && !inHall
+        ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
+        : [];
     const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)
@@ -5620,10 +5749,14 @@ async function start(): Promise<void> {
       !card.visible &&
       loop.stage === 'idle';
     const { x: atX, z: atZ } = player.position;
+    /** On foot there are arrows only to a great fish that is near. */
+    const ashoreLooks =
+      !crew.aboard && !inHall && !below && !inFight && !panelOpen && !card.visible;
     const gulls = lookout ? seaShoals.nearest(atX, atZ, GULLS_SEEN) : undefined;
     seaMarks.update(
       lookout
         ? [
+            ...(hunts?.marks(atX, atZ, true) ?? []),
             ...placesAhead(
               inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
               atX,
@@ -5648,7 +5781,9 @@ async function start(): Promise<void> {
                 )
               : []),
           ]
-        : [],
+        : ashoreLooks
+          ? (hunts?.marks(atX, atZ, false) ?? [])
+          : [],
       player.position,
       rig.camera,
       pipeline.canvas.getBoundingClientRect(),
@@ -5673,7 +5808,12 @@ async function start(): Promise<void> {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
       } else if (!hold?.group.visible) {
         // The lamp in the Dawdler's tree goes where it goes.
-        const spots = [...lamps.spots, ...(dawdler ? [dawdler.lamp] : []), ...(raft?.lamps ?? [])];
+        const spots = [
+          ...lamps.spots,
+          ...(dawdler ? [dawdler.lamp] : []),
+          ...(raft?.lamps ?? []),
+          ...(hunts?.lamps ?? []),
+        ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }
       if (world) castNearView(world.cells, rig.camera);

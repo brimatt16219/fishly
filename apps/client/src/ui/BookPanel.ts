@@ -18,6 +18,7 @@ import {
   type BookMessage,
   type BossRecord,
   type FishVariant,
+  type HuntRecord,
   masterTitle,
   titleWords,
   variantWords,
@@ -29,6 +30,7 @@ import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
 import { type Rgb, silhouette } from '../fish/sprite';
 import { auraOf } from '../fish/variant';
 import { formatWeight } from '../fishing/format';
+import { huntLines, huntOfFish } from '../hunts/huntWords';
 import { carriedWords } from './pouchWords';
 
 export interface BookPanelOptions {
@@ -45,6 +47,8 @@ export interface BookPanelOptions {
   closed?: () => void;
   /** What the player has done against the great bosses. */
   bosses?: () => readonly BossRecord[];
+  /** What they have done in the hunts. */
+  hunts?: () => readonly HuntRecord[];
   /** How many of a part the player has. */
   partsHeld?: (id: string) => number;
 }
@@ -222,6 +226,11 @@ export class BookPanel {
   }
 
   /** The species the room has said are caught, for tests. */
+  /** Whether a species is in the book. */
+  has(fishId: string): boolean {
+    return this.book?.has(fishId) === true;
+  }
+
   get caught(): string[] {
     return [...(this.book?.keys() ?? [])];
   }
@@ -413,10 +422,13 @@ export class BookPanel {
       if (looks.length > 1) this.panel.append(this.lookRow(looks));
       const lines = document.createElement('div');
       lines.className = 'fish-lines';
-      for (const words of entryLines(entry)) lines.append(this.text(words));
+      for (const words of [...entryLines(entry), ...this.great(species)]) {
+        lines.append(this.text(words));
+      }
       this.panel.append(lines);
     } else {
       this.panel.append(this.text(species.hint, 'hint'));
+      for (const words of this.great(species)) this.panel.append(this.text(words, 'label'));
     }
     this.panel.append(
       this.actions(
@@ -424,6 +436,16 @@ export class BookPanel {
         ...(entry ? [this.button('Records', () => this.options.records(species.id))] : []),
         this.button('Close', () => this.close()),
       ),
+    );
+  }
+
+  /** What there is to say of a great fish besides: when one was met, with how many, and what is still to come of it. */
+  private great(species: FishSpecies): string[] {
+    const hunt = huntOfFish(species.id);
+    if (!hunt) return [];
+    return huntLines(
+      hunt,
+      this.options.hunts?.().find((record) => record.hunt === hunt.id),
     );
   }
 

@@ -15,6 +15,7 @@ import {
   FISH,
   GUILDS,
   HIDDEN_PLACES,
+  HUNTS,
   QUESTS,
   RARITIES,
   type Rod,
@@ -161,6 +162,13 @@ export function earnWords(earn: Earn): string {
       if (earn.unhurt) return `Beat ${name} hit ${most === 1 ? 'once' : `${most} times`} at most`;
       return earn.wins === 1 ? `Beat ${name}` : `Beat ${name} ${earn.wins} times`;
     }
+    case 'hunt': {
+      // By where it comes to: its name is for whoever has landed it.
+      const where = HUNTS.hunts.find(({ id }) => id === earn.hunt)?.words.where ?? 'at sea';
+      return `Land the great fish that comes by ${earn.landings} times. ${where}`;
+    }
+    case 'hunts':
+      return `Land ${earn.kinds} different great fish as they come by`;
   }
 }
 

@@ -1,0 +1,194 @@
+import type { EffectOptions, HissShape, Kit, ToneShape } from './recipes';
+
+/**
+ * The sounds of the great fish that come by. Each hunt has a voice of its own:
+ * a music box for the lights, breath for the shell, and for the whale a hum so
+ * low that it is felt more than heard, with a bell in it. None is a threat.
+ */
+export const HUNT_EFFECTS = [
+  'huntNews',
+  'huntChime',
+  'huntSnore',
+  'huntBreath',
+  'huntYawn',
+  'huntShut',
+  'huntHum',
+  'huntDeep',
+  'huntRises',
+  'huntDives',
+  'huntBell',
+  'huntAnswer',
+  'huntAnswered',
+  'huntWon',
+] as const;
+export type HuntSound = (typeof HUNT_EFFECTS)[number];
+
+type Tone = (kit: Kit, out: AudioNode, when: number, t: ToneShape) => number;
+type Hiss = (kit: Kit, out: AudioNode, when: number, h: HissShape) => number;
+type Recipe = (kit: Kit, out: AudioNode, when: number, options: EffectOptions) => number;
+
+export function huntRecipes(tone: Tone, hiss: Hiss): Record<HuntSound, Recipe> {
+  const bell = (
+    kit: Kit,
+    out: AudioNode,
+    when: number,
+    pitch: number,
+    peak: number,
+    long: number,
+  ) => {
+    tone(kit, out, when, {
+      from: pitch * 2.4,
+      peak: peak * 0.45,
+      attack: 0.002,
+      decay: long * 0.5,
+    });
+    tone(kit, out, when, {
+      from: pitch * 3.8,
+      peak: peak * 0.2,
+      attack: 0.002,
+      decay: long * 0.25,
+    });
+    return tone(kit, out, when, { from: pitch, peak, attack: 0.003, decay: long });
+  };
+  /** The whale: two low notes that rub against each other, and one over them that carries. */
+  const hum = (kit: Kit, out: AudioNode, when: number, peak: number): number => {
+    const shape = { attack: 0.5, decay: 1.7 };
+    tone(kit, out, when, { from: 82, to: 98, glide: 1.6, peak, ...shape });
+    tone(kit, out, when, { from: 123.5, to: 147, glide: 1.6, peak: peak * 0.6, ...shape });
+    tone(kit, out, when + 0.1, {
+      wave: 'triangle',
+      from: 165,
+      to: 196,
+      glide: 1.6,
+      peak: peak * 0.25,
+      ...shape,
+    });
+    return when + 2.3;
+  };
+  const water = (kit: Kit, out: AudioNode, when: number, peak: number, long: number): number =>
+    hiss(kit, out, when, {
+      filter: 'lowpass',
+      from: 1700,
+      to: 240,
+      peak,
+      attack: 0.05,
+      decay: long,
+    });
+
+  return {
+    // A question, asked twice by something far off.
+    huntNews: (kit, out, when) => {
+      [294, 392, 494, 440].forEach((pitch, i) => {
+        bell(kit, out, when + i * 0.2, pitch, 0.13, 0.9);
+      });
+      return hum(kit, out, when + 0.5, 0.12);
+    },
+    huntChime: (kit, out, when, { note = 0 }) => {
+      const pitch = 523.25 * 2 ** (note / 12);
+      tone(kit, out, when, { from: pitch * 2, peak: 0.035, attack: 0.002, decay: 0.3 });
+      return tone(kit, out, when, { from: pitch, peak: 0.1, attack: 0.002, decay: 0.75 });
+    },
+    huntSnore: (kit, out, when) => {
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 150,
+        to: 330,
+        q: 4,
+        peak: 0.22,
+        attack: 0.8,
+        decay: 0.4,
+      });
+      return hiss(kit, out, when + 1.5, {
+        filter: 'bandpass',
+        from: 420,
+        to: 170,
+        q: 2,
+        peak: 0.12,
+        attack: 0.3,
+        decay: 1.1,
+      });
+    },
+    huntBreath: (kit, out, when) =>
+      hiss(kit, out, when, {
+        filter: 'bandpass',
+        from: 170,
+        to: 900,
+        glide: 2.3,
+        q: 1.3,
+        peak: 0.3,
+        attack: 2.1,
+        decay: 0.4,
+      }),
+    // Up, over, and all the way down, as everybody's does.
+    huntYawn: (kit, out, when) => {
+      tone(kit, out, when, { from: 98, to: 233, glide: 0.8, peak: 0.24, attack: 0.3, decay: 0.7 });
+      tone(kit, out, when + 0.8, {
+        from: 233,
+        to: 73,
+        glide: 2.6,
+        peak: 0.26,
+        attack: 0.08,
+        decay: 2.8,
+      });
+      tone(kit, out, when + 0.8, {
+        from: 350,
+        to: 110,
+        glide: 2.6,
+        peak: 0.09,
+        attack: 0.08,
+        decay: 2.4,
+      });
+      hiss(kit, out, when + 0.2, {
+        filter: 'bandpass',
+        from: 420,
+        to: 210,
+        q: 1.1,
+        peak: 0.16,
+        attack: 0.7,
+        decay: 2.6,
+      });
+      return when + 3.7;
+    },
+    huntShut: (kit, out, when) => {
+      tone(kit, out, when, { from: 150, to: 48, peak: 0.5, decay: 0.4 });
+      hiss(kit, out, when, { filter: 'lowpass', from: 900, peak: 0.6, decay: 0.12 });
+      return water(kit, out, when + 0.05, 0.4, 0.7);
+    },
+    huntHum: (kit, out, when) => hum(kit, out, when, 0.3),
+    huntDeep: (kit, out, when) => hum(kit, out, when, 0.14),
+    huntRises: (kit, out, when) => {
+      tone(kit, out, when, { from: 44, to: 82, glide: 1.5, peak: 0.32, attack: 0.8, decay: 1.4 });
+      water(kit, out, when + 0.7, 0.7, 2.2);
+      return hum(kit, out, when + 1.4, 0.26);
+    },
+    huntDives: (kit, out, when) => {
+      water(kit, out, when, 0.6, 1.8);
+      return tone(kit, out, when, {
+        from: 98,
+        to: 41,
+        glide: 1.8,
+        peak: 0.28,
+        attack: 0.1,
+        decay: 1.9,
+      });
+    },
+    huntBell: (kit, out, when) => {
+      bell(kit, out, when, 294, 0.34, 2.6);
+      bell(kit, out, when + 0.55, 294, 0.2, 2.2);
+      return bell(kit, out, when + 1.1, 294, 0.12, 2);
+    },
+    huntAnswer: (kit, out, when) => bell(kit, out, when, 494, 0.24, 0.9),
+    huntAnswered: (kit, out, when) => {
+      bell(kit, out, when, 494, 0.24, 1.1);
+      return hum(kit, out, when + 0.12, 0.22);
+    },
+    huntWon: (kit, out, when) => {
+      hum(kit, out, when, 0.3);
+      let end = when;
+      [294, 370, 440, 494, 587, 740, 880].forEach((pitch, i) => {
+        end = Math.max(end, bell(kit, out, when + 0.3 + i * 0.16, pitch, 0.17, 1.6));
+      });
+      return end;
+    },
+  };
+}
