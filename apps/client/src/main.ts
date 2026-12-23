@@ -266,6 +266,8 @@ const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
 const QUALITY_STORE = 'fishly.quality';
 /** Where the quest the player follows is kept on the device. */
 const FOLLOWED_STORE = 'fishly.quest';
+/** Nothing to point to. */
+const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
 const TURNED_STORE = 'fishly.turned';
 /** The number keys that pick a quality level. 0 goes back to choosing automatically. */
@@ -1660,6 +1662,11 @@ async function start(): Promise<void> {
   let placesSeen: readonly string[] = [];
   let seaHeardOf = SEA;
   const hasLight = (quest: string): boolean => questLog.done().some(({ id }) => id === quest);
+  /** Aboard a friend's boat, inside a mist the player has not heard of: nothing points out of it. */
+  const inUnheardMist = (x: number, z: number): boolean => {
+    const found = mistAt(crewMists, { x, z });
+    return found !== undefined && !seaHeardOf.places.some(({ id }) => id === found.mist.place);
+  };
   const showChart = (): void => {
     const hidden = SEA.mists
       .filter(({ place, quest }) => !placesSeen.includes(place) && !hasLight(quest))
@@ -3597,7 +3604,7 @@ async function start(): Promise<void> {
       lookout
         ? [
             ...placesAhead(
-              seaHeardOf,
+              inUnheardMist(atX, atZ) ? NO_SEA : seaHeardOf,
               atX,
               atZ,
               touch.visible ? 2 : 4,
