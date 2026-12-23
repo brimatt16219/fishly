@@ -294,7 +294,12 @@ export class Quests {
   /** What somebody wants, chosen now if they want nothing yet. Nothing while they rest. */
   ask(
     requester: Requester,
-    { now, strongest, season }: { now: number; strongest: number; season: Season },
+    {
+      now,
+      strongest,
+      heatproof,
+      season,
+    }: { now: number; strongest: number; heatproof: boolean; season: Season },
   ): { request: RequestRecord; isNew: boolean } | undefined {
     const before = this.requests.get(requester.person) ?? newRequest(requester.person);
     if (before.fish && this.speciesOf(before.fish)) return { request: before, isNew: false };
@@ -307,6 +312,8 @@ export class Quests {
         canHook(fish, strongest * EASY_SHARE) &&
         // Nobody asks for what bites only while the bell rings.
         !this.content.secrets[fish.id]?.only &&
+        // Nor for what lives in lava alone, of somebody with no rod for it.
+        (heatproof || this.isInWater(fish)) &&
         (this.content.secrets[fish.id]?.prefers.season?.includes(season) ?? true),
     );
     if (fits.length === 0) return undefined;
@@ -317,6 +324,13 @@ export class Quests {
     this.refused.delete(requester.person);
     this.requests.set(requester.person, request);
     return { request, isNew: true };
+  }
+
+  /** Whether a fish can be caught with a rod that lava burns. */
+  private isInWater({ id, area }: FishSpecies): boolean {
+    const waters = this.content.areas.find((one) => one.id === area)?.habitats ?? [];
+    const own = this.content.secrets[id]?.habitats ?? [];
+    return waters.some((water) => !water.liquid && own.includes(water.id));
   }
 
   /** The fish somebody is waiting for, if any. */

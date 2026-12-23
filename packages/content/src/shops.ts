@@ -1,3 +1,4 @@
+import { emberjaw } from './caldera.ts';
 import type { ShopRules } from './types.ts';
 
 /**
@@ -14,10 +15,14 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: 114.6, z: 387.8, reach: 2 },
     // Una's stall on the floor of Long Legs.
     { area: 'lanternquay', x: -388.4, z: 59.9, reach: 1.7 },
+    // Tobit's crates, at the edge of the ice on Quarterholm.
+    { area: 'lanternquay', x: -481, z: -482.3, reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
     // Before Dorcas's scale on Kitehook Bluff.
     { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
+    // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
+    { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9 },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [
@@ -68,6 +73,15 @@ export const SHOPS: ShopRules = {
       reach: 1.7,
       name: "Swithin's rack",
       wares: 'ember-isles',
+      bags: false,
+    },
+    // Ysolt's stall beside the forge, on the tongue of Emberjaw Caldera.
+    {
+      area: 'lanternquay',
+      ...emberjaw(-1.4, 6),
+      reach: 1.9,
+      name: "Ysolt's stall",
+      wares: 'emberjaw-caldera',
       bags: false,
     },
   ],

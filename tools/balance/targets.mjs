@@ -1,7 +1,7 @@
 // What an hour of fishing is meant to give in each area, and what the main path costs.
 // Every number here is a design target to tune, not a measured value.
 
-import { BOOK, AREAS as CONTENT_AREAS, LEVELS } from '../../packages/content/src/index.ts';
+import { BOOK, AREAS as CONTENT_AREAS, FISH, LEVELS } from '../../packages/content/src/index.ts';
 import { xpToNext as sharedXpToNext } from '../../packages/shared/src/index.ts';
 
 // The level curve is game data; 135 puts the level cap at roughly 650 active hours.
@@ -24,6 +24,8 @@ export const TARGETS = {
   'open-sea': { catchesPerHour: 110, xpPerCatch: 36, coinsPerCatch: 25 },
   // The small places on the way to Coral Steps and past it, for levels 10 to 38.
   'midway-isles': { catchesPerHour: 120, xpPerCatch: 45, coinsPerCatch: 40 },
+  // The small places far out, for levels 25 to 90: between Coral Steps and the Fen.
+  'far-isles': { catchesPerHour: 125, xpPerCatch: 55, coinsPerCatch: 60 },
   // Four fish for whoever has solved the long riddle.
   'room-below': { catchesPerHour: 130, xpPerCatch: 65, coinsPerCatch: 90 },
 };
@@ -36,9 +38,18 @@ export const AREAS = CONTENT_AREAS.filter((area) => area.levels).map((area) => (
   ...TARGETS[area.id],
 }));
 
+// An area on the ladder counts as written once it has a Legendary fish. Until then it is
+// played with its targets: a few stand-ins, as Emberjaw Caldera has before task 4.10, say
+// nothing of what it will bring.
+export const isWritten = (areaId) => {
+  const local = FISH.filter((species) => species.area === areaId);
+  const onLadder = CONTENT_AREAS.some((area) => area.id === areaId && area.levels);
+  return onLadder ? local.some(({ rarity }) => rarity === 'legendary') : local.length > 0;
+};
+
 // Main-path rod prices, one or two per area.
 export const ROD_PRICES = [
-  500, 2500, 10000, 30000, 75000, 200000, 600000, 1500000, 4000000, 10000000, 25000000, 60000000,
+  500, 2500, 10000, 30000, 75000, 200000, 400000, 900000, 4000000, 10000000, 25000000, 60000000,
 ];
 
 // Species mastery: catches of one species needed for each tier.

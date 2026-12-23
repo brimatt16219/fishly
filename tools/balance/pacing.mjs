@@ -15,6 +15,7 @@ import {
 import { averageWorth, NOTHING, OTHER_SECONDS, play, rowOf } from './play.mjs';
 import {
   AREAS,
+  isWritten,
   LEVEL_CAP,
   MASTERY_TIERS,
   ROD_PRICES,
@@ -100,7 +101,7 @@ console.table(
 // What an aquarium earns with plain fish of the usual weight, one of each
 // species in tanks of any habitat, for a player who has mastered nothing.
 // Later areas are left out until their fish are written.
-const written = CONTENT_AREAS.filter((area) => FISH.some((species) => species.area === area.id));
+const written = CONTENT_AREAS.filter((area) => isWritten(area.id));
 const { income: INCOME } = CONTENT.aquarium;
 const hallOf = (areas, withMythics) => {
   const fish = FISH.filter(
@@ -159,23 +160,36 @@ for (const written of CONTENT_AREAS) {
   if (local.length === 0 || area.id === CONTENT.traps.only.area) continue;
   const target = TARGETS[area.id];
   const rows = [];
-  // The sea's waters are far apart, so each counts on its own, and with a shoal.
+  // The sea's waters are far apart, so each counts on its own, and with a shoal. Lava is a
+  // choice too, for it takes another rod.
   const best = RODS.filter((entry) => entry.path === 'main').at(-1);
-  const waters = area.levels ? [] : area.habitats;
+  const lava = area.habitats.some(({ liquid }) => liquid);
+  const waters = area.levels && !lava ? [] : area.habitats;
+  const his = CONTENT.sleeper.area === area.id;
+  const sooner = his ? CONTENT.sleeper.wait : CONTENT.shoals.wait;
+  const when = his ? 'as he sighs' : 'in a shoal';
   const byWater = waters.flatMap((habitat) =>
-    [1, CONTENT.shoals.wait].map((wait) => {
+    [1, sooner].map((wait) => {
       const { fresh, hours } = play(area, best, CASTS, NOTHING, wait, [habitat]);
       const { rod: water, ...numbers } = rowOf(habitat.name, fresh, hours);
-      return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
+      return { water: wait === 1 ? water : `${water}, ${when}`, ...numbers };
     }),
   );
   // What this area sells, the main path up to it, and what guilds sell.
   const here = RODS.filter(
-    (entry) => entry.path === 'main' || entry.path === 'guild' || entry.soldIn === area.id,
+    (entry) =>
+      entry.path === 'main' ||
+      entry.path === 'guild' ||
+      entry.soldIn === area.id ||
+      (lava && entry.heatproof),
   );
   for (const rod of here) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
-    rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
+    const where = lava && !rod.heatproof ? ' (shore)' : '';
+    rows.push(
+      rowOf(rod.name + where, fresh, hours),
+      rowOf(`${rod.name}${where}, all mastered`, mastered, hours),
+    );
   }
   console.log(
     `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,

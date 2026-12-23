@@ -18,6 +18,7 @@ import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
+import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
@@ -38,6 +39,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PAST_FOLK } from './past.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
@@ -48,6 +50,7 @@ import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
+import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
@@ -64,30 +67,37 @@ import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
+import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
+import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
+import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
+import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
 import { SHADOWS } from './shadows.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
+import { STOPCLOCK } from './stopclock.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
+import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
+export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -116,12 +126,14 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
+  ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
+  ...QUARTERHOLM_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,
@@ -133,6 +145,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...GLASSWRACK_SECRETS,
   ...CINDERBLOOM_BEDS_SECRETS,
   ...KITEHOOK_BLUFF_SECRETS,
+  ...STOPCLOCK_SECRETS,
+  ...WEIGHHOUSE_SECRETS,
+  ...RAFTMARKET_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -171,6 +186,7 @@ export const CONTENT: Content = {
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
   isles: ISLES,
+  sleeper: SLEEPER,
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
   hold: HOLD_RULES,
@@ -200,6 +216,9 @@ export const CONTENT: Content = {
   kiln: KILN,
   beds: BEDS,
   kite: KITE,
+  stopclock: STOPCLOCK,
+  weighhouse: WEIGHHOUSE,
+  raftmarket: RAFTMARKET,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

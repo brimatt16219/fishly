@@ -326,6 +326,32 @@ const PICTURES: Readonly<Record<string, readonly string[]>> = {
     '....ww....',
     '..........',
   ],
+  // A copper coin, with his sleeping face on it and the heat coming off.
+  'warm-penny': [
+    '..r....r..',
+    '...r..r...',
+    '..oooooo..',
+    '.oyyyyyyo.',
+    '.oynyynyo.',
+    '.oyyyyyyo.',
+    '.oyynnyyo.',
+    '.nooooooo.',
+    '..nnnnnn..',
+    '..........',
+  ],
+  // An end of blue wool, wound up into a ball.
+  'loose-thread': [
+    '..........',
+    '...aabb...',
+    '..abbabb..',
+    '.abbabbab.',
+    '.bbabbabb.',
+    '.babbabbi.',
+    '..bbabbi..',
+    '...bbii...',
+    '.....b..b.',
+    '......bb..',
+  ],
   'worn-cork': [
     '..........',
     '...tttt...',

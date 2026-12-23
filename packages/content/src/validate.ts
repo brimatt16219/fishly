@@ -58,6 +58,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
 
 /**
@@ -94,6 +95,7 @@ export function validate(content: Content): string[] {
   checkQuests(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
+  checkLava(content, problems);
   checkFlotsam(content, problems);
   checkLights(content, problems);
   checkFar(content, problems);
@@ -108,6 +110,7 @@ export function validate(content: Content): string[] {
   checkSocial(content, (where) => new Entry(where, problems));
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
+  checkTrade(content, problems);
   return problems;
 }
 
@@ -383,8 +386,12 @@ const MOST_CHARM_STAT = 20;
  * added more than this would be a must.
  */
 const MOST_BAIT_WORTH = 0.15;
-/** The same for a rod's own coat. Dearer rods will need it raised, on purpose. */
-const MOST_ROD_WORTH = 0.25;
+/**
+ * The same for a rod's own coat. Raised on purpose from 0.25 with the rods of
+ * Emberjaw Caldera: luck has reached its ceilings by then, so what a dear rod
+ * does to a fish is what still makes it worth more.
+ */
+const MOST_ROD_WORTH = 0.4;
 /** The most sparks a second that a rod or bobber gives off, so 20 players' stay cheap. */
 const MOST_EFFECT = { rate: 4, burst: 16 } as const;
 
@@ -443,6 +450,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     // That a recipe makes it is checked with the recipes.
     case 'made':
     case 'blown':
+      break;
+    // That a stall gives it is checked with the stalls (`validateWander.ts`).
+    case 'swap':
       break;
     case 'places':
       if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
@@ -1406,6 +1416,35 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
   }
 }
 
+/**
+ * Lava: what comes up with the fish is within reason, there is a rod to fish in
+ * it, and the giant's lullaby can be played with the anvils that there are.
+ */
+function checkLava({ areas, rods, rules, sleeper, sea }: Content, problems: string[]): void {
+  const lava = areas.flatMap(({ habitats }) => habitats.filter(({ liquid }) => liquid === 'lava'));
+  if (lava.length > 0 && !rods.some(({ heatproof }) => heatproof)) {
+    problems.push('Lava: no rod is heat-proof, so nobody could fish in it.');
+  }
+  const slag = new Entry('Gold in the slag', problems);
+  slag.range('chance', rules.slag.chance, 0, 0.5);
+  const { least, most } = rules.slag.coins;
+  if (slag.whole('coins.least', least, 1, 10_000) && slag.whole('coins.most', most, 1, 10_000)) {
+    if (least > most) slag.fail(`coins.least (${least}) must not be above coins.most (${most}).`);
+  }
+  const entry = new Entry('Sleeper', problems);
+  const { place, area, first, every, stirs, anvils, tune, breath, wait } = sleeper;
+  if (!sea.places.some(({ id }) => id === place)) entry.fail(`there is no place ${show(place)}.`);
+  if (!areas.some(({ id }) => id === area)) entry.fail(`there is no area ${show(area)}.`);
+  if (24 % every !== 0) entry.fail('every must divide 24, or a day would end in the middle.');
+  entry.range('first', first, 0, every);
+  entry.range('stirs', stirs, 0.25, every / 2);
+  entry.range('breath', breath, 0.25, every - stirs);
+  entry.range('wait', wait, 0.3, 1);
+  if (tune.length === 0 || tune.some((note) => anvils[note] === undefined)) {
+    entry.fail('its tune must have strokes, each on an anvil that is there.');
+  }
+}
+
 /** The places in the sea are apart, inside it, and hold every dock, shop and person. */
 function checkSea(content: Content, problems: string[]): void {
   const { sea, maps, boatDocks, shops, townsfolk } = content;
@@ -1954,7 +1993,9 @@ function checkQuests(content: Content, problems: string[]): void {
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean =>
-    [...townsfolk.people, ...content.dawdler.people].some((person) => person.id === id);
+    [...townsfolk.people, ...content.dawdler.people, ...content.raftmarket.people].some(
+      (person) => person.id === id,
+    );
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));
@@ -2075,6 +2116,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.whole('the count of moths', task.count, 1, 50);
           break;
         case 'sail':
+        case 'lull':
           break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {

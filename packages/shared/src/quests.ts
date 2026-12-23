@@ -114,8 +114,17 @@ export interface LandedIn {
 /** Something the room saw a player do. `bell` is how many seconds ago the spirit bell was rung, while it rings. */
 export type QuestEvent =
   | { type: 'landed'; fish: CaughtFish; water: LandedIn }
-  /** Standing somewhere. */
-  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather; bell?: number }
+  /** Standing somewhere, or aboard a boat there. */
+  | {
+      type: 'at';
+      x: number;
+      z: number;
+      time: TimeOfDay;
+      weather: Weather;
+      bell?: number;
+      /** Aboard a boat. */
+      afloat?: boolean;
+    }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
@@ -123,6 +132,8 @@ export type QuestEvent =
   | { type: 'netted'; count: number }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
   | { type: 'sailed'; mark?: CourseMark }
+  /** There as the giant of Emberjaw was sung back to sleep. */
+  | { type: 'lulled' }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
 
@@ -208,6 +219,7 @@ export function questAfter(
     }
     case 'visit': {
       if (event.type !== 'at') return undefined;
+      if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
       if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
       return holdsNow(task, event) ? next() : undefined;
     }
@@ -224,6 +236,8 @@ export function questAfter(
       const good = !within || event.mark === 'swift' || event.mark === within;
       return good ? next() : undefined;
     }
+    case 'lull':
+      return event.type === 'lulled' ? next() : undefined;
   }
 }
 

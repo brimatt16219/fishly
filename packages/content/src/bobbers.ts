@@ -1,8 +1,11 @@
+import { CALDERA_BOBBERS } from './calderaGear.ts';
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import { BLOWN_BOBBERS } from './glasswrackKiln.ts';
 import { EMBER_BOBBERS } from './places/emberQuests.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
+import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
+import { TRADE_BOBBERS } from './places/tradeQuests.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -158,6 +161,7 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'page', area: 'mistmere-fen' },
     effect: { kind: 'glint', colors: [0xf2c04c, 0xa8e0c4, 0xffffff], rate: 0.8, burst: 14 },
   },
+  ...CALDERA_BOBBERS,
   {
     id: 'bottled-ship',
     name: 'Bottled Ship',
@@ -286,6 +290,8 @@ export const BOBBERS: readonly Bobber[] = [
   },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
   ...NEAR_BOBBERS,
+  ...TRADE_BOBBERS,
+  ...QUARTERHOLM_BOBBERS,
   ...FAR_BOBBERS,
   ...EMBER_BOBBERS,
   ...BLOWN_BOBBERS,

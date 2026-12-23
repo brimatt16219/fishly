@@ -45,8 +45,12 @@ export const AREAS: readonly Area[] = [
     id: 'emberjaw-caldera',
     name: 'Emberjaw Caldera',
     levels: { from: 60, to: 95 },
-    baseXp: 0,
-    habitats: [],
+    baseXp: 32,
+    habitats: [
+      { id: 'warm-shore', name: 'Warm Shore' },
+      { id: 'slowfire', name: 'The Slowfire', liquid: 'lava' },
+      { id: 'throat', name: 'The Throat', liquid: 'lava' },
+    ],
   },
   {
     id: 'frostspire-reach',
@@ -57,7 +61,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     id: 'stormcrown-isles',
-    name: 'Stormcrown Midway',
+    name: 'Stormcrown Isles',
     levels: { from: 135, to: 180 },
     baseXp: 0,
     habitats: [],
@@ -134,6 +138,14 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 28,
     habitats: [
+      { id: 'still-hour', name: 'The Still Hour' },
+      { id: 'level-water', name: 'Level Water' },
+      { id: 'raft-shade', name: 'Under the Rafts' },
+      { id: 'blossom-pond', name: 'The Blossom Pond' },
+      { id: 'midsummer-pool', name: 'Midsummer Pool' },
+      { id: 'leaffall-tarn', name: 'Leaffall Tarn' },
+      { id: 'ice-hole', name: 'The Ice Hole' },
+      { id: 'odd-day', name: 'The Odd Day' },
       { id: 'skyglass', name: 'The Skyglass' },
       { id: 'dart-shadow', name: 'A Quick Shadow' },
       { id: 'leaf-shadow', name: 'A Broad Shadow' },

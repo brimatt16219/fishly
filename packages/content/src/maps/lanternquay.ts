@@ -24,11 +24,14 @@ export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
+export { BASIN, VANE } from '../places/quarterholm.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
+export { ANVILS, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
@@ -146,11 +149,12 @@ export const SEA_MAP: IslandMap = {
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
-    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps' }) => ({
+    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid }) => ({
       habitat,
       area,
       y,
       outline,
+      ...(liquid && { liquid }),
     })),
   ),
   // The highest first, whichever place it is on.

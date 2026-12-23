@@ -4,6 +4,7 @@ import {
   type ActRequest,
   type AltarMessage,
   type AltarRequest,
+  type AnvilRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -36,6 +37,8 @@ import {
   type GuildRequest,
   type HallMessage,
   type HallRequest,
+  type HandsMessage,
+  type HandsRequest,
   type IsleMessage,
   type IsleRequest,
   type LineSight,
@@ -53,10 +56,14 @@ import {
   ROOM,
   ROOM_NAME,
   readHeld,
+  type ScalesMessage,
+  type ScalesRequest,
   type ServerMessage,
   type Shown,
   type ShrineMessage,
   type ShrineRequest,
+  type SwapMessage,
+  type SwapRequest,
   type TradeMessage,
   type TradeRequest,
   type TrapMessage,
@@ -64,6 +71,7 @@ import {
   type WeekMessage,
   type WeekRequest,
   type WordMessage,
+  type YearMessage,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -137,7 +145,7 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
-  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. */
   hitch: number;
 }
 
@@ -179,6 +187,9 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
+  lullaby: number;
+  sighs: boolean;
   weather: Weather;
   /** The weathers to come, soonest first. A rare one is never among them. */
   forecast: Iterable<string>;
@@ -187,6 +198,9 @@ export interface IslandView {
   seasonMinutes: number;
   /** Seconds the Dawdler is into its round. Written every few seconds. */
   dawdler: number;
+  /** Which stay at a berth Raftmarket is on, and the seconds left of it. Written every few seconds. */
+  raft: number;
+  raftLeft: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
@@ -234,6 +248,12 @@ export interface RoomEvents {
   finds(message: FindsMessage): void;
   /** The player's run through the Whistling Arches. */
   course(message: CourseMessage): void;
+  /** A stall of Raftmarket gave something, or did not. */
+  swap(message: SwapMessage): void;
+  /** Where the hands of Stopclock stand for this player. */
+  hands(message: HandsMessage): void;
+  /** How long the player's basin at the Weighhouse holds water. */
+  scales(message: ScalesMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -264,6 +284,8 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  /** How far round the seasons of Quarterholm the player is. */
+  year(message: YearMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -410,9 +432,24 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bell, request);
   }
 
-  /** Asks for something on one of the small places, which the player stands by. */
-  askIsle(request: IsleRequest): void {
+  /** Lights the lamp of the Snuffed Light, or strikes an anvil of Emberjaw, which the player stands by. */
+  askIsle(request: IsleRequest | AnvilRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
+  }
+
+  /** Sets the hands of Stopclock, or lets them go with the sun. */
+  askHands(request: HandsRequest): void {
+    if (this.available) this.room?.send(ROOM.hands, request);
+  }
+
+  /** Lays fish in the bowl of the Weighhouse. */
+  askScales(request: ScalesRequest): void {
+    if (this.available) this.room?.send(ROOM.scales, request);
+  }
+
+  /** Gives a stall of Raftmarket its fish for something. */
+  askSwap(request: SwapRequest): void {
+    if (this.available) this.room?.send(ROOM.swap, request);
   }
 
   /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
@@ -622,6 +659,7 @@ export class Connection implements FishingLink {
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
+    on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
@@ -632,6 +670,9 @@ export class Connection implements FishingLink {
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
+    on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
+    on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));

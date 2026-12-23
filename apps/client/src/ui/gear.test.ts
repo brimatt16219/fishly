@@ -52,6 +52,17 @@ describe('gear on the page', () => {
       'Fish lie still for the first 2 s of a fight',
       'Heat-proof: lava does not burn it',
       'Lure +3.5 for each clean catch in a row, up to +28',
+      'Heat-proof: lava does not burn it',
+      'Shiny 50% more often',
+      'Blessed 50% more often',
+      'Turns 12% of plain fish Quenched, wherever you fish',
+      'Heat-proof: lava does not burn it',
+      'Fish lie still for the first 1.5 s of a fight',
+      'Turns 20% of plain fish Quenched, wherever you fish',
+      'Heat-proof: lava does not burn it',
+      'Fish come heavier',
+      'Fish out of their hour or season bite 100% more often',
+      'Fish out of their hour or season bite 50% more often',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

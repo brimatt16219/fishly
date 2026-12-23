@@ -285,6 +285,8 @@ export type WeekCount =
       sized?: true;
       baited?: true;
       shoal?: true;
+      /** Out of lava. */
+      lava?: true;
       /** What is added up. Fish, if left out. */
       sum?: 'kilos' | 'xp' | 'species' | 'waters';
     }
@@ -300,11 +302,13 @@ export type WeekCount =
         | 'part'
         | 'made'
         | 'drawn'
-        | 'visited';
+        | 'visited'
+        /** The giant of Emberjaw sung back to sleep while the player is there. */
+        | 'lulled';
     };
 
 /** What a player must have before a kind of task is dealt to them. */
-export type WeekNeed = 'boat' | 'trap' | 'net' | 'altar' | 'halls';
+export type WeekNeed = 'boat' | 'trap' | 'net' | 'altar' | 'halls' | 'lullaby' | 'heatproof';
 
 export interface WeekKind {
   /** Saved with players' weeks. Never change one. */

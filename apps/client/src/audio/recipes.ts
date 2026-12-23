@@ -1,8 +1,11 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
+import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
+import { type WorksEffect, worksRecipes } from './worksRecipes';
 
 /**
  * Fishly's sound effects, made in code from tones and filtered noise, the
@@ -177,9 +180,12 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
+  | WorksEffect
+  | CalderaEffect
   | MidwayEffect
-  | WanderEffect
-  | EmberEffect;
+  | EmberEffect
+  | QuarterEffect
+  | WanderEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -707,9 +713,12 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
+  ...calderaRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...emberRecipes(tone, hiss),
+  ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
+  ...worksRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

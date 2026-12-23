@@ -42,6 +42,8 @@ export interface CaughtFish extends FishVariant {
   tier?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
+  /** Coins of gold that were stuck to it, out of lava. They are the player's at once, apart from its price. */
+  gold?: number;
   /** Parts and relics that came up beside it, by id. */
   found?: string[];
   /** A second fish that the gear brought up with it. */
@@ -177,11 +179,18 @@ export const ROOM = {
   altar: 'altar',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
-  /** Browser to room: an IsleRequest, for something on one of the small places. Room to browser: an IsleMessage. */
-  /** Browser to room: an MidwayRequest. Room to browser: an MidwayMessage. */
+  /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */
   midway: 'midway',
-  /** Browser to room: an IsleRequest, for something on one of the small places. */
+  /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
+  hands: 'hands',
+  /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */
+  scales: 'scales',
+  /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
+  swap: 'swap',
+  /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
+  year: 'year',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
@@ -213,8 +222,17 @@ export interface ClockChange {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Fills the player's basin at the Weighhouse for so many seconds. */
+  basin?: number;
+  /**
+   * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
+   * or this player is put on it.
+   */
+  raft?: number | 'leaves' | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
+  /** Opens the basin of Quarterholm to this player. */
+  oddDay?: true;
   /** Puts the player down in the Low Hold, with no key. */
   hold?: true;
   /** Lends this player a spirit lantern, or takes it back. */
@@ -231,8 +249,8 @@ export interface ClockChange {
   light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
-  /** Takes the player up to a level, and gives coins and so many of every part and relic. */
-  give?: { level?: number; coins?: number; parts?: number };
+  /** Takes the player up to a level, gives coins and so many of every part and relic, and lends a rod for this visit. */
+  give?: { level?: number; coins?: number; parts?: number; rod?: string };
 }
 
 /**

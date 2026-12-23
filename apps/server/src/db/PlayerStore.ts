@@ -918,7 +918,7 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Recipe,
+    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
     times: number,
     fish: readonly string[],
   ): Promise<void> {
@@ -1169,6 +1169,7 @@ export class PlayerStore {
       owedBy,
       visitor,
       more,
+      gold = 0,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
@@ -1177,6 +1178,8 @@ export class PlayerStore {
       /** It was the visitor of the flower that grew from this, which is over now. */
       visitor?: Planted | undefined;
       more?: Also<T> | undefined;
+      /** Coins that were stuck to the first of them, out of lava. */
+      gold?: number;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1197,6 +1200,7 @@ export class PlayerStore {
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       await landDrops(tx, playerId, drops);
+      if (gold > 0) await coinsChange(tx, playerId, gold, 'gold out of the lava');
       return more?.(tx, playerId);
     });
   }

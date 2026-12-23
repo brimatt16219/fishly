@@ -175,9 +175,13 @@ export function drawKite(
   return sprite;
 }
 
-/** The mark that says a fish is on: press now. */
-export function drawHookNow(bright: boolean): Sprite {
+/** The mark that says a fish is on: press now. `plated` lays it on a dark plate, over lava as bright as itself. */
+export function drawHookNow(bright: boolean, plated = false): Sprite {
   const mark = shape(HOOK_NOW, bright ? GOLD : CREAM);
+  if (plated) {
+    const plate = frame(mark.width + 8, mark.height + 8, DARK);
+    return overlay(plate, mark, 4, 4);
+  }
   const sprite = blank(mark.width + 4, mark.height + 4);
   // A dark edge all round, so it shows over bright water.
   for (const [dx, dy] of [
@@ -207,6 +211,7 @@ export class FishingHud {
   /** What is drawn now, so a frame that changes nothing costs nothing. */
   private drawn = '';
   private markBright: boolean | undefined;
+  private markPlated = false;
   /** The bite mark stays lit instead of blinking, for players who want less flashing. */
   steady = false;
 
@@ -247,13 +252,14 @@ export class FishingHud {
 
   /**
    * Shows the mark at the bite with its foot at a point on the screen, in
-   * screen points. It blinks, so `seconds` counts from the bite.
+   * screen points. It blinks, so `seconds` counts from the bite. `plated`: it lies over lava.
    */
-  showHookNow(seconds: number, x: number, y: number): void {
+  showHookNow(seconds: number, x: number, y: number, plated = false): void {
     const bright = this.steady || Math.floor(seconds * 6) % 2 === 0;
-    if (bright !== this.markBright) {
+    if (bright !== this.markBright || plated !== this.markPlated) {
       this.markBright = bright;
-      paint(this.mark, drawHookNow(bright), PALETTE, this.pixel, this.devicePixelRatio);
+      this.markPlated = plated;
+      paint(this.mark, drawHookNow(bright, plated), PALETTE, this.pixel, this.devicePixelRatio);
     }
     // On whole screen pixels, so the mark's own pixels stay square.
     const snap = (points: number): number =>

@@ -535,6 +535,7 @@
         #bench,
         #kiln,
         #altar,
+        #scales,
         #quests {
           max-height: 72vh;
         }
@@ -586,6 +587,21 @@
       :is(.list-panel, #screen) .picture {
         align-self: flex-start;
         image-rendering: pixelated;
+      }
+      /* The setting wheel of Stopclock: a button to each side of the dial. */
+      #hands .dial {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin: 6px 0;
+      }
+      #hands .dial .picture,
+      #scales .scales {
+        align-self: center;
+      }
+      #hands .summary {
+        text-align: center;
       }
       /* What a recipe takes, each with its picture. What is short stands out. */
       .list-panel .taken {

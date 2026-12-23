@@ -79,21 +79,26 @@ describe('finHeight', () => {
 describe('a curved body', () => {
   const curved = DEMO_FISH.filter(({ spine }) => spine);
 
-  it('is what a few fish have, and leaves the rest where they are', () => {
+  it('is what some fish have, and leaves the rest where they are', () => {
     expect(curved.map(({ id }) => id).sort()).toEqual([
       'baluster-eel',
       'banister-shrimp',
+      'bathplug',
       'bourdon',
       'brollyfish',
       'bunting-eel',
       'cradlemoon',
       'damson-loach',
+      'farrier-eel',
       'fernfeather',
+      'firedog',
       'fluebrush',
       'forkstroke',
       'fortune-fin',
       'godsash',
+      'kippertie',
       'knockernose',
+      'ladlejaw',
       'lampshade-jelly',
       'lampwick-prawn',
       'larkfin',
@@ -101,22 +106,30 @@ describe('a curved body', () => {
       'lintel-bream',
       'longvigil',
       'loosestone-octopus',
+      'mainspring',
       'marestail-seahorse',
       'nightcap-octopus',
       'pilgrim-snail',
       'plumbline',
       'potted-newt',
+      'reveille',
       'ropewalker',
       'snuffercap',
       'stair-loach',
       'staybehind',
       'stowaway-eel',
+      'strungalong',
       'thatchdrift',
+      'the-hundredth',
       'thistledown-jelly',
+      'threadbare',
+      'toothbrush-goby',
       'volute-seahorse',
       'wedding-guest',
       'wellyfish',
+      'wheezebox',
       'whistlespout',
+      'zizz',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);
     if (!straight) throw new Error('No straight fish');

@@ -585,6 +585,14 @@ export class OtherPlayers {
     return this.others.size;
   }
 
+  /** Where the bobbers of others lie now, for what lies round one to show it. */
+  floating(): { x: number; z: number }[] {
+    return [...this.others.values()].flatMap(({ line }) => {
+      const { x, z } = line.bobberPosition;
+      return line.state === 'floating' ? [{ x, z }] : [];
+    });
+  }
+
   /** The tag of another player's guild, or empty. */
   tagOf(id: string): string {
     return this.others.get(id)?.guild ?? '';

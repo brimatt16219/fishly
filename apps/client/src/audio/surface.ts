@@ -20,6 +20,9 @@ const STONE_WALKWAYS = new Set([
   'ghost-bridge',
   'ghost-bridge-half',
   'ghost-floor',
+  'chin-stair',
+  'cheek-stair',
+  'chain-bridge',
 ]);
 /** How near the line of a paved path counts as on it, in metres. */
 const PATH_REACH = 0.7;
@@ -68,6 +71,9 @@ export function surfaceAt(
     return 'stone';
   }
   if (kinds.includes('rock')) return 'stone';
+  // The giant of Emberjaw is stone all over, and black sand under his chin.
+  if (kinds.some((kind) => ['jaw', 'tongue', 'face', 'nose'].includes(kind))) return 'stone';
+  if (kinds.every((kind) => kind === 'shore')) return 'sand';
   if (kinds.some((kind) => kind.startsWith('boards'))) return 'boards';
   return kinds.every((kind) => kind === 'sand' || kind === 'cove') ? 'sand' : 'grass';
 }

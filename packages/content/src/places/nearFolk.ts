@@ -58,6 +58,7 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       'At three, six, nine and twelve she whistles, and then she boils. I have not owned a clock since.',
       'What swims in her when she is quiet stays down when she boils. Something else comes up.',
       'Forty years I hit hot iron. Now there are geraniums in the forge, and I water them.',
+      'Ysolt has my old trade now, at Emberjaw, far out to the north-east. Her lava is the real thing.',
     ],
     after: {
       quest: 'out-of-the-boil',

@@ -159,11 +159,18 @@ export function swapTask(
 
 /** Something the room saw a player do. */
 export type WeekEvent =
-  | { on: 'landed'; fish: CaughtFish; water: LandedIn; shoal: boolean; baited: boolean }
+  | {
+      on: 'landed';
+      fish: CaughtFish;
+      water: LandedIn;
+      shoal: boolean;
+      baited: boolean;
+      lava?: boolean;
+    }
   /** Coins for fish the seller landed on the line themselves. */
   | { on: 'sold'; coins: number }
   | { on: 'trapped' | 'part'; count: number }
-  | { on: 'brought' | 'crate' | 'chest' | 'hauled' | 'made' | 'drawn' }
+  | { on: 'brought' | 'crate' | 'chest' | 'hauled' | 'made' | 'drawn' | 'lulled' }
   /** Somebody else's hall, by who owns it: each counts once. */
   | { on: 'visited'; hall: string };
 
@@ -182,7 +189,7 @@ type OfLanded = Extract<WeekKind['count'], { on: 'landed' }>;
 function fits(
   count: OfLanded,
   about: string | null,
-  { fish, water, shoal, baited }: Landed,
+  { fish, water, shoal, baited, lava }: Landed,
   rarityOf: (fishId: string) => string | undefined,
 ): boolean {
   if (count.water && about !== `${water.area}/${water.habitat}`) return false;
@@ -193,6 +200,7 @@ function fits(
   if (count.clean && !fish.clean) return false;
   if (count.coat && !fish.coat) return false;
   if (count.sized && fish.size !== 'giant' && fish.size !== 'tiny') return false;
+  if (count.lava && !lava) return false;
   return !(count.shoal && !shoal) && !(count.baited && !baited);
 }
 
