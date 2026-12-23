@@ -23,6 +23,7 @@ import { FishModel } from '../fish/FishModel';
 import { shineAt } from '../fish/variant';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { Townsfolk } from '../scene/Townsfolk';
+import { decorModel } from './decorModel';
 import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
 import { gaitOf, Swimmer } from './swim';
 import { buildTankWater, runTanks } from './water';
@@ -241,9 +242,10 @@ export class HallScene {
           const y = kind === 'light' ? tank.stand + tank.size[2] + RIM : bed;
           const at = { x: tank.x + spot.x, y, z: tank.z + spot.z, turn: spot.turn };
           const statue = statueFish(id);
-          const model = statue === undefined ? `decor-${id}` : 'decor-statue-plinth';
+          const { model, variant } =
+            statue === undefined ? decorModel(id) : { model: 'decor-statue-plinth', variant: 0 };
           if (!this.models.has(model)) return;
-          things.push({ model, ...at, scale: tank.decorSize });
+          things.push({ model, variant, ...at, scale: tank.decorSize });
           const cast = statue && this.castStatue(statue, tank, at);
           if (cast) {
             statues.push(cast);

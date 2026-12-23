@@ -261,7 +261,7 @@ def back_crestcape(m, v):
         m.box(0.08, 0.08, 0.05).at(x, 0.52, 0.12).paint("brass")
 
 
-@model("guild-flag-staff", "guilds", sits="joint")
+@model("guild-flag-staff", "guilds")
 def flag_staff(m, v):
     """The staff of the Crest Flag, set at the stern of a boat. The page hangs the flag and waves it."""
     m.box(0.12, 0.1, 0.12).paint("iron")

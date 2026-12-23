@@ -78,6 +78,7 @@ export class FishingLine {
   /** The share of a fish's pull there is room for: less near the rim of a pool. */
   private room = 1;
   private landing = false;
+  private crest = '';
   private readonly flightSeconds: number;
 
   /** `flightSeconds` is how long a cast is in the air, which the game data sets. */
@@ -103,11 +104,13 @@ export class FishingLine {
     this.object.visible = false;
   }
 
-  /** Ties on a bobber, by its id. */
-  setBobber(id: string): void {
-    if (id === this.bobberId && this.bobber.children.length > 0) return;
+  /** Ties on a bobber, by its id. One of a guild's wears the colours of the crest. */
+  setBobber(id: string, crest = this.crest): void {
+    const same = id === this.bobberId && crest === this.crest;
+    if (same && this.bobber.children.length > 0) return;
     this.bobberId = id;
-    const { object, awake, top, spouts } = this.bobbers.make(id);
+    this.crest = crest;
+    const { object, awake, top, spouts } = this.bobbers.make(id, crest);
     this.spouts = spouts;
     this.asleep = object;
     this.awake = awake;

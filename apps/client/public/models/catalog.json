@@ -22909,7 +22909,7 @@
   {
    "name": "guild-flag-staff",
    "group": "guilds",
-   "sits": "joint",
+   "sits": "ground",
    "variants": [
     {
      "node": "guild-flag-staff__0",

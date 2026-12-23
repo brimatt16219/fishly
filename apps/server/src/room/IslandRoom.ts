@@ -99,6 +99,7 @@ import {
 } from '@fishly/shared';
 import type { Auth, SignInMethods } from '../auth/auth.ts';
 import { ChatLog } from '../chat/ChatLog.ts';
+import { lastWinners, statueText } from '../db/guildMonth.ts';
 import { LostSeat, type SeatKey } from '../db/moving.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { loadSocial, type SavedSocial } from '../db/social.ts';
@@ -140,6 +141,8 @@ const RETELL_MS = 1500;
 const CLOCK_WRITE_MS = 1000;
 /** How often the room looks up what others have decided: the owner's switches, and a word on the watch. */
 const LOOK_UP_MS = 30_000;
+/** How often it looks whether a month of the guilds was closed. */
+const STATUES_MS = 10 * 60_000;
 /** How far a shoal drifts before the shared state says so, in metres. The page glides between. */
 const SHOAL_STEP = 0.5;
 /** How fast the clock runs while a developer holds the fast-forward key. */
@@ -354,6 +357,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.clock.setInterval(lookUp, LOOK_UP_MS);
     lookUp();
+    const statues = (): void => {
+      this.around.run('reading the statues', () => this.showStatues());
+    };
+    this.clock.setInterval(statues, STATUES_MS);
+    statues();
     this.onMessage(ROOM.fishing, (client, message: unknown) =>
       this.seats.get(client.sessionId)?.host.receive(message),
     );
@@ -641,10 +649,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       hasBlocked: (seat, playerId) => seat.blocks.some((block) => block.playerId === playerId),
       screen: (seat, text) => this.chat.screen(seat, text),
       rarenessOf: (fish) => rarenessOf(fish, islandSettings.content, coatsOf()),
+      showFlag: (seat) => this.showFlag(seat.id),
       gotGuildThing: (seat, { id, kind }) => {
         if (kind === 'bobber' || kind === 'rod') seat.bag.gotGear(kind, id);
         else seat.guildThings.add(id);
         this.sendBag(seat);
+        this.showFlag(seat.id);
       },
       report: (error, what) => {
         console.error(`Failed ${what}:`, error);
@@ -1428,6 +1438,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         shown.facing = afloat.at.facing;
         shown.letIn = afloat.letIn;
         this.state.boats.set(seat.id, shown);
+        this.showFlag(seat.id);
         for (const guest of guests) {
           guest.host.pullIn('The boat was called to the dock.');
           if (same) this.showPlace(guest);
@@ -1516,6 +1527,25 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         return undefined;
       }
     }
+  }
+
+  /** The Crest Flag flies on every boat of whoever has one, with the crest of the guild they are in. */
+  private showFlag(ownerId: string): void {
+    const boat = this.state.boats.get(ownerId);
+    if (!boat) return;
+    const flies = this.seats.get(ownerId)?.guildThings.has('crest-flag') === true;
+    const flag = flies ? this.state.players.get(ownerId)?.crest || 'plain' : '';
+    if (boat.flag !== flag) boat.flag = flag;
+  }
+
+  /** Reads who stands on the statues: as the room opens, and now and then for a month that was closed. */
+  private async showStatues(): Promise<void> {
+    const { store, content } = islandSettings;
+    const last = store && (await lastWinners(store.db));
+    content.guilds.boards.forEach(({ id }, at) => {
+      const text = last ? statueText(last, id) : '';
+      if (this.state.statues[at] !== text) this.state.statues[at] = text;
+    });
   }
 
   /** A spirit lantern hangs at the bow of whatever boat somebody who has one is aboard. */

@@ -405,6 +405,30 @@ export type GuildNews = { at: number; name?: string } & (
   | { kind: 'place'; board: GuildBoardId; place: number; month: string }
 );
 
+/** Who stands first on one of the four statues, for the last month that was closed. */
+export interface StatueView {
+  board: GuildBoardId;
+  /** Such as '2027-01'. */
+  month: string;
+  name: string;
+  tag: string;
+  crest: string;
+  /** Points, fish or grams. Never for the rarest catch: that number would tell the odds. */
+  value?: number;
+  fish?: { fishId: string } & FishVariant;
+}
+
+/** Reads what the room says of a statue. Empty for one nobody stands on. */
+export function readStatue(text: string): StatueView | undefined {
+  if (text === '') return undefined;
+  try {
+    const view = JSON.parse(text) as StatueView;
+    return typeof view.name === 'string' ? view : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** One line of guild chat, after the filter. `mine`: it is the reader's own. */
 export interface GuildLine {
   id: number;

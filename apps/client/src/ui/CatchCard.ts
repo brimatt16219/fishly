@@ -17,6 +17,8 @@ export class CatchCard {
   private readonly title = document.createElement('div');
   private readonly tag = document.createElement('div');
   private readonly details = document.createElement('div');
+  /** What the fish brought the player's guild. */
+  private readonly brought = document.createElement('div');
   private readonly stamp = document.createElement('div');
   private readonly special = document.createElement('div');
   /** Draws the fish with its aura, if it has one. */
@@ -34,9 +36,18 @@ export class CatchCard {
     this.tag.className = 'catch-tag';
     this.special.className = 'catch-special';
     this.details.className = 'catch-details';
+    this.brought.className = 'catch-brought';
     this.stamp.className = 'catch-stamp';
     this.stamp.hidden = true;
-    element.append(this.canvas, this.stamp, this.special, this.title, this.tag, this.details);
+    element.append(
+      this.canvas,
+      this.stamp,
+      this.special,
+      this.title,
+      this.tag,
+      this.details,
+      this.brought,
+    );
     window.addEventListener('resize', () => this.fit());
     this.fit();
     this.hide();
@@ -76,12 +87,18 @@ export class CatchCard {
     this.special.textContent = words ? `✦ ${words} ✦` : '';
     this.title.textContent = name;
     this.details.textContent = details.join('\n');
+    this.brought.textContent = '';
     this.tag.textContent = rarity;
     this.element.hidden = false;
     // Rises into place in steps; started again for each fish.
     this.element.classList.remove('arriving');
     void this.element.offsetWidth;
     this.element.classList.add('arriving');
+  }
+
+  /** One line more under the rest, which the room says a moment after the reveal. */
+  bring(words: string): void {
+    this.brought.textContent = words;
   }
 
   hide(): void {

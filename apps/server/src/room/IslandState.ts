@@ -56,6 +56,8 @@ export const BoatState = schema(
     facing: t.float32().default(0),
     /** Somebody aboard has a spirit lantern, which hangs at the bow. */
     lantern: t.boolean().default(false),
+    /** Its owner's Crest Flag: empty for none, 'plain' for somebody in no guild, or their guild's crest. */
+    flag: t.string().default(''),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
   },
@@ -103,6 +105,8 @@ export const IslandState = schema(
     season: t.string<Season>().default('spring'),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
+    /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */
+    statues: t.array('string'),
   },
   'IslandState',
 );

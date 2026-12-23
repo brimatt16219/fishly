@@ -1,5 +1,5 @@
 import type { GuildBoardId, GuildGear, GuildGift, GuildRules } from '@fishly/content';
-import { monthOf, weekOf } from '@fishly/shared';
+import { type FishVariant, monthOf, type StatueView, weekOf } from '@fishly/shared';
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import type { Database, Transaction } from './database.ts';
 import { addNews, asMember, NotDone, passOn, pruneGuilds } from './guilds.ts';
@@ -599,6 +599,29 @@ export async function lastWinners(
     .from(guildResults)
     .where(and(eq(guildResults.month, month), eq(guildResults.place, 1)));
   return { month, first: rows.map((row) => ({ ...row, board: row.board as GuildBoardId })) };
+}
+
+/** What a room shows of who stands on a statue, as `StatueView`, or nothing. The rarest catch has no number. */
+export function statueText(
+  { month, first }: { month: string; first: (ResultRow & { board: GuildBoardId })[] },
+  board: GuildBoardId,
+): string {
+  const row = first.find((one) => one.board === board);
+  if (!row) return '';
+  // Whose fish it was is kept with it, by an id: that stays here.
+  const { by: _by, grams: _grams, ...fish } = (row.fish ?? {}) as Record<string, unknown>;
+  const view: StatueView = {
+    board,
+    month,
+    name: row.name,
+    tag: row.tag,
+    crest: row.crest,
+    ...(board !== 'rarest' && { value: Number(row.value) }),
+    ...(typeof fish.fishId === 'string' && {
+      fish: fish as unknown as { fishId: string } & FishVariant,
+    }),
+  };
+  return JSON.stringify(view);
 }
 
 /** What is written on a player's trophies, by the item's id. */

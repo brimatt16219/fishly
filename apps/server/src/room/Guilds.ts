@@ -869,6 +869,7 @@ export class Guilds {
     if (!player) return;
     player.tag = row?.guild.tag ?? '';
     player.crest = row?.guild.crest ?? '';
+    this.room.showFlag(seat);
   }
 
   // ------------------------------------------------------------ showing

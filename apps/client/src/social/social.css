@@ -1,38 +1,38 @@
 /* People, the emote tray and the cards on which other players ask for something. Edges come
    from the first rules of the style sheet in index.html, as everywhere. */
-#people .person {
+:is(#people, #guild) .person {
   display: block;
   width: calc(100% - 8px);
   min-height: 44px;
   margin: 4px 0;
   text-align: left;
 }
-#people .person p {
+:is(#people, #guild) .person p {
   margin: 0;
 }
-#people .choices > button {
+:is(#people, #guild) .choices > button {
   display: block;
   width: calc(100% - 8px);
   min-height: 44px;
   margin: 4px 0;
   text-align: left;
 }
-#people .search {
+:is(#people, #guild) .search {
   display: flex;
   gap: 6px;
   margin: 6px 0;
 }
-#people .search input {
+:is(#people, #guild) .search input {
   flex: 1 1 auto;
   min-width: 0;
   min-height: 40px;
   padding: 0 8px;
   font: inherit;
 }
-#people .item {
+:is(#people, #guild) .item {
   flex-wrap: wrap;
 }
-#people .item .words {
+:is(#people, #guild) .item .words {
   flex-basis: calc(var(--text) * 7);
 }
 
@@ -294,4 +294,119 @@ body.touch #top .for-keys {
   #trade .about {
     display: none;
   }
+}
+
+/* A guild's page: the crest beside its name, bars, and the maker of crests. */
+#guild .crest {
+  flex: none;
+  align-self: center;
+  image-rendering: pixelated;
+}
+#guild .label {
+  color: #ffd84a;
+  margin: 10px 0 2px;
+}
+#guild .item.lit .words > :nth-child(3) {
+  color: #9be08a;
+}
+#guild .item.online .name::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 6px;
+  vertical-align: middle;
+  background-color: #6fd06a;
+}
+#guild .meter {
+  height: 8px;
+  margin: 4px 0 8px;
+  background-color: #10202b;
+}
+#guild .meter > div {
+  height: 100%;
+  background-color: #e8c25a;
+}
+#guild .packs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0;
+}
+#guild .packs > button {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+#guild .maker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: center;
+}
+#guild .shown {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+}
+#guild .rows {
+  flex: 1 1 200px;
+}
+#guild .step {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin: 4px 0;
+}
+#guild .step > button {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+}
+#guild .step > p {
+  flex: 1 1 auto;
+  margin: 0;
+  text-align: center;
+}
+#guild .swatch {
+  flex: 1 1 auto;
+  height: 24px;
+}
+
+/* A guild's tag before a name, over heads and in chat. */
+#names .name-tag b,
+#chat .log i {
+  font-weight: normal;
+  font-style: normal;
+  color: #ffd84a;
+}
+#chat .tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#chat .tabs[hidden] {
+  display: none;
+}
+#chat .tabs > button {
+  flex: 1 1 0;
+  min-height: 36px;
+  font: inherit;
+}
+#chat .tabs > [aria-selected="true"] {
+  --light: #ffe69a;
+  --shade: #b88a34;
+  color: #1c2a3a;
+  background-color: #e8c25a;
+}
+#catch .catch-brought {
+  color: #ffd84a;
+}
+#catch .catch-brought:empty {
+  display: none;
+}
+#names .statue {
+  max-width: 260px;
+  white-space: normal;
+  text-align: center;
 }

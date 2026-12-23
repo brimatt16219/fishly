@@ -1,6 +1,7 @@
 import { BOATS, type Boat } from '@fishly/content';
 import { deckHeight, oneTurn, type Pose, toBoat, toSea } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { CrestFlag } from '../guild/crestThings';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
@@ -52,6 +53,8 @@ class Afloat {
   lit = false;
   /** The spirit lantern at its bow, once it has had one. */
   private lantern: THREE.Object3D | undefined;
+  private flag: CrestFlag | undefined;
+  private flown = '';
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
@@ -82,6 +85,27 @@ class Afloat {
       this.root.add(this.lantern);
     }
     if (this.lantern) this.lantern.visible = lit;
+  }
+
+  /** Flies the owner's flag at the stern, or takes it in. */
+  fly(flag: string, models: ModelLibrary): void {
+    if (flag === this.flown) return;
+    this.flown = flag;
+    this.flag?.drop();
+    this.flag = undefined;
+    if (!flag) return;
+    this.flag = new CrestFlag(models, flag === 'plain' ? '' : flag);
+    const { helm, length } = this.boat;
+    const stern = -length / 2 + 0.35;
+    // On the deck if it goes that far, or as high as the helm stands.
+    const deck =
+      deckHeight(this.boat, 0, stern + 0.3, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
+    this.flag.object.position.set(0, deck ?? 0.4, stern);
+    this.root.add(this.flag.object);
+  }
+
+  wave(seconds: number): void {
+    this.flag?.update(seconds, Math.min(1, this.speed / 6));
   }
 
   setSails(up: boolean): void {
@@ -140,6 +164,7 @@ export class Boats {
     }
     afloat.letIn = view.letIn || view.lantern;
     afloat.lit = view.lantern;
+    afloat.fly(view.flag, this.world.models);
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -241,6 +266,7 @@ export class Boats {
       if (afloat.speed > SAILS_UP) afloat.setSails(true);
       else if (afloat.speed < SAILS_DOWN) afloat.setSails(false);
       afloat.hang(afloat.lit, this.world.models);
+      afloat.wave(seconds);
       this.lay(afloat, delta, seconds);
       this.leaveFoam(afloat, delta);
     }

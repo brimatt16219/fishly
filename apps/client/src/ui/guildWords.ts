@@ -123,3 +123,7 @@ export function newsWords(news: GuildNews): string {
     }
   }
 }
+
+/** A day, such as "4 January". */
+export const dayWords = (at: number): string =>
+  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });

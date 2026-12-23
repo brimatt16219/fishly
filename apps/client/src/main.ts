@@ -17,6 +17,7 @@ import {
   type GearEffect,
   GOOD_NIGHTS,
   GUIDE,
+  GUILDS,
   HIDDEN_PLACES,
   ISLAND_PATHS,
   LEVELS,
@@ -77,6 +78,7 @@ import {
   type QuestProblem,
   type QuestRequest,
   readLook,
+  readStatue,
   SeaMap,
   type Shown,
   statueFish,
@@ -144,6 +146,8 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { Statues } from './guild/Statues';
+import { decorModel } from './hall/decorModel';
 import { goldFish, HallScene } from './hall/HallScene';
 import { shutDoorways, tankZoom } from './hall/layout';
 import { Keys } from './input/Keys';
@@ -564,6 +568,10 @@ async function start(): Promise<void> {
     ? new Townsfolk(models, TOWNSFOLK.people, TOWNSFOLK.greetReach, others.names)
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
+  // The guild statues' plates, on the clerk's square.
+  const statues = world ? new Statues(others.names) : undefined;
+  let statuesShown = '';
+  if (statues) scene.add(statues.group);
   /** The aquarium hall the player is in, when they are in one. */
   const curator = TOWNSFOLK.people.find((person) => person.id === AQUARIUM.keeper.person);
   const hall =
@@ -1418,7 +1426,10 @@ async function start(): Promise<void> {
     pipeline.renderer,
     (id) => {
       const fish = FISH.find((entry) => entry.id === statueFish(id));
-      if (!fish) return models.spawn(`decor-${id}`);
+      if (!fish) {
+        const { model, variant } = decorModel(id);
+        return models.spawn(model, variant);
+      }
       const statue = new FishModel(goldFish(designOf(fish)));
       statue.root.rotation.y = Math.PI / 2;
       return new THREE.Group().add(statue.root);
@@ -1647,6 +1658,8 @@ async function start(): Promise<void> {
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
+    guild: socialMade?.guild.panel.things ?? [],
+    guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
     quests: questLog.done().map(({ id }) => id),
     places: questLog.places,
@@ -2015,6 +2028,13 @@ async function start(): Promise<void> {
   // The room filters and delivers every line; muting is this page's alone.
   const chatPanel = new ChatPanel({
     send: (request) => link.askChat(request),
+    sendGuild: (request) =>
+      link.askGuild(
+        request.type === 'say'
+          ? request
+          : { type: 'reportLine', lineId: request.lineId, reason: request.reason },
+      ),
+    tagOf: (id) => (id === link.id ? (social.guild.panel.guild?.tag ?? '') : others.tagOf(id)),
     ownId: () => link.id,
     spoke: (line) => others.say(line.from, line.text, line.from === link.id),
     unread: (count) => topBar.unread(count),
@@ -2030,9 +2050,24 @@ async function start(): Promise<void> {
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),
     askTrade: (request) => link.askTrade(request),
+    askGuild: (request) => link.askGuild(request),
+    coins: () => bagPanel.view?.coins ?? 0,
+    isKnown: (fishId) => bookPanel.records.some((record) => record.fishId === fishId),
+    fishPicture,
+    owns: (id) =>
+      bagPanel.view?.rods.includes(id) ||
+      bagPanel.view?.bobbers.includes(id) ||
+      social.guild.panel.things.includes(id),
+    brought: (words) => {
+      if (card.visible) card.bring(words);
+      else say(words);
+    },
+    changed: () => {
+      bagPanel.refresh();
+    },
     level: () => shownLevel ?? 1,
     bag: () => bagPanel.view,
-    fishPicture: (species, variant) => {
+    smallFish: (species, variant) => {
       smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
       return smallShelf.get(species, variant);
     },
@@ -2065,6 +2100,7 @@ async function start(): Promise<void> {
   touch.addBeside(social.emotes.button);
   document.body.append(
     social.people.element,
+    social.guild.panel.element,
     social.trade.element,
     social.emotes.element,
     social.card.element,
@@ -2153,13 +2189,15 @@ async function start(): Promise<void> {
     z: isInHall(player.position.z) ? AQUARIUM.doors.z : player.position.z,
     facing: (crew.aboard && boats.of(crew.aboard.ownerId)?.at.facing) ?? facing,
   });
+  /** The crest of the player's own guild, or empty. */
+  let ownCrest = '';
   const showBag = (): void => {
     const bag = bagPanel.view;
     if (!bag) return;
     topBar.bag({ count: bag.fish.length, capacity: bag.capacity, coins: bag.coins });
     const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
     topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
-    line.setBobber(bag.bobber);
+    line.setBobber(bag.bobber, ownCrest);
     bobberEffect = BOBBERS.find((bobber) => bobber.id === bag.bobber)?.effect;
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
@@ -2391,6 +2429,9 @@ async function start(): Promise<void> {
       label: `Talk to ${person.name}`,
       places: [person],
       use: () => talkTo(person),
+      ...(person.id === GUILDS.clerk && {
+        also: { label: 'Guild books', use: () => social.openClerk() },
+      }),
     })),
   ];
   /**
@@ -2712,6 +2753,12 @@ async function start(): Promise<void> {
     },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
+    guild: (message) => social.guild.heard(message),
+    ownCrest: (crest) => {
+      ownCrest = crest;
+      character.setCrest(crest);
+      showBag();
+    },
     ownPose: (pose, poses) => {
       const begun = ownActor.take(pose, poses);
       if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') sound.play(begun);
@@ -3242,7 +3289,7 @@ async function start(): Promise<void> {
     topBar.setLook('quests', { open: questPanel.isOpen });
     topBar.setLook('chart', { open: chartPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
-    topBar.setLook('people', { open: social.people.isOpen });
+    topBar.setLook('people', { open: social.people.isOpen || social.guild.panel.isOpen });
     topBar.setLook('emotes', { open: social.emotes.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
@@ -3948,6 +3995,14 @@ async function start(): Promise<void> {
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
+    if (statues && island) {
+      const told = [...island.statues];
+      if (told.join('|') !== statuesShown) {
+        statuesShown = told.join('|');
+        statues.set(told.flatMap((text) => readStatue(text) ?? []));
+      }
+      statues.update(player.position, rig.camera, pipeline.canvas, !panelIsOpen() && !card.visible);
+    }
     if (inHall) {
       hall?.update({
         delta: drawnDelta,

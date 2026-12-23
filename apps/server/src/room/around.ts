@@ -76,6 +76,8 @@ export interface Around {
   screen(seat: Seat, text: string): { text: string } | { problem: ChatProblem };
   /** How rare a landed fish is, for the guilds' board. Never sent. */
   rarenessOf(fish: CaughtFish): number;
+  /** A player's guild, or what they have from one, changed: their boat's flag with it. */
+  showFlag(seat: Seat): void;
   /** Something of a guild's is a player's now, and saved. */
   gotGuildThing(seat: Seat, thing: { id: string; kind: GuildGear['kind'] }): void;
   report(error: unknown, what: string): void;

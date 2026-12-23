@@ -9,6 +9,7 @@ import type {
   TradeRequest,
 } from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
+import { GuildSide, type GuildWorld } from '../guild/GuildSide';
 import { AskCard } from '../ui/AskCard';
 import type { ChatPanel } from '../ui/ChatPanel';
 import { EmoteTray } from '../ui/EmoteTray';
@@ -25,7 +26,11 @@ const FOUND = 10;
 const OVER_FRIEND = 3.2;
 
 /** What it needs of the page round it. */
-export interface SocialWorld {
+export interface SocialWorld
+  extends Pick<
+    GuildWorld,
+    'askGuild' | 'coins' | 'isKnown' | 'fishPicture' | 'owns' | 'brought' | 'changed'
+  > {
   askPeople: (request: PeopleRequest) => void;
   act: (request: ActRequest) => void;
   askTrade: (request: TradeRequest) => void;
@@ -46,7 +51,7 @@ export interface SocialWorld {
   level: () => number;
   bag: () => BagView | undefined;
   /** Small pictures for the slots of a trade. */
-  fishPicture: (species: FishSpecies, variant: FishVariant) => Promise<ImageData | undefined>;
+  smallFish: (species: FishSpecies, variant: FishVariant) => Promise<ImageData | undefined>;
   bobberPicture: (id: string) => Promise<ImageData | undefined>;
   chat: ChatPanel;
   topBar: TopBar;
@@ -69,6 +74,7 @@ export class SocialSide {
   readonly emotes: EmoteTray;
   readonly card = new AskCard();
   readonly trade: TradePanel;
+  readonly guild: GuildSide;
   private finding: Finding | undefined;
 
   constructor(private readonly world: SocialWorld) {
@@ -78,14 +84,29 @@ export class SocialSide {
       acts: (player) => this.acts(player),
       finding: () => this.finding?.playerId,
       find: (friend) => this.find(friend),
+      guild: () => {
+        this.people.close();
+        this.guild.panel.open();
+      },
       askPast: () => world.askTrade({ type: 'past' }),
       reportTrade: (tradeId, reason) => world.askTrade({ type: 'report', tradeId, reason }),
     });
     this.trade = new TradePanel({
       request: world.askTrade,
       bag: world.bag,
-      fish: world.fishPicture,
+      fish: world.smallFish,
       bobber: world.bobberPicture,
+    });
+    this.guild = new GuildSide({
+      ...world,
+      people: (tab) => {
+        this.guild.panel.close();
+        this.people.open(tab);
+      },
+      changed: () => {
+        this.showWaiting();
+        world.changed();
+      },
     });
     this.emotes = new EmoteTray(
       SOCIAL.emotes,
@@ -96,16 +117,28 @@ export class SocialSide {
 
   /** Whether a panel of these is open, which holds the player still. */
   get isOpen(): boolean {
-    return this.people.isOpen || this.trade.isOpen;
+    return this.people.isOpen || this.trade.isOpen || this.guild.panel.isOpen;
   }
 
   close(): void {
     this.people.close();
+    this.guild.panel.close();
     this.emotes.close();
   }
 
+  /** Something waits on the People button: an ask, an invitation, a prize. */
+  private showWaiting(): void {
+    const alert = this.people.waiting > 0 || this.guild.panel.waiting;
+    this.world.topBar.setLook('people', { alert });
+  }
+
+  /** The guild clerk's books. */
+  openClerk(): void {
+    if (this.world.makeWay()) this.guild.panel.open('clerk');
+  }
+
   togglePeople(): void {
-    if (this.people.isOpen) this.people.close();
+    if (this.people.isOpen || this.guild.panel.isOpen) this.close();
     else if (this.world.makeWay()) this.people.open();
   }
 
@@ -127,7 +160,7 @@ export class SocialSide {
       case 'people':
         people.update(message);
         world.settings.setPrivacy(message.privacy);
-        world.topBar.setLook('people', { alert: people.waiting > 0 });
+        this.showWaiting();
         break;
       case 'sent':
         this.tell('Sent.');
@@ -295,6 +328,17 @@ export class SocialSide {
               : undefined,
         press: () => world.askTrade({ type: 'ask', playerId: id }),
       },
+      ...(this.guild.mayInvite
+        ? [
+            {
+              label: 'Invite to guild',
+              press: () => {
+                world.askGuild({ type: 'invite', playerId: id });
+                people.say('Sent.');
+              },
+            },
+          ]
+        : []),
       {
         label: 'Visit aquarium',
         ...(!world.isAtDoors() && { why: 'at the doors on the market lane' }),

@@ -141,6 +141,8 @@ export {
   pointsKept,
   readCrest,
   readGuildRequest,
+  readStatue,
+  type StatueView,
   sizeOf,
   tanksOpen,
   weekOf,
