@@ -1,8 +1,8 @@
 import '../../../../packages/shared/src/proving.ts';
 
-import { BOATS, HAZARDS, SEA } from '@fishly/content';
+import { BOATS, HAZARDS, LEVELS, QUESTS, SEA } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
-import { ROOM, readAiling, type ServerMessage } from '@fishly/shared';
+import { ROOM, readAiling, type ServerMessage, xpToReach } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { islandSettings } from './IslandRoom.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -160,6 +160,52 @@ describe('gear', () => {
     const saved = await pages.store.load(page.playerId);
     expect(saved?.keys).toContain('oilskins');
     expect(saved?.coins).toBe(1_000_000 - 180_000);
+  });
+});
+
+describe('the other way to gear', () => {
+  it('is the workbench, out of parts and a few coins', async () => {
+    const page = await pages.join('gear-way-one');
+    await rich(page, 5_000);
+    const parts = { 'tarred-twine': 12, 'dream-down': 4 };
+    const { pouch } = page.seat.bag;
+    const stock = pouch.add(parts);
+    await pages.store.pay(page.playerId, { coins: 0, xp: xpToReach(20, LEVELS), stock }, 'test');
+    page.seat.host.gainXp(xpToReach(20, LEVELS));
+    const [bench] = CONTENT.bench.benches;
+    if (!bench) throw new Error('No bench');
+    stand(page, bench);
+    const made = await page.ask(
+      ROOM.bench,
+      { type: 'make', recipeId: 'felted-coat', times: 1 },
+      'made',
+      'refused',
+    );
+    expect(made).toMatchObject({ type: 'made', recipeId: 'felted-coat' });
+    expect(page.seat.bag.ownsMade('key', 'felted-coat')).toBe(true);
+    await page.seat.saving;
+    expect((await pages.store.load(page.playerId)).keys).toContain('felted-coat');
+  });
+
+  it('is a quest, which gives it once and for good', async () => {
+    const page = await pages.join('gear-way-two');
+    const quest = QUESTS[0];
+    if (!quest) throw new Error('No quest');
+    const { keepQuest } = page.server as unknown as {
+      keepQuest: (seat: Page['seat'], moved: object) => void;
+    };
+    keepQuest.call(page.server, page.seat, {
+      quest: { ...quest, prize: { ...quest.prize, gear: 'down-suit' } },
+      record: { quest: quest.id, step: quest.steps.length, count: 0, found: [], done: true },
+      stepped: true,
+    });
+    expect(page.seat.bag.view().keys).toContain('down-suit');
+    await until(
+      () => JSON.stringify(page.heard[ROOM.bag] ?? []).includes('"kind":"key"'),
+      'the word of it',
+    );
+    await page.seat.saving;
+    expect((await pages.store.load(page.playerId)).keys).toEqual(['down-suit']);
   });
 });
 
