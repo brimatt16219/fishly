@@ -19,7 +19,7 @@ import {
   LEVEL_CAP,
   MASTERY_TIERS,
   ROD_PRICES,
-  SPECIES_AT_LAUNCH,
+  SPECIES_SO_FAR,
   TARGETS,
   xpToNext,
 } from './targets.mjs';
@@ -70,10 +70,10 @@ console.log(
 
 const perSpecies = MASTERY_TIERS[MASTERY_TIERS.length - 1];
 console.log(
-  `Full mastery of all ${SPECIES_AT_LAUNCH} species: ${fmt(perSpecies * SPECIES_AT_LAUNCH)} catches, about ${fmt((perSpecies * SPECIES_AT_LAUNCH) / 160)} hours at 160 catches an hour.`,
+  `Full mastery of all ${SPECIES_SO_FAR} species: ${fmt(perSpecies * SPECIES_SO_FAR)} catches, about ${fmt((perSpecies * SPECIES_SO_FAR) / 160)} hours at 160 catches an hour.`,
 );
 console.log(
-  `Tier 3 mastery (${MASTERY_TIERS[2]} catches) of every species: ${fmt(MASTERY_TIERS[2] * SPECIES_AT_LAUNCH)} catches, about ${fmt((MASTERY_TIERS[2] * SPECIES_AT_LAUNCH) / 160)} hours.`,
+  `Tier 3 mastery (${MASTERY_TIERS[2]} catches) of every species: ${fmt(MASTERY_TIERS[2] * SPECIES_SO_FAR)} catches, about ${fmt((MASTERY_TIERS[2] * SPECIES_SO_FAR) / 160)} hours.`,
 );
 
 // Each larger bag: what it costs in hours of fishing where its level is

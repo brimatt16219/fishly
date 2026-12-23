@@ -64,7 +64,8 @@ export const ROD_PRICES = [
 
 // Species mastery: catches of one species needed for each tier.
 export const MASTERY_TIERS = BOOK.mastery;
-export const SPECIES_AT_LAUNCH = 152;
+/** As many as are written so far. */
+export const SPECIES_SO_FAR = FISH.length;
 
 /**
  * The main rod in hand from a level on, as `pnpm economy` has the fisher buy them, and the best heat-proof one, for places with lava. The first two are given.
