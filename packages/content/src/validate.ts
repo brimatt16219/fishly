@@ -57,6 +57,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
 
 /**
@@ -107,6 +108,7 @@ export function validate(content: Content): string[] {
   checkSocial(content, (where) => new Entry(where, problems));
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
+  checkTrade(content, problems);
   return problems;
 }
 
@@ -441,6 +443,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
+      break;
+    // That a stall gives it is checked with the stalls (`validateWander.ts`).
+    case 'swap':
       break;
     case 'places':
       if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
@@ -1980,7 +1985,9 @@ function checkQuests(content: Content, problems: string[]): void {
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean =>
-    [...townsfolk.people, ...content.dawdler.people].some((person) => person.id === id);
+    [...townsfolk.people, ...content.dawdler.people, ...content.raftmarket.people].some(
+      (person) => person.id === id,
+    );
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));

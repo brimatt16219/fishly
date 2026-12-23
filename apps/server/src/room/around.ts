@@ -83,6 +83,8 @@ export interface Around {
   ): Promise<T>;
   /** Shows a player what they carry, after it changed. */
   bagChanged(seat: Seat): void;
+  /** Whether a player is on their feet within reach of a spot, out of doors. */
+  stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean;
   /** Whether a player stands by one of the townsfolk. */
   standsBy(seat: Seat, person: string): boolean;
   isFriend(seat: Seat, playerId: string): boolean;

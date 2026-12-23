@@ -1,4 +1,4 @@
-import type { Boat, Corner, DawdlerRules } from '@fishly/content';
+import type { Boat, CarrierRules, Corner, DawdlerRules } from '@fishly/content';
 import { deckHeight, oneTurn, type Pose, toBoat, toSea } from './sail.ts';
 import { inside } from './walk.ts';
 
@@ -128,13 +128,13 @@ function hullOf(boat: Boat): { z: number; r: number }[] {
   return Array.from({ length: count + 1 }, (_, i) => ({ z: -reach + (2 * reach * i) / count, r }));
 }
 
-/** How much water is between a hull and its side, in metres; below nothing where they overlap. */
-export function gapBeside(rules: DawdlerRules, at: Pose, boat: Boat, boatAt: Pose): number {
+/** How much water is between a hull and a carrier's side, in metres; below nothing where they overlap. */
+export function gapBeside(rules: CarrierRules, at: Pose, boat: Boat, boatAt: Pose): number {
   return deepest(rules, at, boat, boatAt).gap;
 }
 
 function deepest(
-  rules: DawdlerRules,
+  rules: CarrierRules,
   at: Pose,
   boat: Boat,
   boatAt: Pose,
@@ -164,7 +164,7 @@ const REACHES = 26;
  * page of whoever sails the boat both move it, and by the same amount.
  */
 export function nudgedOff(
-  rules: DawdlerRules,
+  rules: CarrierRules,
   at: Pose,
   boat: Boat,
   boatAt: Pose,
@@ -182,7 +182,7 @@ export function nudgedOff(
 }
 
 /** Where a boat tied up at a spot lies now, with its bow the way it walks. */
-export function hitchedAt(rules: DawdlerRules, at: Pose, boat: Boat, spot: number): Pose {
+export function hitchedAt(rules: CarrierRules, at: Pose, boat: Boat, spot: number): Pose {
   const { side, out, bow } = rules.hitches[spot % rules.hitches.length] ?? {
     side: 1,
     out: 0,
@@ -194,13 +194,13 @@ export function hitchedAt(rules: DawdlerRules, at: Pose, boat: Boat, spot: numbe
 }
 
 /** The first spot with no boat at it, or with all taken the one that the fewest share. */
-export function freeHitch(rules: DawdlerRules, taken: readonly number[]): number {
+export function freeHitch(rules: CarrierRules, taken: readonly number[]): number {
   const counts = rules.hitches.map((_, spot) => taken.filter((one) => one === spot).length);
   return counts.indexOf(Math.min(...counts));
 }
 
 /** Whether a player on it stands down by the water, where boats are boarded. */
-export function byTheWater(rules: DawdlerRules, on: Spot): boolean {
+export function byTheWater(rules: CarrierRules, on: Spot): boolean {
   const height = deckHeight(rules.body, on.x, on.z, 0.3);
   return height !== undefined && height <= rules.ledge + 0.01;
 }

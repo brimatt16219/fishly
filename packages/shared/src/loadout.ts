@@ -154,8 +154,9 @@ export function earnProgress(
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
-    // Handed over by the workbench and by the week, never by the book.
+    // Handed over by the workbench, the stalls and the week, never by the book.
     case 'made':
+    case 'swap':
       return out(0, 1);
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);

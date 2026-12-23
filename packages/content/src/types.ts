@@ -28,8 +28,10 @@ import type {
 import type { GuildRules } from './guildTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -479,6 +481,8 @@ export type Earn =
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
   | { by: 'made' }
+  /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
+  | { by: 'swap' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
@@ -1101,6 +1105,9 @@ export interface Content {
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
+  stopclock: StopclockRules;
+  weighhouse: WeighhouseRules;
+  raftmarket: RaftmarketRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;

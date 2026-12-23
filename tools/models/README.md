@@ -12,7 +12,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `islets.py`                                         | The four islets of the open sea and what stands only there                                                                       |
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                              |
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
-| `place_<id>.py`, `near_*.py`, `midway_folk.py`      | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
+| `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
 | `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
@@ -123,6 +123,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 ## Ithmere
 
 `ithmere.py` builds the first great boss (task 3.7) in the group `ithmere`, which the page fetches near the Fen. Every piece is made about its own joint with a body's radius as one metre, and `apps/client/src/boss/Serpent.ts` draws it 1.36 times as large. A length of the body runs along z with the head's end at +z and its back at +y; its four versions carry the moon from new to full. A mask faces +z with its back at z = 0, and its second version is cracked. The page gives all of it materials of its own.
+
+## Raftmarket
+
+`place_raftmarket.py` builds the rafts as one model, and their stalls, bell and cat each by themselves, for the page to stand on them. Where players stand, the well and the spots are in `packages/content/src/places/raftmarket.json`, which the page and the room read too.
 
 ## The Dawdler
 

@@ -48,6 +48,7 @@ describe('gear on the page', () => {
       "25% of a fish's moves come 0.5 s late",
       'Fish lie still for the first 2 s of a fight',
       'Heat-proof: lava does not burn it',
+      'Fish out of their hour or season bite 100% more often',
       'Fish out of their hour or season bite 50% more often',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);

@@ -36,6 +36,7 @@ import { SEA_MAP } from './maps/lanternquay.ts';
 import { PARTS, STOCK } from './parts.ts';
 import { PAST_FOLK } from './past.ts';
 import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+import { RAFTMARKET } from './raftmarket.ts';
 import { RARITIES } from './rarities.ts';
 import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
@@ -61,25 +62,30 @@ import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
+import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
+import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
+import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
 import { SHADOWS } from './shadows.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
+import { STOPCLOCK } from './stopclock.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
+import { WEIGHHOUSE } from './weighhouse.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
@@ -130,6 +136,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
+  ...STOPCLOCK_SECRETS,
+  ...WEIGHHOUSE_SECRETS,
+  ...RAFTMARKET_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -195,6 +204,9 @@ export const CONTENT: Content = {
   bell: BELL,
   arches: ARCHES,
   dawdler: DAWDLER,
+  stopclock: STOPCLOCK,
+  weighhouse: WEIGHHOUSE,
+  raftmarket: RAFTMARKET,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

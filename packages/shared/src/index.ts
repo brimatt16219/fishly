@@ -424,6 +424,22 @@ export {
   toHandOver,
   touchPuzzle,
 } from './quests.ts';
+export {
+  berthOf,
+  hitchCode,
+  raftAt,
+  raftWater,
+  readHitch,
+  readSwapRequest,
+  type Stay,
+  type SwapMessage,
+  type SwapProblem,
+  type SwapRequest,
+  shadeOf,
+  stayAt,
+  wantOf,
+  whyNoSwap,
+} from './raftmarket.ts';
 export { createRandom, pick, type Random, stream, streamSeed } from './random.ts';
 export {
   barWidth,
@@ -476,6 +492,19 @@ export {
   walkDeck,
 } from './sail.ts';
 export {
+  hangsLevel,
+  leanOf,
+  levelBetween,
+  mayLay,
+  readBasin,
+  readScalesRequest,
+  SCALES_RECORD,
+  type ScalesMessage,
+  type ScalesProblem,
+  type ScalesRequest,
+  stoneGrams,
+} from './scales.ts';
+export {
   aheadOf,
   castAmong,
   frightens,
@@ -515,6 +544,17 @@ export {
   type StockContent,
   sureWithin,
 } from './stock.ts';
+export {
+  HANDS_RECORD,
+  type HandsMessage,
+  type HandsProblem,
+  type HandsRequest,
+  hasHands,
+  lentHour,
+  readHands,
+  readHandsRequest,
+  writeHands,
+} from './stopclock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {

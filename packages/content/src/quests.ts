@@ -5,6 +5,7 @@ import { FAR_QUESTS } from './places/farQuests.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
+import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
@@ -1063,6 +1064,7 @@ export const QUESTS: readonly Quest[] = [
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
   ...FAR_QUESTS,
+  ...TRADE_QUESTS,
 ];
 
 /**

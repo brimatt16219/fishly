@@ -22,7 +22,7 @@ const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
  */
 export const SEA: SeaRules = {
   reach: 900,
-  wanderers: ['dawdler'],
+  wanderers: ['dawdler', 'raftmarket'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
