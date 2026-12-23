@@ -35,7 +35,7 @@ const DAY: PlaceLook = {
   mistColor: hex(0xdfe9f4),
   glow: hex(0xc4dcec),
   glowShare: 0.5,
-  lanterns: 0.35,
+  lanterns: 0.25,
 };
 const DUSK: PlaceLook = {
   ...DAY,
@@ -104,7 +104,7 @@ const ZONES: readonly Zone[] = [
       tint: [0.9, 0.99, 1.09],
       sky: hex(0x7fb0e6),
       skyShare: 0.7,
-      lanterns: 0.75,
+      lanterns: 0.4,
       mist: 0.12,
       mistColor: hex(0xa8c6e6),
     },
@@ -124,7 +124,7 @@ const ZONES: readonly Zone[] = [
       tint: [1, 0.96, 1.09],
       sky: hex(0xa79ae0),
       skyShare: 0.65,
-      lanterns: 0.8,
+      lanterns: 0.45,
       sun: hex(0xffe0ec),
     },
     night: 0.4,
@@ -136,12 +136,12 @@ const ZONES: readonly Zone[] = [
     past: 40,
     by: {
       light: 0.72,
-      ambient: 1.12,
+      ambient: 1.34,
       tint: [0.96, 0.96, 1.12],
       saturation: 1.12,
       sun: hex(0xffd0a0),
       sunShare: 0.8,
-      sky: hex(0x6a7ad8),
+      sky: hex(0x8492ee),
       skyShare: 0.85,
       glow: hex(0x6a78c8),
       glowShare: 0.9,
@@ -150,7 +150,7 @@ const ZONES: readonly Zone[] = [
       mist: 0.14,
       mistColor: hex(0x8a92dc),
     },
-    night: 0.3,
+    night: 0.85,
   },
 ];
 
@@ -241,7 +241,7 @@ const WHITE: Partial<PlaceLook> = {
   mist: 0.3,
   mistTop: 3,
   mistColor: hex(0xd4deea),
-  lanterns: 1,
+  lanterns: 0.7,
 };
 /** Under the lights that the lantern sends up. */
 const LIT: Partial<PlaceLook> = {

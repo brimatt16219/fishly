@@ -122,6 +122,27 @@ well.floor(tiles(("inkIndigo", "ghostCloth", "inkIndigo"), 1.3, gap=0.08), stub=
 well.walls(rocky("inkIndigo", "ghostCloth", "ghostWall"))
 
 
+def mat(m, main, edge):
+    m.box(1.5, 0.05, 0.8).paint(main)
+    for x in (-0.6, 0.6):
+        m.box(0.1, 0.06, 0.8).at(x, 0, 0).paint(edge)
+
+
+@boot("heel-mat")
+def heel_mat(m, v):
+    mat(m, "canvas", "feltRed")
+
+
+@ribs("ribs-mat")
+def hall_mat(m, v):
+    mat(m, "furShade", "feltRed")
+
+
+@marrow("marrow-mat")
+def marrow_mat(m, v):
+    mat(m, "canvas", "feltBlue")
+
+
 # --- The cobbler's ---------------------------------------------------------------------------
 
 

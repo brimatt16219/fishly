@@ -21,6 +21,7 @@ const PLACES = [
   { name: 'CS late', area: 'coral-steps', rod: 'reefheart-rod' },
   { name: 'Fen', area: 'mistmere-fen', rod: 'moonrake-rod' },
   { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod', least: 0.8 },
+  { name: 'Reach', area: 'frostspire-reach', rod: 'slowfrost-rod', least: 0.8 },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),

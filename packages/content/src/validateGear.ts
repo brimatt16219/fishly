@@ -56,7 +56,8 @@ export function checkGives(
     if (value !== undefined) entry.range(`gives.reel.${name}`, value, least, most);
   }
   if (gives.frost) {
-    const { coat, seconds, melts, quick } = gives.frost;
+    const { area, coat, seconds, melts, quick } = gives.frost;
+    if (!areas.some(({ id }) => id === area)) entry.fail(`its frost is of no area: ${area}.`);
     if (!variants.coats.some(({ id }) => id === coat)) entry.fail(`its frost is no coat: ${coat}.`);
     entry.range('gives.frost.seconds', seconds, 2, 15);
     entry.range('gives.frost.melts', melts, 0.5, 4);

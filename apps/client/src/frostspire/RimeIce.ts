@@ -66,20 +66,12 @@ export class RimeIce {
     this.picture.needsUpdate = true;
 
     const { outline, y } = FROST.lake;
-    const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, z)));
-    const geometry = new THREE.ShapeGeometry(shape);
-    geometry.rotateX(Math.PI / 2);
-    const material = new ToonMaterial({ side: THREE.DoubleSide });
+    // Drawn upside down and laid on its back, so that its face is up.
+    const shape = new THREE.Shape(outline.map(([x, z]) => new THREE.Vector2(x, -z)));
+    const geometry = new THREE.ShapeGeometry(shape).rotateX(-Math.PI / 2);
+    const material = new ToonMaterial();
     material.colorNode = this.build();
     this.mesh = new THREE.Mesh(geometry, material);
-    // The outline is written with its face down, and laid flat it looks up.
-    geometry.setAttribute(
-      'normal',
-      new THREE.Float32BufferAttribute(
-        Array.from({ length: geometry.attributes.position?.count ?? 0 }, () => [0, 1, 0]).flat(),
-        3,
-      ),
-    );
     this.mesh.position.y = y;
     this.mesh.receiveShadow = true;
     this.mesh.name = 'rime ice';
@@ -191,7 +183,7 @@ export class RimeIce {
     ).max(step(abs(fract(xz.y.mul(0.13).sub(xz.x.mul(0.07)).add(bent.mul(0.2))).sub(0.5)), 0.009));
     glass = mix(glass, sheet, crack.mul(0.85)) as Vec3Node;
     // A gleam that goes over it, as glass has.
-    const gleam = step(0.965, fract(xz.x.sub(xz.y).mul(0.09).add(this.seconds.mul(0.012))));
+    const gleam = step(0.965, fract(xz.x.sub(xz.y.mul(0.3)).mul(0.09).add(this.seconds.mul(0.012))));
     glass = mix(glass, blue, gleam) as Vec3Node;
     glass = glass.mul(float(1).add(this.dark.mul(0.35))) as unknown as Vec3Node;
 

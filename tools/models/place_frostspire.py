@@ -173,7 +173,7 @@ def lamplight(m, spots, y, colour, size=1.15):
         flat(m, [(x + px, z + pz) for px, pz in around], y + 0.05).paint(colour)
 
 
-WARM = "lampPaper"
+WARM = "furShade"
 
 
 def ice_cliff(m, corners, top, foot, colours=("iceSheet", "iceBlue", "iceDeep"), every=2.1, lip="snow", spread=0.5, steps=True):
@@ -277,7 +277,10 @@ def isle_boot(m, v):
     ankle = outline(BOOT["ankle"])
     covered = (WELT, ankle)
     m.land(m.uneven(grow(shelf, -2.6), 4, 0.8), Y["shelf"] + 0.03, 0.2, 0.3).paint("snow")
-    blotches(m, shelf, Y["shelf"] + 0.03, ("snowShade", "snowShade", "iceSheet"), 34, (0.7, 2.6), covered)
+    hollows(m, shelf, Y["shelf"] + 0.03, ("snowShade", "iceBlue"), 15, (1.6, 3.8), (grow(WELT, 2), grow(ankle, 1.6)))
+    foot_shade(m, WELT, Y["shelf"] + 0.03, "snowShade", 1.6)
+    foot_shade(m, ankle, Y["shelf"] + 0.03, "snowShade", 1.6)
+    blotches(m, shelf, Y["shelf"] + 0.05, ("snowShade", "iceSheet"), 14, (0.7, 2), covered)
     ripples(m, shelf, Y["shelf"] + 0.03, "paintWhite", 34, covered)
     # Bare ice, swept clean by the wind, with its cracks.
     for x, z, across, deep, turn in ((146, 62, 5.4, 3.2, 40), (118, 80, 5, 2.6, 10), (84, 64, 4, 2.4, 50), (150, 46, 3, 4, 0), (133, 82, 4.4, 2.2, 0)):

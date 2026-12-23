@@ -1424,7 +1424,7 @@ export interface Flight {
   /** What it passes on its way, and last what it rests at. */
   stops: readonly FlightStop[];
   /** Something heard as it sets off. */
-  sound?: 'spiritToll';
+  sound?: 'spiritToll' | 'iceSings';
 }
 
 /** An island or an islet in the sea. */

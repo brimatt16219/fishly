@@ -51217,7 +51217,7 @@
    "variants": [
     {
      "node": "isle-frostspire-reach-boot__0",
-     "triangles": 4764,
+     "triangles": 4578,
      "min": [
       53.067,
       -6.5,
@@ -56947,6 +56947,90 @@
       -6.986,
       7.29,
       -4.513
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heel-mat",
+   "group": "inside-frost-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "heel-mat__0",
+     "triangles": 36,
+     "min": [
+      -0.75,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.75,
+      0.06,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.4,
+      0.75,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ribs-mat",
+   "group": "inside-frost-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ribs-mat__0",
+     "triangles": 36,
+     "min": [
+      -0.75,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.75,
+      0.06,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.4,
+      0.75,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "marrow-mat",
+   "group": "inside-frost-marrow",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "marrow-mat__0",
+     "triangles": 36,
+     "min": [
+      -0.75,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.75,
+      0.06,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.75,
+      -0.4,
+      0.75,
+      0.4
      ]
     }
    ]

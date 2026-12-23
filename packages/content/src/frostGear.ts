@@ -30,7 +30,7 @@ export const FROST_RODS: readonly Rod[] = [
     soldIn: 'frostspire-reach',
     price: 420_000,
     level: 1,
-    stats: { lure: 30, luck: 140, control: 32, calm: 34, strength: 150_000 },
+    stats: { lure: 46, luck: 160, control: 32, calm: 34, strength: 150_000 },
     gives: { nap: 3 },
     effect: { kind: 'petals', colors: [0xffffff, 0xe0d2ac, 0xb9a585], rate: 1.2, burst: 11 },
   },
@@ -50,7 +50,7 @@ export const FROST_RODS: readonly Rod[] = [
   {
     id: 'slowfrost-rod',
     name: 'Slowfrost Rod',
-    description: 'Hold a fish long enough and the frost takes it whole. Then it is yours.',
+    description: 'Hold a fish of the Reach long enough, and the frost takes it whole.',
     path: 'main',
     soldIn: 'frostspire-reach',
     price: 1_600_000,
@@ -58,7 +58,10 @@ export const FROST_RODS: readonly Rod[] = [
     needs: { by: 'page', area: 'frostspire-reach', share: 0.5 },
     stats: { lure: 78, luck: 230, control: 33, calm: 32, strength: 120_000 },
     coat: { id: 'rimeclad', chance: 0.1 },
-    gives: { frost: { coat: 'rimeclad', seconds: 5.5, melts: 1.5, quick: 0.25 }, heavier: 1.35 },
+    gives: {
+      frost: { area: 'frostspire-reach', coat: 'rimeclad', seconds: 5.5, melts: 1.5, quick: 0.25 },
+      heavier: 1.35,
+    },
     effect: {
       kind: 'petals',
       colors: [0xffffff, 0x8ff2ff, 0x6a7fe0, 0x36437c],

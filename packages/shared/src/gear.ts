@@ -129,7 +129,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     MOST_GEAR.nap,
     sum(all, (gives) => gives.nap),
   );
-  const frost = all.find((gives) => gives.frost)?.frost;
+  const frost = all.find((gives) => gives.frost?.area === at.area)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
     coat ? [{ from, ...coat }] : [];

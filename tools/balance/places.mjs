@@ -26,6 +26,11 @@ const { grin } = CONTENT.crust.beats;
 const stalked = { wait: CONTENT.shadowOdds.wait, walk: 6 };
 /** The wait for somebody who goes after whatever makes fish bite sooner, and is in it for a share of their casts. */
 const sooner = (wait, share) => 1 - (1 - wait) * share;
+// To rub a window, to stand by a hole while it is sawn, and to walk on, for the six fish of a hole.
+const pane = {
+  wait: sooner(CONTENT.frost.lantern.wait, 0.2),
+  walk: Math.round((CONTENT.frost.hole.seconds + 22) / CONTENT.frost.hole.fish),
+};
 const beam = sooner(ISLES.beam.wait, 0.67);
 /** All of an area's waters, with the same thing said of each. */
 const all = (areaId, says) =>
@@ -185,6 +190,21 @@ export const PLACES = [
     levels: [60, 95],
     waters: all('emberjaw-caldera', { wait: sooner(CONTENT.sleeper.wait, 0.33) }),
   },
+  // A window in the ice is rubbed and a hole sawn in under a minute, and is good for six fish. The
+  // lantern, which every catch there fills, warms the whole of him for a fifth of the time.
+  {
+    name: 'Frostspire Reach',
+    area: 'frostspire-reach',
+    levels: [95, 135],
+    waters: {
+      ...all('frostspire-reach', { wait: sooner(CONTENT.frost.lantern.wait, 0.2) }),
+      'sliver-pane': { ...pane, often: 5 },
+      'broad-pane': { ...pane, often: 4 },
+      'dark-pane': { ...pane, often: 2 },
+      'melted-sky': { often: 2 },
+      'lit-sky': { often: 0.6 },
+    },
+  },
   {
     name: 'Slagwater Cut',
     area: 'ember-isles',
@@ -220,7 +240,7 @@ export function watersOf({ area: areaId, waters }) {
   return { area, habitats };
 }
 
-const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90];
+const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90, 110];
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 

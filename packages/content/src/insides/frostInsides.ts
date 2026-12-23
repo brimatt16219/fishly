@@ -76,7 +76,7 @@ const HEEL_SHOP: InsideRoom = {
     ['leather-rolls', -4.1, F, 0.4, 90],
     ['shoe-heap', 3.6, F, 1.4, 20],
     ['heel-stove', -3.8, F, -2.1, 40],
-    ['way-mat', 0, F, 2.75, 0],
+    ['heel-mat', 0, F, 2.75, 0],
     ['thread-reel', 1, F, 1.4, 30],
   ],
   hung: [
@@ -117,7 +117,7 @@ const MOUSE_PARLOUR: InsideRoom = {
     ['matchbox-bed', -2.5, F, -1.6, 14],
     ['cheese-wheel', 2.7, F, -1.5, -20],
     ['thimble-stove', 2.7, F, 1.1, 0],
-    ['way-mat', 0, F, 2.1, 0],
+    ['heel-mat', 0, F, 2.1, 0],
   ],
   hung: [['stamp-gallery', 0, F, -2.75, 0]],
   blocking: {
@@ -162,7 +162,7 @@ const RIB_HALL: InsideRoom = {
     ['soup-pot', -7.2, F, -3, 0],
     ['hall-bunks', 7.7, F, -3, -60],
     ['snow-shoes', 7.2, F, 4.6, -140],
-    ['way-mat', 0, F, 5.7, 0],
+    ['ribs-mat', 0, F, 5.7, 0],
   ],
   hung: [
     ['ice-window', 0, F, -6.35, 0],
@@ -198,7 +198,7 @@ const HEART_STAIR: InsideRoom = {
   },
   walkways: [['bare-flight', 0, F, -1.6]],
   things: [
-    ['way-mat', 0, F, 4.1, 0],
+    ['ribs-mat', 0, F, 4.1, 0],
     ['green-fall', 0, LANDING, -3.6, 0],
   ],
   hung: [
@@ -314,7 +314,7 @@ const MARROW_MARKET: InsideRoom = {
     ['bone-pillar', 2.6, F, 2.6, 0],
     ['listening-stone', FROST_LISTEN.x, F, FROST_LISTEN.z, 0],
     ['comb-basket', 6.2, F, 3.4, 0],
-    ['way-mat', 0, F, 5.3, 0],
+    ['marrow-mat', 0, F, 5.3, 0],
   ],
   hung: [
     ['cell-wall', -3.2, F, -5.75, 0, 0],
@@ -359,7 +359,7 @@ const BATH_ROOM: InsideRoom = {
       area: 'frostspire-reach',
       habitat: 'warm-spring',
       pool: 'spring',
-      glow: { rim: 0xfff0d8, deep: 0xf0a070, light: 0xffffff },
+      glow: { rim: 0xf0c49c, deep: 0xc0603c, light: 0xffe4c4 },
       shines: [
         { x: -3, y: 1.5, z: -2 },
         { x: 2.4, y: 1.5, z: -2.2 },
@@ -375,7 +375,7 @@ const BATH_ROOM: InsideRoom = {
     ['wet-boots', -5.8, F, 2.4, 60],
     ['steam-stones', -5.8, F, -2.2, 0],
     ['steam-stones', 5.8, F, -2.6, 60],
-    ['way-mat', 0, F, 4.75, 0],
+    ['marrow-mat', 0, F, 4.75, 0],
   ],
   hung: [
     ['bath-tiles', 3.4, F, -5.35, 0],
@@ -424,7 +424,7 @@ const BLACK_WELL: InsideRoom = {
     ['well-rope', 0.4, F, -5.4, 0],
     ['well-lamp', -5.4, F, 0.6, 0],
     ['bone-lift', 5.6, F, -3.2, -40],
-    ['way-mat', 0, F, 5.3, 0],
+    ['marrow-mat', 0, F, 5.3, 0],
   ],
   hung: [['name-scratches', -5, F, -5.55, 26]],
   blocking: { 'well-rope': 0.85, 'well-lamp': 0.8, 'bone-lift': 0.8 },
