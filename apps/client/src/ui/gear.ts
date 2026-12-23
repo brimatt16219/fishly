@@ -12,6 +12,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  GUILDS,
   QUESTS,
   RARITIES,
   type Rod,
@@ -121,6 +122,11 @@ export function earnWords(earn: Earn): string {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;
     }
+    case 'guild':
+      if (earn.thing.startsWith('trophy-')) return 'For the first 50 guilds of a month';
+      return GUILDS.gear.some(({ id }) => id === earn.thing)
+        ? 'From the guild clerk'
+        : "A gift for a guild's great month";
   }
 }
 
