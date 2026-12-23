@@ -52,6 +52,8 @@ export class ModelPortraits {
   private readonly kept = new Map<string, Promise<ImageData>>();
   /** Lamp glass, always lit. The world's own also writes glow, which only the world's picture has room for. */
   private readonly lit = new THREE.MeshBasicNodeMaterial({ color: PALETTE.windowLit });
+  /** A flame, or the tip of a glowing plant, in the colour it is painted. */
+  private readonly flame = new THREE.MeshBasicNodeMaterial({ vertexColors: true });
   private queue: Promise<unknown> = Promise.resolve();
 
   constructor(
@@ -81,7 +83,8 @@ export class ModelPortraits {
     const object = this.make(id);
     object.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
-      if ((child.material as THREE.NodeMaterial).mrtNode) child.material = this.lit;
+      if (!(child.material as THREE.NodeMaterial).mrtNode) return;
+      child.material = child.name === 'flame' || child.name === 'glow' ? this.flame : this.lit;
     });
     this.scene.add(object);
     try {

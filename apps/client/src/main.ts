@@ -1130,6 +1130,10 @@ async function start(): Promise<void> {
         child !== boats.group &&
         child !== seaShoals.group &&
         child !== seaFinds.group &&
+        // Mist, light and the village as it was: a bobber falls through all of it.
+        child !== driftingLight.group &&
+        child !== fen?.group &&
+        child !== bank?.group &&
         child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&

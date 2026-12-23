@@ -71,12 +71,15 @@ export class DriftingLight {
     lit.position.y = 0.14;
     lit.renderOrder = 2;
 
-    const flame = new THREE.MeshBasicNodeMaterial();
+    // Counted as see-through, as sparks are, so that it is drawn after the sea and not under it.
+    const flame = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
+    flame.fog = false;
     flame.colorNode = vec3(0.9, 0.97, 1);
     flame.maskNode = there.greaterThan(bayerThreshold());
     glows(flame, vec3(0.55, 0.75, 1));
-    const wisp = new THREE.Mesh(new THREE.OctahedronGeometry(0.17), flame);
-    wisp.scale.y = 1.5;
+    const wisp = new THREE.Mesh(new THREE.OctahedronGeometry(0.2), flame);
+    wisp.scale.y = 1.6;
+    wisp.renderOrder = 3;
     group.add(lit, wisp);
     this.group.add(group);
     this.lights.set(id, { x, z, group, there, going: false, wisp, nextMote: 0 });
