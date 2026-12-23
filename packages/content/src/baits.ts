@@ -1,3 +1,4 @@
+import { FROST_BAITS } from './frostGear.ts';
 import type { Bait } from './types.ts';
 
 /**
@@ -197,4 +198,5 @@ export const BAITS: readonly Bait[] = [
     stats: { lure: -10 },
     coat: { id: 'bloodmoon', chance: 0.02 },
   },
+  ...FROST_BAITS,
 ];

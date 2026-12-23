@@ -180,6 +180,31 @@ export const ARM: PlacePart = {
     { y: ONE, outline: line(arm1) },
     { y: TOP, outline: line(foot) },
   ],
+  hazards: [
+    // The first stairs, and all that is over them.
+    {
+      kind: 'cold',
+      grade: 2,
+      name: 'his arm',
+      outline: [
+        [-100, -100],
+        [-20, -100],
+        [-20, -24],
+        [-100, -24],
+      ],
+    },
+    {
+      kind: 'cold',
+      grade: 1,
+      name: 'the foot of his arm',
+      outline: [
+        [-100, -24],
+        [-20, -24],
+        [-20, -10],
+        [-100, -10],
+      ],
+    },
+  ],
   sounds: [
     { effect: 'marrowHum', x: -88, z: -56, every: { least: 8, most: 18 }, size: 1 },
     { effect: 'creak', x: -34, z: -50, every: { least: 14, most: 32 }, size: 2 },

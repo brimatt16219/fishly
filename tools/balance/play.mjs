@@ -63,7 +63,7 @@ const PLAIN_GEAR = { coatBoost: 1, coats: [], shiny: 1, blessed: 1 };
  * What variants multiply the average fish's price by at one time of day, in
  * one weather and season, up to the limit, with what the gear adds (`gearOf`).
  */
-function variantWorth({ area, time, weather, season }, clean, gear = PLAIN_GEAR) {
+function variantWorth({ area, time, weather, season }, clean, gear = PLAIN_GEAR, iced = false) {
   const { shiny, blessed, coats } = CONTENT.variants;
   const { rules } = CONTENT;
   const boost = clean ? rules.variants.clean : 1;
@@ -84,6 +84,8 @@ function variantWorth({ area, time, weather, season }, clean, gear = PLAIN_GEAR)
     chances.push({ price: coats.find((coat) => coat.id === own.id).price, chance });
     none -= chance;
   }
+  // Frozen over at the reel: that coat for certain, but for a dearer one.
+  const least = iced ? coats.find((coat) => coat.id === gear.frost.coat).price : 1;
   const pairs = (chance, price) => [
     { chance, price },
     { chance: 1 - chance, price: 1 },
@@ -92,7 +94,10 @@ function variantWorth({ area, time, weather, season }, clean, gear = PLAIN_GEAR)
   for (const s of pairs(shinyRate(shinyChance, shiny.guarantee), shiny.price)) {
     for (const b of pairs(rules.variants.blessed * boost * gear.blessed, blessed.price)) {
       for (const c of [...chances, { chance: none, price: 1 }]) {
-        const price = Math.min(rules.mostSaleMultiplier, s.price * b.price * c.price);
+        const price = Math.min(
+          rules.mostSaleMultiplier,
+          s.price * b.price * Math.max(least, c.price),
+        );
         worth += s.chance * b.chance * c.chance * price;
       }
     }
@@ -214,12 +219,12 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
       sum.landed += weight;
       sum.clean += weight;
       sum.xp += weight * brings.cleanXp;
-      sum.coins += weight * (brings.clean + brings.gold);
+      sum.coins += weight * (brings.clean + brings.gold + brings.quickIced);
       return;
     }
     const kind = kindOf(species.id, held, STEADY);
     if (!sum.fights.has(kind)) {
-      sum.fights.set(kind, { casts: 0, xp: 0, cleanXp: 0, coins: 0, cleanCoins: 0 });
+      sum.fights.set(kind, { casts: 0, xp: 0, cleanXp: 0, coins: 0, cleanCoins: 0, iced: 0 });
     }
     const of = sum.fights.get(kind);
     of.casts += weight;
@@ -227,6 +232,7 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
     of.cleanXp += weight * (brings.cleanXp - brings.xp);
     of.coins += weight * (brings.plain + brings.gold);
     of.cleanCoins += weight * (brings.clean - brings.plain);
+    of.iced += weight * brings.iced;
   };
   for (const { id: time } of DAY_PARTS) {
     for (const [weather, often] of SHARES[HALF_OF[time]]) {
@@ -240,6 +246,7 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
         const now = { area: area.id, time, weather, season };
         const plain = variantWorth(now, false, gear);
         const clean = variantWorth(now, true, gear);
+        const iced = gear.frost ? variantWorth(now, true, gear, true) - clean : 0;
         for (const water of habitats) {
           if (!mayCastInto(rod, water.liquid ?? 'water')) continue;
           const open =
@@ -280,6 +287,8 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
                 plain: value * plain,
                 clean: value * clean,
                 gold,
+                iced: value * iced,
+                quickIced: value * iced * (gear.frost?.quick ?? 0),
               };
               const takes = seconds + (water.walk ?? 0);
               put(fresh, weight * chance, fish, held, brings, takes);
@@ -288,6 +297,8 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
                 ...brings,
                 plain: brings.plain * multiplier,
                 clean: brings.clean * multiplier,
+                iced: brings.iced * multiplier,
+                quickIced: brings.quickIced * multiplier,
               };
               // A quick-reeled fish: no fight, always landed, always clean.
               const quick = quickReels(fish.rarity, BOOK.mastery[4], BOOK);
@@ -308,7 +319,7 @@ function settle(sum, casts) {
   for (const [kind, of] of sum.fights) {
     const fight = averagesOf(kind);
     xp += of.xp * fight.landed + of.cleanXp * fight.clean;
-    coins += of.coins * fight.landed + of.cleanCoins * fight.clean;
+    coins += of.coins * fight.landed + of.cleanCoins * fight.clean + of.iced * fight.frosted;
     landed += of.casts * fight.landed;
     clean += of.casts * fight.clean;
     busy += of.casts * fight.seconds;

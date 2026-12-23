@@ -13,6 +13,7 @@ import type {
 import type { PuzzleAnswer } from '@fishly/content/secret';
 import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
+import { stream } from './random.ts';
 import type { FishVariant } from './variants.ts';
 
 /**
@@ -92,6 +93,8 @@ export function stepCount(
         have: task.spots.filter(({ id }) => record.found.includes(id)).length,
         need: task.spots.length,
       };
+    case 'visit':
+      return { have: record.count, need: task.stays ?? 1 };
     default:
       return { have: 0, need: 1 };
   }
@@ -124,6 +127,8 @@ export type QuestEvent =
       bell?: number;
       /** Aboard a boat. */
       afloat?: boolean;
+      /** Said once a second, for steps that ask to stay a while. */
+      second?: true;
     }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
@@ -220,8 +225,15 @@ export function questAfter(
     case 'visit': {
       if (event.type !== 'at') return undefined;
       if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
-      if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
-      return holdsNow(task, event) ? next() : undefined;
+      const there = Math.hypot(event.x - task.x, event.z - task.z) <= task.reach;
+      if (task.stays === undefined) return there && holdsNow(task, event) ? next() : undefined;
+      // Whoever walks off begins again.
+      if (!there || !holdsNow(task, event)) {
+        return record.count > 0 ? { ...record, count: 0 } : undefined;
+      }
+      if (!event.second) return undefined;
+      const count = record.count + 1;
+      return count >= task.stays ? next() : { ...record, count };
     }
     case 'net': {
       if (event.type !== 'netted') return undefined;
@@ -410,6 +422,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
+  /** Has the pieces of a puzzle play their tune, where that can be asked. */
+  | { type: 'listen'; puzzle: string }
   /** Takes a way that a quest has opened. */
   | { type: 'passage'; passage: string }
   /** Sees to a hidden place by its button. */
@@ -436,6 +450,8 @@ export type QuestProblem =
   | 'coins'
   | 'now'
   | 'unknown'
+  /** It moves only while snow comes down. */
+  | 'snow'
   /** The hatch of the Low Hold, for whoever has no key yet. */
   | 'locked'
   /** The hatch of the Bellows, for whoever has not half of the Caldera's page. */
@@ -461,6 +477,8 @@ export type QuestMessage =
       places: string[];
       now: number;
     }
+  /** The tune of a puzzle, piece by piece: this player's own. */
+  | { type: 'tune'; puzzle: string; order: number[] }
   /** At a hidden place: found just now with what lay in it, or come back to by its button. */
   | {
       type: 'place';
@@ -522,4 +540,22 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
     default:
       return undefined;
   }
+}
+
+/**
+ * The order of a puzzle that is another one for each player: the same for one
+ * player always, so that a break changes nothing, and of no use to anybody else.
+ */
+export function drawnOrder(owner: string, puzzle: string, pieces: number): number[] {
+  let seed = 2166136261;
+  for (const letter of `${owner} ${puzzle}`) {
+    seed = Math.imul(seed ^ letter.charCodeAt(0), 16777619) >>> 0;
+  }
+  const random = stream(seed, 'puzzle order');
+  const order = Array.from({ length: pieces }, (_, i) => i);
+  for (let i = pieces - 1; i > 0; i--) {
+    const other = Math.floor(random() * (i + 1));
+    [order[i], order[other]] = [order[other] ?? 0, order[i] ?? 0];
+  }
+  return order;
 }

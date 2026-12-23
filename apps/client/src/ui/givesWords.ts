@@ -61,6 +61,11 @@ const WORDS: Words = {
     ),
   ],
   hold: ({ chance, seconds }) => [`${percent(chance)} of a fish's moves come ${seconds} s late`],
+  frost: ({ coat, seconds, quick }) => [
+    `Frost creeps over a fish while you are on it. After ${seconds} s it is ${VARIANTS.coats.find((one) => one.id === coat)?.name ?? 'frozen'} for certain`,
+    `Fish landed without a fight are so ${percent(quick)} of the time`,
+  ],
+  keepsHole: () => ['A hole in the ice never skins over under it'],
   nap: (seconds) => [`Fish lie still for the first ${seconds} s of a fight`],
   heavier: (times) => [times > 1 ? 'Fish come heavier' : 'Fish come lighter'],
   giants: (times) => [`Giants ${often(times)}`],

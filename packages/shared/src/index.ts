@@ -497,6 +497,7 @@ export {
 export * from './quarterholm.ts';
 export {
   bellHolds,
+  drawnOrder,
   FACES,
   freshPuzzle,
   holdsNow,
@@ -712,6 +713,7 @@ export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,
   coatChances,
+  dearerCoat,
   type FishVariant,
   fishName,
   isNews,

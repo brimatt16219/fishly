@@ -80,7 +80,8 @@ const THINGS: readonly Row[] = [
   ['way-flag', 35.6, TOP, -11.6, 0, 0],
   ['way-flag', 32, TOP, -26, 0, 0],
   ['reach-cairn', 33.4, TOP, -20.4, 0, 1],
-  // On the ice itself.
+  // On the ice itself, and one thing in it.
+  ['rod-in-ice', -6.6, TOP + 0.08, -16.6, 0],
   ['boat-in-ice', -17, TOP + 0.08, 9.6, 30],
   ['lake-goal', 17.4, TOP + 0.08, 8, -50, 0],
   ['lake-goal', 11.4, TOP + 0.08, 14.4, 130, 1],
@@ -140,6 +141,19 @@ export const RIBS: PlacePart = {
   waters: [],
   pools: [{ habitat: 'rime-lake', y: TOP + 0.06, outline: LAKE, still: true }],
   terraces: [{ y: TOP, outline: BANK }],
+  hazards: [
+    {
+      kind: 'cold',
+      grade: 1,
+      name: 'the lake under his ribs',
+      outline: [
+        [-110, -10],
+        [-20, -10],
+        [-20, 90],
+        [-110, 90],
+      ],
+    },
+  ],
   sounds: [
     { effect: 'iceSings', x: -64, z: 38, every: { least: 9, most: 22 }, size: 2 },
     { effect: 'drip', x: -72, z: 24, every: { least: 6, most: 15 }, size: 1 },

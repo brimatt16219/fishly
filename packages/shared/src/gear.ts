@@ -42,6 +42,10 @@ export interface Gear {
   /** What a shoal multiplies the wait by, in place of its own. */
   shoal: number | undefined;
   stir: number;
+  /** The coat that a fish frozen over at the reel wears, and the chance of it without a fight. */
+  frost: { coat: string; quick: number } | undefined;
+  /** The hole one fishes through never skins over. */
+  keepsHole: boolean;
   reel: ReelHelp;
   path: PathHelp;
 }
@@ -125,6 +129,7 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     MOST_GEAR.nap,
     sum(all, (gives) => gives.nap),
   );
+  const frost = all.find((gives) => gives.frost)?.frost;
   const shoals = all.flatMap(({ shoal }) => shoal ?? []);
   const own = (from: OwnCoat['from'], coat: { id: string; chance: number } | undefined) =>
     coat ? [{ from, ...coat }] : [];
@@ -176,7 +181,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       MOST_GEAR.stir,
       times(all, (gives) => gives.stir),
     ),
+    frost: frost && { coat: frost.coat, quick: frost.quick },
+    keepsHole: all.some((gives) => gives.keepsHole === true),
     reel: {
+      ...(frost && { frost: { seconds: frost.seconds, melts: frost.melts } }),
       fill: times(all, ({ reel }) => reel?.fill),
       start: Math.min(
         MOST_GEAR.start,

@@ -672,7 +672,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.towOn(seat);
         this.dealWeek(seat);
         // Night may fall round somebody standing still.
-        this.questsAt(seat);
+        this.questsAt(seat, true);
       }
       this.people.tick(performance.now());
       this.guilds.tick(performance.now());
@@ -875,6 +875,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const book = new Map((saved?.book ?? []).map((record) => [record.fishId, record]));
     const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
     const quests = new Quests(content, newSeed, saved);
+    quests.owner = joiner?.playerId ?? String(options?.devKey ?? id);
     const guildThings = new Set(saved?.social.guildThings);
     const guildPoints = saved?.social.guildPoints ?? 0;
     const bosses = (saved?.bosses ?? []).map((record) => ({ ...record }));
@@ -4600,6 +4601,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!bellHolds(task, this.struck.bell)) return 'bell';
         const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
         if (!holdsNow(task, now)) return 'now';
+        if (task.sliding && !this.reach.slides()) return 'snow';
         this.quest(seat, { type: 'used', spot: spot.id, ...now, ...this.struck }, request.quest);
         // The first time it is part of a tale, and burns for everybody all the same.
         if (spot.id === LIT_LAMP) this.state.beam = this.lamp.light(this.state.hour);
@@ -4614,6 +4616,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (kept) this.write(seat, (store, who) => store.setQuest(who, kept));
         this.tellQuest(seat, { type: 'puzzle', touched: request.piece, ...turned });
         if (turned.solved) this.quest(seat, { type: 'solved', puzzle: puzzle.id });
+        return undefined;
+      }
+      case 'listen': {
+        const puzzle = quests.puzzleOf(request.puzzle);
+        if (!puzzle?.sings || !quests.isAsked(puzzle.id)) return 'unknown';
+        if (!this.stands(seat, puzzle.sings, puzzle.sings.reach)) return 'away';
+        this.tellQuest(seat, { type: 'tune', puzzle: puzzle.id, order: quests.tuneOf(puzzle) });
         return undefined;
       }
       case 'passage': {
@@ -4687,7 +4696,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Where a player stands may be where a quest sent them. */
-  private questsAt(seat: Seat): void {
+  private questsAt(seat: Seat, second = false): void {
     // What a visit pays waits until a trade is over: it is asked again a second later.
     if (seat.inside || this.trades.isTrading(seat)) return;
     const { x, z } = seat.placed;
@@ -4706,7 +4715,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.write(seat, (store, who) => store.setQuest(who, begun));
       this.sendQuests(seat);
     }
-    this.quest(seat, { type: 'at', ...at, ...this.struck });
+    this.quest(seat, { type: 'at', ...at, ...this.struck, ...(second && { second }) });
   }
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
@@ -4874,7 +4883,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });
           if (water) {
             this.boss.caught(id, water.area, seconds());
-            this.reach.landed(seat, water.area, seconds());
+            const inHand = islandSettings.content.rods.find(
+              (rod) => rod.id === this.state.players.get(id)?.rod,
+            );
+            const keeps = inHand?.gives?.keepsHole === true;
+            this.reach.landed(seat, water.area, seconds(), keeps);
             this.hunts.caught(seat, water.area);
           }
           this.hunts.revealed(seat);

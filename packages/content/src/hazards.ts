@@ -27,7 +27,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'cold',
     grade: 1,
     price: 40_000,
-    ...(globalThis.__FISHLY_PROVING__ && { way: { by: 'made', recipe: 'felted-coat' } as const }),
+    way: { by: 'made', recipe: 'felted-coat' },
   },
   {
     id: 'down-suit',
@@ -36,6 +36,7 @@ const GEAR: readonly SafeGear[] = [
     against: 'cold',
     grade: 2,
     price: 70_000,
+    way: { by: 'quest', quest: 'three-warm-things' },
   },
   {
     id: 'oilskins',

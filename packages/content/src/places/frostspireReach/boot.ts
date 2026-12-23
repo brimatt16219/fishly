@@ -349,6 +349,7 @@ export const BOOT: PlacePart = {
     'shin-rope': 0.02,
     'toe-bone': 0.85,
     'wrist-bone': 0.8,
+    'bone-lift-top': 0.8,
     'way-flag': 0.3,
     'ice-spire': 0.7,
     'ice-block': 0.92,

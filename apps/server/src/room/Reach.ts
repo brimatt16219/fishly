@@ -12,6 +12,7 @@ import {
   readFrostRequest,
   sawnAt,
   sawProblem,
+  slideAt,
   whiteAt,
 } from '@fishly/shared';
 import type { Seat } from './IslandRoom.ts';
@@ -143,6 +144,11 @@ export class Reach {
   /** Whether a spot is a hole in the ice, into which a line is let down and not thrown. */
   isHole(x: number, z: number): boolean {
     return this.grid.covers(x, z);
+  }
+
+  /** Whether snow is coming down the Arm now. */
+  slides(): boolean {
+    return slideAt(this.room.rules(), this.room.hour()).state === 'goes';
   }
 
   burns(now: number): boolean {

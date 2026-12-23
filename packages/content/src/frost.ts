@@ -34,7 +34,12 @@ export const FROST: FrostRules = {
     rubs: 0.95,
     clear: 190,
     whiteClear: 70,
-    avoid: [{ ...boat, radius: 2.9 }, ...goals.map((goal) => ({ ...goal, radius: 1.3 }))],
+    avoid: [
+      { ...boat, radius: 2.9 },
+      // The old climber's rod, which is his to have sawn out.
+      { ...onLake(-6.6, -16.6), radius: 2.4 },
+      ...goals.map((goal) => ({ ...goal, radius: 1.3 })),
+    ],
   },
   hole: {
     ahead: 1.5,
@@ -124,5 +129,6 @@ export const FROST: FrostRules = {
     { from: 2, to: 4 },
     { from: 13.5, to: 15.5 },
   ],
-  hatch: { x: 0, z: 0, reach: 1.8, bobber: 'snow-globe', price: 160_000 },
+  // At the hut on the last shelf of the arm, whose brazier is always warm.
+  hatch: { ...inSea([-62.2, -69.4]), reach: 1.8, bobber: 'snow-globe', price: 160_000 },
 };

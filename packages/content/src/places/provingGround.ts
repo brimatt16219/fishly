@@ -1,4 +1,3 @@
-import type { Recipe } from '../gearTypes.ts';
 import type { HazardGround } from '../hazardTypes.ts';
 import { sideWalls } from '../maps/edges.ts';
 import footprintsData from '../maps/footprints.json' with { type: 'json' };
@@ -115,21 +114,6 @@ const box = (x: number, z: number, halfX: number, halfZ: number): Corner[] => [
   [x + halfX, z - halfZ],
   [x + halfX, z + halfZ],
   [x - halfX, z + halfZ],
-];
-
-/** The other way to its first coat, out of parts that there are already. */
-export const PROVING_RECIPES: readonly Recipe[] = [
-  {
-    id: 'felted-coat',
-    makes: { kind: 'key', id: 'felted-coat' },
-    level: 10,
-    area: 'lanternquay',
-    parts: [
-      { id: 'tarred-twine', count: 12 },
-      { id: 'dream-down', count: 4 },
-    ],
-    coins: 5_000,
-  },
 ];
 
 /**

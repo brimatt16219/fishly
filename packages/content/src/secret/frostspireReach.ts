@@ -34,7 +34,7 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['floe-water'],
     share: 1,
     // Whoever lost it was out in weather.
-    prefers: { weather: ['wind', 'storm'], season: ['winter'], bait: ['peppered-prawn'] },
+    prefers: { weather: ['wind', 'storm'], season: ['winter'], bait: ['marrow-dab'] },
     fight: { behaviours: ['leaper', 'darter'], tempo: 0.7, stamina: 0.5 },
   },
   'muffler-shark': {
@@ -65,19 +65,19 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['green-deep'],
     share: 1,
     // Noon and a quarter past.
-    prefers: { time: ['day'], weather: ['wind', 'clear'], bait: ['dancing-midge'] },
+    prefers: { time: ['day'], weather: ['wind', 'clear'], bait: ['glow-grub'] },
     fight: { behaviours: ['feinter', 'drifter', 'circler'], tempo: 0.66, stamina: 0.8 },
   },
   'sliver-smelt': {
     habitats: ['rime-lake', 'sliver-pane'],
     share: 1.2,
-    prefers: { bait: ['dancing-midge'] },
+    prefers: { bait: ['glow-grub'] },
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.7, stamina: 0.3 },
   },
   skateblade: {
     habitats: ['rime-lake', 'sliver-pane'],
     share: 1,
-    prefers: { time: ['day', 'dusk'], bait: ['silver-minnow'] },
+    prefers: { time: ['day', 'dusk'], bait: ['eel-strip'] },
     fight: { behaviours: ['darter', 'diver'], tempo: 0.78, stamina: 0.45 },
   },
   'breath-char': {
@@ -89,37 +89,37 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'snowglobe-puffer': {
     habitats: ['rime-lake', 'broad-pane', 'sliver-pane'],
     share: 1,
-    prefers: { season: ['winter'], weather: ['clear', 'fog'], bait: ['sugared-fly'] },
+    prefers: { season: ['winter'], weather: ['clear', 'fog'], bait: ['glow-grub'] },
     fight: { behaviours: ['feinter', 'drifter'], tempo: 0.55, stamina: 0.55 },
   },
   'undersnow-burbot': {
     habitats: ['dark-pane'],
     share: 1,
-    prefers: { bait: ['eel-strip'] },
+    prefers: { bait: ['marrow-dab'] },
     fight: { behaviours: ['sulker', 'diver'], tempo: 0.45, stamina: 0.55 },
   },
   'icicle-pike': {
     habitats: ['broad-pane', 'dark-pane'],
     share: 1,
-    prefers: { time: ['dawn', 'day'], bait: ['silver-minnow'] },
+    prefers: { time: ['dawn', 'day'], bait: ['marrow-dab'] },
     fight: { behaviours: ['darter', 'sulker'], tempo: 0.72, stamina: 0.55 },
   },
   slowthaw: {
     habitats: ['broad-pane', 'dark-pane'],
     share: 1,
-    prefers: { time: ['night', 'dawn'], season: ['winter', 'spring'], bait: ['lead-dough'] },
+    prefers: { time: ['night', 'dawn'], season: ['winter', 'spring'], bait: ['marrow-dab'] },
     fight: { behaviours: ['sulker', 'thrasher'], tempo: 0.35, stamina: 0.7 },
   },
   'grandfather-rime': {
     habitats: ['dark-pane'],
     share: 1,
-    prefers: { time: ['day', 'dusk'], weather: ['clear', 'wind'], bait: ['peeler-crab'] },
+    prefers: { time: ['day', 'dusk'], weather: ['clear', 'wind'], bait: ['marrow-dab'] },
     fight: { behaviours: ['circler', 'thrasher', 'sulker'], tempo: 0.5, stamina: 0.85 },
   },
   'old-midwinter': {
     habitats: ['dark-pane', 'rime-lake'],
     share: 1,
-    prefers: { time: ['night'], season: ['winter'], bait: ['eel-strip'] },
+    prefers: { time: ['night'], season: ['winter'], bait: ['marrow-dab'] },
     fight: { behaviours: ['diver', 'circler', 'sulker'], tempo: 0.6, stamina: 0.95 },
   },
   'marrowbone-goby': {
@@ -131,7 +131,7 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'honeycomb-shrimp': {
     habitats: ['warm-spring'],
     share: 1,
-    prefers: { time: ['day', 'dusk'], bait: ['sugared-fly'] },
+    prefers: { time: ['day', 'dusk'], bait: ['glow-grub'] },
     fight: { behaviours: ['darter', 'drifter'], tempo: 0.66, stamina: 0.4 },
   },
   'bathhouse-newt': {
@@ -149,13 +149,13 @@ export const FROSTSPIRE_REACH_SECRETS: Readonly<Record<string, FishSecret>> = {
   'funny-bone': {
     habitats: ['black-well', 'warm-spring'],
     share: 1,
-    prefers: { time: ['night', 'dawn'], weather: ['storm', 'rain'], bait: ['peppered-prawn'] },
+    prefers: { time: ['night', 'dawn'], weather: ['storm', 'rain'], bait: ['marrow-dab'] },
     fight: { behaviours: ['leaper', 'feinter', 'darter'], tempo: 0.74, stamina: 0.6 },
   },
   skydrip: {
     habitats: ['melted-sky', 'lit-sky'],
     share: 1,
-    prefers: { bait: ['dancing-midge'] },
+    prefers: { bait: ['glow-grub'] },
     fight: { behaviours: ['drifter', 'darter'], tempo: 0.5, stamina: 0.35 },
   },
   wishfall: {

@@ -55,6 +55,13 @@ export function checkGives(
     const value = gives.reel?.[name as keyof typeof REEL_LIMITS];
     if (value !== undefined) entry.range(`gives.reel.${name}`, value, least, most);
   }
+  if (gives.frost) {
+    const { coat, seconds, melts, quick } = gives.frost;
+    if (!variants.coats.some(({ id }) => id === coat)) entry.fail(`its frost is no coat: ${coat}.`);
+    entry.range('gives.frost.seconds', seconds, 2, 15);
+    entry.range('gives.frost.melts', melts, 0.5, 4);
+    entry.range('gives.frost.quick', quick, 0, 0.5);
+  }
   if (gives.strike) {
     entry.range('gives.strike.chance', gives.strike.chance, 0.05, 1);
     // A share of the fight would make the longest fights, for the rarest fish, the shortest.

@@ -137,6 +137,10 @@ export function earnWords(earn: Earn): string {
       return 'Blow it at the kiln on Glasswrack';
     case 'swap':
       return 'Given for fish at Raftmarket';
+    case 'whiteout':
+      return 'Sold on Frostspire Reach, from a hatch that opens only in a blizzard';
+    case 'fish':
+      return `Catch all ${earn.fish.length} fish ${earn.name}`;
     case 'cards':
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':

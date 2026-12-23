@@ -1,4 +1,5 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
+import { FROST_PASSAGES, FROST_PUZZLES, FROST_QUESTS, FROST_REQUESTS } from './frostQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -1074,6 +1075,7 @@ export const QUESTS: readonly Quest[] = [
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
+  ...FROST_QUESTS,
   ...TRADE_QUESTS,
 ];
 
@@ -1084,6 +1086,7 @@ export const QUESTS: readonly Quest[] = [
  */
 export const PUZZLES: readonly Puzzle[] = [
   ...CALDERA_PUZZLES,
+  ...FROST_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',
@@ -1146,6 +1149,7 @@ export const PUZZLES: readonly Puzzle[] = [
 /** Fish that people ask for one after another, for more than a stall would pay. */
 export const REQUESTS: RequestRules = {
   people: [
+    ...FROST_REQUESTS,
     {
       person: 'petra',
       area: 'lanternquay',
@@ -1215,6 +1219,7 @@ export const REQUESTS: RequestRules = {
 
 /** The way down from the pond into the Room Below, and up again. */
 export const PASSAGES: readonly Passage[] = [
+  ...FROST_PASSAGES,
   {
     id: 'step-down',
     label: 'Step down',

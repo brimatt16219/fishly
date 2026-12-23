@@ -201,6 +201,19 @@ export const SHIN: PlacePart = {
     { y: TOP, outline: STACK },
     { y: SILL, outline: line(sill) },
   ],
+  hazards: [
+    {
+      kind: 'cold',
+      grade: 1,
+      name: 'the Shin Road',
+      outline: [
+        [-20, 0],
+        [57.4, 0],
+        [57.4, 90],
+        [-20, 90],
+      ],
+    },
+  ],
   sounds: [
     { effect: 'boneChime', x: 59, z: 30, every: { least: 7, most: 16 }, size: 1 },
     { effect: 'boneChime', x: -1, z: 30, every: { least: 9, most: 20 }, size: 1 },

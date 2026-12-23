@@ -8,6 +8,7 @@ import {
   castLanding,
   castRulesWith,
   type DropRoll,
+  dearerCoat,
   type Fight,
   type Gear,
   gearOf,
@@ -590,14 +591,14 @@ export class FishingHost {
       this.lose(true);
       return;
     }
-    this.land(result.clean, false);
+    this.land(result.clean, false, result.frosted === true);
   }
 
   /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
-  private land(clean: boolean, quick: boolean): void {
+  private land(clean: boolean, quick: boolean, frosted = false): void {
     const { hooked } = this;
     if (!hooked) return;
-    this.bring(hooked, clean, quick, true);
+    this.bring(hooked, clean, quick, true, frosted);
   }
 
   /**
@@ -619,7 +620,13 @@ export class FishingHost {
   }
 
   /** A fish is the player's. `own`: off their own line, which is in with it. */
-  private bring(hooked: Hooked, clean: boolean, quick: boolean, own: boolean): void {
+  private bring(
+    hooked: Hooked,
+    clean: boolean,
+    quick: boolean,
+    own: boolean,
+    frosted = false,
+  ): void {
     const { content, send, bagRoom, since } = this.options;
     const { fish, seed, water, worn, gear } = hooked;
     const levelBefore = this.level;
@@ -630,7 +637,12 @@ export class FishingHost {
         : undefined;
     // One fish is owed for a win, so a second on the line wears its own.
     const owed = this.options.owedCoat?.();
-    const first = this.count(hooked, fish, seed, clean, quick, owed?.coat);
+    // Without a fight there is nothing to hold it by: frost takes it now and then by itself.
+    const freezes =
+      gear.frost !== undefined &&
+      (frosted || (quick && stream(seed, 'quick frost')() < gear.frost.quick));
+    const iced = freezes ? gear.frost?.coat : undefined;
+    const first = this.count(hooked, fish, seed, clean, quick, owed?.coat, iced);
     const other =
       second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
     if (own) this.run = streakAfter(this.run, clean, worn);
@@ -677,6 +689,7 @@ export class FishingHost {
     clean: boolean,
     quick: boolean,
     owedCoat?: string,
+    iced?: string,
   ): CaughtFish {
     const { content } = this.options;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
@@ -696,7 +709,11 @@ export class FishingHost {
       },
       seed,
     );
-    const variant = owedCoat ? { ...rolled, coat: owedCoat } : rolled;
+    const variant = owedCoat
+      ? { ...rolled, coat: owedCoat }
+      : iced
+        ? { ...rolled, coat: dearerCoat(content.variants, iced, rolled.coat) }
+        : rolled;
     this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);
     const xp = clean ? fish.cleanXp : fish.xp;
     const before = this.caught.get(fish.fishId) ?? 0;

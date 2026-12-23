@@ -1,5 +1,6 @@
 import type { LargePlaceData } from '../types.ts';
 import { ARM } from './arm.ts';
+import { FROSTSPIRE_AT } from './at.ts';
 import { BOOT, BOOT_AT } from './boot.ts';
 import { HAND } from './hand.ts';
 import { RIBS } from './ribs.ts';
@@ -19,8 +20,7 @@ export const FROSTSPIRE_REACH: LargePlaceData = {
     id: 'frostspire-reach',
     name: 'Frostspire Reach',
     note: 'A titan frozen on his way up. A town in his boot, and cold above it. For levels 95 to 135.',
-    x: -60,
-    z: -960,
+    ...FROSTSPIRE_AT,
     radius: 190,
     half: [160, 100],
   },

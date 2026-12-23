@@ -45,6 +45,8 @@ const LAMPS: readonly Row[] = [
   ['star-bloom', 11, PALM, 10, 0, 2],
 ];
 const THINGS: readonly Row[] = [
+  // Up from the well in the marrow (`insides/frostInsides.ts`).
+  ['bone-lift-top', -16.4, WRIST, 16.4, 30],
   ['titan-finger', -13.4, PALM, -10.6, 62, 0],
   ['titan-finger', -5.6, PALM, -13, 38, 2],
   ['titan-finger', 4.4, PALM, -13.2, -36, 1],
@@ -132,6 +134,19 @@ export const HAND: PlacePart = {
   terraces: [
     { y: PALM, outline: PALM_AT },
     { y: WRIST, outline: wristLine },
+  ],
+  hazards: [
+    {
+      kind: 'cold',
+      grade: 2,
+      name: 'his hand',
+      outline: [
+        [-160, -100],
+        [-100, -100],
+        [-100, -10],
+        [-160, -10],
+      ],
+    },
   ],
   sounds: [{ effect: 'skyDrop', x: -130, z: -58, every: { least: 5, most: 13 }, size: 1 }],
 };

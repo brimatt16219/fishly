@@ -500,6 +500,10 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
+  | { by: 'whiteout' }
+  /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
+  | { by: 'fish'; name: string; fish: readonly string[] }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
@@ -1916,6 +1920,8 @@ export type QuestTask =
       bell?: number;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
+      /** Only while snow comes down the Arm of Frostspire (`frost.ts`). */
+      sliding?: true;
       /** In the order of the list: one out of its turn, and they begin again. */
       inOrder?: true;
       /** What is written there, read out once the last of them is seen to. */
@@ -1930,6 +1936,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** Whole seconds on end that they must stay there. */
+      stays?: number;
       /** Out on the water: it counts aboard a boat, their own or somebody else's, and only there. */
       afloat?: true;
       /** What is read there as it ends. */
@@ -2032,6 +2040,11 @@ export interface Puzzle {
   lift: number;
   /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
   pieces: readonly QuestSpot[];
+  /**
+   * Where one stands to have the pieces play their tune, for a puzzle whose
+   * answer is another one for each player (`PuzzleAnswer.drawn`).
+   */
+  sings?: { label: string; x: number; z: number; reach: number };
   /** No piece shows that it is right before all of them are, so that looking beats trying. */
   together?: true;
 }
@@ -2039,6 +2052,8 @@ export interface Puzzle {
 /** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */
 export interface PuzzleAnswer {
   pieces: readonly number[];
+  /** Another order for each player, drawn by who they are: `pieces` is only the first one shuffled. */
+  drawn?: true;
   /** The parts of the day it answers in; always if left out. */
   time?: readonly TimeOfDay[];
 }

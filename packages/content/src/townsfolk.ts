@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { FROST_FOLK } from './frostFolk.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
@@ -480,6 +481,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       },
     },
     ...EMBERJAW_FOLK,
+    ...FROST_FOLK,
     {
       id: 'bryony',
       name: 'Bryony Fetch',
