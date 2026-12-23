@@ -9,6 +9,7 @@
 
 import { ALTAR, RELICS } from './altar.ts';
 import { AQUARIUM } from './aquarium.ts';
+import { ARCHES } from './arches.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
@@ -19,6 +20,7 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { DAWDLER } from './dawdler.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
@@ -39,6 +41,7 @@ import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
+import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
@@ -56,6 +59,7 @@ import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
+import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
@@ -99,6 +103,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
+  ...WHISTLING_ARCHES_SECRETS,
+  ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,
   ...KETTLE_ROCK_SECRETS,
   ...SNUFFED_LIGHT_SECRETS,
@@ -162,6 +168,8 @@ export const CONTENT: Content = {
   bosses: BOSSES,
   bossSecrets: BOSS_SECRETS,
   bell: BELL,
+  arches: ARCHES,
+  dawdler: DAWDLER,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

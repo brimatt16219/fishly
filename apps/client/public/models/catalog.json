@@ -26,6 +26,8 @@
   "aquarium": "aquarium.glb",
   "guilds": "guilds.glb",
   "grotto": "grotto.glb",
+  "islet-dawdler": "islet-dawdler.glb",
+  "islet-whistling-arches": "islet-whistling-arches.glb",
   "islet-drizzle-end": "islet-drizzle-end.glb",
   "islet-kettle-rock": "islet-kettle-rock.glb",
   "islet-snuffed-light": "islet-snuffed-light.glb",
@@ -18482,6 +18484,118 @@
    ]
   },
   {
+   "name": "townsfolk-bryony",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-bryony__0",
+     "triangles": 304,
+     "min": [
+      -0.405,
+      0.0,
+      -0.17
+     ],
+     "max": [
+      1.197,
+      1.436,
+      0.602
+     ],
+     "lights": [],
+     "feet": [
+      -0.405,
+      -0.17,
+      1.197,
+      0.602
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-bryony-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-bryony-head__0",
+     "triangles": 244,
+     "min": [
+      -0.486,
+      0.02,
+      -0.353
+     ],
+     "max": [
+      0.419,
+      0.62,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      -0.486,
+      -0.353,
+      0.419,
+      0.225
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-perpetua",
+   "group": "townsfolk",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "townsfolk-perpetua__0",
+     "triangles": 398,
+     "min": [
+      -0.514,
+      0.0,
+      -0.374
+     ],
+     "max": [
+      0.595,
+      1.26,
+      0.882
+     ],
+     "lights": [],
+     "feet": [
+      -0.514,
+      -0.374,
+      0.595,
+      0.882
+     ]
+    }
+   ]
+  },
+  {
+   "name": "townsfolk-perpetua-head",
+   "group": "townsfolk",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "townsfolk-perpetua-head__0",
+     "triangles": 312,
+     "min": [
+      -0.5,
+      0.02,
+      -0.495
+     ],
+     "max": [
+      0.48,
+      0.74,
+      0.495
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.495,
+      0.48,
+      0.495
+     ]
+    }
+   ]
+  },
+  {
    "name": "bobber-red-cap",
    "group": "bobbers",
    "sits": "water",
@@ -25401,6 +25515,751 @@
       -0.191,
       0.364,
       0.191
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-dawdler",
+   "group": "islet-dawdler",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-dawdler__0",
+     "triangles": 4528,
+     "min": [
+      -7.521,
+      -1.6,
+      -9.974
+     ],
+     "max": [
+      7.521,
+      8.745,
+      5.099
+     ],
+     "lights": [
+      [
+       -0.75,
+       4.3,
+       -3.0
+      ]
+     ],
+     "feet": [
+      -7.521,
+      -9.685,
+      7.521,
+      5.099
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-head",
+   "group": "islet-dawdler",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "dawdler-head__0",
+     "triangles": 424,
+     "min": [
+      -3.188,
+      -1.1,
+      3.928
+     ],
+     "max": [
+      3.188,
+      2.927,
+      11.5
+     ],
+     "lights": [],
+     "feet": [
+      -3.188,
+      4.054,
+      3.188,
+      11.5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-eye",
+   "group": "islet-dawdler",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "dawdler-eye__0",
+     "triangles": 288,
+     "min": [
+      -0.399,
+      0.0,
+      -0.42
+     ],
+     "max": [
+      0.399,
+      2.48,
+      0.465
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.195,
+      0.18,
+      0.195
+     ]
+    },
+    {
+     "node": "dawdler-eye__1",
+     "triangles": 268,
+     "min": [
+      -0.437,
+      0.0,
+      -0.46
+     ],
+     "max": [
+      0.437,
+      2.47,
+      0.465
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.195,
+      0.18,
+      0.195
+     ]
+    },
+    {
+     "node": "dawdler-eye__2",
+     "triangles": 268,
+     "min": [
+      -0.437,
+      0.0,
+      -0.46
+     ],
+     "max": [
+      0.437,
+      2.43,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      -0.2,
+      -0.195,
+      0.18,
+      0.195
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-leg",
+   "group": "islet-dawdler",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "dawdler-leg__0",
+     "triangles": 142,
+     "min": [
+      -0.347,
+      -3.444,
+      -0.587
+     ],
+     "max": [
+      6.213,
+      3.22,
+      2.41
+     ],
+     "lights": [],
+     "feet": [
+      -0.347,
+      -0.587,
+      6.213,
+      2.41
+     ]
+    },
+    {
+     "node": "dawdler-leg__1",
+     "triangles": 142,
+     "min": [
+      -0.319,
+      -3.439,
+      -0.852
+     ],
+     "max": [
+      6.213,
+      2.92,
+      0.603
+     ],
+     "lights": [],
+     "feet": [
+      -0.319,
+      -0.852,
+      6.213,
+      0.603
+     ]
+    },
+    {
+     "node": "dawdler-leg__2",
+     "triangles": 142,
+     "min": [
+      -6.205,
+      -3.439,
+      -0.587
+     ],
+     "max": [
+      0.366,
+      3.22,
+      2.41
+     ],
+     "lights": [],
+     "feet": [
+      -6.205,
+      -0.587,
+      0.366,
+      2.41
+     ]
+    },
+    {
+     "node": "dawdler-leg__3",
+     "triangles": 142,
+     "min": [
+      -6.203,
+      -3.441,
+      -0.852
+     ],
+     "max": [
+      0.305,
+      2.92,
+      0.603
+     ],
+     "lights": [],
+     "feet": [
+      -6.203,
+      -0.852,
+      0.305,
+      0.603
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-claw",
+   "group": "islet-dawdler",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "dawdler-claw__0",
+     "triangles": 300,
+     "min": [
+      -0.284,
+      -0.77,
+      -0.504
+     ],
+     "max": [
+      2.792,
+      1.21,
+      5.519
+     ],
+     "lights": [],
+     "feet": [
+      -0.284,
+      -0.504,
+      2.792,
+      5.519
+     ]
+    },
+    {
+     "node": "dawdler-claw__1",
+     "triangles": 300,
+     "min": [
+      -1.995,
+      -0.444,
+      -0.371
+     ],
+     "max": [
+      0.194,
+      0.924,
+      3.753
+     ],
+     "lights": [],
+     "feet": [
+      -1.995,
+      -0.371,
+      0.194,
+      3.753
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dawdler-tracks",
+   "group": "props",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dawdler-tracks__0",
+     "triangles": 496,
+     "min": [
+      -2.18,
+      0.0,
+      -3.28
+     ],
+     "max": [
+      2.33,
+      0.085,
+      3.28
+     ],
+     "lights": [],
+     "feet": [
+      -2.18,
+      -3.28,
+      2.33,
+      3.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-little-dawdler",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-little-dawdler__0",
+     "triangles": 230,
+     "min": [
+      -0.209,
+      -0.04,
+      -0.236
+     ],
+     "max": [
+      0.242,
+      0.43,
+      0.308
+     ],
+     "lights": [],
+     "feet": [
+      -0.209,
+      -0.236,
+      0.242,
+      0.308
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slowcoach-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "slowcoach-rod__0",
+     "triangles": 396,
+     "min": [
+      -0.24,
+      -0.33,
+      -0.325
+     ],
+     "max": [
+      0.24,
+      0.102,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.325,
+      0.24,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-whistling-arches",
+   "group": "islet-whistling-arches",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-whistling-arches__0",
+     "triangles": 1140,
+     "min": [
+      -30.746,
+      -6.0,
+      -18.254
+     ],
+     "max": [
+      30.609,
+      0.7,
+      27.061
+     ],
+     "lights": [],
+     "feet": [
+      -30.746,
+      -18.254,
+      30.609,
+      27.061
+     ]
+    }
+   ]
+  },
+  {
+   "name": "whistling-pier",
+   "group": "islet-whistling-arches",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "whistling-pier__0",
+     "triangles": 464,
+     "min": [
+      -2.158,
+      -1.2,
+      -2.84
+     ],
+     "max": [
+      2.291,
+      9.28,
+      2.84
+     ],
+     "lights": [
+      [
+       0.0,
+       3.2,
+       -2.79
+      ],
+      [
+       0.0,
+       3.2,
+       2.79
+      ]
+     ],
+     "feet": [
+      -2.158,
+      -2.71,
+      2.291,
+      2.71
+     ]
+    },
+    {
+     "node": "whistling-pier__1",
+     "triangles": 472,
+     "min": [
+      -2.064,
+      -1.2,
+      -2.66
+     ],
+     "max": [
+      2.192,
+      10.6,
+      2.66
+     ],
+     "lights": [
+      [
+       0.0,
+       3.2,
+       -2.61
+      ],
+      [
+       0.0,
+       3.2,
+       2.61
+      ]
+     ],
+     "feet": [
+      -2.064,
+      -2.512,
+      2.192,
+      2.512
+     ]
+    },
+    {
+     "node": "whistling-pier__2",
+     "triangles": 504,
+     "min": [
+      -2.158,
+      -1.2,
+      -2.93
+     ],
+     "max": [
+      2.29,
+      11.2,
+      2.93
+     ],
+     "lights": [
+      [
+       0.0,
+       3.2,
+       -2.88
+      ],
+      [
+       0.0,
+       3.2,
+       2.88
+      ]
+     ],
+     "feet": [
+      -2.158,
+      -2.81,
+      2.29,
+      2.81
+     ]
+    },
+    {
+     "node": "whistling-pier__3",
+     "triangles": 496,
+     "min": [
+      -2.486,
+      -1.2,
+      -3.2
+     ],
+     "max": [
+      2.641,
+      10.08,
+      3.2
+     ],
+     "lights": [
+      [
+       0.0,
+       3.2,
+       -3.15
+      ],
+      [
+       0.0,
+       3.2,
+       3.15
+      ]
+     ],
+     "feet": [
+      -2.486,
+      -3.103,
+      2.641,
+      3.103
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-arch-span",
+   "group": "islet-whistling-arches",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "isle-arch-span__0",
+     "triangles": 1484,
+     "min": [
+      -6.55,
+      7.4,
+      -1.955
+     ],
+     "max": [
+      6.55,
+      14.063,
+      1.955
+     ],
+     "lights": []
+    },
+    {
+     "node": "isle-arch-span__1",
+     "triangles": 1656,
+     "min": [
+      -6.8,
+      7.6,
+      -2.087
+     ],
+     "max": [
+      6.8,
+      15.215,
+      2.087
+     ],
+     "lights": []
+    },
+    {
+     "node": "isle-arch-span__2",
+     "triangles": 2024,
+     "min": [
+      -7.2,
+      8.2,
+      -2.281
+     ],
+     "max": [
+      7.2,
+      17.641,
+      2.281
+     ],
+     "lights": []
+    }
+   ]
+  },
+  {
+   "name": "arch-vane",
+   "group": "islet-whistling-arches",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "arch-vane__0",
+     "triangles": 120,
+     "min": [
+      -0.57,
+      0.0,
+      -0.57
+     ],
+     "max": [
+      0.57,
+      3.2,
+      0.57
+     ],
+     "lights": [],
+     "feet": [
+      -0.477,
+      -0.439,
+      0.459,
+      0.453
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arch-vane-arm",
+   "group": "islet-whistling-arches",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "arch-vane-arm__0",
+     "triangles": 68,
+     "min": [
+      -0.15,
+      -0.12,
+      -0.95
+     ],
+     "max": [
+      0.15,
+      0.6,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.95,
+      0.15,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "course-slate",
+   "group": "islet-whistling-arches",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "course-slate__0",
+     "triangles": 340,
+     "min": [
+      -0.875,
+      0.0,
+      -0.08
+     ],
+     "max": [
+      0.875,
+      2.15,
+      0.29
+     ],
+     "lights": [],
+     "feet": [
+      -0.785,
+      -0.065,
+      0.785,
+      0.29
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind-shelter",
+   "group": "islet-whistling-arches",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wind-shelter__0",
+     "triangles": 356,
+     "min": [
+      -1.12,
+      0.0,
+      -1.04
+     ],
+     "max": [
+      2.1,
+      3.25,
+      0.35
+     ],
+     "lights": [
+      [
+       0.0,
+       2.1,
+       0.3
+      ]
+     ],
+     "feet": [
+      -1.12,
+      -1.04,
+      2.05,
+      0.35
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bobber-weathercock",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-weathercock__0",
+     "triangles": 172,
+     "min": [
+      -0.18,
+      -0.06,
+      -0.296
+     ],
+     "max": [
+      0.18,
+      0.57,
+      0.2
+     ],
+     "lights": [],
+     "feet": [
+      -0.18,
+      -0.296,
+      0.18,
+      0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "windpipe-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "windpipe-rod__0",
+     "triangles": 428,
+     "min": [
+      -0.085,
+      -0.39,
+      -0.31
+     ],
+     "max": [
+      0.115,
+      0.08,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.085,
+      -0.31,
+      0.115,
+      1.9
      ]
     }
    ]

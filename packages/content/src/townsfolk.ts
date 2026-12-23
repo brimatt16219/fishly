@@ -2,7 +2,10 @@ import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
+
+const ARCHES_AT = WHISTLING_ARCHES.sea;
 
 /**
  * The people of Lanternquay, Pedlar's Stack, Coral Steps and Mistmere Fen. Each stands in one spot all day and greets a
@@ -200,6 +203,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep bait in the barrel at the other end of the hut. Rods and bobbers you must buy in town.',
         'Every islet has a landing bell. Ring it and your boat comes round, wherever you left it.',
         'No boat of your own? Ring it all the same, and someone will take you home.',
+        'A man tied up to a rock one night, just east of here. He woke up just west of here. Ask the gulls.',
       ],
     },
     {
@@ -459,6 +463,29 @@ export const TOWNSFOLK: TownsfolkRules = {
       after: {
         quest: 'one-fish-short',
         line: 'There is a chair with your name on it under the long roof. Ring the bell and go and sit down.',
+      },
+    },
+    {
+      id: 'bryony',
+      name: 'Bryony Fetch',
+      role: 'Timekeeper',
+      area: 'lanternquay',
+      // Beside the slate, where she can hear all three arches.
+      x: ARCHES_AT.x - 7.9,
+      y: ROCK,
+      z: ARCHES_AT.z + 2.9,
+      turn: 10,
+      reach: 2.2,
+      greeting: 'Hush a moment. There.',
+      lines: [
+        'Three arches and one wind. A breath plays the small one, a breeze the middle one, a gale the great one.',
+        'Look at the brass fish on the vane. It swims towards whichever is humming, and so do the others.',
+        'I keep my eyes shut to keep the time. You would be surprised what people look like doing it the other way.',
+        'North under the small arch, south under the middle, north under the great one. Then home the same way.',
+      ],
+      after: {
+        quest: 'before-the-echo',
+        line: 'I still have your time in my ear. It hums a little, on quiet evenings.',
       },
     },
     ...NEAR_FOLK,

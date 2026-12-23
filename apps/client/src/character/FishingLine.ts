@@ -156,6 +156,16 @@ export class FishingLine {
     this.object.visible = true;
   }
 
+  /** Takes the line along with whatever carries whoever holds it, wherever its bobber has got to. */
+  carry(move: (x: number, z: number) => { x: number; z: number }): void {
+    if (this.state === 'stowed') return;
+    for (const spot of [this.from, this.to, this.bobber.position]) {
+      const { x, z } = move(spot.x, spot.z);
+      spot.x = x;
+      spot.z = z;
+    }
+  }
+
   /** Pulls the bobber back to the rod. `withFish` lifts a catch out in a slow arc. */
   reel(withFish = false): void {
     if (this.state === 'stowed' || this.state === 'returning') return;

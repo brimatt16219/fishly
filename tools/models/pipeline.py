@@ -53,6 +53,8 @@ MODULES = (
     "aquarium",
     "guilds",
     "grotto",
+    "place_dawdler",
+    "place_whistling_arches",
     "near_kit",
     "place_drizzle_end",
     "place_kettle_rock",
