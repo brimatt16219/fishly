@@ -1,3 +1,5 @@
+// First, for what is loaded after it goes by it.
+import './edge/production.ts';
 import { BOOK, GUILDS, SOCIAL } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { resendSender } from './auth/email.ts';
@@ -10,6 +12,7 @@ import { tendGuilds } from './db/guildMonth.ts';
 import { pruneModeration } from './db/moderation.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
+import { sayFault } from './edge/faults.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
 import { readOwners } from './owner/ownerRoutes.ts';
 
@@ -56,7 +59,7 @@ const report = (error: unknown, place: string): void => {
   errors.record(serverReport(error, place)).catch(() => {});
 };
 process.on('unhandledRejection', (error) => {
-  console.error('A promise failed with nothing to catch it:', error);
+  sayFault('A promise failed with nothing to catch it:', error);
   report(error, 'unhandled rejection');
 });
 
@@ -97,7 +100,7 @@ const prune = (): void => {
     ['old reports, notes and counts', () => pruneModeration(database.db)],
   ] as const) {
     run().catch((error: unknown) => {
-      console.error(`Pruning ${what} failed:`, error);
+      sayFault(`Pruning ${what} failed:`, error);
       report(error, `pruning ${what}`);
     });
   }
@@ -110,9 +113,10 @@ const pruning = setInterval(prune, 6 * 60 * 60 * 1000);
 const searchForFaults = (): void => {
   audit(database.db).then(
     (found) => {
-      for (const { what, count, ids } of found) {
+      for (const { what, count } of found) {
         const words = `Found ${count} of what cannot be: ${what}`;
-        console.error(`${words}. Such as ${ids.join(', ')}`);
+        // Whose they are is not for the host's log: `pnpm sound` prints it to whoever may know.
+        console.error(words);
         report(new Error(words), 'the daily look for faults');
       }
     },
@@ -130,13 +134,13 @@ const tend = (): void => {
       if (closed.length > 0) console.log(`Closed the guilds' months ${closed.join(', ')}`);
     },
     (error: unknown) => {
-      console.error('Tending the guilds failed:', error);
+      sayFault('Tending the guilds failed:', error);
       report(error, 'tending the guilds');
     },
   );
 };
 standEverybody(database.db, BOOK.mastery).catch((error: unknown) => {
-  console.error('Counting the books failed:', error);
+  sayFault('Counting the books failed:', error);
   report(error, 'counting the books');
 });
 tend();

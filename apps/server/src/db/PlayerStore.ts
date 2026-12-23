@@ -304,8 +304,11 @@ export class NotEnoughCoins extends Refused {
   }
 }
 
+/** A player as sign-in knows them: enough to greet them, without all they own. */
+export type KnownPlayer = Pick<SavedPlayer, 'id' | 'name' | 'look' | 'canRemake'>;
+
 /** Where a signed-in person stands: not set up yet, or a player. */
-export type SignedIn = { state: 'new' } | { state: 'ready'; player: SavedPlayer };
+export type SignedIn = { state: 'new' } | { state: 'ready'; player: KnownPlayer };
 
 /** The result of changing a name. */
 export type NameChange =
@@ -645,13 +648,20 @@ export class PlayerStore {
   /** Where a signed-in person, by their sign-in id, stands. */
   async signedIn(userId: string): Promise<SignedIn> {
     const [found] = await this.db
-      .select({ id: players.id, name: players.name, checked: accounts.ageCheckedAt })
+      .select({
+        id: players.id,
+        name: players.name,
+        look: players.look,
+        canRemake: players.canRemake,
+        checked: accounts.ageCheckedAt,
+      })
       .from(accounts)
       .innerJoin(players, eq(players.accountId, accounts.id))
       .where(and(eq(accounts.provider, 'auth'), eq(accounts.subject, userId)));
     if (!found || found.checked === null || found.name === null) return { state: 'new' };
+    const { checked: _, ...player } = found;
     await this.db.update(players).set({ lastSeenAt: sql`now()` }).where(eq(players.id, found.id));
-    return { state: 'ready', player: await this.load(found.id) };
+    return { state: 'ready', player };
   }
 
   /**
@@ -678,7 +688,11 @@ export class PlayerStore {
         const [player] = await tx
           .insert(players)
           .values({ accountId: account.id, rodId: firstRodId, name })
-          .onConflictDoUpdate({ target: players.accountId, set: { name } })
+          // Asked for twice at once, the first name stands.
+          .onConflictDoUpdate({
+            target: players.accountId,
+            set: { name: sql`coalesce(${players.name}, ${name})` },
+          })
           .returning({ id: players.id });
         if (!player) throw new Error('No player was made or found');
         return player.id;
@@ -703,11 +717,21 @@ export class PlayerStore {
     const until = nextNameChange(player.changedAt);
     if (until && until > now) return { ok: false, problem: 'wait', until };
     try {
-      await this.db
+      // Asked for twice at once, only the first finds the last change as it was read.
+      const changed = await this.db
         .update(players)
         .set({ name, nameChangedAt: now })
-        .where(eq(players.id, playerId));
-      return { ok: true };
+        .where(
+          and(
+            eq(players.id, playerId),
+            player.changedAt
+              ? eq(players.nameChangedAt, player.changedAt)
+              : isNull(players.nameChangedAt),
+          ),
+        )
+        .returning({ id: players.id });
+      if (changed.length > 0) return { ok: true };
+      return { ok: false, problem: 'wait', until: nextNameChange(now) ?? now };
     } catch (error) {
       if (isDuplicate(error)) return { ok: false, problem: 'taken' };
       throw error;

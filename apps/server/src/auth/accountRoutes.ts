@@ -76,6 +76,10 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
   app.post(`${ACCOUNT_PATH}/setup`, async (request, response) => {
     const userId = await userOf(request);
     if (!userId) return send(response, 401, { problem: 'signed-out' });
+    // Only once: past here a name changes under its own rules, and nobody's sign-in is forgotten.
+    if ((await store.signedIn(userId)).state !== 'new') {
+      return send(response, 409, { problem: 'set-up' });
+    }
     const body = readBody(request);
     const birthDate = typeof body.birthDate === 'string' ? body.birthDate : '';
     const name = typeof body.name === 'string' ? body.name.trim() : '';

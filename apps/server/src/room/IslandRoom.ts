@@ -178,6 +178,8 @@ import { loadSocial, type SavedSocial } from '../db/social.ts';
 import { switchedOff } from '../db/switches.ts';
 import type { Tallies } from '../db/tallies.ts';
 import { saveWatch, standings } from '../db/watch.ts';
+import { Allowance } from '../edge/Allowance.ts';
+import { sayFault } from '../edge/faults.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
 import { Social } from '../social/Social.ts';
@@ -268,6 +270,9 @@ export const FAST_CLOCK = 60;
  */
 export const RECONNECT_SECONDS = 20;
 
+/** Seats one player may book in twenty seconds: as long as one that nobody takes is held, and more. */
+const bookings = new Allowance(8, 20_000);
+
 /** Settings for every island room in this process, set once at start-up. */
 export const islandSettings = {
   /** Lets browsers change the room's clock, for testing. Never on a public server. */
@@ -276,7 +281,9 @@ export const islandSettings = {
   /** Where players are saved. Without one, nothing is. */
   store: undefined as PlayerStore | undefined,
   /** Sign-in. With it, only signed-in players join, besides stand-ins in development. */
-  signIn: undefined as { auth: Auth; methods: SignInMethods } | undefined,
+  signIn: undefined as
+    | { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean }
+    | undefined,
   /** Told of errors worth keeping, such as a save that failed. */
   reportError: undefined as ((error: unknown, place: string) => void) | undefined,
   /** Where players write if they think the owner was wrong. Without it they are told to ask whoever invited them. */
@@ -724,6 +731,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   ): Promise<Joiner> {
     const { signIn, store } = islandSettings;
     if (!signIn || !store) return {};
+    // Another site must not take a seat with this browser's sign-in.
+    const origin = context.headers.get('origin');
+    if (origin !== null && !signIn.trusts(origin)) throw new ServerError(403, 'Not from here');
     const session = await signIn.auth.api.getSession({ headers: context.headers });
     if (session) {
       const standing = await store.signedIn(session.user.id);
@@ -731,6 +741,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!savedLook(standing.player.look, islandSettings.content.looks)) {
           throw new ServerError(403, 'Make your character first');
         }
+        // A seat that is booked and not taken still fills a room, and a full one opens another.
+        if (!bookings.take(standing.player.id)) throw new ServerError(429, 'Wait a moment');
         await refuseHeld(store, standing.player.id);
         return { playerId: standing.player.id };
       }
@@ -1057,13 +1069,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.showFlag(seat.id);
       },
       report: (error, what) => {
-        console.error(`Failed ${what}:`, error);
+        sayFault(`Failed ${what}:`, error);
         islandSettings.reportError?.(error, what);
       },
       mayReport: ({ playerId }) => playerId !== undefined && this.chat.mayReport(playerId),
       run: (what, task) => {
         const done = task().catch((error: unknown) => {
-          console.error(`Failed ${what}:`, error);
+          sayFault(`Failed ${what}:`, error);
           islandSettings.reportError?.(error, what);
         });
         void this.track(done);
@@ -1345,7 +1357,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.close(seat.id, CLOSE_REPLACED);
       return;
     }
-    console.error(`Saving player ${seat.playerId} failed:`, error);
+    sayFault('Saving a player failed:', error);
     islandSettings.reportError?.(error, 'saving a player');
     this.close(seat.id, CLOSE_RELOAD);
   }
@@ -1492,7 +1504,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     return this.track(
       written
         .then(() => store.giveUp(key))
-        .catch((error: unknown) => console.error('Letting go of a player failed:', error)),
+        .catch((error: unknown) => sayFault('Letting go of a player failed:', error)),
     );
   }
 
@@ -2837,7 +2849,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.lookingUp = true;
     run()
       .catch((error: unknown) => {
-        console.error('Looking up a hall failed:', error);
+        sayFault('Looking up a hall failed:', error);
         islandSettings.reportError?.(error, 'looking up a hall');
       })
       .finally(() => {
@@ -4029,7 +4041,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.sendWeek(seat);
       })
       .catch((error: unknown) => {
-        console.error('Dealing a week failed:', error);
+        sayFault('Dealing a week failed:', error);
         islandSettings.reportError?.(error, 'dealing a week');
       })
       .finally(() => {
