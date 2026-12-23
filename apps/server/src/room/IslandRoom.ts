@@ -3551,7 +3551,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What the week's dealer looks at: where a player fishes, and what they have. */
   private weekPlayer(seat: Seat): WeekPlayer {
-    const { areas, fish, secrets, traps, nets, altar } = islandSettings.content;
+    const { areas, fish, secrets, traps, nets, altar, weighhouse } = islandSettings.content;
     const { bag, book, host } = seat;
     const caught = new Set(
       [...book.values()].flatMap((one) => (one.catches > 0 ? one.fishId : [])),
@@ -3561,6 +3561,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     fished.delete(traps.only.area);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
+    /** The basin of the Weighhouse is there only for fish. */
+    const costs = (habitat: string): boolean => habitat === weighhouse.water;
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
@@ -3572,10 +3574,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       areas: open,
       has: new Set(has.flatMap(([need, held]) => (held ? need : []))),
       waters: areas.flatMap(({ id, habitats }) =>
-        open.has(id) ? habitats.map((habitat) => ({ area: id, habitat: habitat.id })) : [],
+        open.has(id)
+          ? habitats.flatMap((habitat) =>
+              costs(habitat.id) ? [] : { area: id, habitat: habitat.id },
+            )
+          : [],
       ),
-      // Nobody is sent for a fish that bites only now and then.
-      fish: weekFish(fish, open, caught, (id) => secrets[id]?.only === undefined),
+      // Nobody is sent for a fish that bites only now and then, or that others must be given for.
+      fish: weekFish(
+        fish,
+        open,
+        caught,
+        (id) => secrets[id]?.only === undefined && !secrets[id]?.habitats.every(costs),
+      ),
     };
   }
 
