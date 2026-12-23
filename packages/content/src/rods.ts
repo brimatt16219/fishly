@@ -84,6 +84,17 @@ export const RODS: readonly Rod[] = [
     effect: { kind: 'drip', colors: [0xd8f6f2, 0x6fd3d6], rate: 1.2, burst: 6 },
   },
   {
+    id: 'derrick-rod',
+    name: 'Derrick Rod',
+    description: 'The arm of a small winch. It throws a line where nobody has thrown one.',
+    path: 'sidegrade',
+    soldIn: 'midway-isles',
+    price: 9500,
+    level: 1,
+    stats: { lure: 18, luck: 28, control: 12, calm: 16, strength: 3000 },
+    gives: { cast: 1.5 },
+  },
+  {
     id: 'reefheart-rod',
     name: 'Reefheart Rod',
     description: 'It was never made. It grew, and it is growing still.',

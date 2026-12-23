@@ -46,11 +46,13 @@ import {
   SUPPER_TALK,
   TOWNSFOLK,
   type Townsperson,
+  TRAPS,
   VARIANTS,
   WEATHER,
   WEATHERS,
   WEEK,
   type Weather,
+  WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
 import { TOWER } from '@fishly/content/lanternquay';
@@ -61,6 +63,7 @@ import {
   bossDeeds,
   type CaughtFish,
   castLanding,
+  castRulesWith,
   type Deeds,
   deckDistance,
   earnProgress,
@@ -68,6 +71,7 @@ import {
   type FindsMessage,
   type FishVariant,
   fishName,
+  freeHooks,
   GUIDE_FINISHED,
   goalLine,
   guideStep,
@@ -91,12 +95,14 @@ import {
   type Shown,
   statueFish,
   type Thing,
+  type TrapView,
   tankDistance,
   timeOfDay,
   unlocksReached,
   variantOf,
   WalkMap,
   weatherKind,
+  winchOf,
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
@@ -568,6 +574,16 @@ async function start(): Promise<void> {
     ask: (request) => link.askIsles(request),
     say: (words, lasts) => say(words, lasts),
     stopFishing: () => loop.walk(),
+    traps: () => trapBook.all,
+    emptyTraps: () => link.askTrap({ type: 'empty' }),
+    chooseTrap: () => {
+      if ((bagPanel.view?.traps.length ?? 0) === 0) {
+        say('You have no trap yet. Abel Creel has a first one, across the bridge.', 5);
+        return;
+      }
+      openBag('bag');
+      bagPanel.turnTo('traps');
+    },
   });
   scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, isles.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
@@ -1519,9 +1535,12 @@ async function start(): Promise<void> {
     kept: { read: () => readStored(TRAP_STORE), write: (last) => writeStored(TRAP_STORE, last) },
   });
   /** How far a trap is from the player's feet, or from the side of the boat they are aboard. */
-  const trapAway = ({ x, z }: { x: number; z: number }): number => {
+  const trapAway = (trap: TrapView): number => {
+    const { x, z } = trap;
     const on = crew.aboard && boats.of(crew.aboard.ownerId);
     if (on) return hullAway(on.boat, on.at, x, z);
+    // On the rope of the winch they stand at it is as good as in their hands.
+    if (isles.winches.reaches(trap, player.position.x, player.position.z)) return 0;
     return Math.hypot(x - player.position.x, z - player.position.z);
   };
   const trapPortraits = new ModelPortraits(
@@ -1534,6 +1553,11 @@ async function start(): Promise<void> {
     askTrap: (request) => link.askTrap(request),
     askNet: (request) => link.askNet(request),
     trapsNear: () => trapBook.inReach(trapAway),
+    winch: () => {
+      const { x, z } = player.position;
+      const winch = crew.aboard ? undefined : isles.winches.at(x, z);
+      return winch && freeHooks(WINCHES, winch, trapBook.all);
+    },
     trap: (id) => trapPortraits.get(id),
     request: (request) => link.askBag(request),
     show: (itemId) => {
@@ -3009,8 +3033,11 @@ async function start(): Promise<void> {
     boatGone: (ownerId) => boats.depart(ownerId),
     shoalSeen: (id, shoal) => seaShoals.apply(id, shoal),
     shoalGone: (id) => seaShoals.remove(id),
-    buoySeen: (id, buoy) =>
-      buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has }),
+    buoySeen: (id, buoy) => {
+      // What hangs on a winch has no buoy.
+      if (winchOf(WINCHES, buoy)) return;
+      buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has });
+    },
     buoyGone: (id) => buoys.remove(id),
     changedOwn: (view) => boats.carry(link.id ?? '', view.net, view.towing),
     trap: (message) => trapDesk.hearTrap(message),
@@ -3187,6 +3214,7 @@ async function start(): Promise<void> {
             bag: BAGS,
             boat: BOATS,
             decor: AQUARIUM.decor,
+            trap: TRAPS.kinds,
           }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
@@ -3245,7 +3273,16 @@ async function start(): Promise<void> {
   );
   /** Where a cast of this charge would land. */
   const landingFor = (charge: number): { x: number; z: number } =>
-    castLanding(player.position.x, player.position.z, facing, charge, CAST_RULES);
+    castLanding(
+      player.position.x,
+      player.position.z,
+      facing,
+      charge,
+      castRulesWith(
+        CAST_RULES,
+        RODS.find(({ id }) => id === loop.rodId),
+      ),
+    );
   /** A new level: the banner, a burst of light over the player, the chime, and a flash. */
   const markLevel = (): void => {
     const due = levelDue;

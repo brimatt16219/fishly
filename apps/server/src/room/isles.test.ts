@@ -1,6 +1,6 @@
-import { ORCHARD } from '@fishly/content';
-import type { IslesMessage } from '@fishly/shared';
-import { ROOM } from '@fishly/shared';
+import { ORCHARD, WINCHES } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import { type IslesMessage, ROOM, type TrapMessage, xpToReach } from '@fishly/shared';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Water } from '../fishing/FishingHost.ts';
 import { type Page, TestPages, until } from './testPages.ts';
@@ -66,5 +66,85 @@ describe('Windfall Orchard', () => {
     const last = await page.ask<Refused>(ROOM.isles, { type: 'shake', tree: 'no-such' }, 'refused');
     expect(last.problem).toBe('away');
     expect((page.heard[ROOM.isles]?.length ?? 0) - before).toBe(1);
+  });
+});
+
+describe('the winches of Long Legs', () => {
+  type Traps = Extract<TrapMessage, { type: 'traps' }>;
+  type Emptied = Extract<TrapMessage, { type: 'emptied' }>;
+  const [winch, other] = WINCHES.winches;
+  if (!winch || !other) throw new Error('No winches');
+  const atLevel = { xp: xpToReach(30, CONTENT.levels) };
+  const set = (hook?: number) => ({
+    type: 'set',
+    kindId: 'wicker-pot',
+    ...(hook !== undefined && { hook }),
+  });
+
+  it('hang a trap on each hook, and haul up what lives as deep as it hung', async () => {
+    await pages.player('winch-ann', 'Ann', atLevel);
+    const page = await pages.join('winch-ann');
+    page.seat.bag.made('trap', 'wicker-pot', 1);
+    const refused = async (request: object) =>
+      (await page.ask<{ problem: string }>(ROOM.trap, request, 'refused')).problem;
+    // Nowhere near a winch there is no hook to hang one on.
+    expect(await refused(set(2))).toBe('away');
+
+    page.stand(winch.x, winch.z - 1.4);
+    for (const hook of [0, 1, 2]) {
+      const { traps } = await page.ask<Traps>(ROOM.trap, set(hook), 'traps');
+      expect(traps).toHaveLength(hook + 1);
+      expect(traps[hook]).toMatchObject({
+        ...winch.rope,
+        area: WINCHES.hooks[hook]?.area,
+        habitat: WINCHES.hooks[hook]?.habitat,
+      });
+    }
+    expect(await refused(set(1))).toBe('hook');
+
+    // From another winch they are out of reach; from this one all come up together.
+    page.room.send(ROOM.clock, { hall: 1 });
+    await until(
+      () => page.last<Traps>(ROOM.trap, 'traps')?.traps.every(({ fish }) => fish === 2) === true,
+      'the traps to fill',
+    );
+    page.stand(other.x - 1.2, other.z);
+    expect(await refused({ type: 'empty' })).toBe('away');
+    page.stand(winch.x, winch.z - 1.4);
+    const { fish } = await page.ask<Emptied>(ROOM.trap, { type: 'empty' }, 'emptied');
+    expect(fish).toHaveLength(6);
+    for (const { place, fish: one } of fish) {
+      const water = WINCHES.hooks[place - 1]?.habitat ?? '';
+      expect(CONTENT.secrets[one.fishId]?.habitats, one.fishId).toContain(water);
+    }
+    await page.seat.saving;
+
+    // They hang there still, on the same hooks, when their owner comes back.
+    await page.leave();
+    const back = await pages.join('winch-ann');
+    await until(() => back.last(ROOM.trap, 'traps') !== undefined, 'the traps to be told');
+    const views = back.last<Traps>(ROOM.trap, 'traps')?.traps ?? [];
+    expect(views.map(({ habitat }) => habitat)).toEqual(
+      WINCHES.hooks.map(({ habitat }) => habitat),
+    );
+    expect(views.some(({ lost }) => lost)).toBe(false);
+  });
+
+  it('have a first trap for whoever brings Abel his Splinterbacks, once', async () => {
+    const abel = CONTENT.townsfolk.people.find(({ id }) => id === 'abel');
+    if (!abel) throw new Error('No Abel');
+    await pages.player('winch-new', 'Bea', atLevel);
+    const page = await pages.join('winch-new');
+    page.stand(abel.x + 1, abel.z + 1);
+    const quest = 'something-to-put-in-it';
+    await page.ask(ROOM.quest, { type: 'take', quest }, 'quests');
+    for (let i = 0; i < 3; i++) page.land({ fishId: 'splinterback', grams: 300 });
+    expect(page.seat.bag.ownsMade('trap', 'wicker-pot')).toBe(false);
+    await page.ask(ROOM.quest, { type: 'tell', quest }, 'done');
+    expect(page.seat.bag.ownsMade('trap', 'wicker-pot')).toBe(true);
+    await page.seat.saving;
+    await page.leave();
+    const back = await pages.join('winch-new');
+    expect(back.seat.bag.ownsMade('trap', 'wicker-pot')).toBe(true);
   });
 });

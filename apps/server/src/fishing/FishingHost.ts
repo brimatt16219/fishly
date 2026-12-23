@@ -6,6 +6,7 @@ import {
   type CaughtFish,
   type ClientMessage,
   castLanding,
+  castRulesWith,
   type DropRoll,
   type Fight,
   type Gear,
@@ -360,7 +361,7 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Cast from where you are standing.' });
       return;
     }
-    const spot = castLanding(x, z, facing, power, content.cast);
+    const spot = castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
     const water = this.options.waterAt(spot.x, spot.z, { x, z });
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });

@@ -197,6 +197,22 @@ export const BOBBERS: readonly Bobber[] = [
   },
   // From the small places.
   {
+    id: 'little-keg',
+    name: 'Little Keg',
+    description: 'It holds one swallow of something. Nobody has got it open to ask.',
+    soldIn: 'midway-isles',
+    price: 1400,
+  },
+  {
+    id: 'plumb-bell',
+    name: 'Plumb Bell',
+    description: 'It rings for what is under it, very softly, and only once.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-long-rope' },
+    effect: { kind: 'bubbles', colors: [0xf2d890, 0xc8a040, 0x6fc0d0], rate: 0.5, burst: 9 },
+  },
+  {
     id: 'bitten-apple',
     name: 'Bitten Apple',
     description: 'One bite is yours. You are almost sure that the others are not.',

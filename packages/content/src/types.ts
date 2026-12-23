@@ -1773,6 +1773,8 @@ export interface QuestPrize {
   bait?: { id: string; count: number };
   /** A rod that nothing else gives. */
   rod?: string;
+  /** A trap of a kind the workbench makes, for whoever has none of it. */
+  trap?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

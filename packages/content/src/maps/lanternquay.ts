@@ -15,6 +15,7 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
+export { LONG_LEGS } from '../places/long-legs.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfall-orchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';

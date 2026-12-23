@@ -27,6 +27,7 @@ const NECKS: Readonly<Record<string, number>> = {
   fig: 0.84,
   wick: 0.84,
   tib: 0.84,
+  midge: 0.84,
   emlyn: 1.36,
   posset: 1.16,
 };

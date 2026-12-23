@@ -1,11 +1,12 @@
-import { ORCHARD } from '@fishly/content';
-import type { IslesMessage, IslesProblem, IslesRequest } from '@fishly/shared';
+import { ORCHARD, WINCHES } from '@fishly/content';
+import type { IslesMessage, IslesProblem, IslesRequest, TrapView } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { IslesEffect } from '../audio/islesRecipes';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { Orchard } from './Orchard';
+import { Winches } from './Winches';
 
 const PROBLEMS: Record<IslesProblem, string> = {
   away: 'Stand closer to the tree.',
@@ -24,6 +25,10 @@ export interface IslesOptions {
   say: (words: string, lasts?: number) => void;
   /** Brings an idle line in. */
   stopFishing: () => void;
+  /** The player's own traps, and what the winches do with them. */
+  traps: () => readonly TrapView[];
+  emptyTraps: () => void;
+  chooseTrap: () => void;
 }
 
 /**
@@ -34,6 +39,7 @@ export interface IslesOptions {
 export class Isles {
   readonly group = new THREE.Group();
   readonly orchard: Orchard;
+  readonly winches: Winches;
 
   constructor(private readonly options: IslesOptions) {
     this.group.name = 'isles';
@@ -46,7 +52,16 @@ export class Isles {
         options.ask({ type: 'shake', tree });
       },
     });
-    this.group.add(this.orchard.group);
+    this.winches = new Winches({
+      ...options,
+      rules: WINCHES,
+      empty: options.emptyTraps,
+      choose: () => {
+        options.stopFishing();
+        options.chooseTrap();
+      },
+    });
+    this.group.add(this.orchard.group, this.winches.group);
   }
 
   hear(message: IslesMessage, player: { x: number; z: number }): void {
@@ -68,13 +83,15 @@ export class Isles {
   /** The connection is gone, and with it what the room knew. */
   left(): void {
     this.orchard.clear();
+    this.winches.clear();
   }
 
   use(x: number, z: number): TrapUse | undefined {
-    return this.orchard.use(x, z);
+    return this.orchard.use(x, z) ?? this.winches.use(x, z);
   }
 
   update(seconds: number, x: number, z: number): void {
     this.orchard.update(seconds, x, z);
+    this.winches.update(seconds, x, z);
   }
 }

@@ -4,7 +4,9 @@ and the bobbers and rods that come from there.
 """
 
 from bobbers import bobber
-from kit import model
+import math
+
+from rods import BUTT, length, rod, shaft
 from townsfolk import FRONT, HEAD, HIP, TORSO, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
 
 
@@ -91,3 +93,185 @@ def bitten_apple(m, v):
     m.ball(0.08).at(0.16, 0.13, 0.02).paint("canvas")
     m.box(0.035, 0.12, 0.035).at(0, 0.2, 0).tilt(z=-14).paint("trunk")
     m.box(0.13, 0.03, 0.07).at(0.08, 0.28, 0).paint("palmLeaf")
+
+
+# --- Long Legs ----------------------------------------------------------------
+
+
+@townsperson("ottoline")
+def ottoline(m, v):
+    """Ottoline Strake, winch-master: arms like mooring posts, a tarred apron, a coil of rope on the shoulder."""
+    legs(m, "clothNavy", "eye", leg=0.22)
+    body(m, "canvasRed", width=0.66, depth=0.36, belt="eye")
+    m.box(0.52, 0.86, 0.05).at(0, 0.28, 0.2).paint("clothGrey")
+    m.box(0.2, 0.05, 0.03).at(0, 0.98, 0.23).paint("brass")
+    # The rope, over one shoulder and round.
+    for y, z in ((0.78, 0.23), (0.9, 0.25), (1.02, 0.24)):
+        m.box(0.6, 0.1, 0.08).at(0.02, y, z).tilt(z=34).paint("rope")
+    m.box(0.62, 0.3, 0.09).at(0.02, 0.8, -0.22).tilt(z=-34).paint("rope")
+    arm(m, -1, "canvasRed", "skinDark", width=0.66, thick=0.21, out=16, bend=30)
+    hand = arm(m, 1, "canvasRed", "skinDark", width=0.66, thick=0.21, forward=30, bend=70)
+    with hand, m.group() as crank:
+        m.box(0.07, 0.07, 0.52).at(0, 0, 0.1).paint("iron")
+        m.box(0.07, 0.3, 0.07).at(0, 0, 0.36).paint("iron")
+    crank.at(0, -0.36, 0.0)
+
+
+@head_of("ottoline")
+def ottoline_head(m, v):
+    skull(m, "skinDark")
+    eyes(m, height=0.09)
+    hair_cap(m, "hairDark", height=0.1, back=0.16)
+    # A band round the head, its ends flying, and grey at the temples.
+    m.box(HEAD + 0.07, 0.11, 0.49).at(0, 0.36, 0).paint("clothMustard")
+    m.box(0.09, 0.26, 0.05).at(0.2, 0.18, -0.26).tilt(z=20).paint("clothMustard")
+    m.box(0.09, 0.2, 0.05).at(0.08, 0.2, -0.27).tilt(z=-12).paint("clothMustard")
+    for x in (-0.255, 0.255):
+        m.box(0.04, 0.12, 0.12).at(x, 0.22, 0.08).paint("hairGrey")
+        m.ball(0.045).at(x * 1.05, 0.06, 0.02).paint("brass")
+    m.box(0.2, 0.05, 0.03).at(0.02, 0.09, FRONT).paint("paintWhite")
+
+
+@townsperson("abel")
+def abel(m, v):
+    """Abel Creel, trap weaver: thin and bent, a withy behind the ear, half a pot on his arm."""
+    legs(m, "crateDark", "trunk", leg=0.16)
+    body(m, "wallYellow", width=0.44, depth=0.28)
+    m.box(0.47, 0.5, 0.31).at(0, HIP + 0.02, 0).paint("clothGreen")
+    m.box(0.16, 0.52, 0.02).at(0, HIP + 0.04, 0.165).paint("wallYellow")
+    for y, x in ((HIP + 0.1, 0.14), (HIP + 0.1, -0.14)):
+        m.box(0.12, 0.12, 0.03).at(x, y, 0.165).paint("fenMoss")
+    arm(m, -1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=38, bend=64)
+    hand = arm(m, 1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=34, bend=58)
+    with hand, m.group() as pot:
+        m.lathe([(0.12, 0), (0.24, 0.1), (0.26, 0.24)], 8).paint("crate")
+        for i in range(6):
+            m.box(0.035, 0.34, 0.035).at(0.22 * (1 if i % 2 else -1) * (0.4 + 0.1 * i), 0.2, 0.18 * (1 if i < 3 else -1)).paint("rope")
+    pot.at(-0.16, -0.34, 0.12).tilt(x=64)
+
+
+@head_of("abel")
+def abel_head(m, v):
+    skull(m, "skinLight")
+    eyes(m, height=0.07)
+    # Bald on top, white tufts at the sides, a long moustache, spectacles.
+    for x in (-0.25, 0.25):
+        m.box(0.09, 0.2, 0.28).at(x, 0.18, -0.06).paint("hairGrey")
+        m.ball(0.08).at(x * 1.12, 0.26, -0.12).paint("hairGrey")
+    m.box(0.44, 0.16, 0.07).at(0, 0.2, -0.22).paint("hairGrey")
+    m.box(0.36, 0.07, 0.05).at(0, 0.1, FRONT + 0.01).paint("hairGrey")
+    for x in (-0.19, 0.19):
+        m.box(0.07, 0.16, 0.05).at(x, -0.02, FRONT + 0.01).paint("hairGrey")
+        m.box(0.17, 0.03, 0.03).at(x * 0.58, 0.29, FRONT + 0.03).paint("brass")
+        m.box(0.17, 0.03, 0.03).at(x * 0.58, 0.18, FRONT + 0.03).paint("brass")
+    m.box(0.04, 0.04, 0.62).at(0.27, 0.3, 0.08).tilt(x=12).paint("woodPale")
+
+
+@townsperson("una")
+def una(m, v):
+    """Una Halyard, fish buyer: a sou'wester yellow coat, sleeves up, a fish in one hand and a coin in the other."""
+    legs(m, "clothTeal", "clothMustard", leg=0.2)
+    body(m, "paintWhite", width=0.52, depth=0.3)
+    for x in (-0.2, 0.2):
+        m.box(0.17, 0.92, 0.36).at(x, 0.36, 0).paint("clothMustard")
+    m.box(0.56, 0.92, 0.09).at(0, 0.36, -0.16).paint("clothMustard")
+    for y in (0.62, 0.82, 1.02):
+        m.box(0.06, 0.06, 0.03).at(0.13, y, 0.19).paint("brass")
+    hand = arm(m, 1, "clothMustard", "skinMid", width=0.54, thick=0.17, forward=52, bend=54)
+    with hand:
+        m.ball(0.1).scale(0.6, 2.2, 1.1).at(0, -0.6, 0.02).paint("fishSilver")
+        m.box(0.03, 0.12, 0.16).at(0, -0.68, 0.02).paint("fishBlue")
+    hand = arm(m, -1, "clothMustard", "skinMid", width=0.54, thick=0.17, forward=30, bend=80)
+    with hand:
+        m.cylinder(0.07, 0.03, 8).tilt(x=90).at(0, -0.36, 0.05).paint("brass")
+
+
+@head_of("una")
+def una_head(m, v):
+    skull(m, "skinMid")
+    eyes(m, height=0.11)
+    hair_cap(m, "hairGinger", back=0.22)
+    for x in (-0.24, 0.24):
+        for i in range(2):
+            m.ball(0.1).at(x, 0.0 - i * 0.13, -0.06).paint("hairGinger")
+    # The hat, its brim long behind.
+    m.lathe([(0.36, 0), (0.33, 0.05)], 9).at(0, 0.42, -0.04).scale(1, 1, 1.15).paint("clothMustard")
+    m.cylinder(0.27, 0.2, 9, top=0.2).at(0, 0.45, 0).paint("clothMustard")
+    m.box(0.4, 0.04, 0.2).at(0, 0.37, -0.34).tilt(x=-20).paint("clothMustard")
+    m.box(0.16, 0.04, 0.03).at(0.03, 0.09, FRONT).paint("freckle")
+    for x in (-0.12, 0.14):
+        m.box(0.05, 0.03, 0.03).at(x, 0.16, FRONT).paint("freckle")
+
+
+@townsperson("midge")
+def midge(m, v):
+    """Midge, a child: a cork belt, a jumper to the knees, a string going down the hole."""
+    for side in (-1, 1):
+        m.box(0.14, 0.3, 0.14).at(side * 0.1, 0.1, 0).paint("skinTan")
+        m.box(0.17, 0.12, 0.24).at(side * 0.1, 0, 0.03).paint("paintRed")
+    m.box(0.44, 0.54, 0.29).at(0, 0.3, 0).paint("wallBlue")
+    for y in (0.38, 0.52):
+        m.box(0.45, 0.05, 0.3).at(0, y, 0).paint("paintWhite")
+    for x in (-0.18, -0.06, 0.06, 0.18):
+        m.box(0.1, 0.13, 0.36).at(x, 0.62, 0).paint("crate")
+    m.box(0.46, 0.04, 0.37).at(0, 0.66, 0).paint("canvasRed")
+    arm(m, 1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, out=18, upper=0.2, lower=0.2)
+    hand = arm(m, -1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, forward=70, bend=20, upper=0.2, lower=0.2)
+    with hand:
+        m.box(0.2, 0.07, 0.07).at(0, -0.24, 0).paint("woodPale")
+
+
+@head_of("midge")
+def midge_head(m, v):
+    skull(m, "skinTan")
+    eyes(m, height=0.13, width=0.1)
+    # Hair in a mop that has not been asked.
+    hair_cap(m, "hairBlond", height=0.16, back=0.32)
+    for x, z in ((-0.18, 0.18), (0.0, 0.2), (0.18, 0.18), (-0.24, -0.02), (0.24, -0.02)):
+        m.box(0.13, 0.13, 0.1).at(x, 0.36, z).turn(x * 60).paint("hairBlond")
+    m.ball(0.11).at(0.05, 0.54, -0.05).paint("hairBlond")
+    for x in (-0.15, 0.15):
+        m.box(0.08, 0.05, 0.03).at(x, 0.15, FRONT).paint("blush")
+    m.box(0.07, 0.06, 0.03).at(-0.04, 0.07, FRONT).paint("paintWhite")
+
+
+@bobber("little-keg")
+def little_keg(m, v):
+    m.lathe([(0.12, -0.16), (0.17, -0.02), (0.17, 0.06), (0.12, 0.2)], 8).paint("barrel")
+    for y in (-0.09, 0.1):
+        m.cylinder(0.165, 0.045, 8).at(0, y, 0).paint("iron")
+    m.box(0.07, 0.07, 0.07).at(0, 0.18, 0).paint("canvasRed")
+    m.box(0.05, 0.05, 0.1).at(0, 0.0, 0.18).paint("brass")
+
+
+@bobber("plumb-bell")
+def plumb_bell(m, v):
+    m.lathe([(0.2, -0.08), (0.16, 0.02), (0.12, 0.16), (0.05, 0.24)], 9).paint("brass")
+    m.cylinder(0.21, 0.04, 9).at(0, -0.1, 0).paint("sunGold")
+    m.ball(0.06).at(0, -0.2, 0).paint("iron")
+    m.box(0.12, 0.05, 0.05).at(0, 0.24, 0).paint("canvasRed")
+    m.box(0.04, 0.1, 0.04).at(0, 0.28, 0).paint("rope")
+
+
+@rod("derrick-rod")
+def derrick(m, v):
+    """The arm of a small winch: two spars laced together, a drum as big as a fist, a wheel at its end."""
+    for x in (-0.05, 0.05):
+        for i in range(5):
+            a, b = i / 5, (i + 1) / 5
+            length(m, 0.044 - a * 0.004, 0.044 - b * 0.004, -0.2 + a * 1.75, -0.2 + b * 1.75,
+                   ("plankDark", "trunk")[i % 2], 5, x * (1 - a), 0, x * (1 - b), 0)
+    length(m, 0.045, 0.04, 1.5, 1.9, "iron", 6)
+    for i in range(4):
+        m.box(0.17 - i * 0.02, 0.05, 0.05).at(0, -0.02, 0.35 + i * 0.32).turn(18).paint("rope")
+    # The drum, with far more line on it than anybody needs, and a crank.
+    with m.group() as drum:
+        m.cylinder(0.14, 0.18, 8).at(0, -0.09, 0).paint("rope")
+        for y in (-0.12, 0.08):
+            m.cylinder(0.17, 0.04, 8).at(0, y, 0).paint("canvasRed")
+        m.box(0.05, 0.12, 0.05).at(0.09, 0.12, 0).paint("iron")
+    drum.tilt(z=90).at(0, -0.17, 0.2)
+    with m.group() as wheel:
+        m.cylinder(0.09, 0.05, 8).at(0, -0.025, 0).paint("brass")
+    wheel.tilt(z=90).at(0, -0.09, 1.78)
+    m.box(0.1, 0.1, 0.12).at(0, -0.05, -0.24).paint("iron")

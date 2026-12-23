@@ -7,6 +7,7 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { LONG_LEGS_FISH } from './fish/long-legs.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
@@ -221,6 +222,7 @@ export {
 export { VARIANTS } from './variants.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
+export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
@@ -232,4 +234,5 @@ export const FISH: readonly FishSpecies[] = [
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,
+  ...LONG_LEGS_FISH,
 ];

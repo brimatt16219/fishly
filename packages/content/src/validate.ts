@@ -1972,7 +1972,10 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
     entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
     checkBait(entry, quest.prize.bait);
-    const { rod } = quest.prize;
+    const { rod, trap } = quest.prize;
+    if (trap !== undefined && !content.traps.kinds.some(({ id }) => id === trap)) {
+      entry.fail(`its trap ${show(trap)} is no kind of trap.`);
+    }
     if (rod !== undefined && content.rods.find(({ id }) => id === rod)?.path !== 'quest') {
       entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
     }

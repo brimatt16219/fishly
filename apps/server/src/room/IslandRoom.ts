@@ -9,6 +9,8 @@ import {
   type Season,
   WEATHERS,
   type WeekNeed,
+  WINCHES,
+  type Winch,
 } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
@@ -135,6 +137,8 @@ import {
   weekAreas,
   weekFish,
   whyNot,
+  winchAt,
+  winchOf,
   withinReach,
   xpToReach,
 } from '@fishly/shared';
@@ -2714,7 +2718,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.inside) return [];
     const { reach } = islandSettings.content.traps;
     // A page a moment behind may be a step farther than it knows.
-    return seat.traps.all.filter((trap) => this.awayFrom(seat, trap) <= reach + REACH_SLACK);
+    const winch = this.winchBy(seat);
+    return seat.traps.all.filter(
+      (trap) =>
+        this.awayFrom(seat, trap) <= reach + REACH_SLACK ||
+        (winch !== undefined && winchOf(WINCHES, trap) === winch),
+    );
+  }
+
+  /** The winch of Long Legs a player stands at, if any. */
+  private winchBy({ aboard, inside, placed }: Seat): Winch | undefined {
+    return aboard || inside ? undefined : winchAt(WINCHES, placed.x, placed.z, REACH_SLACK);
   }
 
   /** Why nobody can see to a trap from where they are, whatever they want of it. */
@@ -2754,14 +2768,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const problem = this.onTheMove(seat);
         if (problem) return problem;
         if (seat.host.busy) return 'fishing';
-        const spot = this.trapSpot(seat);
+        const winch = request.hook === undefined ? undefined : this.winchBy(seat);
+        if (request.hook !== undefined && !winch) return 'away';
+        const spot = winch ? { ...winch.rope } : this.trapSpot(seat);
         if (!spot) return 'water';
         const { baitId } = request;
         const held = baitId === undefined ? 0 : bag.baitCount(baitId);
         if (baitId !== undefined && held === 0) return 'bait';
         const bait =
           baitId === undefined ? undefined : { id: baitId, count: Math.min(held, mostBait) };
-        const set = traps.set(request.kindId, spot, bait, seat.host.level, now);
+        const hung = winch && WINCHES.hooks[request.hook ?? 0];
+        const set = traps.set(request.kindId, spot, bait, seat.host.level, now, hung);
         if (!set.ok) return set.problem;
         const { trap } = set;
         if (bait) this.takeBait(seat, bait);
@@ -3609,10 +3626,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (stepped) this.tellQuest(seat, { type: 'step', quest: quest.id });
       return;
     }
-    const { xp, rod } = quest.prize;
+    const { xp, rod, trap } = quest.prize;
     const paid = seat.bag.paid(quest.prize);
     if (rod) seat.bag.win(rod);
     const things = this.earned(seat);
+    if (trap && !seat.bag.ownsMade('trap', trap)) {
+      seat.bag.made('trap', trap, 1);
+      things.push({ kind: 'trap', id: trap });
+    }
     // One write: a prize that is refused, as paid already, brings no second thing either.
     this.write(seat, (store, who) =>
       store.setQuest(who, record, { given, pay: { ...paid, xp, rod }, things }),

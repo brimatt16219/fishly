@@ -28,6 +28,7 @@ import {
   TRAPS,
   type TrapKind,
   VARIANTS,
+  WINCHES,
 } from '@fishly/content';
 import {
   BAIT_PACKS,
@@ -39,6 +40,7 @@ import {
   charmSlots,
   type Deeds,
   earnProgress,
+  type HookIndex,
   isNews,
   MOST_BAIT,
   type NetRequest,
@@ -125,6 +127,8 @@ export interface BagPanelOptions {
   askNet: (request: NetRequest) => void;
   /** The traps near enough to see to. */
   trapsNear: () => readonly TrapView[];
+  /** At a winch: the hooks of its rope with nothing of the player's on them. Nothing anywhere else. */
+  winch?: () => readonly HookIndex[] | undefined;
   /** A small picture of a trap or a net, by its model. */
   trap: (model: string) => Promise<ImageData>;
   /** A small picture of a boat. */
@@ -190,6 +194,8 @@ export class BagPanel extends ListPanel {
   /** The shop the player stands at, in `shop` mode. */
   private shop: RodShop | undefined;
   private tab: Tab = 'fish';
+  /** The hook of a winch the next trap goes on. */
+  private hook: HookIndex = 0;
   private bag: BagView | undefined;
   private sort: Sort;
   /** How far Sell all reaches: a rarity and those below it, or everything. */
@@ -221,6 +227,12 @@ export class BagPanel extends ListPanel {
     this.upTo = undefined;
     this.element.dataset.mode = mode;
     this.show();
+  }
+
+  /** Turns to a tab of what is open. */
+  turnTo(tab: Tab): void {
+    this.tab = tab;
+    this.render();
   }
 
   override close(): void {
@@ -645,7 +657,10 @@ export class BagPanel extends ListPanel {
     rows.push(...traps.all.map((trap) => this.trapRow(trap)));
     if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'detail'));
     if (bag.traps.length > 0) {
-      rows.push(this.text('Set one here', 'group'), this.trapBaitStepper(bag));
+      const free = this.options.winch?.();
+      rows.push(this.text(free ? 'Hang one on this winch' : 'Set one here', 'group'));
+      if (free) rows.push(...this.hookRows(free));
+      rows.push(this.trapBaitStepper(bag));
       const best = [...TRAPS.kinds].reverse().filter(({ id }) => bag.traps.includes(id));
       rows.push(...best.map((kind) => this.trapKindRow(kind, bag)));
     }
@@ -688,15 +703,46 @@ export class BagPanel extends ListPanel {
     );
   }
 
+  /** Chooses the hook of a winch, from those that are free, and says how deep it hangs. */
+  private hookRows(free: readonly HookIndex[]): HTMLElement[] {
+    const [first] = free;
+    if (first === undefined) return [this.text('All three hooks have a trap on them', 'detail')];
+    if (!free.includes(this.hook)) this.hook = first;
+    const step = (by: 1 | -1, words: string): HTMLButtonElement => {
+      const button = this.button(by < 0 ? '<' : '>', () => {
+        const at = (free.indexOf(this.hook) + by + free.length) % free.length;
+        this.hook = free[at] ?? first;
+        this.render();
+      });
+      button.setAttribute('aria-label', words);
+      button.disabled = free.length < 2;
+      return button;
+    };
+    const hook = WINCHES.hooks[this.hook];
+    const words = this.text(hook?.name ?? '');
+    words.setAttribute('aria-live', 'polite');
+    const box = document.createElement('div');
+    box.className = 'stepper';
+    box.append(step(-1, 'The hook before'), words, step(1, 'The next hook'));
+    return [box, this.text(hook?.words ?? '', 'detail')];
+  }
+
   private trapKindRow(kind: TrapKind, bag: BagView): HTMLElement {
     const { traps, askTrap, level } = this.options;
-    const set = this.button('Set here', () => {
+    const free = this.options.winch?.();
+    const set = this.button(free ? 'Hang it' : 'Set here', () => {
       const baitId = this.trapBait(bag);
       traps.remember({ kindId: kind.id, baitId });
-      askTrap({ type: 'set', kindId: kind.id, ...(baitId && { baitId }) });
+      const hook = free && this.hook;
+      askTrap({
+        type: 'set',
+        kindId: kind.id,
+        ...(baitId && { baitId }),
+        ...(hook !== undefined && { hook }),
+      });
     });
     set.classList.add('go');
-    set.disabled = !traps.hasFreePlace(level());
+    set.disabled = !traps.hasFreePlace(level()) || free?.length === 0;
     set.setAttribute('aria-label', `Set the ${kind.name} here`);
     const picture = this.modelPicture(this.options.trap(`trap-${kind.id}`), TRAP_PICTURE);
     return this.row(picture, kind.name, [trapWords(kind)], set);

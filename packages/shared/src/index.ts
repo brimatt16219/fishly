@@ -108,7 +108,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
-export { castDistance, castLanding, chargeAfter } from './cast.ts';
+export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
   type CatchChance,
@@ -476,3 +476,4 @@ export {
   weekFish,
 } from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';
+export * from './winches.ts';

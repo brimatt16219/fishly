@@ -105,7 +105,10 @@ export const AREAS: readonly Area[] = [
     name: 'The Midway Isles',
     levels: null,
     baseXp: 24,
-    habitats: [{ id: 'windfall-stream', name: 'Windfall Stream' }],
+    habitats: [
+      { id: 'windfall-stream', name: 'Windfall Stream' },
+      { id: 'under-the-legs', name: 'Under the Legs' },
+    ],
   },
   { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
   { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },

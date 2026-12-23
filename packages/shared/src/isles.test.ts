@@ -1,5 +1,6 @@
-import { FISH, ORCHARD, TOWNSFOLK } from '@fishly/content';
+import { FISH, ORCHARD, TOWNSFOLK, WINCHES } from '@fishly/content';
 import {
+  LONG_LEGS,
   ORCHARD_TREES,
   SEA_MAP,
   STREAM_COURSE,
@@ -7,9 +8,13 @@ import {
 } from '@fishly/content/lanternquay';
 import { CONTENT, GRAFTED } from '@fishly/content/secret';
 import { describe, expect, it } from 'vitest';
+import { castDistance, castRulesWith } from './cast.ts';
 import { catchTable } from './catch.ts';
+import { trapFish } from './haul.ts';
 import { bearsAgain, floats, fruitAt, fruitOf, treeAt } from './orchard.ts';
+import { readTrapRequest } from './trapMessages.ts';
 import { WalkMap } from './walk.ts';
+import { freeHooks, hookOf, winchAt, winchOf } from './winches.ts';
 
 const walk = new WalkMap(SEA_MAP);
 /** Where a boat lets somebody step ashore: the end of a place's dock. */
@@ -124,5 +129,112 @@ describe('Windfall Orchard', () => {
     );
     expect(under('golden').sort()).toEqual(page.map(({ id }) => id).sort());
     expect(FISH.length).toBeGreaterThan(80);
+  });
+});
+
+describe('Long Legs', () => {
+  const { sea } = LONG_LEGS;
+  const from = ashore(LONG_LEGS);
+  const at = (x: number, z: number) => ({ x: sea.x + x, z: sea.z + z });
+
+  it('is walked all over, and round by both flights of stairs', () => {
+    for (const [x, z] of [
+      [-6, 13],
+      [-10.8, 6.4],
+      [-14, 6],
+      [10, 6.4],
+      [14, 5.6],
+      [-5, -1],
+      [0, -7],
+      [15, -11],
+      [14.1, -3],
+    ] as const) {
+      expect(walk.route(from, at(x, z)), `${x}, ${z}`).toBeDefined();
+    }
+    // The long flight by itself: from the lookout down to the yard without the floor.
+    const down = walk.route(at(14.1, -8.5), at(14.1, 2)) ?? [];
+    expect(down.every(({ x }) => Math.abs(x - sea.x - 14.1) < 1.5)).toBe(true);
+  });
+
+  it('has a hole in its floor that is fished and not fallen into', () => {
+    const hole = at(-3.5, 9.9);
+    expect(walk.waterAt(hole.x, hole.z)).toEqual({
+      area: 'midway-isles',
+      habitat: 'under-the-legs',
+    });
+    expect(walk.fits(hole.x, hole.z)).toBe(false);
+    expect(walk.fits(at(-3.5, 12.4).x, at(-3.5, 12.4).z)).toBe(true);
+  });
+
+  it('has four winches one can stand at, each with its rope in open water', () => {
+    expect(WINCHES.winches).toHaveLength(4);
+    for (const winch of WINCHES.winches) {
+      expect(walk.waterAt(winch.rope.x, winch.rope.z)?.habitat, winch.id).toBe('under-the-legs');
+      const spots = [0, 1, 2, 3, 4, 5, 6, 7].map((k) => ({
+        x: winch.x + Math.cos((k * Math.PI) / 4) * 1.7,
+        z: winch.z + Math.sin((k * Math.PI) / 4) * 1.7,
+      }));
+      const stands = spots.filter(({ x, z }) => walk.fits(x, z));
+      expect(
+        stands.some((spot) => walk.route(from, spot)),
+        winch.id,
+      ).toBe(true);
+      expect(winchAt(WINCHES, winch.x + 1, winch.z)?.id).toBe(winch.id);
+      expect(winchOf(WINCHES, winch.rope)?.id).toBe(winch.id);
+    }
+    expect(winchOf(WINCHES, { x: 0, z: 0 })).toBeUndefined();
+  });
+
+  it('hangs one trap to a hook, each in a water of its own', () => {
+    const [winch] = WINCHES.winches;
+    if (!winch) throw new Error('No winch');
+    const hung = (hook: 0 | 1 | 2) => ({
+      ...winch.rope,
+      habitat: WINCHES.hooks[hook]?.habitat ?? '',
+    });
+    expect(freeHooks(WINCHES, winch, [])).toEqual([0, 1, 2]);
+    expect(freeHooks(WINCHES, winch, [hung(1), { x: 0, z: 0, habitat: 'long-rope' }])).toEqual([
+      0, 2,
+    ]);
+    expect([0, 1, 2].map((hook) => hookOf(WINCHES, hung(hook as 0 | 1 | 2)))).toEqual([0, 1, 2]);
+    expect(readTrapRequest({ type: 'set', kindId: 'wicker-pot', hook: 2 })).toEqual({
+      type: 'set',
+      kindId: 'wicker-pot',
+      hook: 2,
+    });
+    expect(readTrapRequest({ type: 'set', kindId: 'wicker-pot', hook: 3 })).toBeUndefined();
+  });
+
+  it('brings up from the deeper hooks only what lives there, and the heavy only in a strong trap', () => {
+    const caught = (hook: number, kindId: string) => {
+      const kind = CONTENT.traps.kinds.find(({ id }) => id === kindId);
+      const water = WINCHES.hooks[hook];
+      if (!kind || !water) throw new Error('Nothing to hang');
+      return new Set(
+        Array.from({ length: 900 }, (_, number) => {
+          const trap = { seed: 11, area: water.area, habitat: water.habitat, kind };
+          return trapFish(CONTENT, CONTENT.traps, trap, number, { season: 'winter' })?.fishId;
+        }),
+      );
+    };
+    const living = (habitat: string) =>
+      FISH.filter(({ id }) => CONTENT.secrets[id]?.habitats.includes(habitat)).map(({ id }) => id);
+    expect([...caught(1, 'wicker-pot')].sort()).toEqual(living('half-rope').sort());
+    expect(caught(2, 'wicker-pot').has('nightcap-octopus')).toBe(false);
+    expect([...caught(2, 'slatted-pot')].sort()).toEqual(living('long-rope').sort());
+  });
+
+  it('sells a rod that throws half as far again, and no other does', () => {
+    const [plain, long] = ['quayside-rod', 'derrick-rod'].map((id) =>
+      castRulesWith(
+        CONTENT.cast,
+        CONTENT.rods.find((rod) => rod.id === id),
+      ),
+    );
+    if (!plain || !long) throw new Error('No rods');
+    expect(castDistance(1, plain)).toBe(CONTENT.cast.distance.most);
+    expect(castDistance(1, long)).toBe(CONTENT.cast.distance.most * 1.5);
+    expect(castDistance(0, long)).toBe(CONTENT.cast.distance.least);
+    expect(CONTENT.rods.filter(({ gives }) => gives?.cast)).toHaveLength(1);
   });
 });

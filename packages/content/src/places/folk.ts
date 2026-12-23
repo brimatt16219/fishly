@@ -1,5 +1,6 @@
 import { LAWN } from '../maps/rows.ts';
 import type { Townsperson } from '../types.ts';
+import { LONG_LEGS_AT, LONG_LEGS_DECKS } from './long-legs.ts';
 import { ORCHARD_AT } from './windfall-orchard.ts';
 
 /** Somebody at a spot round the middle of their own place. */
@@ -47,6 +48,80 @@ export const ISLES_FOLK: readonly Townsperson[] = [
       'I am only allowed what falls. So I stand where it falls.',
       "Whatever anybody shakes down is everybody's. That is the rule. I made it up, but it is the rule.",
       'There is a brass cup up at the spring. It is older than Damaris, and nobody is allowed to say how old that is.',
+    ],
+  },
+  // ------------------------------------------------------------ Long Legs
+  {
+    id: 'ottoline',
+    name: 'Ottoline Strake',
+    role: 'Winch-master',
+    // On the floor, a step from the winch at its edge.
+    ...at(LONG_LEGS_AT, 3.7, 13.7),
+    y: LONG_LEGS_DECKS.main,
+    turn: 55,
+    reach: 2.2,
+    greeting: 'Mind your fingers on that rope.',
+    lines: [
+      'Four winches, three hooks to a rope. Hang your own traps on them. They keep till you haul them up.',
+      'The top hook gets what your line gets. The other two get what nobody ever hooked, and it looks at you.',
+      'What sits at the end of the long rope can be heavy. A Wicker Pot lets go of it. A Slatted Pot does not.',
+      'We built out here because the anchor would not come up. That was my great-grandfather. It still has not.',
+    ],
+    after: {
+      quest: 'the-long-rope',
+      line: 'They ask after you down there. I do not know how I know that. It comes up the rope.',
+    },
+  },
+  {
+    id: 'abel',
+    name: 'Abel Creel',
+    role: 'Trap weaver',
+    // Before his shed in the yard.
+    ...at(LONG_LEGS_AT, 17.4, 4.3),
+    y: LONG_LEGS_DECKS.main,
+    turn: 45,
+    reach: 2.2,
+    greeting: 'Under, over, under, ow.',
+    lines: [
+      'A trap is a house with one good idea. They come in because it is nice, and then it is still nice.',
+      'You can make your own at any workbench. Mine are better, but do not let that stop you.',
+      'Lift one trap and you get the next place for it back. I have seen people forget that for years.',
+    ],
+    after: {
+      quest: 'something-to-put-in-it',
+      line: 'How is she holding? If a withy pops, turn that side to the wall. That is what I do.',
+    },
+  },
+  {
+    id: 'una',
+    name: 'Una Halyard',
+    role: 'Fish buyer',
+    // Behind her counter.
+    ...at(LONG_LEGS_AT, 5.8, 3.5),
+    y: LONG_LEGS_DECKS.main + 0.1,
+    turn: 20,
+    reach: 2.7,
+    greeting: 'Fresh? Fresher than you are.',
+    lines: [
+      'I pay what they pay on Lanternquay, and you save yourself the walk. There is no walk.',
+      'Rods are at this end, bait is in the barrel. The cat is not for sale. The cat has been asked.',
+      'Fish through the hole in the floor if it rains. Everybody does. It is the best seat in the village.',
+    ],
+  },
+  {
+    id: 'midge',
+    name: 'Midge',
+    role: 'Looks after the hole',
+    // At its corner, looking down.
+    ...at(LONG_LEGS_AT, -5.7, 12.5),
+    y: LONG_LEGS_DECKS.main,
+    turn: 135,
+    reach: 2.2,
+    greeting: 'Mind the hole! It is mine.',
+    lines: [
+      'You can fish down it, but you have to say what you see. Yesterday I saw a boot, going up.',
+      'My gran says the long rope goes to the bottom. I asked what the bottom is on.',
+      'When you go up the stairs and over the bridge and down the other stairs, you are back. I have checked.',
     ],
   },
 ];

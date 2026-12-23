@@ -44,4 +44,75 @@ export const ISLES_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 420, xp: 450, bait: { id: 'glow-grub', count: 10 } },
   },
+  {
+    id: 'something-to-put-in-it',
+    name: 'Something to Put in It',
+    kind: 'errand',
+    giver: 'abel',
+    needs: { level: 10 },
+    soon: 'Come back at level 10. That is when the sea starts to leave a trap alone.',
+    ask: [
+      'Splinterbacks. They chew my withies through from below, and then they look at me.',
+      'Bring me three, and I will give you a Wicker Pot that has never been chewed. Hang it where you like.',
+    ],
+    steps: [
+      {
+        goal: 'Bring Abel 3 Splinterbacks',
+        waiting: 'Three Splinterbacks. Any edge of the village will do, or the hole in the floor.',
+        task: {
+          by: 'bring',
+          person: 'abel',
+          fish: 'splinterback',
+          count: 3,
+          lines: [
+            'Ha! That one is spitting out a bit of my good chair.',
+            'Here is your pot. Find a winch and hang it on a hook, or set it anywhere there is water.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 150, xp: 250, bait: { id: 'lugworm', count: 10 }, trap: 'wicker-pot' },
+  },
+  {
+    id: 'the-long-rope',
+    name: 'The Long Rope',
+    kind: 'errand',
+    giver: 'ottoline',
+    needs: { level: 10 },
+    soon: 'Level 10, and a trap of your own. Abel has one for you if you have none.',
+    ask: [
+      'Nobody believes what I tell them about the bottom. I want two of them on ice, to point at.',
+      'Hang a trap on the half rope for a Mopstar, and one on the long rope for a Cellar Pig. No hurry.',
+    ],
+    steps: [
+      {
+        goal: 'Bring Ottoline a Mopstar from the half rope',
+        waiting:
+          'The Mopstar is halfway down. Hang a trap on the middle hook of any winch, and come back later.',
+        task: {
+          by: 'bring',
+          person: 'ottoline',
+          fish: 'mopstar',
+          count: 1,
+          lines: ['There. Look at it. Now tell me again that I make things up.'],
+        },
+      },
+      {
+        goal: 'Bring Ottoline a Cellar Pig from the long rope',
+        waiting:
+          'The Cellar Pig is at the end of the long rope. It is always the first to come and look.',
+        task: {
+          by: 'bring',
+          person: 'ottoline',
+          fish: 'cellar-pig',
+          count: 1,
+          lines: [
+            'And that is what the world stands on, more or less. I find it a comfort.',
+            'Take this for your line. We used to hang it on the long rope, to hear when it had stopped falling.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 600, xp: 700, bait: { id: 'peeler-crab', count: 15 } },
+  },
 ];

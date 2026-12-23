@@ -1,10 +1,14 @@
 import type { FishSpecies, Habitat } from '../types.ts';
+import { WINCH_FISH } from './long-legs.ts';
 
 /** The page's waters, which are the areas a trap can lie in. */
 export const POT_LUCK_WATERS: readonly Habitat[] = [
   { id: 'lanternquay', name: 'Traps at Lanternquay' },
   { id: 'coral-steps', name: 'Traps at Coral Steps' },
   { id: 'open-sea', name: 'Traps in the Open Sea' },
+  // The deeper hooks of the winches of Long Legs, which are waters of their own (`winches.ts`).
+  { id: 'half-rope', name: 'Half Rope' },
+  { id: 'long-rope', name: 'Long Rope' },
 ];
 
 /**
@@ -372,4 +376,5 @@ export const POT_LUCK_FISH: readonly FishSpecies[] = [
       ],
     },
   },
+  ...WINCH_FISH,
 ];

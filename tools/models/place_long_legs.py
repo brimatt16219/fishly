@@ -54,7 +54,7 @@ def isle_long_legs(m, v):
 
 # --- Decks ----------------------------------------------------------------------
 
-PLANKS = ("plank", "plank", "crate", "plankDark", "plank", "woodPale")
+PLANKS = ("plank", "plank", "crateDark", "plankDark", "plank", "crate", "plank")
 
 
 def _deck(m, width, depth, seed):
@@ -70,9 +70,9 @@ def _deck(m, width, depth, seed):
                 PLANKS[(i * 5 + seed + (1 if a > -width / 2 else 0)) % len(PLANKS)]
             )
     for x in (-width / 2 + 0.25, width / 2 - 0.25):
-        m.box(0.26, 0.3, depth - 0.1).at(x, -0.44, 0).paint("post")
+        m.box(0.5, 0.3, depth).at(x, -0.44, 0).paint("post")
     for z in (-depth / 2 + 0.2, depth / 2 - 0.2):
-        m.box(width - 0.1, 0.26, 0.24).at(0, -0.4, z).paint("trunk")
+        m.box(width, 0.26, 0.4).at(0, -0.4, z).paint("trunk")
 
 
 def _register(name, seed):
@@ -133,6 +133,8 @@ def legs_stair(m, v):
         with m.group() as side:
             m.box(0.12, 0.3, long).at(0, -0.36, long / 2).paint("post")
         side.tilt(x=angle).at(x, rise, 0)
+        # What its top end stands on: without it the map would take the high half for air.
+        m.box(0.16, rise, 0.16).at(x, -0.1, 0.09).paint("post")
         for t in (0.06, 0.5, 0.94):
             m.box(0.12, 1.0, 0.12).at(x, rise * (1 - t) - 0.1, run * t).paint("trunk")
         with m.group() as rail:
@@ -328,23 +330,29 @@ def legs_winch(m, v):
     The frame of a winch at the edge of a deck, its arm reaching 2.4 m out
     towards +z. The page hangs the drum, the rope and the baskets on it.
     """
-    m.box(1.5, 0.16, 1.1).paint("post")
-    for x in (-0.6, 0.6):
-        m.box(0.17, 1.25, 0.2).at(x, 0.1, 0).paint("trunk")
-        m.box(0.13, 1.1, 0.13).tilt(x=-28).at(x, 0.1, 0.45).paint("trunk")
-    # The arm: two beams that meet at a wheel.
-    for x in (-0.34, 0.34):
+    m.box(1.5, 0.18, 1.1).paint("post")
+    for x in (-0.62, 0.62):
+        m.box(0.2, 1.35, 0.24).at(x, 0.1, 0).paint("canvasRed")
+        m.box(0.22, 0.14, 0.26).at(x, 1.3, 0).paint("paintWhite")
+        m.box(0.13, 1.2, 0.13).tilt(x=-28).at(x, 0.1, 0.48).paint("trunk")
+    # The arm: two beams that meet at a wheel, banded so that one sees it from the sea.
+    for side in (-1, 1):
         with m.group() as beam:
-            m.box(0.15, 3.35, 0.17).paint("plankDark")
-        beam.tilt(x=52, z=x * 14).at(x, 0.7, 0.1)
-    m.cylinder(0.24, 0.16, 9).tilt(z=90).at(0.08, 2.52, 2.4).paint("iron")
-    m.box(0.5, 0.1, 0.1).at(0, 2.66, 2.4).paint("brass")
-    m.box(0.11, 1.9, 0.11).at(0, 0.8, -0.35).tilt(x=-10).paint("trunk")
+            for i in range(5):
+                m.box(0.19 - i * 0.012, 0.69, 0.2 - i * 0.012).at(0, i * 0.68, 0).paint(("canvasRed", "woodPale")[i % 2])
+        beam.tilt(x=43.8, z=side * 8.5).at(side * 0.52, 0.7, 0.1)
+    with m.group() as wheel:
+        m.cylinder(0.33, 0.14, 10).at(0, -0.07, 0).paint("iron")
+        m.cylinder(0.2, 0.18, 8).at(0, -0.09, 0).paint("brass")
+    wheel.tilt(z=90).at(0, 3.1, 2.4)
+    # The strut from behind, and a block of stone to sit on it.
+    m.box(0.12, 2.1, 0.12).at(0, 0.6, -0.42).tilt(x=12).paint("trunk")
+    m.box(0.9, 0.34, 0.4).at(0, 0.16, -0.4).paint("rock")
     # A board with three painted marks: how deep each hook hangs.
-    m.box(0.5, 0.9, 0.08).at(0.98, 0.55, -0.1).paint("woodPale")
-    for y, colour in ((1.2, "poolTurquoise"), (0.94, "paintBlue"), (0.68, "clothNavy")):
-        m.box(0.36, 0.15, 0.1).at(0.98, y, -0.08).paint(colour)
-    m.box(0.12, 1.1, 0.12).at(0.98, 0, -0.14).paint("trunk")
+    m.box(0.12, 1.5, 0.12).at(1.05, 0, -0.14).paint("trunk")
+    m.box(0.56, 1.0, 0.08).at(1.05, 0.58, -0.05).paint("woodPale")
+    for y, colour in ((1.24, "poolTurquoise"), (0.96, "paintBlue"), (0.68, "clothNavy")):
+        m.box(0.42, 0.18, 0.1).at(1.05, y, -0.03).paint(colour)
 
 
 @model("legs-winch-drum", GROUP, sits="joint")
@@ -355,8 +363,8 @@ def legs_winch_drum(m, v):
         for y in (-0.5, 0.42):
             m.cylinder(0.34, 0.08, 9).at(0, y, 0).paint("post")
         m.box(0.08, 1.6, 0.08).at(0, -0.8, 0).paint("iron")
-    drum.tilt(z=90)
-    for x, side in ((-0.8, 1), (0.8, -1)):
+    drum.tilt(z=90).scale(1.12)
+    for x, side in ((-0.86, 1), (0.86, -1)):
         m.box(0.07, 0.42, 0.09).at(x, 0 if side > 0 else -0.42, 0).paint("iron")
         m.box(0.24, 0.09, 0.09).at(x + (0.1 if x > 0 else -0.1), side * 0.38 - 0.04, 0).paint("canvasRed")
 
@@ -499,3 +507,20 @@ def legs_hole_rope(m, v):
     m.box(0.09, 1.7, 0.09).at(-half, 0.4, -half).tilt(x=22, z=-22).paint("trunk")
     m.box(0.2, 0.28, 0.2).at(-half + 0.62, 1.55, -half + 0.62).paint("lantern").use("lamp")
     m.light(-half + 0.9, 1.4, -half + 0.9)
+
+
+@model("legs-mural", GROUP)
+def legs_mural(m, v):
+    """A whale that the children painted on the floor. It is longer than the village's boat."""
+    line = "paintWhite"
+    outline = [(-2.6, 0.1), (-2.0, -0.7), (-0.8, -1.1), (0.6, -0.95), (1.6, -0.35), (2.3, -0.2), (2.9, -0.85), (3.0, -0.1),
+               (3.0, 0.65), (2.3, 0.2), (1.4, 0.6), (0.2, 0.95), (-1.2, 0.95), (-2.3, 0.65)]
+    for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
+        long = math.hypot(bx - ax, bz - az)
+        m.box(long + 0.08, 0.025, 0.13).at((ax + bx) / 2, 0.0, (az + bz) / 2).turn(-math.degrees(math.atan2(bz - az, bx - ax))).paint(line)
+    m.box(0.2, 0.025, 0.2).at(-1.8, 0, -0.15).paint("clothNavy")
+    for i in range(4):
+        m.box(0.09, 0.025, 0.55).at(-1.1 + i * 0.42, 0, 0.42).turn(12).paint("canvasBlue")
+    for i, (x, z) in enumerate(((-0.9, -1.5), (-1.15, -1.9), (-0.6, -1.95), (-1.5, -2.05), (-0.25, -2.1))):
+        m.box(0.12, 0.025, 0.3).at(x, 0, z).turn((-20, 0, 20, -40, 40)[i]).paint("canvasBlue")
+    m.box(0.45, 0.025, 0.09).at(-2.1, 0, 0.35).turn(-20).paint(line)
