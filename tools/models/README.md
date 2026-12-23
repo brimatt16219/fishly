@@ -45,7 +45,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -124,6 +124,8 @@ The decks in the game data say where players walk and at what height. After chan
 ## Character parts
 
 `character.py` builds the faces, hair, beards, hats, glasses, earrings, scarves, gloves and back items a character can wear, and `clothes.py` the tops, trousers, skirts and shoes, one model for each joint they cover (tasks 1.9 and 2.16). Only the bare head is a box made in code. Clothes are cut for the sturdy build and stretched by the game for the others, and bring the skin they leave bare.
+
+`guilds.py` builds the guild clerk's square and desk, the four statues, the trophies made after them, and what guilds sell and give (tasks 3.15 to 3.17). The page paints a guild's crest on a blank square that a statue's plinth, a flag, the cape and the hall's banner each have; where those are is written in `apps/client/src/guild` and `character/dress.ts`, so change both together.
 
 `townsfolk.py` builds the islanders who stand about and greet players (task 1.12). Each is two models: `townsfolk-<id>`, a body standing on the ground and facing +z, with their clothes and whatever they hold, and `townsfolk-<id>-head`, whose origin is the neck (`sits="joint"`) so the page can turn it towards a player. They share the players' proportions, neck at 1.26 m (the child Pip's at 0.84 m, which `apps/client/src/scene/Townsfolk.ts` also knows). A tool in a hand is made inside `with hand, m.group() as tool:`, so it moves with the forearm; tilt it back by the arm's swing and bend to hang it upright.
 

@@ -5,7 +5,7 @@ trophies made after them, and what guilds sell and give.
 The page paints a guild's crest on things while the game runs, on a blank
 square that each of them has: the plate on the east face of a statue's plinth,
 the flag, the back of the cape and the banner of the hall. Where those squares
-are is written in `apps/client/src/guild/crestPlaces.ts`; change both together.
+are is written in `crestThings.ts` and `Statues.ts` in `apps/client/src/guild`, and `character/dress.ts`; change both together.
 """
 
 import math
