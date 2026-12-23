@@ -34,7 +34,7 @@ export const DRIFTING_LIGHTS: LightRules = {
     spot('long-roof', 'drowned-lanes', [34.5, 4.4], [29.7, 5.7, 120]),
     spot('flood-wall', 'drowned-lanes', [11.9, -11.4], [13.2, -6.6, -165]),
     spot('crossing', 'candlereeds', [18, 34.1], [20.5, 29.8, -30]),
-    spot('reed-walk', 'candlereeds', [4.7, 28.6], [3.8, 33.5, 135]),
+    spot('reed-walk', 'candlereeds', [4.7, 28.6], [3.8, 33.5, 170]),
     spot('far-bend', 'candlereeds', [-6.1, 48.7], [-1.3, 47.4, -75]),
     spot('ringing-stage', 'sunken-green', [11.7, 11.2], [16.6, 10.3, -60]),
     spot('mound', 'sunken-green', [9.9, 11.3], [6.4, 7.8, 45]),

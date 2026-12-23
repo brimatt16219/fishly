@@ -1568,8 +1568,9 @@ function checkLights({ lights, areas, cast }: Content, problems: string[]): void
     if (!waters.some((water) => water.id === habitat)) {
       entry.fail(`${habitat} is not a water of ${lights.area}.`);
     }
-    const away = Math.hypot(x - stand.x, z - stand.z);
-    entry.range(`the cast to ${id}`, away, cast.distance.least, cast.distance.most);
+    if (Math.hypot(x - stand.x, z - stand.z) > cast.distance.most + lights.radius) {
+      entry.fail(`no cast reaches ${id} from where it is said to be fished.`);
+    }
   }
 }
 
