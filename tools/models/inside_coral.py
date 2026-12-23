@@ -466,6 +466,8 @@ def lamp_lit(m, v):
     """The light in it, once it is lit."""
     m.box(0.28, 0.32, 0.28).at(0.46, 1.65, 0).paint("lantern").use("flame")
     m.box(0.34, 0.02, 0.34).at(0.46, 2.0, 0).paint("lantern").use("flame")
+    # Its light on the foot of the post.
+    m.box(0.58, 0.05, 0.58).paint("lampPaper")
 
 
 @here("cup-lift")

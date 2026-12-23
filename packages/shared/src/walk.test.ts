@@ -3,6 +3,8 @@ import {
   AQUARIUM,
   BOAT_DOCKS,
   CAST_RULES,
+  INSIDE_ROOMS,
+  INSIDES,
   LOOKS,
   NOTICES,
   SEA,
@@ -14,13 +16,19 @@ import { BOAT_DOCK, CORAL_STEPS, ISLAND_PATHS, STAIRS, stepAt } from '@fishly/co
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
 import { placeAt } from './chart.ts';
+import { insideAt, thresholdsOf } from './insides.ts';
 import { ROOM_SLACK, WalkMap } from './walk.ts';
 
 const walk = new WalkMap(SEA_MAP);
+const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 /** Where a player arrives in the room. */
 const SPAWN = { x: 2, z: 12 };
 /** Where someone going to a spot sets out from: the spawn at home, the landing on an islet. */
 function startFor({ x, z }: { x: number; z: number }): { x: number; z: number } {
+  // Whoever lives indoors is come to by a door.
+  const room = insideAt(INSIDE_ROOMS, x, z);
+  const door = doors.find(({ to }) => room !== undefined && to.room === room.room.id);
+  if (door) return door.to;
   const place = placeAt(SEA, x, z);
   if (!place) throw new Error(`Nothing is at ${x}, ${z}`);
   if (place === SEA.places[0]) return SPAWN;
