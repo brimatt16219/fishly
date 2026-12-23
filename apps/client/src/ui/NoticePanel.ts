@@ -116,7 +116,7 @@ export class NoticePanel {
     this.opened += 1;
     this.element.hidden = false;
     // Read from the top: on a phone the panel scrolls, and focusing the button would jump to it.
-    for (const part of [this.element, this.panel]) part.scrollTop = 0;
+    this.panel.scrollTop = 0;
     start.focus({ preventScroll: true });
   }
 

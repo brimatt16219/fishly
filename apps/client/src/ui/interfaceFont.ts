@@ -22,7 +22,8 @@ export async function loadInterfaceFont(): Promise<void> {
 /**
  * Sets the CSS text sizes for this screen: `--text` and `--title` are font
  * sizes at which each font pixel covers a whole number of screen pixels, and
- * `--px` is one interface pixel, for borders and spacing. Each step of
+ * `--px` is one interface pixel, for borders and spacing, and `--dot` one
+ * pixel of ordinary text at the size the player chose. Each step of
  * `textSize` above 1 adds a screen point to every pixel of the font.
  */
 export function setTextSizes(root: HTMLElement, devicePixelRatio: number, textSize = 1): void {
@@ -30,6 +31,7 @@ export function setTextSizes(root: HTMLElement, devicePixelRatio: number, textSi
   const cssPixels = (points: number) =>
     chooseInterfacePixel(devicePixelRatio, points) / devicePixelRatio;
   root.style.setProperty('--text', `${cssPixels(TEXT_POINTS + larger) * PIXELS_PER_EM}px`);
+  root.style.setProperty('--dot', `${cssPixels(TEXT_POINTS + larger)}px`);
   root.style.setProperty('--title', `${cssPixels(TITLE_POINTS + larger) * PIXELS_PER_EM}px`);
   root.style.setProperty('--px', `${cssPixels(TEXT_POINTS)}px`);
 }

@@ -126,7 +126,7 @@ export class SettingsPanel {
   open(): void {
     this.render();
     this.element.hidden = false;
-    this.element.scrollTop = 0;
+    this.panel.scrollTop = 0;
     this.shown?.(true);
   }
 
