@@ -182,12 +182,17 @@ describe('the errands of the Caldera', () => {
     });
   });
 
-  it('hide four places that can be walked to, one of which sneezes', { timeout: 60_000 }, () => {
-    const hidden = HIDDEN_PLACES.filter(({ island }) => island === AREA);
-    expect(hidden).toHaveLength(4);
+  it('hide four places that can be walked to, one of which sneezes, beside the way into his chest', {
+    timeout: 60_000,
+  }, () => {
+    // What lies in the Bellows is far off the map, and tested with it.
+    const hidden = HIDDEN_PLACES.filter(({ island, z }) => island === AREA && z < 0);
+    expect(hidden).toHaveLength(5);
+    expect(hidden.map(({ id }) => id)).toContain('the-bellows');
     for (const { id, x, z, reach } of hidden) expect(comes(x, z, reach), id).toBe(true);
-    const out = hidden.find(({ leads }) => leads)?.leads;
-    expect(out && walk.fits(out.x, out.z)).toBe(true);
+    const ways = hidden.flatMap(({ leads }) => leads ?? []);
+    expect(ways.length).toBeGreaterThan(0);
+    for (const { x, z } of ways) expect(walk.fits(x, z)).toBe(true);
   });
 });
 

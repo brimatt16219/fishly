@@ -66,6 +66,13 @@ export {
   type WaysOpenBy,
 } from './bell.ts';
 export {
+  type Breath,
+  breathAt,
+  breathWater,
+  ledgesHold,
+  opensBellows,
+} from './bellows.ts';
+export {
   type BenchMessage,
   type BenchProblem,
   type BenchRequest,
@@ -273,6 +280,8 @@ export {
   weekOf,
 } from './guild.ts';
 export {
+  BELLOWS_AT,
+  type Floor,
   fishLength,
   GROTTO_AT,
   type GuestSticker,
@@ -551,6 +560,14 @@ export {
   type ShrineRequest,
   type WishView,
 } from './shrine.ts';
+export {
+  type CrackState,
+  crackAt,
+  crackState,
+  crustWater,
+  dripAt,
+  isWarm,
+} from './slagwater.ts';
 export {
   type AnvilRequest,
   anvilNext,

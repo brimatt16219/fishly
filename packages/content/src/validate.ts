@@ -52,11 +52,13 @@ import {
   WEATHERS,
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
+import { checkBellows } from './validateBellows.ts';
 import { checkBosses } from './validateBosses.ts';
 import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
@@ -99,6 +101,8 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkLights(content, problems);
   checkFar(content, problems);
+  checkSlagwater(content, problems);
+  checkBellows(content, problems);
   checkEmber(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
@@ -1486,7 +1490,10 @@ function checkSea(content: Content, problems: string[]): void {
     ...townsfolk.people.map((person) => [person.name, person] as [string, Place]),
   ];
   for (const [what, spot] of spots) {
-    if (!sea.places.some((place) => holdsSpot(place, spot))) {
+    // Or in the Bellows, which no chart shows.
+    const { x, z } = content.breath.entrance;
+    const isBelow = Math.hypot(spot.x - x, spot.z - z) < 50;
+    if (!isBelow && !sea.places.some((place) => holdsSpot(place, spot))) {
       list.fail(`${what} at ${spot.x}, ${spot.z} is in none of its places.`);
     }
   }

@@ -5,6 +5,7 @@
  * Nothing reachable from this file may import from `./secret`. A test checks
  * that, and that the client never asks for `@fishly/content/secret`.
  */
+import { BELLOWS_FISH } from './fish/bellows.ts';
 import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
@@ -25,6 +26,7 @@ import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
+import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
@@ -39,6 +41,8 @@ export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
 export { BELL } from './bell.ts';
+export { BELLOWS_HATCH, BREATH } from './bellows.ts';
+export type * from './bellowsTypes.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
@@ -132,6 +136,8 @@ export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
 export { SHADOWS } from './shadows.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
+export { CRUST } from './slagwaterCut.ts';
+export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
@@ -288,6 +294,8 @@ export const FISH: readonly FishSpecies[] = [
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,
+  ...SLAGWATER_CUT_FISH,
+  ...BELLOWS_FISH,
   ...GLASSWRACK_FISH,
   ...CINDERBLOOM_BEDS_FISH,
   ...KITEHOOK_BLUFF_FISH,

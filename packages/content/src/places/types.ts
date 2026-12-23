@@ -30,6 +30,8 @@ export interface PlaceData {
     flow?: readonly Corner[];
     /** So still that it mirrors the sky. */
     still?: true;
+    /** It rises and sinks, and `y` is its highest. */
+    moves?: true;
     /** No water at all, but cloud, which its model draws whole. */
     cloud?: true;
   }[];

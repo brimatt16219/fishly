@@ -75,6 +75,8 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
+  /** Something lies over it just now, and the words that say so. Nothing is cast into it. */
+  shut?: string;
   /** Where fish bite sooner: what the wait for a bite is multiplied by. */
   wait?: number;
   /** What the player is told of why they do: a shoal, or the drifting light. */
@@ -89,8 +91,6 @@ export interface Water {
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
-  /** Why nobody can fish in it just now, in words for the player: a lid is on it. */
-  shut?: string;
 }
 
 /**

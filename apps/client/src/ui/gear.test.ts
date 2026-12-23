@@ -51,6 +51,8 @@ describe('gear on the page', () => {
       "25% of a fish's moves come 0.5 s late",
       'Fish lie still for the first 2 s of a fight',
       'Heat-proof: lava does not burn it',
+      'Heat-proof: lava does not burn it',
+      'Off the fish, the reel empties 40% slower',
       'Lure +3.5 for each clean catch in a row, up to +28',
       'Heat-proof: lava does not burn it',
       'Shiny 50% more often',

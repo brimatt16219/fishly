@@ -235,6 +235,8 @@ export interface ClockChange {
   oddDay?: true;
   /** Puts the player down in the Low Hold, with no key. */
   hold?: true;
+  /** And in the Bellows, with an empty page. */
+  bellows?: true;
   /** Lends this player a spirit lantern, or takes it back. */
   lantern?: boolean;
   hour?: number;

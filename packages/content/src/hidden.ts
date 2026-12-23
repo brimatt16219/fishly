@@ -1,9 +1,13 @@
+import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
+import { JAW } from './maps/emberjawCaldera.ts';
+import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
+import { SLAGWATER_HIDDEN } from './places/slagwaterFolk.ts';
 import { SEA } from './sea.ts';
 import type { HiddenPlace, Title } from './types.ts';
 
@@ -112,6 +116,8 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
   ...FAR_HIDDEN,
+  ...SLAGWATER_HIDDEN,
+  ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
 ];

@@ -308,9 +308,9 @@ export function* buildPlace(
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
     yield;
   }
-  // What lies quite still is a mirror, and is drawn apart (`skyglass`).
+  // What lies quite still is a mirror, and what moves goes up and down: both are drawn apart (`skyglass`, `bellows`).
   // Cloud is all its model's.
-  const pools = place.pools?.filter(({ still, cloud }) => !still && !cloud) ?? [];
+  const pools = place.pools?.filter(({ still, moves, cloud }) => !still && !moves && !cloud) ?? [];
   if (pools.length > 0) {
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;

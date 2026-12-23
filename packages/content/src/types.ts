@@ -9,6 +9,7 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
@@ -28,6 +29,7 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { FruitId } from './orchard.ts';
+import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -1086,6 +1088,8 @@ export interface Content {
   shadows: ShadowRules;
   shadowOdds: ShadowOdds;
   hold: HoldRules;
+  crust: CrustRules;
+  breath: BreathRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1277,9 +1281,10 @@ export interface WatersBeyond {
   places: readonly SeaPlace[];
 }
 
-/** What opens a way: the bell while it rings, a boss while it is awake, or something the player has done. */
+/** What opens a way: the bell while it rings, the giant while he breathes in, a boss while it is awake, or something the player has done. */
 export type WayKey =
   | { by: 'bell' }
+  | { by: 'breath' }
   | { by: 'awake'; boss: string }
   | { by: 'quest'; quest: string }
   | { by: 'puzzle'; puzzle: string };
