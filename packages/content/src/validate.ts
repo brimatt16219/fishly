@@ -1736,6 +1736,7 @@ function checkIncome({ aquarium, baits, book }: Content, problems: string[]): vo
   for (const share of ['coins', 'xp', 'special', 'weight'] as const) {
     entry.range(share, income[share], 0, 0.25);
   }
+  entry.whole('great', income.great, 1, 1000);
   entry.range('duplicate', income.duplicate, 0.1, 1);
   entry.range('habitat', income.habitat, 1, 2);
   entry.whole('mastery.tier', income.mastery.tier, 1, book.mastery.length);

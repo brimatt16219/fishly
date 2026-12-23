@@ -417,6 +417,8 @@ export const AQUARIUM: AquariumRules = {
   income: {
     earners: 10,
     coins: 0.25,
+    // What an Epic fish of any other page sells for.
+    great: 240,
     xp: 0.2,
     duplicate: 0.75,
     special: 0.25,

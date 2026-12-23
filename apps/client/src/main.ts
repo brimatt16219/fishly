@@ -96,6 +96,7 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  heaviestForStone,
   huntDeeds,
   inside,
   insideOf,
@@ -930,6 +931,7 @@ async function start(): Promise<void> {
           .filter((record) => fishId === undefined || record.fishId === fishId)
           .map(({ heaviestGrams }) => heaviestGrams),
       ),
+    heaviest: () => heaviestForStone(bookPanel.records),
     picture: (fishId) => fishPicture(fishId),
     askHands: (request) => link.askHands(request),
     askScales: (request) => link.askScales(request),

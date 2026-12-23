@@ -555,6 +555,7 @@ export {
 } from './sail.ts';
 export {
   hangsLevel,
+  heaviestForStone,
   leanOf,
   levelBetween,
   mayLay,

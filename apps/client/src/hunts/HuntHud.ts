@@ -98,7 +98,7 @@ export class HuntHud {
 
   constructor() {
     this.top.id = 'hunt-top';
-    this.top.className = 'fight-top';
+    this.top.className = 'fight-top hunt-top';
     this.top.hidden = true;
     this.top.setAttribute('role', 'status');
     this.words.className = 'says';

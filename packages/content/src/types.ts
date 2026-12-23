@@ -2139,6 +2139,11 @@ export interface AquariumIncome {
   earners: number;
   /** Each hour, this share of what a usual fish of the species sells for. */
   coins: number;
+  /**
+   * The most coins that a great fish of the hunts counts as, before its weight and
+   * looks. They come by the clock, so a tank is not to live off them alone.
+   */
+  great: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

@@ -496,4 +496,33 @@ describe.each([
     saved = await store.load(id);
     expect(saved.bosses[0]?.coated).toBe(1);
   });
+
+  it('keeps what a player did in a hunt, one part of each visit', async () => {
+    const { id } = await store.devPlayer(randomUUID(), 'driftwood-rod');
+    const part = { hunt: 'yawnshell', visit: 'clock-1', landed: true, company: 3 };
+    const land = (visit: string, company: number) =>
+      store.recordCatch(id, fish('yawnshell', 300_000, 840), randomUUID(), {
+        hunt: { ...part, visit, company },
+      });
+    await land('clock-1', 3);
+    // The same visit again, as from a second server: refused, with nothing given.
+    await expect(land('clock-1', 3)).rejects.toThrow(/already/);
+    await expect(
+      store.huntHelped(id, { ...part, landed: false }, { coins: 50, xp: 50 }),
+    ).rejects.toThrow(/already/);
+    await store.huntHelped(
+      id,
+      { ...part, visit: 'clock-2', landed: false },
+      { coins: 120, xp: 110 },
+    );
+    await land('clock-3', 9);
+    const saved = await store.load(id);
+    expect(saved).toMatchObject({ coins: 120, xp: 840 * 2 + 110 });
+    expect(saved.fish).toHaveLength(2);
+    // The company is that of the first one landed.
+    expect(saved.hunts).toMatchObject([
+      { hunt: 'yawnshell', met: 3, landings: 2, company: 3, lastVisit: 'clock-3' },
+    ]);
+    expect(saved.hunts[0]?.firstLanded).toBeGreaterThan(0);
+  });
 });
