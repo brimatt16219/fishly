@@ -105,8 +105,11 @@ async function join(devKey: string, { coins = 1_000_000, xp = 5_000_000, relics 
     return heard.at(-1);
   };
   const goDown = async () => {
+    // The room says how the pool stands on the way in, and once more with the first trip's gift.
+    // Neither must pass for the answer to what is asked next.
+    const told = heard.length + (seat.altar.beenBelow ? 1 : 2);
     room.send(ROOM.altar, { type: 'enter' });
-    await until(() => seat.inside === 'grotto');
+    await until(() => seat.inside === 'grotto' && heard.length >= told);
     stand(below(grotto.stone));
   };
   const draw = (relicId: string, instead: string | null, rodId = ROD) =>

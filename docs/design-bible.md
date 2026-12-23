@@ -477,11 +477,11 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
-| Source         | With                 | Coats                                                                  |
-| -------------- | -------------------- | ---------------------------------------------------------------------- |
+| Source         | With                 | Coats                                                                                            |
+| -------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
 | Rods, enchants | Tasks 2.15 and later | Forgemarked and Ropebound (built, from enchants), and one belonging to each rod late in the game |
-| Areas          | Each area            | Icebound (Frostspire Reach), others                                    |
-| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                     |
+| Areas          | Each area            | Icebound (Frostspire Reach), others                                                              |
+| Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                                               |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
 
@@ -1353,25 +1353,26 @@ Rules:
 
 `pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. Areas with no fish yet use their targets, with fish like those of Coral Steps. This is one who plays 2 hours a day and buys one of everything. Coins are for each hour in the game:
 
-| Area             | Hours | From fish | From the aquarium | Traps and nets | Aquarium's share | Spent     |
-| ---------------- | ----- | --------- | ----------------- | -------------- | ---------------- | --------- |
-| Lanternquay      | 3.5   | 3,001     | 774               | 93             | 20%              | 3,822     |
-| Coral Steps      | 10.6  | 3,150     | 2,534             | 459            | 41%              | 6,085     |
-| Mistmere Fen     | 22.1  | 5,031     | 5,202             | 759            | 47%              | 11,072    |
-| Emberjaw Caldera | 31.5  | 25,200    | 40,766            | 4,184          | 58%              | 63,693    |
-| Frostspire Reach | 33.2  | 60,750    | 264,728           | 9,157          | 79%              | 317,831   |
-| Stormcrown Isles | 38.4  | 144,000   | 818,161           | 20,096         | 83%              | 993,951   |
-| The Sunken Choir | 52.1  | 336,600   | 2,144,073         | 43,964         | 85%              | 1,643,669 |
-| The Godsdeep     | 71.8  | 729,000   | 4,966,948         | 89,710         | 86%              | 12,203    |
+| Area             | Hours | From fish | From the aquarium | Traps and nets | The week | Aquarium's share | Spent     |
+| ---------------- | ----- | --------- | ----------------- | -------------- | -------- | ---------------- | --------- |
+| Lanternquay      | 3.5   | 3,001     | 774               | 93             | 16       | 20%              | 3,822     |
+| Coral Steps      | 10.2  | 3,245     | 2,523             | 456            | 116      | 39%              | 6,397     |
+| Mistmere Fen     | 20.3  | 5,525     | 5,211             | 759            | 289      | 44%              | 11,838    |
+| Emberjaw Caldera | 28.7  | 30,573    | 31,559            | 4,184          | 643      | 47%              | 63,776    |
+| Frostspire Reach | 30.8  | 73,703    | 251,395           | 9,157          | 1,671    | 75%              | 291,280   |
+| Stormcrown Isles | 35.9  | 174,703   | 794,120           | 20,096         | 3,857    | 80%              | 1,030,515 |
+| The Sunken Choir | 48.8  | 408,368   | 2,109,286         | 43,964         | 9,000    | 82%              | 1,817,091 |
+| The Godsdeep     | 67.3  | 884,433   | 4,927,648         | 89,710         | 19,929   | 83%              | 13,824    |
 
+- **Enchants and the Tide Table (tasks 3.9 and 3.12).** The table is with a liked plain enchant from level 30 and a liked strong one from level 60, a Clay Relic a week and a Silver one every other week, and every job of the week done. The week's coins are 0.4% of what comes in on Lanternquay and 1 to 2.5% on Coral Steps and in the Fen. Level 300 then comes at about 245 hours for 2 hours a day, 182 for 1 and 328 for 4. With enchants chosen for XP it is 242 for 2 hours a day, and with none 260, so the week takes only about 3 hours off the climb and enchants 15 to 18. Relics and candles take about 0.4 million coins in all, which is no real sink late in the game.
 - **Traps and nets (task 3.11)** add 3% to what fishing brings on Lanternquay and about 15% on Coral Steps, where the Hand Net and all four places open, and in the Fen; after it 12 to 17%, on targets. The script lets every place the level opens work four fifths of the time and be full once each night, and spends three tenths of the hours with a boat at sea, at seven hauls an hour. The coins the bench asks are in the table; the parts it asks are not, for they come up by themselves.
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
   - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP, with that of traps, nets and first makings since task 3.11, brings level 300 at about 263 hours for 2 hours a day, 193 for 1 hour a day and 360 for 4 hours a day, not 645. Without traps and the bench it was 272 for 2 hours a day, and 295 before Mistmere Fen had its fish. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 460 of 598 million coins are unspent, since offerings, relics and guilds are not in the script yet and the last areas sell only a rod each.
+  - Its XP, with that of traps, nets and first makings since task 3.11, brought level 300 at about 263 hours for 2 hours a day, 193 for 1 hour a day and 360 for 4 hours a day, not 645; enchants and the week shorten it further, as above. Without traps and the bench it was 272 for 2 hours a day, and 295 before Mistmere Fen had its fish. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 435 of 573 million coins are unspent, since offerings and guilds are not in the script yet and the last areas sell only a rod each.
 - **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
 - **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 15,300 in all with traps and nets. One who buys one of everything makes 5,000 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
-- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 15th. In 19 of them something opens or is bought, and in the other one (the 16th) the next purchase is 98% saved.
+- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 14th. In every one of them something opens or is bought.
 
 ## 12. Money
 
