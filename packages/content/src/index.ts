@@ -100,7 +100,7 @@ export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
-export { HUNTS } from './hunts.ts';
+export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { ISLES } from './isles.ts';
 export { KITE } from './kitehook.ts';

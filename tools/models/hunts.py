@@ -136,10 +136,12 @@ def yawnshell_upper(m, v):
     The lid, about its hinge: a hill of ribs with two sleepy eyes on its brow. The second
     has its eyes half open.
     """
-    lid = lambda *how: fan(*how, sides=25)
+    lid = lambda *how: fan(*how, sides=21)
     lift = lambda outline: [(x, y, z + 1.35) for x, y, z in outline]
     m.loft([lift(lid(1.0, 0.16, 0.3)), lift(lid(0.95, 0.52, 0.16)), lift(lid(0.76, 0.98)), lift(lid(0.48, 1.28)), lift(lid(0.2, 1.36)), lift(lid(0.07, 1.22))]).paint("ivoryWarm")
     m.loft([lift(lid(1.02, 0.02, 0.3)), lift(lid(1.03, 0.2, 0.3)), lift(lid(0.965, 0.4, 0.2))]).paint("coralLavender")
+    # The edge of its lip has the light of the pearl on it.
+    m.loft([lift(lid(1.02, -0.03, 0.3)), lift(lid(1.045, 0.08, 0.3))]).paint("lampRose").use("flame")
     # A band of its young years, in another colour.
     m.loft([lift(lid(0.88, 0.76, 0.03)), lift(lid(0.84, 0.92, 0.02)), lift(lid(0.8, 0.95))]).paint("ivoryShade")
     for s in (-1, 1):

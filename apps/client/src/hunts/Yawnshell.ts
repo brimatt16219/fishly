@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { PALETTE } from '../models/palette';
-import { Beast, ease, type Sighted, towards } from './beast';
+import { Beast, type BeastWorld, ease, type Sighted, towards } from './beast';
 import { levelOf, ON_WATER, poolOfLight, Rings, shaft } from './glow';
 
 /** How high its rim stands over the water. */
@@ -32,6 +32,10 @@ export class Yawnshell extends Beast {
   private breathed = 0;
   private nextMote = 0;
   private was = '';
+
+  constructor(world: BeastWorld) {
+    super(world, 0.25);
+  }
 
   protected build(): void {
     this.group.add(this.dressed('yawnshell-lower'), this.dressed('yawnshell-inside'));

@@ -23,9 +23,13 @@ import { ToonMaterial } from '../render/toon';
 
 type Level = ReturnType<typeof uniform<'float', number>>;
 
-/** Skin, shell and wood, painted as in Blender. `there`: how much of it there is, 0 to 1. */
-export function bodyMaterial(there: Level): THREE.Material {
+/**
+ * Skin, shell and wood, painted as in Blender. `there`: how much of it there is, 0 to 1.
+ * `own`: the share of its colour that it has by itself, so that it is not lost in the dark.
+ */
+export function bodyMaterial(there: Level, own: number): THREE.Material {
   const material = new ToonMaterial({ vertexColors: true });
+  material.emissiveNode = vertexColor().rgb.mul(own);
   material.maskNode = there.greaterThan(bayerThreshold().mul(0.98).add(0.01));
   return material;
 }

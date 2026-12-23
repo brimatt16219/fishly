@@ -13,6 +13,12 @@ export type * from './huntTypes.ts';
  * Numbers are first-pass targets, tried with stand-in players by `pnpm hunt`.
  */
 
+/**
+ * The page of the book with the great fish on it. It is never finished: there are
+ * always more to come.
+ */
+export const GREAT_PAGE = 'great-fish';
+
 const at = (id: string): { x: number; z: number } =>
   SEA.places.find((place) => place.id === id) ?? { x: 0, z: 0 };
 

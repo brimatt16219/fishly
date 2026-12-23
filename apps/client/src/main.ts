@@ -324,6 +324,8 @@ const HELM_NOTE_SECONDS = 7;
 const HELM_CLEARANCE = 364;
 /** What a great fish sounds like is heard from this far at most, in metres; farther off it comes from that side. */
 const HEARD_FROM = 14;
+/** Milliseconds from the end of a hunt until the player's own fish out of it is shown to them. */
+const GREAT_CARD_MS = 3800;
 /** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
 const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
 const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
@@ -4383,8 +4385,8 @@ async function start(): Promise<void> {
   };
   link.onMessage = (message) => {
     if (message.type === 'great') {
-      // The room tells of the bag right behind it, which the card is to know.
-      setTimeout(() => takeGreat(message.fish, message.standing), 60);
+      // First they see how it ends: its card would lie over all of it.
+      setTimeout(() => takeGreat(message.fish, message.standing), GREAT_CARD_MS);
       return;
     }
     loop.receive(message);
@@ -5389,7 +5391,11 @@ async function start(): Promise<void> {
     const huntUse = hunts?.use();
     const huntHere = huntUse && { ...huntUse, away: -1 };
     const usable =
-      island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
+      island !== undefined &&
+      !panelOpen &&
+      !loop.busy &&
+      !hunts?.isReeling &&
+      !(bossShow?.isFighting ?? false);
     const place =
       usable && !crew.aboard && !inHall
         ? nearest(
@@ -5753,6 +5759,7 @@ async function start(): Promise<void> {
       !(touch.visible && helmTip) &&
       !panelOpen &&
       !card.visible &&
+      !hunts?.isReeling &&
       loop.stage === 'idle';
     const { x: atX, z: atZ } = player.position;
     /** On foot there are arrows only to a great fish that is near. */

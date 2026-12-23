@@ -52,11 +52,17 @@ export abstract class Beast {
   protected readonly there: Level = levelOf(0);
   protected readonly shine: Level = levelOf(1);
   protected readonly seconds: Level = levelOf(0);
-  protected readonly body = bodyMaterial(this.there);
+  protected readonly body: THREE.Material;
   protected readonly lit = lightMaterial(this.there, this.shine, this.seconds);
   private isBuilt = false;
 
-  constructor(protected readonly world: BeastWorld) {}
+  /** `own`: the share of its colour that it has by itself, also at night. */
+  constructor(
+    protected readonly world: BeastWorld,
+    own = 0.12,
+  ) {
+    this.body = bodyMaterial(this.there, own);
+  }
 
   protected abstract build(): void;
   protected abstract draw(sees: Sighted, seconds: number, delta: number): void;

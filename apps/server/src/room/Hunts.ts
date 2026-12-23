@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { AreaId, Boat, Hunt, RodStats } from '@fishly/content';
+import { type AreaId, type Boat, GREAT_PAGE, type Hunt, type RodStats } from '@fishly/content';
 import {
   type CaughtFish,
   type Due,
@@ -479,7 +479,7 @@ export class Hunts {
   private waterOf({ hunt, visit }: Visit): Pick<HuntedWater, 'area' | 'habitat' | 'hunt'> {
     const secret = this.room.content.huntSecrets[hunt.id];
     return {
-      area: 'great-fish',
+      area: GREAT_PAGE,
       habitat: hunt.id,
       hunt: {
         id: hunt.id,

@@ -1,9 +1,10 @@
 import { Entry, show } from './entry.ts';
+import { GREAT_PAGE } from './hunts.ts';
 import type { Hunt } from './huntTypes.ts';
 import type { Content } from './types.ts';
 
 /** The page of the great fish, whose waters are the hunts. */
-export const GREAT_AREA = 'great-fish';
+export const GREAT_AREA = GREAT_PAGE;
 
 const LONGEST_NEWS = 110;
 const LONGEST_NOTE = 130;

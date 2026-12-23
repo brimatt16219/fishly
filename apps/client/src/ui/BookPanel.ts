@@ -7,6 +7,7 @@ import {
   type Boss,
   FISH,
   type FishSpecies,
+  GREAT_PAGE,
   ORCHARD,
   RARITIES,
   TITLES,
@@ -243,7 +244,7 @@ export class BookPanel {
   /** Whether every fish of an area is in the book. */
   finished(area: AreaId): boolean {
     const page = FISH.filter((fish) => fish.area === area);
-    return page.length > 0 && page.every((fish) => this.book?.has(fish.id));
+    return area !== GREAT_PAGE && page.length > 0 && page.every((fish) => this.book?.has(fish.id));
   }
 
   open(fishId?: string): void {

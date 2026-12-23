@@ -1,7 +1,7 @@
 import { wayOf } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { PALETTE } from '../models/palette';
-import { Beast, ease, type Sighted, towards } from './beast';
+import { Beast, type BeastWorld, ease, type Sighted, towards } from './beast';
 import { levelOf, ON_WATER, poolOfLight, Rings, shade } from './glow';
 
 /** Its four lengths: the joint each hangs by, in metres ahead of its middle, and how long it is. */
@@ -46,6 +46,10 @@ export class HumBelow extends Beast {
   private nextMote = 0;
   private readonly spot = new THREE.Vector3();
 
+  constructor(world: BeastWorld) {
+    super(world, 0.55);
+  }
+
   protected build(): void {
     for (const { model } of LENGTHS) {
       const part = new THREE.Group();
@@ -63,15 +67,16 @@ export class HumBelow extends Beast {
       }
       this.bells.push({ whole, frame, swing: 0 });
     }
+    for (let i = 0; i < 2; i++) this.spots.push(new THREE.Vector3(0, -100, 0));
     // Under the water: a dark shape longer than a street, with its song going out from it.
     const plane = new THREE.PlaneGeometry(1, 1);
     plane.rotateX(-Math.PI / 2);
     const dark = shade(PALETTE.serpentDeep, this.under);
     for (const [wide, long] of [
-      [4.6, 8],
-      [6, 9],
-      [4.6, 8],
-      [7.4, 4.4],
+      [5, 10.5],
+      [6.4, 12],
+      [5.2, 11],
+      [7.4, 4.8],
     ] as const) {
       const mesh = new THREE.Mesh(plane, dark);
       mesh.scale.set(wide, 1, long);
@@ -132,6 +137,13 @@ export class HumBelow extends Beast {
       shadow.rotation.y = heading;
     });
     const height = this.up[1] ?? 0;
+    // The bells throw the light of its song over its back, a moment at a time.
+    this.spots.forEach((spot, i) => {
+      const on = way.at(along + (i ? -1.5 : 4));
+      if (height < 0.8) spot.y = -100;
+      else if (spot.y < 0 || Math.hypot(spot.x - on.x, spot.z - on.z) > 0.8)
+        spot.set(on.x, 3.4, on.z);
+    });
     this.under.value = 0.75 * (mood === 'leaves' ? 1 - ease(since / 5) : 1);
     this.shine.value = 0.75 + Math.max(0, 1 - ((since % 5) / 5) * 2.4) * 0.8;
     this.ring(sees, seconds, delta);
