@@ -11,6 +11,12 @@ export interface Inside {
   about: OwnerView;
 }
 
+/** Where somebody indoors is: in a hall, or down in the altar's grotto, which is one for all. */
+export type Indoors = Inside | 'grotto';
+
+export const hallIn = (indoors: Indoors | undefined): Inside | undefined =>
+  indoors === 'grotto' ? undefined : indoors;
+
 /**
  * The halls visitors ask this room for. A page knows a hall only by a
  * reference made up here, never by its owner's id in the database. The hall

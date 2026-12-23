@@ -52,21 +52,16 @@ export class Week {
     this.cards = cards;
   }
 
-  /**
-   * A new table if this week's is not dealt yet and the player is far enough for one.
-   * What was half done of the last is gone, and what was paid stays.
-   */
-  deal(
-    now: number,
-    level: number,
-    who: () => WeekPlayer,
-    seed: number,
-  ): { week: number; tasks: WeekTask[] } | undefined {
-    const { week: rules } = this.content;
+  /** Whether this week's table is still to be dealt to a player of this level. A clock set back never deals a week again. */
+  isDue(now: number, level: number): boolean {
+    if (level < this.content.week.level) return false;
+    return !this.saved || this.saved.week < weekAt(now).week;
+  }
+
+  /** A new table. What was half done of the last is gone, and what was paid stays. */
+  deal(now: number, who: WeekPlayer, seed: number): { week: number; tasks: WeekTask[] } {
     const { week } = weekAt(now);
-    // A clock set back never deals a week again.
-    if (level < rules.level || (this.saved && this.saved.week >= week)) return undefined;
-    const tasks = dealWeek(rules, who(), seed);
+    const tasks = dealWeek(this.content.week, who, seed);
     this.saved = {
       week,
       swaps: 0,
@@ -76,9 +71,10 @@ export class Week {
     return { week, tasks };
   }
 
+  /** This week's table, or nothing until it is dealt. */
   view(now: number): WeekView | undefined {
     const { saved, cards } = this;
-    if (!saved) return undefined;
+    if (!saved || saved.week < weekAt(now).week) return undefined;
     return {
       secondsLeft: weekAt(now).secondsLeft,
       swapsLeft: Math.max(0, this.content.week.swaps - saved.swaps),
@@ -161,7 +157,9 @@ export class Week {
       const id = scarcest(parts, stockRules, held);
       if (id) stock[id] = rule.parts;
     } else if (rule.parts) {
-      for (const [id, count] of Object.entries(prizeParts(parts, stockRules, who, rule.parts, seed))) {
+      for (const [id, count] of Object.entries(
+        prizeParts(parts, stockRules, who, rule.parts, seed),
+      )) {
         stock[id] = (stock[id] ?? 0) + count;
       }
     }
@@ -181,7 +179,9 @@ function baitWorth(
   level: number,
   seed: number,
 ): Record<string, number> {
-  const open = baits.filter(({ level: from, price }) => from <= level && price > 0 && price <= coins);
+  const open = baits.filter(
+    ({ level: from, price }) => from <= level && price > 0 && price <= coins,
+  );
   const one = open[streamSeed(seed, 'bait') % Math.max(1, open.length)];
   return one ? { [one.id]: Math.floor(coins / one.price) } : {};
 }

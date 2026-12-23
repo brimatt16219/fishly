@@ -66,8 +66,10 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
-  /** In a shoal: what the wait for a bite is multiplied by. */
+  /** Where fish bite sooner, as in a shoal: what the wait for a bite is multiplied by. */
   wait?: number;
+  /** It is a shoal that makes them. */
+  shoal?: true;
 }
 
 /**
@@ -98,6 +100,8 @@ export type Change =
       type: 'catch';
       fish: CaughtFish;
       water?: LandedIn;
+      /** Whether it came out of a shoal, and on bait. */
+      how?: { shoal: boolean; baited: boolean };
       /** Every part and relic rolled beside it, found or not. */
       drops?: readonly DropRoll[];
     }
@@ -499,6 +503,7 @@ export class FishingHost {
       type: 'catch',
       fish: caught,
       water: { area, habitat, time, weather },
+      how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
     });
     const standing = this.standing();

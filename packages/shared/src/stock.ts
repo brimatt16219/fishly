@@ -1,4 +1,5 @@
 import type { AreaId, Part, Relic, StockRules } from '@fishly/content';
+import type { RodEnchants } from './altar.ts';
 import { pick, stream } from './random.ts';
 
 export interface StockContent {
@@ -20,6 +21,8 @@ export interface PouchView {
   /** The net over the stern of whatever boat they sail, if any. */
   net: string | null;
   recipe: string | null;
+  /** What the altar put on each rod, by rod id. */
+  enchants: Record<string, RodEnchants>;
 }
 
 /** The chance of a drop on one roll, so that with the certain one the average comes out at one in `every`. */

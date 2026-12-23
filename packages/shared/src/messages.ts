@@ -151,6 +151,10 @@ export const ROOM = {
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
   shrine: 'shrine',
+  /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
+  altar: 'altar',
+  /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
+  week: 'week',
 } as const;
 
 /**

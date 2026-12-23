@@ -240,6 +240,8 @@ export interface SavedFish extends FishVariant {
   size: CaughtFish['size'];
   clean: boolean;
   favourite: boolean;
+  /** It came out of a trap or a net, and not on the line. */
+  offLine?: true;
 }
 
 /** A change to a player's coins that would take them below nothing. */
@@ -427,6 +429,7 @@ export class PlayerStore {
           size: (item.size ?? 'normal') as CaughtFish['size'],
           clean: item.clean ?? false,
           favourite: item.favourite,
+          ...(item.by !== 'rod' && { offLine: true as const }),
           ...variantOf(item),
         },
       }));

@@ -7,9 +7,13 @@ import {
   SEASONS,
   type Season,
   WEATHERS,
+  type WeekNeed,
 } from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
+  type AltarMessage,
+  type AltarProblem,
+  type AltarRequest,
   addToBook,
   type BagMessage,
   type BagProblem,
@@ -40,8 +44,10 @@ import {
   DUSK_HOUR,
   type FindsMessage,
   fishFor,
+  GROTTO_AT,
   type GuideEvent,
   type GuideMessage,
+  grottoWalkMap,
   guideAfter,
   HALL_AT,
   type HallListing,
@@ -50,8 +56,9 @@ import {
   type HallRequest,
   HELM_REACH,
   halfDay,
+  insideOf,
+  isAwake,
   isEarned,
-  isInHall,
   isNews,
   type LandedIn,
   type LookAnswer,
@@ -73,6 +80,7 @@ import {
   type QuestRequest,
   ROOM,
   ROOM_SLACK,
+  readAltarRequest,
   readBagRequest,
   readBellRequest,
   readBenchRequest,
@@ -87,6 +95,7 @@ import {
   readQuestRequest,
   readShrineRequest,
   readTrapRequest,
+  readWeekRequest,
   type ServerMessage,
   type Shown,
   type ShrineMessage,
@@ -107,7 +116,13 @@ import {
   variantOf,
   WalkMap,
   type WeatherNow,
+  type WeekEvent,
+  type WeekMessage,
+  type WeekPlayer,
+  type WeekProblem,
   wardrobeDistance,
+  weekAreas,
+  weekFish,
   whyNot,
   withinReach,
   xpToReach,
@@ -117,12 +132,13 @@ import { ChatLog } from '../chat/ChatLog.ts';
 import { LostSeat, Refused, type SeatKey } from '../db/moving.ts';
 import type { Landed, PlayerStore, SavedBlock, SavedFish, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import { Altar, type Drawn } from './Altar.ts';
 import { Bag, type Price } from './Bag.ts';
 import { Bell } from './Bell.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Hall } from './Hall.ts';
-import { Halls, type Inside } from './Halls.ts';
+import { Halls, hallIn, type Indoors, type Inside } from './Halls.ts';
 import { BoatState, BuoyState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { Nets } from './Nets.ts';
@@ -131,6 +147,7 @@ import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
 import { type SavedTrap, Traps } from './Traps.ts';
+import { Week } from './Week.ts';
 
 /** One room is one game server, as the design bible sets it. */
 export const MAX_PLAYERS = 20;
@@ -224,6 +241,9 @@ const REACH_SLACK = 0.5;
 /** The most of its own deck that a trap is let down over, in metres. */
 const MOST_DECK = 6;
 
+/** So many halls must be open before a job of the week sends anybody to visit some. */
+const HALLS_FOR_A_JOB = 5;
+
 /** The sea hears of one player's Shiny or Blessed fish once in so long. The rarest coats are always told. */
 const NEWS_REST_MS = 10 * 60_000;
 
@@ -245,7 +265,7 @@ interface Seat {
   lantern?: boolean;
   /** The player's own aquarium hall, and the one they are in now, if any. */
   hall: Hall;
-  inside?: Inside;
+  inside?: Indoors;
   /** Set while a list of halls or a visit is being looked up: one at a time. */
   lookingUp?: true;
   /** When the page was last told where the player is, on the room's clock. */
@@ -277,8 +297,14 @@ interface Seat {
   /** Their traps in the water, and the net of their boat. */
   traps: Traps;
   nets: Nets;
-  /** The water their last fish came out of, until its reveal. */
-  water?: LandedIn;
+  /** What the altar has put on their rods, and their jobs of the week. */
+  altar: Altar;
+  week: Week;
+  /** Set while a table is being dealt, and how many halls there were to visit then. */
+  dealing?: true;
+  hallsOpen?: number;
+  /** The water their last fish came out of and how it was caught, until its reveal. */
+  water?: LandedIn & { shoal: boolean; baited: boolean };
   /** The player's book, by fish id. */
   book: Map<string, BookRecord>;
 }
@@ -317,6 +343,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Where players may walk, and which water is where. */
   private walk = walkMapOf(islandSettings.content);
+  /** The floor of the altar's grotto, the same for everybody. */
+  private readonly grotto = grottoWalkMap(islandSettings.content.altar);
   /** The boats out on the water. */
   private bell!: Bell;
   private shrine!: Shrine;
@@ -344,6 +372,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
         this.seeToTraps(seat);
         this.towOn(seat);
+        this.dealWeek(seat);
         // Night may fall round somebody standing still.
         this.questsAt(seat);
       }
@@ -373,6 +402,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.trap, (client, message: unknown) => this.trapRequest(client, message));
     this.onMessage(ROOM.net, (client, message: unknown) => this.netRequest(client, message));
     this.onMessage(ROOM.bench, (client, message: unknown) => this.benchRequest(client, message));
+    this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
+    this.onMessage(ROOM.week, (client, message: unknown) => this.weekRequest(client, message));
     this.onMessage(ROOM.shrine, (client, message: unknown) => this.shrineRequest(client, message));
     this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
@@ -444,7 +475,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const worn = saved?.net && bag.ownsMade('net', saved.net) ? saved.net : null;
     const nets = new Nets(content, newSeed, worn);
     player.net = nets.worn ?? '';
-    const deeds = { chests: finds.chests, quests: quests.done };
+    const altar = new Altar(content, saved);
+    const week = new Week(content, saved?.week, saved?.cards);
+    const deeds = { chests: finds.chests, quests: quests.done, cards: week.cards };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
@@ -454,6 +487,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
     };
     player.rod = progress?.rodId ?? first?.id ?? '';
+    player.glow = altar.shownOn(player.rod);
     const host = new FishingHost({
       content: islandSettings.content,
       send: (message: ServerMessage) => this.clients.getById(id)?.send(ROOM.fishing, message),
@@ -490,6 +524,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       standing: () => this.seats.get(id)?.placed ?? SPAWN,
       owns: (rodId) => bag.owns(rodId),
       loadout: () => bag.loadout,
+      enchants: (rodId) => altar.on(rodId),
       baitTaken: (baitId) => this.baitTaken(id, baitId),
       save: (change: Change) => this.save(id, change),
       ...(progress && { progress }),
@@ -513,6 +548,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests,
       traps,
       nets,
+      altar,
+      week,
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
@@ -527,6 +564,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendQuests(seat);
     this.sendBell(seat);
     this.sendTraps(seat);
+    this.sendWeek(seat);
     this.tellHall(seat, { type: 'doors', open: hall.open });
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
@@ -598,7 +636,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       // Into the bag now; the browser hears of the bag after the reveal (see `show`).
       const { drops = [] } = change;
       const { second, ...fish } = change.fish;
-      if (change.water) seat.water = change.water;
+      if (change.water)
+        seat.water = { ...change.water, shoal: false, baited: false, ...change.how };
       const landed = this.keepFish(seat, fish);
       const other = second && this.keepFish(seat, second);
       seat.bag.pouch.landed(drops);
@@ -607,7 +646,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       );
     } else {
       const player = this.state.players.get(id);
-      if (player) player.rod = change.rodId;
+      if (player) {
+        player.rod = change.rodId;
+        player.glow = seat.altar.shownOn(change.rodId);
+      }
       this.write(seat, (store, who) => store.setRod(who, change.rodId));
       // The odds the book shows are for the rod in hand.
       this.sendBook(seat);
@@ -617,7 +659,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Puts a caught fish into the bag and the book. The browser is sent both after the reveal. */
   private keepFish(seat: Seat, fish: CaughtFish, onLine = true): Landed {
     const itemId = randomUUID();
-    seat.bag.add(itemId, fish);
+    seat.bag.add(itemId, fish, onLine);
     seat.book.set(fish.fishId, addToBook(seat.book.get(fish.fishId), fish, onLine));
     return { fish, itemId };
   }
@@ -749,6 +791,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendFinds(seat);
     this.sendQuests(seat);
     this.sendTraps(seat);
+    this.sendWeek(seat);
+    if (seat.inside === 'grotto') this.sendAltar(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -815,12 +859,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (corrected) this.tellPlace(seat);
       return;
     }
-    // The same for a move sent before the page heard that the player went into a hall or came out.
-    if (isInHall(move.z) !== (seat.inside !== undefined)) {
+    // The same for a move sent before the page heard that the player went indoors or came out.
+    const floor = seat.inside && (seat.inside === 'grotto' ? 'grotto' : 'hall');
+    if (insideOf(move.x, move.z) !== floor) {
       if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
       return;
     }
-    const walk = seat.inside?.hall.walk ?? this.walkOf(seat);
+    const walk =
+      seat.inside === 'grotto' ? this.grotto : (seat.inside?.hall.walk ?? this.walkOf(seat));
     if (this.sinking(seat, walk)) return;
     const { placed, corrected } = acceptMove(
       seat.placed,
@@ -850,12 +896,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.host.busy) return true;
     seat.host.pullIn(seat.onPast ? 'The old street goes.' : 'You are back on firm ground.');
     const { firm, inside } = seat;
-    const { entrance } = islandSettings.content.aquarium;
     const holds = firm && walk.fits(firm.x, firm.z, ROOM_SLACK) ? firm : undefined;
     // In a hall a new tank may stand on the very spot: back to the mat.
-    const to = inside
-      ? { x: HALL_AT.x + entrance.x, z: HALL_AT.z + entrance.z }
-      : (holds ?? this.fleet.nearestDock(x, z) ?? SPAWN);
+    const to = inside ? entranceOf(inside) : (holds ?? this.fleet.nearestDock(x, z) ?? SPAWN);
     seat.placed = { ...seat.placed, x: to.x, z: to.z, at: performance.now() };
     this.showPlace(seat);
     this.tellPlace(seat);
@@ -943,7 +986,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     const shown = aboard ? aboard.on : seat.placed;
     player.aboard = aboard?.ownerId ?? '';
-    player.inside = seat.inside?.hall.key ?? '';
+    player.inside = seat.inside === 'grotto' ? 'grotto' : (seat.inside?.hall.key ?? '');
     player.x = shown.x;
     player.z = shown.z;
     player.facing = shown.facing;
@@ -974,9 +1017,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** What makes fish bite sooner at a spot: a shoal at sea, or in the Fen the bell while it rings. */
-  private soonerAt(x: number, z: number, area: string): { wait?: number } {
+  private soonerAt(x: number, z: number, area: string): { wait?: number; shoal?: true } {
     const { shoals, bell } = islandSettings.content;
-    if (this.shoals.covers(x, z, seconds())) return { wait: shoals.wait };
+    if (this.shoals.covers(x, z, seconds())) return { wait: shoals.wait, shoal: true };
     return area === bell.area && this.bell.rings(seconds()) ? { wait: bell.wait } : {};
   }
 
@@ -1144,6 +1187,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.clients.getById(seat.id)?.send(ROOM.finds, message);
     this.sendFinds(seat);
+    if (from !== 'bottle') this.weekly(seat, { on: from });
     if (from !== 'chest') {
       if (kept) this.sendBag(seat);
       return;
@@ -1370,7 +1414,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Shows a player the hall they are in, as it is now. */
   private sendHall(seat: Seat, welcome = false): void {
-    const { inside } = seat;
+    const inside = hallIn(seat.inside);
     if (!inside) return;
     const mine = inside.hall === seat.hall;
     if (mine) inside.hall.settle(Date.now());
@@ -1409,14 +1453,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   private tidyHalls(): void {
-    this.halls.tidy(new Set([...this.seats.values()].flatMap((one) => one.inside?.hall ?? [])));
+    this.halls.tidy(
+      new Set([...this.seats.values()].flatMap((one) => hallIn(one.inside)?.hall ?? [])),
+    );
   }
 
   /** Puts everyone but its owner out of a hall. */
   private emptyHall(owner: Seat): void {
     for (const guest of this.seats.values()) {
-      if (guest === owner || guest.inside?.hall !== owner.hall) continue;
-      this.moveBetween(guest, undefined, false, true);
+      if (guest === owner || hallIn(guest.inside)?.hall !== owner.hall) continue;
+      this.moveBetween(guest, undefined, { shut: true });
     }
   }
 
@@ -1503,20 +1549,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       });
   }
 
-  /** Puts a player down in a hall, or with none back outside its doors. `shut` says they were put out. */
-  private moveBetween(seat: Seat, inside: Seat['inside'], welcome = false, shut = false): void {
-    const { entrance, doors } = islandSettings.content.aquarium;
+  /**
+   * Puts a player down in a hall or the grotto, or with neither back outside the way they
+   * went in by. `shut` says they were put out.
+   */
+  private moveBetween(
+    seat: Seat,
+    inside: Indoors | undefined,
+    { welcome = false, shut = false } = {},
+  ): void {
+    const { aquarium, altar } = islandSettings.content;
+    const below = seat.inside === 'grotto';
+    const out = below ? altar.way : aquarium.doors;
     seat.host.pullIn(inside ? 'You went inside.' : 'You went outside.');
     if (inside) seat.inside = inside;
     else delete seat.inside;
     seat.placed = {
-      x: inside ? HALL_AT.x + entrance.x : doors.x,
-      z: inside ? HALL_AT.z + entrance.z : doors.z,
-      facing: inside ? entrance.facing : 0,
+      ...(inside ? entranceOf(inside) : { x: out.x, z: out.z, facing: 0 }),
       at: performance.now(),
     };
     this.showPlace(seat);
-    if (inside) this.sendHall(seat, welcome);
+    if (inside === 'grotto') this.sendAltar(seat);
+    else if (inside) this.sendHall(seat, welcome);
+    else if (below) this.tellAltar(seat, { type: 'left' });
     else this.tellHall(seat, { type: 'left', ...(shut && { shut: true }) });
     this.tellPlace(seat);
     this.tidyHalls();
@@ -1542,11 +1597,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const tank = hall.saved(first.id);
         if (tank) this.write(seat, (store, who) => store.buyTank(who, tank, 0));
       }
-      this.moveBetween(seat, this.hallOf(seat), first !== undefined);
+      this.moveBetween(seat, this.hallOf(seat), { welcome: first !== undefined });
       return undefined;
     }
     if (request.type === 'leave') {
-      if (seat.inside) this.moveBetween(seat, undefined);
+      if (hallIn(seat.inside)) this.moveBetween(seat, undefined);
       return undefined;
     }
     if (request.type === 'halls') {
@@ -1568,7 +1623,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (request.type === 'sign') return this.sign(seat, request.sticker);
     // Everything else is done to the player's own hall, from inside it.
-    if (seat.inside?.hall !== hall) return 'away';
+    if (hallIn(seat.inside)?.hall !== hall) return 'away';
     // What it earned until now was earned with things as they were.
     const now = Date.now();
     hall.settle(now);
@@ -1673,12 +1728,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Shows a hall afresh to everyone in it. */
   private showHall(hall: Hall): void {
-    for (const other of this.seats.values()) if (other.inside?.hall === hall) this.sendHall(other);
+    for (const other of this.seats.values()) {
+      if (hallIn(other.inside)?.hall === hall) this.sendHall(other);
+    }
   }
 
   /** A visitor leaves a sticker in the guest book they stand at: one a day in each hall. */
   private sign(seat: Seat, sticker: string): HallProblem | undefined {
-    const { inside, playerId } = seat;
+    const { playerId } = seat;
+    const inside = hallIn(seat.inside);
     const { guestBook } = islandSettings.content.aquarium;
     const { x, z } = seat.placed;
     if (!inside?.playerId || !playerId || inside.hall === seat.hall) return 'away';
@@ -1756,7 +1814,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
-    return { chests: seat.finds.chests, quests: seat.quests.done };
+    return { chests: seat.finds.chests, quests: seat.quests.done, cards: seat.week.cards };
   }
 
   /** Everything a player has just come to have earned. */
@@ -1786,7 +1844,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Tells a player what they carry. */
   private sendBag(seat: Seat): void {
-    this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(), net: seat.nets.worn } });
+    this.tell(seat, {
+      type: 'bag',
+      bag: { ...seat.bag.view(), net: seat.nets.worn, enchants: seat.altar.view() },
+    });
   }
 
   /**
@@ -1906,7 +1967,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             [other, seat],
             [seat, other],
           ] as const) {
-            if (guest.inside?.hall === owner.hall) this.moveBetween(guest, undefined, false, true);
+            if (hallIn(guest.inside)?.hall === owner.hall) {
+              this.moveBetween(guest, undefined, { shut: true });
+            }
           }
         }
         this.sendBlocked(seat);
@@ -1978,6 +2041,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         );
         this.tell(seat, { type: 'sold', count: sale.itemIds.length, coins: sale.coins });
         this.guide(seat, { type: 'sold' });
+        if (sale.onLine > 0) this.weekly(seat, { on: 'sold', coins: sale.onLine });
         break;
       }
       case 'release': {
@@ -2261,6 +2325,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.tellTrap(seat, { type: 'emptied', fish, left });
     this.afterHaul(seat);
+    this.weekly(seat, { on: 'trapped', count: caught.length });
     return undefined;
   }
 
@@ -2360,7 +2425,299 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.write(seat, (store, who) => store.haul(who, landed));
     this.tellNet(seat, { type: 'haul', fish: caught });
     this.showNet(seat);
-    if (caught.length > 0) this.afterHaul(seat);
+    if (caught.length === 0) return;
+    this.afterHaul(seat);
+    this.weekly(seat, { on: 'hauled' });
+  }
+
+  // ------------------------------------------------------------ the altar
+
+  private altarRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readAltarRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'enter') this.goBelow(seat);
+    else if (request.type === 'draw') this.drawAtAltar(seat, request);
+    else if (request.type === 'buy') this.buyRelics(seat, request.relicId, request.count);
+    else if (request.type === 'lantern') this.buyLantern(seat);
+    else if (seat.inside === 'grotto') this.moveBetween(seat, undefined);
+  }
+
+  private tellAltar(seat: Seat, message: AltarMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.altar, message);
+  }
+
+  private refusedAtAltar(seat: Seat, why: string): void {
+    this.tellAltar(seat, { type: 'refused', problem: why as AltarProblem });
+    this.sendBag(seat);
+  }
+
+  /** Shows a player down in the grotto what the altar still has for them. */
+  private sendAltar(seat: Seat, gift?: string): void {
+    this.tellAltar(seat, { type: 'altar', drawn: seat.altar.drawn, ...(gift && { gift }) });
+  }
+
+  /** Whether a player in the grotto stands within reach of something there. */
+  private standsBelow(seat: Seat, spot: { x: number; z: number; reach: number }): boolean {
+    if (seat.inside !== 'grotto') return false;
+    const { x, z } = seat.placed;
+    return (
+      Math.hypot(GROTTO_AT.x + spot.x - x, GROTTO_AT.z + spot.z - z) <= spot.reach + REACH_SLACK
+    );
+  }
+
+  /** Down through the arch: a candle a trip, but for the first and for whoever has the lantern. */
+  private goBelow(seat: Seat): void {
+    const { altar } = islandSettings.content;
+    const { bag } = seat;
+    const whyNot = (): AltarProblem | undefined => {
+      if (seat.inside) return 'away';
+      if (seat.aboard) return 'aboard';
+      if (seat.host.busy) return 'fishing';
+      const { x, z } = seat.placed;
+      if (!withinReach([altar.way], 'lanternquay', x, z)) return 'away';
+      return seat.host.level < altar.level ? 'level' : undefined;
+    };
+    const costs = (): number =>
+      !seat.altar.beenBelow || bag.ownsMade('key', altar.lantern.id) ? 0 : altar.candle;
+    let gift: string | undefined;
+    this.deed(seat, {
+      check: () => {
+        const why = whyNot() ?? (bag.coins < costs() ? 'coins' : undefined);
+        if (why) return { ok: false, why };
+        gift = seat.altar.beenBelow ? undefined : altar.gift;
+        return { ok: true, price: { coins: costs() } };
+      },
+      run: async (store, who, { coins }) => {
+        if (coins > 0 || gift) await store.goBelow(who, coins, gift);
+      },
+      done: () => {
+        seat.altar.beenBelow = true;
+        if (gift) bag.pouch.add({ [gift]: 1 });
+        // They may have hopped aboard a boat in the meantime, and have paid.
+        if (seat.aboard) this.putAshore(seat, altar.way);
+        this.sendBag(seat);
+        this.moveBetween(seat, 'grotto');
+        if (gift) this.sendAltar(seat, gift);
+      },
+      refused: (why) => this.refusedAtAltar(seat, why),
+    });
+  }
+
+  /** Why the altar takes no relic of a player's now, as far as the room can see. */
+  private whyNoDraw(seat: Seat, relicId: string, rodId: string): AltarProblem | undefined {
+    const { altar, relics } = islandSettings.content;
+    const relic = relics.find(({ id }) => id === relicId);
+    if (!relic) return 'unknown';
+    if (!this.standsBelow(seat, altar.grotto.stone)) return 'away';
+    if (!isAwake(this.state.hour, altar)) return 'asleep';
+    if (seat.host.level < relic.level) return 'level';
+    if (this.state.players.get(seat.id)?.rod !== rodId) return 'changed';
+    return seat.bag.pouch.count(relicId) < 1 ? 'relic' : undefined;
+  }
+
+  /** Gives the altar a relic for the rod in hand. The database has the last word, so nothing is said before it. */
+  private drawAtAltar(seat: Seat, request: Extract<AltarRequest, { type: 'draw' }>): void {
+    const { relicId, rodId, instead } = request;
+    let drawn: Drawn | undefined;
+    this.deed(seat, {
+      check: () => {
+        const why = this.whyNoDraw(seat, relicId, rodId);
+        if (why) return { ok: false, why };
+        const result = seat.altar.draw(relicId, rodId, instead, newSeed());
+        if (!result.ok) return { ok: false, why: result.problem };
+        drawn = result.drawn;
+        return { ok: true, price: { stock: { [relicId]: 1 } } };
+      },
+      run: async (store, who) => {
+        if (drawn) await store.draw(who, drawn.draw);
+      },
+      done: () => {
+        if (!drawn) return;
+        seat.altar.wear(drawn);
+        const { enchantId } = drawn.draw;
+        const player = this.state.players.get(seat.id);
+        if (player) player.glow = seat.altar.shownOn(player.rod);
+        this.sendBag(seat);
+        this.tellAltar(seat, { type: 'drew', rodId, enchantId, instead, drawn: seat.altar.drawn });
+        // The odds the book shows are for the rod in hand and what it wears.
+        this.sendBook(seat);
+        this.weekly(seat, { on: 'drawn' });
+      },
+      refused: (why) => this.refusedAtAltar(seat, why),
+    });
+  }
+
+  private buyRelics(seat: Seat, relicId: string, count: number): void {
+    const { relics, stock } = islandSettings.content;
+    const { bag } = seat;
+    const sold = relics.find(({ id }) => id === relicId)?.sold;
+    const cost = (sold?.price ?? 0) * count;
+    const whyNot = (): AltarProblem | undefined => {
+      if (!sold) return 'unknown';
+      if (seat.host.level < sold.level) return 'level';
+      return bag.pouch.count(relicId) + count > stock.most ? 'full' : undefined;
+    };
+    this.buyBelow(seat, { id: relicId, count, cost, whyNot }, async (store, who) => {
+      await store.buyRelics(who, relicId, count, cost);
+    });
+  }
+
+  private buyLantern(seat: Seat): void {
+    const { id, price } = islandSettings.content.altar.lantern;
+    const whyNot = (): AltarProblem | undefined =>
+      seat.bag.ownsMade('key', id) ? 'owned' : undefined;
+    this.buyBelow(seat, { id, count: 1, cost: price, whyNot }, async (store, who) => {
+      await store.buyItem(who, 'key', id, price);
+    });
+  }
+
+  /** Buys something from the altar's keeper, standing by her. */
+  private buyBelow(
+    seat: Seat,
+    ware: { id: string; count: number; cost: number; whyNot: () => AltarProblem | undefined },
+    run: (store: PlayerStore, who: SeatKey) => Promise<void>,
+  ): void {
+    const { keeper } = islandSettings.content.altar.grotto;
+    const { bag } = seat;
+    const { id, count, cost } = ware;
+    this.deed(seat, {
+      check: () => {
+        const near = this.standsBelow(seat, keeper);
+        const why = near ? (ware.whyNot() ?? (bag.coins < cost ? 'coins' : undefined)) : 'away';
+        return why ? { ok: false, why } : { ok: true, price: { coins: cost } };
+      },
+      run,
+      done: () => {
+        const isKey = islandSettings.content.keyThings.some((one) => one.id === id);
+        bag.made(isKey ? 'key' : 'relic', id, count);
+        this.tellAltar(seat, { type: 'bought', id, count });
+        this.sendBag(seat);
+      },
+      refused: (why) => this.refusedAtAltar(seat, why),
+    });
+  }
+
+  // ------------------------------------------------------------ the Tide Table
+
+  private weekRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readWeekRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'swap') {
+      const { slot, kindId } = request;
+      const swapped = seat.week.swap(slot, kindId, this.weekPlayer(seat), newSeed());
+      if (swapped.ok) {
+        const { week, task } = swapped;
+        this.write(seat, (store, who) => store.swapTask(who, week, slot, task));
+      } else this.tellWeek(seat, { type: 'refused', problem: swapped.problem });
+    } else if (seat.host.level < islandSettings.content.week.level) {
+      this.tellWeek(seat, { type: 'refused', problem: 'level' satisfies WeekProblem });
+    }
+    this.sendWeek(seat);
+  }
+
+  private tellWeek(seat: Seat, message: WeekMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.week, message);
+  }
+
+  private sendWeek(seat: Seat): void {
+    const view = seat.week.view(Date.now());
+    if (view) this.tellWeek(seat, { type: 'week', view });
+  }
+
+  /** What the week's dealer looks at: where a player fishes, and what they have. */
+  private weekPlayer(seat: Seat): WeekPlayer {
+    const { areas, fish, traps, nets, altar } = islandSettings.content;
+    const { bag, book, host } = seat;
+    const caught = new Set(
+      [...book.values()].flatMap((one) => (one.catches > 0 ? one.fishId : [])),
+    );
+    const fished = new Set(fish.filter(({ id }) => caught.has(id)).map(({ area }) => area));
+    const boat = bag.ownsBoat;
+    const open = weekAreas(areas, { fished, level: host.level, boat });
+    const has: [WeekNeed, boolean][] = [
+      ['boat', boat],
+      ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
+      ['net', boat && nets.kinds.some(({ id }) => bag.ownsMade('net', id))],
+      ['altar', boat && host.level >= altar.level],
+      ['halls', (seat.hallsOpen ?? 0) >= HALLS_FOR_A_JOB],
+    ];
+    return {
+      areas: open,
+      has: new Set(has.flatMap(([need, held]) => (held ? need : []))),
+      waters: areas.flatMap(({ id, habitats }) =>
+        open.has(id) ? habitats.map((habitat) => ({ area: id, habitat: habitat.id })) : [],
+      ),
+      fish: weekFish(fish, open, caught),
+    };
+  }
+
+  /** Deals this week's table to a player who has none, once they are far enough for one. */
+  private dealWeek(seat: Seat): void {
+    const due = (): boolean => seat.week.isDue(Date.now(), seat.host.level);
+    if (!due() || seat.dealing) return;
+    seat.dealing = true;
+    const { store } = islandSettings;
+    const { playerId } = seat;
+    // Nobody is sent to visit other halls in a week when hardly any is open.
+    const looked = store && playerId ? store.openHalls(playerId) : Promise.resolve([]);
+    looked
+      .then((halls) => {
+        if (this.seats.get(seat.id) !== seat || !due()) return;
+        seat.hallsOpen = halls.length;
+        const { week, tasks } = seat.week.deal(Date.now(), this.weekPlayer(seat), newSeed());
+        this.write(seat, (to, who) => to.dealWeek(who, week, tasks));
+        this.sendWeek(seat);
+      })
+      .catch((error: unknown) => {
+        console.error('Dealing a week failed:', error);
+        islandSettings.reportError?.(error, 'dealing a week');
+      })
+      .finally(() => {
+        delete seat.dealing;
+      });
+  }
+
+  /** Something a player did, which may move their jobs of the week on. One that is done is paid at once. */
+  private weekly(seat: Seat, event: WeekEvent): void {
+    const { bag, week, host } = seat;
+    const prizeFor = () => ({
+      level: host.level,
+      who: this.weekPlayer(seat),
+      held: bag.pouch.held,
+    });
+    const step = week.happened(event, prizeFor, newSeed());
+    if (!step) return;
+    const { done, coins, xp, tasks, prizes, card } = step;
+    const pieces = done.flatMap(({ prize }) => Object.entries(prize?.bait ?? {}))[0];
+    const bait = pieces && { id: pieces[0], count: pieces[1] };
+    const stock: Record<string, number> = {};
+    for (const { prize } of done) {
+      for (const [id, count] of Object.entries(bag.pouch.add(prize?.stock ?? {}))) {
+        stock[id] = (stock[id] ?? 0) + count;
+      }
+    }
+    const pay = { ...bag.paid({ coins, bait }), xp, stock };
+    // One write, so that what a card brings comes with it or not at all.
+    const things = card ? this.earned(seat) : [];
+    this.write(seat, (store, who) =>
+      store.moveWeek(who, {
+        week: step.week,
+        tasks,
+        pay,
+        card,
+        things,
+        ...(prizes !== undefined && { prizes }),
+      }),
+    );
+    host.gainXp(xp);
+    for (const one of done) {
+      this.tellWeek(seat, { type: 'done', ...one, coins: one.task.coins, xp: one.task.xp });
+    }
+    this.sendWeek(seat);
+    this.tellEarned(seat, things);
+    if (done.length > 0) this.sendBag(seat);
   }
 
   // ------------------------------------------------------------ the workbench
@@ -2421,6 +2778,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.follow(seat, null);
         seat.host.gainXp(xp);
         this.tellBench(seat, { type: 'made', recipeId: recipe.id, times, xp });
+        this.weekly(seat, { on: 'made' });
         this.sendBag(seat);
       },
       refused: (why) => {
@@ -2601,6 +2959,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
     seat.host.gainXp(xp);
     this.tellQuest(seat, { type: 'paid', person, fish, xp, ...paid });
+    this.weekly(seat, { on: 'brought' });
     this.sendBag(seat);
     return undefined;
   }
@@ -2701,8 +3060,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           delete seat.water;
           const { fish } = sight;
           for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
-            if (water) this.quest(seat, { type: 'landed', fish: one, water });
+            if (!water) continue;
+            this.quest(seat, { type: 'landed', fish: one, water });
+            const { shoal, baited } = water;
+            this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited });
           }
+          const { parts } = islandSettings.content;
+          const found = (fish.found ?? []).filter((one) => parts.some((part) => part.id === one));
+          if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });
         }
         break;
       }
@@ -2801,6 +3166,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.heldSeason = SEASONS.find((id) => id === season);
     this.turnSeason();
   }
+}
+
+/** Where a player stands on coming in: at the mat of a hall, or at the foot of the grotto's steps. */
+function entranceOf(inside: Indoors): { x: number; z: number; facing: number } {
+  const { aquarium, altar } = islandSettings.content;
+  const [at, { x, z, facing }] =
+    inside === 'grotto' ? [GROTTO_AT, altar.grotto.entrance] : [HALL_AT, aquarium.entrance];
+  return { x: at.x + x, z: at.z + z, facing };
 }
 
 const noop = (): void => {};
