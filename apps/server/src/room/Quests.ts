@@ -81,6 +81,11 @@ export class Quests {
     return [...this.records.values()].filter(({ done }) => done).map(({ quest }) => quest);
   }
 
+  /** The puzzles solved, by id. */
+  get solved(): string[] {
+    return this.content.puzzles.filter((puzzle) => this.isSolved(puzzle)).map(({ id }) => id);
+  }
+
   /** Everything, as the page is told it. */
   view(now: number): QuestMessage {
     return {

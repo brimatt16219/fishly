@@ -12,7 +12,7 @@
  * towards (-x, -z), so what faces a player on arrival is turned 45 degrees.
  */
 
-import type { Corner, Placement } from '../types.ts';
+import type { Corner, Placement, Way, WayKey } from '../types.ts';
 import footprintsData from './footprints.json' with { type: 'json' };
 import shape from './mistmereFen.json' with { type: 'json' };
 import { insideOutline, placements, type Row, seeded } from './rows.ts';
@@ -478,35 +478,89 @@ export const OLD_HOUSES: readonly OldHouse[] = [
   { id: 'potters', x: 16.4, z: 2.26, turn: 107, variant: 2 },
 ];
 
-/** The old streets, which hold whoever walks on them while the bell rings. */
-const STREETS: readonly Row[] = [
-  // square
-  ['ghost-apron', 12.09, 0.75, 12.09, 135],
-  ['ghost-apron', 16.19, 0.75, 16.19, 135],
-  ['ghost-apron', 12.09, 0.75, 16.19, 45],
-  // shrine
-  ['ghost-bridge', 8.38, 0.75, 13.19, -135],
-  ['ghost-bridge', 6.25, 0.75, 11.06, -135],
-  ['ghost-bridge-half', 4.66, 0.75, 9.47, -135],
-  // hall
-  ['ghost-bridge', 20.54, 0.75, 7.75, 135],
-  ['ghost-bridge', 22.67, 0.75, 5.62, 135],
-  ['ghost-bridge-half', 24.26, 0.75, 4.03, 135],
-  // elder
-  ['ghost-bridge', 10.4, 0.75, 17.89, -45],
-  ['ghost-bridge', 8.28, 0.75, 20.01, -45],
-  ['ghost-bridge', 6.15, 0.75, 22.13, -45],
-  ['ghost-bridge', 4.03, 0.75, 24.25, -45],
-  // yard
-  ['ghost-bridge', 18.24, 0.75, -14.57, -135],
-  ['ghost-bridge', 16.12, 0.75, -16.69, -135],
-  ['ghost-bridge', 14, 0.75, -18.81, -135],
-  // water
-  ['ghost-bridge', -2.19, 0.75, 48.29, -45],
-  ['ghost-bridge', -4.31, 0.75, 50.42, -45],
-  ['ghost-bridge', -6.44, 0.75, 52.54, -45],
-  ['ghost-floor', -8.77, 0.75, 54.87, 45],
+const BELL_KEY: WayKey = { by: 'bell' };
+/** The five sunk lamps, turned to look at one another. */
+const LAMPS_KEY: WayKey = { by: 'puzzle', puzzle: 'five-sunk-lamps' };
+/** The Fen's main quest, finished. */
+const FREED_KEY: WayKey = { by: 'quest', quest: 'the-second-bell' };
+
+/** The old streets. They hold whoever walks on them while the bell rings, and some for good once earned. */
+const STREETS: readonly { id: string; rows: readonly Row[]; open: readonly WayKey[] }[] = [
+  {
+    id: 'fen-paving',
+    open: [BELL_KEY, LAMPS_KEY],
+    rows: [
+      ['ghost-apron', 12.09, 0.75, 12.09, 135],
+      ['ghost-apron', 16.19, 0.75, 16.19, 135],
+      ['ghost-apron', 12.09, 0.75, 16.19, 45],
+    ],
+  },
+  {
+    id: 'fen-shrine-way',
+    open: [BELL_KEY, LAMPS_KEY],
+    rows: [
+      ['ghost-bridge', 8.38, 0.75, 13.19, -135],
+      ['ghost-bridge', 6.25, 0.75, 11.06, -135],
+      ['ghost-bridge-half', 4.66, 0.75, 9.47, -135],
+    ],
+  },
+  {
+    id: 'fen-hall-street',
+    open: [BELL_KEY],
+    rows: [
+      ['ghost-bridge', 20.54, 0.75, 7.75, 135],
+      ['ghost-bridge', 22.67, 0.75, 5.62, 135],
+      ['ghost-bridge-half', 24.26, 0.75, 4.03, 135],
+    ],
+  },
+  {
+    id: 'fen-elder-street',
+    open: [BELL_KEY],
+    rows: [
+      ['ghost-bridge', 10.4, 0.75, 17.89, -45],
+      ['ghost-bridge', 8.28, 0.75, 20.01, -45],
+      ['ghost-bridge', 6.15, 0.75, 22.13, -45],
+      ['ghost-bridge', 4.03, 0.75, 24.25, -45],
+    ],
+  },
+  {
+    id: 'fen-yard-way',
+    open: [BELL_KEY, FREED_KEY],
+    rows: [
+      ['ghost-bridge', 18.24, 0.75, -14.57, -135],
+      ['ghost-bridge', 16.12, 0.75, -16.69, -135],
+      ['ghost-bridge', 14, 0.75, -18.81, -135],
+    ],
+  },
+  {
+    id: 'fen-water-way',
+    open: [BELL_KEY],
+    rows: [
+      ['ghost-bridge', -2.19, 0.75, 48.29, -45],
+      ['ghost-bridge', -4.31, 0.75, 50.42, -45],
+      ['ghost-bridge', -6.44, 0.75, 52.54, -45],
+      ['ghost-floor', -8.77, 0.75, 54.87, 45],
+    ],
+  },
 ];
+/** The same ways as they stay for whoever has earned them: old stone, and new boards. */
+const MENDED: Readonly<Record<string, readonly Row[]>> = {
+  'fen-paving': [
+    ['old-paving', 12.09, 0.75, 12.09, 135],
+    ['old-paving', 16.19, 0.75, 16.19, 135],
+    ['old-paving', 12.09, 0.75, 16.19, 45],
+  ],
+  'fen-shrine-way': [
+    ['old-paving', 8.38, 0.75, 13.19, -135, 1],
+    ['old-paving', 6.25, 0.75, 11.06, -135, 1],
+    ['old-paving', 4.66, 0.75, 9.47, -135, 2],
+  ],
+  'fen-yard-way': [
+    ['fen-walk', 18.24, 0.7, -14.57, -135, 2],
+    ['fen-walk', 16.12, 0.7, -16.69, -135, 2],
+    ['fen-walk', 14, 0.7, -18.81, -135, 2],
+  ],
+};
 /** Couples who dance on the black pool and at its edge while the bell rings. */
 const DANCERS = [
   { x: 23.3, z: 16.8, variant: 0 },
@@ -673,10 +727,26 @@ export const MISTMERE_FEN = {
   things: [...placedThings, ...REEDS, ...lilies(), ...edges()],
   afloat: placements(EDGES),
   land,
-  walls: [...mound, ...loft, ...gate],
+  walls: [...mound, ...loft],
   cords: CORDS,
   /** What is there only while the bell rings. */
-  past: { streets: placements(STREETS), dancers: DANCERS },
+  past: {
+    streets: STREETS.flatMap(({ rows }) => placements(rows)),
+    dancers: DANCERS,
+  },
+  mended: Object.fromEntries(
+    Object.entries(MENDED).map(([id, rows]): [string, Placement[]] => [id, placements(rows)]),
+  ),
+  /** The streets and the gate, round the island's own middle. */
+  ways: [
+    ...STREETS.map(({ id, rows, open }): Way => ({ id, open, walkways: placements(rows) })),
+    {
+      id: 'fen-gate',
+      walkways: [],
+      walls: gate,
+      open: [{ by: 'awake', boss: 'ithmere' }, FREED_KEY],
+    },
+  ] satisfies Way[],
   waters: shape.waters as unknown as readonly { habitat: string; outline: Outline }[],
 };
 
