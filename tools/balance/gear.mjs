@@ -20,16 +20,17 @@ const PLACES = [
   { name: 'CS', area: 'coral-steps', rod: 'stairwright-rod' },
   { name: 'CS late', area: 'coral-steps', rod: 'reefheart-rod' },
   { name: 'Fen', area: 'mistmere-fen', rod: 'moonrake-rod' },
-  { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod' },
+  { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod', least: 0.8 },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),
 );
 /**
- * Percent of coins that the middle enchant of each pool may add. The strong ones come to 19 with
- * the best rod of the Caldera, for luck has little left to give it and gold out of lava has no coats.
+ * Percent of coins that the middle enchant of each pool may add. At the
+ * Caldera a fifth less is well: luck has little left to give its best rod, and the gold out of lava
+ * is the same whatever a rod wears.
  */
-const BANDS = { plain: [8, 12], strong: [18, 30], bargain: [14, 24], second: [6, 10] };
+const BANDS = { plain: [8, 12], strong: [20, 30], bargain: [14, 24], second: [6, 10] };
 const SURE = Number(process.argv[2] ?? 0.005);
 
 const hourly = ({ fresh, mastered }) =>
@@ -78,12 +79,12 @@ for (const pool of ENCHANT_POOLS) {
     );
   }
   const [least, most] = BANDS[pool];
-  const middleAt = ({ name: place, added }) => {
+  const middleAt = ({ name: place, added, least: part = 1 }) => {
     const cell = [0, 1].map((which) => {
       const mid = (what) => middle(ofPool.map(({ id }) => added.get(id)[which][what]));
       const coins = mid('coins');
-      if (coins < least || coins > most) {
-        wrong.push(`${pool} at ${place}: ${coins.toFixed(1)}%, not ${least} to ${most}%`);
+      if (coins < least * part || coins > most) {
+        wrong.push(`${pool} at ${place}: ${coins.toFixed(1)}%, not ${least * part} to ${most}%`);
       }
       return `${signed(coins)}/${signed(mid('xp'))}`;
     });
