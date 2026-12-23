@@ -27,8 +27,10 @@ describe('the pictures of crests', () => {
     for (const { id: shape } of GUILDS.crest.shapes) {
       for (const { id: symbol } of GUILDS.crest.symbols) {
         const { cells } = crestSprite({ shape, symbol });
-        const drawn = CREST_SYMBOLS[symbol]?.join('').match(/#/g)?.length;
-        expect(cells.filter((cell) => cell === 3).length).toBe(drawn);
+        const sizes = [CREST_SYMBOLS, CREST_MARKS].map(
+          (pictures) => pictures[symbol]?.join('').match(/#/g)?.length,
+        );
+        expect(sizes).toContain(cells.filter((cell) => cell === 3).length);
         // The symbol lies on the shape: beside every pixel of it is more of the crest.
         cells.forEach((cell, at) => {
           if (cell !== 3) return;

@@ -53,10 +53,25 @@ export function crestSprite({ shape, symbol }: Pick<Crest, 'shape' | 'symbol'>):
       else if (at(1, 0) || at(-1, 0) || at(0, 1) || at(0, -1)) sprite.cells[y * 18 + x] = EDGE;
     }
   }
-  const art = blank(11, 11);
-  stamp(art, CREST_SYMBOLS[symbol] ?? [], MARK);
   // A little higher where a shape narrows to its foot.
-  return overlay(sprite, art, 3, shape === 'shield' || shape === 'pennon' ? 2 : 3);
+  const up = shape === 'shield' || shape === 'pennon' ? 1 : 0;
+  const large = stamp(blank(11, 11), CREST_SYMBOLS[symbol] ?? [], MARK);
+  if (liesOn(sprite, large, 3, 3 - up)) return overlay(sprite, large, 3, 3 - up);
+  // Too wide for a shape that ends in points: there the small drawing stands in.
+  return overlay(sprite, stamp(blank(7, 7), CREST_MARKS[symbol] ?? [], MARK), 5, 5 - up);
+}
+
+/** Whether every pixel of a symbol, laid there, has more of the crest on each side of it. */
+function liesOn(crest: Sprite, symbol: Sprite, left: number, top: number): boolean {
+  return symbol.cells.every((cell, at) => {
+    if (cell === 0) return true;
+    const x = left + (at % symbol.width);
+    const y = top + Math.floor(at / symbol.width);
+    const here = y * crest.width + x;
+    return [here, here - 1, here + 1, here - crest.width, here + crest.width].every(
+      (one) => (crest.cells[one] ?? 0) !== 0,
+    );
+  });
 }
 
 /** The mark for the world: 9 by 9, the symbol of 7 by 7 on the first colour, with no line round it. */
