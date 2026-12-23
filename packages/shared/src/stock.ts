@@ -17,6 +17,8 @@ export interface PouchView {
   traps: string[];
   nets: string[];
   keys: string[];
+  /** The net over the stern of whatever boat they sail, if any. */
+  net: string | null;
   recipe: string | null;
 }
 

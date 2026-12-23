@@ -1,4 +1,4 @@
-import type { CharacterLook, Recipe } from '@fishly/content';
+import type { AreaId, CharacterLook, Recipe } from '@fishly/content';
 import {
   type BookRecord,
   type CaughtFish,
@@ -17,6 +17,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { SavedStock, Stock } from '../room/Pouch.ts';
+import type { SavedTrap } from '../room/Traps.ts';
 import type { Database, Transaction } from './database.ts';
 import {
   claim,
@@ -44,6 +45,7 @@ import {
   speciesProgress,
   stock,
   tanks,
+  traps,
 } from './schema.ts';
 import { addStock, landDrops, takeStock } from './stock.ts';
 
@@ -97,6 +99,9 @@ export interface SavedPlayer {
   nets: string[];
   keys: string[];
   recipe: string | null;
+  /** The net over their stern, unchecked, and their traps in the water. */
+  net: string | null;
+  trapsOut: SavedTrap[];
 }
 
 /** What a quest or a delivery pays. */
@@ -333,6 +338,11 @@ export class PlayerStore {
       .from(quests)
       .where(eq(quests.playerId, playerId))
       .orderBy(asc(quests.createdAt), asc(quests.questId));
+    const lying = await this.db
+      .select()
+      .from(traps)
+      .where(eq(traps.playerId, playerId))
+      .orderBy(asc(traps.place));
     const pouch = await this.db.select().from(stock).where(eq(stock.playerId, playerId));
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
     const fish = owned
@@ -369,6 +379,13 @@ export class PlayerStore {
       nets: ownedOf('net'),
       keys: ownedOf('key'),
       recipe: player.recipeId,
+      net: player.netId,
+      trapsOut: lying.map(({ playerId: _, since, left, ...trap }) => ({
+        ...trap,
+        area: trap.area as AreaId,
+        since: since.getTime(),
+        left: left.map((at) => at.getTime()),
+      })),
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -568,6 +585,81 @@ export class PlayerStore {
     if (things.length === 0) return;
     await this.change(who, async (tx, playerId) => {
       await giveThings(tx, playerId, things);
+    });
+  }
+
+  /** Keeps the net over a player's stern, or none. */
+  async setNet(who: Who, netId: string | null): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ netId }).where(eq(players.id, playerId));
+    });
+  }
+
+  /** Puts a trap in the water, with bait out of the box. A place with one in it takes no other. */
+  async setTrap(who: Who, trap: SavedTrap): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      if (trap.baitId) await takeBait(tx, playerId, trap.baitId, trap.baitLeft);
+      await tx.insert(traps).values({ playerId, ...rowOf(trap) });
+    });
+  }
+
+  /** Puts bait in an empty trap, and what was left of the last back in the box. */
+  async baitTrap(
+    who: Who,
+    trap: SavedTrap,
+    back: { id: string; count: number } | undefined,
+  ): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      if (back) await addBait(tx, playerId, back.id, back.count);
+      if (trap.baitId) await takeBait(tx, playerId, trap.baitId, trap.baitLeft);
+      await keepTrap(tx, playerId, trap, trap.taken);
+    });
+  }
+
+  /** Takes a trap out of the water, and what bait it has left with it. */
+  async liftTrap(
+    who: Who,
+    place: number,
+    back: { id: string; count: number } | undefined,
+  ): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      if (back) await addBait(tx, playerId, back.id, back.count);
+      const gone = await tx
+        .delete(traps)
+        .where(and(eq(traps.playerId, playerId), eq(traps.place, place)))
+        .returning({ place: traps.place });
+      if (gone.length !== 1) throw new Error(`Player ${playerId} has no trap in place ${place}`);
+    });
+  }
+
+  /**
+   * Takes fish out of traps: they go into the bag and the book, with their XP, and each
+   * trap is as it is left. One that has been emptied since the room looked is refused, so
+   * no fish comes out twice.
+   */
+  async emptyTraps(
+    who: Who,
+    emptied: readonly { before: SavedTrap; after: SavedTrap }[],
+    landed: readonly Landed[],
+  ): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      for (const one of landed) await landFish(tx, playerId, one, 'trap');
+      for (const { before, after } of emptied) await keepTrap(tx, playerId, after, before.taken);
+    });
+  }
+
+  /** Development tools: sets back the clock of a player's traps. */
+  async keepTraps(who: Who, all: readonly SavedTrap[]): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      for (const trap of all) await keepTrap(tx, playerId, trap, trap.taken);
+    });
+  }
+
+  /** Saves a haul out of a net: the fish, the book and the XP. */
+  async haul(who: Who, landed: readonly Landed[]): Promise<void> {
+    if (landed.length === 0) return;
+    await this.change(who, async (tx, playerId) => {
+      for (const one of landed) await landFish(tx, playerId, one, 'net');
     });
   }
 
@@ -1178,4 +1270,49 @@ async function addBait(
       target: [bait.playerId, bait.baitId],
       set: { count: sql`${bait.count} + ${count}` },
     });
+}
+
+/** Takes bait out of the box. Refuses if there is not that much. */
+async function takeBait(
+  tx: Transaction,
+  playerId: string,
+  baitId: string,
+  count: number,
+): Promise<void> {
+  if (count === 0) return;
+  const taken = await tx
+    .update(bait)
+    .set({ count: sql`${bait.count} - ${count}` })
+    .where(
+      and(eq(bait.playerId, playerId), eq(bait.baitId, baitId), sql`${bait.count} >= ${count}`),
+    )
+    .returning({ id: bait.baitId });
+  if (taken.length !== 1) throw new Error(`Player ${playerId} has not ${count} ${baitId}`);
+}
+
+/** A trap as its row has it, but for whose it is. */
+const rowOf = ({ since, left, ...trap }: SavedTrap) => ({
+  ...trap,
+  since: new Date(since),
+  left: left.map((at) => new Date(at)),
+});
+
+/** Keeps a trap as it is now, if no fish have been taken out of it but those the room knows of. */
+async function keepTrap(
+  tx: Transaction,
+  playerId: string,
+  trap: SavedTrap,
+  takenBefore: number,
+): Promise<void> {
+  const { since, left, taken, baitId, baitLeft } = rowOf(trap);
+  const kept = await tx
+    .update(traps)
+    .set({ since, left, taken, baitId, baitLeft })
+    .where(
+      and(eq(traps.playerId, playerId), eq(traps.place, trap.place), eq(traps.taken, takenBefore)),
+    )
+    .returning({ place: traps.place });
+  if (kept.length !== 1) {
+    throw new Error(`Player ${playerId} has emptied the trap in place ${trap.place} already`);
+  }
 }

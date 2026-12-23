@@ -143,6 +143,10 @@ export const ROOM = {
   quest: 'quest',
   /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
   bench: 'bench',
+  /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
+  trap: 'trap',
+  /** Browser to room: a NetRequest. Room to browser: a NetMessage. */
+  net: 'net',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
