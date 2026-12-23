@@ -478,7 +478,7 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 | Source         | With                 | Coats                                                                  |
 | -------------- | -------------------- | ---------------------------------------------------------------------- |
-| Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game |
+| Rods, enchants | Tasks 2.15 and later | Forgemarked and Ropebound (built, from enchants), and one belonging to each rod late in the game |
 | Areas          | Each area            | Icebound (Frostspire Reach), others                                    |
 | Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                     |
 
@@ -857,6 +857,19 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - **Taken over from Fisch's page on crafting:** a few recipes ask for a fish out of the bag, of one kind or in one coat, never a favourite or one more special than asked; and the first of anything that is made once gives XP.
 - **Help at the reel needs a hand.** What gear wins there counts only for a second and a half after a press or a release, so no rod fishes by itself.
 
+**Built (task 3.9): the altar.** Everything here is Proposed but for what is marked Decided above. The numbers and lists are `packages/content/src/altar.ts` and `enchants.ts`.
+
+- **How it follows Fisch's altar.** Both pages the owner named describe one place today: an altar deep under a great landmark, reached for a small price each trip or a large one for good, where a relic is held up to put a random enchant on the rod in use, at night only. Taken over: the place under a landmark, the price of a trip and of all trips, the relic in hand, the rod in hand, the night, and the four kinds of enchant with a second slot for the rarest. Left out: enchants that run down and must be fed with relics, which would be upkeep, and the paid way to enchant from anywhere.
+- **Where: a grotto under the shrine on Tidelight Knoll.** An arch in the side of the shrine's foot leads down. The shrine's flame never goes out and is seen from far at night, which is when the altar is awake, so the landmark says where to go and when; the islet is close to Lanternquay, so nobody of level 30 is far from it; and it had no use of its own yet. Below is one candlelit cave with a pool, a shelf of old clay fish and a flat stone with a hollow in the shape of a fish, which glows while the stone is awake. Everybody down there sees each other.
+- **Who: Enid Tallow,** who stands by the arch and keeps the grotto. She sells relics and light.
+- **The way down** opens at level 30. A trip takes a candle, 100 coins; the first is free and comes with a Clay Relic. The Snuffless Lantern, 25,000 coins, pays for every trip from then on. By day the page says that the stone sleeps, and for how long, before a candle is bought.
+- **The stone is awake from dusk to dawn,** 18:00 to 5:00: 11 of the day's 24 minutes, with 13 to wait at most.
+- **Giving a relic.** The panel shows the rod in hand, each relic, and how many of its enchants are still to come. Before a relic goes, the page says that one of so many will come, each as likely as the next, and what the rod wears that will be gone for good. The relic sinks, and after a second one plain line says what came. Nothing spins and no names run past.
+- **The pool is the player's, not the rod's.** A rod remembers nothing, so what has been drawn counts across all rods: nothing comes twice before all of it has come, whichever rods it went on. What the rod in hand wears never comes again for it.
+- **Four relics:** Clay (29 plain enchants, about 1 in 350 fish from level 20, 2,500 coins from level 30), Silver (8 strong ones, 1 in 2,000 from level 45, 40,000 coins from level 60), Two-Faced (7 with a price attached, 1 in 1,200 from level 45, never sold) and Star (8 small ones for the second slot, 1 in 10,000, from level 100, never sold). Each is certain by three times its average.
+- **What they are worth.** A middling plain enchant adds about 10% to coins or XP an hour, a strong one about 25%, one with a price about 20% and one for the second slot about 8%, measured by `pnpm gear`, which stops when a pool leaves its band. None changes a sale price but by a coat, and none is temporary luck, so both caps hold. Two coats come only from enchants: Ropebound and Forgemarked.
+- **A strong enchant shows:** the rod gives off sparks of its own colour that others see too.
+
 ### Quests and tasks
 
 **Decided (2026-12-22):** the shape follows Fisch's (`docs/research/bosses-quests-places.md`), and the stories are light flavour only.
@@ -881,7 +894,15 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
   - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
-- **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing. Proposed: 9 tasks, 3 rerolls, and rewards worth no more than about 5% of a week's fishing income, plus relics, bait and cosmetic pieces.
+- **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing.
+- **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
+  - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
+  - **Three swaps** put another job of the same group in place of one that is not done.
+  - **A new table comes on Monday at 00:00 UTC.** The panel counts in days, and in hours on the last day. What was paid stays, and a week that is missed costs nothing.
+  - **Nobody is dealt what they cannot do:** jobs at sea only with a boat, traps and nets only with one, the altar only from level 30 with a boat, other players' halls only while five are open. A fish is asked for by name only if the player has caught it before, and never one that bites only while the bell rings.
+  - **Each job pays by the farthest area the player fishes in,** from 75 coins and 130 XP on Lanternquay to 450 and 330 in the Fen: nine come to about 5% of what seven hours of fishing bring there.
+  - **At three, six and nine done:** bait for 60 coins; five plain parts and, from level 30, a Clay Relic; three of the part the player has fewest of, and a card.
+  - **Cards never run out and need not be in a row.** They earn looks only: the Sand Glass for a tank (1), the Tide Dial bobber (3), a rolled chart for the back (6), the Moon hood (10) and the Tide coat (15).
 
 ### Bad-luck protection
 

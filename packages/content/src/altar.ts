@@ -51,8 +51,8 @@ export const ALTAR_LANTERN: KeyThing = {
  */
 export const ALTAR: AltarRules = {
   level: 30,
-  // Before the arch in the front of the shrine's foot.
-  way: { area: 'lanternquay', x: 188, z: -165.4, reach: 1.6 },
+  // Before the arch in the side of the shrine's foot. Its front is the way up to the flame.
+  way: { area: 'lanternquay', x: 191.8, z: -169.2, reach: 1.6 },
   awake: { from: 18, to: 5 },
   candle: 100,
   lantern: { id: ALTAR_LANTERN.id, price: 25_000 },

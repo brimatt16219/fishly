@@ -1,4 +1,5 @@
 import {
+  ALTAR,
   AQUARIUM,
   BOAT_DOCKS,
   CAST_RULES,
@@ -342,6 +343,8 @@ describe('the islets', () => {
     if (!reef || !knoll) throw new Error('No reef or knoll');
     expect(canReach(reef.x, reef.z - 5.5, 0.6)).toBe(true);
     expect(canReach(knoll.x, knoll.z - 0.6, 0.8)).toBe(true);
+    // And round it to the arch in its side.
+    expect(canReach(ALTAR.way.x, ALTAR.way.z, 0.8)).toBe(true);
   });
 });
 

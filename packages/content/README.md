@@ -26,7 +26,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/charms.ts`         | Charms: what earns each and what it does                                                                |
 | `src/gearTypes.ts`      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
 | `src/parts.ts`          | Crafting parts, and how often and beside which fish each comes up                                       |
-| `src/altar.ts`          | The relics                                                                                              |
+| `src/altar.ts`          | The relics, the altar in its grotto, its hours and prices                                               |
+| `src/enchants.ts`       | What the altar puts on a rod, in four pools                                                             |
+| `src/week.ts`           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
 | `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
 | `src/traps.ts`          | Traps and nets                                                                                          |
 | `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss and for fishing in fire, behind switches |
@@ -102,6 +104,12 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A recipe goes in `src/recipes.ts`, on an area's page. What it makes must be there and be marked `earn: { by: 'made' }`, or for a rod `path: 'crafted'` with a `worth`. Every part must come from an area open at the recipe's level. A charm's recipe needs `needs`; what is made once may give `xp`.
 3. What a rod or a charm does beyond its stats goes in its `gives`. Everything `GearGives` can hold has words in `apps/client/src/ui/givesWords.ts` and is read in one place, `gearOf` in `packages/shared/src/gear.ts`.
 4. Run `pnpm economy`, and `pnpm reel` if it helps at the reel.
+
+## Adding an enchant or a weekly job
+
+1. An enchant goes in `src/enchants.ts`, in one of the four pools. The owner decided how many each has, so a new one needs a word with them. `words` is all that a player reads: the build checks that every number in it is one of the numbers in `gives`. Players own enchants, so one may be made better but never worse, and an id never goes: a test keeps a picture of all of them.
+2. Run `pnpm gear`, which stops if the middle of a pool leaves its band, and the tests of `enchants.test.ts` in `packages/shared`, which play the steadiest rod with no hands.
+3. A job goes in `src/week.ts`. What moves it on is `count`; one that asks for something new needs a word in `weekAfter` (`packages/shared/src/week.ts`) and a call of `weekly` in the room. Say with `needs` what a player must have before it is dealt. A look for cards is marked `earn: { by: 'cards', cards }`.
 
 ## Adding a trap or a net
 

@@ -186,10 +186,10 @@ export const TOWNSFOLK: TownsfolkRules = {
       role: 'Altar keeper',
       area: 'lanternquay',
       // On Tidelight Knoll, beside the arch in the foot of the shrine.
-      x: 190.7,
+      x: 193,
       y: TERRACE,
-      z: -165.3,
-      turn: -20,
+      z: -167.2,
+      turn: 50,
       reach: 2,
       greeting: 'Do you hear it too?',
       lines: [

@@ -293,7 +293,7 @@ def tide_shrine(m, v):
 
 @model("shrine-way", "islet-tidelight-knoll")
 def shrine_way(m, v):
-    """In the front of the shrine's foot, an arch and three steps going down into the dark (task 3.9)."""
+    """In the side of the shrine's foot, an arch and three steps going down into the dark (task 3.9)."""
     m.box(1.5, 0.03, 1.3).at(0, 0, 0.5).paint("eye")
     for i, color in enumerate(("rockLight", "rock", "iron")):
         m.box(1.5, 0.09 - i * 0.025, 0.24).at(0, 0, 1.0 - i * 0.27).paint(color)

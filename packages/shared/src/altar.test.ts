@@ -1,4 +1,4 @@
-import { ALTAR, ENCHANT_POOLS, ENCHANTS } from '@fishly/content';
+import { ALTAR, ENCHANT_POOLS, ENCHANTS, SEA_MAP, TOWNSFOLK } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   altarSlot,
@@ -11,6 +11,7 @@ import {
   stillIn,
 } from './altar.ts';
 import { GROTTO_AT, HALL_AT, insideOf, isIndoors } from './hall.ts';
+import { WalkMap } from './walk.ts';
 
 describe('what the altar gives', () => {
   it('gives every enchant of a pool once before any comes again', () => {
@@ -157,5 +158,19 @@ describe('what a page asks of the altar', () => {
     ]) {
       expect(readAltarRequest(wrong)).toBeUndefined();
     }
+  });
+});
+
+describe('the way down', () => {
+  it('can be stood at on the knoll, and its keeper beside it, with the way up to the flame free', () => {
+    const sea = new WalkMap(SEA_MAP);
+    const { x, z } = ALTAR.way;
+    expect(sea.fits(x, z)).toBe(true);
+    const enid = TOWNSFOLK.people.find(({ id }) => id === ALTAR.grotto.keeper.person);
+    if (!enid) throw new Error('No keeper');
+    // Each has a button of its own: somebody at the arch is not talking to her.
+    expect(Math.hypot(enid.x - x, enid.z - z)).toBeGreaterThan(enid.reach);
+    // On foot from the landing.
+    expect(sea.crossesWall(x, z, enid.x, enid.z, 0)).toBe(false);
   });
 });
