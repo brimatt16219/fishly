@@ -67,7 +67,7 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT, TOWER } from '@fishly/content/lanternquay';
+import { BLUFF, BLUFF_CLOUD, FLATS, TOWER } from '@fishly/content/lanternquay';
 import {
   anvilNext,
   ashoreFrom,
@@ -179,7 +179,7 @@ import { BellWatch } from './fen/BellWatch';
 import { BlueLight } from './fen/BlueLight';
 import { DriftingLight } from './fen/DriftingLight';
 import { ANSWER_EACH, FenShow } from './fen/FenShow';
-import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
+import { FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
 import { Planks } from './fen/Planks';
 import { HOUR_BELOW, isBelow, LOOK_BELOW } from './fen/roomBelow';
