@@ -1,4 +1,11 @@
-import type { SeaRules } from './types.ts';
+import fen from './maps/mistmereFen.json' with { type: 'json' };
+import type { Corner, SeaRules } from './types.ts';
+
+const FEN_AT = { x: -316, z: -236 } as const;
+/** The way in through the mist round Mistmere Fen, in the sea. */
+const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
+  ([x, z]): Corner => [x + FEN_AT.x, z + FEN_AT.z],
+);
 
 /**
  * The one sea every island stands in. Places are metres from the middle of
@@ -14,7 +21,23 @@ export const SEA: SeaRules = {
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
-  keptClear: [{ x: -316, z: -236, radius: 122 }],
+  keptClear: [{ ...FEN_AT, radius: 122 }],
+  mists: [
+    {
+      place: 'mistmere-fen',
+      edge: 122,
+      turns: 116,
+      nearest: 95,
+      narrows: 114,
+      lane: FEN_LANE,
+      quest: 'a-light-that-answers',
+      turned: [
+        'The mist has turned you round. Ask Morwen Hale at the lighthouse about a light.',
+        'The mist turns you round. It wants to see a light it knows.',
+      ],
+      guest: 'You came in as a guest. Morwen Hale can find you a light of your own.',
+    },
+  ],
   places: [
     {
       id: 'lanternquay',
@@ -68,8 +91,7 @@ export const SEA: SeaRules = {
       id: 'mistmere-fen',
       name: 'Mistmere Fen',
       note: 'A drowned village behind a mist. Ring the bell. For levels 35 to 60.',
-      x: -316,
-      z: -236,
+      ...FEN_AT,
       radius: 66,
     },
   ],

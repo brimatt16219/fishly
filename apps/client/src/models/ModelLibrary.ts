@@ -70,9 +70,10 @@ export interface ModelEntry {
   group: string;
   /**
    * Stands on a surface, has its origin at the sea's surface, hangs from a
-   * character's joint, or is fixed to a wall behind it.
+   * character's joint, is fixed to a wall behind it, or hangs in the air over
+   * everything else.
    */
-  sits: 'ground' | 'water' | 'joint' | 'wall';
+  sits: 'ground' | 'water' | 'joint' | 'wall' | 'air';
   variants: ModelVariant[];
 }
 

@@ -71,6 +71,8 @@ export interface PlaceParts {
   /** Water lying on the land, and falling from one level to the next. */
   pools?: readonly Pool[];
   falls?: readonly Fall[];
+  /** It paints the light of its lamps on the ground itself, so no light is moved to them. */
+  paintsLamps?: boolean;
 }
 
 const LANTERNQUAY: PlaceParts = {
@@ -101,6 +103,7 @@ const isletParts = (islet: Islet): PlaceParts => ({
   land: islet.land,
   ...(islet.pools && { pools: islet.pools }),
   ...(islet.falls && { falls: islet.falls }),
+  ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
 });
 
 /** Every place in the sea that can be drawn, home first. */
@@ -125,7 +128,7 @@ export interface BuiltPlace {
   decks: readonly THREE.Object3D[];
   /** Everything else, joined cell by cell. Only cells near the view cast shadows. */
   cells: readonly Cell[];
-  /** Where its lamps shine from. */
+  /** Where its lamps shine from. None where the place paints its lamplight itself (`fen/LampMap.ts`). */
   spots: readonly THREE.Vector3[];
 }
 
@@ -291,7 +294,7 @@ export function* buildPlace(
   for (const placements of byCell([...place.things, ...place.afloat]).values()) {
     const cell = yield* models.placeSlowly(placements);
     group.add(cell.group);
-    spots.push(...cell.lights);
+    if (!place.paintsLamps) spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
     yield;
   }

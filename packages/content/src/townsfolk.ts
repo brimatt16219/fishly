@@ -1,9 +1,10 @@
 import { STEPS } from './maps/coralSteps.ts';
+import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
- * The people of Lanternquay, Pedlar's Stack and Coral Steps. Each stands in one spot all day and greets a
+ * The people of Lanternquay, Pedlar's Stack, Coral Steps and Mistmere Fen. Each stands in one spot all day and greets a
  * player who comes near; talking to them shows their lines. Every line must be
  * true of the game as it is: change a line when the rule it speaks of changes.
  * Their quests come in milestone 3, and the shipwright brings out boats in
@@ -286,6 +287,114 @@ export const TOWNSFOLK: TownsfolkRules = {
         'This puddle is a footprint. Look, those are the toes!',
         'I can lie down in the heel with my arms out. I measured.',
         'One foot is here. I think about the other one a LOT.',
+      ],
+    },
+    {
+      id: 'emlyn',
+      name: 'Emlyn Toll',
+      role: 'Bell keeper',
+      area: 'lanternquay',
+      // On the quay, by the jetty that leads to the bell.
+      x: -288.9,
+      y: BANK,
+      z: -217,
+      turn: -135,
+      reach: 2.2,
+      greeting: 'Mind the rope. It minds you.',
+      lines: [
+        'One bell up here. Now look at the water under it and count again.',
+        'Where the old boards stop short, ring the bell. What has a pale edge will hold you. Mist will not.',
+        'She rests two minutes between rings. So do I. It is the only thing we agree on.',
+      ],
+    },
+    {
+      id: 'dorrit',
+      name: 'Dorrit Slake',
+      role: 'Fish buyer',
+      area: 'lanternquay',
+      // Behind her counter, facing the pier.
+      x: -284.3,
+      y: BANK,
+      z: -216.5,
+      turn: 45,
+      reach: 2,
+      greeting: 'Lift your feet, love. Thank you.',
+      lines: [
+        'I buy by the pier, and I pay what they pay on Lanternquay. Bait is in the barrel past the umbrella.',
+        'The square lamps are ours. The round blue ones are not, and you should not follow them. I do.',
+        'My doormat got up one morning and swam away. You would be surprised how common that is.',
+      ],
+    },
+    {
+      id: 'jory',
+      name: 'Jory Withy',
+      role: 'Rod maker',
+      area: 'lanternquay',
+      // Before the mouth of the reed hall.
+      x: -301.9,
+      y: BANK,
+      z: -190.2,
+      turn: 90,
+      reach: 2,
+      greeting: 'Hush. That reed is nearly a rod.',
+      lines: [
+        'Everything in the hall is for sale, except the hall. My father grew the hall.',
+        'The Ferrypole does a bit of everything. The Moonrake waits for somebody who knows half our fish.',
+        'Great-grandmother hid something the night the water came. We have looked under everything that floats.',
+      ],
+    },
+    {
+      id: 'linnet',
+      name: 'Linnet Kilner',
+      role: 'Mask mender',
+      area: 'lanternquay',
+      // Between her bench and the rack of faces.
+      x: -291.8,
+      y: BANK,
+      z: -246.3,
+      turn: -15,
+      reach: 2.2,
+      greeting: 'Come closer, the kiln is warm.',
+      lines: [
+        'I mend with gold, so that nobody can pretend it never broke.',
+        'The rare fish here wear white faces. My family made three once, and none of them was for a fish.',
+        "The yard across the water was the bell-wright's. There is no way over. There used to be.",
+      ],
+    },
+    {
+      id: 'wick',
+      name: 'Wick',
+      role: 'Lamplighter',
+      area: 'lanternquay',
+      // By the landing lamp, where people step ashore.
+      x: -281.1,
+      y: BANK,
+      z: -212.3,
+      turn: 45,
+      reach: 2.2,
+      greeting: 'I am allowed up this late.',
+      lines: [
+        'I light every lamp in Mistmere. When I get to the last one, the first one wants me again.',
+        'The old houses used to say good night one at a time. Ring the bell and watch the windows.',
+        'Past the reeds there is a house that is only in the water. I waved. It waved.',
+      ],
+    },
+    {
+      id: 'posset',
+      name: 'Aunt Posset',
+      role: 'Cook',
+      area: 'lanternquay',
+      // At the table before the one dry house.
+      x: -267.1,
+      y: BANK,
+      z: -234.6,
+      turn: -15,
+      reach: 2.2,
+      greeting: 'Sit. You look thin.',
+      lines: [
+        'My kettle goes on that chimney. Nobody lives under it. It is always warm.',
+        'This house never flooded. We gave a stranger a chair once. That is all I was ever told.',
+        'I lay six places, and five of us come. The sixth plate is always clean by morning.',
       ],
     },
   ],

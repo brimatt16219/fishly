@@ -415,6 +415,8 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
     name: 'Mistmere Fen',
     sells: false,
     ferry: true,
+    clears: 120,
+    calls: 'Raise the lamp',
     moorings: [
       { x: -283.4, z: -204, turn: 45, length: 6.3, beam: 2.4 },
       { x: -278.7, z: -199.2, turn: 45, length: 6.3, beam: 2.4 },

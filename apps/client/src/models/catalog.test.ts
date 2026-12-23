@@ -190,6 +190,9 @@ describe('the model files', () => {
             expect(highY).toBeLessThanOrEqual(ofHall ? 9 : 2.8);
             expect(lowZ).toBeGreaterThanOrEqual(-0.6);
             expect(highZ).toBeGreaterThan(0);
+          } else if (model.sits === 'air') {
+            // Over every head.
+            expect(lowY).toBeGreaterThan(2.5);
           } else {
             // Partly under the sea's surface and partly above it.
             expect(lowY).toBeLessThan(0);

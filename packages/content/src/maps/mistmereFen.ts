@@ -135,7 +135,6 @@ const WALKWAYS: readonly Row[] = [
 const LAMPS: readonly Row[] = [
   ['lamp-chimney', 42.57, 0, 49.36, 45],
   ['lamp-chimney', 52.89, 0, 39.03, 135],
-  ['lamp-chimney', 44.69, 0, 22.34, 65, 1],
   ['umbrella-lamp', 34.79, 0.6, 15.56, 45],
   ['landing-lamp', 35, 0.6, 25.24, 45],
   ['fen-lamp', 27.79, 0.6, 23.12, 45],
@@ -149,45 +148,27 @@ const LAMPS: readonly Row[] = [
   ['fen-lamp', 5.66, 0.7, 32.1, 45, 2],
   ['fen-lamp', 6.43, 0.7, 52.54, 45],
   ['fen-lamp', -7.42, 0.7, 41.65, 45, 1],
-  ['pillar-shrine', 1.13, 0.6, 25.46, 45],
-  ['pillar-shrine', -7.5, 0.6, 21.35, -115, 1],
-  ['dark-shrine', -10.47, 0.6, 25.46, -135],
   ['fen-lamp', -1.91, 0.6, 27.22, 45, 2],
   ['fen-lamp', -2.69, 0.6, 19.52, 45],
   ['offering-shrine', 7.07, 1.2, 0, -45],
-  ['pillar-shrine', 1.77, 1.2, 10.54, 45],
-  ['pillar-shrine', -4.81, 1.2, 1.98, 45],
-  ['pillar-shrine', 9.33, 1.2, 3.11, 45, 1],
-  ['pillar-shrine', -3.96, 1.2, 6.22, 45, 1],
-  ['pillar-shrine', 6.22, 1.2, -3.96, 45, 2],
   ['moon-lamp', 0.14, 1.2, 7.5, 45],
   ['moon-lamp', 1.13, 1.2, -4.53, 45],
   ['fen-lamp', 14.28, 0.9, -5.8, 45, 1],
   ['bottle-kiln', 27.44, 0.6, -14.42, -45],
   ['fen-lamp', 21.99, 0.7, -2.19, 45, 2],
   ['fen-lamp', 29.7, 1.75, 3.68, 45],
-  ['mannerly-house', 47.38, 0.6, -4.67, 45],
-  ['lamp-chimney', 49.21, -0.2, 3.11, 45, 2],
   ['fen-lamp', 40.38, 0.7, -5.16, 45, 1],
   ['fen-lamp', 46.1, 0.6, -0.57, 45, 2],
   ['fen-lamp', 43.13, 0.7, 9.48, 45],
-  ['lair-lamp', -17.94, 1.2, -9.34, 45],
-  ['lair-lamp', -9.33, 1.2, -17.96, 45],
-  ['lair-lamp', -9.34, 1.2, -30.14, 45],
-  ['lair-lamp', -17.96, 1.2, -38.75, 45],
-  ['lair-lamp', -30.14, 1.2, -38.74, 45],
-  ['lair-lamp', -38.75, 1.2, -30.12, 45],
-  ['lair-lamp', -38.74, 1.2, -17.94, 45],
-  ['lair-lamp', -30.12, 1.2, -9.33, 45],
   // Four pairs along the way in, and the punt moored outside the mist.
-  ['lamp-pillar', 106.5, 0, 70.3, 45],
-  ['lamp-pillar', 94.3, 0, 81, 45],
-  ['lamp-pillar', 94.6, 0, 55.3, 45],
-  ['lamp-pillar', 81.2, 0, 67.3, 45],
-  ['lamp-pillar', 82, 0, 47.5, 45],
-  ['lamp-pillar', 66.6, 0, 61.2, 45],
-  ['lamp-pillar', 61.8, 0, 41.4, 45],
-  ['lamp-pillar', 53.9, 0, 58.7, 45],
+  ['lamp-pillar', 106.5, 0, 70.3, 45, 1],
+  ['lamp-pillar', 94.3, 0, 81, 45, 1],
+  ['lamp-pillar', 94.6, 0, 55.3, 45, 1],
+  ['lamp-pillar', 81.2, 0, 67.3, 45, 1],
+  ['lamp-pillar', 82, 0, 47.5, 45, 1],
+  ['lamp-pillar', 66.6, 0, 61.2, 45, 1],
+  ['lamp-pillar', 61.8, 0, 41.4, 45, 1],
+  ['lamp-pillar', 53.9, 0, 58.7, 45, 1],
   ['punt', 111.4, -0.1, 71, 20, 2],
 ];
 
@@ -263,6 +244,139 @@ const THINGS: readonly Row[] = [
   ['moon-mirror', -34.22, 1.2, -34.22, -135],
   ['moon-mirror', -38.44, 1.2, -24.04, -90],
   ['moon-mirror', -34.22, 1.2, -13.86, -45],
+  // Lamps gone out, and little ones that only show themselves.
+  ['lamp-chimney', 44.69, 0, 22.34, 65, 1],
+  ['pillar-shrine', 1.13, 0.6, 25.46, 45],
+  ['pillar-shrine', -7.5, 0.6, 21.35, -115, 1],
+  ['dark-shrine', -10.47, 0.6, 25.46, -135],
+  ['pillar-shrine', 1.77, 1.2, 10.54, 45],
+  ['pillar-shrine', -4.81, 1.2, 1.98, 45],
+  ['pillar-shrine', 9.33, 1.2, 3.11, 45, 1],
+  ['pillar-shrine', -3.96, 1.2, 6.22, 45, 1],
+  ['pillar-shrine', 6.22, 1.2, -3.96, 45, 2],
+  ['mannerly-house', 47.38, 0.6, -4.67, 45],
+  ['lamp-chimney', 49.21, -0.2, 3.11, 45, 2],
+  ['lair-lamp', -17.94, 1.2, -9.34, 45],
+  ['lair-lamp', -9.33, 1.2, -17.96, 45],
+  ['lair-lamp', -9.34, 1.2, -30.14, 45],
+  ['lair-lamp', -17.96, 1.2, -38.75, 45],
+  ['lair-lamp', -30.14, 1.2, -38.74, 45],
+  ['lair-lamp', -38.75, 1.2, -30.12, 45],
+  ['lair-lamp', -38.74, 1.2, -17.94, 45],
+  ['lair-lamp', -30.12, 1.2, -9.33, 45],
+];
+
+/** Small things that show somebody was here a moment ago. Nobody explains them. */
+const ODDMENTS: readonly Row[] = [
+  ['fen-oddment', 43.7, 0.7, 36.6, 45, 0],
+  ['fen-oddment', 19.5, 0.12, 24.6, 20, 1],
+  ['fen-oddment', 20.7, 0.78, 29.9, 30, 2],
+  ['fen-oddment', 29.6, 0.62, 8.1, 140, 3],
+  ['fen-oddment', -6.2, 1.02, 30, 100, 4],
+  ['fen-oddment', 48.2, BANK, -0.7, 70, 5],
+  ['fen-oddment', 6.1, MOUND, 1.3, 0, 6],
+  ['fen-oddment', 25.3, -1.05, 7.8, 60, 7],
+  ['fen-oddment', 23.8, -1.05, 30.6, 130, 8],
+  ['kiln-cat', 29.9, BANK, -12.4, 20],
+  ['heron', 46.2, -0.2, 22.3, -60, 1],
+  ['tussock', -17.6, 0, 20.4, 0, 0],
+  ['tussock', -14.8, 0, 36.9, 40, 1],
+  ['tussock', 42.4, 0, -16.4, 80, 2],
+  ['tussock', 58.6, 0, 11.2, 0, 0],
+  ['tussock', 26.4, 0, 60.4, 30, 1],
+  ['tussock', 3.4, 0, -20.2, 0, 2],
+  ['root-knee', -18.8, 0, 24.9, 0, 0],
+  ['root-knee', -19.6, 0, 31, 60, 1],
+  ['root-knee', 36.6, 0, -24.6, 0, 2],
+  ['root-knee', 39.4, 0, -21.4, 90, 0],
+  ['root-knee', 62.2, 0, 5.4, 0, 1],
+  ['root-knee', 14.2, 0, 57.6, 0, 2],
+  ['root-knee', -20.4, 0, 47.2, 40, 0],
+];
+
+type Tie = readonly [x: number, y: number, z: number];
+/** The old bell cords, from each lamp to the next one nearer the tower, and the last to the bell. */
+const CORDS: readonly (readonly [Tie, Tie])[] = [
+  [
+    [41.6, 3.3, 39.3],
+    [36.9, 3.3, 30.2],
+  ],
+  [
+    [36.9, 3.3, 30.2],
+    [35, 3.1, 25.2],
+  ],
+  [
+    [27.8, 3.2, 23.1],
+    [22.1, 3.3, 9.9],
+  ],
+  [
+    [22.1, 3.3, 9.9],
+    [16.6, 3.4, 14.1],
+  ],
+  [
+    [15.5, 3.2, 36.7],
+    [19.7, 3.5, 28.7],
+  ],
+  [
+    [5.7, 3.3, 32.1],
+    [15.5, 3.2, 36.7],
+  ],
+  [
+    [-1.9, 3.2, 27.2],
+    [5.7, 3.3, 32.1],
+  ],
+  [
+    [-2.7, 3.2, 19.5],
+    [-1.9, 3.2, 27.2],
+  ],
+  [
+    [14.3, 3.5, -5.8],
+    [22, 3.3, -2.2],
+  ],
+  [
+    [22, 3.3, -2.2],
+    [29.7, 4.35, 3.7],
+  ],
+  [
+    [29.7, 4.35, 3.7],
+    [34.8, 3.6, 15.6],
+  ],
+  [
+    [40.4, 3.3, -5.2],
+    [46.1, 3.2, -0.6],
+  ],
+  [
+    [43.1, 3.3, 9.5],
+    [34.8, 3.6, 15.6],
+  ],
+  [
+    [46.1, 3.2, -0.6],
+    [43.1, 3.3, 9.5],
+  ],
+  [
+    [6.4, 3.3, 52.5],
+    [13.9, 3, 44.4],
+  ],
+  [
+    [-7.4, 3.3, 41.7],
+    [-1.9, 3.2, 27.2],
+  ],
+  [
+    [35, 3.1, 25.2],
+    [27.8, 3.2, 23.1],
+  ],
+  [
+    [34.8, 3.6, 15.6],
+    [22.1, 3.3, 9.9],
+  ],
+  [
+    [13.9, 3, 44.4],
+    [15.5, 3.2, 36.7],
+  ],
+  [
+    [19.7, 3.5, 28.7],
+    [14.2, 3.4, 16.5],
+  ],
 ];
 
 /** Posts and mats of reed along the way in, and the dark trees and roots all round. */
@@ -401,12 +515,9 @@ const DANCERS = [
   { x: 17, z: 21.5, variant: 0 },
 ] as const;
 
-// WORK IN PROGRESS: only what Blender has built so far. Goes once every model is there.
-const built = (rows: readonly Row[]): Placement[] =>
-  placements(rows.filter(([model]) => model in footprintsData));
-const placedWays = built(WALKWAYS);
-const placedLamps = built(LAMPS);
-const placedThings = built(THINGS);
+const placedWays = placements(WALKWAYS);
+const placedLamps = placements(LAMPS);
+const placedThings = placements([...THINGS, ...ODDMENTS]);
 
 /** Metres from a spot to the nearest edge of anything people walk on. */
 function toWay(x: number, z: number): number {
@@ -464,6 +575,80 @@ function reeds(stands: readonly Stand[], lit: number, seed: number): Placement[]
   return out;
 }
 
+/** The middle of each group of lily pads. */
+const PADS: readonly Corner[] = [
+  [25, 10.9],
+  [14.4, -1.7],
+  [16.8, 23.9],
+  [31.4, -5.9],
+  [36.5, 6.2],
+  [43.4, 10.9],
+  [42.6, -9.2],
+  [-5.1, 11.3],
+  [12, -8.6],
+  [25.2, 37.6],
+  [13.3, 20.4],
+  [28, -2.8],
+  [22.1, 34.8],
+  [33.9, 4.8],
+];
+
+function lilies(): Placement[] {
+  const random = seeded(33);
+  return PADS.flatMap(([cx, cz]) =>
+    Array.from({ length: 3 }, (_, i): Placement => {
+      const angle = ((i + random() * 0.6) / 3) * Math.PI * 2;
+      const far = 0.5 + random() * 0.9;
+      return {
+        model: 'lily-pads',
+        variant: Math.floor(random() * 3),
+        x: cx + far * Math.cos(angle),
+        y: 0,
+        z: cz + far * Math.sin(angle),
+        turn: random() * Math.PI * 2,
+        scale: 0.9 + random() * 0.4,
+        lean: 0,
+      };
+    }),
+  );
+}
+
+/** Sedge and irises along the feet of the low banks, off the ways. */
+function edges(): Placement[] {
+  const random = seeded(34);
+  const out: Placement[] = [];
+  for (const name of ['quay', 'reedbank', 'elder', 'kiln', 'farbank'] as const) {
+    const outline = land[name];
+    const middle = outline.reduce(
+      ([a, b], [x, z]) => [a + x / outline.length, b + z / outline.length],
+      [0, 0],
+    );
+    outline.forEach(([ax, az], i) => {
+      const [bx, bz] = outline[(i + 1) % outline.length] ?? [ax, az];
+      const count = Math.round(Math.hypot(bx - ax, bz - az) * 1.5);
+      for (let k = 0; k < count; k++) {
+        const t = (k + random()) / count;
+        const inward = 0.04 + random() * 0.08;
+        const x = ax + (bx - ax) * t;
+        const z = az + (bz - az) * t;
+        const spot = { x: x + (middle[0] - x) * inward, z: z + (middle[1] - z) * inward };
+        const [kind, version, turn, size] = [random(), random(), random(), random()];
+        if (toWay(spot.x, spot.z) < 0.5) continue;
+        out.push({
+          model: kind < 0.24 ? 'marsh-iris' : 'sedge',
+          variant: Math.floor(version * (kind < 0.24 ? 2 : 3)),
+          ...spot,
+          y: BANK - 0.06,
+          turn: turn * Math.PI * 2,
+          scale: 0.85 + size * 0.5,
+          lean: 0,
+        });
+      }
+    });
+  }
+  return out;
+}
+
 const REEDS: readonly Placement[] = [
   ...reeds(CANDLEREEDS, 0.72, 31),
   ...reeds(DARK_REEDS, 0.22, 32),
@@ -485,12 +670,13 @@ export const MISTMERE_FEN = {
   lawn: [] as readonly Row[],
   walkways: placedWays,
   lamps: placedLamps,
-  things: [...placedThings, ...REEDS],
-  afloat: built(EDGES),
+  things: [...placedThings, ...REEDS, ...lilies(), ...edges()],
+  afloat: placements(EDGES),
   land,
   walls: [...mound, ...loft, ...gate],
+  cords: CORDS,
   /** What is there only while the bell rings. */
-  past: { streets: built(STREETS), dancers: DANCERS },
+  past: { streets: placements(STREETS), dancers: DANCERS },
   waters: shape.waters as unknown as readonly { habitat: string; outline: Outline }[],
 };
 
@@ -499,5 +685,39 @@ export const MISTMERE_FEN_BLOCKING: Readonly<Record<string, number>> = {
   belfry: 1,
   'sunk-roof': 1,
   'lamp-chimney': 1,
+  'garden-wall': 1,
+  punt: 1,
+  'lamp-pillar': 1,
+  'reed-mat': 1,
+  'great-tree': 1,
+  'root-arch': 1,
+  'fen-stall': 0.95,
+  'withy-hall': 0.95,
+  'rod-rack': 0.95,
+  'bottle-kiln': 0.95,
+  'mask-rack': 0.95,
+  'mender-bench': 0.95,
+  'humming-well': 0.95,
+  'offering-shrine': 0.9,
+  'bell-mould': 0.9,
+  'clapper-block': 0.9,
+  'mannerly-house': 0.9,
+  'laid-table': 0.9,
+  'moon-mirror': 0.9,
+  'moss-vault': 0.85,
+  'eel-trap': 0.8,
+  'reed-bundle': 0.8,
+  'cutting-horse': 0.8,
+  'cracked-bell': 0.8,
   'fen-lamp': 0.8,
+  'moon-lamp': 0.8,
+  'lair-lamp': 0.8,
+  'pillar-shrine': 0.6,
+  'dark-shrine': 0.6,
+  'landing-lamp': 0.5,
+  'bleached-tree': 0.5,
+  // Its roots stand like legs, and people walk between them.
+  'elder-roots': 0.34,
+  // Only its pole.
+  'umbrella-lamp': 0.06,
 };

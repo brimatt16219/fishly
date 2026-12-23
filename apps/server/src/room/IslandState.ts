@@ -47,6 +47,10 @@ export const BoatState = schema(
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),
+    /** Somebody aboard has a spirit lantern, which hangs at the bow. */
+    lantern: t.boolean().default(false),
+    /** The mist lets it through, for that lantern or because it was called inside. */
+    letIn: t.boolean().default(false),
   },
   'BoatState',
 );

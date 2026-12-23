@@ -1134,6 +1134,29 @@ export interface SeaPlace {
   radius: number;
 }
 
+/**
+ * A bank of mist round a place, which turns back whoever has no light that it
+ * knows. All in metres, round its middle.
+ */
+export interface MistRules {
+  /** The place in it, whose middle is the mist's. */
+  place: string;
+  /** How far out the mist reaches. A boat let through is asked again once it has been this far off. */
+  edge: number;
+  /** A boat without a light is turned round here, and never gets nearer than `nearest`. */
+  turns: number;
+  nearest: number;
+  /** Nearer than this, a boat with a light keeps to the way in: an outline in the sea. */
+  narrows: number;
+  lane: readonly Corner[];
+  /** The quest that gives the light. */
+  quest: string;
+  /** What a turned player reads the first time, and after that. */
+  turned: readonly [string, string];
+  /** What a guest without a light of their own reads as they step ashore. */
+  guest: string;
+}
+
 export interface SeaRules {
   /** Nobody sails farther than this from the middle, in metres. */
   reach: number;
@@ -1143,6 +1166,7 @@ export interface SeaRules {
   keptClear: readonly { x: number; z: number; radius: number }[];
   /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */
   waters: { home: number; deep: number; clear: number };
+  mists: readonly MistRules[];
 }
 
 /** What a player is told of the things they find afloat. */
@@ -1250,6 +1274,10 @@ export interface Mooring {
 
 /** A spot on a dock where players call their boats. */
 export interface BoatDock extends Place {
+  /** Seconds after which an empty boat is put away here, where berths are few and players many. */
+  clears?: number;
+  /** What the button for calling a boat says, where it is not the usual words. */
+  calls?: string;
   name: string;
   /** A landing out at sea, where a player who owns no boat is taken home if they ask. */
   ferry?: boolean;

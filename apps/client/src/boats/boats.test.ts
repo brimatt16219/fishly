@@ -1,5 +1,5 @@
-import { BOATS, type Boat, SEA_MAP } from '@fishly/content';
-import { type BoatRequest, type Pose, SeaMap, WalkMap } from '@fishly/shared';
+import { BOATS, type Boat, SEA, SEA_MAP } from '@fishly/content';
+import { type BoatRequest, mistsOf, type Pose, SeaMap, WalkMap } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import { Glide } from '../online/Glide';
 import { MAX_WAVE_HEIGHT } from '../water/waves';
@@ -13,17 +13,21 @@ const boatOf = (id: string): Boat => {
   return boat;
 };
 
-function crewOf(id: string, at: Pose, ownId = 'me') {
+function crewOf(id: string, at: Pose, ownId = 'me', letIn = false) {
   const boat = boatOf(id);
   const asked: BoatRequest[] = [];
+  const turned: string[] = [];
   const crew = new Crew({
     ownId: () => ownId,
     boat: (ownerId) => (ownerId === 'me' ? { boat, at } : undefined),
     ask: (request) => asked.push(request),
     sea: new SeaMap(SEA_MAP, new WalkMap(SEA_MAP)),
+    mists: mistsOf(SEA),
+    letIn: () => letIn,
+    turnedBack: (mist) => turned.push(mist.place),
     walkSpeed: 4,
   });
-  return { crew, boat, asked };
+  return { crew, boat, asked, turned };
 }
 
 const OUT: Pose = { x: 0, z: 70, facing: 0 };
@@ -161,5 +165,47 @@ describe("another player's boat", () => {
     expect(at.x).toBeCloseTo(2, 3);
     expect(at.z).toBeCloseTo(-1, 3);
     expect(at.facing).toBeCloseTo(-3, 3);
+  });
+});
+
+describe('the mist round Mistmere Fen', () => {
+  const [mist] = mistsOf(SEA);
+  if (!mist) throw new Error('No mist');
+  const from = (angle: number, far: number): Pose => ({
+    x: mist.x + Math.sin(angle) * far,
+    z: mist.z + Math.cos(angle) * far,
+    facing: angle + Math.PI,
+  });
+  const farOut = (at: Pose | undefined): number =>
+    at ? Math.hypot(at.x - mist.x, at.z - mist.z) : Number.NaN;
+  const AHEAD = { ahead: 1, turn: 0 };
+
+  it('turns every boat round, from every side, and lets it go again outside', () => {
+    for (const { id } of BOATS) {
+      for (let i = 0; i < 8; i++) {
+        const { crew, turned, boat } = crewOf(id, from((i * Math.PI) / 4 + 0.45, 150));
+        crew.placed({ ...boat.helm, facing: 0, aboard: 'me' });
+        let nearest = Number.POSITIVE_INFINITY;
+        let heldFor = 0;
+        for (let t = 0; t < 60 && !(turned.length > 0 && !crew.isTurnedBack); t += 1 / 20) {
+          crew.step(1 / 20, undefined, 10, AHEAD);
+          nearest = Math.min(nearest, farOut(crew.own?.at));
+          if (crew.isTurnedBack) heldFor += 1 / 20;
+        }
+        expect(turned, `${id} from side ${i}`).toEqual(['mistmere-fen']);
+        expect(nearest).toBeGreaterThan(mist.nearest);
+        expect(heldFor).toBeLessThan(12);
+        expect(farOut(crew.own?.at)).toBeGreaterThanOrEqual(mist.edge);
+      }
+    }
+  });
+
+  it('lets a boat with a light in, by the way through and no other', () => {
+    const { crew, turned, boat } = crewOf('racing-cutter', from(-Math.PI / 2, 150), 'me', true);
+    crew.placed({ ...boat.helm, facing: 0, aboard: 'me' });
+    for (let t = 0; t < 30; t += 1 / 20) crew.step(1 / 20, undefined, 10, AHEAD);
+    expect(turned).toEqual([]);
+    // Up against the reeds, on the wrong side of the island.
+    expect(farOut(crew.own?.at)).toBeGreaterThan(mist.narrows - 1);
   });
 });

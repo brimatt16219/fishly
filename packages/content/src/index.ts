@@ -82,6 +82,7 @@ export type {
   LookPart,
   LookStyle,
   LookStylePart,
+  MistRules,
   Mooring,
   NoticeRules,
   OrdinaryWeather,

@@ -282,12 +282,18 @@ export class SeaMap {
   }
 }
 
+/** Where a boat may go, as sailing asks it. */
+export type Waters = Pick<SeaMap, 'allows' | 'clearance'>;
+
+/** Water with nothing in it. */
+export const EMPTY_WATER: Waters = { allows: () => true, clearance: () => OPEN };
+
 /**
  * One moment of sailing. The boat gathers way while driven ahead, runs on and
  * slows by itself when not, and swings its bow as the wheel is turned. It is
  * carried the way its bow points, slipping a little sideways as it turns.
  */
-export function sail(boat: Boat, at: Sailing, steer: Steer, seconds: number, sea: SeaMap): Sailing {
+export function sail(boat: Boat, at: Sailing, steer: Steer, seconds: number, sea: Waters): Sailing {
   const { ahead, turn, astern = false } = steer;
   const speedNow = Math.hypot(at.vx, at.vz);
   // The wheel takes a moment to go over, and comes back quicker.
@@ -347,7 +353,7 @@ function fendOff(
   at: Sailing,
   wanted: Sailing,
   seconds: number,
-  sea: SeaMap,
+  sea: Waters,
 ): Sailing | undefined {
   const step = FEND_SPEED * seconds;
   const now = sea.clearance(boat, at);

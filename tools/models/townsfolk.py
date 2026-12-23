@@ -648,3 +648,249 @@ def fig_head(m, v):
     m.box(0.16, 0.06, 0.03).at(0, 0.09, FRONT).paint("paintWhite")
     for x in (-0.15, 0.15):
         m.box(0.08, 0.05, 0.03).at(x, 0.15, FRONT).paint("blush")
+
+
+# --- Emlyn, keeper of the bell of Mistmere Fen ----------------------------------------
+
+
+@townsperson("emlyn")
+def emlyn(m, v):
+    """Emlyn Toll, bell keeper: tall and stooped, a long slate-blue coat, a coil of rope over one shoulder."""
+    legs(m, "hairDark", "post", hip=0.74)
+    with m.group() as stoop:
+        m.box(0.5, 0.64, 0.3).at(0, 0, 0).paint("roofBlue")
+        # The coat's skirts, nearly to the ankle.
+        m.box(0.54, 0.52, 0.34).at(0, -0.5, 0).paint("roofBlue")
+        m.box(0.03, 1.1, 0.02).at(0, -0.48, 0.175).paint("dropRock")
+        for y in (0.06, 0.24, 0.42):
+            m.box(0.05, 0.05, 0.03).at(0.09, y, 0.16).paint("bronze")
+        m.box(0.44, 0.12, 0.36).at(0, 0.56, 0).paint("dropRock")
+        # The rope, over the left shoulder and under the right arm.
+        for i in range(3):
+            m.box(0.075, 0.72, 0.37).tilt(z=-33).at(-0.24 + i * 0.08, 0.02 - i * 0.04, 0).paint(
+                "rope" if i % 2 else "woodPale"
+            )
+        arm(m, 1, "roofBlue", "skinLight", neck=0.64, forward=6, bend=14)
+        hand = arm(m, -1, "roofBlue", "skinLight", neck=0.64, forward=26, bend=66)
+        with hand, m.group() as end:
+            m.box(0.05, 0.5, 0.05).at(0, -0.5, 0).paint("rope")
+            m.ball(0.06).at(0, -0.6, 0).paint("rope")
+        end.at(0, -0.3, 0).tilt(x=92)
+    stoop.at(0, 0.72, -0.02).tilt(x=5)
+
+
+@head_of("emlyn")
+def emlyn_head(m, v):
+    skull(m, "skinLight")
+    eyes(m, y=0.28, height=0.06)
+    hair_cap(m, "hairGrey", height=0.07, back=0.24)
+    m.box(0.3, 0.06, 0.04).at(0, 0.1, FRONT).paint("hairGrey")
+    m.box(0.12, 0.16, 0.09).at(0, 0.14, FRONT + 0.02).paint("skinLight")
+    # Two bronze cups over the ears, and the band that holds them.
+    for side in (-1, 1):
+        m.cylinder(0.12, 0.08, 8, top=0.09).tilt(z=side * -90).at(side * 0.24, 0.26, 0).paint("bronze")
+        m.cylinder(0.05, 0.03, 6).tilt(z=side * -90).at(side * 0.32, 0.26, 0).paint("brass")
+    m.box(0.54, 0.05, 0.1).at(0, 0.53, 0).paint("bronzeDark")
+
+
+# --- Dorrit, who buys fish by the pier of the Fen -------------------------------------------
+
+
+@townsperson("dorrit")
+def dorrit(m, v):
+    """Dorrit Slake, fish buyer: broad, a russet dress, a cream apron, yellow boots."""
+    for x in (-0.14, 0.14):
+        m.box(0.2, 0.3, 0.2).at(x, 0, 0).paint("coralYellow")
+        m.box(0.21, 0.1, 0.28).at(x, 0, 0.04).paint("coralYellow")
+    m.lathe([(0.38, 0.24), (0.35, 0.5), (0.31, HIP + 0.06)], 9).paint("kilnBrick")
+    body(m, "kilnBrick", width=0.64, depth=0.4)
+    m.box(0.44, 0.44, 0.08).tilt(x=-7).at(0, 0.28, 0.37).paint("canvas")
+    m.box(0.5, 0.36, 0.05).at(0, HIP - 0.02, 0.23).paint("canvas")
+    m.box(0.3, 0.3, 0.05).at(0, 0.92, 0.2).paint("canvas")
+    m.box(0.66, 0.07, 0.42).at(0, HIP + 0.02, 0).paint("canvas")
+    m.box(0.36, 0.14, 0.03).at(0, 0.5, 0.395).paint("fishSilver")
+    arm(m, 1, "kilnBrick", "skinMid", width=0.64, thick=0.18, forward=30, bend=70)
+    hand = arm(m, -1, "kilnBrick", "skinMid", width=0.64, thick=0.18, out=10, bend=20)
+    with hand, m.group() as fish:
+        m.ball(0.09).scale(0.8, 2.1, 0.5).paint("fishBlue")
+        m.box(0.14, 0.09, 0.04).at(0, -0.03, 0).paint("fishBlue")
+    fish.at(0, -0.62, 0)
+
+
+@head_of("dorrit")
+def dorrit_head(m, v):
+    skull(m, "skinMid")
+    eyes(m)
+    hair_cap(m, "hairBrown", back=0.24)
+    for x in (-0.14, 0.14):
+        m.box(0.1, 0.06, 0.03).at(x, 0.14, FRONT).paint("blush")
+    m.box(0.16, 0.04, 0.03).at(0, 0.09, FRONT).paint("skinDark")
+    # A flat hat of woven reed, wide enough to keep the rain off a tray of fish.
+    m.cylinder(0.4, 0.05, 10, top=0.36).at(0, 0.52, 0).paint("reedStem")
+    m.cylinder(0.24, 0.12, 8, top=0.18).at(0, 0.56, 0).paint("thatch")
+    m.lathe([(0.255, 0.56), (0.25, 0.6)], 8).paint("canvasRed")
+
+
+# --- Jory, rod maker, before the reed hall ---------------------------------------------------------
+
+
+@townsperson("jory")
+def jory(m, v):
+    """Jory Withy, rod maker: thin, barefoot, a reed-green jerkin and uncut rods in a frame on the back."""
+    for side in (-1, 1):
+        x = side * 0.115
+        m.box(0.14, 0.24, 0.14).at(x, 0, 0).paint("skinDark")
+        m.box(0.15, 0.06, 0.24).at(x, 0, 0.04).paint("skinDark")
+        m.box(0.17, 0.42, 0.17).at(x, 0.22, 0).paint("clothGrey")
+    body(m, "thatch", width=0.42, depth=0.26, belt="rope")
+    m.box(0.45, 0.42, 0.29).at(0, HIP + 0.14, 0).paint("reedStem")
+    m.box(0.45, 0.2, 0.29).at(0, HIP - 0.1, 0).paint("reedStem")
+    m.box(0.1, 0.5, 0.02).at(0, HIP + 0.04, 0.142).paint("thatch")
+    # The frame, and six rods that fan out over both shoulders.
+    m.box(0.4, 0.5, 0.06).at(0, HIP + 0.04, -0.19).paint("bogWood")
+    for i in range(6):
+        lean = (i - 2.5) * 7
+        m.box(0.045, 1.5, 0.045).tilt(z=-lean).at((i - 2.5) * 0.05, HIP + 0.02, -0.24).paint(
+            ("woodPale", "reedStem", "fenWood")[i % 3]
+        )
+    hand = arm(m, -1, "reedStem", "skinDark", width=0.42, thick=0.13, forward=34, bend=62)
+    with hand, m.group() as reed:
+        m.cylinder(0.025, 0.9, 5).at(0, -0.4, 0).paint("woodPale")
+    reed.at(0, -0.3, 0).tilt(x=10, z=78)
+    arm(m, 1, "reedStem", "skinDark", width=0.42, thick=0.13, forward=40, bend=56)
+
+
+@head_of("jory")
+def jory_head(m, v):
+    skull(m, "skinDark")
+    eyes(m, y=0.28, height=0.09)
+    hair_cap(m, "hairDark", height=0.1, back=0.22)
+    for x, z in ((-0.14, 0.1), (0.02, 0.14), (0.15, 0.04), (-0.05, -0.08)):
+        m.box(0.13, 0.12, 0.13).turn(x * 200).at(x, 0.46, z).paint("hairDark")
+    # A reed behind one ear, as others would keep a pencil.
+    m.box(0.03, 0.03, 0.46).tilt(x=12).at(0.265, 0.34, 0).paint("reedStem")
+
+
+# --- Linnet, mender of masks, by the kiln -------------------------------------------------------------
+
+
+@townsperson("linnet")
+def linnet(m, v):
+    """Linnet Kilner, mask mender: a mustard dress, clay to the elbows, a cup of gold in one hand."""
+    for x in (-0.115, 0.115):
+        m.box(0.19, 0.1, 0.26).at(x, 0, 0.03).paint("door")
+    m.lathe([(0.31, 0.08), (0.27, 0.42), (0.23, HIP + 0.04)], 8).paint("clothMustard")
+    body(m, "clothMustard", width=0.46, depth=0.28)
+    m.box(0.34, 0.5, 0.06).tilt(x=-6).at(0, 0.18, 0.29).paint("fenWood")
+    m.box(0.38, 0.4, 0.04).at(0, HIP - 0.02, 0.16).paint("fenWood")
+    for x, y in ((-0.1, 0.72), (0.06, 0.86), (0.12, 0.7)):
+        m.box(0.09, 0.07, 0.02).at(x, y, 0.18).paint("canvas")
+    hand = arm(m, -1, "clothMustard", "canvas", width=0.46, forward=34, bend=66)
+    with hand, m.group() as cup:
+        m.cylinder(0.08, 0.13, 7, top=0.1).paint("paintBlue")
+        m.cylinder(0.08, 0.02, 7).at(0, 0.125, 0).paint("sunGold")
+    cup.at(0, -0.36, 0.04).tilt(x=96)
+    hand = arm(m, 1, "clothMustard", "canvas", width=0.46, forward=22, bend=80)
+    with hand, m.group() as brush:
+        m.cylinder(0.018, 0.34, 5).paint("woodPale")
+        m.cone(0.03, 0.09, 5).at(0, 0.34, 0).paint("sunGold")
+    brush.at(0, -0.32, 0).tilt(x=70)
+
+
+@head_of("linnet")
+def linnet_head(m, v):
+    skull(m, "skinTan")
+    eyes(m, y=0.25)
+    hair_cap(m, "hairDark", back=0.26)
+    m.ball(0.14).at(0, 0.34, -0.26).paint("hairDark")
+    for turn in (-24, 14, 40):
+        m.box(0.025, 0.4, 0.025).tilt(z=turn).at(0, 0.38, -0.3).paint("woodPale")
+    # A white mask pushed up on her head, looking at the sky. Its seams are gold.
+    with m.group() as mask:
+        m.lathe([(0.0, -0.22), (0.17, -0.07), (0.17, 0.11), (0.0, 0.23)], 7).scale(1, 1, 0.4).paint("paintWhite")
+        for side in (-0.07, 0.07):
+            m.box(0.07, 0.03, 0.03).at(side, 0.02, 0.07).paint("clothNavy")
+        m.box(0.02, 0.3, 0.03).tilt(z=24).at(0.03, -0.14, 0.06).paint("sunGold")
+    mask.at(0, 0.56, 0.1).tilt(x=-68)
+
+
+# --- Wick, who lights the lamps of the Fen, nine years old ------------------------------------------------
+
+
+@townsperson("wick")
+def wick(m, v):
+    """Wick, lamplighter: a red cloak and a pole twice as tall, its tip alight."""
+    for side in (-1, 1):
+        x = side * 0.1
+        m.box(0.15, 0.2, 0.2).at(x, 0, 0.02).paint("post")
+        m.box(0.13, 0.22, 0.13).at(x, 0.18, 0).paint("clothGrey")
+    body(m, "clothGrey", width=0.4, depth=0.26, hip=PIP_HIP, height=PIP_TORSO)
+    neck = PIP_HIP + PIP_TORSO
+    # The cloak: round the shoulders and down the back.
+    m.lathe([(0.35, 0.28), (0.31, 0.52), (0.24, neck)], 8).at(0, 0, -0.03).paint("canvasRed")
+    m.box(0.12, 0.42, 0.06).at(0, 0.36, 0.27).paint("clothGrey")
+    m.box(0.3, 0.09, 0.32).at(0, neck - 0.04, 0).paint("roofDark")
+    arm(m, 1, "canvasRed", "skinMid", width=0.44, thick=0.12, neck=neck, out=8, upper=0.18, lower=0.24)
+    hand = arm(m, -1, "canvasRed", "skinMid", width=0.44, thick=0.12, neck=neck, forward=30, bend=60, upper=0.18, lower=0.24)
+    with hand, m.group() as pole:
+        m.cylinder(0.024, 2.1, 5).at(0, -0.55, 0).paint("bogWood")
+        m.box(0.04, 0.04, 0.16).at(0, 1.42, 0.06).paint("bogWood")
+        m.lathe([(0.0, 0), (0.05, 0.04), (0.035, 0.1), (0.0, 0.17)], 5).at(0, 1.53, 0).paint("lantern").use("flame")
+    pole.at(0, -0.24, 0).tilt(x=90)
+
+
+@head_of("wick")
+def wick_head(m, v):
+    skull(m, "skinMid")
+    eyes(m, height=0.13, y=0.26)
+    for x in (-0.15, 0.15):
+        m.box(0.08, 0.05, 0.03).at(x, 0.14, FRONT).paint("blush")
+    m.box(0.34, 0.09, 0.05).at(0, 0.38, FRONT).paint("hairGinger")
+    # A red hood with a point that falls over.
+    m.box(HEAD + 0.08, 0.5, 0.12).at(0, 0.04, -0.2).paint("canvasRed")
+    for side in (-1, 1):
+        m.box(0.07, 0.48, 0.44).at(side * 0.255, 0.04, -0.02).paint("canvasRed")
+    m.box(HEAD + 0.1, 0.1, 0.48).at(0, 0.48, -0.02).paint("canvasRed")
+    m.loft([
+        [(-0.18, 0.56, 0.12), (0.18, 0.56, 0.12), (0.18, 0.56, -0.22), (-0.18, 0.56, -0.22)],
+        [(-0.08, 0.7, -0.16), (0.08, 0.7, -0.16), (0.08, 0.64, -0.3), (-0.08, 0.64, -0.3)],
+        [(0, 0.54, -0.46)] * 4,
+    ]).paint("canvasRed")
+
+
+# --- Aunt Posset, at the one dry house --------------------------------------------------------------------
+
+
+@townsperson("posset")
+def posset(m, v):
+    """Aunt Posset, cook: round, a plum shawl over a grey dress, and a very long spoon."""
+    for x in (-0.12, 0.12):
+        m.box(0.18, 0.09, 0.25).at(x, 0, 0.05).paint("hairDark")
+    m.lathe([(0.4, 0.06), (0.38, 0.34), (0.33, 0.62), (0.3, 1.0), (0.16, 1.14)], 9).paint("clothGrey")
+    m.box(0.38, 0.56, 0.08).tilt(x=-6).at(0, 0.14, 0.385).paint("paintWhite")
+    m.lathe([(0.4, 0.74), (0.37, 0.98), (0.17, 1.18)], 9).paint("clothPurple")
+    m.box(0.12, 0.34, 0.06).tilt(z=10).at(-0.05, 0.62, 0.38).paint("clothPurple")
+    m.box(0.07, 0.07, 0.05).at(-0.03, 0.94, 0.38).paint("brass")
+    arm(m, 1, "clothPurple", "skinLight", width=0.62, thick=0.15, neck=1.16, forward=24, bend=70)
+    hand = arm(m, -1, "clothPurple", "skinLight", width=0.62, thick=0.15, neck=1.16, forward=30, bend=60)
+    with hand, m.group() as spoon:
+        m.cylinder(0.024, 1.4, 5).at(0, -0.5, 0).paint("woodPale")
+        m.ball(0.1).scale(0.9, 1.2, 0.4).at(0, 0.88, 0).paint("woodPale")
+    spoon.at(0, -0.3, 0).tilt(x=84)
+
+
+@head_of("posset")
+def posset_head(m, v):
+    skull(m, "skinLight")
+    eyes(m, y=0.26, height=0.06)
+    for x in (-0.15, 0.15):
+        m.box(0.1, 0.07, 0.03).at(x, 0.12, FRONT).paint("blush")
+    m.box(0.18, 0.04, 0.03).at(0, 0.08, FRONT).paint("skinTan")
+    hair_cap(m, "hairGrey", height=0.1, back=0.2)
+    # One pair of glasses on her nose, and another she is looking for on her brow.
+    for y, z in ((0.22, 0.015), (0.4, 0.04)):
+        for x in (-0.11, 0.11):
+            m.box(0.13, 0.11, 0.02).at(x, y - 0.03, FRONT + z).paint("brass")
+            m.box(0.085, 0.065, 0.02).at(x, y - 0.008, FRONT + z + 0.006).paint("ice" if y > 0.3 else "eye")
+    m.cylinder(0.27, 0.08, 9).at(0, 0.45, -0.02).paint("paintWhite")
+    m.lathe([(0.24, 0.52), (0.27, 0.62), (0.16, 0.74), (0.0, 0.77)], 9).at(0, 0, -0.03).paint("paintWhite")

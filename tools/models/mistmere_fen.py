@@ -219,7 +219,7 @@ def isle_mistmere_fen_bed(m, v):
             for wx, wz, ww, wd in ((-4.4, 1.2, 0.35, 8.6), (4.4, 1.2, 0.35, 8.6), (-3, 5.6, 3.1, 0.35), (3, 5.6, 3.1, 0.35)):
                 m.box(ww, 1.1, wd).at(wx, -1.75, wz).paint("fenStoneTop")
             for wx in (-1.3, 1.3):
-                m.box(0.5, 1.35, 0.5).at(wx, -1.75, 5.6).paint("moonWhite")
+                m.box(0.5, 1.95, 0.5).at(wx, -1.75, 5.6).paint("moonWhite")
         plot.at(x, 0, z).turn(turn)
     # Tops of garden walls along both edges of the way in.
     lane = [tuple(c) for c in SHAPE["lane"]]

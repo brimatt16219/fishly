@@ -61,6 +61,8 @@ import {
   isNews,
   isSpecial,
   type LookAnswer,
+  mistAt,
+  mistsOf,
   type QuestMessage,
   type QuestProblem,
   type QuestRequest,
@@ -108,7 +110,8 @@ import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
 import { FenShow } from './fen/FenShow';
-import { FEN_WATER } from './fen/look';
+import { FEN_WATER, fenLookAt } from './fen/look';
+import { MistBank } from './fen/MistBank';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -263,6 +266,8 @@ const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
 const QUALITY_STORE = 'fishly.quality';
 /** Where the quest the player follows is kept on the device. */
 const FOLLOWED_STORE = 'fishly.quest';
+/** Whether the mist has turned this player's boat round before. */
+const TURNED_STORE = 'fishly.turned';
 /** The number keys that pick a quality level. 0 goes back to choosing automatically. */
 const QUALITY_KEYS: readonly (readonly [string, QualityLevel])[] = [
   ['Digit1', 'low'],
@@ -516,8 +521,9 @@ async function start(): Promise<void> {
       : undefined;
   if (hall) scene.add(hall.group);
   /** Mistmere Fen's own: its bell, and the village the water remembers. The gallery has none. */
-  const fen = world ? new FenShow(models) : undefined;
-  if (fen) scene.add(fen.group);
+  const fen = world ? new FenShow(models, lampLevel) : undefined;
+  const bank = world ? new MistBank() : undefined;
+  if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -755,7 +761,12 @@ async function start(): Promise<void> {
     water.setReflection(on ? pipeline.reflection : undefined);
   };
   // The sea is not in its own reflection, and neither is the stand-in shadow.
-  pipeline.unreflected.push(water.mesh, blobShadow, ...(fen?.unmirrored ?? []));
+  pipeline.unreflected.push(
+    water.mesh,
+    blobShadow,
+    ...(fen?.unmirrored ?? []),
+    ...(bank ? [bank.group] : []),
+  );
   pipeline.reflection.shadows.push(sun.light.shadow);
 
   const [firstFish] = DEMO_FISH;
@@ -1127,11 +1138,19 @@ async function start(): Promise<void> {
   // --- Boats ---
   // The room keeps where every boat is and who is aboard. This page sails its
   // own player's boat and walks them about the deck, and tells the room.
+  const crewMists = mistsOf(SEA);
   const crew = new Crew({
     ownId: () => link.id,
     boat: (ownerId) => boats.of(ownerId),
     ask: (request) => link.askBoat(request),
     sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
+    mists: crewMists,
+    letIn: (ownerId) => boats.letIn(ownerId),
+    turnedBack: (mist) => {
+      const [first, later] = mist.turned;
+      say(readStored(TURNED_STORE) ? later : first);
+      writeStored(TURNED_STORE, 'yes');
+    },
     walkSpeed: WALK_SPEED,
   });
   /** The jump between shore and deck, and where on the shore it goes. */
@@ -1634,6 +1653,21 @@ async function start(): Promise<void> {
     return { ...target, reach: target.reach - 0.3, top: ground + OVER_PLACE, place };
   };
 
+  /**
+   * The places on the chart, and those the arrows at sea point to: not one in
+   * a mist whose light the player has not got, unless a friend has taken them there.
+   */
+  let placesSeen: readonly string[] = [];
+  let seaHeardOf = SEA;
+  const hasLight = (quest: string): boolean => questLog.done().some(({ id }) => id === quest);
+  const showChart = (): void => {
+    const hidden = SEA.mists
+      .filter(({ place, quest }) => !placesSeen.includes(place) && !hasLight(quest))
+      .map(({ place }) => place);
+    seaHeardOf = { ...SEA, places: SEA.places.filter(({ id }) => !hidden.includes(id)) };
+    chartPanel.setVisited(placesSeen, hidden);
+  };
+
   /** Quests that have come to a new step, until the list with its goal is here. */
   const movedOn: string[] = [];
   /** And then until that goal is told, at this page second at the soonest. */
@@ -1686,6 +1720,7 @@ async function start(): Promise<void> {
   /** A new list: what it says has just happened is seen and heard, and the world is as it says. */
   const questsListed = (message: Extract<QuestMessage, { type: 'quests' }>): void => {
     const { taken, seen, flares } = questLog.set(message);
+    showChart();
     pressAgainAt = 0;
     if (taken.length > 0) sound.play('questTaken');
     for (const { spot } of seen) questThings?.used(spot.x, spot.z);
@@ -1927,7 +1962,7 @@ async function start(): Promise<void> {
       // Out at a landing, a player who came on another's boat and owns none can be taken home.
       get label() {
         if (dock.sells) return 'Boatyard';
-        return dock.ferry && ownsNoBoat() ? 'Ride home' : 'Call a boat';
+        return dock.ferry && ownsNoBoat() ? 'Ride home' : (dock.calls ?? 'Call a boat');
       },
       places: [dock],
       use: () => {
@@ -2245,6 +2280,9 @@ async function start(): Promise<void> {
           bagPanel.close();
           say(`Your ${BOATS.find((boat) => boat.id === message.boatId)?.name ?? 'boat'} is here.`);
           break;
+        case 'cleared':
+          say('Your boat lay empty, so it was put away. Call it again whenever you like.');
+          break;
         case 'sail':
           crew.corrected(message);
           break;
@@ -2267,8 +2305,11 @@ async function start(): Promise<void> {
         moveSent.x = Number.NaN;
       }
       if (move.aboard) return;
-      if (was) landAt(move.x, move.z);
-      else {
+      if (was) {
+        landAt(move.x, move.z);
+        const mist = mistAt(crewMists, move)?.mist;
+        if (mist && !hasLight(mist.quest)) say(mist.guest);
+      } else {
         // Through the hall's doors, their feet are on another floor.
         if (isInHall(move.z) !== isInHall(player.position.z)) {
           player.position.y = isInHall(move.z) ? 0 : landHeight(move.x, move.z);
@@ -2299,7 +2340,8 @@ async function start(): Promise<void> {
     quest: (message) => questNews(message),
     hall: (message) => hallNews(message),
     chart: ({ visited, found }) => {
-      chartPanel.setVisited(visited);
+      placesSeen = visited;
+      showChart();
       landedOn = visited;
       questsDue = true;
       const place = SEA.places.find((entry) => entry.id === found);
@@ -3141,6 +3183,14 @@ async function start(): Promise<void> {
     sky.place = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
     water.setPlace(FEN_WATER, sky.place?.share ?? 0);
     const [green] = FEN_WATER.pools;
+    bank?.update(
+      seconds,
+      delta,
+      player.position,
+      fenLookAt(sky.hour).mistColor,
+      sky.airLight,
+      crew.aboard !== undefined && boats.letIn(crew.aboard.ownerId),
+    );
     pipeline.mistClear.value.set(green.x, green.z, green.radius + 0.5);
     fen?.update(
       rig.camera,
@@ -3546,7 +3596,13 @@ async function start(): Promise<void> {
     seaMarks.update(
       lookout
         ? [
-            ...placesAhead(SEA, atX, atZ, touch.visible ? 2 : 4, questAt?.place ?? map?.place),
+            ...placesAhead(
+              seaHeardOf,
+              atX,
+              atZ,
+              touch.visible ? 2 : 4,
+              questAt?.place ?? map?.place,
+            ),
             ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
           ]
         : [],

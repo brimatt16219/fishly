@@ -7,6 +7,10 @@ import {
   chooseMooring,
   deckDistance,
   HULL_SLACK,
+  keepsToLane,
+  type Mist,
+  mistAt,
+  mistsOf,
   moored,
   oneTurn,
   type Pose,
@@ -34,6 +38,9 @@ const STILL = 0.02;
 /** How much farther than the page the room lets a player board from, in metres. */
 const BOARD_SLACK = 0.5;
 
+/** A boat this near a dock's spot lies at it, in metres. */
+const AT_DOCK = 18;
+
 export interface Afloat {
   boat: Boat;
   at: Pose;
@@ -42,17 +49,23 @@ export interface Afloat {
   /** Milliseconds, on the room's clock, of its last report and its last real movement. */
   heardAt: number;
   movedAt: number;
+  /** Whether the mist has let it in: it does so for a light, and until the boat is out again. */
+  letIn: boolean;
+  /** Milliseconds, on the room's clock, since when nobody has been aboard. */
+  emptySince: number;
 }
 
 export class Fleet {
   private readonly boats = new Map<string, Afloat>();
   private readonly docks: readonly BoatDock[];
   private readonly sea: SeaMap;
+  private readonly mists: readonly Mist[];
   private readonly walk: WalkMap;
 
   constructor(content: Content, walk: WalkMap) {
     this.walk = walk;
     this.sea = new SeaMap(walk.map, walk);
+    this.mists = mistsOf(content.sea);
     this.docks = content.boatDocks.filter((dock) => dock.area === walk.map.area);
   }
 
@@ -79,6 +92,9 @@ export class Fleet {
       saved: 0,
       heardAt: now,
       movedAt: Number.NEGATIVE_INFINITY,
+      // A boat called to a dock in the mist may leave it.
+      letIn: mistAt(this.mists, mooring) !== undefined,
+      emptySince: now,
     };
     this.boats.set(ownerId, afloat);
     return afloat;
@@ -86,6 +102,22 @@ export class Fleet {
 
   remove(ownerId: string): void {
     this.boats.delete(ownerId);
+  }
+
+  /**
+   * Boats left empty at a busy dock for longer than it lets them lie. `crewed`
+   * says whether anybody is aboard one.
+   */
+  overstayed(now: number, crewed: (ownerId: string) => boolean): string[] {
+    const out: string[] = [];
+    for (const [ownerId, afloat] of this.boats) {
+      if (crewed(ownerId)) afloat.emptySince = now;
+      const { at, emptySince } = afloat;
+      const dock = this.docks.find(({ x, z }) => Math.hypot(x - at.x, z - at.z) < AT_DOCK);
+      const least = dock?.clears;
+      if (least !== undefined && now - emptySince > least * 1000) out.push(ownerId);
+    }
+    return out;
   }
 
   underWay(ownerId: string, now: number): boolean {
@@ -106,8 +138,9 @@ export class Fleet {
   /**
    * Where a reported place puts a boat. Farther than it could have sailed, it
    * stops where it would have got to; onto land or through a dock, it stays.
+   * `lit`: somebody aboard has a light that the mist knows.
    */
-  sail(ownerId: string, to: Pose, now: number): { corrected: boolean } {
+  sail(ownerId: string, to: Pose, now: number, lit = false): { corrected: boolean } {
     const afloat = this.boats.get(ownerId);
     if (!afloat) return { corrected: false };
     const { boat, at } = afloat;
@@ -122,11 +155,20 @@ export class Fleet {
       z: at.z + (to.z - at.z) * share,
       facing: oneTurn(to.facing),
     };
-    if (!this.clear(boat, at, there)) return { corrected: true };
+    afloat.letIn = lit || (afloat.letIn && mistAt(this.mists, at) !== undefined);
+    if (!this.mayGo(afloat, there)) return { corrected: true };
     if (this.moves(ownerId, there)) afloat.movedAt = now;
     afloat.saved -= far * share;
     afloat.at = there;
     return { corrected: share < 1 };
+  }
+
+  /** The mist turns back a boat it does not know, which slips past whatever stands in it. */
+  private mayGo({ boat, at, letIn }: Afloat, there: Pose): boolean {
+    const found = letIn ? undefined : (mistAt(this.mists, there) ?? mistAt(this.mists, at));
+    if (!found) return this.clear(boat, at, there);
+    const far = Math.hypot(there.x - found.mist.x, there.z - found.mist.z);
+    return far >= found.mist.nearest;
   }
 
   /** Whether the whole way is water, looked at often enough that no dock is jumped. */
@@ -138,11 +180,10 @@ export class Fleet {
     const count = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.z - from.z) / 0.5));
     for (let i = 1; i <= count; i++) {
       const t = i / count;
-      const there = this.sea.clearance(boat, {
-        x: from.x + (to.x - from.x) * t,
-        z: from.z + (to.z - from.z) * t,
-        facing: from.facing + turn * t,
-      });
+      const x = from.x + (to.x - from.x) * t;
+      const z = from.z + (to.z - from.z) * t;
+      if (!keepsToLane(this.mists, from, { x, z })) return false;
+      const there = this.sea.clearance(boat, { x, z, facing: from.facing + turn * t });
       if (there < -HULL_SLACK && there < start - 0.001) return false;
     }
     return true;

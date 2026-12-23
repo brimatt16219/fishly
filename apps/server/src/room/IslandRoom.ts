@@ -179,6 +179,8 @@ interface Seat {
   firm?: { x: number; z: number };
   /** The boat they are aboard, by its owner's id, and where on it. */
   aboard?: { ownerId: string; on: Placed };
+  /** Development: lent a spirit lantern for this visit. */
+  lantern?: boolean;
   /** The player's own aquarium hall, and the one they are in now, if any. */
   hall: Hall;
   inside?: Inside;
@@ -261,6 +263,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
+      this.clearDocks();
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
         // Night may fall round somebody standing still.
@@ -875,6 +878,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         shown.x = afloat.at.x;
         shown.z = afloat.at.z;
         shown.facing = afloat.at.facing;
+        shown.letIn = afloat.letIn;
         this.state.boats.set(seat.id, shown);
         for (const guest of guests) {
           guest.host.pullIn('The boat was called to the dock.');
@@ -906,6 +910,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
                 at: now,
               };
         seat.aboard = { ownerId: request.ownerId, on };
+        this.showLantern(request.ownerId);
         this.showPlace(seat);
         this.tellPlace(seat);
         return undefined;
@@ -945,10 +950,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.tellSail(seat);
           return 'fishing';
         }
-        const { corrected } = this.fleet.sail(seat.id, request, now);
-        const at = this.fleet.of(seat.id)?.at;
+        const { corrected } = this.fleet.sail(seat.id, request, now, aboard.some(hasLight));
+        const afloat = this.fleet.of(seat.id);
         const shown = this.state.boats.get(seat.id);
-        if (!at || !shown) return undefined;
+        if (!afloat || !shown) return undefined;
+        const { at } = afloat;
+        shown.letIn = afloat.letIn;
         shown.x = at.x;
         shown.z = at.z;
         shown.facing = at.facing;
@@ -963,6 +970,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
   }
 
+  /** A spirit lantern hangs at the bow of whatever boat somebody who has one is aboard. */
+  private showLantern(ownerId: string): void {
+    const shown = this.state.boats.get(ownerId);
+    if (shown) shown.lantern = this.aboardOf(ownerId).some(hasLight);
+  }
+
+  /** Puts away boats that have lain empty too long at a dock with few berths. */
+  private clearDocks(): void {
+    const crewed = (ownerId: string): boolean => this.aboardOf(ownerId).length > 0;
+    for (const ownerId of this.fleet.overstayed(performance.now(), crewed)) {
+      this.putAway(ownerId);
+      const owner = this.seats.get(ownerId);
+      if (owner) this.tellBoat(owner, { type: 'cleared' });
+    }
+  }
+
   private tellSail(seat: Seat): void {
     const at = this.fleet.of(seat.id)?.at;
     if (at) this.tellBoat(seat, { type: 'sail', ...at });
@@ -972,7 +995,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private putAshore(seat: Seat, spot: { x: number; z: number }): void {
     seat.host.pullIn('You stepped ashore.');
     const { facing } = seat.placed;
+    const left = seat.aboard?.ownerId;
     delete seat.aboard;
+    if (left) this.showLantern(left);
     seat.placed = { x: spot.x, z: spot.z, facing, at: performance.now() };
     this.showPlace(seat);
     this.tellPlace(seat);
@@ -1978,7 +2003,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall } = raw as Record<
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern } = raw as Record<
       string,
       unknown
     >;
@@ -1986,6 +2011,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
       this.showHall(seat.hall);
+    }
+    if (typeof lantern === 'boolean' && seat) {
+      seat.lantern = lantern;
+      if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
@@ -2006,6 +2035,11 @@ const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([
   'take',
   'habitat',
 ]);
+
+/** Whether a player has a light that every mist in the sea knows: the prize of a quest. */
+const hasLight = (seat: Seat): boolean =>
+  seat.lantern === true ||
+  islandSettings.content.sea.mists.every(({ quest }) => seat.quests.done.includes(quest));
 
 /** The day it is, the same everywhere in the world: "2026-12-22". */
 const today = (): string => new Date().toISOString().slice(0, 10);

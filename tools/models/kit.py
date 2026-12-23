@@ -44,7 +44,8 @@ def model(name, group, variants=1, sits="ground"):
     Registers a model. `variants` is how many different-looking versions it
     has; the build function is given the version's number. `sits` is `ground`
     for things that stand on a surface, `water` for things whose origin is
-    at the sea's surface, `joint` for character parts hung from a joint, or
+    at the sea's surface, `joint` for character parts hung from a joint, `air`
+    for what hangs over everything else, such as a treetop, or
     `wall` for things fixed to a wall, their backs at z = 0.
     """
 

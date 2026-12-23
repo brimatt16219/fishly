@@ -4,6 +4,9 @@ import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { glows } from '../render/glow';
+import type { LampLevel } from '../sky/lamps';
+import { buildCords } from './Cords';
+import { LampMap } from './LampMap';
 import { FEN_AT, fenLookAt, fenShare, type PlaceLook } from './look';
 import { type Memory, Remembered } from './Remembered';
 
@@ -27,11 +30,16 @@ const SWING = 0.34;
 const SECOND_ASIDE = -1.9;
 const SECOND_SIZE = 0.82;
 
+/** Lamps that are white. */
+const MOONLIT: ReadonlySet<string> = new Set(['offering-shrine', 'moon-lamp', 'lair-lamp']);
+
 const radians = (degrees: number): number => (degrees * Math.PI) / 180;
 
 /** What the Fen shows besides what is built there: the bell, and the village as it was. */
 export class FenShow {
   readonly group = new THREE.Group();
+  /** The light of every lamp there is. It is always in the world, as every surface is drawn for it. */
+  readonly lamplight: THREE.Light;
   /** The bell and its pictures, which the mirrored world leaves out: the water has its own. */
   readonly unmirrored: THREE.Object3D[] = [];
 
@@ -50,7 +58,19 @@ export class FenShow {
   /** How much of its colour the world loses by it. */
   private grey = 0;
 
-  constructor(private readonly models: ModelLibrary) {
+  constructor(
+    private readonly models: ModelLibrary,
+    level: LampLevel,
+  ) {
+    const lamps = [...MISTMERE_FEN.lamps].flatMap(({ model, variant = 0, x, z, turn = 0 }) => {
+      const lights = models.entry(model).variants[variant]?.lights ?? [];
+      return lights.map(([lx, , lz]) => ({
+        x: FEN_AT.x + x + lx * Math.cos(turn) + lz * Math.sin(turn),
+        z: FEN_AT.z + z - lx * Math.sin(turn) + lz * Math.cos(turn),
+        moon: MOONLIT.has(model),
+      }));
+    });
+    this.lamplight = new LampMap(lamps, { ...FEN_AT, reach: 120 }, level).light;
     this.group.name = 'fen';
     this.group.visible = false;
     this.ringMesh = this.buildRing();
@@ -183,6 +203,7 @@ export class FenShow {
       this.bells.group,
       this.second.group,
       bell,
+      buildCords(),
       this.streets,
     );
     return true;
