@@ -15,6 +15,7 @@ import {
   type Reply,
   type RequestRules,
   RODS,
+  TITLES,
   type Townsperson,
   VARIANTS,
 } from '@fishly/content';
@@ -153,7 +154,9 @@ export function questThing(questId: string): string | undefined {
   if (rod) return RODS.find(({ id }) => id === rod)?.name;
   if (gear) return HAZARDS.gear.find(({ id }) => id === gear)?.name;
   const style = questStyle(questId);
-  return style && `${style} to wear`;
+  if (style) return `${style} to wear`;
+  const title = TITLES.find(({ earn }) => earn.by === 'quest' && earn.quest === questId)?.name;
+  return title && `the title ${title}`;
 }
 
 /** All that a quest pays, in words: coins, XP and bait, and the thing it earns. */
@@ -331,33 +334,34 @@ class Talk {
    * What somebody says first. Once the player has the fish they asked for, only
    * that. Otherwise whatever they wait on, then what they notice; their usual
    * lines are for a stranger, for whoever asks again, and for when there is
-   * nothing to notice; and last what they mean to ask later. A question of
-   * theirs waits while there is something more pressing between them.
+   * nothing to notice; and last what they mean to ask later.
    */
   private firstWords(isKnown: boolean): Page {
     const { matters, person } = this;
     const ready = matters.find((matter) => isReady(matter, this.held));
     if (ready) return { lines: waitingLines(person, ready, this.held) };
-    const remark = this.options.noticing.line(person);
+    const isPressed = this.topics({ lines: [] }).some(({ main }) => main);
+    const remark = this.options.noticing.line(person, !isPressed);
     const lines = [
       ...matters.flatMap((matter) => waitingLines(person, matter, this.held)),
       ...(remark ? [remark.words] : []),
     ];
-    const isShort = isKnown && remark !== undefined;
+    const isShort = isKnown && lines.length > 0;
     const soon = this.options.log.soon(person.id);
     const page: Page = {
       lines: [...lines, ...(isShort ? [] : person.lines), ...soon],
       ...(isShort && { hasMore: true }),
     };
     const { replies, off } = remark?.say ?? {};
-    if (!replies || this.topics(page).some(({ main }) => main)) return page;
+    if (!replies) return page;
     return { lines, choices: this.answers(replies, page), closeLabel: 'Walk off', off };
   }
 
   /** The player's answers to something, each with what is said to it, after which the talk goes on. */
   private answers(replies: readonly Reply[], { hasMore }: Page = { lines: [] }): Choice[] {
-    return replies.map(({ say, answer }) => ({
+    return replies.map(({ say, answer }, index) => ({
       label: say,
+      main: index === 0,
       use: () => this.show({ lines: [answer], ...(hasMore && { hasMore }) }),
     }));
   }
@@ -428,10 +432,11 @@ class Talk {
     }
     this.show({
       lines: ['Which one? They only look at it: you keep it.'],
-      choices: fish.map((one) => {
+      choices: fish.map((one, index) => {
         const icon = this.options.picture(one.fishId, variantOf(one));
         return {
           label: `${fishName(one, DATA)}, ${formatWeight(one.grams).replace(' ', KEPT_SPACE)}`,
+          main: index === 0,
           ...(icon && { icon }),
           use: () => this.showFish({ quest, task, part }, one.id),
         };

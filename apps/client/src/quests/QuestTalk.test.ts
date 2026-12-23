@@ -618,7 +618,10 @@ describe('people who notice', () => {
     sees.weather = 'storm';
     const { line } = says('hattie', 'knocking');
     meet('hattie');
-    expect(panel.lines).toEqual([line, ...personOf('hattie').lines]);
+    expect(panel.lines).toEqual(personOf('hattie').lines);
+    leaves();
+    meet('hattie');
+    expect(panel.lines).toEqual([line]);
     leaves();
     // The same weather, and it has been said: the usual lines are all there is.
     meet('hattie');
@@ -641,6 +644,9 @@ describe('people who notice', () => {
     const [reply] = say.replies ?? [];
     if (!reply) throw never('answer');
     meet('pip');
+    expect(panel.lines).toEqual(personOf('pip').lines);
+    leaves();
+    meet('pip');
     expect(panel.lines).toEqual([say.line]);
     expect(panel.closeLabel).toBe('Walk off');
     panel.press(reply.say);
@@ -654,6 +660,8 @@ describe('people who notice', () => {
     const { panel, called, lists, meet, leaves } = island([]);
     lists([]);
     meet('midge');
+    leaves();
+    meet('midge');
     expect(panel.closeLabel).toBe('Walk off');
     leaves();
     expect(called).toEqual([['midge', 'It was only a QUESTION!']]);
@@ -663,7 +671,8 @@ describe('people who notice', () => {
     const { panel, lists, meet } = island();
     lists([]);
     meet('pip');
-    expect(panel.lines[0]).toBe(says('pip', 'club').line);
+    meet('pip');
+    expect(panel.lines).toEqual(personOf('pip').lines);
     expect(panel.closeLabel).toBe('Goodbye');
     expect(panel.buttons[0]).toBe('Quest: The Shy Pond*');
   });
@@ -711,7 +720,7 @@ describe('answers, and the new kinds of step', () => {
     meet('corin');
     panel.press('Show a fish');
     expect(panel.buttons).toEqual([
-      'Mossback Dock Sprat, 100 g',
+      'Mossback Dock Sprat, 100 g*',
       'Kelp Wrasse, 100 g',
       'Never mind',
     ]);

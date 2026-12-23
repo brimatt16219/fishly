@@ -170,7 +170,7 @@ export const TOWNSFOLK: TownsfolkRules = {
           line: 'You have let {n} get away. I stopped counting mine at four thousand. Those are the ones I remember.',
         },
         {
-          when: { rod: 'driftwood-rod', number: { of: 'level', least: 10 } },
+          when: { rod: 'driftwood-rod', number: { of: 'rods', least: 2 } },
           line: 'You could have brought any rod you like, and you brought the driftwood. We shall get on.',
         },
         {

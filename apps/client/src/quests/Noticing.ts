@@ -35,9 +35,18 @@ export class Noticing {
     return this.remark(person, 'greet')?.words ?? person.greeting;
   }
 
-  /** What they begin a talk with, if there is anything to remark on. */
-  line(person: Townsperson): Remark | undefined {
-    return this.remark(person, 'line');
+  /**
+   * What they begin a talk with, if there is anything to remark on. A question
+   * waits for a talk with nothing else in it. A stranger is told who they are
+   * first, and hears only what is meant for one.
+   */
+  line(person: Townsperson, mayAsk = true): Remark | undefined {
+    const isKnown = this.isKnown(person);
+    return this.remark(
+      person,
+      'line',
+      ({ when, replies }) => (mayAsk || !replies) && (isKnown || when.met === 'first'),
+    );
   }
 
   /** Whether they have talked before. */
@@ -45,16 +54,21 @@ export class Noticing {
     return this.options.known(person.id).days !== undefined;
   }
 
-  private remark(person: Townsperson, part: Spoken): Remark | undefined {
+  private remark(
+    person: Townsperson,
+    part: Spoken,
+    fits: (say: Say) => boolean = () => true,
+  ): Remark | undefined {
     let says = this.lists.get(person.id);
     if (!says) {
       says = saysOf(person);
       this.lists.set(person.id, says);
     }
-    if (says.length === 0) return undefined;
+    const open = says.filter(fits);
+    if (open.length === 0) return undefined;
     const now = this.options.now();
     const said = this.said[part].get(person.id) ?? [];
-    const say = whatToSay(says, part, now, this.options.known(person.id), this.facts, said);
+    const say = whatToSay(open, part, now, this.options.known(person.id), this.facts, said);
     const words = say?.[part];
     if (!say || words === undefined) return undefined;
     // Said before, so all that hold have been: they begin again after this one.

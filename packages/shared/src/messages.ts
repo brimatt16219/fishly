@@ -262,7 +262,16 @@ export interface ClockChange {
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
   /** Takes the player up to a level, gives coins and so many of every part and relic, and lends a rod for this visit. */
-  give?: { level?: number; coins?: number; parts?: number; rod?: string };
+  give?: {
+    level?: number;
+    coins?: number;
+    parts?: number;
+    rod?: string;
+    /** A fish in the bag, by its species, and in a coat or Shiny. */
+    fish?: string;
+    coat?: string;
+    shiny?: boolean;
+  };
 }
 
 /**

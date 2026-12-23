@@ -493,6 +493,13 @@
         flex: 0 1 auto;
         overflow-y: auto;
       }
+      #notice:has(.pictured) .said {
+        flex: none;
+      }
+      #notice .choices:has(.pictured) > :last-child {
+        position: sticky;
+        bottom: 0;
+      }
       #notice .pictured {
         display: flex;
         align-items: center;

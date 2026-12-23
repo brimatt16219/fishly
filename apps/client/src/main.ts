@@ -2523,7 +2523,8 @@ async function start(): Promise<void> {
     canvas.width = PORTRAIT_WIDTH;
     canvas.height = PORTRAIT_HEIGHT;
     canvas.setAttribute('aria-hidden', 'true');
-    const known = bookPanel.records.some((record) => record.fishId === fishId);
+    // One of the player's own is no secret to them.
+    const known = variant || bookPanel.records.some((record) => record.fishId === fishId);
     void shelf.get(species, variant).then((image) => {
       if (!image) return;
       const { data, width, height } = image;

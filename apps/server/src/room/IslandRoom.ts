@@ -2811,6 +2811,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Takes a player off a boat and stands them at a spot on the island. */
   private putAshore(seat: Seat, spot: { x: number; z: number }): void {
+    seat.stillSince = performance.now();
     seat.host.pullIn('You stepped ashore.');
     const { facing } = seat.placed;
     const left = seat.aboard?.ownerId;
@@ -4907,9 +4908,30 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Development tools: what it takes to look at something without playing up to it. */
   private giveForLooking(
     seat: Seat,
-    give: { level?: unknown; coins?: unknown; parts?: unknown; rod?: unknown },
+    give: {
+      level?: unknown;
+      coins?: unknown;
+      parts?: unknown;
+      rod?: unknown;
+      fish?: unknown;
+      coat?: unknown;
+      shiny?: unknown;
+    },
   ) {
-    const { levels, parts, relics, stock, rods } = islandSettings.content;
+    const { levels, parts, relics, stock, rods, fish, variants } = islandSettings.content;
+    const species = fish.find(({ id }) => id === give.fish);
+    if (species) {
+      const coat = variants.coats.find(({ id }) => id === give.coat)?.id;
+      const grams = Math.round(species.weight.min * 1000);
+      this.save(seat.id, {
+        type: 'catch',
+        fish: {
+          ...{ fishId: species.id, grams, size: 'normal', value: 1, xp: 0 },
+          ...{ clean: false, isNew: false },
+          ...variantOf({ coat, shiny: give.shiny === true }),
+        },
+      });
+    }
     const rod = rods.find(({ id }) => id === give.rod);
     if (rod) seat.bag.gotGear('rod', rod.id);
     const whole = (value: unknown, most: number): number =>
