@@ -133,10 +133,10 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** Every player owns the first rod, and those they bought. One that is made has no price either. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    return rod !== undefined && (rod === this.content.rods[0] || this.rods.has(rod.id));
   }
 
   /** A landed fish, under the item id the room gave it. */
