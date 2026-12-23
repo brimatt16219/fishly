@@ -1982,7 +1982,11 @@ const SEEN_ON_A_PHONE = 6;
 
 /** Quests, the puzzles in the world, and what people ask for. */
 function checkQuests(content: Content, problems: string[]): void {
-  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels } = content;
+  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels, pastFolk } =
+    content;
+  /** Somebody of the past is there only while the bell rings, so only such a step may end with them. */
+  const isThere = (id: string, bell: number | undefined): boolean =>
+    isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
@@ -2044,10 +2048,15 @@ function checkQuests(content: Content, problems: string[]): void {
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
       }
+      if ('bell' in task && task.bell !== undefined) {
+        entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
+      }
       switch (task.by) {
         case 'talk':
         case 'bring':
-          if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+          if (!isThere(task.person, task.by === 'bring' ? task.bell : undefined)) {
+            entry.fail(`${task.person} is not one of the townsfolk.`);
+          }
           checkLines(entry, `the lines of step ${at + 1}`, task.lines);
           if (task.by === 'talk') break;
           entry.whole('the count of fish', task.count, 1, 20);
@@ -2069,6 +2078,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('reach', task.reach, 0.5, 5);
           if (task.spots.length === 0) entry.fail('there is nothing to find.');
           for (const { id } of task.spots) entry.id('the id of a spot', id);
+          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
           break;
         }
         case 'visit': {
@@ -2129,7 +2139,8 @@ function checkQuests(content: Content, problems: string[]): void {
   asked.whole('gift.every', requests.gift.every, 1, 100);
   checkBait(asked, requests.gift.bait);
   if (requests.rungs[0]?.from !== 0) asked.fail('the first rung must be from 0.');
-  for (const { person, area, ask, thanks } of requests.people) {
+  for (const { person, area, ask, thanks, bellWarning } of requests.people) {
+    if (bellWarning) checkLines(asked, `the warning of ${person}`, [bellWarning]);
     if (!isPerson(person)) asked.fail(`${person} is not one of the townsfolk.`);
     checkLines(asked, `what ${person} asks`, ask);
     checkLines(asked, `the thanks of ${person}`, thanks);

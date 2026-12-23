@@ -1,8 +1,18 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, SEA, SEA_MAP, WORLD_RULES } from '@fishly/content';
+import { LOOKS, PAST_FOLK, PUZZLES, QUESTS, SEA, SEA_MAP, WORLD_RULES } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
-import { type BellMessage, type Move, openWays, ROOM, ROOM_NAME, WalkMap } from '@fishly/shared';
+import {
+  type BellMessage,
+  type Move,
+  openWays,
+  type QuestMessage,
+  type QuestRecord,
+  type QuestRequest,
+  ROOM,
+  ROOM_NAME,
+  WalkMap,
+} from '@fishly/shared';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { type GameServer, startGameServer } from '../gameServer.ts';
 import { islandSettings } from './IslandRoom.ts';
@@ -207,4 +217,70 @@ describe('ringing the bell', () => {
     await pause(200);
     expect(player.seat().placed.x).toBeCloseTo(STAGE.x, 2);
   });
+});
+
+describe('quests that wait for the bell', () => {
+  /** Whether somebody from the ringing stage can stand within reach of a spot. */
+  const comes = (map: WalkMap, spot: { x: number; z: number; reach: number }): boolean => {
+    for (let i = 0; i < 24; i++) {
+      const far = spot.reach * 0.85 * (i < 12 ? 1 : 0.5);
+      const angle = (i * Math.PI) / 6;
+      const to = { x: spot.x + Math.sin(angle) * far, z: spot.z + Math.cos(angle) * far };
+      if (map.fits(to.x, to.z) && map.route(STAGE, to, 0.35, 70)) return true;
+    }
+    return false;
+  };
+
+  it('can be done on foot, with the bell where they need it and without it where not', () => {
+    const [cook] = PAST_FOLK;
+    if (!cook) throw new Error('No cook');
+    expect(comes(past, cook)).toBe(true);
+    expect(comes(present, cook)).toBe(false);
+    for (const { id, giver, steps } of QUESTS) {
+      if (!['emlyn', 'wick', 'jory', 'posset', 'dorrit'].includes(giver)) continue;
+      for (const { task } of steps) {
+        const spots =
+          task.by === 'find'
+            ? task.spots.map((spot) => ({ ...spot, reach: task.reach }))
+            : task.by === 'visit'
+              ? [task]
+              : [];
+        const bell = 'bell' in task && task.bell !== undefined;
+        for (const spot of spots) expect(comes(bell ? past : present, spot), id).toBe(true);
+      }
+    }
+    for (const { id, reach, pieces } of PUZZLES) {
+      if (id !== 'five-sunk-lamps' && id !== 'lights-out') continue;
+      for (const piece of pieces) {
+        expect(comes(present, { ...piece, reach }), `${id} ${piece.id}`).toBe(true);
+      }
+    }
+  });
+
+  it('give nothing while it is silent', async () => {
+    const page = await join();
+    const heard: QuestMessage[] = [];
+    page.room.onMessage(ROOM.quest, (message: QuestMessage) => heard.push(message));
+    const { quests } = page.seat() as unknown as {
+      quests: { records: Map<string, QuestRecord> };
+    };
+    const quest = 'the-second-bell';
+    quests.records.set(quest, { quest, step: 1, count: 0, found: [], done: false });
+    const ask: QuestRequest = { type: 'use', quest, spot: 'chair' };
+    const problem = () => heard.flatMap((m) => (m.type === 'refused' ? [m.problem] : []));
+
+    page.stand(at(25, 3.6));
+    page.room.send(ROOM.quest, ask);
+    await until(() => problem().length === 1);
+    expect(problem()).toEqual(['bell']);
+
+    // Once the bell has rested, since a test before may have rung it.
+    await pause((RINGS + 1.5) * 1000);
+    page.stand(STAGE);
+    page.ring();
+    await until(() => page.bell.some(({ type }) => type === 'rung'));
+    page.stand(at(25, 3.6));
+    page.room.send(ROOM.quest, ask);
+    await until(() => quests.records.get(quest)?.step === 2);
+  }, 20_000);
 });

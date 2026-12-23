@@ -1,5 +1,6 @@
 import {
   FISH,
+  PAST_FOLK,
   PUZZLES,
   QUESTS,
   type Quest,
@@ -37,7 +38,7 @@ const never = (what: string): never => {
 const plain = (words: string): string => words.replaceAll('\u00a0', ' ');
 const questOf = (id: string): Quest => QUESTS.find((quest) => quest.id === id) ?? never(id);
 const personOf = (id: string): Townsperson =>
-  TOWNSFOLK.people.find((person) => person.id === id) ?? never(id);
+  [...TOWNSFOLK.people, ...PAST_FOLK].find((person) => person.id === id) ?? never(id);
 const stepAt = (id: string, step: number) => questOf(id).steps[step] ?? never(`step ${step}`);
 /** What somebody says at the end of a step. */
 const linesAt = (id: string, step: number): readonly string[] => {
@@ -118,7 +119,7 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
     quests,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: TOWNSFOLK.people,
+    people: [...TOWNSFOLK.people, ...PAST_FOLK],
     carried: () => bag,
     standing: () => player,
     kept: { read: () => null, write: () => undefined },
@@ -535,7 +536,8 @@ describe('everything anybody can say', () => {
       const page = island();
       // Whoever has been everywhere may be asked anything.
       Object.assign(page.player, { level: 100, visited: SEA.places.map(({ id }) => id) });
-      page.lists([]);
+      const before = (quest.needs?.quests ?? []).map((id) => ({ ...at(id), done: true }));
+      page.lists(before);
       page.meet(quest.giver);
       look(page);
       page.panel.press(`Quest: ${quest.name}`);

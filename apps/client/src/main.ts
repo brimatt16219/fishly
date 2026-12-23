@@ -15,12 +15,14 @@ import {
   FISH,
   FLOTSAM,
   type GearEffect,
+  GOOD_NIGHTS,
   GUIDE,
   ISLAND_PATHS,
   LEVELS,
   LOOKS,
   type MistRules,
   NOTICES,
+  PAST_FOLK,
   type Place,
   PUZZLES,
   QUESTS,
@@ -34,6 +36,7 @@ import {
   type Season,
   SHOPS,
   SHRINE,
+  SUPPER_TALK,
   TOWNSFOLK,
   type Townsperson,
   VARIANTS,
@@ -119,7 +122,7 @@ import { BellCount, countWords } from './fen/BellCount';
 import { BellWatch } from './fen/BellWatch';
 import { BlueLight } from './fen/BlueLight';
 import { DriftingLight } from './fen/DriftingLight';
-import { FenShow } from './fen/FenShow';
+import { ANSWER_EACH, FenShow } from './fen/FenShow';
 import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
@@ -196,7 +199,7 @@ import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
-import { LookMaker } from './ui/LookMaker';
+import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
@@ -287,6 +290,10 @@ const BELL_PROBLEMS = {
 } as const;
 /** Whether this browser has shown Mistmere Fen to its player before. */
 const FEN_SEEN_STORE = 'fishly.fen';
+/** The eighth chair at supper, in the sea. */
+const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
+/** Seconds after the stroke that the other bell is heard. */
+const DEEP_BELL_AFTER = 2;
 /** Seconds the picture stays dark as a player wakes at the shrine. */
 const WAKE_SECONDS = 0.9;
 /** Nothing to point to. */
@@ -355,6 +362,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   away: 'Too far away. Step closer.',
   fish: 'You do not have that fish to give.',
   rest: 'They want nothing just now.',
+  bell: 'That is only there while the bell rings.',
   unknown: 'There is nothing to do there now.',
 };
 
@@ -1575,7 +1583,7 @@ async function start(): Promise<void> {
     quests: QUESTS,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: TOWNSFOLK.people,
+    people: [...TOWNSFOLK.people, ...PAST_FOLK],
     carried: () => bagPanel.view?.fish ?? [],
     standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
     kept: {
@@ -1584,6 +1592,10 @@ async function start(): Promise<void> {
         quest === null ? forgetStored(FOLLOWED_STORE) : writeStored(FOLLOWED_STORE, quest),
     },
     now: () => Date.now(),
+    bell: {
+      since: () => (bell.at(seconds).state === 'rings' ? bell.since(seconds) : undefined),
+      rope: BELL.ropes[0] ?? { x: 0, z: 0, reach: 0 },
+    },
   });
   // The stones of the puzzles stand there for all to see, before a word from the room.
   questThings?.set(questLog.things(), questLog.pieces());
@@ -1686,7 +1698,7 @@ async function start(): Promise<void> {
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;
-    const person = TOWNSFOLK.people.find(({ id }) => id === target.person);
+    const person = [...TOWNSFOLK.people, ...PAST_FOLK].find(({ id }) => id === target.person);
     if (person) {
       // Near enough to be greeted, the sign over their head is in view and says the rest.
       return { ...target, reach: TOWNSFOLK.greetReach, top: person.y + OVER_SIGN, place };
@@ -1724,9 +1736,47 @@ async function start(): Promise<void> {
     });
     return walk?.with(open);
   };
+  /** Shows the old ways this player has for good, which hold them without the bell. */
+  const mendWays = (): void => {
+    fen?.mend(
+      openWays(SEA_MAP.ways, {
+        bell: false,
+        quests: questLog.done().map(({ id }) => id),
+        puzzles: questLog.solved(),
+      }),
+    );
+  };
+  /** The old houses saying good night back: since when, whose turn is next, and whether it is told in words. */
+  let answered: { at: number; next: number; aloud: boolean } | undefined;
+  const hearAnswer = (): void => {
+    if (!answered) return;
+    const house = GOOD_NIGHTS[answered.next];
+    if (!house) {
+      if (answered.aloud)
+        say('All five light at once. Then the water is still.', HELM_NOTE_SECONDS);
+      answered = undefined;
+      return;
+    }
+    if (seconds < answered.at + answered.next * ANSWER_EACH) return;
+    sound.play('doorBell', { note: GOOD_NIGHTS.length - 1 - answered.next });
+    if (answered.aloud) say(`The house with the ${house.mark} says good night.`);
+    answered.next++;
+  };
+  /** Whether the bell rang in the last frame: with it come things and people of the past. */
+  let wasRinging = false;
+  /** When the other bell answers from far down, for whoever gave back its tongue. */
+  let deepBellAt = Number.POSITIVE_INFINITY;
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
+    const rings = bell.at(seconds).state === 'rings';
+    if (rings !== wasRinging) {
+      wasRinging = rings;
+      questThings?.set(questLog.things(), questLog.pieces());
+      questUses = usesOfQuests();
+      questsDue = true;
+    }
+    hearAnswer();
     const here =
       !isInHall(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3;
     bellCount.update(bell.at(seconds), here, topBar.bottom);
@@ -1738,10 +1788,16 @@ async function start(): Promise<void> {
       pipeline.canvas,
     );
     if (!here) return;
+    if (seconds > deepBellAt) {
+      deepBellAt = Number.POSITIVE_INFINITY;
+      sound.play('spiritToll');
+      say('Far down, the other bell answers.');
+    }
     for (const event of events) {
       switch (event.type) {
         case 'stroke':
           sound.play('spiritBell');
+          if (questLog.isDone('the-second-bell')) deepBellAt = seconds + DEEP_BELL_AFTER;
           break;
         case 'supper':
           sound.play('doorBell', { note: 2 });
@@ -1815,7 +1871,8 @@ async function start(): Promise<void> {
   };
   /** A new list: what it says has just happened is seen and heard, and the world is as it says. */
   const questsListed = (message: Extract<QuestMessage, { type: 'quests' }>): void => {
-    const { taken, seen, flares } = questLog.set(message);
+    const { taken, seen, ends, read } = questLog.set(message);
+    mendWays();
     showChart();
     pressAgainAt = 0;
     if (taken.length > 0) sound.play('questTaken');
@@ -1824,7 +1881,13 @@ async function start(): Promise<void> {
       sound.play('pickUp');
       tellStepsAt = seconds + AFTER_PICK_UP;
     }
-    for (const { x, y, z } of flares) {
+    if (read) noticePanel.open(read.title, read.lines);
+    for (const { kind, x, y, z } of ends) {
+      if (kind === 'answer') {
+        answered = { at: seconds, next: 0, aloud: true };
+        fen?.answer();
+        continue;
+      }
       questThings?.flare(x, y, z);
       if (!settings.lessFlashing) feel.flash('gold');
     }
@@ -2148,6 +2211,26 @@ async function start(): Promise<void> {
           loop.walk();
           visitPanel.openHalls();
         },
+      },
+    },
+    ...PAST_FOLK.map((person) => ({
+      label: `Talk to ${lowerFirst(person.name)}`,
+      get places(): readonly Place[] {
+        return wasRinging ? [person] : [];
+      },
+      use: () => talkTo(person),
+    })),
+    {
+      label: 'Sit down to supper',
+      get places(): readonly Place[] {
+        return wasRinging && questLog.isDone('one-fish-short') ? [SUPPER_CHAIR] : [];
+      },
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        // Another line at each ring, the same one for everybody at the table.
+        const ring = Math.floor((Date.now() / 1000 - (bell.since(seconds) ?? 0)) / 60);
+        noticePanel.open('Supper', [SUPPER_TALK[ring % SUPPER_TALK.length] ?? '']);
       },
     },
     ...TOWNSFOLK.people.map((person) => ({

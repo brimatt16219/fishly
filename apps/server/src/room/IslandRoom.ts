@@ -14,6 +14,7 @@ import {
   type BoatRequest,
   type BookMessage,
   type BookRecord,
+  bellHolds,
   bookEntry,
   type CharacterLook,
   type ChartMessage,
@@ -2000,6 +2001,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (request.type !== 'touch' || problem) this.sendQuests(seat);
   }
 
+  /** How long ago the spirit bell was rung, while it rings, for a step that asks for it. */
+  private get struck(): { bell?: number } {
+    const bell = this.bell.since(seconds());
+    return bell === undefined ? {} : { bell };
+  }
+
   /** Whether a player is on their feet within reach of something. */
   private stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean {
     if (seat.aboard || seat.inside) return false;
@@ -2007,8 +2014,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   private standsBy(seat: Seat, person: string): boolean {
-    const { people } = islandSettings.content.townsfolk;
-    const there = people.find(({ id }) => id === person);
+    const { townsfolk, pastFolk } = islandSettings.content;
+    const past = this.bell.rings(seconds()) ? pastFolk : [];
+    const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
     return there !== undefined && this.stands(seat, there, there.reach);
   }
 
@@ -2036,7 +2044,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (task.by === 'bring' && given.length < task.count) return 'fish';
         const ids = given.map(({ id }) => id);
         bag.handOver(ids);
-        const [moved] = quests.happened({ type: 'told', person: task.person }, request.quest);
+        const [moved] = quests.happened(
+          { type: 'told', person: task.person, ...this.struck },
+          request.quest,
+        );
         if (moved) this.keepQuest(seat, moved, ids);
         if (ids.length > 0) this.sendBag(seat);
         return undefined;
@@ -2047,7 +2058,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;
         if (task?.by !== 'find' || !spot) return 'unknown';
         if (!this.stands(seat, spot, task.reach)) return 'away';
-        this.quest(seat, { type: 'used', spot: spot.id }, request.quest);
+        if (!bellHolds(task, this.struck.bell)) return 'bell';
+        this.quest(seat, { type: 'used', spot: spot.id, ...this.struck }, request.quest);
         return undefined;
       }
       case 'touch': {
@@ -2116,7 +2128,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.aboard || seat.inside) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
-    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather });
+    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather, ...this.struck });
   }
 
   /** Something a player did, which may move their quests on. */

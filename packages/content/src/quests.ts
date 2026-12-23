@@ -1,6 +1,24 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND } from './maps/rows.ts';
+import { SUNK_LAMPS } from './past.ts';
+import { SEA } from './sea.ts';
 import type { Puzzle, Quest, RequestRules } from './types.ts';
+
+// ------------------------------------------------------------ Mistmere Fen
+const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+/** A spot in the Fen, by its place round the island's own middle. */
+const inFen = <T extends object>(x: number, z: number, rest: T) => ({
+  x: round(fen.x + x),
+  z: round(fen.z + z),
+  ...rest,
+});
+const round = (metres: number): number => Math.round(metres * 100) / 100;
+/** The water that the feet of old lamps and posts stand in, the floors of the past, and the banks. */
+const FEN_WET = 0.2;
+const FEN_FLOOR = 0.55;
+const FEN_BANK = 0.6;
+/** Once the mist knows the player. */
+const LET_IN = { quests: ['a-light-that-answers'] } as const;
 
 /**
  * Favours and tales the townsfolk ask for. Each is a small story of its own:
@@ -482,6 +500,245 @@ export const QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 900, xp: 900 },
   },
+  // ------------------------------------------------------------ Mistmere Fen
+  {
+    id: 'the-second-bell',
+    name: 'The Second Bell',
+    kind: 'main',
+    giver: 'emlyn',
+    needs: LET_IN,
+    ask: [
+      'A boat with a light on the bow. We were told there would be one. That was some time ago.',
+      'There is one bell in this tower and two in the water. I ring mine to hear the other answer. It never has.',
+      'Ring her, and follow the folk in the white faces. Tell me where they stop. My knees cannot keep up.',
+    ],
+    steps: [
+      {
+        goal: 'Ring the bell and follow the white faces',
+        waiting:
+          'White faces, small lanterns, walking in step. They come out of the long roof. Do not hurry them.',
+        task: { by: 'visit', ...inFen(-5.2, -5.2, { reach: 3 }), bell: 55 },
+      },
+      {
+        goal: 'Find whose chair stands empty at supper',
+        waiting:
+          'They bow to that gate? Then somebody was expected. There is a supper under the long roof, while she rings.',
+        task: {
+          by: 'find',
+          label: 'Read the card',
+          model: 'supper-card',
+          reach: 1.2,
+          spots: [inFen(25, 4.5, { id: 'chair', y: FEN_FLOOR, turn: 135 })],
+          bell: 0,
+          reads: [
+            'For our neighbour under the Green. Three faces, with our love, so that nobody need stare.',
+          ],
+        },
+      },
+      {
+        goal: 'Land a Rare fish that wears a white face',
+        waiting:
+          'Three faces. Linnet must see how the blue was laid. The Rare fish here wear one, and anything rarer.',
+        task: { by: 'catch', count: 1, area: 'mistmere-fen', rarity: 'rare' },
+      },
+      {
+        goal: 'Show the white face to Linnet Kilner',
+        waiting:
+          'Linnet is at the kiln. Go by the old wall, or over the roof, and knock the mud off first.',
+        task: {
+          by: 'talk',
+          person: 'linnet',
+          lines: [
+            'Hold it still. There. That is our blue. My family painted three of those, each larger than a door.',
+            'The pattern was never a flower. It is five lamps, each looking at the next, and the last looks over the water.',
+            'They stand out there yet, all looking the wrong way. The old village still knows which way is right.',
+          ],
+        },
+      },
+      {
+        goal: 'Turn the five sunk lamps as they once stood',
+        waiting: 'Ring the bell and see where each one shone. Then turn it, and go on to the next.',
+        task: { by: 'solve', puzzle: 'five-sunk-lamps' },
+      },
+      {
+        goal: "Find what lies in the bell-wright's yard",
+        waiting:
+          'The yard is over the water from the kiln, where the old boards stop short. You know what to do about that.',
+        task: {
+          by: 'find',
+          label: "Take the bell's tongue",
+          model: 'bell-tongue',
+          reach: 1.6,
+          spots: [inFen(10.6, -21.1, { id: 'yard', y: FEN_FLOOR, turn: 30 })],
+          bell: 0,
+        },
+      },
+      {
+        goal: "Take the bell's tongue to Emlyn Toll",
+        task: {
+          by: 'talk',
+          person: 'emlyn',
+          lines: [
+            'That is her tongue. Somebody took it out for a wedding, so that she would not ring over the music.',
+            'And the water came up to see why it was so quiet. I think it only wanted somebody to tell it when.',
+            'Keep it. Knock at the gate with it. It will know the sound, and it will stay open for you after this.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 9000, xp: 6000 },
+  },
+  {
+    id: 'good-night-mistmere',
+    name: 'Good Night, Mistmere',
+    kind: 'chain',
+    giver: 'wick',
+    needs: LET_IN,
+    ask: [
+      'The old houses said good night to each other. One, and then one, and then one. I counted five.',
+      'Their door-bells still stick out of the water. If somebody pulled them in the right order, they would know.',
+      'Know what? That we are still here! I would do it, but I am not allowed on the chimneys.',
+    ],
+    steps: [
+      {
+        goal: 'Pull the door-bells in the old order',
+        waiting:
+          'Ring the big bell and watch the windows go out. That is the order. I wrote it down, and then it rained.',
+        task: { by: 'solve', puzzle: 'lights-out' },
+      },
+      {
+        goal: 'Stand on Crook Bridge after dark, from 21:00',
+        waiting:
+          'Now stand under the little roof on Crook Bridge when it is dark. I want to know if they say it back.',
+        task: {
+          by: 'visit',
+          ...inFen(19.7, 28.7, { reach: 2 }),
+          time: ['night'],
+          sight: { kind: 'answer', ...inFen(19.7, 28.7, { y: 1 }) },
+        },
+      },
+      {
+        goal: 'Tell Wick what the houses did',
+        task: {
+          by: 'talk',
+          person: 'wick',
+          lines: [
+            'They said it BACK? All five? I knew it. I told everyone. I told the heron.',
+            'I have tied the old cord again in three places. Pull it there, and she rings just the same.',
+            'And you can have my second-best hat. It has a light in it, so people can see you saying good night.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 3500, xp: 2200 },
+  },
+  {
+    id: 'one-fish-short',
+    name: 'One Fish Short',
+    kind: 'errand',
+    giver: 'posset',
+    needs: LET_IN,
+    ask: [
+      'There is a supper under that long roof, and it has been one fish short for as long as I can remember.',
+      'You only see it while the bell rings. The cook wants a Lingerling, and they only bite then too.',
+    ],
+    steps: [
+      {
+        goal: 'Take a Lingerling to the cook at supper',
+        waiting:
+          'A plain one will do. They bite in the lanes, and only while the bell rings. She is under the long roof then.',
+        task: {
+          by: 'bring',
+          person: 'supper-cook',
+          fish: 'lingerling',
+          count: 1,
+          bell: 0,
+          lines: [
+            'At last. We have been one fish short all evening. It has been rather a long evening.',
+            'Go out by the street, not by the window. And tell Posset that she salts too much.',
+          ],
+        },
+      },
+      {
+        goal: 'Tell Aunt Posset what the cook said',
+        task: {
+          by: 'talk',
+          person: 'posset',
+          lines: [
+            "Too much SALT? Well. She would know. She taught my grandmother's grandmother.",
+            'She has written you a card, all the same. There is a chair for you in that loft from now on.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 2500, xp: 1500 },
+  },
+  {
+    id: 'what-grandmother-hid',
+    name: 'What Grandmother Hid',
+    kind: 'errand',
+    giver: 'jory',
+    needs: LET_IN,
+    ask: [
+      'My great-grandmother hid a box the night the water came, and told nobody where. We are a stubborn family.',
+      'But you can still see her do it, while the bell rings. She thinks that nobody is looking.',
+    ],
+    steps: [
+      {
+        goal: 'Find the box great-grandmother hid',
+        waiting:
+          'Follow her while the bell rings, and dig afterwards. She hates to be interrupted.',
+        hidden: true,
+        task: {
+          by: 'find',
+          label: 'Dig here',
+          reach: 1.6,
+          spots: [inFen(-4.4, 31, { id: 'box', y: FEN_BANK })],
+        },
+      },
+      {
+        goal: 'Take the box to Jory Withy',
+        task: {
+          by: 'talk',
+          person: 'jory',
+          lines: [
+            "A whistle cut from a reed, and a note. 'For whoever is nosy enough.' That is her. That is exactly her.",
+            'You dug, so you are the nosy one. The whistle is yours. I will keep the note.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 2200, xp: 1400 },
+  },
+  {
+    id: 'a-new-doormat',
+    name: 'A New Doormat',
+    kind: 'errand',
+    giver: 'dorrit',
+    needs: LET_IN,
+    ask: [
+      'I want a new doormat. A Doormat Sole, if you see one. They lie in the drowned lanes and feel put upon.',
+    ],
+    steps: [
+      {
+        goal: 'Bring Dorrit a Doormat Sole',
+        task: {
+          by: 'bring',
+          person: 'dorrit',
+          fish: 'doormat-sole',
+          count: 1,
+          lines: [
+            'Look at it. It has taken to the work already. No, do not step on it, it is working.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 1500, xp: 900 },
+    // It lies on the pale patch before her counter, where the old one was.
+    leaves: [
+      { ...inFen(34.86, 20.15, { id: 'sole', y: 0.62, turn: 45 }), model: 'doormat', variant: 1 },
+    ],
+  },
 ];
 
 /**
@@ -520,6 +777,33 @@ export const PUZZLES: readonly Puzzle[] = [
       { id: 'summit', x: 115, y: STEPS.summit, z: 357.5 },
     ],
   },
+  {
+    // Sunk and twisted. While the bell rings each throws a stripe of light the
+    // way it faced of old, to the next one (`LAMP_STRIPES` in `past.ts`).
+    id: 'five-sunk-lamps',
+    kind: 'turn',
+    label: 'Turn the sunk lamp',
+    reach: 1.9,
+    model: 'sunk-lamp',
+    lift: 0.25,
+    together: true,
+    pieces: SUNK_LAMPS.map(({ id, x, z, turn }) => inFen(x, z, { id, y: FEN_WET, turn })),
+  },
+  {
+    id: 'lights-out',
+    kind: 'order',
+    label: 'Pull the door-bell',
+    reach: 1.9,
+    model: 'bell-pull',
+    lift: 0.9,
+    pieces: [
+      inFen(15.5, 28.8, { id: 'reedcutters', y: FEN_WET }),
+      inFen(-0.5, 19.2, { id: 'grandmothers', y: FEN_WET }),
+      inFen(12.7, -3.7, { id: 'potters', y: FEN_WET }),
+      inFen(38.4, -2.5, { id: 'eelers', y: FEN_WET }),
+      inFen(21.2, 43, { id: 'ferrymens', y: FEN_WET }),
+    ],
+  },
 ];
 
 /** Fish that people ask for one after another, for more than a stall would pay. */
@@ -544,6 +828,17 @@ export const REQUESTS: RequestRules = {
       area: 'coral-steps',
       ask: ['The kitchen up the stair has asked for a {fish}. I will make it worth the climb.'],
       thanks: ['Up the stair it goes. Rest a while, and I will hear what they want next.'],
+    },
+    {
+      person: 'posset',
+      area: 'mistmere-fen',
+      ask: [
+        'There are five for supper, and nothing will do but a {fish}. I pay three times what the stall does.',
+      ],
+      thanks: [
+        'That will do nicely. Go and sit by the kettle. Somebody will want something else by and by.',
+      ],
+      bellWarning: 'They only bite while the bell rings. I did not say that it would be easy.',
     },
   ],
   pays: 3,

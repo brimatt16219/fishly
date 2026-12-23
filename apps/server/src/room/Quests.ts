@@ -20,6 +20,7 @@ import {
   type RequestRecord,
   requestGift,
   requestRarities,
+  rightPieces,
   saleValue,
   solvedPuzzle,
   stepOf,
@@ -98,7 +99,8 @@ export class Quests {
       quests: [...this.records.values()],
       requests: this.content.requests.people.map(({ person }) => {
         const request = this.requests.get(person) ?? newRequest(person);
-        return { ...request, ...this.payFor(request.fish) };
+        const bell = this.content.secrets[request.fish ?? '']?.only === 'bell';
+        return { ...request, ...this.payFor(request.fish), ...(bell && { bell }) };
       }),
       now,
     };
@@ -159,7 +161,7 @@ export class Quests {
    */
   touch(puzzle: Puzzle, piece: number): { turned: Turned; kept?: QuestRecord } {
     const answer = this.answerOf(puzzle);
-    const before = litPieces(puzzle, answer, this.stateOf(puzzle));
+    const before = rightPieces(puzzle, answer, this.stateOf(puzzle));
     const { state, solved, wrong } = touchPuzzle(puzzle, answer, this.stateOf(puzzle), piece);
     this.states.set(puzzle.id, state);
     const lit = litPieces(puzzle, answer, state);
@@ -172,7 +174,8 @@ export class Quests {
     };
     const record = this.askedFor(puzzle.id);
     // Solved, the step is done, and the record says so without this.
-    if (!record || solved || lit.join() === before.join()) return { turned };
+    if (!record || solved || rightPieces(puzzle, answer, state).join() === before.join())
+      return { turned };
     const kept = { ...record, found: state.map(String) };
     this.records.set(kept.quest, kept);
     return { turned, kept };

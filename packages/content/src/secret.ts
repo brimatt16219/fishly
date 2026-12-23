@@ -23,6 +23,7 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { PAST_FOLK } from './past.ts';
 import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
@@ -106,6 +107,7 @@ export const CONTENT: Content = {
   looks: LOOKS,
   shops: SHOPS,
   townsfolk: TOWNSFOLK,
+  pastFolk: PAST_FOLK,
   guide: GUIDE,
   maps: [SEA_MAP],
   sea: SEA,

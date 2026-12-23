@@ -18,6 +18,7 @@ import {
   readQuestRequest,
   requestGift,
   requestRarities,
+  rightPieces,
   solvedPuzzle,
   toHandOver,
   touchPuzzle,
@@ -324,5 +325,60 @@ describe('reading a request', () => {
     ]) {
       expect(readQuestRequest(wrong)).toBeUndefined();
     }
+  });
+});
+
+describe('steps that wait for the spirit bell', () => {
+  const [visit, card] = [
+    { by: 'visit', x: 0, z: 0, reach: 2, bell: 55 },
+    { by: 'find', label: 'Read', reach: 1, spots: [{ id: 'a', x: 0, y: 0, z: 0 }], bell: 0 },
+  ] as const;
+  const quest: Quest = {
+    id: 'q',
+    name: 'Q',
+    kind: 'main',
+    giver: 'g',
+    ask: [],
+    steps: [
+      { goal: 'v', task: visit },
+      { goal: 'c', task: card },
+    ],
+    prize: { coins: 0, xp: 0 },
+  };
+  const none = { fish: [], rarities: [] };
+  const at = (bell?: number) =>
+    ({
+      type: 'at',
+      x: 0,
+      z: 0,
+      time: 'day',
+      weather: 'clear',
+      ...(bell !== undefined && { bell }),
+    }) as const;
+
+  it('do not count while it is silent, nor too soon after the stroke', () => {
+    expect(questAfter(quest, newQuest('q'), at(), none)).toBeUndefined();
+    expect(questAfter(quest, newQuest('q'), at(54), none)).toBeUndefined();
+    expect(questAfter(quest, newQuest('q'), at(56), none)?.step).toBe(1);
+    const second = { ...newQuest('q'), step: 1 };
+    expect(questAfter(quest, second, { type: 'used', spot: 'a' }, none)).toBeUndefined();
+    expect(questAfter(quest, second, { type: 'used', spot: 'a', bell: 3 }, none)?.done).toBe(true);
+  });
+
+  it('a puzzle that lights together shows nothing before all of it is right', () => {
+    const puzzle: Puzzle = {
+      id: 'p',
+      kind: 'turn',
+      label: 'Turn',
+      reach: 1,
+      model: 'm',
+      lift: 0,
+      together: true,
+      pieces: [0, 1].map((i) => ({ id: `${i}`, x: i, y: 0, z: 0, turn: 0 })),
+    };
+    const answer = { pieces: [1, 1] };
+    expect(litPieces(puzzle, answer, [1, 0])).toEqual([]);
+    expect(rightPieces(puzzle, answer, [1, 0])).toEqual([0]);
+    expect(litPieces(puzzle, answer, [1, 1])).toEqual([0, 1]);
   });
 });

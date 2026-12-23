@@ -99,16 +99,16 @@ export interface LandedIn {
   weather: Weather;
 }
 
-/** Something the room saw a player do. */
+/** Something the room saw a player do. `bell` is how many seconds ago the spirit bell was rung, while it rings. */
 export type QuestEvent =
   | { type: 'landed'; fish: CaughtFish; water: LandedIn }
   /** Standing somewhere. */
-  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather }
+  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather; bell?: number }
   /** Seeing to one of the spots, standing at it. */
-  | { type: 'used'; spot: string }
+  | { type: 'used'; spot: string; bell?: number }
   | { type: 'solved'; puzzle: string }
   /** Talking to somebody, or handing over what they asked for. */
-  | { type: 'told'; person: string };
+  | { type: 'told'; person: string; bell?: number };
 
 interface FishRules {
   fish: readonly FishSpecies[];
@@ -122,6 +122,12 @@ export function holdsNow(
 ): boolean {
   if (time && !time.includes(now.time)) return false;
   return !weather || weather.includes(now.weather);
+}
+
+/** Whether the spirit bell rings, and has for long enough, where a step asks for that. */
+export function bellHolds(task: QuestTask, since: number | undefined): boolean {
+  const from = 'bell' in task ? task.bell : undefined;
+  return from === undefined || (since !== undefined && since >= from);
 }
 
 function counts(
@@ -157,6 +163,9 @@ export function questAfter(
     const step = record.step + 1;
     return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
   };
+  if (event.type !== 'landed' && event.type !== 'solved' && !bellHolds(task, event.bell)) {
+    return undefined;
+  }
   switch (task.by) {
     case 'talk':
     case 'bring':
@@ -266,10 +275,16 @@ export function touchPuzzle(
   return { state: struck, solved: struck.length === answer.pieces.length };
 }
 
-/** The pieces to show lit: those facing the right way, or those struck. */
-export function litPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
+/** The pieces that are as they should be: those facing the right way, or those struck. */
+export function rightPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
   if (puzzle.kind === 'order') return [...state];
   return puzzle.pieces.flatMap((_, i) => (state[i] === answer.pieces[i] ? i : []));
+}
+
+/** The pieces to show lit: the right ones, or for a puzzle that lights together none before all are. */
+export function litPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
+  const right = rightPieces(puzzle, answer, state);
+  return puzzle.together && right.length < puzzle.pieces.length ? [] : right;
 }
 
 // ---------------------------------------------------------------- requests
@@ -289,6 +304,8 @@ export interface RequestRecord {
 export interface RequestView extends RequestRecord {
   coins: number;
   xp: number;
+  /** The fish bites only while the spirit bell rings, which whoever asks for it says. */
+  bell?: true;
 }
 
 export const newRequest = (person: string): RequestRecord => ({
@@ -343,9 +360,10 @@ export type QuestRequest =
 /**
  * Why nothing came of it. `away`: too far from the person or the thing.
  * `fish`: not enough of the fish in the bag that may be given up. `rest`: they
- * want nothing for now. `unknown`: no such quest, or not at that step.
+ * want nothing for now. `bell`: it is there only while the spirit bell rings.
+ * `unknown`: no such quest, or not at that step.
  */
-export type QuestProblem = 'away' | 'fish' | 'rest' | 'unknown';
+export type QuestProblem = 'away' | 'fish' | 'rest' | 'bell' | 'unknown';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {

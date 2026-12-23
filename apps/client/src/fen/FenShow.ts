@@ -1,4 +1,4 @@
-import { BELL, GHOSTS, GOOD_NIGHTS, ghostAt } from '@fishly/content';
+import { BELL, GHOSTS, GOOD_NIGHTS, ghostAt, SUNK_LAMPS } from '@fishly/content';
 import { MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/lanternquay';
 import type { BellState } from '@fishly/shared';
 import { length, positionWorld, step, uniform, vec2, vec3, vertexColor } from 'three/tsl';
@@ -42,6 +42,16 @@ const SWING = 0.34;
 const SECOND_ASIDE = -1.9;
 const SECOND_SIZE = 0.82;
 
+/** The stripe of light from each sunk lamp to the next: how high over the water, how wide, and its thickness. */
+const STRIPE = { y: 0.98, wide: 0.24, thick: 0.05 } as const;
+/** Seconds each house in the water stays lit in its turn as they say good night back, and all five at the end. */
+export const ANSWER_EACH = 3;
+const ANSWER_ALL = 5;
+/** How much light is left in their windows meanwhile. */
+const ANSWER_DIM = 0.12;
+/** What stays of an old way lies this much over the way of the past, in metres. */
+const MENDED_OVER = 0.03;
+
 /** Lamps that are white. */
 const MOONLIT: ReadonlySet<string> = new Set(['offering-shrine', 'moon-lamp', 'lair-lamp']);
 
@@ -61,6 +71,11 @@ export class FenShow {
   private second: Remembered | undefined;
   private bell: THREE.Group | undefined;
   private streets: THREE.Group | undefined;
+  /** The old ways that stay for whoever has earned them, by id, and which this player has. */
+  private readonly mended = new Map<string, THREE.Object3D>();
+  private earned: readonly string[] = [];
+  /** Seconds since the old houses began to say good night back, while they do. */
+  private answering: number | undefined;
   private readonly streetsUp = uniform(0);
   private readonly ringReach = uniform(-1);
   private readonly ringMesh: THREE.Mesh;
@@ -117,7 +132,19 @@ export class FenShow {
 
   /** What the player walks on while the bell rings, for finding the height of the ground. */
   get deck(): readonly THREE.Object3D[] {
-    return this.streets?.visible ? [this.streets] : [];
+    const stay = [...this.mended.values()].filter(({ visible }) => visible);
+    return this.streets?.visible ? [this.streets, ...stay] : stay;
+  }
+
+  /** The old ways this player has for good, by id. */
+  mend(ways: readonly string[]): void {
+    this.earned = ways;
+    for (const [id, way] of this.mended) way.visible = ways.includes(id);
+  }
+
+  /** The old houses say good night back, one after another. */
+  answer(): void {
+    this.answering = 0;
   }
 
   update(
@@ -149,8 +176,13 @@ export class FenShow {
         const index = OLD_HOUSES.findIndex(({ id }) => id === house);
         // It goes out in three steps, as a lamp turned down does.
         const out = rung.holds ? Math.min(3, Math.max(0, Math.ceil((since - second) * 3))) / 3 : 0;
-        houses.set(index, 1, 1 - out);
+        houses.set(index, 1, rung.holds ? 1 - out : this.answerOf(house));
       });
+      if (this.answering !== undefined) {
+        this.answering += delta;
+        const end = GOOD_NIGHTS.length * ANSWER_EACH + ANSWER_ALL;
+        if (this.answering > end || rung.holds) this.answering = undefined;
+      }
     }
     if (folk) {
       folk.strength.value = Math.max(eased * sky.share, this.warming > 0 ? 0.011 : 0);
@@ -181,6 +213,15 @@ export class FenShow {
     const out = since / RING_SECONDS;
     this.ringReach.value = out * RING_REACH;
     this.ringMesh.visible = (out >= 0 && out < 1) || warms;
+  }
+
+  /** How brightly a house is lit while they say good night back. */
+  private answerOf(house: string): number {
+    const { answering } = this;
+    if (answering === undefined) return 1;
+    const now = Math.floor(answering / ANSWER_EACH);
+    if (now >= GOOD_NIGHTS.length) return 1.35;
+    return GOOD_NIGHTS[now]?.house === house ? 1.35 : ANSWER_DIM;
   }
 
   /** Stands everybody of the past where they are this many seconds after the stroke. */
@@ -292,6 +333,14 @@ export class FenShow {
     this.second.wash.value.setRGB(1.5, 1.9, 2.3);
 
     this.streets = this.buildStreets(MISTMERE_FEN.past.streets);
+    this.streets.add(this.buildStripes());
+    for (const [id, rows] of Object.entries(MISTMERE_FEN.mended)) {
+      const { group } = models.place(rows);
+      group.position.set(FEN_AT.x, MENDED_OVER, FEN_AT.z);
+      group.visible = this.earned.includes(id);
+      this.mended.set(id, group);
+      this.group.add(group);
+    }
     this.group.add(
       this.houses.group,
       this.folk.group,
@@ -321,6 +370,29 @@ export class FenShow {
     });
     group.position.set(FEN_AT.x, 0, FEN_AT.z);
     group.visible = false;
+    return group;
+  }
+
+  /** The light each sunk lamp once threw to the next, in the air at the height of its glass. */
+  private buildStripes(): THREE.Group {
+    const material = new THREE.MeshBasicNodeMaterial();
+    const light = vec3(0.66, 0.85, 1);
+    material.colorNode = light;
+    glows(material, light.mul(0.5));
+    material.maskNode = this.streetsUp.mul(0.6).greaterThan(bayerThreshold());
+    const group = new THREE.Group();
+    for (const { x, z, shone } of SUNK_LAMPS) {
+      const long = Math.hypot(shone.x - x, shone.z - z);
+      const stripe = new THREE.Mesh(
+        new THREE.BoxGeometry(STRIPE.wide, STRIPE.thick, long),
+        material,
+      );
+      stripe.position.set((x + shone.x) / 2, STRIPE.y, (z + shone.z) / 2);
+      stripe.rotation.y = Math.atan2(shone.x - x, shone.z - z);
+      // Nobody walks on light.
+      stripe.raycast = () => {};
+      group.add(stripe);
+    }
     return group;
   }
 

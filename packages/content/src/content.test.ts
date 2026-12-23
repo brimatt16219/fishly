@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FISH, RODS } from './index.ts';
+import { FISH, GOOD_NIGHTS, PUZZLES, RODS, SUNK_LAMPS } from './index.ts';
 import stair from './maps/coralSteps.json' with { type: 'json' };
 import footprints from './maps/footprints.json' with { type: 'json' };
 import { ISLETS } from './maps/islets.ts';
@@ -973,7 +973,7 @@ describe('quests that cannot be followed are refused', () => {
       pond.sight.z = pond.z;
     });
     expect(problems).toEqual([
-      'Quest "the-shy-pond": the kind of its sight is "ghosts" but must be one of: lights, flare.',
+      'Quest "the-shy-pond": the kind of its sight is "ghosts" but must be one of: lights, flare, answer.',
       'Quest "the-shy-pond": the distance to its sight is 9 but must be from 0 to 6.',
     ]);
   });
@@ -1069,5 +1069,24 @@ describe('the secret half stays on the server', () => {
     const files = [...filesUnder(join(client, 'src')), join(client, 'vite.config.ts')];
     const guilty = files.filter((file) => readFileSync(file, 'utf8').includes('content/secret'));
     expect(guilty).toEqual([]);
+  });
+});
+
+describe('the puzzles of Mistmere Fen say their own answers', () => {
+  it('each stripe of light falls within a degree of the way its lamp must face', () => {
+    const answer = CONTENT.answers['five-sunk-lamps']?.pieces ?? [];
+    SUNK_LAMPS.forEach(({ x, z, shone }, i) => {
+      const way = (Math.atan2(shone.x - x, shone.z - z) * 180) / Math.PI;
+      const off = Math.abs(((way - (answer[i] ?? 0) * 45 + 540) % 360) - 180);
+      expect(off, `lamp ${i + 1}`).toBeLessThan(1);
+      const next = SUNK_LAMPS[i + 1];
+      if (next) expect(shone).toEqual({ x: next.x, z: next.z });
+    });
+  });
+
+  it('the door-bells are pulled in the order the windows go dark', () => {
+    const bells = PUZZLES.find(({ id }) => id === 'lights-out')?.pieces ?? [];
+    const order = (CONTENT.answers['lights-out']?.pieces ?? []).map((i) => bells[i]?.id);
+    expect(order).toEqual(GOOD_NIGHTS.map(({ house }) => house));
   });
 });

@@ -954,6 +954,8 @@ export interface Content {
   looks: LookCatalogue;
   shops: ShopRules;
   townsfolk: TownsfolkRules;
+  /** Folk of the past, who can be talked to only while the spirit bell rings. */
+  pastFolk: readonly Townsperson[];
   guide: GuideRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
@@ -1475,6 +1477,8 @@ export interface Townsperson extends Place {
   greeting: string;
   /** What they say when talked to, a line each. */
   lines: readonly string[];
+  /** What they say first, once the player has finished a quest. */
+  after?: { quest: string; line: string };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1547,8 +1551,10 @@ export interface QuestSpot {
  * - lights: a few small lights going slowly round, whenever the step's hours
  *   and weather hold, from that step until the quest is done.
  * - flare: a burst of gold light as the step ends.
+ * - answer: as the step ends, the old houses in the water of Mistmere Fen say
+ *   good night one after another.
  */
-export const QUEST_SIGHTS = ['lights', 'flare'] as const;
+export const QUEST_SIGHTS = ['lights', 'flare', 'answer'] as const;
 export interface QuestSight {
   kind: (typeof QUEST_SIGHTS)[number];
   /** Its middle, which is up in the air. */
@@ -1557,12 +1563,22 @@ export interface QuestSight {
   z: number;
 }
 
-/** What finishes a step of a quest. The room sees it done. */
+/**
+ * What finishes a step of a quest. The room sees it done. With `bell` it counts
+ * only while the spirit bell rings, from so many seconds after the stroke on.
+ */
 export type QuestTask =
   /** Talk to somebody, who says these lines. */
   | { by: 'talk'; person: string; lines: readonly string[] }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
-  | { by: 'bring'; person: string; fish: string; count: number; lines: readonly string[] }
+  | {
+      by: 'bring';
+      person: string;
+      fish: string;
+      count: number;
+      lines: readonly string[];
+      bell?: number;
+    }
   /** Land fish that fit everything named here. */
   | {
       by: 'catch';
@@ -1587,6 +1603,9 @@ export type QuestTask =
       leaves?: string;
       reach: number;
       spots: readonly QuestSpot[];
+      bell?: number;
+      /** What is written there, read out once the last of them is seen to. */
+      reads?: readonly string[];
     }
   /** Stand somewhere, at an hour or in a weather if they are named. */
   | {
@@ -1596,6 +1615,7 @@ export type QuestTask =
       reach: number;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
+      bell?: number;
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
@@ -1634,6 +1654,8 @@ export interface Quest {
   ask: readonly string[];
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /** What stands in the world from then on, for whoever has finished it. */
+  leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }
 
 /**
@@ -1655,6 +1677,8 @@ export interface Puzzle {
   lift: number;
   /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
   pieces: readonly QuestSpot[];
+  /** No piece shows that it is right before all of them are, so that looking beats trying. */
+  together?: true;
 }
 
 /** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */
@@ -1672,6 +1696,8 @@ export interface Requester {
   /** What they say in asking, with `{fish}` for its name; and once they have it. */
   ask: readonly string[];
   thanks: readonly string[];
+  /** Said besides, of a fish that bites only while the spirit bell rings. */
+  bellWarning?: string;
 }
 
 export interface RequestRules {
