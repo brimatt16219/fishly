@@ -2430,6 +2430,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
   }
 
+  /** The level that opens the bench puts its first recipe on the goal line, for somebody who follows none. */
+  private showBench(seat: Seat, level: number): void {
+    const { bench, recipes } = islandSettings.content;
+    const first = recipes[0];
+    if (level !== bench.level || !first || seat.bag.following !== null) return;
+    if (!seat.bag.ownsMade(first.makes.kind, first.makes.id)) this.follow(seat, first.id);
+  }
+
   private atBench(seat: Seat): boolean {
     const { x, z } = seat.placed;
     const { benches } = islandSettings.content.bench;
@@ -2694,6 +2702,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
           this.give(seat, this.earned(seat));
+          if (sight.level !== undefined) this.showBench(seat, sight.level);
           this.sendBag(seat);
           this.sendBook(seat);
           this.guide(seat, { type: 'landed' });
