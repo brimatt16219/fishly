@@ -367,7 +367,7 @@ Goal: the complete game, open to everyone, with progress that carries into launc
 - **Bosses as in Fisch, of two kinds:** hunts, which turn up in the sea for everybody near, at all levels, and staged encounters, one for each late area and for each area after launch. A gauntlet of bosses too. The storm boss is the giant ray, fought from boats; it is tried with three boats first. Frostspire has Orrowen, the Hart Under the Ice, and the Choir Clamorne, the Bell That Walks. All must be a sight, with effects and auras where they fit.
 - **The fish of a hunt is kept and sold,** one for each who lands their part, and a rod must be strong enough to hook it. The hunts are in `m5-hunts.md`.
 - **A diving suit reaches a depth,** for good, and there is no bar of air.
-- **About 600 fish** at the open beta, each its own, then 40 to 60 with each new area.
+- **About 790 fish** at the open beta (it was about 600 before the second batch of places), each its own, then 40 to 60 with each new area.
 - **Old islands and late areas are worked on at the same time.**
 
 Where the studies leave a choice and the owner has said nothing, their recommendation holds until the owner plays it: guests may always jump off before a whirlpool takes the boat, the sea grows to 1,300 m, prices as in section 3.5 of `m5-late-game.md` once `pnpm economy` has been run on them.
@@ -382,40 +382,51 @@ Where the studies leave a choice and the owner has said nothing, their recommend
 | 5.4 | Cold, storm and depth as one rule with grades of gear, the gear's shop, look and prices, and the soft knock-out at a line one has no gear for                     | M    |       |
 | 5.5 | Hunts as data: how one begins, is seen, moves, is hooked by many and pays everybody who took part; the first three, for Lanternquay, Coral Steps and the open sea | L    |       |
 
-**Where each place lies** (task 5.2; middle in the sea and radius in metres). The sea reaches 1,300 m from the middle of Lanternquay. Every two places are at least 60 m apart, edge to edge, and from no spot are more than three near enough to be built. The same table is `packages/content/src/planned.ts`, and `packages/shared/src/planned.test.ts` keeps it clear of the places there are, of the round of the Dawdler, the berths of Raftmarket, the mist and the edge of the sea. An id is saved with players' charts for ever.
+**Where each place lies** (task 5.2; middle in the sea and radius in metres). The sea reaches 1,300 m from the middle of Lanternquay. Every two places are at least 60 m apart, edge to edge, and from no spot are more than three near enough to be built. The same table is `packages/content/src/planned.ts`, and `packages/shared/src/planned.test.ts` keeps it clear of the places there are, of the round of the Dawdler, the berths of Raftmarket, the Swallow, the marks, the mist and the edge of the sea. The levels are for prices and for the order of building: the sea is open, and players are never told that a place is for a band of levels (`docs/research/m5-progression.md`). An id is saved with players' charts for ever.
 
-| Place                | Id                   | x, z                                                                                                      | Radius          | Levels     |
-| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- | --------------- | ---------- |
-| Frostspire Reach     | `frostspire-reach`   | -60, -960                                                                                                 | 190             | 95 to 135  |
-| Stormcrown Isles     | `stormcrown-isles`   | 1006, 168                                                                                                 | 230             | 135 to 180 |
-| The Sunken Choir     | `sunken-choir`       | -230, 790                                                                                                 | 230             | 180 to 235 |
-| Soundings            | `godsdeep`           | -985, 130                                                                                                 | 120             | 235 to 300 |
-| Ribwater             | `ribwater`           | 195, -800                                                                                                 | 40              | 90 to 140  |
-| The Half-Made Island | `half-made-island`   | -520, -700                                                                                                | 28              | 90 to 150  |
-| The Loose Floes      | `loose-floes`        | -340, -830                                                                                                | 50              | 95 to 135  |
-| Lodestone Rock       | `lodestone-rock`     | 820, -560                                                                                                 | 22              | 105 to 175 |
-| Copperwood           | `copperwood`         | 820, -150                                                                                                 | 40              | 130 to 180 |
-| The Toll Rock        | `toll-rock`          | -760, -330                                                                                                | 24              | 150 to 300 |
-| The Plughole         | `plughole`           | -640, 600                                                                                                 | 60              | 180 to 260 |
-| Hush                 | `hush`               | -880, 470                                                                                                 | 20              | 200 to 280 |
-| The Moon Basin       | `moon-basin`         | 240, 930                                                                                                  | 22              | 225 to 300 |
-| The Toe              | `the-toe`            | 960, -760                                                                                                 | 22              | 250 to 300 |
-| Fort Pretend         | `fort-pretend`       | -70, -146                                                                                                 | 28              | 8 to 30    |
-| Everybody's Evening  | `everybodys-evening` | -5, 301                                                                                                   | 22              | 1 to 300   |
-| The Overnight Wood   | `overnight-wood`     | -459, -58                                                                                                 | 28              | 15 to 60   |
-| The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 45              | 20 to 45   |
-| Ebb Street           | `ebb-street`         | 330, 440                                                                                                  | 36              | 30 to 55   |
-| Candlemouth          | `candlemouth`        | -598, -74                                                                                                 | 45              | 35 to 60   |
-| The Tallow Line      | `tallow-line`        | 60, 584                                                                                                   | 28              | 45 to 75   |
-| The Lending Rocks    | `lending-rocks`      | 560, 200                                                                                                  | 22              | 45 to 90   |
-| The Unmoved          | `the-unmoved`        | -230, -520                                                                                                | 32              | 50 to 85   |
-| Brushwork Cove       | `brushwork-cove`     | -500, 400                                                                                                 | 30              | 55 to 90   |
-| The Upturned Glass   | `upturned-glass`     | 640, 420                                                                                                  | 45              | 70 to 100  |
-| The Overlock         | `overlock`           | 672, -120                                                                                                 | 45              | 80 to 115  |
-| Doubtful Isle        | `doubtful-isle`      | one of eight spots: -600, 120; 520, -240; 230, 570; -80, -610; -560, -260; 410, 150; -390, 480; 240, -350 | 16              | 25 to 60   |
-| The Lantern Drift    | `lantern-drift`      | crosses the sea from west to east, south of home (`DRIFT_WAY`)                                            | 15 to each side | 130 to 230 |
+| Place                | Id                   | x, z                                                                                                      | Radius          | Priced for levels |
+| -------------------- | -------------------- | --------------------------------------------------------------------------------------------------------- | --------------- | ----------------- |
+| Frostspire Reach     | `frostspire-reach`   | -60, -960                                                                                                 | 190             | 95 to 135         |
+| Stormcrown Isles     | `stormcrown-isles`   | 1006, 168                                                                                                 | 230             | 135 to 180        |
+| The Sunken Choir     | `sunken-choir`       | -230, 790                                                                                                 | 230             | 180 to 235        |
+| Soundings            | `godsdeep`           | -985, 130                                                                                                 | 120             | 235 to 300        |
+| Ribwater             | `ribwater`           | 195, -800                                                                                                 | 40              | 90 to 140         |
+| The Half-Made Island | `half-made-island`   | -520, -700                                                                                                | 28              | 90 to 150         |
+| The Loose Floes      | `loose-floes`        | -340, -830                                                                                                | 50              | 95 to 135         |
+| Lodestone Rock       | `lodestone-rock`     | 820, -560                                                                                                 | 22              | 105 to 175        |
+| Copperwood           | `copperwood`         | 820, -150                                                                                                 | 40              | 130 to 180        |
+| The Toll Rock        | `toll-rock`          | -760, -330                                                                                                | 24              | 150 to 300        |
+| The Plughole         | `plughole`           | -640, 600                                                                                                 | 60              | 180 to 260        |
+| Hush                 | `hush`               | -880, 470                                                                                                 | 20              | 200 to 280        |
+| The Moon Basin       | `moon-basin`         | 240, 930                                                                                                  | 22              | 225 to 300        |
+| The Toe              | `the-toe`            | 960, -760                                                                                                 | 22              | 250 to 300        |
+| Fort Pretend         | `fort-pretend`       | -70, -146                                                                                                 | 28              | 8 to 30           |
+| Everybody's Evening  | `everybodys-evening` | -5, 301                                                                                                   | 22              | 1 to 300          |
+| The Overnight Wood   | `overnight-wood`     | -459, -58                                                                                                 | 28              | 15 to 60          |
+| The Long Way Down    | `long-way-down`      | 110, -420                                                                                                 | 45              | 20 to 45          |
+| Ebb Street           | `ebb-street`         | 330, 440                                                                                                  | 36              | 30 to 55          |
+| Candlemouth          | `candlemouth`        | -598, -74                                                                                                 | 45              | 35 to 60          |
+| The Tallow Line      | `tallow-line`        | 60, 584                                                                                                   | 28              | 45 to 75          |
+| The Lending Rocks    | `lending-rocks`      | 560, 200                                                                                                  | 22              | 45 to 300         |
+| The Unmoved          | `the-unmoved`        | -230, -520                                                                                                | 32              | 100 to 140        |
+| Brushwork Cove       | `brushwork-cove`     | -500, 400                                                                                                 | 30              | 55 to 90          |
+| The Upturned Glass   | `upturned-glass`     | 640, 420                                                                                                  | 45              | 70 to 100         |
+| The Overlock         | `overlock`           | 672, -120                                                                                                 | 45              | 80 to 115         |
+| Lashings             | `lashings`           | -712, 312                                                                                                 | 115             | 8 to 300          |
+| Swelter              | `swelter`            | 500, -935                                                                                                 | 130             | 95 to 145         |
+| Old Daylight         | `old-daylight`       | 600, 820                                                                                                  | 130             | 140 to 195        |
+| The Dangles          | `the-dangles`        | -840, -680                                                                                                | 110             | 185 to 260        |
+| Seven Alone          | `seven-alone`        | 376, -272                                                                                                 | 38              | 12 to 30          |
+| Toadstools           | `toadstools`         | 392, 10                                                                                                   | 30              | 18 to 40          |
+| The Lowering         | `the-lowering`       | 72, -656                                                                                                  | 36              | 30 to 70          |
+| The Half-Pint's yard | `half-pint-yard`     | 496, -96                                                                                                  | 24              | 50 to 300         |
+| Dullstone            | `dullstone`          | -360, -615                                                                                                | 24              | 105 to 150        |
+| Doubtful Isle        | `doubtful-isle`      | one of eight spots: -600, 120; 520, -240; 230, 570; -80, -610; -560, -260; 410, 150; -390, 480; 240, -350 | 16              | 25 to 60          |
+| The Lantern Drift    | `lantern-drift`      | crosses the sea from west to east, south of home (`DRIFT_WAY`)                                            | 15 to each side | 130 to 230        |
+| The Swallow          | `swallow`            | comes up at five spots in turn: -32, -488; 656, 64; 120, 1120; -1065, 440; -1100, -150                    | 30              | 40 to 300         |
+| Eight sea marks      | (no places)          | -112, 104; -312, -40; 176, 248; -152, 464; -560, -390; 360, 712; 960, -420; -600, 860                     | 6               | any               |
 
-On no chart, past the edge of the sea on its +z side, each out of sight of the rest: the drowned city at -520, 1800 (radius 170); the ledges of the Godsdeep at 760, 1920 (radius 230); the Upright Fleet at -180, 2280 (radius 50). The Room Below moved from 0, 1400 to 320, 1700, as a boat at the edge of the larger sea would have seen it. The rooms of insides begin at z = 3000, and the halls lie at z = -2000. The Rehearsal lies under the Nave, and One Root under six places we have.
+On no chart, past the edge of the sea on its +z side, each out of sight of the rest: the drowned city at -520, 1800 (radius 170); the ledges of the Godsdeep at 760, 1920 (radius 230); the Upright Fleet at -180, 2280 (radius 50); the isles of the Dangles at -1080, 1700 (150); and the four layers of the _Half-Pint_ at 1240, 1560 (150), -1080, 2160, 1340, 2020 and 300, 2400 (170 each). The Room Below moved from 0, 1400 to 320, 1700, as a boat at the edge of the larger sea would have seen it. The rooms of insides begin at z = 3000, and the halls lie at z = -2000. The Rehearsal lies under the Nave, and One Root under six places we have.
 
 **What is where, and why:** the four areas lie to the north, east, south and west, each 65 to 120 seconds from home by the boats of their level, with their small places beside them. Places for low levels lie nearest home. The Toe is at the other end of the sea from the sleeper it belongs to. Two are farther out than they might be, because the sea round home is full: Everybody's Evening (300 m) and the Overnight Wood (460 m).
 
@@ -518,19 +529,52 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 | 5.83 | A deed of its own for every main rod, beside the coins: those we have first (Lamplighter, Stairwright, Reefheart, Ferrypole, Moonrake, Cradlerail, Hundredheat), the later ones with their areas | L    | 5.43  |
 | 5.84 | A level on nearly every rod, set where a player is who has the coins; titles every few levels to 300; XP for a place found, a new rod and a finished page; `pnpm economy` run again              | M    |       |
 
-**More places, chosen by the owner after a look at all 112 of Fisch's** (2026-12-23), "all before the open beta". Their design, levels and spots come first (5.65), in `docs/research/m5-more-places.md`:
+**More places, chosen by the owner after a look at all 112 of Fisch's** (2026-12-23), "all before the open beta". Their design is `docs/research/m5-more-places.md`: a jungle (Swelter), pirate waters (Lashings), a prehistoric island (Old Daylight), islands in the sky (the Dangles), the inside of a whale (the Swallow), a small brass submarine (the _Half-Pint_), a night market (Undersold), a secret order (the Unlanded) and twelve smaller ones. **Lashings and Swelter come first and the Dangles last,** by the owner's choice. Each line is for one builder; a wave is what can be built at the same time by about four. 0 waits for nothing.
 
-| #    | Task                                                                                                                            | Size | Needs |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
-| 5.65 | The design of all of these: an idea of our own for each, levels, a spot in the sea, what of ours grows to meet it, and an order | M    |       |
-| 5.66 | A jungle: hot, dense, with a temple opened room by room in any order and a garden that glows at night                           | L    | 5.65  |
-| 5.67 | Pirate waters: a cove of wrecks lashed into a town, a tavern of ghosts, maps in pieces, a vault                                 | L    | 5.65  |
-| 5.68 | Islands in the sky, joined by bridges and ropes, fished in cloud and fall                                                       | L    | 5.65  |
-| 5.69 | A prehistoric island: ferns, tar, amber, and great old beasts still alive                                                       | L    | 5.65  |
-| 5.70 | The inside of a whale, which swims off with whoever is in it                                                                    | L    | 5.65  |
-| 5.71 | A small brass submarine, bettered piece by piece, down through the layers of the sea with friends aboard                        | L    | 5.65  |
-| 5.72 | A night market under a trapdoor, and the halls of a secret order that meets about fish                                          | L    | 5.65  |
-| 5.73 | "A lot of the others that Fisch has": those that 5.65 finds worth it                                                            | L    | 5.65  |
+| #      | Task                                                                                                                                                                     | Size | Wave    | Needs                      |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ------- | -------------------------- |
+| 5.65   | The design of all of these (`m5-more-places.md`): done, and brought in line with the owner's answers                                                                     | M    |         |                            |
+| 5.65.1 | Kit of plants and ruins: 30 plants in three sizes and four climates, 25 pieces of old stone                                                                              | M    | 0       |                            |
+| 5.65.2 | Kit of wrecks, planks, stalls and clutter: hulls in thirds, masts, gangways, ropes, 60 small things in six colourings                                                    | M    | 0       |                            |
+| 5.65.3 | Four plain tests in grey boxes, played by the owner before any art: the swinging tray, a neck to fish from, an isle that goes up with two people on it, the round window | M    | 0       |                            |
+| 5.66.1 | **Swelter:** ground in parts, the town under the leaf, paths, rain by the clock and the temple as a waterfall, the river for any rod                                     | L    | 1       | 5.19 seen working, 5.65.1  |
+| 5.66.2 | The jugs and the pour, the Basin's six roads, about 20 fish, the coat                                                                                                    | L    | 1       | 5.66.1                     |
+| 5.66.3 | The temple's five rooms with an answer for each player, the rains let back, the wheel; the gardener's house and the cave                                                 | L    | 1       | 5.66.1, 5.51               |
+| 5.66.4 | Its people, tale, errands, secrets; Rainstick with its deed, Sprig, the bait; what an hour is worth                                                                      | M    | 1       | 5.66.2, 5.66.3, 5.43, 5.83 |
+| 5.66.5 | The Long Drink, its hunt                                                                                                                                                 | M    | 2       | 5.66.2                     |
+| 5.67.1 | **Lashings:** the ring of wrecks, the hanging ship from outside, the Cutaways, and the Dregs as water for a beginner's rod                                               | L    | 1       | 5.19 seen working, 5.65.2  |
+| 5.67.2 | Hauling with the tray, corners of maps, chests on known islands and in the open sea                                                                                      | L    | 1       | 5.65.3, 5.67.1             |
+| 5.67.3 | The three crews: trust as a record, five ranks and titles each, about twelve jobs a rank, the ghosts' gangway, three ships                                               | L    | 1       | 5.67.1, 5.43               |
+| 5.67.4 | The Unpaid Bill, the hold and the Strongroom; the tale Owing, and the six debts seen in their places                                                                     | L    | 1       | 5.67.2, 5.67.3             |
+| 5.67.5 | About 20 fish, Jury Rig with its deed, Grabble, Long Splice, the bait, secrets; the Bailiff, its hunt                                                                    | L    | 2       | 5.67.2, 5.83               |
+| 5.69.1 | **Old Daylight:** the Cold Rim, Fern Deep, the Pans, the High Shelf and the lake; the line of the light, which moves; the camp                                           | L    | 2       | 5.65.1, 5.65.3             |
+| 5.69.2 | The twelve beasts: their rounds by the clock, the evening ring, the thirteenth place, being lifted and carried                                                           | L    | 2       | 5.69.1                     |
+| 5.69.3 | About 20 fish, tar that is rubbed clean, the hollows of a full ring                                                                                                      | L    | 2       | 5.69.1, 5.44               |
+| 5.69.4 | The Honey Mine, the egg, the walk to the sea; people, secrets; Amberline with its deed, Stand Still, Elder, the bait                                                     | L    | 2       | 5.69.2, 5.43, 5.83         |
+| 5.69.5 | The One Outside, its hunt                                                                                                                                                | M    | 3       | 5.69.2                     |
+| 5.70.1 | **The Swallow:** her road and five breathing places, boats in at the porch, five rooms, the way out by a sneeze                                                          | L    | 2       | 5.13                       |
+| 5.70.2 | The pool that holds the sea outside, eight fish, her people, the tie to the travelling whales                                                                            | M    | 2       | 5.70.1, 5.77               |
+| 5.71.1 | **The _Half-Pint_:** the yard, the boat, the round window, the first layer with its fish and pieces                                                                      | L    | 2       | 5.65.3, 5.44               |
+| 5.71.2 | The second layer, with whales on their road and the treasure hall                                                                                                        | M    | 2       | 5.71.1                     |
+| 5.71.3 | The third layer: the five light-buoys, the green lake, the great jelly, the look in at the Choir                                                                         | L    | 3       | 5.71.2, 5.25               |
+| 5.71.4 | The fourth: the Road, its milestones and the stop                                                                                                                        | M    | 3       | 5.71.3                     |
+| 5.72.1 | **Undersold:** the market in two halves, haggling, the odd looks, two relics and three rods at fixed prices, four fish                                                   | M    | 0       |                            |
+| 5.72.2 | **The Unlanded:** what counts as lost, the card, five halls, the telling, the pool of one's own lost fish; measured in the test that nearly everybody comes there        | L    | 1       | 5.61, 5.43                 |
+| 5.73.1 | Seven Alone                                                                                                                                                              | M    | 1       | 5.65.1                     |
+| 5.73.2 | Toadstools                                                                                                                                                               | M    | 1       | 5.65.1                     |
+| 5.73.3 | Upper Crust, under Windfall Orchard                                                                                                                                      | M    | 1       |                            |
+| 5.73.4 | The Lowering, a quarry that every catch drains                                                                                                                           | M    | 2       | 5.65.1, 5.65.2             |
+| 5.73.5 | The Rest of Winter, behind Quarterholm's snowbank                                                                                                                        | M    | 2       |                            |
+| 5.73.6 | Dullstone, with the gems of 5.80                                                                                                                                         | M    | 2       |                            |
+| 5.73.7 | The eight sea marks and the four stray weathers                                                                                                                          | M    | 0 and 3 | 5.44 for the weathers      |
+| 5.73.8 | The door on the bar, the Cloakroom beside the altar, the Comb in Candlemouth                                                                                             | M    | 0 to 2  | 5.13 for the Comb          |
+| 5.73.9 | The guest berth on the quay                                                                                                                                              | S    | 3       | 5.53                       |
+| 5.68.1 | **The Dangles:** the bobber and the ride up, shadows and falling water on the sea, the fixed isles, the whole sea seen from above                                        | L    | 3       | 5.65.3                     |
+| 5.68.2 | The three isles that rise, bridges that hold only when level, one isle's fall in another's pond                                                                          | L    | 3       | 5.68.1                     |
+| 5.68.3 | About 20 fish, people, the tale, insides, secrets; Skyhook with its deed, Counterweight, Second Bite, the bait                                                           | L    | 3       | 5.68.2, 5.43, 5.83         |
+| 5.68.4 | The Small Tug, its hunt                                                                                                                                                  | M    | 3       | 5.68.2                     |
+
+Two things in what was planned before change with this: the last stage of the Overnight Wood (5.14) is a wild orchard and not a jungle, and the Upright Fleet (5.26) has no ghosts, which belong to Lashings.
 
 5.44 comes before the bird, and before the fish of the later areas are finished.
 
@@ -549,7 +593,7 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 
 **Only the owner can:** have the legal texts reviewed; check that the name Fishly is free and buy an address; play each late area, the whirlpool's pull and the three boats before the next step; and say when it opens.
 
-**What this costs.** Where 5 points is Coral Steps with everything in it, the study of the late game counts about 44 for the four areas, 11 for two of their bosses and 36 for the late small places. Claude's own estimate adds about 8 for two more bosses, 40 for the new kinds of places and 15 for the pass over the old ones. Together that is about thirty times Coral Steps. The places of 5.14 to 5.18 and the last of 5.20 to 5.28 can follow the opening one by one if the owner wants players in sooner.
+**What this costs.** Where 5 points is Coral Steps with everything in it, the study of the late game counts about 44 for the four areas, 11 for two of their bosses and 36 for the late small places. Claude's own estimate adds about 8 for two more bosses, 40 for the new kinds of places and 15 for the pass over the old ones. Together that is about thirty times Coral Steps. The places of 5.65 to 5.73 add about sixteen more, and about 190 fish, which makes about 790 (decided 2026-12-23). The places of 5.14 to 5.18 and the last of 5.20 to 5.28 can follow the opening one by one if the owner wants players in sooner.
 
 **Exit:** anyone can sign up; nothing in the game needs resetting before launch.
 
