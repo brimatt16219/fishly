@@ -45,6 +45,8 @@ import {
   type HandsRequest,
   type HazardMessage,
   type HazardRequest,
+  type HuntMessage,
+  type HuntRequest,
   type IsleMessage,
   type IsleRequest,
   type LineSight,
@@ -81,6 +83,7 @@ import {
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
+import type { HuntView } from '../hunts/view';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
 export const GAME_PATH = '/game';
@@ -214,6 +217,8 @@ export interface IslandView {
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
   boss: BossView;
+  /** The great fish about now, or on their way. A new one has a new id. */
+  hunts: Map<string, HuntView>;
 }
 
 /** What the game hears from the room, besides fishing. */
@@ -287,6 +292,8 @@ export interface RoomEvents {
   quest(message: QuestMessage): void;
   /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
   boss(message: BossMessage): void;
+  /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
+  hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
   altar(message: AltarMessage): void;
   week(message: WeekMessage): void;
@@ -425,6 +432,11 @@ export class Connection implements FishingLink {
   /** Asks the room for the book again, as when it is opened. */
   askBook(): void {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
+  }
+
+  /** Throws a line at a great fish, works on it, or asks what is still to come. */
+  askHunt(request: HuntRequest): void {
+    if (this.available) this.room?.send(ROOM.hunt, request);
   }
 
   /** Throws a line at a great boss, or says when the reel input changed. */
@@ -683,6 +695,7 @@ export class Connection implements FishingLink {
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
+    on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));

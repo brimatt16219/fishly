@@ -34,6 +34,8 @@ export interface ScalesPanelOptions {
   state: WorksState;
   /** The heaviest of a species the player has caught, or of any, in grams. */
   best: (fishId?: string) => number;
+  /** The heaviest fish that the player's stone goes by, in grams. */
+  heaviest: () => number;
   lay: (fish: string[]) => void;
   askBoard: (request: BoardsRequest) => void;
   openBoard: (fishId: string) => void;
@@ -112,7 +114,7 @@ export class ScalesPanel extends ListPanel {
   openBowl(): void {
     this.at = 'bowl';
     this.laid.clear();
-    this.options.state.stone = stoneGrams(this.options.rules, this.options.best());
+    this.options.state.stone = stoneGrams(this.options.rules, this.options.heaviest());
     this.lean();
     this.show();
   }

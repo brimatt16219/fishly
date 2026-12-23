@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { catchTable } from './catch.ts';
 import {
   hangsLevel,
+  heaviestForStone,
   leanOf,
   levelBetween,
   mayLay,
@@ -98,6 +99,17 @@ describe('the scales of the Weighhouse', () => {
     expect(mayLay({ favourite: false, shiny: true })).toBe(false);
     expect(mayLay({ favourite: false, blessed: true })).toBe(false);
     expect(mayLay({ favourite: false, coat: 'mossback' })).toBe(false);
+  });
+
+  it('leave the great fish of the hunts out, in the bowl and in the stone', () => {
+    expect(mayLay({ favourite: false, fishId: 'hum-below' })).toBe(false);
+    expect(
+      heaviestForStone([
+        { fishId: 'hum-below', heaviestGrams: 1_400_000 },
+        { fishId: 'kelp-wrasse', heaviestGrams: 3000 },
+      ]),
+    ).toBe(3000);
+    expect(heaviestForStone([])).toBe(0);
   });
 
   it('are asked in a plain way, with no fish named twice', () => {

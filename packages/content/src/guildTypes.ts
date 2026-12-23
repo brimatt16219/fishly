@@ -105,6 +105,8 @@ export interface GuildRules {
     task: number;
     fish: Readonly<Partial<Record<RarityId, number>>>;
     boss: number;
+    /** The first great fish of each kind that a member lands in a week. */
+    hunt: number;
     goal: number;
     /** The most one member adds in a week, from everything together. */
     aWeek: number;

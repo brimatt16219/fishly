@@ -1756,6 +1756,54 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
+### Hunts
+
+**Decided (2026-12-23):** hunts are great fish that turn up by a clock, a full meter, a weather, a deed or a call, and never by a hidden chance. Everybody near may join, at every level. Everybody who lands their part has one of their own, which is kept, sold, traded, shown and mounted like any other fish; nobody can end it for others or take theirs. A rod too weak for one does not hook it, and says so before the throw; whoever has such a rod does the hunt's other work and is paid coins and XP for that. Hunts knock nobody out and give no luck. One fish is worth about 10 to 15 minutes of fishing.
+
+**As built (proposed, `packages/content/src/hunts.ts`):**
+
+| Hunt             | Where                       | For level | What only it does                                                                                                                                          |
+| ---------------- | --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Long Lantern | Round Lanternquay's shore   | 1         | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                     |
+| Yawnshell        | The lagoon of Coral Steps   | 15        | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body              |
+| The Hum Below    | The open sea, south of home | 10        | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more |
+
+- **When:** one every 12 minutes, in an order that is shuffled for every round, so each comes about every 36 minutes. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
+- **Two of the three pull together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
+- **Helpers** get 340 to 380 coins and 400 to 450 XP if it is landed, and about a third of that if it gets away.
+- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the title Was There for landing all three. Great Fish is a page of its own in the book, which is never finished, because there will be more.
+
+**What else had to be settled (proposed):**
+
+| Where              | What happens                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| The Tide Table     | A great fish does not count for the job of so many kilos. Two jobs of its own: land one, or help |
+| Guild points       | 20 for the first of each kind in a week, instead of points by price                              |
+| The Weighhouse     | They do not make a player's stone heavier, and cannot be laid in the bowl                        |
+| The aquarium       | One earns as an Epic fish does (240 coins' worth at most), so that no tank lives off the clock   |
+| Requests           | Nobody asks for one                                                                              |
+| Trades             | Nobody throws at one while they have a trade open. The fish itself is traded as any other is     |
+| Boards and records | They have a board of the heaviest like any other species                                         |
+| Bait               | A great fish takes any hook, and leaves the bait on it                                           |
+| Ithmere's meter    | One landed counts as ten catches in its area                                                     |
+
+**With stand-in players (`pnpm hunt`, 12 visits each):**
+
+| Hunt             | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines |
+| ---------------- | ---------------------------- | ------------------- | ------- | ------------- |
+| The Long Lantern | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
+| Yawnshell        | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
+| The Hum Below    | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
+
+| Hunt             | One sells for, with looks | Minutes of fishing | XP         | Minutes of XP |
+| ---------------- | ------------------------- | ------------------ | ---------- | ------------- |
+| The Long Lantern | 499                       | 15                 | 432 or 648 | 10            |
+| Yawnshell        | 923                       | 12                 | 840        | 9             |
+| The Hum Below    | 877                       | 14                 | 1,020      | 16            |
+
+The minutes of coins are against the target for the area. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+
 ## 9. The aquarium
 
 **Decided:** the signature feature. It is the player's home, their offline income, and their visible collection. Income is collected in person.

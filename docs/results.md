@@ -368,6 +368,22 @@ Before milestone 4 the first of these was 2.2% on a computer about as busy. A fu
 
 That is 0.3% of one core, so nothing had to be made cheaper. The shadows cost most and only while somebody is on the flats; with nobody there they cost nothing. What the parts ask of the database is not in the table but in the server's cost above it.
 
+### Twenty at a hunt
+
+`pnpm load hunt`, 2026-12-23: twenty stand-ins of mixed skill at Yawnshell in one room, each behind a 100 ms round trip, from its coming to its end. Four of them had a rod too weak for it and only yawned. **The computer was all but fully busy with other work** (its processors 88% taken before the run and 100% after), so the worst figures say more about that than about the server.
+
+| What                            | Measured                                |
+| ------------------------------- | --------------------------------------- |
+| Landed                          | in 174 s: 16 fish for the 16 who pulled |
+| Paid for helping                | the other 4                             |
+| Lines the room had to set right | none                                    |
+| Server busy                     | 3% typical, 32.7% at most               |
+| Event loop, 99th percentile     | 43 ms                                   |
+| Memory                          | 475 MB at most                          |
+| Traffic for each player         | 0.2 kB/s down and 0.1 kB/s up           |
+
+On the page, the Long Lantern with 26 lights added between 0.3 and 1.3 ms to a frame at low quality on the development computer, at a phone's size. At high quality the difference was lost in the spread between readings (6.8 to 10 ms with it, 7.1 to 7.6 without), by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.

@@ -134,7 +134,7 @@ export function gapBeside(rules: CarrierRules, at: Pose, boat: Boat, boatAt: Pos
 }
 
 function deepest(
-  rules: CarrierRules,
+  rules: Pick<CarrierRules, 'girths'>,
   at: Pose,
   boat: Boat,
   boatAt: Pose,
@@ -164,7 +164,7 @@ const REACHES = 26;
  * page of whoever sails the boat both move it, and by the same amount.
  */
 export function nudgedOff(
-  rules: CarrierRules,
+  rules: Pick<CarrierRules, 'girths'>,
   at: Pose,
   boat: Boat,
   boatAt: Pose,

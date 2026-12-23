@@ -9,6 +9,7 @@ import {
   type Findings,
   type FishVariant,
   type HallStore,
+  type HuntRecord,
   type Planted,
   type QuestRecord,
   type Rate,
@@ -59,6 +60,7 @@ import {
   bossRecords,
   guestStickers,
   halls,
+  huntRecords,
   items,
   ledger,
   players,
@@ -121,6 +123,7 @@ export interface SavedPlayer {
   quests: QuestRecord[];
   requests: RequestRecord[];
   bosses: SavedBossRecord[];
+  hunts: SavedHuntRecord[];
   /** Their parts and relics, by id. */
   stock: Record<string, SavedStock>;
   /** What the workbench made that is made once, besides gear; and the recipe they follow, unchecked. */
@@ -196,6 +199,24 @@ export interface BossSpoils {
   hits: number;
   coated: number;
   pay: Pay;
+}
+
+/** What a player has done in one of the hunts, with what keeps them from being paid twice. */
+export interface SavedHuntRecord extends HuntRecord {
+  lastVisit: string;
+  /** The last week that one of these brought their guild something. */
+  scoredWeek: number;
+}
+
+/** A visit of a great fish that a player had a part in. */
+export interface HuntMet {
+  hunt: string;
+  visit: string;
+  landed: boolean;
+  /** Players who had a part in it, with them. */
+  company: number;
+  /** The week it brings their guild something in, if it does. */
+  scores?: number;
 }
 
 /** What a quest or a delivery pays. */
@@ -478,6 +499,10 @@ export class PlayerStore {
       .select()
       .from(bossRecords)
       .where(eq(bossRecords.playerId, playerId));
+    const hunted = await this.db
+      .select()
+      .from(huntRecords)
+      .where(eq(huntRecords.playerId, playerId));
     // Few have any: they are asked for only by somebody who has.
     const won = ownedOf('decor').some((id) => id.startsWith('trophy-'))
       ? await this.db
@@ -600,6 +625,11 @@ export class PlayerStore {
         coated,
         fewestHits,
         firstWon: firstWonAt?.getTime() ?? 0,
+      })),
+      hunts: hunted.map(({ huntId, firstLandedAt, playerId: _, ...record }) => ({
+        ...record,
+        hunt: huntId,
+        firstLanded: firstLandedAt?.getTime() ?? 0,
       })),
       stock: Object.fromEntries(
         pouch.map(({ contentId, count, since, known }) => [contentId, { count, since, known }]),
@@ -1170,6 +1200,7 @@ export class PlayerStore {
       visitor,
       more,
       gold = 0,
+      hunt,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
@@ -1180,6 +1211,8 @@ export class PlayerStore {
       more?: Also<T> | undefined;
       /** Coins that were stuck to the first of them, out of lava. */
       gold?: number;
+      /** It is a great fish, out of this visit. */
+      hunt?: HuntMet | undefined;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1197,6 +1230,7 @@ export class PlayerStore {
           .returning({ playerId: beds.playerId });
         if (over.length !== 1) throw new Error(`Player ${playerId} has no such flower`);
       }
+      if (hunt) await metHunt(tx, playerId, hunt);
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       await landDrops(tx, playerId, drops);
@@ -1481,6 +1515,17 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * Pays a player who helped with a great fish and landed none, once for each
+   * visit. A visit they were paid for already is an error, and changes nothing.
+   */
+  async huntHelped(who: Who, met: HuntMet, pay: Pay): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await metHunt(tx, playerId, met);
+      await payOut(tx, playerId, pay, `helped with ${met.hunt}`);
+    });
+  }
+
   /** Opens a player's hall to visitors, or shuts it. */
   async setHallOpen(who: Who, open: boolean): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1724,6 +1769,44 @@ async function giveThings(
 }
 
 /** Pays coins with a ledger line, XP, bait and parts. */
+/** Writes that a player had a part in a visit of a great fish. An error if they were paid for it already. */
+async function metHunt(
+  tx: Transaction,
+  playerId: string,
+  { hunt: huntId, visit: lastVisit, landed, company, scores }: HuntMet,
+): Promise<void> {
+  const kept = await tx
+    .insert(huntRecords)
+    .values({
+      playerId,
+      huntId,
+      met: 1,
+      landings: landed ? 1 : 0,
+      lastVisit,
+      firstLandedAt: landed ? sql`now()` : null,
+      company: landed ? company : 0,
+      scoredWeek: scores ?? 0,
+    })
+    .onConflictDoUpdate({
+      target: [huntRecords.playerId, huntRecords.huntId],
+      set: {
+        met: sql`${huntRecords.met} + 1`,
+        lastVisit,
+        ...(scores !== undefined && { scoredWeek: scores }),
+        ...(landed && {
+          landings: sql`${huntRecords.landings} + 1`,
+          firstLandedAt: sql`coalesce(${huntRecords.firstLandedAt}, now())`,
+          company: sql`case when ${huntRecords.landings} = 0 then ${company} else ${huntRecords.company} end`,
+        }),
+      },
+      setWhere: ne(huntRecords.lastVisit, lastVisit),
+    })
+    .returning({ huntId: huntRecords.huntId });
+  if (kept.length === 0) {
+    throw new Error(`Player ${playerId} had their part of ${huntId}, ${lastVisit}, already`);
+  }
+}
+
 async function payOut(
   tx: Transaction,
   playerId: string,

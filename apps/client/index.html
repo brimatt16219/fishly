@@ -840,7 +840,7 @@
       /* The guided first catch: the goal at the top, and a marker over where to go. */
       /* In the top bar, between the player panel and the buttons. */
       /* A great boss: its strength at the top, the meter that wakes it, and flames over heads. */
-      #boss-top {
+      .fight-top {
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
@@ -860,14 +860,20 @@
           0 calc(var(--px) * -1) #10202b;
         pointer-events: none;
       }
-      #boss-top b {
+      .fight-top b {
         font-weight: normal;
       }
-      #boss-top .says {
+      .fight-top .says {
         color: #cfe4ff;
       }
-      #boss-top canvas,
-      #boss-line,
+      /* Hunts are met by day too, over pale sand, where bare words are lost. */
+      .hunt-top b,
+      .hunt-top .says {
+        padding: 0 6px;
+        background-color: #1d2a3a;
+      }
+      .fight-top canvas,
+      .fight-line,
       #boss-stir canvas,
       #boss-flames canvas {
         image-rendering: pixelated;
@@ -897,9 +903,9 @@
         top: 0;
         pointer-events: none;
       }
-      #boss-top[hidden],
-      #boss-top [hidden],
-      #boss-line[hidden],
+      .fight-top[hidden],
+      .fight-top [hidden],
+      .fight-line[hidden],
       #boss-stir[hidden],
       #boss-flames [hidden] {
         display: none;
@@ -1298,7 +1304,7 @@
         margin: 0;
       }
       /* The cast meter, the mark at the bite and the reel bar. */
-      #boss-line,
+      .fight-line,
       #fishing {
         position: fixed;
         left: 50%;
@@ -1314,7 +1320,7 @@
         bottom: 47%;
       }
       /* On a phone it sits above the thumbs. */
-      body.touch #boss-line,
+      body.touch .fight-line,
       body.touch #fishing {
         bottom: calc(206px + env(safe-area-inset-bottom));
       }

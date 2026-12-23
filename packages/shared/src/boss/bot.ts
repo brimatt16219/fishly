@@ -61,9 +61,7 @@ export class BossBot {
   private turnAt = 0;
   private path: number[] = [];
   private attacks: LineAttack[] = [];
-  private line:
-    | { setup: LineSetup; state: LineState; holding: boolean; changed: number }
-    | undefined;
+  private line: BotLine | undefined;
   private castAt = 0;
   private hooked = false;
   private marks: { mark: Mark; at: number; from: number }[] = [];
@@ -169,8 +167,7 @@ export class BossBot {
     while (line.state.step <= until && this.path[line.state.step] !== undefined) {
       if (line.state.snapped) break;
       const { step } = line.state;
-      // A thumb does not change its mind sixty times a second.
-      const held = step - line.changed < THUMB ? line.holding : this.steer(line);
+      const held = steerLine(line, this.path, this.attacks, this.skill);
       if (held !== line.holding) {
         line.holding = held;
         line.changed = step;
@@ -180,38 +177,6 @@ export class BossBot {
     }
     if (line.state.snapped) this.line = undefined;
     return acts;
-  }
-
-  private steer({ state, setup }: NonNullable<BossBot['line']>): boolean {
-    const { reaction, heeds } = this.skill;
-    let want = markFor(setup, this.path[Math.max(0, state.step - reaction)] ?? 500);
-    const half = (setup.width * state.size) / 2;
-    for (const attack of heeds ? this.attacks : []) {
-      if (state.step < attack.shown + reaction || state.step >= attack.until) continue;
-      const low = attack.low / TRACK;
-      const high = attack.high / TRACK;
-      if (attack.kind === 'beam') {
-        // Out of the light before it burns, to the side nearer the mark.
-        const left = low - half - 0.02;
-        const right = high + half + 0.02;
-        if (want + half > low - 0.02 && want - half < high + 0.02) {
-          const canLeft = left >= half;
-          const canRight = right <= 1 - half;
-          const nearLeft = Math.abs(want - left) < Math.abs(want - right);
-          want = canLeft && (!canRight || nearLeft) ? left : right;
-        }
-      } else if (attack.kind === 'whirl') {
-        if (want > low && want < high) {
-          const near = want - low < high - want ? low - 0.01 : high + 0.01;
-          if (Math.abs(near - want) < half * 0.9) want = near;
-        }
-      } else {
-        want = Math.min(high - half - 0.02, Math.max(low + half + 0.02, want));
-      }
-    }
-    const braking = state.speed >= 0 ? setup.drift : setup.push;
-    const coast = (state.speed * Math.abs(state.speed)) / (2 * braking);
-    return want > state.bar + coast;
   }
 
   private walk(now: number, passed: number): void {
@@ -269,4 +234,52 @@ export class BossBot {
     }
     return best;
   }
+}
+
+/** A line as a stand-in plays it. */
+export interface BotLine {
+  setup: LineSetup;
+  state: LineState;
+  holding: boolean;
+  /** The step of its last press. */
+  changed: number;
+}
+
+/** Whether a stand-in would hold the button on the next step of its line. */
+export function steerLine(
+  { state, setup, holding, changed }: BotLine,
+  path: readonly number[],
+  attacks: readonly LineAttack[],
+  { reaction, heeds }: BotSkill,
+): boolean {
+  // A thumb does not change its mind sixty times a second.
+  if (state.step - changed < THUMB) return holding;
+  let want = markFor(setup, path[Math.max(0, state.step - reaction)] ?? 500);
+  const half = (setup.width * state.size) / 2;
+  for (const attack of heeds ? attacks : []) {
+    if (state.step < attack.shown + reaction || state.step >= attack.until) continue;
+    const low = attack.low / TRACK;
+    const high = attack.high / TRACK;
+    if (attack.kind === 'beam') {
+      // Out of the light before it burns, to the side nearer the mark.
+      const left = low - half - 0.02;
+      const right = high + half + 0.02;
+      if (want + half > low - 0.02 && want - half < high + 0.02) {
+        const canLeft = left >= half;
+        const canRight = right <= 1 - half;
+        const nearLeft = Math.abs(want - left) < Math.abs(want - right);
+        want = canLeft && (!canRight || nearLeft) ? left : right;
+      }
+    } else if (attack.kind === 'whirl') {
+      if (want > low && want < high) {
+        const near = want - low < high - want ? low - 0.01 : high + 0.01;
+        if (Math.abs(near - want) < half * 0.9) want = near;
+      }
+    } else {
+      want = Math.min(high - half - 0.02, Math.max(low + half + 0.02, want));
+    }
+  }
+  const braking = state.speed >= 0 ? setup.drift : setup.push;
+  const coast = (state.speed * Math.abs(state.speed)) / (2 * braking);
+  return want > state.bar + coast;
 }

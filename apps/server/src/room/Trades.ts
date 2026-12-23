@@ -106,6 +106,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hazard: true,
   // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
   boss: false,
+  hunt: false,
   look: false,
   book: false,
   guide: false,

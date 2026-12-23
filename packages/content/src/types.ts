@@ -30,6 +30,7 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
+import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -62,6 +63,7 @@ export const AREA_IDS = [
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -501,7 +503,10 @@ export type Earn =
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
-  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true }
+  /** One of the great fish of a hunt landed so many times, or so many different ones. */
+  | { by: 'hunt'; hunt: string; landings: number }
+  | { by: 'hunts'; kinds: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -1125,6 +1130,9 @@ export interface Content {
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
+  /** The great fish that come by, and how each fights, by its id. */
+  hunts: HuntRules;
+  huntSecrets: Readonly<Record<string, HuntSecret>>;
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
@@ -2153,6 +2161,11 @@ export interface AquariumIncome {
   earners: number;
   /** Each hour, this share of what a usual fish of the species sells for. */
   coins: number;
+  /**
+   * The most coins that a great fish of the hunts counts as, before its weight and
+   * looks. They come by the clock, so a tank is not to live off them alone.
+   */
+  great: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

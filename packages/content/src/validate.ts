@@ -61,6 +61,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
+import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
@@ -113,6 +114,7 @@ export function validate(content: Content): string[] {
   checkEmber(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
+  checkHunts(content, problems);
   checkGear(content, problems);
   checkAltarAndWeek(content, problems);
   for (const { id, needs } of content.recipes) {
@@ -497,6 +499,15 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       }
       entry.whole('earn.wins', earn.wins, 1, 100);
       break;
+    case 'hunt':
+      if (!content.hunts.hunts.some((hunt) => hunt.id === earn.hunt)) {
+        entry.fail(`earn names the hunt ${show(earn.hunt)}, which does not exist.`);
+      }
+      entry.whole('earn.landings', earn.landings, 1, 100);
+      break;
+    case 'hunts':
+      entry.whole('earn.kinds', earn.kinds, 1, content.hunts.hunts.length);
+      break;
   }
 }
 
@@ -728,6 +739,8 @@ function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: s
     if (local.length === 0) continue;
     for (const habitat of area.habitats) {
       if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
+      // In a hunt there is nothing to catch but what came by.
+      if (area.id === GREAT_AREA) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -1334,6 +1347,8 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  * habitats the area has, and every model it places with a known footprint.
  */
 function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
+  // Pages of the book that are no place: for what comes up in traps, and for the great fish.
+  const NO_PLACE: readonly string[] = [traps.only.area, GREAT_AREA];
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(
@@ -1342,7 +1357,7 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
         map.beyond?.area === area.id ||
         [...map.waters, ...(map.pools ?? [])].some((water) => water.area === area.id),
     );
-    if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
+    if (area.habitats.length > 0 && !mapped && !NO_PLACE.includes(area.id)) {
       problems.push(`Maps: area ${area.id} has no map.`);
     }
   }
@@ -1744,6 +1759,7 @@ function checkIncome({ aquarium, baits, book }: Content, problems: string[]): vo
   for (const share of ['coins', 'xp', 'special', 'weight'] as const) {
     entry.range(share, income[share], 0, 0.25);
   }
+  entry.whole('great', income.great, 1, 1000);
   entry.range('duplicate', income.duplicate, 0.1, 1);
   entry.range('habitat', income.habitat, 1, 2);
   entry.whole('mastery.tier', income.mastery.tier, 1, book.mastery.length);

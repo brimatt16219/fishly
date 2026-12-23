@@ -92,6 +92,7 @@ MODULES = (
     "place_kitehook_bluff",
     "ember_blown",
     "ember_folk",
+    "hunts",
     "place_proving_ground",
     "weather_gear",
 )

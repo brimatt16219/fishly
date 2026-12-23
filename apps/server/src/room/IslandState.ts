@@ -2,6 +2,7 @@ import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
 import { BossState } from './BossState.ts';
+import { HuntState } from './HuntState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -153,6 +154,8 @@ export const IslandState = schema(
     statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
+    /** The great fish about now, or on their way. A new one always has a new id. */
+    hunts: t.map(HuntState),
   },
   'IslandState',
 );

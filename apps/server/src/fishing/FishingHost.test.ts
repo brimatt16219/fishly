@@ -979,3 +979,43 @@ describe('what the gear and the water bring with a fish', () => {
     expect(gilded).toBeGreaterThan(4);
   });
 });
+
+describe('a great fish', () => {
+  const GREAT: Water = {
+    ...HARBOUR,
+    area: 'great-fish',
+    habitat: 'yawnshell',
+    hunt: {
+      id: 'yawnshell',
+      visit: 'clock-1',
+      bites: { least: 700, most: 1500 },
+      baseXp: 140,
+      weak: 'Not with that.',
+    },
+  };
+
+  it('comes to somebody who held it while their own line lies out, and uses up no bait', () => {
+    const saved: Change[] = [];
+    const game = world(3, () => HARBOUR, { save: (change) => saved.push(change) });
+    game.cast();
+    game.host.landGreat(GREAT);
+    const told = game.sent.find((message) => message.type === 'great');
+    if (told?.type !== 'great') throw new Error('Nothing came');
+    expect(told.fish).toMatchObject({ fishId: 'yawnshell', clean: false });
+    expect(told.fish.xp).toBe(840);
+    expect(saved).toMatchObject([
+      { type: 'catch', how: { baited: false }, hunt: { id: 'yawnshell', visit: 'clock-1' } },
+    ]);
+    // The cast that was out goes on to its bite.
+    game.advance(FLIGHT + 90_000);
+    expect(game.types()).toContain('bite');
+  });
+
+  it('is not hooked with a rod too weak for it, and its own words say so', () => {
+    const game = world(3, () => GREAT);
+    game.cast();
+    game.advance(FLIGHT + 20_000);
+    expect(game.types()).not.toContain('bite');
+    expect(JSON.stringify(game.sent)).toContain('Not with that.');
+  });
+});

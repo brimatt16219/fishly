@@ -49,6 +49,11 @@ describe('what a fish in the aquarium earns', () => {
     expect(heavy / light).toBeCloseTo(1 + income.weight);
   });
 
+  it('is no more for a great fish of the hunts than for an Epic one', () => {
+    expect(price('yawnshell')).toBeGreaterThan(income.great);
+    expect(coinsOf(fish('yawnshell'))).toBeCloseTo(income.great * income.coins);
+  });
+
   it('is more for a special fish, one well known, and one at home', () => {
     const plain = coinsOf(fish('wickfish'));
     const shiny = CONTENT.variants.shiny.price;
