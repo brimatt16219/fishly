@@ -246,6 +246,15 @@ Goal: invited players reach area 4 without getting stuck.
 
 **Exit:** testers reach Emberjaw Caldera, and the data shows where the pacing differs from the targets.
 
+**Decided with the owner (2026-12-23), before the milestone began:**
+
+- **A bunch of new places, not one.** The owner wants many locations, as Fisch has, each researched first. Which ones is to be asked once the research is in (`docs/research/`).
+- **A somewhat nonlinear sea.** Areas are no longer a strict order: a player should have several places to choose between at a time. In particular the Caldera is not gated by Mistmere Fen.
+- **Emberjaw Caldera:** anybody may land on its shore and see its town. The look is Claude's to choose: a forge town in a sleeping giant's open jaw. Fishing in lava is fishing as everywhere, but only with a heat-proof rod.
+- **Moderation (4.2)** is built in full now: reports with the chat round them, a player's history, warn, mute, suspend, ban and undo, with a record, on a page only the owner can open.
+- **The closed test** is about ten friends, let in by a link that the owner shares, with no codes (this replaces 4.8). Their progress is kept: nothing is wiped.
+- **Feedback (4.7)** is a button in the game: a few lines, sent with place, level and kind of device, read on the owner's page. No outside service.
+
 **Scope check:** compare effort so far with the sizes above. Decide with the owner whether to build all four remaining areas before the open beta or to open with fewer.
 
 ## 9. Milestone 5: open beta

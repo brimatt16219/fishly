@@ -891,6 +891,8 @@ Prestige. If added later, it must never remove collections, rods or cosmetics.
 
 One continuous sea that players sail. **Decided:** these eight areas, in this order, each with a different kind of gate. The gates themselves are proposed.
 
+**Decided (2026-12-23):** the order is loosened from milestone 4 on. The sea gets many more places, large and small, and at most levels a player can choose between several. Emberjaw Caldera opens without Mistmere Fen: anybody may land there, and its lava asks for a heat-proof rod. The table below is brought up to date when the places are chosen.
+
 | #   | Area             | What it is                                    | Gate type   | Gate                                                        |
 | --- | ---------------- | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
 | 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
