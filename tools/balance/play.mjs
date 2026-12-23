@@ -18,6 +18,7 @@ import {
   gearOf,
   hoursIn,
   mayCastInto,
+  outlineShares,
   quickReels,
   rollWait,
   rollWeight,
@@ -141,6 +142,26 @@ const FRUIT = [
   { share: 1, now: {} },
 ];
 const ANYWHERE = [{ share: 1, now: {} }];
+/**
+ * Fish one can see (`passers.ts`): seconds it takes to walk or turn to one before the cast.
+ * The tables are of a stand-in who casts where they stand, which is as good as it ever was;
+ * a job's `looks` is the share of casts that come down beside one (`pnpm places seen`).
+ */
+export const LOOKS = { walk: 2.5 };
+/** Every place a cast may land in, once beside nothing and once beside each outline there is. */
+function besides(spots, now, habitat, often) {
+  const shares = often > 0 ? outlineShares(CONTENT, { ...now, habitat }) : [];
+  if (shares.length === 0) return spots;
+  return spots.flatMap((spot) => [
+    { ...spot, share: spot.share * (1 - often) },
+    ...shares.map(({ id, share }) => ({
+      share: spot.share * often * share,
+      now: { ...spot.now, seen: id, wait: Math.min(spot.now.wait ?? 1, CONTENT.passerOdds.wait) },
+      walk: LOOKS.walk,
+      giants: id === 'great' ? CONTENT.passerOdds.greatGives.giants : 1,
+    })),
+  ]);
+}
 
 /** The middles of this many even steps from 0 to 1 stand for a roll. */
 const ROLLS = Array.from({ length: 400 }, (_, i) => (i + 0.5) / 400);
@@ -200,7 +221,14 @@ const newSum = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0, fights: n
  * (`CatchConditions`), `wait` too, for all of the day or by its parts, `open`, the share of
  * each part of the day that it is there, `often`, its casts beside other waters', and `walk`, the seconds a cast there takes besides.
  */
-function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habitats }) {
+function layOut({
+  area,
+  rod,
+  loadout = NOTHING,
+  wait = 1,
+  habitats = area.habitats,
+  looks = LOOKS.often,
+}) {
   const content = contentOf(area.id, area.id);
   const xpOf = new Map(RARITIES.map(({ id, xp }) => [id, xp]));
   const fresh = newSum();
@@ -249,10 +277,17 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
           const gold = water.liquid === 'lava' ? GOLD : 0;
           const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
           const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
-          const spots = water.id === 'windfall-stream' ? FRUIT : ANYWHERE;
+          const spots = besides(
+            water.id === 'windfall-stream' ? FRUIT : ANYWHERE,
+            { ...now, ...(water.borrowed && { borrowed: water.borrowed }) },
+            water.id,
+            // Nobody walks to a fish where they all bite sooner as it is.
+            times > CONTENT.passerOdds.wait ? looks : 0,
+          );
           const all = spots.reduce((sum, { share }) => sum + share, 0);
-          for (const { share, now: spot } of spots) {
-            const wait = times * (spot.wait ?? 1);
+          for (const { share, now: spot, walk = 0, giants: greatly = 1 } of spots) {
+            // Beside a fish that is seen the shorter of the two waits counts.
+            const wait = spot.seen ? Math.min(times, spot.wait) : times * (spot.wait ?? 1);
             const seconds = waitOf(`${gear.stats.lure} ${wait}`, gear.stats.lure, wait);
             const table = catchTable(content, {
               ...now,
@@ -271,7 +306,12 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
               chances.set(fish.id, (chances.get(fish.id) ?? 0) + weight * chance);
               const value =
                 more *
-                worthOfPlain(`${fish.id} ${giants} ${gear.heavier}`, fish, giants, gear.heavier);
+                worthOfPlain(
+                  `${fish.id} ${giants * greatly} ${gear.heavier}`,
+                  fish,
+                  giants * greatly,
+                  gear.heavier,
+                );
               const xp = (isClean) =>
                 more * catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
               const brings = {
@@ -281,7 +321,7 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
                 clean: value * clean,
                 gold,
               };
-              const takes = seconds + (water.walk ?? 0);
+              const takes = seconds + (water.walk ?? 0) + walk;
               put(fresh, weight * chance, fish, held, brings, takes);
               const { multiplier } = BOOK.sale;
               const dearer = {
@@ -335,7 +375,8 @@ function settle(sum, casts) {
 }
 
 /**
- * Plays every job, each `{ area, rod, loadout?, wait?, habitats? }`, until coins and XP an
+ * Plays every job, each `{ area, rod, loadout?, wait?, habitats?, looks? }`, `looks` being the share
+ * of casts beside a fish that is seen, until coins and XP an
  * hour are sure to within `sure`, a share of themselves. Gives for each what a player
  * brings home who has mastered nothing (`fresh`), and one with quick-reel and the better
  * price on every species that can have them (`mastered`), and how often each species bites

@@ -395,15 +395,14 @@ export class Passers {
   private parting(at: SwimsAt, { walkers, bobbers }: PassersFrame, length: number): SwimsAt {
     let { x, z } = at;
     const aside = (from: { x: number; z: number }, reach: number): void => {
-      const dx = x - from.x;
-      const dz = z - from.z;
-      const away = Math.hypot(dx, dz);
+      const away = Math.hypot(x - from.x, z - from.z);
       const wide = reach + length * 0.4;
-      if (away >= wide || away < 0.001) return;
-      // The nearer, the farther it is put, and at the edge not at all.
-      const put = ((wide - away) * 0.75) / away;
-      x += dx * put;
-      z += dz * put;
+      if (away >= wide) return;
+      // The nearer, the farther it is put, and at the edge not at all. Right on the spot it goes on ahead.
+      const isOn = away < 0.01;
+      const put = (wide - away) * 0.75;
+      x += (isOn ? Math.sin(at.heading) : (x - from.x) / away) * put;
+      z += (isOn ? Math.cos(at.heading) : (z - from.z) / away) * put;
     };
     for (const one of walkers) aside(one, PARTS.player);
     for (const one of bobbers) aside(one, PARTS.bobber);

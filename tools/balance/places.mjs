@@ -9,7 +9,8 @@
 //
 // `pnpm places moonrake-rod` plays every place with that rod alone, `pnpm places waters`
 // prints each water on its own at the middle of its place's levels, and `pnpm places rods`
-// every rod side by side. What it leaves out: sailing there, walking about but for
+// every rod side by side. `pnpm places seen` plays each place by somebody who casts beside no
+// fish that is seen, by one who does half of the time, and by one who always does. What it leaves out: sailing there, walking about but for
 // what `walk` says, traps, moths and quests (`docs/design-bible.md`).
 
 import { AREAS, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
@@ -340,9 +341,38 @@ async function printRods() {
   console.log(`Out by less than ${leastSure(played)}, 19 times of 20. Mistmere Fen, an hour.`);
 }
 
+/** What it is worth to cast beside fish that are seen: never, as in every other table, half of the time, and always. */
+async function printSeen() {
+  const asked = PLACES.flatMap((place) => {
+    const [from, to] = place.levels;
+    const [rod] = rodsAt(Math.round((from + to) / 2)).slice(-1);
+    return [0, 0.5, 1].map((looks) => ({ ...watersOf(place), rod, looks }));
+  });
+  const played = await playAll(asked, 0.005);
+  console.table(
+    PLACES.flatMap((place, i) => {
+      const [never, half, always] = played.slice(i * 3, i * 3 + 3).map((one) => one?.fresh);
+      if (!never) return [];
+      const beside = (one, what) => `${(100 * (one[what] / never[what] - 1)).toFixed(1)}%`;
+      return {
+        place: place.name,
+        rod: asked[i * 3].rod.name,
+        'coins, never': round(never.coinsPerHour),
+        half: beside(half, 'coinsPerHour'),
+        always: beside(always, 'coinsPerHour'),
+        'XP, never': round(never.xpPerHour),
+        'half ': beside(half, 'xpPerHour'),
+        'always ': beside(always, 'xpPerHour'),
+      };
+    }),
+  );
+  console.log(`Out by less than ${leastSure(played)}, 19 times of 20. An hour.`);
+}
+
 if (import.meta.main) {
   const asked = process.argv[2];
   if (!asked) await printLevels();
+  else if (asked === 'seen') await printSeen();
   else if (asked === 'rods') await printRods();
   else if (asked === 'waters') {
     const each = PLACES.flatMap((place) => {
