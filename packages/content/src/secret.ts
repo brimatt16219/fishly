@@ -56,6 +56,7 @@ import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
+import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -77,6 +78,7 @@ import { WORLD_RULES } from './world.ts';
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export { MOTH_ODDS } from './secret/moths.ts';
 export { GRAFTED } from './secret/orchard.ts';
+export { ODD_DAY_WAIT } from './secret/quarterholm.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -111,6 +113,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...WINDFALL_ORCHARD_SECRETS,
   ...LONG_LEGS_SECRETS,
   ...MOTHWICK_WOOD_SECRETS,
+  ...QUARTERHOLM_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
   ...DRIZZLE_END_SECRETS,

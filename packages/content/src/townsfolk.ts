@@ -3,6 +3,7 @@ import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -491,5 +492,6 @@ export const TOWNSFOLK: TownsfolkRules = {
       },
     },
     ...NEAR_FOLK,
+    ...QUARTERHOLM_FOLK,
   ],
 };

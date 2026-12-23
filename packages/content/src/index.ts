@@ -16,6 +16,7 @@ import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
+import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
@@ -102,6 +103,7 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
@@ -253,6 +255,7 @@ export const FISH: readonly FishSpecies[] = [
   ...WINDFALL_ORCHARD_FISH,
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
+  ...QUARTERHOLM_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,

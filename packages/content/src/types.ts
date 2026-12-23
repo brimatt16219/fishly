@@ -1357,6 +1357,8 @@ export interface PlaceSky {
   weather?: OrdinaryWeather;
   /** The same season all over, or four: to its +z, +x, -z and -x sides. */
   season?: Season | readonly [Season, Season, Season, Season];
+  /** Degrees the four are turned on by, from +z towards +x: 45 has them meet along x and z. */
+  turned?: number;
 }
 
 /**
