@@ -82,6 +82,7 @@ import {
   LAMPS_RECORD,
   type LandedIn,
   type LookAnswer,
+  levelAt,
   lightAt,
   liquidOf,
   type Maker,
@@ -206,6 +207,7 @@ import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
 import { Cups } from './Cups.ts';
 import { Bed, Ember } from './Ember.ts';
+import { Findings } from './Findings.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
@@ -475,6 +477,8 @@ export interface Seat {
   hunts: SavedHuntRecord[];
   /** Their quests, and what people have asked them for. */
   quests: Quests;
+  /** What they have had XP for finding. */
+  findings: Findings;
   /** When they last took a step, by this server's own clock: for a quest that asks for a quiet moment. */
   stillSince?: number;
   /** Their traps in the water, and the net of their boat. */
@@ -896,6 +900,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const bosses = (saved?.bosses ?? []).map((record) => ({ ...record }));
     const hunts = (saved?.hunts ?? []).map((record) => ({ ...record }));
     const titleDeeds = {
+      level: levelAt(saved?.xp ?? 0, content.levels).level,
       quests: quests.done,
       places: quests.places,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
@@ -923,10 +928,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const deeds = { chests: finds.chests, cards: week.cards, ...titleDeeds };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
+    // What they found, own or finished before there was XP in it pays now, and quietly.
+    const visited = chartOf(content.sea, saved?.visited ?? []);
+    const findings = new Findings(content, saved?.quests);
+    const owed = findings.take({ visited, rods: bag.rodIds, caught: book.keys() });
     // A rod saved before there was a shop, but never bought, goes back on the rack.
     const first = content.rods[0];
     const progress = saved && {
       ...saved,
+      xp: saved.xp + (owed?.xp ?? 0),
       rodId: bag.owns(saved.rodId) || !first ? saved.rodId : first.id,
     };
     player.rod = progress?.rodId ?? first?.id ?? '';
@@ -1038,9 +1048,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       blocks: saved ? [...saved.blocks] : [],
       guideStep: settledGuide(content.guide, saved?.guideStep ?? 0, (rodId) => bag.owns(rodId)),
       book,
-      visited: chartOf(content.sea, saved?.visited ?? []),
+      visited,
       finds,
       quests,
+      findings,
       guildThings,
       guildPoints,
       bosses,
@@ -1054,6 +1065,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     };
     this.seats.set(id, seat);
     host.start();
+    if (owed) this.keepFindings(seat, owed);
     this.give(seat, earned);
     this.sendBag(seat);
     this.sendBook(seat);
@@ -2018,6 +2030,24 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.visited = visited;
     this.write(seat, (store, who) => store.setVisited(who, visited.slice(1)));
     this.sendChart(seat, id);
+    this.payFindings(seat);
+  }
+
+  /** XP for a place, a rod or a page that is new to a player. Asked after whatever may have brought one. */
+  private payFindings(seat: Seat): void {
+    const { visited, bag, book } = seat;
+    const due = seat.findings.take({ visited, rods: bag.rodIds, caught: book.keys() });
+    if (!due) return;
+    this.keepFindings(seat, due);
+    seat.host.gainXp(due.xp);
+    this.tellQuest(seat, { type: 'found', found: due.found });
+  }
+
+  /** The database pays only for more than it has paid for before, so nothing is paid twice. */
+  private keepFindings(seat: Seat, { record, xp }: { record: QuestRecord; xp: number }): void {
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { counted: true, pay: { coins: 0, xp } }),
+    );
   }
 
   private sendChart(seat: Seat, found?: string): void {
@@ -3325,6 +3355,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
     return {
+      level: seat.host.level,
       chests: seat.finds.chests,
       quests: seat.quests.done,
       places: seat.quests.places,
@@ -3368,6 +3399,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { nets, altar } = seat;
     const more = { net: nets.worn, enchants: altar.view(), candle: this.candleFor(seat) };
     this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(), ...more } });
+    // Whatever brings a rod or a last fish ends here: a purchase, a prize, a bench, a guild's gift, a landing.
+    this.payFindings(seat);
   }
 
   /**
@@ -3605,7 +3638,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const { level } = seat.host;
         const [kind, bought] =
           request.type === 'buy'
-            ? (['rod', bag.buy(request.rodId, level, seat.book.values())] as const)
+            ? ([
+                'rod',
+                bag.buy(request.rodId, level, seat.book.values(), seat.quests.done),
+              ] as const)
             : request.type === 'buyBag'
               ? (['bag', bag.buyBag(request.bagId, level)] as const)
               : request.type === 'buyBoat'
@@ -4527,7 +4563,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!giver) return 'unknown';
         if (!this.standsBy(seat, giver)) return 'away';
         const { level } = seat.host;
-        const record = quests.take(request.quest, { level, visited: seat.visited });
+        const record = quests.take(request.quest, {
+          level,
+          visited: seat.visited,
+          rods: bag.rodIds,
+        });
         if (!record) return 'unknown';
         this.write(seat, (store, who) => store.setQuest(who, record));
         this.questsAt(seat);

@@ -1,4 +1,4 @@
-import type { BagSize, Bait, Boat, Levels, Rod } from '@fishly/content';
+import type { BagSize, Bait, Boat, Levels, Quest, Rod, Title } from '@fishly/content';
 import type { CatchRules } from '@fishly/content/secret';
 
 /**
@@ -63,7 +63,7 @@ export function levelAt(totalXp: number, levels: Levels): LevelProgress {
 
 /**
  * What going from level `from` up to level `to` opened, in the words the
- * level-up banner shows: rods, baits, bags and boats that need one of those levels, and
+ * level-up banner shows: rods, baits, bags, boats and titles that need one of those levels, and
  * the unlocks in the game data, lowest level first. Empty when nothing opened.
  */
 export function unlocksReached(
@@ -75,6 +75,9 @@ export function unlocksReached(
     baits: readonly Bait[];
     bags: readonly BagSize[];
     boats: readonly Boat[];
+    /** A main rod waits for its deed as well, and its line says so. */
+    quests?: readonly Quest[];
+    titles?: readonly Title[];
   },
 ): string[] {
   const reached: { level: number; words: string }[] = [];
@@ -82,7 +85,11 @@ export function unlocksReached(
     // A rod that is won, given or bought by a guild is not opened by a level.
     const where = rod.soldIn ? 'at the shop' : rod.path === 'crafted' && 'at a workbench';
     if (where && rod.level > from && rod.level <= to) {
-      reached.push({ level: rod.level, words: `${rod.name} ${where}` });
+      const deed = content.quests?.some(({ opens }) => opens === rod.id);
+      reached.push({
+        level: rod.level,
+        words: `${rod.name}${deed ? ', for a deed' : ` ${where}`}`,
+      });
     }
   }
   for (const bait of content.baits) {
@@ -102,6 +109,11 @@ export function unlocksReached(
   }
   for (const unlock of content.levels.unlocks) {
     if (unlock.level > from && unlock.level <= to) reached.push(unlock);
+  }
+  for (const { name, earn } of content.titles ?? []) {
+    if (earn.by === 'level' && earn.level > from && earn.level <= to) {
+      reached.push({ level: earn.level, words: `The title "${name}"` });
+    }
   }
   return reached.sort((a, b) => a.level - b.level).map((entry) => entry.words);
 }

@@ -88,6 +88,8 @@ export interface EarnRules {
 
 /** What a player has done besides catching fish, for things earned by it. */
 export interface Deeds {
+  /** Their level. */
+  level?: number;
   /** Buried chests dug up. */
   chests?: number;
   /** Weekly cards filled. */
@@ -165,6 +167,8 @@ export function earnProgress(
     case 'blown':
     case 'swap':
       return out(0, 1);
+    case 'level':
+      return out(deeds.level ?? 1, earn.level);
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);
     case 'cup':

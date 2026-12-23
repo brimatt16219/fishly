@@ -398,9 +398,12 @@ export interface Rod {
   soldIn: AreaId | null;
   /** Coins. 0 for the rod every player starts with. */
   price: number;
-  /** The level needed to use it. */
+  /**
+   * The level asked for where it is sold, made or given. Whoever has it uses it at
+   * any level: nobody is ever kept from a rod that is theirs.
+   */
   level: number;
-  /** What a player must have done before it is sold to them, besides the coins. */
+  /** What a player must have done before it is sold to them, besides the coins and its deed (`Quest.opens`). */
   needs?: Earn;
   stats: RodStats;
   /** A coat this rod puts on the fish it lands, and how often, whatever the water. */
@@ -494,6 +497,8 @@ export type Earn =
   | { by: 'guild'; thing: string }
   /** So many points earned for guilds, over all months. */
   | { by: 'guildPoints'; points: number }
+  /** A level reached. */
+  | { by: 'level'; level: number }
   /** So many weekly cards filled. Never in a row, only in all. */
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
@@ -914,6 +919,18 @@ export interface Levels {
   unlocks: readonly LevelUnlock[];
   /** The levels that each open one more place for a charm. */
   charmSlots: readonly number[];
+  /** XP for finding things. */
+  found: FindingRules;
+}
+
+/** XP for a place landed on, a rod come by and a page finished, once each (`findings.ts` in packages/shared). */
+export interface FindingRules {
+  /** So much, and more for each metre between it and home. `wanders` is how far off one counts that goes about. */
+  place: { least: number; perMetre: number; wanders: number };
+  /** So much, and more for each level that the rod asks for. */
+  rod: { least: number; perLevel: number };
+  /** For each fish on the page, so many times what the least fish of its waters gives. */
+  page: { perFish: number };
 }
 
 /** Something a level opens, in the words the level-up banner shows. */
@@ -1845,9 +1862,10 @@ export interface GuideRules {
 
 /**
  * An errand is one small favour, a chain several steps for one prize, a main
- * quest the tale of a place, and a riddle the long one across every island.
+ * quest the tale of a place, a riddle the long one across every island, and a
+ * deed the small adventure that a main rod asks for (`deeds.ts`).
  */
-export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle'] as const;
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle', 'deed'] as const;
 export type QuestKind = (typeof QUEST_KINDS)[number];
 
 /** Somewhere a quest leads: a spot in the world, with the height of the ground there. */
@@ -2084,6 +2102,13 @@ export interface Quest {
   off?: string;
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /**
+   * For a deed: the main rod, by its id, that its shop sells only to whoever has
+   * finished this. Nobody who has the rod is asked for it. `stands` is where the rod
+   * itself is to be seen in the world until it is theirs.
+   */
+  opens?: string;
+  stands?: Omit<QuestSpot, 'id'>;
   /** What stands in the world from then on, for whoever has finished it. */
   leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }

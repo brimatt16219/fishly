@@ -1,0 +1,174 @@
+import type { Quest, QuestTask } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import { describe, expect, it } from 'vitest';
+import { findingsDue, findingsOf, findingWord } from './findings.ts';
+import { titleEarned } from './index.ts';
+import type { CaughtFish } from './messages.ts';
+import {
+  deedFor,
+  mattersWith,
+  mayTake,
+  newQuest,
+  type QuestEvent,
+  type QuestRecord,
+  questAfter,
+} from './quests.ts';
+import { levelAt, unlocksReached, xpToReach } from './reward.ts';
+
+const DEEDS = CONTENT.quests.filter(({ opens }) => opens !== undefined);
+const main = CONTENT.rods.filter(({ path }) => path === 'main');
+const caught = (fishId: string): CaughtFish => ({
+  fishId,
+  grams: 100,
+  size: 'normal',
+  value: 1,
+  xp: 1,
+  clean: true,
+  isNew: false,
+});
+
+/** What a player does for a task, one thing after another. */
+function doing(task: QuestTask): QuestEvent[] {
+  const when = {
+    time: ('time' in task && task.time?.[0]) || 'day',
+    weather: ('weather' in task && task.weather?.[0]) || 'clear',
+  } as const;
+  const bell = 'bell' in task && task.bell !== undefined ? { bell: task.bell + 1 } : {};
+  switch (task.by) {
+    case 'talk':
+    case 'bring':
+      return [{ type: 'told', person: task.person, ...bell }];
+    case 'find':
+      return task.spots.map(({ id }) => ({ type: 'used', spot: id, ...when, ...bell }));
+    case 'visit':
+      return [{ type: 'at', x: task.x, z: task.z, ...when, ...bell, afloat: task.afloat ?? false }];
+    case 'still':
+      return [{ type: 'at', x: task.x, z: task.z, ...when, still: task.seconds }];
+    case 'emote':
+      return [{ type: 'did', emote: task.emote, x: task.x, z: task.z, ...when }];
+    case 'wait':
+      return [
+        { type: 'clock', now: 1000, day: 100 },
+        { type: 'clock', now: 1000 + task.days * 100, day: 100 },
+      ];
+    case 'show': {
+      const fish = CONTENT.fish.find(
+        ({ area, rarity }) => area === task.wants.area && rarity === task.wants.rarity,
+      );
+      return [{ type: 'shown', person: task.person, fish: caught(fish?.id ?? '') }];
+    }
+    case 'gather':
+      return task.parts.flatMap((part) => doing(part.task));
+    default:
+      throw new Error(`Nothing here does ${task.by}`);
+  }
+}
+
+describe('the deeds for the main rods', () => {
+  it('are there for every main rod but the first two, at the level of the rod', () => {
+    expect(main.map(({ id }) => deedFor(id, CONTENT.quests)?.needs?.level)).toEqual([
+      undefined,
+      undefined,
+      ...main.slice(2).map(({ level }) => level),
+    ]);
+  });
+
+  it.each(DEEDS.map((quest) => [quest.id, quest] as const))(
+    '%s can be done to its end',
+    (_, quest) => {
+      let record: QuestRecord = newQuest(quest.id);
+      for (const [at, { task }] of quest.steps.entries()) {
+        expect(record.step).toBe(at);
+        for (const event of doing(task))
+          record = questAfter(quest, record, event, CONTENT) ?? record;
+      }
+      expect(record.done).toBe(true);
+    },
+  );
+
+  it('are each another thing to do', () => {
+    // What each is about is the kind of step no other before it is made of.
+    const kinds = ({ steps }: Quest): string =>
+      steps.map(({ task, hidden }) => (hidden ? `hidden ${task.by}` : task.by)).join();
+    expect(new Set(DEEDS.map(kinds)).size).toBe(DEEDS.length);
+    for (const { steps, id } of DEEDS) {
+      expect(
+        steps.some(({ task }) => task.by === 'catch'),
+        id,
+      ).toBe(false);
+    }
+  });
+
+  it('are asked of nobody who has the rod, and stay with whoever is in the middle of one', () => {
+    const [quest] = DEEDS;
+    if (!quest?.opens) throw new Error('No deed');
+    const standing = { level: 300, visited: [], records: [] as QuestRecord[] };
+    expect(mayTake(quest, standing)).toBe(true);
+    expect(mayTake(quest, { ...standing, rods: [quest.opens] })).toBe(false);
+    const records = [newQuest(quest.id)];
+    const theirs = mattersWith(quest.giver, [quest], {
+      ...standing,
+      records,
+      rods: [quest.opens],
+    });
+    expect(theirs[0]?.about).toBe('waiting');
+  });
+});
+
+describe('XP for finding things', () => {
+  const [home, ...away] = CONTENT.sea.places;
+  const none = { visited: [home?.id ?? ''], rods: ['driftwood-rod'], caught: [] };
+
+  it('is nothing for home and the first rod, and once for each thing after them', () => {
+    expect(findingsOf(CONTENT, none)).toEqual([]);
+    const has = {
+      visited: [home?.id ?? '', 'coral-steps', 'dawdler'],
+      rods: ['driftwood-rod', 'quayside-rod'],
+      caught: CONTENT.fish.filter(({ area }) => area === 'coral-steps').map(({ id }) => id),
+    };
+    const due = findingsDue(CONTENT, has, new Set());
+    expect(due.map(findingWord)).toEqual([
+      'place:coral-steps',
+      'place:dawdler',
+      'rod:quayside-rod',
+      'page:coral-steps',
+    ]);
+    expect(due.every(({ xp }) => Number.isInteger(xp) && xp > 0)).toBe(true);
+    expect(findingsDue(CONTENT, has, new Set(due.map(findingWord)))).toEqual([]);
+    expect(findingsOf(CONTENT, { ...has, caught: has.caught.slice(1) })).toHaveLength(3);
+  });
+
+  it('never makes a climb by itself', () => {
+    const { levels } = CONTENT;
+    const sum = (all: readonly { xp: number }[]) => all.reduce((total, { xp }) => total + xp, 0);
+    const everywhere = [...away.map(({ id }) => id), ...CONTENT.sea.wanderers];
+    const places = findingsOf(CONTENT, { ...none, visited: everywhere });
+    // Every place there is, over an hour or so at sea: about what fishing brings by level 10.
+    expect(levelAt(sum(places), levels).level).toBeLessThanOrEqual(10);
+    const all = findingsOf(CONTENT, {
+      visited: everywhere,
+      rods: CONTENT.rods.map(({ id }) => id),
+      caught: CONTENT.fish.map(({ id }) => id),
+    });
+    expect(sum(all)).toBeLessThan(xpToReach(levels.cap, levels) / 100);
+  });
+});
+
+describe('what a level brings', () => {
+  it('is a title every few levels, and at the last one', () => {
+    const at = CONTENT.titles.flatMap(({ earn }) => (earn.by === 'level' ? earn.level : []));
+    expect(at.at(-1)).toBe(CONTENT.levels.cap);
+    at.forEach((level, i) => {
+      expect(level - (at[i - 1] ?? 0)).toBeLessThanOrEqual(level <= 30 ? 4 : 10);
+    });
+    const earned = (level: number) => titleEarned('level-30', CONTENT, () => 0, { level });
+    expect([earned(29), earned(30), earned(31)]).toEqual([false, true, true]);
+  });
+
+  it('is told in the banner: the rod with its deed, and the title', () => {
+    const opened = unlocksReached(5, 6, CONTENT);
+    expect(opened).toContain('Lamplighter Rod, for a deed');
+    expect(opened).toContain('The title "Bait on Both Hands"');
+    expect(unlocksReached(13, 14, CONTENT)).toContain('Derrick Rod at the shop');
+  });
+});

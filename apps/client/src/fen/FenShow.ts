@@ -224,10 +224,14 @@ export class FenShow {
     return GOOD_NIGHTS[now]?.house === house ? 1.35 : ANSWER_DIM;
   }
 
+  /** The quests this player has finished: some of the past are at rest after one. */
+  finished: readonly string[] = [];
+
   /** Stands everybody of the past where they are this many seconds after the stroke. */
   private moveFolk(folk: Remembered, since: number, seconds: number): void {
     GHOSTS.forEach((ghost, i) => {
-      const now = ghostAt(ghost, since);
+      const gone = ghost.until !== undefined && this.finished.includes(ghost.until);
+      const now = gone ? undefined : ghostAt(ghost, since);
       if (!now) {
         folk.set(i, 0);
         return;

@@ -372,6 +372,7 @@ describe('rewards', () => {
     expect(unlocksReached(9, 11, CONTENT)).toEqual([
       'Your first charm slot',
       'The workbench and a first trap',
+      'The title "Knows a Knot"',
       'Changeling Grub bait',
     ]);
   });

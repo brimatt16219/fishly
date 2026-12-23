@@ -69,6 +69,8 @@ export const QUARTERHOLM_QUESTS: readonly Quest[] = [
     name: 'Five Good Questions',
     kind: 'chain',
     giver: 'odd-gate',
+    needs: { level: 20 },
+    soon: 'I have five good questions. I keep them for level 20. One must draw a line somewhere, and I am a gate.',
     ask: [
       'I ask four questions of whoever wishes to pass. That is what a gate is for.',
       'Nobody has ever wished to pass. You are standing beside me. But I have the questions ready, so.',
@@ -185,7 +187,7 @@ export const QUARTERHOLM_RODS: readonly Rod[] = [
     soldIn: null,
     price: 0,
     worth: 22_000,
-    level: 1,
+    level: 20,
     stats: { lure: 34, luck: 48, control: 15, calm: 16, strength: 2_400 },
     gives: { outOfHours: 1.5 },
     effect: {

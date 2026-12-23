@@ -3,6 +3,7 @@ import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
 import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
+import { LEVEL_TITLES } from './levelTitles.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { NOTICING_TITLES } from './noticingQuests.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
@@ -151,4 +152,5 @@ export const TITLES: readonly Title[] = [
   { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
   ...HUNT_TITLES,
   ...NOTICING_TITLES,
+  ...LEVEL_TITLES,
 ];

@@ -230,9 +230,10 @@ describe('the bag in the room', () => {
       count: 1,
     });
     expect(page.latest()).toMatchObject({ coins: 20, rods: ['driftwood-rod', 'quayside-rod'] });
+    // The next one asks for a level first, and then for its deed (`rodDeeds.test.ts`).
     expect((await page.ask({ type: 'buy', rodId: 'lamplighter-rod' }))[0]).toEqual({
       type: 'refused',
-      problem: 'coins',
+      problem: 'level',
     });
     // Made and sold on another island.
     expect((await page.ask({ type: 'buy', rodId: 'stairwright-rod' }))[0]).toEqual({
@@ -289,9 +290,9 @@ describe('the bag in the room', () => {
     expect(await refused({ type: 'bait', baitId: 'lugworm' })).toMatchObject({
       problem: 'unknown',
     });
-    // Level 1 has no charm slot yet.
-    expect(await refused({ type: 'charm', charmId: 'moth-jar', on: true })).toMatchObject({
-      problem: 'slots',
+    // Nobody has given them this one.
+    expect(await refused({ type: 'charm', charmId: 'loose-thread', on: true })).toMatchObject({
+      problem: 'unknown',
     });
 
     await page.walkTo(inFront(SHOPS.rodShops[0]));

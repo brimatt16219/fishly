@@ -199,6 +199,7 @@ export {
   readEmberRequest,
 } from './ember.ts';
 export { type Fight, startFight } from './fight.ts';
+export * from './findings.ts';
 export {
   createFishPath,
   type FishFight,
@@ -480,7 +481,9 @@ export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,
+  deedFor,
   FACES,
+  FINDINGS_RECORD,
   freshPuzzle,
   holdsNow,
   isTicked,

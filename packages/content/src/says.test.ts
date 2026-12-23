@@ -21,8 +21,9 @@ function problemsWith(say: Say, who: Partial<Townsperson> = {}): string[] {
   return validate(content);
 }
 const withQuest = (change: Partial<Quest>): string[] => {
-  const [quest, ...rest] = [...CONTENT.quests].reverse();
-  return validate({ ...CONTENT, quests: [...rest.reverse(), { ...quest, ...change } as Quest] });
+  const at = CONTENT.quests.findIndex(({ id }) => id === 'the-old-stick');
+  const quests = CONTENT.quests.map((quest, i) => (i === at ? { ...quest, ...change } : quest));
+  return validate({ ...CONTENT, quests });
 };
 
 describe('what people say of what they notice', () => {

@@ -210,6 +210,7 @@ export type {
   DecorKind,
   Earn,
   ExtraPart,
+  FindingRules,
   FinLook,
   FishColors,
   FishFood,

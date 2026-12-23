@@ -150,7 +150,8 @@ export function questThing(questId: string): string | undefined {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
-  const { rod, gear } = QUESTS.find(({ id }) => id === questId)?.prize ?? {};
+  const { opens, prize: { rod, gear } = {} } = QUESTS.find(({ id }) => id === questId) ?? {};
+  if (opens) return `a word for the ${RODS.find(({ id }) => id === opens)?.name}`;
   if (rod) return RODS.find(({ id }) => id === rod)?.name;
   if (gear) return HAZARDS.gear.find(({ id }) => id === gear)?.name;
   const style = questStyle(questId);

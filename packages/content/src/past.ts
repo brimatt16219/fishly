@@ -1,3 +1,4 @@
+import { FERRY_WAIT } from './deeds.ts';
 import { MOUND } from './maps/mistmereFen.ts';
 import { SEA as OPEN_SEA } from './sea.ts';
 import type { Townsperson } from './types.ts';
@@ -23,6 +24,8 @@ export interface Ghost {
   turn?: number;
   /** What they say to whoever comes near, one line after another. */
   lines?: readonly string[];
+  /** They are there for whoever has not finished this quest yet, and for nobody else. */
+  until?: string;
   /** They fade over this many seconds at the end of their way, instead of staying there. */
   fades?: number;
 }
@@ -95,6 +98,14 @@ export const GHOSTS: readonly Ghost[] = [
     ],
     fades: 2,
     lines: ['I am not hiding anything, dear. Look the other way.'],
+  },
+  // Whoever was to go with the last boat, at the end of the pier (`the-last-crossing` in deeds.ts).
+  {
+    as: 'woman',
+    way: [[FERRY_WAIT.x, 0.7, FERRY_WAIT.z, 0]],
+    turn: 60,
+    until: 'the-last-crossing',
+    lines: ['He said that he would be back for me. It must be the current.'],
   },
   // The bell-wright, up and down his yard.
   {
