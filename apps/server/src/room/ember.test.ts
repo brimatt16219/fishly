@@ -1,5 +1,6 @@
 import { BEDS, KILN, KITE, SEA } from '@fishly/content';
-import { type EmberMessage, ROOM, type ServerMessage } from '@fishly/shared';
+import { CONTENT } from '@fishly/content/secret';
+import { type EmberMessage, ROOM, type ServerMessage, xpToReach } from '@fishly/shared';
 import { and, eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { beds, items, ledger, players } from '../db/schema.ts';
@@ -195,6 +196,7 @@ describe('a bait on a kite at Kitehook Bluff', () => {
   const east = Math.PI / 2;
 
   it('hangs in the layer that the string it was given reaches', async () => {
+    await pages.player('kite-ann', 'Kit', { xp: xpToReach(30, CONTENT.levels) });
     const page = await pages.join('kite-ann');
     page.stand(brink.x, brink.z);
     const shown = (): number | undefined => page.server.state.players.get(page.id)?.kite;
