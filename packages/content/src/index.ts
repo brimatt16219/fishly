@@ -16,6 +16,7 @@ import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
+import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
@@ -103,6 +104,7 @@ export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
+export { SPYGLASS } from './insides/quayTale.ts';
 export type {
   DoorKind,
   DoorSide,
@@ -117,6 +119,8 @@ export type {
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
 export { KITE } from './kitehook.ts';
+export { LAMP_ROUND } from './lamps.ts';
+export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -300,6 +304,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
+  ...LOW_HARBOUR_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,

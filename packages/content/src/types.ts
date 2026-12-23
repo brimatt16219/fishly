@@ -30,6 +30,7 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { Inside } from './insideTypes.ts';
+import type { LampRules } from './lampTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -38,6 +39,7 @@ import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
 export type * from './insideTypes.ts';
+export type * from './lampTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -56,6 +58,7 @@ export const AREA_IDS = [
   'open-sea',
   'room-below',
   'scullery',
+  'low-harbour',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -499,6 +502,8 @@ export type Earn =
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
+  /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
+  | { by: 'lamps'; swift: true }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true };
 
@@ -529,6 +534,10 @@ export interface HiddenPlace {
   reach: number;
   /** What the button there says. Without one, being there is enough. */
   label?: string;
+  /** The hours of the day at which there is anything to it, and what is said at any other. */
+  hours?: { from: number; to: number; else: string };
+  /** What is to be seen there during those hours. */
+  shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
   light?: true;
   /** Where whoever presses the button comes out. */
@@ -1116,6 +1125,7 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1920,7 +1930,9 @@ export type QuestTask =
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' }
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
-  | { by: 'lull' };
+  | { by: 'lull' }
+  /** Light the nine old lamps of Lanternquay in one round. */
+  | { by: 'lamps' };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */

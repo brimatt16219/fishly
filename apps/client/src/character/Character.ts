@@ -23,6 +23,9 @@ const SHIN = 0.32;
 const TORSO = 0.6;
 const UPPER_ARM = 0.3;
 const FOREARM = 0.3;
+/** From the hand to the flame of the lamplighter's pole, and how far it leans, in radians. */
+const POLE_TIP = 1.75;
+const POLE_LEANS = 0.12;
 /** From the hand to the tip, as every rod is built in `tools/models/rods.py`. */
 const ROD_LENGTH = 1.9;
 /** Seconds to ease from one action's pose into the next. */
@@ -77,6 +80,7 @@ export class Character {
   private readonly rod = new THREE.Group();
   /** What is in the hand in place of the rod while a net is swung, and how long ago that began. */
   private readonly net = new THREE.Group();
+  private readonly pole = new THREE.Group();
   private sinceSwing = Number.POSITIVE_INFINITY;
   private rodId = '';
   /** The rod's surfaces, whose corners move as it bends, and where each corner is unbent. */
@@ -130,7 +134,9 @@ export class Character {
     this.rod.position.y = -FOREARM;
     this.net.position.y = -FOREARM;
     this.net.visible = false;
-    this.elbowR.add(this.rod, this.net);
+    this.elbowR.add(this.rod, this.net, this.pole);
+    this.pole.position.y = -FOREARM;
+    this.pole.visible = false;
 
     this.setLook(look);
     copyPose(idlePose(0), this.shown);
@@ -183,7 +189,7 @@ export class Character {
     this.doing = id === undefined ? undefined : { id, seat, seconds: emote?.seconds ?? 0 };
     this.sinceDoing = 0;
     this.hidesRod = emote?.handsFree ?? false;
-    this.rod.visible = !this.hidesRod;
+    this.rod.visible = !this.hidesRod && !this.pole.visible;
   }
 
   get isSitting(): boolean {
@@ -294,6 +300,20 @@ export class Character {
     this.sinceSwing = 0;
   }
 
+  /** Carries the lamplighter's pole in place of the rod, or puts it down. */
+  setPole(on: boolean): void {
+    if (on === this.pole.visible) return;
+    if (on && this.pole.children.length === 0) this.pole.add(this.library.spawn('lighting-pole'));
+    this.pole.visible = on;
+    this.rod.visible = !on && !this.hidesRod;
+  }
+
+  /** Where the flame at the end of that pole is in the world. */
+  poleTip(out: THREE.Vector3): THREE.Vector3 {
+    this.pole.updateWorldMatrix(true, false);
+    return out.set(0, POLE_TIP, 0).applyMatrix4(this.pole.matrixWorld);
+  }
+
   /** Where the tip of the rod is in the world. */
   rodTip(out: THREE.Vector3): THREE.Vector3 {
     return this.rodPoint(1, out);
@@ -373,7 +393,9 @@ export class Character {
     const isSwinging = this.sinceSwing < NET_SECONDS;
     if (isSwinging) swingOver(this.shown, this.sinceSwing / NET_SECONDS);
     this.net.visible = isSwinging;
-    if (this.net.children.length > 0) this.rod.visible = !isSwinging && !this.hidesRod;
+    if (this.net.children.length > 0) {
+      this.rod.visible = !isSwinging && !this.hidesRod && !this.pole.visible;
+    }
     this.applyPose(this.shown);
   }
 
@@ -405,5 +427,7 @@ export class Character {
     this.kneeR.rotation.x = pose.legRKnee;
     this.rod.rotation.x = -pose.rodTilt;
     this.net.rotation.x = -pose.rodTilt;
+    // Upright, however the arm is, and a little forward.
+    this.pole.rotation.x = pose.armRSwing + pose.armRElbow + POLE_LEANS;
   }
 }

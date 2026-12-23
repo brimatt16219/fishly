@@ -1,0 +1,382 @@
+import { LAMP_ROUND } from '../lamps.ts';
+import { LAWN, SAND } from '../maps/rows.ts';
+import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import { inRoom } from './index.ts';
+import { GRATING, LOW_DOOR, LOW_LIGHTS, OWN_HOOK, QUAY_FLOOR } from './quayInsides.ts';
+
+/** The lamplighter of Lanternquay, and the woman who keeps what the sea has lost. */
+export const QUAY_FOLK: readonly Townsperson[] = [
+  {
+    id: 'amos',
+    name: 'Amos Gutteridge',
+    role: 'Lamplighter',
+    area: 'lanternquay',
+    // By his barrow, at the mouth of the market lane.
+    x: 12.2,
+    y: LAWN,
+    z: -3.8,
+    turn: 25,
+    reach: 2.1,
+    greeting: 'Got a light?',
+    lines: [
+      'The nine old lamps want a flame carried to them. The rest light themselves. I do not trust the rest.',
+      'Take the pole off my barrow, any hour you like. Every lamp gives the flame its breath back.',
+      'With all nine alight the fish round the island come up to look, and everybody has the good of it.',
+      'My knees did it for forty years. Now I count, and other people have the knees.',
+    ],
+    after: {
+      quest: LOW_LIGHTS,
+      line: 'I sat by the grating last night. I could hear it lapping. Thank you for going down.',
+    },
+  },
+  {
+    id: 'cordelia',
+    name: 'Cordelia Trove',
+    role: 'Lost property',
+    area: 'lanternquay',
+    // Behind her counter.
+    ...inRoom('lost-property', -2.6, -2.1),
+    y: QUAY_FLOOR,
+    turn: 0,
+    reach: 2.6,
+    greeting: 'Can you describe it?',
+    lines: [
+      'Whatever the sea loses comes here in the end. It is all labelled. It is all waiting.',
+      'Boots come in singly. The other one always turns up the day after somebody gives up.',
+      'The egg came in on a Tuesday. We do not turn it, and we do not discuss it.',
+      'Nobody is to touch the shelf in the loft. Those are not lost yet.',
+    ],
+    after: {
+      quest: 'unclaimed',
+      line: 'Three gone home in one day. I have had to dust the gaps.',
+    },
+  },
+];
+
+/** The tops of the three lamps over the low door, from left to right as one stands before it. */
+const doorLamps = [-0.72, 0, 0.72].map((along, i) => ({
+  id: ['from-the-stair', 'from-the-fen', 'from-the-mountain'][i] as string,
+  x: LOW_DOOR.x + 1.42,
+  y: LAWN + (i === 1 ? 2.3 : 2.12),
+  z: LOW_DOOR.z - along,
+  turn: LOW_DOOR.turn,
+}));
+
+export const QUAY_QUESTS: readonly Quest[] = [
+  {
+    id: 'nine-lamps',
+    name: 'Nine Lamps',
+    kind: 'errand',
+    giver: 'amos',
+    needs: { level: 4 },
+    ask: [
+      'You have two good knees. I can hear them from here. Do me a round.',
+      'Nine old lamps, about the whole island. Take the pole, and carry the flame from one to the next.',
+      'Dawdle and it goes out. Get to a lamp in time and it has its breath back. In rain, look sharp.',
+    ],
+    steps: [
+      {
+        goal: 'Light the nine old lamps in one round',
+        waiting: 'The pole is on the barrow. Begin where you like, but all nine on the one flame.',
+        task: { by: 'lamps' },
+      },
+      {
+        goal: 'Tell Amos Gutteridge',
+        task: {
+          by: 'talk',
+          person: 'amos',
+          lines: [
+            'I know. I counted them from here. That one at the far end always comes last, and always comes.',
+            'There is a wage in it, whenever you feel like it. And the fish bite sooner for as long as they burn.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 180, xp: 220, bait: { id: 'lugworm', count: 10 } },
+  },
+  {
+    id: 'unclaimed',
+    name: 'Unclaimed',
+    kind: 'errand',
+    giver: 'cordelia',
+    needs: { level: 4 },
+    ask: [
+      'Three things on this shelf belong to people who live within sight of the door. Nobody has asked.',
+      'People do not. They say it was only an old hat, and look at the sea. Take them round for me.',
+      'A toy boat, a tin cock off a roof, and a parasol. It is all on the labels. Do be tactful.',
+    ],
+    steps: [
+      {
+        goal: 'Take the toy boat to Pip by the pond',
+        waiting: 'Pip is the small one by the pond. It says PIP on the hull. In crayon.',
+        task: {
+          by: 'talk',
+          person: 'pip',
+          lines: [
+            'The Unsinkable! She sank! I never told anybody. Did she go all the way round the world?',
+            'I am going to put her in again right now. She has been practising.',
+          ],
+        },
+      },
+      {
+        goal: 'Take the tin cock to Gideon Burr',
+        waiting: 'The woodcutter, over by the stream. His roof has looked surprised since autumn.',
+        task: {
+          by: 'talk',
+          person: 'gideon',
+          lines: [
+            'That came off in the big wind. I told people I had taken it down.',
+            'Up it goes. Now I shall know which way the weather is wrong.',
+          ],
+        },
+      },
+      {
+        goal: 'Take the parasol to Nell on the beach',
+        waiting:
+          'Nell, on the long beach. She finds things all day long. She will not like being found out.',
+        task: {
+          by: 'talk',
+          person: 'nell',
+          lines: [
+            'My own parasol. I have combed this beach for that for two years. She had it on a SHELF?',
+            'Say nothing. I shall put it up, and we shall say that I found it.',
+          ],
+        },
+      },
+      {
+        goal: 'Tell Cordelia Trove they are home',
+        task: {
+          by: 'talk',
+          person: 'cordelia',
+          lines: [
+            'All three? And did anybody cry? No. Good. They usually do it later, round the back.',
+            "Here is the finder's fee. It has been here since before me. Nobody had claimed that, either.",
+          ],
+        },
+      },
+    ],
+    prize: { coins: 260, xp: 300, bait: { id: 'shore-shrimp', count: 15 } },
+    leaves: [
+      { id: 'toy-boat', model: 'toy-boat', x: -6.3, y: 0, z: -14.9, turn: 35 },
+      { id: 'tin-cock', model: 'tin-cock', x: -11.6, y: LAWN + 4.25, z: -3.2, turn: 20 },
+      { id: 'parasol', model: 'nells-parasol', x: 1.7, y: SAND, z: -49, turn: 0 },
+    ],
+  },
+  {
+    // From its fifth step on the low door is open, and from its last the lamps below burn (`quayInsides.ts`).
+    id: LOW_LIGHTS,
+    name: 'Three Lights Down',
+    kind: 'chain',
+    giver: 'amos',
+    needs: { level: 60, quests: ['nine-lamps'], visited: 'emberjaw-caldera' },
+    soon: 'That low iron door? Not yet. It wants light from farther off than you have been. A good deal farther.',
+    ask: [
+      'You have been asking about that door since you came. I saw you looking. Everybody looks.',
+      'It was the first thing they taught me and the last thing I may tell: it opens to three lights not our own.',
+      'One off the great stair. One out of the marsh. One from the mountain. Hang them, and it has to let you by.',
+    ],
+    steps: [
+      {
+        goal: 'Ask Keeper Ilo for a light off the stair',
+        waiting: 'Ilo, at the top of Coral Steps. Go gently. Everybody whispers up there.',
+        task: {
+          by: 'talk',
+          person: 'ilo',
+          lines: [
+            'For the low door? Then somebody still counts the lamps. Hold the jar under the spout, and wait.',
+            'That is this morning, off the highest pool. It keeps, if you do not shake it.',
+          ],
+        },
+      },
+      {
+        goal: 'Ask Wick for a light out of the marsh',
+        waiting: 'In Mistmere, by the water. You will not find it by its lamp. It has so many.',
+        task: {
+          by: 'talk',
+          person: 'wick',
+          lines: [
+            'A light to take AWAY? They mostly come here to stay. Let me ask them.',
+            'This one says it has never been anywhere. Be kind to it. It goes green when it is shy.',
+          ],
+        },
+      },
+      {
+        goal: 'Ask Ysolt for a light from the mountain',
+        waiting: 'Ysolt Hammerlow, at the forge on the Caldera. Mind your sleeves.',
+        task: {
+          by: 'talk',
+          person: 'ysolt',
+          lines: [
+            'One ember. He breathed on that himself, last night, so it will not go out before you do.',
+            'Carry it in the iron cup. Not in your pocket. I say it because of the last one who came.',
+          ],
+        },
+      },
+      {
+        goal: 'Hang the three lights over the low door',
+        waiting:
+          'Over the door, behind the market. There are three hooks. They have been empty since my master.',
+        task: {
+          by: 'find',
+          label: 'Hang a light',
+          leaves: 'door-light',
+          reach: 2.2,
+          spots: doorLamps,
+          reads: [
+            'Morning, marsh and mountain, side by side. Something behind the iron slides back by itself.',
+            'It smells of lamp oil down there, and of tide. All the light in the gutters runs in under the door.',
+          ],
+        },
+      },
+      {
+        goal: 'Land a fish from the light under the town',
+        waiting:
+          'There was a harbour here before there was a lane. They built the lane on it. Go and see what fell through.',
+        task: { by: 'catch', count: 1, area: 'low-harbour' },
+      },
+      {
+        goal: 'Hang a lamp of your own among the others',
+        waiting:
+          'Up the old steps, through the arch with a lamp over it. There is a hook. There always is.',
+        task: {
+          by: 'find',
+          label: 'Hang up your lamp',
+          leaves: 'own-lamp',
+          reach: 1.8,
+          spots: [
+            { id: 'own-hook', ...inRoom('wall-of-lamps', OWN_HOOK.x, OWN_HOOK.z), y: QUAY_FLOOR },
+          ],
+          reads: [
+            'Everybody who ever lit this town has left a lamp here, on the last evening. All of them are out.',
+            'You hang up yours. It catches. Then the one beside it does. Then, all along the wall, the rest.',
+          ],
+        },
+      },
+      {
+        goal: 'Tell Amos what is down there',
+        task: {
+          by: 'talk',
+          person: 'amos',
+          lines: [
+            "All of them? Lit? Was there one with a dent in it, and half a biscuit in the top? That is my master's.",
+            'My hook is the one by the door. I shall want it one day. Not this week. There are lamps to do.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 9_000, xp: 9_000 },
+  },
+];
+
+/** What nothing points to on Lanternquay, out of doors and in (`hidden.ts`). */
+export const QUAY_HIDDEN: readonly HiddenPlace[] = [
+  {
+    // All that Lanternquay has to say of the eight: somebody asked, and somebody promised.
+    id: 'keep-it-burning',
+    island: 'lanternquay',
+    name: 'Keep it burning',
+    hint: 'The frame round the great lamp is older than the lamp.',
+    label: 'Look up at the frame',
+    ...inRoom('lamp-room', 0.3, 3.1),
+    y: QUAY_FLOOR,
+    reach: 1.3,
+    lines: [
+      'Cut into the beam, higher than any ladder on this island, each letter as long as your arm:',
+      'KEEP IT BURNING. Under it, small and in another hand: "We will."',
+    ],
+    prize: { coins: 40, xp: 120 },
+  },
+  {
+    id: 'the-rail',
+    island: 'lanternquay',
+    name: 'The long rail',
+    hint: '112 steps up. Nobody said how one goes down.',
+    label: 'Sit on the rail',
+    ...inRoom('lamp-room', -4.4, 0.5),
+    y: QUAY_FLOOR,
+    reach: 0.9,
+    leads: inRoom('keepers-room', 1.2, 1.2),
+    lines: [
+      'One hundred and twelve steps, eleven turns, one brass knob at the bottom.',
+      'Morwen Hale does not look up. "Everybody does it once," she has written on the wall. "Mind the knob."',
+    ],
+  },
+  {
+    id: 'back-in-five',
+    island: 'lanternquay',
+    name: 'Back in five',
+    hint: 'The harbourmaster is back in five. So says the card.',
+    label: 'Knock at the shutter',
+    x: 15.7,
+    y: LAWN,
+    z: 5.75,
+    reach: 1.4,
+    hours: { from: 17, to: 18.5, else: 'A card in the window: "BACK IN FIVE." The ink has faded.' },
+    shows: { model: 'harbour-hand', x: 15.7, y: LAWN, z: 3.2, turn: 0 },
+    lines: [
+      "It is five o'clock. The shutter goes up a hand's breadth, and a hand puts out a cup of tea.",
+      '"Harbour dues for one, standing: none. Evening too fine." It is stamped twice. The shutter comes down.',
+    ],
+    prize: { coins: 90, xp: 60 },
+  },
+  {
+    id: 'not-lost-yet',
+    island: 'lanternquay',
+    name: 'Not lost yet',
+    hint: 'The warehouse has a shelf for what nobody misses. So far.',
+    label: 'Read the labels',
+    ...inRoom('lost-property', 5, -3.1),
+    y: 2.4,
+    reach: 1.7,
+    lines: [
+      'A tidy shelf. "Kettle, Tuesday." "Left glove, G. Burr, first frost." "Temper, P. Sallow, any day now."',
+      'On the last hook is a rod like yours. The label has your name on it, and tomorrow, crossed out.',
+    ],
+    prize: { coins: 60, xp: 80 },
+  },
+  {
+    id: 'tenth-lamp',
+    island: 'lanternquay',
+    name: 'The tenth lamp',
+    hint: 'He counts nine. Count again, from as high up as you can get.',
+    label: 'Clear the ivy away',
+    x: LAMP_ROUND.tenth.x,
+    y: LAWN,
+    z: LAMP_ROUND.tenth.z,
+    reach: 1.8,
+    lines: [
+      'Another old lamp, quite grown over. There is oil in it still. Nobody has told Amos.',
+      'From now on it is on your round, if you like. It pays a little more, because nobody is supposed to know.',
+    ],
+    prize: { coins: 120, xp: 150 },
+  },
+  {
+    id: 'petras-boots',
+    island: 'lanternquay',
+    name: 'Under the grating',
+    hint: 'What has Petra been standing on, all these years?',
+    label: 'Look up through the bars',
+    ...inRoom('under-lane', GRATING.x, GRATING.z),
+    y: QUAY_FLOOR,
+    reach: 1.4,
+    lines: [
+      "Boots. Petra Sallow's boots. And under the left one, seen from here as plain as day, a gold coin.",
+      '"I know," says Petra, quite quietly, to nobody in the lane. "It is a good spot."',
+    ],
+    prize: { coins: 1_000, xp: 500 },
+  },
+];
+
+export const QUAY_TITLES: readonly Title[] = [
+  { id: 'by-the-rail', name: 'Came by the Rail', earn: { by: 'places', ids: ['the-rail'] } },
+  { id: 'quick-flame', name: 'Quick Flame', earn: { by: 'lamps', swift: true } },
+  {
+    id: 'knows-the-harbour',
+    name: 'Knows the Harbour',
+    earn: { by: 'places', ids: QUAY_HIDDEN.map(({ id }) => id) },
+  },
+  { id: 'last-lamplighter', name: 'Lit Them All', earn: { by: 'quest', quest: LOW_LIGHTS } },
+];
+
+/** The spyglass on the gallery, which looks out over the real harbour. */
+export const SPYGLASS = { ...inRoom('lamp-room', 3.1, 2.7), reach: 1.7 } as const;

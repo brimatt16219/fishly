@@ -60,6 +60,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkInsides } from './validateInsides.ts';
+import { checkLamps } from './validateLamps.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -104,6 +105,7 @@ export function validate(content: Content): string[] {
   checkLights(content, problems);
   checkFar(content, problems);
   checkInsides(content, problems);
+  checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -471,6 +473,8 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
+      break;
+    case 'lamps':
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -2131,6 +2135,7 @@ function checkQuests(content: Content, problems: string[]): void {
           break;
         case 'sail':
         case 'lull':
+        case 'lamps':
           break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {
@@ -2187,6 +2192,12 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.text('hint', place.hint, LONGEST_HINT);
     entry.range('reach', place.reach, 0.5, 5);
     if (place.label !== undefined) entry.text('label', place.label, LONGEST_LABEL);
+    if (place.hours) {
+      entry.range('hours.from', place.hours.from, 0, 24);
+      entry.range('hours.to', place.hours.to, place.hours.from + 0.5, 24);
+      entry.text('hours.else', place.hours.else, LONGEST_TALK_LINE);
+    }
+    if (place.shows && !place.hours) entry.fail('it shows something, but at no hour.');
     if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
     checkLines(entry, 'what is read there', place.lines);
     if (!content.sea.places.some(({ id }) => id === place.island)) {

@@ -175,6 +175,8 @@ export const ROOM = {
   door: 'door',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
+  /** Browser to room: a LampRequest, on the lamplighter's round. Room to browser: a LampMessage. */
+  lamps: 'lamps',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */

@@ -123,6 +123,10 @@ export class InsideShow {
     span: { width: number; height: number },
   ): { zoom: number; middle?: THREE.Vector3 } {
     const { shell, wall, floor } = room.shape;
+    if (room.view) {
+      const { zoom, down } = room.view;
+      return { zoom, middle: this.middle.set(sea.x, floor - down, sea.z) };
+    }
     // Turned any way round.
     const wide = 2 * Math.max(...shell.map(([x, z]) => Math.hypot(x, z)));
     const tall = wide * UP + wall * TALL;

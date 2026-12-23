@@ -1,6 +1,7 @@
 import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
+import { QUAY_HIDDEN, QUAY_TITLES } from './insides/quayTale.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
 import { EMBER_HIDDEN } from './places/emberQuests.ts';
@@ -27,6 +28,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
  * island, by their hints alone, and by name once the player has found them.
  */
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
+  ...QUAY_HIDDEN,
   ...CORAL_HIDDEN,
   ...ISLES_HIDDEN,
   {
@@ -136,6 +138,7 @@ export const TITLES: readonly Title[] = [
     },
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
+  ...QUAY_TITLES,
   ...CORAL_TITLES,
   ...CALDERA_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },

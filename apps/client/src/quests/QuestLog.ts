@@ -117,6 +117,8 @@ export interface QuestLogOptions {
   now: () => number;
   /** Seconds since the spirit bell was rung, while it rings, and the rope to ring it by. */
   bell?: { since: () => number | undefined; rope: QuestTarget };
+  /** Where the lamplighter's round begins, unless it has. */
+  lampAhead?: () => QuestTarget | undefined;
   /** The part of the day and the weather, for what is there only then. */
   sky?: () => { time: TimeOfDay; weather: Weather };
 }
@@ -391,6 +393,8 @@ export class QuestLog {
           open.map(({ x, z }) => ({ x, z, reach })),
         );
       }
+      case 'lamps':
+        return this.options.lampAhead?.();
       case 'lull':
         return nearest(from, SLEEPER.anvils);
       case 'visit':

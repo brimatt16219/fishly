@@ -14,6 +14,7 @@ import footprintsData from './footprints.json' with { type: 'json' };
 import { ISLET_BLOCKING, ISLETS } from './islets.ts';
 import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
+import { QUAY_BLOCKING } from './quayThings.ts';
 import { placements } from './rows.ts';
 
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
@@ -85,6 +86,7 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   'tree-pine': 0.2,
   'guild-desk': 1,
   ...Object.fromEntries(GUILDS.boards.map(({ id }) => [`guild-statue-${id}`, 1])),
+  ...QUAY_BLOCKING,
   ...ISLET_BLOCKING,
   ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.

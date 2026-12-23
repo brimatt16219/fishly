@@ -282,6 +282,7 @@ class Other {
     this.character.setCrest(view.crest);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);
+    this.character.setPole(view.flame);
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
     if (view.aboard !== this.aboard) {
       this.aboard = view.aboard;

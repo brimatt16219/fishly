@@ -1,5 +1,6 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
+import { QUAY_FOLK } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -345,6 +346,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     ...CUP_FOLK,
+    ...QUAY_FOLK,
     ...ISLES_FOLK,
     {
       id: 'emlyn',

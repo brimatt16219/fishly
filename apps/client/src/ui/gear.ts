@@ -15,6 +15,7 @@ import {
   FISH,
   GUILDS,
   HIDDEN_PLACES,
+  LAMP_ROUND,
   QUESTS,
   RARITIES,
   type Rod,
@@ -139,6 +140,8 @@ export function earnWords(earn: Earn): string {
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
+    case 'lamps':
+      return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);
