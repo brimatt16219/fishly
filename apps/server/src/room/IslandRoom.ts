@@ -431,6 +431,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private acts = new Acts(this.around);
 
   override onCreate(): void {
+    // A coat that nothing gives stops the room here, and never a catch.
+    coatsOf();
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
     this.bell = new Bell(islandSettings.content.bell);

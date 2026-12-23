@@ -7,18 +7,20 @@ import type { FishVariant } from '@fishly/shared';
  */
 
 /**
- * The plain chance of every coat: its own in the rules, or that of the bait
- * or the rod that puts it on. Worked out once, when the server starts, so
- * that a coat which nothing gives stops it there and never a catch. Coats
- * that only an enchant or crafted gear gives are to be looked for here as
- * well, once there are those (tasks 3.9 and 3.10).
+ * The plain chance of every coat: its own in the rules, or that of the bait,
+ * the rod, the enchant or the charm that puts it on. Worked out once, when the
+ * server starts, so that a coat which nothing gives stops it there and never a catch.
  */
 export function coatOdds(content: Content): ReadonlyMap<string, number> {
-  const given = [...content.baits, ...content.rods];
+  const { baits, rods, charms, enchants } = content;
+  const given = [
+    ...[...baits, ...rods].map(({ coat }) => coat),
+    ...[...rods, ...charms, ...enchants].map(({ gives }) => gives?.coat),
+  ];
   const { coats } = content.rules.variants;
   return new Map(
     content.variants.coats.map(({ id }) => {
-      const chance = coats[id]?.chance ?? given.find((one) => one.coat?.id === id)?.coat?.chance;
+      const chance = coats[id]?.chance ?? given.find((coat) => coat?.id === id)?.chance;
       if (!chance) throw new Error(`Nothing says how often a fish wears the coat ${id}`);
       return [id, chance];
     }),

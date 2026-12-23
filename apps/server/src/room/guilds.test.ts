@@ -1,6 +1,7 @@
 import { GUILDS } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
+  type CaughtFish,
   type GuildLine,
   type GuildMessage,
   type GuildRequest,
@@ -9,15 +10,18 @@ import {
   guildNameKey,
   monthOf,
   ROOM,
+  weekAt,
   weekOf,
   xpToReach,
 } from '@fishly/shared';
-import { eq, sql } from 'drizzle-orm';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { and, eq, sql } from 'drizzle-orm';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { foundGuild, joinGuild, setRank } from '../db/guilds.ts';
 import { guildMembers, guildScores, guilds, guildWeeks, players, reports } from '../db/schema.ts';
+import type { BossOutcome } from './Boss.ts';
+import type { Guilds } from './Guilds.ts';
 import { islandSettings } from './IslandRoom.ts';
-import { type Page, TestPages, until } from './testPages.ts';
+import { type Page, SPRAT, TestPages, until } from './testPages.ts';
 
 const game = new TestPages();
 beforeAll(() => game.open(), 30_000);
@@ -50,7 +54,7 @@ const clerk = CONTENT.townsfolk.people.find(({ id }) => id === GUILDS.clerk);
 const atClerk = (page: Page) => page.stand((clerk?.x ?? 0) + 1, clerk?.z ?? 0);
 const LEVEL = {
   found: xpToReach(GUILDS.found.level, CONTENT.levels),
-  join: xpToReach(10, CONTENT.levels),
+  join: xpToReach(GUILDS.joinLevel, CONTENT.levels),
 };
 
 let made = 0;
@@ -286,6 +290,106 @@ describe('the month', () => {
     for (const page of [a, b]) {
       expect(JSON.stringify(page.heard)).not.toContain(String(scored?.rarest));
     }
+  });
+
+  /** The points a player brought in the month under way. */
+  const broughtBy = async (page: Page): Promise<number> => {
+    await page.seat.saving;
+    const [row] = await game.database.db
+      .select({ points: guildScores.points })
+      .from(guildScores)
+      .where(eq(guildScores.playerId, page.playerId));
+    return row?.points ?? 0;
+  };
+
+  it('counts a second fish off the same line, and none out of a trap or a net', async () => {
+    const { pages } = await seated(1);
+    const [page] = pages as [Page];
+    const second: CaughtFish = { ...SPRAT, fishId: 'moonbell-opah', grams: 70_000 };
+    page.land({ second } as Partial<CaughtFish>);
+    await page.seat.landing;
+    const epic = await broughtBy(page);
+    expect(epic).toBeGreaterThanOrEqual(GUILDS.points.fish.epic ?? 0);
+    const row = async () =>
+      (
+        await game.database.db
+          .select()
+          .from(guildScores)
+          .where(eq(guildScores.playerId, page.playerId))
+      )[0];
+    expect(await row()).toMatchObject({ catches: 2, heaviest: 70_000 });
+    const heavier = { fish: { ...second, grams: 90_000 }, itemId: crypto.randomUUID() };
+    await game.store.haul(page.playerId, [heavier]);
+    expect(await row()).toMatchObject({ points: epic, catches: 2, heaviest: 70_000 });
+  });
+
+  it('brings points for a beaten boss with what pays the player, and once', async () => {
+    const { pages } = await seated(1);
+    const [page] = pages as [Page];
+    const [boss] = islandSettings.content.bosses;
+    if (!boss) throw new Error('no boss');
+    const server = page.server as unknown as {
+      payForBoss: (id: string, outcome: BossOutcome) => void;
+    };
+    const prize = { coins: 10, xp: 5, shards: 1, coated: 0 };
+    const fight = crypto.randomUUID();
+    const outcome = { boss, fight, helped: true, prize, hits: 1, seconds: 60, fighters: 1 };
+    server.payForBoss(page.id, { ...outcome, fight: crypto.randomUUID(), won: false });
+    expect(await broughtBy(page)).toBe(0);
+    server.payForBoss(page.id, { ...outcome, won: true });
+    await until(() => page.count(ROOM.guild, 'points') === 1, 'the points');
+    expect(await broughtBy(page)).toBe(GUILDS.points.boss);
+    // The same fight again is refused whole, with its points.
+    server.payForBoss(page.id, { ...outcome, won: true });
+    await page.seat.saving;
+    expect(await broughtBy(page)).toBe(GUILDS.points.boss);
+  });
+
+  it('brings points for a finished job of the week, which can be what the guild works at', async () => {
+    const n = made + 1;
+    const playerId = await game.player(`guild-${n}-0`, `Reed${n}x0`, { xp: LEVEL.found });
+    const kinds = ['draw', 'traps', 'nets', 'visit', 'chest', 'crates', 'shoal', 'bring', 'make'];
+    const tasks = kinds.map((kindId) => ({ kindId, about: null, goal: 1, coins: 10, xp: 1 }));
+    await game.store.dealWeek(playerId, weekAt(Date.now()).week, tasks);
+    const { pages, guildId } = await seated(1);
+    const [page] = pages as [Page];
+    const server = page.server as unknown as {
+      weekly: (seat: unknown, event: object) => void;
+      guilds: Guilds;
+    };
+    server.weekly(page.seat, { on: 'drawn' });
+    await until(() => page.count(ROOM.guild, 'points') === 1, 'the points');
+    expect(await broughtBy(page)).toBe(GUILDS.points.task);
+    server.weekly(page.seat, { on: 'drawn' });
+    expect(await broughtBy(page)).toBe(GUILDS.points.task);
+
+    // In a week whose goal is the jobs themselves, they count for that as well.
+    let then = Date.now();
+    while (goalOf(weekOf(then), GUILDS).id !== 'shared-work') then += 7 * 86_400_000;
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(then);
+    const more = server.guilds.worked(page.seat, 'task', 2);
+    clock.mockRestore();
+    await game.database.db.transaction(async (tx) => more?.(tx, page.playerId));
+    const [week] = await game.database.db
+      .select()
+      .from(guildWeeks)
+      .where(and(eq(guildWeeks.guildId, guildId), eq(guildWeeks.week, weekOf(then))));
+    expect(week).toMatchObject({ goalId: 'shared-work', done: 2 });
+  });
+
+  it('gives a relic for a good month into the pouch, once', async () => {
+    const { pages, guildId } = await seated(1);
+    const [page] = pages as [Page];
+    const month = monthOf(Date.now());
+    await longAgo(guildId);
+    await game.database.db
+      .insert(guildScores)
+      .values({ guildId, playerId: page.playerId, month, points: 12_000 });
+    const gift: GuildRequest = { type: 'gift', giftId: 'first-relic', month };
+    expect((await ask(page, gift)).type).toBe('done');
+    expect((await ask(page, gift)).problem).toBe('owned');
+    expect(page.seat.bag.pouch.count('clay-relic')).toBe(1);
+    expect((await game.store.load(page.playerId)).stock['clay-relic']?.count).toBe(1);
   });
 
   it('sells gear only to who has been there a while, and pays each gift once', async () => {

@@ -120,6 +120,25 @@ describe.each([
     expect((await readFirst(db, { fishId: FISH }))[0]?.playerId).toBe(playerId);
   });
 
+  it('count what a trap or a net brings for the book, and never as a heaviest', async () => {
+    const { db } = database;
+    const store = new PlayerStore(db);
+    const { id } = await store.devPlayer(randomUUID(), 'driftwood-rod');
+    const fish = {
+      fishId: FISH,
+      size: 'normal',
+      value: 1,
+      xp: 1,
+      clean: true,
+      isNew: false,
+    } as const;
+    await store.haul(id, [{ fish: { ...fish, grams: 900_000 }, itemId: randomUUID() }]);
+    expect((await readFirst(db, { fishId: FISH })).some((row) => row.playerId === id)).toBe(false);
+    expect(await readNear(db, { fishId: FISH }, id)).toBeUndefined();
+    const [book] = await db.select().from(bookStandings).where(eq(bookStandings.playerId, id));
+    expect(book).toMatchObject({ species: 1 });
+  });
+
   it('count a new species and a new tier as a fish is landed, and nothing for one that was traded', async () => {
     const { db } = database;
     const store = new PlayerStore(db);

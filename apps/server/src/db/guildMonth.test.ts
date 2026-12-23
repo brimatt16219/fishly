@@ -202,8 +202,8 @@ describe.each([
     }
     const take = (one: string) =>
       takeGift(database.db, player, guildId, { month: one, gift, room: 999 }, GUILDS);
-    expect(await take(month)).toEqual({ bait: 0, look: gift.look });
-    expect(await take(second)).toEqual({ bait: gift.bait?.count });
+    expect(await take(month)).toEqual({ bait: 0, relics: 0, look: gift.look });
+    expect(await take(second)).toEqual({ bait: gift.bait?.count, relics: 0 });
   });
 
   it('makes one size of two who pay at once, and takes no coin too many', async () => {
