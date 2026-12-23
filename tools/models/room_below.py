@@ -53,12 +53,12 @@ def below_lamp(m, v):
     m.box(0.5, 0.34, 0.5).bevel(0.05).paint("fenStone")
     m.box(0.58, 0.07, 0.58).at(0, 0.32, 0).paint("fenStoneTop")
     m.cylinder(0.15, 0.06, 8).at(0, 0.39, 0).paint("bronzeDark")
-    m.cylinder(0.11, 0.22, 8).at(0, 0.45, 0).paint("lantern").use("flame")
+    m.cylinder(0.15, 0.27, 8).at(0, 0.45, 0).paint("windowLit").use("flame")
     for i in range(4):
         a = (i + 0.5) / 4 * math.tau
-        m.box(0.03, 0.24, 0.03).at(0.13 * math.cos(a), 0.44, 0.13 * math.sin(a)).paint("bronze")
-    m.cone(0.18, 0.12, 8).at(0, 0.67, 0).paint("bronze")
-    m.cylinder(0.05, 0.03, 6).at(0, 0.78, 0).paint("bronzeDark")
+        m.box(0.03, 0.29, 0.03).at(0.16 * math.cos(a), 0.44, 0.16 * math.sin(a)).paint("bronze")
+    m.cone(0.2, 0.1, 8).at(0, 0.72, 0).paint("bronze")
+    m.cylinder(0.05, 0.03, 6).at(0, 0.81, 0).paint("bronzeDark")
     m.light(0, 0.56, 0)
 
 

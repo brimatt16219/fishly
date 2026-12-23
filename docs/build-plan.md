@@ -251,7 +251,10 @@ Goal: invited players reach area 4 without getting stuck.
 
 **Decided with the owner (2026-12-23), before the milestone began:**
 
-- **A bunch of new places, not one.** The owner wants many locations, as Fisch has, each researched first. Which ones is to be asked once the research is in (`docs/research/`).
+- **Twenty new places beside the Caldera:** numbers 1 to 20 of `docs/research/m4-locations.md`, section 4, for levels 1 to 95. Every location of Fisch was read first. The names, people and rules there are proposals.
+- **As many fish as Fisch:** the old number of about 150 at launch no longer holds. Each must still look and feel like no other.
+- **The sea grows** to about 900 m, and is crossed by sailing only: no fast travel, no ferry. Places for low levels stay near home.
+- **Hour, season or rain on demand** (places 2, 13 and 14) is fine, but weaker there: such fish bite less often than under the real sky, and the coats of a weather or a season come only from the real sky.
 - **A somewhat nonlinear sea.** Areas are no longer a strict order: a player should have several places to choose between at a time. In particular the Caldera is not gated by Mistmere Fen.
 - **Emberjaw Caldera:** anybody may land on its shore and see its town. The look is Claude's to choose: a forge town in a sleeping giant's open jaw. Fishing in lava is fishing as everywhere, but only with a heat-proof rod.
 - **Moderation (4.2)** is built in full now: reports with the chat round them, a player's history, warn, mute, suspend, ban and undo, with a record, on a page only the owner can open.

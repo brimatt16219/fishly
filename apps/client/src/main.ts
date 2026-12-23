@@ -1752,7 +1752,8 @@ async function start(): Promise<void> {
   let questLeadAt = 0;
   const leadOn = (): QuestLead | undefined => {
     const target = questLog.target(player.position);
-    if (!target) return undefined;
+    // Nothing up there is any way to walk from the Room Below.
+    if (!target || isBelow(player.position.x, player.position.z)) return undefined;
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;

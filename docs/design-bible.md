@@ -69,20 +69,21 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 
 ### World
 
-| Topic                | Decision                                                                                                                                    |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Setting              | Mythic high fantasy                                                                                                                         |
-| Launch size          | 8 areas and about 150 fish                                                                                                                  |
-| Areas                | Lanternquay, Coral Steps, Mistmere Fen, Emberjaw Caldera, Frostspire Reach, Stormcrown Isles, The Sunken Choir, The Godsdeep, in that order |
-| Area unlocks         | A different kind of gate for each area                                                                                                      |
-| Bosses               | Three landmark bosses at launch                                                                                                             |
-| Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                    |
-| Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                          |
-| The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                         |
-| Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                               |
-| World-changing items | Players can change weather and call events for the whole server, with shared limits                                                         |
-| Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                            |
-| Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                |
+| Topic                | Decision                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Setting              | Mythic high fantasy                                                                                                                                                             |
+| Launch size          | 8 big areas, about twenty smaller places between them, and as many fish as Fisch has (decided 2026-12-23; it was about 150)                                                     |
+| Areas                | Lanternquay, Coral Steps, Mistmere Fen, Emberjaw Caldera, Frostspire Reach, Stormcrown Isles, The Sunken Choir, The Godsdeep: big areas, loosely in that order since 2026-12-23 |
+| Area unlocks         | A different kind of gate for each area                                                                                                                                          |
+| Bosses               | Three landmark bosses at launch                                                                                                                                                 |
+| Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                                                        |
+| Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                                                              |
+| The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                                                             |
+| Crossing the sea     | By sailing only. No fast travel and no ferry, also when the sea grows to about 900 m (decided 2026-12-23)                                                                       |
+| Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
+| World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
+| Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
+| Signature feature    | The living aquarium: home, income and collection. No breeding. Income is collected in person                                                                                    |
 
 ### Online and social
 
@@ -1483,7 +1484,7 @@ Each milestone ends in something playable. `docs/build-plan.md` breaks each one 
 | 2   | Progression core   | Levels, book, mastery, variants, loadout, bag, weather and seasons, first boat, Coral Steps, aquarium with offline income                | A new player has clear goals for 20 hours                                                                         |
 | 3   | Social and economy | Trading, friends, guilds, leaderboards, offerings, the first boss, enchanting, crafting, traps and nets, quests and weekly tasks         | A full server can summon and beat a boss                                                                          |
 | 4   | Closed test        | Four areas, moderation screen, analytics, balance pass with real data                                                                    | Invited players reach area 4 without getting stuck                                                                |
-| 5   | Open beta          | Eight areas, about 150 fish, all three bosses, accessibility, photo mode, legal review done                                              | Open to everyone; progress carries into launch                                                                    |
+| 5   | Open beta          | Eight areas, twenty smaller places, all three bosses, accessibility, photo mode, legal review done                                       | Open to everyone; progress carries into launch                                                                    |
 | 6   | Launch             | Cosmetics shop, signature music, phone polish                                                                                            | Public launch                                                                                                     |
 
 After launch: a new area every 2 to 3 months, and four returning festivals a year.
