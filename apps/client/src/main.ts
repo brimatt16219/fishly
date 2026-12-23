@@ -1450,56 +1450,60 @@ async function start(): Promise<void> {
   // --- Thumb controls ---
   // Shown on a phone or tablet, with `?touch` in the address, or as soon as
   // a finger touches the screen of anything else.
-  const demoMenu = new DemoMenu([
-    ['Hour +1', () => keys.press('BracketRight')],
-    ['Pause', () => keys.press('KeyP')],
+  const demoMenu = new DemoMenu(
     [
-      'Quality',
-      () => {
-        const order = [undefined, 'low', 'medium', 'high'] as const;
-        chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
-      },
+      ['Hour +1', () => keys.press('BracketRight')],
+      ['Pause', () => keys.press('KeyP')],
+      [
+        'Quality',
+        () => {
+          const order = [undefined, 'low', 'medium', 'high'] as const;
+          chooseLevel(order[(order.indexOf(chosen) + 1) % order.length]);
+        },
+      ],
+      ['Rod', () => keys.press('KeyR')],
+      ['Look', () => keys.press('KeyC')],
+      ['Fish card', () => showNextFish()],
+      ['Wind', () => keys.press('KeyV')],
+      ['Weather', () => keys.press('KeyY')],
+      ['Season', () => keys.press('KeyU')],
+      ['Menu', () => keys.press('KeyO')],
+      ['Measure', () => keys.press('KeyK')],
+      [
+        'Readout',
+        () => {
+          readoutWanted = overlayElement.hidden === true;
+          showReadout();
+        },
+      ],
     ],
-    ['Rod', () => keys.press('KeyR')],
-    ['Look', () => keys.press('KeyC')],
-    ['Fish card', () => showNextFish()],
-    ['Wind', () => keys.press('KeyV')],
-    ['Weather', () => keys.press('KeyY')],
-    ['Season', () => keys.press('KeyU')],
-    ['Menu', () => keys.press('KeyO')],
-    ['Measure', () => keys.press('KeyK')],
     // The rough tests of milestone 5: docs/playtests/tow-and-pull.md.
-    ['Tow: swing', () => link.changeClock({ tow: 'swing', ...testBoat() })],
-    ['Tow: haul', () => link.changeClock({ tow: 'haul', ...testBoat() })],
-    ['Tow: alone', () => link.changeClock({ tow: 'swing', boats: 1, ...testBoat() })],
-    ['Tow: guest', () => link.changeClock({ tow: 'swing', guest: true })],
-    ['Pull: gentle', () => link.changeClock({ whirlpool: 'gentle', ...testBoat() })],
-    ['Pull: fair', () => link.changeClock({ whirlpool: 'fair', ...testBoat() })],
-    ['Pull: wild', () => link.changeClock({ whirlpool: 'wild', ...testBoat() })],
-    ['Pull: suit', () => link.changeClock({ whirlpool: 'fair', suit: true, ...testBoat() })],
-    ['Pull: guest', () => link.changeClock({ whirlpool: 'fair', guest: true })],
-    ['Test boat', () => nextTestBoat()],
     [
-      'Test lean',
-      () => {
-        if (!playtest) return;
-        playtest.byScreen = !playtest.byScreen;
-        say(
-          playtest.byScreen
-            ? 'On the line, push where the boat should go on the screen.'
-            : "On the line, left and right are the boat's own.",
-        );
-      },
+      ['Tow: swing', () => link.changeClock({ tow: 'swing', ...testBoat() })],
+      ['Tow: haul', () => link.changeClock({ tow: 'haul', ...testBoat() })],
+      ['Tow: alone', () => link.changeClock({ tow: 'swing', boats: 1, ...testBoat() })],
+      ['Tow: guest', () => link.changeClock({ tow: 'swing', guest: true })],
+      ['Pull: gentle', () => link.changeClock({ whirlpool: 'gentle', ...testBoat() })],
+      ['Pull: fair', () => link.changeClock({ whirlpool: 'fair', ...testBoat() })],
+      ['Pull: wild', () => link.changeClock({ whirlpool: 'wild', ...testBoat() })],
+      ['Pull: suit', () => link.changeClock({ whirlpool: 'fair', suit: true, ...testBoat() })],
+      ['Pull: guest', () => link.changeClock({ whirlpool: 'fair', guest: true })],
+      ['Test boat', () => nextTestBoat()],
+      [
+        'Test lean',
+        () => {
+          if (!playtest) return;
+          playtest.byScreen = !playtest.byScreen;
+          say(
+            playtest.byScreen
+              ? 'On the line, push where the boat should go on the screen.'
+              : "On the line, left and right are the boat's own.",
+          );
+        },
+      ],
+      ['End test', () => link.changeClock({ tow: false })],
     ],
-    ['End test', () => link.changeClock({ tow: false })],
-    [
-      'Readout',
-      () => {
-        readoutWanted = overlayElement.hidden === true;
-        showReadout();
-      },
-    ],
-  ]);
+  );
   topBar.addUnder('buttons', demoMenu.element);
   const showTouchControls = (): void => {
     if (touch.visible) return;
@@ -5756,10 +5760,7 @@ async function start(): Promise<void> {
       playtest.update({
         now: frameNow,
         delta: drawnDelta,
-        aboard: crew.aboard?.ownerId,
-        atHelm: crew.atHelm,
         held: actionHeld,
-        top: topBar.bottom,
       });
       // The picture closes on the way down, in steps, and opens again up above.
       if (playtest.closing > 0) {
@@ -5824,7 +5825,7 @@ async function start(): Promise<void> {
       (!bellowsHere || world?.standing.includes('bellows')) &&
       (!inRoom || world?.standing.includes(inRoom.room.id)) &&
       !insides?.isWaiting(seconds);
-    if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
+    if (canSee && seconds >= wakesAt && !wasBelow) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;

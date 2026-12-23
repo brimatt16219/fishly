@@ -58,11 +58,8 @@ export interface PlaytestWorld {
 export interface PlaytestFrame {
   now: number;
   delta: number;
-  /** Whose boat the player is aboard, and whether they have its helm. */
-  aboard: string | undefined;
-  atHelm: boolean;
+  /** Whether the thumb, the mouse button or the space bar is down. */
   held: boolean;
-  top: number;
 }
 
 const GOOD = '#8fd694';
@@ -171,7 +168,6 @@ export class PlaytestShow {
         if (what === 'struck') {
           this.world.shake(3, 0.4);
           this.world.play('plunk');
-          this.world.say('Struck! Your crew is on its back for a moment.', 2.5);
         } else if (what === 'parted') this.world.play('escape');
         else if (what === 'hooked') this.world.play('tug');
         break;
@@ -228,7 +224,7 @@ export class PlaytestShow {
     this.tow = undefined;
     this.pool = undefined;
     this.backs = 0;
-    this.hud.show(undefined, 0);
+    this.hud.show(undefined);
   }
 
   // ------------------------------------------------------------ what the player does
@@ -300,7 +296,7 @@ export class PlaytestShow {
 
   update(frame: PlaytestFrame): void {
     if (!this.isOn) return;
-    const { now, delta, held, top } = frame;
+    const { now, delta, held } = frame;
     this.wasHeld = this.held;
     this.held = held;
     if (held || Math.hypot(this.push.x, this.push.z) > 0.05) this.touchedAt = now;
@@ -308,7 +304,7 @@ export class PlaytestShow {
     this.drawCrews();
     if (this.tow) this.drawTow(this.tow, frame);
     if (this.pool) this.drawPool(this.pool, now, delta);
-    this.hud.show(this.tow ? this.towWords(this.tow, now) : this.poolWords(now), top);
+    this.hud.show(this.tow ? this.towWords(this.tow, now) : this.poolWords(now));
   }
 
   private speak(now: number): void {
@@ -457,7 +453,7 @@ export class PlaytestShow {
     if (!hand?.on) {
       const near = at && page.inReach(at, now);
       const cue = line?.wet
-        ? 'Your crew gets up...'
+        ? 'Struck! Your crew gets up...'
         : near
           ? 'Throw a line!'
           : kind === 'dives'
@@ -503,7 +499,7 @@ export class PlaytestShow {
           : 'Get ready to hold...'
         : ' ';
     const isWrong = this.held === (kind === 'runs' || kind === 'dives');
-    const cue = wet ? 'Knocked over...' : cues[kind];
+    const cue = wet ? 'Struck! Your crew gets up...' : cues[kind];
     return { title, cue, next, alarm: isWrong && !wet, bars, button: 'Let go' };
   }
 
@@ -518,7 +514,7 @@ export class PlaytestShow {
     const rules = whirl.strengths[pool.strength];
     const far = Math.hypot(at.x - mid.x, at.z - mid.z);
     const title = `Whirlpool, ${pool.strength}: ${Math.max(0, Math.round(far - rules.black))} m`;
-    const fate = pool.suit ? 'You have a diving suit' : 'You have no suit: it knocks you out';
+    const fate = pool.suit ? 'You have a diving suit' : 'No suit: it knocks you out';
     const down = pool.down.get(pool.boat);
     if (down) {
       const since = t - down.at;
@@ -566,7 +562,7 @@ export class PlaytestShow {
     const far = Math.hypot(dx, dz);
     if (far < 0.1) return;
     // On the phone's narrow side the player must stay in it.
-    const most = Math.min(span.width, span.height) * 0.34;
+    const most = Math.min(span.width, span.height) * 0.24;
     const share = this.tow ? 0.5 : far < PLAYTEST.whirl.strengths.fair.curl ? 0.3 : 0;
     const wanted = Math.min(most, far * share);
     this.led += (wanted - this.led) * 0.06;
@@ -597,7 +593,8 @@ export class PlaytestShow {
     const now = this.world.page();
     if (this.tow) {
       const beast = this.tow.page.beast(now);
-      if (!beast) return [];
+      const isSeen = beast && Math.hypot(beast.x - x, beast.z - z) < 24;
+      if (!beast || isSeen) return [];
       return [{ name: 'It', ...beast, away: Math.hypot(beast.x - x, beast.z - z) }];
     }
     const mid = this.pool?.course.at(this.clock.at(now));

@@ -109,7 +109,7 @@ export class Foreseen {
   }
 
   /** What it was thought to be at a moment. */
-  then(t: number): number | undefined {
+  valueAt(t: number): number | undefined {
     return this.log.find((entry) => entry.t >= t)?.value;
   }
 

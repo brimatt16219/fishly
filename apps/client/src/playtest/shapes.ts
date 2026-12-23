@@ -128,21 +128,21 @@ export class Plate {
       const left = outline.map(([x, z]) => new THREE.Vector2(-x - (x > 0 ? grow : 0), z + grow));
       return new THREE.Shape([...right, ...left.reverse()]);
     };
-    const flat = (shape: THREE.Shape, material: THREE.Material, y: number): THREE.Mesh => {
+    const flat = (shape: THREE.Shape, material: THREE.Material, over: number): THREE.Mesh => {
       const geometry = new THREE.ShapeGeometry(shape);
       geometry.rotateX(Math.PI / 2);
       const mesh = new THREE.Mesh(geometry, material);
-      mesh.position.y = y;
-      mesh.renderOrder = 2;
+      mesh.position.y = OVER + over * 0.05;
+      mesh.renderOrder = 2 + over;
       return mesh;
     };
-    this.root.add(flat(both(0.35), edge, OVER), flat(both(0), body, OVER + 0.05));
+    this.root.add(flat(both(0.35), edge, 0), flat(both(0), body, 1));
     // Two eyes, so that its front is known.
     for (const side of [-1, 1]) {
       const eye = new THREE.Mesh(new THREE.CircleGeometry(0.55, 8), plain(0xffd84a));
       eye.rotation.x = -Math.PI / 2;
       eye.position.set(side * 1.7, OVER + 0.1, 5.4);
-      eye.renderOrder = 3;
+      eye.renderOrder = 4;
       this.root.add(eye);
     }
     for (const child of this.root.children) child.frustumCulled = false;
@@ -165,7 +165,7 @@ export class StrikeMark {
     for (const mesh of [ring, this.fill]) {
       mesh.rotation.x = -Math.PI / 2;
       mesh.position.y = OVER + 0.12;
-      mesh.renderOrder = 3;
+      mesh.renderOrder = 5;
       mesh.frustumCulled = false;
       this.root.add(mesh);
     }
@@ -196,7 +196,7 @@ export function dotted(hex: number, cover: number): THREE.MeshBasicNodeMaterial 
 export function rope(material: THREE.Material): THREE.Mesh {
   const mesh = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.13, 1), material);
   mesh.frustumCulled = false;
-  mesh.renderOrder = 4;
+  mesh.renderOrder = 6;
   return mesh;
 }
 

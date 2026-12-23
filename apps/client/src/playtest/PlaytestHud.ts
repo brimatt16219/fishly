@@ -39,14 +39,12 @@ export class PlaytestHud {
     });
   }
 
-  show(view: HudView | undefined, top: number): void {
+  show(view: HudView | undefined): void {
     if (this.element.hidden !== !view) this.element.hidden = !view;
     const label = view?.button ?? '';
     if (this.button.hidden !== !label) this.button.hidden = !label;
     if (this.button.textContent !== label) this.button.textContent = label;
     if (!view) return;
-    const place = `${Math.round(top) + 6}px`;
-    if (this.element.style.top !== place) this.element.style.top = place;
     const key = JSON.stringify([
       view.title,
       view.cue,

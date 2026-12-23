@@ -195,6 +195,8 @@ export class Boats {
       const boat = BOATS.find((entry) => entry.id === view.kind);
       if (!boat) return;
       afloat = new Afloat(boat, this.world.models);
+      // Known at once to whoever is put aboard in the same moment, before it is first drawn.
+      Object.assign(afloat.at, { x: view.x, z: view.z, facing: view.facing });
       this.boats.set(ownerId, afloat);
       this.group.add(afloat.root);
       if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);

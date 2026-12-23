@@ -151,7 +151,7 @@ export const PLAYTEST: PlaytestRules = {
     more: 0.5,
     grace: 0.5,
     swing: {
-      line: 17,
+      line: 14,
       lean: 1.05,
       leans: 2.4,
       backs: 0.8,

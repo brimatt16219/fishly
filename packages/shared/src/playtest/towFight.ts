@@ -84,8 +84,8 @@ const TOO_FAR = 1.9;
 const FAR_SECONDS = 1.5;
 /** Seconds before a parted line is thrown again. */
 const AGAIN = 2;
-/** Seconds that it must have pulled before one of its marks lands. */
-const PULLED = 2.2;
+/** Seconds that it must have pulled before one of its marks lands: about as long as the mark is seen. */
+const PULLED = 3;
 /** In `haul` its way is made this many seconds at a time, and told so far ahead: what pulls it counts soon. */
 const HAUL_STRETCH = 1;
 const HAUL_NOTICE = 1;

@@ -897,14 +897,18 @@
         top: 0;
         pointer-events: none;
       }
-      /* The rough tests of milestone 5, on a development server only. */
+      /*
+       * The rough tests of milestone 5, on a development server only. Their
+       * panel lies over the player's own, so that it hides none of the sea.
+       */
       #playtest {
         position: fixed;
         z-index: 30;
-        left: 50%;
-        transform: translateX(-50%);
+        left: calc(8px + env(safe-area-inset-left));
+        top: calc(8px + env(safe-area-inset-top));
         box-sizing: border-box;
-        width: min(300px, calc(100vw - 24px));
+        width: min(380px, calc(100vw - 172px));
+        min-height: 168px;
         padding: 6px 10px;
         color: #f4ead0;
         font: var(--text) / 1.25 Fishly, monospace;
@@ -1177,7 +1181,8 @@
       #results[hidden],
       #touch[hidden],
       #demo[hidden],
-      #demo .list[hidden] {
+      #demo .list[hidden],
+      #demo .list.tests[hidden] {
         display: none;
       }
       #touch canvas {
@@ -1220,6 +1225,7 @@
 
       /* Test buttons for a phone, in place of the keyboard. */
       #demo {
+        position: relative;
         display: flex;
         pointer-events: auto;
         flex-direction: column;
@@ -1230,6 +1236,21 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
+      }
+      #demo .toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      /* The lists lie over what is under them, and take no room from the player's panel. */
+      #demo .list {
+        position: absolute;
+        right: 0;
+        top: 84px;
+      }
+      #demo .list.tests {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
       }
       #demo button {
         min-width: 76px;

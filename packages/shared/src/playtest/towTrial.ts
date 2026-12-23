@@ -128,7 +128,7 @@ export function playTow(
         const hand = view.hands.find((one) => one.id === id);
         const known = page.hand;
         if (way !== 'swing' || !hand?.on || !known?.on) continue;
-        const then = page.strain.then(view.at);
+        const then = page.strain.valueAt(view.at);
         if (then !== undefined) strainOff = Math.max(strainOff, Math.abs(then - hand.strain));
       }
     }

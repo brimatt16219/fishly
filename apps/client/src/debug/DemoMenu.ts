@@ -1,14 +1,41 @@
+type Actions = readonly (readonly [label: string, run: () => void])[];
+
 /**
- * A fold-out list of buttons for trying the demo on a phone, where there is
- * no keyboard. It is a test tool, not part of the game's interface.
+ * Buttons that stand in for the keyboard while the demo is shown on a phone,
+ * where there are no keys. Players never see it. Each group has a button that
+ * opens its list; `Tests` puts its own away as something is chosen.
  */
 export class DemoMenu {
   readonly element = document.createElement('div');
 
-  constructor(actions: readonly (readonly [label: string, run: () => void])[]) {
+  constructor(actions: Actions, tests: Actions) {
     this.element.id = 'demo';
     this.element.hidden = true;
+    const toggles = document.createElement('div');
+    toggles.className = 'toggles';
+    const lists = [this.list(actions), this.list(tests)];
+    const [, testList] = lists;
+    if (testList) {
+      testList.classList.add('tests');
+      testList.addEventListener('click', () => {
+        testList.hidden = true;
+      });
+    }
+    ['Demo', 'Tests'].forEach((name, at) => {
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.textContent = name;
+      toggle.addEventListener('click', () => {
+        lists.forEach((list, i) => {
+          list.hidden = i !== at || !list.hidden;
+        });
+      });
+      toggles.prepend(toggle);
+    });
+    this.element.append(toggles, ...lists);
+  }
 
+  private list(actions: Actions): HTMLElement {
     const list = document.createElement('div');
     list.className = 'list';
     list.hidden = true;
@@ -19,13 +46,6 @@ export class DemoMenu {
       button.addEventListener('click', run);
       list.append(button);
     }
-
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.textContent = 'Demo';
-    toggle.addEventListener('click', () => {
-      list.hidden = !list.hidden;
-    });
-    this.element.append(toggle, list);
+    return list;
   }
 }
