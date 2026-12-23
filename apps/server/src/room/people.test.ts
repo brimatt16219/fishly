@@ -177,6 +177,16 @@ describe('joining a friend', () => {
     expect(a.seat.standIn).toBe(true);
   });
 
+  it('shows in an open panel that a friend has gone and come again', async () => {
+    const [a, b] = await two(true);
+    await befriend(a, b);
+    a.room.send(ROOM.people, { type: 'look' });
+    await b.leave();
+    await until(() => people(a)?.friends[0]?.where === 'away', 'them to go', 9000);
+    open.push(await game.join(b.key));
+    await until(() => people(a)?.friends[0]?.where === 'elsewhere', 'them to come', 9000);
+  });
+
   it('puts them at home if the friend is somewhere they have never been', async () => {
     const [a, b] = await two(true);
     const id = await befriend(a, b);

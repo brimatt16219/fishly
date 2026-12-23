@@ -23,7 +23,7 @@ const within = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(a
 const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
   /** The left arm goes up and the hand swings three times. */
   wave: (t) => ({
-    armLOut: 2.55 + Math.sin(t * 9) * 0.3,
+    armLOut: 2.75 + Math.sin(t * 9) * 0.28,
     armLElbow: 0.15,
     headYaw: 0.15,
     lean: -0.04,

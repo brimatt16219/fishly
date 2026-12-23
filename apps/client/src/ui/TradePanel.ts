@@ -61,6 +61,9 @@ export interface TradePanelOptions {
   bobber: (id: string) => Promise<ImageData | undefined>;
 }
 
+/** Whether the two offers stand side by side with the bag, as on a computer. */
+const isWide = (): boolean => window.innerWidth >= window.innerHeight;
+
 /** Something in a slot, on either side. */
 type Slot = { fish: BagFish } | { thing: TradeSideView['things'][number] };
 const keyOf = (slot: Slot): string =>
@@ -233,7 +236,10 @@ export class TradePanel extends ListPanel {
       const { fish } = slot;
       button.setAttribute('aria-label', wholeName(fish));
       button.append(this.fishPicture(fish));
-      words.append(...signsOf(fish));
+      const about = document.createElement('span');
+      about.className = 'about';
+      about.textContent = formatWeight(fish.grams);
+      words.append(about, ...signsOf(fish));
     } else {
       const { thing } = slot;
       button.setAttribute('aria-label', thingName(thing));
@@ -248,7 +254,8 @@ export class TradePanel extends ListPanel {
   private fishPicture(fish: BagFish): HTMLElement {
     const species = FISH.find(({ id }) => id === fish.fishId);
     const picture = species ? this.options.fish(species, fish) : Promise.resolve(undefined);
-    return this.modelPicture(picture, SLOT_FISH, 1);
+    // Twice as large where there is room for it, beside a wide window's weights and prices.
+    return this.modelPicture(picture, SLOT_FISH, isWide() ? 2 : 1);
   }
 
   private thingPicture({ kind, id }: { kind: string; id: string }): HTMLElement | undefined {
@@ -379,7 +386,7 @@ export class TradePanel extends ListPanel {
     const { mine, theirs, warnings, stage } = trade;
     const page = this.listBox();
     const told = (title: string, side: TradeSideView): void => {
-      page.append(this.text(title, 'label'));
+      page.append(this.text(title, 'side-title'));
       for (const fish of side.fish) {
         page.append(
           this.text(wholeName(fish), 'name'),

@@ -89,8 +89,8 @@ export class Acts {
     const fish = seat.bag.fishOf(itemId);
     if (!fish || !seat.host.idle || !this.shows.did(seat.id)) return;
     const player = this.room.player(seat.id);
-    // Nobody holds up a fish with the hands that clap.
-    if (player) player.pose = '';
+    // Nobody holds up a fish with the hands that clap. Whoever sits may go on sitting.
+    if (player && !player.pose.startsWith('sit')) player.pose = '';
     const shown: Shown = {
       playerId: seat.id,
       fishId: fish.fishId,

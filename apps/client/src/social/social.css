@@ -191,11 +191,21 @@ body.touch #top .for-keys {
   min-height: 0;
 }
 #trade .list {
+  flex: 1 1 0;
+  max-height: none;
+}
+#trade .panel > .list {
+  flex: 1 1 0;
+}
+#trade .panel > .under {
   flex: 1 1 auto;
 }
 #trade .under > :not(.list),
 #trade .sides {
   flex: none;
+}
+#trade .detail {
+  white-space: pre-wrap;
 }
 #trade .panel > .warning {
   margin: 2px 0;
@@ -206,6 +216,9 @@ body.touch #top .for-keys {
 }
 #trade .list > .detail {
   margin-bottom: 8px;
+}
+#trade .side-title {
+  color: #ffd84a;
 }
 #trade .actions {
   margin-top: 4px;
@@ -257,15 +270,28 @@ body.touch #top .for-keys {
   #trade[data-stage="offering"] .under {
     grid-area: 2 / 1;
   }
-  #trade .list {
-    max-height: none;
-  }
   #trade .strip {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 6px;
   }
   #trade .slot {
-    height: 76px;
+    height: 88px;
+    align-items: flex-start;
+  }
+  #trade .slot small {
+    left: 4px;
+    right: 4px;
+  }
+  #trade .about {
+    flex: 1 1 auto;
+    color: #b9c8d4;
+    text-align: left;
+  }
+}
+/* A phone has no room for it in a slot: its card has the weight and the price. */
+@media (max-aspect-ratio: 1 / 1) {
+  #trade .about {
+    display: none;
   }
 }
