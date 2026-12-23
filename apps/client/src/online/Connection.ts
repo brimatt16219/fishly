@@ -520,6 +520,8 @@ export class Connection implements FishingLink {
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
+    on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
+    on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
