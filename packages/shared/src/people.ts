@@ -214,7 +214,7 @@ export type ActRequest =
   | { type: 'show'; itemId: string };
 
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
-const ROW_ID = /^[0-9a-f-]{36}$/;
+const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
 /** As long as a display name can be, with room for one typed wrong. */
 const LONGEST_TYPED = 24;

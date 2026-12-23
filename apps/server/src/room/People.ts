@@ -24,6 +24,7 @@ import {
 } from '../db/friends.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import { Often } from '../social/Often.ts';
+import { Turns } from '../social/Turns.ts';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
 
@@ -50,6 +51,8 @@ interface Known {
   /** The list as last sent, so the same is not sent twice. */
   sent: string;
   deaf: () => void;
+  /** What its page asks is done one after another. */
+  turns: Turns;
 }
 
 /** How often a player asked and moved, in whichever room of this server. */
@@ -89,7 +92,8 @@ export class People {
   arrived(seat: Seat, privacy: Privacy): void {
     const { playerId } = seat;
     const { social, roomId } = this.room;
-    const known: Known = { privacy, rows: [], looking: false, sent: '', deaf: () => {} };
+    const turns = new Turns();
+    const known: Known = { privacy, rows: [], looking: false, sent: '', deaf: () => {}, turns };
     this.known.set(seat, known);
     if (!playerId) {
       this.send(seat);
@@ -152,8 +156,13 @@ export class People {
     }
     const { playerId } = seat;
     this.room.run('friends', async () => {
-      const problem = await this.handle(seat, playerId, store, request);
-      if (problem) this.refuse(seat, problem);
+      const over = await this.known.get(seat)?.turns.next();
+      try {
+        const problem = await this.handle(seat, playerId, store, request);
+        if (problem) this.refuse(seat, problem);
+      } finally {
+        over?.();
+      }
     });
   }
 

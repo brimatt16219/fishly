@@ -115,7 +115,7 @@ export type BagMessage =
   | { type: 'earned'; things: Thing[] }
   | { type: 'refused'; problem: BagProblem };
 
-const ITEM_ID = /^[0-9a-f-]{36}$/;
+const ITEM_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const CONTENT_ID = /^[a-z0-9-]{1,40}$/;
 
 /** A request from a browser, or nothing if it is not one. */

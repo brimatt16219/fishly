@@ -178,7 +178,7 @@ import { loadSocial, type SavedSocial } from '../db/social.ts';
 import { switchedOff } from '../db/switches.ts';
 import type { Tallies } from '../db/tallies.ts';
 import { saveWatch, standings } from '../db/watch.ts';
-import { Allowance } from '../edge/Allowance.ts';
+import { Allowance, Budget } from '../edge/Allowance.ts';
 import { sayFault } from '../edge/faults.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
@@ -272,6 +272,23 @@ export const RECONNECT_SECONDS = 20;
 
 /** Seats one player may book in twenty seconds: as long as one that nobody takes is held, and more. */
 const bookings = new Allowance(8, 20_000);
+
+/**
+ * What one page may ask of the room besides walking, sailing and reeling: so
+ * much at once, and so much more each second. Most of it is written to the
+ * database, which all rooms share. Far more than any hand can press.
+ */
+const ASKS_AT_ONCE = 60;
+const ASKS_A_SECOND = 10;
+/** Said many times a second by a page that does nothing out of the way. */
+const STEADY: ReadonlySet<string | number> = new Set([ROOM.move, ROOM.boss]);
+const isSteady = (channel: string | number, message: unknown): boolean => {
+  const { type } = (message ?? {}) as { type?: unknown };
+  if (channel === ROOM.fishing) return type !== 'equip' && type !== 'cast';
+  return STEADY.has(channel) || (channel === ROOM.boat && type === 'sail');
+};
+
+type Hears = (client: Client, ...said: never[]) => unknown;
 
 /** Settings for every island room in this process, set once at start-up. */
 export const islandSettings = {
@@ -482,6 +499,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly seats = new Map<string, Seat>();
   /** The pages here of saved players, by id in the room, also while they still join. */
   private readonly pages = new Map<string, OpenPage>();
+  /** What each page has left to ask. */
+  private readonly budgets = new WeakMap<Client, Budget>();
   /** Every write still on its way, also for players who have left since. */
   private readonly writing = new Set<Promise<void>>();
   /** The last few minutes of chat, in memory only, for reports. */
@@ -555,6 +574,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
+
+  /** Hears a channel, as Colyseus does, but for a page that asks without end. */
+  override onMessage(channel: string | number, run: Hears): unknown;
+  override onMessage(channel: string | number, shape: object, run: Hears): unknown;
+  override onMessage(channel: string | number, ...rest: object[]): unknown {
+    const run = rest.at(-1) as Hears;
+    const hear = (client: Client, ...said: unknown[]): unknown => {
+      if (!isSteady(channel, said[0])) {
+        const now = performance.now();
+        const budget = this.budgets.get(client) ?? new Budget(ASKS_AT_ONCE, ASKS_A_SECOND, now);
+        this.budgets.set(client, budget);
+        if (!budget.take(now)) return undefined;
+      }
+      return run(client, ...(said as never[]));
+    };
+    return super.onMessage(channel, ...([...rest.slice(0, -1), hear] as [never, never]));
+  }
 
   override onCreate(): void {
     // A coat that nothing gives stops the room here, and never a catch.

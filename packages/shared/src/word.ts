@@ -41,7 +41,9 @@ export type WordRequest = { type: 'read'; id: string };
 export function readWordRequest(value: unknown): WordRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
   const { type, id } = value as Record<string, unknown>;
-  return type === 'read' && typeof id === 'string' && /^[0-9a-f-]{36}$/.test(id)
+  return type === 'read' &&
+    typeof id === 'string' &&
+    /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)
     ? { type, id }
     : undefined;
 }

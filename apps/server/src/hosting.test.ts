@@ -43,6 +43,7 @@ async function freePort(): Promise<number> {
 
 interface PageRoute {
   src: string;
+  headers?: Record<string, string>;
   dest?: string;
   env?: string[];
 }
@@ -259,6 +260,20 @@ describe("the page host's routes", () => {
     expect(pageTarget('/game/matchmake/joinOrCreate/island', settings)).toBe(
       'https://game.example.test/matchmake/joinOrCreate/island',
     );
+  });
+
+  it('lets the page run only its own code, and be shown inside no other', () => {
+    const headersOf = (path: string) =>
+      PAGE_ROUTES.filter(({ src, headers }) => headers && new RegExp(src).test(path)).map(
+        ({ headers }) => headers?.['Content-Security-Policy'],
+      );
+    for (const path of ['/', '/index.html']) {
+      const [policy = ''] = headersOf(path);
+      expect(policy).toContain("default-src 'none'; script-src 'self';");
+      expect(policy).toContain("frame-ancestors 'none'");
+    }
+    // What the game server answers has its own, such as the owner's page.
+    expect(headersOf('/game/owner/')).toEqual([]);
   });
 
   it('leaves the page itself to Vercel', () => {

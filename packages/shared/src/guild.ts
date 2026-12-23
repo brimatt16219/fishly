@@ -467,7 +467,7 @@ export type GuildMessage =
   | { type: 'refused'; problem: GuildProblem };
 
 const ROOM_ID = /^[A-Za-z0-9_-]{1,40}$/;
-const ROW_ID = /^[0-9a-f-]{36}$/;
+const ROW_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const CONTENT_ID = /^[a-z0-9:-]{1,60}$/;
 const MONTH = /^\d{4}-\d{2}$/;
 /** Longer than any name may be, so that what is wrong with it can be told. */

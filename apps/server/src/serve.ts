@@ -113,10 +113,10 @@ const pruning = setInterval(prune, 6 * 60 * 60 * 1000);
 const searchForFaults = (): void => {
   audit(database.db).then(
     (found) => {
-      for (const { what, count } of found) {
+      for (const { what, count, ids } of found) {
         const words = `Found ${count} of what cannot be: ${what}`;
-        // Whose they are is not for the host's log: `pnpm sound` prints it to whoever may know.
-        console.error(words);
+        // By their ids, which mean nothing without the database: a person has to look them up in it.
+        console.error(`${words}. Such as ${ids.join(', ')}`);
         report(new Error(words), 'the daily look for faults');
       }
     },

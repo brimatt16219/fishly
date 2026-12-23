@@ -226,7 +226,7 @@ export type HallMessage =
   | { type: 'refused'; problem: HallProblem };
 
 const CONTENT_ID = /^[a-z0-9:-]{1,60}$/;
-const ITEM_ID = /^[0-9a-f-]{36}$/;
+const ITEM_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 /** As much of a player's name as may be looked for. */
 const LONGEST_SEARCH = 24;
 /** More places than any tank has. */

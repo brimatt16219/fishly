@@ -46,6 +46,7 @@ export type Problem =
   | 'held'
   | 'look'
   | 'made'
+  | 'many'
   | 'offline';
 
 export type Answer<T = object> =
@@ -110,6 +111,7 @@ export const accountApi: AccountApi = {
         email,
         type: 'sign-in',
       });
+      if (status === 429) return { ok: false, problem: 'many' };
       return status === 200 ? { ok: true } : { ok: false, problem: 'code' };
     }),
   signInWithCode: (email, code) =>
@@ -191,6 +193,8 @@ export function explain(problem: Problem, until?: string): string {
       return 'That look is not one the game has.';
     case 'made':
       return 'Your character is already made.';
+    case 'many':
+      return 'Too many codes were asked for. The last one may still work, or try again in a quarter of an hour.';
     case 'offline':
       return 'The game server cannot be reached. Try again in a moment.';
   }
