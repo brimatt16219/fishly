@@ -55,6 +55,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
 | `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
@@ -131,6 +132,10 @@ Every line a person says must be true of the game as it is, and no step may ask 
 ## Adding an emote or a seat
 
 Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
+
+## Adding to guilds
+
+Everything about guilds is in `src/guilds.ts`. A new area adds two or three bounty fish: `pnpm bounty <fish id>` prints what an hour of one brings at one point each, and its points should make that 65 to 75 with the Lamplighter Rod. A crest symbol needs two pictures in `apps/client/src/guild/crestPictures.ts`, 11 by 11 and 7 by 7; no crosses, eagles, skulls, hands, bolts or weapons. Crest colours are kept by their place in the list: add only at the end. A tank added to `aquarium.ts` must be opened by one of the guild sizes.
 
 ## Rules worth knowing
 

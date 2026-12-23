@@ -1,6 +1,7 @@
 import { AQUARIUM, BEHAVIOURS, FISH } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { createRandom } from '../util/random';
+import { decorModel } from './decorModel';
 import {
   SIDES,
   shutDoorways,
@@ -103,5 +104,16 @@ describe('the animals in a tank', () => {
     expect(gait('noonshadow-ray')).toBe('glides');
     expect(gait('vesper-nautilus')).toBe('hovers');
     expect(gait('pier-darter')).toBe('swims');
+  });
+});
+
+describe('the model of a decoration', () => {
+  it('is one for each statue and a version for each finish of its trophy', () => {
+    expect(decorModel('trophy-rating-gold')).toEqual({ model: 'decor-trophy-rating', variant: 0 });
+    expect(decorModel('trophy-heaviest-painted')).toEqual({
+      model: 'decor-trophy-heaviest',
+      variant: 3,
+    });
+    expect(decorModel('bell-tower')).toEqual({ model: 'decor-bell-tower', variant: 0 });
   });
 });

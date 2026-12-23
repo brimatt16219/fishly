@@ -162,6 +162,13 @@
       "when": 1798024646514,
       "tag": "0022_altar_and_week",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798025093149,
+      "tag": "0023_guilds_and_boards",
+      "breakpoints": true
     }
   ]
 }

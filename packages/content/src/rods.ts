@@ -154,6 +154,18 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'bogwrapped', chance: 0.16 },
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
+  {
+    // From the guild clerk, for the price in `GUILDS.gear`. No shop sells it and nobody owns it from the start.
+    id: 'manyhands-rod',
+    name: 'Manyhands Rod',
+    description: 'Every length was bound by a different hand, and it forgives all of yours.',
+    path: 'guild',
+    soldIn: null,
+    price: 0,
+    worth: 75_000,
+    level: 40,
+    stats: { lure: 60, luck: 62, control: 30, calm: 30, strength: 4_000 },
+  },
   // The prize of the long riddle (`a-step-down` in quests.ts): the quickest to a
   // bite of all that are this strong, and no steadier than most.
   {

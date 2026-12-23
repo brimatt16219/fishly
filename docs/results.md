@@ -187,6 +187,8 @@ And for one minute after task 2.14 added what a hall earns and visits: busy 1.9%
 
 Taken again for the full five minutes after task 2.16 made each player's look larger, 2026-12-22: busy 1.2% typical and 3.2% at most, processor 0.6% typical and 4.1% at most, event loop delay 44 ms at worst, 465 MB of memory at most and 378 MB typical, 0.4 kB a second to each player. 209 casts, 200 bites with none missed, 192 fish landed, none lost as late. The slow-connection run was not repeated, because the reel did not change.
 
+Taken again for the full five minutes after tasks 3.13 to 3.19 added friends, trading, guilds, boards and the watch, 2026-12-23: busy 1.6% typical and 3.9% at most, processor 1.2% typical and 6.9% at most, event loop delay 55 ms at worst, 458 MB of memory at most and 383 MB typical, 0.4 kB a second to each player. 214 casts, 197 bites with none missed, 195 fish landed, none lost as late. The watch flagged none of the 20, which play like people; no stand-in was in a guild.
+
 Taken again for one minute at a time on 2026-12-22 and 23, after tasks 3.10 and 3.11 added parts, the workbench, traps and nets. Every stand-in is now of level 46 with four traps out, so that each catch writes a count for every part and relic of its water. Three runs, on a computer that was busy with other work: busy 2.7 to 3% typical, traffic 0.8 kB a second to each player, no bite missed. In the second and third no fish was lost as late (event loop delay 345 and 83 ms at worst, busy 12.9% and 4.9% at most). In the first, 7 of 53 fights were lost as late, with one pause of 785 ms and the server busy 32% at most: the cause was not found and it did not come back, so look at that number the next time this is run on a quiet computer. The slow-connection run was not repeated.
 
 ### Twenty fight Ithmere
@@ -222,6 +224,17 @@ Before task 1.17, the server allowed a quarter of a second on top of the 1.5-sec
 | 2400 ms    | 0      | -      | -       | -            | 26 of 27     | -                       |
 
 The bots fight about as well at a 1-second round trip as with none: the reel plays on the page and only the result waits for the server, so delay does not make the fight harder. The landed share moves by a few fights either way from run to run. A typical phone connection is 50 to 300 ms; 1.6 seconds is a very poor one, and there one fight in twenty was lost as late, when the random extra delay and a pause in the bot's own loop added up past 2 seconds. Past a 2-second round trip the game is not playable, as chosen in task 1.6. "Bite to fight on screen" is the time from the bobber going under on the bot's screen to its fight starting there: the reaction plus one round trip, which is what a player on that connection sees.
+
+Taken again after tasks 3.13 to 3.19, 2026-12-23. One join at 500 ms had to be tried again:
+
+| Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| ---------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 0 ms       | 22     | 100%   | 0%      | 0%           | 0 of 22      | 0.37 s                  |
+| 200 ms     | 22     | 86%    | 0%      | 0%           | 0 of 22      | 0.59 s                  |
+| 500 ms     | 21     | 95%    | 0%      | 0%           | 0 of 21      | 0.97 s                  |
+| 1000 ms    | 21     | 81%    | 5%      | 0%           | 0 of 21      | 1.49 s                  |
+| 1600 ms    | 20     | 85%    | 5%      | 0%           | 0 of 21      | 2.17 s                  |
+| 2400 ms    | 0      | -      | -       | -            | 28 of 28     | -                       |
 
 Taken again after task 2.7, 2026-12-21, with the weather as it came:
 

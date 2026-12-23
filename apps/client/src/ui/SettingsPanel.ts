@@ -188,8 +188,10 @@ export class SettingsPanel {
       heading,
       row('Friend asks from', ASK_CHOICES, privacy.asks, (asks) => change({ asks })),
       row('Trades with', TRADE_CHOICES, privacy.trades, (trades) => change({ trades })),
+      row('Guild invites from', TRADE_CHOICES, privacy.guilds, (guilds) => change({ guilds })),
       row('Friends may join or find me', JOIN_CHOICES, privacy.joins, (joins) => change({ joins })),
       row('Friends see me online', YES_NO, privacy.online, (online) => change({ online })),
+      row('My name on boards', YES_NO, privacy.boards, (boards) => change({ boards })),
     ];
   }
 

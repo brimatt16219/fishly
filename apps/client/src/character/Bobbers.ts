@@ -1,5 +1,6 @@
 import { BOBBERS } from '@fishly/content';
 import type * as THREE from 'three/webgpu';
+import { inColors } from '../guild/crestThings';
 import type { ModelLibrary } from '../models/ModelLibrary';
 
 /** One bobber ready to put on a line. */
@@ -19,14 +20,20 @@ const SPOUTING: ReadonlySet<string> = new Set(['little-whale']);
 export class Bobbers {
   constructor(private readonly models: ModelLibrary) {}
 
-  /** A bobber by its id. An id this page does not know, as from a newer server, gives the first. */
-  make(id: string): BobberModel {
+  /**
+   * A bobber by its id. An id this page does not know, as from a newer server,
+   * gives the first. One of a guild's wears the colours of a `crest`.
+   */
+  make(id: string, crest = ''): BobberModel {
     const known = BOBBERS.find((bobber) => bobber.id === id) ?? BOBBERS[0];
     if (!known) throw new Error('The game data has no bobbers');
     const name = `bobber-${known.id}`;
     const { variants } = this.models.entry(name);
     const make = (variant: number): THREE.Object3D => {
-      const object = this.models.spawn(name, variant);
+      const object =
+        known.earn?.by === 'guild'
+          ? inColors(this.models, name, crest)
+          : this.models.spawn(name, variant);
       // Too small for a shadow worth its cost.
       object.traverse((child) => {
         child.castShadow = false;

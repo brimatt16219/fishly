@@ -53,6 +53,7 @@ import {
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkGear } from './validateGear.ts';
+import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
 
 /**
@@ -99,6 +100,7 @@ export function validate(content: Content): string[] {
     if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
   }
   checkSocial(content, (where) => new Entry(where, problems));
+  checkGuilds(content, (where) => new Entry(where, problems));
   return problems;
 }
 
@@ -445,6 +447,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
+      }
+      break;
+    case 'guildPoints':
+      entry.whole('earn.points', earn.points, 1, 10_000_000);
+      break;
+    case 'guild':
+      if (!guildThings(content).has(earn.thing)) {
+        entry.fail(`earn names ${show(earn.thing)}, which no guild gives.`);
       }
       break;
     case 'boss':

@@ -5,6 +5,7 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { GUILDS } from '../guilds.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
@@ -65,6 +66,8 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   bush: 0.5,
   'tree-round': 1,
   'tree-pine': 0.2,
+  'guild-desk': 1,
+  ...Object.fromEntries(GUILDS.boards.map(({ id }) => [`guild-statue-${id}`, 1])),
   ...ISLET_BLOCKING,
   ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.
