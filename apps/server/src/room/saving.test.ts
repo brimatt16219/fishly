@@ -14,7 +14,7 @@ import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import type { Change } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
-import { type IslandRoom, MAX_PLAYERS } from './IslandRoom.ts';
+import { type IslandRoom, islandSettings, MAX_PLAYERS } from './IslandRoom.ts';
 
 /** The room saving players, over a real connection, into a database in memory. */
 let database: OpenDatabase;
@@ -26,6 +26,8 @@ const joined: Room[] = [];
 beforeAll(async () => {
   database = await openDatabase();
   store = new PlayerStore(database.db);
+  // Here a room is filled to its last place, which is otherwise kept for friends.
+  islandSettings.strangers = MAX_PLAYERS;
   server = await startGameServer({ port: 0, devTools: true, store });
   endpoint = `http://127.0.0.1:${server.port}`;
 }, 30_000);

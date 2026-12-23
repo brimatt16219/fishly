@@ -1,0 +1,297 @@
+/* People, the emote tray and the cards on which other players ask for something. Edges come
+   from the first rules of the style sheet in index.html, as everywhere. */
+#people .person {
+  display: block;
+  width: calc(100% - 8px);
+  min-height: 44px;
+  margin: 4px 0;
+  text-align: left;
+}
+#people .person p {
+  margin: 0;
+}
+#people .choices > button {
+  display: block;
+  width: calc(100% - 8px);
+  min-height: 44px;
+  margin: 4px 0;
+  text-align: left;
+}
+#people .search {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0;
+}
+#people .search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0 8px;
+  font: inherit;
+}
+#people .item {
+  flex-wrap: wrap;
+}
+#people .item .words {
+  flex-basis: calc(var(--text) * 7);
+}
+
+#emotes {
+  position: fixed;
+  z-index: 25;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 4px;
+}
+#emotes[hidden] {
+  display: none;
+}
+#emotes button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2px 4px;
+  font:
+    var(--text) / 1.1 Fishly,
+    monospace;
+}
+#emotes canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+/* Over the thumb that opened it. */
+body.touch #emotes {
+  top: auto;
+  right: 12px;
+  bottom: 230px;
+  transform: none;
+}
+/* By the thumb there is a button for the tray already. */
+body.touch #top .for-keys {
+  display: none;
+}
+
+#ask {
+  position: fixed;
+  z-index: 40;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(340px, calc(100vw - 24px));
+  padding: 8px 12px;
+  font:
+    var(--text) / 1.3 Fishly,
+    monospace;
+  color: #f4ead0;
+}
+#ask[hidden] {
+  display: none;
+}
+#ask p {
+  margin: 0 0 8px;
+}
+#ask .actions {
+  display: flex;
+  gap: 8px;
+}
+#ask button {
+  flex: 1 1 0;
+  min-height: 44px;
+  font: inherit;
+}
+#ask .go {
+  --light: #ffe69a;
+  --shade: #b88a34;
+  color: #1c2a3a;
+  background-color: #e8c25a;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  #ask {
+    top: 190px;
+  }
+}
+
+/* The trade window: the whole glass of a phone, and wide on a computer. The list of the
+   player's own things is all that scrolls, and the review. */
+#trade .top {
+  min-height: 44px;
+}
+#trade .cross {
+  flex: none;
+  width: 44px;
+  min-height: 44px;
+}
+#trade .side .line {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  white-space: nowrap;
+}
+#trade .line p {
+  margin: 0;
+}
+#trade .line .detail:nth-child(2) {
+  flex: 1 1 auto;
+}
+#trade .ready {
+  color: #86d67c;
+}
+#trade .strip {
+  display: flex;
+  gap: 3px;
+  margin: 2px 0 6px;
+}
+#trade .slot {
+  box-sizing: border-box;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background-color: #10202b;
+  background-clip: padding-box;
+  border: var(--px) solid #2f4a63;
+  border-image: none;
+  box-shadow: none;
+}
+#trade .slot.changed {
+  border-color: #ffd84a;
+}
+#trade .slot .picture {
+  align-self: center;
+  flex: none;
+}
+#trade .slot small {
+  position: absolute;
+  right: 1px;
+  bottom: 0;
+  display: flex;
+  gap: 1px;
+  font:
+    var(--text) / 1 Fishly,
+    monospace;
+  color: #ffd84a;
+}
+#trade .slot small canvas {
+  image-rendering: pixelated;
+}
+#trade .under {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#trade .list {
+  flex: 1 1 0;
+  max-height: none;
+}
+#trade .panel > .list {
+  flex: 1 1 0;
+}
+#trade .panel > .under {
+  flex: 1 1 auto;
+}
+#trade .under > :not(.list),
+#trade .sides {
+  flex: none;
+}
+#trade .detail {
+  white-space: pre-wrap;
+}
+#trade .panel > .warning {
+  margin: 2px 0;
+  min-height: calc(var(--text) * 1.3);
+}
+#trade .list > p {
+  margin: 2px 8px 2px 0;
+}
+#trade .list > .detail {
+  margin-bottom: 8px;
+}
+#trade .side-title {
+  color: #ffd84a;
+}
+#trade .actions {
+  margin-top: 4px;
+}
+#trade .actions button {
+  min-height: 48px;
+}
+#trade .person {
+  display: block;
+  width: calc(100% - 8px);
+  min-height: 44px;
+  margin: 3px 0;
+  text-align: left;
+}
+#trade .person p {
+  margin: 0;
+}
+@media (max-aspect-ratio: 1 / 1) {
+  #trade {
+    top: 0;
+    max-height: none;
+    height: 100dvh;
+  }
+  #trade .panel {
+    padding: 6px 10px;
+  }
+}
+@media (min-aspect-ratio: 1 / 1) {
+  #trade {
+    right: 50%;
+    transform: translate(50%, -50%);
+    width: min(820px, calc(100vw - 24px));
+    height: min(620px, calc(100vh - 24px));
+  }
+  /* The bag to the left, and the two offers beside it, each in two rows of three. */
+  #trade[data-stage="offering"] .panel {
+    display: grid;
+    grid-template: auto 1fr auto auto / 1fr 1fr;
+    column-gap: 16px;
+  }
+  #trade[data-stage="offering"] .top,
+  #trade[data-stage="offering"] .panel > .warning,
+  #trade[data-stage="offering"] .panel > .actions {
+    grid-column: 1 / -1;
+  }
+  #trade[data-stage="offering"] .sides {
+    grid-area: 2 / 2;
+  }
+  #trade[data-stage="offering"] .under {
+    grid-area: 2 / 1;
+  }
+  #trade .strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  #trade .slot {
+    height: 88px;
+    align-items: flex-start;
+  }
+  #trade .slot small {
+    left: 4px;
+    right: 4px;
+  }
+  #trade .about {
+    flex: 1 1 auto;
+    color: #b9c8d4;
+    text-align: left;
+  }
+}
+/* A phone has no room for it in a slot: its card has the weight and the price. */
+@media (max-aspect-ratio: 1 / 1) {
+  #trade .about {
+    display: none;
+  }
+}

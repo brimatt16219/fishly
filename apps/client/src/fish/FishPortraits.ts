@@ -10,6 +10,26 @@ export const PORTRAIT_WIDTH = 128;
 export const PORTRAIT_HEIGHT = 80;
 /** Empty pixels kept round the fish, for the outline and the swing of its tail. */
 const MARGIN = 6;
+/** A small picture, for a slot of the trade window: 48 by 30 out of the middle of one that can be read back. */
+export const SMALL = {
+  width: 64,
+  height: 40,
+  shown: { width: 48, height: 30 },
+  margin: 1,
+} as const;
+export interface PortraitSize {
+  width: number;
+  height: number;
+  /** The part in the middle that the fish has to fit in. */
+  shown: { width: number; height: number };
+  margin: number;
+}
+const LARGE: PortraitSize = {
+  width: PORTRAIT_WIDTH,
+  height: PORTRAIT_HEIGHT,
+  shown: { width: PORTRAIT_WIDTH, height: PORTRAIT_HEIGHT },
+  margin: MARGIN,
+};
 /** The fish is seen from its side, a little from in front and a little from above. */
 const VIEW_TURN = (22 * Math.PI) / 180;
 const VIEW_TILT = (16 * Math.PI) / 180;
@@ -24,11 +44,15 @@ const VIEW_DISTANCE = 10;
 export class FishPortraits {
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.OrthographicCamera();
-  private readonly target = portraitTarget(PORTRAIT_WIDTH, PORTRAIT_HEIGHT);
+  private readonly target: THREE.RenderTarget;
   private fish: FishModel | undefined;
   private busy = false;
 
-  constructor(private readonly renderer: THREE.WebGPURenderer) {
+  constructor(
+    private readonly renderer: THREE.WebGPURenderer,
+    private readonly size: PortraitSize = LARGE,
+  ) {
+    this.target = portraitTarget(size.width, size.height);
     this.scene.add(...studioLights());
 
     const turn = Math.cos(VIEW_TILT);
@@ -53,14 +77,15 @@ export class FishPortraits {
     const seenLength = long * Math.cos(VIEW_TURN) + wide * Math.sin(VIEW_TURN);
     const seenHeight =
       tall * Math.cos(VIEW_TILT) + (long * Math.sin(VIEW_TURN) + wide) * Math.sin(VIEW_TILT);
+    const { width, height, shown, margin } = this.size;
     const pixelsPerMetre = Math.min(
-      (PORTRAIT_WIDTH - MARGIN * 2) / seenLength,
-      (PORTRAIT_HEIGHT - MARGIN * 2) / seenHeight,
+      (shown.width - margin * 2) / seenLength,
+      (shown.height - margin * 2) / seenHeight,
     );
-    this.camera.left = -PORTRAIT_WIDTH / 2 / pixelsPerMetre;
-    this.camera.right = PORTRAIT_WIDTH / 2 / pixelsPerMetre;
-    this.camera.top = PORTRAIT_HEIGHT / 2 / pixelsPerMetre;
-    this.camera.bottom = -PORTRAIT_HEIGHT / 2 / pixelsPerMetre;
+    this.camera.left = -width / 2 / pixelsPerMetre;
+    this.camera.right = width / 2 / pixelsPerMetre;
+    this.camera.top = height / 2 / pixelsPerMetre;
+    this.camera.bottom = -height / 2 / pixelsPerMetre;
     this.camera.updateProjectionMatrix();
   }
 
@@ -72,9 +97,26 @@ export class FishPortraits {
     if (!this.fish || this.busy) return undefined;
     this.busy = true;
     try {
-      return await captureSprite(this.renderer, this.scene, this.camera, this.target);
+      const image = await captureSprite(this.renderer, this.scene, this.camera, this.target);
+      return middleOf(image, this.size.shown);
     } finally {
       this.busy = false;
     }
   }
+}
+
+/** The part of a picture in its middle. */
+function middleOf(
+  image: ImageData,
+  { width, height }: { width: number; height: number },
+): ImageData {
+  if (image.width === width && image.height === height) return image;
+  const left = Math.floor((image.width - width) / 2);
+  const top = Math.floor((image.height - height) / 2);
+  const middle = new ImageData(width, height);
+  for (let y = 0; y < height; y++) {
+    const from = ((y + top) * image.width + left) * 4;
+    middle.data.set(image.data.subarray(from, from + width * 4), y * width * 4);
+  }
+  return middle;
 }

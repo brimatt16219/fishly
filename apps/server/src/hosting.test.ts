@@ -120,7 +120,7 @@ beforeAll(async () => {
   await served.waitReady;
   socket = new PGLiteSocketServer({ db: served, port: 0, host: '127.0.0.1' });
   await socket.start();
-  database = await openPostgres(`postgres://postgres@${socket.getServerConn()}/postgres`);
+  database = await openPostgres(`postgres://postgres@${socket.getServerConn()}/postgres`, 1);
   const pagePort = await freePort();
   page = `http://127.0.0.1:${pagePort}`;
   const gamePort = await freePort();

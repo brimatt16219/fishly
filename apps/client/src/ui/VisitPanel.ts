@@ -45,13 +45,13 @@ export class VisitPanel extends ListPanel {
     return 0;
   }
 
-  /** At the doors: asks the room which halls are open. */
-  openHalls(): void {
+  /** At the doors: asks the room which halls are open, or for one player's. */
+  openHalls(name = ''): void {
     this.mode = 'halls';
     this.halls = undefined;
-    this.search.value = '';
+    this.search.value = name;
     this.show();
-    this.request({ type: 'halls' });
+    this.look();
   }
 
   openBook(): void {

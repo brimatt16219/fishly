@@ -58,6 +58,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
+  trading: 'Finish your trade first.',
 };
 
 /** Everything that finishing a quest could earn. */

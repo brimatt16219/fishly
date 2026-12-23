@@ -18,6 +18,10 @@ export interface BagFish extends FishVariant {
   value: number;
   /** Never sold by Sell all, and not sold or let go until unmarked. */
   favourite: boolean;
+  /** Who caught it, for one that came by a trade: their name today, or "another angler". */
+  catcher?: string;
+  /** Milliseconds until it may be traded on, for one that came by a trade a short while ago. */
+  rests?: number;
 }
 
 /** Everything the player carries. */
@@ -94,7 +98,9 @@ export type BagProblem =
   | 'slots'
   | 'order'
   /** Something has to be done first, as with a rod that needs part of a page. */
-  | 'needs';
+  | 'needs'
+  /** A trade is open: nothing the player carries changes until it is over. */
+  | 'trading';
 
 /** From the room. */
 export type BagMessage =

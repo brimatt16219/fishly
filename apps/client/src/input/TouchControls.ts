@@ -96,6 +96,7 @@ export class TouchControls {
   private readonly base = document.createElement('canvas');
   private readonly knob = document.createElement('canvas');
   private readonly buttons: PressButton[] = [];
+  private readonly turns = document.createElement('div');
   private pixel = 3;
   private devicePixelRatio = 1;
   private stickPointer: number | undefined;
@@ -115,7 +116,7 @@ export class TouchControls {
 
     const right = document.createElement('div');
     right.className = 'right';
-    const turns = document.createElement('div');
+    const { turns } = this;
     turns.className = 'turns';
     turns.append(
       this.addButton('KeyQ', 'Turn camera left', (pressed) =>
@@ -135,6 +136,11 @@ export class TouchControls {
       this.zone.addEventListener(type, (event) => this.releaseStick(event));
     }
     this.redraw();
+  }
+
+  /** Puts another round button beside those that turn the camera. */
+  addBeside(button: HTMLElement): void {
+    this.turns.prepend(button);
   }
 
   get visible(): boolean {

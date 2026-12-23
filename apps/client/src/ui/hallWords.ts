@@ -28,6 +28,7 @@ export const HALL_PROBLEMS: Record<HallProblem, string> = {
   fed: 'They still have food as good as that.',
   shut: 'That aquarium is shut to visitors.',
   signed: 'You left a sticker here today. Come back tomorrow.',
+  trading: 'Finish your trade first.',
 };
 
 export const metres = (length: number): string =>
