@@ -28,6 +28,8 @@ export interface TrapUse {
   use: () => void;
   /** Where the trap would go is shown on the water. */
   ring?: true;
+  /** A second thing to do there, on the other button. */
+  also?: { label: string; use: () => void };
 }
 
 export interface TrapDeskOptions {

@@ -45,9 +45,19 @@ export type ChatRequest =
  * - `reported`: this line was reported already. `reports`: too many reports lately.
  * - `self`: a player cannot report or block themself.
  * - `unsaved`: a development stand-in that is not saved cannot report or block.
+ * - `muted`: the owner has paused this player's chat (`word.ts`).
  */
 export type ChatProblem =
-  'fast' | 'repeated' | 'link' | 'contact' | 'gone' | 'reported' | 'reports' | 'self' | 'unsaved';
+  | 'fast'
+  | 'repeated'
+  | 'link'
+  | 'contact'
+  | 'gone'
+  | 'reported'
+  | 'reports'
+  | 'self'
+  | 'unsaved'
+  | 'muted';
 
 export type ChatMessage =
   | { type: 'line'; line: ChatLine }

@@ -72,6 +72,18 @@ export class Footing {
     return undefined;
   }
 
+  /**
+   * The height of the ground or the deck at a spot, however high it is: for
+   * feet that the room has put somewhere else, which know no height to look from.
+   */
+  topAt(x: number, z: number): number | undefined {
+    for (let feet = HIGHEST_LAND; feet > -STEP_DOWN; feet -= STEP_UP + STEP_DOWN) {
+      const height = this.heightAt(x, feet, z);
+      if (height !== undefined) return height;
+    }
+    return undefined;
+  }
+
   private feel(
     x: number,
     feet: number,

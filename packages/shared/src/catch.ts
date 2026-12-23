@@ -1,6 +1,7 @@
 import type {
   AreaId,
   FishSpecies,
+  FruitId,
   RarityId,
   RodStats,
   Season,
@@ -51,6 +52,8 @@ export interface CatchConditions {
   };
   /** Whether the Spirit Bell has the past standing, when three fish of Mistmere Fen bite that never do else. */
   past?: boolean;
+  /** The fallen fruit the bobber lies among, in Windfall Orchard. */
+  fruit?: FruitId;
 }
 
 export interface CatchChance {
@@ -98,7 +101,8 @@ export function catchTable(content: Content, conditions: CatchConditions): Catch
     (species) =>
       species.area === conditions.area &&
       secretOf(content, species).habitats.includes(conditions.habitat) &&
-      (conditions.past || !secretOf(content, species).only),
+      (conditions.past || !secretOf(content, species).only) &&
+      isUnder(secretOf(content, species), conditions.fruit),
   );
   if (living.length === 0) {
     throw new Error(`No fish live in ${conditions.habitat} of ${conditions.area}`);
@@ -178,6 +182,11 @@ export function rollWait(roll: number, lure: number, rules: CatchRules, times = 
   const { least, most, floor } = rules.wait;
   const plain = least + (most - least) * roll;
   return Math.round(Math.max(floor, plain * (1 - lure / 100) * times) * 1000);
+}
+
+/** Whether a fish that comes up only for fruit has the fruit it comes for. */
+function isUnder({ under }: FishSecret, fruit: FruitId | undefined): boolean {
+  return !under || (fruit !== undefined && under.includes(fruit));
 }
 
 function secretOf(content: Content, species: FishSpecies): FishSecret {

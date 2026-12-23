@@ -10,6 +10,7 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -25,7 +26,11 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { FruitId } from './orchard.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
+
+export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
@@ -428,8 +433,9 @@ export interface Bait {
   id: string;
   name: string;
   description: string;
-  soldIn: AreaId;
-  /** Coins for one piece. */
+  /** `null` for one that is caught and never sold (`moths.ts`). */
+  soldIn: AreaId | null;
+  /** Coins for one piece. For one that is not sold, what a trade counts it as. */
   price: number;
   /** The level needed to buy it. */
   level: number;
@@ -566,6 +572,8 @@ export interface FishSecret {
   habitats: readonly string[];
   /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
   only?: 'bell';
+  /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
+  under?: readonly FruitId[];
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -1064,6 +1072,9 @@ export interface Content {
   lights: LightRules;
   isles: IslesRules;
   sleeper: SleeperRules;
+  shadows: ShadowRules;
+  shadowOdds: ShadowOdds;
+  hold: HoldRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1088,6 +1099,8 @@ export interface Content {
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
   bell: BellRules;
+  arches: ArchesRules;
+  dawdler: DawdlerRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;
@@ -1398,6 +1411,8 @@ export interface SeaRules {
   /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */
   waters: { home: number; deep: number; clear: number };
   mists: readonly MistRules[];
+  /** Places that are never where they were, by id. Charts keep them beside the rest. */
+  wanderers: readonly string[];
 }
 
 /** What a player is told of the things they find afloat. */
@@ -1842,7 +1857,11 @@ export type QuestTask =
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
-  | { by: 'solve'; puzzle: string };
+  | { by: 'solve'; puzzle: string }
+  /** Catch so many moths in Mothwick Wood. */
+  | { by: 'net'; count: number }
+  /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
+  | { by: 'sail'; within?: 'fair' | 'swift' };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */
@@ -1861,6 +1880,8 @@ export interface QuestPrize {
   bait?: { id: string; count: number };
   /** A rod that nothing else gives. */
   rod?: string;
+  /** A trap of a kind the workbench makes, for whoever has none of it. */
+  trap?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

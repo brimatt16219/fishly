@@ -1,4 +1,5 @@
 import type { FishSecret } from '../types.ts';
+import { WINCH_SECRETS } from './longLegs.ts';
 
 /**
  * Which traps bring the creatures of the page of Pot Luck: the "water" is the area the
@@ -8,6 +9,7 @@ import type { FishSecret } from '../types.ts';
 const NO_FIGHT = { behaviours: ['sulker'], tempo: 0, stamina: 0 } as const;
 
 export const POT_LUCK_SECRETS: Readonly<Record<string, FishSecret>> = {
+  ...WINCH_SECRETS,
   'potsherd-crab': {
     habitats: ['lanternquay'],
     share: 1,

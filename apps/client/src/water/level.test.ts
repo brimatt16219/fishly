@@ -4,7 +4,8 @@ import { roomToDrag } from '../character/FishingLine';
 import { poolLevel, waterLevel } from './level';
 import { waveHeight } from './waves';
 
-const POOLS = SEA_MAP.pools ?? [];
+// The round pools. A stream winds, so its middle may lie on the bank.
+const POOLS = (SEA_MAP.pools ?? []).filter(({ habitat }) => habitat === 'pools');
 
 describe('how high water lies', () => {
   it('is still and up on its step in a pool, and the waves anywhere else', () => {
@@ -24,7 +25,10 @@ describe('how high water lies', () => {
         (axis) => outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / outline.length,
       ) as [number, number];
       // Just inside each corner of its rim.
-      const near = outline.map(([x, z]) => [x + (midX - x) * 0.08, z + (midZ - z) * 0.08] as const);
+      const near = outline.map(([x, z]) => {
+        const share = Math.min(0.08, 0.4 / Math.hypot(midX - x, midZ - z));
+        return [x + (midX - x) * share, z + (midZ - z) * share] as const;
+      });
       const inside = near.filter(([x, z]) => poolLevel(x, z) !== undefined);
       expect(inside.length).toBeGreaterThan(2);
       for (const [x, z] of inside) expect(roomToDrag(x, z)).toBeLessThan(1);

@@ -1,15 +1,17 @@
-import type {
-  HiddenPlace,
-  Puzzle,
-  Quest,
-  QuestSight,
-  QuestSpot,
-  QuestStep,
-  QuestTask,
-  RequestRules,
-  TimeOfDay,
-  Townsperson,
-  Weather,
+import {
+  ARCHES,
+  type HiddenPlace,
+  MOTHS,
+  type Puzzle,
+  type Quest,
+  type QuestSight,
+  type QuestSpot,
+  type QuestStep,
+  type QuestTask,
+  type RequestRules,
+  type TimeOfDay,
+  type Townsperson,
+  type Weather,
 } from '@fishly/content';
 import {
   type BagFish,
@@ -264,6 +266,11 @@ export class QuestLog {
     return this.found;
   }
 
+  /** Whether a quest has been taken, finished or not. */
+  hasTaken(id: string): boolean {
+    return this.records.some(({ quest }) => quest === id);
+  }
+
   isDone(quest: string): boolean {
     return this.taken.some(({ record }) => record.quest === quest && record.done);
   }
@@ -368,6 +375,12 @@ export class QuestLog {
       }
       case 'catch':
         return undefined;
+      case 'net':
+        // Any lamp will do: they come round to all of them.
+        return nearest(
+          from,
+          MOTHS.lamps.map((lamp) => ({ ...lamp, reach: 2.5 })),
+        );
       case 'find': {
         const { found } = lead.record;
         const { reach } = task;
@@ -379,6 +392,12 @@ export class QuestLog {
       }
       case 'visit':
         return { x: task.x, z: task.z, reach: task.reach };
+      case 'sail': {
+        // To the mouth of the course, on the side it is entered from.
+        const [first] = ARCHES.course;
+        const arch = first && ARCHES.arches[first.arch];
+        return arch && { x: (arch.left + arch.right) / 2, z: arch.z - first.way * 6, reach: 14 };
+      }
       case 'solve': {
         // Where nothing shows which are right, only those nobody has turned yet are sure to be wrong.
         const left = this.pieces().filter(

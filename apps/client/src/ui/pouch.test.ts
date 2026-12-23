@@ -96,6 +96,7 @@ describe('what gear gives, in words', () => {
     outOfHours: 1.6,
     shoal: 0.4,
     stir: 2,
+    cast: 1.5,
   };
 
   it('has some for everything it can hold', () => {

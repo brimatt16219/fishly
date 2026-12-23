@@ -1,4 +1,4 @@
-import type { SeaRules } from '@fishly/content';
+import { DAWDLER, type SeaRules } from '@fishly/content';
 import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Arrow, smallArrow, wayOf } from './arrows';
@@ -42,6 +42,26 @@ export function placesAhead(
   return shown
     .sort((a, b) => a.away - b.away)
     .map(({ place, away }) => ({ name: place.name, x: place.x, z: place.z, away }));
+}
+
+/** The Dawdler is pointed to this far off by whoever has been on it; from farther only if a quest leads there. */
+const WALKER_AWAY = 320;
+
+/**
+ * The place that walks, for a boat's crew: by its name once the player has
+ * been on it, and before that by the gulls that go about with it, seen from
+ * less far. With it in view there is nothing to point to.
+ */
+export function walkerAhead(
+  middle: number,
+  { x, z }: { x: number; z: number },
+  isKnown: boolean,
+  isWanted: boolean,
+): SeaMark[] {
+  const away = middle - DAWDLER.radius;
+  if (away <= IN_VIEW) return [];
+  if (isKnown && (isWanted || away <= WALKER_AWAY)) return [{ name: DAWDLER.name, x, z, away }];
+  return !isKnown && away <= DAWDLER.gulls ? [{ name: 'Gulls', x, z, away }] : [];
 }
 
 /** A distance as a mark says it, in tens of metres so that it does not flicker. */

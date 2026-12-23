@@ -1,3 +1,5 @@
+import { FAR_HIDDEN } from './places/farQuests.ts';
+import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { SEA } from './sea.ts';
 import type { HiddenPlace, Title } from './types.ts';
@@ -17,6 +19,7 @@ const at = (x: number, y: number, z: number, reach: number) => ({
  * island, by their hints alone, and by name once the player has found them.
  */
 export const HIDDEN_PLACES: readonly HiddenPlace[] = [
+  ...ISLES_HIDDEN,
   {
     id: 'bell-yard',
     island: 'mistmere-fen',
@@ -104,6 +107,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
     },
   },
   ...NEAR_HIDDEN,
+  ...FAR_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */

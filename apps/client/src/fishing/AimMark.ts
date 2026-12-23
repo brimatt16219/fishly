@@ -3,6 +3,9 @@ import * as THREE from 'three/webgpu';
 const GOOD = 0xf4ead0;
 const BAD = 0xd8483a;
 const EDGE = 0x1a2028;
+/** Where a fish that can be seen would turn to it, and where it would take fright. */
+const TEMPTS = 0x7af0a0;
+const SCARES = 0xf0a040;
 
 /** A flat shape lying on the water, `over` metres above the one under it. */
 function flat(shape: THREE.BufferGeometry, material: THREE.Material, over: number): THREE.Mesh {
@@ -41,9 +44,12 @@ export class AimMark {
     this.mesh.visible = false;
   }
 
-  show(x: number, y: number, z: number, good: boolean): void {
+  /** `says`: what a shadow in the water would make of it. A larger ring than usual means yes, a smaller one no. */
+  show(x: number, y: number, z: number, good: boolean, says?: 'takes' | 'flees' | 'nothing'): void {
     this.mesh.position.set(x, y, z);
-    this.material.color.setHex(good ? GOOD : BAD);
+    const over = says === 'takes' ? TEMPTS : says === 'flees' ? SCARES : GOOD;
+    this.material.color.setHex(good ? over : BAD);
+    this.mesh.scale.setScalar(says === 'takes' ? 1.45 : says === 'flees' ? 0.75 : 1);
     this.cross.visible = !good;
     this.mesh.visible = true;
   }

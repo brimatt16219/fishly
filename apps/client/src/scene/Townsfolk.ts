@@ -26,6 +26,8 @@ const NECKS: Readonly<Record<string, number>> = {
   pip: 0.84,
   fig: 0.84,
   wick: 0.84,
+  tib: 0.84,
+  midge: 0.84,
   emlyn: 1.36,
   posset: 1.16,
 };
@@ -124,6 +126,16 @@ export class Townsfolk {
         greetUntil: 0,
       });
     }
+  }
+
+  /** Stands somebody where their game data has them now, turned some way in radians: for whoever is carried about. */
+  stand(id: string, turn: number): void {
+    const one = this.standing.find(({ person }) => person.id === id);
+    if (!one) return;
+    const { x, y, z } = one.person;
+    one.body.position.set(x, y, z);
+    one.body.rotation.y = turn;
+    one.tagAt.set(x, y + (NECKS[id] ?? NECK) + TAG_ABOVE_NECK, z);
   }
 
   /** Who the player stands near enough to be greeted by, for tests. */

@@ -7,9 +7,11 @@ import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { pruneFriends } from './db/friends.ts';
 import { tendGuilds } from './db/guildMonth.ts';
+import { pruneModeration } from './db/moderation.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
+import { readOwners } from './owner/ownerRoutes.ts';
 
 /**
  * Runs the public game server, as Railway starts it: `node apps/server/src/serve.ts`.
@@ -81,6 +83,8 @@ const server = await startGameServer({
   store,
   signIn,
   errors,
+  owners: readOwners(process.env.FISHLY_OWNERS),
+  appeals: process.env.FISHLY_APPEALS_EMAIL,
   publicAddress,
 });
 
@@ -90,6 +94,7 @@ const prune = (): void => {
     ['error reports', () => errors.prune()],
     ['what the watch noticed', () => pruneWatch(database.db)],
     ['asks between players', () => pruneFriends(database.db, SOCIAL.friends)],
+    ['old reports, notes and counts', () => pruneModeration(database.db)],
   ] as const) {
     run().catch((error: unknown) => {
       console.error(`Pruning ${what} failed:`, error);

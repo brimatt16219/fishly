@@ -1,5 +1,6 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { SMALL_PLACES } from './places/index.ts';
+import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
@@ -21,6 +22,7 @@ const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
  */
 export const SEA: SeaRules = {
   reach: 900,
+  wanderers: ['dawdler'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
   // Nothing drifts in the mist round Mistmere Fen, or behind it.
@@ -123,3 +125,6 @@ export const ROOM_BELOW: SeaPlace = {
   z: 1400,
   radius: 60,
 };
+
+/** Every place that no chart shows and nobody can sail to. */
+export const OFF_CHART: readonly SeaPlace[] = [ROOM_BELOW, LOW_HOLD_AT];

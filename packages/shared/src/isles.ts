@@ -1,4 +1,6 @@
 import type { AreaId, IslesRules } from '@fishly/content';
+import type { HoldRequest } from './hold.ts';
+import type { ShadowsMessage } from './shadows.ts';
 
 /**
  * What the small places do by the hour of the day. The room and the page both
@@ -50,14 +52,21 @@ export function waterNow<W extends { area: AreaId; habitat: string }>(
 }
 
 /** Asks the room for something on one of these places. */
-export interface IsleRequest {
-  /** `light`: lights the lamp of the Snuffed Light, standing by it. */
-  type: 'light';
-}
+export type IsleRequest =
+  /** Lights the lamp of the Snuffed Light, standing by it. */
+  { type: 'light' } | HoldRequest;
+
+/** Room to browser. */
+export type IsleMessage =
+  | ShadowsMessage
+  /** Down in the Low Hold, or out of it again, and whether the player's own lamp is lit. */
+  | { type: 'hold'; inside: boolean; lit: boolean };
 
 export function readIsleRequest(value: unknown): IsleRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  return (value as { type?: unknown }).type === 'light' ? { type: 'light' } : undefined;
+  const { type, lit } = value as { type?: unknown; lit?: unknown };
+  if (type === 'light' || type === 'climb') return { type };
+  return type === 'lamp' && typeof lit === 'boolean' ? { type, lit } : undefined;
 }
 
 /** Whether a player with these quests has brought the lamp of the Snuffed Light its oil. */

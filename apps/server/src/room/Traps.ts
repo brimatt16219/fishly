@@ -108,16 +108,20 @@ export class Traps {
     bait: { id: string; count: number } | undefined,
     level: number,
     now: number,
+    /** The water it hangs in, for one on the hook of a winch, where others hang on the same rope. */
+    hung?: { area: AreaId; habitat: string },
   ): Set {
     if (!this.kindOf({ kindId })) return { ok: false, problem: 'unknown' };
     const place = this.freePlace(level);
     if (place === undefined) return { ok: false, problem: 'places' };
-    const water = this.waterFor(spot);
+    const water = hung ?? this.waterFor(spot);
     if (!water || !this.hasFish(water)) return { ok: false, problem: 'water' };
     const { apart } = this.content.traps;
-    if (this.all.some(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) < apart)) {
-      return { ok: false, problem: 'apart' };
-    }
+    const near = this.all.filter(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) < apart);
+    if (hung) {
+      if (near.some(({ habitat }) => habitat === hung.habitat))
+        return { ok: false, problem: 'hook' };
+    } else if (near.length > 0) return { ok: false, problem: 'apart' };
     const trap: SavedTrap = {
       place,
       kindId,

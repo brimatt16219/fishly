@@ -53,6 +53,12 @@ MODULES = (
     "aquarium",
     "guilds",
     "grotto",
+    "place_windfall_orchard",
+    "place_long_legs",
+    "place_mothwick_wood",
+    "midway_folk",
+    "place_dawdler",
+    "place_whistling_arches",
     "near_kit",
     "place_drizzle_end",
     "place_kettle_rock",
@@ -63,6 +69,10 @@ MODULES = (
     "emberjaw",
     "emberjaw_town",
     "emberjaw_folk",
+    "place_skyglass_flats",
+    "place_low_hold",
+    "far_folk",
+    "far_things",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

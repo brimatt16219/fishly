@@ -1,4 +1,4 @@
-import type { AreaId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { AreaId, FruitId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
@@ -6,6 +6,7 @@ import {
   type CaughtFish,
   type ClientMessage,
   castLanding,
+  castRulesWith,
   type DropRoll,
   type Fight,
   type Gear,
@@ -83,6 +84,9 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** The fallen fruit it lies among, and the luck that golden fruit brings. */
+  fruit?: FruitId;
+  temporaryLuck?: number;
 }
 
 /**
@@ -90,8 +94,8 @@ export interface Water {
  * fish until `landed`, which comes after the player's own reveal.
  */
 export type Sight =
-  /** A bobber is on the water here. */
-  | { type: 'out'; x: number; z: number }
+  /** A bobber is on the water here. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
+  | { type: 'out'; x: number; z: number; bites: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
@@ -362,7 +366,7 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Cast from where you are standing.' });
       return;
     }
-    const spot = castLanding(x, z, facing, power, content.cast);
+    const spot = castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
     const water = this.options.waterAt(spot.x, spot.z, { x, z });
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
@@ -388,10 +392,9 @@ export class FishingHost {
     this.options.watch?.cast(power, pause);
     const { habitat, shoal, light } = water;
     send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
-    this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
-
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
+    this.options.show?.({ type: 'out', x: spot.x, z: spot.z, bites: flight + fish.waitMs });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }

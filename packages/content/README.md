@@ -57,10 +57,14 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
 | `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
+| `src/arches.ts`         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
+| `src/dawdler.ts`        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
 | `src/caldera.ts`        | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
 | `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
+| `src/shadows.ts`        | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
+| `src/hold.ts`           | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
@@ -91,8 +95,12 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 4. Its fish go in `src/fish/<id>.ts` and `src/secret/<id>.ts`, as for an area.
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
-7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
-8. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+   Water that lies quite still over land one walks on is a pool marked `still`: the page draws it apart, as a mirror (`apps/client/src/skyglass`). It has no walls round it, so it is waded in.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` with a name of its own in `insideOf`.
+8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round has to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
+9. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+
+The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
 
 ## Lava
 

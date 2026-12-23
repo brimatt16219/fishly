@@ -33,7 +33,7 @@ Railway and Vercel can only follow a branch that exists. The owner tells Claude 
 
 1. Make a project in a North American region, for example East US.
 2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it. A password with characters such as `@`, `#`, `/` or `:` breaks the address unless written in percent form; a password of only letters and numbers avoids that, and Supabase can reset it under Database settings.
-3. Daily backups come with Supabase's paid plans. Check that the project's plan includes them.
+3. Daily backups come with Supabase's paid plans, and none with the free one. Check that the project's plan includes them. What to do with one is under "If the players' database is lost or damaged" below.
 
 ### 2. Railway: the game server
 
@@ -81,6 +81,8 @@ Set them per environment. Never put their values in the repository or in chat.
 | `FISHLY_EMAIL_FROM`                          | `Fishly <onboarding@resend.dev>` until a domain is verified; then an address on that domain                                                                                                 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | Optional: Google sign-in is on once both are set                                                                                                                                            |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional: Discord sign-in, the same                                                                                                                                                         |
+| `FISHLY_OWNERS`                              | Who may open the owner's page: the email address the owner signs in to the game with. Several are parted by commas. Without it there is no such page                                        |
+| `FISHLY_APPEALS_EMAIL`                       | Optional: where a player who was warned, muted, suspended or banned is told to write. Without it they are told to ask whoever invited them to the game                                      |
 | `FISHLY_PUBLIC_ADDRESS`                      | Only on a host other than Railway: the server's own address, such as `game.example.com`                                                                                                     |
 
 The server will not start without the first five. It says which are missing, never their values.
@@ -95,6 +97,35 @@ The server will not start without the first five. It says which are missing, nev
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
+
+## If the players' database is lost or damaged
+
+Practise this once before the closed test, on a day when nothing is wrong. It takes a new project, so the players' own is never touched.
+
+1. **Stop the harm.** If a fault in the game does the damage, stop the `production` game server on Railway first. Players see that the game is away; nothing more is lost.
+2. **Restore into a new project, not over the old one.** In Supabase, under Database, Backups, choose "Restore to a new project" and the last backup from before the damage. It needs a paid plan, and the new project costs money for as long as it is there. The old one stays as it is, to look things up in.
+3. **Check the copy.** Put the new project's Session pooler address in `apps/server/.env.production` as `DATABASE_URL=...` and run `pnpm sound`. It only reads. It must say "Nothing is wrong with it", and it says until when it goes: whatever players did after that is gone.
+4. **Point the game at it.** Set `DATABASE_URL` of the `production` game server on Railway to the new address. It starts again by itself, and brings the tables up to date if the copy is from an older version.
+5. **Look.** Sign in, and see that your player, coins and fish are there. Then tell players until when the game went back.
+6. Delete the old project only when nobody needs it any more. After a drill, delete the new one instead, and take the address out of `.env.production`.
+
+A backup is a day old at the worst. To lose less than that, Supabase sells going back to any minute as an extra; the closed test does not need it.
+
+With every change GitHub makes a copy of a database that was played in, restores it elsewhere and compares the two, table by table ("Restore drill" in `.github/workflows/checks.yml`). That shows that our tables survive it. Only the drill above shows that the backups at Supabase are really there.
+
+## The owner's page
+
+Reports, players, testers' notes, the numbers of the game and the record of everything done there, at `<the page's address>/game/owner`, on a computer or a phone.
+
+1. Set `FISHLY_OWNERS` on the game server, in each environment, to the address you sign in to the game with. It must be one that was proved, by an emailed code or by Google or Discord. Railway starts the server again by itself.
+2. Sign in to the game as usual, then open the address above and keep it as a bookmark. Nothing in the game leads there.
+3. To everybody else the address does not exist: they get the server's ordinary "not found". If you get it too, you are not signed in, or with another address.
+
+- It asks for a fresh sign-in after 12 hours, and for a suspension, a ban, taking gains back or undoing one of those after 15 minutes. **Until a domain is verified with Resend, codes reach only the address the Resend account was made with:** make that one the owner's, or sign in with Google or Discord.
+- What is done there holds within a second for somebody who is playing, and within three seconds if they are on another server, as while a new version goes up.
+- The game server sends the page itself, from `apps/client/src/owner`, and nothing of it is in what Vercel publishes.
+- Closed reports are deleted after 90 days, notes 90 days after they were put away and after a year at the most, and the counts after 400 days.
+- `pnpm watch`, `pnpm trades` and `pnpm guild` still do the same from the command line. What they change is not in the page's record.
 
 ## Costs
 

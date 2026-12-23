@@ -1,4 +1,4 @@
-import type { CastRules } from '@fishly/content';
+import type { CastRules, GearGives } from '@fishly/content';
 
 /**
  * Casting: how a hold becomes a charge, and a charge a distance. The browser
@@ -12,6 +12,14 @@ export function chargeAfter(seconds: number, rules: CastRules): number {
 }
 
 /** Metres from the player to where the bobber lands. A charge outside 0 to 1 is pulled inside. */
+/** How a cast goes with this rod: some throw farther than others. */
+export function castRulesWith(rules: CastRules, rod: { gives?: GearGives } | undefined): CastRules {
+  const times = rod?.gives?.cast ?? 1;
+  if (times === 1) return rules;
+  const { least, most } = rules.distance;
+  return { ...rules, distance: { least, most: most * times } };
+}
+
 export function castDistance(charge: number, rules: CastRules): number {
   const share = Number.isFinite(charge) ? Math.min(1, Math.max(0, charge)) : 0;
   return rules.distance.least + (rules.distance.most - rules.distance.least) * share;

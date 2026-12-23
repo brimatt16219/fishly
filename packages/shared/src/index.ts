@@ -18,6 +18,22 @@ export {
   stillIn,
 } from './altar.ts';
 export {
+  archOver,
+  COURSE_MARKS,
+  COURSE_RECORD,
+  type CourseMark,
+  type CourseMessage,
+  type CourseRun,
+  type CourseStep,
+  courseAfter,
+  courseMark,
+  courseTime,
+  hummingArch,
+  type Passed,
+  readBests,
+  writeBests,
+} from './arches.ts';
+export {
   BAIT_PACKS,
   type BagFish,
   type BagMessage,
@@ -114,7 +130,7 @@ export {
   readBossRequest,
 } from './boss/messages.ts';
 export { Stir } from './boss/stir.ts';
-export { castDistance, castLanding, chargeAfter } from './cast.ts';
+export { castDistance, castLanding, castRulesWith, chargeAfter } from './cast.ts';
 export {
   type Catch,
   type CatchChance,
@@ -137,6 +153,20 @@ export {
   type ReportReason,
   readChatRequest,
 } from './chat.ts';
+export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export {
+  byTheWater,
+  carriedOn,
+  DawdlerRound,
+  dawdlerSeconds,
+  dawdlerWater,
+  facingAboard,
+  freeHitch,
+  gapBeside,
+  hitchedAt,
+  nudgedOff,
+  type Walking,
+} from './dawdler.ts';
 export { type Fight, startFight } from './fight.ts';
 export {
   createFishPath,
@@ -239,6 +269,7 @@ export {
   type HallProblem,
   type HallRequest,
   type HallView,
+  HOLD_AT,
   hallWalkMap,
   type IncomeView,
   insideOf,
@@ -260,6 +291,7 @@ export {
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
+export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -277,6 +309,7 @@ export {
   beamCovers,
   handAt,
   hasOil,
+  type IsleMessage,
   type IsleRequest,
   type KettleState,
   kettleAt,
@@ -309,6 +342,7 @@ export {
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
+  CLOSE_HELD,
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   type ClientMessage,
@@ -322,7 +356,19 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
+export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
+export * from './moths.ts';
+export {
+  cleanNote,
+  DEVICES,
+  type Device,
+  NOTE_LONGEST,
+  type NoteMessage,
+  type NoteRequest,
+  readNoteRequest,
+} from './note.ts';
+export * from './orchard.ts';
 export {
   type ActRequest,
   type FriendView,
@@ -428,6 +474,18 @@ export {
   type Waters,
   walkDeck,
 } from './sail.ts';
+export {
+  aheadOf,
+  castAmong,
+  frightens,
+  type ShadowAt,
+  type ShadowDoes,
+  type ShadowMove,
+  type ShadowsMessage,
+  shadowKind,
+  type Tempt,
+  temptedBy,
+} from './shadows.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
 export {
   lightAt,
@@ -507,7 +565,7 @@ export {
   variantPrices,
   variantWords,
 } from './variants.ts';
-export { BODY, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
+export { BODY, inside, ROOM_SLACK, WALKWAY_EDGE, WalkMap } from './walk.ts';
 export {
   DAWN_HOUR,
   DUSK_HOUR,
@@ -541,3 +599,18 @@ export {
   weekFish,
 } from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';
+export * from './winches.ts';
+export {
+  keepsOut,
+  mutedLine,
+  readHeld,
+  readWordRequest,
+  WHY_WORDS,
+  type WhyReason,
+  type Word,
+  type WordFor,
+  type WordKind,
+  type WordMessage,
+  type WordRequest,
+  wordLines,
+} from './word.ts';

@@ -1,4 +1,4 @@
-import { GUIDE, QUESTS, REQUESTS, TOWNSFOLK, type Townsperson } from '@fishly/content';
+import { DAWDLER, GUIDE, QUESTS, REQUESTS, TOWNSFOLK, type Townsperson } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import {
   giverWords,
@@ -14,7 +14,7 @@ import {
 
 const plain = (words: string): string => words.replaceAll('\u00a0', ' ');
 const person = (id: string): Townsperson => {
-  const found = TOWNSFOLK.people.find((one) => one.id === id);
+  const found = [...TOWNSFOLK.people, ...DAWDLER.people].find((one) => one.id === id);
   if (!found) throw new Error(`No ${id}`);
   return found;
 };
