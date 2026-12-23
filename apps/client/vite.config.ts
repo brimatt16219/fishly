@@ -1,8 +1,17 @@
-import { appendFileSync, existsSync, statSync } from 'node:fs';
-import { resolve } from 'node:path';
+import {
+  appendFileSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, resolve } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { defineConfig, type Plugin } from 'vite';
 import { formatReport, readReport } from './src/debug/benchmark.ts';
+import { PACKED } from './src/models/packed.ts';
 
 /** Where the page finds the game server. Must match `GAME_PATH` in src/online/Connection.ts. */
 const GAME_PATH = '/game';
@@ -74,13 +83,31 @@ function saveResults(): Plugin {
   };
 }
 
+/** Puts a packed copy beside every model file of a finished build (`src/models/packed.ts`). */
+function packModels(): Plugin {
+  let models = '';
+  return {
+    name: 'fishly-pack-models',
+    apply: 'build',
+    configResolved({ root, build }) {
+      models = resolve(root, build.outDir, 'models');
+    },
+    closeBundle() {
+      for (const file of readdirSync(models).filter((name) => name.endsWith('.glb'))) {
+        const path = join(models, file);
+        writeFileSync(path + PACKED, gzipSync(readFileSync(path), { level: 9 }));
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // `pnpm dev:phone` serves the demo to other devices on the same network,
   // over https with a certificate made on this computer. A phone only allows
   // WebGPU on a secure address, and it will ask once whether to trust this one.
   const phone = mode === 'phone';
   return {
-    plugins: phone ? [basicSsl(), saveResults()] : [saveResults()],
+    plugins: [...(phone ? [basicSsl()] : []), saveResults(), packModels()],
     server: {
       ...(phone ? { host: true, port: 5174 } : { port: PAGE_PORT }),
       strictPort: true,

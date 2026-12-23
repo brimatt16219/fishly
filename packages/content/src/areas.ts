@@ -98,7 +98,7 @@ export const AREAS: readonly Area[] = [
     id: 'scullery',
     name: 'The Scullery',
     levels: null,
-    baseXp: 26,
+    baseXp: 22,
     habitats: [
       { id: 'sink', name: 'The Sink' },
       { id: 'cup-wake', name: "A Cup's Wake" },

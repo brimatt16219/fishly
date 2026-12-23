@@ -57,6 +57,6 @@ export const CRUST: CrustRules = {
     every: 1,
     warm: 0.8,
     radius: 2.6,
-    wait: 0.65,
+    wait: 0.5,
   },
 };

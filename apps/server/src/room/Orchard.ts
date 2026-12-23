@@ -5,6 +5,7 @@ import { bearsAgain, type Fall, floats, fruitAt, fruitOf, treeAt } from '@fishly
 /** What fallen fruit does to a cast that lands among it. */
 export interface UnderFruit {
   fruit?: Fall['fruit'];
+  wait?: number;
   temporaryLuck?: number;
 }
 
@@ -48,11 +49,15 @@ export class Orchard {
     return { fell: { tree: id, fruit, ago: 0 } };
   }
 
-  /** What a bobber lies among. */
-  under(x: number, z: number, now: number): UnderFruit {
+  /** What a bobber lies among, where fish wait for so much of the usual time as it is. */
+  under(x: number, z: number, now: number, wait = 1): UnderFruit {
     const falls = this.falls(now).filter(({ ago }) => floats(this.rules, ago));
     const fruit = fruitAt(this.rules, falls, x, z);
     if (!fruit) return {};
-    return { fruit, ...(fruit === 'golden' && { temporaryLuck: this.rules.goldenLuck }) };
+    return {
+      fruit,
+      wait: Math.min(wait, this.rules.wait),
+      ...(fruit === 'golden' && { temporaryLuck: this.rules.goldenLuck }),
+    };
   }
 }

@@ -40,7 +40,7 @@ export const ARCHES: ArchesRules = {
   },
   humming: 'humming-water',
   under: 5.5,
-  wait: 0.7,
+  wait: 0.8,
   // North under the small one, south under the middle one, north under the great one, and back.
   course: [
     { arch: SMALL, way: -1 },
