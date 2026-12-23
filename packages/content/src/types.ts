@@ -1083,6 +1083,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  quickWaters: QuickWaters;
   isles: IslesRules;
   sleeper: SleeperRules;
   shadows: ShadowRules;
@@ -1499,6 +1500,9 @@ export interface ShoalRules {
  * room and the page work it out alike (`packages/shared/src/isles.ts`).
  * Lengths of time are in hours of the game's day, which are real minutes.
  */
+/** By the id of a water: what the wait for a bite there is multiplied by. */
+export type QuickWaters = Readonly<Record<string, number>>;
+
 export interface IslesRules {
   /** The pool of Kettle Rock: at every so many hours it boils, and before that it whistles. */
   kettle: { every: number; whistles: number; boils: number };

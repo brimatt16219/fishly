@@ -7,11 +7,12 @@
 // nothing mastered and with everything, and warns where a place pays far more or far less
 // than the others of its levels do for the same player.
 //
-// `pnpm places moonrake-rod` plays every place with that rod alone, and `pnpm places waters`
-// prints each water on its own at the middle of its place's levels. What it leaves out: sailing there, walking about but for
-// what `walk` says, traps, moths, quests and what is paid to get in (`docs/design-bible.md`).
+// `pnpm places moonrake-rod` plays every place with that rod alone, `pnpm places waters`
+// prints each water on its own at the middle of its place's levels, and `pnpm places rods`
+// every rod side by side. What it leaves out: sailing there, walking about but for
+// what `walk` says, traps, moths and quests (`docs/design-bible.md`).
 
-import { AREAS, ISLES, RODS } from '../../packages/content/src/index.ts';
+import { AREAS, ISLES, ITHMERE, RODS } from '../../packages/content/src/index.ts';
 import { CONTENT, ODD_DAY_WAIT } from '../../packages/content/src/secret.ts';
 import { leastSure, playAll } from './play.mjs';
 import { rodsAt } from './targets.mjs';
@@ -35,6 +36,9 @@ const climbs = (share) => ({ walk: Math.round(CONTENT.kite.climbs * share) });
 /**
  * Every place, with the levels it is meant for and its waters as a player fishes them who
  * has come for what is special there. Waters are fished alike unless `often` says otherwise.
+ * `fee` is what an hour there takes in coins, such as in fish that are given up. `boss` is
+ * one that every catch there stirs: how many until it wakes, the hours that it then takes,
+ * and what it pays.
  */
 export const PLACES = [
   { name: 'Lanternquay', area: 'lanternquay', levels: [1, 15] },
@@ -139,6 +143,11 @@ export const PLACES = [
     area: 'mistmere-fen',
     levels: [35, 60],
     waters: all('mistmere-fen', { wait: sooner(CONTENT.lights.wait, 0.6) }),
+    boss: {
+      catches: CONTENT.bossSecrets[ITHMERE.id].stir.catches,
+      hours: 0.18,
+      ...ITHMERE.prizes.won,
+    },
   },
   {
     name: 'Stopclock',
@@ -146,7 +155,14 @@ export const PLACES = [
     levels: [40, 75],
     waters: { 'still-hour': { borrowed: { time: 'night' } } },
   },
-  { name: 'The Weighhouse', area: 'far-isles', levels: [40, 95], waters: { 'level-water': {} } },
+  // The stone takes three or four of the cheapest fish in the bag for ten minutes of the pool.
+  {
+    name: 'The Weighhouse',
+    area: 'far-isles',
+    levels: [40, 95],
+    waters: { 'level-water': {} },
+    fee: 540,
+  },
   {
     name: 'Glasswrack',
     area: 'ember-isles',
@@ -199,6 +215,19 @@ const LEVELS = [3, 10, 20, 30, 45, 60, 75, 90];
 /** Past this, over or under the middle of its neighbours, a place is marked. */
 const APART = 0.4;
 
+/** What an hour at a place comes to in all, from what fishing there brings (`playAll`). */
+export function hourOf({ fee = 0, boss }, { castsPerHour: casts, coinsPerHour, xpPerHour: xp }) {
+  const coins = coinsPerHour - fee;
+  if (!boss) return { casts, coins, xp };
+  const hours = boss.catches / casts;
+  const whole = hours + boss.hours;
+  return {
+    casts: boss.catches / whole,
+    coins: (coins * hours + boss.coins) / whole,
+    xp: (xp * hours + boss.xp) / whole,
+  };
+}
+
 const round = (n) => Math.round(n / 10) * 10;
 const middle = (all) => {
   const sorted = [...all].sort((a, b) => a - b);
@@ -221,15 +250,21 @@ async function playPlaces(asked) {
   return { best, sure: leastSure(played) };
 }
 
-const rowFor = ({ place, rod, rates: { fresh, mastered } }) => ({
-  place: place.name,
-  levels: place.levels.join(' to '),
-  rod: rod.name,
-  coins: round(fresh.coinsPerHour),
-  XP: round(fresh.xpPerHour),
-  'coins, mastered': round(mastered.coinsPerHour),
-  'XP, mastered': round(mastered.xpPerHour),
-});
+const rowFor = ({ place, rod, rates }) => {
+  const [fresh, mastered] = [rates.fresh, rates.mastered].map((one) => hourOf(place, one));
+  return {
+    place: place.name,
+    levels: place.levels.join(' to '),
+    rod: rod.name,
+    coins: round(fresh.coins),
+    XP: round(fresh.xp),
+    'coins, mastered': round(mastered.coins),
+    'XP, mastered': round(mastered.xp),
+  };
+};
+
+/** The same for the fishing alone. A place with a boss has a row of its own for that. */
+const plainRow = (one) => rowFor({ ...one, place: { ...one.place, boss: undefined } });
 
 async function printLevels() {
   const asked = LEVELS.flatMap((level) =>
@@ -243,7 +278,7 @@ async function printLevels() {
   const far = [];
   for (const level of LEVELS) {
     const here = best.filter((one) => one.level === level);
-    const rows = here.map(rowFor);
+    const rows = here.map(plainRow);
     const mid = { coins: middle(rows.map((r) => r.coins)), XP: middle(rows.map((r) => r.XP)) };
     for (const row of rows) {
       const off = ['coins', 'XP'].map((what) => row[what] / mid[what] - 1);
@@ -255,7 +290,11 @@ async function printLevels() {
     console.log(
       `\nLevel ${level}. An hour; the last column is coins / XP beside the middle place.`,
     );
-    console.table(rows.sort((a, b) => b.coins - a.coins));
+    rows.sort((a, b) => b.coins - a.coins);
+    for (const one of here.filter(({ place }) => place.boss)) {
+      rows.push({ ...rowFor(one), place: `${one.place.name}, with its boss whenever it wakes` });
+    }
+    console.table(rows);
   }
   console.log(`\nOut by less than ${sure}, 19 times of 20.`);
   if (far.length > 0) {
@@ -263,9 +302,39 @@ async function printLevels() {
   }
 }
 
+/** Every rod in the same waters: the three of Mistmere Fen, and the lava of Emberjaw Caldera for those that may. */
+async function printRods() {
+  const rods = [...RODS].sort((a, b) => (a.worth ?? a.price) - (b.worth ?? b.price));
+  const of = (id) => AREAS.find((area) => area.id === id);
+  const [fen, caldera] = [of('mistmere-fen'), of('emberjaw-caldera')];
+  const lava = caldera.habitats.filter(({ liquid }) => liquid === 'lava');
+  const played = await playAll([
+    ...rods.map((rod) => ({ area: fen, rod })),
+    ...rods.map((rod) => ({ area: caldera, rod, habitats: lava })),
+  ]);
+  console.table(
+    rods.map((rod, i) => {
+      const [{ fresh }, inLava] = [played[i], played[rods.length + i]?.fresh];
+      return {
+        rod: rod.name,
+        path: rod.path,
+        'price or worth': rod.worth ?? rod.price,
+        coins: round(fresh.coinsPerHour),
+        XP: round(fresh.xpPerHour),
+        clean: `${Math.round(100 * fresh.clean)}%`,
+        casts: Math.round(fresh.castsPerHour),
+        kg: rod.stats.strength,
+        'in lava': inLava ? `${round(inLava.coinsPerHour)} / ${round(inLava.xpPerHour)}` : '',
+      };
+    }),
+  );
+  console.log(`Out by less than ${leastSure(played)}, 19 times of 20. Mistmere Fen, an hour.`);
+}
+
 if (import.meta.main) {
   const asked = process.argv[2];
   if (!asked) await printLevels();
+  else if (asked === 'rods') await printRods();
   else if (asked === 'waters') {
     const each = PLACES.flatMap((place) => {
       const [from, to] = place.levels;
@@ -279,7 +348,7 @@ if (import.meta.main) {
       }));
     });
     const { best, sure } = await playPlaces(each);
-    console.table(best.map(rowFor));
+    console.table(best.map(plainRow));
     console.log(`Out by less than ${sure}, 19 times of 20.`);
   } else {
     const rod = RODS.find(({ id }) => id === asked);

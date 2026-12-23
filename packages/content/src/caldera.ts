@@ -123,6 +123,7 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       'Thirty teeth and one brush. By the time I reach the last the first wants doing again.',
       'People live in the back ones. Warm floors, thick walls, and nobody has ever complained of the view.',
       'I had one word with him about flossing. He was asleep, but I feel that it went in.',
+      'Fennimore Tilth grows flowers from loose scales, in the ash north of here. He has a bed to spare.',
     ],
     after: {
       quest: 'thirty-teeth',

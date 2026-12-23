@@ -817,7 +817,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId);
         if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
-        const sooner = this.soonerAt(x, z, water.area);
+        const sooner = this.soonerAt(x, z, { ...water, ...moving });
         return {
           ...water,
           ...moving,
@@ -832,7 +832,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             ...this.stopclock.lends(id, water),
           },
           ...this.shadowFor(id, water, x, z),
-          ...this.orchard.under(x, z, seconds()),
+          ...this.orchard.under(x, z, seconds(), sooner.wait),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -1795,21 +1795,23 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /**
    * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
    * drifting light, and the bell while it rings, and the beam of the Snuffed
-   * Light, and the sigh of the giant of Emberjaw. They never add up: the shortest wait counts.
+   * Light, and the sigh of the giant of Emberjaw, and in some waters nothing at all. They never add up: the shortest wait counts.
    */
   private soonerAt(
     x: number,
     z: number,
-    area: string,
+    { area, habitat }: { area: string; habitat: string },
   ): { wait?: number; shoal?: boolean; light?: boolean } {
     const now = seconds();
-    const { shoals, lights, bell, isles, sleeper } = islandSettings.content;
+    const { shoals, lights, quickWaters, bell, isles, sleeper } = islandSettings.content;
     const shoal = this.shoals.covers(x, z, now);
     const drifting = this.lights.covers(x, z, now);
     const beam = this.lamp.covers(x, z, this.state.hour);
     const dripped = this.slagwater.wait(x, z, this.state.hour);
     const light = drifting || beam;
+    const always = quickWaters[habitat];
     const waits = [
+      ...(always === undefined ? [] : [always]),
       ...(shoal ? [shoals.wait] : []),
       ...(drifting ? [lights.wait] : []),
       ...(beam ? [isles.beam.wait] : []),

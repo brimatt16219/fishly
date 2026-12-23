@@ -130,7 +130,11 @@ const FRUIT = [
   ...ORCHARD.trees.flatMap(({ bears }) =>
     (bears === 'grafted' ? GRAFTED : [bears]).map((fruit, _, all) => ({
       share: 1 / all.length,
-      now: { fruit, ...(fruit === 'golden' && { temporaryLuck: ORCHARD.goldenLuck }) },
+      now: {
+        fruit,
+        wait: ORCHARD.wait,
+        ...(fruit === 'golden' && { temporaryLuck: ORCHARD.goldenLuck }),
+      },
     })),
   ),
   // And now and then a cast that comes too late.
@@ -201,6 +205,8 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
   const xpOf = new Map(RARITIES.map(({ id, xp }) => [id, xp]));
   const fresh = newSum();
   const mastered = newSum();
+  /** How often each species is on the hook, over all casts. */
+  const chances = new Map();
   let casts = 0;
   const put = (sum, weight, species, held, brings, seconds) => {
     sum.busy += weight * seconds;
@@ -241,12 +247,13 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
             SEASONS.length;
           if (open === 0) continue;
           const gold = water.liquid === 'lava' ? GOLD : 0;
-          const times =
-            wait * (water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1));
-          const seconds = waitOf(`${gear.stats.lure} ${times}`, gear.stats.lure, times);
+          const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
+          const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
           const spots = water.id === 'windfall-stream' ? FRUIT : ANYWHERE;
           const all = spots.reduce((sum, { share }) => sum + share, 0);
           for (const { share, now: spot } of spots) {
+            const wait = times * (spot.wait ?? 1);
+            const seconds = waitOf(`${gear.stats.lure} ${wait}`, gear.stats.lure, wait);
             const table = catchTable(content, {
               ...now,
               habitat: water.id,
@@ -261,6 +268,7 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
             const weight = (open * share) / all;
             casts += weight;
             for (const { fish, chance } of table) {
+              chances.set(fish.id, (chances.get(fish.id) ?? 0) + weight * chance);
               const value =
                 more *
                 worthOfPlain(`${fish.id} ${giants} ${gear.heavier}`, fish, giants, gear.heavier);
@@ -290,7 +298,8 @@ function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habita
       }
     }
   }
-  return { casts, fresh, mastered };
+  for (const [id, sum] of chances) chances.set(id, sum / casts);
+  return { casts, chances, fresh, mastered };
 }
 
 /** What an hour brings, and how much of it one fight of each kind moves. */
@@ -329,14 +338,17 @@ function settle(sum, casts) {
  * Plays every job, each `{ area, rod, loadout?, wait?, habitats? }`, until coins and XP an
  * hour are sure to within `sure`, a share of themselves. Gives for each what a player
  * brings home who has mastered nothing (`fresh`), and one with quick-reel and the better
- * price on every species that can have them (`mastered`). A job in whose waters the rod
+ * price on every species that can have them (`mastered`), and how often each species bites
+ * (`chances`). A job in whose waters the rod
  * can hook nothing gives undefined.
  */
 export async function playAll(jobs, sure = 0.01) {
   const laid = jobs.map(layOut);
   const both = (what) =>
-    laid.map(({ casts, fresh, mastered }) =>
-      casts > 0 ? { fresh: what(fresh, casts), mastered: what(mastered, casts) } : undefined,
+    laid.map(({ casts, chances, fresh, mastered }) =>
+      casts > 0
+        ? { chances, fresh: what(fresh, casts), mastered: what(mastered, casts) }
+        : undefined,
     );
   await playAtLeast(laid.flatMap(({ fresh }) => [...fresh.fights.keys()]));
   await playUntilSure(
