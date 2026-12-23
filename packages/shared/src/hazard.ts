@@ -129,8 +129,8 @@ export function lineWords(
   const { line } = rules.kinds[zone.kind];
   if (!gear) return line;
   const shop = rules.shops.find(({ sells }) => sells.includes(gear.id));
-  const where = shop && placeName(shop.place);
+  const where = shop && placeName(shop.place)?.replace(/^The /, 'the ');
   const price = `${gear.price.toLocaleString('en-GB')} coins`;
-  const sold = where ? ` It is sold on ${where} for ${price}.` : '';
-  return `${line} You need the ${gear.name}.${sold}`;
+  const sold = where ? `, sold on ${where} for ${price}` : '';
+  return `${line} You need the ${gear.name}${sold}.`;
 }

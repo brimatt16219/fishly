@@ -12,7 +12,7 @@ const SPRAY = colour('sparkWhite', 'iceSheet', 'iceBlue');
 /** Seconds from one to the next at each step. */
 const PUFFS = [1.7, 1.1, 0.7] as const;
 const BUBBLES = [1.1, 0.6, 0.25] as const;
-const DROPS = [0.4, 0.22, 0.12] as const;
+const DROPS = [0.2, 0.1, 0.05] as const;
 /** How high a mouth is over the feet, and how far it is before the middle of the head, in metres. */
 const MOUTH = 1.42;
 const BEFORE = 0.3;

@@ -21,7 +21,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'felted-coat',
     name: 'Felted Coat',
-    description: 'Felt as thick as a thumb, and mittens on a string so that they come home too.',
+    description: 'Thick as a thumb, with mittens on a string.',
     against: 'cold',
     grade: 1,
     price: 40_000,
@@ -30,7 +30,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'down-suit',
     name: 'Down Suit',
-    description: 'Mostly feathers. The rest of it is pockets, and in one of them more feathers.',
+    description: 'Mostly feathers. The rest of it is pockets.',
     against: 'cold',
     grade: 2,
     price: 150_000,
@@ -38,7 +38,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'oilskins',
     name: 'Oilskins',
-    description: 'Yellow, so that they can find you. You will not need finding.',
+    description: 'Yellow, so that they can find you. They will not need to.',
     against: 'storm',
     grade: 1,
     price: 180_000,
@@ -46,7 +46,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'glass-clogs',
     name: 'Glass Clogs',
-    description: 'Blown thick, over oilskins. Lightning looks for a way down, and it is not you.',
+    description: 'Go with oilskins. Lightning looks for a way down, and it is not you.',
     against: 'storm',
     grade: 2,
     price: 600_000,
@@ -54,7 +54,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'canvas-suit',
     name: 'Canvas Suit',
-    description: 'Tarred canvas and a brass hat with a window. It knows how to breathe.',
+    description: 'Tarred canvas, and a brass hat with a window in it.',
     against: 'depth',
     grade: 1,
     price: 600_000,
@@ -62,7 +62,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'brass-suit',
     name: 'Brass Suit',
-    description: 'It walks as a bell would, if a bell went for walks along the bottom.',
+    description: 'A bell that goes for walks along the bottom.',
     against: 'depth',
     grade: 2,
     price: 1_800_000,
@@ -70,7 +70,7 @@ const GEAR: readonly SafeGear[] = [
   {
     id: 'pressure-suit',
     name: 'Pressure Suit',
-    description: 'Ribbed and riveted, with three small windows. The sea leans on it and sighs.',
+    description: 'Ribbed and riveted. The sea leans on it and sighs.',
     against: 'depth',
     grade: 3,
     price: 3_000_000,

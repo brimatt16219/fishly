@@ -298,7 +298,7 @@ export class BagPanel extends ListPanel {
       return;
     }
     if (this.tab === 'fish' && bag.fish.length > 1 && !this.asking) top.append(this.sortButton());
-    const boats = this.tab === 'boats';
+    const boats = this.tab === 'boats' || this.mode === 'weather';
     this.panel.append(
       this.text(
         `${boats ? '' : `${bag.fish.length} of ${bag.capacity} fish   `}${coins(bag.coins)}`,
@@ -498,7 +498,7 @@ export class BagPanel extends ListPanel {
           ? 'A trap keeps its fish for ever, also while you are away.'
           : 'Traps and nets are made at a workbench, the first at level 10.';
       case 'weather':
-        return 'It goes on by itself where it is needed, and is yours for good.';
+        return 'It goes on by itself where it is needed. Wear keeps it on everywhere.';
       case 'bags':
         return 'Your fish move over by themselves.';
       case 'boats':
@@ -730,19 +730,21 @@ export class BagPanel extends ListPanel {
     const { id, name, price } = gear;
     if (bag.keys.includes(id)) {
       const isWorn = weather.worn() === id;
-      const wear = this.button(isWorn ? 'Put away' : 'Wear always', () =>
+      const wear = this.button(isWorn ? 'Put away' : 'Wear', () =>
         weather.wear(isWorn ? null : id),
       );
       wear.setAttribute('aria-label', isWorn ? `Put away the ${name}` : `Always wear the ${name}`);
-      return this.row(picture, name, ['Yours', ...does], wear);
+      return this.row(picture, name, does, wear);
     }
     const title = `${name}   ${coins(price)}`;
-    const ways = [...does, ...gearWays(gear)];
-    if (this.mode !== 'weather') return this.lockedRow(picture, title, ways);
+    if (this.mode !== 'weather') {
+      return this.lockedRow(picture, title, [...does, ...gearWays(gear)]);
+    }
     return this.row(
       picture,
       title,
-      ways,
+      // Where it is sold is plain at the stall. The other way is still worth knowing.
+      [...does, ...gearWays(gear, true)],
       this.buyButton('Buy', name, price, () => weather.buy(id)),
     );
   }

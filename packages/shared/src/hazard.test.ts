@@ -46,7 +46,7 @@ describe('gear against cold, storm and depth', () => {
     const words = lineWords(HAZARDS, { kind: 'cold', grade: 1 }, () => undefined);
     expect(words).toContain('Felted Coat');
     const shops = [{ place: 'boot', name: 'Coats', x: 0, z: 0, reach: 2, sells: ['felted-coat'] }];
-    const sold = lineWords({ ...HAZARDS, shops }, { kind: 'cold', grade: 1 }, () => 'the Boot');
+    const sold = lineWords({ ...HAZARDS, shops }, { kind: 'cold', grade: 1 }, () => 'The Boot');
     expect(sold).toContain('on the Boot for 40,000 coins');
   });
 });
