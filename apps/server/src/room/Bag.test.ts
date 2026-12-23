@@ -180,6 +180,13 @@ describe('the fish bag', () => {
       charms: [],
       worn: [],
       boats: [],
+      pouch: {},
+      since: {},
+      traps: [],
+      nets: [],
+      keys: [],
+      recipe: null,
+      net: null,
     });
   });
 });

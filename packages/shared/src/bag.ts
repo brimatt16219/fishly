@@ -1,4 +1,5 @@
 import type { FishSpecies, Place, Rarity } from '@fishly/content';
+import type { PouchView } from './stock.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -25,7 +26,7 @@ export interface BagFish extends FishVariant {
 }
 
 /** Everything the player carries. */
-export interface BagView {
+export interface BagView extends PouchView {
   coins: number;
   /** The bag in use, by its id in the game data, and how many fish it holds. */
   bagId: string;

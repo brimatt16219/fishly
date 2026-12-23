@@ -258,6 +258,8 @@ const STEP_ONE: readonly Row[] = [
   ['step-stall', -8.6, ONE, 6.2, 0, 1],
   ['step-stall', -3.4, ONE, 6.4, -12, 2],
   ['fish-crate', -15.5, ONE, 6.4, 20],
+  // The workbench, past Corin's stall.
+  ['workbench', -3.6, ONE, 8.4, 0],
   ['barrel', -11, ONE, 5.6],
   ['crate', -6.2, ONE, 5.6, 15, 1],
   ['amphora', -1.2, ONE, 5.6, 0, 1],

@@ -9,7 +9,7 @@ import type {
   Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import { catchTable } from './catch.ts';
+import { type CatchConditions, catchTable } from './catch.ts';
 import type { FishVariant } from './variants.ts';
 import type { FishSize } from './weight.ts';
 
@@ -111,10 +111,11 @@ export function masterySale(catches: number, rules: BookRules): number[] {
   return masteryTier(catches, rules) >= rules.sale.tier ? [rules.sale.multiplier] : [];
 }
 
-/** The record after one more catch of its species. */
+/** The record after one more catch of its species. Only one off the line moves the way to a certain Shiny. */
 export function addToBook(
   record: BookRecord | undefined,
   fish: { fishId: string; grams: number; size: FishSize } & FishVariant,
+  onLine = true,
 ): BookRecord {
   const coats = record?.coats ?? [];
   return {
@@ -126,7 +127,11 @@ export function addToBook(
     shiny: (record?.shiny ?? false) || fish.shiny === true,
     blessed: (record?.blessed ?? false) || fish.blessed === true,
     coats: fish.coat && !coats.includes(fish.coat) ? [...coats, fish.coat] : coats,
-    sinceShiny: fish.shiny ? 0 : (record?.sinceShiny ?? 0) + 1,
+    sinceShiny: onLine
+      ? fish.shiny
+        ? 0
+        : (record?.sinceShiny ?? 0) + 1
+      : (record?.sinceShiny ?? 0),
   };
 }
 
@@ -135,9 +140,10 @@ export interface BookConditions {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
-  /** The rod's stats with the bait's and charms' added. */
+  /** The rod's stats with those of the rest of the gear added. */
   rod: RodStats;
   bait?: string;
+  gear?: CatchConditions['gear'];
 }
 
 /**

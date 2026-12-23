@@ -1,12 +1,23 @@
 import type { Told } from '@fishly/shared';
 import { and, desc, eq, gt, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import type { Stock } from '../room/Pouch.ts';
 import type { Database, Transaction } from './database.ts';
-import { moving, type SeatKey } from './moving.ts';
-import { bait, items, players, trades } from './schema.ts';
+import { moving, Refused as NotThere, type SeatKey } from './moving.ts';
+import { bait, items, players, stock, trades } from './schema.ts';
+import { addStock, takeStock } from './stock.ts';
 
 /** A trade would break a rule, or the database does not have what the room thought. Nothing was changed. */
 export class Refused extends Error {
-  readonly why: 'day' | 'worth' | 'fish' | 'bobber' | 'bait' | 'bait box' | 'bag';
+  readonly why:
+    | 'day'
+    | 'worth'
+    | 'fish'
+    | 'bobber'
+    | 'bait'
+    | 'bait box'
+    | 'part'
+    | 'pouch'
+    | 'bag';
   constructor(why: Refused['why']) {
     super(`The trade was refused: ${why}`);
     this.why = why;
@@ -18,6 +29,7 @@ export interface Giving extends SeatKey {
   fish: readonly string[];
   bobbers: readonly string[];
   bait: Readonly<Record<string, number>>;
+  parts: Stock;
   /** For the log: what the fish were, and what it all was worth. */
   told: Told;
   worth: number;
@@ -34,6 +46,7 @@ export interface Deal {
   sides: readonly [Giving, Giving];
   keepHours: number;
   mostBait: number;
+  mostParts: number;
 }
 
 /**
@@ -86,6 +99,9 @@ export async function makeTrade(db: Database, deal: Deal): Promise<'made' | 'aga
     await moveBobbers(tx, b, a.playerId);
     await moveBait(tx, a, b.playerId, deal.mostBait);
     await moveBait(tx, b, a.playerId, deal.mostBait);
+    // Crafting parts last, as every write takes them.
+    await moveParts(tx, a, b.playerId, deal);
+    await moveParts(tx, b, a.playerId, deal);
     // 5. No bag may grow past its size. One that is over it already may still get lighter.
     for (const [side, other] of [
       [a, b],
@@ -178,6 +194,34 @@ async function moveBait(tx: Transaction, from: Giving, to: string, most: number)
       .returning({ count: bait.count });
     if (!now || now.count > most) throw new Refused('bait box');
   }
+}
+
+/** Out of one pouch and into the other, with a line in the log of each that names the trade. */
+async function moveParts(
+  tx: Transaction,
+  from: Giving,
+  to: string,
+  { id, mostParts }: Deal,
+): Promise<void> {
+  const ids = Object.keys(from.parts);
+  if (ids.length === 0) return;
+  if (Object.values(from.parts).some((count) => !Number.isSafeInteger(count) || count < 1)) {
+    throw new Refused('part');
+  }
+  const held = await tx
+    .select({ id: stock.contentId, count: stock.count })
+    .from(stock)
+    .where(and(eq(stock.playerId, to), inArray(stock.contentId, ids)));
+  if (held.some((one) => one.count + (from.parts[one.id] ?? 0) > mostParts)) {
+    throw new Refused('pouch');
+  }
+  const reason = `trade ${id}`;
+  try {
+    await takeStock(tx, from.playerId, from.parts, reason);
+  } catch (error) {
+    throw error instanceof NotThere ? new Refused('part') : error;
+  }
+  await addStock(tx, to, from.parts, reason);
 }
 
 /** What a player's trades so far count for today's limits. */

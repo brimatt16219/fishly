@@ -793,6 +793,108 @@ def statue_plinth(m, v):
     slab(m, -0.17, 0.18, 0.17, 0.215, 0.16, 0.28).paint("sunGold")
     m.cylinder(0.04, 0.2, 6).at(0, 0.32, 0).paint("sunGold")
 
+# Made at the workbench (task 3.10).
+
+
+@decor("pot-buoy")
+def pot_buoy(m, v):
+    # It came loose, and lies where it sank, its rope in a loop.
+    with m.group() as buoy:
+        m.lathe([(0.08, 0), (0.26, 0.14)], 8).paint("paintWhite")
+        m.lathe([(0.26, 0.14), (0.28, 0.32)], 8).paint("paintRed")
+        m.lathe([(0.28, 0.32), (0.2, 0.52)], 8).paint("paintWhite")
+        m.cylinder(0.045, 0.5, 6).at(0, 0.5, 0).paint("post")
+    buoy.tilt(z=-68).at(-0.32, 0.18, 0)
+    for i in range(9):
+        a = math.tau * i / 9
+        m.box(0.13, 0.06, 0.06).turn(90 - math.degrees(a)).at(
+            -0.1 + 0.24 * math.cos(a), 0, 0.3 + 0.14 * math.sin(a)
+        ).paint("rope")
+    m.box(0.3, 0.06, 0.06).turn(35).at(-0.36, 0, 0.18).paint("rope")
+
+
+@decor("moss-perch")
+def moss_perch(m, v):
+    # A fish the garden took over: moss from nose to tail, on a post of sea oak.
+    m.box(0.46, 0.09, 0.3).paint("plankDark")
+    m.box(0.09, 0.3, 0.09).at(0.02, 0.07, 0).paint("post")
+    with m.group() as fish:
+        side = [(0.42, 0.2), (0.3, 0.33), (0.08, 0.42), (-0.16, 0.36), (-0.32, 0.24)]
+        under = [(-0.32, 0.17), (-0.14, 0.08), (0.1, 0.02), (0.3, 0.08), (0.42, 0.16)]
+        outline = side + under
+        m.loft([[(x * 0.92, 0.2 + (y - 0.2) * 0.8, z) for x, y in outline] for z in (-0.13, 0.13)]).paint(
+            "leavesLight"
+        )
+        m.loft([[(x, y, z) for x, y in outline] for z in (-0.08, 0.08)]).paint("leaves")
+        # A tail in two halves, and a fin of longer moss along the back.
+        for lean in (-1, 1):
+            m.box(0.12, 0.3, 0.08).tilt(z=90 + lean * 42).at(-0.32, 0.2, 0).paint("leavesLight")
+        for i in range(4):
+            m.pyramid(0.12, 0.15, 0.09).at(0.18 - i * 0.12, 0.36 + (0.03 if i in (1, 2) else -0.02), 0).paint(
+                "fenMossSun"
+            )
+        m.box(0.09, 0.09, 0.3).at(0.27, 0.21, 0).paint("sparkWhite")
+        m.box(0.05, 0.055, 0.32).at(0.28, 0.225, 0).paint("eye")
+        for x, y, c in ((0.02, 0.24, "blossom"), (-0.14, 0.28, "coralYellow"), (0.08, 0.1, "blossom")):
+            m.ball(0.04).at(x, y, 0.13).paint(c)
+    fish.tilt(z=9).at(0, 0.34, 0)
+    m.ball(0.09).at(0.17, 0.05, 0.08).paint("leaves")
+    m.ball(0.07).at(-0.16, 0.05, -0.05).paint("leavesLight")
+
+
+@decor("little-stair")
+def little_stair(m, v):
+    # Four pale steps, and one drop of water that never runs off the second.
+    for i in range(4):
+        m.box(0.62 - i * 0.06, 0.16, 0.6 - i * 0.14).at(0, i * 0.16, -i * 0.07).paint(
+            "ivoryLight" if i % 2 else "ivory"
+        )
+        m.box(0.64 - i * 0.06, 0.035, 0.05).at(0, i * 0.16 + 0.13, 0.29 - i * 0.14).paint("ivoryDark")
+    m.ball(0.08, 2).scale(1, 0.7, 1).at(0.12, 0.31, 0.12).paint("sparkAqua").use("flame")
+    m.ball(0.06).at(-0.2, 0.62, -0.2).paint("coralPink")
+    m.box(0.05, 0.12, 0.05).at(-0.2, 0.62, -0.2).paint("coralOrange")
+
+
+@decor("lost-doorstep")
+def lost_doorstep(m, v):
+    # A step, a frame, a door left ajar. There is nothing behind it.
+    m.box(0.74, 0.12, 0.5).at(0, 0, 0.06).paint("fenStone")
+    m.box(0.6, 0.03, 0.34).at(0, 0.12, 0.08).paint("fenStoneTop")
+    for x in (-0.3, 0.3):
+        m.box(0.1, 0.92, 0.12).at(x, 0.12, -0.1).paint("bogWood")
+    m.box(0.78, 0.11, 0.15).at(0, 1.02, -0.1).paint("bogWood")
+    with m.group() as door:
+        m.box(0.48, 0.86, 0.07).at(0.24, 0, 0).paint("ghostWall")
+        for y in (0.18, 0.62):
+            m.box(0.46, 0.06, 0.09).at(0.24, y, 0).paint("ghostCloth")
+        m.ball(0.045).at(0.41, 0.38, 0.05).paint("sunGold")
+    door.turn(-42).at(-0.24, 0.13, -0.06)
+    m.box(0.14, 0.05, 0.2).turn(12).at(0.14, 0.15, 0.16).paint("canvasRed")
+
+
+@decor("quiet-mask")
+def quiet_mask(m, v):
+    # A painted face with its mouth shut, leaning on a stone.
+    m.rock(0.3).at(0.05, 0, -0.2).paint("fenStone")
+    m.rock(0.16).at(-0.32, 0, 0.02).paint("fenStoneWet")
+    with m.group() as mask:
+        m.loft(
+            [
+                [(-0.3, 0.42, z), (-0.2, 0.08, z), (0, -0.02, z), (0.2, 0.08, z), (0.3, 0.42, z), (0.2, 0.68, z), (0, 0.74, z), (-0.2, 0.68, z)]
+                for z in (0, 0.09)
+            ]
+        ).paint("sparkWhite")
+        for side in (-1, 1):
+            m.box(0.15, 0.035, 0.05).tilt(z=side * -10).at(side * 0.13, 0.42, 0.08).paint("eye")
+            m.box(0.1, 0.09, 0.04).at(side * 0.19, 0.22, 0.075).paint("blush")
+            m.box(0.14, 0.05, 0.05).tilt(z=side * 14).at(side * 0.14, 0.55, 0.075).paint("roof")
+        m.box(0.05, 0.13, 0.06).at(0, 0.27, 0.08).paint("ivory")
+        # The mouth, closed.
+        m.box(0.13, 0.035, 0.05).at(0, 0.14, 0.08).paint("roof")
+        m.box(0.1, 0.12, 0.05).at(0, 0.62, 0.07).paint("sunGold")
+    mask.tilt(x=-17).at(0, 0.03, 0.1)
+    m.box(0.05, 0.05, 0.3).turn(50).at(0.36, 0, 0.12).paint("roof")
+
 
 # ---------------------------------------------------------------- lights
 #

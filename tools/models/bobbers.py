@@ -430,3 +430,60 @@ def reed_whistle(m, v):
     m.box(0.14, 0.08, 0.09).tilt(z=20).at(0, 0.42, 0.01).paint("woodPale")
     m.box(0.05, 0.03, 0.1).at(0, 0.42, 0.03).paint("eye")
     m.box(0.24, 0.05, 0.05).tilt(z=-28).at(0.12, 0.2, -0.03).paint("canvasRed")
+# Made at the workbench (task 3.10).
+
+
+@bobber("glass-float")
+def glass_float(m, v):
+    # Sea-green glass in a net of twine, like those that drift in from nowhere.
+    m.ball(0.2, 2).at(0, -0.16, 0).paint("poolMint")
+    m.box(0.07, 0.07, 0.04).at(-0.08, 0.12, 0.13).paint("sparkWhite")
+    for turn in (0, 60, 120):
+        m.lathe([(0.205, -0.015), (0.215, 0), (0.205, 0.015)], 10).tilt(x=90).turn(turn).at(
+            0, 0.04, 0
+        ).paint("rope")
+    m.lathe([(0.205, 0.02), (0.22, 0.04), (0.205, 0.06)], 10).paint("rope")
+    m.cylinder(0.05, 0.08, 6).at(0, 0.23, 0).paint("rope")
+
+
+@bobber("glass-minnow")
+def glass_minnow(m, v):
+    # A little glass fish with the light still in it, swimming nowhere.
+    with m.group() as fish:
+        m.ball(0.15, 2).scale(0.72, 0.95, 1.6).at(0, -0.09, 0.02).paint("sparkAqua")
+        m.ball(0.07, 2).at(0, 0.07, 0.06).paint("sparkWhite").use("flame")
+        for side in (-1, 1):
+            m.box(0.05, 0.2, 0.12).tilt(x=side * 38).at(0, 0.0 + side * 0.05, -0.27).paint(
+                "poolTurquoise"
+            )
+            m.box(0.03, 0.07, 0.13).tilt(z=side * 50).at(side * 0.13, 0.0, 0.03).paint("poolTurquoise")
+            m.box(0.04, 0.06, 0.06).at(side * 0.085, 0.08, 0.17).paint("eye")
+        m.prism(0.05, 0.12, 0.2).at(0, 0.17, 0).paint("poolTurquoise")
+    fish.tilt(x=-10).turn(-35)
+    m.cylinder(0.03, 0.06, 5).at(0, 0.26, 0).paint("brass")
+
+
+@bobber("paper-lantern")
+def paper_lantern(m, v):
+    m.cylinder(0.14, 0.06, 8).at(0, -0.06, 0).paint("bogWood")
+    rings = [(0.1, 0.02), (0.18, 0.09), (0.21, 0.18), (0.18, 0.27), (0.1, 0.34)]
+    m.lathe(rings, 9).paint("lantern").use("lamp")
+    for radius, y in rings[1:4]:
+        m.lathe([(radius, y - 0.012), (radius + 0.015, y), (radius, y + 0.012)], 9).paint("roof")
+    m.cylinder(0.09, 0.05, 8).at(0, 0.33, 0).paint("bogWood")
+    m.box(0.05, 0.1, 0.04).at(0, 0.12, 0.2).paint("eye")
+    m.light(0, 0.18, 0)
+
+
+@bobber("little-moon")
+def little_moon(m, v):
+    m.ball(0.21, 2).at(0, -0.12, 0).paint("moonWhite").use("flame")
+    # Three craters, no deeper than paint.
+    for turn, lift, size in ((-22, 34, 0.062), (30, 12, 0.05), (4, -4, 0.036)):
+        with m.group() as crater:
+            m.cylinder(size, 0.02, 7).tilt(x=90).at(0, 0, 0.196).paint("ghostPath")
+        crater.tilt(x=-lift).turn(turn).at(0, 0.09, 0)
+    # It wears a wisp of cloud.
+    m.ball(0.09).scale(1.7, 0.6, 1).at(-0.14, -0.07, 0.13).paint("sparkWhite")
+    m.ball(0.08).scale(1.9, 0.6, 1).at(0.1, -0.09, 0.16).paint("sparkWhite")
+    m.ball(0.06).scale(1.8, 0.6, 1).at(0.2, -0.06, 0.04).paint("sparkWhite")

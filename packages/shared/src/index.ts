@@ -27,6 +27,17 @@ export {
   readBellRequest,
   type WaysOpenBy,
 } from './bell.ts';
+export {
+  type BenchMessage,
+  type BenchProblem,
+  type BenchRequest,
+  fishFor,
+  type Maker,
+  MOST_AT_ONCE,
+  madeAgain,
+  readBenchRequest,
+  whyNot,
+} from './bench.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
   type BoatMessage,
@@ -76,10 +87,15 @@ export {
   createFishPath,
   type FishFight,
   type FishPath,
+  HELD,
   IN_THE_AIR,
+  isHeld,
   isInTheAir,
+  isStruck,
   markOf,
   movementLeft,
+  type PathHelp,
+  STRUCK,
 } from './fishPath.ts';
 export {
   burialAt,
@@ -98,6 +114,15 @@ export {
   rollFindWait,
   rollPrize,
 } from './flotsam.ts';
+export {
+  type Gear,
+  gearOf,
+  MOST_GEAR,
+  type Moment,
+  type OwnCoat,
+  streakAfter,
+  type Worn,
+} from './gear.ts';
 export {
   GUIDE_FINISHED,
   type GuideEvent,
@@ -136,6 +161,7 @@ export {
   type TankView,
   tankDistance,
 } from './hall.ts';
+export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -244,6 +270,9 @@ export { createRandom, pick, type Random, stream, streamSeed } from './random.ts
 export {
   barWidth,
   fillSeconds,
+  HANDS_ON_SECONDS,
+  NO_HELP,
+  type ReelHelp,
   type ReelOutcome,
   type ReelResult,
   type ReelSetup,
@@ -299,6 +328,16 @@ export {
   type ShrineRequest,
   type WishView,
 } from './shrine.ts';
+export {
+  chestStock,
+  type DropRoll,
+  hasAll,
+  mayTrade,
+  type PouchView,
+  rollDrops,
+  type StockContent,
+  sureWithin,
+} from './stock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
 export {
@@ -324,6 +363,19 @@ export {
   tradesLeft,
   tradeWarnings,
 } from './trade.ts';
+export {
+  type NetMessage,
+  type NetProblem,
+  type NetRequest,
+  readNetRequest,
+  readTrapRequest,
+  type TrapMessage,
+  type TrapProblem,
+  type Trapped,
+  type TrapRequest,
+  type TrapView,
+} from './trapMessages.ts';
+export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,
   coatChances,

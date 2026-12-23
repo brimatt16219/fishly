@@ -71,15 +71,16 @@ describe('what makes a fish special', () => {
   });
 
   it('can come from the rod anywhere, but never in place of another coat', () => {
-    const rodCoat = { id: 'reefgrown', chance: 0.2 };
+    const rod = { from: 'rod', id: 'reefgrown', chance: 0.2 } as const;
+    const prawn = { from: 'bait', id: 'peppered', chance: 0.3 } as const;
     let given = 0;
     for (let seed = 0; seed < 10_000; seed++) {
       const without = rollVariant(CONTENT, AT, seed).coat;
-      const { coat } = rollVariant(CONTENT, { ...AT, rodCoat }, seed);
+      const { coat } = rollVariant(CONTENT, { ...AT, own: [rod] }, seed);
       if (without) expect(coat).toBe(without);
       else if (coat) given++;
-      const bait = rollVariant(CONTENT, { ...AT, baitCoat: { id: 'peppered', chance: 0.3 } }, seed);
-      const both = { ...AT, rodCoat, baitCoat: { id: 'peppered', chance: 0.3 } };
+      const bait = rollVariant(CONTENT, { ...AT, own: [prawn] }, seed);
+      const both = { ...AT, own: [prawn, rod] };
       if (bait.coat) expect(rollVariant(CONTENT, both, seed).coat).toBe(bait.coat);
     }
     expect(given / 10_000).toBeGreaterThan(0.15);

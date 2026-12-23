@@ -197,8 +197,11 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 
 **Decided:** crab traps and boat nets.
 
-- **Crab traps are another way to catch the same fish (decided 2026-12-22).** There are no trap-only creatures: whatever lives in a water can turn up in a trap there, as with Fisch's cages (`docs/research/coral-steps.md`). They come in milestone 3. Proposed: a trap is bought, put down by any water and emptied by hand; it takes a few minutes, keeps its catch while the player is away, gives half XP, holds up to a weight limit and is hardly moved by luck.
-- **Boat nets (proposed).** A boat fitted with a net can be steered through a visible shoal to catch several Common and Uncommon fish at once. Net catches give half XP, count toward mastery, and cannot be Shiny. Nets fill the bag fast, which is their limit.
+- **Crab traps are another way to catch the same fish (decided 2026-12-22),** as whatever lives in a water can turn up in a trap there. **And nine creatures come only from a trap (decided 2026-12-23,** in place of the earlier word that there are none): they have a page of the book of their own, Pot Luck, and every other page can still be finished with a rod alone. Built in task 3.11.
+  - A kind of trap is made once at the workbench and is then the player's for good, in every place they have: 1 at level 10, then 2 at 14, 3 at 22 and 4 at 26. The Wicker Pot (level 10) takes a fish every 10 minutes and holds 2 of up to 10 kg; the Slatted Pot (30) holds 3 of up to 100 kg; the Reed Cage (45) and the Ironbound Cage (60), both made in the Fen, take one every 8 and 7 minutes and hold 3 and 4.
+  - It is let down 2.5 m ahead of the player, from land, a dock, beside a pool or off a boat lying still, with bait or none, and seen to from 3.5 m. It fills by the real clock, also while its owner is away, stands still when full and keeps its fish for ever. What is in it is decided from its own seed and the season each fish got in under, and bait goes only into an empty one, so nothing is won by looking first.
+  - Its fish give half XP, count for the book and mastery, can be Shiny at the plain 1 in 100 and wear a coat, and bring no parts. Luck does nothing for it. They do not move the way to a certain Shiny, quests that ask to land or catch, or any board.
+- **Boat nets (built in task 3.11).** A net is made at the workbench and hangs over the stern of whatever boat its owner sails: the Hand Net at level 22 holds 4, the Drift Net at 35 holds 6, and the Great Net at 60, made in the Fen, 8. At the helm, under way in a shoal, a button lets it down; it takes in a Common or Uncommon fish for every 3 m sailed inside the shoal and comes in when it is full, when the boat stops or when the shoal is behind it. One haul to a shoal. Net catches give half XP, count toward mastery, and are plain: never Shiny, Blessed or in a coat. The bag is their limit.
 
 ## 5. The reel
 
@@ -749,7 +752,7 @@ Rules for the ladder:
 - Main-path rods are priced from 500 to 60,000,000 coins, each 2 to 5 times the last, and none is worse at anything than the one before it. The data check enforces both. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
 - Stats flatten in the late game, so late rods are defined by a passive that changes how the reel plays.
 - The kind of gate escalates: coins, then level, then an area's collection, then variant collection, then a boss.
-- Top rods are crafted from parts of named fish. The recipe is visible early so the player can choose it as a target.
+- Bosses' rods are crafted from what only a win gives. Three more rods are made at the workbench, on a path of their own beside the ladder, and none is better than the best one sold at its level. Every recipe is visible from the start, so the player can choose one as a target.
 
 **Decided:** milestone 1 has three rods in a plain ladder, each simply better than the last, with no choice to make. Names are placeholders.
 
@@ -845,6 +848,14 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - Crafting and crab traps take over every idea on Fisch's own pages about them that fits, with names of our own: crafted rods too, none better than the best rod sold at its level; traps are made once and kept, and can hold a Shiny at the plain odds. Nets cannot.
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
+
+**Built (tasks 3.9 and 3.10, first part).** Numbers are proposals; the lists are `packages/content/src/parts.ts` and `recipes.ts`.
+
+- **Parts** come up beside fish landed on the line from level 7: five to an area, two from any fish there (1 in 18), two from fish the book names (1 in 2 to 4) and one rare one (1 in 150). Each is certain by three times its average, and the bag's Parts tab says how many fish that still is. **Relics** come the same way, much more seldom, from level 20. Both live in a pouch of 999 of each, take no room in the bag and are never sold. A buried chest holds two plain parts of the sea, and every tenth a Clay Relic.
+- **The workbench** stands before Gideon's cottage, past Corin's stall on Coral Steps, and is Linnet's own in the Fen. Every recipe can be read from the first day, with what is short and how soon it is certain. Making takes no time and never fails. The coins are a small fee. One recipe, or one quest, is followed on the goal line.
+- **What it makes now** (30 recipes): four traps and three nets; the Bollard Rod (level 14, fights start with the reel a tenth fuller), the Mosaic Rod (30, coats half as often again), the Gullwake Rod (33, bites sooner still in a shoal) and the Fourwater Rod (60, one fight in four starts with the fish standing still for a moment); five charms; four bobbers; four decorations; three kinds of bait; and relics of clay, silver and star. A charm's recipe also asks for something done, as charms are earned. Two more wait for the Fen's boss and his Mask Shards (`fenGear.ts`). **Decided (2026-12-23):** nothing made at a workbench lets a rod fish in lava; only rods born heat-proof do.
+- **Taken over from Fisch's page on crafting:** a few recipes ask for a fish out of the bag, of one kind or in one coat, never a favourite or one more special than asked; and the first of anything that is made once gives XP.
+- **Help at the reel needs a hand.** What gear wins there counts only for a second and a half after a press or a release, so no rod fishes by itself.
 
 ### Quests and tasks
 
@@ -1240,7 +1251,7 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 - Trading can be turned off for everybody within half a minute (`pnpm switch trading off`).
 - **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards. It earns whether or not they have ever caught its kind: asked twice, the owner chose so knowing that a rich friend's fish can out-earn fishing.
 - **Decided (2026-12-22):** guilds have a chat of their own, with the filter, limits, blocks and reports of open chat, and nothing kept but reports; it goes to the lawyer's review before the open beta. The last ten reel fights of a player flagged for playing by script are kept for up to 30 days, for the person who judges them, and the privacy notice says so.
-- Tradeable: fish, bait and bobbers now, crafting parts once there are any (task 3.10). Not tradeable: coins, rods, enchants, charms, clothes, boats, offerings.
+- Tradeable: fish, bait, bobbers from a shop, and crafting parts but for a boss's. Not tradeable: coins, relics, traps, nets, rods, enchants, charms, clothes, boats, offerings.
 - The server performs each trade as one indivisible database operation and writes it to a permanent log. Once a day it looks for anything that cannot be, such as one fish with two owners.
 
 Because coins cannot be traded, selling coins for real money is much harder, and the missing tax matters less.
@@ -1320,24 +1331,25 @@ Rules:
 
 `pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. Areas with no fish yet use their targets, with fish like those of Coral Steps. This is one who plays 2 hours a day and buys one of everything. Coins are for each hour in the game:
 
-| Area             | Hours | From fish | From the aquarium | Aquarium's share | Spent     |
-| ---------------- | ----- | --------- | ----------------- | ---------------- | --------- |
-| Lanternquay      | 3.3   | 3,009     | 735               | 20%              | 3,488     |
-| Coral Steps      | 12.4  | 3,177     | 2,723             | 46%              | 5,916     |
-| Mistmere Fen     | 22.2  | 5,522     | 7,143             | 56%              | 12,059    |
-| Emberjaw Caldera | 33.1  | 25,200    | 47,640            | 65%              | 71,232    |
-| Frostspire Reach | 34.2  | 60,750    | 275,113           | 82%              | 286,515   |
-| Stormcrown Isles | 39.5  | 144,000   | 831,678           | 85%              | 965,404   |
-| The Sunken Choir | 53.5  | 336,600   | 2,154,826         | 86%              | 1,599,493 |
-| The Godsdeep     | 73.5  | 729,000   | 4,994,201         | 87%              | 12,203    |
+| Area             | Hours | From fish | From the aquarium | Traps and nets | Aquarium's share | Spent     |
+| ---------------- | ----- | --------- | ----------------- | -------------- | ---------------- | --------- |
+| Lanternquay      | 3.5   | 3,001     | 774               | 93             | 20%              | 3,822     |
+| Coral Steps      | 10.6  | 3,150     | 2,534             | 459            | 41%              | 6,085     |
+| Mistmere Fen     | 22.1  | 5,031     | 5,202             | 759            | 47%              | 11,072    |
+| Emberjaw Caldera | 31.5  | 25,200    | 40,766            | 4,184          | 58%              | 63,693    |
+| Frostspire Reach | 33.2  | 60,750    | 264,728           | 9,157          | 79%              | 317,831   |
+| Stormcrown Isles | 38.4  | 144,000   | 818,161           | 20,096         | 83%              | 993,951   |
+| The Sunken Choir | 52.1  | 336,600   | 2,144,073         | 43,964         | 85%              | 1,643,669 |
+| The Godsdeep     | 71.8  | 729,000   | 4,966,948         | 89,710         | 86%              | 12,203    |
 
+- **Traps and nets (task 3.11)** add 3% to what fishing brings on Lanternquay and about 15% on Coral Steps, where the Hand Net and all four places open, and in the Fen; after it 12 to 17%, on targets. The script lets every place the level opens work four fifths of the time and be full once each night, and spends three tenths of the hours with a boat at sea, at seven hauls an hour. The coins the bench asks are in the table; the parts it asks are not, for they come up by themselves.
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
   - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP brings level 300 at about 272 hours for 2 hours a day, not 645. Before Mistmere Fen had its fish it was 295, and 220 for 1 hour a day and 400 for 4; those two were not played again. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 470 of 607 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
+  - Its XP, with that of traps, nets and first makings since task 3.11, brings level 300 at about 263 hours for 2 hours a day, 193 for 1 hour a day and 360 for 4 hours a day, not 645. Without traps and the bench it was 272 for 2 hours a day, and 295 before Mistmere Fen had its fish. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 460 of 598 million coins are unspent, since offerings, relics and guilds are not in the script yet and the last areas sell only a rod each.
 - **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
-- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 14,600 in all. One who buys one of everything makes 5,500 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
-- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 16th. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
+- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 15,300 in all with traps and nets. One who buys one of everything makes 5,000 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
+- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 15th. In 19 of them something opens or is bought, and in the other one (the 16th) the next purchase is 98% saved.
 
 ## 12. Money
 

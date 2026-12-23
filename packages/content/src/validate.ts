@@ -1,3 +1,4 @@
+import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -49,6 +50,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkGear } from './validateGear.ts';
 import { checkSocial } from './validateSocial.ts';
 
 /**
@@ -88,6 +90,10 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkLights(content, problems);
   checkAquarium(content, problems);
+  checkGear(content, problems);
+  for (const { id, needs } of content.recipes) {
+    if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
+  }
   checkSocial(content, (where) => new Entry(where, problems));
   return problems;
 }
@@ -101,106 +107,7 @@ export const LONGEST_DESCRIPTION = 90;
 /** A main-path rod costs this many times the one before it. */
 export const ROD_PRICE_STEP = { least: 2, most: 5 } as const;
 
-/** Lower-case words joined by hyphens, such as `pier-darter`. */
-const ID = /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/;
-/** The characters the pixel font can draw: letters, digits and keyboard marks. */
-const DRAWABLE = /^[ -~]+$/;
-const MOST_COLOR = 0xffffff;
-
 // ---------------------------------------------------------------- helpers
-
-/** Collects problems for one entry, so each message starts with its name. */
-export class Entry {
-  private readonly where: string;
-  private readonly problems: string[];
-
-  constructor(where: string, problems: string[]) {
-    this.where = where;
-    this.problems = problems;
-  }
-
-  fail(message: string): void {
-    this.problems.push(`${this.where}: ${message}`);
-  }
-
-  /** A number from `least` to `most`, both allowed. */
-  range(label: string, value: number, least: number, most: number): boolean {
-    if (Number.isFinite(value) && value >= least && value <= most) return true;
-    this.fail(`${label} is ${show(value)} but must be from ${least} to ${most}.`);
-    return false;
-  }
-
-  whole(label: string, value: number, least: number, most: number): boolean {
-    if (Number.isInteger(value) && value >= least && value <= most) return true;
-    this.fail(`${label} is ${show(value)} but must be a whole number from ${least} to ${most}.`);
-    return false;
-  }
-
-  oneOf(label: string, value: unknown, allowed: readonly string[]): boolean {
-    if (typeof value === 'string' && allowed.includes(value)) return true;
-    this.fail(`${label} is ${show(value)} but must be one of: ${allowed.join(', ')}.`);
-    return false;
-  }
-
-  id(label: string, value: unknown): boolean {
-    if (typeof value === 'string' && ID.test(value)) return true;
-    this.fail(
-      `${label} is ${show(value)} but must be lower-case words joined by hyphens, such as "pier-darter".`,
-    );
-    return false;
-  }
-
-  text(label: string, value: unknown, longest: number): boolean {
-    if (typeof value !== 'string' || value.trim() === '') {
-      this.fail(`${label} is empty.`);
-      return false;
-    }
-    if (value !== value.trim()) {
-      this.fail(`${label} starts or ends with a space.`);
-      return false;
-    }
-    if (!DRAWABLE.test(value)) {
-      this.fail(`${label} has a character the pixel font cannot draw: ${show(value)}.`);
-      return false;
-    }
-    if (value.length > longest) {
-      this.fail(`${label} is ${value.length} characters but the most is ${longest}.`);
-      return false;
-    }
-    return true;
-  }
-
-  color(label: string, value: number): void {
-    if (Number.isInteger(value) && value >= 0 && value <= MOST_COLOR) return;
-    this.fail(`${label} is ${show(value)} but must be a colour from 0x000000 to 0xffffff.`);
-  }
-
-  /** A list with no entry twice, each from `allowed`. */
-  choices(label: string, values: readonly string[], allowed: readonly string[]): boolean {
-    let sound = true;
-    for (const value of values) sound = this.oneOf(`${label} entry`, value, allowed) && sound;
-    const twice = repeated(values);
-    if (twice !== undefined) {
-      this.fail(`${label} lists ${show(twice)} twice.`);
-      sound = false;
-    }
-    return sound;
-  }
-}
-
-function show(value: unknown): string {
-  return typeof value === 'string' ? `"${value}"` : String(value);
-}
-
-/** The first entry that appears more than once, if any. */
-function repeated<T>(values: readonly T[]): T | undefined {
-  const seen = new Set<T>();
-  for (const value of values) {
-    if (seen.has(value)) return value;
-    seen.add(value);
-  }
-  return undefined;
-}
 
 function sameList(a: readonly string[], b: readonly string[]): boolean {
   return a.length === b.length && a.every((value, index) => value === b[index]);
@@ -517,6 +424,12 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'cards':
+      entry.whole('earn.cards', earn.cards, 1, 500);
+      break;
+    // That a recipe makes it is checked with the recipes.
+    case 'made':
+      break;
     case 'places':
       if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
       for (const id of earn.ids) {
@@ -592,7 +505,9 @@ function checkLoadout(content: Content, problems: string[]): void {
     }
     if (charm.coats !== undefined) entry.range('coats', charm.coats, 1.01, 1.5);
     if (charm.keepsBait !== undefined) entry.range('keepsBait', charm.keepsBait, 0.01, 0.5);
-    if (!charm.stats && !charm.coats && !charm.keepsBait) entry.fail('it does nothing.');
+    if (!charm.stats && !charm.coats && !charm.keepsBait && !charm.gives) {
+      entry.fail('it does nothing.');
+    }
   }
 
   const first = bobbers[0];
@@ -668,6 +583,10 @@ function checkRod(rod: Rod, levelCap: number, entry: Entry): void {
       entry.fail(`it has a price (${rod.price}) but no shop. Set soldIn to an area.`);
     }
   }
+  if (rod.soldIn === null && rod.path !== 'main' && !rod.worth) {
+    entry.fail('it is not sold, so it must say what it is worth, for the altar.');
+  }
+  if (rod.worth !== undefined) entry.whole('worth', rod.worth, 1, 1_000_000_000);
   entry.whole('level', rod.level, 1, levelCap);
   entry.range('stats.lure', rod.stats.lure, -50, 90);
   entry.range('stats.luck', rod.stats.luck, -50, 300);
@@ -1351,7 +1270,7 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  * Each island map: in a real area, with land, sensible wading, waters whose
  * habitats the area has, and every model it places with a known footprint.
  */
-function checkMaps({ maps, areas }: Content, problems: string[]): void {
+function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(
@@ -1360,7 +1279,7 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
         map.beyond?.area === area.id ||
         map.waters.some((water) => water.area === area.id),
     );
-    if (area.habitats.length > 0 && !mapped) {
+    if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
       problems.push(`Maps: area ${area.id} has no map.`);
     }
   }
