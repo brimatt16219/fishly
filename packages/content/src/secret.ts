@@ -14,6 +14,7 @@ import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
 import { BELL } from './bell.ts';
+import { BREATH } from './bellows.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -21,10 +22,12 @@ import { BOSSES } from './bosses.ts';
 import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
+import { KILN } from './glasswrackKiln.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -32,6 +35,7 @@ import { HOLD_RULES } from './hold.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
+import { KITE } from './kitehook.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -44,14 +48,18 @@ import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
+import { BELLOWS_SECRETS } from './secret/bellows.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
+import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
+import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
@@ -71,6 +79,7 @@ import { SCULLERY_SECRETS } from './secret/scullery.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
+import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -80,6 +89,7 @@ import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
 import { SHADOWS } from './shadows.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
+import { CRUST } from './slagwaterCut.ts';
 import { SOCIAL } from './social.ts';
 import { STOPCLOCK } from './stopclock.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
@@ -140,6 +150,11 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
+  ...SLAGWATER_CUT_SECRETS,
+  ...BELLOWS_SECRETS,
+  ...GLASSWRACK_SECRETS,
+  ...CINDERBLOOM_BEDS_SECRETS,
+  ...KITEHOOK_BLUFF_SECRETS,
   ...STOPCLOCK_SECRETS,
   ...WEIGHHOUSE_SECRETS,
   ...RAFTMARKET_SECRETS,
@@ -185,6 +200,8 @@ export const CONTENT: Content = {
   shadows: SHADOWS,
   shadowOdds: SHADOW_ODDS,
   hold: HOLD_RULES,
+  crust: CRUST,
+  breath: BREATH,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,
@@ -210,6 +227,9 @@ export const CONTENT: Content = {
   bell: BELL,
   arches: ARCHES,
   dawdler: DAWDLER,
+  kiln: KILN,
+  beds: BEDS,
+  kite: KITE,
   stopclock: STOPCLOCK,
   weighhouse: WEIGHHOUSE,
   raftmarket: RAFTMARKET,

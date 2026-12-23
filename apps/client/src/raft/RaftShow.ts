@@ -13,13 +13,14 @@ import * as THREE from 'three/webgpu';
 import type { Effect, EffectOptions } from '../audio/recipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Townsfolk } from '../scene/Townsfolk';
+import { SEEN_FAR } from '../view/seen';
 import { RaftClock } from './RaftClock';
 
 const PACK = 'islet-raftmarket';
 /** Nearer than this its models are sent for, and it is drawn. The view reaches about 35 m. */
 const DRAWN_WITHIN = 120;
 /** Whoever is this near, or on it, sees it cast off. */
-const SEEN_WITHIN = 60;
+const SEEN_WITHIN = SEEN_FAR;
 /** The rafts ride by whole steps of this, in metres, up and down once in so many seconds. */
 const RIDES = { step: 0.05, every: 5.2 } as const;
 /** Seconds between two creaks of the ropes, and two moods of the cat: at least and at most. */

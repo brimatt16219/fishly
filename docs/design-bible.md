@@ -393,14 +393,14 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 
 **Proposed (task 5.7), built.** Six, on a page of their own that is there once one of them has been caught, so that the page of Coral Steps is no longer for anybody. They are crockery, suds and what is left in the bottom of a cup. Two waters: the great sink under the steps, and the water beside a floating cup, wherever it has got to.
 
-| Fish          | Tier      | Weight, kg   | Coins per kg | Water           | Prefers | Fights as                |
-| ------------- | --------- | ------------ | ------------ | --------------- | ------- | ------------------------ |
-| Rinsefin      | Common    | 0.03 to 0.22 | 76           | Sink, cup's wake |         | Darter, drifter          |
-| Lathersnout   | Uncommon  | 0.2 to 1.6   | 27           | Sink            |         | Drifter, sulker          |
-| Jughandle Eel | Rare      | 0.3 to 2.4   | 44           | Sink            |         | Circler, sulker          |
-| Cupshadow     | Rare      | 0.8 to 6     | 17.5         | Cup's wake      |         | Drifter, diver           |
-| Mendseam      | Epic      | 1.2 to 9     | 40           | Sink, cup's wake |         | Feinter, darter          |
-| Old Dregs     | Legendary | 8 to 52      | 26           | Sink            | Night   | Sulker, diver, thrasher  |
+| Fish          | Tier      | Weight, kg   | Coins per kg | Water            | Prefers | Fights as               |
+| ------------- | --------- | ------------ | ------------ | ---------------- | ------- | ----------------------- |
+| Rinsefin      | Common    | 0.03 to 0.22 | 76           | Sink, cup's wake |         | Darter, drifter         |
+| Lathersnout   | Uncommon  | 0.2 to 1.6   | 27           | Sink             |         | Drifter, sulker         |
+| Jughandle Eel | Rare      | 0.3 to 2.4   | 44           | Sink             |         | Circler, sulker         |
+| Cupshadow     | Rare      | 0.8 to 6     | 17.5         | Cup's wake       |         | Drifter, diver          |
+| Mendseam      | Epic      | 1.2 to 9     | 40           | Sink, cup's wake |         | Feinter, darter         |
+| Old Dregs     | Legendary | 8 to 52      | 26           | Sink             | Night   | Sulker, diver, thrasher |
 
 By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth.
 
@@ -541,6 +541,55 @@ The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long a
 | Gunport Sturgeon  | Legendary | 30 to 150   | 10.4         | The Dark Hold                 | Dusk, night | Diver, thrasher, drifter   |
 
 The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
+
+### The fish of the Ember Isles
+
+**Proposed (task 4.11):** 14 so far, eight at Slagwater Cut and six in the Bellows. Prices follow the rarity as everywhere. No fish of the lava wishes for an hour: the crust and the breath are clocks enough.
+
+| Fish                | Tier      | Weight, kg   | Coins per kg | Water                                           | Prefers    | Fights as                  |
+| ------------------- | --------- | ------------ | ------------ | ----------------------------------------------- | ---------- | -------------------------- |
+| Pumice Puffer       | Common    | 0.05 to 0.4  | 45           | The Quench                                      |            | Drifter                    |
+| Quenchtail          | Uncommon  | 0.5 to 3     | 13.5         | The Quench                                      |            | Darter, diver              |
+| Quarrelfin          | Rare      | 1 to 6       | 25           | The Quench                                      | Dawn, dusk | Feinter, darter            |
+| Twice-Smelt         | Common    | 0.05 to 0.5  | 37           | The Red Cracks, the Grin                        |            | Darter, drifter            |
+| Seamsplitter        | Uncommon  | 1 to 7       | 6            | The Red Cracks, the Grin                        |            | Sulker, diver              |
+| Pig-Iron Grunt      | Rare      | 4 to 20      | 7.2          | The Red Cracks, the Grin                        |            | Sulker, thrasher           |
+| Ear-to-Ear          | Epic      | 6 to 30      | 15           | The Grin                                        |            | Feinter, drifter, sulker   |
+| Mantle Ray          | Legendary | 60 to 300    | 5.4          | The Grin                                        |            | Circler, diver, thrasher   |
+| Perspirat           | Common    | 0.02 to 0.15 | 115          | The Dew                                         |            | Darter                     |
+| Coughdrop           | Rare      | 0.4 to 2.2   | 67           | The Dew                                         |            | Sulker, circler            |
+| Stokestoat          | Common    | 0.3 to 2     | 8.6          | The banked fire, the risen one, and the heart's |            | Darter, drifter            |
+| Grateperch          | Uncommon  | 0.6 to 3.4   | 11.8         | The Banked Fire                                 |            | Sulker, diver              |
+| Leather Bellowsfish | Epic      | 3 to 14      | 31           | The Risen Fire, Under the Heart                 |            | Diver, leaper              |
+| Kindleheart         | Legendary | 40 to 210    | 7.8          | Under the Heart                                 |            | Circler, thrasher, drifter |
+
+The Ember Isles' base XP is 32, as the Caldera's. With the Moonrake Rod and no bait an hour over all seven waters brings about 10,800 coins and 13,700 XP. The Quench brings 6,000 coins, the red cracks 7,100 and the banked fire 4,300. The Grin brings 12,300, the risen fire 12,900 and the water under the heart 20,800, but each of those is there only a part of the time: half of it in the Bellows, a quarter at the Grin. An hour in the Bellows comes to about 8,600 from the breastbone and 12,500 under the heart, before the walking.
+
+**Proposed (task 4.12):** 19 so far, five at Glasswrack, five at Cinderbloom Beds and nine over the cloud of Kitehook Bluff. Slagwater Cut and The Bellows share the page. Base XP is 32. Prices follow the rarity as everywhere.
+
+| Fish               | Tier      | Weight, kg   | Coins per kg | Water                               | Prefers                 | Fights as                |
+| ------------------ | --------- | ------------ | ------------ | ----------------------------------- | ----------------------- | ------------------------ |
+| Marblecheek Goby   | Common    | 0.05 to 0.4  | 42           | The Glass Roots, The Strike Bowl    |                         | Darter, sulker           |
+| Pane Flounder      | Uncommon  | 0.4 to 2.4   | 17           | The Glass Roots, The Strike Bowl    | Dawn, day               | Drifter, diver           |
+| Bottleneck Squid   | Rare      | 0.8 to 4     | 36           | The Glass Roots                     | Dusk, night             | Darter, feinter          |
+| Stormglass Puffer  | Epic      | 2 to 9       | 48           | The Strike Bowl                     | Fog, rain, storm, wind  | Sulker, circler          |
+| Forkstroke         | Legendary | 6 to 30      | 52           | The Strike Bowl                     | Storm, rain             | Thrasher, darter, leaper |
+| Ashpan Loach       | Common    | 0.1 to 0.6   | 26           | The Bed Pool                        |                         | Sulker                   |
+| Pollen Dory        | Uncommon  | 0.3 to 1.8   | 22           | At a Sootpoppy                      |                         | Drifter, darter          |
+| Cinder Petticoat   | Rare      | 0.6 to 3     | 48           | At a Wickbell                       |                         | Circler, drifter         |
+| Posy Axolotl       | Epic      | 1 to 5       | 86           | At a Cinderposy                     |                         | Feinter, sulker          |
+| Everember          | Legendary | 5 to 22      | 68           | At a Kindlecrown                    |                         | Leaper, circler, diver   |
+| Puffball Sprat     | Common    | 0.01 to 0.08 | 210          | Low on the Cloud                    |                         | Drifter                  |
+| Linen Ray          | Uncommon  | 2 to 12      | 3.4          | Low on the Cloud, Over the Cloud    | Clear, wind             | Drifter, diver           |
+| Mizzle Angler      | Rare      | 1.5 to 7     | 20.5         | Low on the Cloud                    | Rain, fog, storm        | Sulker, feinter          |
+| Swallowtail Dace   | Common    | 0.1 to 0.7   | 23.5         | Over the Cloud                      |                         | Darter, diver            |
+| Bunting Eel        | Rare      | 0.8 to 4     | 36           | Over the Cloud, High over the Cloud | Day, dusk               | Circler, darter          |
+| Thistledown Jelly  | Epic      | 1 to 6       | 75           | Over the Cloud                      | Dawn, dusk, wind, clear | Circler, drifter         |
+| Larkfin            | Common    | 0.03 to 0.3  | 58           | High over the Cloud                 |                         | Diver, darter            |
+| Marestail Seahorse | Epic      | 0.5 to 3     | 148          | High over the Cloud                 | Dawn, day               | Feinter, circler         |
+| Cumulus Calf       | Legendary | 40 to 220    | 7.4          | High over the Cloud                 | Day, clear, wind        | Thrasher, diver, drifter |
+
+The four at a flower come one to a flower and no other way, for certain (section 8). They are not in the script's sums. `pnpm pacing ember-isles` gives 8,800 coins and 13,300 XP an hour with the Moonrake Rod over the other six waters: high over the cloud pays most, about 16,000, for whoever stops the string there.
 
 ### Weight and variants
 
@@ -1382,12 +1431,35 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
 
+### The Ember Isles
+
+**Proposed (task 4.11), and built as a first version.** Two places that belong to the giant of Emberjaw: one is his drool and the other his lungs.
+
+- **Slagwater Cut,** in the sea to the west of him, for levels 60 to 85. A path of black stone with lava on one side and sea on the other, each a step away, so that one picture is red above and blue below. **The crust opens and closes.** The lava lies under set slag with eight small cracks in it. A crack glows for a quarter of a minute, parts, stays open for 72 seconds, goes dull and creeps shut for the last quarter of a minute, and one opens as another shuts, so that from anywhere on the path there is one within a few steps. A cast has to land in an open one; on the crust it is refused, with a line that says why, and costs nothing. If a crack shuts on a line that is waiting, the line comes in with its bait; with a fish on it stays open until that is over. **The Grin,** a long crack in the middle that smiles, opens at two and at eight, morning and evening, for a minute and a half, and two fish come to nothing else.
+  - **For whoever has no rod for lava:** the slag runs under the path in four gutters and drips into the sea, at one spot after another. The water there is warm for three quarters of a minute, with a column of steam over it, and fish bite after 0.65 of the wait. Crispin Scaldwell, who reads the crust, asks first for three fish out of the sea, with any rod, and gives the bobber Slag Cork; only his second errand asks for a fish from the Grin.
+  - One drip that never fell stands at the end of the path, and is a hidden place.
+- **The Bellows,** the inside of his chest, off every chart, for levels 70 to 95. The way in is a hatch by the town's forge, which opens to whoever has half of the Caldera's page and then stays open to them for good, however long the page grows. **He breathes, once in three minutes.** Breathing in, the lava sinks for 78 seconds and uncovers ledges, out to his breastbone and on to a shelf under his heart. A deep sound warns a quarter of a minute before he breathes out. Then the lava rises, and the great fish come with it, one of them only under the heart. Whoever is still on a ledge is set back at the door by a hot gust, and that is the worst that can happen; with a fish on, the ledge holds until it is over. The breastbone and the shelf are never covered, so a breath can be sat out on either. The ladder by the door is always there, and whoever loses the connection for good starts at the quay.
+  - Beside the door lies a pool of what he breathes out, clear water for any rod, with two fish of its own.
+  - Phyllida Rales, who looks after his chest, asks to have it listened to from the front, and for two fish of the risen fire. She gives the rod **Held Breath,** heat-proof (Lure 40, Luck 86, Control 20, Calm 22, 6,000 kg, counted as worth 70,000 coins): a fish that is let slip gets away from it four tenths slower, which no other rod does, and in the rest it stays behind the Ferrypole Rod. A rowing boat that he once swallowed is a hidden place.
+
+All of it follows from the hour of the day, so it is the same for everybody and nothing is sent.
+
 ### The Far Isles
 
 **Proposed (task 4.5), and built as a first version.** Farther out, for levels 22 to 50 or so, none of them locked by level.
 
 - **Skyglass Flats,** far out to the south-east. A white salt pan with a hand of water on it, so still that it holds the sky: clouds by day, the colours of dusk, stars and the moon by night, and everybody in it the wrong way up. **Fish are seen before the cast,** as shadows on the salt. There are three kinds, which say how big a fish is and how it swims, and several fish share each. Which one it is, nobody knows until it is landed, not even the room: it is rolled by the rod, bait and luck of whoever the shadow turned to. Somebody running sends shadows off, walking softly (Shift, or a small push of the stick) keeps them at a distance, and standing still is forgotten. A bobber put down ahead of a shadow has it, and it bites after about a quarter of the usual wait; one dropped on it frightens it; one that none turns to waits a third longer than elsewhere. A shadow belongs to one line at a time. All three kinds bring much the same coins, so the choice is of a fish and not of a price. Holding to charge turns the player with the shadow before them, and the mark on the water grows when one would turn to it. Sorrel Panning, who rakes the salt, asks for one of each shadow and gives a bobber, the Drop of Sky.
 - **The Low Hold,** inside the wreck at Brokenback Reef, off every chart. The hatch in its deck is locked, and the key lies in the first, second or third buried chest a player digs up, by who they are and never later. **Light your lamp or put it out:** two fish come only to a lit one and two only to the dark. The lamp is each player's own, so nobody spoils another's fishing; others see it burn. The ladder is always there, and a player who loses the connection for good starts at the quay again like everybody.
+
+### The Ember Isles
+
+**Proposed (task 4.12), and built as a first version.** The small places round Emberjaw Caldera, for levels 45 to 115, none of them locked. What ties them to the Caldera is one more reason to go there and never the only way.
+
+- **Glasswrack.** Black sand where lightning left trees of green glass, and a bowl of it, thrown up like a splash, that holds water. **Blow your own bobber** at Lettice Gaffer's kiln: a fish gives the glass its colour (12), a crafting part the shape (8) and a bait what sits in the bubble inside (7), so 672 in all. Nothing about it is luck. What will come out is drawn at the top of the panel before anything is paid, and the room works it out again by the same rule. It costs the three and 2,400 coins. With a live coal of one's own in the fire, for good, it costs 800 (_A Coal That Kept_). Favourites, Shiny and Blessed fish and those in a coat are never melted. A blown bobber is only a look, others see it, and it cannot be traded.
+- **Cinderbloom Beds.** A walled garden in warm grey ash with flowers that are half ember, and beside its pool **a bed for each player.** Everybody sees their own there. Any fish in the bag gives a loose scale and is none the worse. How rare it is decides the flower: a Sootpoppy from a Common or Uncommon one in an hour and a half, a Wickbell from a Rare one in 4, a Cinderposy from an Epic one in 8, a Kindlecrown from a Legendary or Mythic one in 16. The petals take the fish's colours. It grows by the real clock, also while its player is away, waits for ever once it is out, and nothing makes it faster. While it is out the pool brings its one visitor, for certain, to its owner alone; once that is landed the bed is free. One that gets away comes back. Fennimore Tilth asks to have the bed cleared first (_Room for One More_), then who the first three callers are (_Three Callers_, the Late Bloom bobber).
+- **Kitehook Bluff.** A headland with a sea of cloud at its foot, washing and kites on lines, and a horn of rock they are tied to. **The bait hangs from a kite.** The same button as everywhere: hold, and string runs out and the kite climbs through three layers; let go, and it stays. Hold on, and it comes down and goes up again. Low on the cloud, over it and high over it are waters of their own. A gauge by the player's side shows the layer, and the bait's shadow lies on the cloud. The player turns to the cloud by themselves, so one thumb does all of it. After that the wait, the bite and the reel are as anywhere. A strong wind takes the string out faster; nothing else about the wind matters, on purpose: steering as well was one thing too many for a phone. Swithin Spool lends the kite, and _Three Heights_ makes it the player's own, with a face, and gives the Runaway Kite bobber. He sells the **Highflier Rod** (90,000): each clean catch in a row brings the next bite sooner. Dorcas Mangle buys fish and has lost some washing.
+
+Each has something hidden.
 
 ### Hazards
 
@@ -1788,6 +1860,10 @@ Full detail is in `docs/rendering.md`.
 
 - Real 3D drawn at low resolution, scaled up in whole-pixel steps, with dark outlines and light edge highlights.
 - An angled camera with no perspective, turning in 45-degree steps. The camera snaps to the pixel grid so the picture does not shimmer when it moves.
+- **Decided (2026-12-23): the view is wider at the helm, and the camera shows a place at the first landing on it.** Both were chosen by the owner, since nobody ever saw an island coming. **Proposed (task 5.1):**
+  - _The wide view_ is for whoever steers and for guests while the boat is under way: they look out as well, and two people should see the same island come up. It opens as the helm is taken at sea, or as the boat leaves its landing, and goes back as the helm is let go, a line is cast, or the boat comes alongside a landing or a shore. After fishing it stays as it is until the boat sails on, so that it does not open and shut between two casts. "View at the helm" in Settings turns it off.
+  - _The flight_ plays once for each player and place, when the room first puts the place on their chart: 5 to 6 seconds over a big island, 3 to 4.5 over a small one, with its name and a few words. Any key or press skips it. It waits until nothing is going on, and ends at once if something does: a line out, a fight, a trade or somebody asking for one, a panel, or the Fen's bell and whoever it wakes. A new player is shown Lanternquay as they come in. The Dawdler and Raftmarket carry their flight along with them; the Low Hold and the Room Below have a short one, which the browser remembers, as they are on no chart. An aquarium has none: its keeper speaks there.
+  - "Camera at a new place" in Settings offers a flight, one still look, or the name alone. Where the system asks for less motion, the flight is the still look.
 - Stepped toon lighting, one sun or moon, hard pixel shadows, and a colour grade per area and time of day.
 - Water is the hero: waves, depth colour, shore foam, reflections, ripples, and the shadows of fish.
 - Characters are simple humans about 30 pixels tall, built from recolourable parts and readable by silhouette.
@@ -1808,7 +1884,7 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, less flashing, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility

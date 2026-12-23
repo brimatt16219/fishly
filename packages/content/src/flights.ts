@@ -1,0 +1,200 @@
+import { turned } from './maps/emberjawCaldera.ts';
+import { ROOM_BELOW } from './sea.ts';
+import type { Flight, FlightStop } from './types.ts';
+
+/** A spot of Emberjaw as his map is written, his chin towards +z. */
+const onFace = (x: number, y: number, z: number): FlightStop => {
+  const [atX, atZ] = turned(x, z);
+  return [Math.round(atX * 10) / 10, y, Math.round(atZ * 10) / 10];
+};
+
+/**
+ * What the camera shows a player who sets foot on a place for the first time:
+ * it leaves them, glides through the stops, rests at the last, which is what
+ * the place is remembered by, and comes back. Stops are round the place's own
+ * middle: x, height, z. A place that moves carries them along with it.
+ *
+ * `seconds` is the whole of it, there and back: five to six for a big island,
+ * three to four and a half for a small one.
+ */
+export const FLIGHTS: readonly Flight[] = [
+  // Home is on every chart from the start. A new player is shown it as they come in.
+  {
+    place: 'lanternquay',
+    line: 'The harbour town',
+    seconds: 6,
+    stops: [
+      [10.5, 1, -11],
+      [24, 2, -6],
+      [37, 6, -1],
+    ],
+  },
+  {
+    place: 'coral-steps',
+    line: 'A stair for a giant, and a village in it',
+    seconds: 6,
+    stops: [
+      [-11, 2.5, 11],
+      [6, 5, 0],
+      [2, 10, -22],
+    ],
+  },
+  {
+    place: 'mistmere-fen',
+    line: 'The village that says good night',
+    seconds: 5.5,
+    sound: 'spiritToll',
+    stops: [
+      [27, 1, 26],
+      [14.1, 3, 14.1],
+    ],
+  },
+  {
+    place: 'emberjaw-caldera',
+    line: 'A forge town in a sleeping mouth',
+    seconds: 6,
+    stops: [onFace(0, 2, 20), onFace(0, 2, 4), onFace(0, 6, -20)],
+  },
+  { place: 'pedlars-stack', line: 'A shop on a rock', seconds: 3.4, stops: [[-2, 3.5, -4.5]] },
+  {
+    place: 'brokenback-reef',
+    line: 'It came to stay',
+    seconds: 4.2,
+    stops: [
+      [14, 1.5, -8.5],
+      [0, 2.5, -4],
+    ],
+  },
+  {
+    place: 'tidelight-knoll',
+    line: 'The lamp that never goes out',
+    seconds: 3.4,
+    stops: [[0, 3, -3.2]],
+  },
+  {
+    place: 'gullwing-bar',
+    line: 'The last place to stand before the Deep',
+    seconds: 4,
+    stops: [
+      [14, 0.5, 1],
+      [-12, 0.5, 2],
+    ],
+  },
+  {
+    place: 'drizzle-end',
+    line: 'One cloud, and it lives here',
+    seconds: 3.4,
+    stops: [[-1, 3, -1]],
+  },
+  { place: 'kettle-rock', line: 'Mind the spout', seconds: 3.4, stops: [[0, 3, -2.5]] },
+  {
+    place: 'snuffed-light',
+    line: 'Somebody very tall blew it out',
+    seconds: 3.6,
+    stops: [[0, 7, 0]],
+  },
+  { place: 'open-palm', line: 'Whose hand, nobody says', seconds: 3.6, stops: [[0, 2, -4.5]] },
+  {
+    place: 'skyglass-flats',
+    line: 'The sky, twice',
+    seconds: 4.5,
+    stops: [
+      [-6, 0, 14],
+      [0, 0, -4],
+    ],
+  },
+  {
+    place: 'whistling-arches',
+    line: 'Three arches, and one wind',
+    seconds: 4.2,
+    stops: [
+      [-16, 6, -8],
+      [6, 5, -8],
+    ],
+  },
+  {
+    place: 'windfall-orchard',
+    line: 'Everything here falls in the end',
+    seconds: 4.5,
+    stops: [
+      [8, 1, 9],
+      [-6, 1.5, -9],
+    ],
+  },
+  {
+    place: 'long-legs',
+    line: 'A village that would rather stay dry',
+    seconds: 4.5,
+    stops: [
+      [-10, 4, 7],
+      [2, 6.5, -8],
+    ],
+  },
+  {
+    place: 'mothwick-wood',
+    line: 'Left lit for whoever comes late',
+    seconds: 4.5,
+    stops: [
+      [2, 1.5, 4],
+      [-8, 2, -9],
+    ],
+  },
+  {
+    place: 'quarterholm',
+    line: 'A year, and a day left over',
+    seconds: 4.5,
+    stops: [
+      [12, 1.5, 5],
+      [-8, 1.5, -8],
+      [0, 1.5, 0],
+    ],
+  },
+  { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
+  { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
+
+  // Round the Caldera.
+  {
+    place: 'glasswrack',
+    line: 'Lightning took root here',
+    seconds: 3.8,
+    stops: [
+      [3.4, 1.5, -3.6],
+      [-5.4, 4, -6.2],
+    ],
+  },
+  { place: 'cinderbloom-beds', line: 'Mind the ash', seconds: 3.4, stops: [[0, 1.5, 0]] },
+  {
+    place: 'kitehook-bluff',
+    line: 'As far up as the land goes',
+    seconds: 4.4,
+    stops: [
+      [-4, 5, -2.4],
+      [12, 3, -0.6],
+    ],
+  },
+  {
+    place: 'slagwater-cut',
+    line: 'Fire on the one side, sea on the other',
+    seconds: 4.4,
+    stops: [
+      [2.5, 1, 6],
+      [0, 1, -7.6],
+    ],
+  },
+
+  // Those that move. Once round the shell; along the stalls to the cat.
+  { place: 'dawdler', line: 'It did not notice you', seconds: 3.4, stops: [[0, 3, 5.5]] },
+  { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
+
+  // Rooms: short, as one sees most of them at once.
+  { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
+  { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
+  { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
+];
+
+/** Rooms on no chart, which the page itself remembers having shown. */
+export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows'] as const;
+
+/** The flight over a place, by its id. */
+export const flightOver = (place: string): Flight | undefined =>
+  FLIGHTS.find((flight) => flight.place === place);

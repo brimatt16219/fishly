@@ -4,6 +4,7 @@ import { INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
 import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
+import { SEEN_FAR } from '../view/seen';
 import { PLACES } from './places';
 import { LOAD_WITHIN, placesWanted, UNLOAD_BEYOND } from './SeaScene';
 
@@ -109,9 +110,10 @@ describe('the places in the sea', () => {
         // At most three to build, and two more still standing after a turn about.
         expect(placesWanted(SEA.places, none, x, z).length).toBeLessThanOrEqual(3);
         expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(5);
-        // Whatever could be in the picture, which reaches about 35 m, is always among them.
+        // Whatever could be in the picture, the wide one at the helm too, is always among them,
+        // with what a boat makes in the seconds that building takes.
         const seen = SEA.places.filter(
-          (place) => Math.hypot(place.x - x, place.z - z) - place.radius < 45,
+          (place) => Math.hypot(place.x - x, place.z - z) - place.radius < SEEN_FAR + 30,
         );
         const wanted = placesWanted(SEA.places, none, x, z);
         expect(seen.every(({ id }) => wanted.includes(id))).toBe(true);

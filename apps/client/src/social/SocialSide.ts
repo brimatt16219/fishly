@@ -1,4 +1,4 @@
-import { AQUARIUM, type FishSpecies, HOLD_RULES, SOCIAL } from '@fishly/content';
+import { AQUARIUM, BREATH, type FishSpecies, HOLD_RULES, SOCIAL } from '@fishly/content';
 import type {
   ActRequest,
   BagView,
@@ -280,7 +280,8 @@ export class SocialSide {
     if (way) out.set(way.x, 1, way.z);
     else if (friend.inside === '') out.copy(friend.at);
     else {
-      const { x, z } = friend.inside === 'hold' ? HOLD_RULES.out : AQUARIUM.doors;
+      const deep = friend.inside === 'hold' ? HOLD_RULES.out : undefined;
+      const { x, z } = friend.inside === 'bellows' ? BREATH.out : (deep ?? AQUARIUM.doors);
       out.set(x, 1, z);
     }
     const away = Math.hypot(out.x - this.world.player.x, out.z - this.world.player.z);

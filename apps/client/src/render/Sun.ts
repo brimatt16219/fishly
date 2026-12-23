@@ -1,8 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { snapToGrid } from './snap';
 
-/** Width in metres of the square area the shadow map covers. */
+/** Width in metres of the square area the shadow map covers, at the least. */
 const SHADOW_BOX = 72;
+/** It grows in steps of so many metres. */
+const SHADOW_BOX_STEP = 8;
 const SHADOW_MAP_SIZE = 2048;
 const LIGHT_DISTANCE = 80;
 
@@ -17,6 +19,7 @@ export class Sun {
 
   private readonly direction = new THREE.Vector3(0.45, 0.8, 0.35).normalize();
   private mapSize = SHADOW_MAP_SIZE;
+  private box = SHADOW_BOX;
   /** Whether a frame has been drawn yet. Before the first, nothing is built to go stale. */
   private drawn = false;
   private readonly axisX = new THREE.Vector3();
@@ -27,10 +30,7 @@ export class Sun {
     const { light } = this;
     light.castShadow = true;
     light.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE);
-    light.shadow.camera.left = -SHADOW_BOX / 2;
-    light.shadow.camera.right = SHADOW_BOX / 2;
-    light.shadow.camera.top = SHADOW_BOX / 2;
-    light.shadow.camera.bottom = -SHADOW_BOX / 2;
+    this.setBox(SHADOW_BOX);
     light.shadow.camera.near = 1;
     light.shadow.camera.far = LIGHT_DISTANCE * 2;
     light.shadow.bias = -0.0005;
@@ -60,6 +60,28 @@ export class Sun {
     if (resized && this.drawn) this.light.dispose();
   }
 
+  /**
+   * Covers ground to this many metres from the middle of the picture. The
+   * shadow picture keeps its size, so shadows are coarser in a wider one.
+   */
+  setReach(metres: number): void {
+    const wanted = Math.max(
+      SHADOW_BOX,
+      Math.ceil((metres * 2) / SHADOW_BOX_STEP) * SHADOW_BOX_STEP,
+    );
+    if (wanted !== this.box) this.setBox(wanted);
+  }
+
+  private setBox(metres: number): void {
+    this.box = metres;
+    const { camera } = this.light.shadow;
+    camera.left = -metres / 2;
+    camera.right = metres / 2;
+    camera.top = metres / 2;
+    camera.bottom = -metres / 2;
+    camera.updateProjectionMatrix();
+  }
+
   /** `towardSun` points from the ground up at the light. */
   setDirection(towardSun: THREE.Vector3): void {
     this.direction.copy(towardSun).normalize();
@@ -70,7 +92,7 @@ export class Sun {
   /** Centres the shadow map on `focus`, in whole shadow pixels. */
   update(focus: THREE.Vector3): void {
     this.drawn = true;
-    const cellsPerMetre = this.mapSize / SHADOW_BOX;
+    const cellsPerMetre = this.mapSize / this.box;
     const x = snapToGrid(focus.dot(this.axisX), cellsPerMetre);
     const y = snapToGrid(focus.dot(this.axisY), cellsPerMetre);
     this.target

@@ -3,11 +3,12 @@ import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import { glows } from '../render/glow';
+import { SEEN_FAR } from '../view/seen';
 
 /** How far out it is lit on the water: as far as the room has fish bite sooner, in metres. */
 const REACH = 2.5;
 /** Farther from the player than this it is out of every picture. */
-const SEEN_WITHIN = 60;
+const SEEN_WITHIN = SEEN_FAR;
 /** Seconds it takes to come up, and to go out. */
 const FADES = 1.6;
 /** The light itself, a little over the water, and how far it bobs. */

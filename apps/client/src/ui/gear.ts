@@ -131,6 +131,8 @@ export function earnWords(earn: Earn): string {
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
     case 'made':
       return 'Make it at a workbench';
+    case 'blown':
+      return 'Blow it at the kiln on Glasswrack';
     case 'swap':
       return 'Given for fish at Raftmarket';
     case 'cards':

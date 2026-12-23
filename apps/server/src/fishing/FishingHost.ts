@@ -75,6 +75,8 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
+  /** Something lies over it just now, and the words that say so. Nothing is cast into it. */
+  shut?: string;
   /** Where fish bite sooner: what the wait for a bite is multiplied by. */
   wait?: number;
   /** What the player is told of why they do: a shoal, or the drifting light. */
@@ -84,11 +86,11 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** Only one fish is in it: none comes up beside it. */
+  lone?: true;
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
-  /** Why nobody can fish in it just now, in words for the player: a lid is on it. */
-  shut?: string;
 }
 
 /**
@@ -96,8 +98,8 @@ export interface Water {
  * fish until `landed`, which comes after the player's own reveal.
  */
 export type Sight =
-  /** A bobber is on the water here. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
-  | { type: 'out'; x: number; z: number; bites: number }
+  /** A bobber is on the water here, or hangs over it from a kite with this share of its string out. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
+  | { type: 'out'; x: number; z: number; bites: number; flown?: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
@@ -138,7 +140,15 @@ export interface HostOptions {
   /** A fresh whole-number seed from real randomness. */
   seed: () => number;
   /** The water at a spot, or nothing where a bobber thrown from `from` cannot be fished. */
-  waterAt: (x: number, z: number, from: { x: number; z: number }) => Water | undefined;
+  waterAt: (
+    x: number,
+    z: number,
+    from: { x: number; z: number },
+    /** How hard it was thrown, from 0 to 1, or how much string a kite was given. */
+    power: number,
+  ) => Water | undefined;
+  /** Where a line lands that is not thrown but flown, from places where it is. */
+  lands?: (x: number, z: number, facing: number) => { x: number; z: number } | undefined;
   /** Told what others may see, for the room to show them. */
   show?: (sight: Sight) => void;
   /** Where the player starts. A new player, or one nothing is saved for, starts at nothing. */
@@ -368,8 +378,9 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Cast from where you are standing.' });
       return;
     }
-    const spot = castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
-    const water = this.options.waterAt(spot.x, spot.z, { x, z });
+    const flown = this.options.lands?.(x, z, facing);
+    const spot = flown ?? castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
+    const water = this.options.waterAt(spot.x, spot.z, { x, z }, power);
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
       return;
@@ -400,7 +411,13 @@ export class FishingHost {
     send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
-    this.options.show?.({ type: 'out', x: spot.x, z: spot.z, bites: flight + fish.waitMs });
+    this.options.show?.({
+      type: 'out',
+      x: spot.x,
+      z: spot.z,
+      bites: flight + fish.waitMs,
+      ...(flown && { flown: power }),
+    });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -558,7 +575,7 @@ export class FishingHost {
     const levelBefore = this.level;
     // Read before the fish is counted. A second one comes only if both fit the bag.
     const second =
-      (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
+      !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
         ? rollSecond(content, conditionsOf(hooked), gear.second, seed)
         : undefined;
     // One fish is owed for a win, so a second on the line wears its own.

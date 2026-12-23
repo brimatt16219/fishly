@@ -9,8 +9,10 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
+import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
@@ -29,6 +31,7 @@ import type {
 import type { GuildRules } from './guildTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
+import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -488,6 +491,8 @@ export type Earn =
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
   | { by: 'made' }
+  /** Blown by the player at the kiln of Glasswrack (`glasswrackKiln.ts`). */
+  | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
   /** Hidden places found, all of these. */
@@ -571,6 +576,8 @@ export type Bobber = {
   description: string;
   /** What it gives off on the water. */
   effect?: GearEffect;
+  /** One that a player blew at the kiln: what it is made of. */
+  blown?: Blown;
 } & (
   | { soldIn: AreaId; price: number; earn?: undefined }
   /** Earned, or everyone's from the start with no `earn`. */
@@ -1088,6 +1095,8 @@ export interface Content {
   shadows: ShadowRules;
   shadowOdds: ShadowOdds;
   hold: HoldRules;
+  crust: CrustRules;
+  breath: BreathRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1117,6 +1126,9 @@ export interface Content {
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
+  kiln: KilnRules;
+  beds: BedRules;
+  kite: KiteRules;
   stopclock: StopclockRules;
   weighhouse: WeighhouseRules;
   raftmarket: RaftmarketRules;
@@ -1279,9 +1291,10 @@ export interface WatersBeyond {
   places: readonly SeaPlace[];
 }
 
-/** What opens a way: the bell while it rings, a boss while it is awake, or something the player has done. */
+/** What opens a way: the bell while it rings, the giant while he breathes in, a boss while it is awake, or something the player has done. */
 export type WayKey =
   | { by: 'bell' }
+  | { by: 'breath' }
   | { by: 'awake'; boss: string }
   | { by: 'quest'; quest: string }
   | { by: 'puzzle'; puzzle: string };
@@ -1366,6 +1379,23 @@ export interface BagSize {
 }
 
 // ---------------------------------------------------------------- the sea
+
+/** Round a place's own middle: metres to +x, over the sea, and to +z. */
+export type FlightStop = readonly [x: number, y: number, z: number];
+
+/** What the camera shows of a place at the first landing on it. */
+export interface Flight {
+  /** The place's id on the chart, or of a room that is on none. */
+  place: string;
+  /** Said under its name. */
+  line: string;
+  /** From leaving the player to being back with them. */
+  seconds: number;
+  /** What it passes on its way, and last what it rests at. */
+  stops: readonly FlightStop[];
+  /** Something heard as it sets off. */
+  sound?: 'spiritToll';
+}
 
 /** An island or an islet in the sea. */
 export interface SeaPlace {

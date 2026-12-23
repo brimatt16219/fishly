@@ -10,7 +10,13 @@ import {
   type Townsperson,
   WEEK,
 } from '@fishly/content';
-import { requestGift, type WeekMessage, type WeekRequest, type WeekView } from '@fishly/shared';
+import {
+  insideOf,
+  requestGift,
+  type WeekMessage,
+  type WeekRequest,
+  type WeekView,
+} from '@fishly/shared';
 import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import { earnWords, prizeWords } from './gear';
 import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
@@ -70,6 +76,7 @@ export interface QuestPanelOptions {
  * map, so everybody's `area` is the same.
  */
 export function roleWords({ role, x, z }: Townsperson): string {
+  if (insideOf(x, z) === 'bellows') return `${role} in the Bellows, on Emberjaw Caldera`;
   const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
   return place ? `${role} on ${place.name}` : role;
 }

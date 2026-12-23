@@ -3,10 +3,13 @@ import { CUP_FOLK } from './insides/coralTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { BELLOWS_FOLK } from './places/bellowsFolk.ts';
+import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
+import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
@@ -502,6 +505,9 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...NEAR_FOLK,
     ...QUARTERHOLM_FOLK,
     ...FAR_FOLK,
+    ...SLAGWATER_FOLK,
+    ...BELLOWS_FOLK,
+    ...EMBER_FOLK,
     ...TRADE_FOLK,
   ],
 };

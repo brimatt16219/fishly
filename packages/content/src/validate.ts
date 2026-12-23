@@ -53,11 +53,14 @@ import {
   WEATHERS,
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
+import { checkBellows } from './validateBellows.ts';
 import { checkBosses } from './validateBosses.ts';
+import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkInsides } from './validateInsides.ts';
+import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
@@ -101,6 +104,9 @@ export function validate(content: Content): string[] {
   checkLights(content, problems);
   checkFar(content, problems);
   checkInsides(content, problems);
+  checkSlagwater(content, problems);
+  checkBellows(content, problems);
+  checkEmber(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);
@@ -450,6 +456,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
+    case 'blown':
       break;
     // That a stall gives it is checked with the stalls (`validateWander.ts`).
     case 'swap':
@@ -684,7 +691,7 @@ function checkMainPath(rods: readonly Rod[], problems: string[]): void {
 
 // ---------------------------------------------------------------- secrets
 
-function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[]): void {
+function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: string[]): void {
   const known = new Set(fish.map((species) => species.id));
   for (const id of Object.keys(secrets)) {
     if (!known.has(id)) {
@@ -714,6 +721,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
     const local = fish.filter((species) => species.area === area.id);
     if (local.length === 0) continue;
     for (const habitat of area.habitats) {
+      if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -1489,8 +1497,10 @@ function checkSea(content: Content, problems: string[]): void {
     ...townsfolk.people.map((person) => [person.name, person] as [string, Place]),
   ];
   for (const [what, spot] of spots) {
-    // Whoever lives indoors stands in a room, which is on no chart.
-    if (![...sea.places, ...rooms].some((place) => holdsSpot(place, spot))) {
+    // Whoever lives indoors stands in a room, or in the Bellows, which are on no chart.
+    const { x, z } = content.breath.entrance;
+    const isBelow = Math.hypot(spot.x - x, spot.z - z) < 50;
+    if (!isBelow && ![...sea.places, ...rooms].some((place) => holdsSpot(place, spot))) {
       list.fail(`${what} at ${spot.x}, ${spot.z} is in none of its places.`);
     }
   }

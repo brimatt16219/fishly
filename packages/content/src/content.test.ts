@@ -259,7 +259,8 @@ describe('bait, charms and bobbers', () => {
     // Prizes of quests are on top of these, and what a guild or a stall of Raftmarket gives.
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(
-        ({ earn }) => !['quest', 'made', 'swap', 'cards', 'guild'].includes(earn?.by ?? ''),
+        ({ earn }) =>
+          !['quest', 'made', 'blown', 'swap', 'cards', 'guild'].includes(earn?.by ?? ''),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places.

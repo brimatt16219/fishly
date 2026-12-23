@@ -17,8 +17,8 @@ import { type BuiltPlace, buildPlace, clearPlace, PLACES, type PlaceParts } from
 
 /**
  * Metres from a place's edge at which it is built, and at which it is taken
- * down. The view reaches about 35 m, and the fastest boat takes nine seconds
- * from the one to the other. The gap between the two keeps a boat that turns
+ * down. At the helm the view reaches about 55 m, and the fastest boat takes nine
+ * seconds from the one to the other. The gap between the two keeps a boat that turns
  * about from building the same island over and over.
  */
 export const LOAD_WITHIN = 140;
@@ -28,8 +28,8 @@ export const UNLOAD_BEYOND = 210;
  * is quick to build, and out of every picture well before this.
  */
 const SMALL = 45;
-export const SMALL_LOAD_WITHIN = 90;
-export const SMALL_UNLOAD_BEYOND = 135;
+export const SMALL_LOAD_WITHIN = 110;
+export const SMALL_UNLOAD_BEYOND = 155;
 /**
  * However close together places lie, no more than so many of the nearest are
  * built, and so many kept: any further one is far out of the picture.

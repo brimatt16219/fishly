@@ -66,6 +66,12 @@ const EDGE = 0.1;
 const SHORE = 0.9;
 /** The hottest and the coolest it gets: how wide the cracks are, times the usual. */
 const HEAT = { throat: 1.12, slowfire: 0.8 } as const;
+/** Under a crust it never sets, and in the giant's chest it is always stirred. */
+const HEATS: Readonly<Record<string, number>> = {
+  'red-cracks': 2.5,
+  'banked-fire': 1.15,
+  'heart-fire': 1.4,
+};
 
 const seconds = uniform(0);
 /** How hot it runs just now, times the usual: it glows as the giant breathes out. */
@@ -165,4 +171,4 @@ function build(): THREE.MeshBasicNodeMaterial {
 
 /** How hot a lava runs, by which water it is. */
 export const heatOf = ({ habitat }: Pick<Pool, 'habitat'>): number =>
-  habitat === 'throat' ? HEAT.throat : HEAT.slowfire;
+  habitat === 'throat' ? HEAT.throat : (HEATS[habitat ?? ''] ?? HEAT.slowfire);

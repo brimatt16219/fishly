@@ -11,6 +11,7 @@
 
 import { AREAS } from '../areas.ts';
 import { INSIDE_ROOMS } from '../insides/index.ts';
+import { BELLOWS } from '../places/bellows.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import { LOW_HOLD } from '../places/lowHold.ts';
 import { HATCH_ROW } from '../places/reefHatch.ts';
@@ -230,6 +231,10 @@ export interface Pool {
   warm: boolean;
   /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
   still?: true;
+  /** It rises and sinks, so the page draws it apart as well (`apps/client/src/bellows`). `y` is its highest. */
+  moves?: true;
+  /** Cloud and not water: its model draws all of it, and the page only what drifts (`kitehook`). */
+  cloud?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
@@ -388,6 +393,7 @@ export const ISLETS: readonly Islet[] = [
   bigIsland(ROOM_BELOW_ISLAND),
   smallPlace(LOW_HOLD),
   ...INSIDE_ROOMS.map(roomPlace),
+  smallPlace(BELLOWS),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -406,6 +412,9 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   ...MISTMERE_FEN_BLOCKING,
   ...EMBERJAW_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
-  ...Object.assign({}, ...[...SMALL_PLACES, LOW_HOLD].map(({ blocking = {} }) => blocking)),
+  ...Object.assign(
+    {},
+    ...[...SMALL_PLACES, LOW_HOLD, BELLOWS].map(({ blocking = {} }) => blocking),
+  ),
   ...Object.assign({}, ...INSIDE_ROOMS.map(({ room: { blocking = {} } }) => blocking)),
 };

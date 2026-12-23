@@ -1,4 +1,4 @@
-import { INSIDE_ROOMS, TRAPS } from '@fishly/content';
+import { INSIDE_ROOMS, KITE, TRAPS } from '@fishly/content';
 import {
   type BagView,
   type CaughtFish,
@@ -223,8 +223,12 @@ export class TrapDesk {
       if (!under.covers(spot.x, spot.z)) break;
     }
     const map = walk();
+    const water = map?.waterAt(spot.x, spot.z);
     const good =
-      map?.waterAt(spot.x, spot.z) !== undefined &&
+      map !== undefined &&
+      water !== undefined &&
+      // A trap would only fall through a cloud.
+      water.habitat !== KITE.habitat &&
       !map.inLava(spot.x, spot.z) &&
       // None is let down indoors.
       !insideAt(INSIDE_ROOMS, spot.x, spot.z) &&

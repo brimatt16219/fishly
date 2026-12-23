@@ -27,6 +27,9 @@ const STONE_WALKWAYS = new Set([
   'cellar-flight',
   'saucer-steps',
   'spoon-bridge',
+  'chest-ledge',
+  'breastbone',
+  'heart-shelf',
 ]);
 /** How near the line of a paved path counts as on it, in metres. */
 const PATH_REACH = 0.7;

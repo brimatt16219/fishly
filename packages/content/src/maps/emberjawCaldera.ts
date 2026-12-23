@@ -183,6 +183,8 @@ const TOWN: readonly Row[] = [
   ['crate', -8, TONGUE, 13.6, 30, 1],
   ['barrel', -7, TONGUE, 14.4],
   ['bench', 0, TONGUE, 7.4, 0],
+  // Down to the Bellows (`bellows.ts`).
+  ['bellows-hatch', 1.6, TONGUE, 4.3, 0],
 ];
 
 const ON_THE_LIP: readonly Row[] = [

@@ -2,6 +2,7 @@ import { BOBBERS } from '@fishly/content';
 import type * as THREE from 'three/webgpu';
 import { inColors } from '../guild/crestThings';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { blownGlass, blownModel } from './blownGlass';
 
 /** One bobber ready to put on a line. */
 export interface BobberModel {
@@ -27,11 +28,13 @@ export class Bobbers {
   make(id: string, crest = ''): BobberModel {
     const known = BOBBERS.find((bobber) => bobber.id === id) ?? BOBBERS[0];
     if (!known) throw new Error('The game data has no bobbers');
-    const name = `bobber-${known.id}`;
+    const { blown } = known;
+    const name = blown ? blownModel(blown) : `bobber-${known.id}`;
     const { variants } = this.models.entry(name);
     const make = (variant: number): THREE.Object3D => {
-      const object =
-        known.earn?.by === 'guild'
+      const object = blown
+        ? blownGlass(this.models, blown, variant)
+        : known.earn?.by === 'guild'
           ? inColors(this.models, name, crest)
           : this.models.spawn(name, variant);
       // Too small for a shadow worth its cost.
