@@ -8,9 +8,11 @@
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
+import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
@@ -18,6 +20,7 @@ import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -45,10 +48,13 @@ export {
   MARK_KINDS,
   type MarkKind,
 } from './bosses.ts';
+export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { ENCHANTS } from './enchants.ts';
+export type * from './farTypes.ts';
+export { SHADOW_KINDS } from './farTypes.ts';
 export { FLOTSAM } from './flotsam.ts';
 export {
   type AltarRules,
@@ -78,6 +84,7 @@ export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
+export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
 export { ISLES } from './isles.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
@@ -110,7 +117,8 @@ export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { RULES } from './rules.ts';
-export { ROOM_BELOW, SEA } from './sea.ts';
+export { OFF_CHART, ROOM_BELOW, SEA } from './sea.ts';
+export { SHADOWS } from './shadows.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
@@ -200,6 +208,7 @@ export type {
   Season,
   ShopRules,
   ShrineRules,
+  SleeperRules,
   Span,
   StatChange,
   Tank,
@@ -249,6 +258,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
   ...MISTMERE_FEN_FISH,
+  ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
@@ -262,4 +272,6 @@ export const FISH: readonly FishSpecies[] = [
   ...KETTLE_ROCK_FISH,
   ...SNUFFED_LIGHT_FISH,
   ...OPEN_PALM_FISH,
+  ...SKYGLASS_FLATS_FISH,
+  ...LOW_HOLD_FISH,
 ];

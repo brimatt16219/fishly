@@ -1,3 +1,4 @@
+import { FAR_HIDDEN } from './places/farQuests.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
 import { QUARTERHOLM_HIDDEN } from './places/quarterholmGives.ts';
@@ -108,6 +109,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   },
   ...NEAR_HIDDEN,
   ...QUARTERHOLM_HIDDEN,
+  ...FAR_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */

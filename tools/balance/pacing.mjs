@@ -15,6 +15,7 @@ import {
 import { averageWorth, NOTHING, OTHER_SECONDS, play, rowOf } from './play.mjs';
 import {
   AREAS,
+  isWritten,
   LEVEL_CAP,
   MASTERY_TIERS,
   ROD_PRICES,
@@ -100,7 +101,7 @@ console.table(
 // What an aquarium earns with plain fish of the usual weight, one of each
 // species in tanks of any habitat, for a player who has mastered nothing.
 // Later areas are left out until their fish are written.
-const written = CONTENT_AREAS.filter((area) => FISH.some((species) => species.area === area.id));
+const written = CONTENT_AREAS.filter((area) => isWritten(area.id));
 const { income: INCOME } = CONTENT.aquarium;
 const hallOf = (areas, withMythics) => {
   const fish = FISH.filter(

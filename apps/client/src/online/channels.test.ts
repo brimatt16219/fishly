@@ -3,7 +3,7 @@ import { ROOM } from '@fishly/shared';
 import { expect, it } from 'vitest';
 
 /** Channels that only the page speaks on. */
-const NEVER_HEARD: readonly string[] = ['act', 'clock', 'isle'];
+const NEVER_HEARD: readonly string[] = ['act', 'clock'];
 
 // A message nobody listens for is dropped without a word, and no type says so.
 it('listens on every channel the room speaks on', () => {

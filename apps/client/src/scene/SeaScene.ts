@@ -1,4 +1,4 @@
-import { ROOM_BELOW, SEA, type SeaPlace } from '@fishly/content';
+import { OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
@@ -40,8 +40,8 @@ const BUILD_MS = 3;
 /** The most lamps that shine on the ground at once. The quality level may use fewer. */
 const MOST_LIGHTS = 8;
 
-/** The places of the sea, and the one that is on no chart. */
-const EVERY_PLACE = [...SEA.places, ROOM_BELOW];
+/** The places of the sea, and those that are on no chart. */
+const EVERY_PLACE = [...SEA.places, ...OFF_CHART];
 
 /** Metres from a spot to the edge of a place, below nothing inside it. */
 const toEdge = (place: SeaPlace, x: number, z: number): number =>

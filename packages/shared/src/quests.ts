@@ -422,6 +422,8 @@ export type QuestProblem =
   | 'coins'
   | 'now'
   | 'unknown'
+  /** The hatch of the Low Hold, for whoever has no key yet. */
+  | 'locked'
   /** A trade is open: nothing is given or paid until it is over. */
   | 'trading';
 

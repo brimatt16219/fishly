@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
+import { FAR_QUESTS } from './places/farQuests.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
 import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
@@ -1061,6 +1062,7 @@ export const QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...QUARTERHOLM_QUESTS,
+  ...FAR_QUESTS,
 ];
 
 /**

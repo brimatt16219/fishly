@@ -18,6 +18,7 @@ import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
+import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { DAWDLER } from './dawdler.ts';
@@ -26,6 +27,7 @@ import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
+import { HOLD_RULES } from './hold.ts';
 import { FISH } from './index.ts';
 import { ISLES } from './isles.ts';
 import { LEVELS } from './levels.ts';
@@ -43,12 +45,14 @@ import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
+import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
+import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
@@ -59,11 +63,14 @@ import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
+import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { WINDFALL_ORCHARD_SECRETS } from './secret/windfallOrchard.ts';
+import { SHADOWS } from './shadows.ts';
 import { SHOPS } from './shops.ts';
 import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
@@ -107,6 +114,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
+  ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
@@ -120,6 +128,8 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...KETTLE_ROCK_SECRETS,
   ...SNUFFED_LIGHT_SECRETS,
   ...OPEN_PALM_SECRETS,
+  ...SKYGLASS_FLATS_SECRETS,
+  ...LOW_HOLD_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -158,6 +168,10 @@ export const CONTENT: Content = {
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
   isles: ISLES,
+  sleeper: SLEEPER,
+  shadows: SHADOWS,
+  shadowOdds: SHADOW_ODDS,
+  hold: HOLD_RULES,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

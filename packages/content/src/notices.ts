@@ -28,6 +28,7 @@ export const NOTICES: NoticeRules = {
     'A trap keeps its fish for as long as you like, also while you are away.',
     'A net needs a boat and a shoal. Look for the gulls, sail in, and let it down.',
     'Four small places lie near home for any boat: the Open Palm to the east, Drizzle End to the west, Kettle Rock to the north and the Snuffed Light to the south.',
+    'On Skyglass Flats, far out to the south-east, you see the fish before you cast. Go softly.',
     'No boat yet? Hop aboard with anybody who has one. At every landing out there the bell brings you home for nothing.',
     'From level 13 the Tide Table hangs here: nine jobs a week, in any order, and nothing lost by a week you miss.',
     'Under the shrine on Tidelight Knoll a stone whispers to rods from dusk to dawn. Bring a relic, from level 30.',

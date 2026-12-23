@@ -2,6 +2,7 @@ import type { SeaPlace } from '@fishly/content';
 import { SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
+import { Sleeper } from '../caldera/Sleeper';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Beam } from './Beam';
@@ -20,15 +21,22 @@ export interface IslesFrame {
   camera: THREE.Camera;
   /** Whether the lamp of the Snuffed Light burns, as the room has it. */
   lampLit: boolean;
+  /** Strokes of the lullaby struck on Emberjaw, and whether the giant's warm breath hangs there. */
+  lullaby: number;
+  sighs: boolean;
+  /** How dark the hour is, 0 to 1. */
+  dark: number;
 }
 
 /** What the shows ask of the rest of the page. */
 export interface IsleEvents {
   splash(x: number, z: number, droplets: number, power: number): void;
   ripple(x: number, z: number): void;
-  playAt(effect: Effect, x: number, z: number): void;
+  playAt(effect: Effect, x: number, z: number, note?: number): void;
   /** A line for the player, at the top of the screen. */
   say(words: string): void;
+  /** The ground shakes a little. */
+  tremble?(): void;
 }
 
 /** What moves or changes on one small place, besides what is built there. */
@@ -44,9 +52,9 @@ export interface IsleShow {
 const SEEN_WITHIN = 45;
 
 /**
- * The small places near home, as far as they move: the cloud over Drizzle
- * End, the boil of Kettle Rock, the beam of the Snuffed Light and the fingers
- * of the Open Palm.
+ * The places that do something by themselves, as far as they move: the cloud over Drizzle
+ * End, the boil of Kettle Rock, the beam of the Snuffed Light, the fingers of
+ * the Open Palm, and the giant of Emberjaw in his sleep.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
@@ -69,6 +77,7 @@ export class IslesShow {
       ...at('kettle-rock', (place) => new Kettle(models, place, events)),
       ...at('snuffed-light', (place) => new Beam(place, sparks)),
       ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
+      ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
     ];
   }
 

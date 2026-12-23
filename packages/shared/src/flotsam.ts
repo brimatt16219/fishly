@@ -41,6 +41,8 @@ export type FindsMessage =
       z: number;
       held?: Findings;
       stock?: Record<string, number>;
+      /** The key to the Low Hold lay under it. */
+      key?: true;
     };
 
 export function readFindsRequest(raw: unknown): FindsRequest | undefined {

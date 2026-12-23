@@ -4,6 +4,7 @@ import {
   type ActRequest,
   type AltarMessage,
   type AltarRequest,
+  type AnvilRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -34,6 +35,7 @@ import {
   type GuildRequest,
   type HallMessage,
   type HallRequest,
+  type IsleMessage,
   type IsleRequest,
   type LineSight,
   type LookAnswer,
@@ -107,6 +109,8 @@ export interface PlayerView {
    * `z` and `facing` are places on that boat.
    */
   aboard: string;
+  /** In the Low Hold: whether their lamp is out. */
+  dark: boolean;
   /** The key of the aquarium hall they are in, `grotto` down at the altar, or empty. */
   inside: string;
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
@@ -173,6 +177,9 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
+  lullaby: number;
+  sighs: boolean;
   weather: Weather;
   /** The weathers to come, soonest first. A rare one is never among them. */
   forecast: Iterable<string>;
@@ -253,6 +260,8 @@ export interface RoomEvents {
   week(message: WeekMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
+  /** Something on one of the small places: the shadows of the flats, or the way in and out of the hold. */
+  isle(message: IsleMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
@@ -398,8 +407,8 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bell, request);
   }
 
-  /** Lights the lamp of the Snuffed Light, which the player stands by. */
-  askIsle(request: IsleRequest): void {
+  /** Lights the lamp of the Snuffed Light, or strikes an anvil of Emberjaw, which the player stands by. */
+  askIsle(request: IsleRequest | AnvilRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
   }
 
@@ -607,6 +616,7 @@ export class Connection implements FishingLink {
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
+    on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));

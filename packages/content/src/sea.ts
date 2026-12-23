@@ -1,8 +1,11 @@
 import fen from './maps/mistmereFen.json' with { type: 'json' };
 import { SMALL_PLACES } from './places/index.ts';
+import { LOW_HOLD_AT } from './places/lowHold.ts';
 import type { Corner, SeaPlace, SeaRules } from './types.ts';
 
 const FEN_AT = { x: -316, z: -236 } as const;
+/** The middle of Emberjaw Caldera. */
+export const EMBERJAW_AT = { x: 520, z: -470 } as const;
 /** The way in through the mist round Mistmere Fen, in the sea. */
 const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
   ([x, z]): Corner => [x + FEN_AT.x, z + FEN_AT.z],
@@ -98,6 +101,13 @@ export const SEA: SeaRules = {
       ...FEN_AT,
       radius: 66,
     },
+    {
+      id: 'emberjaw-caldera',
+      name: 'Emberjaw Caldera',
+      note: 'A forge town in a sleeping giant. Its lava asks for a heat-proof rod.',
+      ...EMBERJAW_AT,
+      radius: 72,
+    },
     ...SMALL_PLACES.map(({ sea }) => sea),
   ],
 };
@@ -115,3 +125,6 @@ export const ROOM_BELOW: SeaPlace = {
   z: 1400,
   radius: 60,
 };
+
+/** Every place that no chart shows and nobody can sail to. */
+export const OFF_CHART: readonly SeaPlace[] = [ROOM_BELOW, LOW_HOLD_AT];

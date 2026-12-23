@@ -26,6 +26,8 @@ export interface PlaceData {
     y: number;
     outline: readonly Corner[];
     flow?: readonly Corner[];
+    /** So still that it mirrors the sky. */
+    still?: true;
   }[];
   /** Water falling from one level to the next, for the page to draw. */
   falls?: readonly Fall[];

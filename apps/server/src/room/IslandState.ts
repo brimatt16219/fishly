@@ -27,8 +27,10 @@ export const PlayerState = schema(
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */
     aboard: t.string().default(''),
-    /** The aquarium hall they are in, by its key, `grotto` down at the altar, or empty. Those in different ones do not meet. */
+    /** The aquarium hall they are in, by its key, `grotto` down at the altar, `hold` in the Low Hold, or empty. Those in different ones do not meet. */
     inside: t.string().default(''),
+    /** In the Low Hold: whether their lamp is out. */
+    dark: t.boolean().default(false),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),
@@ -118,6 +120,9 @@ export const IslandState = schema(
     lights: t.map(LightState),
     /** Whether the lamp of the Snuffed Light burns. Which way its beam points follows from the hour. */
     beam: t.boolean().default(false),
+    /** How many strokes of the lullaby have been struck since the giant of Emberjaw began to stir, and whether he has sighed. */
+    lullaby: t.uint8().default(0),
+    sighs: t.boolean().default(false),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

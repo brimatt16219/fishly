@@ -18,6 +18,7 @@ import {
   markOf,
   masterySale,
   masteryTier,
+  mayCastInto,
   pageFinished,
   quickReels,
   type ReelResult,
@@ -31,6 +32,7 @@ import {
   type ServerMessage,
   type Standing,
   saleValue,
+  slagOf,
   startFight,
   streakAfter,
   stream,
@@ -38,6 +40,7 @@ import {
   type Tell,
   tellOf,
   variantPrices,
+  WOULD_BURN,
   type Worn,
   weatherKind,
 } from '@fishly/shared';
@@ -67,6 +70,8 @@ export const LATE_SECONDS = 2;
 export interface Water {
   area: AreaId;
   habitat: string;
+  /** What it is, if not water. */
+  liquid?: 'lava';
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -91,8 +96,8 @@ export interface Water {
  * fish until `landed`, which comes after the player's own reveal.
  */
 export type Sight =
-  /** A bobber is on the water here. */
-  | { type: 'out'; x: number; z: number }
+  /** A bobber is on the water here. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
+  | { type: 'out'; x: number; z: number; bites: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
@@ -373,6 +378,11 @@ export class FishingHost {
       send({ type: 'refused', reason: water.shut });
       return;
     }
+    // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
+    if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
+      send({ type: 'refused', reason: WOULD_BURN });
+      return;
+    }
     const seed = this.options.seed();
     const worn = this.worn();
     const gear = this.gearIn(water, worn);
@@ -388,10 +398,9 @@ export class FishingHost {
     this.options.watch?.cast(power, pause);
     const { habitat, shoal, light } = water;
     send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
-    this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
-
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
+    this.options.show?.({ type: 'out', x: spot.x, z: spot.z, bites: flight + fish.waitMs });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -562,8 +571,10 @@ export class FishingHost {
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
+    const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
     const caught: CaughtFish = {
       ...first,
+      ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
     };
