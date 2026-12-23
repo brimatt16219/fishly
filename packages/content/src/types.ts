@@ -1399,6 +1399,8 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** Half its length along x and along z, for a place that is far longer than it is wide: how near it is goes by these. */
+  half?: readonly [x: number, z: number];
   /** A sky of its own over it, whatever it does elsewhere. */
   sky?: PlaceSky;
 }

@@ -1464,7 +1464,7 @@ function checkSea(content: Content, problems: string[]): void {
     entry.id('id', place.id);
     entry.text('name', place.name, LONGEST_NAME);
     entry.text('note', place.note, LONGEST_DESCRIPTION);
-    entry.range('radius', place.radius, 5, 200);
+    entry.range('radius', place.radius, 5, 240);
     if (Math.hypot(place.x, place.z) + place.radius > sea.reach - 40) {
       entry.fail('it is too near the edge of the sea to sail round.');
     }

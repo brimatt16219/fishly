@@ -22,7 +22,7 @@ const FEN_LANE = (fen.lane as unknown as readonly Corner[]).map(
  * between, each with one clear reason to stop.
  */
 export const SEA: SeaRules = {
-  reach: 900,
+  reach: 1300,
   wanderers: ['dawdler', 'raftmarket'],
   // Past the home island's water come the channels, and past those the deep.
   waters: { home: 115, deep: 380, clear: 45 },
@@ -122,8 +122,8 @@ export const ROOM_BELOW: SeaPlace = {
   id: 'room-below',
   name: 'The Room Below',
   note: 'A round room of still water, a step down from the pond.',
-  x: 0,
-  z: 1400,
+  x: 320,
+  z: 1700,
   radius: 60,
 };
 

@@ -154,7 +154,15 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
-export { type Bearing, bearings, type ChartMessage, chartOf, placeAt, placeSky } from './chart.ts';
+export {
+  type Bearing,
+  bearings,
+  type ChartMessage,
+  chartOf,
+  placeAt,
+  placeSky,
+  toPlace,
+} from './chart.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,
