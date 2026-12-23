@@ -182,7 +182,14 @@ export function addOwnerRoutes(app: Application, options: OwnerRouteOptions): vo
       response.status(500).json({ problem: 'failed' });
     }
   };
-  app.use(OWNER_PATH, (request, response, next) => void handle(request, response, next));
+  app.use(OWNER_PATH, (request, response, next) => {
+    // Such as the page's files missing on the host: that must never stop the game.
+    handle(request, response, next).catch((error: unknown) => {
+      console.error("The owner's page could not be sent:", error);
+      report(error, "the owner's page");
+      if (!response.headersSent) response.status(500).end();
+    });
+  });
 
   // ---------------------------------------------------------- asking
 
