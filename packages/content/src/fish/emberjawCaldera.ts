@@ -699,11 +699,11 @@ export const EMBERJAW_CALDERA_FISH: readonly FishSpecies[] = [
   },
   // ---- Epic
   {
-    id: 'cockcrow',
-    name: 'Cockcrow',
+    id: 'reveille',
+    name: 'Reveille',
     area: 'emberjaw-caldera',
     rarity: 'epic',
-    hint: 'It has never once crowed. The whole town is grateful.',
+    hint: 'Nobody has ever let it finish. The whole town is grateful.',
     weight: { min: 3, max: 15 },
     pricePerKg: 29,
     look: {

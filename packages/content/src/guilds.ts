@@ -74,7 +74,7 @@ export const GUILDS: GuildRules = {
       { id: 'hushabye', points: 6 },
       { id: 'pilgrim-snail', points: 21 },
       { id: 'bolster-bass', points: 6 },
-      { id: 'cockcrow', points: 43 },
+      { id: 'reveille', points: 43 },
     ],
   },
   goals: [

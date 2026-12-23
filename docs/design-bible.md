@@ -436,7 +436,7 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 | Bolster Bass    | Rare      | 2 to 12        | 12.3         | Shore            | Night               | Sulker, circler          |
 | Ladlejaw        | Rare      | 6 to 34        | 4.34         | Slowfire, Throat | Dawn, day           | Diver, thrasher          |
 | Zizz            | Rare      | 1 to 6         | 26           | Throat           | Night               | Feinter, drifter         |
-| Cockcrow        | Epic      | 3 to 15        | 29           | Shore, Slowfire  | Dawn, spring        | Leaper, darter, circler  |
+| Reveille        | Epic      | 3 to 15        | 29           | Shore, Slowfire  | Dawn, spring        | Leaper, darter, circler  |
 | Lost Wisdom     | Epic      | 90 to 420      | 1.05         | Slowfire, Throat | Wind, storm         | Sulker, diver, thrasher  |
 | The Hundredth   | Legendary | 45 to 140      | 10.2         | Slowfire, Throat | Night, spring       | Leaper, circler, drifter |
 | Threadbare      | Mythic    | 1,600 to 4,200 | 1.87         | Throat           | Night, clear, fog   | Circler, diver, sulker   |

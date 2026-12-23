@@ -89,7 +89,7 @@ export const EMBERJAW_CALDERA_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { time: ['night'], bait: ['glow-grub'] },
     fight: { behaviours: ['feinter', 'drifter'], tempo: 0.6, stamina: 0.6 },
   },
-  cockcrow: {
+  reveille: {
     habitats: ['warm-shore', 'slowfire'],
     share: 1,
     prefers: { time: ['dawn'], season: ['spring'], bait: ['shore-shrimp'] },
