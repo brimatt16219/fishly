@@ -92,9 +92,16 @@ describe('what comes out of a trap', () => {
     const share = (test: (fish: HauledFish) => boolean) => all.filter(test).length / all.length;
     expect(share((fish) => rarityOf(fish) === 'common')).toBeGreaterThan(0.6);
     expect(share((fish) => rarityOf(fish) === 'rare')).toBeLessThan(0.15);
+    // What comes only from a trap goes by the area it lies in, not by the water.
+    const only = new Set(
+      CONTENT.fish.filter(({ area }) => area === traps.only.area).map(({ id }) => id),
+    );
     for (const { fishId } of all) {
-      expect(CONTENT.secrets[fishId]?.habitats, fishId).toContain('harbour');
+      const lives = only.has(fishId) ? 'lanternquay' : 'harbour';
+      expect(CONTENT.secrets[fishId]?.habitats, fishId).toContain(lives);
     }
+    expect(all.some(({ fishId }) => only.has(fishId))).toBe(true);
+    expect(share(({ fishId }) => only.has(fishId))).toBeLessThan(0.3);
     const sprat = all.find(({ fishId }) => fishId === 'dock-sprat');
     expect(sprat?.xp).toBe(10);
   });

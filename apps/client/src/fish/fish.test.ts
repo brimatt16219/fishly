@@ -82,10 +82,12 @@ describe('a curved body', () => {
   it('is what a few fish have, and leaves the rest where they are', () => {
     expect(curved.map(({ id }) => id).sort()).toEqual([
       'baluster-eel',
+      'banister-shrimp',
       'bourdon',
       'godsash',
       'knockernose',
       'lampshade-jelly',
+      'lampwick-prawn',
       'longvigil',
       'loosestone-octopus',
       'pilgrim-snail',
