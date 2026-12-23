@@ -14,6 +14,7 @@ import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
+import type { FrostOdds, FrostRules } from './frostTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -39,6 +40,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
+export type * from './frostTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
@@ -1104,6 +1106,9 @@ export interface Content {
   hold: HoldRules;
   crust: CrustRules;
   breath: BreathRules;
+  /** Frostspire Reach: its ice, its lantern, its slide and its blizzards. */
+  frost: FrostRules;
+  frostOdds: FrostOdds;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];

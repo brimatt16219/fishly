@@ -6,6 +6,7 @@ import { type HuntSound, huntRecipes } from './huntRecipes';
 import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
+import { type ReachEffect, reachRecipes } from './reachRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
@@ -141,6 +142,7 @@ const G6 = 1567.98;
 
 export type Effect =
   | InsideEffect
+  | ReachEffect
   | 'whistle'
   | 'cast'
   | 'plunk'
@@ -724,6 +726,7 @@ const RECIPES: Record<Effect, Recipe> = {
   ...huntRecipes(tone, hiss),
   ...calderaRecipes(tone, hiss),
   ...insideRecipes(tone, hiss),
+  ...reachRecipes(tone, hiss),
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),

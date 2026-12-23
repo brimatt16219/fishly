@@ -98,6 +98,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   midway: false,
   year: false,
   isle: false,
+  // What the slide brought is kept, and the hatch asks for coins.
+  frost: true,
   // Setting a clock changes nothing that is carried.
   hands: false,
   scales: true,

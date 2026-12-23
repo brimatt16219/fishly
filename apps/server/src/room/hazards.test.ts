@@ -25,7 +25,7 @@ beforeAll(async () => {
           place: 'proving-ground',
           kind: 'cold',
           grade: 1,
-          under: { x: -60, z: -960 },
+          under: { x: 1006, z: 168 },
           outline: [
             [ROOM_AT.x - 5, ROOM_AT.z - 5],
             [ROOM_AT.x + 5, ROOM_AT.z - 5],

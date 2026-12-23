@@ -59,6 +59,12 @@
   "islet-proving-ground-d2": "islet-proving-ground-d2.glb",
   "islet-proving-ground-e1": "islet-proving-ground-e1.glb",
   "islet-proving-ground-e2": "islet-proving-ground-e2.glb",
+  "islet-frostspire-reach-boot": "islet-frostspire-reach-boot.glb",
+  "islet-frostspire-reach-shin": "islet-frostspire-reach-shin.glb",
+  "islet-frostspire-reach-ribs": "islet-frostspire-reach-ribs.glb",
+  "islet-frostspire-reach-arm": "islet-frostspire-reach-arm.glb",
+  "islet-frostspire-reach-hand": "islet-frostspire-reach-hand.glb",
+  "islet-frostspire-reach": "islet-frostspire-reach.glb",
   "weather-gear": "weather-gear.glb"
  },
  "models": [
@@ -47550,6 +47556,4011 @@
       -22.228,
       200.3,
       0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-boot",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-boot__0",
+     "triangles": 4764,
+     "min": [
+      53.067,
+      -6.5,
+      -12.891
+     ],
+     "max": [
+      175.09,
+      0.62,
+      108.245
+     ],
+     "lights": [],
+     "feet": [
+      53.067,
+      -12.891,
+      175.09,
+      108.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-boot-high",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-boot-high__0",
+     "triangles": 5540,
+     "min": [
+      69.5,
+      -0.8,
+      1.497
+     ],
+     "max": [
+      135.018,
+      5.79,
+      72.931
+     ],
+     "lights": [],
+     "feet": [
+      69.5,
+      1.497,
+      135.018,
+      72.931
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-shin",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-shin__0",
+     "triangles": 3256,
+     "min": [
+      -23.215,
+      -6.5,
+      -11.0
+     ],
+     "max": [
+      81.286,
+      3.227,
+      87.394
+     ],
+     "lights": [],
+     "feet": [
+      -23.215,
+      -11.0,
+      81.286,
+      87.394
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-shin-high",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-shin-high__0",
+     "triangles": 4988,
+     "min": [
+      -20.553,
+      -0.6,
+      1.7
+     ],
+     "max": [
+      70.851,
+      9.027,
+      60.806
+     ],
+     "lights": [],
+     "feet": [
+      -20.35,
+      1.7,
+      70.851,
+      60.806
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-ribs",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-ribs__0",
+     "triangles": 3808,
+     "min": [
+      -124.907,
+      -6.5,
+      -27.6
+     ],
+     "max": [
+      -2.4,
+      5.81,
+      103.0
+     ],
+     "lights": [],
+     "feet": [
+      -124.907,
+      -27.6,
+      -2.4,
+      103.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-arm",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-arm__0",
+     "triangles": 6336,
+     "min": [
+      -116.6,
+      -6.5,
+      -114.825
+     ],
+     "max": [
+      -5.969,
+      11.19,
+      6.6
+     ],
+     "lights": [],
+     "feet": [
+      -116.6,
+      -114.825,
+      -5.969,
+      6.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isle-frostspire-reach-hand",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "isle-frostspire-reach-hand__0",
+     "triangles": 3414,
+     "min": [
+      -174.852,
+      -6.5,
+      -112.1
+     ],
+     "max": [
+      -83.4,
+      13.14,
+      -5.34
+     ],
+     "lights": [],
+     "feet": [
+      -174.852,
+      -112.1,
+      -83.4,
+      -5.34
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-lamp",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-lamp__0",
+     "triangles": 144,
+     "min": [
+      -0.3,
+      0.0,
+      -0.292
+     ],
+     "max": [
+      0.27,
+      2.24,
+      0.57
+     ],
+     "lights": [
+      [
+       0.0,
+       1.72,
+       0.46
+      ]
+     ],
+     "feet": [
+      -0.3,
+      -0.292,
+      0.27,
+      0.292
+     ]
+    }
+   ]
+  },
+  {
+   "name": "way-flag",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "way-flag__0",
+     "triangles": 80,
+     "min": [
+      -0.24,
+      -0.003,
+      -0.234
+     ],
+     "max": [
+      0.872,
+      2.3,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.216,
+      0.234
+     ]
+    },
+    {
+     "node": "way-flag__1",
+     "triangles": 80,
+     "min": [
+      -0.24,
+      -0.004,
+      -0.234
+     ],
+     "max": [
+      0.872,
+      2.298,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.216,
+      0.234
+     ]
+    },
+    {
+     "node": "way-flag__2",
+     "triangles": 80,
+     "min": [
+      -0.24,
+      -0.001,
+      -0.234
+     ],
+     "max": [
+      0.872,
+      2.301,
+      0.234
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.234,
+      0.216,
+      0.234
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-drift",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-drift__0",
+     "triangles": 126,
+     "min": [
+      -1.203,
+      0.0,
+      -0.718
+     ],
+     "max": [
+      1.399,
+      1.328,
+      0.809
+     ],
+     "lights": [],
+     "feet": [
+      -1.203,
+      -0.718,
+      1.399,
+      0.809
+     ]
+    },
+    {
+     "node": "snow-drift__1",
+     "triangles": 126,
+     "min": [
+      -0.881,
+      -0.0,
+      -0.546
+     ],
+     "max": [
+      0.953,
+      1.187,
+      0.683
+     ],
+     "lights": [],
+     "feet": [
+      -0.881,
+      -0.546,
+      0.953,
+      0.683
+     ]
+    },
+    {
+     "node": "snow-drift__2",
+     "triangles": 128,
+     "min": [
+      -1.683,
+      -0.0,
+      -0.782
+     ],
+     "max": [
+      1.756,
+      1.784,
+      1.048
+     ],
+     "lights": [],
+     "feet": [
+      -1.683,
+      -0.782,
+      1.756,
+      1.048
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-spire",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ice-spire__0",
+     "triangles": 82,
+     "min": [
+      -0.737,
+      -0.055,
+      -0.737
+     ],
+     "max": [
+      0.861,
+      2.6,
+      0.737
+     ],
+     "lights": [],
+     "feet": [
+      -0.737,
+      -0.737,
+      0.861,
+      0.737
+     ]
+    },
+    {
+     "node": "ice-spire__1",
+     "triangles": 64,
+     "min": [
+      -0.597,
+      -0.062,
+      -0.597
+     ],
+     "max": [
+      0.597,
+      1.691,
+      0.597
+     ],
+     "lights": [],
+     "feet": [
+      -0.597,
+      -0.597,
+      0.597,
+      0.597
+     ]
+    },
+    {
+     "node": "ice-spire__2",
+     "triangles": 100,
+     "min": [
+      -0.965,
+      -0.097,
+      -0.965
+     ],
+     "max": [
+      0.965,
+      3.691,
+      0.965
+     ],
+     "lights": [],
+     "feet": [
+      -0.965,
+      -0.965,
+      0.965,
+      0.965
+     ]
+    },
+    {
+     "node": "ice-spire__3",
+     "triangles": 82,
+     "min": [
+      -0.456,
+      -0.055,
+      -0.456
+     ],
+     "max": [
+      0.456,
+      0.988,
+      0.456
+     ],
+     "lights": [],
+     "feet": [
+      -0.456,
+      -0.456,
+      0.456,
+      0.456
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-block",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ice-block__0",
+     "triangles": 56,
+     "min": [
+      -0.424,
+      0.0,
+      -0.335
+     ],
+     "max": [
+      0.424,
+      0.62,
+      0.335
+     ],
+     "lights": [],
+     "feet": [
+      -0.424,
+      -0.335,
+      0.424,
+      0.335
+     ]
+    },
+    {
+     "node": "ice-block__1",
+     "triangles": 168,
+     "min": [
+      -0.816,
+      0.0,
+      -0.366
+     ],
+     "max": [
+      0.87,
+      1.24,
+      0.379
+     ],
+     "lights": [],
+     "feet": [
+      -0.816,
+      -0.366,
+      0.87,
+      0.379
+     ]
+    },
+    {
+     "node": "ice-block__2",
+     "triangles": 224,
+     "min": [
+      -0.82,
+      0.0,
+      -0.4
+     ],
+     "max": [
+      0.871,
+      1.24,
+      1.076
+     ],
+     "lights": [],
+     "feet": [
+      -0.82,
+      -0.4,
+      0.871,
+      1.076
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reach-pine",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reach-pine__0",
+     "triangles": 120,
+     "min": [
+      -0.978,
+      0.0,
+      -0.955
+     ],
+     "max": [
+      0.881,
+      2.976,
+      0.955
+     ],
+     "lights": [],
+     "feet": [
+      -0.978,
+      -0.955,
+      0.881,
+      0.955
+     ]
+    },
+    {
+     "node": "reach-pine__1",
+     "triangles": 96,
+     "min": [
+      -0.687,
+      0.0,
+      -0.672
+     ],
+     "max": [
+      0.619,
+      1.737,
+      0.672
+     ],
+     "lights": [],
+     "feet": [
+      -0.687,
+      -0.672,
+      0.619,
+      0.672
+     ]
+    },
+    {
+     "node": "reach-pine__2",
+     "triangles": 120,
+     "min": [
+      -1.197,
+      0.0,
+      -1.168
+     ],
+     "max": [
+      1.079,
+      3.551,
+      1.168
+     ],
+     "lights": [],
+     "feet": [
+      -1.197,
+      -1.168,
+      1.079,
+      1.168
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frost-fern",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "frost-fern__0",
+     "triangles": 60,
+     "min": [
+      -0.477,
+      0.0,
+      -0.559
+     ],
+     "max": [
+      0.413,
+      0.347,
+      0.467
+     ],
+     "lights": [],
+     "feet": [
+      -0.477,
+      -0.559,
+      0.413,
+      0.467
+     ]
+    },
+    {
+     "node": "frost-fern__1",
+     "triangles": 40,
+     "min": [
+      -0.428,
+      0.0,
+      -0.511
+     ],
+     "max": [
+      0.387,
+      0.361,
+      0.546
+     ],
+     "lights": [],
+     "feet": [
+      -0.428,
+      -0.511,
+      0.387,
+      0.546
+     ]
+    },
+    {
+     "node": "frost-fern__2",
+     "triangles": 70,
+     "min": [
+      -0.461,
+      0.0,
+      -0.561
+     ],
+     "max": [
+      0.562,
+      0.359,
+      0.495
+     ],
+     "lights": [],
+     "feet": [
+      -0.461,
+      -0.561,
+      0.562,
+      0.495
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-stone",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-stone__0",
+     "triangles": 56,
+     "min": [
+      -0.624,
+      -0.0,
+      -0.519
+     ],
+     "max": [
+      0.672,
+      0.878,
+      0.569
+     ],
+     "lights": [],
+     "feet": [
+      -0.624,
+      -0.519,
+      0.672,
+      0.569
+     ]
+    },
+    {
+     "node": "snow-stone__1",
+     "triangles": 56,
+     "min": [
+      -0.431,
+      0.0,
+      -0.385
+     ],
+     "max": [
+      0.423,
+      0.663,
+      0.363
+     ],
+     "lights": [],
+     "feet": [
+      -0.431,
+      -0.385,
+      0.423,
+      0.363
+     ]
+    },
+    {
+     "node": "snow-stone__2",
+     "triangles": 56,
+     "min": [
+      -1.063,
+      0.0,
+      -0.887
+     ],
+     "max": [
+      0.868,
+      1.39,
+      0.923
+     ],
+     "lights": [],
+     "feet": [
+      -1.063,
+      -0.887,
+      0.868,
+      0.923
+     ]
+    },
+    {
+     "node": "snow-stone__3",
+     "triangles": 56,
+     "min": [
+      -0.288,
+      0.0,
+      -0.302
+     ],
+     "max": [
+      0.3,
+      0.414,
+      0.286
+     ],
+     "lights": [],
+     "feet": [
+      -0.288,
+      -0.302,
+      0.3,
+      0.286
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rope-rail",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rope-rail__0",
+     "triangles": 108,
+     "min": [
+      -1.089,
+      0.0,
+      -0.085
+     ],
+     "max": [
+      1.089,
+      1.08,
+      0.085
+     ],
+     "lights": [],
+     "feet": [
+      -1.089,
+      -0.085,
+      1.089,
+      0.085
+     ]
+    },
+    {
+     "node": "rope-rail__1",
+     "triangles": 144,
+     "min": [
+      -1.089,
+      0.0,
+      -0.085
+     ],
+     "max": [
+      1.089,
+      1.08,
+      0.085
+     ],
+     "lights": [],
+     "feet": [
+      -1.089,
+      -0.085,
+      1.089,
+      0.085
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reach-brazier",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reach-brazier__0",
+     "triangles": 190,
+     "min": [
+      -0.7,
+      -0.012,
+      -0.689
+     ],
+     "max": [
+      0.658,
+      1.4,
+      0.689
+     ],
+     "lights": [
+      [
+       0.0,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -0.7,
+      -0.689,
+      0.658,
+      0.689
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reach-sledge",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reach-sledge__0",
+     "triangles": 272,
+     "min": [
+      -0.53,
+      -0.0,
+      -1.0
+     ],
+     "max": [
+      0.53,
+      1.29,
+      1.046
+     ],
+     "lights": [],
+     "feet": [
+      -0.53,
+      -1.0,
+      0.53,
+      1.046
+     ]
+    },
+    {
+     "node": "reach-sledge__1",
+     "triangles": 272,
+     "min": [
+      -0.5,
+      -0.0,
+      -1.0
+     ],
+     "max": [
+      0.505,
+      0.68,
+      1.046
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -1.0,
+      0.505,
+      1.046
+     ]
+    },
+    {
+     "node": "reach-sledge__2",
+     "triangles": 204,
+     "min": [
+      -0.5,
+      -0.0,
+      -1.069
+     ],
+     "max": [
+      0.5,
+      0.877,
+      1.757
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -1.069,
+      0.5,
+      1.757
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-stair-low",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-stair-low__0",
+     "triangles": 432,
+     "min": [
+      -1.84,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.84,
+      2.44,
+      3.46
+     ],
+     "lights": [],
+     "feet": [
+      -1.84,
+      -0.1,
+      1.84,
+      3.46
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-stair",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-stair__0",
+     "triangles": 504,
+     "min": [
+      -1.84,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.84,
+      2.728,
+      4.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.84,
+      -0.1,
+      1.84,
+      4.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-stair-top",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-stair-top__0",
+     "triangles": 504,
+     "min": [
+      -1.84,
+      0.0,
+      -0.1
+     ],
+     "max": [
+      1.84,
+      2.824,
+      4.3
+     ],
+     "lights": [],
+     "feet": [
+      -1.84,
+      -0.1,
+      1.84,
+      4.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drift-floe",
+   "group": "islet-frostspire-reach",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "drift-floe__0",
+     "triangles": 56,
+     "min": [
+      -2.728,
+      -0.3,
+      -1.974
+     ],
+     "max": [
+      2.659,
+      0.24,
+      2.243
+     ],
+     "lights": [],
+     "feet": [
+      -2.728,
+      -1.974,
+      2.659,
+      2.243
+     ]
+    },
+    {
+     "node": "drift-floe__1",
+     "triangles": 92,
+     "min": [
+      -3.757,
+      -0.3,
+      -2.704
+     ],
+     "max": [
+      3.662,
+      2.082,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -3.757,
+      -2.704,
+      3.662,
+      2.6
+     ]
+    },
+    {
+     "node": "drift-floe__2",
+     "triangles": 56,
+     "min": [
+      -1.507,
+      -0.3,
+      -1.393
+     ],
+     "max": [
+      1.537,
+      0.24,
+      1.274
+     ],
+     "lights": [],
+     "feet": [
+      -1.507,
+      -1.393,
+      1.537,
+      1.274
+     ]
+    },
+    {
+     "node": "drift-floe__3",
+     "triangles": 172,
+     "min": [
+      -3.08,
+      -0.3,
+      -2.571
+     ],
+     "max": [
+      2.662,
+      1.34,
+      2.602
+     ],
+     "lights": [],
+     "feet": [
+      -3.08,
+      -2.571,
+      2.662,
+      2.602
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-horn",
+   "group": "islet-frostspire-reach",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "ice-horn__0",
+     "triangles": 194,
+     "min": [
+      -3.0,
+      -1.4,
+      -2.954
+     ],
+     "max": [
+      3.3,
+      7.7,
+      2.954
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -2.954,
+      2.819,
+      2.954
+     ]
+    },
+    {
+     "node": "ice-horn__1",
+     "triangles": 194,
+     "min": [
+      -3.3,
+      -1.4,
+      -2.954
+     ],
+     "max": [
+      2.819,
+      7.7,
+      2.954
+     ],
+     "lights": [],
+     "feet": [
+      -3.0,
+      -2.954,
+      2.819,
+      2.954
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lace-end",
+   "group": "islet-frostspire-reach",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "lace-end__0",
+     "triangles": 576,
+     "min": [
+      -4.29,
+      -0.092,
+      -0.331
+     ],
+     "max": [
+      3.968,
+      1.349,
+      1.191
+     ],
+     "lights": [],
+     "feet": [
+      -4.29,
+      -0.331,
+      3.968,
+      1.191
+     ]
+    }
+   ]
+  },
+  {
+   "name": "reach-cairn",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "reach-cairn__0",
+     "triangles": 184,
+     "min": [
+      -0.625,
+      -0.0,
+      -0.482
+     ],
+     "max": [
+      0.653,
+      1.416,
+      0.482
+     ],
+     "lights": [],
+     "feet": [
+      -0.625,
+      -0.482,
+      0.653,
+      0.482
+     ]
+    },
+    {
+     "node": "reach-cairn__1",
+     "triangles": 128,
+     "min": [
+      -0.479,
+      0.0,
+      -0.398
+     ],
+     "max": [
+      0.443,
+      0.891,
+      0.362
+     ],
+     "lights": [],
+     "feet": [
+      -0.479,
+      -0.398,
+      0.443,
+      0.362
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-person",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-person__0",
+     "triangles": 228,
+     "min": [
+      -0.765,
+      0.0,
+      -0.357
+     ],
+     "max": [
+      0.765,
+      1.68,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.765,
+      -0.357,
+      0.765,
+      0.4
+     ]
+    },
+    {
+     "node": "snow-person__1",
+     "triangles": 204,
+     "min": [
+      -0.765,
+      0.0,
+      -0.357
+     ],
+     "max": [
+      0.765,
+      1.76,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.765,
+      -0.357,
+      0.765,
+      0.4
+     ]
+    },
+    {
+     "node": "snow-person__2",
+     "triangles": 216,
+     "min": [
+      -0.765,
+      0.0,
+      -0.357
+     ],
+     "max": [
+      0.765,
+      1.48,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.765,
+      -0.357,
+      0.765,
+      0.4
+     ]
+    },
+    {
+     "node": "snow-person__3",
+     "triangles": 184,
+     "min": [
+      -0.765,
+      0.0,
+      -0.357
+     ],
+     "max": [
+      0.765,
+      1.44,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.765,
+      -0.357,
+      0.765,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-candle",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ice-candle__0",
+     "triangles": 48,
+     "min": [
+      -0.4,
+      0.0,
+      -0.39
+     ],
+     "max": [
+      0.36,
+      0.34,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.39,
+      0.36,
+      0.39
+     ]
+    },
+    {
+     "node": "ice-candle__1",
+     "triangles": 72,
+     "min": [
+      -0.4,
+      0.0,
+      -0.39
+     ],
+     "max": [
+      0.611,
+      0.34,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.39,
+      0.611,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wind-ridge",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wind-ridge__0",
+     "triangles": 92,
+     "min": [
+      -2.1,
+      0.0,
+      -0.735
+     ],
+     "max": [
+      2.1,
+      0.75,
+      0.843
+     ],
+     "lights": [],
+     "feet": [
+      -2.1,
+      -0.735,
+      2.1,
+      0.843
+     ]
+    },
+    {
+     "node": "wind-ridge__1",
+     "triangles": 92,
+     "min": [
+      -1.5,
+      0.0,
+      -0.985
+     ],
+     "max": [
+      1.5,
+      0.55,
+      0.784
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.985,
+      1.5,
+      0.784
+     ]
+    },
+    {
+     "node": "wind-ridge__2",
+     "triangles": 92,
+     "min": [
+      -2.7,
+      0.0,
+      -1.091
+     ],
+     "max": [
+      2.7,
+      1.0,
+      0.519
+     ],
+     "lights": [],
+     "feet": [
+      -2.7,
+      -1.091,
+      2.7,
+      0.519
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-arch",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ice-arch__0",
+     "triangles": 372,
+     "min": [
+      -4.293,
+      -0.604,
+      -1.293
+     ],
+     "max": [
+      4.293,
+      4.8,
+      1.293
+     ],
+     "lights": [],
+     "feet": [
+      -4.293,
+      -1.293,
+      4.293,
+      1.293
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crystal-wall",
+   "group": "islet-frostspire-reach",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "crystal-wall__0",
+     "triangles": 324,
+     "min": [
+      -2.97,
+      -0.143,
+      -1.661
+     ],
+     "max": [
+      2.791,
+      5.387,
+      2.061
+     ],
+     "lights": [],
+     "feet": [
+      -2.97,
+      -1.661,
+      2.791,
+      2.061
+     ]
+    },
+    {
+     "node": "crystal-wall__1",
+     "triangles": 324,
+     "min": [
+      -2.97,
+      -0.143,
+      -1.661
+     ],
+     "max": [
+      2.791,
+      5.387,
+      2.061
+     ],
+     "lights": [],
+     "feet": [
+      -2.97,
+      -1.661,
+      2.791,
+      2.061
+     ]
+    },
+    {
+     "node": "crystal-wall__2",
+     "triangles": 324,
+     "min": [
+      -2.97,
+      -0.143,
+      -1.661
+     ],
+     "max": [
+      2.791,
+      5.387,
+      2.061
+     ],
+     "lights": [],
+     "feet": [
+      -2.97,
+      -1.661,
+      2.791,
+      2.061
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boot-shaft-left",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boot-shaft-left__0",
+     "triangles": 336,
+     "min": [
+      -10.657,
+      0.0,
+      -7.182
+     ],
+     "max": [
+      -3.354,
+      6.582,
+      -0.044
+     ],
+     "lights": [],
+     "feet": [
+      -9.984,
+      -6.946,
+      -3.397,
+      -0.2
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boot-shaft-back",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boot-shaft-back__0",
+     "triangles": 528,
+     "min": [
+      -4.369,
+      0.0,
+      -8.366
+     ],
+     "max": [
+      6.797,
+      6.599,
+      -5.106
+     ],
+     "lights": [],
+     "feet": [
+      -4.007,
+      -7.692,
+      6.288,
+      -5.234
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boot-shaft-right",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boot-shaft-right__0",
+     "triangles": 396,
+     "min": [
+      5.747,
+      0.0,
+      -6.853
+     ],
+     "max": [
+      10.657,
+      6.31,
+      -0.044
+     ],
+     "lights": [],
+     "feet": [
+      5.842,
+      -6.291,
+      9.984,
+      -0.195
+     ]
+    }
+   ]
+  },
+  {
+   "name": "eyelet-home",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "eyelet-home__0",
+     "triangles": 496,
+     "min": [
+      -1.6,
+      -0.08,
+      -1.6
+     ],
+     "max": [
+      1.63,
+      4.02,
+      1.3
+     ],
+     "lights": [
+      [
+       1.5,
+       1.62,
+       1.1
+      ]
+     ],
+     "feet": [
+      -1.6,
+      -1.5,
+      1.6,
+      1.3
+     ]
+    },
+    {
+     "node": "eyelet-home__1",
+     "triangles": 496,
+     "min": [
+      -1.63,
+      -0.08,
+      -1.6
+     ],
+     "max": [
+      1.6,
+      4.02,
+      1.3
+     ],
+     "lights": [
+      [
+       -1.5,
+       1.62,
+       1.1
+      ]
+     ],
+     "feet": [
+      -1.6,
+      -1.5,
+      1.6,
+      1.3
+     ]
+    },
+    {
+     "node": "eyelet-home__2",
+     "triangles": 496,
+     "min": [
+      -1.6,
+      -0.08,
+      -1.6
+     ],
+     "max": [
+      1.63,
+      4.02,
+      1.3
+     ],
+     "lights": [
+      [
+       1.5,
+       1.62,
+       1.1
+      ]
+     ],
+     "feet": [
+      -1.6,
+      -1.5,
+      1.6,
+      1.3
+     ]
+    },
+    {
+     "node": "eyelet-home__3",
+     "triangles": 496,
+     "min": [
+      -1.63,
+      -0.08,
+      -1.6
+     ],
+     "max": [
+      1.6,
+      4.02,
+      1.3
+     ],
+     "lights": [
+      [
+       -1.5,
+       1.62,
+       1.1
+      ]
+     ],
+     "feet": [
+      -1.6,
+      -1.5,
+      1.6,
+      1.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lace-line",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "lace-line__0",
+     "triangles": 294,
+     "min": [
+      -4.561,
+      2.47,
+      -0.166
+     ],
+     "max": [
+      4.561,
+      3.816,
+      0.166
+     ],
+     "lights": [
+      [
+       0.0,
+       2.9,
+       -0.0
+      ]
+     ]
+    },
+    {
+     "node": "lace-line__1",
+     "triangles": 294,
+     "min": [
+      -4.561,
+      2.47,
+      -0.166
+     ],
+     "max": [
+      4.561,
+      3.816,
+      0.166
+     ],
+     "lights": [
+      [
+       0.0,
+       2.9,
+       -0.0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boot-tongue",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boot-tongue__0",
+     "triangles": 328,
+     "min": [
+      -4.0,
+      -0.009,
+      -3.4
+     ],
+     "max": [
+      4.0,
+      4.2,
+      3.1
+     ],
+     "lights": [
+      [
+       0.0,
+       2.4,
+       1.8
+      ]
+     ],
+     "feet": [
+      -4.0,
+      -3.4,
+      4.0,
+      1.727
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coat-stall",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "coat-stall__0",
+     "triangles": 424,
+     "min": [
+      -1.9,
+      0.0,
+      -1.126
+     ],
+     "max": [
+      1.9,
+      3.06,
+      0.975
+     ],
+     "lights": [
+      [
+       1.6,
+       1.9,
+       0.7
+      ]
+     ],
+     "feet": [
+      -1.67,
+      -0.73,
+      1.67,
+      0.975
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rod-rack-ice",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rod-rack-ice__0",
+     "triangles": 316,
+     "min": [
+      -1.95,
+      0.0,
+      -0.929
+     ],
+     "max": [
+      1.95,
+      3.364,
+      0.75
+     ],
+     "lights": [
+      [
+       1.75,
+       2.1,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.82,
+      -0.57,
+      1.82,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cold-counter",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cold-counter__0",
+     "triangles": 499,
+     "min": [
+      -1.7,
+      0.0,
+      -1.029
+     ],
+     "max": [
+      1.7,
+      2.954,
+      0.525
+     ],
+     "lights": [],
+     "feet": [
+      -1.61,
+      -0.76,
+      1.61,
+      0.525
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lace-bench",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lace-bench__0",
+     "triangles": 328,
+     "min": [
+      -2.8,
+      0.0,
+      -0.576
+     ],
+     "max": [
+      1.856,
+      1.425,
+      0.992
+     ],
+     "lights": [],
+     "feet": [
+      -2.8,
+      -0.576,
+      1.856,
+      0.992
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-needle",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "great-needle__0",
+     "triangles": 276,
+     "min": [
+      -0.7,
+      -0.099,
+      -0.689
+     ],
+     "max": [
+      4.846,
+      7.442,
+      1.338
+     ],
+     "lights": [],
+     "feet": [
+      -0.7,
+      -0.689,
+      4.846,
+      0.697
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shelf-shrine",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shelf-shrine__0",
+     "triangles": 322,
+     "min": [
+      -1.3,
+      0.0,
+      -1.28
+     ],
+     "max": [
+      1.222,
+      2.326,
+      1.28
+     ],
+     "lights": [
+      [
+       0.0,
+       1.9,
+       0.4
+      ]
+     ],
+     "feet": [
+      -1.3,
+      -1.28,
+      1.222,
+      1.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shoe-tree",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "shoe-tree__0",
+     "triangles": 204,
+     "min": [
+      -0.554,
+      0.0,
+      -0.907
+     ],
+     "max": [
+      0.887,
+      3.0,
+      0.839
+     ],
+     "lights": [],
+     "feet": [
+      -0.37,
+      -0.907,
+      0.37,
+      0.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fish-rack-high",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "fish-rack-high__0",
+     "triangles": 378,
+     "min": [
+      -1.85,
+      -0.021,
+      -0.956
+     ],
+     "max": [
+      1.85,
+      2.558,
+      0.956
+     ],
+     "lights": [],
+     "feet": [
+      -1.66,
+      -0.956,
+      1.66,
+      0.956
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice-seat",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "ice-seat__0",
+     "triangles": 124,
+     "min": [
+      -0.58,
+      0.0,
+      -1.28
+     ],
+     "max": [
+      0.523,
+      0.843,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.58,
+      -1.28,
+      0.523,
+      0.55
+     ]
+    },
+    {
+     "node": "ice-seat__1",
+     "triangles": 188,
+     "min": [
+      -0.58,
+      0.0,
+      -1.28
+     ],
+     "max": [
+      1.599,
+      0.843,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.58,
+      -1.28,
+      1.599,
+      0.55
+     ]
+    },
+    {
+     "node": "ice-seat__2",
+     "triangles": 160,
+     "min": [
+      -0.58,
+      0.0,
+      -1.28
+     ],
+     "max": [
+      0.944,
+      0.843,
+      0.55
+     ],
+     "lights": [],
+     "feet": [
+      -0.58,
+      -1.28,
+      0.944,
+      0.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mouse-boot",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "mouse-boot__0",
+     "triangles": 60,
+     "min": [
+      -0.22,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.22,
+      0.72,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -0.22,
+      -0.3,
+      0.22,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heel-door",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "wall",
+   "variants": [
+    {
+     "node": "heel-door__0",
+     "triangles": 220,
+     "min": [
+      -1.4,
+      0.0,
+      -0.09
+     ],
+     "max": [
+      1.66,
+      1.98,
+      0.81
+     ],
+     "lights": [
+      [
+       0.0,
+       1.4,
+       0.9
+      ]
+     ],
+     "feet": [
+      -1.3,
+      -0.08,
+      1.66,
+      0.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "oil-vat",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "oil-vat__0",
+     "triangles": 250,
+     "min": [
+      -1.4,
+      0.0,
+      -0.95
+     ],
+     "max": [
+      0.904,
+      1.731,
+      1.15
+     ],
+     "lights": [],
+     "feet": [
+      -1.4,
+      -0.95,
+      0.904,
+      1.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "skate-rack",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "skate-rack__0",
+     "triangles": 208,
+     "min": [
+      -1.27,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      1.0,
+      1.2,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -1.27,
+      -0.37,
+      1.0,
+      0.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sledge-dog",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "sledge-dog__0",
+     "triangles": 176,
+     "min": [
+      -0.208,
+      0.0,
+      -0.745
+     ],
+     "max": [
+      0.208,
+      1.07,
+      0.575
+     ],
+     "lights": [],
+     "feet": [
+      -0.208,
+      -0.745,
+      0.208,
+      0.575
+     ]
+    },
+    {
+     "node": "sledge-dog__1",
+     "triangles": 72,
+     "min": [
+      -0.419,
+      0.0,
+      -0.337
+     ],
+     "max": [
+      0.519,
+      0.57,
+      0.609
+     ],
+     "lights": [],
+     "feet": [
+      -0.419,
+      -0.337,
+      0.519,
+      0.609
+     ]
+    },
+    {
+     "node": "sledge-dog__2",
+     "triangles": 176,
+     "min": [
+      -0.208,
+      0.0,
+      -0.745
+     ],
+     "max": [
+      0.208,
+      1.31,
+      0.575
+     ],
+     "lights": [],
+     "feet": [
+      -0.208,
+      -0.745,
+      0.208,
+      0.575
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mitten-line",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "mitten-line__0",
+     "triangles": 496,
+     "min": [
+      -2.3,
+      -0.005,
+      -0.292
+     ],
+     "max": [
+      2.27,
+      2.1,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -2.3,
+      -0.292,
+      2.27,
+      0.292
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-fort",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-fort__0",
+     "triangles": 492,
+     "min": [
+      -2.225,
+      0.0,
+      -1.976
+     ],
+     "max": [
+      2.222,
+      2.0,
+      1.927
+     ],
+     "lights": [],
+     "feet": [
+      -2.225,
+      -1.976,
+      2.222,
+      1.927
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dog-house",
+   "group": "islet-frostspire-reach-boot",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "dog-house__0",
+     "triangles": 64,
+     "min": [
+      -0.65,
+      0.0,
+      -0.7
+     ],
+     "max": [
+      0.85,
+      1.38,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.7,
+      0.85,
+      0.75
+     ]
+    },
+    {
+     "node": "dog-house__1",
+     "triangles": 64,
+     "min": [
+      -0.65,
+      0.0,
+      -0.7
+     ],
+     "max": [
+      0.85,
+      1.38,
+      0.75
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.7,
+      0.85,
+      0.75
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-bone",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-bone__0",
+     "triangles": 544,
+     "min": [
+      -10.6,
+      -1.8,
+      -2.6
+     ],
+     "max": [
+      10.6,
+      0.1,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -10.6,
+      -2.6,
+      10.6,
+      2.6
+     ]
+    },
+    {
+     "node": "shin-bone__1",
+     "triangles": 544,
+     "min": [
+      -10.6,
+      -1.8,
+      -2.6
+     ],
+     "max": [
+      10.6,
+      0.1,
+      2.6
+     ],
+     "lights": [],
+     "feet": [
+      -10.6,
+      -2.6,
+      10.6,
+      2.6
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-rope",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-rope__0",
+     "triangles": 324,
+     "min": [
+      -9.37,
+      -0.05,
+      -0.07
+     ],
+     "max": [
+      9.37,
+      0.95,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -9.37,
+      -0.07,
+      9.37,
+      0.07
+     ]
+    },
+    {
+     "node": "shin-rope__1",
+     "triangles": 228,
+     "min": [
+      -7.47,
+      -0.05,
+      -0.07
+     ],
+     "max": [
+      7.47,
+      0.95,
+      0.07
+     ],
+     "lights": [],
+     "feet": [
+      -7.47,
+      -0.07,
+      7.47,
+      0.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shin-splint",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "shin-splint__0",
+     "triangles": 278,
+     "min": [
+      -8.6,
+      -1.2,
+      -1.37
+     ],
+     "max": [
+      8.6,
+      0.08,
+      1.37
+     ],
+     "lights": [],
+     "feet": [
+      -8.6,
+      -1.37,
+      8.6,
+      1.37
+     ]
+    },
+    {
+     "node": "shin-splint__1",
+     "triangles": 278,
+     "min": [
+      -8.6,
+      -1.2,
+      -1.37
+     ],
+     "max": [
+      8.6,
+      0.08,
+      1.37
+     ],
+     "lights": [],
+     "feet": [
+      -8.6,
+      -1.37,
+      8.6,
+      1.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "climber-hut",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "climber-hut__0",
+     "triangles": 378,
+     "min": [
+      -2.1,
+      -0.009,
+      -1.75
+     ],
+     "max": [
+      2.41,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.72,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.75,
+      -1.4,
+      2.41,
+      1.8
+     ]
+    },
+    {
+     "node": "climber-hut__1",
+     "triangles": 308,
+     "min": [
+      -1.88,
+      -0.033,
+      -1.75
+     ],
+     "max": [
+      2.873,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.94,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.75,
+      -1.4,
+      2.873,
+      1.8
+     ]
+    },
+    {
+     "node": "climber-hut__2",
+     "triangles": 252,
+     "min": [
+      -2.2,
+      0.0,
+      -1.75
+     ],
+     "max": [
+      2.0,
+      3.9,
+      1.8
+     ],
+     "lights": [
+      [
+       1.62,
+       1.5,
+       1.4
+      ]
+     ],
+     "feet": [
+      -1.8,
+      -1.4,
+      1.75,
+      1.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "knee-cap",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "knee-cap__0",
+     "triangles": 530,
+     "min": [
+      -4.917,
+      -0.0,
+      -4.666
+     ],
+     "max": [
+      4.815,
+      3.0,
+      4.666
+     ],
+     "lights": [
+      [
+       1.4,
+       2.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -4.917,
+      -4.444,
+      4.815,
+      4.444
+     ]
+    }
+   ]
+  },
+  {
+   "name": "toe-bone",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "toe-bone__0",
+     "triangles": 168,
+     "min": [
+      -1.531,
+      -0.247,
+      -0.906
+     ],
+     "max": [
+      1.65,
+      1.122,
+      0.921
+     ],
+     "lights": [],
+     "feet": [
+      -1.531,
+      -0.906,
+      1.65,
+      0.921
+     ]
+    },
+    {
+     "node": "toe-bone__1",
+     "triangles": 168,
+     "min": [
+      -1.124,
+      -0.219,
+      -0.859
+     ],
+     "max": [
+      1.21,
+      0.995,
+      0.845
+     ],
+     "lights": [],
+     "feet": [
+      -1.124,
+      -0.859,
+      1.21,
+      0.845
+     ]
+    },
+    {
+     "node": "toe-bone__2",
+     "triangles": 168,
+     "min": [
+      -2.125,
+      -0.279,
+      -0.942
+     ],
+     "max": [
+      2.31,
+      1.266,
+      0.98
+     ],
+     "lights": [],
+     "feet": [
+      -2.125,
+      -0.942,
+      2.31,
+      0.98
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bone-chimes",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "bone-chimes__0",
+     "triangles": 340,
+     "min": [
+      -1.3,
+      -0.005,
+      -0.292
+     ],
+     "max": [
+      1.27,
+      2.64,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.292,
+      1.27,
+      0.292
+     ]
+    },
+    {
+     "node": "bone-chimes__1",
+     "triangles": 340,
+     "min": [
+      -1.3,
+      -0.005,
+      -0.292
+     ],
+     "max": [
+      1.27,
+      2.64,
+      0.292
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.292,
+      1.27,
+      0.292
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hanging-line",
+   "group": "islet-frostspire-reach-shin",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "hanging-line__0",
+     "triangles": 188,
+     "min": [
+      -0.571,
+      -0.017,
+      -0.555
+     ],
+     "max": [
+      2.189,
+      1.672,
+      0.695
+     ],
+     "lights": [],
+     "feet": [
+      -0.571,
+      -0.555,
+      2.125,
+      0.695
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-rib",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "great-rib__0",
+     "triangles": 458,
+     "min": [
+      -1.843,
+      -0.2,
+      -1.843
+     ],
+     "max": [
+      15.664,
+      12.386,
+      1.843
+     ],
+     "lights": [],
+     "feet": [
+      -1.843,
+      -1.843,
+      1.843,
+      1.843
+     ]
+    },
+    {
+     "node": "great-rib__1",
+     "triangles": 458,
+     "min": [
+      -1.668,
+      -0.2,
+      -1.668
+     ],
+     "max": [
+      13.617,
+      10.614,
+      1.668
+     ],
+     "lights": [],
+     "feet": [
+      -1.668,
+      -1.668,
+      1.668,
+      1.668
+     ]
+    },
+    {
+     "node": "great-rib__2",
+     "triangles": 458,
+     "min": [
+      -1.404,
+      -0.2,
+      -1.404
+     ],
+     "max": [
+      11.026,
+      8.314,
+      1.404
+     ],
+     "lights": [],
+     "feet": [
+      -1.404,
+      -1.404,
+      1.404,
+      1.404
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rib-stump",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rib-stump__0",
+     "triangles": 106,
+     "min": [
+      -1.5,
+      0.0,
+      -0.682
+     ],
+     "max": [
+      0.95,
+      2.36,
+      0.9
+     ],
+     "lights": [],
+     "feet": [
+      -1.5,
+      -0.682,
+      0.95,
+      0.9
+     ]
+    }
+   ]
+  },
+  {
+   "name": "breast-gate",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "breast-gate__0",
+     "triangles": 544,
+     "min": [
+      -7.2,
+      0.0,
+      -1.45
+     ],
+     "max": [
+      7.2,
+      6.7,
+      1.7
+     ],
+     "lights": [
+      [
+       -1.75,
+       1.9,
+       0.9
+      ],
+      [
+       1.75,
+       1.9,
+       0.9
+      ]
+     ],
+     "feet": [
+      -5.2,
+      -1.2,
+      5.2,
+      1.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-bone",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "back-bone__0",
+     "triangles": 180,
+     "min": [
+      -2.3,
+      0.0,
+      -1.477
+     ],
+     "max": [
+      2.3,
+      2.7,
+      1.477
+     ],
+     "lights": [],
+     "feet": [
+      -2.3,
+      -1.477,
+      2.3,
+      1.477
+     ]
+    },
+    {
+     "node": "back-bone__1",
+     "triangles": 180,
+     "min": [
+      -2.3,
+      0.0,
+      -1.477
+     ],
+     "max": [
+      2.3,
+      2.1,
+      1.477
+     ],
+     "lights": [],
+     "feet": [
+      -2.3,
+      -1.477,
+      2.3,
+      1.477
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lake-tent",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lake-tent__0",
+     "triangles": 192,
+     "min": [
+      -1.74,
+      0.0,
+      -1.714
+     ],
+     "max": [
+      1.635,
+      3.0,
+      1.714
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       1.65
+      ]
+     ],
+     "feet": [
+      -1.74,
+      -1.714,
+      1.635,
+      1.714
+     ]
+    },
+    {
+     "node": "lake-tent__1",
+     "triangles": 192,
+     "min": [
+      -1.392,
+      0.0,
+      -1.371
+     ],
+     "max": [
+      1.308,
+      3.0,
+      1.371
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       1.32
+      ]
+     ],
+     "feet": [
+      -1.392,
+      -1.371,
+      1.308,
+      1.371
+     ]
+    },
+    {
+     "node": "lake-tent__2",
+     "triangles": 192,
+     "min": [
+      -1.972,
+      0.0,
+      -1.942
+     ],
+     "max": [
+      1.853,
+      3.0,
+      1.942
+     ],
+     "lights": [
+      [
+       0.0,
+       0.9,
+       1.87
+      ]
+     ],
+     "feet": [
+      -1.972,
+      -1.942,
+      1.853,
+      1.942
+     ]
+    }
+   ]
+  },
+  {
+   "name": "saw-rack",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "saw-rack__0",
+     "triangles": 356,
+     "min": [
+      -1.3,
+      0.0,
+      -0.25
+     ],
+     "max": [
+      1.3,
+      1.7,
+      0.45
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.25,
+      1.3,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "boat-in-ice",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "boat-in-ice__0",
+     "triangles": 220,
+     "min": [
+      -1.717,
+      -0.02,
+      -2.85
+     ],
+     "max": [
+      1.717,
+      1.12,
+      2.85
+     ],
+     "lights": [],
+     "feet": [
+      -1.717,
+      -2.85,
+      1.717,
+      2.85
+     ]
+    }
+   ]
+  },
+  {
+   "name": "antler-ice",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "antler-ice__0",
+     "triangles": 216,
+     "min": [
+      -4.221,
+      0.0,
+      -4.534
+     ],
+     "max": [
+      4.221,
+      0.02,
+      2.815
+     ],
+     "lights": [],
+     "feet": [
+      -4.221,
+      -4.534,
+      4.221,
+      2.815
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lake-goal",
+   "group": "islet-frostspire-reach-ribs",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lake-goal__0",
+     "triangles": 84,
+     "min": [
+      -1.04,
+      0.0,
+      -0.17
+     ],
+     "max": [
+      1.04,
+      0.64,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -1.04,
+      -0.17,
+      1.04,
+      0.39
+     ]
+    },
+    {
+     "node": "lake-goal__1",
+     "triangles": 124,
+     "min": [
+      -1.04,
+      0.0,
+      -0.17
+     ],
+     "max": [
+      1.04,
+      0.64,
+      1.273
+     ],
+     "lights": [],
+     "feet": [
+      -1.04,
+      -0.17,
+      1.04,
+      1.273
+     ]
+    }
+   ]
+  },
+  {
+   "name": "arm-bone",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "arm-bone__0",
+     "triangles": 600,
+     "min": [
+      -7.7,
+      -1.05,
+      -2.807
+     ],
+     "max": [
+      7.7,
+      4.479,
+      3.293
+     ],
+     "lights": [
+      [
+       -8.3,
+       1.2,
+       -0.0
+      ],
+      [
+       8.3,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -7.7,
+      -2.807,
+      7.7,
+      3.293
+     ]
+    },
+    {
+     "node": "arm-bone__1",
+     "triangles": 600,
+     "min": [
+      -7.7,
+      -0.945,
+      -2.526
+     ],
+     "max": [
+      7.7,
+      4.031,
+      3.024
+     ],
+     "lights": [
+      [
+       -8.3,
+       1.2,
+       -0.0
+      ],
+      [
+       8.3,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -7.7,
+      -2.526,
+      7.7,
+      3.024
+     ]
+    },
+    {
+     "node": "arm-bone__2",
+     "triangles": 600,
+     "min": [
+      -7.7,
+      -0.84,
+      -2.246
+     ],
+     "max": [
+      7.7,
+      3.583,
+      2.781
+     ],
+     "lights": [
+      [
+       -8.3,
+       1.2,
+       -0.0
+      ],
+      [
+       8.3,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -7.7,
+      -2.246,
+      7.7,
+      2.781
+     ]
+    }
+   ]
+  },
+  {
+   "name": "marrow-door",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "marrow-door__0",
+     "triangles": 510,
+     "min": [
+      -4.038,
+      -1.045,
+      -3.4
+     ],
+     "max": [
+      3.94,
+      5.25,
+      1.55
+     ],
+     "lights": [
+      [
+       0.0,
+       1.5,
+       1.6
+      ]
+     ],
+     "feet": [
+      -4.038,
+      -3.4,
+      3.94,
+      1.55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "green-door",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "green-door__0",
+     "triangles": 416,
+     "min": [
+      -2.0,
+      -0.04,
+      -1.25
+     ],
+     "max": [
+      2.0,
+      3.35,
+      1.799
+     ],
+     "lights": [
+      [
+       0.0,
+       1.3,
+       1.2
+      ]
+     ],
+     "feet": [
+      -2.0,
+      -1.2,
+      2.0,
+      1.799
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-chute",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-chute__0",
+     "triangles": 182,
+     "min": [
+      -4.2,
+      -0.3,
+      -0.6
+     ],
+     "max": [
+      4.2,
+      2.7,
+      19.8
+     ],
+     "lights": [],
+     "feet": [
+      -4.2,
+      -0.6,
+      4.2,
+      19.8
+     ]
+    },
+    {
+     "node": "snow-chute__1",
+     "triangles": 182,
+     "min": [
+      -4.2,
+      -0.3,
+      -0.6
+     ],
+     "max": [
+      4.2,
+      2.7,
+      19.8
+     ],
+     "lights": [],
+     "feet": [
+      -4.2,
+      -0.6,
+      4.2,
+      19.8
+     ]
+    },
+    {
+     "node": "snow-chute__2",
+     "triangles": 182,
+     "min": [
+      -4.2,
+      -0.3,
+      -0.6
+     ],
+     "max": [
+      4.2,
+      2.7,
+      19.8
+     ],
+     "lights": [],
+     "feet": [
+      -4.2,
+      -0.6,
+      4.2,
+      19.8
+     ]
+    }
+   ]
+  },
+  {
+   "name": "snow-fence",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "snow-fence__0",
+     "triangles": 112,
+     "min": [
+      -1.75,
+      -0.031,
+      -1.01
+     ],
+     "max": [
+      1.75,
+      1.349,
+      0.053
+     ],
+     "lights": [],
+     "feet": [
+      -1.75,
+      -1.01,
+      1.75,
+      0.053
+     ]
+    },
+    {
+     "node": "snow-fence__1",
+     "triangles": 100,
+     "min": [
+      -1.75,
+      -0.023,
+      -1.02
+     ],
+     "max": [
+      1.75,
+      1.349,
+      0.05
+     ],
+     "lights": [],
+     "feet": [
+      -1.75,
+      -1.02,
+      1.75,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "name": "slide-bell",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "slide-bell__0",
+     "triangles": 192,
+     "min": [
+      -1.262,
+      -0.006,
+      -0.462
+     ],
+     "max": [
+      1.1,
+      3.14,
+      0.462
+     ],
+     "lights": [],
+     "feet": [
+      -1.262,
+      -0.462,
+      0.78,
+      0.462
+     ]
+    }
+   ]
+  },
+  {
+   "name": "comb-bench",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "comb-bench__0",
+     "triangles": 400,
+     "min": [
+      -1.3,
+      0.0,
+      -0.887
+     ],
+     "max": [
+      1.3,
+      2.351,
+      0.45
+     ],
+     "lights": [
+      [
+       -1.2,
+       1.2,
+       -0.0
+      ]
+     ],
+     "feet": [
+      -1.3,
+      -0.702,
+      1.3,
+      0.45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "steam-crack",
+   "group": "islet-frostspire-reach-arm",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "steam-crack__0",
+     "triangles": 152,
+     "min": [
+      -1.3,
+      0.0,
+      -0.833
+     ],
+     "max": [
+      1.222,
+      0.192,
+      0.836
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.833,
+      1.222,
+      0.836
+     ]
+    },
+    {
+     "node": "steam-crack__1",
+     "triangles": 152,
+     "min": [
+      -1.3,
+      0.0,
+      -0.788
+     ],
+     "max": [
+      1.222,
+      0.192,
+      0.788
+     ],
+     "lights": [],
+     "feet": [
+      -1.3,
+      -0.788,
+      1.222,
+      0.788
+     ]
+    }
+   ]
+  },
+  {
+   "name": "titan-finger",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "titan-finger__0",
+     "triangles": 296,
+     "min": [
+      -2.287,
+      -0.57,
+      -2.287
+     ],
+     "max": [
+      2.287,
+      10.829,
+      6.196
+     ],
+     "lights": [],
+     "feet": [
+      -2.287,
+      -2.287,
+      2.287,
+      2.287
+     ]
+    },
+    {
+     "node": "titan-finger__1",
+     "triangles": 364,
+     "min": [
+      -2.494,
+      -0.561,
+      -2.84
+     ],
+     "max": [
+      2.494,
+      12.474,
+      6.236
+     ],
+     "lights": [],
+     "feet": [
+      -2.494,
+      -2.494,
+      2.494,
+      2.494
+     ]
+    },
+    {
+     "node": "titan-finger__2",
+     "triangles": 296,
+     "min": [
+      -2.384,
+      -0.562,
+      -2.384
+     ],
+     "max": [
+      2.384,
+      11.842,
+      6.218
+     ],
+     "lights": [],
+     "feet": [
+      -2.384,
+      -2.384,
+      2.384,
+      2.384
+     ]
+    },
+    {
+     "node": "titan-finger__3",
+     "triangles": 296,
+     "min": [
+      -2.009,
+      -0.575,
+      -2.009
+     ],
+     "max": [
+      2.009,
+      9.153,
+      6.151
+     ],
+     "lights": [],
+     "feet": [
+      -2.009,
+      -2.009,
+      2.009,
+      2.009
+     ]
+    }
+   ]
+  },
+  {
+   "name": "titan-thumb",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "titan-thumb__0",
+     "triangles": 204,
+     "min": [
+      -2.048,
+      -0.607,
+      -5.88
+     ],
+     "max": [
+      2.048,
+      3.14,
+      5.04
+     ],
+     "lights": [],
+     "feet": [
+      -2.036,
+      -5.88,
+      2.048,
+      5.04
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-lantern",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "air",
+   "variants": [
+    {
+     "node": "great-lantern__0",
+     "triangles": 472,
+     "min": [
+      -1.617,
+      -5.5,
+      -1.617
+     ],
+     "max": [
+      1.617,
+      0.1,
+      1.617
+     ],
+     "lights": [],
+     "feet": [
+      -1.617,
+      -1.617,
+      1.617,
+      1.617
+     ]
+    },
+    {
+     "node": "great-lantern__1",
+     "triangles": 494,
+     "min": [
+      -1.617,
+      -5.571,
+      -1.617
+     ],
+     "max": [
+      1.617,
+      0.1,
+      1.617
+     ],
+     "lights": [
+      [
+       0.0,
+       -3.4,
+       1.8
+      ]
+     ],
+     "feet": [
+      -1.617,
+      -1.617,
+      1.617,
+      1.617
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wrist-bone",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "wrist-bone__0",
+     "triangles": 166,
+     "min": [
+      -1.681,
+      0.0,
+      -1.681
+     ],
+     "max": [
+      1.681,
+      2.007,
+      1.681
+     ],
+     "lights": [],
+     "feet": [
+      -1.681,
+      -1.681,
+      1.681,
+      1.681
+     ]
+    },
+    {
+     "node": "wrist-bone__1",
+     "triangles": 166,
+     "min": [
+      -1.293,
+      0.0,
+      -1.293
+     ],
+     "max": [
+      1.293,
+      1.449,
+      1.293
+     ],
+     "lights": [],
+     "feet": [
+      -1.293,
+      -1.293,
+      1.293,
+      1.293
+     ]
+    },
+    {
+     "node": "wrist-bone__2",
+     "triangles": 166,
+     "min": [
+      -2.069,
+      0.0,
+      -2.069
+     ],
+     "max": [
+      2.069,
+      2.658,
+      2.069
+     ],
+     "lights": [],
+     "feet": [
+      -2.069,
+      -2.069,
+      2.069,
+      2.069
+     ]
+    }
+   ]
+  },
+  {
+   "name": "last-camp",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "last-camp__0",
+     "triangles": 164,
+     "min": [
+      -1.57,
+      -0.008,
+      -0.45
+     ],
+     "max": [
+      1.813,
+      1.891,
+      0.956
+     ],
+     "lights": [],
+     "feet": [
+      -1.57,
+      -0.45,
+      1.244,
+      0.956
+     ]
+    }
+   ]
+  },
+  {
+   "name": "star-bloom",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "star-bloom__0",
+     "triangles": 98,
+     "min": [
+      -0.437,
+      0.0,
+      -0.372
+     ],
+     "max": [
+      0.437,
+      0.576,
+      0.46
+     ],
+     "lights": [],
+     "feet": [
+      -0.437,
+      -0.372,
+      0.437,
+      0.46
+     ]
+    },
+    {
+     "node": "star-bloom__1",
+     "triangles": 108,
+     "min": [
+      -0.339,
+      0.0,
+      -0.308
+     ],
+     "max": [
+      0.339,
+      0.472,
+      0.308
+     ],
+     "lights": [],
+     "feet": [
+      -0.339,
+      -0.308,
+      0.339,
+      0.308
+     ]
+    },
+    {
+     "node": "star-bloom__2",
+     "triangles": 98,
+     "min": [
+      -0.599,
+      0.0,
+      -0.582
+     ],
+     "max": [
+      0.509,
+      0.696,
+      0.556
+     ],
+     "lights": [],
+     "feet": [
+      -0.599,
+      -0.582,
+      0.509,
+      0.556
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamp-step",
+   "group": "islet-frostspire-reach-hand",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lamp-step__0",
+     "triangles": 218,
+     "min": [
+      -0.65,
+      -0.007,
+      -0.718
+     ],
+     "max": [
+      1.152,
+      5.367,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.65,
+      -0.194,
+      1.152,
+      0.7
      ]
     }
    ]

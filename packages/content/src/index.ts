@@ -11,6 +11,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
+import { FROSTSPIRE_REACH_FISH } from './fish/frostspireReach.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
@@ -73,6 +74,8 @@ export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
 export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
+export { FROST } from './frost.ts';
+export type * from './frostTypes.ts';
 export {
   type AltarRules,
   type BenchRules,
@@ -304,6 +307,7 @@ export const FISH: readonly FishSpecies[] = [
   ...CORAL_STEPS_FISH,
   ...MISTMERE_FEN_FISH,
   ...EMBERJAW_CALDERA_FISH,
+  ...FROSTSPIRE_REACH_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...OPEN_SEA_FISH,

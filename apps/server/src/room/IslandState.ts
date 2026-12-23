@@ -133,6 +133,9 @@ export const IslandState = schema(
     /** How many strokes of the lullaby have been struck since the giant of Emberjaw began to stir, and whether he has sighed. */
     lullaby: t.uint8().default(0),
     sighs: t.boolean().default(false),
+    /** How full of oil the lantern of Frostspire Reach is, from 0 to 1, and seconds it still burns. */
+    oil: t.float32().default(0),
+    lantern: t.uint16().default(0),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

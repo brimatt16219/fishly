@@ -23,6 +23,7 @@ import {
   DAWDLER,
   FISH,
   FLOTSAM,
+  FROST,
   type GearEffect,
   GOOD_NIGHTS,
   GUIDE,
@@ -205,6 +206,8 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { FrostShow } from './frostspire/FrostShow';
+import { REACH_WATER, reachPlace } from './frostspire/look';
 import { Statues } from './guild/Statues';
 import { decorModel } from './hall/decorModel';
 import { GrottoScene } from './hall/GrottoScene';
@@ -610,6 +613,7 @@ async function start(): Promise<void> {
   const ripple = (x: number, z: number): void => {
     if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
     else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    else if (frost && inside(FROST.sky.outline, x, z)) frost.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
     else ripplePool(x, z);
@@ -1045,6 +1049,28 @@ async function start(): Promise<void> {
     sound.playAt('cloudPuff', x, z);
     return true;
   };
+  /** Frostspire Reach: its ice, its lantern, its slide and its air. */
+  const frost = world
+    ? new FrostShow(
+        models,
+        sparks,
+        {
+          ask: (request) => link.askFrost(request),
+          say: (words, lasts) => say(words, lasts),
+          play: (effect) => sound.play(effect),
+          playAt: (effect, x, z, size) => sound.playAt(effect, x, z, { size }),
+          tremble: () => {
+            if (!settings.lessFlashing) feel.shake(1, 0.4);
+          },
+          owns: (id) => bagPanel.view?.bobbers.includes(id) === true,
+        },
+        FROST.sky,
+      )
+    : undefined;
+  if (frost) {
+    isles?.group.add(frost.group);
+    document.body.append(frost.meter);
+  }
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
@@ -1345,6 +1371,7 @@ async function start(): Promise<void> {
         window.devicePixelRatio,
       );
     }
+    frost?.setScreen(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     hud.setScreen(
       window.innerWidth,
       chooseInterfacePixel(window.devicePixelRatio),
@@ -3813,6 +3840,7 @@ async function start(): Promise<void> {
     trapDesk.left();
     midway.left();
     ember.left();
+    frost?.left();
     quarterholm.left();
     bell.forget();
     arches?.left();
@@ -3968,6 +3996,7 @@ async function start(): Promise<void> {
     trap: (message) => trapDesk.hearTrap(message),
     midway: (message) => midway.hear(message, player.position),
     ember: (message) => ember.hear(message),
+    frost: (message) => frost?.hear(message),
     hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
@@ -4266,6 +4295,8 @@ async function start(): Promise<void> {
   const landingFor = (charge: number): { x: number; z: number } => {
     const { x, z } = player.position;
     if (kite && flies()) return kite.spot(x, z, facing);
+    const hole = crew.aboard ? undefined : frost?.lands(x, z, facing);
+    if (hole) return { x: hole.x, z: hole.z };
     return castLanding(
       player.position.x,
       player.position.z,
@@ -4291,6 +4322,9 @@ async function start(): Promise<void> {
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
   const covered = (charge: number): string | undefined => {
+    const { x, z } = player.position;
+    const hole = crew.aboard ? undefined : frost?.needsHole(x, z, facing);
+    if (hole) return hole;
     const spot = landingFor(charge);
     const found = walk?.waterAt(spot.x, spot.z);
     return found && crustWater(CRUST, found, spot, sky.hour).covered ? CRUST.covered : undefined;
@@ -4608,6 +4642,7 @@ async function start(): Promise<void> {
       works,
       raft,
       skyglass,
+      frost,
       hold,
       boss: bossShow,
       /** The great fish that come by: `fishly.connection.changeClock({ hunt: 'yawnshell' })` calls one. */
@@ -5297,9 +5332,16 @@ async function start(): Promise<void> {
       : calderaPlace(sky.hour, player.position.x, player.position.z);
     const deepLook = holdHere ? hold?.look : bellowsHere ? bellows?.look : undefined;
     const belowLook = deepLook ?? LOOK_BELOW;
-    sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? fenPlace);
+    const frostPlace =
+      inHall || !frost
+        ? undefined
+        : reachPlace(sky.hour, player.position.x, player.position.z, frost.whiteness, frost.light);
+    sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? frostPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
-    water.setPlace(emberPlace ? CALDERA_WATER : FEN_WATER, sky.place?.share ?? 0);
+    water.setPlace(
+      emberPlace ? CALDERA_WATER : frostPlace && !below ? REACH_WATER : FEN_WATER,
+      sky.place?.share ?? 0,
+    );
     const [green] = FEN_WATER.pools;
     bank?.update(
       seconds,
@@ -5332,6 +5374,30 @@ async function start(): Promise<void> {
       sighs: island?.sighs === true,
       dark: sky.dark,
       lines: afloat(),
+    });
+    frost?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      dark: sky.dark,
+      player: player.position,
+      facing,
+      free: loop.stage === 'idle' && !crew.aboard && !panelOpen,
+      isOut: island !== undefined && !inHall && !below,
+      oil: island?.oil ?? 0,
+      burns: island?.lantern ?? 0,
+      air: {
+        camera: rig.camera,
+        distance: rig.camera.position.distanceTo(rig.focus),
+        pixelsPerMetre: rig.pixelsPerMetre,
+        light: sky.airLight,
+        wind: wind.direction.value,
+        blown: weatherShow.look.wind,
+        share: Math.max(0.35, weatherShow.share),
+      },
+      top: topBar.bottom,
+      covered: panelOpen,
+      touch: touch.visible,
     });
     if (skyglass) {
       skyglass.update({
@@ -5582,7 +5648,10 @@ async function start(): Promise<void> {
       boatHere = boatUse();
       trapsHere = trapDesk.use();
       midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
-      emberHere = crew.aboard ? undefined : ember.use(player.position.x, player.position.z);
+      emberHere = crew.aboard
+        ? undefined
+        : (ember.use(player.position.x, player.position.z) ??
+          frost?.use(player.position.x, player.position.z, facing));
     }
     // While there is something to do for a great fish, that comes before a boat or a net.
     const huntUse = hunts?.use();

@@ -231,6 +231,25 @@ export {
   rollPrize,
 } from './flotsam.ts';
 export {
+  broughtBy,
+  type FrostMessage,
+  type FrostProblem,
+  type FrostRequest,
+  holeFor,
+  IceGrid,
+  type IceHole,
+  litWater,
+  nextWhite,
+  oilNeeded,
+  readFrostRequest,
+  type SawProblem,
+  type SlideState,
+  sawnAt,
+  sawProblem,
+  slideAt,
+  whiteAt,
+} from './frost.ts';
+export {
   type Gear,
   gearOf,
   MOST_GEAR,

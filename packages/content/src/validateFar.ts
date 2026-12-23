@@ -1,5 +1,4 @@
 import { Entry, repeated } from './entry.ts';
-import { SHADOW_KINDS } from './farTypes.ts';
 import type { Content } from './types.ts';
 
 /** The checks of the shadows of Skyglass Flats and of the Low Hold. `validate.ts` runs them with the rest. */
@@ -21,7 +20,7 @@ function checkShadows({ shadows, shadowOdds: odds, sea, areas }: Content, proble
     if (!waters.includes(habitat)) entry.fail(`${habitat} is not a water of ${shadows.area}.`);
   }
   if (repeated(habitats)) entry.fail('two kinds share a water, so nobody could choose.');
-  if (shadows.kinds.map(({ id }) => id).join() !== SHADOW_KINDS.join()) {
+  if (shadows.kinds.map(({ id }) => id).join() !== 'dart,leaf,kite') {
     entry.fail('it needs every kind once, in order.');
   }
   entry.range('running', shadows.running, 0.5, 3.1);
@@ -36,7 +35,7 @@ function checkShadows({ shadows, shadowOdds: odds, sea, areas }: Content, proble
     one.range('sees', kind.sees, kind.spooked + 2, 6);
     one.range('half', kind.half, 40, 90);
     one.range('bolts', kind.bolts, kind.wary, 12);
-    one.range('its share', odds.shares[kind.id], 0.1, 100);
+    one.range('its share', odds.shares[kind.id] ?? 0, 0.1, 100);
   }
   entry.range('count.least', odds.count.least, 1, odds.count.most);
   entry.range('count.most', odds.count.most, 1, 32);

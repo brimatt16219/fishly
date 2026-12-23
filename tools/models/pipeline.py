@@ -94,6 +94,10 @@ MODULES = (
     "ember_folk",
     "hunts",
     "place_proving_ground",
+    "place_frostspire",
+    "place_frostspire_things",
+    "place_frostspire_boot",
+    "place_frostspire_climb",
     "weather_gear",
 )
 COLLECTION = "Fishly models"
