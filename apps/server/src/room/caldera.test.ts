@@ -72,7 +72,7 @@ describe('a cast into the lava of Emberjaw', () => {
   it('brings gold that is paid once, with a line in the ledger, and is no part of the fish', async () => {
     const page = await pages.join('gilded-one');
     const before = page.seat.bag.coins;
-    const itemId = page.land({ fishId: 'gulletglow', grams: 900, gold: 64 });
+    const itemId = page.land({ fishId: 'hiccup', grams: 200, gold: 64 });
     expect(page.seat.bag.coins).toBe(before + 64);
     const lines = () =>
       pages.database.db.select().from(ledger).where(eq(ledger.playerId, page.playerId));

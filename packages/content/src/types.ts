@@ -204,6 +204,8 @@ export interface FishLook {
     stalk?: number;
     /** Both on one side, as a flatfish has them. */
     oneSide?: boolean;
+    /** Fast asleep: a lid with a dark line under it, in place of an open eye. */
+    shut?: boolean;
   };
   /** How square the body is across, from 0, round, to 1, a box. */
   boxy?: number;
