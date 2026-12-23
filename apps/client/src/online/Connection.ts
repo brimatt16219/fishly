@@ -6,6 +6,8 @@ import {
   type BagRequest,
   type BellMessage,
   type BellRequest,
+  type BoardsMessage,
+  type BoardsRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -202,6 +204,7 @@ export interface RoomEvents {
   /** A trade as it stands, and the answers about it. */
   trade(message: TradeMessage): void;
   guild(message: GuildMessage): void;
+  boards(message: BoardsMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -342,6 +345,10 @@ export class Connection implements FishingLink {
   }
 
   /** Asks somebody to trade, or does something in the trade that is open. */
+  askBoard(request: BoardsRequest): void {
+    if (this.available) this.room?.send(ROOM.boards, request);
+  }
+
   askGuild(request: GuildRequest): void {
     if (this.available) this.room?.send(ROOM.guild, request);
   }
@@ -480,6 +487,7 @@ export class Connection implements FishingLink {
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
+    on(ROOM.boards, (message: BoardsMessage) => this.events.boards(message));
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
     $.onAdd(
       'shoals',

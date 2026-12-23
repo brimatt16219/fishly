@@ -251,6 +251,7 @@ export async function readGuildHall(
           },
       ),
       habitats: [...owned.habitats],
+      trophies: [],
       decor: [...owned.decor].flatMap(([decorId, count]) => Array<string>(count).fill(decorId)),
       fish: lent.flatMap(({ item, catcher: caught }) =>
         item.tankId === null ? [] : [{ tankId: item.tankId, fish: fishOf(item, caught) }],

@@ -180,6 +180,7 @@ export {
   type TankFish,
   type TankPlaces,
   type TankView,
+  type TrophyView,
   tankDistance,
 } from './hall.ts';
 export {

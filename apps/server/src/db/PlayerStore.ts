@@ -11,6 +11,7 @@ import {
   type Rate,
   type RequestRecord,
   type Thing,
+  type TrophyView,
   variantOf,
 } from '@fishly/shared';
 import {
@@ -46,6 +47,7 @@ import {
   requests,
   speciesProgress,
   tanks,
+  trophies,
 } from './schema.ts';
 
 /** What the game needs of a saved player when they join. */
@@ -115,6 +117,8 @@ export interface SavedHall {
   /** The habitats they have bought; and each decoration, once for every copy. */
   habitats: string[];
   decor: string[];
+  /** What the signs of their guild trophies say. */
+  trophies: TrophyView[];
   fish: { tankId: string; fish: SavedFish }[];
   /** Whether visitors may come in. */
   open: boolean;
@@ -335,6 +339,20 @@ export class PlayerStore {
       .where(eq(quests.playerId, playerId))
       .orderBy(asc(quests.createdAt), asc(quests.questId));
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
+    // Few have any: they are asked for only by somebody who has.
+    const won = ownedOf('decor').some((id) => id.startsWith('trophy-'))
+      ? await this.db
+          .select({
+            id: items.contentId,
+            month: trophies.month,
+            place: trophies.place,
+            guild: trophies.guild,
+          })
+          .from(trophies)
+          .innerJoin(items, eq(items.id, trophies.itemId))
+          .where(eq(items.playerId, playerId))
+          .orderBy(desc(trophies.month))
+      : [];
     const fish = owned
       // One kept in a guild's hall is in neither the bag nor the player's own hall.
       .filter((item) => item.kind === 'fish' && item.guildId === null)
@@ -388,6 +406,7 @@ export class PlayerStore {
         tanks: hallTanks,
         habitats: ownedOf('habitat'),
         decor: ownedOf('decor'),
+        trophies: won,
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),

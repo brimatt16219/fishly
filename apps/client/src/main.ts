@@ -51,6 +51,7 @@ import { TOWER } from '@fishly/content/lanternquay';
 import {
   ashoreFrom,
   BOARD_REACH,
+  type BoardsRequest,
   type BoatProblem,
   type CaughtFish,
   castLanding,
@@ -194,6 +195,7 @@ import { Actor, seatIn } from './social/Actor';
 import { SocialSide } from './social/SocialSide';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
+import { BoardPanel } from './ui/BoardPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
 import { CatchCard } from './ui/CatchCard';
@@ -646,8 +648,18 @@ async function start(): Promise<void> {
     refresh: () => link.askBook(),
     wear: (title) => link.wearTitle(title),
     portrait: (species, variant) => shelf.get(species, variant),
+    records: (fishId) => openBoard({ type: 'fish', fishId }),
   });
   document.body.append(bookPanel.element);
+  const boardPanel = new BoardPanel((request) => link.askBoard(request));
+  document.body.append(boardPanel.element);
+  /** Opens a board in place of whatever panel is open. */
+  const openBoard = (request: BoardsRequest): void => {
+    if (loop.busy) return;
+    loop.walk();
+    shutPanels();
+    boardPanel.open(request);
+  };
   auras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
@@ -2128,6 +2140,7 @@ async function start(): Promise<void> {
       noticePanel,
       hallPanel,
       guildHallPanel,
+      boardPanel,
       visitPanel,
       settingsPanel,
       social,
@@ -2142,6 +2155,7 @@ async function start(): Promise<void> {
       bagPanel,
       hallPanel,
       guildHallPanel,
+      boardPanel,
       visitPanel,
       shrinePanel,
       bookPanel,
@@ -2380,7 +2394,13 @@ async function start(): Promise<void> {
       label: 'Notice board',
       places: NOTICES.boards,
       use: () => readNotices('Notice board', NOTICES.tips, forecast()),
+      also: { label: 'Fullest books', use: () => openBoard({ type: 'books' }) },
     },
+    ...GUILDS.boards.map(({ id, name, place }) => ({
+      label: name,
+      places: [place],
+      use: () => openBoard({ type: 'guilds', board: id }),
+    })),
     {
       label: 'Your aquarium',
       places: [AQUARIUM.doors],
@@ -2771,6 +2791,7 @@ async function start(): Promise<void> {
     },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
+    boards: (message) => boardPanel.heard(message),
     guild: (message) => {
       // What is asked at a tank or the desk of the guild's hall is answered there.
       if (guildHallPanel.isOpen && message.type === 'refused') {

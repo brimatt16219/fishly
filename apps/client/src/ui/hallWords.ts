@@ -16,6 +16,7 @@ import {
   shutBefore,
   statueFish,
 } from '@fishly/shared';
+import { monthWords, ordinal } from './guildWords';
 import { KEPT_SPACE } from './ListPanel';
 
 /** What the page says about aquarium halls, in words. */
@@ -160,3 +161,9 @@ export function swatch({ colors }: TankHabitat): HTMLCanvasElement {
   paint(colors.bed, 12, 2);
   return canvas;
 }
+
+/** The signs of a player's trophies of one kind, such as "3rd place, January 2027, Reedfolk". */
+export const trophySigns = (hall: HallView, id: string): string[] =>
+  (hall.trophies ?? [])
+    .filter((trophy) => trophy.id === id)
+    .map(({ month, place, guild }) => `${ordinal(place)} place, ${monthWords(month)}, ${guild}`);

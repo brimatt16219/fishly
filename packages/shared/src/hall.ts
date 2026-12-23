@@ -55,6 +55,14 @@ export interface GuildHallView {
   each: number;
 }
 
+/** What the sign of a trophy says: which, the month such as '2027-01', the place, and the guild as it was called then. */
+export interface TrophyView {
+  id: string;
+  month: string;
+  place: number;
+  guild: string;
+}
+
 /** What stands in a tank's places, by the ids of decorations. An empty place is null. */
 export type TankPlaces = Record<DecorKind, (string | null)[]>;
 
@@ -120,6 +128,8 @@ export interface HallView {
   decor: Record<string, number>;
   /** For the owner. */
   income?: IncomeView;
+  /** The trophies its owner has, whether set out or not. */
+  trophies?: TrophyView[];
   /** It is a guild's hall, where `mine` is never so: `may` says what a member can do. */
   guild?: GuildHallView;
   about: OwnerView;

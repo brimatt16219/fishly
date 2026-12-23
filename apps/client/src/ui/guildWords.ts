@@ -97,7 +97,12 @@ export function bountyName(fishId: string, isKnown: boolean): string {
   return `${/^[AEIOU]/.test(rarity) ? 'An' : 'A'} ${rarity} fish of ${area} you have not met`;
 }
 
-const ORDER = ['', 'first', 'second', 'third'];
+/** A place in words, such as "3rd" or "21st". */
+export function ordinal(place: number): string {
+  const tens = place % 100;
+  const end = tens > 10 && tens < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][place % 10] ?? 'th');
+  return `${place}${end}`;
+}
 
 /** One line of news in words. */
 export function newsWords(news: GuildNews): string {
@@ -119,8 +124,7 @@ export function newsWords(news: GuildNews): string {
       return `${who} landed ${fishName(news.fish, { fish: FISH, variants: VARIANTS })}, ${formatWeight(news.fish.grams)}.`;
     case 'place': {
       const board = GUILDS.boards.find(({ id }) => id === news.board)?.name ?? 'a board';
-      const place = ORDER[news.place] ? `${ORDER[news.place]} place` : `place ${news.place}`;
-      return `${monthWords(news.month)}: ${place} at ${board}.`;
+      return `${monthWords(news.month)}: ${ordinal(news.place)} place at ${board}.`;
     }
   }
 }

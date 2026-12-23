@@ -427,3 +427,53 @@ body.touch #top .for-keys {
     max-height: 78vh;
   }
 }
+
+/* A board is one line a row: place, name, and what counts at the end. */
+#boards {
+  --tab: 20%;
+}
+#boards .standing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-right: 8px;
+  padding: 4px 2px;
+}
+#boards .standing.mine {
+  background-color: #2f4a63;
+}
+#boards .standing > b {
+  flex: none;
+  min-width: calc(var(--text) * 1.6);
+  font-weight: normal;
+  color: #b9c8d4;
+  text-align: right;
+}
+#boards .standing > p {
+  margin: 0;
+}
+#boards .standing > p:not(.worth) {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#boards .standing .detail {
+  margin: 0;
+}
+#boards .standing > .worth {
+  flex: none;
+  color: #ffd84a;
+}
+#boards .standing i {
+  font-style: normal;
+  color: #ffd84a;
+}
+#boards .standing .crest {
+  flex: none;
+  image-rendering: pixelated;
+}
+#boards .gap {
+  height: 2px;
+  margin: 6px 8px 6px 0;
+  background-color: #ffd84a;
+}

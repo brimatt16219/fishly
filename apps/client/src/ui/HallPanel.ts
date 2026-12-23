@@ -38,6 +38,7 @@ import {
   swatch,
   tankWaits,
   tankWords,
+  trophySigns,
 } from './hallWords';
 import { coins, ListPanel } from './ListPanel';
 
@@ -216,6 +217,7 @@ export class HallPanel extends ListPanel {
     const rows = [
       this.text('In the tank', 'label'),
       ...(inTank.length > 0 ? inTank : [this.text('Nothing swims here yet.')]),
+      ...this.signs(hall, view),
     ];
     if (!hall.mine) return rows;
     const bag = this.options.bag()?.fish ?? [];
@@ -238,6 +240,14 @@ export class HallPanel extends ListPanel {
       );
     }
     return rows;
+  }
+
+  /** What the signs of the trophies in a tank say, for whoever looks into it. */
+  private signs(hall: HallView, view: TankView): HTMLElement[] {
+    const set = view.places.ornament.filter((id) => id?.startsWith('trophy-'));
+    return set.flatMap((id) =>
+      id ? [this.row(undefined, decorName(this.options.rules, id), trophySigns(hall, id))] : [],
+    );
   }
 
   /** One place in the tank, with buttons that step through what can stand there. */
@@ -402,7 +412,7 @@ export class HallPanel extends ListPanel {
     const held = hall.decor[decor.id] ?? 0;
     const have = held > 0 ? [this.count(hall, decor.id)] : [];
     if (decor.earn) {
-      if (held > 0) return this.row(picture, decor.name, have);
+      if (held > 0) return this.row(picture, decor.name, [...have, ...trophySigns(hall, decor.id)]);
       const { book, deeds } = this.options;
       const { have: done, need } = earnProgress(
         decor.earn,
