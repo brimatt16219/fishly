@@ -133,13 +133,13 @@ export const FROST_QUESTS: readonly Quest[] = [
         },
       },
       {
-        goal: 'Stay by him until he thaws',
+        goal: 'Stand quite still by him until he thaws',
         waiting: 'Is he talking yet? He used to talk a great deal.',
         task: {
-          by: 'visit',
+          by: 'still',
           ...onReach(-64, -30.6),
           reach: 3,
-          stays: THAW.seconds,
+          seconds: THAW.seconds,
           reads: [
             'Tick, says the ice. Tick, tick. It runs down his collar, and his eyes follow it, and then they follow you.',
             'As far as his belt it lets him go. He breathes in, for what must be the first time in some years.',

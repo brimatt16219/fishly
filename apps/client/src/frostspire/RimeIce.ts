@@ -183,7 +183,10 @@ export class RimeIce {
     ).max(step(abs(fract(xz.y.mul(0.13).sub(xz.x.mul(0.07)).add(bent.mul(0.2))).sub(0.5)), 0.009));
     glass = mix(glass, sheet, crack.mul(0.85)) as Vec3Node;
     // A gleam that goes over it, as glass has.
-    const gleam = step(0.965, fract(xz.x.sub(xz.y.mul(0.3)).mul(0.09).add(this.seconds.mul(0.012))));
+    const gleam = step(
+      0.965,
+      fract(xz.x.sub(xz.y.mul(0.3)).mul(0.09).add(this.seconds.mul(0.012))),
+    );
     glass = mix(glass, blue, gleam) as Vec3Node;
     glass = glass.mul(float(1).add(this.dark.mul(0.35))) as unknown as Vec3Node;
 

@@ -4,6 +4,7 @@ import { formatWeight } from '../fishing/format';
 import { crestPicture } from './crestPicture';
 import { monthWords, number } from './guildWords';
 import { ListPanel } from './ListPanel';
+import { rateFish } from './rarity';
 
 type Board = Extract<BoardsMessage, { type: 'board' }>;
 
@@ -147,7 +148,7 @@ export class BoardPanel extends ListPanel {
     }
     who.append(name);
     const what = fish && fishName(fish, { fish: FISH, variants: VARIANTS });
-    if (what) who.append(this.detail(what));
+    if (what) who.append(rateFish(this.detail(what), fish.fishId));
     if (tiers !== undefined) {
       who.append(this.detail(`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`));
     }

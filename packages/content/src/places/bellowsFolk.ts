@@ -25,6 +25,25 @@ export const BELLOWS_FOLK: readonly Townsperson[] = [
       quest: 'say-ninety-nine',
       line: 'I read him my notes. He slept through all of them. An excellent patient.',
     },
+    says: [
+      {
+        when: { done: 'something-to-hold', days: 1 },
+        line: 'He has breathed more slowly ever since somebody gave him a whale. I have written it down. "Whale."',
+      },
+      {
+        when: { weather: ['storm'] },
+        line: 'They tell me that there is a storm up there. Down here we would call that a sigh.',
+      },
+      {
+        when: { met: 'long' },
+        greet: 'Back again? Breathe in.',
+        line: 'And out. ... Yes. You have been somewhere damp, and you have not been going to bed.',
+      },
+      {
+        when: { friend: true },
+        line: 'Two visitors at once. If you must run, do not run in step. He has felt that before, and he laughed.',
+      },
+    ],
   },
 ];
 

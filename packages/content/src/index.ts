@@ -155,6 +155,16 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export {
+  type BeastMood,
+  PLAYTEST,
+  type PlaytestRules,
+  type PoolRules,
+  type PoolStrength,
+  type TowRules,
+  type TowWay,
+  type WhirlRules,
+} from './playtest.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
@@ -172,6 +182,8 @@ export type * from './slagwaterTypes.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { STOPCLOCK } from './stopclock.ts';
+export type * from './talkTypes.ts';
+export { NUMBERS, POSES } from './talkTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
@@ -212,6 +224,7 @@ export type {
   FloorRect,
   FlotsamRules,
   Footprints,
+  GatherPart,
   GearEffect,
   GearEffectKind,
   GuideDoneBy,
@@ -234,6 +247,7 @@ export type {
   Mooring,
   NoticeRules,
   OrdinaryWeather,
+  PartTask,
   Passage,
   Place,
   Placement,

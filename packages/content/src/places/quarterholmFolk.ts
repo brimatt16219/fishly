@@ -30,6 +30,24 @@ export const QUARTERHOLM_FOLK: readonly Townsperson[] = [
       quest: 'once-round',
       line: 'Been round again? The odd day does not mind who has seen it before. It has nobody else.',
     },
+    says: [
+      {
+        when: { season: ['winter'] },
+        line: 'Winter out there, so the hare has run off to my worst quarter. Look at him. He is delighted.',
+      },
+      {
+        when: { season: ['autumn'] },
+        line: 'It is autumn everywhere, and people look at ME, as if I had been careless.',
+      },
+      {
+        when: { been: 'cinderbloom-beds' },
+        line: 'I sent Fennimore Tilth a snowdrop for that ash of his. It came up, I hear, said sorry, and caught fire.',
+      },
+      {
+        when: { weather: ['wind', 'storm'] },
+        line: 'The autumn is blowing into the summer again. By tonight the two will be friends, and I shall be raking.',
+      },
+    ],
   },
   {
     id: 'tobit',
@@ -43,6 +61,25 @@ export const QUARTERHOLM_FOLK: readonly Townsperson[] = [
       'I buy what you catch, at what they pay on Lanternquay. Nothing goes off here. I once kept a bream for a year.',
       'You can take a coat off by walking twenty steps that way. I have never needed to.',
       'It is all one water down there, whatever they say up top. Ask the roach. It never even noticed.',
+    ],
+    says: [
+      {
+        when: { season: ['summer'] },
+        greet: 'Come in, it is lovely and grim.',
+        line: 'They come over from the summer and say how fresh it is. In the second minute they say less.',
+      },
+      {
+        when: { met: 'long' },
+        line: 'I kept your place for you. I keep everything. It is no trouble, nothing here goes off.',
+      },
+      {
+        when: { been: 'weighhouse' },
+        line: 'Hester Scruple will not weigh my bream. She says that there is ice on it. There is ice IN it, I say.',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'I say good night to them through the hole. One of them blows a bubble. I try not to have a favourite.',
+      },
     ],
   },
   {
@@ -63,5 +100,25 @@ export const QUARTERHOLM_FOLK: readonly Townsperson[] = [
       quest: 'five-good-questions',
       line: 'You again. I have thought of no more questions. I have thought of several answers.',
     },
+    says: [
+      {
+        when: { met: 'first' },
+        greet: 'At last. A visitor. Halt.',
+        line: 'You will have seen that one can go round. Kindly do not mention it. I have had the paint done.',
+      },
+      {
+        when: { time: ['night'] },
+        greet: 'Who goes round there?',
+        line: 'At night I could be any gate. I could have a wall on either side of me. Do not hold up that lamp.',
+      },
+      {
+        when: { weather: ['rain'] },
+        line: 'It rains on both sides of me at once. I do think that is fair.',
+      },
+      {
+        when: { friend: true },
+        line: 'One of you go round to the left, and one to the right. Then you will have been through me, in a sense.',
+      },
+    ],
   },
 ];

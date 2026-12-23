@@ -1,4 +1,4 @@
-import { FROST, PERRIN_AT } from '@fishly/content';
+import { FROST, PERRIN_AT, THAW } from '@fishly/content';
 import {
   broughtBy,
   type FrostMessage,
@@ -53,8 +53,8 @@ export interface FrostFrame {
   /** How full the lantern is, and seconds it still burns, as the room has it. */
   oil: number;
   burns: number;
-  /** How much of the ice round Perrin Thole is left, from 1 to 0, as this player's own tale has it. */
-  perrin: number;
+  /** The ice round Perrin Thole, as this player's own tale has it. */
+  perrin: 'whole' | 'thaws' | 'gone';
   air: AirFrame;
   /** Under the player's panel, in pixels of the page, and whether something lies over all this. */
   top: number;
@@ -109,6 +109,8 @@ export class FrostShow {
   private readonly mark: THREE.Mesh;
   private block: THREE.Group | undefined;
   private iced = 1;
+  /** Where the player stood last, and for how many seconds. */
+  private stood = { x: 0, z: 0, for: 0 };
   private lamps: { unlit: THREE.Group; lit: THREE.Group } | undefined;
   private rubs = false;
   private sawing: { until: number; x: number; z: number } | undefined;
@@ -444,10 +446,18 @@ export class FrostShow {
       this.block.position.set(PERRIN_AT.x, PERRIN_AT.y, PERRIN_AT.z);
       this.block.rotation.y = (PERRIN_AT.turn * Math.PI) / 180;
       this.group.add(this.block);
-      this.iced = perrin;
+      this.iced = perrin === 'gone' ? 0 : 1;
     }
+    const { stood } = this;
+    if (Math.hypot(player.x - stood.x, player.z - stood.z) > 0.02) {
+      this.stood = { x: player.x, z: player.z, for: 0 };
+    } else stood.for += delta;
+    const beside = Math.hypot(player.x - PERRIN_AT.x, player.z - PERRIN_AT.z) < 4;
+    const stays = beside ? Math.min(1, this.stood.for / THAW.seconds) : 0;
+    // The last of it goes when the room says so.
+    const aim = perrin === 'whole' ? 1 : perrin === 'gone' ? 0 : 1 - 0.85 * stays;
     const before = this.iced;
-    this.iced += Math.max(-delta * 0.4, Math.min(delta, perrin - this.iced));
+    this.iced += Math.max(-delta * 0.4, Math.min(delta, aim - this.iced));
     this.block.visible = this.iced > 0.04;
     // Down to his belt, and thinner, in steps that can be seen.
     const steps = Math.ceil(this.iced * 8) / 8;
@@ -456,7 +466,7 @@ export class FrostShow {
       Math.max(0.05, 0.3 + 0.7 * steps),
       0.55 + 0.45 * steps,
     );
-    if (perrin < 1 && this.iced < before && seconds >= this.due.thaw) {
+    if (perrin !== 'whole' && this.iced < before && seconds >= this.due.thaw) {
       this.due.thaw = seconds + 1.1;
       const near = Math.hypot(player.x - PERRIN_AT.x, player.z - PERRIN_AT.z) < 14;
       if (near) this.events.playAt('thaws', PERRIN_AT.x, PERRIN_AT.z);

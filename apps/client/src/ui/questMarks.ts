@@ -17,3 +17,11 @@ const PICTURES: Readonly<Record<GiverMark, readonly string[]>> = {
 export function questMark(mark: GiverMark): Sprite {
   return drawnWith(PICTURES[mark], 'k');
 }
+
+/** A part of a step in the quest book, ticked off or still to do. */
+const PARTS: Readonly<Record<'ticked' | 'open', readonly string[]>> = {
+  ticked: ['......y', '.....yy', 'y...yy.', 'yy.yy..', '.yyy...', '..y....'],
+  open: ['.bbbbb.', 'b.....b', 'b.....b', 'b.....b', 'b.....b', '.bbbbb.'],
+};
+export const partMark = (isTicked: boolean): Sprite =>
+  drawnWith(PARTS[isTicked ? 'ticked' : 'open'], 'k');

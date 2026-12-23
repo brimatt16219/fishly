@@ -488,6 +488,46 @@
         flex-basis: 100%;
         padding: 6px 10px;
       }
+      /* A fish to pick from one's own: its picture before its name. The list gives way. */
+      #notice .choices:has(.pictured) {
+        flex: 0 1 auto;
+        overflow-y: auto;
+      }
+      #notice:has(.pictured) .said {
+        flex: none;
+      }
+      #notice .choices:has(.pictured) > :last-child {
+        position: sticky;
+        bottom: 0;
+      }
+      #notice .pictured {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: left;
+      }
+      #notice .pictured canvas {
+        flex: none;
+        image-rendering: pixelated;
+      }
+      /* What a step has to be done, in any order. */
+      #quests .parts {
+        margin: 4px 0;
+        padding: 0;
+        list-style: none;
+      }
+      #quests .parts li {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 4px;
+      }
+      #quests .parts canvas {
+        flex: none;
+      }
+      #quests .parts .ticked {
+        color: #b9c8d4;
+      }
       @media (max-aspect-ratio: 1/1) {
         /* As tall as the book, if there is that much to say. */
         #notice:has(.choices) {
@@ -646,6 +686,18 @@
       #quests .item .picture {
         float: left;
         margin: 0 6px -8px 0;
+      }
+      /* On an upright phone three buttons leave a fish's name no room: they go below it. */
+      @media (max-aspect-ratio: 1/1) {
+        :is(.list-panel, #screen) .item.fish {
+          flex-wrap: wrap;
+        }
+        :is(.list-panel, #screen) .item.fish .words {
+          flex: 1 0 100%;
+        }
+        :is(.list-panel, #screen) .item.fish > button {
+          flex: 1 1 0;
+        }
       }
       /* Bait's buttons take a line of their own, so its words keep their room. */
       :is(.list-panel, #screen) .item:has(.packs) {
@@ -905,6 +957,90 @@
         top: 0;
         pointer-events: none;
       }
+      /*
+       * The rough tests of milestone 5, on a development server only. Their
+       * panel lies over the player's own, so that it hides none of the sea.
+       */
+      #playtest {
+        position: fixed;
+        z-index: 30;
+        left: calc(8px + env(safe-area-inset-left));
+        top: calc(8px + env(safe-area-inset-top));
+        box-sizing: border-box;
+        width: min(380px, calc(100vw - 172px));
+        min-height: 168px;
+        padding: 6px 10px;
+        color: #f4ead0;
+        font: var(--text) / 1.25 Fishly, monospace;
+        text-align: center;
+        pointer-events: none;
+      }
+      /* Nothing else is told meanwhile, and what is said lies clear of the button. */
+      body.in-playtest #overlay,
+      body.in-playtest #player,
+      body.in-playtest #goal {
+        visibility: hidden;
+      }
+      body.in-playtest #note {
+        bottom: 152px;
+      }
+      body.in-playtest.touch #note {
+        bottom: 316px;
+      }
+      #playtest .cue {
+        color: #ffd84a;
+      }
+      #playtest .cue.alarm {
+        color: #ff9a86;
+      }
+      #playtest .bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 3px;
+      }
+      #playtest .bar span {
+        flex: 0 0 64px;
+        text-align: left;
+      }
+      #playtest .bar i {
+        position: relative;
+        flex: 1;
+        height: 8px;
+        background-color: #10202b;
+      }
+      #playtest .bar b,
+      #playtest .bar u {
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 8px;
+      }
+      #playtest .bar u {
+        background-color: #3a5a4a;
+      }
+      #playtest .bar b {
+        top: 2px;
+        height: 4px;
+      }
+      #playtest-button {
+        position: fixed;
+        z-index: 20;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%);
+        min-height: 44px;
+        padding: 0 16px;
+        font: var(--text) / 1.3 Fishly, monospace;
+      }
+      body.touch #playtest-button {
+        left: auto;
+        right: calc(8px + env(safe-area-inset-right));
+        bottom: calc(196px + env(safe-area-inset-bottom));
+        transform: none;
+      }
+      #playtest[hidden],
+      #playtest-button[hidden],
       .fight-top[hidden],
       .fight-top [hidden],
       .fight-line[hidden],
@@ -1110,7 +1246,8 @@
       #results[hidden],
       #touch[hidden],
       #demo[hidden],
-      #demo .list[hidden] {
+      #demo .list[hidden],
+      #demo .list.tests[hidden] {
         display: none;
       }
       #touch canvas {
@@ -1153,6 +1290,7 @@
 
       /* Test buttons for a phone, in place of the keyboard. */
       #demo {
+        position: relative;
         display: flex;
         pointer-events: auto;
         flex-direction: column;
@@ -1163,6 +1301,21 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
+      }
+      #demo .toggles {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      /* The lists lie over what is under them, and take no room from the player's panel. */
+      #demo .list {
+        position: absolute;
+        right: 0;
+        top: 84px;
+      }
+      #demo .list.tests {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
       }
       #demo button {
         min-width: 76px;
@@ -1275,6 +1428,47 @@
       }
       #catch .catch-tag {
         color: #ffd84a;
+      }
+      /*
+       * How rare a fish is, wherever one is named: a colour, and a small mark of
+       * its own shape in front (`ui/rarity.ts`, which has the same colours).
+       */
+      [data-rarity='common'],
+      #catch [data-rarity='common'],
+      :is(.screen, #screen) [data-rarity='common'] {
+        color: #c3ccd4;
+      }
+      [data-rarity='uncommon'],
+      #catch [data-rarity='uncommon'],
+      :is(.screen, #screen) [data-rarity='uncommon'] {
+        color: #7edb74;
+      }
+      [data-rarity='rare'],
+      #catch [data-rarity='rare'],
+      :is(.screen, #screen) [data-rarity='rare'] {
+        color: #62b6ff;
+      }
+      [data-rarity='epic'],
+      #catch [data-rarity='epic'],
+      :is(.screen, #screen) [data-rarity='epic'] {
+        color: #c792ff;
+      }
+      [data-rarity='legendary'],
+      #catch [data-rarity='legendary'],
+      :is(.screen, #screen) [data-rarity='legendary'] {
+        color: #ffb13d;
+      }
+      [data-rarity='mythic'],
+      #catch [data-rarity='mythic'],
+      :is(.screen, #screen) [data-rarity='mythic'] {
+        color: #ff7398;
+      }
+      .rarity-mark,
+      #catch .rarity-mark {
+        display: inline-block;
+        margin: 0 6px 0 0;
+        vertical-align: -1px;
+        image-rendering: pixelated;
       }
       #catch .catch-special {
         color: #fff0c0;

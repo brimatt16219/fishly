@@ -1293,6 +1293,14 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
   - **Two puzzles.** Five stone owls stand about Lanternquay, each turned the wrong way: an owl's eyes light up when it looks at the lighthouse. Five bronze bowls on Coral Steps play the jug's song when struck in the right order. Every player has their own owls and bowls, so nobody undoes another's, and a half-solved one is as it was left on the next visit.
   - **Requests.** Petra, Tamsin and Marisol each ask for one fish at a time from their own waters and pay three times what a stall would, and never less than 45 coins for a Common fish or 90 for an Uncommon one. After 5 and after 15 brought, they ask for rarer ones. Every fifth brings 5 Goldleaf Minnows. Somebody who has their fish, or was told no, asks again after 10 minutes, and after a no it is for another fish, if there is one. They never ask for a fish that the player's rods could hardly hold, or one out of season.
   - **Special fish are safe.** Nobody is handed a favourite, a Shiny, a Blessed or a coated fish, and the lightest of the rest goes first.
+- **Built (task 5.43): people who notice.** The owner chose it on 2026-12-23. All words and numbers are proposals; how to write more is in `packages/content/README.md`, "Writing for people".
+  - **Everybody says other things at other times.** Their usual lines are for a first talk. After it they begin with what they notice: the hour, the weather, the season, the rod, a fish held up or in the bag, a page or a quest done, a number of one's own, a hunt going by, a friend beside one, a week's absence. The most particular thing is said, and nothing twice running. Nothing of value hangs on a line, and none gives away what the book is there to find out.
+  - **They know each other.** Petra and Una are sisters with the same prices. Corin paints rods and Jory grows them. Ilo's god left and Amity's snores, and they write. Six children on six islands have a club for people who are not allowed.
+  - **Answers.** At some moments there are two or three to choose from, one of them rude or tired, and an answer to each. One may say no, or walk off and have something called after one. It never costs anything.
+  - **New kinds of step:** to show a fish and keep it, to let some of the game's days go by (here or away, with no deadline), to do several things in any order, to use an emote somewhere, to keep still for a moment, and to catch on a named rod.
+  - **Three errands** use them: Still Wet (Corin, level 10), Nobody in Particular (Ida, level 8) and The Old Stick (Old Bascombe, level 6). Each pays 260 to 500 coins and a title to wear.
+  - **Poses.** Some sit, lean, look down at their work or have their back turned, and three sleep at their hours until somebody talks to them. Nobody walks and nobody has moved.
+  - **What is kept:** whom a player has talked to and on which day, and how many fish have got away, as one more line among their quests.
 - **Weekly pool.** A set of tasks that can be finished at any time during the week, with a few rerolls. There is no login streak and no daily reset, so missing a day costs nothing.
 - **Built (task 3.12): the Tide Table.** Numbers and jobs are proposals, in `packages/content/src/week.ts`.
   - **Nine jobs a week from level 13,** all there at once: three on the line, three about where and when, three of anything else, out of 29 kinds. Whatever the player does counts by itself, and a job pays the moment it is done. It hangs on the notice board and is a tab of the quest book.
@@ -2171,7 +2179,7 @@ Full detail is in `docs/rendering.md`.
 
 ### Accessibility
 
-**Decided:** at launch. Rarity is shown by shape and label as well as colour. Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
+**Decided:** at launch. Rarity is shown by shape and label as well as colour. (Built with task 5.74: grey, green, blue, violet, orange and rose, each with a mark of its own from a dot to a star with a crown, wherever a caught fish is named. Nothing tells it before the card.) Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
 
 ### Controls
 

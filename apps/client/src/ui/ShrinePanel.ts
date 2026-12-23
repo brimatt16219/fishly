@@ -3,6 +3,7 @@ import type { BagFish, BagView, ShrineMessage, ShrineProblem, ShrineRequest } fr
 import { fishName, MOST_OFFERED } from '@fishly/shared';
 import { coins, ListPanel } from './ListPanel';
 import { PALETTE } from './palette';
+import { rateRow } from './rarity';
 import { weatherIcon } from './weatherIcons';
 
 export const SHRINE_PROBLEMS: Readonly<Record<ShrineProblem, string>> = {
@@ -169,7 +170,10 @@ export class ShrinePanel extends ListPanel {
       // Nothing more is needed once the bowl holds the price: the rest would be given for nothing.
       put.disabled = !on && (left === 0 || this.laid.size >= MOST_OFFERED);
       list.append(
-        this.row(undefined, species, [`Worth ${coins(fish.value * fishWorth)} here`], put),
+        rateRow(
+          this.row(undefined, species, [`Worth ${coins(fish.value * fishWorth)} here`], put),
+          fish.fishId,
+        ),
       );
     }
     this.panel.append(list);
