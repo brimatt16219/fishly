@@ -5914,12 +5914,14 @@ async function start(): Promise<void> {
           : makingGoal;
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
+    // A great fish tells of itself where the goal's line stands.
+    const atHunt = hunts?.hud.top.hidden === false;
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
     const running = arches?.goal ?? cups?.goal;
     guideBar.goal(
-      fishingNow || guideSpeaks || inFight ? undefined : (running ?? toFriend ?? goal),
+      fishingNow || guideSpeaks || inFight || atHunt ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,
     );
     const mapSpot =
@@ -5931,7 +5933,7 @@ async function start(): Promise<void> {
     const questAt = questing ? questLead : undefined;
     // Nothing leads anywhere from inside the hall but its own doors.
     const going =
-      panelOpen || card.visible || inHall || holdHere || inFight
+      panelOpen || card.visible || inHall || holdHere || inFight || atHunt
         ? undefined
         : bellowsHere
           ? questAt
