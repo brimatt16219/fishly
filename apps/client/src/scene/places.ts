@@ -101,8 +101,11 @@ const LANTERNQUAY: PlaceParts = {
 };
 
 /** The file of the island that a room is under, whose things may stand in it as well. */
-const packAround = (roomId: string): string =>
-  `islet-${INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of}`;
+const packAround = (roomId: string): { alsoPack?: string } => {
+  const island = INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of;
+  // Home has none of its own: what stands on it is loaded with the page.
+  return island === LANTERNQUAY.id ? {} : { alsoPack: `islet-${island}` };
+};
 
 /** An islet's ground is one low model, with grass on it only if it has a lawn. */
 const isletParts = (islet: Islet): PlaceParts => ({
@@ -118,7 +121,7 @@ const isletParts = (islet: Islet): PlaceParts => ({
   land: islet.land,
   ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
-  ...(islet.sides && { sides: islet.sides, alsoPack: packAround(islet.id) }),
+  ...(islet.sides && { sides: islet.sides, ...packAround(islet.id) }),
   ...(islet.shines && { shines: islet.shines }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
   ...(islet.id === QUARTERS.place && { tuftsAt }),

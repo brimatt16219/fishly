@@ -29,7 +29,7 @@ import type { LampSpot } from '../sky/lamps';
 import type { RoomLight } from '../sky/Sky';
 
 /** What stands at a door out in the world is sent for from this near, and the room behind it built. */
-const FETCH_WITHIN = 45;
+const FETCH_WITHIN = 22;
 const BUILD_WITHIN = 11;
 /** Seconds a door's answer is waited for in the dark, at most. */
 const ANSWER_WITHIN = 2;

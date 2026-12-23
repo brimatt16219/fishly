@@ -1,6 +1,6 @@
 import { LAMP_ROUND } from '../lamps.ts';
 import { LAWN, SAND } from '../maps/rows.ts';
-import type { HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
+import type { Bobber, HiddenPlace, Quest, Title, Townsperson } from '../types.ts';
 import { inRoom } from './index.ts';
 import { GRATING, LOW_DOOR, LOW_LIGHTS, OWN_HOOK, QUAY_FLOOR } from './quayInsides.ts';
 
@@ -12,9 +12,9 @@ export const QUAY_FOLK: readonly Townsperson[] = [
     role: 'Lamplighter',
     area: 'lanternquay',
     // By his barrow, at the mouth of the market lane.
-    x: 12.2,
+    x: 11,
     y: LAWN,
-    z: -3.8,
+    z: -3.5,
     turn: 25,
     reach: 2.1,
     greeting: 'Got a light?',
@@ -268,6 +268,18 @@ export const QUAY_QUESTS: readonly Quest[] = [
   },
 ];
 
+/** For whoever has hung up their lamp below. */
+export const QUAY_BOBBERS: readonly Bobber[] = [
+  {
+    id: 'drowned-lamp',
+    name: 'Drowned Lamp',
+    description: 'It has been under for a hundred years, and will not hear of going out.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: LOW_LIGHTS },
+  },
+];
+
 /** What nothing points to on Lanternquay, out of doors and in (`hidden.ts`). */
 export const QUAY_HIDDEN: readonly HiddenPlace[] = [
   {
@@ -292,7 +304,7 @@ export const QUAY_HIDDEN: readonly HiddenPlace[] = [
     name: 'The long rail',
     hint: '112 steps up. Nobody said how one goes down.',
     label: 'Sit on the rail',
-    ...inRoom('lamp-room', -4.4, 0.5),
+    ...inRoom('lamp-room', 2.6, -3.2),
     y: QUAY_FLOOR,
     reach: 0.9,
     leads: inRoom('keepers-room', 1.2, 1.2),
@@ -335,9 +347,9 @@ export const QUAY_HIDDEN: readonly HiddenPlace[] = [
     prize: { coins: 60, xp: 80 },
   },
   {
-    id: 'tenth-lamp',
+    id: 'uncounted-lamp',
     island: 'lanternquay',
-    name: 'The tenth lamp',
+    name: 'The uncounted lamp',
     hint: 'He counts nine. Count again, from as high up as you can get.',
     label: 'Clear the ivy away',
     x: LAMP_ROUND.tenth.x,
@@ -374,6 +386,11 @@ export const QUAY_TITLES: readonly Title[] = [
     id: 'knows-the-harbour',
     name: 'Knows the Harbour',
     earn: { by: 'places', ids: QUAY_HIDDEN.map(({ id }) => id) },
+  },
+  {
+    id: 'keeps-the-dusk',
+    name: 'Keeps the Dusk',
+    earn: { by: 'page', area: 'low-harbour' },
   },
   { id: 'last-lamplighter', name: 'Lit Them All', earn: { by: 'quest', quest: LOW_LIGHTS } },
 ];

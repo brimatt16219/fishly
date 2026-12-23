@@ -109,7 +109,9 @@ export class LampRound {
 
   /** Whether a player is about on the island with their hands free. */
   private isAbout(seat: Seat): boolean {
-    return !seat.aboard && !seat.inside && !seat.host.busy && !this.room.isHeld(seat);
+    const line = this.room.player(seat.id)?.line ?? 'stowed';
+    const isFree = line === 'stowed' && !seat.host.busy && !this.room.isHeld(seat);
+    return isFree && !seat.aboard && !seat.inside;
   }
 
   private take(seat: Seat): LampProblem | undefined {

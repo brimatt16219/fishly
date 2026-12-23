@@ -4760,7 +4760,11 @@ async function start(): Promise<void> {
     const inHall = isIndoors(player.position.z);
     const indoors = floorAt(player.position);
     /** A room of an inside, which is on the sea's own map and is walked and fished by it. */
-    if (glass.on && (!insides?.at(player.position) || panelOpen)) glass.close();
+    if (glass.on) {
+      const { x, z, reach } = SPYGLASS;
+      const away = Math.hypot(player.position.x - x, player.position.z - z);
+      if (panelOpen || away > reach + 0.5) glass.close();
+    }
     // Whoever looks through the glass sees what is out of doors.
     const inRoom = glass.on ? undefined : insides?.at(player.position);
     const within = inHall || inRoom !== undefined;
@@ -5850,6 +5854,7 @@ async function start(): Promise<void> {
       }
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
+    if (glass.on) pointed = false;
     guideBar.update(
       arches?.next ??
         (inFight || panelOpen || card.visible || glass.on

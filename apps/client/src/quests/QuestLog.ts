@@ -1,6 +1,7 @@
 import {
   ARCHES,
   type HiddenPlace,
+  LAMP_ROUND,
   MOTHS,
   type Puzzle,
   type Quest,
@@ -394,7 +395,7 @@ export class QuestLog {
         );
       }
       case 'lamps':
-        return this.options.lampAhead?.();
+        return this.options.lampAhead ? this.options.lampAhead() : LAMP_ROUND.start;
       case 'lull':
         return nearest(from, SLEEPER.anvils);
       case 'visit':

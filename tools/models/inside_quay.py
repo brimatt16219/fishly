@@ -394,7 +394,7 @@ def tally_marks(m, v):
 # --- The top of the light ----------------------------------------------------------------------
 
 
-@here("gallery-rail", sits="water")
+@here("gallery-rail", sits="free")
 def gallery_rail(m, v):
     """The rail all round, white iron with a red top."""
     r = 5.36
@@ -428,7 +428,7 @@ def great_lens(m, v):
         eye.turn(math.degrees(b)).at(math.sin(b) * 1.14, 1.86, math.cos(b) * 1.14)
     m.lathe([(0.66, 3.28), (0.7, 3.42), (0.24, 3.66)], 10).paint("brass")
     m.ball(0.16).at(0, 3.62, 0).paint("sunGold")
-    m.light(0, 1.9, 1.7)
+    m.light(0, 1.9, 1.42)
 
 
 GLYPHS = {
@@ -436,18 +436,20 @@ GLYPHS = {
     "P": (0b110, 0b101, 0b110, 0b100, 0b100), "I": (0b1, 0b1, 0b1, 0b1, 0b1),
     "T": (0b111, 0b010, 0b010, 0b010, 0b010), "B": (0b110, 0b101, 0b110, 0b101, 0b110),
     "U": (0b101, 0b101, 0b101, 0b101, 0b111), "R": (0b110, 0b101, 0b110, 0b101, 0b101),
-    "N": (0b101, 0b111, 0b111, 0b111, 0b101), "G": (0b111, 0b100, 0b101, 0b101, 0b111),
+    "N": (0b1001, 0b1101, 0b1011, 0b1001, 0b1001), "G": (0b111, 0b100, 0b101, 0b101, 0b111),
 }
 
 
 def carve(m, words, x, y, z, size, colour):
     """Words in small square letters on a face that looks to +z, their middle at x, their foot at y."""
-    wide = lambda c: 2 if c == " " else (1 if c == "I" else 3) + 1
+    # How many squares wide a letter is, and with the gap after it.
+    count = lambda c: {"I": 1, "N": 4}.get(c, 3)
+    wide = lambda c: 2 if c == " " else count(c) + 1
     total = sum(wide(c) for c in words) - 1
     at = x - total * size / 2
     for c in words:
         if c != " ":
-            columns = 1 if c == "I" else 3
+            columns = count(c)
             for row, bits in enumerate(GLYPHS[c]):
                 run = 0
                 for i in range(columns + 1):
@@ -460,22 +462,22 @@ def carve(m, words, x, y, z, size, colour):
         at += wide(c) * size
 
 
-@here("old-frame", sits="water")
+@here("old-frame", sits="free")
 def old_frame(m, v):
     """
     What the tower was built round: four posts and a beam of grey stone, far too
     large and far too old, with words cut in the beam. The words are to +z.
     """
-    for x in (-2.35, 2.35):
+    for x in (-2.9, 2.9):
         m.box(0.66, 4.3, 0.66).at(x, 0, -1.9).paint("fenStone")
         m.box(0.8, 0.3, 0.8).at(x, 0, -1.9).paint("fenStoneWet")
         m.box(0.8, 0.26, 0.8).at(x, 4.1, -1.9).paint("fenStoneTop")
         for y in (1.1, 2.4):
             m.box(0.69, 0.06, 0.69).at(x, y, -1.9).paint("fenStoneWet")
-    m.box(6.2, 1.0, 0.72).at(0, 4.34, -1.9).paint("fenStone")
-    m.box(6.4, 0.16, 0.86).at(0, 5.34, -1.9).paint("fenStoneTop")
-    m.box(5.9, 0.78, 0.04).at(0, 4.45, -1.54).paint("fenStoneWet")
-    carve(m, "KEEP IT BURNING", 0, 4.56, -1.51, 0.108, "lampPaper")
+    m.box(7.5, 1.04, 0.72).at(0, 4.34, -1.9).paint("fenStone")
+    m.box(7.7, 0.16, 0.86).at(0, 5.38, -1.9).paint("fenStoneTop")
+    m.box(7.2, 0.84, 0.04).at(0, 4.45, -1.54).paint("fenStoneWet")
+    carve(m, "KEEP IT BURNING", 0, 4.53, -1.51, 0.131, "lampPaper")
 
 
 @here("spyglass")
@@ -510,7 +512,7 @@ def _island():
         return json.load(source)
 
 
-@here("tower-shaft", sits="water")
+@here("tower-shaft", sits="free")
 def tower_shaft(m, v):
     """The tower going down under one's feet, white, red and white, and very small where it stands."""
     foot, high = 0.46, 9.75
@@ -523,7 +525,7 @@ def tower_shaft(m, v):
         m.box(0.16 + at * 0.3, 0.3 + at * 0.7, 0.1).turn(45).at(math.sin(a) * (r + 0.08), y, math.cos(a) * (r + 0.08)).paint("windowLit").use("window")
 
 
-@here("little-sea", sits="water")
+@here("little-sea", sits="free")
 def little_sea(m, v):
     """The sea, a long way down, with the nearest islands of it."""
     m.cylinder(58, 0.02, 24).at(0, -0.16, 0).paint("deepWater")
@@ -548,7 +550,7 @@ def little_sea(m, v):
         boat.turn(turn).at(x, -0.12, z)
 
 
-@here("little-isles", sits="water")
+@here("little-isles", sits="free")
 def little_isles(m, v):
     """Pedlar's Stack, the Palm, Kettle Rock, Drizzle End and the Knoll, where they lie."""
     def isle(x, z, r, colour, shore="lagoonSand"):
@@ -579,7 +581,7 @@ def little_isles(m, v):
     m.ball(0.2).at(x, 1.0, z).paint("lantern").use("lamp")
 
 
-@here("little-land", sits="water")
+@here("little-land", sits="free")
 def little_land(m, v):
     """The whole island, no longer than a net is long."""
     shape = _island()
@@ -629,7 +631,7 @@ HOUSES = (
 )
 
 
-@here("little-town", 2, sits="water")
+@here("little-town", 2, sits="free")
 def little_town(m, v):
     """Its houses, with a light in every window once it is dark; and what lies along the water."""
     if v == 0:
@@ -660,7 +662,7 @@ def little_town(m, v):
         m.box(0.08, 0.36, 0.08).at(sx, 0.13, sz).paint("bronze")
 
 
-@here("little-wood", sits="water")
+@here("little-wood", sits="free")
 def little_wood(m, v):
     """Its trees, and the one gap in them."""
     rng = m.rng
@@ -685,10 +687,10 @@ def little_wood(m, v):
 
 
 #: The old lamps, as `lamps.ts` has them, the last being the one that nobody counts.
-OLD_LAMPS = ((8.7, -17.6), (0.9, -13.4), (-27.9, -0.4), (-32.7, -16.4), (-23.6, -36.4), (-5, -45), (11.4, -44.8), (21.4, -25), (32.4, -7.4), (-38.6, -14.4))
+OLD_LAMPS = ((8.7, -17.6), (0.9, -13.4), (-27.9, -0.4), (-32.7, -16.4), (-23.6, -36.4), (-5, -45), (11.4, -44.8), (21.4, -25), (35.4, 4.9), (-38.6, -14.4))
 
 
-@here("little-lamps", sits="water")
+@here("little-lamps", sits="free")
 def little_lamps(m, v):
     """The old lamps of the round, ten of them, each on a post; and points of light along the docks."""
     for x, z in OLD_LAMPS:
@@ -800,7 +802,7 @@ def lost_shelf(m, v):
         for x, colour in ((0.3, "canvas"), (0.95, "clothTeal"), (-0.9, "crate")):
             m.box(0.52, 0.36, 0.42).at(x, 2.46, z).paint(colour)
     for i in range(7):
-        label(m, -long / 2 + 0.34 + i * (long - 0.6) / 6, (0.02, 0.78, 1.54, 2.3)[(i * 3 + v) % 4] - 0.06, 0.62)
+        label(m, -long / 2 + 0.34 + i * (long - 0.6) / 6, (0.02, 0.72, 1.48, 2.24)[(i * 3 + v) % 4], 0.62)
 
 
 @here("lost-clock")
@@ -979,7 +981,7 @@ def grate_light(m, v):
     for i in range(5):
         m.box(0.08, 0.026, 1.0).at(-0.6 + i * 0.3, 0, 0).paint("clothMustard")
     m.box(1.56, 0.026, 0.07).paint("clothMustard")
-    m.light(0, 0.4, 0)
+    m.light(0, 0.02, 0)
 
 
 @below("gold-spill")
@@ -987,7 +989,7 @@ def gold_spill(m, v):
     """What shines in from the harbour: bands of its colour on the floor, brighter to the arch."""
     for i, (wide, deep, colour) in enumerate(((3.0, 0.62, "lampPaper"), (2.4, 0.8, "emberFilm"), (1.6, 0.7, "emberMid"))):
         m.box(wide, 0.02, deep).at(0, 0, sum((0.62, 0.8, 0.7)[:i]) + deep / 2 - 0.35).paint(colour)
-    m.light(0, 0.3, 0.2)
+    m.light(0, 0.01, 0.2)
 
 
 def _arch(m, frame, glass, inner=None, high=1.95, half=0.65):
@@ -1132,7 +1134,7 @@ def quay_face(m, v):
         m.box(0.2, long, 0.04).at(x, 1.2 - long, 0.12).paint("fenMoss")
 
 
-@below("old-lamp-line", sits="water")
+@below("old-lamp-line", sits="free")
 def old_lamp_line(m, v):
     """
     A rope of lamps across the water, 11.6 m along z and 4 m up, as they still
@@ -1185,14 +1187,20 @@ def old_bench(m, v):
     m.cylinder(0.08, 0.13, 7).at(0.12, 0.56, 0.05).paint("paintBlue")
 
 
+def half_disc(m, radius, thick, sides=9):
+    """The round top of an arch, its foot at y = 0 and its back at z = 0."""
+    ring = lambda z: [(math.cos(i / sides * math.pi) * radius, math.sin(i / sides * math.pi) * radius, z) for i in range(sides + 1)]
+    return m.loft([ring(0), ring(thick)])
+
+
 @below("town-arch", 2, sits="wall")
 def town_arch(m, v):
     """What holds the lane up: a brick arch let into the old quay, and through it more dark, with a small light."""
     half, high = 1.5, 1.35
     m.box(half * 2 + 0.7, high, 0.18).at(0, 0, 0.0).paint("kilnBrick")
-    m.cylinder(half + 0.35, 0.18, 14).tilt(x=90).at(0, high, -0.09).paint("kilnBrick")
+    half_disc(m, half + 0.35, 0.18).at(0, high, 0).paint("kilnBrick")
     m.box(half * 2, high, 0.06).at(0, 0, 0.16).paint("voidBlack")
-    m.cylinder(half, 0.06, 14).tilt(x=90).at(0, high, 0.09 + 0.07).paint("voidBlack")
+    half_disc(m, half, 0.06).at(0, high, 0.16).paint("voidBlack")
     for i in range(9):
         a = math.radians(-80 + i * 20)
         m.box(0.3, 0.34, 0.06).tilt(z=math.degrees(a)).at(math.sin(a) * (half + 0.03), high + math.cos(a) * (half + 0.03), 0.18).paint("roofDark" if i % 2 else "gardenWall")
@@ -1244,7 +1252,7 @@ def lamp_rack(m, v):
         m.box(0.11, 0.08, 0.02).at(x + 0.08, y - 0.06, z + 0.13).paint("canvas")
 
 
-@below("lamp-rack-lit", 2)
+@below("lamp-rack-lit", 2, sits="free")
 def lamp_rack_lit(m, v):
     """The light in all of them."""
     for x, y, z, size, _ in _racks(m, v, True):
@@ -1262,7 +1270,7 @@ def own_hook(m, v):
     m.box(0.14, 0.1, 0.02).at(0.1, 1.5, 0.08).paint("canvas")
 
 
-@below("own-lamp")
+@below("own-lamp", sits="free")
 def own_lamp(m, v):
     """The player's own lamp on it, and with it every other."""
     lantern(m, 0.4, 1.3, 0, size=1.4, frame="sunGold")
@@ -1293,7 +1301,7 @@ def old_lamp(m, v):
     _old_lamp(m)
 
 
-@outside("old-lamp-flame", sits="water")
+@outside("old-lamp-flame", sits="free")
 def old_lamp_flame(m, v):
     """What is seen of it while it burns."""
     m.lathe([(0.1, 2.34), (0.17, 2.42), (0.27, 2.82), (0.2, 2.84)], 6).paint("lantern").use("flame")
@@ -1334,7 +1342,7 @@ def lamp_barrow(m, v):
     m.light(-0.92, 2.6, 0)
 
 
-@outside("lighting-pole", sits="joint")
+@outside("lighting-pole", sits="free")
 def lighting_pole(m, v):
     """The pole in a hand, held at its origin."""
     m.box(0.045, 2.1, 0.045).at(0, -0.5, 0).paint("woodPale")
@@ -1392,7 +1400,7 @@ def lane_grate(m, v):
 @outside("harbour-mark", 2, sits="water")
 def harbour_mark(m, v):
     """A mark on a rock that boats come in by: a red can to one side of the bay, a green cone to the other."""
-    m.rock(1.5, 0.25).scale(1.2, 0.8, 1).at(0, 0, 0).paint("rockDark")
+    m.rock(1.5, 0.25).scale(1.2, 0.85, 1).at(0, -0.1, 0).paint("rockDark")
     m.cylinder(0.5, 0.5, 8, top=0.42).at(0, 0.7, 0).paint("rock")
     colour = ("paintRed", "leaves")[v]
     m.cylinder(0.3, 1.4, 8, top=0.24).at(0, 1.2, 0).paint(colour)
@@ -1405,7 +1413,7 @@ def harbour_mark(m, v):
     m.light(0, 2.7, 0)
 
 
-@outside("harbour-hand", sits="water")
+@outside("harbour-hand", sits="free")
 def harbour_hand(m, v):
     """
     At five o'clock: the shutter of the harbourmaster's hut a little way up, a
@@ -1431,7 +1439,7 @@ def left(name, sits="ground"):
     return model(name, "quests", sits=sits)
 
 
-@left("door-light", sits="water")
+@left("door-light", sits="free")
 def low_light(m, v):
     """A light from far off, in one of the lamps over the low door."""
     m.box(0.19, 0.24, 0.19).at(0, -0.05, 0).paint("lantern").use("flame")
@@ -1449,7 +1457,7 @@ def toy_boat(m, v):
     m.box(0.14, 0.09, 0.03).at(0, 0.94, 0.0).paint("sunGold")
 
 
-@left("tin-cock", sits="water")
+@left("tin-cock", sits="free")
 def tin_cock(m, v):
     """A cock of painted tin on a pole, for a roof."""
     m.box(0.07, 0.9, 0.07).paint("iron")

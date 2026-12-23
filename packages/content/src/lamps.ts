@@ -19,7 +19,7 @@ export const LAMP_ROUND: LampRules = {
     { id: 'beach', name: 'over the long beach', x: -5, y: LAWN, z: -45, reach: 1.8 },
     { id: 'corner', name: 'at the beach corner', x: 11.4, y: LAWN, z: -44.8, reach: 1.8 },
     { id: 'houses', name: 'by the last houses', x: 21.4, y: LAWN, z: -25, reach: 1.8 },
-    { id: 'cliff', name: 'on the cliff', x: 32.4, y: CLIFF, z: -7.4, reach: 1.8 },
+    { id: 'cliff', name: 'on the cliff', x: 35.4, y: CLIFF, z: 4.9, reach: 1.8 },
   ],
   tenth: {
     id: 'tenth',
@@ -28,7 +28,7 @@ export const LAMP_ROUND: LampRules = {
     y: LAWN,
     z: -14.4,
     reach: 1.8,
-    found: 'tenth-lamp',
+    found: 'uncounted-lamp',
     coins: 40,
   },
   flame: 24,

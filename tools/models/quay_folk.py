@@ -1,5 +1,6 @@
 """The lamplighter of Lanternquay and the keeper of its lost property (task 5.8), made as those in townsfolk.py are."""
 
+from bobbers import bobber
 from townsfolk import FRONT, HEAD, HIP, arm, body, eyes, head_of, legs, skull, townsperson
 
 
@@ -70,3 +71,17 @@ def cordelia_head(m, v):
     m.box(HEAD + 0.05, 0.3, 0.12).at(0, 0.16, -0.19).paint("hairDark")
     m.ball(0.17).at(0, 0.46, -0.12).paint("hairDark")
     m.box(0.34, 0.04, 0.04).tilt(z=14).at(0, 0.64, -0.12).paint("fishBlue")
+
+
+@bobber("drowned-lamp")
+def drowned_lamp(m, v):
+    """A square lamp of green bronze, up to its waist in the water, a gold light in it."""
+    m.box(0.26, 0.06, 0.26).at(0, -0.14, 0).paint("bronzeDark")
+    m.box(0.2, 0.28, 0.2).at(0, -0.08, 0).paint("lantern").use("flame")
+    for x in (-0.11, 0.11):
+        for z in (-0.11, 0.11):
+            m.box(0.045, 0.3, 0.045).at(x, -0.09, z).paint("bronze")
+    m.box(0.29, 0.05, 0.29).at(0, 0.2, 0).paint("bronzeDark")
+    m.pyramid(0.26, 0.13, 0.26).at(0, 0.25, 0).paint("bronze")
+    m.box(0.05, 0.07, 0.05).at(0, 0.36, 0).paint("sunGold")
+    m.box(0.15, 0.05, 0.04).tilt(z=20).at(-0.05, -0.02, 0.13).paint("fenMoss")
