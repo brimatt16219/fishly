@@ -112,6 +112,7 @@ import {
   mistAt,
   mistKnows,
   mistsOf,
+  type Noticed,
   openWays,
   type Pose,
   placeAt,
@@ -245,6 +246,7 @@ import {
 } from './quality/quality';
 import { Quarterholm } from './quarterholm/Quarterholm';
 import { washAt } from './quarterholm/seasons';
+import { Noticing } from './quests/Noticing';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
 import { QuestTalk, questThing } from './quests/QuestTalk';
 import { CASTS_OFF_SECONDS } from './raft/RaftClock';
@@ -376,6 +378,8 @@ const OVER_PLACE = 2.6;
 /** Over a townsperson, above their name, and above the sign some have over it. */
 const OVER_PERSON = 3.5;
 const OVER_SIGN = 4;
+/** A friend this near the player stands beside them, in metres, for people to remark on. */
+const FRIEND_BESIDE = 5;
 /** Seconds between looks at where the followed quest leads: feeling for the ground there is slow. */
 const LEAD_CHECK_EVERY = 0.5;
 /** Seconds a press on something of a quest's waits for the room's word, at most, before another counts. */
@@ -492,6 +496,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  other: 'That is not the one they meant.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
@@ -2414,6 +2419,7 @@ async function start(): Promise<void> {
     loop.walk();
     const step = person.id === GUIDE.guide ? guideStep(GUIDE, guideAt) : undefined;
     if (!step || (!guided() && questLog.matters(person.id).length > 0)) {
+      for (const one of folkShown) one.talking = person.id;
       questTalk.open(person);
       return;
     }
@@ -2425,6 +2431,8 @@ async function start(): Promise<void> {
   // The room decides every step. The log puts its word together with the game
   // data, the bag and the level, and all the rest is read from the log: the
   // talk, the quest book, the signs over heads, the goal and the world.
+  /** Where the player last stood still, and for how many seconds by now. */
+  const stillness = { x: 0, z: 0, seconds: 0 };
   /** The places landed on, as the room has them. */
   let landedOn: readonly string[] = [];
   const questLog = new QuestLog({
@@ -2446,7 +2454,53 @@ async function start(): Promise<void> {
       rope: BELL.ropes[0] ?? { x: 0, z: 0, reach: 0 },
     },
     sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
+    still: () => stillness,
   });
+  /** What people can notice about the player, all of which this page has been told anyway. */
+  const noticed = (): Noticed => {
+    const bag = bagPanel.view;
+    const { done, doing } = questLog.days;
+    const { records } = bookPanel;
+    const { x, z } = player.position;
+    const near = others.all.filter(({ at }) => Math.hypot(at.x - x, at.z - z) <= FRIEND_BESIDE);
+    const heardOf = hunts?.heardOf ?? { here: [], over: [] };
+    const caught = records.filter(({ catches }) => catches > 0);
+    return {
+      time: timeOfDay(sky.hour),
+      weather: weatherSeen(),
+      season: seasonSeen(),
+      rod: loop.rodId,
+      bobber: bag?.bobber,
+      holding: held && { fishId: held.model.design.id, ...held.model.variant },
+      bag: bag?.fish ?? [],
+      owns: bag ? [...bag.rods, ...bag.boats, ...bag.bobbers, ...bag.charms] : [],
+      caught: caught.map(({ fishId }) => fishId),
+      done,
+      doing,
+      been: [...landedOn, ...questLog.places],
+      numbers: {
+        landed: caught.reduce((sum, { catches }) => sum + catches, 0),
+        lost: questLog.lost,
+        kinds: caught.length,
+        places: landedOn.length,
+        quests: done.size,
+        level: shownLevel ?? 1,
+        rods: bag?.rods.length ?? 0,
+      },
+      huntsHere: heardOf.here,
+      huntsOver: heardOf.over,
+      friend: near.some(({ id }) => socialMade?.people.isFriend(id)),
+    };
+  };
+  const noticing = new Noticing({ now: noticed, known: (person) => questLog.known(person) });
+  /** Everybody who stands about, wherever that is. */
+  const folkShown = [...(townsfolk ? [townsfolk] : []), ...carriers.map(({ folk }) => folk)];
+  for (const one of folkShown) {
+    one.voice = {
+      greeting: (person) => noticing.greeting(person),
+      time: () => timeOfDay(sky.hour),
+    };
+  }
   // The stones of the puzzles stand there for all to see, before a word from the room.
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
@@ -2462,7 +2516,7 @@ async function start(): Promise<void> {
     hunts: huntDeeds(hunts?.records ?? []),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
-  const fishPicture = (fishId: string): HTMLElement | undefined => {
+  const fishPicture = (fishId: string, variant?: FishVariant): HTMLElement | undefined => {
     const species = FISH.find((fish) => fish.id === fishId);
     if (!species) return undefined;
     const canvas = document.createElement('canvas');
@@ -2470,7 +2524,7 @@ async function start(): Promise<void> {
     canvas.height = PORTRAIT_HEIGHT;
     canvas.setAttribute('aria-hidden', 'true');
     const known = bookPanel.records.some((record) => record.fishId === fishId);
-    void shelf.get(species).then((image) => {
+    void shelf.get(species, variant).then((image) => {
       if (!image) return;
       const { data, width, height } = image;
       const shown = known
@@ -2495,7 +2549,16 @@ async function start(): Promise<void> {
     ask: askQuest,
     picture: fishPicture,
     carried: () => bagPanel.view?.fish ?? [],
+    noticing,
+    callAfter: (person, words) => {
+      for (const one of folkShown) one.call(person, words);
+    },
+    held: (itemId) => link.act({ type: 'show', itemId }),
   });
+  noticePanel.closed = () => {
+    questTalk.shut();
+    for (const one of folkShown) one.talking = undefined;
+  };
   /** One thing is followed at a time: a quest takes the place of a recipe. */
   const unfollowRecipe = (): void => {
     if (bagPanel.view?.recipe) link.askBench({ type: 'follow', recipeId: null });
@@ -5166,6 +5229,12 @@ async function start(): Promise<void> {
       character.setLook(look);
       link.setLook(look);
     }
+    const { x: standsX, z: standsZ } = player.position;
+    const isStill = Math.hypot(standsX - stillness.x, standsZ - stillness.z) < 0.05;
+    const before = Math.floor(stillness.seconds);
+    if (isStill) stillness.seconds += delta;
+    else Object.assign(stillness, { x: standsX, z: standsZ, seconds: 0 });
+    if (questLog.countsStill && Math.floor(stillness.seconds) !== before) questsDue = true;
     character.update(drawnDelta, seconds, moved);
     line.update(delta, seconds, character.rodTip(rodTip));
     rodSparks.update(drawnDelta, rodEffect, (chosen, out) =>

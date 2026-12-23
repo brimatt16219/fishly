@@ -619,6 +619,7 @@ export class PlayerStore {
         count,
         found,
         done: doneAt !== null,
+        ...(doneAt && { doneAt: doneAt.getTime() }),
       })),
       requests: asked.map(({ personId, fishId, done, restUntil }) => ({
         person: personId,

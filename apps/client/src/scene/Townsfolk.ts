@@ -1,4 +1,4 @@
-import type { Townsperson } from '@fishly/content';
+import type { TimeOfDay, Townsperson } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { GiverMark } from '../quests/QuestLog';
@@ -33,6 +33,18 @@ const NECKS: Readonly<Record<string, number>> = {
 };
 /** How far a head turns from the way the body faces, either way, in radians. */
 const MOST_TURN = (70 * Math.PI) / 180;
+/** The same for somebody with their back to the player: a good look over the shoulder. */
+const OVER_SHOULDER = (95 * Math.PI) / 180;
+/** How far a head hangs, in radians: over what the hands are doing, and asleep. */
+const OVER_WORK = 0.42;
+const ASLEEP = 0.62;
+/** A sleeper's breath and a worker's nod, in radians and in seconds. */
+const BREATH = { by: 0.05, takes: 3.6 };
+const NOD = { by: 0.06, takes: 1.5 };
+/** Seconds somebody stays awake after a talk, and how long they call after somebody. */
+const STAYS_AWAKE = 14;
+const CALL_SECONDS = 6;
+const SNORE = 'Zzz...';
 /** How quickly a head turns: the share of the way it closes in a second. */
 const TURN_RATE = 5;
 /** Seconds a greeting stays over a townsperson's head. */
@@ -46,7 +58,7 @@ const BOB_SECONDS = 1.2;
 const SIGN_GAP = 4;
 
 const modelOf = ({ id, model }: Townsperson): string => `townsfolk-${model ?? id}`;
-const neckOf = ({ id, model }: Townsperson): number => NECKS[model ?? id] ?? NECK;
+const neckOf = ({ id, model, neck }: Townsperson): number => neck ?? NECKS[model ?? id] ?? NECK;
 
 /** Shows something or hides it, leaving the page alone when that changes nothing. */
 const show = (element: HTMLElement, on: boolean): void => {
@@ -77,6 +89,14 @@ interface Standing {
   near: boolean;
   /** When the greeting goes, in page seconds. */
   greetUntil: number;
+  /** Until when they are awake for a talk, though it is their hour to sleep. */
+  awakeUntil: number;
+}
+
+/** What gives the townsfolk their words, and the hour they live by. */
+export interface FolkVoice {
+  greeting: (person: Townsperson) => string;
+  time: () => TimeOfDay;
 }
 
 export class Townsfolk {
@@ -85,6 +105,11 @@ export class Townsfolk {
   private readonly point = new THREE.Vector3();
   /** Somebody whose name and greeting stay away for now, as other words stand in their place. */
   hushed: string | undefined;
+  /** Where their greetings come from. Without it each has the one in the game data. */
+  voice: FolkVoice | undefined;
+  /** Somebody the player is talking to, who looks at them all the while. */
+  talking: string | undefined;
+  private now = 0;
   /** Screen pixels to a CSS pixel, as the signs were painted for. */
   private ratio = window.devicePixelRatio;
 
@@ -101,6 +126,8 @@ export class Townsfolk {
       const head = new THREE.Group();
       const neck = neckOf(person);
       head.position.y = neck;
+      // It turns, and then nods the way it has turned.
+      head.rotation.order = 'YXZ';
       body.add(head);
       body.visible = false;
       body.position.set(person.x, person.y, person.z);
@@ -135,6 +162,7 @@ export class Townsfolk {
         tagHeight: 0,
         near: false,
         greetUntil: 0,
+        awakeUntil: 0,
       });
     }
   }
@@ -182,6 +210,29 @@ export class Townsfolk {
     );
   }
 
+  /** Has somebody call a few words after the player. */
+  call(person: string, words: string): void {
+    const one = this.standing.find((entry) => entry.person.id === person);
+    if (!one) return;
+    this.speak(one, words, CALL_SECONDS);
+  }
+
+  private speak(one: Standing, words: string, seconds: number): void {
+    one.bubble.textContent = words;
+    one.greetUntil = this.now + seconds;
+    // Another width and perhaps another height: the sign over it is placed anew.
+    one.measured = '';
+  }
+
+  /** Whether somebody sleeps now: it is their hour, and nobody has just talked to them. */
+  private sleeps(one: Standing, isTalking: boolean): boolean {
+    const { asleep } = one.person;
+    const time = asleep && this.voice?.time();
+    if (!time || !asleep.includes(time)) return false;
+    if (isTalking) one.awakeUntil = this.now + STAYS_AWAKE;
+    return this.now >= one.awakeUntil;
+  }
+
   /** Puts a sign over somebody's head, or takes it off. */
   setMark(person: string, mark: GiverMark | undefined): void {
     const one = this.standing.find((entry) => entry.person.id === person);
@@ -203,6 +254,7 @@ export class Townsfolk {
   ): void {
     const box = canvas.getBoundingClientRect();
     const ease = 1 - Math.exp(-TURN_RATE * delta);
+    this.now = now;
     if (this.ratio !== window.devicePixelRatio) {
       this.ratio = window.devicePixelRatio;
       for (const one of this.standing) this.paintSign(one);
@@ -213,17 +265,34 @@ export class Townsfolk {
       const away = player ? Math.hypot(dx, dz) : Number.POSITIVE_INFINITY;
       this.attend(one, away);
       const near = away <= this.greetReach;
-      if (near && !one.near) one.greetUntil = now + GREETING_SECONDS;
+      const { person } = one;
+      const isTalking = person.id === this.talking;
+      const isAsleep = this.sleeps(one, isTalking);
+      if (near && !one.near) {
+        const words = isAsleep ? SNORE : (this.voice?.greeting(person) ?? person.greeting);
+        this.speak(one, words, GREETING_SECONDS);
+      }
       one.near = near;
 
-      // Look at the player, as far as a neck turns; otherwise straight ahead.
+      // Look at the player, as far as a neck turns; otherwise straight ahead. Whoever has
+      // their back to one, or their hands full, looks up for a word and then away again.
+      const { pose } = person;
+      const isBusy = pose === 'works' || pose === 'away';
+      const looks = near && !isAsleep && (!isBusy || isTalking || now < one.greetUntil);
       let target = 0;
-      if (near) {
+      if (looks) {
         const aside = Math.atan2(dx, dz) - one.body.rotation.y;
         const wrapped = Math.atan2(Math.sin(aside), Math.cos(aside));
-        target = Math.max(-MOST_TURN, Math.min(MOST_TURN, wrapped));
+        const most = pose === 'away' ? OVER_SHOULDER : MOST_TURN;
+        target = Math.max(-most, Math.min(most, wrapped));
       }
       one.head.rotation.y += (target - one.head.rotation.y) * ease;
+      let hangs = 0;
+      const sway = ({ by, takes }: typeof BREATH): number =>
+        Math.sin((now / takes) * Math.PI * 2) * by;
+      if (isAsleep) hangs = ASLEEP + sway(BREATH);
+      else if (pose === 'works' && !looks) hangs = OVER_WORK + sway(NOD);
+      one.head.rotation.x += (hangs - one.head.rotation.x) * ease;
 
       // The name and greeting while near, and the sign from as far off as they are seen.
       const greeting = now < one.greetUntil;

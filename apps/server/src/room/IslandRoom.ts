@@ -468,6 +468,8 @@ export interface Seat {
   hunts: SavedHuntRecord[];
   /** Their quests, and what people have asked them for. */
   quests: Quests;
+  /** When they last took a step, by this server's own clock: for a quest that asks for a quiet moment. */
+  stillSince?: number;
   /** Their traps in the water, and the net of their boat. */
   traps: Traps;
   nets: Nets;
@@ -564,7 +566,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly words = new Words(this.around);
   private readonly notes = new Notes(this.around);
   private readonly counts = new Counts(this.around, () => islandSettings.tallies);
-  private acts = new Acts(this.around);
+  private acts = new Acts(this.around, (seat, emote) => this.didEmote(seat, emote));
   private readonly ember = new Ember({
     content: () => islandSettings.content,
     stands: (seat, spot, reach) => this.stands(seat, spot, reach),
@@ -639,7 +641,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bellows = new Bellows(islandSettings.content.breath, this.walk);
     this.shadows = this.makeShadows();
     this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
-    this.acts = new Acts(this.around);
+    this.acts = new Acts(this.around, (seat, emote) => this.didEmote(seat, emote));
     this.showShoals();
     this.showLight();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
@@ -663,6 +665,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.dealWeek(seat);
         // Night may fall round somebody standing still.
         this.questsAt(seat);
+        this.waitOn(seat);
       }
       this.people.tick(performance.now());
       this.guilds.tick(performance.now());
@@ -906,6 +909,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       content: islandSettings.content,
       send: (message: ServerMessage) => {
         if (message.type === 'missed') this.counts.missed();
+        if (message.type === 'result' && message.outcome === 'escaped') this.gotAway(id);
         this.clients.getById(id)?.send(ROOM.fishing, message);
       },
       later: (task, ms) => {
@@ -4493,8 +4497,27 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         return undefined;
       }
+      case 'greet': {
+        if (!this.standsBy(seat, request.person)) return 'away';
+        const record = quests.greet(request.person, Date.now());
+        if (record) this.write(seat, (store, who) => store.setQuest(who, record));
+        return undefined;
+      }
+      case 'show': {
+        const task = quests.between(request.quest, request.part);
+        if (task?.by !== 'show') return 'unknown';
+        if (!this.standsBy(seat, task.person)) return 'away';
+        const fish = bag.fishOf(request.item);
+        // One that somebody else caught is no news of this player's.
+        if (!fish || fish.catcher !== undefined) return 'fish';
+        const { person } = task;
+        const [moved] = quests.happened({ type: 'shown', person, fish }, request.quest);
+        if (!moved) return 'other';
+        this.keepQuest(seat, moved);
+        return undefined;
+      }
       case 'tell': {
-        const task = quests.stepOf(request.quest)?.step.task;
+        const task = quests.between(request.quest, request.part);
         if (task?.by !== 'talk' && task?.by !== 'bring') return 'unknown';
         if (!this.standsBy(seat, task.person)) return 'away';
         // Before anything is paid or handed over for a step that would not move.
@@ -4615,6 +4638,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Where a player stands may be where a quest sent them. */
   private questsAt(seat: Seat): void {
+    seat.stillSince ??= performance.now();
     // What a visit pays waits until a trade is over: it is asked again a second later.
     if (seat.inside || this.trades.isTrading(seat)) return;
     const { x, z } = seat.placed;
@@ -4633,7 +4657,31 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.write(seat, (store, who) => store.setQuest(who, begun));
       this.sendQuests(seat);
     }
-    this.quest(seat, { type: 'at', ...at, ...this.struck });
+    const still = (performance.now() - seat.stillSince) / 1000;
+    this.quest(seat, { type: 'at', ...at, ...this.struck, still });
+  }
+
+  /** The hours go by for whoever waits for them, and have gone by while they were away. */
+  private waitOn(seat: Seat): void {
+    if (!seat.quests.isWaiting || this.trades.isTrading(seat)) return;
+    const day = islandSettings.content.world.dayLengthSeconds * 1000;
+    this.quest(seat, { type: 'clock', now: Date.now(), day });
+  }
+
+  /** Somebody waves, bows or sits down where a quest may have asked for it. */
+  private didEmote(seat: Seat, emote: string): void {
+    if (seat.aboard || seat.inside || this.trades.isTrading(seat)) return;
+    const { x, z } = seat.placed;
+    const now = { time: timeOfDay(this.state.hour), weather: this.state.weather };
+    this.quest(seat, { type: 'did', emote, x, z, ...now });
+  }
+
+  /** A fish got off the line. People have heard about it by the time one asks them. */
+  private gotAway(id: string): void {
+    const seat = this.seats.get(id);
+    if (!seat) return;
+    const record = seat.quests.gotAway();
+    this.write(seat, (store, who) => store.setQuest(who, record));
   }
 
   /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
@@ -4668,10 +4716,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   /** Saves a quest that moved on, with the fish given for it, and pays its prize if that ends it. */
-  private keepQuest(seat: Seat, { quest, record, stepped }: Moved, given: string[] = []): void {
+  private keepQuest(
+    seat: Seat,
+    { quest, record, stepped, part }: Moved,
+    given: string[] = [],
+  ): void {
     if (!record.done) {
       this.write(seat, (store, who) => store.setQuest(who, record, { given }));
-      if (stepped) this.tellQuest(seat, { type: 'step', quest: quest.id });
+      if (stepped || part) {
+        this.tellQuest(seat, { type: 'step', quest: quest.id, ...(part && { part }) });
+      }
+      // A wait begins as soon as it is come to.
+      if (stepped) this.waitOn(seat);
       return;
     }
     const { xp, rod, trap, gear } = quest.prize;

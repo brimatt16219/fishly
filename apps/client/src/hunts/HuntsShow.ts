@@ -86,6 +86,9 @@ const POINTS_WITHIN = 140;
 /** How much sooner the page lets a player throw than the room would refuse it, in metres. */
 const REACH = 0.6;
 
+/** Seconds in which people still talk of one that has gone. */
+const TALKED_OF = 600;
+
 /** Seconds between two looks at what the notice board has. */
 const ASKS_EVERY = 60;
 
@@ -131,6 +134,8 @@ export class HuntsShow {
   private now = 0;
   private readonly at = new THREE.Vector3();
   private canWork = false;
+  /** When each was last there, by its id, for what people say of it afterwards. */
+  private readonly lastSeen = new Map<string, number>();
   private workedAt = Number.NEGATIVE_INFINITY;
   private saidWeak = '';
 
@@ -287,6 +292,17 @@ export class HuntsShow {
       const at = hunt ? wayOf(hunt).at(this.along(visit)) : view;
       return [{ name: this.called(visit), x: at.x, z: at.z, away }];
     });
+  }
+
+  /** Which of them the player is near enough to know, and those that were and have gone a while ago. */
+  get heardOf(): { here: string[]; over: string[] } {
+    const here = [...this.visits.values()].flatMap(({ hunt, mood }) =>
+      hunt && mood !== 'coming' && mood !== 'lands' && mood !== 'leaves' ? hunt.id : [],
+    );
+    const over = [...this.lastSeen].filter(
+      ([id, at]) => !here.includes(id) && this.now - at < TALKED_OF,
+    );
+    return { here, over: over.map(([id]) => id) };
   }
 
   /** Where they are, for the chart. */
@@ -460,6 +476,7 @@ export class HuntsShow {
     if (this.line.isOut) own = this.nearest()?.visit;
     for (const visit of this.visits.values()) {
       this.meet(visit, frame);
+      if (visit.hunt && !visit.isLeft) this.lastSeen.set(visit.hunt.id, now);
       const { hunt } = visit;
       if (!hunt || visit.mood === 'coming' || visit.mood === '') continue;
       const away = this.away(visit, player.x, player.z);

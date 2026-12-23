@@ -140,6 +140,7 @@ describe('what the room has said of quests', () => {
     expect(log.underWay()[1]).toEqual({
       quest: questOf('the-shy-pond'),
       record: at('the-shy-pond', 1),
+      parts: [],
       step: stepAt('the-shy-pond', 1),
       goal: stepAt('the-shy-pond', 1).goal,
       followed: false,

@@ -12,12 +12,16 @@ import {
   type QuestPrize,
   type QuestTask,
   REQUESTS,
+  type Reply,
   type RequestRules,
   RODS,
   type Townsperson,
+  VARIANTS,
 } from '@fishly/content';
 import {
   type BagFish,
+  type FishVariant,
+  fishName,
   type QuestMatter,
   type QuestMessage,
   type QuestProblem,
@@ -25,11 +29,14 @@ import {
   type RequestView,
   requestGift,
   type Thing,
+  variantOf,
+  type WithPerson,
 } from '@fishly/shared';
 import { formatWeight } from '../fishing/format';
 import { prizeWords, thingWords } from '../ui/gear';
 import { KEPT_SPACE } from '../ui/ListPanel';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
+import type { Noticing } from './Noticing';
 import type { QuestLog } from './QuestLog';
 
 export interface QuestTalkOptions {
@@ -38,7 +45,13 @@ export interface QuestTalkOptions {
   /** Sends a request to the room, which decides it. */
   ask: (request: QuestRequest) => void;
   /** A picture of a fish for the panel, such as the bag shows, or undefined. */
-  picture: (fishId: string) => HTMLElement | undefined;
+  picture: (fishId: string, variant?: FishVariant) => HTMLElement | undefined;
+  /** Picks what people say of what they notice. */
+  noticing: Noticing;
+  /** Has somebody call a few words after the player, over their head. */
+  callAfter?: (person: string, words: string) => void;
+  /** A fish has been shown to somebody: the player holds it up for all to see. */
+  held?: (itemId: string) => void;
   /**
    * Every fish in the bag, to tell a player who is short of some whether it is
    * because theirs are favourites or special. Left out, anybody short is told
@@ -52,7 +65,11 @@ export interface QuestTalkOptions {
 const MINUTE = 60_000;
 /** The most to talk about at once: a button for each, besides the one that shuts the panel. */
 const MOST_TOPICS = 3;
+/** The most fish to pick from in showing one: those that fit are first, and a thumb has to get past them. */
+const MOST_SHOWN = 12;
 const NEVER_TAKEN = 'Favourites and special fish are never taken.';
+
+const DATA = { fish: FISH, variants: VARIANTS };
 
 /** Why the room did nothing. Plain notes, in nobody's own words. */
 const PROBLEMS: Record<QuestProblem, string> = {
@@ -62,6 +79,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   bell: 'That is only there while the bell rings.',
   coins: 'You do not have the coins.',
   now: 'There is nothing to be done there just now.',
+  other: 'That is not the one.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
   locked: 'It is locked.',
@@ -165,12 +183,12 @@ type Tell = Extract<QuestMatter, { about: 'tell' }>;
 
 /** Whether it is something to tell somebody, with nothing to hand over. */
 const isNews = (matter: QuestMatter): matter is Tell =>
-  matter.about === 'tell' && matter.step.task.by === 'talk' && !matter.step.task.coins;
+  matter.about === 'tell' && matter.task.by === 'talk' && !matter.task.coins;
 
 /** Whether it is a step the player can end here and now: news, or fish once there are enough. */
 function isReady(matter: QuestMatter, held: Holding): matter is Tell {
   if (matter.about !== 'tell') return false;
-  const { task } = matter.step;
+  const { task } = matter;
   return task.by !== 'bring' || held(task.fish).give >= task.count;
 }
 
@@ -178,10 +196,11 @@ function isReady(matter: QuestMatter, held: Holding): matter is Tell {
 function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): string[] {
   if (matter.about === 'offer') return [];
   const { quest, step } = matter;
-  const { task, waiting } = step;
+  const { waiting } = step;
   // The words a step has for meanwhile are its giver's, who may be somebody else.
   const lines = quest.giver === person.id && waiting !== undefined ? [waiting] : [];
-  if (matter.about === 'waiting' || task.by !== 'bring') return lines;
+  if (matter.about === 'waiting' || matter.task.by !== 'bring') return lines;
+  const { task } = matter;
   const { count } = task;
   const name = nameOf(task.fish);
   const { give, kept } = held(task.fish);
@@ -193,30 +212,9 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
   return lines;
 }
 
-/**
- * What somebody says first. Once the player has the fish they asked for, only
- * that; until then whatever they wait on, and after it their usual lines and
- * what they mean to ask later.
- */
-function openingLines(
-  person: Townsperson,
-  matters: readonly QuestMatter[],
-  soon: readonly string[],
-  after: string | undefined,
-  held: Holding,
-): string[] {
-  const ready = matters.find((matter) => isReady(matter, held));
-  if (ready) return waitingLines(person, ready, held);
-  return [
-    ...matters.flatMap((matter) => waitingLines(person, matter, held)),
-    ...(after ? [after] : []),
-    ...person.lines,
-    ...soon,
-  ];
-}
-
 /** What is handed over at the end of a step, if anything is, such as "Hand over 1 coin". */
-function handOver(task: QuestTask): string | undefined {
+function handOver(task: WithPerson): string | undefined {
+  if (task.by === 'show') return 'Show a fish';
   if (task.by === 'bring') return `Hand over ${someFish(task.count, nameOf(task.fish))}`;
   if (task.by !== 'talk' || !task.coins) return undefined;
   return `Hand over ${task.coins.toLocaleString('en-GB')} ${task.coins === 1 ? 'coin' : 'coins'}`;
@@ -244,7 +242,7 @@ function topicsWith(
     const label = `Quest: ${quest.name}`;
     if (matter.about === 'offer') topics.push({ about: 'offer', quest, label, pressing: true });
     else if (isReady(matter, held)) {
-      const { task } = matter.step;
+      const { task } = matter;
       topics.push({
         about: 'tell',
         tell: matter,
@@ -273,8 +271,19 @@ interface Page {
   /** The answers. Left out, whatever else there is to talk about stands there. */
   choices?: readonly Choice[];
   closeLabel?: string;
+  /** Called after whoever walks off with this unanswered. */
+  off?: string | undefined;
+  /** Their usual lines were left out, and may be asked for. */
+  hasMore?: true;
   /** They have just been asked about fish, so there is no use in asking again at once. */
   aboutFish?: true;
+}
+
+/** Somebody a fish is to be shown to, and for what. */
+interface ShowTo {
+  quest: Quest;
+  task: Extract<QuestTask, { by: 'show' }>;
+  part: Tell['part'];
 }
 
 /** The page that the room's word leads to, or undefined if it is not the answer waited for. */
@@ -292,6 +301,8 @@ class Talk {
   private opening: number | undefined;
   /** Set until the room has answered. No choice does anything meanwhile, so nothing is given twice. */
   private answer: Answer | undefined;
+  /** What they say to a no from the room, where they have words of their own for it. */
+  private refused: ((problem: QuestProblem) => Page | undefined) | undefined;
   /** The quest just told of. The log has it as it was until the room's next list. */
   private told: string | undefined;
 
@@ -301,14 +312,60 @@ class Talk {
   ) {}
 
   begin(): void {
+    const { log, noticing } = this.options;
+    const { id } = this.person;
+    const isKnown = noticing.isKnown(this.person);
     const news = this.matters.find(isNews);
-    if (news) this.tell(news);
-    else {
-      const soon = this.options.log.soon(this.person.id);
-      const { after: later } = this.person;
-      const after = later && this.options.log.isDone(later.quest) ? later.line : undefined;
-      this.show({ lines: openingLines(this.person, this.matters, soon, after, this.held) });
+    this.show(
+      news ? { lines: news.task.by === 'talk' ? news.task.lines : [] } : this.firstWords(isKnown),
+    );
+    // Said once what it was, for the first word is another than the second.
+    if (log.ready) {
+      log.greeted(id);
+      this.options.ask({ type: 'greet', person: id });
     }
+    if (news) this.tell(news);
+  }
+
+  /**
+   * What somebody says first. Once the player has the fish they asked for, only
+   * that. Otherwise whatever they wait on, then what they notice; their usual
+   * lines are for a stranger, for whoever asks again, and for when there is
+   * nothing to notice; and last what they mean to ask later. A question of
+   * theirs waits while there is something more pressing between them.
+   */
+  private firstWords(isKnown: boolean): Page {
+    const { matters, person } = this;
+    const ready = matters.find((matter) => isReady(matter, this.held));
+    if (ready) return { lines: waitingLines(person, ready, this.held) };
+    const remark = this.options.noticing.line(person);
+    const lines = [
+      ...matters.flatMap((matter) => waitingLines(person, matter, this.held)),
+      ...(remark ? [remark.words] : []),
+    ];
+    const isShort = isKnown && remark !== undefined;
+    const soon = this.options.log.soon(person.id);
+    const page: Page = {
+      lines: [...lines, ...(isShort ? [] : person.lines), ...soon],
+      ...(isShort && { hasMore: true }),
+    };
+    const { replies, off } = remark?.say ?? {};
+    if (!replies || this.topics(page).some(({ main }) => main)) return page;
+    return { lines, choices: this.answers(replies, page), closeLabel: 'Walk off', off };
+  }
+
+  /** The player's answers to something, each with what is said to it, after which the talk goes on. */
+  private answers(replies: readonly Reply[], { hasMore }: Page = { lines: [] }): Choice[] {
+    return replies.map(({ say, then }) => ({
+      label: say,
+      use: () => this.show({ lines: [then], ...(hasMore && { hasMore }) }),
+    }));
+  }
+
+  /** The panel has shut. Whoever left a question in the air has something called after them. */
+  left(): void {
+    if (this.page.off && !this.answer) this.options.callAfter?.(this.person.id, this.page.off);
+    this.page = { lines: [] };
   }
 
   heard(message: QuestMessage): void {
@@ -318,10 +375,14 @@ class Talk {
     if (this.answer) {
       const page =
         message.type === 'refused'
-          ? { lines: [PROBLEMS[message.problem]], choices: [] }
+          ? (this.refused?.(message.problem) ?? {
+              lines: [PROBLEMS[message.problem]],
+              choices: [],
+            })
           : this.answer(message);
       if (!page) return;
       this.answer = undefined;
+      this.refused = undefined;
       this.show(page);
     } else if (message.type === 'quests') {
       this.told = undefined;
@@ -334,24 +395,88 @@ class Talk {
   // ------------------------------------------------------------- quests
 
   /** Tells them what they were waiting to hear, or hands over the fish they asked for. */
-  private tell({ quest, step: { task } }: Tell): void {
-    const lines = 'lines' in task ? task.lines : [];
+  private tell({ quest, task, part }: Tell): void {
+    if (task.by === 'show') {
+      this.pickFish({ quest, task, part });
+      return;
+    }
     this.told = quest.id;
     // News is heard at once. For fish, their thanks wait until the room has taken them.
-    if (task.by === 'talk') this.show({ lines });
-    this.ask({ type: 'tell', quest: quest.id }, (message) => {
-      if (message.type !== 'step' && message.type !== 'done') return undefined;
-      if (message.quest !== quest.id) return undefined;
-      const got = message.type === 'done' ? questPays(quest.id, message) : [];
-      return { lines: [...lines, ...listLine('You got', got)] };
+    if (task.by === 'talk') this.show({ lines: task.lines });
+    this.ask({ type: 'tell', quest: quest.id, ...(part && { part: part.id }) }, (message) =>
+      this.thanks(quest, task, message),
+    );
+  }
+
+  /** What they say once a step is over, or a part of one, and what it brought. */
+  private thanks(quest: Quest, task: WithPerson, message: QuestMessage): Page | undefined {
+    if (message.type !== 'step' && message.type !== 'done') return undefined;
+    if (message.quest !== quest.id) return undefined;
+    const got = message.type === 'done' ? questPays(quest.id, message) : [];
+    const page = { lines: [...task.lines, ...listLine('You got', got)] };
+    const replies = task.by === 'talk' ? task.replies : undefined;
+    return replies ? { ...page, choices: this.answers(replies) } : page;
+  }
+
+  /** The player's own fish, to pick one that somebody may look at. It stays in the bag. */
+  private pickFish({ quest, task, part }: ShowTo): void {
+    const { log } = this.options;
+    const fish = log.toShow(task).slice(0, MOST_SHOWN);
+    if (fish.length === 0) {
+      this.show({ lines: ['You have caught nothing that is still in your bag.'], choices: [] });
+      return;
+    }
+    this.show({
+      lines: ['Which one? They only look at it: you keep it.'],
+      choices: fish.map((one) => {
+        const icon = this.options.picture(one.fishId, variantOf(one));
+        return {
+          label: `${fishName(one, DATA)}, ${formatWeight(one.grams).replace(' ', KEPT_SPACE)}`,
+          ...(icon && { icon }),
+          use: () => this.showFish({ quest, task, part }, one.id),
+        };
+      }),
+      closeLabel: 'Never mind',
     });
   }
 
-  private offer(quest: Quest): void {
+  private showFish({ quest, task, part }: ShowTo, item: string): void {
+    this.told = quest.id;
+    const request = {
+      type: 'show',
+      quest: quest.id,
+      item,
+      ...(part && { part: part.id }),
+    } as const;
+    this.ask(request, (message) => {
+      const page = this.thanks(quest, task, message);
+      if (page) this.options.held?.(item);
+      return page;
+    });
+    this.refused = (problem) => {
+      this.told = undefined;
+      return problem === 'other' ? { lines: [task.wrong] } : undefined;
+    };
+  }
+
+  private offer(quest: Quest, said?: string, used: readonly Reply[] = []): void {
+    const { replies = [], no, off } = quest;
     this.show({
-      lines: offerLines(quest),
-      choices: [{ label: 'I will help', main: true, use: () => this.take(quest) }],
-      closeLabel: 'Not now',
+      lines: said === undefined ? offerLines(quest) : [said],
+      choices: [
+        { label: 'I will help', main: true, use: () => this.take(quest) },
+        ...replies
+          .filter((reply) => !used.includes(reply))
+          .map((reply) => ({
+            label: reply.say,
+            use: () => this.offer(quest, reply.then, [...used, reply]),
+          })),
+        ...(no === undefined
+          ? []
+          : [{ label: 'Not now', use: () => this.show({ lines: [no], choices: [] }) }]),
+      ],
+      closeLabel: no === undefined ? 'Not now' : 'Walk off',
+      off,
     });
   }
 
@@ -437,13 +562,18 @@ class Talk {
   };
 
   /** Whatever else there is to talk about, the most pressing first. */
-  private topics({ aboutFish }: Page): Choice[] {
+  private topics({ aboutFish, hasMore }: Page): Choice[] {
     const request = aboutFish ? undefined : this.options.log.request(this.person.id);
-    return topicsWith(this.matters, request, this.held).map((topic, index) => ({
+    const topics: Choice[] = topicsWith(this.matters, request, this.held).map((topic, index) => ({
       label: topic.label,
       main: index === 0 && topic.pressing,
       use: () => this.bringUp(topic),
     }));
+    if (hasMore) {
+      const { lines } = this.person;
+      topics.push({ label: 'Tell me again', use: () => this.show({ lines }) });
+    }
+    return topics;
   }
 
   private bringUp(topic: Topic): void {
@@ -499,6 +629,12 @@ export class QuestTalk {
   private talk: Talk | undefined;
 
   constructor(private readonly options: QuestTalkOptions) {}
+
+  /** The panel it is shown in has shut. */
+  shut(): void {
+    this.talk?.left();
+    this.talk = undefined;
+  }
 
   /** Opens the panel with what somebody has to say. */
   open(person: Townsperson): void {

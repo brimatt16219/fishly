@@ -13,6 +13,7 @@ import {
 } from '@fishly/content';
 import {
   type BagFish,
+  type Noticed,
   newQuest,
   newRequest,
   type QuestMessage,
@@ -23,6 +24,7 @@ import {
 } from '@fishly/shared';
 import { describe, expect, it } from 'vitest';
 import type { Choice, NoticePanel } from '../ui/NoticePanel';
+import { Noticing } from './Noticing';
 import { QuestLog } from './QuestLog';
 import {
   askLines,
@@ -68,6 +70,23 @@ const fish = (fishId: string, change: Partial<BagFish> = {}): BagFish => ({
 });
 const fishes = (fishId: string, count: number): BagFish[] =>
   Array.from({ length: count }, (_, i) => fish(fishId, { grams: 100 + i }));
+
+/** Nothing to remark on: a plain day, and somebody who has done nothing yet. */
+const noticed: Noticed = {
+  time: 'day',
+  weather: 'clear',
+  season: 'spring',
+  bag: [],
+  owns: [],
+  caught: [],
+  done: new Map(),
+  doing: [],
+  been: [],
+  numbers: { landed: 0, lost: 0, kinds: 0, places: 0, quests: 0, level: 1, rods: 1 },
+  huntsHere: [],
+  huntsOver: [],
+  friend: false,
+};
 
 const MINUTE = 60_000;
 const NOON = Date.UTC(2026, 11, 22, 12);
@@ -119,6 +138,10 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   const clock = { now: NOON };
   const panel = new Panel();
   const asked: QuestRequest[] = [];
+  /** What is noticed besides the quests and the bag. */
+  const sees: Partial<Noticed> = {};
+  const called: [string, string][] = [];
+  const held: string[] = [];
   const log = new QuestLog({
     quests,
     puzzles: PUZZLES,
@@ -132,10 +155,17 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   const talk = new QuestTalk({
     log,
     panel: panel as unknown as NoticePanel,
-    ask: (request) => asked.push(request),
+    // That they said hello is told to the room as well, and nothing comes of it.
+    ask: (request) => request.type !== 'greet' && asked.push(request),
     picture: (fishId) =>
       ({ fishId, classList: { add: () => undefined } }) as unknown as HTMLElement,
     ...(knowsBag && { carried: () => bag }),
+    noticing: new Noticing({
+      now: () => ({ ...noticed, bag, ...log.days, ...sees }),
+      known: (person) => log.known(person),
+    }),
+    callAfter: (person, words) => called.push([person, words]),
+    held: (item) => held.push(item),
   });
   const says = (message: QuestMessage): void => {
     if (message.type === 'quests') log.set(message);
@@ -144,6 +174,15 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
   return {
     panel,
     bag,
+    sees,
+    called,
+    held,
+    log,
+    /** The player shuts the panel, by its button or by Escape. */
+    leaves: (): void => {
+      panel.isOpen = false;
+      talk.shut();
+    },
     player,
     clock,
     asked,

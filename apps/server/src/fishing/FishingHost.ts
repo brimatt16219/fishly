@@ -650,7 +650,7 @@ export class FishingHost {
     this.options.save?.({
       type: 'catch',
       fish: caught,
-      water: { area, habitat, time, weather },
+      water: { area, habitat, time, weather, rod: this.rod.id },
       how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
       ...(owed && { owedBy: owed.boss }),
