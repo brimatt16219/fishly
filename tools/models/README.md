@@ -13,6 +13,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                              |
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
 | `place_<id>.py`, `near_*.py`, `midway_folk.py`      | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
+| `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
 | `guilds.py`                                         | The guild clerk's square, statues and trophies, and what guilds sell and give                                                    |
@@ -49,7 +50,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build") or n.startswith(("place_", "near_"))]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build") or n.startswith(("place_", "near_", "emberjaw"))]:
     del sys.modules[name]
 import pipeline
 lines = []

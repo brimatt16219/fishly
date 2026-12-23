@@ -50,6 +50,8 @@ export type FishingStage =
 export interface FishingEvents {
   /** True if a cast of this charge would land in open water. */
   canLand: (charge: number) => boolean;
+  /** Why a cast of this charge would be wasted though it lands in the open: words for the player, or nothing. */
+  wouldBurn?: (charge: number) => string | undefined;
   /** Draw the rod back, ready to throw. */
   windUp: () => void;
   /** Lower the rod again: the cast was called off before the throw. */
@@ -172,8 +174,12 @@ export class FishingLoop {
   release(): void {
     this.holding = false;
     if (this.stage !== 'charging') return;
-    if (!this.events.canLand(this.charge)) {
-      this.events.note('Aim at open water to cast.');
+    const { charge } = this;
+    const wasted = this.events.canLand(charge)
+      ? this.events.wouldBurn?.(charge)
+      : 'Aim at open water to cast.';
+    if (wasted !== undefined) {
+      this.events.note(wasted);
       this.events.lower();
       this.enter('idle');
       return;

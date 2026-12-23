@@ -29,13 +29,14 @@ function setup() {
   return reelSetup(0, rod.stats, REEL_RULES);
 }
 
-function game(options: { available?: boolean; water?: boolean } = {}) {
+function game(options: { available?: boolean; water?: boolean; burns?: string } = {}) {
   const sent: ClientMessage[] = [];
   const seen: string[] = [];
   const notes: string[] = [];
   let landed: CaughtFish | undefined;
   const events: FishingEvents = {
     canLand: () => options.water ?? true,
+    wouldBurn: () => options.burns,
     windUp: () => seen.push('windUp'),
     lower: () => seen.push('lower'),
     throwLine: () => seen.push('throwLine'),
@@ -109,6 +110,18 @@ describe('casting', () => {
     expect(loop.stage).toBe('idle');
     expect(seen).toEqual(['windUp', 'lower']);
     expect(notes).toEqual(['Aim at open water to cast.']);
+    expect(sent).toEqual([]);
+  });
+
+  it('is called off before the throw where the rod would burn, and says why', () => {
+    const { loop, seen, notes, sent } = game({ burns: 'It would burn.' });
+    loop.press();
+    loop.update(0.4);
+    loop.release();
+    expect(loop.stage).toBe('idle');
+    expect(seen).toEqual(['windUp', 'lower']);
+    expect(notes).toEqual(['It would burn.']);
+    // Nothing reached the room, so no bait, wait or run of clean catches is lost.
     expect(sent).toEqual([]);
   });
 

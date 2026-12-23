@@ -56,7 +56,7 @@ import {
   weatherKind,
 } from '../../packages/shared/src/index.ts';
 import { HALF_OF, NOTHING, OTHER_SECONDS, play, SKIES } from './play.mjs';
-import { AREAS, LEVEL_CAP, ROD_PRICES, TARGETS, xpToNext } from './targets.mjs';
+import { AREAS, isWritten, LEVEL_CAP, ROD_PRICES, TARGETS, xpToNext } from './targets.mjs';
 
 const ASSUMED = {
   /** Hours a player is in the game each day. */
@@ -106,7 +106,6 @@ const share = (part, whole) => `${Math.round((100 * part) / Math.max(1, whole))}
 // What an hour of fishing gives.
 
 const mainRods = RODS.filter((rod) => rod.path === 'main');
-const isWritten = (areaId) => CONTENT.fish.some((species) => species.area === areaId);
 const LIKE = 'coral-steps';
 
 /** The chance of each species in one cast, over an area's waters, hours, weathers and seasons. */
@@ -287,7 +286,7 @@ const FULL = {
       : area,
   ),
   fish: [
-    ...CONTENT.fish,
+    ...CONTENT.fish.filter(({ area }) => isWritten(area)),
     ...AREAS.filter((area) => !isWritten(area.id)).flatMap((area) =>
       CONTENT.fish
         .filter((species) => species.area === LIKE)

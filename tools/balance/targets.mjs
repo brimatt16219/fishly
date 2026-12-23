@@ -1,7 +1,7 @@
 // What an hour of fishing is meant to give in each area, and what the main path costs.
 // Every number here is a design target to tune, not a measured value.
 
-import { BOOK, AREAS as CONTENT_AREAS, LEVELS } from '../../packages/content/src/index.ts';
+import { BOOK, AREAS as CONTENT_AREAS, FISH, LEVELS } from '../../packages/content/src/index.ts';
 import { xpToNext as sharedXpToNext } from '../../packages/shared/src/index.ts';
 
 // The level curve is game data; 135 puts the level cap at roughly 650 active hours.
@@ -35,6 +35,15 @@ export const AREAS = CONTENT_AREAS.filter((area) => area.levels).map((area) => (
   to: area.levels.to,
   ...TARGETS[area.id],
 }));
+
+// An area on the ladder counts as written once it has a Legendary fish. Until then it is
+// played with its targets: a few stand-ins, as Emberjaw Caldera has before task 4.10, say
+// nothing of what it will bring.
+export const isWritten = (areaId) => {
+  const local = FISH.filter((species) => species.area === areaId);
+  const onLadder = CONTENT_AREAS.some((area) => area.id === areaId && area.levels);
+  return onLadder ? local.some(({ rarity }) => rarity === 'legendary') : local.length > 0;
+};
 
 // Main-path rod prices, one or two per area.
 export const ROD_PRICES = [

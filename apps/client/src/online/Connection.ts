@@ -4,6 +4,7 @@ import {
   type ActRequest,
   type AltarMessage,
   type AltarRequest,
+  type AnvilRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -175,6 +176,9 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
+  lullaby: number;
+  sighs: boolean;
   weather: Weather;
   /** The weathers to come, soonest first. A rare one is never among them. */
   forecast: Iterable<string>;
@@ -400,8 +404,8 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bell, request);
   }
 
-  /** Asks for something on one of the small places, which the player stands by. */
-  askIsle(request: IsleRequest): void {
+  /** Lights the lamp of the Snuffed Light, or strikes an anvil of Emberjaw, which the player stands by. */
+  askIsle(request: IsleRequest | AnvilRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
   }
 

@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
 import { createRandom } from '../util/random';
-import { poolLevel } from '../water/level';
+import { isLava, poolLevel } from '../water/level';
 import { waveHeight } from '../water/waves';
 
 /** The most droplets in the air at once. Older ones are reused first. */
@@ -15,6 +15,12 @@ const LONGEST_LIFE = 1.2;
  * because the outline pass darkens anything this small.
  */
 const BRIGHTNESS = 1.7;
+/** Lava comes up in fewer and heavier drops, orange and yellow by turns. */
+const LAVA = { share: 0.5, power: 0.55 } as const;
+const DROPS = {
+  water: [new THREE.Color(1, 1, 1)],
+  lava: [new THREE.Color(1.5, 0.62, 0.12), new THREE.Color(1.6, 1.1, 0.25)],
+} as const;
 
 interface Droplet {
   position: THREE.Vector3;
@@ -56,18 +62,26 @@ export class Splashes {
       MAX_DROPLETS,
     );
     this.mesh.frustumCulled = false;
-    for (let i = 0; i < MAX_DROPLETS; i++) this.mesh.setMatrixAt(i, this.hidden);
+    for (let i = 0; i < MAX_DROPLETS; i++) {
+      this.mesh.setMatrixAt(i, this.hidden);
+      this.mesh.setColorAt(i, DROPS.water[0]);
+    }
   }
 
   /**
    * Throws droplets up and outward from a point on the water.
    * `power` of 1 is a bobber landing; a fish breaking the surface is more.
    */
-  burst(x: number, z: number, count: number, power = 1): void {
+  burst(x: number, z: number, count: number, strength = 1): void {
+    let power = strength;
     const level = poolLevel(x, z);
-    const droplets = Math.max(1, Math.round(count * this.share));
+    const molten = level !== undefined && isLava(x, z);
+    const colours = molten ? DROPS.lava : DROPS.water;
+    const droplets = Math.max(1, Math.round(count * this.share * (molten ? LAVA.share : 1)));
+    if (molten) power *= LAVA.power;
     for (let i = 0; i < droplets; i++) {
       const droplet = this.droplets[this.next];
+      this.mesh.setColorAt(this.next, colours[i % colours.length] ?? colours[0]);
       this.next = (this.next + 1) % MAX_DROPLETS;
       if (!droplet) continue;
       const angle = this.random() * Math.PI * 2;
@@ -83,6 +97,7 @@ export class Splashes {
       if (!droplet.alive) this.flying++;
       droplet.alive = true;
     }
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
   }
 
   /** Call every frame with the game clock. */

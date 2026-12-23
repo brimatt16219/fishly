@@ -109,6 +109,10 @@ Cost of one frame, in milliseconds:
 
 **A correction.** Earlier notes said all three levels cost about 0.2 ms a frame on this machine. That figure was wrong. The old measurement drew the frame many times over, but Three.js draws the scene only once in a frame however often it is asked, so only the last step, scaling the picture up, was being repeated and timed. The measurement now moves Three.js's frame count on between repeats, and the levels come out different, as above.
 
+### Emberjaw Caldera beside Coral Steps
+
+Taken 2026-12-23 (tasks 4.8 and 4.9) with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, while the computer did other work. The two places took turns four times, twice each time: the square of Emberjaw, with lava over a third of the picture, cost 1.9 to 3.6 ms a frame, 2.5 in the middle, and the village of Coral Steps 1.7 to 3.5 ms, 3.0 in the middle. So lava costs no more than what it stands in for. No phone has been measured.
+
 ## 3. Mid-range laptop
 
 Not measured yet. **Owner:** open the demo on the laptop, press `K`, then use the button to measure WebGL 2 as well. If the laptop is not the computer running `pnpm dev`, run `pnpm dev:phone` on that computer and open its Network address on the laptop, as for a phone.

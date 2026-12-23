@@ -1,3 +1,4 @@
+import { emberjaw } from './caldera.ts';
 import type { ShopRules } from './types.ts';
 
 /**
@@ -16,6 +17,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: -388.4, z: 59.9, reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
+    // Before Maud Kippering's counter on the tongue of Emberjaw Caldera.
+    { area: 'lanternquay', ...emberjaw(10.4, 7), reach: 1.9 },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [
