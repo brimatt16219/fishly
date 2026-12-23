@@ -29,6 +29,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HazardRules } from './hazardTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -1137,6 +1138,7 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  hazards: HazardRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1410,6 +1412,8 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** Half its length along x and along z, for a place that is far longer than it is wide: how near it is goes by these. */
+  half?: readonly [x: number, z: number];
   /** A sky of its own over it, whatever it does elsewhere. */
   sky?: PlaceSky;
 }
@@ -1748,6 +1752,8 @@ export interface NoticeRules {
 export interface Townsperson extends Place {
   /** A short word, unique, that also names the models: `townsfolk-<id>`. */
   id: string;
+  /** Whose models they have, if not their own: for people who only stand in while a place is tried out. */
+  model?: string;
   /** Their name, as the talk panel heads it. */
   name: string;
   /** What they do, a word or two: "Shipwright". */
@@ -1945,6 +1951,8 @@ export interface QuestPrize {
   rod?: string;
   /** A trap of a kind the workbench makes, for whoever has none of it. */
   trap?: string;
+  /** Gear against cold, storm or depth, for whoever has none of it. */
+  gear?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

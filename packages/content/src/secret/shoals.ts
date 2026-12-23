@@ -6,7 +6,8 @@ import type { ShoalRules } from '../types.ts';
  * Server only: the page is told where each is, and no more.
  */
 export const SHOAL_RULES: ShoalRules = {
-  waters: ['channels', 'channels', 'deep'],
+  // The deep is by far the most of the sea, and three keep it as busy as one did when it was smaller.
+  waters: ['channels', 'channels', 'deep', 'deep', 'deep'],
   radius: 13,
   wait: 0.6,
   lasts: { least: 360, most: 600 },

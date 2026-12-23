@@ -1,5 +1,13 @@
 import type { Boat, BoatDock, Corner, DeckPiece, IslandMap, Mooring } from '@fishly/content';
-import { boxOf, distanceSquared, inside, type Segment, segmentsOf, type WalkMap } from './walk.ts';
+import {
+  boundsOf,
+  boxOf,
+  distanceSquared,
+  inside,
+  type Segment,
+  segmentsOf,
+  type WalkMap,
+} from './walk.ts';
 
 /**
  * Sailing, and walking about on a deck. The page of a boat's owner sails it
@@ -163,8 +171,8 @@ const TO_CORNER = Math.SQRT1_2 * SQUARE;
  * there and then kept, so a boat pressed against a dock costs little.
  */
 export class SeaMap {
-  private readonly shores: Shore[];
-  private readonly blocks: Block[];
+  private readonly shores: (Shore & { bounds: ReturnType<typeof boundsOf> })[];
+  private readonly blocks: (Block & { radius: number })[];
   private readonly squares = new Map<number, Square>();
   /** How far the middle of each wide square is from anything. */
   private readonly wide = new Map<number, number>();
@@ -177,8 +185,9 @@ export class SeaMap {
       outline,
       edges: segmentsOf(outline, true),
       side: 0,
+      bounds: boundsOf(outline),
     }));
-    const block = (spot: IslandMap['walkways'][number], share: number): Block => {
+    const block = (spot: IslandMap['walkways'][number], share: number) => {
       const footprint = map.footprints[spot.model]?.[spot.variant ?? 0];
       if (!footprint) throw new Error(`The map has no footprint for ${spot.model}`);
       const box = boxOf(spot, footprint, share);
@@ -224,10 +233,8 @@ export class SeaMap {
     const key = i * 65_536 + j;
     let nearest = this.wide.get(key);
     if (nearest === undefined) {
-      nearest = Math.min(
-        ...this.shores.map((shore) => fromShore(shore, midX, midZ)),
-        ...this.blocks.map((block) => fromBlock(block, midX, midZ)),
-      );
+      const { shores, blocks } = this.nearest(midX, midZ, 0);
+      nearest = Math.min(...[...shores, ...blocks].map(({ away }) => away));
       this.wide.set(key, nearest);
     }
     const open = nearest - Math.hypot(x - midX, z - midZ);
@@ -237,6 +244,43 @@ export class SeaMap {
     for (const shore of shores) least = Math.min(least, fromShore(shore, x, z));
     for (const block of blocks) least = Math.min(least, fromBlock(block, x, z));
     return least;
+  }
+
+  /**
+   * How far a spot is from what could be nearest to it, or no more than
+   * `past` metres farther than that. What the box it fits in already puts
+   * farther off is passed over unmeasured, or a sea of large islands would be
+   * slow to sail into.
+   */
+  private nearest(
+    x: number,
+    z: number,
+    past: number,
+  ): { shores: { shore: Shore; away: number }[]; blocks: { block: Block; away: number }[] } {
+    const shores: { shore: Shore; away: number }[] = [];
+    const blocks: { block: Block; away: number }[] = [];
+    let least = Number.POSITIVE_INFINITY;
+    const couldBe = this.shores
+      .map((shore) => {
+        const [minX, minZ, maxX, maxZ] = shore.bounds;
+        const [outX, outZ] = [Math.max(minX - x, x - maxX, 0), Math.max(minZ - z, z - maxZ, 0)];
+        return { shore, atLeast: Math.hypot(outX, outZ) };
+      })
+      .sort((a, b) => a.atLeast - b.atLeast);
+    for (const { shore, atLeast } of couldBe) {
+      if (atLeast > Math.max(0, least + past)) break;
+      const away = fromShore(shore, x, z);
+      least = Math.min(least, away);
+      shores.push({ shore, away });
+    }
+    for (const block of this.blocks) {
+      const atLeast = Math.hypot(block.x - x, block.z - z) - block.radius;
+      if (atLeast > Math.max(0, least + past)) continue;
+      const away = fromBlock(block, x, z);
+      least = Math.min(least, away);
+      blocks.push({ block, away });
+    }
+    return { shores, blocks };
   }
 
   /**
@@ -250,9 +294,8 @@ export class SeaMap {
     if (known) return known;
     const x = (i + 0.5) * SQUARE;
     const z = (j + 0.5) * SQUARE;
-    const shores = this.shores.map((shore) => ({ shore, away: fromShore(shore, x, z) }));
-    const blocks = this.blocks.map((block) => ({ block, away: fromBlock(block, x, z) }));
     let reach = 2 * TO_CORNER + 0.001;
+    const { shores, blocks } = this.nearest(x, z, reach);
     reach += Math.min(...shores.map(({ away }) => away), ...blocks.map(({ away }) => away));
     const square: Square = {
       shores: shores

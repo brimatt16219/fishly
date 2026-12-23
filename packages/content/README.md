@@ -66,6 +66,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/secret/quickWaters.ts` | Waters in which fish always bite sooner than elsewhere, and by how much                                 |
 | `src/secret/puzzles.ts`     | How each puzzle is solved. Only the room knows                                                          |
 | `src/places/`               | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/places/large.ts`       | The places too large to be drawn whole, which come in parts                                             |
+| `src/planned.ts`            | Where every place still to be built goes. Only tests read it                                            |
+| `src/hazards.ts`            | Cold, storm and depth: the gear, its prices and grades, and what is said                                |
 | `src/caldera.ts`            | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
 | `src/calderaGear.ts`        | Its rods, bobbers, charms and ornament                                                                  |
 | `src/calderaQuests.ts`      | Its quests, the chimes, its hidden places and titles                                                    |
@@ -117,6 +120,32 @@ A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from 
 
 The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
 
+## Adding a large place
+
+A place of more than about 150 m is written in **parts**. The page builds each part by itself as a player comes near and takes it down behind them, so a place may be 450 m long and a phone carries only what lies within about 100 m. The room, the walk map, casting, boats and the chart read all of it as one piece.
+
+1. Write `src/places/<id>/` with a file for each part, and an `index.ts` with the `LargePlaceData`: its spot in the sea from `src/planned.ts`, its dock, its shrine (`wakes`), its stall for gear (`gearShop`) and its `parts`. Put it in the list in `src/places/large.ts`. An oblong place gives `half`, half its length along x and z, so that arrows know how near its long side is. It needs a flight in `src/flights.ts`, as every place does.
+2. A **part** (`PlacePart`) is written as a small place is: ground, lawn, walkways, lamps, things, land, walls, waters, pools, falls, terraces, `hazards`, and `sounds` that are heard there now and then. All of it is round the middle of the whole place, not of the part, so a thing moves to another part by moving its line. Its `box` says which ground it covers, corner to corner. Boxes do not lie over each other; ground ends at the edge of its box; a crown or a dock may lean out by a few metres. Cut where the picture is quietest: along a cliff, a gate, a narrow way.
+3. **How large a part is:** 60 to 80 m a side is right, 110 m the most. What a phone has to hold is the ground of all parts within 95 m of the player. 1,000 square metres as full as Coral Steps are about 1.2 MB of shapes.
+4. **Its models:** what only one part uses goes in a group `islet-<place>-<part>`, which is a file of its own. What several parts share goes in `islet-<place>`. A part may use the models of any other place as well: the page looks up which files it needs and fetches them all before it builds. The ground of a part is `isle-<place>-<part>`, with `isle-<place>-<part>-green` for what grass grows on. One script builds them all from the same outlines (`tools/models/place_proving_ground.py` shows how).
+5. **Land that two parts share** has to meet exactly: give both the same corners along the border. A slab's side goes down below the ground of its neighbour, so nothing shows between.
+6. **People** come and go by themselves, by how near a player is. Those of a late area should have their models in the group of the part they stand in, and are fetched with it.
+7. `pnpm check` refuses parts that overlap, things that stand outside their part, and ground past the radius. `packages/shared/src/large.test.ts` walks a large place from end to end over every border: copy it.
+8. **Try it at a phone's size at low quality,** walking and then sailing past at 11 m/s, and read `fishly.world.longestStep` (milliseconds, the longest a frame spent building). It should stay under 6 on the development computer.
+
+**The proving ground** (`src/places/provingGround.ts`) is a large place that players never see: 400 by 200 m in five bands and ten parts, with hazards of every grade and a stall that sells all the gear. Put `FISHLY_PROVING=1` in `apps/server/.env` and restart `pnpm dev`; the page reads the same line. It lies where Frostspire Reach will, so whoever builds that moves or drops it. `fishly.connection.changeClock({ at: { x: -60, z: -872 } })` stands you on its beach. A build for players leaves all of it out but its small ground models, which nothing asks for.
+
+**Where a new place goes** is in `src/planned.ts`, and in the table of section 9 of the build plan. `packages/shared/src/planned.test.ts` keeps every planned place clear of the rest and of what moves, and a place that is built has to lie where it was planned. From z = 3000 on lie the rooms of insides, and nothing else.
+
+## Cold, storm and depth
+
+One rule for all three (`packages/shared/src/hazard.ts`, decided by the room in `apps/server/src/room/Hazards.ts`). With gear of a zone's grade the zone is not there: no bar, no upkeep, nothing wears out. Without it a player is told at the line what is missing and where it is sold, shows it, holds out for 15 seconds while the edge of the picture closes in three steps, may turn back at any time, and at last wakes at the nearest shrine with everything.
+
+- **A zone** is a line in `hazards` of a small place, of a part or of a room of an inside: `{ kind: 'cold', grade: 1, outline, name: 'the Shin Road' }`. `name` is what the gear's page says it opens. A deck is shelter unless the zone says `afloat: true`. Let the line lie where it can be seen, and leave something worth seeing within 12 seconds of it.
+- **Gear** is in `src/hazards.ts`, by grades from 1, each dearer than the last. It is a key thing: owned once, saved for good, never traded. Its look is `gear-<id>-<joint>` in `tools/models/weather_gear.py`.
+- **Where it is sold** is `gearShop` of the place. The checker refuses a zone whose gear is sold nowhere.
+- **The other way to it** is `way`: a recipe that makes `{ kind: 'key', id }`, or a quest whose prize has `gear`. The checker wants both ends to agree.
+- **Where people wake** is `wakes` of a place with a shrine: four spots or more, a metre apart.
 ## Adding an inside
 
 An inside is a group of rooms joined by doors: a cellar, a home, a temple, a library. It is all data, in `src/insides`, and its types with a note on every field are in `src/insideTypes.ts`. Each room is a floor of its own on the sea's one map, far off every chart (`src/insides/index.ts` finds it a spot), so whatever works out of doors works in it with nothing more: walking, heights, fishing, people, quests, puzzles, hidden places, other players. Two players see each other when they are in the same room, and are too far apart to be seen or heard when they are not.

@@ -6,7 +6,14 @@ import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
 import { SEEN_FAR } from '../view/seen';
 import { PLACES } from './places';
-import { LOAD_WITHIN, placesWanted, UNLOAD_BEYOND } from './SeaScene';
+import {
+  LOAD_WITHIN,
+  PART_LOAD_WITHIN,
+  PART_UNLOAD_BEYOND,
+  partsWanted,
+  placesWanted,
+  UNLOAD_BEYOND,
+} from './SeaScene';
 
 const catalog = JSON.parse(
   readFileSync(fileURLToPath(new URL('../../public/models/catalog.json', import.meta.url)), 'utf8'),
@@ -119,5 +126,31 @@ describe('the places in the sea', () => {
         expect(seen.every(({ id }) => wanted.includes(id))).toBe(true);
       }
     }
+  });
+
+  it('that come in parts have those standing that a player could see, and few others', () => {
+    // As the proving ground is cut: five by two, 80 by 100 m each.
+    const parts = [0, 1, 2, 3, 4].flatMap((i) =>
+      [0, 1].map((j) => ({
+        id: `${i}${j}`,
+        box: [i * 80, j * 100, i * 80 + 80, j * 100 + 100] as const,
+      })),
+    );
+    expect(partsWanted(parts, none, 40, 50)[0]).toBe('00');
+    expect(partsWanted(parts, none, -PART_LOAD_WITHIN - 1, 50)).toEqual([]);
+    expect(partsWanted(parts, none, -PART_LOAD_WITHIN + 1, 50)).toEqual(['00']);
+    expect(partsWanted(parts, () => true, -PART_UNLOAD_BEYOND + 1, 50)).toContain('00');
+    // The fastest boat has three seconds between a part's first shape and the first sight of it.
+    expect((PART_LOAD_WITHIN - SEEN_FAR) / 11).toBeGreaterThan(2.9);
+    let standing = new Set<string>();
+    let changes = 0;
+    for (let x = -150; x <= 550; x += 1) {
+      const next = new Set(partsWanted(parts, (id) => standing.has(id), x, 60));
+      changes += [...next].filter((id) => !standing.has(id)).length;
+      standing = next;
+      expect(standing.size).toBeLessThanOrEqual(8);
+    }
+    // Each was built once on the way past.
+    expect(changes).toBe(parts.length);
   });
 });

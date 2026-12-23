@@ -200,6 +200,7 @@ import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
+import { Hazards } from './Hazards.ts';
 import { Insides } from './Insides.ts';
 import {
   BoatState,
@@ -250,6 +251,8 @@ const CARRIERS_TOLD_MS = 4000;
 const SHADOW_TICK_MS = 200;
 /** How often the great boss's fight is played on. */
 const BOSS_TICK_MS = 50;
+/** How often it is looked at who is out in the cold, in a storm or too deep. */
+const HAZARD_TICK_MS = 250;
 /** How often it looks what the owner has said of the players here: how long it takes at the most on another server. */
 const WORDS_MS = 3000;
 /** How often the room looks up what others have decided: the owner's switches, and a word on the watch. */
@@ -539,6 +542,21 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     },
     sendBag: (seat) => this.sendBag(seat),
   });
+  private readonly hazards = new Hazards({
+    rules: () => islandSettings.content.hazards,
+    seats: () => this.seats.values(),
+    player: (seat) => this.state.players.get(seat.id),
+    where: ({ aboard, placed }) =>
+      (aboard && this.fleet.toIsland(aboard.ownerId, aboard.on)) ?? placed,
+    stands: (seat, spot, reach) => this.stands(seat, spot, reach),
+    isTrading: (seat) => this.trades.isTrading(seat),
+    inFight: ({ placed }) => this.boss.holds(placed.x, placed.z) !== undefined,
+    send: (seat, message) => this.clients.getById(seat.id)?.send(ROOM.hazard, message),
+    write: (seat, run) => this.write(seat, run),
+    sendBag: (seat) => this.sendBag(seat),
+    isAway: (seat) => seat.held !== undefined,
+    putAshore: (seat, spot) => this.putAshore(seat, spot),
+  });
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
   private insides = this.makeInsides();
@@ -702,6 +720,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
     this.clock.setInterval(() => this.tellCarriers(), CARRIERS_TOLD_MS);
     this.boss = this.makeBoss();
+    this.hazards.start();
+    this.clock.setInterval(
+      () => this.hazards.tick(HAZARD_TICK_MS / 1000, seconds()),
+      HAZARD_TICK_MS,
+    );
+    this.onMessage(ROOM.hazard, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.hazards.receive(seat, message);
+    });
     this.clock.setInterval(() => {
       this.boss.tick(seconds());
       this.trades.fought();
@@ -867,6 +894,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const { x, z } = this.seats.get(id)?.placed ?? SPAWN;
         const kept = this.boss.holds(x, z);
         if (kept) return kept;
+        const seat = this.seats.get(id);
+        const out = seat && this.hazards.noCast(seat);
+        if (out) return out;
         const aboard = this.seats.get(id)?.aboard;
         if (!aboard || !this.fleet.underWay(aboard.ownerId, performance.now())) return undefined;
         return 'Wait for the boat to stop before you cast.';
@@ -1443,6 +1473,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.greet(seat);
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
+    this.hazards.returned(seat);
     this.cups.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
@@ -1461,6 +1492,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.watching.delete(client.sessionId);
     this.moths.left(client.sessionId);
     this.quarterholm.left(client.sessionId);
+    this.hazards.left(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.showBuoys(client.sessionId, undefined);
     // Their boat goes with them, and whoever was aboard is put ashore.
@@ -4508,13 +4540,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (stepped) this.tellQuest(seat, { type: 'step', quest: quest.id });
       return;
     }
-    const { xp, rod, trap } = quest.prize;
+    const { xp, rod, trap, gear } = quest.prize;
     const paid = seat.bag.paid(quest.prize);
     if (rod) seat.bag.win(rod);
     const things = this.earned(seat);
     if (trap && !seat.bag.ownsMade('trap', trap)) {
       seat.bag.made('trap', trap, 1);
       things.push({ kind: 'trap', id: trap });
+    }
+    if (gear && !seat.bag.ownsMade('key', gear)) {
+      seat.bag.made('key', gear, 1);
+      things.push({ kind: 'key', id: gear });
     }
     // One write: a prize that is refused, as paid already, brings no second thing either.
     this.write(seat, (store, who) =>

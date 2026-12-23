@@ -13,9 +13,21 @@ export interface ChartMessage {
   found?: string;
 }
 
+/** Metres from a spot to the edge of a place, by its length and width where it has them; nothing or below on it. */
+export function toPlace(
+  { x: midX, z: midZ, radius, half }: Pick<SeaPlace, 'x' | 'z' | 'radius' | 'half'>,
+  x: number,
+  z: number,
+): number {
+  if (!half) return Math.hypot(x - midX, z - midZ) - radius;
+  const [outX, outZ] = [Math.abs(x - midX) - half[0], Math.abs(z - midZ) - half[1]];
+  if (outX <= 0 && outZ <= 0) return Math.max(outX, outZ);
+  return Math.hypot(Math.max(0, outX), Math.max(0, outZ));
+}
+
 /** The place in the sea a spot belongs to, or nothing out on open water. */
 export function placeAt(sea: SeaRules, x: number, z: number): SeaPlace | undefined {
-  return sea.places.find((place) => Math.hypot(x - place.x, z - place.z) <= place.radius);
+  return sea.places.find((place) => toPlace(place, x, z) <= 0);
 }
 
 /** The weather and the season that a place keeps for itself at a spot, whatever the real sky does. */
@@ -60,7 +72,7 @@ export function bearings(sea: SeaRules, x: number, z: number, most: number): Bea
   return sea.places
     .map((place) => ({
       place,
-      away: Math.hypot(place.x - x, place.z - z) - place.radius,
+      away: toPlace(place, x, z),
       angle: Math.atan2(place.x - x, place.z - z),
     }))
     .filter(({ away }) => away > 0 && away <= most)

@@ -43,6 +43,8 @@ import {
   type HallRequest,
   type HandsMessage,
   type HandsRequest,
+  type HazardMessage,
+  type HazardRequest,
   type IsleMessage,
   type IsleRequest,
   type LineSight,
@@ -102,6 +104,9 @@ export interface PlayerView {
   glow: string;
   /** The id of the bobber on their line. */
   bobber: string;
+  /** The gear against cold, storm or depth they have on, by its id, or empty; and what has hold of them (`readAiling`). */
+  suit: string;
+  ails: number;
   /** Their guild's tag and crest, or empty. */
   tag: string;
   crest: string;
@@ -292,6 +297,8 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
+  hazard(message: HazardMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
   year(message: YearMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -431,6 +438,10 @@ export class Connection implements FishingLink {
   }
 
   /** Blows glass at the kiln, or sees to the player's own bed. */
+  askHazard(request: HazardRequest): void {
+    if (this.available) this.room?.send(ROOM.hazard, request);
+  }
+
   askEmber(request: EmberRequest): void {
     if (this.available) this.room?.send(ROOM.ember, request);
   }
@@ -675,6 +686,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
+    on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));

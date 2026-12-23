@@ -14,6 +14,7 @@ import {
   type Earn,
   FISH,
   GUILDS,
+  HAZARDS,
   HIDDEN_PLACES,
   QUESTS,
   RARITIES,
@@ -203,9 +204,11 @@ export function thingWords(thing: Thing): string {
     ...BOATS,
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
+    ...HAZARDS.gear,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
   // A boat's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  return thing.kind === 'boat' || thing.kind === 'trap' ? name : `${name} ${thing.kind}`;
+  const isNamed = ['boat', 'trap', 'key'].includes(thing.kind);
+  return isNamed ? name : `${name} ${thing.kind}`;
 }

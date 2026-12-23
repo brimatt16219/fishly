@@ -47,6 +47,14 @@ export const DECOR_PICTURE: PortraitShape = {
 /** A trap's or a net's. Each fills it. */
 export const TRAP_PICTURE: PortraitShape = { ...DECOR_PICTURE, from: [4, 5, 8] };
 
+/** Somebody in gear against cold, storm or depth, from the front and a little above. */
+export const GEAR_PICTURE: PortraitShape = {
+  width: 24,
+  height: 40,
+  scale: 'fit',
+  from: [3, 3.2, 8],
+};
+
 /** Small still pictures of models, for the shop and the bag. Each is drawn once. */
 export class ModelPortraits {
   private readonly scene = new THREE.Scene();

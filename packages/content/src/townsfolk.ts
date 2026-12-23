@@ -8,6 +8,7 @@ import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
@@ -509,5 +510,6 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,
+    ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],
 };

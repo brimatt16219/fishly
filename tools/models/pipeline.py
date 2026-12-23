@@ -92,6 +92,8 @@ MODULES = (
     "place_kitehook_bluff",
     "ember_blown",
     "ember_folk",
+    "place_proving_ground",
+    "weather_gear",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -30,6 +30,7 @@ import { FLOTSAM } from './flotsam.ts';
 import { KILN } from './glasswrackKiln.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
 import { FISH } from './index.ts';
@@ -239,4 +240,5 @@ export const CONTENT: Content = {
   enchants: ENCHANTS,
   altar: ALTAR,
   week: WEEK,
+  hazards: HAZARDS,
 };

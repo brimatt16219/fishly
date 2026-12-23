@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { BossFightBot } from './bossBot.ts';
 import { Bot, type Tally } from './bot.ts';
 import { startDelayProxy } from './delayProxy.ts';
+import { WalkBot } from './walkBot.ts';
 
 /**
  * `pnpm load`: the load test of task 1.17. It starts a game server in a
@@ -12,6 +13,8 @@ import { startDelayProxy } from './delayProxy.ts';
  *   pnpm load               20 bots fill one room for 5 minutes: the server's cost
  *   pnpm load 60            the same for 60 seconds
  *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
+ *   pnpm load walk          20 bots only walk for a minute, on the quay and then all over
+ *                           the proving ground, 400 by 200 m (docs/results.md, section 6)
  *   pnpm load parts         what each thing costs that the room does by its clock, for a minute
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
@@ -46,10 +49,12 @@ interface Part {
 }
 
 async function startServer(
-  mode?: 'boats' | 'parts',
+  mode?: 'boats' | 'parts' | 'walk',
 ): Promise<{ child: ChildProcess; samples: Sample[]; parts: Part[][] }> {
   const child = spawn(process.execPath, [SERVER, String(PORT), ...(mode ? [mode] : [])], {
     stdio: ['ignore', 'pipe', 'inherit'],
+    // Those who walk do so on the proving ground, which nobody else ever sees.
+    env: { ...process.env, FISHLY_PROVING: mode === 'walk' ? '1' : '' },
   });
   const samples: Sample[] = [];
   const parts: Part[][] = [];
@@ -179,6 +184,36 @@ async function crowd(seconds: number, boats = false): Promise<void> {
   }
 }
 
+/** Twenty stand-ins walk to and fro: what it costs the room to look where each of them may stand. */
+async function walk(seconds: number, far: boolean): Promise<void> {
+  const { child, samples } = await startServer('walk');
+  const target = { host: '127.0.0.1', port: PORT };
+  const proxy = await startDelayProxy({ target, oneWayMs: 0, jitterMs: 0 });
+  try {
+    const bots = Array.from(
+      { length: 20 },
+      (_, index) => new WalkBot(proxy.endpoint, index, run, far),
+    );
+    for (const bot of bots) await bot.start();
+    await pause(6000);
+    const before = samples.length;
+    const down = proxy.bytes.down;
+    for (const { tally } of bots) Object.assign(tally, { walked: 0, corrected: 0 });
+    await pause(seconds * 1000);
+    const busy = samples.slice(before);
+    const most = (key: keyof Sample) => Math.max(...busy.map((sample) => sample[key]));
+    const middle = (key: keyof Sample) => median(busy.map((sample) => sample[key]));
+    const sum = (of: (bot: WalkBot) => number) => bots.reduce((all, bot) => all + of(bot), 0);
+    console.log(
+      `20 walking ${far ? 'all over the proving ground' : 'on the quay'} for ${seconds} s: busy ${middle('busyPercent')}% typical, ${most('busyPercent')}% at most; processor ${middle('cpuPercent')}%, at most ${most('cpuPercent')}%; memory at most ${most('rssMB')} MB; event loop ${middle('loopP99Ms')} ms at the 99th percentile, ${most('loopMaxMs')} ms at worst; ${Math.round((proxy.bytes.down - down) / 20 / seconds / 100) / 10} kB/s down each; ${Math.round(sum(({ tally }) => tally.walked) / 20)} m each, put back ${sum(({ tally }) => tally.corrected)} times`,
+    );
+    await Promise.all(bots.map((bot) => bot.stop()));
+  } finally {
+    await proxy.close();
+    child.kill();
+  }
+}
+
 /** What the room does by its clock, part by part, with twenty in it of whom most stand about the sea. */
 async function clockwork(seconds: number): Promise<void> {
   const { child, samples, parts } = await startServer('parts');
@@ -291,7 +326,10 @@ const mode = process.argv[2];
 if (mode === 'slow')
   await slow(Number(process.argv[3]) > 0 ? [Number(process.argv[3]) / 2] : DELAYS);
 else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
-else if (mode === 'parts') await clockwork(Number(process.argv[3] ?? 60) || 60);
+else if (mode === 'walk') {
+  await walk(Number(process.argv[3] ?? 60) || 60, false);
+  await walk(Number(process.argv[3] ?? 60) || 60, true);
+} else if (mode === 'parts') await clockwork(Number(process.argv[3] ?? 60) || 60);
 else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);

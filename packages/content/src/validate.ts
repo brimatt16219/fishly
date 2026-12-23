@@ -1,6 +1,7 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
 import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
+import { LARGE_PLACES } from './places/large.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -59,7 +60,9 @@ import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkHazards } from './validateHazards.ts';
 import { checkInsides } from './validateInsides.ts';
+import { checkLargePlaces } from './validateLarge.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -119,6 +122,8 @@ export function validate(content: Content): string[] {
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
   checkTrade(content, problems);
+  checkLargePlaces(LARGE_PLACES, problems);
+  checkHazards(content, problems);
   return problems;
 }
 
@@ -1471,7 +1476,7 @@ function checkSea(content: Content, problems: string[]): void {
     entry.id('id', place.id);
     entry.text('name', place.name, LONGEST_NAME);
     entry.text('note', place.note, LONGEST_DESCRIPTION);
-    entry.range('radius', place.radius, 5, 200);
+    entry.range('radius', place.radius, 5, 240);
     if (Math.hypot(place.x, place.z) + place.radius > sea.reach - 40) {
       entry.fail('it is too near the edge of the sea to sail round.');
     }
