@@ -43,10 +43,14 @@ async function startServer(
   boats = false,
   proving = false,
 ): Promise<{ child: ChildProcess; samples: Sample[] }> {
-  const child = spawn(process.execPath, [SERVER, String(PORT), ...(boats ? ['boats'] : [])], {
-    stdio: ['ignore', 'pipe', 'inherit'],
-    env: { ...process.env, FISHLY_PROVING: proving ? '1' : '' },
-  });
+  const child = spawn(
+    process.execPath,
+    [SERVER, String(PORT), ...(boats ? ['boats'] : proving ? ['walk'] : [])],
+    {
+      stdio: ['ignore', 'pipe', 'inherit'],
+      env: { ...process.env, FISHLY_PROVING: proving ? '1' : '' },
+    },
+  );
   const samples: Sample[] = [];
   const lines = createInterface({ input: child.stdout as NodeJS.ReadableStream });
   await new Promise<void>((ready, failed) => {

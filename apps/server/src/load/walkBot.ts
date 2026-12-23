@@ -9,8 +9,8 @@ import { type Move, ROOM, ROOM_NAME } from '@fishly/shared';
  */
 
 const MOVE_EVERY_MS = 100;
-/** Where they walk: five lines along x, the middle of each, and how far to either side. */
-const FAR = { x: -60, z: [-880, -920, -960, -1000, -1040], reach: 185 };
+/** Where they walk: five lines along x with nothing in the way, the middle of each, and how far to either side. */
+const FAR = { x: -60, z: [-881, -920.5, -960, -999, -1039], reach: 185 };
 const HOME = { x: 2, z: [12.2], reach: 1.2 };
 
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -50,7 +50,7 @@ export class WalkBot {
     if (this.far) {
       const { x, z, reach } = FAR;
       const from = x + ((this.index * 37) % (2 * reach)) - reach;
-      room.send(ROOM.clock, { at: { x: from, z: (z[this.index % z.length] ?? 0) + 1 } });
+      room.send(ROOM.clock, { at: { x: from, z: z[this.index % z.length] ?? 0 } });
     } else room.send(ROOM.clock, { at: { x: HOME.x, z: 12.2 } });
     await pause(1500);
     this.tally.corrected = 0;
