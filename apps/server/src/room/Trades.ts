@@ -99,6 +99,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   midway: false,
   year: false,
   isle: false,
+  // Nothing is asked there: a page is only told of the fish that swim by.
+  passers: false,
   // Setting a clock changes nothing that is carried.
   hands: false,
   scales: true,

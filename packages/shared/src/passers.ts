@@ -280,6 +280,7 @@ export interface PasserSeen extends Passer {
 
 /** Room to browser, of those near the player. */
 export interface PassersMessage {
+  type: 'passers';
   came?: PasserSeen[];
   /** They have gone under: in fright, as from a boat, or as they came. */
   gone?: { id: number; fright?: true }[];

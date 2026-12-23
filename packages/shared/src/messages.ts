@@ -1,4 +1,4 @@
-import type { Season, Weather } from '@fishly/content';
+import type { OutlineId, Season, Weather } from '@fishly/content';
 import type { Tell } from './bite.ts';
 import type { ReelSetup } from './reel.ts';
 import type { FishVariant } from './variants.ts';
@@ -67,9 +67,10 @@ export type ServerMessage =
   | { type: 'refused'; reason: string }
   /**
    * The cast is good. `habitat` is the id of the water the bobber is in;
-   * `shoal`, that it is in one, and `light`, that it lies in the drifting light.
+   * `shoal`, that it is in one, and `light`, that it lies in the drifting light;
+   * `seen`, that it came down beside a fish that swims by, of that outline.
    */
-  | { type: 'fishing'; habitat: string; shoal?: true; light?: true }
+  | { type: 'fishing'; habitat: string; shoal?: true; light?: true; seen?: OutlineId }
   /** A twitch with no fish. */
   | { type: 'nibble' }
   /** A fish has taken the bait. The player must hook it before `missed` comes. */
@@ -195,6 +196,8 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Room to browser: a PassersMessage, of the fish that swim by near the player. */
+  passers: 'passers',
   /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
   hands: 'hands',
   /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */

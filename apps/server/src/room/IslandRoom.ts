@@ -189,7 +189,7 @@ import type { Tallies } from '../db/tallies.ts';
 import { saveWatch, standings } from '../db/watch.ts';
 import { Allowance, Budget } from '../edge/Allowance.ts';
 import { sayFault } from '../edge/faults.ts';
-import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import { type Change, FishingHost, type Sight, type Water } from '../fishing/FishingHost.ts';
 import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
 import { Social } from '../social/Social.ts';
 import { Watch } from '../watching/Watch.ts';
@@ -230,6 +230,7 @@ import { Nets } from './Nets.ts';
 import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
+import { type Eye, Passers } from './Passers.ts';
 import { People, type Ticket } from './People.ts';
 import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
@@ -262,6 +263,10 @@ const CARRIERS_TICK_MS = 200;
 const CARRIERS_TOLD_MS = 4000;
 /** How often the shadows of Skyglass Flats look about them, in milliseconds. */
 const SHADOW_TICK_MS = 200;
+/** And how often it is looked at which fish swim by. Between, they swim on by themselves. */
+const PASSER_TICK_MS = 500;
+/** Nothing else swims within so many metres of a great fish that has come by. */
+const CLEARS_ROUND_GREAT = 11;
 /** How often the great boss's fight is played on. */
 const BOSS_TICK_MS = 50;
 /** How often it is looked at who is out in the cold, in a storm or too deep. */
@@ -556,6 +561,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private slagwater = new Slagwater(islandSettings.content.crust);
   private bellows = new Bellows(islandSettings.content.breath, this.walk);
   private shadows = this.makeShadows();
+  /** Boats under way, by whose they are, as the fish below hear them. */
+  private sailing: string[] = [];
+  /** Fish one can see, in every other water. Whatever hunts or calls them asks this. */
+  private passers = this.makePassers();
   /** The seats that hear of the shadows of Skyglass Flats. */
   private readonly watching = new Set<string>();
   private readonly halls = new Halls();
@@ -652,6 +661,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bellows = new Bellows(islandSettings.content.breath, this.walk);
     this.shadows = this.makeShadows();
     this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
+    this.passers = this.makePassers();
+    this.clock.setInterval(() => this.movePassers(), PASSER_TICK_MS);
     this.acts = new Acts(this.around);
     this.showShoals();
     this.showLight();
@@ -961,7 +972,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         const wake = this.cups.wake(id, x, z);
         const sooner = this.soonerAt(x, z, { ...water, ...moving });
         if (wake) sooner.wait = Math.min(sooner.wait ?? 1, wake.wait);
-        return {
+        const whole: Water = {
           ...water,
           ...moving,
           ...(wake && { area: wake.area, habitat: wake.habitat }),
@@ -979,6 +990,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           ...this.orchard.under(x, z, seconds(), sooner.wait),
           ...hunted,
         };
+        return { ...whole, ...this.passerFor(id, whole, x, z) };
       },
       show: (sight) => this.show(id, sight),
       holding: () => this.hunts.hasLine(id),
@@ -1571,6 +1583,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.inside === 'hold') this.sendHold(seat);
     // It has forgotten every shadow, and is told of them afresh.
     this.watching.delete(seat.id);
+    this.passers.forget(seat.id);
     this.people.returned(seat);
     this.guilds.returned(seat);
     this.words.returned(seat);
@@ -1594,6 +1607,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat?.host.close();
     this.boss.left(client.sessionId);
     this.shadows.left(client.sessionId, seconds());
+    this.passers.left(client.sessionId);
     this.slagwater.done(client.sessionId);
     this.watching.delete(client.sessionId);
     this.moths.left(client.sessionId);
@@ -2111,6 +2125,75 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (!client) continue;
       this.watching.add(seat.id);
       client.send(ROOM.isle, message);
+    }
+  }
+
+  // ------------------------------------------------------------ fish one can see
+
+  private makePassers(): Passers {
+    const world = {
+      waterAt: (x: number, z: number) => this.plainWaterAt(x, z),
+      skyAt: (x: number, z: number) => ({
+        time: timeOfDay(this.state.hour),
+        weather: this.state.weather,
+        season: this.state.season,
+        past: this.bell.rings(seconds()),
+        borrowed: placeSky(islandSettings.content.sea, x, z),
+      }),
+      dangerFrom: (x: number, z: number) =>
+        Math.min(
+          ...this.sailing.map((ownerId) => this.fleet.fromHull(ownerId, x, z)),
+          ...[...this.state.hunts.values()].map((great) =>
+            great.mood === 'coming'
+              ? Number.POSITIVE_INFINITY
+              : Math.hypot(great.x - x, great.z - z) - CLEARS_ROUND_GREAT,
+          ),
+        ),
+    };
+    return new Passers(islandSettings.content, this.walk, world, Math.random);
+  }
+
+  /** Whose water is at a spot just now, for everybody alike: by the hour and by what lies there, and not by who asks. */
+  private plainWaterAt(x: number, z: number): { area: AreaId; habitat: string } | undefined {
+    const found = this.walk.waterAt(x, z);
+    if (!found) return undefined;
+    const { isles, hold } = islandSettings.content;
+    const water = holdWater(hold, waterNow(isles, found, this.state.hour), true);
+    const breathed = this.bellows.water(water, { x, z }, this.state.hour);
+    const moving = this.watersOf(x, z, undefined);
+    if (!breathed || moving === null) return undefined;
+    return { area: breathed.area, habitat: breathed.habitat, ...moving };
+  }
+
+  /** What a cast is told of its water if it comes down beside a fish that swims by, which turns to it. */
+  private passerFor(
+    id: string,
+    { hunt, lone, shut, wait = 1 }: Water,
+    x: number,
+    z: number,
+  ): Pick<Water, 'seen' | 'wait'> {
+    if (hunt || lone || shut) return {};
+    const seen = this.passers.tempt(id, x, z, seconds(), this.flight);
+    if (!seen) return {};
+    return { seen, wait: Math.min(wait, islandSettings.content.passerOdds.wait) };
+  }
+
+  /** Twice a second: fish come and go, and whoever is near hears of those. */
+  private movePassers(): void {
+    const now = seconds();
+    this.sailing = [];
+    const eyes: Eye[] = [];
+    for (const { id, inside, placed, aboard } of this.seats.values()) {
+      if (inside && !onSeaMap(inside)) continue;
+      const ownerId = aboard?.ownerId;
+      const sails = ownerId !== undefined && this.fleet.underWay(ownerId, performance.now());
+      if (sails && !this.sailing.includes(ownerId)) this.sailing.push(ownerId);
+      const way = sails ? this.fleet.of(ownerId)?.at.facing : undefined;
+      eyes.push({ id, x: placed.x, z: placed.z, ...(way !== undefined && { sails: way }) });
+    }
+    this.passers.tick(now, eyes);
+    for (const [id, message] of this.passers.news(now, eyes)) {
+      this.clients.getById(id)?.send(ROOM.passers, message);
     }
   }
 
@@ -4779,10 +4862,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         player.casts = (player.casts + 1) % 65536;
         this.slagwater.thrown(id, sight.x, sight.z);
         this.shadows.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
+        this.passers.thrown(id, sight.x, sight.z, seconds(), this.flight);
         this.hunts.cameDown(id);
         break;
       case 'bite':
         this.shadows.bitten(id);
+        this.passers.bitten(id);
         this.hunts.bitten(id, seconds());
         this.slagwater.done(id);
         player.line = 'bite';
@@ -4794,6 +4879,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         break;
       case 'stowed':
         this.shadows.left(id, seconds());
+        this.passers.left(id);
         this.hunts.stowed(id);
         this.slagwater.done(id);
         player.line = 'stowed';
