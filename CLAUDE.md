@@ -15,6 +15,7 @@ Milestone 0, the visual demo, is in progress. The client draws an island with a 
 | `docs/rendering.md`    | How a frame is drawn, and a verdict on every graphics technique                                                      |
 | `docs/architecture.md` | Stack, repository layout, server authority, data, MCP servers                                                        |
 | `docs/hosting.md`      | How the game runs online: Vercel, Railway, Supabase, Resend, the two copies, every setting                           |
+| `docs/security.md`     | What stands between the game and whoever means it harm, and six rules for anything a page can send, a table or a log                             |
 | `docs/results.md`      | Measured frame rates per device, quality level and renderer, and how to take them                                    |
 | `docs/research/`       | Notes on Fisch and other games. Numbers there were read through a summarising tool; recheck one before relying on it |
 
@@ -38,7 +39,7 @@ Milestone 0, the visual demo, is in progress. The client draws an island with a 
 8. **Fishly is original.** Use its own names, fish, art and text. Do not copy names or wording from Fisch or any other game. General words, such as Frozen for a variant, are fine: the owner decided so.
 9. **Pixels stay stable.** The world is drawn at low resolution with no perspective and scaled by whole numbers. Do not add effects that blur over time, such as temporal anti-aliasing or motion blur. **Everything in the interface is pixel art too:** draw icons, arrows and marks as sprites (`apps/client/src/ui/pixelArt.ts`), with a drawing for each way an arrow points, and never use rounded corners, turned or fractionally scaled shapes, blurred shadows, or the browser's own bullets, focus rings and scrollbars. The one exception is the tilted stamp of the book and the catch card, which the owner prefers as it is. Panels, buttons and fields get their edges from `ui/frames.ts` through the first rules of the style sheet in `index.html`: give a new one a `background-color`, never a `border` or a `background`, which would take its frame away.
 10. **Phones are held in portrait** and must stay playable at every quality level. Check every interface and rendering change at a portrait phone size as well as desktop.
-11. **Players must be 13 or over, and privacy comes first.** Store only what sign-in needs. Analytics are anonymous gameplay events in the game's own database, with no third-party tracking. Do not add data collection or loosen chat limits without the owner; the legal review happens before the open beta.
+11. **Players must be 13 or over, and privacy comes first.** A new table says in `apps/server/src/db/keeping.ts` what becomes of it when a player deletes their account, or a test fails. Store only what sign-in needs. Analytics are anonymous gameplay events in the game's own database, with no third-party tracking. Do not add data collection or loosen chat limits without the owner; the legal review happens before the open beta.
 12. **Coins cannot be traded, and nothing can be rerolled.** Trades are items only. There is no appraisal.
 
 ## Stack

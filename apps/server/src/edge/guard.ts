@@ -1,4 +1,5 @@
 import type { IncomingMessage, RequestListener, Server, ServerResponse } from 'node:http';
+import type { Duplex } from 'node:stream';
 import { matchMaker } from '@colyseus/core';
 
 /**
@@ -34,9 +35,36 @@ export function guard(server: Server): void {
   server.removeAllListeners('request');
   server.on('request', (request, response) => {
     for (const [name, value] of Object.entries(HEADERS)) response.setHeader(name, value);
+    if (!makesSense(request)) {
+      response.writeHead(400, { Connection: 'close' }).end();
+      return;
+    }
     if (tooLarge(request, response)) return;
     for (const listener of behind) listener.call(server, request, response);
   });
+  // The live game connections, which come in another way.
+  const upgrades = server.listeners('upgrade') as Parameters<typeof server.on>[1][];
+  server.removeAllListeners('upgrade');
+  server.on('upgrade', (request: IncomingMessage, socket: Duplex, head: Buffer) => {
+    if (makesSense(request)) for (const run of upgrades) run.call(server, request, socket, head);
+    else socket.destroy();
+  });
+}
+
+/**
+ * Whether a request names an address at all. Colyseus takes that for granted,
+ * and what it throws otherwise is caught by nobody: the request would hang,
+ * and a server that watches for no such thing would stop.
+ */
+function makesSense({ headers, url = '' }: IncomingMessage): boolean {
+  if (!url.startsWith('/')) return false;
+  try {
+    new URL(`http://${headers.host}${url}`);
+    decodeURIComponent(url.split('?')[0] ?? '');
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Turns away what says it is too large, and cuts off what turns out to be. */

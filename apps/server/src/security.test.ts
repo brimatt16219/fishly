@@ -1,3 +1,4 @@
+import { connect } from 'node:net';
 import { Client } from '@colyseus/sdk';
 import { LOOKS } from '@fishly/content';
 import { ROOM_NAME } from '@fishly/shared';
@@ -160,6 +161,36 @@ describe('the server', () => {
       () => 413,
     );
     expect(cut).toBe(413);
+  });
+
+  it('answers what makes no sense, and stays up', async () => {
+    const { hostname, port } = new URL(world.game.endpoint);
+    const say = (lines: string[]): Promise<string> =>
+      new Promise((resolve) => {
+        let heard = '';
+        const socket = connect(Number(port), hostname, () =>
+          socket.write(`${lines.join('\r\n')}\r\n\r\n`),
+        );
+        socket.on('data', (data) => {
+          heard += data.toString();
+        });
+        socket.on('error', () => resolve(heard));
+        socket.on('close', () => resolve(heard));
+        setTimeout(() => socket.destroy(), 1500);
+      });
+    const asks = [
+      [`POST ${SEAT} HTTP/1.1`, 'Host: a b[', 'Content-Length: 0'],
+      ['POST /matchmake/%zz/%zz HTTP/1.1', 'Host: x', 'Content-Length: 0'],
+      [`GET ${AUTH_PATH}/get-session HTTP/1.1`, 'Host: a b[', 'Cookie: a=b; =;;%zz'],
+      [`GET ${AUTH_PATH}/%zz HTTP/1.1`, 'Host: x'],
+      ['GET //x/../..//matchmake HTTP/1.1', 'Host: x'],
+      ['GET @[ HTTP/1.1', 'Host: x'],
+    ];
+    for (const lines of asks) expect(await say(lines), lines[0]).toMatch(/^HTTP\/1\.1 [2-4]\d\d /);
+    const live = ['Connection: Upgrade', 'Upgrade: websocket', 'Sec-WebSocket-Version: 13'];
+    const key = 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==';
+    expect(await say(['GET @[ HTTP/1.1', 'Host: x', ...live, key])).not.toContain('101');
+    expect((await fetch(`${world.game.endpoint}/health`)).status).toBe(200);
   });
 
   it('lets no other site read an answer', async () => {

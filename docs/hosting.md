@@ -33,7 +33,8 @@ Railway and Vercel can only follow a branch that exists. The owner tells Claude 
 
 1. Make a project in a North American region, for example East US.
 2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it. A password with characters such as `@`, `#`, `/` or `:` breaks the address unless written in percent form; a password of only letters and numbers avoids that, and Supabase can reset it under Database settings.
-3. Daily backups come with Supabase's paid plans, and none with the free one. Check that the project's plan includes them. What to do with one is under "If the players' database is lost or damaged" below.
+3. Under Project Settings, Data API, switch the Data API off. The game does not use it: it speaks to the database itself. Left on, it is a second door to every table.
+4. Daily backups come with Supabase's paid plans, and none with the free one. Check that the project's plan includes them. What to do with one is under "If the players' database is lost or damaged" below.
 
 ### 2. Railway: the game server
 
@@ -76,7 +77,7 @@ Set them per environment. Never put their values in the repository or in chat.
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `DATABASE_URL`                               | Production: the Supabase session pooler string. Test: Railway's own, `${{Postgres.DATABASE_URL}}`                                                                                           |
 | `FISHLY_PUBLIC_URL`                          | The page's address exactly, such as `https://fishly.vercel.app`, with no slash at the end                                                                                                   |
-| `FISHLY_AUTH_SECRET`                         | 32 or more random characters, different in each environment. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Changing it signs everyone out |
+| `FISHLY_AUTH_SECRET`                         | 32 or more random characters, different in each environment. Make one with `node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"`. Changing it signs everyone out, and forgets the bans of players who have deleted their account |
 | `RESEND_API_KEY`                             | The Resend sending key                                                                                                                                                                      |
 | `FISHLY_EMAIL_FROM`                          | `Fishly <onboarding@resend.dev>` until a domain is verified; then an address on that domain                                                                                                 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | Optional: Google sign-in is on once both are set                                                                                                                                            |
@@ -91,7 +92,8 @@ The server will not start without the first five. It says which are missing, nev
 
 - **Health:** Railway calls `/health` after each start and keeps the old version running until the new one answers.
 - **Error reports:** `pnpm errors` prints the latest. It reads `DATABASE_URL` from the environment or from `apps/server/.env.production`, which git ignores. `pnpm errors 100` prints more. A report keeps the message, where in the code it happened and the version, cleaned of email addresses, query strings and long numbers; no player, IP address or browser. Reports are deleted 30 days after they were last seen.
-- **By itself** the server deletes, every 6 hours, what has been kept long enough (error reports, lapsed friend asks, the fights of flagged players), and once a day looks for trades and items that cannot be. A fault found is an error report.
+- **Deleted accounts:** once an hour the server deletes every account whose player asked for it seven days before. Nothing has to be done for it. The log says how many went, and an error report tells of one that failed; it is tried again an hour later.
+- **By itself** the server deletes, every 6 hours, what has been kept long enough (error reports, lapsed friend asks, the fights of flagged players, sign-ins that are over or came to nothing), and once a day looks for trades and items that cannot be. A fault found is an error report.
 - **Once an hour** the server closes the months of guilds that are over, from the 2nd of the next month, hands on guilds whose founder is gone, and forgets old news. A month missed while the server was down is closed when it is back.
 - **A bad guild name:** `pnpm guild <tag>` shows a guild and `pnpm guild <tag> reset` gives it a plain name, tag and crest.
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
@@ -108,6 +110,8 @@ Practise this once before the closed test, on a day when nothing is wrong. It ta
 4. **Point the game at it.** Set `DATABASE_URL` of the `production` game server on Railway to the new address. It starts again by itself, and brings the tables up to date if the copy is from an older version.
 5. **Look.** Sign in, and see that your player, coins and fish are there. Then tell players until when the game went back.
 6. Delete the old project only when nobody needs it any more. After a drill, delete the new one instead, and take the address out of `.env.production`.
+
+**Deleted accounts in a backup.** A backup still has whoever was deleted after it was made. One from the last seven days also has the day on which they were to go, and the server deletes them again within an hour of being pointed at it. An older one does not, so never go back farther than seven days, and set the backups to be kept no longer than that. Somebody who asked after the backup was made is there as if they had not: tell players so when the game goes back.
 
 A backup is a day old at the worst. To lose less than that, Supabase sells going back to any minute as an extra; the closed test does not need it.
 
