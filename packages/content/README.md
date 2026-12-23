@@ -45,6 +45,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
 | `src/guide.ts`          | The guided first catch, step by step                                                                    |
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
@@ -91,7 +92,7 @@ In the game, `F` shows a fish and `G` steps it through every look.
 
 ## Adding a quest
 
-1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. The last step ends beside a person, whose lines thank the player.
+1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. With `bell` a step counts only while the spirit bell rings, from that many seconds after the stroke. The last step ends beside a person, whose lines thank the player.
 2. `needs` says what must come first: a level, another quest, or a place landed on. `soon` is a line the giver says until then, if they should. Mark a step `hidden` when looking is the point of it: it then has a goal line and no marker. Its `waiting` line, said when the player comes back too soon, is the place for a second hint. If somebody says what there is to see where a step sends the player, give that `visit` a `sight`: `lights`, small ones that go round there while its hours last, or `flare`, a burst as the step ends. It has to be within 6 m of the place, or a phone does not show it.
 3. For a charm or a bobber as its prize, give that thing `earn: { by: 'quest', quest: '<id>' }`.
 4. Things to find need a model in `tools/models/quests.py`, or no `model` for a mark that is part of the land.

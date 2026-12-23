@@ -432,7 +432,56 @@ export type Earn =
   /** Buried chests dug up: certain by this many, and with luck sooner. */
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
-  | { by: 'quest'; quest: string };
+  | { by: 'quest'; quest: string }
+  /** Hidden places found, all of these. */
+  | { by: 'places'; ids: readonly string[] };
+
+/** A few words to wear under one's name, for something other than mastering a fish. */
+export interface Title {
+  /** Saved with the player. Never change one. */
+  id: string;
+  name: string;
+  earn: Earn;
+}
+
+/**
+ * A place with something in it that nothing points to. It is found by standing
+ * there, or by a button if it has a label; each player finds it once, and
+ * comes back as often as they like.
+ */
+export interface HiddenPlace {
+  /** Saved with the player. Never change one. */
+  id: string;
+  /** The place in the sea it is on. */
+  island: string;
+  name: string;
+  /** What the quest book says of it before it is found. */
+  hint: string;
+  x: number;
+  y: number;
+  z: number;
+  reach: number;
+  /** What the button there says. Without one, being there is enough. */
+  label?: string;
+  /** It takes the flame of the lantern that the mist of its island asks for. */
+  light?: true;
+  /** Where whoever presses the button comes out. */
+  leads?: { x: number; z: number };
+  /** What is read there. */
+  lines: readonly string[];
+  /** What lies in it, once. */
+  prize?: QuestPrize;
+  /** What stands there from then on, for whoever has found it. */
+  leaves?: {
+    model: string;
+    variant?: number;
+    x: number;
+    y: number;
+    z: number;
+    turn: number;
+    scale?: number;
+  };
+}
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -954,6 +1003,8 @@ export interface Content {
   looks: LookCatalogue;
   shops: ShopRules;
   townsfolk: TownsfolkRules;
+  /** Folk of the past, who can be talked to only while the spirit bell rings. */
+  pastFolk: readonly Townsperson[];
   guide: GuideRules;
   /** Each island's walk map and waters. */
   maps: readonly IslandMap[];
@@ -969,6 +1020,8 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  hidden: readonly HiddenPlace[];
+  titles: readonly Title[];
   bell: BellRules;
   shrine: ShrineRules;
 }
@@ -1477,6 +1530,8 @@ export interface Townsperson extends Place {
   greeting: string;
   /** What they say when talked to, a line each. */
   lines: readonly string[];
+  /** What they say first, once the player has finished a quest. */
+  after?: { quest: string; line: string };
 }
 
 /** Every island's townsfolk, and how near a player comes before they speak. */
@@ -1549,8 +1604,10 @@ export interface QuestSpot {
  * - lights: a few small lights going slowly round, whenever the step's hours
  *   and weather hold, from that step until the quest is done.
  * - flare: a burst of gold light as the step ends.
+ * - answer: as the step ends, the old houses in the water of Mistmere Fen say
+ *   good night one after another.
  */
-export const QUEST_SIGHTS = ['lights', 'flare'] as const;
+export const QUEST_SIGHTS = ['lights', 'flare', 'answer'] as const;
 export interface QuestSight {
   kind: (typeof QUEST_SIGHTS)[number];
   /** Its middle, which is up in the air. */
@@ -1559,12 +1616,22 @@ export interface QuestSight {
   z: number;
 }
 
-/** What finishes a step of a quest. The room sees it done. */
+/**
+ * What finishes a step of a quest. The room sees it done. With `bell` it counts
+ * only while the spirit bell rings, from so many seconds after the stroke on.
+ */
 export type QuestTask =
   /** Talk to somebody, who says these lines. */
   | { by: 'talk'; person: string; lines: readonly string[] }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
-  | { by: 'bring'; person: string; fish: string; count: number; lines: readonly string[] }
+  | {
+      by: 'bring';
+      person: string;
+      fish: string;
+      count: number;
+      lines: readonly string[];
+      bell?: number;
+    }
   /** Land fish that fit everything named here. */
   | {
       by: 'catch';
@@ -1589,6 +1656,9 @@ export type QuestTask =
       leaves?: string;
       reach: number;
       spots: readonly QuestSpot[];
+      bell?: number;
+      /** What is written there, read out once the last of them is seen to. */
+      reads?: readonly string[];
     }
   /** Stand somewhere, at an hour or in a weather if they are named. */
   | {
@@ -1598,6 +1668,7 @@ export type QuestTask =
       reach: number;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
+      bell?: number;
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
@@ -1636,6 +1707,8 @@ export interface Quest {
   ask: readonly string[];
   steps: readonly QuestStep[];
   prize: QuestPrize;
+  /** What stands in the world from then on, for whoever has finished it. */
+  leaves?: readonly (QuestSpot & { model: string; variant?: number })[];
 }
 
 /**
@@ -1657,6 +1730,8 @@ export interface Puzzle {
   lift: number;
   /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
   pieces: readonly QuestSpot[];
+  /** No piece shows that it is right before all of them are, so that looking beats trying. */
+  together?: true;
 }
 
 /** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */

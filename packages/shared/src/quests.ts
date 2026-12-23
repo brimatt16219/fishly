@@ -99,16 +99,16 @@ export interface LandedIn {
   weather: Weather;
 }
 
-/** Something the room saw a player do. */
+/** Something the room saw a player do. `bell` is how many seconds ago the spirit bell was rung, while it rings. */
 export type QuestEvent =
   | { type: 'landed'; fish: CaughtFish; water: LandedIn }
   /** Standing somewhere. */
-  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather }
+  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather; bell?: number }
   /** Seeing to one of the spots, standing at it. */
-  | { type: 'used'; spot: string }
+  | { type: 'used'; spot: string; bell?: number }
   | { type: 'solved'; puzzle: string }
   /** Talking to somebody, or handing over what they asked for. */
-  | { type: 'told'; person: string };
+  | { type: 'told'; person: string; bell?: number };
 
 interface FishRules {
   fish: readonly FishSpecies[];
@@ -122,6 +122,12 @@ export function holdsNow(
 ): boolean {
   if (time && !time.includes(now.time)) return false;
   return !weather || weather.includes(now.weather);
+}
+
+/** Whether the spirit bell rings, and has for long enough, where a step asks for that. */
+export function bellHolds(task: QuestTask, since: number | undefined): boolean {
+  const from = 'bell' in task ? task.bell : undefined;
+  return from === undefined || (since !== undefined && since >= from);
 }
 
 function counts(
@@ -157,6 +163,9 @@ export function questAfter(
     const step = record.step + 1;
     return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
   };
+  if (event.type !== 'landed' && event.type !== 'solved' && !bellHolds(task, event.bell)) {
+    return undefined;
+  }
   switch (task.by) {
     case 'talk':
     case 'bring':
@@ -183,6 +192,12 @@ export function questAfter(
       return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
   }
 }
+
+/**
+ * Hidden places found are kept as one more quest, which has no end: more
+ * places may be added to it. Its `found` are their ids.
+ */
+export const PLACES_RECORD = 'hidden-places';
 
 /** What there is to say to somebody about quests, the most pressing first. */
 export type QuestMatter =
@@ -266,10 +281,16 @@ export function touchPuzzle(
   return { state: struck, solved: struck.length === answer.pieces.length };
 }
 
-/** The pieces to show lit: those facing the right way, or those struck. */
-export function litPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
+/** The pieces that are as they should be: those facing the right way, or those struck. */
+export function rightPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
   if (puzzle.kind === 'order') return [...state];
   return puzzle.pieces.flatMap((_, i) => (state[i] === answer.pieces[i] ? i : []));
+}
+
+/** The pieces to show lit: the right ones, or for a puzzle that lights together none before all are. */
+export function litPieces(puzzle: Puzzle, answer: PuzzleAnswer, state: PuzzleState): number[] {
+  const right = rightPieces(puzzle, answer, state);
+  return puzzle.together && right.length < puzzle.pieces.length ? [] : right;
 }
 
 // ---------------------------------------------------------------- requests
@@ -335,6 +356,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
+  /** Sees to a hidden place by its button. */
+  | { type: 'place'; place: string }
   /** Asks what somebody wants, hands it over, or says no to it. */
   | { type: 'request'; person: string }
   | { type: 'deliver'; person: string }
@@ -343,9 +366,11 @@ export type QuestRequest =
 /**
  * Why nothing came of it. `away`: too far from the person or the thing.
  * `fish`: not enough of the fish in the bag that may be given up. `rest`: they
- * want nothing for now. `unknown`: no such quest, or not at that step.
+ * want nothing for now. `bell`: it is there only while the spirit bell rings.
+ * `light`: it wants the flame of the spirit lantern.
+ * `unknown`: no such quest, or not at that step.
  */
-export type QuestProblem = 'away' | 'fish' | 'rest' | 'unknown';
+export type QuestProblem = 'away' | 'fish' | 'rest' | 'bell' | 'light' | 'unknown';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {
@@ -357,7 +382,23 @@ export interface PuzzleView {
 /** From the room. */
 export type QuestMessage =
   /** Everything: on joining, and after each change. `now` is the room's clock, for `restUntil`. */
-  | { type: 'quests'; quests: QuestRecord[]; requests: RequestView[]; now: number }
+  | {
+      type: 'quests';
+      quests: QuestRecord[];
+      requests: RequestView[];
+      /** Hidden places found, by id. */
+      places: string[];
+      now: number;
+    }
+  /** At a hidden place: found just now with what lay in it, or come back to by its button. */
+  | {
+      type: 'place';
+      place: string;
+      found: boolean;
+      coins: number;
+      xp: number;
+      bait?: { id: string; count: number };
+    }
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
   /** A step finished, with more to come. */
   | { type: 'step'; quest: string }
@@ -384,7 +425,7 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person } = value as Record<string, unknown>;
+  const { type, quest, spot, puzzle, piece, person, place } = value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -396,6 +437,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(puzzle) && typeof piece === 'number' && Number.isInteger(piece) && piece >= 0
         ? { type, puzzle, piece }
         : undefined;
+    case 'place':
+      return isId(place) ? { type, place } : undefined;
     case 'request':
     case 'deliver':
     case 'pass':

@@ -515,6 +515,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'places':
+      if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
+      for (const id of earn.ids) {
+        if (!content.hidden.some((place) => place.id === id)) {
+          entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
+        }
+      }
+      break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
@@ -1982,7 +1990,11 @@ const SEEN_ON_A_PHONE = 6;
 
 /** Quests, the puzzles in the world, and what people ask for. */
 function checkQuests(content: Content, problems: string[]): void {
-  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels } = content;
+  const { quests, puzzles, answers, requests, townsfolk, fish, areas, baits, levels, pastFolk } =
+    content;
+  /** Somebody of the past is there only while the bell rings, so only such a step may end with them. */
+  const isThere = (id: string, bell: number | undefined): boolean =>
+    isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
@@ -2044,10 +2056,15 @@ function checkQuests(content: Content, problems: string[]): void {
       if (!endsHere && step.waiting === undefined) {
         entry.fail(`step ${at + 1} must say what the giver answers meanwhile.`);
       }
+      if ('bell' in task && task.bell !== undefined) {
+        entry.range('the second of the bell', task.bell, 0, content.bell.rings - 20);
+      }
       switch (task.by) {
         case 'talk':
         case 'bring':
-          if (!isPerson(task.person)) entry.fail(`${task.person} is not one of the townsfolk.`);
+          if (!isThere(task.person, task.by === 'bring' ? task.bell : undefined)) {
+            entry.fail(`${task.person} is not one of the townsfolk.`);
+          }
           checkLines(entry, `the lines of step ${at + 1}`, task.lines);
           if (task.by === 'talk') break;
           entry.whole('the count of fish', task.count, 1, 20);
@@ -2069,6 +2086,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('reach', task.reach, 0.5, 5);
           if (task.spots.length === 0) entry.fail('there is nothing to find.');
           for (const { id } of task.spots) entry.id('the id of a spot', id);
+          if (task.reads) checkLines(entry, `what is read in step ${at + 1}`, task.reads);
           break;
         }
         case 'visit': {
@@ -2117,6 +2135,33 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.fail('every piece must begin turned the wrong way.');
       }
     }
+  }
+
+  const twicePlace = repeated(content.hidden.map(({ id }) => id));
+  if (twicePlace) problems.push(`Hidden places: two are called ${twicePlace}.`);
+  for (const place of content.hidden) {
+    const entry = new Entry(`Hidden place ${show(place.id)}`, problems);
+    entry.id('id', place.id);
+    entry.text('name', place.name, LONGEST_NAME);
+    entry.text('hint', place.hint, LONGEST_HINT);
+    entry.range('reach', place.reach, 0.5, 5);
+    if (place.label !== undefined) entry.text('label', place.label, LONGEST_LABEL);
+    if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
+    checkLines(entry, 'what is read there', place.lines);
+    if (!content.sea.places.some(({ id }) => id === place.island)) {
+      entry.fail(`${show(place.island)} is no place in the sea.`);
+    }
+    if (place.prize) {
+      entry.whole('prize.coins', place.prize.coins, 0, 1_000_000);
+      entry.whole('prize.xp', place.prize.xp, 0, 1_000_000);
+      checkBait(entry, place.prize.bait);
+    }
+  }
+  for (const title of content.titles) {
+    const entry = new Entry(`Title ${show(title.id)}`, problems);
+    entry.id('id', title.id);
+    entry.text('name', title.name, LONGEST_NAME);
+    checkEarn(entry, title.earn, content);
   }
 
   const asked = new Entry('Requests', problems);

@@ -186,6 +186,7 @@ export {
 } from './messages.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
+  bellHolds,
   FACES,
   freshPuzzle,
   holdsNow,
@@ -195,6 +196,7 @@ export {
   mayTake,
   newQuest,
   newRequest,
+  PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
   type QuestEvent,
@@ -211,6 +213,7 @@ export {
   readQuestRequest,
   requestGift,
   requestRarities,
+  rightPieces,
   solvedPuzzle,
   stepCount,
   stepOf,

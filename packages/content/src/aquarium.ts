@@ -339,6 +339,13 @@ export const AQUARIUM: AquariumRules = {
       earn: { by: 'page', area: 'coral-steps' },
     },
     {
+      id: 'house-in-the-water',
+      name: 'House in the Water',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'places', ids: ['water-house'] },
+    },
+    {
       id: 'bell-in-the-weeds',
       name: 'Bell in the Weeds',
       kind: 'ornament',

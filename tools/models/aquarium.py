@@ -762,6 +762,29 @@ def bell_in_the_weeds(m, v):
         m.box(0.07, tall, 0.05).tilt(z=lean).at(x, 0, z).paint(colour)
 
 
+@decor("house-in-the-water")
+def house_in_the_water(m, v):
+    """A lit house that stands on its chimney, as it does in Mistmere, with the bank it hangs from."""
+    # Upside down: ridge at the foot, doorstep at the top.
+    m.box(0.2, 0.16, 0.2).at(0.22, 0.0, 0.06).paint("kilnBrick")
+    for side in (-1, 1):
+        m.box(0.52, 0.06, 0.78).tilt(z=side * 34).at(side * 0.2, 0.24, 0).paint("roofBlue")
+    m.box(0.1, 0.06, 0.82).at(0, 0.1, 0).paint("dropRock")
+    m.box(0.62, 0.36, 0.66).at(0, 0.4, 0).paint("ghostWall")
+    for x in (-0.17, 0.17):
+        m.box(0.14, 0.16, 0.02).at(x, 0.5, 0.335).paint("windowLit")
+    for z in (-0.16, 0.16):
+        for side in (-1, 1):
+            m.box(0.02, 0.16, 0.14).at(side * 0.315, 0.5, z).paint("windowLit")
+    m.box(0.12, 0.26, 0.02).at(0, 0.5, 0.34).paint("ghostCloth")
+    m.box(0.7, 0.05, 0.74).at(0, 0.76, 0).paint("fenStone")
+    m.box(0.24, 0.05, 0.16).at(0, 0.74, 0.43).paint("fenStoneTop")
+    for x, z in ((-0.29, 0.31), (0.29, 0.31), (-0.29, -0.31), (0.29, -0.31)):
+        m.box(0.06, 0.4, 0.06).at(x, 0.38, z).paint("ghostPath")
+    for x, z, tall in ((-0.42, 0.3, 0.3), (-0.5, 0.1, 0.45), (0.46, -0.2, 0.38)):
+        m.box(0.06, tall, 0.05).tilt(z=6).at(x, 0, z).paint("fenMoss")
+
+
 @decor("statue-plinth")
 def statue_plinth(m, v):
     """What the gold statue of a mastered fish stands on. The page adds the fish."""

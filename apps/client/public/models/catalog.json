@@ -11581,6 +11581,34 @@
    ]
   },
   {
+   "name": "hat-nightlight",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-nightlight__0",
+     "triangles": 206,
+     "min": [
+      -0.295,
+      0.42,
+      -0.31
+     ],
+     "max": [
+      0.295,
+      0.835,
+      0.48
+     ],
+     "lights": [],
+     "feet": [
+      -0.295,
+      -0.31,
+      0.295,
+      0.48
+     ]
+    }
+   ]
+  },
+  {
    "name": "hat-crab",
    "group": "character",
    "sits": "joint",
@@ -11912,6 +11940,34 @@
       -0.24,
       0.315,
       0.28
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glasses-blank",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "glasses-blank__0",
+     "triangles": 72,
+     "min": [
+      -0.255,
+      -0.04,
+      -0.24
+     ],
+     "max": [
+      0.255,
+      0.38,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      -0.255,
+      -0.24,
+      0.255,
+      0.295
      ]
     }
    ]
@@ -18117,6 +18173,34 @@
    ]
   },
   {
+   "name": "bobber-reed-whistle",
+   "group": "bobbers",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "bobber-reed-whistle__0",
+     "triangles": 194,
+     "min": [
+      -0.1,
+      -0.14,
+      -0.097
+     ],
+     "max": [
+      0.249,
+      0.519,
+      0.097
+     ],
+     "lights": [],
+     "feet": [
+      -0.1,
+      -0.097,
+      0.249,
+      0.097
+     ]
+    }
+   ]
+  },
+  {
    "name": "driftwood-rod",
    "group": "rods",
    "sits": "joint",
@@ -21313,6 +21397,34 @@
       -0.466,
       0.601,
       0.613
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-house-in-the-water",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-house-in-the-water__0",
+     "triangles": 252,
+     "min": [
+      -0.577,
+      -0.003,
+      -0.41
+     ],
+     "max": [
+      0.49,
+      0.81,
+      0.51
+     ],
+     "lights": [],
+     "feet": [
+      -0.577,
+      -0.41,
+      0.49,
+      0.51
      ]
     }
    ]

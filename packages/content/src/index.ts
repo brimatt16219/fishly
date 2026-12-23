@@ -23,11 +23,22 @@ export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { GUIDE } from './guide.ts';
+export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
-export { GHOSTS, type Ghost, GOOD_NIGHTS, ghostAt, LAST_STROKES, TOLLS } from './past.ts';
+export {
+  GHOSTS,
+  type Ghost,
+  GOOD_NIGHTS,
+  ghostAt,
+  LAST_STROKES,
+  PAST_FOLK,
+  SUNK_LAMPS,
+  SUPPER_TALK,
+  TOLLS,
+} from './past.ts';
 export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
@@ -79,6 +90,7 @@ export type {
   GuideStep,
   Habitat,
   HallRoom,
+  HiddenPlace,
   IslandMap,
   Levels,
   LevelUnlock,
@@ -121,6 +133,7 @@ export type {
   Tank,
   TankHabitat,
   TimeOfDay,
+  Title,
   TownsfolkRules,
   Townsperson,
   VariantLook,

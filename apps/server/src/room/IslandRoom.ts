@@ -1,6 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
-import { type AreaId, type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
+import {
+  type AreaId,
+  type HiddenPlace,
+  type Place,
+  SEASONS,
+  type Season,
+  WEATHERS,
+} from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
@@ -14,6 +21,7 @@ import {
   type BoatRequest,
   type BookMessage,
   type BookRecord,
+  bellHolds,
   bookEntry,
   type CharacterLook,
   type ChartMessage,
@@ -380,13 +388,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const content = islandSettings.content;
     const book = new Map((saved?.book ?? []).map((record) => [record.fishId, record]));
     const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
-    if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
+    const quests = new Quests(content, newSeed, saved);
+    const titleDeeds = { quests: quests.done, places: quests.places };
+    if (saved?.title && titleEarned(saved.title, content, catchesOf, titleDeeds))
+      player.title = saved.title;
     const bag = new Bag(content, saved, catchesOf);
     // Charms and bobbers earned before there were any, or before a change to what earns them.
     const finds = new Finds(content, this.walk, newSeed, saved?.sea);
     const hall = new Hall(content, saved?.hall, catchesOf);
-    const quests = new Quests(content, newSeed, saved);
-    const deeds = { chests: finds.chests, quests: quests.done };
+    const deeds = { chests: finds.chests, ...titleDeeds };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
@@ -1656,7 +1666,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
-    return { chests: seat.finds.chests, quests: seat.quests.done };
+    return { chests: seat.finds.chests, quests: seat.quests.done, places: seat.quests.places };
   }
 
   /** Everything a player has just come to have earned. */
@@ -1723,7 +1733,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const player = this.state.players.get(seat.id);
     if (!player || player.title === title) return;
     const catchesOf = (fishId: string): number => seat.book.get(fishId)?.catches ?? 0;
-    if (title && !titleEarned(title, islandSettings.content, catchesOf)) return;
+    if (title && !titleEarned(title, islandSettings.content, catchesOf, this.deeds(seat))) return;
     player.title = title;
     this.write(seat, (store, who) => store.setTitle(who, title || null));
   }
@@ -2005,6 +2015,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (request.type !== 'touch' || problem) this.sendQuests(seat);
   }
 
+  /** How long ago the spirit bell was rung, while it rings, for a step that asks for it. */
+  private get struck(): { bell?: number } {
+    const bell = this.bell.since(seconds());
+    return bell === undefined ? {} : { bell };
+  }
+
   /** Whether a player is on their feet within reach of something. */
   private stands(seat: Seat, spot: { x: number; z: number }, reach: number): boolean {
     if (seat.aboard || seat.inside) return false;
@@ -2012,8 +2028,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   }
 
   private standsBy(seat: Seat, person: string): boolean {
-    const { people } = islandSettings.content.townsfolk;
-    const there = people.find(({ id }) => id === person);
+    const { townsfolk, pastFolk } = islandSettings.content;
+    const past = this.bell.rings(seconds()) ? pastFolk : [];
+    const there = [...townsfolk.people, ...past].find(({ id }) => id === person);
     return there !== undefined && this.stands(seat, there, there.reach);
   }
 
@@ -2041,7 +2058,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (task.by === 'bring' && given.length < task.count) return 'fish';
         const ids = given.map(({ id }) => id);
         bag.handOver(ids);
-        const [moved] = quests.happened({ type: 'told', person: task.person }, request.quest);
+        const [moved] = quests.happened(
+          { type: 'told', person: task.person, ...this.struck },
+          request.quest,
+        );
         if (moved) this.keepQuest(seat, moved, ids);
         if (ids.length > 0) this.sendBag(seat);
         return undefined;
@@ -2052,7 +2072,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           task?.by === 'find' ? task.spots.find(({ id }) => id === request.spot) : undefined;
         if (task?.by !== 'find' || !spot) return 'unknown';
         if (!this.stands(seat, spot, task.reach)) return 'away';
-        this.quest(seat, { type: 'used', spot: spot.id }, request.quest);
+        if (!bellHolds(task, this.struck.bell)) return 'bell';
+        this.quest(seat, { type: 'used', spot: spot.id, ...this.struck }, request.quest);
         return undefined;
       }
       case 'touch': {
@@ -2064,6 +2085,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (kept) this.write(seat, (store, who) => store.setQuest(who, kept));
         this.tellQuest(seat, { type: 'puzzle', touched: request.piece, ...turned });
         if (turned.solved) this.quest(seat, { type: 'solved', puzzle: puzzle.id });
+        return undefined;
+      }
+      case 'place': {
+        if (seat.aboard || seat.inside) return 'away';
+        const place = quests.placeAt(seat.placed, request.place);
+        if (!place?.label) return 'away';
+        if (place.light && !hasLight(seat)) return 'light';
+        this.findPlace(seat, place);
+        if (place.leads) this.putAshore(seat, place.leads);
         return undefined;
       }
       case 'request':
@@ -2121,7 +2151,32 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.aboard || seat.inside) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
-    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather });
+    const hidden = seat.quests.placeAt(seat.placed);
+    if (hidden) this.findPlace(seat, hidden);
+    this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather, ...this.struck });
+  }
+
+  /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
+  private findPlace(seat: Seat, place: HiddenPlace): void {
+    const record = seat.quests.find(place);
+    const nothing = { coins: 0, xp: 0 };
+    if (!record) {
+      // Whoever pressed its button is told what is there again; whoever only walks by is not.
+      if (place.label === undefined) return;
+      this.tellQuest(seat, { type: 'place', place: place.id, found: false, ...nothing });
+      return;
+    }
+    const { xp } = place.prize ?? nothing;
+    const paid = place.prize ? seat.bag.paid(place.prize) : { coins: 0 };
+    const things = this.earned(seat);
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { ...(place.prize && { pay: { ...paid, xp } }), things }),
+    );
+    if (xp > 0) seat.host.gainXp(xp);
+    this.tellQuest(seat, { type: 'place', place: place.id, found: true, xp, ...paid });
+    this.tellEarned(seat, things);
+    if (place.prize) this.sendBag(seat);
+    this.sendQuests(seat);
   }
 
   /** Something a player did, which may move their quests on. */
@@ -2252,8 +2307,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, at, light } =
-      raw as Record<string, unknown>;
+    const {
+      hour,
+      paused,
+      fast,
+      weather,
+      season,
+      shoal,
+      find,
+      hall,
+      lantern,
+      bell,
+      at,
+      light,
+      quest,
+      step,
+    } = raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
@@ -2264,13 +2333,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
-    if (light === true || typeof light === 'string') {
-      this.lights.move(seconds(), light === true ? undefined : light);
-      this.showLight();
+    // Not saved: it is gone at the next visit.
+    if (typeof quest === 'string' && seat) {
+      seat.quests.putAt(quest, typeof step === 'number' ? step : undefined);
+      this.sendQuests(seat);
     }
     const spot = at as { x?: unknown; z?: unknown } | undefined;
     if (seat && typeof spot?.x === 'number' && typeof spot.z === 'number') {
       this.putAshore(seat, { x: spot.x, z: spot.z });
+    }
+    if (light === true || typeof light === 'string') {
+      this.lights.move(seconds(), light === true ? undefined : light);
+      this.showLight();
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
