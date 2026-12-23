@@ -1,0 +1,69 @@
+import type { BellRules, Way } from '@fishly/content';
+
+/**
+ * The spirit bell, as the page and the room both reckon it: from how long ago
+ * it was rung follows all the rest. And which ways are open to a player.
+ */
+
+/** From the browser: the player pulls a rope they stand at, or calls the punt from a floor with no way off it. */
+export interface BellRequest {
+  type: 'ring' | 'punt';
+}
+
+/** From the room. */
+export type BellMessage =
+  /** The bell was rung this many seconds ago, by somebody. Also told on joining. */
+  | { type: 'rung'; ago: number; by: string }
+  /** The player stood on a street that has gone, and is back on firm ground. */
+  | { type: 'sank' }
+  | { type: 'refused'; problem: BellProblem };
+
+/** `rests`: it has rung too lately. `away`: no rope within reach. `silent`: something keeps it still. */
+export type BellProblem = 'rests' | 'away' | 'silent';
+
+export function readBellRequest(value: unknown): BellRequest | undefined {
+  if (typeof value !== 'object' || value === null) return undefined;
+  const { type } = value as Record<string, unknown>;
+  return type === 'ring' || type === 'punt' ? { type } : undefined;
+}
+
+export type BellState = { state: 'still' } | { state: 'rings' | 'rests'; left: number };
+
+/** What the bell does this many seconds after it was rung; long ago if it never was. */
+export function bellAt({ rings, rests }: BellRules, since: number): BellState {
+  if (since < 0) return { state: 'still' };
+  if (since < rings) return { state: 'rings', left: rings - since };
+  if (since < rings + rests) return { state: 'rests', left: rings + rests - since };
+  return { state: 'still' };
+}
+
+/** What decides which ways are open to a player. */
+export interface WaysOpenBy {
+  bell: boolean;
+  /** The boss that is awake, if one is. */
+  awake?: string | undefined;
+  /** Quests finished and puzzles solved. */
+  quests: readonly string[];
+  puzzles: readonly string[];
+}
+
+/** The ways open to a player, by their ids, in the map's order. */
+export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
+  const { bell, awake, quests, puzzles } = standing;
+  return (ways ?? [])
+    .filter(({ open }) =>
+      open.some((key) => {
+        switch (key.by) {
+          case 'bell':
+            return bell;
+          case 'awake':
+            return key.boss === awake;
+          case 'quest':
+            return quests.includes(key.quest);
+          case 'puzzle':
+            return puzzles.includes(key.puzzle);
+        }
+      }),
+    )
+    .map(({ id }) => id);
+}

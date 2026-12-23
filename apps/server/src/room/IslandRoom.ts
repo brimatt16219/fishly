@@ -7,6 +7,8 @@ import {
   type BagMessage,
   type BagProblem,
   type BagRequest,
+  type BellMessage,
+  type BellProblem,
   type BoatMessage,
   type BoatProblem,
   type BoatRequest,
@@ -43,6 +45,7 @@ import {
   nearestDeck,
   type OwnerView,
   onlyWornChanged,
+  openWays,
   placeAt,
   type QuestEvent,
   type QuestMessage,
@@ -51,6 +54,7 @@ import {
   ROOM,
   ROOM_SLACK,
   readBagRequest,
+  readBellRequest,
   readBoatRequest,
   readBookRequest,
   readChatRequest,
@@ -84,6 +88,7 @@ import { LostSeat, type SeatKey } from '../db/moving.ts';
 import type { PlayerStore, SavedBlock, SavedPlayer } from '../db/PlayerStore.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
 import { Bag } from './Bag.ts';
+import { Bell } from './Bell.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Hall } from './Hall.ts';
@@ -179,6 +184,8 @@ interface Seat {
   placed: Placed;
   /** The last firm ground they stood on, where they are put if theirs is taken away. */
   firm?: { x: number; z: number };
+  /** They stand on a street of the past, which will go. */
+  onPast?: true;
   /** The boat they are aboard, by its owner's id, and where on it. */
   aboard?: { ownerId: string; on: Placed };
   /** Development: lent a spirit lantern for this visit. */
@@ -251,16 +258,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Where players may walk, and which water is where. */
   private walk = walkMapOf(islandSettings.content);
   /** The boats out on the water. */
+  private bell!: Bell;
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
   private lights = new Lights(islandSettings.content, newSeed);
-  /** Development: the past held up, as while the Spirit Bell rings. */
-  private pastHeld = false;
   private readonly halls = new Halls();
 
   override onCreate(): void {
     this.walk = walkMapOf(islandSettings.content);
     this.fleet = new Fleet(islandSettings.content, this.walk);
+    this.bell = new Bell(islandSettings.content.bell);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
     this.lights = new Lights(islandSettings.content, newSeed);
     this.showShoals();
@@ -272,6 +279,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showShoals();
       this.showLight();
       this.clearDocks();
+      this.endPast();
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
         // Night may fall round somebody standing still.
@@ -300,6 +308,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     });
     this.onMessage(ROOM.hall, (client, message: unknown) => this.hallRequest(client, message));
     this.onMessage(ROOM.quest, (client, message: unknown) => this.questRequest(client, message));
+    this.onMessage(ROOM.bell, (client, message: unknown) => this.bellRequest(client, message));
     this.onMessage(ROOM.clock, (client, message: unknown) => this.changeClock(client, message));
   }
 
@@ -395,8 +404,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
-          ...this.bitesSooner(x, z),
-          past: this.pastIsUp(),
+          ...this.soonerAt(x, z, water.area),
+          past: this.bell.rings(seconds()),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -442,6 +451,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendChart(seat);
     this.sendFinds(seat);
     this.sendQuests(seat);
+    this.sendBell(seat);
     this.tellHall(seat, { type: 'doors', open: hall.open });
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
   }
@@ -678,7 +688,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (performance.now() - seat.toldAt > RETELL_MS) this.tellPlace(seat);
       return;
     }
-    const walk = seat.inside?.hall.walk ?? this.walk;
+    const walk = seat.inside?.hall.walk ?? this.walkOf(seat);
     if (this.sinking(seat, walk)) return;
     const { placed, corrected } = acceptMove(
       seat.placed,
@@ -688,7 +698,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       walk,
     );
     seat.placed = placed;
-    if (!seat.inside) seat.firm = { x: placed.x, z: placed.z };
+    // A street of the past is no firm ground: whoever is on it when it goes is back where they came from.
+    if (!seat.inside && this.walkOf(seat, false).fits(placed.x, placed.z, ROOM_SLACK)) {
+      seat.firm = { x: placed.x, z: placed.z };
+      delete seat.onPast;
+    } else if (!seat.inside) seat.onPast = true;
     this.showPlace(seat);
     if (corrected) this.tellPlace(seat);
   }
@@ -700,6 +714,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private sinking(seat: Seat, walk: WalkMap | undefined): boolean {
     const { x, z } = seat.placed;
     if (!walk || walk.fits(x, z, ROOM_SLACK)) return false;
+    // The plank under a player with a fish on holds until it is over.
+    if (seat.host.busy) return true;
+    seat.host.pullIn(seat.onPast ? 'The old street goes.' : 'You are back on firm ground.');
     const { firm, inside } = seat;
     const { entrance } = islandSettings.content.aquarium;
     const holds = firm && walk.fits(firm.x, firm.z, ROOM_SLACK) ? firm : undefined;
@@ -711,6 +728,72 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.showPlace(seat);
     this.tellPlace(seat);
     return true;
+  }
+
+  /** The map a player walks by now, with the ways that are open to them. `past`: with the streets, while they hold. */
+  private walkOf(seat: Seat, past = true): WalkMap {
+    const { ways } = this.walk.map;
+    const open = openWays(ways, {
+      bell: past && this.bell.holds(seconds()),
+      quests: seat.quests.done,
+      puzzles: seat.quests.solved,
+    });
+    return this.walk.with(open);
+  }
+
+  // ------------------------------------------------------------ the spirit bell
+
+  private bellRequest(client: Client, raw: unknown): void {
+    const seat = this.seats.get(client.sessionId);
+    const request = readBellRequest(raw);
+    if (!seat || !request) return;
+    if (request.type === 'punt') this.callPunt(seat);
+    else {
+      const problem = this.pullRope(seat);
+      if (problem) this.tellOfBell(seat, { type: 'refused', problem });
+    }
+  }
+
+  private pullRope(seat: Seat): BellProblem | undefined {
+    const { ropes } = islandSettings.content.bell;
+    const near = ropes.some(
+      (rope) =>
+        this.stands(seat, rope, rope.reach) &&
+        (rope.quest === undefined || seat.quests.done.includes(rope.quest)),
+    );
+    if (!near) return 'away';
+    const name = this.state.players.get(seat.id)?.name ?? '';
+    if (!this.bell.ring(seconds(), name)) return 'rests';
+    for (const one of this.seats.values()) this.sendBell(one);
+    return undefined;
+  }
+
+  /** From a floor of the past that stays, once the street to it has gone. */
+  private callPunt(seat: Seat): void {
+    const { stranded } = islandSettings.content.bell;
+    const floor = stranded.find((one) => this.stands(seat, one, one.reach));
+    if (floor && !seat.host.busy) this.putAshore(seat, floor.to);
+  }
+
+  /** Once the streets have gone, whoever stood on them is put back where they last stood firm. */
+  private endPast(): void {
+    if (this.bell.holds(seconds())) return;
+    for (const seat of this.seats.values()) {
+      if (!seat.onPast || seat.aboard || seat.inside) continue;
+      if (seat.host.busy) continue;
+      delete seat.onPast;
+      if (this.sinking(seat, this.walkOf(seat))) this.tellOfBell(seat, { type: 'sank' });
+    }
+  }
+
+  /** Tells a page how long ago the bell was rung, if it still matters. */
+  private sendBell(seat: Seat): void {
+    const message = this.bell.message(seconds());
+    if (message) this.tellOfBell(seat, message);
+  }
+
+  private tellOfBell(seat: Seat, message: BellMessage): void {
+    this.clients.getById(seat.id)?.send(ROOM.bell, message);
   }
 
   /** Puts a player's place into the shared state, and works out where a deck has taken them. */
@@ -758,6 +841,28 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clients.getById(seat.id)?.send(ROOM.move, move);
   }
 
+  /**
+   * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
+   * drifting light, and the bell while it rings. They never add up: the
+   * shortest wait counts.
+   */
+  private soonerAt(
+    x: number,
+    z: number,
+    area: string,
+  ): { wait?: number; shoal?: boolean; light?: boolean } {
+    const now = seconds();
+    const { shoals, lights, bell } = islandSettings.content;
+    const shoal = this.shoals.covers(x, z, now);
+    const light = this.lights.covers(x, z, now);
+    const waits = [
+      ...(shoal ? [shoals.wait] : []),
+      ...(light ? [lights.wait] : []),
+      ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
+    ];
+    return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
+  }
+
   // ------------------------------------------------------------ shoals and finds
 
   /** Writes where the shoals are into the shared state, when they have come, gone or moved enough. */
@@ -788,21 +893,6 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     shown.x = now.x;
     shown.z = now.z;
     lights.set(now.id, shown);
-  }
-
-  /** What shortens the wait for a bite at a spot. Two things that do never add up: the shorter wait counts. */
-  private bitesSooner(x: number, z: number): { wait?: number; shoal?: boolean; light?: boolean } {
-    const now = seconds();
-    const { shoals, lights } = islandSettings.content;
-    const shoal = this.shoals.covers(x, z, now);
-    const light = this.lights.covers(x, z, now);
-    const waits = [...(shoal ? [shoals.wait] : []), ...(light ? [lights.wait] : [])];
-    return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
-  }
-
-  /** Whether the Spirit Bell has the village of the past standing: three fish bite only then. */
-  private pastIsUp(): boolean {
-    return this.pastHeld;
   }
 
   /** Time passes for what one player finds: nearer the next while their boat is under way. */
@@ -2039,13 +2129,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, light, past } =
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, light } =
       raw as Record<string, unknown>;
-    if (typeof past === 'boolean') this.pastHeld = past;
-    if (light === true || typeof light === 'string') {
-      this.lights.move(seconds(), light === true ? undefined : light);
-      this.showLight();
-    }
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
@@ -2054,6 +2139,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof lantern === 'boolean' && seat) {
       seat.lantern = lantern;
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
+    }
+    if (bell === true) this.bell.ready();
+    if (light === true || typeof light === 'string') {
+      this.lights.move(seconds(), light === true ? undefined : light);
+      this.showLight();
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);

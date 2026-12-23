@@ -140,6 +140,8 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
+  bell: 'bell',
 } as const;
 
 /**
@@ -158,6 +160,8 @@ export interface Move {
  * weather or season. A season of nothing goes back to the real one.
  */
 export interface ClockChange {
+  /** Lets the bell ring again at once. */
+  bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */
   lantern?: boolean;
   hour?: number;
@@ -170,8 +174,6 @@ export interface ClockChange {
   find?: 'crate' | 'bottle';
   /** Settles the drifting light of Mistmere Fen on another water, or at the place named. */
   light?: true | string;
-  /** Has the past stand in Mistmere Fen, as while the Spirit Bell rings, or ends it. */
-  past?: boolean;
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
 }
