@@ -3,18 +3,27 @@ import {
   BOBBERS,
   FISH,
   type GearEffect,
+  KITE,
   LOOKS,
   TITLES,
   VARIANTS,
 } from '@fishly/content';
-import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
+import {
+  fishName,
+  hangsAt,
+  isNews,
+  readLook,
+  type Shown,
+  titleWords,
+  variantOf,
+} from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { WorldAuras } from '../aura/WorldAuras';
 import { Hop } from '../boats/Hop';
 import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
-import { FishingLine } from '../character/FishingLine';
+import { FishingLine, type Flown } from '../character/FishingLine';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from '../effects/GearEffects';
 import type { Sparks } from '../effects/Sparks';
 import { designOf } from '../fish/design';
@@ -23,6 +32,7 @@ import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
+import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
@@ -136,6 +146,8 @@ export interface OthersWorld {
   /** They hold up a special fish: light in its colours, more of it for a `big` one. */
   special?(x: number, y: number, z: number, colors: readonly number[], big: boolean): void;
   bobbers: Bobbers;
+  /** Makes a kite for whoever fishes the cloud under Kitehook Bluff. */
+  makeKite?: () => KiteRig;
   /** What their rods and bobbers give off is thrown in here. */
   sparks: Sparks;
   /** Where the light round special fish is drawn. */
@@ -156,6 +168,13 @@ interface Held {
   level?: number;
   /** The fish over their head, once it is held up. It owns `model` from then on. */
   raised?: HeldFish;
+}
+
+/** A kite as the room writes it (`PlayerState.kite`): how high its bait hangs, and whose it is. */
+function flownOf(kite: number): Flown | undefined {
+  if (!kite) return undefined;
+  const own = kite > 101;
+  return { own, over: hangsAt(KITE, (kite - (own ? 102 : 1)) / 100) };
 }
 
 /** One other player: their character, their line, their name, and a fish if they hold one up. */
@@ -192,6 +211,8 @@ class Other {
   private sight: PlayerView['line'] = 'stowed';
   private casts = 0;
   private bobber = { x: 0, z: 0 };
+  /** Their bait hangs from a kite, so high. */
+  private flown: Flown | undefined;
   private motion: Behaviour = 'drifter';
   private biteAt = 0;
   /** Each player's fish thrashes to its own rhythm. */
@@ -217,7 +238,7 @@ class Other {
   ) {
     this.character = new Character(LOOKS.starting, world.parts);
     this.actor = new Actor(this.character);
-    this.line = new FishingLine(flightSeconds, world.bobbers);
+    this.line = new FishingLine(flightSeconds, world.bobbers, world.makeKite);
     this.rodSparks = new GearSparks(world.sparks);
     this.bobberSparks = new GearSparks(world.sparks);
     this.character.root.add(this.shadow);
@@ -235,7 +256,7 @@ class Other {
       this.character.rodTip(this.tip);
       // On the Dawdler it lies where that has got to.
       const { x, z } = world.bobberAt?.(this.aboard, this.bobber) ?? this.bobber;
-      this.line.cast(this.tip, x, z);
+      this.line.cast(this.tip, x, z, this.flown);
     };
     this.line.onLand = (x, z) => {
       world.sound?.('plunk', x, z);
@@ -295,6 +316,7 @@ class Other {
     }
     if (view.casts !== this.casts) {
       this.casts = view.casts;
+      this.flown = flownOf(view.kite);
       if (view.line !== 'stowed') this.throwTo(view.bobberX, view.bobberZ);
     }
     if (view.line !== this.sight) {

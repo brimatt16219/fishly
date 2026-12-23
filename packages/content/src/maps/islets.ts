@@ -220,6 +220,8 @@ export interface Pool {
   warm: boolean;
   /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
   still?: true;
+  /** Cloud and not water: its model draws all of it, and the page only what drifts (`kitehook`). */
+  cloud?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;

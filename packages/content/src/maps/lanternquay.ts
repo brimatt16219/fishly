@@ -16,7 +16,10 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
+export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
+export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { KETTLE } from '../places/kettleRock.ts';
+export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';

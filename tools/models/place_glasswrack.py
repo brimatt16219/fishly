@@ -54,7 +54,7 @@ def strike(m, at, heading, long, thick, depth, climb):
         there = here + step
         thin = thick * (0.74 if i < pieces - 1 or depth else 0.2)
         colour = {2: "glassDeep", 1: "glassGreen", 0: "glassPale"}[min(2, depth)]
-        tube(m, here, there, thick, max(0.045, thin), colour, slot="flame" if depth == 0 else "solid")
+        tube(m, here, there, thick, max(0.045, thin), colour, 4 if depth > 1 else 3, "flame" if depth == 0 else "solid")
         # A paler vein down the sunny side of the thicker lengths.
         if depth and thick > 0.1:
             off = Vector((thick * 0.62, thick * 0.3, thick * 0.62))
@@ -151,26 +151,35 @@ def strike_bowl(m, v):
         ).use("flame")
 
 
-@glass("glass-tree-great")
+@glass("glass-tree-great", 4)
 def glass_tree_great(m, v):
-    """The greatest of them, as tall as two houses, where the same spot was struck again and again."""
-    splash(m, 1.9, spikes=9, low=0.07)
+    """
+    The greatest of them, as tall as two houses, where the same spot was struck again and
+    again. It is in four versions that stand in one another: the trunk, and its arms from the lowest up.
+    """
+    if v == 0:
+        splash(m, 1.9, spikes=9, low=0.07)
+    else:
+        # Something at the foot, so that it stands on the ground as everything does.
+        m.box(0.3, 0.1, 0.3).paint("glassDeep")
     here = Vector((0, 0, 0))
     thick = 0.52
     turns = ((0.35, 1.35, 0.1), (-0.5, 1.2, 0.25), (0.45, 1.25, -0.3), (-0.2, 1.1, 0.1), (0.2, 0.95, 0.0))
     for i, turn in enumerate(turns):
         there = here + Vector(turn)
-        tube(m, here, there, thick, thick * 0.8, "glassDeep" if i < 3 else "glassGreen", 5)
-        off = Vector((thick * 0.66, 0, thick * 0.66))
-        tube(m, here + off, there + off * 0.8, thick * 0.3, thick * 0.24, "glassGreen" if i < 3 else "glassPale", 3)
-        tube(m, here + off * 1.18, there + off * 0.95, thick * 0.12, thick * 0.1, "glassWhite", 3, "flame")
+        if v == 0:
+            tube(m, here, there, thick, thick * 0.8, "glassDeep" if i < 3 else "glassGreen", 5)
+            off = Vector((thick * 0.66, 0, thick * 0.66))
+            tube(m, here + off, there + off * 0.8, thick * 0.3, thick * 0.24, "glassGreen" if i < 3 else "glassPale", 3)
+            tube(m, here + off * 1.18, there + off * 0.95, thick * 0.12, thick * 0.1, "glassWhite", 3, "flame")
         thick *= 0.8
-        if i:
+        if i and v == min(i, 3):
             for side in (1, -1) if i in (1, 2, 3) else (1,):
                 a = i * 2.1 + (0 if side > 0 else math.pi)
-                strike(m, there, (math.cos(a), 0.55, math.sin(a)), 2.5 - i * 0.28, thick * 0.62, 2 if i < 4 else 1, 0.25)
+                strike(m, there, (math.cos(a), 0.55, math.sin(a)), 2.5 - i * 0.28, thick * 0.62, 2 if i < 3 else 1, 0.25)
         here = there
-    strike(m, here, (0.1, 1, -0.1), 1.3, thick * 0.8, 1, 0.5)
+    if v == 0:
+        strike(m, here, (0.1, 1, -0.1), 1.3, thick * 0.8, 1, 0.5)
 
 
 @glass("glass-tree", 4)
@@ -234,7 +243,7 @@ def glass_kiln(m, v):
     m.box(0.44, 0.36, 0.06).at(0, 0.56, 1.25).paint("lantern").use("flame")
     m.box(1.24, 0.12, 0.5).at(0, 0.32, 1.22).paint("iron")
     m.box(1.1, 0.14, 0.44).at(0, 1.26, 1.0).paint("roofDark")
-    m.light(0, 0.9, 1.7)
+    m.light(0, 0.9, 1.4)
     # The chimney, crooked, and hot at the top.
     m.box(0.52, 1.3, 0.52).at(-0.3, 1.5, -0.35).tilt(z=4).paint("kilnBrick")
     m.box(0.66, 0.14, 0.66).at(-0.38, 2.74, -0.35).paint("rockDark")
@@ -329,7 +338,7 @@ def cullet_heap(m, v):
         a = i * 2.4
         r = 0.09 * i * (0.9 if v == 0 else 1.0)
         size = m.between(0.16, 0.34)
-        m.pyramid(size, size * 1.1, size * 0.7).at(r * math.cos(a), max(0, 0.32 - r * 0.4), r * math.sin(a)).turn(i * 50).tilt(x=m.between(-30, 30)).paint(
+        m.pyramid(size, size * 1.1, size * 0.7).at(r * math.cos(a), max(-0.03, 0.3 - r * 0.45), r * math.sin(a)).turn(i * 50).tilt(x=m.between(-30, 30)).paint(
             FLOATS[i % len(FLOATS)]
         )
 

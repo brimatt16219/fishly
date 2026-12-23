@@ -32,7 +32,7 @@ const THINGS: readonly Row[] = [
   ['wash-line', 0.6, BLUFF.top, -12.4, 50, 2],
   ['wash-stall', -3.6, BLUFF.top, 6.4, 45],
   ['kite-rack', 3.1, BLUFF.top, -4.6, 60],
-  ['string-drum', 2.6, BLUFF.top, -0.4, 100],
+  ['string-drum', 0.6, BLUFF.top, 0.8, 100],
   ['moored-kite', -14.8, BLUFF.top, 7, -20, 0],
   ['moored-kite', -15.6, BLUFF.top, -5.4, 30, 1],
   ['moored-kite', 1.8, BLUFF.top, -16.6, 10, 2],
@@ -48,7 +48,7 @@ const THINGS: readonly Row[] = [
   ['crate', -13, BLUFF.top, 4, 20, 1],
   ['barrel', -9, BLUFF.top, 0.4],
   ['lost-string', -7.2, BLUFF.top, -15.8, 0],
-  ['rope-coil', 3.9, BLUFF.top, 1.4],
+  ['rope-coil', 1.7, BLUFF.top, 2],
   // At its foot, on the side a boat comes to.
   ['signpost', -4.4, SAND, 18, 20],
   ['rowboat', -13.4, SAND, 16.2, 60, 0],
@@ -148,7 +148,7 @@ export const KITEHOOK_BLUFF: PlaceData = {
     ...edgeWalls(BLUFF_CLOUD, []),
   ],
   waters: [],
-  pools: [{ habitat: 'low-cloud', y: BLUFF.cloud, outline: BLUFF_CLOUD }],
+  pools: [{ habitat: 'low-cloud', y: BLUFF.cloud, outline: BLUFF_CLOUD, cloud: true }],
   // The cloud lies higher than the shore and lower than the top, so only from up there is it fished.
   terraces: [
     { y: BLUFF.top, outline: BLUFF_TOP },

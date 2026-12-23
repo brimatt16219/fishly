@@ -422,7 +422,8 @@ export class BagPanel extends ListPanel {
         return BOBBERS.filter((bobber) =>
           inShop
             ? bobber.soldIn === this.shop?.wares
-            : bag.bobbers.includes(bobber.id) || bobber.earn !== undefined,
+            : // There are hundreds to blow at the kiln, and only the player's own are worth a row.
+              bag.bobbers.includes(bobber.id) || (bobber.earn !== undefined && !bobber.blown),
         ).map((bobber) => this.bobberRow(bobber, bag));
       case 'charms':
         return CHARMS.map((charm) => this.charmRow(charm, bag));

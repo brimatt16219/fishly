@@ -146,7 +146,13 @@ console.table(
 
 // `node pacing.mjs open-sea` plays that area alone.
 const only = process.argv[2];
-for (const area of CONTENT_AREAS) {
+// A flower's visitor comes once for hours of growing (`cinderbloom.ts`): no hour of fishing is spent there.
+const ONCE = CONTENT.beds.flowers.map(({ habitat }) => habitat);
+for (const written of CONTENT_AREAS) {
+  const area = {
+    ...written,
+    habitats: written.habitats.filter(({ id }) => !ONCE.includes(id)),
+  };
   if (only && area.id !== only) continue;
   const local = FISH.filter((species) => species.area === area.id);
   // What comes only from a trap is on no hook.

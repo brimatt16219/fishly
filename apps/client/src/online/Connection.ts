@@ -27,6 +27,8 @@ import {
   type ClockChange,
   type CourseMessage,
   type Device,
+  type EmberMessage,
+  type EmberRequest,
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
@@ -98,6 +100,8 @@ export interface PlayerView {
   facing: number;
   line: LineSight;
   casts: number;
+  /** For a bait on a kite: how much string is out and whose kite it is, as the room writes it, or 0. */
+  kite: number;
   bobberX: number;
   bobberZ: number;
   splash: number;
@@ -259,6 +263,7 @@ export interface RoomEvents {
   isle(message: IsleMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
+  ember(message: EmberMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -393,6 +398,11 @@ export class Connection implements FishingLink {
   /** Asks for what only one of the small places has, such as shaking a tree. */
   askMidway(request: MidwayRequest): void {
     if (this.available) this.room?.send(ROOM.midway, request);
+  }
+
+  /** Blows glass at the kiln, or sees to the player's own bed. */
+  askEmber(request: EmberRequest): void {
+    if (this.available) this.room?.send(ROOM.ember, request);
   }
 
   /** Pulls the bell rope the player stands at, or calls the punt. */
@@ -611,6 +621,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
+    on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));

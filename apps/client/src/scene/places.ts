@@ -302,7 +302,8 @@ export function* buildPlace(
     yield;
   }
   // What lies quite still is a mirror, and is drawn apart (`skyglass`).
-  const pools = place.pools?.filter(({ still }) => !still) ?? [];
+  // Cloud is all its model's.
+  const pools = place.pools?.filter(({ still, cloud }) => !still && !cloud) ?? [];
   if (pools.length > 0) {
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;

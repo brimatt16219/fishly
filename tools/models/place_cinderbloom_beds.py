@@ -72,11 +72,14 @@ def isle_cinderbloom_beds(m, v):
     sea_floor(m, ash, 1.6, 5, "ashDark", "dropRock")
 
 
-@garden("ash-wall")
-def garden_wall(m, v):
-    """The wall: high at the back, where vines of ember hang over it, and low in front, so that all of it is seen."""
-    count = 40
-    for i in range(count):
+@garden("ash-wall", 4)
+def ash_wall(m, v):
+    """
+    The wall, in four quarters that stand round one middle: high at the back, where vines of
+    ember hang over it, and low in front, so that all of the garden is seen.
+    """
+    count = 32
+    for i in range(count // 4 * v, count // 4 * (v + 1)):
         turn = (i + 0.5) / count * 360
         off = abs((turn - GATE["turn"] + 180) % 360 - 180)
         if off < GATE["half"]:
@@ -85,24 +88,24 @@ def garden_wall(m, v):
         away = (1 - math.cos(math.radians(turn - 45))) / 2
         high = 0.55 + 1.25 * away + 0.1 * (i % 2)
         half = 360 / count / 2
-        rows = max(1, round(high / 0.42))
+        rows = max(1, round(high / 0.95))
         for k in range(rows):
             low, top = high * k / rows, high * (k + 1) / rows
-            block(m, turn, half - 0.12, RADIUS - 0.24, RADIUS + 0.24, low, top - 0.02, ("gardenWall", "ashDark", "gardenWallTop")[(i * 2 + k) % 3], 0.015)
+            block(m, turn, half - 0.14, RADIUS - 0.24, RADIUS + 0.24, low, top - 0.02, ("gardenWall", "ashDark", "gardenWallTop")[(i * 2 + k) % 3], 0.015)
         block(m, turn, half + 0.1, RADIUS - 0.32, RADIUS + 0.32, high - 0.01, high + 0.12, "gardenWallTop")
-        if away > 0.55 and i % 2 == 0:
-            for k in range(3):
-                x, z = around(turn + (k - 1) * 3.2, RADIUS - 0.34)
+        if away > 0.5:
+            for k in range(2):
+                x, z = around(turn + (k - 0.5) * 5.2, RADIUS - 0.34)
                 drop = m.between(0.35, 0.95)
                 m.box(0.08, drop, 0.06).at(x, high + 0.08 - drop, z).paint("cinderLeaf").use("leaves")
-                m.ball(0.1, 1).at(x, high - drop, z).paint("emberPetal" if k % 2 else "emberGold").use("glow")
-    # Two posts and a bow of iron over the gate.
-    for side in (-1, 1):
-        x, z = around(GATE["turn"] + side * (GATE["half"] - 0.6), RADIUS)
-        m.box(0.52, 1.5, 0.52).at(x, 0, z).turn(GATE["turn"]).paint("gardenWall")
-        m.box(0.66, 0.16, 0.66).at(x, 1.5, z).turn(GATE["turn"]).paint("gardenWallTop")
-        m.ball(0.2, 1).at(x, 1.64, z).paint("emberGold").use("lamp")
-    m.light(*(lambda p: (p[0], 1.9, p[1]))(around(GATE["turn"], RADIUS)))
+                m.pyramid(0.2, 0.2, 0.2).at(x, high - drop, z).paint("emberPetal" if k % 2 else "emberGold").use("flame")
+    if v == 0:
+        # Two posts at the gate, each with a coal on it.
+        for side in (-1, 1):
+            x, z = around(GATE["turn"] + side * (GATE["half"] - 0.6), RADIUS)
+            m.box(0.52, 1.5, 0.52).at(x, 0, z).turn(GATE["turn"]).paint("gardenWall")
+            m.box(0.66, 0.16, 0.66).at(x, 1.5, z).turn(GATE["turn"]).paint("gardenWallTop")
+            m.ball(0.2, 1).at(x, 1.64, z).paint("emberGold").use("lamp")
 
 
 @garden("bloom-pool")
@@ -111,32 +114,31 @@ def bloom_pool(m, v):
     for i in range(18):
         block(m, i * 20, 9.6, 2.1, 2.62, 0, LIP, "gardenWallTop" if i % 2 else "gardenWall", 0.03)
     for by, y, colour in ((2.14, -0.05, "emberFilm"), (1.8, -0.04, "poolMint"), (1.35, -0.03, "poolTurquoise"), (0.75, -0.02, "poolDeep")):
-        m.land(ring(by, 18), WATER + y, WATER - 0.6).paint(colour)
+        m.land(ring(by, 18), WATER + y, WATER - 0.4).paint(colour)
     for i in range(6):
         x, z = around(i * 60 + 15, 1.05)
         m.box(0.2, 0.02, 0.2).at(x, WATER - 0.02, z).turn(i * 60 + 45).paint("poolMint")
 
 
 def ember_flower(m, x, z, high, colour, heart, size=0.16, kind=0, y=0.12):
-    """One flower of the gardener's: a dark stem, a head that glows, a heart that burns."""
-    m.box(0.07, high, 0.07).at(x, y, z).paint("cinderStem").use("leaves")
-    m.box(0.26, 0.05, 0.09).at(x, y + high * 0.4, z).turn(m.between(0, 180)).tilt(z=18).paint("cinderLeaf").use("leaves")
+    """One flower of the gardener's: a dark stem, a head that burns, day and night, and a brighter heart."""
+    m.cylinder(0.05, high, 3).at(x, y, z).paint("cinderStem").use("leaves")
     top = y + high
     if kind == 0:
-        m.lathe([(size * 0.3, 0), (size, size * 0.7), (size * 0.75, size * 1.1)], 6).at(x, top, z).paint(colour).use("glow")
-        m.ball(size * 0.42, 1).at(x, top + size * 0.55, z).paint(heart).use("flame")
+        m.cylinder(size * 0.4, size, 5, top=size).at(x, top, z).paint(colour).use("flame")
+        m.pyramid(size, size * 0.4, size).at(x, top + size, z).paint(heart).use("flame")
     elif kind == 1:
         # A bell, hanging.
-        m.lathe([(size * 0.95, 0), (size * 0.8, size * 0.6), (size * 0.2, size * 1.2)], 6).at(x, top - size * 0.4, z).paint(colour).use("glow")
-        m.ball(size * 0.3, 1).at(x, top - size * 0.6, z).paint(heart).use("flame")
+        m.cylinder(size, size * 1.2, 5, top=size * 0.3).at(x, top - size * 0.4, z).paint(colour).use("flame")
+        m.pyramid(size * 0.7, -size * 0.5, size * 0.7).at(x, top - size * 0.4, z).paint(heart).use("flame")
     elif kind == 2:
         # A spike of small ones.
-        for k in range(4):
-            m.ball(size * (0.62 - k * 0.1), 1).at(x, top + k * size * 0.75, z).paint(colour if k % 2 else heart).use("glow")
+        for k in range(3):
+            m.pyramid(size * (1.35 - k * 0.3), size * 0.95, size * (1.35 - k * 0.3)).at(x, top + (k - 1) * size * 0.8, z).turn(k * 45).paint(colour if k % 2 else heart).use("flame")
     else:
         # A flat daisy, facing up.
-        m.cylinder(size * 1.15, 0.05, 7).at(x, top, z).paint(colour).use("glow")
-        m.cylinder(size * 0.5, 0.05, 6).at(x, top + 0.05, z).paint(heart).use("flame")
+        m.cylinder(size * 1.2, 0.05, 5).at(x, top, z).paint(colour).use("flame")
+        m.pyramid(size * 0.9, size * 0.4, size * 0.9).at(x, top + 0.05, z).paint(heart).use("flame")
 
 
 BLOOMS = (
@@ -156,21 +158,21 @@ def bloom_bed(m, v):
     colour, heart, kind, high = BLOOMS[v]
     near, far, half = 4.35, 7.35, 15.5
     block(m, 0, half, near, far, 0, 0.12, "cinderStem")
-    for t in range(5):
-        turn = -half + (t + 0.5) * half * 2 / 5
-        block(m, turn, half / 5 - 0.2, near - 0.16, near + 0.06, 0, 0.2, "gardenWallTop" if t % 2 else "gardenWall")
+    for t in range(4):
+        turn = -half + (t + 0.5) * half * 2 / 4
+        block(m, turn, half / 4 - 0.2, near - 0.16, near + 0.06, 0, 0.2, "gardenWallTop" if t % 2 else "gardenWall")
     for side in (-1, 1):
-        for k in range(4):
-            x, z = around(side * (half + 0.6), near + 0.35 + k * 0.76)
-            m.box(0.2, 0.18, 0.7).at(x, 0, z).turn(side * half).paint("gardenWall" if k % 2 else "gardenWallTop")
+        for k in range(3):
+            x, z = around(side * (half + 0.6), near + 0.5 + k * 1.0)
+            m.box(0.2, 0.18, 0.94).at(x, 0, z).turn(side * half).paint("gardenWall" if k % 2 else "gardenWallTop")
     rows = 4
     for r in range(rows):
         radius = near + 0.5 + r * (far - near - 0.75) / (rows - 1)
-        count = 3 + r
+        count = min(4, 3 + r)
         for i in range(count):
             turn = -half + (i + 0.5 + (0.0 if r % 2 else 0.12)) * half * 2 / count
             x, z = around(turn, radius)
-            ember_flower(m, x, z, high * m.between(0.8, 1.2) * (0.85 + 0.12 * r), colour if m.between(0, 1) < 0.86 else heart, heart, m.between(0.14, 0.2), kind)
+            ember_flower(m, x, z, high * m.between(0.8, 1.2) * (0.85 + 0.12 * r), colour if m.between(0, 1) < 0.86 else heart, heart, m.between(0.19, 0.27), kind)
 
 
 @garden("own-bed")
@@ -242,13 +244,13 @@ def own_flower(m, v):
         for k in range(5):
             leaf(k * 1.3, 0.2 + 0.13 * k, 0.55, 0.2)
         m.ball(0.4, 1).at(0, 0.9, 0).paint("cinderLeaf").use("leaves")
-        for i in range(16):
-            y = 1 - (i + 0.5) / 16 * 1.5
+        for i in range(12):
+            y = 1 - (i + 0.5) / 12 * 1.5
             r = math.sqrt(max(0, 1 - y * y))
             a = i * 2.4
             spot = (0.46 * r * math.cos(a), 1.26 + 0.46 * y, 0.46 * r * math.sin(a))
-            m.ball(0.16, 1).at(spot[0], spot[1], spot[2]).paint("emberPetal" if i % 3 else "emberRose").use("tint" if i % 3 else "trim")
-            m.ball(0.065, 1).at(spot[0] * 1.3, spot[1] + 0.08 + 0.1 * y, spot[2] * 1.3).paint("emberGold").use("flame")
+            m.ball(0.19, 1).at(spot[0], spot[1], spot[2]).paint("emberPetal" if i % 3 else "emberRose").use("tint" if i % 3 else "trim")
+            m.pyramid(0.13, 0.12, 0.13).at(spot[0] * 1.36, spot[1] + 0.14 + 0.1 * y, spot[2] * 1.36).paint("emberGold").use("flame")
     else:
         # A crown of long flames, one tier in another, on a stem as thick as a wrist.
         m.lathe([(0.13, 0), (0.09, 0.5), (0.11, 1.05)], 6).at(0, 0.05, 0).paint("cinderStem").use("leaves")
@@ -285,7 +287,7 @@ def potting_shed(m, v):
     m.box(0.4, 1.1, 0.4).at(0.8, 1.7, -0.3).paint("kilnBrick")
     m.box(0.52, 0.12, 0.52).at(0.8, 2.75, -0.3).paint("rockDark")
     m.box(0.22, 0.28, 0.22).at(-1.02, 1.12, 0.94).paint("lantern").use("lamp")
-    m.light(-1.0, 1.3, 1.2)
+    m.light(-1.0, 1.25, 1.02)
 
 
 @garden("ash-barrow")
@@ -338,8 +340,8 @@ def clinker(m, v):
 @garden("wall-niche")
 def wall_niche(m, v):
     """A hollow in the wall behind the vines, with a flower in it that nobody planted."""
-    m.box(0.7, 0.8, 0.14).at(0, 0.2, 0).paint("ashDark")
-    m.box(0.5, 0.58, 0.1).at(0, 0.28, 0.05).paint("eye")
-    m.box(0.8, 0.1, 0.34).at(0, 0.2, 0.08).paint("gardenWallTop")
-    m.box(0.05, 0.24, 0.05).at(0, 0.3, 0.14).paint("cinderStem")
-    m.ball(0.1, 1).at(0, 0.5, 0.14).paint("sparkAqua").use("flame")
+    m.box(0.7, 0.8, 0.14).at(0, 0, 0).paint("ashDark")
+    m.box(0.5, 0.58, 0.1).at(0, 0.08, 0.05).paint("eye")
+    m.box(0.8, 0.1, 0.34).at(0, 0, 0.08).paint("gardenWallTop")
+    m.box(0.05, 0.24, 0.05).at(0, 0.1, 0.14).paint("cinderStem")
+    m.ball(0.1, 1).at(0, 0.3, 0.14).paint("sparkAqua").use("flame")

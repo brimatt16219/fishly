@@ -70,7 +70,7 @@ def isle_kitehook_bluff(m, v):
 def isle_kitehook_green(m, v):
     """The grass on top, short, and combed all one way by the wind."""
     top = outline(_SHAPE["top"])
-    m.land(top, TOP, TOP - 0.16, 0.1).paint("bluffGrass")
+    m.land(top, TOP, -0.1, -0.5).paint("bluffGrass")
     for x, z, across, deep in ((-11, -4, 4.4, 2.6), (-3, -13, 4.6, 2.2), (-4, 3.4, 3.6, 2.0), (1.8, -7.6, 2.4, 3.0), (-13, 4.6, 2.8, 1.8)):
         patch = [(x + px * across - pz * deep * 0.5, z + pz * deep + px * across * 0.4) for px, pz in m.uneven(ring(1, 10), 9, 0.12)]
         patch = [p for p in patch if _inside(grow(top, -0.6), *p)]
@@ -86,7 +86,7 @@ def isle_kitehook_green(m, v):
 def isle_kitehook_cloud(m, v):
     """The sea of cloud: a floor of it, and heads of it pushed up out of that, larger towards the edge, where it spills."""
     cloud = outline(_SHAPE["cloud"])
-    m.land(m.uneven(grow(cloud, 0.5), 2.2, 0.35), CLOUD - 0.06, SHORE - 0.3, 0.5).paint("cloudBlue")
+    m.land(m.uneven(grow(cloud, 0.5), 2.2, 0.35), CLOUD - 0.06, -0.1, 0.5).paint("cloudBlue")
     m.land(m.uneven(grow(cloud, 1.5), 2.2, 0.5), CLOUD - 0.9, SHORE - 0.3, 0.6).paint("cloudShade")
     spots = []
     for _ in range(900):
@@ -97,10 +97,10 @@ def isle_kitehook_cloud(m, v):
         spots.append((x, z, size))
         # Low, so that a bait can hang near it and nothing hides that.
         _head(m, x, CLOUD - 0.12, z, size, m.between(0.17, 0.25), "cloudWhite" if len(spots) % 4 else "cloudBlue")
-        if len(spots) > 60:
+        if len(spots) > 48:
             break
     # The rim, rolled up on itself, on the side of the sea.
-    for i, (x, z) in enumerate(m.uneven(cloud, 2.3, 0.25)):
+    for i, (x, z) in enumerate(m.uneven(cloud, 2.6, 0.25)):
         if x < 9 and -20 < z < 11:
             continue
         size = m.between(1.7, 2.5)
@@ -117,7 +117,7 @@ def _head(m, x, y, z, size, tall, colour):
 def cloud_puff(m, v):
     """A loose head of cloud that the page sets drifting over the rest."""
     for x, y, z, r in (((0, 0, 0, 0.9), (0.8, 0.02, 0.2, 0.6), (-0.8, 0, -0.1, 0.65)), ((0, 0, 0, 0.7), (0.62, 0, -0.2, 0.5)), ((0, 0, 0, 1.0), (0.9, 0, 0.3, 0.75), (-0.9, 0, 0.2, 0.7), (0.1, 0.2, -0.5, 0.7)))[v]:
-        m.ball(r, 2).cut_below(r).scale(1.15, 0.5, 1).at(x, y - r * 0.5, z).paint("cloudWhite" if r > 0.65 else "cloudBlue")
+        m.ball(r, 2).cut_below(r).scale(1.15, 0.5, 1).at(x, y - r * 0.5 - 0.06, z).paint("cloudWhite" if r > 0.65 else "cloudBlue")
 
 
 @bluff("bluff-stairs")
@@ -144,7 +144,7 @@ def bluff_stairs(m, v):
 @bluff("kitehook-horn")
 def kitehook_horn(m, v):
     """The hook itself: a horn of rock bent over at the top, with a ring in its tip and lines from it to everywhere."""
-    line = ((0, -0.2, 1.5), (-0.1, 1.4, 1.2), (-0.35, 3.0, 0.95), (-0.35, 4.6, 0.76), (0.15, 5.9, 0.6), (1.05, 6.6, 0.48), (1.95, 6.5, 0.36), (2.5, 5.9, 0.24), (2.62, 5.3, 0.1))
+    line = ((0, -0.05, 1.5), (-0.1, 1.4, 1.2), (-0.35, 3.0, 0.95), (-0.35, 4.6, 0.76), (0.15, 5.9, 0.6), (1.05, 6.6, 0.48), (1.95, 6.5, 0.36), (2.5, 5.9, 0.24), (2.62, 5.3, 0.1))
     rings = []
     for i, (x, y, r) in enumerate(line):
         ahead, behind = line[min(i + 1, len(line) - 1)], line[max(i - 1, 0)]
@@ -162,7 +162,7 @@ def kitehook_horn(m, v):
         m.rock(size, 0.25).at(x, 0, z).paint("bluffRock")
 
 
-@bluff("hook-lines", sits="water")
+@bluff("hook-lines", sits="air")
 def hook_lines(m, v):
     """The lines from the ring of the horn to the house, a pole and the brink, with pennants all along. Placed round the middle of the bluff."""
     ring_at = Vector((-6.75, TOP + 4.95, -10.25))
@@ -424,28 +424,28 @@ def lost_string(m, v):
 # --- What somebody fishes with ------------------------------------------------------------------
 
 
-@model("angler-kite", "bobbers", variants=2, sits="air")
+@model("angler-kite", "bobbers", variants=2, sits="joint")
 def angler_kite(m, v):
     """The kite a bait hangs from, its middle at the origin, facing +z: the lent one of patched cloth, and one's own."""
     a, b, c = (("canvas", "canvasRed", "canvasBlue"), ("poolTurquoise", "sunGold", "coralMagenta"))[v]
-    points = ((0, 0.62), (0.52, 0.12), (0, -0.56), (-0.52, 0.12))
+    points = ((0, 0.8), (0.68, 0.16), (0, -0.72), (-0.68, 0.16))
     for i in range(4):
         p, q = points[i], points[(i + 1) % 4]
-        m.loft([[(0, 0.12, 0.09), (p[0], p[1], 0), (q[0], q[1], 0)], [(0, 0.12, 0.04), (p[0], p[1], -0.04), (q[0], q[1], -0.04)]]).paint((a, b, a, b)[i])
-    m.box(0.07, 1.2, 0.05).at(0, -0.57, -0.05).paint("reedStem")
-    m.box(1.06, 0.07, 0.05).at(0, 0.09, -0.05).paint("reedStem")
+        m.loft([[(0, 0.16, 0.11), (p[0], p[1], 0), (q[0], q[1], 0)], [(0, 0.16, 0.05), (p[0], p[1], -0.04), (q[0], q[1], -0.04)]]).paint((a, b, a, b)[i])
+    m.box(0.08, 1.56, 0.05).at(0, -0.74, -0.05).paint("reedStem")
+    m.box(1.4, 0.08, 0.05).at(0, 0.12, -0.05).paint("reedStem")
     if v == 0:
-        m.box(0.18, 0.16, 0.03).at(0.2, 0.16, 0.075).tilt(z=12).paint(c)
+        m.box(0.24, 0.2, 0.03).at(0.26, 0.2, 0.08).tilt(z=12).paint(c)
     else:
         for x in (-0.16, 0.16):
-            m.box(0.12, 0.12, 0.03).at(x, 0.16, 0.085).paint("eye")
-        m.box(0.3, 0.07, 0.03).at(0, -0.02, 0.085).paint(c)
+            m.box(0.15, 0.15, 0.03).at(x * 1.2, 0.22, 0.1).paint("eye")
+        m.box(0.36, 0.09, 0.03).at(0, -0.02, 0.1).paint(c)
 
 
-@model("angler-kite-bow", "bobbers", variants=2, sits="air")
+@model("angler-kite-bow", "bobbers", variants=2, sits="joint")
 def angler_kite_bow(m, v):
     """One bow of its tail."""
     for side in (-1, 1):
-        m.loft([[(0, -0.03, 0.02), (side * 0.15, 0.09, 0.02), (side * 0.15, -0.09, 0.02)], [(0, -0.03, -0.02), (side * 0.15, 0.09, -0.02), (side * 0.15, -0.09, -0.02)]]).paint(
+        m.loft([[(0, -0.03, 0.02), (side * 0.2, 0.12, 0.02), (side * 0.2, -0.12, 0.02)], [(0, -0.03, -0.02), (side * 0.2, 0.12, -0.02), (side * 0.2, -0.12, -0.02)]]).paint(
             ("canvasRed" if side > 0 else "canvas") if v == 0 else ("sunGold" if side > 0 else "coralMagenta")
         )

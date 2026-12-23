@@ -57,7 +57,7 @@ export const EMBER_FOLK: readonly Townsperson[] = [
       line: 'There is a fourth. It needs a scale from something people tell stories about, and most of a day.',
     },
   }),
-  at(KITEHOOK_AT, 4.1, -2.2, {
+  at(KITEHOOK_AT, 1.6, -3, {
     id: 'swithin',
     name: 'Swithin Spool',
     role: 'Kite-maker',

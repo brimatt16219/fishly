@@ -41,7 +41,10 @@ export const GLASSWRACK: PlaceData = {
   things: [
     ['landing-bell', 4.2, SAND, 7.6, -15],
     ['strike-bowl', shape.bowl.x, SAND, shape.bowl.z],
-    ['glass-tree-great', -5.4, SAND, -6.2, 20],
+    ['glass-tree-great', -5.4, SAND, -6.2, 20, 0],
+    ['glass-tree-great', -5.4, SAND, -6.2, 20, 1],
+    ['glass-tree-great', -5.4, SAND, -6.2, 20, 2],
+    ['glass-tree-great', -5.4, SAND, -6.2, 20, 3],
     ['glass-tree', -9.6, SAND, 0.6, 0, 0],
     ['glass-tree', -8.2, SAND, 5.6, 60, 1],
     ['glass-tree', -0.4, SAND, -10.2, 200, 2],

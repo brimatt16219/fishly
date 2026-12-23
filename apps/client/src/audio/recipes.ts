@@ -1,4 +1,5 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
+import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
@@ -177,7 +178,8 @@ export type Effect =
   | 'step'
   | BossEffect
   | MidwayEffect
-  | WanderEffect;
+  | WanderEffect
+  | EmberEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -706,6 +708,7 @@ const RECIPES: Record<Effect, Recipe> = {
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...emberRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
 };
 

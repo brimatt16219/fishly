@@ -78,7 +78,8 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
       eye: 0.24,
       eyesAt: { along: 0.1, up: 0.75 },
       colors: { back: 0xfaf6ea, side: 0xf2ecda, belly: 0xffffff, fin: 0xfaf6ea, eye: DARK_EYE },
-      pattern: { kind: 'none', color: 0x3f7aa6, amount: 0 },
+      // Spotted, as the good sheets are.
+      pattern: { kind: 'dots', color: 0x4f8ab6, amount: 0.7, rows: [0, 4] },
       marks: [
         // The hem, and two pegs that nobody has taken off it.
         { color: 0x3f7aa6, from: 0.84, to: 0.9 },
@@ -348,7 +349,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
         [0.24, -0.24],
       ],
       tail: { shape: 'none', length: 0.02, spread: 0.02 },
-      dorsal: { shape: 'streamer', from: 0.17, to: 0.66, height: 0.44, edge: 0xffffff },
+      dorsal: { shape: 'sail', from: 0.17, to: 0.7, height: 0.34, edge: 0xffffff },
       anal: null,
       pectoral: 0.12,
       pelvic: 0,
@@ -358,6 +359,31 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
       colors: { back: 0xd4e2fa, side: 0xf4f8ff, belly: 0xbcd0f2, fin: 0xe6efff, eye: 0x26386a },
       pattern: { kind: 'ribs', color: 0xb0c6ee, amount: 0 },
       marks: [{ color: 0xffe0b0, from: 0.36, to: 0.56, rows: [4, 4], glows: true }],
+      // The rest of its mane, combed out by a wind nobody else feels.
+      parts: [
+        {
+          part: 'feelers',
+          at: 0.2,
+          up: 1,
+          way: 'back',
+          pairs: 3,
+          length: 0.7,
+          thick: 0.03,
+          color: 0xf4f8ff,
+          bend: 50,
+        },
+        {
+          part: 'feelers',
+          at: 0.4,
+          up: 1,
+          way: 'back',
+          pairs: 2,
+          length: 0.55,
+          thick: 0.026,
+          color: 0xbcd0f2,
+          bend: 40,
+        },
+      ],
     },
   },
   {
@@ -397,8 +423,8 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
       pectoral: 0.24,
       pelvic: 0,
       sideFins: { shape: 'blade', edge: 0xffffff },
-      eye: 0.07,
-      eyesAt: { along: 0.16, up: -0.25 },
+      eye: 0.12,
+      eyesAt: { along: 0.13, up: -0.05 },
       colors: { back: 0xffffff, side: 0xf0f4fe, belly: 0x9fb2dc, fin: 0xdfe8fa, eye: 0x1c2a4c },
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       marks: [
@@ -406,7 +432,27 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
         { color: 0xb8c8ea, from: 0.02, to: 0.5, rows: [4, 4] },
         { color: 0xffb8b8, from: 0.2, to: 0.25, rows: [3, 3] },
       ],
-      parts: [{ part: 'flippers', at: 0.3, length: 0.26, width: 0.12, color: 0xdfe8fa }],
+      parts: [
+        { part: 'flippers', at: 0.3, length: 0.26, width: 0.12, color: 0xdfe8fa },
+        {
+          part: 'shell',
+          shape: 'dome',
+          at: 0.34,
+          size: 0.34,
+          width: 0.8,
+          color: 0xffffff,
+          mark: 0xeef3ff,
+        },
+        {
+          part: 'shell',
+          shape: 'dome',
+          at: 0.56,
+          size: 0.24,
+          width: 0.8,
+          color: 0xffffff,
+          mark: 0xeef3ff,
+        },
+      ],
     },
   },
 ];

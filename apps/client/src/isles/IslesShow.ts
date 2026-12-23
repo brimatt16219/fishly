@@ -2,7 +2,10 @@ import type { SeaPlace } from '@fishly/content';
 import { SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
+import { GardenEmbers } from '../cinderbloom/GardenEmbers';
 import type { Sparks } from '../effects/Sparks';
+import { KilnSmoke } from '../glasswrack/KilnSmoke';
+import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Beam } from './Beam';
 import { Cloud } from './Cloud';
@@ -51,6 +54,8 @@ const SEEN_WITHIN = 45;
  */
 export class IslesShow {
   readonly group = new THREE.Group();
+  /** The sea of cloud under Kitehook Bluff, once it is made. */
+  clouds: CloudSea | undefined;
   private readonly waiting: { place: SeaPlace; make: () => IsleShow }[];
   private readonly shows: { place: SeaPlace; show: IsleShow }[] = [];
 
@@ -69,6 +74,12 @@ export class IslesShow {
       ...at('kettle-rock', (place) => new Kettle(models, place, events)),
       ...at('snuffed-light', (place) => new Beam(place, sparks)),
       ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
+      ...at('glasswrack', (place) => new KilnSmoke(place, sparks)),
+      ...at('cinderbloom-beds', (place) => new GardenEmbers(place, sparks)),
+      ...at('kitehook-bluff', (place) => {
+        this.clouds = new CloudSea(models, place);
+        return this.clouds;
+      }),
     ];
   }
 

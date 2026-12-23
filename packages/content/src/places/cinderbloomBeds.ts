@@ -42,7 +42,7 @@ export const CINDERBLOOM_BEDS: PlaceData = {
   },
   area: 'ember-isles',
   shore: [['isle-cinderbloom-beds', 0, 0, 0]],
-  cliffs: [['ash-wall', 0, ROCK, 0]],
+  cliffs: [0, 1, 2, 3].map((quarter): Row => ['ash-wall', 0, ROCK, 0, 0, quarter]),
   walkways: [
     ['dock-straight', 1.6, 0, 12.9],
     ['dock-end', 1.6, 0, 16.2],
@@ -109,5 +109,5 @@ export const CINDERBLOOM_BEDS: PlaceData = {
 /** Where the hollow behind the vines is, on the inner side of the wall, facing the middle. */
 function niche(turn: number): [x: number, y: number, z: number, turn: number] {
   const [x, z] = around(turn, WALL - 0.32);
-  return [x, ROCK, z, turn - 180];
+  return [x, ROCK + 0.2, z, turn - 180];
 }
