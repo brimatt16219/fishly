@@ -389,6 +389,21 @@ The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It wai
 
 The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
+### The fish of the Scullery
+
+**Proposed (task 5.7), built.** Six, on a page of their own that is there once one of them has been caught, so that the page of Coral Steps is no longer for anybody. They are crockery, suds and what is left in the bottom of a cup. Two waters: the great sink under the steps, and the water beside a floating cup, wherever it has got to.
+
+| Fish          | Tier      | Weight, kg   | Coins per kg | Water            | Prefers | Fights as               |
+| ------------- | --------- | ------------ | ------------ | ---------------- | ------- | ----------------------- |
+| Rinsefin      | Common    | 0.03 to 0.22 | 76           | Sink, cup's wake |         | Darter, drifter         |
+| Lathersnout   | Uncommon  | 0.2 to 1.6   | 27           | Sink             |         | Drifter, sulker         |
+| Jughandle Eel | Rare      | 0.3 to 2.4   | 44           | Sink             |         | Circler, sulker         |
+| Cupshadow     | Rare      | 0.8 to 6     | 17.5         | Cup's wake       |         | Drifter, diver          |
+| Mendseam      | Epic      | 1.2 to 9     | 40           | Sink, cup's wake |         | Feinter, darter         |
+| Old Dregs     | Legendary | 8 to 52      | 26           | Sink             | Night   | Sulker, diver, thrasher |
+
+By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth. Its base XP is 22, below that of Coral Steps: with 26 it gave over a third more XP than any place beside it.
+
 ### The fish of Mistmere Fen
 
 **Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
@@ -850,6 +865,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
 | 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
 | 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
+| 20    | The Scullery         | Stairwright | 5,030  | 7,270  | 6,570               | 9,210            |
 | 20    | The Whistling Arches | Stairwright | 4,370  | 7,260  | 6,070               | 9,920            |
 | 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
 | 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
@@ -860,6 +876,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
 | 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
 | 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
+| 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
 | 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
 | 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
 | 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
@@ -1030,6 +1047,7 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Teacup Crab    | 3,500 coins, only at Coral Steps                                   |
 | Pearl Clam     | 8,000 coins, only at Coral Steps. It glints                        |
 | Dreaming God   | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+| Leftover Cup   | Finish The Cups That Went Under                                    |
 | Lily Frog      | 12,000 coins, only in Mistmere Fen. It sits up at a bite           |
 | Little Roof    | 18,000 coins, only in Mistmere Fen. Its chimney puffs at a bite    |
 | Chipped Mask   | 28,000 coins, only in Mistmere Fen. It glints                      |
@@ -1245,7 +1263,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 | Long chain          | 1                  | About 10 steps of riddles across every island and the sea. It ends in a rod nothing else gives, a secret pool, a title and an outfit piece |
 | Repeatable requests | No end             | Townsfolk ask for a specific fish and pay more than a merchant. What they ask for gets rarer as the player completes more                  |
 
-- **Each quest is a small tale of its own.** No plot runs through the areas, and none needs another to be understood. The sleeping gods stay a mystery in the background.
+- **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-hunts.md`, part 2). Their names are Lucere, Lavere, Silere, Ardere, Algere, Fulgere, Canere and Manere, one for each big area in order; townsfolk say "the eight" or "the sleepers", and nobody says the last name until the player has been down there.
 - **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
 - **Quest prizes never weaken the rods sold in shops.**
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
@@ -1289,16 +1307,16 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 
 **Decided (2026-12-23):** the order is loosened from milestone 4 on. The sea gets many more places, large and small, and at most levels a player can choose between several. Emberjaw Caldera opens without Mistmere Fen: anybody may land there, and its lava asks for a heat-proof rod. The table below is brought up to date when the places are chosen.
 
-| #   | Area             | What it is                                    | Gate type   | Gate                                                        |
-| --- | ---------------- | --------------------------------------------- | ----------- | ----------------------------------------------------------- |
-| 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
-| 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins       | Buy a first boat                                            |
-| 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest       | A short tale that gives a spirit lantern (decided)          |
-| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear        | None to land; its lava asks for a heat-proof rod            |
-| 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat        | An ice-breaking hull, plus warm clothing                    |
-| 6   | Stormcrown Isles | Islands inside a permanent storm              | Collection  | 75% of the first four book pages                            |
-| 7   | The Sunken Choir | Drowned temple city                           | Crafted key | Diving gear and a key made from Caldera and Frostspire fish |
-| 8   | The Godsdeep     | Trench where a sea god sleeps                 | Group feat  | Take part in defeating the Stormcrown boss, plus level 235  |
+| #   | Area             | What it is                                    | Gate type | Gate                                                                                 |
+| --- | ---------------- | --------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start     | None                                                                                 |
+| 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins     | Buy a first boat                                                                     |
+| 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest     | A short tale that gives a spirit lantern (decided)                                   |
+| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear      | None to land; its lava asks for a heat-proof rod                                     |
+| 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat      | An ice-breaking hull, plus warm clothing                                             |
+| 6   | Stormcrown Isles | Islands inside a permanent storm              | Gear      | None to land. Oilskins and glass clogs to go further (decided 2026-12-23)            |
+| 7   | The Sunken Choir | Drowned temple city                           | Gear      | A whirlpool takes a ship down; a diving suit to live through it (decided 2026-12-23) |
+| 8   | The Godsdeep     | Trench where a sea god sleeps                 | Gear      | None to the town above. A suit for the depth to go down (decided 2026-12-23)         |
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
 
@@ -1371,6 +1389,19 @@ Rules:
   - Finishing the page earns the Keeper's Pebble, a charm of +20 Luck that works only here, and the Dreaming God, a bobber that opens its eyes at a bite.
   - The island's own coat is Reefgrown: see Variants in section 6.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
+
+### Inside Coral Steps
+
+**Proposed (task 5.7), and built as a first version.** The owner decided that every old island gets insides, secrets, something to do there again and again and things that stay changed (milestone 5). Coral Steps came first, for it had none of them.
+
+- **Cups on the stream: what one does there again and again.** The village floats cups. Take one from the rack at the top spring, set it on the water and run: it drifts down through five waters in about three minutes, over every fall, and whoever casts beside it fishes in its wake, which has fish of its own that are quick to bite. The goal line counts the seconds until it goes over the next edge. A line can be let down to it from the step above. Everybody sees everybody's cup and may fish beside it. A fish on all five waters of one cup earns the title Cupbearer. Nobody pays for a cup, nobody waits for one, and nothing is lost if it gets away.
+- **The cup maker's house,** on the first step, with a cup for a sign: a brown room with a kiln alight in it and a wall of blue cups. Clemency Glazebrook makes them. Behind torn paper is a door that her grandmother papered over.
+- **The papered stair,** plain on purpose: a brown passage of nine steps with cold bright water-light at its foot.
+- **The Scullery.** What the great stair stands on is the scullery of whoever slept on it. A sink as wide as a pond, and the brightest thing in a dark blue room; a tap as tall as a house, running; plates stood up to dry; a spoon for a bridge; a bar of soap that looks like a stone. Only the people are a person's size.
+- **The high shelf** over it, ridden up to in a cup on a chain. Nearly bare: one long pale board, one lamp that somebody has kept lit, and the rings of eight cups. Seven are thick with dust. The eighth has been wiped. This is all that the quiet story of the giants shows here.
+- **The painter's room** on the second step, white with one red chair, and what he keeps behind a picture that hangs crooked: a small island he has painted nine times, never in the same place. It is on no chart yet.
+- **The Cups That Went Under,** a chain of five steps. Septimus Rill sits by a crack in the second step and listens: forty cups have gone in and none has broken. It leads through all of this, and what it leaves stays so for that player: the back door open, three lamps lit and the Scullery lighter for it, the strainer lifted, the cups stood up to dry and some of them home again. From then on a cup may be sent under the stair as well, and comes out of the great tap.
+- **Six hidden places:** the quiet fall in the cove, which is a second way in for whoever has not taken the quest; the pale stone; the eight rings; behind the picture; nobody at home; and the lost marble. Three are jokes, and two give a title.
 
 ### Mistmere Fen
 
@@ -1661,8 +1692,10 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 | Boss   | Area             | Role                                                                                    |
 | ------ | ---------------- | --------------------------------------------------------------------------------------- |
 | First  | Mistmere Fen     | Ithmere, the three-masked serpent. Teaches boss fights. Its mask shards make a boss rod |
-| Second | Stormcrown Isles | Taking part opens The Godsdeep                                                          |
-| Third  | The Godsdeep     | The final fish of the launch game                                                       |
+| Second | Stormcrown Isles | The giant ray, fought from boats                                                        |
+| Third  | The Godsdeep     | The fish still on the sleeper's line, landed together and let go                        |
+
+**Decided (2026-12-23):** bosses are of two kinds, as in Fisch. **Hunts** turn up in the sea by a clock, a call or a condition, at every level, and everybody near may join and is paid. **Staged encounters** belong to an area: one for each of the four late areas, and one for each area that comes after launch. A gauntlet of bosses comes too. The game keeps growing, so none is called the last.
 
 **Bosses are mythical, strange and grand (decided 2026-12-22),** not big ordinary fish. Fisch's were studied for this (`docs/research/bosses-quests-places.md`).
 
@@ -2001,6 +2034,10 @@ Full detail is in `docs/rendering.md`.
 
 - Real 3D drawn at low resolution, scaled up in whole-pixel steps, with dark outlines and light edge highlights.
 - An angled camera with no perspective, turning in 45-degree steps. The camera snaps to the pixel grid so the picture does not shimmer when it moves.
+- **Decided (2026-12-23): the view is wider at the helm, and the camera shows a place at the first landing on it.** Both were chosen by the owner, since nobody ever saw an island coming. **Proposed (task 5.1):**
+  - _The wide view_ is for whoever steers and for guests while the boat is under way: they look out as well, and two people should see the same island come up. It opens as the helm is taken at sea, or as the boat leaves its landing, and goes back as the helm is let go, a line is cast, or the boat comes alongside a landing or a shore. After fishing it stays as it is until the boat sails on, so that it does not open and shut between two casts. "View at the helm" in Settings turns it off.
+  - _The flight_ plays once for each player and place, when the room first puts the place on their chart: 5 to 6 seconds over a big island, 3 to 4.5 over a small one, with its name and a few words. Any key or press skips it. It waits until nothing is going on, and ends at once if something does: a line out, a fight, a trade or somebody asking for one, a panel, or the Fen's bell and whoever it wakes. A new player is shown Lanternquay as they come in. The Dawdler and Raftmarket carry their flight along with them; the Low Hold and the Room Below have a short one, which the browser remembers, as they are on no chart. An aquarium has none: its keeper speaks there.
+  - "Camera at a new place" in Settings offers a flight, one still look, or the name alone. Where the system asks for less motion, the flight is the still look.
 - Stepped toon lighting, one sun or moon, hard pixel shadows, and a colour grade per area and time of day.
 - Water is the hero: waves, depth colour, shore foam, reflections, ripples, and the shadows of fish.
 - Characters are simple humans about 30 pixels tall, built from recolourable parts and readable by silhouette.
@@ -2021,7 +2058,7 @@ Full detail is in `docs/rendering.md`.
 
 - **A full player panel is always on screen,** top left: the player's name, level, an XP bar with numbers, coins, the rod in hand, how full the bag is, and the time of day. It costs more of a phone's screen than a smaller card would; the owner chose it for what it shows at a glance. The developer readout and key help show only in development.
 - **Pixel icon buttons** open the bag, the book, the quest book, the sea chart, chat and settings: square buttons drawn in the game's style, top right, clear of the thumbs. They are six since task 3.1; on a phone held upright they stand in two rows of three, which leaves the player panel its room.
-- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, and less flashing. Volume came with the sounds in task 1.15.
+- **A Settings screen now,** kept in the browser: text size in whole steps, quality (automatic, low, medium, high), hold or toggle reeling, less flashing, the view at the helm and what the camera does at a new place. Volume came with the sounds in task 1.15.
 - **The fishing display is polished, not redrawn.** The cast meter, bite mark, reel bar and catch card stay as they are and are checked and fixed on a phone; after a catch a short line shows how full the bag is. Proposed (task 2.9): walking or sailing off closes the card, and buttons that would lie over it wait until it is gone.
 
 ### Accessibility
@@ -2144,9 +2181,8 @@ Few remain. None blocks the visual demo.
 1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
-4. **The gods.** Their names, and how much of them is ever told. The stories are light flavour only (decided 2026-12-22).
-5. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
-6. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
+4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
+5. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
 
 ## 17. Lessons from the research
 

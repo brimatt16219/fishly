@@ -56,6 +56,8 @@ const SHADOW_RIM: Rgb = [6, 12, 18];
 const BIG_SCALE = 2;
 
 /** The areas that have fish: each is a page of the book. */
+/** Pages of waters that the game says nothing of until something has been caught there. */
+const UNTOLD: readonly string[] = ['room-below', 'scullery'];
 const PAGES = AREAS.filter((area) => FISH.some((fish) => fish.area === area.id));
 
 /** Words for a list of preferences: "dusk or night", or `any` for none. */
@@ -303,10 +305,10 @@ export class BookPanel {
   }
 
   private renderPage(): void {
-    // The page that nobody is told of is there once one of its fish is in the book.
+    // A page that nobody is told of is there once one of its fish is in the book.
     const pages = PAGES.filter(
       ({ id }) =>
-        id !== 'room-below' || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
+        !UNTOLD.includes(id) || FISH.some((fish) => fish.area === id && this.book?.has(fish.id)),
     );
     if (pages.length > 1) {
       const tabs = document.createElement('div');

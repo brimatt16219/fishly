@@ -32,7 +32,11 @@ import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import { WAVES } from './waves';
 
+/** The width of the surface in metres, at the least, and the steps it grows in for a wider picture. */
 const SIZE = 96;
+const SIZE_STEP = 8;
+/** How far past the picture's edge it goes: it moves in whole cells, and waves rise over it. */
+const SPARE = 1.5;
 const CELL = 0.5;
 const MAX_RIPPLES = 8;
 export const RIPPLE_SECONDS = 2.6;
@@ -156,6 +160,7 @@ export class Water {
   private readonly scratch = new THREE.Color();
 
   private readonly material = new ToonMaterial();
+  private readonly surfaces = new Map<number, THREE.PlaneGeometry>();
   private refraction = true;
   private mirrored: { color: THREE.Texture; glow: THREE.Texture } | undefined;
   private readonly seconds = uniform(0);
@@ -173,9 +178,6 @@ export class Water {
   );
 
   constructor() {
-    const geometry = new THREE.PlaneGeometry(SIZE, SIZE, SIZE / CELL, SIZE / CELL);
-    geometry.rotateX(-Math.PI / 2);
-
     const material = this.material;
     // Marked see-through so it is drawn after solid things and can read them.
     // It still fills its pixels completely.
@@ -183,9 +185,25 @@ export class Water {
     material.positionNode = this.buildSurface();
     this.applyColor();
 
-    this.mesh = new THREE.Mesh(geometry, material);
+    this.mesh = new THREE.Mesh(this.surface(SIZE), material);
     this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;
+  }
+
+  /** Lays the surface out to this many metres from the middle of the picture. */
+  setReach(metres: number): void {
+    const wanted = Math.ceil(((metres + SPARE) * 2) / SIZE_STEP) * SIZE_STEP;
+    this.mesh.geometry = this.surface(Math.max(SIZE, wanted));
+  }
+
+  /** The flat surface of a width, kept, as a boat's crew goes to and fro between two. */
+  private surface(size: number): THREE.PlaneGeometry {
+    const made = this.surfaces.get(size);
+    if (made) return made;
+    const geometry = new THREE.PlaneGeometry(size, size, size / CELL, size / CELL);
+    geometry.rotateX(-Math.PI / 2);
+    this.surfaces.set(size, geometry);
+    return geometry;
   }
 
   /**

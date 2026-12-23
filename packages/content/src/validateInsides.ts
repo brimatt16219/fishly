@@ -1,0 +1,181 @@
+import { Entry, repeated, show } from './entry.ts';
+import {
+  DOOR_KINDS,
+  type DoorSide,
+  type InsideRoom,
+  type Opens,
+  type RoomLook,
+} from './insideTypes.ts';
+import type { Content } from './types.ts';
+
+/**
+ * The checks of insides (`insides/`) and of the cups of Coral Steps. Above all:
+ * from every room there is a way out that nothing can shut, and nobody comes in
+ * by a door only to walk straight back through it.
+ */
+
+const LONGEST_NAME = 24;
+const LONGEST_LABEL = 24;
+const LONGEST_LINE = 120;
+/** The least that the lights of a room may come to: a phone is held in daylight. */
+const LEAST_LIGHT = 0.42;
+/** The most small things that are let go in a second, by one kind and by all of a room's. */
+const MOST_MOTES = 6;
+
+/** How bright a colour looks, from 0 to 1. */
+const bright = (color: number): number =>
+  (0.3 * ((color >> 16) & 255) + 0.59 * ((color >> 8) & 255) + 0.11 * (color & 255)) / 255;
+
+const insideOutline = (outline: readonly (readonly [number, number])[], x: number, z: number) => {
+  let within = false;
+  outline.forEach(([ax, az], i) => {
+    const [bx, bz] = outline[(i + 1) % outline.length] ?? [ax, az];
+    if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) within = !within;
+  });
+  return within;
+};
+
+export function checkInsides(content: Content, problems: string[]): void {
+  const { insides, sea } = content;
+  const ids = [
+    ...insides.flatMap(({ rooms }) => rooms.map(({ id }) => id)),
+    ...sea.places.map(({ id }) => id),
+  ];
+  const twice = repeated(ids);
+  if (twice !== undefined) problems.push(`Insides: two places are called ${show(twice)}.`);
+  const twiceDoor = repeated(insides.flatMap(({ doors }) => doors.map(({ id }) => id)));
+  if (twiceDoor !== undefined) problems.push(`Insides: two doors are called ${show(twiceDoor)}.`);
+  for (const inside of insides) {
+    const entry = new Entry(`Inside ${show(inside.id)}`, problems);
+    entry.id('id', inside.id);
+    if (!sea.places.some(({ id }) => id === inside.of)) {
+      entry.fail(`${show(inside.of)} is no place in the sea.`);
+    }
+    for (const room of inside.rooms) checkRoom(content, room, problems);
+    for (const door of inside.doors) {
+      const one = new Entry(`Door ${show(door.id)}`, problems);
+      one.id('id', door.id);
+      one.oneOf('kind', door.kind, DOOR_KINDS);
+      if (door.opens) {
+        checkOpens(one, door.opens, content);
+        if (door.shut === undefined) one.fail('it may be shut, but says nothing of it.');
+        else one.text('shut', door.shut, LONGEST_LINE);
+      }
+      for (const side of [door.a, door.b]) checkSide(one, side, inside.rooms, door.kind);
+    }
+    // Outward from the world, back through doors that are never shut.
+    const out = new Set<string | undefined>([undefined]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const { a, b, oneWay, opens } of inside.doors) {
+        const ways = [...(oneWay ? [] : [[b.room, a.room]]), ...(opens ? [] : [[a.room, b.room]])];
+        for (const [from, to] of ways) {
+          if (!out.has(to) || out.has(from)) continue;
+          out.add(from);
+          grew = true;
+        }
+      }
+    }
+    for (const { id } of inside.rooms) {
+      if (!out.has(id)) entry.fail(`whoever is in ${show(id)} may never get out.`);
+    }
+  }
+  checkCups(content, problems);
+}
+
+function checkOpens(entry: Entry, { quest, found }: Opens, content: Content): void {
+  if (!quest && found === undefined) entry.fail('what opens it is nothing.');
+  if (found !== undefined && !content.hidden.some(({ id }) => id === found)) {
+    entry.fail(`${show(found)} is no hidden place.`);
+  }
+  if (!quest) return;
+  const steps = content.quests.find(({ id }) => id === quest.id)?.steps.length;
+  if (steps === undefined) entry.fail(`${show(quest.id)} is no quest.`);
+  else if (quest.from !== undefined) entry.whole('the step', quest.from, 0, steps - 1);
+}
+
+function checkSide(entry: Entry, side: DoorSide, rooms: readonly InsideRoom[], kind: string): void {
+  entry.text('a label', side.label, LONGEST_LABEL);
+  entry.range('a reach', side.reach, 0.4, 3);
+  if (side.room === undefined) return;
+  const room = rooms.find(({ id }) => id === side.room);
+  if (!room) {
+    entry.fail(`${show(side.room)} is no room of its inside.`);
+    return;
+  }
+  const { stand } = side;
+  if (!insideOutline(room.shape.shell, stand.x, stand.z)) {
+    entry.fail(`whoever comes into ${show(room.id)} stands in its wall.`);
+  }
+  // One walks into these. Whoever has just come in must not stand in the way out.
+  const away = Math.hypot(stand.x - side.x, stand.z - side.z);
+  if ((kind === 'door' || kind === 'stairs') && away < side.reach + 0.3) {
+    entry.fail(`whoever comes into ${show(room.id)} would go straight out again.`);
+  }
+}
+
+function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: string[]): void {
+  const entry = new Entry(`Room ${show(room.id)}`, problems);
+  entry.id('id', room.id);
+  entry.text('name', room.name, LONGEST_NAME + 4);
+  const { shape, look, pools = [], turns = [] } = room;
+  entry.range('floor', shape.floor, 0.3, 4);
+  entry.range('wall', shape.wall, 2, 9);
+  for (const [name, { y }] of Object.entries(shape.raised ?? {})) {
+    entry.range(`the height of ${name}`, y, shape.floor + 0.05, shape.floor + 8);
+  }
+  checkLook(entry, look);
+  for (const { once, look: later } of turns) {
+    checkOpens(entry, once, { areas, ...content });
+    checkLook(entry, { ...look, ...later });
+  }
+  for (const { area, habitat, pool, glow, shapes = 0 } of pools) {
+    const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
+    if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
+    const water = shape.pools?.[pool];
+    if (!water) entry.fail(`it has no outline of its pool ${show(pool)}.`);
+    else if (water.y >= shape.floor) entry.fail('its water stands over its floor.');
+    for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
+    // The water is the lamp: brighter at its rim than anything round it.
+    if (bright(glow.rim) < 0.55) entry.fail('its water is too dark to be the lamp of the room.');
+    entry.whole('shapes', shapes, 0, 8);
+  }
+}
+
+function checkLook(entry: Entry, look: RoomLook): void {
+  for (const color of [look.rules, look.breaks, look.dark, look.light.color]) {
+    entry.color('a colour of its look', color);
+  }
+  if (look.rules === look.breaks) entry.fail('one colour cannot break itself.');
+  entry.text('wears', look.wears, 60);
+  const lit =
+    (bright(look.light.color) * look.light.strength) / Math.PI +
+    (((bright(look.soft.above) + bright(look.soft.below)) / 2) * look.soft.strength) / 1.2;
+  if (lit < LEAST_LIGHT) entry.fail(`it is too dark to walk about in: ${lit.toFixed(2)}.`);
+  const all = (look.motes ?? []).reduce((sum, { every }) => sum + every, 0);
+  entry.range('its motes a second', all, 0, MOST_MOTES);
+  for (const { every } of look.sounds ?? []) {
+    entry.range('the least rest of a sound', every[0], 2, every[1]);
+  }
+  entry.range('rain', look.rain ?? 0, 0, 1);
+}
+
+function checkCups({ cups, areas, quests, titles }: Content, problems: string[]): void {
+  const entry = new Entry('Cups', problems);
+  const waters = areas.find(({ id }) => id === cups.area)?.habitats.map(({ id }) => id) ?? [];
+  if (!waters.includes(cups.habitat)) entry.fail(`${cups.habitat} is not a water of ${cups.area}.`);
+  entry.range('speed', cups.speed, 0.2, 3);
+  entry.range('within', cups.within, 1, 4);
+  entry.range('wait', cups.wait, 0.2, 1);
+  if (cups.courses[0]?.quest !== undefined) entry.fail('its first course must be open to all.');
+  if (!titles.some(({ id }) => id === cups.title)) entry.fail(`${show(cups.title)} is no title.`);
+  const counts = new Set(cups.courses.map(({ legs }) => legs.length));
+  if (counts.size > 1) entry.fail('every course must go through as many waters.');
+  for (const { id, label, quest, legs } of cups.courses) {
+    entry.text('label', label, LONGEST_LABEL);
+    if (quest !== undefined && !quests.some((one) => one.id === quest)) {
+      entry.fail(`${show(quest)} is no quest.`);
+    }
+    for (const { path } of legs) if (path.length < 2) entry.fail(`a water of ${id} has no way.`);
+  }
+}

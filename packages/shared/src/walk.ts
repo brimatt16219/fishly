@@ -393,7 +393,10 @@ export class WalkMap {
       const bz = z - wall.bz;
       return ax * ax + az * az > most && bx * bx + bz * bz > most;
     };
-    return this.allWalls.some(goesThrough) || this.barred.some(goesThrough);
+    // A step crosses only what is filed where it begins. A longer walk may cross any of them.
+    const isStep = Math.abs(toX - fromX) <= LOOK && Math.abs(toZ - fromZ) <= LOOK;
+    const near = isStep ? this.walls.at(fromX, fromZ) : this.allWalls;
+    return near.some(goesThrough) || this.barred.some(goesThrough);
   }
 
   /**

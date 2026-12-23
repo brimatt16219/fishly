@@ -146,6 +146,46 @@ Taken 2026-12-23 with `fishly.measure(24, 10)` at low quality, in Chrome made to
 
 **No real phone was used.** This is the development desktop, a GTX 1080, while other copies of the project kept its processor 60 to 100% busy, which is why the rounds differ by up to three times. Such a spread is as large as anything between two places, so all the table says is that **no place stands out:** the Fen costs most, about 3.5 ms, the two under a roof least, and the Caldera and all of its neighbours no more than Lanternquay. As a player comes near, the longest that a frame spent building any of them was 24 ms.
 
+### The wide view at the helm
+
+Taken 2026-12-23 (task 5.1) in Chrome on the development desktop with WebGPU, at 10:00 in clear weather, with `fishly.measure(24, 10)`, and 48 repeats at low, where 24 would only have measured the screen's refresh. The usual and the wide view took turns four times, the first of them changing each time, and each number is the middle two of four. **No real phone was used:** the phone's size was emulated, on a graphics card many times faster than a phone's.
+
+Milliseconds for one frame, usual view and wide:
+
+| Level  | Where       | 1440 x 900, scale 3 to 2 | 390 x 844 at a ratio of 3, scale 5 to 3 |
+| ------ | ----------- | ------------------------ | --------------------------------------- |
+| Low    | Open sea    | 0.80, 1.29               | 2.04, 2.07                              |
+| Low    | Lanternquay | 3.38, 3.69               | 2.05, 2.42                              |
+| Low    | Coral Steps | 3.10, 3.28               | 1.36, 1.44                              |
+| Low    | Emberjaw    | 3.08, 3.15               | 2.06, 2.58                              |
+| Medium | Open sea    | 1.35, 1.81               | 2.23, 2.37                              |
+| Medium | Lanternquay | 5.64, 5.71               | 3.02, 4.25                              |
+| Medium | Coral Steps | 4.80, 4.97               | 2.71, 2.88                              |
+| Medium | Emberjaw    | 5.04, 5.39               | 2.78, 2.71                              |
+| High   | Open sea    | 2.30, 3.10               | 3.17, 3.17                              |
+| High   | Lanternquay | 5.19, 4.59               | 3.20, 3.48                              |
+| High   | Coral Steps | 5.36, 3.93               | 2.67, 2.81                              |
+| High   | Emberjaw    | not finished             | 2.85, 3.03                              |
+
+Other work ran on the computer meanwhile. Compare the two numbers of one cell, not one row or column with another: the 1440 x 900 rows by the islands were taken while it was busiest, and two of them even have the wide view cheaper, which it cannot be. High at Emberjaw on 1440 x 900 was still being measured when the page was reloaded.
+
+Counted exactly, at medium on the phone's size, for one frame:
+
+| Where       | Draws    | Triangles        | Pixels of the small picture |
+| ----------- | -------- | ---------------- | --------------------------- |
+| Open sea    | 78, 82   | 168,868, 222,432 | 120,124, 331,632            |
+| Lanternquay | 172, 206 | 337,340, 404,882 | the same                    |
+| Coral Steps | 132, 150 | 366,684, 427,708 | the same                    |
+| Emberjaw    | 152, 186 | 314,216, 404,408 | the same                    |
+
+- **On this computer it costs little:** mostly between nothing and a third more, and 0.8 ms at the most at high in the open sea, 1.2 ms at worst elsewhere.
+- **On a phone it will cost more than that,** and how much is not known. It draws 5 to 22% more shapes and 17 to 32% more triangles, but 2.8 times the pixels. This graphics card hardly notices pixels; a phone's does. Where a phone is held back by pixels alone, the wide view could take up to 2.8 times as long.
+- **So low has a smaller step.** Low is given to phones with little memory, and to devices that proved slow at medium. There a phone goes from scale 5 to 4, which is 1.6 times the pixels and 18 m across in place of 24. Low was measured above with the full step, before this was decided. A computer has only the one step, from 3 to 2, and keeps it.
+- **A phone that cannot bear it gives it up by itself.** If the quality level is automatic and frames fall under 28 a second while the view is wide, it takes the smaller step, then none, before the quality level is touched.
+- **The change itself does not stutter here:** no frame round it took longer than 27 ms while frames took 18 to 26.
+
+**Owner:** on a phone, take a boat out from the old quay, and measure with Demo, then Measure, once ashore and once at the helm at sea. The results panel says the picture's size, so the two can be told apart.
+
 ## 3. Mid-range laptop
 
 Not measured yet. **Owner:** open the demo on the laptop, press `K`, then use the button to measure WebGL 2 as well. If the laptop is not the computer running `pnpm dev`, run `pnpm dev:phone` on that computer and open its Network address on the laptop, as for a phone.

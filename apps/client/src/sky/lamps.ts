@@ -10,6 +10,9 @@ export function createLampLevel() {
   return uniform(0).setGroup(renderGroup);
 }
 
+/** Where a lamp shines from, and of what colour if not a lantern's. */
+export type LampSpot = THREE.Vector3 & { color?: number };
+
 export type LampLevel = ReturnType<typeof createLampLevel>;
 
 export interface Lamps {
@@ -21,7 +24,7 @@ export interface Lamps {
   lights: readonly THREE.PointLight[];
   level: LampLevel;
   /** Where every lantern is. Empty when there is one light per lantern. */
-  spots: readonly THREE.Vector3[];
+  spots: readonly LampSpot[];
 }
 
 /**
@@ -48,7 +51,7 @@ export function lightNearest(lamps: Lamps, x: number, z: number): void {
   if (lamps.spots.length === 0) return;
   const lit = lamps.lights.filter((light) => light.visible);
   const wanted = nearestLamps(lamps.spots, x, z, lit.length).map(
-    (index) => lamps.spots[index] as THREE.Vector3,
+    (index) => lamps.spots[index] as LampSpot,
   );
   const free = lit.filter((light) => {
     const at = wanted.findIndex((spot) => spot.equals(light.position));
@@ -58,6 +61,8 @@ export function lightNearest(lamps: Lamps, x: number, z: number): void {
   });
   free.forEach((light, index) => {
     const spot = wanted[index];
-    if (spot) light.position.copy(spot);
+    if (!spot) return;
+    light.position.copy(spot);
+    light.userData.color = spot.color;
   });
 }

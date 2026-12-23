@@ -101,6 +101,13 @@ export const PLACES = [
     waters: { 'humming-water': { wait: CONTENT.arches.wait } },
   },
   { name: 'Coral Steps', area: 'coral-steps', levels: [15, 35] },
+  // Whoever runs after a cup is beside it for about two casts of three.
+  {
+    name: 'The Scullery',
+    area: 'scullery',
+    levels: [15, 35],
+    waters: { sink: {}, 'cup-wake': { wait: sooner(CONTENT.cups.wait, 0.67), walk: 4 } },
+  },
   {
     name: 'Mothwick Wood',
     area: 'midway-isles',

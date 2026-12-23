@@ -93,6 +93,17 @@ export const AREAS: readonly Area[] = [
     baseXp: 28,
     habitats: [{ id: 'still-water', name: 'Still Water' }],
   },
+  // Under Coral Steps (`insides/coralInsides.ts`): the sink, and the water beside a cup (`cups.ts`).
+  {
+    id: 'scullery',
+    name: 'The Scullery',
+    levels: null,
+    baseXp: 22,
+    habitats: [
+      { id: 'sink', name: 'The Sink' },
+      { id: 'cup-wake', name: "A Cup's Wake" },
+    ],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

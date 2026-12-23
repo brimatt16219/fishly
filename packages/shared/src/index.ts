@@ -169,6 +169,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export * from './cups.ts';
 export {
   byTheWater,
   carriedOn,
@@ -328,6 +329,7 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export * from './insides.ts';
 export {
   beamAngle,
   beamCovers,

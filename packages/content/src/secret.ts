@@ -23,6 +23,7 @@ import { SLEEPER } from './caldera.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
+import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
@@ -32,6 +33,7 @@ import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
 import { FISH } from './index.ts';
+import { INSIDES } from './insides/index.ts';
 import { ISLES } from './isles.ts';
 import { KITE } from './kitehook.ts';
 import { LEVELS } from './levels.ts';
@@ -74,6 +76,7 @@ import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { SCULLERY_SECRETS } from './secret/scullery.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { SKYGLASS_FLATS_SECRETS } from './secret/skyglassFlats.ts';
@@ -133,6 +136,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MISTMERE_FEN_SECRETS,
   ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
+  ...SCULLERY_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -215,6 +219,8 @@ export const CONTENT: Content = {
   nets: NETS,
   hidden: HIDDEN_PLACES,
   passages: PASSAGES,
+  insides: INSIDES,
+  cups: CUPS,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,

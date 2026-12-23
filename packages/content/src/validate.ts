@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import {
   AREA_IDS,
@@ -58,6 +59,7 @@ import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
+import { checkInsides } from './validateInsides.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
 import { checkTrade } from './validateTrade.ts';
@@ -102,6 +104,7 @@ export function validate(content: Content): string[] {
   checkLights(content, problems);
   checkQuickWaters(content, problems);
   checkFar(content, problems);
+  checkInsides(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -466,6 +469,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
           entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
         }
       }
+      break;
+    case 'cup':
+      entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -1483,6 +1489,7 @@ function checkSea(content: Content, problems: string[]): void {
     if (!steps) entry.fail(`its quest ${show(quest)} does not exist.`);
     else entry.whole('from', from, 1, steps.length);
   }
+  const rooms = INSIDE_ROOMS.map((one) => one.sea);
   const spots: [string, { x: number; z: number }][] = [
     ...boatDocks.map((dock) => [`The ${dock.name}`, dock] as [string, BoatDock]),
     ...[...shops.merchants, ...shops.rodShops, ...shops.baitShops].map(
@@ -1491,10 +1498,10 @@ function checkSea(content: Content, problems: string[]): void {
     ...townsfolk.people.map((person) => [person.name, person] as [string, Place]),
   ];
   for (const [what, spot] of spots) {
-    // Or in the Bellows, which no chart shows.
+    // Whoever lives indoors stands in a room, or in the Bellows, which are on no chart.
     const { x, z } = content.breath.entrance;
     const isBelow = Math.hypot(spot.x - x, spot.z - z) < 50;
-    if (!isBelow && !sea.places.some((place) => holdsSpot(place, spot))) {
+    if (!isBelow && ![...sea.places, ...rooms].some((place) => holdsSpot(place, spot))) {
       list.fail(`${what} at ${spot.x}, ${spot.z} is in none of its places.`);
     }
   }

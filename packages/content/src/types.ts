@@ -11,6 +11,7 @@
 
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CupRules } from './cupTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -28,12 +29,15 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './cupTypes.ts';
+export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -51,6 +55,7 @@ export const AREA_IDS = [
   'godsdeep',
   'open-sea',
   'room-below',
+  'scullery',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -492,6 +497,8 @@ export type Earn =
   | { by: 'swap' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
+  /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
+  | { by: 'cup'; waters: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true };
 
@@ -1107,6 +1114,9 @@ export interface Content {
   nets: NetRules;
   hidden: readonly HiddenPlace[];
   passages: readonly Passage[];
+  /** Every inside: its rooms and the doors between them. */
+  insides: readonly Inside[];
+  cups: CupRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1370,6 +1380,23 @@ export interface BagSize {
 }
 
 // ---------------------------------------------------------------- the sea
+
+/** Round a place's own middle: metres to +x, over the sea, and to +z. */
+export type FlightStop = readonly [x: number, y: number, z: number];
+
+/** What the camera shows of a place at the first landing on it. */
+export interface Flight {
+  /** The place's id on the chart, or of a room that is on none. */
+  place: string;
+  /** Said under its name. */
+  line: string;
+  /** From leaving the player to being back with them. */
+  seconds: number;
+  /** What it passes on its way, and last what it rests at. */
+  stops: readonly FlightStop[];
+  /** Something heard as it sets off. */
+  sound?: 'spiritToll';
+}
 
 /** An island or an islet in the sea. */
 export interface SeaPlace {

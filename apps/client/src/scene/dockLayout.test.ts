@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { OFF_CHART, SEA } from '@fishly/content';
+import { INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
 import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
+import { SEEN_FAR } from '../view/seen';
 import { PLACES } from './places';
 import { LOAD_WITHIN, placesWanted, UNLOAD_BEYOND } from './SeaScene';
 
@@ -65,8 +66,9 @@ describe('the places in the sea', () => {
   const none = () => false;
 
   it('each have something to draw, and use only models that are loaded by then', () => {
-    // And those that no chart shows.
-    const all = [...SEA.places, ...OFF_CHART].map(({ id }) => id);
+    // And those that no chart shows, and every room of an inside.
+    const rooms = INSIDE_ROOMS.map(({ sea }) => sea);
+    const all = [...SEA.places, ...OFF_CHART, ...rooms].map(({ id }) => id);
     expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
     for (const place of PLACES) {
       const spots = [
@@ -76,11 +78,14 @@ describe('the places in the sea', () => {
         ...place.walkways,
         ...place.things,
         ...place.afloat,
+        ...(place.sides ?? []).flatMap(({ things }) => things),
       ];
       expect(spots.length).toBeGreaterThan(5);
       for (const spot of spots) {
         const group = models.get(spot.model)?.group ?? '';
-        if (group.startsWith('islet-')) expect(group, spot.model).toBe(place.pack);
+        // What stands indoors may be of the island the room is under, too.
+        const here = [place.pack, place.alsoPack];
+        if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
       }
     }
   });
@@ -105,9 +110,10 @@ describe('the places in the sea', () => {
         // At most three to build, and two more still standing after a turn about.
         expect(placesWanted(SEA.places, none, x, z).length).toBeLessThanOrEqual(3);
         expect(placesWanted(SEA.places, () => true, x, z).length).toBeLessThanOrEqual(5);
-        // Whatever could be in the picture, which reaches about 35 m, is always among them.
+        // Whatever could be in the picture, the wide one at the helm too, is always among them,
+        // with what a boat makes in the seconds that building takes.
         const seen = SEA.places.filter(
-          (place) => Math.hypot(place.x - x, place.z - z) - place.radius < 45,
+          (place) => Math.hypot(place.x - x, place.z - z) - place.radius < SEEN_FAR + 30,
         );
         const wanted = placesWanted(SEA.places, none, x, z);
         expect(seen.every(({ id }) => wanted.includes(id))).toBe(true);

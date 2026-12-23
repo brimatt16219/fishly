@@ -1,0 +1,194 @@
+import type { Fall } from './maps/coralSteps.ts';
+import type { Pool } from './maps/islets.ts';
+import type { Row } from './maps/rows.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace } from './types.ts';
+
+/**
+ * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
+ * group of rooms joined by doors, stairs, ladders and lifts. Each room is a
+ * floor of its own far off on the sea's one map, so that walking, fishing,
+ * people, quests and hidden places work in it as they do out of doors, and
+ * whoever is in another room is simply too far away to be seen or heard.
+ * `packages/content/README.md`, "Adding an inside", says how to write one.
+ */
+
+/** How one goes through. It gives the sound, how long it is dark, and what the button would say. */
+export const DOOR_KINDS = ['door', 'stairs', 'ladder', 'lift', 'crawl', 'slide'] as const;
+export type DoorKind = (typeof DOOR_KINDS)[number];
+
+/** One side of a door. In a room its place is round the room's middle, out of doors in the sea's metres. */
+export interface DoorSide {
+  /** The room it is in. Out in the world if left out. */
+  room?: string;
+  x: number;
+  z: number;
+  reach: number;
+  /** What its button says. */
+  label: string;
+  /** Where whoever comes in by it is put down, and which way they face, in degrees. */
+  stand: { x: number; z: number; facing: number };
+}
+
+/** What a player must have done. All that is named has to hold. */
+export interface Opens {
+  /** A quest finished, or taken as far as this step, counted from 0. */
+  quest?: { id: string; from?: number };
+  /** A hidden place found. */
+  found?: string;
+}
+
+export interface InsideDoor {
+  id: string;
+  kind: DoorKind;
+  /** Going from `a` to `b` is going in, or farther in. */
+  a: DoorSide;
+  b: DoorSide;
+  /** Only from `a` to `b`. */
+  oneWay?: true;
+  /**
+   * What opens it from `a`. From `b` everything is always open, so that
+   * nobody is ever shut in. `shut` is what is said of it until then.
+   */
+  opens?: Opens;
+  shut?: string;
+}
+
+/** Small things that drift in the air of a room. */
+export interface Motes {
+  /** From first to last, as they fade. */
+  colors: readonly number[];
+  /** Metres a second they rise, below nothing if they sink. */
+  rise: number;
+  /** How many a second are let go within sight. */
+  every: number;
+  /** A ring for a bubble, a dot for dust. */
+  shape: 'dot' | 'ring' | 'plus';
+  /** Only from here, and this far round it. All over the picture if left out. */
+  from?: { x: number; y: number; z: number; within: number };
+}
+
+/** A sound that is heard in a room now and then, from one spot in it or from nowhere. */
+export interface RoomSound {
+  effect: string;
+  /** Seconds between one and the next, at least and at most. Nothing sounds all the time. */
+  every: readonly [number, number];
+  at?: { x: number; z: number };
+}
+
+/**
+ * How a room looks and sounds. One colour rules it and one other breaks it:
+ * they are written down first, and `wears` says what wears the second.
+ */
+export interface RoomLook {
+  rules: number;
+  breaks: number;
+  wears: string;
+  /** The light from overhead and how strong it is. */
+  light: { color: number; strength: number };
+  /** The soft light from above and from below, and how strong both are. */
+  soft: { above: number; below: number; strength: number };
+  /** The colour of a lamp's light on the ground here. Warm orange if left out. */
+  lamps?: number;
+  /** How strongly its lamps shine on what is round them, from 0 to 1. A little over half if left out. */
+  lampsLit?: number;
+  /** What lies past the walls: near black, with some of the ruling colour in it. */
+  dark: number;
+  motes?: readonly Motes[];
+  sounds?: readonly RoomSound[];
+  /** What is underfoot, for footsteps. Stone if left out. */
+  underfoot?: 'boards' | 'stone' | 'grass' | 'sand';
+  /** The share of the rain that is heard in here. */
+  rain?: number;
+}
+
+/** Water in a room. It lies over nothing: its glow is the lamp of the room. */
+export interface RoomPool {
+  area: AreaId;
+  habitat: string;
+  /** Which of the room's pools in its shape file it is. */
+  pool: string;
+  /** Its own light: the colour at its rim, over its depth, and of what moves on it. */
+  glow: { rim: number; deep: number; light: number };
+  /** Where its light falls on the room, round the room's middle. */
+  shines?: readonly { x: number; y: number; z: number }[];
+  /** Dark shapes that swim in it, for looks. */
+  shapes?: number;
+}
+
+/** The outlines of a room, which Blender builds its shell from. */
+export interface RoomShape {
+  /** How high its floor is. */
+  floor: number;
+  /** The foot of its walls, going round. */
+  shell: readonly Corner[];
+  /** How high the walls behind it stand. Those before it are cut low. */
+  wall: number;
+  /** Raised floors, the highest first, each with the openings of its stairs. */
+  raised?: Readonly<
+    Record<
+      string,
+      {
+        y: number;
+        outline: readonly Corner[];
+        gaps?: readonly { x: number; z: number; width: number; depth: number }[];
+      }
+    >
+  >;
+  /** Water, and the bridges over it, where nobody is stopped at its edge. */
+  pools?: Readonly<
+    Record<
+      string,
+      {
+        y: number;
+        outline: readonly Corner[];
+        gaps?: readonly { x: number; z: number; width: number; depth: number }[];
+      }
+    >
+  >;
+  /** Parts of the shell with no wall at all: an edge one looks over. */
+  open?: readonly { x: number; z: number; width: number; depth: number }[];
+}
+
+/** One room, written round its own middle. */
+export interface InsideRoom {
+  id: string;
+  name: string;
+  shape: RoomShape;
+  look: RoomLook;
+  /** How it looks once the player has done something there: the last that holds counts. */
+  turns?: readonly {
+    once: Opens;
+    look: Partial<RoomLook>;
+    /** Light that falls on the room from then on, as from lamps the player has lit. */
+    shines?: readonly { x: number; y: number; z: number; color: number }[];
+  }[];
+  pools?: readonly RoomPool[];
+  falls?: readonly Fall[];
+  /** Everything that stands in it. What hangs on a wall goes in `hung`, so that it goes when its wall does. */
+  things: readonly Row[];
+  hung?: readonly Row[];
+  walkways?: readonly Row[];
+  walls?: readonly (readonly Corner[])[];
+  /** How much of its box each of its own models blocks. */
+  blocking?: Readonly<Record<string, number>>;
+}
+
+export interface Inside {
+  id: string;
+  name: string;
+  /** The place in the sea it belongs to. */
+  of: string;
+  /** The models of all its rooms are in one file, `inside-<pack>`, sent for near its first door. */
+  pack: string;
+  rooms: readonly InsideRoom[];
+  doors: readonly InsideDoor[];
+}
+
+/** A room as it stands on the sea's map. */
+export interface PlacedRoom {
+  sea: SeaPlace;
+  inside: Inside;
+  room: InsideRoom;
+}
+
+export type { Corner, HiddenPlace, Pool };

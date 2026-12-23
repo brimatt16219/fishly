@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { CUP_FOLK } from './insides/coralTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -343,6 +344,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'One foot is here. I think about the other one a LOT.',
       ],
     },
+    ...CUP_FOLK,
     ...ISLES_FOLK,
     {
       id: 'emlyn',
