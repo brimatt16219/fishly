@@ -18,7 +18,7 @@ export const BELLOWS_SECRETS: Readonly<Record<string, FishSecret>> = {
     prefers: { bait: ['glow-grub'] },
     fight: { behaviours: ['sulker', 'circler'], tempo: 0.55, stamina: 0.5 },
   },
-  wheezel: {
+  stokestoat: {
     habitats: ['banked-fire', 'risen-fire', 'heart-fire'],
     share: 1,
     prefers: { bait: ['lugworm'] },

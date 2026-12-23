@@ -303,7 +303,7 @@ def swallowed_boat(m, v):
     # Its lantern, which nobody has put out.
     m.box(0.2, 0.26, 0.2).at(-0.2, 0.62, 0.9).paint("lantern").use("flame")
     m.box(0.28, 0.07, 0.28).at(-0.2, 0.88, 0.9).paint("iron")
-    m.light(-0.2, 1.3, 0.9)
+    m.light(-0.2, 0.94, 0.9)
 
 
 @chest("drip-rib")

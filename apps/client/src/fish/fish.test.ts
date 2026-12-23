@@ -107,12 +107,12 @@ describe('a curved body', () => {
       'snuffercap',
       'stair-loach',
       'staybehind',
+      'stokestoat',
       'stowaway-eel',
       'thatchdrift',
       'volute-seahorse',
       'wedding-guest',
       'wellyfish',
-      'wheezel',
       'whistlespout',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);

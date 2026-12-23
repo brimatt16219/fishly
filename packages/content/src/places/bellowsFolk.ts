@@ -10,7 +10,7 @@ export const BELLOWS_FOLK: readonly Townsperson[] = [
     area: 'lanternquay',
     ...inChest(-14.2, 8.1),
     y: CHEST.floor,
-    turn: 105,
+    turn: 70,
     reach: 2.2,
     greeting: 'Hush. He is about to breathe.',
     lines: [

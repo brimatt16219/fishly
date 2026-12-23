@@ -215,8 +215,8 @@ export const SLAGWATER_CUT_FISH: readonly FishSpecies[] = [
       pectoral: 0.1,
       pelvic: 0,
       sideFins: { shape: 'lobed', edge: 0xf0602c },
-      eye: 0.13,
-      eyesAt: { along: 0.13, up: 0.24 },
+      eye: 0.24,
+      eyesAt: { along: 0.17, up: 0.3 },
       colors: { back: 0x5a5e68, side: 0x747984, belly: 0x4a4650, fin: 0x565a64, eye: MOLTEN },
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       marks: [
