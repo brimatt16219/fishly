@@ -33,9 +33,9 @@ import type { SerpentHooks } from './Serpent';
 const GATE = { x: FEN_AT.x - 6.36, y: 1.2, z: FEN_AT.z - 6.36, turn: Math.PI / 4 } as const;
 /** Where the faces hang on the gate: across it, and up. */
 const FACES = [
-  [-2.15, 2.75],
-  [0, 3.15],
-  [2.15, 2.75],
+  [-2, 4.2],
+  [0, 4.7],
+  [2, 4.2],
 ] as const;
 const MOST_HANDS = 72;
 /** Seconds hands take to rise, hold and sink; a spout to stand and fall; a beam to burn. */

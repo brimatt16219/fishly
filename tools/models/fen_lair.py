@@ -241,10 +241,15 @@ def mask_gate(m, v):
             m.box(0.5, 4.9, 0.5).tilt(z=lean, x=-z * 5).at(x, -0.1, z).paint("bogWood")
         m.box(1.0, 0.5, 1.8).at(x * 1.02, 0, 0).paint("fenStone")
         m.box(0.44, 0.34, 1.7).at(x * 0.95, 2.4, 0).paint("fenRoot")
-    limb(m, [(-3.9, 4.9, 0, 0.3), (-2.2, 5.2, 0.1, 0.4), (0, 5.0, 0, 0.46), (2.2, 5.25, -0.1, 0.4), (3.9, 4.8, 0, 0.28)], "bogWood", 6)
-    limb(m, [(-3.4, 4.0, 0.3, 0.16), (-1.2, 4.45, 0.45, 0.2), (1.3, 4.35, 0.4, 0.2), (3.4, 4.1, 0.3, 0.16)], "fenRoot", 5)
-    for x, long in ((-2.4, 0.9), (-0.7, 0.6), (0.75, 0.7), (2.4, 1.0)):
-        m.loft([[(x - 0.13, 4.6, 0.3), (x + 0.13, 4.6, 0.3), (x, 4.6, 0.5)], [(x, 4.6 - long, 0.4)] * 3]).paint("fenMoss").use("leaves")
+    # One arch of root, grown from post to post, with no beam and nothing that sticks out past the
+    # posts: two posts under two straight beams would be a real gate of real shrines.
+    limb(m, [(-3.35, 3.5, 0, 0.34), (-3.0, 4.5, 0.05, 0.42), (-1.7, 5.2, 0.05, 0.46), (0, 5.42, 0, 0.5),
+             (1.7, 5.24, -0.05, 0.44), (3.0, 4.5, 0, 0.4), (3.35, 3.4, 0, 0.3)], "bogWood", 6)
+    # A thinner one winds up the left post, over the top of the arch, and lets go halfway down the right.
+    limb(m, [(-3.75, 0.4, 0.5, 0.2), (-2.7, 1.9, 0.75, 0.2), (-3.5, 3.4, 0.6, 0.18), (-2.3, 4.85, 0.5, 0.2),
+             (-0.6, 5.75, 0.3, 0.18), (1.3, 5.6, 0.42, 0.17), (2.75, 4.6, 0.55, 0.14), (2.5, 3.6, 0.7, 0.07)], "fenRoot", 5)
+    for x, top, long in ((-2.4, 4.75, 0.9), (-0.7, 5.15, 0.6), (0.75, 5.15, 0.7), (2.4, 4.7, 1.0)):
+        m.loft([[(x - 0.13, top, 0.3), (x + 0.13, top, 0.3), (x, top, 0.5)], [(x, top - long, 0.4)] * 3]).paint("fenMoss").use("leaves")
 
 
 @built("gate-roots", 2)
