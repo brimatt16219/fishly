@@ -1,6 +1,6 @@
-import { CORAL_STEPS } from '@fishly/content/lanternquay';
+import { CORAL_STEPS, EMBERJAW_CALDERA } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
-import { fallShape, poolShape } from './Pools';
+import { fallShape, poolShape, shoreOf } from './Pools';
 
 const areaOf = (outline: readonly (readonly [number, number])[]): number =>
   Math.abs(
@@ -35,6 +35,30 @@ describe('the surface of a pool', () => {
       expect(at.count / 3).toBeLessThan(1500);
     });
   }
+});
+
+describe('the lava of Emberjaw', () => {
+  const pools = EMBERJAW_CALDERA.pools.map((pool) => ({ ...pool, liquid: 'lava' as const }));
+
+  it('is one sheet: where its two parts meet there is no shore', () => {
+    const [throat, slowfire] = pools;
+    if (!throat || !slowfire) throw new Error('No lava');
+    const met = pools.reduce(
+      (sum, pool) => sum + pool.outline.length - shoreOf(pool, pools).length,
+      0,
+    );
+    // Each side of the tongue, seen from either part, and the tongue's back edge is its own shore.
+    expect(met).toBe(4);
+    expect(shoreOf(throat, [throat])).toHaveLength(throat.outline.length);
+  });
+
+  it('is cut into few enough pieces for a phone', () => {
+    const pieces = pools.reduce(
+      (sum, pool) => sum + poolShape(pool, pools).getAttribute('position').count / 3,
+      0,
+    );
+    expect(pieces).toBeLessThan(2000);
+  });
 });
 
 describe('the falls', () => {

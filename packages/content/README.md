@@ -62,9 +62,13 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/stopclock.ts`      | Stopclock: where its hands are set, and what opens that                                                 |
 | `src/weighhouse.ts`     | The Weighhouse: how heavy a player's stone is, and how long the basin stays full                        |
 | `src/dawdler.ts`        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
+| `src/quarterholm.ts`    | Quarterholm: whose pond is whose, and how long the day left over lasts                                  |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/caldera.ts`        | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
 | `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
+| `src/shadows.ts`        | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
+| `src/hold.ts`           | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
@@ -93,11 +97,18 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 2. Its models go in a group `islet-<id>`, so that the page loads them only near it. The ground is `isle-<id>`. Name its file in `MODULES` in `tools/models/pipeline.py`, build it in the open Blender window, look at it there, then run `node tools/models/footprints.mjs`.
 3. Its waters belong to a region (`near-isles`, `midway-isles`, `far-isles`, `ember-isles`), which is an area without levels and a page of the book. Add each water to the region's `habitats` in `src/areas.ts`, and set its `baseXp` with its first fish: 19 for the near ones, 24 midway, 28 far, 32 by the Caldera. Every water needs a Common fish with no preferences.
 4. Its fish go in `src/fish/<id>.ts` and `src/secret/<id>.ts`, as for an area.
-5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
+5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters (`turned` has them meet along x and z). Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
-7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
-8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `dawdler.test.ts` and `raftmarket.test.ts` in `packages/shared/src` measure it. What is each player's own on a place, as an hour or a pool, is kept as one more quest record (`HANDS_RECORD`), and a pool that is not always there says `comesAndGoes`.
+   Water that lies quite still over land one walks on is a pool marked `still`: the page draws it apart, as a mirror (`apps/client/src/skyglass`). It has no walls round it, so it is waded in.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` with a name of its own in `insideOf`.
+8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
 9. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+
+The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
+
+## Lava
+
+A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everything goes by that one mark: only a heat-proof rod may be cast into it (`mayCastInto` in `packages/shared/src/liquid.ts`), nobody can stand in it, no trap lies in it, now and then gold comes up with a fish (`slag` in `src/secret/rules.ts`), and the page draws, splashes and cools it as lava. It has to lie in a map's `pools`, over the sea. Two pools of it whose outlines share an edge are drawn as one sheet. Its Common fish must still be light enough for the weakest rod.
 
 ## Adding a coat
 

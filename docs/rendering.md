@@ -142,6 +142,7 @@ Same art and same gameplay at every level.
   - The sea floor would be in the mirror camera's way. Depth in the mirrored picture is measured as height above the water instead of distance from the camera, which cuts away everything under the surface.
   - The water replaces a little over half of its own colour with the reflection where there is one. A reflection is already lit, so it is not lit again; a lit lantern's reflection glows like the lantern.
   - Wind decides how clear it is. Ripples push each row sideways by whole game pixels and break the reflection into streaks: in calm air nearly all of it shows, in a breeze about two thirds, in a strong wind about a quarter.
+  - **Skyglass Flats** has a water of its own (`apps/client/src/skyglass/Mirror.ts`), the one place where the sky is seen. The sky, stars, sun and moon lie infinitely far off and keep their place on the screen; the clouds, a picture painted pixel by pixel in `clouds.ts`, follow the camera at half its pace, always by whole pixels. Bands of sky are set into each other by the ordered pattern. The reflection pass is taken at the height of that water while a player is near it, and there it runs on medium too, as little stands on the flat. On low only the sky is mirrored.
   - The shadow picture is not drawn again for the mirrored picture; it uses the one from the frame before. That saves a second drawing of the world for a shadow that is one frame late in reflections only.
   - The sea itself, the sky and anything under the water are not reflected. Where nothing is reflected the water shows the sky's colour, as on the other levels.
 - **Glow** on medium spreads five game pixels each way instead of nine, which reads about half as many pixels. On low it is off. Soft or pixel style is a separate choice.
@@ -292,7 +293,7 @@ Verdicts:
 | Underwater fog                                  | Use     | For The Sunken Choir                                                                                                                                        |
 | Refraction                                      | Use     | Off on low quality                                                                                                                                          |
 | Water reflections                               | High    | See Reflections                                                                                                                                             |
-| Flow maps                                       | Later   | Rivers and lava                                                                                                                                             |
+| Flow maps                                       | Later   | Rivers; lava does without (`water/Lava.ts`)                                                                                                                 |
 | Wet surfaces                                    | Later   | With the rain wetness work                                                                                                                                  |
 | FFT ocean                                       | Skip    | Realistic open-ocean detail that the pixel grid cannot show                                                                                                 |
 
@@ -443,3 +444,7 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 4. Does glow look better before or after scaling up? Both are built: blurred at the small size, then read either smoothly after scaling up (soft) or once per game pixel (pixel). `B` switches between them. Soft is the default until the owner chooses.
 5. Do the starting values for internal size, world scale and camera pitch read well in portrait?
 6. Which tone-mapping curve suits the palette?
+
+## Lava
+
+`apps/client/src/water/Lava.ts` holds the one material of all lava, for every quality level and both renderers. Two slow noises make dark plates of crust; where they pass through nothing there is a crack, and how near a spot is to one picks its colour from five steps of the palette, so nothing is blended. The picture changes eight times a second. It is unlit, as flames are, and its bright steps go into the glow picture. How hot it runs is one number a frame (`runLava`), which rises as the giant breathes out. Rings in it are slow and thick (`ringLava`), and up to six floating things each lie in a dark patch with a pale edge (`coolLava`), which makes a bobber of any colour stand out by brightness.

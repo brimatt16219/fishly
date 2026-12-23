@@ -1084,6 +1084,15 @@ export class PlayerStore {
     });
   }
 
+  /** Keeps bait a player caught with their own hands, as moths are. */
+  async caughtBait(who: Who, caught: Readonly<Record<string, number>>): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      for (const [id, count] of Object.entries(caught)) {
+        if (count > 0) await addBait(tx, playerId, id, count);
+      }
+    });
+  }
+
   /** Keeps the title a player wears, or none. The room checks it was earned. */
   async setTitle(who: Who, title: string | null): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1106,12 +1115,15 @@ export class PlayerStore {
       second,
       owedBy,
       more,
+      gold = 0,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
       /** The boss that owed the player the first of them in its coat. */
       owedBy?: string | undefined;
       more?: Also<T> | undefined;
+      /** Coins that were stuck to the first of them, out of lava. */
+      gold?: number;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1124,6 +1136,7 @@ export class PlayerStore {
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       await landDrops(tx, playerId, drops);
+      if (gold > 0) await coinsChange(tx, playerId, gold, 'gold out of the lava');
       return more?.(tx, playerId);
     });
   }

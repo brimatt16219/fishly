@@ -417,6 +417,40 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
 
+### The fish of the Midway Isles
+
+**Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
+
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water           | Prefers                           | Fights as                |
+| ----------------- | --------- | ------------ | ------------ | --------------- | --------------------------------- | ------------------------ |
+| Stalkling         | Common    | 0.02 to 0.14 | 119          | Windfall Stream |                                   | Darter                   |
+| Leafturn          | Common    | 0.05 to 0.4  | 42           | Windfall Stream | Autumn                            | Drifter                  |
+| Russet Rudd       | Common    | 0.1 to 0.8   | 21.5         | Windfall Stream | **Apples**                        | Diver                    |
+| Pearbelly         | Uncommon  | 0.3 to 1.8   | 23.5         | Windfall Stream | **Pears**                         | Sulker                   |
+| Damson Loach      | Uncommon  | 0.1 to 0.7   | 61           | Windfall Stream | **Plums**, dusk, night            | Drifter, diver           |
+| Coreling          | Rare      | 0.2 to 1.2   | 121          | Windfall Stream | **Apples**, dawn, day             | Feinter, drifter         |
+| Waspwaist         | Rare      | 0.15 to 0.9  | 162          | Windfall Stream | **Pears**, clear, wind, summer    | Darter, circler          |
+| Stonedrop         | Epic      | 0.8 to 4     | 108          | Windfall Stream | **Plums**, dusk, night            | Diver, sulker            |
+| The Unpicked      | Legendary | 12 to 48     | 31           | Windfall Stream | **Any fruit**, dawn, dusk, autumn | Circler, sulker, diver   |
+| Splinterback      | Common    | 0.1 to 0.7   | 24           | Under the Legs  |                                   | Darter                   |
+| Pailmouth         | Common    | 0.3 to 2.2   | 7.6          | Under the Legs  | Rain, storm                       | Sulker                   |
+| Ropewalker        | Uncommon  | 0.2 to 1.2   | 35           | Under the Legs  | Dusk, night                       | Diver, drifter           |
+| Washline Wrasse   | Uncommon  | 0.3 to 1.6   | 26           | Under the Legs  | Dawn, day, clear, wind            | Drifter, darter          |
+| Stiltstander      | Rare      | 0.5 to 3     | 49           | Under the Legs  | Fog, clear                        | Sulker, feinter          |
+| Plumbline         | Epic      | 6 to 28      | 15.5         | Under the Legs  | Dawn, dusk                        | Diver, circler           |
+| Old Counterweight | Legendary | 90 to 380    | 3.9          | Under the Legs  | Night, winter                     | Sulker, diver, thrasher  |
+| Birchbark Dace    | Common    | 0.05 to 0.45 | 38           | Lamplit Pools   |                                   | Darter                   |
+| Snuffling         | Common    | 0.04 to 0.3  | 56           | Lamplit Pools   | Dusk, night, dawn                 | Drifter                  |
+| Paperfin          | Uncommon  | 0.2 to 1.4   | 30.5         | Lamplit Pools   | The Paper Moth                    | Drifter, darter          |
+| Wickwhisker       | Uncommon  | 0.4 to 2.6   | 16.4         | Lamplit Pools   | Dusk, night, the Candle Moth      | Sulker, diver            |
+| Fernfeather       | Rare      | 0.3 to 1.9   | 77           | Lamplit Pools   | Spring, the Fern Moth             | Circler, drifter         |
+| Gloamwing         | Rare      | 0.4 to 2.4   | 61           | Lamplit Pools   | Dusk, night, the Dusk Moth        | Leaper, drifter          |
+| Cinderowl         | Epic      | 1.5 to 7.5   | 58           | Lamplit Pools   | Night, the Cinder Moth            | Feinter, sulker, darter  |
+| Lampeater         | Legendary | 14 to 60     | 25           | Lamplit Pools   | Night, fog, clear                 | Sulker, thrasher, diver  |
+| Grandmoth         | Mythic    | 95 to 270    | 30           | Lamplit Pools   | Night, summer, autumn             | Circler, leaper, drifter |
+
+Seven more come only from the deeper hooks of the winches of Long Legs, on the page of Pot Luck: Mopstar, Cooper Shrimp and Mittenclaw on the half rope, and Cellar Pig, Cobweb Crab, Gramophone Whelk and Nightcap Octopus on the long one. The octopus weighs 12 kg or more, so only a Slatted Pot or better brings it up.
+
 ### The fish of the Near Isles
 
 **Proposed (task 4.2):** 19, on one page for the four places. Prices follow the rarity as everywhere.
@@ -444,6 +478,28 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 | Lifeline          | Legendary | 8 to 34      | 45           | The Closed Hand             | Night                  | Circler, diver, drifter |
 
 The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long as the kettle boils and the hand is shut (`packages/content/src/isles.ts`). The Near Isles' base XP is 19, as Lanternquay's. `pnpm pacing near-isles` gives, over all six waters, as much as Lanternquay with every rod: about 2,500 coins an hour with the Driftwood Rod and 4,100 with the Stairwright. The Kettle and the Hollow by day pay least, the boil and the closed hand most, and neither lasts.
+
+### The fish of the Far Isles
+
+**Proposed (task 4.5):** 13 so far, eight at Skyglass Flats and five in the Low Hold. Prices follow the rarity as everywhere.
+
+| Fish              | Tier      | Weight, kg  | Coins per kg | Water                         | Prefers     | Fights as                  |
+| ----------------- | --------- | ----------- | ------------ | ----------------------------- | ----------- | -------------------------- |
+| Saltpin           | Common    | 0.03 to 0.3 | 61           | The Skyglass, a quick shadow  |             | Darter                     |
+| Saltcrack Bream   | Common    | 1 to 5      | 3.4          | The Skyglass, a broad shadow  |             | Drifter, sulker            |
+| Saltcloth Ray     | Common    | 8 to 40     | 0.42         | A wide shadow                 |             | Drifter, diver             |
+| Saltcellar        | Uncommon  | 0.2 to 0.9  | 42           | The Skyglass, a quick shadow  | Dawn, day   | Sulker, darter             |
+| Cloudback Halibut | Uncommon  | 6 to 24     | 1.55         | A broad shadow, a wide shadow | Day         | Diver, drifter             |
+| Quicksilver Wisp  | Rare      | 0.1 to 0.7  | 225          | A quick shadow                | Clear sky   | Feinter, darter            |
+| Topsy Perch       | Epic      | 2 to 9      | 48           | A broad shadow                | Dawn, dusk  | Leaper, diver              |
+| Cradlemoon        | Legendary | 25 to 140   | 11.6         | A wide shadow                 | Night       | Circler, drifter, thrasher |
+| Ballast Loach     | Common    | 0.3 to 1.6  | 10.5         | The hold, lamplit or dark     |             | Diver, sulker              |
+| Ledger Flounder   | Uncommon  | 0.8 to 4    | 9.6          | The Lamplit Hold              |             | Drifter                    |
+| Gilt Button       | Rare      | 0.4 to 2    | 72           | The Lamplit Hold              |             | Circler, darter            |
+| Stowaway Eel      | Uncommon  | 1 to 6      | 6.8          | The Dark Hold                 |             | Sulker, darter             |
+| Gunport Sturgeon  | Legendary | 30 to 150   | 10.4         | The Dark Hold                 | Dusk, night | Diver, thrasher, drifter   |
+
+The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
 
 ### Weight and variants
 
@@ -705,6 +761,8 @@ A cast fishes with what was on the line when it was thrown. Changing gear while 
 
 The prices and strengths are proposed. By `pnpm pacing`, every bait costs a little more than it brings in at Lanternquay, so bait is chosen for the fish, the coat or the XP, never as a way to make coins. The most any adds to XP is about 15%, with Dancing Midge.
 
+**Five more are caught and never sold (task 4.3):** the Paper, Candle, Fern, Dusk and Cinder Moth of Mothwick Wood. Each makes the fish that like it bite twice as often.
+
 ### Bobbers
 
 **Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
@@ -734,6 +792,10 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Folded Fish    | The Shy Pond, an errand for Pip                                    |
 | Big Toe        | The Other Foot, an errand for Fig                                  |
 | Humming Bowl   | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
+| Bitten Apple   | What Fell Today, an errand in Windfall Orchard                     |
+| Little Keg     | 1,400 coins, only at Long Legs                                     |
+| Plumb Bell     | The Long Rope, an errand at Long Legs. It gives off bubbles        |
+| Moth Lamp      | 15 of the 25 fish on the page of the Midway Isles                  |
 
 **Decided (2026-12-22): bobbers get better-looking as they get dearer or harder to earn,** by effects and auras alone. The Fallen Star, Golden Float, Pearl Clam and Dreaming God give off a few sparks now, and throw a handful at a bite. Later ones give off more.
 
@@ -813,6 +875,8 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Strayfire Rod   | 60,000  | 42   | 200  | 4       | 18   | 2,500 kg  | The luckiest, with a small bar                                                            |
 | Ferrypole Rod   | 75,000  | 50   | 100  | 24      | 24   | 4,000 kg  | All-round                                                                                 |
 | Moonrake Rod    | 200,000 | 56   | 130  | 28      | 28   | 8,000 kg  | The best all round. Needs 9 of the page's 17 fish, and turns 16% of plain fish Bogwrapped |
+
+**Built (task 4.3), proposed: two rods of the Midway Isles,** each good at one thing that no other does. The **Derrick Rod** (9,500 coins from Una at Long Legs: Lure 18, Luck 28, Control 12, Calm 16, 3,000 kg) casts half as far again. The **Mothwing Rod** (for _Five Colours_ in Mothwick Wood: Lure 26, Luck 40, Control 12, Calm 10, 700 kg) brings back 30% of the bait and makes it work 30% better.
 
 The Bogoak has less Control and Calm than first planned (40 and 40), so that enchants cannot make it land fish by itself. With nobody steering, the steadiest rods land up to about one easy Common fish in five, one Rare in ten at the most, and nothing rarer to speak of.
 
@@ -961,7 +1025,7 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 | 1   | Lanternquay      | Harbour town; every player's aquarium is here | Start       | None                                                        |
 | 2   | Coral Steps      | Sunlit terraces of a giant's fallen stair     | Coins       | Buy a first boat                                            |
 | 3   | Mistmere Fen     | Spirit marsh with a drowned village           | Quest       | A short tale that gives a spirit lantern (decided)          |
-| 4   | Emberjaw Caldera | Volcano with lava fishing                     | Gear        | None to land; its lava asks for a heat-proof rod            |
+| 4   | Emberjaw Caldera | A forge town in a giant's jaw; lava fishing   | Gear        | None to land; its lava asks for a heat-proof rod            |
 | 5   | Frostspire Reach | Frozen titan bones, ice fishing               | Boat        | An ice-breaking hull, plus warm clothing                    |
 | 6   | Stormcrown Isles | Islands inside a permanent storm              | Collection  | 75% of the first four book pages                            |
 | 7   | The Sunken Choir | Drowned temple city                           | Crafted key | Diving gear and a key made from Caldera and Frostspire fish |
@@ -1072,6 +1136,16 @@ Rules:
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 
+### The Midway Isles
+
+**Decided (2026-12-23):** three places for levels 10 to 38, beside the Dawdler and the Arches. **Built (task 4.3), names, people and numbers proposed.** Each has one thing that can be done nowhere else, and the room decides it.
+
+- **Windfall Orchard.** Crooked trees over a slow stream that falls into the sea beside the dock. Shake one of eight trees and its fruit drops in the water, for everybody: for a minute the fish that come up for that fruit bite within 2.4 m of it, and the tree bears again after two and a half minutes. Without fruit only two small fish are about. The oldest tree bears a bit of everything, and by the seventh shake at the latest it drops gold, which brings them all with twice the luck. The fruit in the water is eaten one by one, which shows how much of the minute is left. Damaris Pomeroy keeps the place and Tib finds windfalls. _What Fell Today_ asks for one fish of each fruit and gives a bobber, the Bitten Apple. A cup at the spring is hidden.
+- **Long Legs.** A village on crossed stilts with no ground under it: a floor, a yard and homes 3.4 m up, a top deck and a lookout at 5.8 m, two flights and three bridges, so that one can walk a round. One can fish through the hole in its floor. **Traps are hauled by winch:** each of four winches has a rope with three hooks. The first hangs in the water a line reaches; the half rope and the long rope hang deeper, among creatures of their own. A trap on a hook is one of the player's own four and fills by the clock as any other. Abel Creel gives a first Wicker Pot to whoever has none (_Something to Put in It_, level 10), Ottoline Strake wants to show off what lives down there (_The Long Rope_), Una Halyard buys fish and sells bait and a rod, and Midge looks after the hole.
+- **Mothwick Wood.** Birches with paper lamps, two dark pools and a house that is a lamp itself. **Bait is caught here and not bought:** Eudora Wane lends a hand net, for good, to whoever takes _A Borrowed Net_. Moths of five colours go round the lamps, ten at night and three by day, when only the two palest are up; the rarer ones come after dark. A ring shows which one the net would go for and grows when it would reach it. The body turns to the moth by itself, so that one thumb is enough. A miss sends those nearby to another lamp. Each caught is one piece of a bait that no shop sells, and each colour is the favourite of one fish. They bring no coins, and a trade counts one at 3 to 9. _Five Colours_ gives the Mothwing Rod, and one lamp is left dark for somebody to find.
+
+By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here than on Coral Steps (18 to 24%), and as much XP. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
+
 ### The Whistling Arches
 
 **Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
@@ -1098,6 +1172,39 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 ### The fish of the Midway Isles
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
+
+### Quarterholm
+
+**Proposed values (task 4.7),** for levels 30 to 60, far out to the north-west. The rule is in `packages/content/src/quarterholm.ts`, the place in `places/quarterholm.ts`.
+
+- **What it is:** a round island cut like a cake. Two lines of worn kerb stones cross in its middle, and each quarter keeps one season for ever: summer to the right of the pier with wheat, hives and a hay-cock, autumn to its left, winter beyond with an ice shelf and floes, and spring with cherry trees. **Here the ground itself differs,** besides the light, the grass, the shore and what drifts in the air; everywhere else a season stays a tint and things in the air, as decided.
+- **Stepping over a line.** The light and the snow belong to their quarter and end at the stones, so both sides are in the picture at once and nothing jumps; only the wash of the whole picture turns over a few steps. Each season gives a note of its own as a line is crossed, and the icon beside the time shows the season one stands in.
+- **The season on demand is a lent sky.** Fish that wish for a season have 0.7 of their chance in its quarter, and all of it only while that season is really on. So one quarter is always the strong one: a brass hare on a vane in the middle runs towards it. Coats of a season come only from the real one.
+- **The odd day.** Four quarters of ninety-one days leave one day over, and it is kept in a basin where the lines cross, under a lid of four stones. **Land a fish in each season, in the order of the year, standing in that season,** beginning with any of them. Each stone lights, and after the fourth the lid goes down for three minutes. Three fish live only there, among them the Yearwheel, and they bite after 0.85 of the wait. A fish out of turn costs nothing. The lid is each player's own, lasts as long as they stay in the game, and no new round begins while it is open.
+- **Who is there:** Hesper Lammas, who rakes the leaves back over the line (_Once Round_, which teaches the round, for the Shaken Globe bobber), Tobit Candlemas on the ice, who buys fish, and **the Odd Gate,** a gate with no wall on either side, which asks four riddles, one to a season, and then a fifth (_Five Good Questions_). For those it gives the **Contrary Rod** (Lure 34, Luck 48, Control 15, Calm 16, 2,400 kg): behind what coins buy at its level, and fish out of their hour, weather or season bite half as often again on it. Between winter and spring lies the week of mud, which is a hidden place.
+
+### The fish of the Far Isles
+
+One page for the far places. Task 4.7 writes twelve of them (proposed), all on Quarterholm. Base XP is 28.
+
+| Fish           | Tier      | Weight, kg  | Coins per kg | Water           | Prefers             | Fights as                  |
+| -------------- | --------- | ----------- | ------------ | --------------- | ------------------- | -------------------------- |
+| Workaday Roach | Common    | 0.08 to 0.6 | 28.5         | All four ponds  |                     | Drifter                    |
+| Catkin Catfish | Uncommon  | 0.3 to 1.8  | 23           | Blossom Pond    | Spring              | Sulker, drifter            |
+| Petalskirt     | Rare      | 0.3 to 1.9  | 77           | Blossom Pond    | Spring              | Circler, drifter           |
+| Dogday Bream   | Uncommon  | 0.4 to 2.2  | 18           | Midsummer Pool  | Summer              | Sulker                     |
+| Haymaker       | Epic      | 2 to 9      | 48           | Midsummer Pool  | Summer, dawn, day   | Thrasher, darter           |
+| Conkerhead     | Uncommon  | 0.4 to 2.2  | 18           | Leaffall Tarn   | Autumn              | Diver, sulker              |
+| Stagleaf       | Rare      | 1 to 5      | 29           | Leaffall Tarn   | Autumn              | Leaper, diver              |
+| Bobble Cod     | Uncommon  | 0.3 to 1.6  | 26           | The Ice Hole    | Winter              | Drifter, diver             |
+| Solstice Pike  | Epic      | 3 to 11     | 37           | The Ice Hole    | Winter, dusk, night | Feinter, darter, sulker    |
+| Leapling       | Common    | 0.04 to 0.3 | 56           | **The Odd Day** |                     | Darter                     |
+| Yesterfin      | Rare      | 0.5 to 3    | 49           | **The Odd Day** |                     | Feinter, circler           |
+| Yearwheel      | Legendary | 12 to 48    | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
+
+`pnpm pacing far-isles` (with a day taken as average over the seasons) gives 2,750 coins an hour with the Quayside Rod, 3,770 with the Stairwright, 5,700 with the Reefheart and 8,400 with the Moonrake over all five waters. With the Moonrake the ponds pay 5,900 to 7,200 an hour and the Odd Day 15,600, so that going round and round comes to about 12,000 with the walking counted: what the Fen pays (11,900), and nobody earns more by standing still.
+
+### The Near Isles
 
 ### Stopclock
 
@@ -1134,6 +1241,36 @@ It was planned for two evenings of each season. A berth for each day of the game
 ### The fish of the Far Isles
 
 One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. `pnpm pacing far-isles` gives, over these three waters and without bait, about 7,600 coins an hour with the Ferrypole Rod and 11,100 with the Moonrake; the Weighhouse's water counts there as if it were always full, so real hours pay a little less.
+
+A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
+### Emberjaw Caldera
+
+**Decided (2026-12-23):** a forge town in a sleeping fire giant's open jaw. Anybody may land and see the town, and nothing of it waits for Mistmere Fen. Lava is fished as any water is, but only with a rod that was born heat-proof; the first is the free one of Kettle Rock.
+
+**Proposed (tasks 4.8 and 4.9), and built as a first version.** It lies far out to the north-east. He sleeps on his back in the sea, and the first camera sees his face upright: chin, mouth, nose, two shut eyes, and hair of basalt. He has pulled the beach up to his chin like a blanket: whoever comes by boat sees his fingers over its hem first.
+
+- **Four heights.** A shore of black sand under his chin, with the dock (0.5 m); the ring of his jaw, up the chin stair, with a way behind the teeth (2.2 m); his tongue, over a chain bridge from the gap of a missing tooth, which is the town's square (1.7 m); and his face, up the stairs by the corners of the mouth (4.8 m), with the ridge of the nose to walk up (8 m) and look down on the town from.
+- **The town.** People live in his back teeth. On the tongue are the forge, which has no fire of its own but a door at the back, a fish buyer, four anvils, and Ysolt's stall with empty pegs, where the rods of task 4.10 are to be sold. Two houses stand on the jaw and two on the cheeks.
+- **Its people:** Tam Wicket on the dock, who has lost a rod and is losing a tooth, and says what lava asks for; Maud Kippering, who smokes fish in his breath and buys them; Ysolt Hammerlow, the smith, whom Berrin Hobday taught; Barnaby Thrum, who keeps the lullaby; Posy Brushett, who brushes the teeth; and Keeper Amity at the shrine. Names were looked up; the lines are proposals.
+- **The lullaby, which belongs to nowhere else.** At four, at noon and at eight he stirs for a minute: an eye opens, the ground shakes a little, the lava runs hot. The four anvils have to sing him down in eight strokes, always the same tune, and the next anvil glows. Whoever is there strikes it, one player alone or many together. Played to its end he sighs, and for three minutes fish bite after 0.65 of the wait in his lava and off his shore, for everybody; it never adds up with a shoal or a light. If nobody plays it, Barnaby hushes him, and nothing is lost. The room decides every stroke. The numbers are in `packages/content/src/caldera.ts`.
+- **The shrine** lies between his brows, a pillow under a nightcap. It takes the same offerings as the Fen's, at the same prices and with the same rest: one list of wishes for the whole server.
+- **Light and sound of its own:** clear and dusty by day, lit red from below after dark; embers, steam from his pores, smoke from his nostrils in time with the lava's glow. A breath is heard about twice a minute and a hammer now and then by day. Nothing sounds without a pause, by the owner's rule.
+
+**Lava (task 4.9, proposed where not decided above):**
+
+- **Two waters of it,** the Slowfire round the tongue and the Throat under the upper teeth, and the Warm Shore, which is sea and takes any rod.
+- **The wrong rod costs nothing.** While the cast is charging, the mark over the lava is crossed out and a line says that this rod would burn; let go, and the rod is lowered. The room refuses such a cast by the same rule before anything is rolled. No bait, wait or run of clean catches is lost.
+- **Gold in the slag.** One fish in eight out of lava has gold stuck to it, 30 to 100 coins, about 8 coins a cast, paid at once. No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger. It is about an eighth on top of what fish bring at these levels, a small answer to the gap that `docs/research/m4-progression.md` finds.
+- **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
+- **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
+
+### The Far Isles
+
+**Proposed (task 4.5), and built as a first version.** Farther out, for levels 22 to 50 or so, none of them locked by level.
+
+- **Skyglass Flats,** far out to the south-east. A white salt pan with a hand of water on it, so still that it holds the sky: clouds by day, the colours of dusk, stars and the moon by night, and everybody in it the wrong way up. **Fish are seen before the cast,** as shadows on the salt. There are three kinds, which say how big a fish is and how it swims, and several fish share each. Which one it is, nobody knows until it is landed, not even the room: it is rolled by the rod, bait and luck of whoever the shadow turned to. Somebody running sends shadows off, walking softly (Shift, or a small push of the stick) keeps them at a distance, and standing still is forgotten. A bobber put down ahead of a shadow has it, and it bites after about a quarter of the usual wait; one dropped on it frightens it; one that none turns to waits a third longer than elsewhere. A shadow belongs to one line at a time. All three kinds bring much the same coins, so the choice is of a fish and not of a price. Holding to charge turns the player with the shadow before them, and the mark on the water grows when one would turn to it. Sorrel Panning, who rakes the salt, asks for one of each shadow and gives a bobber, the Drop of Sky.
+- **The Low Hold,** inside the wreck at Brokenback Reef, off every chart. The hatch in its deck is locked, and the key lies in the first, second or third buried chest a player digs up, by who they are and never later. **Light your lamp or put it out:** two fish come only to a lit one and two only to the dark. The lamp is each player's own, so nobody spoils another's fishing; others see it burn. The ladder is always there, and a player who loses the connection for good starts at the quay again like everybody.
 
 ### Hazards
 

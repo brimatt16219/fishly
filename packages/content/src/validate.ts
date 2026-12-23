@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { MOTHS } from './moths.ts';
 import {
   AREA_IDS,
   type AuraKind,
@@ -52,6 +53,7 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
+import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -92,8 +94,10 @@ export function validate(content: Content): string[] {
   checkQuests(content, problems);
   checkMaps(content, problems);
   checkSea(content, problems);
+  checkLava(content, problems);
   checkFlotsam(content, problems);
   checkLights(content, problems);
+  checkFar(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);
@@ -496,7 +500,10 @@ function checkLoadout(content: Content, problems: string[]): void {
     entry.id('id', bait.id);
     entry.text('name', bait.name, LONGEST_NAME);
     entry.text('description', bait.description, LONGEST_DESCRIPTION);
-    entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
+    else if (!MOTHS.kinds.some((moth) => moth.bait === bait.id)) {
+      entry.fail('it is not sold, and no moth is this bait.');
+    }
     entry.whole('price', bait.price, 1, 1_000_000);
     entry.whole('level', bait.level, 1, levels.cap);
     checkStats(entry, bait.stats, MOST_BAIT_LUCK);
@@ -705,6 +712,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
           // Bait only ever helps, so liking one does not count.
           Object.keys(secret.prefers).every((key) => key === 'bait') &&
           !secret.only &&
+          !secret.under &&
           species.weight.min <= weakest
         );
       });
@@ -1308,7 +1316,7 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
       (map) =>
         map.area === area.id ||
         map.beyond?.area === area.id ||
-        map.waters.some((water) => water.area === area.id),
+        [...map.waters, ...(map.pools ?? [])].some((water) => water.area === area.id),
     );
     if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
       problems.push(`Maps: area ${area.id} has no map.`);
@@ -1397,6 +1405,35 @@ function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
         );
       }
     }
+  }
+}
+
+/**
+ * Lava: what comes up with the fish is within reason, there is a rod to fish in
+ * it, and the giant's lullaby can be played with the anvils that there are.
+ */
+function checkLava({ areas, rods, rules, sleeper, sea }: Content, problems: string[]): void {
+  const lava = areas.flatMap(({ habitats }) => habitats.filter(({ liquid }) => liquid === 'lava'));
+  if (lava.length > 0 && !rods.some(({ heatproof }) => heatproof)) {
+    problems.push('Lava: no rod is heat-proof, so nobody could fish in it.');
+  }
+  const slag = new Entry('Gold in the slag', problems);
+  slag.range('chance', rules.slag.chance, 0, 0.5);
+  const { least, most } = rules.slag.coins;
+  if (slag.whole('coins.least', least, 1, 10_000) && slag.whole('coins.most', most, 1, 10_000)) {
+    if (least > most) slag.fail(`coins.least (${least}) must not be above coins.most (${most}).`);
+  }
+  const entry = new Entry('Sleeper', problems);
+  const { place, area, first, every, stirs, anvils, tune, breath, wait } = sleeper;
+  if (!sea.places.some(({ id }) => id === place)) entry.fail(`there is no place ${show(place)}.`);
+  if (!areas.some(({ id }) => id === area)) entry.fail(`there is no area ${show(area)}.`);
+  if (24 % every !== 0) entry.fail('every must divide 24, or a day would end in the middle.');
+  entry.range('first', first, 0, every);
+  entry.range('stirs', stirs, 0.25, every / 2);
+  entry.range('breath', breath, 0.25, every - stirs);
+  entry.range('wait', wait, 0.3, 1);
+  if (tune.length === 0 || tune.some((note) => anvils[note] === undefined)) {
+    entry.fail('its tune must have strokes, each on an anvil that is there.');
   }
 }
 
@@ -1992,7 +2029,10 @@ function checkQuests(content: Content, problems: string[]): void {
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
     entry.whole('prize.xp', quest.prize.xp, 0, 1_000_000);
     checkBait(entry, quest.prize.bait);
-    const { rod } = quest.prize;
+    const { rod, trap } = quest.prize;
+    if (trap !== undefined && !content.traps.kinds.some(({ id }) => id === trap)) {
+      entry.fail(`its trap ${show(trap)} is no kind of trap.`);
+    }
     if (rod !== undefined && content.rods.find(({ id }) => id === rod)?.path !== 'quest') {
       entry.fail(`its rod ${show(rod)} must be one on the quest path.`);
     }
@@ -2064,6 +2104,9 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.range('the distance to its sight', away, 0, SEEN_ON_A_PHONE);
           break;
         }
+        case 'net':
+          entry.whole('the count of moths', task.count, 1, 50);
+          break;
         case 'sail':
           break;
         case 'solve':

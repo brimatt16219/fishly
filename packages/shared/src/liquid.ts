@@ -1,4 +1,6 @@
 import type { Rod } from '@fishly/content';
+import type { CatchRules } from '@fishly/content/secret';
+import { stream } from './random.ts';
 
 /** What a bobber can lie in, as far as the rod minds: water takes any rod, and lava burns most. */
 export type Liquid = 'water' | 'lava';
@@ -10,4 +12,20 @@ export type Liquid = 'water' | 'lava';
  */
 export function mayCastInto(rod: Pick<Rod, 'heatproof'>, liquid: Liquid): boolean {
   return liquid === 'water' || rod.heatproof === true;
+}
+
+/** What a player reads whose rod would burn: before the throw on the page, and from the room if it comes to that. */
+export const WOULD_BURN = 'Lava would burn this rod. Take one that is heat-proof.';
+
+/**
+ * The gold stuck to a fish out of lava, in coins, or 0: most have none. It is
+ * worked out from the seed of the catch alone, so no rod, charm or luck of any
+ * kind changes it, and water never has any.
+ */
+export function slagOf({ slag }: Pick<CatchRules, 'slag'>, liquid: Liquid, seed: number): number {
+  if (liquid !== 'lava') return 0;
+  const roll = stream(seed, 'gold in the slag');
+  if (roll() >= slag.chance) return 0;
+  const { least, most } = slag.coins;
+  return least + Math.floor(roll() * (most - least + 1));
 }

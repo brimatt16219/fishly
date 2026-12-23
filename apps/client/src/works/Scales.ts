@@ -1,5 +1,5 @@
 import type { SeaPlace } from '@fishly/content';
-import { BASIN, ISLETS, SCALES } from '@fishly/content/lanternquay';
+import { ISLETS, LEVEL_BASIN, SCALES } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { IsleEvents, IsleShow, IslesFrame } from '../isles/IslesShow';
 import { Veil } from '../isles/veil';
@@ -71,10 +71,10 @@ export class Scales implements IsleShow {
       return { root, side };
     });
     for (const [share, over, color] of BANDS) {
-      const disc = new THREE.CircleGeometry(BASIN.radius * share, share === 1 ? 28 : 13);
+      const disc = new THREE.CircleGeometry(LEVEL_BASIN.radius * share, share === 1 ? 28 : 13);
       disc.rotateX(-Math.PI / 2);
       const band = new THREE.Mesh(faceted(disc), new ToonMaterial({ color }));
-      band.position.set(BASIN.x, over, BASIN.z);
+      band.position.set(LEVEL_BASIN.x, over, LEVEL_BASIN.z);
       band.raycast = () => {};
       this.water.add(band);
     }
@@ -123,20 +123,21 @@ export class Scales implements IsleShow {
           : 'The stone comes down, and the basin runs dry.',
       );
       if (isFull) {
-        this.events.playAt('basinFills', this.at.x + BASIN.x, this.at.z + BASIN.z);
+        this.events.playAt('basinFills', this.at.x + LEVEL_BASIN.x, this.at.z + LEVEL_BASIN.z);
       }
     }
     this.wasFull = isFull;
     const step = delta / FILLS;
     this.level += Math.max(-step, Math.min(step, (isFull ? 1 : 0) - this.level));
     this.water.visible = this.level > 0;
-    this.water.position.y = BASIN.dry + (BASIN.full - BASIN.dry - 0.03) * this.level;
+    this.water.position.y =
+      LEVEL_BASIN.dry + (LEVEL_BASIN.full - LEVEL_BASIN.dry - 0.03) * this.level;
     if (isFull && this.level < 1 && near) {
       const angle = Math.random() * Math.PI * 2;
-      const out = Math.sqrt(Math.random()) * BASIN.radius * 0.8;
+      const out = Math.sqrt(Math.random()) * LEVEL_BASIN.radius * 0.8;
       this.events.splash(
-        this.at.x + BASIN.x + Math.cos(angle) * out,
-        this.at.z + BASIN.z + Math.sin(angle) * out,
+        this.at.x + LEVEL_BASIN.x + Math.cos(angle) * out,
+        this.at.z + LEVEL_BASIN.z + Math.sin(angle) * out,
         2,
         0.6,
       );

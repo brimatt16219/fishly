@@ -1,7 +1,10 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
+import { FAR_QUESTS } from './places/farQuests.ts';
+import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
+import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { TRADE_QUESTS } from './places/tradeQuests.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
@@ -35,6 +38,7 @@ const LET_IN = { quests: ['a-light-that-answers'] } as const;
  * times what fishing for as long would bring, and no more.
  */
 export const QUESTS: readonly Quest[] = [
+  ...ISLES_QUESTS,
   // ------------------------------------------------------------ Lanternquay
   {
     id: 'what-the-tide-took',
@@ -924,8 +928,6 @@ export const QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 25_000, xp: 12_000, rod: 'tenth-lamp-rod' },
   },
-  ...NEAR_QUESTS,
-  ...TRADE_QUESTS,
   // ------------------------------------------------------------ The Whistling Arches
   {
     id: 'all-in-one-breath',
@@ -1059,6 +1061,10 @@ export const QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
   },
+  ...NEAR_QUESTS,
+  ...QUARTERHOLM_QUESTS,
+  ...FAR_QUESTS,
+  ...TRADE_QUESTS,
 ];
 
 /**

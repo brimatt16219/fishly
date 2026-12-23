@@ -28,6 +28,8 @@ export interface TrapUse {
   use: () => void;
   /** Where the trap would go is shown on the water. */
   ring?: true;
+  /** A second thing to do there, on the other button. */
+  also?: { label: string; use: () => void };
 }
 
 export interface TrapDeskOptions {
@@ -222,6 +224,7 @@ export class TrapDesk {
     const map = walk();
     const good =
       map?.waterAt(spot.x, spot.z) !== undefined &&
+      !map.inLava(spot.x, spot.z) &&
       (under !== undefined || map.castReaches(x, z, spot.x, spot.z)) &&
       book.all.every((trap) => Math.hypot(trap.x - spot.x, trap.z - spot.z) >= TRAPS.apart);
     return { ...spot, good };

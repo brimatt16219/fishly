@@ -1,4 +1,4 @@
-import { ROOM_BELOW, SEA, type SeaPlace } from '@fishly/content';
+import { OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
@@ -29,13 +29,19 @@ export const UNLOAD_BEYOND = 210;
 const SMALL = 45;
 export const SMALL_LOAD_WITHIN = 90;
 export const SMALL_UNLOAD_BEYOND = 135;
+/**
+ * However close together places lie, no more than so many of the nearest are
+ * built, and so many kept: any further one is far out of the picture.
+ */
+const MOST_BUILT = 3;
+const MOST_KEPT = 5;
 /** The most milliseconds of a frame spent building a place that is still far off. */
 const BUILD_MS = 3;
 /** The most lamps that shine on the ground at once. The quality level may use fewer. */
 const MOST_LIGHTS = 8;
 
-/** The places of the sea, and the one that is on no chart. */
-const EVERY_PLACE = [...SEA.places, ROOM_BELOW];
+/** The places of the sea, and those that are on no chart. */
+const EVERY_PLACE = [...SEA.places, ...OFF_CHART];
 
 /** Metres from a spot to the edge of a place, below nothing inside it. */
 const toEdge = (place: SeaPlace, x: number, z: number): number =>
@@ -60,6 +66,7 @@ export function placesWanted(
         : away <= (small ? SMALL_LOAD_WITHIN : LOAD_WITHIN),
     )
     .sort((a, b) => a.away - b.away)
+    .filter(({ id }, i) => i < (standing(id) ? MOST_KEPT : MOST_BUILT))
     .map(({ id }) => id);
 }
 

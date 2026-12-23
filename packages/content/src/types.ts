@@ -10,6 +10,7 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -25,6 +26,7 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { FruitId } from './orchard.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
@@ -117,6 +119,8 @@ export interface Rarity {
 export interface Habitat {
   id: string;
   name: string;
+  /** What it is, if not water: lava takes only a rod that was born heat-proof. */
+  liquid?: 'lava';
 }
 
 export interface Area {
@@ -431,8 +435,9 @@ export interface Bait {
   id: string;
   name: string;
   description: string;
-  soldIn: AreaId;
-  /** Coins for one piece. */
+  /** `null` for one that is caught and never sold (`moths.ts`). */
+  soldIn: AreaId | null;
+  /** Coins for one piece. For one that is not sold, what a trade counts it as. */
   price: number;
   /** The level needed to buy it. */
   level: number;
@@ -571,6 +576,8 @@ export interface FishSecret {
   habitats: readonly string[];
   /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
   only?: 'bell';
+  /** It comes up only among fallen fruit of one of these kinds (`orchard.ts`). */
+  under?: readonly FruitId[];
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -701,6 +708,8 @@ export interface CatchRules {
    * the biggest.
    */
   splashGrams: readonly [number, number];
+  /** Gold that comes up with a fish out of lava, stuck to it: how often, and how many coins it melts down to. */
+  slag: { chance: number; coins: Span };
 }
 
 /**
@@ -1066,6 +1075,10 @@ export interface Content {
   shoals: ShoalRules;
   lights: LightRules;
   isles: IslesRules;
+  sleeper: SleeperRules;
+  shadows: ShadowRules;
+  shadowOdds: ShadowOdds;
+  hold: HoldRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1216,7 +1229,14 @@ export interface IslandMap {
   /** Water by habitat. The first outline a spot is in wins. `area` is the map's own if left out. */
   waters: readonly { habitat: string; area?: AreaId; outline: readonly Corner[] }[];
   /** Water lying on the land, over the sea, that is fished: `y` is how high its surface is. */
-  pools?: readonly { habitat: string; area?: AreaId; y: number; outline: readonly Corner[] }[];
+  pools?: readonly {
+    habitat: string;
+    area?: AreaId;
+    y: number;
+    outline: readonly Corner[];
+    /** As its habitat has it. Nobody ever stands in lava, whatever else the map says of the spot. */
+    liquid?: 'lava';
+  }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
   /** Ways that come and go. All are shut on the map as it stands. */
@@ -1304,6 +1324,8 @@ export type Wish = { id: string; name: string; price: number } & (
 export interface ShrineRules {
   /** Where it is used from. */
   altar: Place;
+  /** Shrines elsewhere that hear the same wishes, at the same prices and with the same rest. */
+  elsewhere: readonly Place[];
   wishes: readonly Wish[];
   /** Seconds a wish rests for the whole server after it was granted. */
   rests: number;
@@ -1360,6 +1382,8 @@ export interface PlaceSky {
   weather?: OrdinaryWeather;
   /** The same season all over, or four: to its +z, +x, -z and -x sides. */
   season?: Season | readonly [Season, Season, Season, Season];
+  /** Degrees the four are turned on by, from +z towards +x: 45 has them meet along x and z. */
+  turned?: number;
 }
 
 /**
@@ -1495,6 +1519,30 @@ export interface IslesRules {
     /** `boil`: while the kettle boils. `closed`: while the hand is shut. */
     while: 'boil' | 'closed';
   }[];
+}
+
+/**
+ * The giant that Emberjaw Caldera is. At every so many hours he stirs in his
+ * sleep, and players strike the town's four anvils to lull him. He then
+ * breathes out warm, and fish bite sooner. When he stirs follows from the hour
+ * alone (`packages/shared/src/sleeper.ts`); how far the lullaby has got is the
+ * room's. Lengths of time are in hours of the game's day, which are real minutes.
+ */
+export interface SleeperRules {
+  /** The place he is, and the area whose fish bite sooner in his warm breath. */
+  place: string;
+  area: AreaId;
+  /** He stirs at `first`, and every so many hours after it, for `stirs` hours at most. */
+  first: number;
+  every: number;
+  stirs: number;
+  /** Where each anvil is struck from, the lowest note first. */
+  anvils: readonly Place[];
+  /** The lullaby: which anvil each stroke falls on, by its place in the list. */
+  tune: readonly number[];
+  /** How long his warm breath lasts, and what the wait for a bite is multiplied by in it. */
+  breath: number;
+  wait: number;
 }
 
 /** A spot of water where a drifting light may lie. */
@@ -1819,6 +1867,8 @@ export type QuestTask =
       sight?: QuestSight;
     }
   | { by: 'solve'; puzzle: string }
+  /** Catch so many moths in Mothwick Wood. */
+  | { by: 'net'; count: number }
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' };
 
@@ -1839,6 +1889,8 @@ export interface QuestPrize {
   bait?: { id: string; count: number };
   /** A rod that nothing else gives. */
   rod?: string;
+  /** A trap of a kind the workbench makes, for whoever has none of it. */
+  trap?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

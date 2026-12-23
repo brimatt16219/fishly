@@ -1,4 +1,7 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
+import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 import { type WorksEffect, worksRecipes } from './worksRecipes';
@@ -176,8 +179,11 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
-  | WanderEffect
-  | WorksEffect;
+  | WorksEffect
+  | CalderaEffect
+  | MidwayEffect
+  | QuarterEffect
+  | WanderEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -705,6 +711,9 @@ const RECIPES: Record<Effect, Recipe> = {
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
+  ...calderaRecipes(tone, hiss),
+  ...midwayRecipes(tone, hiss),
+  ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
   ...worksRecipes(tone, hiss),
 };

@@ -52,6 +52,7 @@ export function pictureOf(
 export function cameWithWords({
   found = [],
   second,
+  gold,
 }: CaughtFish): { id?: string; words: string }[] {
   const relicsFirst = [...found].sort((a, b) => Number(isRelic(b)) - Number(isRelic(a)));
   return [
@@ -62,6 +63,7 @@ export function cameWithWords({
           },
         ]
       : []),
+    ...(gold ? [{ words: `And gold stuck to it: ${coins(gold)}` }] : []),
     ...relicsFirst.map((id) => ({
       id,
       words: `Also: ${thingInPouch(id)?.name ?? id}`,

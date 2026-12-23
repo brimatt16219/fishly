@@ -11,15 +11,19 @@ export interface Inside {
   about: OwnerView;
 }
 
-/** Where somebody indoors is: in a hall, or down in the altar's grotto, which is one for all. */
-export type Indoors = Inside | 'grotto';
+/** Where somebody indoors is: in a hall, or down in the altar's grotto or the Low Hold, each of which is one for all. */
+export type Indoors = Inside | 'grotto' | 'hold';
 
 export const hallIn = (indoors: Indoors | undefined): Inside | undefined =>
-  indoors === 'grotto' ? undefined : indoors;
+  typeof indoors === 'string' ? undefined : indoors;
 
-/** Whether two are on one floor: the same hall, both at the altar, or both out of doors. */
+/** What the room and `insideOf` call the floor somebody is on. */
+export const floorOf = (indoors: Indoors | undefined): 'hall' | 'grotto' | 'hold' | undefined =>
+  typeof indoors === 'string' ? indoors : indoors && 'hall';
+
+/** Whether two are on one floor: the same hall, both at the altar, both in the hold, or both out of doors. */
 export const sameIndoors = (a: Indoors | undefined, b: Indoors | undefined): boolean =>
-  a === 'grotto' || b === 'grotto' ? a === b : a?.hall === b?.hall;
+  typeof a === 'string' || typeof b === 'string' ? a === b : a?.hall === b?.hall;
 
 /**
  * The halls visitors ask this room for. A page knows a hall only by a

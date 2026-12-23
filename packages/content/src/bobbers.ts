@@ -1,5 +1,7 @@
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
+import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
 import { TRADE_BOBBERS } from './places/tradeQuests.ts';
 import type { Bobber } from './types.ts';
 
@@ -197,6 +199,40 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'quest', quest: 'what-grandmother-hid' },
   },
+  // From the small places.
+  {
+    id: 'moth-lamp',
+    name: 'Moth Lamp',
+    description: 'It was never lit. Something keeps coming to look at it anyway.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'page', area: 'midway-isles', share: 0.6 },
+    effect: { kind: 'petals', colors: [0xffe9c4, 0xffc9b8, 0x7f78d8], rate: 0.9, burst: 10 },
+  },
+  {
+    id: 'little-keg',
+    name: 'Little Keg',
+    description: 'It holds one swallow of something. Nobody has got it open to ask.',
+    soldIn: 'midway-isles',
+    price: 1400,
+  },
+  {
+    id: 'plumb-bell',
+    name: 'Plumb Bell',
+    description: 'It rings for what is under it, very softly, and only once.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-long-rope' },
+    effect: { kind: 'bubbles', colors: [0xf2d890, 0xc8a040, 0x6fc0d0], rate: 0.5, burst: 9 },
+  },
+  {
+    id: 'bitten-apple',
+    name: 'Bitten Apple',
+    description: 'One bite is yours. You are almost sure that the others are not.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'what-fell-today' },
+  },
   {
     id: 'pennant-float',
     name: 'Pennant Float',
@@ -251,4 +287,6 @@ export const BOBBERS: readonly Bobber[] = [
   ...(FEN_OPEN ? FEN_BOBBERS : []),
   ...NEAR_BOBBERS,
   ...TRADE_BOBBERS,
+  ...QUARTERHOLM_BOBBERS,
+  ...FAR_BOBBERS,
 ];

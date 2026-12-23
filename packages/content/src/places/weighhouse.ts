@@ -18,7 +18,7 @@ export const SCALES = {
   stone: { x: shape.bowls[0]?.[0] ?? 0, z: shape.bowls[0]?.[1] ?? 0 },
 } as const;
 /** The basin: its middle, how wide its water is, and how high that stands when it is full and when it has gone. */
-export const BASIN = {
+export const LEVEL_BASIN = {
   x: shape.basin.x,
   z: shape.basin.z,
   radius: shape.basin.radius,
@@ -91,7 +91,7 @@ export const WEIGHHOUSE_PLACE: PlaceData = {
     ...edgeWalls(under(SCALES.stone), []),
   ],
   waters: [],
-  pools: [{ habitat: 'level-water', y: BASIN.full, outline: pool, comesAndGoes: true }],
+  pools: [{ habitat: 'level-water', y: LEVEL_BASIN.full, outline: pool, comesAndGoes: true }],
   blocking: {
     'weigh-booth': 0.95,
     'weigh-slate': 0.95,

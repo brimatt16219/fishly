@@ -9,11 +9,15 @@
  * player's boat, and fronts face it.
  */
 
+import { AREAS } from '../areas.ts';
 import { SMALL_PLACES } from '../places/index.ts';
+import { LOW_HOLD } from '../places/lowHold.ts';
+import { HATCH_ROW } from '../places/reefHatch.ts';
 import type { PlaceData } from '../places/types.ts';
-import { ROOM_BELOW, SEA } from '../sea.ts';
+import { OFF_CHART, SEA } from '../sea.ts';
 import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
+import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
@@ -84,6 +88,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['landing-bell', 3.6, SAND, 6.6, -10],
       ['wreck-ribs', 5.6, SAND, -3.4, 12],
       ['wreck-mast', -6.2, SAND, 3.4, 64],
+      ['wreck-hatch', HATCH_ROW.x, HATCH_ROW.y, HATCH_ROW.z],
       ['driftwood', 8.6, SAND, 1.2, 40],
       ['driftwood', -3.6, SAND, 6.4, -25, 1],
       ['crate', 3.4, SAND, -0.6, 32, 1],
@@ -178,7 +183,7 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
 };
 
 const placeOf = (id: string): SeaPlace => {
-  const place = [...SEA.places, ROOM_BELOW].find((one) => one.id === id);
+  const place = [...SEA.places, ...OFF_CHART].find((one) => one.id === id);
   if (!place) throw new Error(`The islet ${id} has no place in the sea`);
   return place;
 };
@@ -215,11 +220,17 @@ export interface Pool {
   y: number;
   /** Fed by a warm spring: tinted, with steam over it. */
   warm: boolean;
-  /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
+  /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
+  still?: true;
+  /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
   /** It is not always there: what draws it is the page's own (`apps/client/src/isles`). */
   comesAndGoes?: true;
+  /** What it is, if not water. It is drawn, walked round and fished by that. */
+  liquid?: 'lava';
+  /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
+  flow?: readonly Corner[];
 }
 
 function islet(id: IsletId): Islet {
@@ -252,6 +263,12 @@ function islet(id: IsletId): Islet {
       outline: line(outline),
     })),
   };
+}
+
+/** What is in a pool, if not water: its habitat says so. */
+function liquidIn(area?: AreaId, habitat?: string): { liquid?: 'lava' } {
+  const found = AREAS.find(({ id }) => id === area)?.habitats.find(({ id }) => id === habitat);
+  return found?.liquid ? { liquid: found.liquid } : {};
 }
 
 /** A big island, which is written in a file of its own and is far more than an islet. */
@@ -306,7 +323,14 @@ function bigIsland(island: BigIsland): Islet {
     ...(terraces && {
       terraces: terraces.map(({ y, outline }) => ({ y, outline: line(outline) })),
     }),
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
+    ...(pools && {
+      pools: pools.map((pool) => ({
+        ...pool,
+        outline: line(pool.outline),
+        ...liquidIn(pool.area, pool.habitat),
+        ...(pool.flow && { flow: line(pool.flow) }),
+      })),
+    }),
     ...(falls && { falls: move(falls) }),
     ...(ways && {
       ways: ways.map((way) => ({
@@ -319,9 +343,9 @@ function bigIsland(island: BigIsland): Islet {
 }
 
 /** A small place as it stands in the sea (`places/`). */
-function smallPlace(place: PlaceData): Islet {
+function smallPlace(place: Omit<PlaceData, 'dock'>): Islet {
   const { sea, area, shore, land, waters } = place;
-  const { cliffs = [], lawn = [], walls = [], pools, terraces, ways } = place;
+  const { cliffs = [], lawn = [], walls = [], terraces, ways, pools, falls } = place;
   return bigIsland({
     id: sea.id,
     area,
@@ -335,9 +359,10 @@ function smallPlace(place: PlaceData): Islet {
     land,
     walls,
     waters,
-    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
     ...(terraces && { terraces }),
     ...(ways && { ways }),
+    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
+    ...(falls && { falls }),
   });
 }
 
@@ -345,9 +370,11 @@ export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
+  bigIsland(EMBERJAW_CALDERA),
   ...SMALL_PLACES.map(smallPlace),
   // On no chart, so after everything that is.
   bigIsland(ROOM_BELOW_ISLAND),
+  smallPlace(LOW_HOLD),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -360,9 +387,11 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'wreck-ribs': 0.8,
   'wreck-mast': 0.8,
   'wreck-bow': 0.9,
+  'wreck-hatch': 0.8,
   driftwood: 0.6,
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
+  ...EMBERJAW_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
-  ...Object.assign({}, ...SMALL_PLACES.map(({ blocking = {} }) => blocking)),
+  ...Object.assign({}, ...[...SMALL_PLACES, LOW_HOLD].map(({ blocking = {} }) => blocking)),
 };

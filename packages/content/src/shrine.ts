@@ -1,3 +1,4 @@
+import { emberjaw } from './caldera.ts';
 import { SEA } from './sea.ts';
 import type { ShrineRules } from './types.ts';
 
@@ -13,6 +14,8 @@ const RARE = 40_000;
  */
 export const SHRINE: ShrineRules = {
   altar: { area: 'lanternquay', ...at(5.9, 1.1), reach: 1.6 },
+  // Between the brows of the giant of Emberjaw Caldera.
+  elsewhere: [{ area: 'lanternquay', ...emberjaw(0, -32.4), reach: 1.7 }],
   wishes: [
     { id: 'clear', name: 'A clear sky', by: 'weather', weather: 'clear', price: WEATHER },
     { id: 'rain', name: 'Rain', by: 'weather', weather: 'rain', price: WEATHER },

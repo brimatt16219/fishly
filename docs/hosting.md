@@ -33,7 +33,7 @@ Railway and Vercel can only follow a branch that exists. The owner tells Claude 
 
 1. Make a project in a North American region, for example East US.
 2. Under Connect, copy the **Session pooler** connection string. It works over IPv4, which Railway needs; the direct connection is IPv6 only. Put the database password into it. A password with characters such as `@`, `#`, `/` or `:` breaks the address unless written in percent form; a password of only letters and numbers avoids that, and Supabase can reset it under Database settings.
-3. Daily backups come with Supabase's paid plans. Check that the project's plan includes them.
+3. Daily backups come with Supabase's paid plans, and none with the free one. Check that the project's plan includes them. What to do with one is under "If the players' database is lost or damaged" below.
 
 ### 2. Railway: the game server
 
@@ -97,6 +97,21 @@ The server will not start without the first five. It says which are missing, nev
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
+
+## If the players' database is lost or damaged
+
+Practise this once before the closed test, on a day when nothing is wrong. It takes a new project, so the players' own is never touched.
+
+1. **Stop the harm.** If a fault in the game does the damage, stop the `production` game server on Railway first. Players see that the game is away; nothing more is lost.
+2. **Restore into a new project, not over the old one.** In Supabase, under Database, Backups, choose "Restore to a new project" and the last backup from before the damage. It needs a paid plan, and the new project costs money for as long as it is there. The old one stays as it is, to look things up in.
+3. **Check the copy.** Put the new project's Session pooler address in `apps/server/.env.production` as `DATABASE_URL=...` and run `pnpm sound`. It only reads. It must say "Nothing is wrong with it", and it says until when it goes: whatever players did after that is gone.
+4. **Point the game at it.** Set `DATABASE_URL` of the `production` game server on Railway to the new address. It starts again by itself, and brings the tables up to date if the copy is from an older version.
+5. **Look.** Sign in, and see that your player, coins and fish are there. Then tell players until when the game went back.
+6. Delete the old project only when nobody needs it any more. After a drill, delete the new one instead, and take the address out of `.env.production`.
+
+A backup is a day old at the worst. To lose less than that, Supabase sells going back to any minute as an extra; the closed test does not need it.
+
+With every change GitHub makes a copy of a database that was played in, restores it elsewhere and compares the two, table by table ("Restore drill" in `.github/workflows/checks.yml`). That shows that our tables survive it. Only the drill above shows that the backups at Supabase are really there.
 
 ## The owner's page
 

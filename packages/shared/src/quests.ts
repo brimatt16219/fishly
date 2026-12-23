@@ -82,6 +82,7 @@ export function stepCount(
   held = 0,
 ): { have: number; need: number } {
   switch (task.by) {
+    case 'net':
     case 'catch':
       return { have: Math.min(record.count, task.count), need: task.count };
     case 'bring':
@@ -118,6 +119,8 @@ export type QuestEvent =
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
+  /** So many moths in one swing of a net. */
+  | { type: 'netted'; count: number }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
   | { type: 'sailed'; mark?: CourseMark }
   /** Talking to somebody, or handing over what they asked for. */
@@ -176,8 +179,9 @@ export function questAfter(
     const step = record.step + 1;
     return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
   };
-  if (event.type !== 'landed' && event.type !== 'solved' && event.type !== 'sailed') {
-    if (!bellHolds(task, event.bell)) return undefined;
+  const hasBell = event.type === 'at' || event.type === 'used' || event.type === 'told';
+  if (hasBell && !bellHolds(task, event.bell)) {
+    return undefined;
   }
   switch (task.by) {
     case 'talk':
@@ -206,6 +210,11 @@ export function questAfter(
       if (event.type !== 'at') return undefined;
       if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
       return holdsNow(task, event) ? next() : undefined;
+    }
+    case 'net': {
+      if (event.type !== 'netted') return undefined;
+      const count = record.count + event.count;
+      return count >= task.count ? next() : { ...record, count };
     }
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
@@ -413,6 +422,8 @@ export type QuestProblem =
   | 'coins'
   | 'now'
   | 'unknown'
+  /** The hatch of the Low Hold, for whoever has no key yet. */
+  | 'locked'
   /** A trade is open: nothing is given or paid until it is over. */
   | 'trading';
 

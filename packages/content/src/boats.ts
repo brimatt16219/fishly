@@ -1,3 +1,4 @@
+import { emberjaw } from './caldera.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import type { Boat, BoatDock } from './types.ts';
 
@@ -422,6 +423,19 @@ export const BOAT_DOCKS: readonly BoatDock[] = [
       { x: -283.4, z: -204, turn: 45, length: 6.3, beam: 2.4 },
       { x: -278.7, z: -199.2, turn: 45, length: 6.3, beam: 2.4 },
       { x: -271.9, z: -203.6, turn: 45, length: 15, beam: 4.7 },
+    ],
+  },
+  // The dock under the giant's chin.
+  {
+    area: 'lanternquay',
+    ...emberjaw(-3.4, 39.4),
+    reach: 2.4,
+    name: 'Emberjaw Caldera',
+    sells: false,
+    ferry: true,
+    moorings: [
+      { ...emberjaw(-10.05, 47.6), turn: 45, length: 6.3, beam: 2.4 },
+      { ...emberjaw(-6, 54.4), turn: -45, length: 15, beam: 4.7 },
     ],
   },
   ...SMALL_PLACES.map(

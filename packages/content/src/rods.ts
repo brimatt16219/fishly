@@ -1,5 +1,6 @@
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
+import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
 import type { Rod } from './types.ts';
 
@@ -84,6 +85,17 @@ export const RODS: readonly Rod[] = [
     level: 1,
     stats: { lure: 55, luck: 25, control: 10, calm: 5, strength: 120 },
     effect: { kind: 'drip', colors: [0xd8f6f2, 0x6fd3d6], rate: 1.2, burst: 6 },
+  },
+  {
+    id: 'derrick-rod',
+    name: 'Derrick Rod',
+    description: 'The arm of a small winch. It throws a line where nobody has thrown one.',
+    path: 'sidegrade',
+    soldIn: 'midway-isles',
+    price: 9500,
+    level: 1,
+    stats: { lure: 18, luck: 28, control: 12, calm: 16, strength: 3000 },
+    gives: { cast: 1.5 },
   },
   {
     id: 'reefheart-rod',
@@ -182,6 +194,20 @@ export const RODS: readonly Rod[] = [
     stats: { lure: 72, luck: 125, control: 22, calm: 26, strength: 9000 },
     effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0, 0xe08a50], rate: 2.4, burst: 14 },
   },
+  // Eudora's, for whoever finds out who comes for her moths (`five-colours`).
+  {
+    id: 'mothwing-rod',
+    name: 'Mothwing Rod',
+    description: 'It weighs less when nobody is looking. Whatever you put on it is wanted.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 13_000,
+    level: 1,
+    stats: { lure: 26, luck: 40, control: 12, calm: 10, strength: 700 },
+    gives: { bait: { kept: 0.3, stronger: 1.3 } },
+    effect: { kind: 'petals', colors: [0xfffaf0, 0xcfe4ff, 0x7f78d8], rate: 0.9, burst: 8 },
+  },
   // For the swift time through the Whistling Arches (`before-the-echo`): nothing much on a
   // still day, and the best of its worth while it blows.
   {
@@ -255,6 +281,7 @@ export const RODS: readonly Rod[] = [
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
   ...TRADE_RODS,
+  ...QUARTERHOLM_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
   // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
   // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and

@@ -563,6 +563,14 @@ export class OtherPlayers {
     return this.others.size;
   }
 
+  /** Where the bobbers of others lie now, for what lies round one to show it. */
+  floating(): { x: number; z: number }[] {
+    return [...this.others.values()].flatMap(({ line }) => {
+      const { x, z } = line.bobberPosition;
+      return line.state === 'floating' ? [{ x, z }] : [];
+    });
+  }
+
   /** The tag of another player's guild, or empty. */
   tagOf(id: string): string {
     return this.others.get(id)?.guild ?? '';
@@ -573,18 +581,30 @@ export class OtherPlayers {
     return this.others.get(id)?.name;
   }
 
+  /** Another player swings a net. */
+  swingNet(id: string): void {
+    this.others.get(id)?.character.swingNet();
+  }
+
   /** Where another player is drawn now, or nothing if they are not here. */
   whereIs(id: string): THREE.Vector3 | undefined {
     return this.others.get(id)?.character.root.position;
   }
 
   /** Everybody else, with where they are, and the hall they are in, if any. */
-  get all(): { id: string; name: string; inside: string; at: THREE.Vector3 }[] {
+  get all(): {
+    id: string;
+    name: string;
+    inside: string;
+    at: THREE.Vector3;
+    facing: number;
+  }[] {
     return [...this.others].map(([id, { name, inside, character }]) => ({
       id,
       name,
       inside,
       at: character.root.position,
+      facing: character.root.rotation.y,
     }));
   }
 

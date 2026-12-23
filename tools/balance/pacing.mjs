@@ -15,6 +15,7 @@ import {
 import { averageWorth, NOTHING, OTHER_SECONDS, play, rowOf } from './play.mjs';
 import {
   AREAS,
+  isWritten,
   LEVEL_CAP,
   MASTERY_TIERS,
   ROD_PRICES,
@@ -100,7 +101,7 @@ console.table(
 // What an aquarium earns with plain fish of the usual weight, one of each
 // species in tanks of any habitat, for a player who has mastered nothing.
 // Later areas are left out until their fish are written.
-const written = CONTENT_AREAS.filter((area) => FISH.some((species) => species.area === area.id));
+const written = CONTENT_AREAS.filter((area) => isWritten(area.id));
 const { income: INCOME } = CONTENT.aquarium;
 const hallOf = (areas, withMythics) => {
   const fish = FISH.filter(
@@ -179,12 +180,12 @@ for (const area of CONTENT_AREAS) {
     console.log(`\nEach water with the ${best.name}.`);
     console.table(byWater);
   }
-  // A region of small places is no stage of the climb, and has no targets.
-  console.log(
-    target
-      ? `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`
-      : 'No targets.',
-  );
+  // A region of small places has none: it is a choice beside the big areas.
+  if (target) {
+    console.log(
+      `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
+    );
+  }
   const day = (clean) =>
     DAY_PARTS.reduce(
       (sum, part) => sum + (hoursIn(part.id) / 24) * averageWorth(area.id, part.id, clean),

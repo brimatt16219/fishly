@@ -1,4 +1,4 @@
-import type { AreaId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { AreaId, FruitId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type Catch,
@@ -6,6 +6,7 @@ import {
   type CaughtFish,
   type ClientMessage,
   castLanding,
+  castRulesWith,
   type DropRoll,
   type Fight,
   type Gear,
@@ -17,6 +18,7 @@ import {
   markOf,
   masterySale,
   masteryTier,
+  mayCastInto,
   pageFinished,
   quickReels,
   type ReelResult,
@@ -30,6 +32,7 @@ import {
   type ServerMessage,
   type Standing,
   saleValue,
+  slagOf,
   startFight,
   streakAfter,
   stream,
@@ -37,6 +40,7 @@ import {
   type Tell,
   tellOf,
   variantPrices,
+  WOULD_BURN,
   type Worn,
   weatherKind,
 } from '@fishly/shared';
@@ -66,6 +70,8 @@ export const LATE_SECONDS = 2;
 export interface Water {
   area: AreaId;
   habitat: string;
+  /** What it is, if not water. */
+  liquid?: 'lava';
   time: TimeOfDay;
   weather: Weather;
   season: Season;
@@ -78,6 +84,11 @@ export interface Water {
   borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
+  /** The fallen fruit it lies among, and the luck that golden fruit brings. */
+  fruit?: FruitId;
+  temporaryLuck?: number;
+  /** Why nobody can fish in it just now, in words for the player: a lid is on it. */
+  shut?: string;
 }
 
 /**
@@ -85,8 +96,8 @@ export interface Water {
  * fish until `landed`, which comes after the player's own reveal.
  */
 export type Sight =
-  /** A bobber is on the water here. */
-  | { type: 'out'; x: number; z: number }
+  /** A bobber is on the water here. `bites` is for the room alone, and never sent: milliseconds until it is taken. */
+  | { type: 'out'; x: number; z: number; bites: number }
   | { type: 'bite'; tell: Tell }
   | { type: 'fight' }
   /** The line is in, however the cast ended. */
@@ -357,10 +368,19 @@ export class FishingHost {
       send({ type: 'refused', reason: 'Cast from where you are standing.' });
       return;
     }
-    const spot = castLanding(x, z, facing, power, content.cast);
+    const spot = castLanding(x, z, facing, power, castRulesWith(content.cast, this.rod));
     const water = this.options.waterAt(spot.x, spot.z, { x, z });
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
+      return;
+    }
+    if (water.shut) {
+      send({ type: 'refused', reason: water.shut });
+      return;
+    }
+    // Before anything is rolled or taken: the bait, the wait and the run of clean catches are kept.
+    if (!mayCastInto(this.rod, water.liquid ?? 'water')) {
+      send({ type: 'refused', reason: WOULD_BURN });
       return;
     }
     const seed = this.options.seed();
@@ -378,10 +398,9 @@ export class FishingHost {
     this.options.watch?.cast(power, pause);
     const { habitat, shoal, light } = water;
     send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
-    this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
-
     // The wait starts when the bobber lands.
     const flight = content.cast.flightSeconds * 1000;
+    this.options.show?.({ type: 'out', x: spot.x, z: spot.z, bites: flight + fish.waitMs });
     for (const at of rollNibbles(seed, fish.waitMs, content.rules)) {
       this.after(flight + at, () => send({ type: 'nibble' }));
     }
@@ -552,8 +571,10 @@ export class FishingHost {
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
+    const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
     const caught: CaughtFish = {
       ...first,
+      ...(gold > 0 && { gold }),
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
     };

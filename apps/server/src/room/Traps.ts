@@ -76,9 +76,15 @@ export class Traps {
     return kind ? trapHolds(trap, kind, now).inside.length : 0;
   }
 
+  /** The water a trap would lie in at a spot. Lava is none: it would burn. */
+  private waterFor({ x, z }: { x: number; z: number }): ReturnType<WalkMap['waterAt']> {
+    const water = this.walk.waterAt(x, z);
+    return water?.liquid === 'lava' ? undefined : water;
+  }
+
   /** There is no water there any more, by the map of today. */
   isLost(trap: SavedTrap): boolean {
-    return this.kindOf(trap) === undefined || this.walk.waterAt(trap.x, trap.z) === undefined;
+    return this.kindOf(trap) === undefined || this.waterFor(trap) === undefined;
   }
 
   /** The first place that this level opens with nothing in it. */
@@ -102,16 +108,20 @@ export class Traps {
     bait: { id: string; count: number } | undefined,
     level: number,
     now: number,
+    /** The water it hangs in, for one on the hook of a winch, where others hang on the same rope. */
+    hung?: { area: AreaId; habitat: string },
   ): Set {
     if (!this.kindOf({ kindId })) return { ok: false, problem: 'unknown' };
     const place = this.freePlace(level);
     if (place === undefined) return { ok: false, problem: 'places' };
-    const water = this.walk.waterAt(spot.x, spot.z);
+    const water = hung ?? this.waterFor(spot);
     if (!water || !this.hasFish(water)) return { ok: false, problem: 'water' };
     const { apart } = this.content.traps;
-    if (this.all.some(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) < apart)) {
-      return { ok: false, problem: 'apart' };
-    }
+    const near = this.all.filter(({ x, z }) => Math.hypot(x - spot.x, z - spot.z) < apart);
+    if (hung) {
+      if (near.some(({ habitat }) => habitat === hung.habitat))
+        return { ok: false, problem: 'hook' };
+    } else if (near.length > 0) return { ok: false, problem: 'apart' };
     const trap: SavedTrap = {
       place,
       kindId,

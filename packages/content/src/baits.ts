@@ -58,6 +58,41 @@ export const BAITS: readonly Bait[] = [
     draw: 100,
     stats: { calm: -8 },
   },
+  // ---- Caught in Mothwick Wood, and sold nowhere (`moths.ts`)
+  ...(
+    [
+      [
+        'paper-moth',
+        'Paper Moth',
+        'It weighs nothing. Something in the pools is folded the same way.',
+        3,
+      ],
+      ['candle-moth', 'Candle Moth', 'Warm to the touch. Whiskers follow it about.', 3],
+      ['fern-moth', 'Fern Moth', 'Long green tails. What it draws takes its time uncurling.', 5],
+      [
+        'dusk-moth',
+        'Dusk Moth',
+        'The colour of ten past nine. Something opens its wings for it.',
+        7,
+      ],
+      [
+        'cinder-moth',
+        'Cinder Moth',
+        'It has been too near a lamp, and it has seen who was looking.',
+        9,
+      ],
+    ] as const
+  ).map(
+    ([id, name, description, price]): Bait => ({
+      id,
+      name,
+      description,
+      soldIn: null,
+      price,
+      level: 1,
+      draw: 100,
+    }),
+  ),
   // ---- One thing for another
   {
     id: 'bread-crust',
