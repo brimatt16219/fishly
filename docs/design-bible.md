@@ -1937,7 +1937,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 
 ### Social actions
 
-**Decided:** emotes and sitting, showing off a catch, and titles with name badges. No gifting.
+**Decided:** emotes and sitting, showing off a catch, and titles with name badges. **Changed 2026-12-23:** one fish or bait a day may be given to a friend of at least a week; no coins, no relics, on record as trades are (task 5.81). Before that there was no gifting at all.
 
 - **Built (task 3.13):** nine emotes: wave, cheer, clap, bow, point, laugh, shrug, dance and sit. A player sits on a bench, on a dock's edge with their legs over the water, or on the ground or a deck, and can fish from there; walking ends it.
 - A player can hold up any fish in their bag for 8 seconds, once in 10, so others nearby see its size and variant.

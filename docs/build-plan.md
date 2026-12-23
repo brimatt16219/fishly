@@ -495,6 +495,20 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 
 5.43 comes first: every later quest gains by it.
 
+**Chosen in the fourth round** (2026-12-23), from the pictures and from what had been marked as a small loss or ruled out:
+
+| #    | Task                                                                                                                                                                                                                                      | Size | Needs     |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | --------- |
+| 5.74 | Rarity in colour: six colours and six shapes, on the card, in the bag, the book, trades, tanks, boards and news. Never before the reveal                                                                                                  | S    |           |
+| 5.75 | About 20 boats more, silly and grand, most of them earned from places, hunts and feats, none for real money                                                                                                                               | L    |           |
+| 5.76 | Six to ten townsfolk who are not human, at least one in each new place                                                                                                                                                                    | M    | 5.43      |
+| 5.77 | Travelling whales: a pod that crosses the sea, sailed beside for the sight, with rare fish in its wake; the whale of 5.70 may go with them                                                                                                | M    | 5.44, 5.5 |
+| 5.78 | A song in place of the reel for one boss, Clamorne, playable with the sound off                                                                                                                                                           | L    | 5.25      |
+| 5.79 | A perfect cast: a sparkle, a sound and a slightly sooner bite, nothing lost by missing it; titles that shimmer in pixel steps; food, drinks and a silly slow ride, for looks                                                              | M    |           |
+| 5.80 | Digging: gems chipped from caves, bones from the prehistoric island, for ornaments and the workbench                                                                                                                                      | M    | 5.69      |
+| 5.81 | A small gift whenever one comes back after a day, with no streak and nothing lost; one fish or bait a day to a friend of a week or more, no coins, no relics, on record as trades are; extra treats for two in a few places, never needed | M    |           |
+| 5.82 | The rest of what was ruled out, gone over once more for what can be had within the rules in a softer form, for the owner to see                                                                                                           | S    |           |
+
 **More places, chosen by the owner after a look at all 112 of Fisch's** (2026-12-23), "all before the open beta". Their design, levels and spots come first (5.65), in `docs/research/m5-more-places.md`:
 
 | #    | Task                                                                                                                            | Size | Needs |
