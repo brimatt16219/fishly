@@ -1,0 +1,211 @@
+import { CUPS, HIDDEN_PLACES, INSIDE_ROOMS, INSIDES, SEA_MAP, TOWNSFOLK } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import { describe, expect, it } from 'vitest';
+import { courseSeconds, cupAt, legSeconds, readCupRequest } from './cups.ts';
+import {
+  type Done,
+  hasDone,
+  isOpen,
+  isWalkedInto,
+  outOf,
+  readDoorRequest,
+  insideAt,
+  type Threshold,
+  thresholdsOf,
+  wayThrough,
+} from './insides.ts';
+import { WalkMap } from './walk.ts';
+
+const sea = new WalkMap(SEA_MAP);
+const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
+const nothing: Done = { records: [], places: [] };
+const everything: Done = {
+  records: CONTENT.quests.map(({ id }) => ({ quest: id, step: 99, done: true })),
+  places: HIDDEN_PLACES.map(({ id }) => id),
+};
+const door = (id: string, side: 'a' | 'b'): Threshold => {
+  const found = doors.find((one) => one.door.id === id && one.side === side);
+  if (!found) throw new Error(id);
+  return found;
+};
+
+describe('the rooms of every inside', () => {
+  it('lie apart from each other and from everything else', () => {
+    INSIDE_ROOMS.forEach(({ sea: one }, i) => {
+      for (const { sea: other } of INSIDE_ROOMS.slice(i + 1)) {
+        const apart = Math.hypot(one.x - other.x, one.z - other.z) - one.radius - other.radius;
+        // Nobody sees 40 m on a computer, nor 60 with the wide view.
+        expect(apart).toBeGreaterThan(60);
+      }
+      expect(one.z).toBeGreaterThan(2500);
+    });
+  });
+
+  for (const { room, sea: place } of INSIDE_ROOMS) {
+    describe(room.id, () => {
+      const here = doors.filter((one) => one.room === room.id);
+      const stands = doors.filter((one) => one.to.room === room.id).map(({ to }) => to);
+
+      it('has somewhere to stand by each of its doors, and a way from any to any other', () => {
+        expect(stands.length).toBeGreaterThan(0);
+        for (const stand of stands) {
+          expect(sea.fits(stand.x, stand.z)).toBe(true);
+          expect(insideAt(INSIDE_ROOMS, stand.x, stand.z)?.room.id).toBe(room.id);
+          for (const one of here) {
+            // To within its reach, which is all that its button or its threshold asks.
+            const spot = [0, 0.2, 0.4, 0.6, 0.8, 1]
+              .flatMap((share) =>
+                Array.from({ length: 12 }, (_, i) => ({
+                  x: one.x + Math.sin((i / 6) * Math.PI) * one.reach * share * 0.95,
+                  z: one.z + Math.cos((i / 6) * Math.PI) * one.reach * share * 0.95,
+                })),
+              )
+              .find(({ x, z }) => sea.fits(x, z) && sea.route(stand, { x, z }, 0.25, 40));
+            expect(spot, `${one.door.id} from ${stand.x}, ${stand.z}`).toBeDefined();
+          }
+        }
+      });
+
+      it('lets nobody walk out of it, into its water or off its shelves', () => {
+        const { shell } = room.shape;
+        for (const [x, z] of shell) expect(sea.fits(place.x + x, place.z + z)).toBe(false);
+        for (const { outline } of Object.values(room.shape.pools ?? {})) {
+          const [mx, mz] = outline
+            .reduce(([sx, sz], [x, z]) => [sx + x, sz + z] as const, [0, 0] as const)
+            .map((sum) => sum / outline.length) as [number, number];
+          const [from] = stands;
+          if (!from) continue;
+          expect(sea.route(from, { x: place.x + mx, z: place.z + mz }, 0.25, 40)).toBeUndefined();
+        }
+      });
+
+      it('has water where it says, and none round it', () => {
+        for (const { pool, area, habitat } of room.pools ?? []) {
+          const outline = room.shape.pools?.[pool]?.outline ?? [];
+          const [x, z] = outline
+            .reduce(([sx, sz], [cx, cz]) => [sx + cx, sz + cz] as const, [0, 0] as const)
+            .map((sum) => sum / outline.length) as [number, number];
+          expect(sea.waterAt(place.x + x, place.z + z)).toMatchObject({ area, habitat });
+        }
+        expect(sea.waterAt(place.x + place.radius + 3, place.z)).toBeUndefined();
+      });
+
+      it('is lit so that the way on is seen, and has everybody and everything within reach', () => {
+        const [from] = stands;
+        if (!from) return;
+        const wanted = [
+          ...TOWNSFOLK.people,
+          ...HIDDEN_PLACES,
+          ...CONTENT.quests.flatMap(({ steps }) =>
+            steps.flatMap(({ task }) =>
+              task.by === 'find' ? task.spots.map((spot) => ({ ...spot, reach: task.reach })) : [],
+            ),
+          ),
+        ].filter(({ x, z }) => insideAt(INSIDE_ROOMS, x, z)?.room.id === room.id);
+        for (const { id, x, z, reach } of wanted) {
+          const near = Array.from({ length: 48 }, (_, i) => ({
+            x: x + Math.sin(i * 0.9) * reach * (0.35 + 0.6 * ((i % 8) / 8)),
+            z: z + Math.cos(i * 0.9) * reach * (0.35 + 0.6 * ((i % 8) / 8)),
+          })).find((spot) => sea.fits(spot.x, spot.z) && sea.route(from, spot, 0.25, 40));
+          expect(near, id).toBeDefined();
+        }
+      });
+    });
+  }
+});
+
+describe('doors', () => {
+  it('stand where one can walk to them out of doors, and put nobody down in a wall', () => {
+    for (const one of doors.filter(({ room }) => room === undefined)) {
+      const back = doors.find(({ door: { id }, side }) => id === one.door.id && side !== one.side);
+      if (!back) continue;
+      expect(sea.fits(back.to.x, back.to.z), one.door.id).toBe(true);
+      expect(Math.hypot(back.to.x - one.x, back.to.z - one.z)).toBeLessThan(one.reach);
+      // From the landing of its island.
+      expect(sea.route({ x: 103, z: 408 }, back.to, 0.5, 90), one.door.id).toBeDefined();
+    }
+  });
+
+  it('open to whoever has done what they ask, and always from within', () => {
+    const back = door('cup-house-back', 'a');
+    expect(isOpen(back, nothing)).toBe(false);
+    const at = (step: number): Done => ({
+      records: [{ quest: 'cups-that-went-under', step, done: false }],
+      places: [],
+    });
+    expect(isOpen(back, at(1))).toBe(false);
+    expect(isOpen(back, at(2))).toBe(true);
+    expect(isOpen(back, everything)).toBe(true);
+    expect(isOpen(door('cup-house-back', 'b'), nothing)).toBe(true);
+    expect(hasDone({ found: 'wet-way' }, nothing)).toBe(false);
+    expect(hasDone({ found: 'wet-way' }, everything)).toBe(true);
+    // Without a step named, only the end of a quest counts.
+    expect(hasDone({ quest: { id: 'cups-that-went-under' } }, at(4))).toBe(false);
+  });
+
+  it('are walked into from inside, and knocked at from outside', () => {
+    expect(isWalkedInto(door('cup-house-door', 'a'))).toBe(false);
+    expect(isWalkedInto(door('cup-house-door', 'b'))).toBe(true);
+    expect(isWalkedInto(door('scullery-lift', 'a'))).toBe(false);
+  });
+
+  it('lead from anywhere to anywhere, one after another', () => {
+    const outside = { x: 112, z: 390 };
+    expect(wayThrough(doors, outside, 'cup-house', nothing)?.door.id).toBe('cup-house-door');
+    // The back door is shut to them, but there is another way.
+    expect(wayThrough(doors, outside, 'high-shelf', nothing)?.door.id).toBe('wet-way');
+    expect(wayThrough(doors, outside, 'scullery', everything)?.door.id).toBeDefined();
+    const shelf = { room: 'high-shelf', x: 0, z: 0 };
+    expect(wayThrough(doors, shelf, 'cup-house', everything)?.door.id).toBe('scullery-lift');
+    expect(wayThrough(doors, shelf, undefined, nothing)?.door.id).toBe('scullery-lift');
+    expect(wayThrough(doors, shelf, 'high-shelf', nothing)).toBeUndefined();
+    for (const { room } of INSIDE_ROOMS) {
+      const out = outOf(doors, room.id);
+      expect(out && sea.fits(out.x, out.z), room.id).toBe(true);
+      expect(wayThrough(doors, { room: room.id, x: 0, z: 0 }, undefined, nothing)).toBeDefined();
+    }
+  });
+
+  it('are asked for in one form only', () => {
+    expect(readDoorRequest({ type: 'through', door: 'wet-way', side: 'a' })).toBeDefined();
+    expect(readDoorRequest({ type: 'through', door: 'wet-way', side: 'c' })).toBeUndefined();
+    expect(readDoorRequest({ type: 'through', door: 4, side: 'a' })).toBeUndefined();
+    expect(readDoorRequest(null)).toBeUndefined();
+  });
+});
+
+describe('a cup on the stream', () => {
+  for (const course of CUPS.courses) {
+    it(`keeps to the water all the way: ${course.id}`, () => {
+      const whole = courseSeconds(CUPS, course);
+      expect(whole).toBeGreaterThan(120);
+      expect(whole).toBeLessThan(260);
+      const legs = new Set<number>();
+      for (let t = 0; t < whole; t += 0.5) {
+        const at = cupAt(CUPS, course, t);
+        expect(at).toBeDefined();
+        // Under a bridge nothing can be cast, but the water runs on.
+        if (!at?.floats || sea.onWalkway(at.x, at.z)) continue;
+        legs.add(at.leg);
+        expect(sea.waterAt(at.x, at.z), `${t} s: ${at.x - 128}, ${at.z - 380}`).toBeDefined();
+        if (at.y > 0) expect(sea.poolAt(at.x, at.z)?.y).toBeCloseTo(at.y, 5);
+      }
+      expect(legs.size).toBe(course.legs.length);
+      expect(cupAt(CUPS, course, whole + 0.1)).toBeUndefined();
+      expect(cupAt(CUPS, course, -1)).toBeUndefined();
+    });
+
+    it(`stays long enough on each for a cast, a bite and a fight: ${course.id}`, () => {
+      for (const leg of course.legs) expect(legSeconds(CUPS, leg)).toBeGreaterThan(22);
+    });
+  }
+
+  it('is set on the water beside where it is taken from the rack', () => {
+    const { x, z, reach } = CUPS.start;
+    expect(sea.fits(x, z)).toBe(true);
+    const from = cupAt(CUPS, CUPS.courses[0] as (typeof CUPS.courses)[number], 0);
+    expect(Math.hypot((from?.x ?? 0) - x, (from?.z ?? 0) - z)).toBeLessThan(reach + 1.5);
+    expect(readCupRequest({ type: 'float', course: 'stair' })).toBeDefined();
+    expect(readCupRequest({ type: 'float' })).toBeUndefined();
+  });
+});

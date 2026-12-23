@@ -47,6 +47,7 @@ import {
   CLOSE_HELD,
   CLOSE_RELOAD,
   CLOSE_REPLACED,
+  CUPS_RECORD,
   chartOf,
   chestStock,
   chestWithKey,
@@ -190,11 +191,13 @@ import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
 import type { Carrier } from './Carrier.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
+import { Cups } from './Cups.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
 import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside } from './Halls.ts';
+import { Insides } from './Insides.ts';
 import {
   BoatState,
   BuoyState,
@@ -514,6 +517,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private acts = new Acts(this.around);
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
+  private insides = this.makeInsides();
+  private readonly cups = new Cups(this.around, seconds, (seat) => this.give(seat, this.earned(seat)));
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -529,6 +534,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.lights = new Lights(islandSettings.content, newSeed);
     this.lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
     this.sleeper = sleeperOf(islandSettings.content);
+    this.insides = this.makeInsides();
     this.shadows = this.makeShadows();
     this.clock.setInterval(() => this.moveShadows(), SHADOW_TICK_MS);
     this.acts = new Acts(this.around);
@@ -544,6 +550,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.state.beam = this.lamp.burns(this.state.hour);
       this.showSleeper();
       this.clearDocks();
+      this.cups.tick();
       this.endPast();
       for (const seat of this.seats.values()) {
         this.passAtSea(seat, CLOCK_WRITE_MS / 1000);
@@ -648,6 +655,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.weighhouse.receive(seat, message);
     });
+    this.onMessage(ROOM.door, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.insides.receive(seat, message);
+    });
+    this.onMessage(ROOM.cups, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.cups.receive(seat, message);
+    });
     this.onMessage(ROOM.swap, (client, message: unknown) => this.swapRequest(client, message));
     this.tellCarriers();
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
@@ -727,6 +742,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const titleDeeds = {
       quests: quests.done,
       places: quests.places,
+      cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
       guild: [...guildThings],
       guildPoints,
       bosses: bossDeeds(bosses, content.bosses),
@@ -778,10 +794,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId);
         if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
+        const wake = this.cups.wake(id, x, z);
         const sooner = this.soonerAt(x, z, water.area);
+        if (wake) sooner.wait = Math.min(sooner.wait ?? 1, wake.wait);
         return {
           ...water,
           ...moving,
+          ...(wake && { area: wake.area, habitat: wake.habitat }),
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
@@ -881,6 +900,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.arrived(seat, saved?.quests);
     this.stopclock.arrived(seat, saved?.quests);
     this.weighhouse.arrived(seat, saved?.quests);
+    this.cups.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -892,7 +912,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // From indoors no distance is measured: the hall is far off on the same map.
     const { out } = islandSettings.content.hold;
     const indoors = friend?.inside === 'hold' ? out : aquarium.doors;
-    const at = friend?.inside ? indoors : friend?.placed;
+    const at = friend?.inside ? indoors : (friend && this.insides.outside(friend)) || friend?.placed;
     const landing =
       at &&
       this.fleet.landingNear(at.x, at.z, (dock) =>
@@ -959,6 +979,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (!aboard || !helm) return false;
         return Math.hypot(aboard.on.x - helm.x, aboard.on.z - helm.z) < STIRS;
       },
+      isHeld: ({ id }) => this.boss.isHeld(id),
       inFight: (seat) => this.inFight(seat),
       privacyOf: (seat) => this.people.privacyOf(seat),
       areFriends: (seat, other) => this.people.areFriends(seat, other),
@@ -1374,6 +1395,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.arches.greet(seat);
     this.stopclock.greet(seat);
     this.weighhouse.greet(seat);
+    this.cups.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1405,6 +1427,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.arches.left(seat);
       this.stopclock.left(seat);
       this.weighhouse.left(seat);
+      this.cups.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -1502,7 +1525,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { firm, inside } = seat;
     const holds = firm && walk.fits(firm.x, firm.z, ROOM_SLACK) ? firm : undefined;
     // In a hall a new tank may stand on the very spot: back to the mat.
-    const to = inside ? entranceOf(inside) : (holds ?? this.fleet.nearestDock(x, z) ?? SPAWN);
+    const to = inside
+      ? entranceOf(inside)
+      : (holds ?? this.insides.floor(seat) ?? this.fleet.nearestDock(x, z) ?? SPAWN);
     seat.placed = { ...seat.placed, x: to.x, z: to.z, at: performance.now() };
     this.showPlace(seat);
     this.tellPlace(seat);
@@ -1685,6 +1710,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private tellOfBell(seat: Seat, message: BellMessage): void {
     this.clients.getById(seat.id)?.send(ROOM.bell, message);
+  }
+
+  /** Doors go through to rooms that are on the sea's map like everything else (`Insides`). */
+  private makeInsides(): Insides {
+    return new Insides(this.around, (seat, to) => {
+      seat.host.pullIn(to.room === undefined ? 'You went outside.' : 'You went through.');
+      seat.placed = { x: to.x, z: to.z, facing: to.facing, at: performance.now() };
+      seat.firm = { x: to.x, z: to.z };
+      delete seat.onPast;
+      this.showPlace(seat);
+      this.tellPlace(seat);
+    });
   }
 
   /** Puts a player's place into the shared state, and works out where a deck has taken them. */
@@ -2991,6 +3028,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       chests: seat.finds.chests,
       quests: seat.quests.done,
       places: seat.quests.places,
+      cup: this.cups.best(seat),
       guild: [...seat.guildThings],
       guildPoints: seat.guildPoints,
       cards: seat.week.cards,
@@ -4473,6 +4511,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
             this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited, lava });
           }
+          const { cups } = islandSettings.content;
+          if (water?.area === cups.area && water.habitat === cups.habitat) this.cups.landed(seat);
           const { parts } = islandSettings.content;
           const found = (fish.found ?? []).filter((one) => parts.some((part) => part.id === one));
           if (found.length > 0) this.weekly(seat, { on: 'part', count: found.length });

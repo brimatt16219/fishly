@@ -17,6 +17,8 @@ export {
   readAltarRequest,
   stillIn,
 } from './altar.ts';
+export * from './cups.ts';
+export * from './insides.ts';
 export {
   archOver,
   COURSE_MARKS,

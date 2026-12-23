@@ -96,6 +96,8 @@ export interface Deeds {
   quests?: readonly string[];
   /** Hidden places found, by id. */
   places?: readonly string[];
+  /** The most waters of one cup's way they have landed a fish on. */
+  cup?: number;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
   /** Points earned for guilds, over all months. */
@@ -160,6 +162,8 @@ export function earnProgress(
       return out(0, 1);
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);
+    case 'cup':
+      return out(deeds.cup ?? 0, earn.waters);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':

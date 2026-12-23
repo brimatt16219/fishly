@@ -1,7 +1,8 @@
-import type { AreaId, TrapKind } from '@fishly/content';
+import { type AreaId, INSIDE_ROOMS, type TrapKind } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   type HauledFish,
+  insideAt,
   seasonAt,
   type TrapProblem,
   type TrapSet,
@@ -76,10 +77,10 @@ export class Traps {
     return kind ? trapHolds(trap, kind, now).inside.length : 0;
   }
 
-  /** The water a trap would lie in at a spot. Lava is none: it would burn. */
+  /** The water a trap would lie in at a spot. Lava is none, for it would burn, nor any indoors. */
   private waterFor({ x, z }: { x: number; z: number }): ReturnType<WalkMap['waterAt']> {
     const water = this.walk.waterAt(x, z);
-    return water?.liquid === 'lava' ? undefined : water;
+    return water?.liquid === 'lava' || insideAt(INSIDE_ROOMS, x, z) ? undefined : water;
   }
 
   /** There is no water there any more, by the map of today. */

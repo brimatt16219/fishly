@@ -100,6 +100,14 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'embers', colors: [0xb8fff0, 0x5fd8d0, 0x8a7ae0], rate: 1.4, burst: 14 },
   },
   {
+    id: 'leftover-cup',
+    name: 'Leftover Cup',
+    description: 'It belongs to no set, and has never minded.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'cups-that-went-under' },
+  },
+  {
     id: 'quay-lantern',
     name: 'Quay Lantern',
     description: 'A small light from the old quay, for all who know its fish.',
