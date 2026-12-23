@@ -89,6 +89,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   people: false,
   act: false,
   trade: false,
+  // What costs coins, gives something or moves a fish asks `isTrading` for itself, in `Guilds`.
+  guild: false,
   clock: false,
   // Only the room speaks on these.
   shown: false,

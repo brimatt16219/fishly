@@ -1,10 +1,11 @@
-import { SOCIAL } from '@fishly/content';
+import { GUILDS, SOCIAL } from '@fishly/content';
 import { makeAuth, type OAuthKeys } from './auth/auth.ts';
 import { resendSender } from './auth/email.ts';
 import { audit } from './db/audit.ts';
 import { openPostgres } from './db/database.ts';
 import { ErrorLog } from './db/ErrorLog.ts';
 import { pruneFriends } from './db/friends.ts';
+import { tendGuilds } from './db/guildMonth.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { pruneWatch } from './db/watch.ts';
 import { GAME_PORT, serverReport, serverVersion, startGameServer } from './gameServer.ts';
@@ -115,6 +116,22 @@ const searchForFaults = (): void => {
 searchForFaults();
 const searching = setInterval(searchForFaults, 24 * 60 * 60 * 1000);
 
+// Once an hour the months of guilds that are over are closed. A month missed while the server was down
+// is closed when it is back, and two servers at once close it once.
+const tend = (): void => {
+  tendGuilds(database.db, GUILDS).then(
+    (closed) => {
+      if (closed.length > 0) console.log(`Closed the guilds' months ${closed.join(', ')}`);
+    },
+    (error: unknown) => {
+      console.error('Tending the guilds failed:', error);
+      report(error, 'tending the guilds');
+    },
+  );
+};
+tend();
+const tending = setInterval(tend, 60 * 60 * 1000);
+
 const on = Object.entries(signIn.methods)
   .filter(([, enabled]) => enabled)
   .map(([method]) => method);
@@ -136,6 +153,7 @@ const stop = async (): Promise<void> => {
   stopping = true;
   clearInterval(pruning);
   clearInterval(searching);
+  clearInterval(tending);
   await server.close();
   await database.close();
   process.exit(0);

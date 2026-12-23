@@ -9,6 +9,7 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { GuildRules } from './guildTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -74,7 +75,7 @@ export const BILL_SHAPES = ['sword', 'saw', 'hammer', 'whorl'] as const;
 export const SHELL_SHAPES = ['dome', 'spiral', 'turret', 'fan'] as const;
 export const FEELER_WAYS = ['forward', 'back', 'up', 'down', 'out'] as const;
 
-export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss'] as const;
+export const ROD_PATHS = ['main', 'sidegrade', 'quest', 'boss', 'guild'] as const;
 export type RodPath = (typeof ROD_PATHS)[number];
 
 // ---------------------------------------------------------------- public
@@ -430,7 +431,9 @@ export type Earn =
   /** Buried chests dug up: certain by this many, and with luck sooner. */
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
-  | { by: 'quest'; quest: string };
+  | { by: 'quest'; quest: string }
+  /** From a guild: bought from the clerk, a gift or a trophy. `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'guild'; thing: string };
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -964,6 +967,7 @@ export interface Content {
   requests: RequestRules;
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
+  guilds: GuildRules;
   bell: BellRules;
   shrine: ShrineRules;
 }

@@ -216,6 +216,8 @@ export const LOOKS: LookCatalogue = {
       { id: 'shell', name: 'Turtle shell', earn: { by: 'mastery', tier: 3, species: 1 } },
       { id: 'bigfish', name: 'Big catch', earn: { by: 'giant', species: 10 } },
       { id: 'rays', name: 'Ray wings', earn: { by: 'rarity', rarity: 'mythic' } },
+      { id: 'musterlamp', name: 'Muster lamp', earn: { by: 'guild', thing: 'musterlamp' } },
+      { id: 'crestcape', name: 'Crest cape', earn: { by: 'guild', thing: 'crestcape' } },
     ],
   },
   swatches: {

@@ -371,6 +371,7 @@ describe('rewards', () => {
     // With the game data as it stands.
     expect(unlocksReached(9, 11, CONTENT)).toEqual([
       'Your first charm slot',
+      'Joining a guild',
       'Changeling Grub bait',
     ]);
   });

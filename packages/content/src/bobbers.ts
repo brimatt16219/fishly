@@ -88,4 +88,11 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'the-jugs-song' },
     effect: { kind: 'bubbles', colors: [0xeafcff, 0x9fe6e0, 0x6fc0d0], rate: 0.8, burst: 10 },
   },
+  {
+    id: 'pennant-float',
+    name: 'Pennant Float',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'guild', thing: 'pennant-float' },
+  },
 ];

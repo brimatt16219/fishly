@@ -2,6 +2,7 @@ import {
   type Behaviour,
   BOBBERS,
   FISH,
+  GUILDS,
   type GearEffect,
   LOOKS,
   RODS,
@@ -242,7 +243,7 @@ class Other {
   /** Takes the room's latest word on this player. */
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
-    this.title = titleWords(view.title, FISH) ?? '';
+    this.title = titleWords(view.title, FISH, GUILDS) ?? '';
     this.line.setBobber(view.bobber);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);

@@ -90,8 +90,8 @@ describe('the shipped data', () => {
   it('has three rods at Coral Steps that each lead in one thing and lag in another', () => {
     const special = RODS.filter((rod) => rod.path === 'sidegrade');
     expect(special).toHaveLength(3);
-    // All but the last on the main path, which is dearer and asks for half the page.
-    const rivals = RODS.filter((rod) => rod.id !== 'reefheart-rod');
+    // All but the last on the main path, which is dearer and asks for half the page, and what no shop sells.
+    const rivals = RODS.filter((rod) => rod.id !== 'reefheart-rod' && rod.path !== 'guild');
     for (const rod of special) {
       const stats = ['lure', 'luck', 'control', 'calm', 'strength'] as const;
       const leads = (stat: (typeof stats)[number]) =>
@@ -219,9 +219,9 @@ describe('bait, charms and bobbers', () => {
 
   it('are as many as the owner asked for', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
-    // Prizes of quests are on top of these.
+    // Prizes of quests are on top of these, and what a guild gives.
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
-      list.filter(({ earn }) => earn?.by !== 'quest');
+      list.filter(({ earn }) => earn?.by !== 'quest' && earn?.by !== 'guild');
     expect(own(CONTENT.charms)).toHaveLength(8);
     expect(own(CONTENT.bobbers)).toHaveLength(15);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
@@ -721,7 +721,7 @@ describe('bad data is refused in plain words', () => {
         { level: 40, words: 'A charm slot, and a great deal more besides that' },
       ];
     });
-    expect(problems.filter((problem) => !/^(Loadout|Aquarium)/.test(problem))).toEqual([
+    expect(problems.filter((problem) => !/^(Loadout|Aquarium|Guilds)/.test(problem))).toEqual([
       'Levels: unlocks[1].level is 20 but must not be below the one before it.',
       'Levels: unlocks[2].level is 301 but must be a whole number from 2 to 300.',
       'Levels: unlocks[3].words must be 1 to 32 letters, to fit the banner.',
@@ -1042,5 +1042,35 @@ describe('the secret half stays on the server', () => {
     const files = [...filesUnder(join(client, 'src')), join(client, 'vite.config.ts')];
     const guilty = files.filter((file) => readFileSync(file, 'utf8').includes('content/secret'));
     expect(guilty).toEqual([]);
+  });
+});
+
+describe('guilds', () => {
+  const problemsOf = (guilds: Partial<typeof CONTENT.guilds>): string[] =>
+    validate({ ...CONTENT, guilds: { ...CONTENT.guilds, ...guilds } });
+
+  it('have a hall whose rooms open one after another, and all of them in the end', () => {
+    const [first, second, ...more] = CONTENT.guilds.sizes;
+    if (!first || !second) throw new Error('no sizes');
+    const swapped = { ...first, tanks: second.tanks };
+    expect(
+      problemsOf({ sizes: [swapped, { ...second, tanks: first.tanks }, ...more] }),
+    ).not.toEqual([]);
+    expect(problemsOf({ sizes: [first, second] }).join()).toContain('no size of guild opens');
+  });
+
+  it('are refused hours that never have their turn, and too few fish for a bounty', () => {
+    const { bounty } = CONTENT.guilds;
+    expect(problemsOf({ bounty: { ...bounty, everyHours: 5 } })).toEqual([
+      'Guilds: bounty.everyHours must divide 24, or not every hour would have its turn.',
+    ]);
+    expect(problemsOf({ bounty: { ...bounty, fish: bounty.fish.slice(0, 8) } })).toEqual([
+      'Guilds: there must be three times as many bounty fish as its days of rest.',
+    ]);
+  });
+
+  it('make crests with no name twice, 19,008 in all', () => {
+    const { shapes, symbols, colors } = CONTENT.guilds.crest;
+    expect(shapes.length * symbols.length * colors.length * (colors.length - 1)).toBe(19_008);
   });
 });

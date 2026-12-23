@@ -29,6 +29,16 @@ export const IMPOSSIBLE: Readonly<Record<string, SQL>> = {
   'more trades than a day allows': sql`
     select id from (select a_id as id, made_at from trades union all select b_id, made_at from trades) t
     where made_at > now() - interval '1 day' group by id having count(*) > 30`,
+  // An account deleted without `leaveGuild` before it would leave one behind.
+  'a guild without a founder': sql`
+    select g.id from guilds g where g.ended_at is null and not exists (
+      select 1 from guild_members m where m.guild_id = g.id and m.rank = 'founder')`,
+  'a guild with more members than places': sql`
+    select g.id from guilds g join guild_members m on m.guild_id = g.id
+    group by g.id having count(*) > g.places`,
+  'a fish in the hall of a guild its owner is not in': sql`
+    select i.id from items i where i.guild_id is not null and not exists (
+      select 1 from guild_members m where m.guild_id = i.guild_id and m.player_id = i.player_id)`,
 };
 
 /** Looks for all of them. Gives how many of each there are, and the first few ids. */

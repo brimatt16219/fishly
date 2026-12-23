@@ -152,14 +152,14 @@ describe('the collection book', () => {
 
   it('gives a title at 2,500 catches, in words from the game data', () => {
     const title = masterTitle('kelp-wrasse');
-    expect(titleWords(title, CONTENT.fish)).toBe('Kelp Wrasse Master');
+    expect(titleWords(title, CONTENT.fish, CONTENT.guilds)).toBe('Kelp Wrasse Master');
     expect(titleEarned(title, CONTENT, () => 2499)).toBe(false);
     expect(titleEarned(title, CONTENT, () => 2500)).toBe(true);
     // Catches of another fish do not count.
     const others = (fishId: string) => (fishId === 'dock-sprat' ? 9999 : 0);
     expect(titleEarned(title, CONTENT, others)).toBe(false);
     for (const none of ['', 'kelp-wrasse', 'master:', 'master:sea-monster']) {
-      expect(titleWords(none, CONTENT.fish)).toBeUndefined();
+      expect(titleWords(none, CONTENT.fish, CONTENT.guilds)).toBeUndefined();
       expect(titleEarned(none, CONTENT, () => 9999)).toBe(false);
     }
   });

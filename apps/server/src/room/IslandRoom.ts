@@ -96,6 +96,7 @@ import { loadSocial, type SavedSocial } from '../db/social.ts';
 import { switchedOff } from '../db/switches.ts';
 import { saveWatch, standings } from '../db/watch.ts';
 import { type Change, FishingHost, type Sight } from '../fishing/FishingHost.ts';
+import { coatOdds, rarenessOf } from '../fishing/rareness.ts';
 import { Social } from '../social/Social.ts';
 import { Watch } from '../watching/Watch.ts';
 import { Acts, STIRS } from './Acts.ts';
@@ -104,6 +105,7 @@ import { Bag } from './Bag.ts';
 import { Bell } from './Bell.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
+import { Guilds } from './Guilds.ts';
 import { Hall } from './Hall.ts';
 import { Halls, type Inside } from './Halls.ts';
 import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
@@ -152,6 +154,14 @@ export const islandSettings = {
   /** Strangers are sent elsewhere once a room has this many. The rest of its places are for friends. */
   strangers: CONTENT.social.friends.strangers,
 };
+
+/** The plain chance of each coat, worked out once for the game data in use. */
+let coats: { of: Content; odds: ReadonlyMap<string, number> } | undefined;
+function coatsOf(): ReadonlyMap<string, number> {
+  const { content } = islandSettings;
+  if (coats?.of !== content) coats = { of: content, odds: coatOdds(content) };
+  return coats.odds;
+}
 
 /** The walk map of the sea the room is on, with every island in it. */
 function walkMapOf(content: Content): WalkMap {
@@ -242,6 +252,11 @@ export interface Seat {
   book: Map<string, BookRecord>;
   /** What the server notices of how they fish (task 3.19). */
   watch: Watch;
+  /** Looks and the flag they have from guilds, and the points they have earned for them over all months. */
+  guildThings: Set<string>;
+  guildPoints: number;
+  /** What there is to tell of the fish just landed, once it is saved. Told after the reveal. */
+  landing?: Promise<(() => void) | undefined>;
 }
 
 /**
@@ -292,6 +307,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly around: Around = this.lookAround();
   private readonly people = new People(this.around);
   private readonly trades = new Trades(this.around);
+  private readonly guilds = new Guilds(this.around);
   private acts = new Acts(this.around);
 
   override onCreate(): void {
@@ -315,6 +331,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         this.questsAt(seat);
       }
       this.people.tick(performance.now());
+      this.guilds.tick(performance.now());
     }, CLOCK_WRITE_MS);
     const lookUp = (): void => {
       this.around.run('looking up the switches', () => this.lookUpWords());
@@ -352,6 +369,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.trade, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.trades.receive(seat, message);
+    });
+    this.onMessage(ROOM.guild, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.guilds.receive(seat, message);
     });
     this.onMessage(ROOM.act, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -418,13 +439,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const content = islandSettings.content;
     const book = new Map((saved?.book ?? []).map((record) => [record.fishId, record]));
     const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
-    if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
+    const guildPoints = saved?.social.guildPoints ?? 0;
+    if (saved?.title && titleEarned(saved.title, content, catchesOf, guildPoints)) {
+      player.title = saved.title;
+    }
     const bag = new Bag(content, saved, catchesOf);
     // Charms and bobbers earned before there were any, or before a change to what earns them.
     const finds = new Finds(content, this.walk, newSeed, saved?.sea);
     const hall = new Hall(content, saved?.hall, catchesOf);
     const quests = new Quests(content, newSeed, saved);
-    const deeds = { chests: finds.chests, quests: quests.done };
+    const guildThings = new Set(saved?.social.guildThings);
+    const deeds = { chests: finds.chests, quests: quests.done, guild: [...guildThings] };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
@@ -492,6 +517,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       visited: chartOf(content.sea, saved?.visited ?? []),
       finds,
       quests,
+      guildThings,
+      guildPoints,
       ...(saved && { playerId: saved.id }),
     };
     this.seats.set(id, seat);
@@ -509,6 +536,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
     this.people.arrived(seat, saved?.social.privacy ?? PRIVACY);
     this.trades.arrived(seat, saved?.social.madeAt ?? Date.now());
+    this.guilds.arrived(seat, saved?.social.guildId);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -586,6 +614,18 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       reload: (seat) => this.close(seat.id, CLOSE_RELOAD),
       lost: (seat) => this.close(seat.id, CLOSE_REPLACED),
+      writing: (seat, run, mild) => this.writingFor(seat, run, mild),
+      bagChanged: (seat) => this.sendBag(seat),
+      standsBy: (seat, person) => this.standsBy(seat, person),
+      isFriend: (seat, playerId) => this.people.isFriend(seat, playerId),
+      hasBlocked: (seat, playerId) => seat.blocks.some((block) => block.playerId === playerId),
+      screen: (seat, text) => this.chat.screen(seat, text),
+      rarenessOf: (fish) => rarenessOf(fish, islandSettings.content, coatsOf()),
+      gotGuildThing: (seat, { id, kind }) => {
+        if (kind === 'bobber' || kind === 'rod') seat.bag.gotGear(kind, id);
+        else seat.guildThings.add(id);
+        this.sendBag(seat);
+      },
       report: (error, what) => {
         console.error(`Failed ${what}:`, error);
         islandSettings.reportError?.(error, what);
@@ -683,7 +723,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (change.water) seat.water = change.water;
       // In the book now; the browser is sent it after the reveal, with the bag.
       seat.book.set(change.fish.fishId, addToBook(seat.book.get(change.fish.fishId), change.fish));
-      this.write(seat, (store, who) => store.recordCatch(who, change.fish, itemId));
+      const scored = this.guilds.landed(seat, change.fish, timeOfDay(this.state.hour));
+      if (scored) {
+        seat.landing = this.writingFor(seat, (store, who) =>
+          store.recordCatch(who, change.fish, itemId, scored),
+        );
+        // Whoever waits for it hears of a failure too; the page is closed for it already.
+        seat.landing.catch(() => {});
+      } else this.write(seat, async (store, who) => store.recordCatch(who, change.fish, itemId));
     } else {
       const player = this.state.players.get(id);
       if (player) player.rod = change.rodId;
@@ -706,6 +753,27 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat.saving = this.track(
       seat.saving.then(() => run(store, who)).catch((error: unknown) => this.failed(seat, error)),
     );
+  }
+
+  /** Queues a write and gives what came of it; see `Around.writing`. */
+  private writingFor<T>(
+    seat: Seat,
+    run: (store: PlayerStore, who: SeatKey) => Promise<T>,
+    mild: (error: unknown) => boolean = () => false,
+  ): Promise<T> {
+    const { store } = islandSettings;
+    const who = this.pages.get(seat.id)?.key;
+    if (!store || !who) return Promise.reject(new Error('Nothing is saved for this player'));
+    const done = seat.saving.then(() => run(store, who));
+    seat.saving = this.track(
+      done.then(
+        () => {},
+        (error: unknown) => {
+          if (!mild(error)) this.failed(seat, error);
+        },
+      ),
+    );
+    return done;
   }
 
   /** Queues one write for two players, after those of both; see `Around.writeBoth`. */
@@ -836,6 +904,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendFinds(seat);
     this.sendQuests(seat);
     this.people.returned(seat);
+    this.guilds.returned(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -855,6 +924,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.takeStock(seat);
       this.people.left(seat);
       this.trades.left(seat);
+      this.guilds.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -1841,7 +1911,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
-    return { chests: seat.finds.chests, quests: seat.quests.done };
+    return {
+      chests: seat.finds.chests,
+      quests: seat.quests.done,
+      guild: [...seat.guildThings],
+    };
   }
 
   /** Everything a player has just come to have earned. */
@@ -1908,7 +1982,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const player = this.state.players.get(seat.id);
     if (!player || player.title === title) return;
     const catchesOf = (fishId: string): number => seat.book.get(fishId)?.catches ?? 0;
-    if (title && !titleEarned(title, islandSettings.content, catchesOf)) return;
+    if (title && !titleEarned(title, islandSettings.content, catchesOf, seat.guildPoints)) return;
     player.title = title;
     this.write(seat, (store, who) => store.setTitle(who, title || null));
   }
@@ -1976,6 +2050,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.write(seat, async (store, who) => {
             await store.block(who.playerId, blockedId, blockId);
             await this.people.blocked(store, who.playerId, blockedId);
+            await this.guilds.blocked(store, who.playerId, blockedId);
           });
           this.trades.parted(seat, other);
           // Nobody shares a boat with someone they have blocked.
@@ -2400,6 +2475,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           const { water } = seat;
           delete seat.water;
           if (water) this.quest(seat, { type: 'landed', fish: sight.fish, water });
+          const { landing } = seat;
+          delete seat.landing;
+          void landing?.then((tell) => tell?.()).catch(() => {});
         }
         break;
       }

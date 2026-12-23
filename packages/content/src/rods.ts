@@ -94,4 +94,15 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'reefgrown', chance: 0.2 },
     effect: { kind: 'bubbles', colors: [0xffd9a0, 0xff8f86, 0x6fd3d6], rate: 1.6, burst: 10 },
   },
+  {
+    // From the guild clerk, for the price in `GUILDS.gear`. No shop sells it and nobody owns it from the start.
+    id: 'manyhands-rod',
+    name: 'Manyhands Rod',
+    description: 'Every length was bound by a different hand, and it forgives all of yours.',
+    path: 'guild',
+    soldIn: null,
+    price: 0,
+    level: 40,
+    stats: { lure: 60, luck: 62, control: 30, calm: 30, strength: 4_000 },
+  },
 ];

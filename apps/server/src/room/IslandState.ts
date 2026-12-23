@@ -13,6 +13,9 @@ export const PlayerState = schema(
     name: t.string().default(''),
     /** The id of the title worn under the name, or empty. The room checks it was earned. */
     title: t.string().default(''),
+    /** Their guild's tag and crest (`crestText`), or empty. */
+    tag: t.string().default(''),
+    crest: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
     /** The id of the rod in their hand. */

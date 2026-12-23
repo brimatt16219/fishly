@@ -19,6 +19,7 @@ import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
+import { GUILDS } from './guilds.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
@@ -115,6 +116,7 @@ export const CONTENT: Content = {
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
   social: SOCIAL,
+  guilds: GUILDS,
   bell: BELL,
   shrine: SHRINE,
 };

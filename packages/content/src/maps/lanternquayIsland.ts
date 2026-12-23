@@ -1,3 +1,4 @@
+import { GUILDS } from '../guilds.ts';
 import type { Corner } from '../types.ts';
 import { CLIFF, DECK, LAWN, type Row, SAND } from './rows.ts';
 
@@ -177,6 +178,12 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['flowers', 28.6, LAWN, -12.8, 0, 2],
   ['gull', 25.6, LAWN + 6.95, -15.4, 60],
   ['bench', 24.2, LAWN, -7.6, 0],
+  // The guild clerk's square, west of the harbour lane: her desk, and a statue for each board of the guilds.
+  ['guild-square', 17.9, LAWN, -10.9],
+  ['guild-desk', 18.9, LAWN, -10.9, 90],
+  ...GUILDS.boards.map(
+    ({ id, place }) => [`guild-statue-${id}`, place.x, place.y, place.z, place.turn] as const,
+  ),
   ['signpost', 22.8, LAWN, -12.6, -60],
   // The cottage over the lane from the aquarium.
   ['flowers', 16.6, LAWN, -33.2, 0, 1],

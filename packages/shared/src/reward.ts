@@ -78,9 +78,9 @@ export function unlocksReached(
 ): string[] {
   const reached: { level: number; words: string }[] = [];
   for (const rod of content.rods) {
-    if (rod.level > from && rod.level <= to) {
-      const words = rod.soldIn ? `${rod.name} at the shop` : rod.name;
-      reached.push({ level: rod.level, words });
+    // Only what a shop sells: the level alone opens no rod of a guild, a boss or a quest.
+    if (rod.soldIn && rod.level > from && rod.level <= to) {
+      reached.push({ level: rod.level, words: `${rod.name} at the shop` });
     }
   }
   for (const bait of content.baits) {

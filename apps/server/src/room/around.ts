@@ -1,5 +1,6 @@
+import type { GuildGear } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import type { Privacy, WalkMap } from '@fishly/shared';
+import type { CaughtFish, ChatProblem, Privacy, WalkMap } from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { SwitchName } from '../db/switches.ts';
@@ -55,6 +56,28 @@ export interface Around {
   /** Closes a page to start again from the save, or because another server has its player. */
   reload(seat: Seat): void;
   lost(seat: Seat): void;
+  /**
+   * Queues a write and gives what came of it. An error that `mild` knows is a
+   * rule standing against it: nothing was changed, and the page plays on.
+   */
+  writing<T>(
+    seat: Seat,
+    run: (store: PlayerStore, who: SeatKey) => Promise<T>,
+    mild: (error: unknown) => boolean,
+  ): Promise<T>;
+  /** Shows a player what they carry, after it changed. */
+  bagChanged(seat: Seat): void;
+  /** Whether a player stands by one of the townsfolk. */
+  standsBy(seat: Seat, person: string): boolean;
+  isFriend(seat: Seat, playerId: string): boolean;
+  /** Whether a player has blocked somebody, who may be anywhere. */
+  hasBlocked(seat: Seat, playerId: string): boolean;
+  /** What is shown of a message, or why it is not said, counted with what they say to the sea. */
+  screen(seat: Seat, text: string): { text: string } | { problem: ChatProblem };
+  /** How rare a landed fish is, for the guilds' board. Never sent. */
+  rarenessOf(fish: CaughtFish): number;
+  /** Something of a guild's is a player's now, and saved. */
+  gotGuildThing(seat: Seat, thing: { id: string; kind: GuildGear['kind'] }): void;
   report(error: unknown, what: string): void;
   /** Counts a report by a player, with those of chat. Says whether they may make one more. */
   mayReport(seat: Seat): boolean;

@@ -49,6 +49,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
 
 /**
@@ -88,6 +89,7 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkAquarium(content, problems);
   checkSocial(content, (where) => new Entry(where, problems));
+  checkGuilds(content, (where) => new Entry(where, problems));
   return problems;
 }
 
@@ -518,6 +520,11 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
+      }
+      break;
+    case 'guild':
+      if (!guildThings(content).has(earn.thing)) {
+        entry.fail(`earn names ${show(earn.thing)}, which no guild gives.`);
       }
       break;
   }

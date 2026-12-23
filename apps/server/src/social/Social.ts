@@ -10,9 +10,22 @@ export interface Notes {
 
 /** Something for one player, whichever room has them. It only says what to read again. */
 export interface Nudge {
-  /** The list of friends or of asks changed. */
-  kind: 'friends';
+  /** The list of friends or of asks changed; or which guild they are in, or who invites them to one. */
+  kind: 'friends' | 'guild';
 }
+
+/** A line of guild chat on its way to every room with a member. `not`: members the speaker has blocked. */
+export interface GuildLineSaid {
+  kind: 'line';
+  playerId: string;
+  name: string;
+  said: string;
+  text: string;
+  not: string[];
+}
+
+/** Something for a whole guild: read it again, or its hall, or a line of chat. */
+export type GuildNudge = { kind: 'changed' } | { kind: 'hall' } | GuildLineSaid;
 
 /** Seconds a note of where somebody plays lasts, and how often a room writes it again. */
 export const NOTE_SECONDS = 90;
@@ -48,6 +61,14 @@ export class Social {
   /** Listens for a player of this room. Call what it gives back when they leave. */
   hear(playerId: string, run: (nudge: Nudge) => void): () => void {
     return this.listen(`p:${playerId}`, run);
+  }
+
+  tellGuild(guildId: string, nudge: GuildNudge): void {
+    this.notes.publish(`g:${guildId}`, nudge);
+  }
+
+  hearGuild(guildId: string, run: (nudge: GuildNudge) => void): () => void {
+    return this.listen(`g:${guildId}`, run);
   }
 
   private listen<T>(topic: string, run: (told: T) => void): () => void {

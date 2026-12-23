@@ -157,8 +157,8 @@ export interface SavedBlock {
 /** A report as saved: who reported whom, for what and why, the message or name and the lines around it. */
 export interface NewReport {
   /** A line of chat if left out. */
-  kind?: 'chat' | 'name' | 'play' | 'trade';
-  /** For a trade, its id. */
+  kind?: 'chat' | 'name' | 'play' | 'trade' | 'guild';
+  /** For a trade, its id. For a guild its id, name, tag and crest as they were. */
   about?: unknown;
   reporterId: string;
   reportedId: string;
@@ -335,7 +335,8 @@ export class PlayerStore {
       .orderBy(asc(quests.createdAt), asc(quests.questId));
     const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
     const fish = owned
-      .filter((item) => item.kind === 'fish')
+      // One kept in a guild's hall is in neither the bag nor the player's own hall.
+      .filter((item) => item.kind === 'fish' && item.guildId === null)
       .map((item) => ({
         tankId: item.tankId,
         fish: {
@@ -612,10 +613,16 @@ export class PlayerStore {
 
   /**
    * Saves a landed fish: it goes into the player's items, counts in their
-   * species book, and adds its XP, all at once or not at all.
+   * species book, and adds its XP, all at once or not at all. `more` is written
+   * with it: what it adds to its catcher's guild.
    */
-  async recordCatch(who: Who, fish: CaughtFish, itemId: string): Promise<void> {
-    await this.change(who, async (tx, playerId) => {
+  async recordCatch<T>(
+    who: Who,
+    fish: CaughtFish,
+    itemId: string,
+    more?: (tx: Transaction, playerId: string) => Promise<T>,
+  ): Promise<T | undefined> {
+    return this.change(who, async (tx, playerId) => {
       await tx.insert(items).values({
         id: itemId,
         playerId,
@@ -664,6 +671,7 @@ export class PlayerStore {
         .update(players)
         .set({ xp: sql`${players.xp} + ${fish.xp}` })
         .where(eq(players.id, playerId));
+      return more?.(tx, playerId);
     });
   }
 
@@ -785,7 +793,14 @@ export class PlayerStore {
       const moved = await tx
         .update(items)
         .set({ tankId })
-        .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')))
+        .where(
+          and(
+            eq(items.playerId, playerId),
+            eq(items.id, itemId),
+            eq(items.kind, 'fish'),
+            isNull(items.guildId),
+          ),
+        )
         .returning({ id: items.id });
       if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
     });
@@ -905,6 +920,7 @@ export class PlayerStore {
     const fish = sql<number>`(
       select count(*)::int from ${items}
       where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+        and ${items.guildId} is null
     )`;
     const found = await this.db
       .select({ playerId: players.id, name: players.name, fish })
@@ -918,6 +934,7 @@ export class PlayerStore {
           sql`exists (
             select 1 from ${items}
             where ${items.playerId} = ${players.id} and ${items.tankId} is not null
+              and ${items.guildId} is null
           )`,
           sql`not exists (
             select 1 from ${blocks}
@@ -988,7 +1005,7 @@ export class PlayerStore {
  * the caller's transaction. Refuses a change that would leave the player
  * below nothing. Gives the new balance.
  */
-async function coinsChange(
+export async function coinsChange(
   tx: Transaction,
   playerId: string,
   change: number,
@@ -1082,7 +1099,7 @@ async function keepStore(
     .onConflictDoUpdate({ target: halls.playerId, set });
 }
 
-async function addBait(
+export async function addBait(
   tx: Transaction,
   playerId: string,
   baitId: string,

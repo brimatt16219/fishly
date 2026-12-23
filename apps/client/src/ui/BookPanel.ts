@@ -4,6 +4,7 @@ import {
   BAITS,
   BOOK,
   FISH,
+  GUILDS,
   type FishSpecies,
   RARITIES,
   VARIANTS,
@@ -388,7 +389,7 @@ export class BookPanel {
     const row = document.createElement('div');
     row.className = 'title-row';
     row.append(
-      this.text(titleWords(title, FISH) ?? '', 'title-words'),
+      this.text(titleWords(title, FISH, GUILDS) ?? '', 'title-words'),
       this.button(worn ? 'Take off' : 'Wear title', () => this.options.wear(worn ? null : title)),
     );
     return row;

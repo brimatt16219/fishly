@@ -133,10 +133,10 @@ export class Bag {
     return this.fish.size >= this.capacity;
   }
 
-  /** Every player owns the rods that cost nothing, and those they bought. */
+  /** Every player owns the rod they start with, and those they got since. One that is not for sale is nobody's by itself. */
   owns(rodId: string): boolean {
     const rod = this.content.rods.find((entry) => entry.id === rodId);
-    return rod !== undefined && (rod.price === 0 || this.rods.has(rod.id));
+    return rod !== undefined && ((rod.path === 'main' && rod.price === 0) || this.rods.has(rod.id));
   }
 
   /** A landed fish, under the item id the room gave it. */
@@ -228,6 +228,11 @@ export class Bag {
     for (const [id, count] of Object.entries(bait)) this.baits.set(id, this.baitCount(id) + count);
   }
 
+  /** A rod or a bobber from somewhere other than a shop, already saved. */
+  gotGear(kind: 'rod' | 'bobber', id: string): void {
+    (kind === 'rod' ? this.rods : this.bobbers).add(id);
+  }
+
   sell(itemId: string): Sale {
     const fish = this.fish.get(itemId);
     if (!fish) return { ok: false, problem: 'unknown' };
@@ -247,6 +252,11 @@ export class Bag {
     if (this.coinsHeld < price) return false;
     this.coinsHeld -= price;
     return true;
+  }
+
+  /** Coins that came back: what they were for could not be had. */
+  refund(coins: number): void {
+    this.coinsHeld += coins;
   }
 
   /**
