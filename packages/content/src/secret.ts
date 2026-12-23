@@ -74,6 +74,7 @@ import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { QUARTERHOLM_SECRETS } from './secret/quarterholm.ts';
+import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
@@ -198,6 +199,7 @@ export const CONTENT: Content = {
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
+  quickWaters: QUICK_WATERS,
   isles: ISLES,
   sleeper: SLEEPER,
   shadows: SHADOWS,

@@ -54,6 +54,7 @@ export const CATCH_RULES: CatchRules = {
   bite: { lateSeconds: 1 },
   nibbles: { most: 2, earliest: 0.2, latest: 0.8, gapSeconds: 2 },
   splashGrams: [400, 3000],
-  // One fish in eight, about 8 coins a cast: an eighth on top of what the fish of its levels bring.
-  slag: { chance: 0.125, coins: { least: 30, most: 100 } },
+  // One fish in five, about 20 coins a cast: a fifth on top of what the best rod's fish bring, and more
+  // beside a lesser one's. It is what makes lava worth a rod that is good at nothing else (task 4.13).
+  slag: { chance: 0.2, coins: { least: 40, most: 160 } },
 };

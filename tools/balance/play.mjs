@@ -1,29 +1,35 @@
 // Plays the fish that are written through the real rules.
 //
-// This plays many casts through the real catch rules in packages/shared, for
-// each main-path rod, spread over an area's waters and the hours of the day,
-// through the weathers as often as each comes and the four seasons alike. Each fish is then fought by a stand-in player (see
-// reel.mjs), which gives how often it is landed, how often cleanly, and how
-// long the fight takes. A person will differ; the reel has to be tuned by hand.
+// For a rod, a bait, charms and enchants this works out what a cast brings in each of an
+// area's waters: over the hours of the day, through the weathers as often as each comes
+// and the four seasons alike. Which fish bites, how heavy it is, what it wears and how long
+// it takes are worked out exactly, from the same tables the room rolls on (`catchTable`),
+// and nothing of it is left to chance. Only the fight is played, by a stand-in player
+// (`fights.mjs`), so only that has a spread, and every number says how sure it is.
+// A person will differ; the reel has to be tuned by hand.
 
-import { BOOK, FISH, ORCHARD } from '../../packages/content/src/index.ts';
+import { BOOK, FISH, ORCHARD, RARITIES } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
+  catchTable,
+  catchXp,
   coatChances,
   DAY_PARTS,
   gearOf,
   hoursIn,
   mayCastInto,
   quickReels,
-  rollCatch,
+  rollWait,
+  rollWeight,
+  saleValue,
   startWeather,
   turnWeather,
   weatherKind,
 } from '../../packages/shared/src/index.ts';
-import { PLAYERS, reelStats } from './reel.mjs';
+import { averagesOf, heldAs, kindOf, playAtLeast, playUntilSure, sureness } from './fights.mjs';
 
-// The stand-in player: sees the fish a quarter of a second late.
-const PLAYER = PLAYERS.find((player) => player.name === 'steady');
+/** The stand-in player sees the fish a quarter of a second late, in sixtieths. */
+const STEADY = 15;
 // Seconds of a catch that are neither the wait nor the fight: the cast, the bite and the reveal.
 export const OTHER_SECONDS = 5;
 export const NOTHING = { charms: [] };
@@ -114,136 +120,267 @@ const STREAK = 6;
 const gearIn = (rod, loadout, at) =>
   gearOf({ rod, enchants: [], ...loadout }, { ...at, streak: STREAK });
 
-/** A quick-reeled fish: no fight, always landed, always clean. */
-const AT_ONCE = { landed: 1, clean: 1, seconds: 0 };
-
-const newTally = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0 });
-
 /** What the gold stuck to fish out of lava comes to for each one landed. No rod, bait or variant changes it. */
 const { slag } = CONTENT.rules;
 const GOLD = slag.chance * ((slag.coins.least + slag.coins.most) / 2);
 
-function count(tally, weight, result, fight, price, worth, more, gold) {
-  tally.busy += weight * (result.waitMs / 1000 + fight.seconds);
-  tally.landed += weight * fight.landed;
-  tally.clean += weight * fight.clean;
-  tally.xp +=
-    weight * more * (fight.landed * result.xp + fight.clean * (result.cleanXp - result.xp));
-  const variants = fight.clean * worth.clean + (fight.landed - fight.clean) * worth.plain;
-  tally.coins += weight * more * result.value * price * variants;
-  tally.coins += weight * fight.landed * gold;
-}
+/** What casts in Windfall Orchard land among, for a player who goes from tree to tree. */
+const GRAFTED = ['apple', 'pear', 'plum', 'apple', 'pear', 'plum', 'golden'];
+const FRUIT = [
+  ...ORCHARD.trees.flatMap(({ bears }) =>
+    (bears === 'grafted' ? GRAFTED : [bears]).map((fruit, _, all) => ({
+      share: 1 / all.length,
+      now: {
+        fruit,
+        wait: ORCHARD.wait,
+        ...(fruit === 'golden' && { temporaryLuck: ORCHARD.goldenLuck }),
+      },
+    })),
+  ),
+  // And now and then a cast that comes too late.
+  { share: 1, now: {} },
+];
+const ANYWHERE = [{ share: 1, now: {} }];
 
-export function rowOf(rod, tally, hours) {
-  const seconds = tally.busy / hours + OTHER_SECONDS;
-  return {
-    rod,
-    xpPerCast: (tally.xp / hours).toFixed(1),
-    coinsPerCast: (tally.coins / hours).toFixed(1),
-    landed: `${((100 * tally.landed) / hours).toFixed(1)}%`,
-    clean: `${Math.round((100 * tally.clean) / hours)}%`,
-    secondsPerCast: seconds.toFixed(1),
-    castsPerHour: Math.round(3600 / seconds),
-    xpPerHour: Math.round(((tally.xp / hours) * 3600) / seconds),
-    coinsPerHour: Math.round(((tally.coins / hours) * 3600) / seconds),
+/** The middles of this many even steps from 0 to 1 stand for a roll. */
+const ROLLS = Array.from({ length: 400 }, (_, i) => (i + 0.5) / 400);
+const averageOver = (of) => ROLLS.reduce((sum, roll) => sum + of(roll), 0) / ROLLS.length;
+/** Works a thing out once for each key. */
+function once(work) {
+  const known = new Map();
+  return (key, ...rest) => {
+    if (!known.has(key)) known.set(key, work(...rest));
+    return known.get(key);
   };
 }
+
+/** Seconds to a bite, on average, by the same rule as the room's. */
+const waitOf = once(
+  (lure, times) => averageOver((roll) => rollWait(roll, lure, CONTENT.rules, times)) / 1000,
+);
+/** What a fish of a species sells for on average, with no variant. */
+const worthOfPlain = once((species, giants, heavier) => {
+  const { tinyChance, giantChance } = CONTENT.rules.weight;
+  const often = Math.min(1 - tinyChance, giantChance * giants);
+  const at = (size) =>
+    averageOver((roll) =>
+      saleValue(
+        species.pricePerKg,
+        rollWeight(species, CONTENT.rules, size, roll, giants, heavier).grams,
+        CONTENT.rules,
+      ),
+    );
+  // A roll of 0 is always a Tiny and one just under 1 always a Giant.
+  return tinyChance * at(0) + often * at(1 - 1e-9) + (1 - tinyChance - often) * at(tinyChance);
+});
+
+/** The game data with the fish of one area only, which is all that a cast there looks at. */
+const contentOf = once((areaId) => ({
+  ...CONTENT,
+  fish: FISH.filter((species) => species.area === areaId),
+}));
+/** The weathers of each half of the day, with how often each comes. */
+const SHARES = Object.fromEntries(
+  Object.entries(SKIES).map(([half, skies]) => {
+    const often = new Map();
+    for (const sky of skies) often.set(sky, (often.get(sky) ?? 0) + 1 / skies.length);
+    return [half, [...often]];
+  }),
+);
+
+/** Sums over casts: what is sure, and what hangs on how a kind of fight goes. */
+const newSum = () => ({ xp: 0, coins: 0, landed: 0, clean: 0, busy: 0, fights: new Map() });
 
 /**
- * What casts in Windfall Orchard land among, for a player who goes from tree to tree: what
- * the trees there bear, and now and then a cast that comes too late.
+ * Everything about a loadout in an area but the fights: what each fish there brings if it
+ * is landed and if it is landed cleanly, and how often it comes. A rod that lava burns is
+ * played only in the waters that are water.
+ *
+ * A water may say more of itself than its area does (`places.mjs`): `borrowed` as in a cast
+ * (`CatchConditions`), `wait` too, for all of the day or by its parts, `open`, the share of
+ * each part of the day that it is there, `often`, its casts beside other waters', and `walk`, the seconds a cast there takes besides.
  */
-const FRUIT = [...ORCHARD.trees.map(({ bears }) => bears), undefined];
-const GRAFTED_FRUIT = ['apple', 'pear', 'plum', 'apple', 'pear', 'plum', 'golden'];
-function amongFruit(cast) {
-  const bears = FRUIT[cast % FRUIT.length];
-  const fruit = bears === 'grafted' ? GRAFTED_FRUIT[cast % GRAFTED_FRUIT.length] : bears;
-  if (!fruit) return {};
-  return { fruit, ...(fruit === 'golden' && { temporaryLuck: ORCHARD.goldenLuck }) };
-}
-
-/**
- * Plays `casts` casts in every water and part of the day of an area with one
- * rod, bait, charms and enchants (in the loadout): for a player who has mastered nothing, and for one
- * with quick-reel and the better price on every species that can have them.
- * A rod that lava burns is played only in the waters that are water.
- */
-export function play(
-  area,
-  rod,
-  casts,
-  loadout = NOTHING,
-  wait = 1,
-  habitats = area.habitats,
-  bouts = 300,
-) {
-  const local = FISH.filter((species) => species.area === area.id);
-  const rarityOf = new Map(local.map((species) => [species.id, species.rarity]));
-  // The same fight for every hour: no charm that wakes at night changes one. A
-  // weather that calms the fish or stirs them up does.
-  const fights = new Map();
-  const fightOf = (fishId, sky) => {
-    const key = `${fishId} ${sky.effects.calm ?? 0}`;
-    if (!fights.has(key)) {
-      const gear = gearIn(rod, loadout, { area: area.id, time: 'day', sky });
-      const held = { ...rod, stats: gear.stats, help: gear };
-      fights.set(key, reelStats(fishId, held, PLAYER.reactionSteps, bouts));
+function layOut({ area, rod, loadout = NOTHING, wait = 1, habitats = area.habitats }) {
+  const content = contentOf(area.id, area.id);
+  const xpOf = new Map(RARITIES.map(({ id, xp }) => [id, xp]));
+  const fresh = newSum();
+  const mastered = newSum();
+  /** How often each species is on the hook, over all casts. */
+  const chances = new Map();
+  let casts = 0;
+  const put = (sum, weight, species, held, brings, seconds) => {
+    sum.busy += weight * seconds;
+    if (!held) {
+      sum.landed += weight;
+      sum.clean += weight;
+      sum.xp += weight * brings.cleanXp;
+      sum.coins += weight * (brings.clean + brings.gold);
+      return;
     }
-    return fights.get(key);
-  };
-  const worths = new Map();
-  const worthOf = (now, gear) => {
-    const key = `${now.time} ${now.weather} ${now.season}`;
-    if (!worths.has(key)) {
-      worths.set(key, {
-        plain: variantWorth({ area: area.id, ...now }, false, gear),
-        clean: variantWorth({ area: area.id, ...now }, true, gear),
-      });
+    const kind = kindOf(species.id, held, STEADY);
+    if (!sum.fights.has(kind)) {
+      sum.fights.set(kind, { casts: 0, xp: 0, cleanXp: 0, coins: 0, cleanCoins: 0 });
     }
-    return worths.get(key);
+    const of = sum.fights.get(kind);
+    of.casts += weight;
+    of.xp += weight * brings.xp;
+    of.cleanXp += weight * (brings.cleanXp - brings.xp);
+    of.coins += weight * (brings.plain + brings.gold);
+    of.cleanCoins += weight * (brings.clean - brings.plain);
   };
-  const fresh = newTally();
-  const mastered = newTally();
-  let hours = 0;
-  let seed = 0;
-  for (const habitat of habitats) {
-    if (!mayCastInto(rod, habitat.liquid ?? 'water')) continue;
-    const gold = habitat.liquid === 'lava' ? GOLD : 0;
-    for (const part of DAY_PARTS) {
-      const weight = hoursIn(part.id);
-      const skies = SKIES[HALF_OF[part.id]];
-      for (let i = 0; i < casts; i++) {
-        const now = {
-          time: part.id,
-          weather: skies[i % skies.length],
-          season: SEASONS[Math.floor(i / skies.length) % SEASONS.length],
-        };
-        const sky = weatherKind(CONTENT.weather, now.weather);
-        const gear = gearIn(rod, loadout, { area: area.id, time: part.id, sky });
-        const conditions = {
-          area: area.id,
-          habitat: habitat.id,
-          ...now,
-          rod: gear.stats,
-          gear,
-          bait: loadout.bait?.id,
-          wait,
-          ...(habitat.id === 'windfall-stream' && amongFruit(i)),
-        };
-        const result = rollCatch(CONTENT, conditions, seed++);
-        // Nothing in this water that the rod can hook: no catch at all.
-        if (!result) continue;
-        hours += weight;
-        // A second fish is worth what the first is, and takes no time of its own.
-        const more = 1 + gear.second;
-        const fight = fightOf(result.fishId, sky);
-        const worth = worthOf(now, gear);
-        count(fresh, weight, result, fight, 1, worth, more, gold);
-        const quick = quickReels(rarityOf.get(result.fishId), BOOK.mastery[4], BOOK);
-        const known = quick ? AT_ONCE : fight;
-        count(mastered, weight, result, known, BOOK.sale.multiplier, worth, more, gold);
+  for (const { id: time } of DAY_PARTS) {
+    for (const [weather, often] of SHARES[HALF_OF[time]]) {
+      const sky = weatherKind(CONTENT.weather, weather);
+      const gear = gearIn(rod, loadout, { area: area.id, time, sky });
+      const held = heldAs(gear.stats, gear);
+      // A second fish is worth what the first is, and takes no time of its own.
+      const more = 1 + gear.second;
+      const giants = (sky.effects.giants ?? 1) * gear.giants;
+      for (const season of SEASONS) {
+        const now = { area: area.id, time, weather, season };
+        const plain = variantWorth(now, false, gear);
+        const clean = variantWorth(now, true, gear);
+        for (const water of habitats) {
+          if (!mayCastInto(rod, water.liquid ?? 'water')) continue;
+          const open =
+            (hoursIn(time) * often * (water.open?.[time] ?? 1) * (water.often ?? 1)) /
+            SEASONS.length;
+          if (open === 0) continue;
+          const gold = water.liquid === 'lava' ? GOLD : 0;
+          const own = water.wait?.[time] ?? (typeof water.wait === 'number' ? water.wait : 1);
+          const times = wait * Math.min(own, CONTENT.quickWaters[water.id] ?? 1);
+          const spots = water.id === 'windfall-stream' ? FRUIT : ANYWHERE;
+          const all = spots.reduce((sum, { share }) => sum + share, 0);
+          for (const { share, now: spot } of spots) {
+            const wait = times * (spot.wait ?? 1);
+            const seconds = waitOf(`${gear.stats.lure} ${wait}`, gear.stats.lure, wait);
+            const table = catchTable(content, {
+              ...now,
+              habitat: water.id,
+              rod: gear.stats,
+              gear,
+              bait: loadout.bait?.id,
+              ...(water.borrowed && { borrowed: water.borrowed }),
+              ...spot,
+            });
+            // Nothing in this water that the rod can hook: no catch at all.
+            if (table.length === 0) continue;
+            const weight = (open * share) / all;
+            casts += weight;
+            for (const { fish, chance } of table) {
+              chances.set(fish.id, (chances.get(fish.id) ?? 0) + weight * chance);
+              const value =
+                more *
+                worthOfPlain(`${fish.id} ${giants} ${gear.heavier}`, fish, giants, gear.heavier);
+              const xp = (isClean) =>
+                more * catchXp(area.baseXp, xpOf.get(fish.rarity), isClean, CONTENT.rules, gear.xp);
+              const brings = {
+                xp: xp(false),
+                cleanXp: xp(true),
+                plain: value * plain,
+                clean: value * clean,
+                gold,
+              };
+              const takes = seconds + (water.walk ?? 0);
+              put(fresh, weight * chance, fish, held, brings, takes);
+              const { multiplier } = BOOK.sale;
+              const dearer = {
+                ...brings,
+                plain: brings.plain * multiplier,
+                clean: brings.clean * multiplier,
+              };
+              // A quick-reeled fish: no fight, always landed, always clean.
+              const quick = quickReels(fish.rarity, BOOK.mastery[4], BOOK);
+              put(mastered, weight * chance, fish, quick ? undefined : held, dearer, takes);
+            }
+          }
+        }
       }
     }
   }
-  return { fresh, mastered, hours };
+  for (const [id, sum] of chances) chances.set(id, sum / casts);
+  return { casts, chances, fresh, mastered };
+}
+
+/** What an hour brings, and how much of it one fight of each kind moves. */
+function settle(sum, casts) {
+  let { xp, coins, landed, clean, busy } = sum;
+  for (const [kind, of] of sum.fights) {
+    const fight = averagesOf(kind);
+    xp += of.xp * fight.landed + of.cleanXp * fight.clean;
+    coins += of.coins * fight.landed + of.cleanCoins * fight.clean;
+    landed += of.casts * fight.landed;
+    clean += of.casts * fight.clean;
+    busy += of.casts * fight.seconds;
+  }
+  const seconds = busy / casts + OTHER_SECONDS;
+  const parts = (whole, plain, more) =>
+    [...sum.fights].map(([kind, of]) => ({
+      kind,
+      a: of[plain] / whole,
+      b: of[more] / whole,
+      c: -of.casts / (seconds * casts),
+    }));
+  return {
+    xpPerCast: xp / casts,
+    coinsPerCast: coins / casts,
+    landed: landed / casts,
+    clean: clean / casts,
+    seconds,
+    castsPerHour: 3600 / seconds,
+    xpPerHour: ((xp / casts) * 3600) / seconds,
+    coinsPerHour: ((coins / casts) * 3600) / seconds,
+    hangsOn: { coins: parts(coins, 'coins', 'cleanCoins'), xp: parts(xp, 'xp', 'cleanXp') },
+  };
+}
+
+/**
+ * Plays every job, each `{ area, rod, loadout?, wait?, habitats? }`, until coins and XP an
+ * hour are sure to within `sure`, a share of themselves. Gives for each what a player
+ * brings home who has mastered nothing (`fresh`), and one with quick-reel and the better
+ * price on every species that can have them (`mastered`), and how often each species bites
+ * (`chances`). A job in whose waters the rod
+ * can hook nothing gives undefined.
+ */
+export async function playAll(jobs, sure = 0.01) {
+  const laid = jobs.map(layOut);
+  const both = (what) =>
+    laid.map(({ casts, chances, fresh, mastered }) =>
+      casts > 0
+        ? { chances, fresh: what(fresh, casts), mastered: what(mastered, casts) }
+        : undefined,
+    );
+  await playAtLeast(laid.flatMap(({ fresh }) => [...fresh.fights.keys()]));
+  await playUntilSure(
+    both(settle).flatMap((one) =>
+      one ? [one.fresh, one.mastered].flatMap(({ hangsOn }) => [hangsOn.coins, hangsOn.xp]) : [],
+    ),
+    sure,
+  );
+  return both((sum, casts) => {
+    const { hangsOn, ...rates } = settle(sum, casts);
+    return { ...rates, sure: { coins: sureness(hangsOn.coins), xp: sureness(hangsOn.xp) } };
+  });
+}
+
+/** How sure the least sure of some results is, to print under a table. */
+export function leastSure(results) {
+  const each = results.flatMap((one) =>
+    one ? [one.fresh, one.mastered].flatMap(({ sure }) => [sure.coins, sure.xp]) : [],
+  );
+  return `${(100 * Math.max(0, ...each)).toFixed(1)}%`;
+}
+
+export function rowOf(rod, rates) {
+  return {
+    rod,
+    xpPerCast: rates.xpPerCast.toFixed(1),
+    coinsPerCast: rates.coinsPerCast.toFixed(1),
+    landed: `${(100 * rates.landed).toFixed(1)}%`,
+    clean: `${Math.round(100 * rates.clean)}%`,
+    secondsPerCast: rates.seconds.toFixed(1),
+    castsPerHour: Math.round(rates.castsPerHour),
+    xpPerHour: Math.round(rates.xpPerHour),
+    coinsPerHour: Math.round(rates.coinsPerHour),
+  };
 }

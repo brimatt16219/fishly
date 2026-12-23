@@ -8,11 +8,11 @@
 //
 // It stops with an error when the middle enchant of a pool leaves its band, so
 // that a new rod or a change to the reel does not make a whole pool dull or too
-// good. It takes a few minutes, so it is run after a change to gear and is not
-// part of `pnpm check`.
+// good. It is run after a change to gear and is not part of `pnpm check`. `pnpm gear 0.003`
+// plays until each number is sure to 0.3%, in place of half a percent.
 
 import { AREAS, ENCHANT_POOLS, ENCHANTS, FISH, RODS } from '../../packages/content/src/index.ts';
-import { NOTHING, OTHER_SECONDS, play } from './play.mjs';
+import { leastSure, NOTHING, playAll } from './play.mjs';
 
 /** Where players are, with what in hand. A place joins once it has fish and its rod. */
 const PLACES = [
@@ -20,20 +20,21 @@ const PLACES = [
   { name: 'CS', area: 'coral-steps', rod: 'stairwright-rod' },
   { name: 'CS late', area: 'coral-steps', rod: 'reefheart-rod' },
   { name: 'Fen', area: 'mistmere-fen', rod: 'moonrake-rod' },
+  { name: 'Caldera', area: 'emberjaw-caldera', rod: 'hundredheat-rod', least: 0.8 },
 ].filter(
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),
 );
-/** Percent of coins that the middle enchant of each pool may add. */
+/**
+ * Percent of coins that the middle enchant of each pool may add. At the
+ * Caldera a fifth less is well: luck has little left to give its best rod, and the gold out of lava
+ * is the same whatever a rod wears.
+ */
 const BANDS = { plain: [8, 12], strong: [20, 30], bargain: [14, 24], second: [6, 10] };
-const CASTS = Number(process.argv[2] ?? 1500);
-const BOUTS = 150;
+const SURE = Number(process.argv[2] ?? 0.005);
 
-const hourly = ({ fresh, mastered, hours }) =>
-  [fresh, mastered].map(({ busy, coins, xp }) => {
-    const casts = 3600 / (busy / hours + OTHER_SECONDS);
-    return { coins: (coins / hours) * casts, xp: (xp / hours) * casts };
-  });
+const hourly = ({ fresh, mastered }) =>
+  [fresh, mastered].map(({ coinsPerHour, xpPerHour }) => ({ coins: coinsPerHour, xp: xpPerHour }));
 const middle = (values) => {
   const sorted = [...values].sort((a, b) => a - b);
   const half = sorted.length / 2;
@@ -42,26 +43,28 @@ const middle = (values) => {
 const signed = (value) => `${value < 0 ? '' : '+'}${Math.round(value)}`;
 
 /** What every enchant adds at a place: coins and XP, mastered nothing and mastered. */
-function addedAt({ area: areaId, rod: rodId }) {
+const jobs = PLACES.flatMap(({ area: areaId, rod: rodId }) => {
   const area = AREAS.find(({ id }) => id === areaId);
   const rod = RODS.find(({ id }) => id === rodId);
-  const at = (enchants) =>
-    hourly(play(area, rod, CASTS, { ...NOTHING, enchants }, 1, area.habitats, BOUTS));
-  const bare = at([]);
-  return new Map(
-    ENCHANTS.map((enchant) => {
-      const worn = at([enchant]);
-      const added = (which, what) => 100 * (worn[which][what] / bare[which][what] - 1);
-      const both = [0, 1].map((which) => ({
-        coins: added(which, 'coins'),
-        xp: added(which, 'xp'),
-      }));
-      return [enchant.id, both];
+  return [[], ...ENCHANTS.map((enchant) => [enchant])].map((enchants) => ({
+    area,
+    rod,
+    loadout: { ...NOTHING, enchants },
+  }));
+});
+const played = await playAll(jobs, SURE);
+const places = PLACES.map((place, index) => {
+  const from = index * (ENCHANTS.length + 1);
+  const bare = hourly(played[from]);
+  const added = new Map(
+    ENCHANTS.map(({ id }, i) => {
+      const worn = hourly(played[from + 1 + i]);
+      const more = (which, what) => 100 * (worn[which][what] / bare[which][what] - 1);
+      return [id, [0, 1].map((which) => ({ coins: more(which, 'coins'), xp: more(which, 'xp') }))];
     }),
   );
-}
-
-const places = PLACES.map((place) => ({ ...place, added: addedAt(place) }));
+  return { ...place, added };
+});
 const wrong = [];
 for (const pool of ENCHANT_POOLS) {
   const ofPool = ENCHANTS.filter((one) => one.pool === pool);
@@ -76,12 +79,12 @@ for (const pool of ENCHANT_POOLS) {
     );
   }
   const [least, most] = BANDS[pool];
-  const middleAt = ({ name: place, added }) => {
+  const middleAt = ({ name: place, added, least: part = 1 }) => {
     const cell = [0, 1].map((which) => {
       const mid = (what) => middle(ofPool.map(({ id }) => added.get(id)[which][what]));
       const coins = mid('coins');
-      if (coins < least || coins > most) {
-        wrong.push(`${pool} at ${place}: ${coins.toFixed(1)}%, not ${least} to ${most}%`);
+      if (coins < least * part || coins > most) {
+        wrong.push(`${pool} at ${place}: ${coins.toFixed(1)}%, not ${least * part} to ${most}%`);
       }
       return `${signed(coins)}/${signed(mid('xp'))}`;
     });
@@ -90,6 +93,7 @@ for (const pool of ENCHANT_POOLS) {
   table['THE MIDDLE ONE'] = Object.fromEntries(places.map(middleAt));
   console.table(table);
 }
+console.log(`\nCoins and XP an hour are out by less than ${leastSure(played)}, 19 times of 20.`);
 if (wrong.length > 0) {
   console.error(`\nThe middle of a pool has left its band:\n  - ${wrong.join('\n  - ')}`);
   process.exitCode = 1;
