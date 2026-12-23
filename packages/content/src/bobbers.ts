@@ -66,4 +66,26 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'chests', chests: 25 },
   },
+  {
+    id: 'folded-fish',
+    name: 'Folded Fish',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-shy-pond' },
+  },
+  {
+    id: 'big-toe',
+    name: 'Big Toe',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-other-foot' },
+  },
+  {
+    id: 'humming-bowl',
+    name: 'Humming Bowl',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'the-jugs-song' },
+    effect: { kind: 'bubbles', colors: [0xeafcff, 0x9fe6e0, 0x6fc0d0], rate: 0.8, burst: 10 },
+  },
 ];

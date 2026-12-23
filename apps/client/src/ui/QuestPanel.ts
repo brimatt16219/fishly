@@ -1,0 +1,310 @@
+import { FISH, QUESTS, type Quest, REQUESTS, SEA, type Townsperson } from '@fishly/content';
+import { requestGift } from '@fishly/shared';
+import type { QuestLog, UnderWay } from '../quests/QuestLog';
+import { prizeWords } from './gear';
+import { KEPT_SPACE, ListPanel } from './ListPanel';
+
+type Tab = 'underWay' | 'wanted' | 'done';
+
+const TABS: readonly Tab[] = ['underWay', 'wanted', 'done'];
+const TAB_NAMES: Record<Tab, string> = {
+  // On one line, however narrow the phone.
+  underWay: `Under${KEPT_SPACE}way`,
+  wanted: 'Wanted',
+  done: 'Done',
+};
+
+const MINUTE = 60_000;
+
+export interface QuestPanelOptions {
+  log: QuestLog;
+  people: readonly Townsperson[];
+  /** What a finished quest gives besides coins, such as "Folded Fish bobber", or undefined. */
+  prizeThing: (questId: string) => string | undefined;
+  /** A small picture of a fish, a new one each time, or undefined. */
+  picture: (fishId: string) => HTMLElement | undefined;
+  coins: () => number;
+  /** Whether a new player's guide still comes first. Until then nobody has a mark. */
+  guided: () => boolean;
+  /** The places the player has landed on, by id. */
+  landed: () => readonly string[];
+  /** Called after Follow or Unfollow. */
+  followed: () => void;
+}
+
+/**
+ * What somebody does and where to find them, such as "Beachcomber on
+ * Lanternquay". The island comes from where they stand: the whole sea is one
+ * map, so everybody's `area` is the same.
+ */
+export function roleWords({ role, x, z }: Townsperson): string {
+  const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
+  return place ? `${role} on ${place.name}` : role;
+}
+
+/** Whose quest it is, such as "For Nell Tidewell, beachcomber on Lanternquay". */
+export function giverWords(person: Townsperson): string {
+  const words = roleWords(person);
+  return `For ${person.name}, ${words.charAt(0).toLowerCase()}${words.slice(1)}`;
+}
+
+/** A step's goal, with how far it has come kept beside its last word. */
+export function goalWords(goal: string): string {
+  return goal.replace(/ (?=\d+\/\d+$)/, KEPT_SPACE);
+}
+
+/** Such as "Pays 120 coins, 150 XP". A line breaks between two things, never inside one. */
+export function paysWords(things: readonly string[]): string {
+  return `Pays ${things.map((words) => words.replaceAll(' ', KEPT_SPACE)).join(', ')}`;
+}
+
+/** What somebody who asks for fish wants, by its name, or when they want something again. */
+export function wantWords(fish: string | undefined, restLeft: number): string {
+  if (fish !== undefined) return `Wants ${/^[aeiou]/i.test(fish) ? 'an' : 'a'} ${fish}`;
+  if (restLeft > 0) return `Asks again in ${Math.ceil(restLeft / MINUTE)}${KEPT_SPACE}min`;
+  return 'Wants a fish: go and ask which';
+}
+
+/** How many fish of the kind wanted the player could hand over. */
+export function giveWords(count: number): string {
+  if (count === 0) return 'You have none to give';
+  return `You have ${count === 1 ? 'one' : count} to give`;
+}
+
+/** How many fish somebody has had, and at which one bait comes too. */
+export function hadWords(done: number, every: number): string {
+  const next = (Math.floor(done / every) + 1) * every;
+  const had = done === 0 ? 'Has had none yet' : `Has had ${done.toLocaleString('en-GB')}`;
+  return `${had}. Gives bait at${KEPT_SPACE}${next.toLocaleString('en-GB')}`;
+}
+
+/** What to do with no quest under way. While the guide comes first, no marks are up to look for. */
+export function noneWords(isGuided: boolean, askers: number): string {
+  if (isGuided) return 'Old Bascombe on the pier comes first.';
+  if (askers === 0) return 'Nothing under way, and nobody needs a hand just now.';
+  return 'Nothing under way. Look for people with a mark over their head.';
+}
+
+/**
+ * The level at which the next quest is offered, of those not `met` yet that
+ * wait for a level and nothing more: where one waits for a landing, `landed`
+ * has that place. Undefined when there is none.
+ */
+export function nextLevel(
+  quests: readonly Quest[],
+  met: readonly Quest[],
+  landed: readonly string[],
+): number | undefined {
+  const levels = quests.flatMap(({ id, needs }) => {
+    if (needs?.level === undefined || needs.quests) return [];
+    if (needs.visited && !landed.includes(needs.visited)) return [];
+    return met.some((quest) => quest.id === id) ? [] : needs.level;
+  });
+  return levels.length > 0 ? Math.min(...levels) : undefined;
+}
+
+/**
+ * The quest book: what is under way and who has something to ask, the fish
+ * people want, and what is done. The room keeps all of it; the one thing
+ * settled here is which quest is followed, with its goal line and its marker.
+ * It says what each step asks for and never how a riddle is solved.
+ */
+export class QuestPanel extends ListPanel {
+  private readonly options: QuestPanelOptions;
+  private tab: Tab = 'underWay';
+  /** Runs out when the minutes of somebody's rest, as shown, are no longer right. */
+  private minute = 0;
+
+  constructor(options: QuestPanelOptions) {
+    super('quests');
+    this.options = options;
+    // A click on its words leaves the keys here, so that they still shut it.
+    this.panel.tabIndex = -1;
+    // The key that opens the book shuts it too, but not while it is still held from opening it.
+    this.element.addEventListener('keydown', (event) => {
+      if (event.code !== 'KeyZ' || event.repeat) return;
+      event.preventDefault();
+      this.close();
+    });
+  }
+
+  protected override get page(): string {
+    return this.tab;
+  }
+
+  protected override get purse(): number {
+    return this.options.coins();
+  }
+
+  open(): void {
+    this.tab = 'underWay';
+    this.show();
+  }
+
+  protected override draw(): void {
+    window.clearTimeout(this.minute);
+    const { log } = this.options;
+    const close = this.actions(this.button('Close', () => this.close()));
+    this.panel.append(this.heading('Quests'));
+    if (!log.ready) {
+      this.panel.append(this.text('Not connected to the game server.'), close);
+      return;
+    }
+    this.panel.append(
+      this.tabs(TABS, TAB_NAMES, this.tab, (id) => {
+        this.tab = id;
+      }),
+    );
+    if (this.tab === 'done') {
+      this.panel.append(
+        this.text(`${log.done().length} of ${QUESTS.length}${KEPT_SPACE}done`, 'summary'),
+      );
+    }
+    const list = document.createElement('div');
+    list.className = 'list';
+    list.append(...this.rows());
+    this.panel.append(list);
+    const hint = this.hint();
+    if (this.note) this.panel.append(this.text(this.note, 'warning'));
+    else if (hint) this.panel.append(this.text(hint, 'hint'));
+    this.panel.append(close);
+  }
+
+  /** What the tab in hand lists. */
+  private rows(): HTMLElement[] {
+    switch (this.tab) {
+      case 'underWay':
+        return this.underWay();
+      case 'wanted':
+        return this.wanted();
+      case 'done':
+        return this.done();
+    }
+  }
+
+  /** The line under the list. */
+  private hint(): string | undefined {
+    const { log } = this.options;
+    if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
+    if (this.tab === 'done') return undefined;
+    const underWay = log.underWay();
+    if (underWay.length > 0 && !log.followed) return 'Follow one to keep its goal in sight.';
+    const met = [...underWay.map(({ quest }) => quest), ...log.offers(), ...log.done()];
+    const level = nextLevel(QUESTS, met, this.options.landed());
+    return level === undefined ? undefined : `Another quest opens at level ${level}.`;
+  }
+
+  private person(id: string): Townsperson | undefined {
+    return this.options.people.find((person) => person.id === id);
+  }
+
+  // ---------------------------------------------------------------- under way
+
+  /** The quests under way, then whoever has another to offer: their mark may be far out of sight. */
+  private underWay(): HTMLElement[] {
+    const { log, people } = this.options;
+    const isGuided = this.options.guided();
+    const offers = isGuided ? [] : log.offers();
+    const askers = people.filter(({ id }) => offers.some(({ giver }) => giver === id));
+    const quests = log.underWay().map((one) => this.questRow(one));
+    if (quests.length === 0) quests.push(this.text(noneWords(isGuided, askers.length)));
+    if (askers.length === 0) return quests;
+    return [
+      ...quests,
+      this.text('People asking', 'label'),
+      ...askers.map((person) => this.row(undefined, person.name, [roleWords(person)])),
+    ];
+  }
+
+  private questRow({ quest, goal, followed }: UnderWay): HTMLElement {
+    const { log, prizeThing } = this.options;
+    const giver = this.person(quest.giver);
+    const thing = prizeThing(quest.id);
+    const follow = this.button(followed ? 'Following' : 'Follow', () => {
+      log.follow(followed ? undefined : quest.id);
+      // The followed one is listed first, so that is where to look.
+      if (!followed) this.fromTop();
+      this.options.followed();
+      this.refresh();
+    });
+    follow.setAttribute('aria-pressed', String(followed));
+    follow.setAttribute('aria-label', `Follow ${quest.name}`);
+    return this.leadRow(
+      undefined,
+      quest.name,
+      goalWords(goal),
+      [
+        ...(giver ? [giverWords(giver)] : []),
+        paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
+      ],
+      follow,
+    );
+  }
+
+  /** A row whose second line, what to do or what is wanted, stands out from the ones after it. */
+  private leadRow(
+    picture: HTMLElement | undefined,
+    name: string,
+    lead: string,
+    details: readonly string[],
+    ...buttons: HTMLElement[]
+  ): HTMLElement {
+    const row = this.row(picture, name, details, ...buttons);
+    row.querySelector('.name')?.after(this.text(lead));
+    return row;
+  }
+
+  // ------------------------------------------------------------------- wanted
+
+  /** Everybody who asks for one fish after another, with how things stand between them. */
+  private wanted(): HTMLElement[] {
+    const { log } = this.options;
+    const rests = REQUESTS.people.map(({ person }) => log.restLeft(person));
+    // The minutes count down while the panel is open, though nothing is heard from the room.
+    const turns = rests.flatMap((left) => (left > 0 ? left % MINUTE || MINUTE : []));
+    if (turns.length > 0) {
+      this.minute = window.setTimeout(() => this.refresh(), Math.min(...turns) + 50);
+    }
+    return REQUESTS.people.flatMap(({ person: id }) => {
+      const person = this.person(id);
+      return person ? this.wantedRow(person) : [];
+    });
+  }
+
+  private wantedRow(person: Townsperson): HTMLElement {
+    const { log, picture } = this.options;
+    const request = log.request(person.id);
+    const fish = FISH.find(({ id }) => id === request?.fish);
+    const done = request?.done ?? 0;
+    const details: string[] = [];
+    // The short lines first, for they stand beside the picture.
+    if (request && fish) {
+      const { coins, xp } = request;
+      const bait = requestGift(REQUESTS, done + 1);
+      details.push(
+        giveWords(log.toGive(fish.id).length),
+        paysWords(prizeWords({ coins, xp, bait })),
+      );
+    }
+    details.push(roleWords(person), hadWords(done, REQUESTS.gift.every));
+    const shown = fish && picture(fish.id);
+    shown?.classList.add('picture');
+    return this.leadRow(
+      shown,
+      person.name,
+      wantWords(fish?.name, log.restLeft(person.id)),
+      details,
+    );
+  }
+
+  // --------------------------------------------------------------------- done
+
+  private done(): HTMLElement[] {
+    const quests = this.options.log.done();
+    if (quests.length === 0) return [this.text('None yet.')];
+    return quests.map(({ name, giver }) => {
+      const person = this.person(giver);
+      return this.row(undefined, name, person ? [giverWords(person)] : []);
+    });
+  }
+}

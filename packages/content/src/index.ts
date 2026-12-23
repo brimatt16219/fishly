@@ -25,6 +25,7 @@ export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
+export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
@@ -86,10 +87,20 @@ export type {
   OrdinaryWeather,
   Place,
   Placement,
+  Puzzle,
+  Quest,
+  QuestKind,
+  QuestPrize,
+  QuestSight,
+  QuestSpot,
+  QuestStep,
+  QuestTask,
   RareWeather,
   Rarity,
   RarityId,
   ReelRules,
+  Requester,
+  RequestRules,
   Rod,
   RodPath,
   RodShop,

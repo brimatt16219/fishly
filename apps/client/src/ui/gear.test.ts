@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { BAITS, BOBBERS, CHARMS, RODS } from '@fishly/content';
+import { BAITS, BOBBERS, CHARMS, QUESTS, RODS } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
 import { slotWords } from './BagPanel';
-import { baitWords, charmWords, earnWords, rodCoatWords, thingWords } from './gear';
+import { baitWords, charmWords, earnWords, prizeWords, rodCoatWords, thingWords } from './gear';
 import { GEAR_COLORS, gearIcon } from './gearIcons';
 
 const bait = (id: string) => baitWords(BAITS.find((entry) => entry.id === id) ?? never(id));
@@ -41,6 +41,7 @@ describe('gear on the page', () => {
       'Turns 20% of plain fish Reefgrown, wherever you fish',
     ]);
     expect(charm('bait-tin')).toBe('Keeps the bait 25% of the time');
+    expect(charm('owl-feather')).toBe('Control +3, Calm +6 at night');
     for (const entry of BAITS) expect(baitWords(entry), entry.id).not.toBe('');
     for (const entry of CHARMS) expect(charmWords(entry), entry.id).not.toBe('');
   });
@@ -54,8 +55,35 @@ describe('gear on the page', () => {
       'Catch 9 of the 17 fish on the Coral Steps page of the book',
     );
     expect(earnWords({ by: 'mastery', tier: 5, species: 1 })).toBe('Catch one species 2,500 times');
+    expect(earnWords({ by: 'quest', quest: 'the-shy-pond' })).toBe(
+      'Finish the quest "The Shy Pond"',
+    );
     expect(thingWords({ kind: 'charm', id: 'moth-jar' })).toBe('Moth Jar charm');
     expect(thingWords({ kind: 'boat', id: 'paper-ship' })).toBe('Paper Ship');
+  });
+
+  it('names the things quests give, and the quest each comes from', () => {
+    expect(thingWords({ kind: 'charm', id: 'owl-feather' })).toBe('Owl Feather charm');
+    expect(thingWords({ kind: 'bobber', id: 'folded-fish' })).toBe('Folded Fish bobber');
+    for (const { id, earn } of [...CHARMS, ...BOBBERS]) {
+      if (earn?.by !== 'quest') continue;
+      const quest = QUESTS.find((entry) => entry.id === earn.quest) ?? never(earn.quest);
+      expect(earnWords(earn), id).toContain(`"${quest.name}"`);
+    }
+  });
+
+  it('says what a quest or a delivery pays, a thing at a time', () => {
+    const bait = { id: 'shore-shrimp', count: 15 };
+    expect(prizeWords({ coins: 120, xp: 150, bait })).toEqual([
+      '120 coins',
+      '150 XP',
+      '15 Shore Shrimp',
+    ]);
+    expect(prizeWords({ coins: 2500, xp: 1600 })).toEqual(['2,500 coins', '1,600 XP']);
+    expect(prizeWords({ coins: 1, xp: 0, bait: undefined })).toEqual(['1 coin']);
+    for (const { id, prize } of QUESTS) {
+      expect(prizeWords(prize), id).toHaveLength(prize.bait ? 3 : 2);
+    }
   });
 
   it('counts charm slots', () => {

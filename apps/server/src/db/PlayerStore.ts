@@ -7,11 +7,13 @@ import {
   type Findings,
   type FishVariant,
   type HallStore,
+  type QuestRecord,
   type Rate,
+  type RequestRecord,
   type Thing,
   variantOf,
 } from '@fishly/shared';
-import { and, asc, desc, eq, inArray, isNotNull, isNull, ne, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
 import {
@@ -24,7 +26,9 @@ import {
   items,
   ledger,
   players,
+  quests,
   reports,
+  requests,
   speciesProgress,
   tanks,
 } from './schema.ts';
@@ -70,6 +74,15 @@ export interface SavedPlayer {
   visited: string[];
   sea: SavedFinds;
   hall: SavedHall;
+  quests: QuestRecord[];
+  requests: RequestRecord[];
+}
+
+/** What a quest or a delivery pays. */
+export interface Pay {
+  coins: number;
+  xp: number;
+  bait?: { id: string; count: number } | undefined;
 }
 
 /** A tank in a player's aquarium hall. Its places are unchecked. */
@@ -279,6 +292,12 @@ export class PlayerStore {
       .where(eq(guestStickers.ownerId, playerId))
       .orderBy(desc(guestStickers.createdAt))
       .limit(GUESTS_SHOWN);
+    const taken = await this.db
+      .select()
+      .from(quests)
+      .where(eq(quests.playerId, playerId))
+      .orderBy(asc(quests.createdAt), asc(quests.questId));
+    const asked = await this.db.select().from(requests).where(eq(requests.playerId, playerId));
     const fish = owned
       .filter((item) => item.kind === 'fish')
       .map((item) => ({
@@ -342,6 +361,19 @@ export class PlayerStore {
           : emptyStore(Date.now()),
         guests,
       },
+      quests: taken.map(({ questId, step, count, found, doneAt }) => ({
+        quest: questId,
+        step,
+        count,
+        found,
+        done: doneAt !== null,
+      })),
+      requests: asked.map(({ personId, fishId, done, restUntil }) => ({
+        person: personId,
+        fish: fishId,
+        done,
+        restUntil: restUntil?.getTime() ?? 0,
+      })),
     };
   }
 
@@ -695,6 +727,64 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * Keeps where a quest stands, all at once with the fish handed over for the
+   * step and, when it is finished, its prize. A quest already finished is
+   * never paid again.
+   */
+  async setQuest(
+    playerId: string,
+    record: QuestRecord,
+    { given = [], pay }: { given?: readonly string[]; pay?: Pay | undefined } = {},
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const { quest: questId, step, count, found, done } = record;
+      const set = { step, count, found, doneAt: done ? sql`now()` : null };
+      const kept = await tx
+        .insert(quests)
+        .values({ playerId, questId, ...set })
+        .onConflictDoUpdate({
+          target: [quests.playerId, quests.questId],
+          set,
+          setWhere: isNull(quests.doneAt),
+        })
+        .returning({ questId: quests.questId });
+      if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
+      await handOver(tx, playerId, given);
+      if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
+    });
+  }
+
+  /**
+   * Keeps what a person wants of a player, all at once with the fish handed
+   * over and what they paid for it. `done` counts the fish brought, so one
+   * that is paid for has to count more than any before it: the same fish is
+   * never paid for twice, and what was brought is never forgotten.
+   */
+  async setRequest(
+    playerId: string,
+    { person: personId, fish: fishId, done, restUntil }: RequestRecord,
+    { given = [], pay }: { given?: readonly string[]; pay?: Pay } = {},
+  ): Promise<void> {
+    await this.db.transaction(async (tx) => {
+      const set = { fishId, done, restUntil: restUntil > 0 ? new Date(restUntil) : null };
+      const kept = await tx
+        .insert(requests)
+        .values({ playerId, personId, ...set })
+        .onConflictDoUpdate({
+          target: [requests.playerId, requests.personId],
+          set,
+          setWhere: pay ? lt(requests.done, done) : lte(requests.done, done),
+        })
+        .returning({ personId: requests.personId });
+      if (kept.length === 0) {
+        throw new Error(`Player ${playerId} has brought ${personId} that fish already, or more`);
+      }
+      await handOver(tx, playerId, given);
+      if (pay) await payOut(tx, playerId, pay, `request of ${personId}`);
+    });
+  }
+
   /** Opens a player's hall to visitors, or shuts it. */
   async setHallOpen(playerId: string, open: boolean): Promise<void> {
     await this.db
@@ -812,6 +902,47 @@ async function coinsChange(
   if (!player) throw new NotEnoughCoins(`Player ${playerId} cannot change coins by ${change}`);
   await tx.insert(ledger).values({ playerId, change, balance: player.coins, reason });
   return player.coins;
+}
+
+/** Takes fish out of a player's bag for somebody. Refuses any that is not there to give. */
+async function handOver(
+  tx: Transaction,
+  playerId: string,
+  itemIds: readonly string[],
+): Promise<void> {
+  if (itemIds.length === 0) return;
+  const gone = await tx
+    .delete(items)
+    .where(
+      and(
+        eq(items.playerId, playerId),
+        eq(items.kind, 'fish'),
+        eq(items.favourite, false),
+        isNull(items.tankId),
+        inArray(items.id, [...itemIds]),
+      ),
+    )
+    .returning({ id: items.id });
+  if (gone.length !== itemIds.length) {
+    throw new Error(`Player ${playerId} cannot give ${itemIds.length - gone.length} of those fish`);
+  }
+}
+
+/** Pays coins with a ledger line, XP and bait. */
+async function payOut(
+  tx: Transaction,
+  playerId: string,
+  { coins, xp, bait: pieces }: Pay,
+  reason: string,
+): Promise<void> {
+  if (coins > 0) await coinsChange(tx, playerId, coins, reason);
+  if (xp > 0) {
+    await tx
+      .update(players)
+      .set({ xp: sql`${players.xp} + ${xp}` })
+      .where(eq(players.id, playerId));
+  }
+  if (pieces && pieces.count > 0) await addBait(tx, playerId, pieces.id, pieces.count);
 }
 
 /** Keeps what waits in a hall. */

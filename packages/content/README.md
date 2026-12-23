@@ -41,6 +41,10 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
 | `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                                  |
 | `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
+| `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
+| `src/guide.ts`          | The guided first catch, step by step                                                                    |
+| `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
@@ -80,6 +84,17 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A bait or charm needs a picture of 10 by 10 letters in `apps/client/src/ui/gearIcons.ts`; a bobber needs a model in `tools/models/bobbers.py`. A test fails without them.
 3. A bait that draws fish must be liked by some: add its id to `prefers.bait` in `src/secret/<area>.ts`. A coat that only bait gives goes in `src/variants.ts` with no odds in `src/secret/rules.ts`.
 4. Run `pnpm pacing`: it prints what each bait costs and brings in.
+
+## Adding a quest
+
+1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. The last step ends beside a person, whose lines thank the player.
+2. `needs` says what must come first: a level, another quest, or a place landed on. Mark a step `hidden` when looking is the point of it: it then has a goal line and no marker. Its `waiting` line, said when the player comes back too soon, is the place for a second hint. If somebody says what there is to see where a step sends the player, give that `visit` a `sight`: `lights`, small ones that go round there while its hours last, or `flare`, a burst as the step ends. It has to be within 6 m of the place, or a phone does not show it.
+3. For a charm or a bobber as its prize, give that thing `earn: { by: 'quest', quest: '<id>' }`.
+4. Things to find need a model in `tools/models/quests.py`, or no `model` for a mark that is part of the land.
+5. A puzzle goes in `PUZZLES` with a place for each piece, and its answer in `src/secret/puzzles.ts`. `turn` puzzles are solved when every piece faces the right way, `order` puzzles when the pieces are struck in the right order.
+6. Run `pnpm check`. The checker and the tests make sure that everything named exists, that every spot can be walked to, that no line is too long for a phone, and that no quest waits for itself.
+
+Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
 
 ## Rules worth knowing
 

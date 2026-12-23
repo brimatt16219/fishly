@@ -262,3 +262,39 @@ def dreaming_god(m, v):
         # Long ears, with moss of coral.
         m.box(0.05, 0.2, 0.09).at(x * 2.25, -0.03, 0).paint("ivoryDark")
     m.ball(0.06).at(-0.13, 0.2, 0.1).paint("coralPink")
+
+
+# Prizes of quests (task 3.1).
+
+
+@bobber("folded-fish")
+def folded_fish(m, v):
+    # Pip's: a paper fish, folded from a page of a drawing book.
+    with m.group() as fish:
+        m.prism(0.2, 0.24, 0.42).at(0, -0.04, 0).paint("paintWhite")
+        m.pyramid(0.2, 0.22, 0.24).tilt(x=90).at(0, 0.04, 0.2).paint("ivoryLight")
+        m.pyramid(0.08, 0.26, 0.3).tilt(x=-90).at(0, 0.06, -0.38).paint("clothMustard")
+        for x in (-0.08, 0.08):
+            m.box(0.04, 0.05, 0.06).at(x, 0.06, 0.22).paint("eye")
+        m.box(0.06, 0.16, 0.18).at(0, 0.14, -0.04).paint("paintBlue")
+    fish.tilt(x=-8)
+
+
+@bobber("big-toe")
+def big_toe(m, v):
+    # Fig's: a stone toe, nail up, with a daisy painted on it.
+    m.lathe([(0.12, -0.14), (0.18, -0.04), (0.19, 0.1), (0.15, 0.24), (0.07, 0.31)], 9).paint("ivory")
+    m.box(0.2, 0.17, 0.06).tilt(x=-14).at(0, 0.08, 0.16).paint("blossomLight")
+    m.box(0.07, 0.07, 0.05).at(0, 0.13, 0.2).paint("sunGold")
+    m.cylinder(0.185, 0.05, 9).at(0, -0.04, 0).paint("ivoryShade")
+
+
+@bobber("humming-bowl")
+def humming_bowl(m, v):
+    # Ilo's: a little bronze bowl that rides the water, humming.
+    m.lathe([(0.08, -0.12), (0.2, -0.02), (0.25, 0.1), (0.23, 0.13)], 10).paint("bronze")
+    m.lathe([(0.25, 0.09), (0.27, 0.13), (0.21, 0.14)], 10).paint("sunGold")
+    m.cylinder(0.2, 0.02, 10).at(0, 0.11, 0).paint("sparkAqua").use("flame")
+    m.box(0.05, 0.05, 0.3).turn(40).at(0.02, 0.16, 0).paint("plank")
+    m.ball(0.06).at(0.12, 0.14, 0.13).paint("canvasRed")
+    m.box(0.04, 0.2, 0.04).at(0, 0.13, 0).paint("bronzeDark")

@@ -22,6 +22,7 @@ import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
@@ -32,6 +33,7 @@ import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -53,6 +55,7 @@ export type {
   FishSecret,
   FlotsamOdds,
   MoveRules,
+  PuzzleAnswer,
   Season,
   ShoalRules,
   TimeOfDay,
@@ -104,4 +107,8 @@ export const CONTENT: Content = {
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
   aquarium: AQUARIUM,
+  quests: QUESTS,
+  puzzles: PUZZLES,
+  answers: PUZZLE_ANSWERS,
+  requests: REQUESTS,
 };

@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { PALETTE, type Paint } from '../models/palette';
 import { createRandom } from '../util/random';
-import type { Sparks } from './Sparks';
+import { SPARK_STEP, type Sparks } from './Sparks';
 
 /*
  * The game's bursts of light, each made of sparks. Colours come only from the
@@ -234,6 +234,231 @@ export function chestBurst(sparks: Sparks, x: number, y: number, z: number): voi
     z,
     life: 0.7,
     ramp: GOLD,
+    shapes: ['star', 'burst', 'burst', 'ring'],
+  });
+}
+
+/** White through bright aqua to deep pool water: the light in a struck bowl. */
+const BOWL = ramp('sparkWhite', 'sparkAqua', 'poolTurquoise', 'poolDeep');
+/** Old stone ground to dust. */
+const STONE = ramp('rockLight', 'rock', 'rockDark');
+/** What is left of a bowl's light as it goes out. */
+const FADING = ramp('sparkAqua', 'poolDeep', 'deepWater');
+
+/** The light a puzzle gives when a piece of it comes right. */
+const PUZZLE_LIGHTS = { gold: GOLD, aqua: BOWL } as const;
+export type PuzzleLight = keyof typeof PUZZLE_LIGHTS;
+
+/** Seconds a stone gives off dust as it is ground round on another. */
+const GRIND_SECONDS = 0.3;
+
+/**
+ * Stone ground round on stone: a little dust pushed out from under it, all the
+ * way round. `x, y, z` is the middle of the seam, and `wide` how far out its
+ * edge is.
+ */
+export function stoneDust(sparks: Sparks, x: number, y: number, z: number, wide: number): void {
+  const grains = sparks.howMany(14);
+  for (let i = 0; i < grains; i++) {
+    const angle = (i / grains) * Math.PI * 2 + random() * 0.4;
+    const speed = between(0.35, 0.85);
+    sparks.add({
+      x: x + Math.cos(angle) * wide,
+      y: y + 0.04,
+      z: z + Math.sin(angle) * wide,
+      vx: Math.cos(angle) * speed,
+      vy: between(0.1, 0.5),
+      vz: Math.sin(angle) * speed,
+      gravity: 2.4,
+      drag: 1.6,
+      life: between(0.4, 0.7),
+      delay: random() * GRIND_SECONDS,
+      ramp: STONE,
+      shapes: random() < 0.5 ? ['pair', 'pair', 'dot'] : ['pair', 'dot', 'dot'],
+    });
+  }
+}
+
+/** A piece of a puzzle come right: a star over it, and a few sparks out from it. `x, y, z` is its top. */
+export function rightBurst(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  light: PuzzleLight,
+): void {
+  const colours = PUZZLE_LIGHTS[light];
+  const spray = sparks.howMany(10);
+  for (let i = 0; i < spray; i++) {
+    const angle = (i / spray) * Math.PI * 2 + random() * 0.3;
+    const speed = between(0.9, 1.4);
+    sparks.add({
+      x,
+      y,
+      z,
+      vx: Math.cos(angle) * speed,
+      vy: between(0.6, 1.4),
+      vz: Math.sin(angle) * speed,
+      gravity: 2.2,
+      drag: 1.6,
+      life: between(0.6, 0.9),
+      ramp: colours,
+      shapes: random() < 0.4 ? ['star', 'plus', 'dot'] : ['plus', 'dot', 'dot'],
+    });
+  }
+  sparks.add({
+    x,
+    y: y + 0.25,
+    z,
+    life: 0.6,
+    ramp: colours,
+    shapes: ['star', 'burst', 'burst', 'ring'],
+  });
+}
+
+/**
+ * A bowl ringing: rings of light going up from its rim one after another, each
+ * slower than the last. `x, y, z` is the middle of the rim, and `wide` how far
+ * out it is.
+ */
+export function ringsUp(sparks: Sparks, x: number, y: number, z: number, wide: number): void {
+  for (let ring = 0; ring < 3; ring++) {
+    const round = sparks.howMany(10);
+    for (let i = 0; i < round; i++) {
+      const angle = ((i + ring / 2) / round) * Math.PI * 2;
+      sparks.add({
+        x: x + Math.cos(angle) * wide,
+        y,
+        z: z + Math.sin(angle) * wide,
+        vx: Math.cos(angle) * 0.3,
+        vy: 1.7 - ring * 0.3,
+        vz: Math.sin(angle) * 0.3,
+        drag: 0.8,
+        life: 0.9,
+        delay: ring * 0.17,
+        ramp: BOWL,
+        shapes: ['plus', 'plus', 'dot', 'dot'],
+      });
+    }
+  }
+}
+
+/** A bowl's light going out: the last of it runs over the rim and falls. Measured as `ringsUp` is. */
+export function lightOut(sparks: Sparks, x: number, y: number, z: number, wide: number): void {
+  const drops = sparks.howMany(8);
+  for (let i = 0; i < drops; i++) {
+    const angle = (i / drops) * Math.PI * 2 + random() * 0.5;
+    sparks.add({
+      x: x + Math.cos(angle) * wide,
+      y,
+      z: z + Math.sin(angle) * wide,
+      vx: Math.cos(angle) * 0.35,
+      vy: between(0, 0.3),
+      vz: Math.sin(angle) * 0.35,
+      gravity: 3,
+      life: between(0.35, 0.6),
+      ramp: FADING,
+      shapes: ['plus', 'dot', 'dot'],
+    });
+  }
+}
+
+/** Pale water light, the same from first to last, so that it does not flicker. */
+const SHY = ramp('sparkAqua');
+/** How far out small lights go round, in metres, how fast, in radians a second, and how far up and down. */
+const ROUND_WIDE = 1.5;
+const ROUND_SPEED = 0.55;
+const ROUND_BOB = 0.25;
+/** Seconds before each small light is thrown again. It must be, to go round: a spark only flies straight. */
+export const ROUND_EVERY = 4 * SPARK_STEP;
+
+/**
+ * A few small lights going slowly round, rising and sinking as they go, as
+ * they are at this second of the page's clock. Thrown again every
+ * `ROUND_EVERY` they seem never to go out: each lives a little longer than
+ * that, and thins out over the one that takes its place. `x, y, z` is the
+ * middle of the ring.
+ */
+export function lightsRound(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  seconds: number,
+): void {
+  const lights = sparks.howMany(5);
+  for (let i = 0; i < lights; i++) {
+    const angle = (i / lights) * Math.PI * 2 + seconds * ROUND_SPEED;
+    // Each at its own height, so that they are not all one wheel.
+    const bob = seconds * 1.3 + i * 2.4;
+    sparks.add({
+      x: x + Math.cos(angle) * ROUND_WIDE,
+      y: y + Math.sin(bob) * ROUND_BOB,
+      z: z + Math.sin(angle) * ROUND_WIDE,
+      vx: -Math.sin(angle) * ROUND_WIDE * ROUND_SPEED,
+      vy: Math.cos(bob) * ROUND_BOB * 1.3,
+      vz: Math.cos(angle) * ROUND_WIDE * ROUND_SPEED,
+      life: ROUND_EVERY + 3 * SPARK_STEP,
+      ramp: SHY,
+      // Smaller as it sinks.
+      shapes: [Math.sin(bob) > -0.5 ? 'plus' : 'dot'],
+    });
+  }
+}
+
+/**
+ * A whole puzzle solved, thrown from each of its pieces in turn: a ring
+ * running out from its top, a fountain, and a star. `x, y, z` is that top.
+ */
+export function solvedBurst(
+  sparks: Sparks,
+  x: number,
+  y: number,
+  z: number,
+  light: PuzzleLight,
+): void {
+  const colours = PUZZLE_LIGHTS[light];
+  const ring = sparks.howMany(12);
+  for (let i = 0; i < ring; i++) {
+    const angle = (i / ring) * Math.PI * 2;
+    sparks.add({
+      x,
+      y,
+      z,
+      vx: Math.cos(angle) * 3.4,
+      vy: 0.2,
+      vz: Math.sin(angle) * 3.4,
+      drag: 2.6,
+      life: 0.8,
+      ramp: colours,
+      shapes: ['star', 'plus', 'plus', 'dot'],
+    });
+  }
+  const fountain = sparks.howMany(13);
+  for (let i = 0; i < fountain; i++) {
+    const angle = random() * Math.PI * 2;
+    const speed = between(0.3, 1.1);
+    sparks.add({
+      x,
+      y,
+      z,
+      vx: Math.cos(angle) * speed,
+      vy: between(2.4, 4),
+      vz: Math.sin(angle) * speed,
+      gravity: 4.2,
+      drag: 0.6,
+      life: between(0.9, 1.4),
+      delay: between(0, 0.3),
+      ramp: colours,
+      shapes: random() < 0.5 ? ['star', 'plus', 'dot', 'plus', 'dot'] : ['plus', 'dot', 'plus'],
+    });
+  }
+  sparks.add({
+    x,
+    y: y + 0.5,
+    z,
+    life: 0.75,
+    ramp: colours,
     shapes: ['star', 'burst', 'burst', 'ring'],
   });
 }

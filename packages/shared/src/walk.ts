@@ -266,15 +266,19 @@ export class WalkMap {
     // There is ground under the spot and a little way round it, so a player
     // keeps back from the edge of a dock but walks across where two pieces of
     // it join.
+    const near = this.map.wade + slack;
     const ground = (gx: number, gz: number) =>
-      this.nearLand(gx, gz, this.map.wade + slack) || this.onWalkway(gx, gz, slack);
+      this.nearLand(gx, gz, near) || this.onWalkway(gx, gz, slack);
     const edge = WALKWAY_EDGE;
+    // On land or this near it, a step aside is near enough too: one look does for all five.
+    const well = near >= edge && this.nearLand(x, z, near - edge);
     if (
-      !ground(x, z) ||
-      !ground(x + edge, z) ||
-      !ground(x - edge, z) ||
-      !ground(x, z + edge) ||
-      !ground(x, z - edge)
+      !well &&
+      (!ground(x, z) ||
+        !ground(x + edge, z) ||
+        !ground(x - edge, z) ||
+        !ground(x, z + edge) ||
+        !ground(x, z - edge))
     ) {
       return false;
     }
@@ -356,60 +360,84 @@ export class WalkMap {
     if (!this.fits(to.x, to.z)) return undefined;
     const at = (i: number, j: number) => ({ x: from.x + i * grid, z: from.z + j * grid });
     const reach = Math.ceil(most / grid);
-    const key = (i: number, j: number) => (i + reach) * (2 * reach + 1) + (j + reach);
-    const cameFrom = new Map<number, number>([[key(0, 0), -1]]);
-    const queue: [number, number][] = [[0, 0]];
-    const goal = (i: number, j: number) => {
-      const spot = at(i, j);
-      return Math.abs(spot.x - to.x) <= grid && Math.abs(spot.z - to.z) <= grid;
-    };
-    for (let head = 0; head < queue.length; head++) {
-      const [i, j] = queue[head] as [number, number];
-      if (goal(i, j)) {
-        const path: { x: number; z: number }[] = [to];
-        for (let k = key(i, j); k !== key(0, 0); k = cameFrom.get(k) as number) {
-          const ci = Math.floor(k / (2 * reach + 1)) - reach;
-          const cj = (k % (2 * reach + 1)) - reach;
-          path.push(at(ci, cj));
-        }
-        path.reverse();
-        // Pull the path straight: from each corner, go on to the farthest
-        // one that can be walked to in a straight line.
-        const corners: { x: number; z: number }[] = [];
-        let here = from;
-        let index = 0;
-        while (index < path.length) {
-          let next = index;
-          for (let later = path.length - 1; later > index; later--) {
-            if (this.straight(here, path[later] as { x: number; z: number }, grid / 2)) {
-              next = later;
-              break;
-            }
+    const wide = 2 * reach + 1;
+    const key = (i: number, j: number) => (i + reach) * wide + (j + reach);
+    const toI = (to.x - from.x) / grid;
+    const toJ = (to.z - from.z) / grid;
+    // It ends beside the goal, so two steps fewer than the way along the grid.
+    const left = (i: number, j: number) => Math.max(0, Math.abs(i - toI) + Math.abs(j - toJ) - 2);
+
+    // Spots are looked at in the order of how long a way through them is at
+    // least: the steps to them and those still left. So it heads for the goal,
+    // and spreads out only where something is in the way.
+    const cameFrom = new Map<number, number>();
+    const steps = new Map<number, number>([[key(0, 0), 0]]);
+    const least = Math.floor(left(0, 0));
+    const open: [number, number, number][][] = [[[0, 0, 0]]];
+    for (let longer = 0; longer < open.length; longer++) {
+      const next = open[longer] ?? [];
+      for (let spot = next.pop(); spot; spot = next.pop()) {
+        const [i, j, taken] = spot;
+        const here = key(i, j);
+        // A shorter way here was found since.
+        if (steps.get(here) !== taken) continue;
+        if (Math.abs(i - toI) <= 1 && Math.abs(j - toJ) <= 1) {
+          const path = [to];
+          for (let k = here; k !== key(0, 0); k = cameFrom.get(k) as number) {
+            path.push(at(Math.floor(k / wide) - reach, (k % wide) - reach));
           }
-          here = path[next] as { x: number; z: number };
-          corners.push(here);
-          index = next + 1;
+          return this.straightened(from, path.reverse(), grid / 2);
         }
-        return corners;
-      }
-      for (const [di, dj] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ] as const) {
-        const ni = i + di;
-        const nj = j + dj;
-        if (Math.abs(ni) > reach || Math.abs(nj) > reach || cameFrom.has(key(ni, nj))) continue;
-        const here = at(i, j);
-        const next = at(ni, nj);
-        if (!this.fits(next.x, next.z) || this.crossesWall(here.x, here.z, next.x, next.z))
-          continue;
-        cameFrom.set(key(ni, nj), key(i, j));
-        queue.push([ni, nj]);
+        for (const [di, dj] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const) {
+          const ni = i + di;
+          const nj = j + dj;
+          if (Math.abs(ni) > reach || Math.abs(nj) > reach) continue;
+          const there = key(ni, nj);
+          if ((steps.get(there) ?? Number.POSITIVE_INFINITY) <= taken + 1) continue;
+          const [a, b] = [at(i, j), at(ni, nj)];
+          if (!this.fits(b.x, b.z) || this.crossesWall(a.x, a.z, b.x, b.z)) continue;
+          steps.set(there, taken + 1);
+          cameFrom.set(there, here);
+          const length = Math.max(longer, Math.floor(taken + 1 + left(ni, nj)) - least);
+          open[length] ??= [];
+          open[length].push([ni, nj, taken + 1]);
+        }
       }
     }
     return undefined;
+  }
+
+  /**
+   * A path of many small steps pulled straight: from each corner on to one far
+   * along that can be walked to in a straight line, looked for by halves.
+   */
+  private straightened(
+    from: { x: number; z: number },
+    path: readonly { x: number; z: number }[],
+    every: number,
+  ): { x: number; z: number }[] {
+    const corners: { x: number; z: number }[] = [];
+    let here = from;
+    let index = 0;
+    while (index < path.length) {
+      let low = index;
+      let high = path.length;
+      while (high - low > 1) {
+        // The very end first, as most ways are open.
+        const middle = high === path.length ? high - 1 : Math.floor((low + high) / 2);
+        if (this.straight(here, path[middle] as { x: number; z: number }, every)) low = middle;
+        else high = middle;
+      }
+      here = path[low] as { x: number; z: number };
+      corners.push(here);
+      index = low + 1;
+    }
+    return corners;
   }
 
   /** Whether a straight walk between two spots fits all the way, looked at every `every` metres. */

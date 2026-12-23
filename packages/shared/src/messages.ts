@@ -129,6 +129,8 @@ export const ROOM = {
   finds: 'finds',
   /** Browser to room: a HallRequest. Room to browser: a HallMessage. */
   hall: 'hall',
+  /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
+  quest: 'quest',
 } as const;
 
 /**

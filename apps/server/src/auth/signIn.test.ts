@@ -1,6 +1,13 @@
-import { Client } from '@colyseus/sdk';
+import { matchMaker } from '@colyseus/core';
+import { Client, type Room, type SeatReservation } from '@colyseus/sdk';
 import { type CharacterLook, LOOKS, WORLD_RULES } from '@fishly/content';
-import { type LookAnswer, ROOM, ROOM_NAME, type ServerMessage } from '@fishly/shared';
+import {
+  type CaughtFish,
+  type LookAnswer,
+  ROOM,
+  ROOM_NAME,
+  type ServerMessage,
+} from '@fishly/shared';
 import { eq } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { type OpenDatabase, openDatabase } from '../db/database.ts';
@@ -79,15 +86,14 @@ function browser() {
         200,
       );
     },
-    /** Asks to join the room, as the page's Colyseus client does first. */
-    async joinRoom() {
+    /** Books a seat in the room, as the page's Colyseus client does first. */
+    async bookSeat() {
       const response = await fetch(`${endpoint}/matchmake/joinOrCreate/${ROOM_NAME}`, {
         method: 'POST',
         headers: { cookie: cookie(), 'content-type': 'application/json', origin: PAGE },
         body: JSON.stringify({ look: LOOKS.starting }),
       });
-      await response.text();
-      return response.status;
+      return { status: response.status, seat: (await response.json()) as SeatReservation };
     },
   };
 }
@@ -209,10 +215,10 @@ describe('signing in with an emailed code', () => {
 
 describe('the room', () => {
   it('turns away a browser that is not signed in, or not yet set up', async () => {
-    expect(await browser().joinRoom()).toBe(401);
+    expect((await browser().bookSeat()).status).toBe(401);
     const page = browser();
     await page.signIn('halfway@example.test');
-    expect(await page.joinRoom()).toBe(403);
+    expect((await page.bookSeat()).status).toBe(403);
   });
 
   it('lets a signed-in player in under their own name, with their progress', async () => {
@@ -224,16 +230,51 @@ describe('the room', () => {
       ROOM_NAME,
       { look: LOOKS.starting },
     );
-    const fishing: ServerMessage[] = [];
-    room.onMessage(ROOM.fishing, (message: ServerMessage) => fishing.push(message));
-    const end = Date.now() + 3000;
-    while (fishing.length === 0 && Date.now() < end) await new Promise((r) => setTimeout(r, 10));
+    const welcome = await greeting(room);
     const state = room.state as { players: Map<string, { name: string }> };
     expect(state.players.get(room.sessionId)?.name).toBe('Lantern_Joe');
-    expect(fishing[0]).toMatchObject({ type: 'welcome', standing: { level: 1 } });
+    expect(welcome).toMatchObject({ type: 'welcome', standing: { level: 1 } });
     await room.leave();
   });
+
+  it('starts from the save as it is when the seat is taken, not when it was booked', async () => {
+    const page = browser();
+    await page.signIn('booked@example.test');
+    await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1990-12-12', name: 'Early_Booker' });
+    await page.request(`${ACCOUNT_PATH}/look`, { look: LOOKS.starting });
+    const client = new Client(endpoint, { headers: { cookie: page.cookie() } });
+    // A page that is slow to load books a seat. The player fishes on in another.
+    const { seat } = await page.bookSeat();
+    const playing = await client.joinOrCreate(ROOM_NAME, { look: LOOKS.starting });
+    expect(await greeting(playing)).toMatchObject({ standing: { species: 0 } });
+    const inside = matchMaker.getLocalRoomById(playing.roomId) as unknown as {
+      save(id: string, change: { type: 'catch'; fish: CaughtFish }): void;
+    };
+    const fish: CaughtFish = {
+      fishId: 'dock-sprat',
+      grams: 55,
+      size: 'normal',
+      value: 2,
+      xp: 5,
+      clean: true,
+      isNew: true,
+    };
+    inside.save(playing.sessionId, { type: 'catch', fish });
+    await playing.leave();
+    const late = await client.consumeSeatReservation(seat);
+    expect(await greeting(late)).toMatchObject({ standing: { species: 1 } });
+    await late.leave();
+  });
 });
+
+/** The first thing the room says to a page that has joined. */
+async function greeting(room: Room): Promise<ServerMessage | undefined> {
+  const fishing: ServerMessage[] = [];
+  room.onMessage(ROOM.fishing, (message: ServerMessage) => fishing.push(message));
+  const end = Date.now() + 3000;
+  while (fishing.length === 0 && Date.now() < end) await new Promise((r) => setTimeout(r, 10));
+  return fishing[0];
+}
 
 /** A look that differs from the starting one in a part of the given kind. */
 function changed(kind: 'body' | 'worn'): CharacterLook {
@@ -265,7 +306,7 @@ describe('the character', () => {
     await page.request(`${ACCOUNT_PATH}/setup`, { birthDate: '1995-03-03', name: 'Gill_Maker' });
     expect(await page.request(`${ACCOUNT_PATH}/me`)).toMatchObject({ data: { look: null } });
     // The room waits for the character.
-    expect(await page.joinRoom()).toBe(403);
+    expect((await page.bookSeat()).status).toBe(403);
     // The crown has to be earned, which nobody new has done.
     const wrong = [
       { ...LOOKS.starting, hat: 'crown' },

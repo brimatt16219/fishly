@@ -1,4 +1,4 @@
-import { Server } from '@colyseus/core';
+import { matchMaker, Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { ROOM_NAME } from '@fishly/shared';
 import { toNodeHandler } from 'better-auth/node';
@@ -30,6 +30,12 @@ export function serverReport(error: unknown, place: string): ErrorReport {
     version: serverVersion(),
   };
 }
+
+/**
+ * What a browser may ask of Colyseus: a place on whichever island has room,
+ * and its own place back. It cannot open rooms or choose one.
+ */
+const ASKED_OF_ROOMS = ['joinOrCreate', 'reconnect'];
 
 /** Answers while the server is up, for the host's health check. */
 export const HEALTH_PATH = '/health';
@@ -99,6 +105,7 @@ export async function startGameServer(options: {
       }),
   });
   server.define(ROOM_NAME, IslandRoom);
+  matchMaker.controller.exposedMethods = ASKED_OF_ROOMS;
   await server.listen(options.port, options.host ?? '127.0.0.1');
   const address = transport.server?.address();
   const port = typeof address === 'object' && address ? address.port : options.port;

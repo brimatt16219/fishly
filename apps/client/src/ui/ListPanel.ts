@@ -133,8 +133,9 @@ export abstract class ListPanel {
     sure.focus();
   }
 
-  /** The panel's title, with room beside it for a button. */
+  /** The panel's title, with room beside it for a button. A screen reader calls the panel by it. */
   protected heading(words: string): HTMLElement {
+    this.panel.setAttribute('aria-label', words);
     const title = document.createElement('h1');
     title.textContent = words;
     const top = document.createElement('div');

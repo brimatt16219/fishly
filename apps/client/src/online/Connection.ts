@@ -21,6 +21,8 @@ import {
   type LineSight,
   type LookAnswer,
   type Move,
+  type QuestMessage,
+  type QuestRequest,
   ROOM,
   ROOM_NAME,
   type ServerMessage,
@@ -144,6 +146,8 @@ export interface RoomEvents {
   chat(message: ChatMessage): void;
   /** Where the player is in the guided first catch. */
   guide(message: GuideMessage): void;
+  /** The player's quests and puzzles, what people ask them for, and the answers about them. */
+  quest(message: QuestMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
   hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
@@ -253,6 +257,14 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.guide, request);
   }
 
+  /**
+   * Takes a quest or ends a step of one, sees to a thing or a puzzle in the
+   * world, or brings somebody the fish they asked for.
+   */
+  askQuest(request: QuestRequest): void {
+    if (this.available) this.room?.send(ROOM.quest, request);
+  }
+
   /** Digs where the player stands. The room checks that their map says so. */
   dig(): void {
     if (this.available) this.room?.send(ROOM.finds, { type: 'dig' });
@@ -284,6 +296,12 @@ export class Connection implements FishingLink {
         this.events.refused();
         return;
       }
+      // The same player opened a newer page before this one was all the way in.
+      if (code === CLOSE_REPLACED) {
+        this.closed = true;
+        this.events.replaced();
+        return;
+      }
       this.retry();
       return;
     }
@@ -306,6 +324,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     room.onMessage(ROOM.finds, (message: FindsMessage) => this.events.finds(message));

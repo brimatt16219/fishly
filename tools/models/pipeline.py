@@ -40,6 +40,7 @@ MODULES = (
     "bobbers",
     "rods",
     "flotsam",
+    "quests",
     "aquarium",
 )
 COLLECTION = "Fishly models"

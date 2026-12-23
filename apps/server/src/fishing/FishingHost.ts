@@ -8,6 +8,7 @@ import {
   castLanding,
   coatBoost,
   type Fight,
+  type LandedIn,
   type Loadout,
   levelAt,
   loadoutStats,
@@ -85,7 +86,8 @@ export interface Progress {
 }
 
 /** Something to save. The host keeps its own count; the room writes these to the database. */
-export type Change = { type: 'catch'; fish: CaughtFish } | { type: 'rod'; rodId: string };
+export type Change =
+  { type: 'catch'; fish: CaughtFish; water?: LandedIn } | { type: 'rod'; rodId: string };
 
 export interface HostOptions {
   content: Content;
@@ -482,7 +484,12 @@ export class FishingHost {
       ...(quick && { quick: true }),
       ...variant,
     };
-    this.options.save?.({ type: 'catch', fish: caught });
+    const { area, habitat, time, weather } = water;
+    this.options.save?.({
+      type: 'catch',
+      fish: caught,
+      water: { area, habitat, time, weather },
+    });
     const standing = this.standing();
     send({ type: 'result', outcome: 'landed', fish: caught, standing });
     this.options.show?.(

@@ -83,16 +83,24 @@ export interface EarnRules {
   book: BookRules;
 }
 
+/** What a player has done besides catching fish, for things earned by it. */
+export interface Deeds {
+  /** Buried chests dug up. */
+  chests?: number;
+  /** Quests finished, by id. */
+  quests?: readonly string[];
+}
+
 /**
  * How far a player's book has come toward earning something: `have` of
  * `need`, and earned when they are equal. The room decides by it, and the
- * browser shows it. `chests` is how many buried ones the player has dug up.
+ * browser shows it.
  */
 export function earnProgress(
   earn: Earn,
   rules: EarnRules,
   book: Iterable<BookRecord>,
-  chests = 0,
+  deeds: Deeds = {},
 ): { have: number; need: number } {
   const records = [...book];
   const out = (have: number, need: number) => ({ have: Math.min(have, need), need });
@@ -132,7 +140,9 @@ export function earnProgress(
     case 'coats':
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
-      return out(chests, earn.chests);
+      return out(deeds.chests ?? 0, earn.chests);
+    case 'quest':
+      return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
   }
 }
 
@@ -140,9 +150,9 @@ export function isEarned(
   earn: Earn,
   rules: EarnRules,
   book: Iterable<BookRecord>,
-  chests = 0,
+  deeds: Deeds = {},
 ): boolean {
-  const { have, need } = earnProgress(earn, rules, book, chests);
+  const { have, need } = earnProgress(earn, rules, book, deeds);
   return need > 0 && have >= need;
 }
 

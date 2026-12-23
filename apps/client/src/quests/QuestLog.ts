@@ -1,0 +1,442 @@
+import type {
+  Puzzle,
+  Quest,
+  QuestSight,
+  QuestSpot,
+  QuestStep,
+  QuestTask,
+  RequestRules,
+  TimeOfDay,
+  Townsperson,
+  Weather,
+} from '@fishly/content';
+import {
+  type BagFish,
+  freshPuzzle,
+  holdsNow,
+  mattersWith,
+  mayTake,
+  type PuzzleView,
+  type QuestMatter,
+  type QuestMessage,
+  type QuestRecord,
+  type QuestStanding,
+  questGoal,
+  type RequestView,
+  stepCount,
+  stepOf,
+  toHandOver,
+} from '@fishly/shared';
+
+/** Something a quest has a player see to at one spot, or what is left there afterwards. */
+export interface QuestThing {
+  /** The same from call to call: quest id, a slash, spot id. */
+  key: string;
+  quest: string;
+  spot: QuestSpot;
+  reach: number;
+  /** The words on the button beside it. */
+  label: string;
+  /** The model standing there now, or undefined where there is only the ground to look at. */
+  model: string | undefined;
+  /** Still to be seen to: it glints, and it can be used. False for what stays behind afterwards. */
+  open: boolean;
+}
+
+/** One piece of a puzzle, as this player has it. */
+export interface QuestPiece {
+  puzzle: Puzzle;
+  index: number;
+  spot: QuestSpot;
+  /** Which way it faces, in eighths of a turn from +z towards +x (0 for pieces that do not turn). */
+  facing: number;
+  /** Right, or struck: drawn with its second version. */
+  lit: boolean;
+  /** The player has been asked to solve it, so it can be touched. */
+  open: boolean;
+}
+
+/** A quest with a step still to do. */
+export interface UnderWay {
+  quest: Quest;
+  record: QuestRecord;
+  step: QuestStep;
+  /** The goal line with its count, such as "Bring Petra 6 Dock Sprats 2/6". */
+  goal: string;
+  followed: boolean;
+}
+
+/** The sign over a townsperson: a quest to offer, somebody waiting for you, or a fish they want that you have. */
+export type GiverMark = 'offer' | 'tell' | 'wanted';
+
+/** What has just happened, by the room's new list: each is worth a sound, and what was seen to a burst. */
+export interface QuestNews {
+  /** Quests taken since the list before. */
+  taken: Quest[];
+  /** Things picked up, planted or looked at since then, as they stood before. */
+  seen: QuestThing[];
+  /** Where light bursts out, as a step that ended there has it. */
+  flares: QuestSight[];
+}
+
+/** Somewhere to go, and how near is there. */
+export interface QuestTarget {
+  x: number;
+  z: number;
+  reach: number;
+  /** The townsperson's id, when it is one. */
+  person?: string;
+}
+
+export interface QuestLogOptions {
+  quests: readonly Quest[];
+  puzzles: readonly Puzzle[];
+  requests: RequestRules;
+  people: readonly Townsperson[];
+  /** The fish in the bag now. */
+  carried: () => readonly BagFish[];
+  standing: () => { level: number; visited: readonly string[] };
+  /**
+   * Which quest is followed, kept in this browser: its id, an empty string for
+   * a player who chose to follow none, and null for nothing kept.
+   */
+  kept: { read: () => string | null; write: (quest: string | null) => void };
+  /** Milliseconds since 1970 on this computer. */
+  now: () => number;
+}
+
+type InHand = Pick<UnderWay, 'quest' | 'record' | 'step'>;
+
+/** What there is to see where a step sends a player, if it is of this kind. */
+function sightOf(task: QuestTask, kind: QuestSight['kind']): QuestSight | undefined {
+  return task.by === 'visit' && task.sight?.kind === kind ? task.sight : undefined;
+}
+
+/** The nearest of some places to go. */
+function nearest(
+  from: { x: number; z: number },
+  places: readonly QuestTarget[],
+): QuestTarget | undefined {
+  const away = ({ x, z }: QuestTarget): number => Math.hypot(x - from.x, z - from.z);
+  return [...places].sort((a, b) => away(a) - away(b))[0];
+}
+
+/**
+ * A player's quests, as the page knows them. The room decides every step and
+ * says how things stand; this puts its last word together with the game data,
+ * the bag and the player's level, and answers what the rest of the page asks:
+ * what is in the quest book, over people's heads, on the goal line and standing
+ * in the world. Which quest is followed is the page's own affair, and the only
+ * thing settled here.
+ *
+ * It knows nothing about the scene or the screen, so it can be tested.
+ */
+export class QuestLog {
+  /** Every quest the player has taken, done or not, in the order they were taken. */
+  private taken: { quest: Quest; record: QuestRecord }[] = [];
+  private requests: readonly RequestView[] = [];
+  /** The puzzles as the room last showed them, by id. */
+  private readonly views = new Map<string, PuzzleView>();
+  /** What to add to this computer's clock to have the room's, in milliseconds. */
+  private clockOffset = 0;
+  private heard = false;
+  /** Always a quest with a step in hand, once the room has been heard. */
+  private followedId: string | undefined;
+
+  constructor(private readonly options: QuestLogOptions) {}
+
+  /** True once the room has sent the quests. Before that nothing is offered: it may be done already. */
+  get ready(): boolean {
+    return this.heard;
+  }
+
+  /**
+   * Takes the room's list. A quest that is new since the last list has just
+   * been taken, so it is followed. When the followed one is done, the next of
+   * those under way is followed in its place, or none if there is no other.
+   * Gives what is new, which is nothing on the first list.
+   */
+  set({ quests, requests, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
+    const isFirst = !this.heard;
+    const before = new Set(this.taken.map(({ quest }) => quest.id));
+    const open = this.openThings();
+    const sought = this.inHand();
+    // Something the server knows and this page does not has no words or places to show.
+    this.taken = quests.flatMap((record) => {
+      const quest = this.options.quests.find(({ id }) => id === record.quest);
+      return quest ? [{ quest, record }] : [];
+    });
+    const { people } = this.options.requests;
+    this.requests = requests.filter(({ person }) => people.some((one) => one.person === person));
+    this.clockOffset = now - this.options.now();
+    this.heard = true;
+
+    const underWay = this.inHand().map(({ quest }) => quest.id);
+    // Everything on the first list is new to this page, but was taken on an earlier visit.
+    const newest = isFirst ? undefined : underWay.filter((id) => !before.has(id)).at(-1);
+    if (isFirst) this.followedId = this.remembered(underWay);
+    else if (newest !== undefined) this.moveOn(newest);
+    else if (this.followedId !== undefined && !underWay.includes(this.followedId)) {
+      this.moveOn(underWay[0]);
+    }
+    const left = new Set(this.openThings().map(({ key }) => key));
+    /** Whether a step that was in hand is behind the player now. */
+    const isOver = ({ quest, record }: InHand): boolean =>
+      this.taken.some(
+        (one) => one.quest === quest && (one.record.done || one.record.step > record.step),
+      );
+    return {
+      taken: isFirst
+        ? []
+        : this.taken.map(({ quest }) => quest).filter(({ id }) => !before.has(id)),
+      seen: open.filter(({ key }) => !left.has(key)),
+      flares: sought.filter(isOver).flatMap(({ step }) => sightOf(step.task, 'flare') ?? []),
+    };
+  }
+
+  setPuzzle(view: PuzzleView): void {
+    this.views.set(view.puzzle, view);
+  }
+
+  // ---------------------------------------------------------------- the quest book
+
+  /** The followed one first, then in the order they were taken. */
+  underWay(): UnderWay[] {
+    const all = this.inHand().map((one) => ({
+      ...one,
+      goal: this.goalOf(one),
+      followed: one.quest.id === this.followedId,
+    }));
+    return [...all.filter(({ followed }) => followed), ...all.filter(({ followed }) => !followed)];
+  }
+
+  /** The quests finished, in the game data's order. */
+  done(): Quest[] {
+    const finished = this.taken.filter(({ record }) => record.done).map(({ quest }) => quest);
+    return this.options.quests.filter((quest) => finished.includes(quest));
+  }
+
+  /** Every quest the player may take now, wherever its giver stands. */
+  offers(): Quest[] {
+    if (!this.heard) return [];
+    const standing = this.standing();
+    return this.options.quests.filter((quest) => mayTake(quest, standing));
+  }
+
+  // ---------------------------------------------------------------- the people
+
+  /** What there is to say to somebody about quests, the most pressing first. */
+  matters(person: string): QuestMatter[] {
+    return this.heard ? mattersWith(person, this.options.quests, this.standing()) : [];
+  }
+
+  /** How things stand with somebody who asks for fish. Undefined for anybody else. */
+  request(person: string): RequestView | undefined {
+    return this.requests.find((request) => request.person === person);
+  }
+
+  /**
+   * Milliseconds until somebody asks again. 0 when they may be asked. It goes
+   * by the room's clock, so a wrong one on this computer does not matter.
+   */
+  restLeft(person: string): number {
+    const until = this.request(person)?.restUntil ?? 0;
+    return Math.max(0, until - (this.options.now() + this.clockOffset));
+  }
+
+  /** The fish in the bag that may be handed over to somebody who wants them, the lightest first. */
+  toGive(fishId: string): BagFish[] {
+    return toHandOver(this.options.carried(), fishId);
+  }
+
+  /** The sign over somebody's head: the most pressing thing the player can do beside them. */
+  mark(person: string): GiverMark | undefined {
+    const matters = this.matters(person);
+    if (matters.some((matter) => matter.about === 'tell' && this.canTell(matter))) return 'tell';
+    if (matters.some(({ about }) => about === 'offer')) return 'offer';
+    const fish = this.request(person)?.fish;
+    return fish && this.toGive(fish).length > 0 ? 'wanted' : undefined;
+  }
+
+  // ---------------------------------------------------------------- the followed quest
+
+  get followed(): string | undefined {
+    return this.followedId;
+  }
+
+  /** The player follows a quest that is under way, or none. This browser keeps which for the next visit. */
+  follow(quest: string | undefined): void {
+    if (quest === this.followedId) return;
+    if (quest !== undefined && !this.inHand().some((one) => one.quest.id === quest)) return;
+    this.followedId = quest;
+    this.options.kept.write(quest ?? '');
+  }
+
+  /** The followed quest's goal line with its count, or undefined. */
+  goal(): string | undefined {
+    const lead = this.lead();
+    return lead && this.goalOf(lead);
+  }
+
+  /**
+   * Where the followed quest leads now, from where the player stands. Undefined
+   * for a step whose place is theirs to work out, for fish still to be caught,
+   * which may be anywhere, and when no quest is followed.
+   */
+  target(from: { x: number; z: number }): QuestTarget | undefined {
+    const lead = this.lead();
+    if (!lead || lead.step.hidden) return undefined;
+    const { task } = lead.step;
+    switch (task.by) {
+      case 'talk':
+      case 'bring': {
+        if (!this.canTell(lead)) return undefined;
+        const person = this.options.people.find(({ id }) => id === task.person);
+        return person && { x: person.x, z: person.z, reach: person.reach, person: person.id };
+      }
+      case 'catch':
+        return undefined;
+      case 'find': {
+        const { found } = lead.record;
+        const { reach } = task;
+        const open = task.spots.filter(({ id }) => !found.includes(id));
+        return nearest(
+          from,
+          open.map(({ x, z }) => ({ x, z, reach })),
+        );
+      }
+      case 'visit':
+        return { x: task.x, z: task.z, reach: task.reach };
+      case 'solve': {
+        const left = this.pieces().filter(({ puzzle, lit }) => puzzle.id === task.puzzle && !lit);
+        return nearest(
+          from,
+          left.map(({ puzzle: { reach }, spot: { x, z } }) => ({ x, z, reach })),
+        );
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------- the world
+
+  /**
+   * What quests put in the world for this player. For a step of things to find:
+   * its model at the spots still open, and at those seen to whatever it leaves
+   * there, which stays for good once the step or the quest is done.
+   */
+  things(): QuestThing[] {
+    const things: QuestThing[] = [];
+    for (const { quest, record } of this.taken) {
+      quest.steps.forEach(({ task }, at) => {
+        const isPast = record.done || at < record.step;
+        // Nothing gives away a step the player has not come to.
+        if (task.by !== 'find' || (!isPast && at > record.step)) return;
+        for (const spot of task.spots) {
+          const open = !isPast && !record.found.includes(spot.id);
+          if (!open && task.leaves === undefined) continue;
+          things.push({
+            key: `${quest.id}/${spot.id}`,
+            quest: quest.id,
+            spot,
+            reach: task.reach,
+            label: task.label,
+            model: open ? task.model : task.leaves,
+            open,
+          });
+        }
+      });
+    }
+    return things;
+  }
+
+  /**
+   * Where small lights go round for this player at this hour. A quest has them
+   * from the step that leads there until it is done, so whoever goes to tell of
+   * them can look again on the way.
+   */
+  lights(now: { time: TimeOfDay; weather: Weather }): QuestSight[] {
+    return this.inHand().flatMap(({ quest, record }) =>
+      quest.steps
+        .slice(0, record.step + 1)
+        .flatMap(({ task }) =>
+          task.by === 'visit' && holdsNow(task, now) ? (sightOf(task, 'lights') ?? []) : [],
+        ),
+    );
+  }
+
+  private openThings(): QuestThing[] {
+    return this.things().filter(({ open }) => open);
+  }
+
+  /** Every piece of every puzzle. They stand there for all to see, asked about or not. */
+  pieces(): QuestPiece[] {
+    const asked = this.inHand().flatMap(({ step: { task } }) =>
+      task.by === 'solve' ? task.puzzle : [],
+    );
+    return this.options.puzzles.flatMap((puzzle) => {
+      const view = this.views.get(puzzle.id);
+      // Until the room has shown it, as nobody has touched it.
+      const state = view?.state ?? freshPuzzle(puzzle);
+      return puzzle.pieces.map((spot, index) => ({
+        puzzle,
+        index,
+        spot,
+        facing: puzzle.kind === 'turn' ? (state[index] ?? 0) : 0,
+        lit: view?.lit.includes(index) ?? false,
+        open: asked.includes(puzzle.id),
+      }));
+    });
+  }
+
+  // ---------------------------------------------------------------- the steps in hand
+
+  /** The quests under way with the step in hand, in the order they were taken. */
+  private inHand(): InHand[] {
+    return this.taken.flatMap(({ quest, record }) => {
+      const step = stepOf(quest, record);
+      return step ? [{ quest, record, step }] : [];
+    });
+  }
+
+  /**
+   * The quest to follow on a new visit. This browser may never have been told
+   * of one, on a second device, or may have kept one that is over by now or is
+   * another player's: then it is the first of those under way.
+   */
+  private remembered(underWay: readonly string[]): string | undefined {
+    const kept = this.options.kept.read();
+    if (kept === '') return undefined;
+    return kept !== null && underWay.includes(kept) ? kept : underWay[0];
+  }
+
+  /** Follows another quest, or none if there is no other, which is not the same as choosing none. */
+  private moveOn(quest: string | undefined): void {
+    this.followedId = quest;
+    this.options.kept.write(quest ?? null);
+  }
+
+  /** The followed quest, with its step in hand. */
+  private lead(): InHand | undefined {
+    return this.inHand().find(({ quest }) => quest.id === this.followedId);
+  }
+
+  private standing(): QuestStanding {
+    return { ...this.options.standing(), records: this.taken.map(({ record }) => record) };
+  }
+
+  /** How many fish a step asks for are there to hand over. A favourite or a special one is not. */
+  private held({ task }: QuestStep): number {
+    return task.by === 'bring' ? this.toGive(task.fish).length : 0;
+  }
+
+  private goalOf({ step, record }: InHand): string {
+    return questGoal(step, record, this.held(step));
+  }
+
+  /** Whether the person a step ends with can be told now. One who wants fish waits for all of them. */
+  private canTell({ step, record }: InHand): boolean {
+    if (step.task.by !== 'bring') return true;
+    const { have, need } = stepCount(step.task, record, this.held(step));
+    return have >= need;
+  }
+}

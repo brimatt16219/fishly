@@ -19,6 +19,8 @@ Joining a room has two steps. The page books a seat with an ordinary request, wh
 - **Test copy:** follows `main`. Every merged pull request goes here first.
 - **Players' copy:** follows the `live` branch. `pnpm release` pushes `main` to `live`, which releases what is on the test copy. Claude runs it only when the owner says.
 
+When a new version is up, Railway tells the old game server to stop. The old one sends every player's page to the new one and finishes writing what they did; `drainingSeconds` in `railway.json` gives it ten seconds for that. Without the setting Railway gives it none.
+
 ## Setting it up
 
 The page needs the game server's address and the game server needs the page's, so do it in this order: the `live` branch, Supabase and Resend; the Railway project and its two domains, without the variables yet; the Vercel project, which gives the page addresses; then Railway's variables; then Google and Discord. A server deploy that fails before its variables are set is expected.

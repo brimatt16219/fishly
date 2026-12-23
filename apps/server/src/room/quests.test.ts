@@ -1,0 +1,452 @@
+import { matchMaker } from '@colyseus/core';
+import { Client, type Room } from '@colyseus/sdk';
+import { LOOKS, QUESTS, type QuestTask, TOWNSFOLK, WORLD_RULES } from '@fishly/content';
+import { CONTENT } from '@fishly/content/secret';
+import {
+  averageGrams,
+  type BagMessage,
+  type CaughtFish,
+  type QuestMessage,
+  type QuestRequest,
+  ROOM,
+  ROOM_NAME,
+  saleValue,
+} from '@fishly/shared';
+import { eq } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { type OpenDatabase, openDatabase } from '../db/database.ts';
+import { PlayerStore } from '../db/PlayerStore.ts';
+import { ledger } from '../db/schema.ts';
+import type { Change, Sight } from '../fishing/FishingHost.ts';
+import { type GameServer, startGameServer } from '../gameServer.ts';
+import { SPAWN } from './movement.ts';
+import { Quests } from './Quests.ts';
+import { spotNear, walkSteps } from './testWalk.ts';
+
+/** Quests through a real room connection, into a database in memory. */
+let database: OpenDatabase;
+let store: PlayerStore;
+let server: GameServer;
+let endpoint: string;
+const joined: Room[] = [];
+
+beforeAll(async () => {
+  database = await openDatabase();
+  store = new PlayerStore(database.db);
+  server = await startGameServer({ port: 0, devTools: true, store });
+  endpoint = `http://127.0.0.1:${server.port}`;
+}, 30_000);
+afterAll(async () => {
+  for (const room of joined) if (room.connection.isOpen) await room.leave();
+  await server.close();
+  await database.close();
+});
+
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+async function until(test: () => boolean, ms = 5000): Promise<void> {
+  const end = Date.now() + ms;
+  while (!test()) {
+    if (Date.now() > end) throw new Error('Timed out');
+    await pause(10);
+  }
+}
+
+const sprat: CaughtFish = {
+  fishId: 'dock-sprat',
+  grams: 40,
+  size: 'normal',
+  value: 0,
+  xp: 5,
+  clean: true,
+  isNew: false,
+};
+
+type Of<T extends QuestMessage['type']> = Extract<QuestMessage, { type: T }>;
+
+async function join(devKey: string) {
+  const room = await new Client(endpoint).joinOrCreate(ROOM_NAME, { look: LOOKS.starting, devKey });
+  joined.push(room);
+  const told: QuestMessage[] = [];
+  const bag: BagMessage[] = [];
+  room.onMessage(ROOM.quest, (message: QuestMessage) => told.push(message));
+  room.onMessage(ROOM.bag, (message: BagMessage) => bag.push(message));
+  const all = <T extends QuestMessage['type']>(type: T) =>
+    told.filter((message): message is Of<T> => message.type === type);
+  await until(() => all('quests').length > 0);
+  const inside = matchMaker.getLocalRoomById(room.roomId) as unknown as {
+    save(id: string, change: Change): void;
+    show(id: string, sight: Sight): void;
+    saved(): Promise<void>;
+  };
+  let walked = { x: SPAWN.x, z: SPAWN.z };
+  return {
+    room,
+    told,
+    bag,
+    all,
+    inside,
+    record: (quest: string) =>
+      all('quests')
+        .at(-1)
+        ?.quests.find((one) => one.quest === quest),
+    asked: (person: string) =>
+      all('quests')
+        .at(-1)
+        ?.requests.find((one) => one.person === person),
+    walkTo: async (to: { x: number; z: number }) => {
+      for (const spot of walkSteps(walked, to, WORLD_RULES.walkSpeed * 0.3)) {
+        walked = spot;
+        room.send(ROOM.move, { ...walked, facing: 0 });
+        await pause(100);
+      }
+      await pause(150);
+    },
+    /** Asks, and waits for the room to have answered. */
+    ask: async (request: QuestRequest) => {
+      const before = all('quests').length + all('refused').length + all('puzzle').length;
+      room.send(ROOM.quest, request);
+      await until(
+        () => all('quests').length + all('refused').length + all('puzzle').length > before,
+      );
+      await pause(50);
+    },
+    land: (fish: CaughtFish) => {
+      const water = {
+        area: 'lanternquay',
+        habitat: 'harbour',
+        time: 'day',
+        weather: 'clear',
+      } as const;
+      inside.save(room.sessionId, { type: 'catch', fish, water });
+      inside.show(room.sessionId, { type: 'landed', fish });
+    },
+    coins: () => {
+      const last = bag.filter((message) => message.type === 'bag').at(-1);
+      return last?.type === 'bag' ? last.bag.coins : undefined;
+    },
+  };
+}
+
+/** In front of somebody, where they look. */
+const beside = (id: string) => {
+  const person = TOWNSFOLK.people.find((one) => one.id === id);
+  if (!person) throw new Error(`Nobody called ${id}`);
+  const { x, z, turn } = person;
+  const facing = (turn * Math.PI) / 180;
+  return { x: x + Math.sin(facing) * 1.6, z: z + Math.cos(facing) * 1.6 };
+};
+const questOf = (id: string) => {
+  const quest = QUESTS.find((one) => one.id === id);
+  if (!quest) throw new Error(`No quest ${id}`);
+  return quest;
+};
+const taskOf = <T extends QuestTask['by']>(id: string, step: number, by: T) => {
+  const task = questOf(id).steps[step]?.task;
+  if (task?.by !== by) throw new Error(`Step ${step} of ${id} is not to ${by}`);
+  return task as Extract<QuestTask, { by: T }>;
+};
+
+describe.concurrent('quests in the room', () => {
+  it('takes fish for a quest, pays once and saves it all', async () => {
+    const player = await store.devPlayer('quest-petra', 'driftwood-rod');
+    const page = await join('quest-petra');
+    const quest = questOf('supper-for-six');
+    const { count } = taskOf(quest.id, 0, 'bring');
+
+    // From across the island nobody hears.
+    await page.ask({ type: 'take', quest: 'the-shy-pond' });
+    expect(page.all('refused').at(-1)?.problem).toBe('away');
+    expect(page.record('the-shy-pond')).toBeUndefined();
+
+    await page.walkTo(beside('petra'));
+    await page.ask({ type: 'take', quest: quest.id });
+    expect(page.record(quest.id)).toMatchObject({ step: 0, done: false });
+
+    for (let i = 1; i < count; i++) page.land({ ...sprat, grams: 30 + i });
+    page.land({ ...sprat, shiny: true });
+    await page.ask({ type: 'tell', quest: quest.id });
+    // The Shiny one is not for supper.
+    expect(page.all('refused').at(-1)?.problem).toBe('fish');
+    page.land(sprat);
+    await page.ask({ type: 'tell', quest: quest.id });
+    expect(page.record(quest.id)?.done).toBe(true);
+    expect(page.all('done')).toEqual([
+      { type: 'done', quest: quest.id, coins: quest.prize.coins, xp: quest.prize.xp },
+    ]);
+    await until(() => page.coins() === quest.prize.coins);
+
+    // Asked again, it is over.
+    await page.ask({ type: 'tell', quest: quest.id });
+    await page.ask({ type: 'take', quest: quest.id });
+    expect(page.all('done')).toHaveLength(1);
+
+    await page.inside.saved();
+    const saved = await store.load(player.id);
+    expect(saved.coins).toBe(quest.prize.coins);
+    expect(saved.fish).toHaveLength(1);
+    expect(saved.quests).toMatchObject([{ quest: quest.id, done: true }]);
+    expect(saved.xp).toBe(sprat.xp * (count + 1) + quest.prize.xp);
+    await page.room.leave();
+  }, 60_000);
+
+  it('asks for a fish, pays for it, and rests', async () => {
+    const player = await store.devPlayer('quest-asks', 'driftwood-rod');
+    const page = await join('quest-asks');
+    await page.walkTo(beside('petra'));
+    await page.ask({ type: 'request', person: 'petra' });
+    const asked = page.asked('petra');
+    if (!asked?.fish) throw new Error('Petra asked for nothing');
+    const species = CONTENT.fish.find(({ id }) => id === asked.fish);
+    expect(['common', 'uncommon']).toContain(species?.rarity);
+    expect(asked.coins).toBeGreaterThan(0);
+
+    await page.ask({ type: 'deliver', person: 'petra' });
+    expect(page.all('refused').at(-1)?.problem).toBe('fish');
+    page.land({ ...sprat, fishId: asked.fish });
+    await page.ask({ type: 'deliver', person: 'petra' });
+    expect(page.all('paid')).toMatchObject([{ person: 'petra', coins: asked.coins }]);
+    expect(page.asked('petra')).toMatchObject({ fish: null, done: 1 });
+    await page.ask({ type: 'request', person: 'petra' });
+    expect(page.all('refused').at(-1)?.problem).toBe('rest');
+
+    await page.inside.saved();
+    const saved = await store.load(player.id);
+    expect(saved.coins).toBe(asked.coins);
+    expect(saved.requests).toMatchObject([{ person: 'petra', fish: null, done: 1 }]);
+    await page.room.leave();
+  }, 60_000);
+
+  it('finds things only by standing at them, and keeps them over a new visit', async () => {
+    const player = await store.devPlayer('quest-finds', 'driftwood-rod');
+    const { spots, reach } = taskOf('what-the-tide-took', 0, 'find');
+    await store.setQuest(player.id, {
+      quest: 'what-the-tide-took',
+      step: 0,
+      count: 0,
+      found: spots.slice(1).map(({ id }) => id),
+      done: false,
+    });
+    const [last] = spots;
+    if (!last) throw new Error('No spots');
+    const page = await join('quest-finds');
+    expect(page.record('what-the-tide-took')?.found).toHaveLength(spots.length - 1);
+    await page.ask({ type: 'use', quest: 'what-the-tide-took', spot: last.id });
+    expect(page.all('refused').at(-1)?.problem).toBe('away');
+    await page.walkTo(spotNear(last, reach));
+    await page.ask({ type: 'use', quest: 'what-the-tide-took', spot: last.id });
+    expect(page.record('what-the-tide-took')).toMatchObject({ step: 1, found: [] });
+    expect(page.all('step')).toHaveLength(1);
+    await page.room.leave();
+  }, 60_000);
+
+  it('gives the thing a quest is the way to', async () => {
+    const player = await store.devPlayer('quest-prize', 'driftwood-rod');
+    await store.setQuest(player.id, {
+      quest: 'the-shy-pond',
+      step: 1,
+      count: 0,
+      found: [],
+      done: false,
+    });
+    const page = await join('quest-prize');
+    await page.walkTo(beside('pip'));
+    await page.ask({ type: 'tell', quest: 'the-shy-pond' });
+    await until(() => page.bag.some((message) => message.type === 'earned'));
+    await page.inside.saved();
+    expect((await store.load(player.id)).bobbers).toEqual(['folded-fish']);
+    await page.room.leave();
+  }, 60_000);
+
+  it('gives nothing twice for a quest that another server has ended since', async () => {
+    const player = await store.devPlayer('quest-twice', 'driftwood-rod');
+    const { id, prize } = questOf('the-shy-pond');
+    const last = { quest: id, step: 1, count: 0, found: [], done: false };
+    await store.setQuest(player.id, last);
+    const page = await join('quest-twice');
+    // For a moment two servers may both have the player, as a new version takes over.
+    await store.setQuest(player.id, { ...last, step: 2, done: true }, { pay: prize });
+    await store.give(player.id, [{ kind: 'bobber', id: 'folded-fish' }]);
+    const complaints = vi.spyOn(console, 'error').mockImplementation(() => {});
+    await page.walkTo(beside('pip'));
+    await page.ask({ type: 'tell', quest: id });
+    await page.inside.saved();
+    expect(complaints).toHaveBeenCalledTimes(1);
+    complaints.mockRestore();
+    const saved = await store.load(player.id);
+    expect(saved.bobbers).toEqual(['folded-fish']);
+    expect(saved).toMatchObject({ coins: prize.coins, xp: prize.xp });
+    const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
+    expect(lines).toHaveLength(1);
+    await page.room.leave();
+  }, 60_000);
+
+  it('turns a puzzle only for those asked to, and never tells the answer', async () => {
+    const player = await store.devPlayer('quest-owls', 'driftwood-rod');
+    const page = await join('quest-owls');
+    const puzzle = CONTENT.puzzles.find(({ id }) => id === 'old-watchers');
+    const piece = puzzle?.pieces.findIndex(({ id }) => id === 'market') ?? -1;
+    const owl = puzzle?.pieces[piece];
+    if (!puzzle || !owl) throw new Error('No owl by the market');
+    await page.walkTo(spotNear(owl, puzzle.reach));
+    await page.ask({ type: 'touch', puzzle: puzzle.id, piece });
+    expect(page.all('refused').at(-1)?.problem).toBe('unknown');
+    const shown = page.all('puzzle').find((one) => one.puzzle === puzzle.id);
+    expect(shown?.state).toEqual(puzzle.pieces.map(({ turn }) => turn));
+    await page.room.leave();
+
+    await store.setQuest(player.id, {
+      quest: 'the-old-watchers',
+      step: 0,
+      count: 0,
+      found: [],
+      done: false,
+    });
+    const again = await join('quest-owls');
+    await again.walkTo(spotNear(owl, puzzle.reach));
+    await again.ask({ type: 'touch', puzzle: puzzle.id, piece });
+    const turned = again.all('puzzle').find((one) => one.touched === piece);
+    expect(turned?.state[piece]).toBe(((owl.turn ?? 0) + 1) % 8);
+    await again.room.leave();
+  }, 60_000);
+});
+
+describe('a puzzle half solved', () => {
+  const asked = (quest: string, found: string[] = []) =>
+    new Quests(CONTENT, () => 1, {
+      quests: [{ quest, step: quest === 'the-jugs-song' ? 1 : 0, count: 0, found, done: false }],
+      requests: [],
+    });
+  const puzzleOf = (id: string) => {
+    const puzzle = CONTENT.puzzles.find((one) => one.id === id);
+    const answer = CONTENT.answers[id]?.pieces;
+    if (!puzzle || !answer) throw new Error(`No puzzle ${id}`);
+    return { puzzle, answer };
+  };
+
+  it('is as it was left on the next visit, to the last piece that came right', () => {
+    const { puzzle, answer } = puzzleOf('old-watchers');
+    const first = asked('the-old-watchers');
+    const saved: string[][] = [];
+    const turn = (quests: Quests, piece: number): boolean => {
+      const { turned, kept } = quests.touch(puzzle, piece);
+      if (kept) saved.push(kept.found);
+      return turned.lit.includes(piece);
+    };
+    while (!turn(first, 0));
+    while (!turn(first, 1));
+    // Kept when a piece comes right, and not each time one is turned.
+    expect(saved).toHaveLength(2);
+    turn(first, 2);
+    expect(saved).toHaveLength(2);
+
+    const next = asked('the-old-watchers', saved.at(-1));
+    const view = next.puzzles().find((one) => one.puzzle === puzzle.id);
+    expect(view?.lit).toEqual([0, 1]);
+    expect(view?.state.slice(0, 2)).toEqual(answer.slice(0, 2));
+    // One turned past is wrong again, and that is kept too.
+    turn(next, 0);
+    expect(saved.at(-1)?.[0]).toBe(String(((answer[0] ?? 0) + 1) % 8));
+  });
+
+  it('keeps a tune as far as it was played, and nothing of one that went wrong', () => {
+    const { puzzle, answer } = puzzleOf('jugs-song');
+    const [one = 0, two = 0, , , last = 0] = answer;
+    const first = asked('the-jugs-song');
+    first.touch(puzzle, one);
+    const { kept } = first.touch(puzzle, two);
+    expect(kept?.found).toEqual([one, two].map(String));
+    const next = asked('the-jugs-song', kept?.found);
+    expect(next.puzzles().find((view) => view.puzzle === puzzle.id)?.lit).toEqual([one, two]);
+    expect(next.touch(puzzle, last)).toMatchObject({
+      turned: { wrong: true },
+      kept: { found: [] },
+    });
+  });
+
+  it('begins again if what was kept no longer fits it', () => {
+    const { puzzle } = puzzleOf('old-watchers');
+    const fresh = puzzle.pieces.map(({ turn }) => turn);
+    for (const found of [
+      ['1', '2'],
+      ['9', '0', '0', '0', '0'],
+      ['a', 'b', 'c', 'd', 'e'],
+    ]) {
+      const quests = asked('the-old-watchers', found);
+      expect(quests.puzzles().find((one) => one.puzzle === puzzle.id)?.state).toEqual(fresh);
+    }
+  });
+});
+
+describe('what a person asks for', () => {
+  const [petra] = CONTENT.requests.people;
+  if (!petra) throw new Error('Nobody asks for anything');
+
+  it('is always a fish the player can hook, in season', () => {
+    let seed = 0;
+    for (let i = 0; i < 300; i++) {
+      const quests = new Quests(CONTENT, () => seed++, {
+        quests: [],
+        requests: [{ person: petra.person, fish: null, done: 40, restUntil: 0 }],
+      });
+      const asked = quests.ask(petra, { now: 1, strongest: 10, season: 'spring' });
+      const species = CONTENT.fish.find(({ id }) => id === asked?.request.fish);
+      expect(species?.area).toBe(petra.area);
+      expect(species?.weight.min).toBeLessThanOrEqual(5);
+      const seasons = CONTENT.secrets[species?.id ?? '']?.prefers.season;
+      expect(seasons === undefined || seasons.includes('spring')).toBe(true);
+    }
+  });
+
+  it('stays the same fish until it is brought or passed over', () => {
+    const quests = new Quests(CONTENT, () => 7);
+    const where = { now: 1000, strongest: 10, season: 'summer' } as const;
+    const first = quests.ask(petra, where)?.request.fish;
+    expect(quests.ask(petra, where)).toMatchObject({ request: { fish: first }, isNew: false });
+    expect(quests.pass(petra.person, 1000)).toMatchObject({ fish: null, done: 0 });
+    expect(quests.ask(petra, where)).toBeUndefined();
+    const later = 1000 + CONTENT.requests.restMinutes * 60_000;
+    expect(quests.ask(petra, { ...where, now: later })?.isNew).toBe(true);
+  });
+
+  it('is another fish after a no, while there is another', () => {
+    const [sprat] = CONTENT.fish;
+    const later = 1000 + CONTENT.requests.restMinutes * 60_000;
+    let seed = 0;
+    const askTwice = (content: typeof CONTENT) => {
+      const quests = new Quests(content, () => seed++);
+      const where = { strongest: 10, season: 'summer' } as const;
+      const first = quests.ask(petra, { ...where, now: 1000 })?.request.fish;
+      quests.pass(petra.person, 1000);
+      return [first, quests.ask(petra, { ...where, now: later })?.request.fish];
+    };
+    for (let i = 0; i < 200; i++) {
+      const [first, second] = askTwice(CONTENT);
+      expect(second).toBeTruthy();
+      expect(second).not.toBe(first);
+    }
+    if (!sprat) throw new Error('No fish');
+    expect(askTwice({ ...CONTENT, fish: [sprat] })).toEqual([sprat.id, sprat.id]);
+  });
+
+  it('is worth some times what a stall gives, and no less than the least for one so rare', () => {
+    const { requests, rules } = CONTENT;
+    const pays = (fishId: string) => {
+      const saved = { person: petra.person, fish: fishId, done: 0, restUntil: 0 };
+      const quests = new Quests(CONTENT, () => 7, { quests: [], requests: [saved] });
+      const view = quests.view(1000);
+      const asked = view.type === 'quests' ? view.requests : [];
+      const shown = asked.find((one) => one.fish === fishId);
+      const paid = quests.deliver(petra.person, 1000)?.pay.coins;
+      // What is paid is what the page was told.
+      expect(shown?.coins).toBe(paid);
+      return paid;
+    };
+    for (const fish of CONTENT.fish) {
+      const atStall = saleValue(fish.pricePerKg, averageGrams(fish, rules), rules);
+      const least = requests.least[fish.rarity] ?? 0;
+      expect(pays(fish.id), fish.id).toBe(Math.max(Math.round(atStall * requests.pays), least));
+    }
+    // Three times the 4 coins of a sprat would be less than any cast brings.
+    expect(pays('dock-sprat')).toBe(requests.least.common);
+  });
+});

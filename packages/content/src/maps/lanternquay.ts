@@ -5,6 +5,7 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
 import type { Corner, Footprints, IslandMap } from '../types.ts';
@@ -63,6 +64,7 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   'tree-round': 1,
   'tree-pine': 0.2,
   ...ISLET_BLOCKING,
+  ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.
   ...Object.fromEntries(TOWNSFOLK.people.map((person) => [`townsfolk-${person.id}`, 0.7])),
 };
@@ -71,6 +73,13 @@ export const BLOCKING: Readonly<Record<string, number>> = {
 export const TOWNSFOLK_PLACED = placements(
   TOWNSFOLK.people.map(
     (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
+  ),
+);
+
+/** What the pieces of puzzles stand on, on every island. */
+const PUZZLES_PLACED = placements(
+  PUZZLES.flatMap(({ model, pieces }) =>
+    pieces.map(({ x, y, z }) => [`${model}-base`, x, y, z] as const),
   ),
 );
 
@@ -87,9 +96,15 @@ export const LANTERNQUAY_MAP: IslandMap = {
   stillWaters: shape.still as unknown as readonly Outline[],
   walkways: WALKWAYS,
   // Boats afloat and the like are in the water already, where no one walks.
-  obstacles: [...LAMPS, ...BUILDINGS, ...PROPS, ...NATURE, ...AFLOAT, ...TOWNSFOLK_PLACED].filter(
-    (spot) => spot.model in BLOCKING,
-  ),
+  obstacles: [
+    ...LAMPS,
+    ...BUILDINGS,
+    ...PROPS,
+    ...NATURE,
+    ...AFLOAT,
+    ...TOWNSFOLK_PLACED,
+    ...PUZZLES_PLACED,
+  ].filter((spot) => spot.model in BLOCKING),
   afloat: [...AFLOAT, ...LAMPS.filter((spot) => spot.model === 'fishing-boat')],
   blocking: BLOCKING,
   footprints: footprintsData as unknown as Footprints,

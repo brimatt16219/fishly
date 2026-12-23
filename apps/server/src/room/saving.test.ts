@@ -13,7 +13,7 @@ import { type OpenDatabase, openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import type { Change } from '../fishing/FishingHost.ts';
 import { type GameServer, startGameServer } from '../gameServer.ts';
-import type { IslandRoom } from './IslandRoom.ts';
+import { type IslandRoom, MAX_PLAYERS } from './IslandRoom.ts';
 
 /** The room saving players, over a real connection, into a database in memory. */
 let database: OpenDatabase;
@@ -48,6 +48,10 @@ async function join(devKey?: string) {
     ...(devKey && { devKey }),
   });
   joined.push(room);
+  let closed: number | undefined;
+  room.onLeave((code) => {
+    closed = code;
+  });
   const fishing: ServerMessage[] = [];
   room.onMessage(ROOM.fishing, (message: ServerMessage) => fishing.push(message));
   await until(() => fishing.length > 0);
@@ -57,7 +61,7 @@ async function join(devKey?: string) {
   const name = (): string =>
     (room.state as { players: Map<string, { name: string }> }).players.get(room.sessionId)?.name ??
     '';
-  return { room, welcome, server, name };
+  return { room, welcome, server, name, closed: () => closed };
 }
 
 /** Hands the room a change as the player's FishingHost gives one, as a landed fish would. */
@@ -123,14 +127,10 @@ describe('a saved player in the room', () => {
 
   it('moves the player to a second tab, telling the first, and saves from the second', async () => {
     const first = await join('saving-two-tabs');
-    let firstClosed: number | undefined;
-    first.room.onLeave((code) => {
-      firstClosed = code;
-    });
     change(first.server, first.room.sessionId, { type: 'catch', fish: sprat });
     const second = await join('saving-two-tabs');
-    await until(() => firstClosed !== undefined);
-    expect(firstClosed).toBe(CLOSE_REPLACED);
+    await until(() => first.closed() !== undefined);
+    expect(first.closed()).toBe(CLOSE_REPLACED);
     // The second tab starts from what the first had saved.
     expect(second.welcome.standing.species).toBe(1);
     expect(second.server.state.players.size).toBe(1);
@@ -142,5 +142,63 @@ describe('a saved player in the room', () => {
     const saved = await store.devPlayer('saving-two-tabs', 'driftwood-rod');
     expect(saved.book.map((record) => record.fishId)).toEqual(['dock-sprat', 'pier-darter']);
     await second.room.leave();
+  });
+
+  it('moves the player though the second tab opens in the next room, the first being full', async () => {
+    const first = await join('saving-full-room');
+    const crowd: Awaited<ReturnType<typeof join>>[] = [];
+    for (let i = 1; i < MAX_PLAYERS; i++) crowd.push(await join());
+    change(first.server, first.room.sessionId, { type: 'catch', fish: sprat });
+    const second = await join('saving-full-room');
+    expect(second.room.roomId).not.toBe(first.room.roomId);
+    await until(() => first.closed() !== undefined);
+    expect(first.closed()).toBe(CLOSE_REPLACED);
+    expect(second.welcome.standing.species).toBe(1);
+    expect(first.server.state.players.size).toBe(MAX_PLAYERS - 1);
+    await Promise.all([second, ...crowd].map((page) => page.room.leave()));
+  }, 30_000);
+
+  it('keeps one page of a player who opens two at once while a third plays', async () => {
+    const key = 'saving-three-tabs';
+    const playing = await join(key);
+    change(playing.server, playing.room.sessionId, { type: 'catch', fish: sprat });
+    // One of the two may be told to go before it is all the way in, and then never joins.
+    const opened = await Promise.allSettled([join(key), join(key)]);
+    const pages = opened.flatMap((page) => (page.status === 'fulfilled' ? [page.value] : []));
+    const open = () => pages.filter((page) => page.room.connection.isOpen);
+    await until(() => open().length === 1);
+    const [left] = open();
+    if (!left) throw new Error('Nobody is left');
+    for (const page of opened) {
+      if (page.status === 'rejected') expect(page.reason).toMatchObject({ code: CLOSE_REPLACED });
+      else if (page.value !== left) expect(page.value.closed()).toBe(CLOSE_REPLACED);
+    }
+    expect(playing.closed()).toBe(CLOSE_REPLACED);
+    expect(left.welcome.standing.species).toBe(1);
+    expect(left.server.state.players.size).toBe(1);
+    await left.room.leave();
+  });
+
+  it('lets a page back in once the one that took its place has gone', async () => {
+    const key = 'saving-again';
+    for (let i = 1; i <= 3; i++) {
+      const page = await join(key);
+      expect(page.welcome.standing.species).toBe(i - 1);
+      change(page.server, page.room.sessionId, {
+        type: 'catch',
+        fish: { ...sprat, fishId: ['dock-sprat', 'pier-darter', 'kelp-wrasse'][i - 1] ?? '' },
+      });
+      await page.room.leave();
+    }
+  });
+});
+
+describe('what a browser may ask for', () => {
+  it('is a place on whichever island has room, not a room of its own or one it picks', async () => {
+    const page = await join();
+    const browser = new Client(endpoint);
+    await expect(browser.create(ROOM_NAME)).rejects.toThrow('invalid method');
+    await expect(browser.joinById(page.room.roomId)).rejects.toThrow('invalid method');
+    await page.room.leave();
   });
 });

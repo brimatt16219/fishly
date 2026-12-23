@@ -1,6 +1,7 @@
 import type { SeaRules } from '@fishly/content';
 import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { Arrow, smallArrow, wayOf } from './arrows';
 import { type Frame, toEdge, within } from './edge';
 
 /** Places farther off than this are left to the chart. Home is always shown. */
@@ -48,7 +49,7 @@ export const metresAway = (away: number): string => `${Math.max(1, Math.round(aw
 
 interface Mark {
   element: HTMLElement;
-  arrow: HTMLElement;
+  arrow: Arrow;
   name: HTMLElement;
   away: HTMLElement;
   width: number;
@@ -100,8 +101,7 @@ export class SeaMarks {
       // The arrow stands on the side nearer the screen's edge.
       mark.element.classList.toggle('from-right', edge.x > middle);
       mark.element.style.transform = `translate(${Math.round(spot.left)}px, ${Math.round(spot.top)}px)`;
-      const turn = Math.atan2(-(x - edge.x), y - edge.y);
-      mark.arrow.style.transform = `rotate(${turn.toFixed(2)}rad)`;
+      mark.arrow.point(wayOf(x - edge.x, y - edge.y));
     }
     this.marks.forEach((mark, index) => {
       if (mark.element.hidden !== index >= used) mark.element.hidden = index >= used;
@@ -115,12 +115,15 @@ export class SeaMarks {
       return made;
     }
     const element = document.createElement('div');
-    const arrow = document.createElement('i');
+    const arrow = new Arrow(smallArrow);
+    // Before the mark is measured: it is as large whichever way it points.
+    arrow.point(0);
+    arrow.canvas.className = 'arrow';
     const words = document.createElement('span');
     const name = document.createElement('b');
     const away = document.createElement('span');
     words.append(name, away);
-    element.append(arrow, words);
+    element.append(arrow.canvas, words);
     this.element.append(element);
     const mark: Mark = { element, arrow, name, away, width: 0, height: 0, text: '' };
     this.marks.push(mark);

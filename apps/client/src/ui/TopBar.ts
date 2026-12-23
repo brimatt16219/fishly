@@ -1,22 +1,42 @@
 import type { Season, Weather } from '@fishly/content';
 import type { Standing } from '@fishly/shared';
-import { BAG, BOOK, CHART, CHAT, coin, GEAR, type IconLook, iconButton, xpBar } from './icons';
+import {
+  BAG,
+  BOOK,
+  CHART,
+  CHAT,
+  coin,
+  GEAR,
+  type IconLook,
+  iconButton,
+  NOTE,
+  xpBar,
+} from './icons';
 import { PALETTE } from './palette';
 import { paint, type Sprite } from './pixelArt';
 import { seasonIcon, weatherIcon } from './weatherIcons';
 
 interface IconEntry {
+  /** Its name, with nothing new behind it. */
+  label: string;
   button: HTMLButtonElement;
   canvas: HTMLCanvasElement;
   icon: readonly string[];
   look: IconLook;
 }
 
-type IconName = 'bag' | 'book' | 'chart' | 'chat' | 'settings';
+type IconName = 'bag' | 'book' | 'quests' | 'chart' | 'chat' | 'settings';
+
+/** Names a button that shows only a picture, for a mouse held over it and for a screen reader. */
+function nameButton(button: HTMLButtonElement, name: string): void {
+  button.setAttribute('aria-label', name);
+  button.title = name;
+}
 
 export interface TopBarActions {
   bag: () => void;
   book: () => void;
+  quests: () => void;
   chart: () => void;
   chat: () => void;
   settings: () => void;
@@ -25,8 +45,8 @@ export interface TopBarActions {
 /**
  * Along the top of the screen: the player panel on the left, with name,
  * level, XP, coins, the bag, the rod and the time of day, and the icon
- * buttons for the bag, chat and settings on the right. It only shows what
- * the room has said; it decides nothing.
+ * buttons for the bag, the book, quests, the sea chart, chat and settings on
+ * the right. It only shows what the room has said; it decides nothing.
  */
 export class TopBar {
   readonly element = document.createElement('div');
@@ -93,17 +113,17 @@ export class TopBar {
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'icon';
-      button.setAttribute('aria-label', label);
-      button.title = label;
+      nameButton(button, label);
       const canvas = document.createElement('canvas');
       button.append(canvas);
       button.addEventListener('click', press);
       row.append(button);
-      return { button, canvas, icon, look: {} };
+      return { label, button, canvas, icon, look: {} };
     };
     this.icons = {
       bag: make('Bag', BAG, actions.bag),
       book: make('Book', BOOK, actions.book),
+      quests: make('Quests', NOTE, actions.quests),
       chart: make('Sea chart', CHART, actions.chart),
       chat: make('Chat', CHAT, actions.chat),
       settings: make('Settings', GEAR, actions.settings),
@@ -224,15 +244,17 @@ export class TopBar {
     }
     entry.look = look;
     entry.button.setAttribute('aria-expanded', String(Boolean(look.open)));
+    // The mark for something new is told in words too. Chat's say how many lines.
+    if (which !== 'chat') {
+      nameButton(entry.button, look.alert ? `${entry.label}, new` : entry.label);
+    }
     this.paintIcon(entry);
   }
 
   /** How many unread chat lines wait, shown as a mark and in the button's name. */
   unread(count: number): void {
-    const button = this.icons.chat.button;
-    const label = count > 0 ? `Chat, ${count} new` : 'Chat';
-    button.setAttribute('aria-label', label);
-    button.title = label;
+    const { button, label } = this.icons.chat;
+    nameButton(button, count > 0 ? `${label}, ${count} new` : label);
     this.setLook('chat', { alert: count > 0 });
   }
 

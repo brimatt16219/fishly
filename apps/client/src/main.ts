@@ -20,6 +20,11 @@ import {
   LOOKS,
   NOTICES,
   type Place,
+  PUZZLES,
+  QUESTS,
+  type QuestSight,
+  type QuestSpot,
+  REQUESTS,
   RODS,
   type RodShop,
   SEA,
@@ -40,6 +45,7 @@ import {
   type BoatProblem,
   type CaughtFish,
   castLanding,
+  type Deeds,
   deckDistance,
   earnProgress,
   type Findings,
@@ -55,11 +61,15 @@ import {
   isNews,
   isSpecial,
   type LookAnswer,
+  type QuestMessage,
+  type QuestProblem,
+  type QuestRequest,
   readLook,
   SeaMap,
   statueFish,
   type Thing,
   tankDistance,
+  timeOfDay,
   unlocksReached,
   variantOf,
   WalkMap,
@@ -100,11 +110,12 @@ import { Feel } from './feel/Feel';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
-import { FishPortraits } from './fish/FishPortraits';
+import { FishPortraits, PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from './fish/FishPortraits';
 import { HeldFish, hangFrom, holdSeconds, shownScale } from './fish/HeldFish';
 import { PortraitShelf } from './fish/PortraitShelf';
 import { StandBy } from './fish/StandBy';
 import { Shoal } from './fish/shoal';
+import { type Rgb, silhouette } from './fish/sprite';
 import { auraOf, shineAt, sparkColors } from './fish/variant';
 import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
@@ -134,6 +145,8 @@ import {
   QUALITY_LEVELS,
   type QualityLevel,
 } from './quality/quality';
+import { QuestLog, type QuestTarget } from './quests/QuestLog';
+import { QuestTalk, questThing } from './quests/QuestTalk';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
 import { type GlowMode, PixelPipeline } from './render/PixelPipeline';
 import { chooseInterfacePixel, PAD } from './render/resolution';
@@ -142,6 +155,7 @@ import { castNearView } from './scene/cells';
 import { Footing } from './scene/Footing';
 import { buildGalleryScene } from './scene/galleryScene';
 import { grassAt } from './scene/places';
+import { QuestThings, SOLVED_AFTER, TURN_SECONDS } from './scene/QuestThings';
 import { SeaFinds } from './scene/SeaFinds';
 import { SeaScene } from './scene/SeaScene';
 import { SeaShoals } from './scene/SeaShoals';
@@ -159,13 +173,14 @@ import { ChatPanel } from './ui/ChatPanel';
 import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { GuideBar } from './ui/GuideBar';
-import { thingWords } from './ui/gear';
+import { prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
+import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, SeaMarks } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -186,6 +201,8 @@ const WALK_SPEED = WORLD_RULES.walkSpeed;
 const TURN_RATE = 14;
 /** Seconds a note about the fishing stays up. */
 const NOTE_SECONDS = 3;
+/** Seconds the guide's last word stays up. */
+const GUIDE_SAYS_SECONDS = 6;
 /** How to steer takes longer to read. */
 const HELM_NOTE_SECONDS = 7;
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
@@ -216,6 +233,19 @@ const GULLS_SEEN = 180;
 const HALL_WITHIN = 45;
 /** How far round an islet its buried chest is spoken of as here. */
 const BY_PLACE = 25;
+/** How high the marker's tip is over the ground: at a place, about a stall's roof. */
+const OVER_PLACE = 2.6;
+/** Over a townsperson, above their name, and above the sign some have over it. */
+const OVER_PERSON = 3.5;
+const OVER_SIGN = 4;
+/** Seconds between looks at where the followed quest leads: feeling for the ground there is slow. */
+const LEAD_CHECK_EVERY = 0.5;
+/** Seconds a press on something of a quest's waits for the room's word, at most, before another counts. */
+const ANSWER_WITHIN = 1;
+/** Seconds a stone's light is left to be seen, once it is right, before a press turns it on. */
+const SEEN_RIGHT = 0.3;
+/** Seconds from the sound of picking up the last of something to that of the step it ends. */
+const AFTER_PICK_UP = 0.25;
 /** Seconds between looks at which water the boat is on. */
 const WATER_CHECK_EVERY = 0.5;
 /** Seconds of moving that put a catch's card away. */
@@ -228,6 +258,8 @@ const FAST_FORWARD = 60;
 const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
 /** Where the player's own choice of quality level is kept on the device. */
 const QUALITY_STORE = 'fishly.quality';
+/** Where the quest the player follows is kept on the device. */
+const FOLLOWED_STORE = 'fishly.quest';
 /** The number keys that pick a quality level. 0 goes back to choosing automatically. */
 const QUALITY_KEYS: readonly (readonly [string, QualityLevel])[] = [
   ['Digit1', 'low'],
@@ -270,6 +302,10 @@ const DRESSING_RAISE = 0.22;
 /** Share of the view's width a tank is moved to the left by on a computer, clear of its panel. */
 const TANK_ASIDE = 0.15;
 
+/** A fish not caught yet, where somebody asks for one: a shape that shows on a panel. */
+const SHAPE_BODY: Rgb = [47, 74, 99];
+const SHAPE_RIM: Rgb = [16, 32, 43];
+
 /** Why the room turned down something about a boat, in words. */
 const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   away: 'Too far away.',
@@ -279,6 +315,14 @@ const BOAT_PROBLEMS: Record<BoatProblem, string> = {
   apart: 'You cannot board that boat.',
   gone: 'That boat has gone.',
   unknown: 'That is not your boat.',
+};
+
+/** Why the room did nothing about a quest, in words, when no talk is there to say so. */
+const QUEST_PROBLEMS: Record<QuestProblem, string> = {
+  away: 'Too far away. Step closer.',
+  fish: 'You do not have that fish to give.',
+  rest: 'They want nothing just now.',
+  unknown: 'There is nothing to do there now.',
 };
 
 /** Something this browser keeps, or nothing if storage is switched off. */
@@ -295,6 +339,14 @@ function writeStored(key: string, value: string): void {
     window.localStorage.setItem(key, value);
   } catch {
     // Storage can be switched off; then nothing is remembered.
+  }
+}
+
+function forgetStored(key: string): void {
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // As above.
   }
 }
 
@@ -409,6 +461,11 @@ async function start(): Promise<void> {
     opened: () => chestOpened(),
   });
   scene.add(seaShoals.group, seaFinds.group);
+  /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
+  const questThings = world
+    ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
+    : undefined;
+  if (questThings) scene.add(questThings.group);
 
   const rig = new CameraRig();
   const sun = new Sun(scene);
@@ -528,11 +585,16 @@ async function start(): Promise<void> {
       else if (bagPanel.view) openBag('bag');
     },
     book: () => toggleBook(),
+    quests: () => toggleQuests(),
     chart: () => toggleChart(),
     chat: () => {
       if (island) chatPanel.toggle();
     },
-    settings: () => settingsPanel.toggle(),
+    settings: () => {
+      const opens = !settingsPanel.isOpen;
+      shutPanels();
+      if (opens) settingsPanel.open();
+    },
   });
   topBar.addUnder('panel', overlayElement);
   document.body.append(topBar.element);
@@ -639,7 +701,8 @@ async function start(): Promise<void> {
         'Y weather  U season  V wind  (this page only)',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
-        'M sample menu  N font  - text size  arrows pick',
+        'I bag  J book  Z quests  M sea chart',
+        'O sample menu  N font  - text size  arrows pick',
         'K measure every quality level',
       );
     }
@@ -1041,6 +1104,7 @@ async function start(): Promise<void> {
         child !== boats.group &&
         child !== seaShoals.group &&
         child !== seaFinds.group &&
+        child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
@@ -1170,7 +1234,7 @@ async function start(): Promise<void> {
     lookMaker.open('wardrobe', look, {
       remake: canRemake,
       progress: (earn) =>
-        earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, chestsDug),
+        earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     });
   };
   /** Makes the character of a newly signed-up player, and keeps it on the server. */
@@ -1223,7 +1287,7 @@ async function start(): Promise<void> {
     boat: (id) => boatPortraits.get(id),
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
-    chests: () => chestsDug,
+    deeds: () => deeds(),
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
   });
@@ -1247,7 +1311,7 @@ async function start(): Promise<void> {
     bag: () => bagPanel.view,
     level: () => shownLevel ?? 1,
     book: () => bookPanel.records,
-    chests: () => chestsDug,
+    deeds: () => deeds(),
     decor: (id) => decorPortraits.get(id),
   });
   document.body.append(hallPanel.element);
@@ -1370,6 +1434,8 @@ async function start(): Promise<void> {
   // The room keeps the step; the page shows the goal, a marker, and the guide's lines.
   let guideAt = GUIDE_FINISHED;
   let guideSkipped = false;
+  /** Until when the guide's last word stands where the goal does, in page seconds. */
+  let guideSaysUntil = 0;
   const guideBar = new GuideBar(() => {
     guideSkipped = true;
     link.askGuide({ type: 'skip' });
@@ -1382,10 +1448,17 @@ async function start(): Promise<void> {
   const guideStepped = (step: number): void => {
     const was = guideStep(GUIDE, guideAt);
     guideAt = step;
+    questsDue = true;
     // Finished just now, rather than long ago or by skipping: say so.
     if (was && !guideStep(GUIDE, step) && !guideSkipped && guideRod) {
-      guideBar.finished(`You have the ${guideRod.name}. Good fishing!`, 6);
+      guideSaysUntil = seconds + GUIDE_SAYS_SECONDS;
+      guideBar.finished(`You have the ${guideRod.name}. Good fishing!`, GUIDE_SAYS_SECONDS);
     }
+  };
+  /** Whether the guide still has something to show, besides saving up for the rod. Quests wait for that. */
+  const guided = (): boolean => {
+    const step = guideStep(GUIDE, guideAt);
+    return step !== undefined && step !== GUIDE.steps.at(-1);
   };
   /** Where the marker points for the step in hand, if anywhere. */
   const guideTarget = new THREE.Vector3();
@@ -1406,13 +1479,262 @@ async function start(): Promise<void> {
     }
   };
 
-  /** A townsperson's lines, as said rather than pinned up. The guide says the step in hand. */
+  /**
+   * What a townsperson has to say, and what there is to answer. The guide says
+   * the step in hand. Once a new player only saves up for the rod, any quest of
+   * his comes first: one to take, one under way, or one to tell of.
+   */
   const talkTo = (person: Townsperson): void => {
     if (loop.busy) return;
     loop.walk();
     const step = person.id === GUIDE.guide ? guideStep(GUIDE, guideAt) : undefined;
-    noticePanel.open(person.name, step ? step.lines : person.lines, person.role);
-    if (step?.doneBy === 'talk') link.askGuide({ type: 'talk' });
+    if (!step || (!guided() && questLog.matters(person.id).length > 0)) {
+      questTalk.open(person);
+      return;
+    }
+    noticePanel.open(person.name, step.lines, person.role);
+    if (step.doneBy === 'talk') link.askGuide({ type: 'talk' });
+  };
+
+  // --- Quests ---
+  // The room decides every step. The log puts its word together with the game
+  // data, the bag and the level, and all the rest is read from the log: the
+  // talk, the quest book, the signs over heads, the goal and the world.
+  /** The places landed on, as the room has them. */
+  let landedOn: readonly string[] = [];
+  const questLog = new QuestLog({
+    quests: QUESTS,
+    puzzles: PUZZLES,
+    requests: REQUESTS,
+    people: TOWNSFOLK.people,
+    carried: () => bagPanel.view?.fish ?? [],
+    standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
+    kept: {
+      read: () => readStored(FOLLOWED_STORE),
+      write: (quest) =>
+        quest === null ? forgetStored(FOLLOWED_STORE) : writeStored(FOLLOWED_STORE, quest),
+    },
+    now: () => Date.now(),
+  });
+  // The stones of the puzzles stand there for all to see, before a word from the room.
+  questThings?.set(questLog.things(), questLog.pieces());
+  /** What the player has done besides catching fish, for things earned by it. */
+  const deeds = (): Deeds => ({
+    chests: chestsDug,
+    quests: questLog.done().map(({ id }) => id),
+  });
+  /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
+  const fishPicture = (fishId: string): HTMLElement | undefined => {
+    const species = FISH.find((fish) => fish.id === fishId);
+    if (!species) return undefined;
+    const canvas = document.createElement('canvas');
+    canvas.width = PORTRAIT_WIDTH;
+    canvas.height = PORTRAIT_HEIGHT;
+    canvas.setAttribute('aria-hidden', 'true');
+    const known = bookPanel.records.some((record) => record.fishId === fishId);
+    void shelf.get(species).then((image) => {
+      if (!image) return;
+      const { data, width, height } = image;
+      const shown = known
+        ? image
+        : new ImageData(silhouette(data, width, height, SHAPE_BODY, SHAPE_RIM), width, height);
+      canvas.getContext('2d')?.putImageData(shown, 0, 0);
+    });
+    return canvas;
+  };
+  /** Asks the room about a quest. Without a connection a talk hears so at once, or it would wait for good. */
+  const askQuest = (request: QuestRequest): void => {
+    if (link.available) {
+      link.askQuest(request);
+      return;
+    }
+    questTalk.heard({ type: 'refused', problem: 'unknown' });
+    if (!noticePanel.isOpen) say('Not connected to the game server. Trying again.');
+  };
+  const questTalk = new QuestTalk({
+    log: questLog,
+    panel: noticePanel,
+    ask: askQuest,
+    picture: fishPicture,
+    carried: () => bagPanel.view?.fish ?? [],
+  });
+  const questPanel = new QuestPanel({
+    log: questLog,
+    people: TOWNSFOLK.people,
+    prizeThing: questThing,
+    picture: fishPicture,
+    coins: () => bagPanel.view?.coins ?? 0,
+    guided,
+    landed: () => landedOn,
+    followed: () => {
+      questsDue = true;
+    },
+  });
+  document.body.append(questPanel.element);
+
+  // The signs, the goal and the quest book are brought up to date in the frame
+  // loop, once for all that has changed, and not while a fish is still coming
+  // in: what it counts for is not told before the fish is seen.
+  let questsDue = true;
+  /** The followed quest's goal, once a new player is free to follow one. */
+  let questGoal: string | undefined;
+  /** Whether the goal line showed it in the last frame, and not the guide's or a map's. */
+  let questing = false;
+  /** The quests on offer when last looked, to notice a new one. */
+  let offered: readonly string[] | undefined;
+  const showQuests = (): void => {
+    questsDue = false;
+    // A new player has one thing to follow at a time, and the guide comes first.
+    const free = island !== undefined && !guided();
+    for (const { id } of TOWNSFOLK.people) {
+      townsfolk?.setMark(id, free ? questLog.mark(id) : undefined);
+    }
+    const goal = free ? questLog.goal() : undefined;
+    questGoal = goal && goalWords(goal);
+    questLeadAt = 0;
+    questPanel.refresh();
+    if (!island || !questLog.ready) return;
+    // On joining it is only noted who has a quest to offer. After that a new one marks the button.
+    const offers = free ? questLog.offers().map(({ id }) => id) : [];
+    const known = offered ?? offers;
+    offered = offers;
+    if (!questPanel.isOpen && offers.some((id) => !known.includes(id))) {
+      topBar.setLook('quests', { alert: true });
+    }
+  };
+
+  /** Where the followed quest leads, how high its marker stands there, and the island it is on. */
+  interface QuestLead extends QuestTarget {
+    top: number;
+    place: string | undefined;
+  }
+  let questLead: QuestLead | undefined;
+  /** When to look again where it leads, in page seconds. */
+  let questLeadAt = 0;
+  const leadOn = (): QuestLead | undefined => {
+    const target = questLog.target(player.position);
+    if (!target) return undefined;
+    const place = SEA.places.find(
+      ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
+    )?.id;
+    const person = TOWNSFOLK.people.find(({ id }) => id === target.person);
+    if (person) {
+      // Near enough to be greeted, the sign over their head is in view and says the rest.
+      return { ...target, reach: TOWNSFOLK.greetReach, top: person.y + OVER_SIGN, place };
+    }
+    const ground = footing?.landAt(target.x, target.z) ?? player.position.y;
+    return { ...target, reach: target.reach - 0.3, top: ground + OVER_PLACE, place };
+  };
+
+  /** Quests that have come to a new step, until the list with its goal is here. */
+  const movedOn: string[] = [];
+  /** And then until that goal is told, at this page second at the soonest. */
+  const stepsToTell = new Set<string>();
+  let tellStepsAt = 0;
+  /** The next goals, told once: on the card of the fish that did it, or in a line of their own. */
+  const nextGoals = (): string[] => {
+    const next = questLog.underWay().filter(({ quest }) => stepsToTell.has(quest.id));
+    stepsToTell.clear();
+    return next.map(({ goal }) => `Quest: ${goalWords(goal)}`);
+  };
+
+  /** Until this page second a press on something of a quest's is let go by. */
+  let pressAgainAt = 0;
+  const questNews = (message: QuestMessage): void => {
+    switch (message.type) {
+      case 'quests':
+        questsListed(message);
+        break;
+      case 'puzzle':
+        puzzleSeen(message);
+        break;
+      case 'step':
+        movedOn.push(message.quest);
+        break;
+      case 'done':
+        // A new level from its XP has its banner before this, and what it earned after.
+        banner.announce(
+          'Quest done',
+          QUESTS.find(({ id }) => id === message.quest)?.name ?? '',
+          prizeWords(message),
+          () => {
+            sound.play('questDone');
+            if (!settings.lessFlashing) feel.flash('gold');
+          },
+        );
+        break;
+      // The talk says these two itself, unless it was shut meanwhile.
+      case 'paid':
+        sound.play('coin');
+        if (!noticePanel.isOpen) say(`You got ${prizeWords(message).join(', ')}.`);
+        break;
+      case 'refused':
+        pressAgainAt = 0;
+        if (!noticePanel.isOpen) say(QUEST_PROBLEMS[message.problem]);
+        break;
+    }
+    questTalk.heard(message);
+  };
+  /** A new list: what it says has just happened is seen and heard, and the world is as it says. */
+  const questsListed = (message: Extract<QuestMessage, { type: 'quests' }>): void => {
+    const { taken, seen, flares } = questLog.set(message);
+    pressAgainAt = 0;
+    if (taken.length > 0) sound.play('questTaken');
+    for (const { spot } of seen) questThings?.used(spot.x, spot.z);
+    if (seen.length > 0) {
+      sound.play('pickUp');
+      tellStepsAt = seconds + AFTER_PICK_UP;
+    }
+    for (const { x, y, z } of flares) {
+      questThings?.flare(x, y, z);
+      if (!settings.lessFlashing) feel.flash('gold');
+    }
+    for (const id of movedOn.splice(0)) stepsToTell.add(id);
+    for (const { quest, goal, followed } of questLog.underWay()) {
+      // The goal line has the count, unless it is showing something else.
+      if ((followed && questing) || stepsToTell.has(quest.id)) continue;
+      if (seen.some((thing) => thing.quest === quest.id)) say(goalWords(goal));
+    }
+    questThings?.set(questLog.things(), questLog.pieces());
+    questUses = usesOfQuests();
+    questsDue = true;
+    // What a quest earns is listed with the things still to earn.
+    bagPanel.refresh();
+    hallPanel.refresh();
+  };
+  /** Where small lights go round for this player, at the hour and in the weather on the screen. */
+  const questLights = (): QuestSight[] =>
+    island ? questLog.lights({ time: timeOfDay(sky.hour), weather: weatherSeen() }) : [];
+  /** A puzzle as it stands. Without a touch that is all it is, as on joining: nothing moves or sounds. */
+  const puzzleSeen = (message: Extract<QuestMessage, { type: 'puzzle' }>): void => {
+    const { touched, wrong, solved, state } = message;
+    const piece = () =>
+      questLog
+        .pieces()
+        .find(({ puzzle, index }) => puzzle.id === message.puzzle && index === touched);
+    const wasLit = piece()?.lit;
+    questLog.setPuzzle(message);
+    questThings?.set(questLog.things(), questLog.pieces());
+    const now = piece();
+    if (touched === undefined || !now) return;
+    questThings?.touched(message.puzzle, touched, { wrong, solved });
+    pressAgainAt = 0;
+    if (now.puzzle.kind === 'turn') {
+      sound.play('stoneTurn');
+      if (now.lit && !wasLit) {
+        // The light comes once it is round. A quick finger must not have turned it past by then.
+        pressAgainAt = seconds + TURN_SECONDS + SEEN_RIGHT;
+        setTimeout(() => sound.play('stoneRight'), TURN_SECONDS * 1000);
+      }
+    } else if (wrong) sound.play('bowlWrong');
+    // Its place in the tune is its note, which nobody hears before it is struck in its turn.
+    else sound.play('bowl', { note: state.indexOf(touched) });
+    if (solved) {
+      tellStepsAt = seconds + SOLVED_AFTER;
+      setTimeout(() => {
+        if (!settings.lessFlashing) feel.flash('gold');
+      }, SOLVED_AFTER * 1000);
+    }
   };
 
   // --- Chat ---
@@ -1425,12 +1747,26 @@ async function start(): Promise<void> {
   });
   document.body.append(chatPanel.element);
   others.followOwn(player.position);
+  /** One panel at a time: they all come up in the same place, one over another. */
+  const shutPanels = (): void => {
+    for (const panel of [
+      bagPanel,
+      bookPanel,
+      questPanel,
+      chartPanel,
+      noticePanel,
+      hallPanel,
+      visitPanel,
+      settingsPanel,
+    ]) {
+      panel.close();
+    }
+  };
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop): void => {
     if (loop.busy) return;
     loop.walk();
-    bookPanel.close();
-    chartPanel.close();
+    shutPanels();
     // How near the charms are to being earned is read from the book.
     link.askBook();
     bagPanel.open(mode, shop);
@@ -1443,9 +1779,20 @@ async function start(): Promise<void> {
     }
     if (loop.busy) return;
     loop.walk();
-    bagPanel.close();
-    chartPanel.close();
+    shutPanels();
     bookPanel.open();
+  };
+  /** The quest book opens anywhere, as the other book does. */
+  const toggleQuests = (): void => {
+    if (questPanel.isOpen) {
+      questPanel.close();
+      return;
+    }
+    if (loop.busy) return;
+    loop.walk();
+    shutPanels();
+    topBar.setLook('quests', { alert: false });
+    questPanel.open();
   };
   /** The sea chart opens anywhere, with the player's own mark on it. */
   const toggleChart = (): void => {
@@ -1455,8 +1802,7 @@ async function start(): Promise<void> {
     }
     if (loop.busy || !island || !walk) return;
     loop.walk();
-    bagPanel.close();
-    bookPanel.close();
+    shutPanels();
     topBar.setLook('chart', { alert: false });
     chartPanel.open(onSea());
   };
@@ -1634,6 +1980,44 @@ async function start(): Promise<void> {
       use: () => talkTo(person),
     })),
   ];
+  /**
+   * What there is to see to for a quest, and the pieces of a puzzle while the
+   * player is asked to solve it. One press is answered before the next counts,
+   * so a stone is never turned past where its light shows it to be right.
+   */
+  const usesOfQuests = (): Use[] => {
+    const seeTo = (
+      label: string,
+      { x, z }: QuestSpot,
+      reach: number,
+      request: QuestRequest,
+    ): Use => ({
+      label,
+      places: [{ area: 'lanternquay', x, z, reach }],
+      use: () => {
+        if (seconds < pressAgainAt) return;
+        pressAgainAt = seconds + ANSWER_WITHIN;
+        loop.walk();
+        askQuest(request);
+      },
+    });
+    const things = questLog.things().filter(({ open }) => open);
+    const pieces = questLog.pieces().filter(({ open }) => open);
+    return [
+      ...things.map(({ label, spot, reach, quest }) =>
+        seeTo(label, spot, reach, { type: 'use', quest, spot: spot.id }),
+      ),
+      ...pieces.map(({ puzzle, spot, index }) =>
+        seeTo(puzzle.label, spot, puzzle.reach, {
+          type: 'touch',
+          puzzle: puzzle.id,
+          piece: index,
+        }),
+      ),
+    ];
+  };
+  /** As the room's last list has it. */
+  let questUses: readonly Use[] = [];
   /** What there is to do where the player stands in the hall, the nearest first. */
   const hallUse = (): Use | undefined => {
     const view = hall?.view;
@@ -1756,7 +2140,11 @@ async function start(): Promise<void> {
   placePrompt.id = 'place';
   placePrompt.type = 'button';
   placePrompt.hidden = true;
-  placePrompt.addEventListener('click', () => placeHere?.use());
+  placePrompt.addEventListener('click', () => {
+    // Some of its uses leave it there, and the next space is for casting, not for pressing it.
+    placePrompt.blur();
+    placeHere?.use();
+  });
   document.body.append(placePrompt);
   /** Back to the start: sign-in, without the address's stand-in. */
   const restart = (): void => {
@@ -1785,6 +2173,9 @@ async function start(): Promise<void> {
     boats.clear();
     seaShoals.clear();
     seaFinds.clear();
+    questThings?.clear();
+    questUses = [];
+    questsDue = true;
     map = null;
     chartPanel.setMap(null);
     leaveHall();
@@ -1798,6 +2189,7 @@ async function start(): Promise<void> {
       island = state;
       myName = name;
       topBar.name(name);
+      questsDue = true;
       roomHour = Number.NaN;
       // A start hour in the address sets the room's clock, for everyone in it.
       if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
@@ -1807,6 +2199,8 @@ async function start(): Promise<void> {
     },
     dropped: () => {
       loop.connectionLost();
+      // What a talk was waiting to hear may never come.
+      questTalk.heard({ type: 'refused', problem: 'unknown' });
       showInfo();
     },
     reconnected: () => {
@@ -1894,9 +2288,12 @@ async function start(): Promise<void> {
     lookAnswered: (answer) => answerLook?.(answer),
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
+    quest: (message) => questNews(message),
     hall: (message) => hallNews(message),
     chart: ({ visited, found }) => {
       chartPanel.setVisited(visited);
+      landedOn = visited;
+      questsDue = true;
       const place = SEA.places.find((entry) => entry.id === found);
       if (!place) return;
       say(`${place.name} is on your chart now.`);
@@ -1918,6 +2315,7 @@ async function start(): Promise<void> {
           bagPanel.update(message.bag);
           showBag();
           hallPanel.refresh();
+          questsDue = true;
           break;
         }
         case 'sold':
@@ -2193,6 +2591,7 @@ async function start(): Promise<void> {
             if (loop.stage !== 'returning') markLevel();
           }
           shownLevel = standing.level;
+          questsDue = true;
           bagPanel.refresh();
           standingText = standingLine(standing, FISH.length);
           topBar.standing(standing);
@@ -2201,7 +2600,11 @@ async function start(): Promise<void> {
       },
     },
   );
-  link.onMessage = (message) => loop.receive(message);
+  link.onMessage = (message) => {
+    loop.receive(message);
+    // XP that no catch brought, such as a quest's: there is no fish to wait for.
+    if (message.type === 'standing' && !landed && !cardDue) markLevel();
+  };
   connectionStatus = (): string | undefined => {
     if (!link.joining) return 'Sign in to join the island';
     if (!link.available) return 'Not connected to the game server. Trying again';
@@ -2236,6 +2639,9 @@ async function start(): Promise<void> {
       bagPanel,
       seaShoals,
       seaFinds,
+      quests: questLog,
+      questPanel,
+      questThings,
     });
   }
 
@@ -2282,9 +2688,13 @@ async function start(): Promise<void> {
     markSpecial(design.id, variant);
     const reveal = (): void => {
       const stamp = fresh && catchStamp(fresh);
-      showCard(design, variant, fresh ? [...catchLines(fresh), ...bagLine()] : [], stamp);
+      const goals = nextGoals();
+      const lines = fresh ? [...catchLines(fresh), ...bagLine(), ...goals] : [];
+      showCard(design, variant, lines, stamp);
       // The stamp's own landing comes a third of a second in, as its steps do.
       if (stamp) setTimeout(() => stampCard(fresh?.tier), STAMP_LANDS_MS);
+      // After the stamp, if there is one, so that both are heard.
+      if (goals.length > 0) setTimeout(() => sound.play('questStep'), STAMP_LANDS_MS * 2);
       if (levelDue) markLevel();
       const area = FISH.find((fish) => fish.id === fresh?.fishId)?.area;
       if (fresh?.pageDone && area) markPage(area);
@@ -2342,6 +2752,7 @@ async function start(): Promise<void> {
       hallPanel.isOpen ||
       visitPanel.isOpen ||
       bookPanel.isOpen ||
+      questPanel.isOpen ||
       chartPanel.isOpen ||
       chatPanel.isOpen ||
       noticePanel.isOpen ||
@@ -2350,6 +2761,7 @@ async function start(): Promise<void> {
     if (panelOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
     topBar.setLook('book', { open: bookPanel.isOpen });
+    topBar.setLook('quests', { open: questPanel.isOpen });
     topBar.setLook('chart', { open: chartPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
@@ -2433,6 +2845,7 @@ async function start(): Promise<void> {
     }
     if (keys.wasPressed('Slash') && !dressing && !bagPanel.isOpen && island) chatPanel.show();
     if (keys.wasPressed('KeyJ') && !dressing && island) toggleBook();
+    if (keys.wasPressed('KeyZ') && !dressing && island) toggleQuests();
     if (keys.wasPressed('KeyM') && !dressing) toggleChart();
     if (keys.wasPressed('KeyI') && !dressing) {
       if (bagPanel.isOpen) bagPanel.close();
@@ -2767,6 +3180,7 @@ async function start(): Promise<void> {
     splashes.update(drawnDelta, seconds);
     seaShoals.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
+    questThings?.update(drawnDelta, seconds, player.position, questLights);
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
       const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
@@ -2860,7 +3274,7 @@ async function start(): Promise<void> {
     const place =
       usable && !crew.aboard && !inHall
         ? nearest(
-            placesToUse.filter((entry) =>
+            [...placesToUse, ...questUses].filter((entry) =>
               withinReach(
                 nearer(entry.places),
                 'lanternquay',
@@ -3023,42 +3437,80 @@ async function start(): Promise<void> {
     }
     // Once there is something to see, the dark over the doors lifts.
     if (!inHall || hall?.ready) fade.classList.remove('dark');
-    // The goal and its marker, while connected and guided. Standing at the place, the button says the rest.
+    // A fish still coming in is seen before what it counted for is told.
+    const seen = !landed && !cardDue;
+    if (questsDue && seen) showQuests();
+    if (stepsToTell.size > 0 && seen && !panelOpen && seconds >= tellStepsAt) {
+      const goals = nextGoals();
+      if (goals.length > 0) {
+        sound.play('questStep');
+        say(goals.join('. '));
+      }
+    }
+    // The goal and its marker, while connected. Standing at the place, the button says the rest.
     const guiding = island !== undefined ? guideStep(GUIDE, guideAt) : undefined;
     const coinsLeft = (guideRod?.price ?? 0) - (bagPanel.view?.coins ?? 0);
+    // The guide comes first. But while it only waits for the coins, a quest the player took does.
+    const saving = !guided() && coinsLeft > 0;
+    const lead = saving && questGoal !== undefined ? undefined : guiding;
     // On a phone the goal line, the reel bar and a tall catch card share the space above the thumbs.
     const fishingNow = touch.visible && (loop.stage !== 'idle' || card.visible);
-    // Out at sea with a map, and the guide done, the goal is where it leads.
-    const digging = !guiding && map !== null && mapHere();
-    const seeking = !guiding && map !== null && (digging || crew.aboard !== undefined);
-    const goal = guiding
-      ? goalLine(guiding, coinsLeft, guideRod?.name ?? '')
+    // Then the cross on the player's map, once they are there, and the quest they follow.
+    // With neither, out at sea, it is where the map leads.
+    const digging = !lead && map !== null && mapHere();
+    questing = !lead && !digging && questGoal !== undefined;
+    const seeking = !lead && !questing && map !== null && (digging || crew.aboard !== undefined);
+    const goal = lead
+      ? goalLine(lead, coinsLeft, guideRod?.name ?? '')
       : seeking && map
         ? digging
           ? 'Your map: dig at the red cross'
           : `Your map: a chest on ${placeName(map.place)}`
-        : undefined;
-    guideBar.goal(fishingNow ? undefined : goal, !seeking);
+        : questing
+          ? questGoal
+          : undefined;
+    const guideSpeaks = seconds < guideSaysUntil;
+    guideBar.goal(fishingNow || guideSpeaks ? undefined : goal, lead !== undefined);
     const mapSpot =
       digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
-    const going = panelOpen || card.visible ? undefined : guiding ? guidePlace() : mapSpot;
+    if (questing && seconds >= questLeadAt) {
+      questLeadAt = seconds + LEAD_CHECK_EVERY;
+      questLead = leadOn();
+    }
+    const questAt = questing ? questLead : undefined;
+    // Nothing leads anywhere from inside the hall but its own doors.
+    const going =
+      panelOpen || card.visible || inHall ? undefined : lead ? guidePlace() : (mapSpot ?? questAt);
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
-    if (going && !arrived) {
-      // Over a townsperson, above their name; elsewhere about a stall's roof.
-      const ground =
-        footing?.heightAt(going.x, 3, going.z) ??
-        footing?.landAt(going.x, going.z) ??
-        player.position.y;
-      guideTarget.set(going.x, ground + (going === guidePerson ? 3.5 : 2.6), going.z);
+    let pointed = going !== undefined && !arrived;
+    if (going && pointed) {
+      if (questAt && going === questAt) {
+        guideTarget.set(questAt.x, questAt.top, questAt.z);
+        // Aboard, the arrow to its island points the way until the place itself is in view.
+        if (crew.aboard) {
+          const { x, y } = markPoint.copy(guideTarget).project(rig.camera);
+          pointed = Math.abs(x) < 1 && Math.abs(y) < 1;
+        }
+      } else {
+        // Over a townsperson, above their name; elsewhere about a stall's roof.
+        const ground =
+          footing?.heightAt(going.x, 3, going.z) ??
+          footing?.landAt(going.x, going.z) ??
+          player.position.y;
+        const over = going === guidePerson ? OVER_PERSON : OVER_PLACE;
+        guideTarget.set(going.x, ground + over, going.z);
+      }
     }
     guideBar.update(
-      going && !arrived ? guideTarget : undefined,
+      pointed ? guideTarget : undefined,
       seconds,
       rig.camera,
       pipeline.canvas,
+      topBar.bottom,
     );
-    // Aboard, arrows at the edge of the screen point to the places near.
+    // Aboard, arrows at the edge of the screen point to the places near, and always to the
+    // one where the quest or the map leads.
     chartPanel.update(onSea());
     const lookout =
       crew.aboard &&
@@ -3071,7 +3523,7 @@ async function start(): Promise<void> {
     seaMarks.update(
       lookout
         ? [
-            ...placesAhead(SEA, atX, atZ, touch.visible ? 2 : 4, map?.place),
+            ...placesAhead(SEA, atX, atZ, touch.visible ? 2 : 4, questAt?.place ?? map?.place),
             ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
           ]
         : [],

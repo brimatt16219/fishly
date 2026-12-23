@@ -1,0 +1,545 @@
+import {
+  FISH,
+  PUZZLES,
+  QUESTS,
+  type Quest,
+  REQUESTS,
+  SEA,
+  TOWNSFOLK,
+  type Townsperson,
+} from '@fishly/content';
+import {
+  type BagFish,
+  newQuest,
+  newRequest,
+  type QuestMessage,
+  type QuestProblem,
+  type QuestRecord,
+  type QuestRequest,
+  type RequestView,
+} from '@fishly/shared';
+import { describe, expect, it } from 'vitest';
+import type { Choice, NoticePanel } from '../ui/NoticePanel';
+import { QuestLog } from './QuestLog';
+import {
+  askLines,
+  minutesWords,
+  offerLines,
+  plural,
+  QuestTalk,
+  questThing,
+  someFish,
+} from './QuestTalk';
+
+const never = (what: string): never => {
+  throw new Error(`No ${what}`);
+};
+const plain = (words: string): string => words.replaceAll('\u00a0', ' ');
+const questOf = (id: string): Quest => QUESTS.find((quest) => quest.id === id) ?? never(id);
+const personOf = (id: string): Townsperson =>
+  TOWNSFOLK.people.find((person) => person.id === id) ?? never(id);
+const stepAt = (id: string, step: number) => questOf(id).steps[step] ?? never(`step ${step}`);
+/** What somebody says at the end of a step. */
+const linesAt = (id: string, step: number): readonly string[] => {
+  const { task } = stepAt(id, step);
+  return 'lines' in task ? task.lines : never(`lines at step ${step} of ${id}`);
+};
+
+const at = (quest: string, step = 0, change: Partial<QuestRecord> = {}): QuestRecord => ({
+  ...newQuest(quest),
+  step,
+  ...change,
+});
+const finished = (quest: string): QuestRecord =>
+  at(quest, questOf(quest).steps.length, { done: true });
+const fish = (fishId: string, change: Partial<BagFish> = {}): BagFish => ({
+  id: `${fishId}-${change.grams ?? 100}`,
+  fishId,
+  grams: 100,
+  size: 'normal',
+  value: 5,
+  favourite: false,
+  ...change,
+});
+const fishes = (fishId: string, count: number): BagFish[] =>
+  Array.from({ length: count }, (_, i) => fish(fishId, { grams: 100 + i }));
+
+const MINUTE = 60_000;
+const NOON = Date.UTC(2026, 11, 22, 12);
+
+/** What the talk sees of the notice panel, without a page to draw it on. */
+class Panel {
+  isOpen = false;
+  openings = 0;
+  title = '';
+  role: string | undefined;
+  above: HTMLElement | undefined;
+  lines: string[] = [];
+  choices: readonly Choice[] = [];
+  closeLabel = '';
+
+  open(
+    title: string,
+    lines: readonly string[],
+    role?: string,
+    above?: HTMLElement,
+    choices: readonly Choice[] = [],
+    closeLabel = 'Close',
+  ): void {
+    this.isOpen = true;
+    this.openings += 1;
+    Object.assign(this, { title, role, above, choices, closeLabel, lines: lines.map(plain) });
+  }
+
+  /** The buttons, the main one starred, with the one that shuts the panel last. */
+  get buttons(): string[] {
+    return [
+      ...this.choices.map(({ label, main }) => plain(label) + (main ? '*' : '')),
+      this.closeLabel,
+    ];
+  }
+
+  press(label: string): void {
+    (this.choices.find((choice) => plain(choice.label) === label) ?? never(label)).use();
+  }
+}
+
+/**
+ * Talk with the page's own log over the real game data, and a room that says
+ * only what a test has it say.
+ */
+function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
+  const bag: BagFish[] = [];
+  const player = { level: 1, visited: ['lanternquay'] };
+  const clock = { now: NOON };
+  const panel = new Panel();
+  const asked: QuestRequest[] = [];
+  const log = new QuestLog({
+    quests,
+    puzzles: PUZZLES,
+    requests: REQUESTS,
+    people: TOWNSFOLK.people,
+    carried: () => bag,
+    standing: () => player,
+    kept: { read: () => null, write: () => undefined },
+    now: () => clock.now,
+  });
+  const talk = new QuestTalk({
+    log,
+    panel: panel as unknown as NoticePanel,
+    ask: (request) => asked.push(request),
+    picture: (fishId) =>
+      ({ fishId, classList: { add: () => undefined } }) as unknown as HTMLElement,
+    ...(knowsBag && { carried: () => bag }),
+  });
+  const says = (message: QuestMessage): void => {
+    if (message.type === 'quests') log.set(message);
+    talk.heard(message);
+  };
+  return {
+    panel,
+    bag,
+    player,
+    clock,
+    asked,
+    says,
+    /** The room's list, with everybody who asks for fish on it, as it always is. */
+    lists: (records: QuestRecord[], wants: Partial<RequestView>[] = []): void =>
+      says({
+        type: 'quests',
+        quests: records,
+        requests: REQUESTS.people.map(({ person }) => ({
+          ...newRequest(person),
+          coins: 0,
+          xp: 0,
+          ...wants.find((want) => want.person === person),
+        })),
+        now: clock.now,
+      }),
+    refuses: (problem: QuestProblem): void => says({ type: 'refused', problem }),
+    meet: (id: string): void => talk.open(personOf(id)),
+  };
+}
+
+describe('the words of a quest', () => {
+  it('names more than one of a fish, whatever its name ends with', () => {
+    expect(plural('Dock Sprat')).toBe('Dock Sprats');
+    expect(plural('Pebble Perch')).toBe('Pebble Perches');
+    expect(plural('Lampshade Jelly')).toBe('Lampshade Jellies');
+    expect(plural('Noonshadow Ray')).toBe('Noonshadow Rays');
+    expect(plural('Wickfish')).toBe('Wickfish');
+    expect(someFish(6, 'Dock Sprat')).toBe('6 Dock Sprats');
+    expect(someFish(1, 'Dock Sprat')).toBe('a Dock Sprat');
+    expect(someFish(1, 'Anchor Grouper')).toBe('an Anchor Grouper');
+  });
+
+  it('puts the name of a fish into what is asked, with the right word before it', () => {
+    expect(askLines(['Bring a {fish}. I love {fish}.'], 'Dock Sprat')).toEqual([
+      'Bring a Dock Sprat. I love Dock Sprat.',
+    ]);
+    expect(askLines(['A {fish}! Not the sea {fish}.'], 'Anchor Grouper')).toEqual([
+      'An Anchor Grouper! Not the sea Anchor Grouper.',
+    ]);
+    for (const { ask, area } of REQUESTS.people) {
+      for (const { name } of FISH.filter((one) => one.area === area)) {
+        const said = askLines(ask, name).join(' ');
+        expect(said).toContain(name);
+        expect(said).not.toMatch(/[{}]|\ba [aeiou]/i);
+      }
+    }
+  });
+
+  it('rounds a wait up to whole minutes', () => {
+    expect([1, MINUTE, MINUTE + 1, 10 * MINUTE].map(minutesWords).map(plain)).toEqual([
+      '1 minute',
+      '1 minute',
+      '2 minutes',
+      '10 minutes',
+    ]);
+  });
+
+  it('says what a quest pays, with the thing that only it earns', () => {
+    expect(offerLines(questOf('the-shy-pond')).map(plain)).toEqual([
+      ...questOf('the-shy-pond').ask,
+      'Pays 60 coins, 180 XP, Folded Fish bobber.',
+    ]);
+    expect(questThing('the-old-watchers')).toBe('Owl Feather charm');
+    expect(questThing('supper-for-six')).toBeUndefined();
+    // A line may break between two things, but not inside one.
+    expect(offerLines(questOf('the-shy-pond')).at(-1)?.split(' ')).toHaveLength(4);
+  });
+});
+
+describe('talking to somebody', () => {
+  it('is their usual lines when there is nothing between them', () => {
+    const { panel, asked, meet, lists } = island();
+    // Before the room has said anything, everybody is like that.
+    meet('nell');
+    expect(panel).toMatchObject({ title: 'Nell Tidewell', role: 'Beachcomber' });
+    expect(panel.lines).toEqual(personOf('nell').lines);
+    expect(panel.buttons).toEqual(['Close']);
+    lists([finished('what-the-tide-took')]);
+    meet('nell');
+    expect(panel.lines).toEqual(personOf('nell').lines);
+    expect(panel.buttons).toEqual(['Close']);
+    expect(asked).toEqual([]);
+  });
+
+  it('offers a quest by its name, and asks the room only for a yes', () => {
+    const { panel, asked, meet, lists } = island();
+    lists([]);
+    meet('nell');
+    expect(panel.lines).toEqual(personOf('nell').lines);
+    expect(panel.buttons).toEqual(['Quest: What the Tide Took*', 'Goodbye']);
+    panel.press('Quest: What the Tide Took');
+    expect(panel.lines).toEqual([
+      ...questOf('what-the-tide-took').ask,
+      'Pays 120 coins, 150 XP, 15 Shore Shrimp.',
+    ]);
+    expect(panel.buttons).toEqual(['I will help*', 'Not now']);
+    expect(asked).toEqual([]);
+
+    panel.press('I will help');
+    panel.press('I will help');
+    expect(asked).toEqual([{ type: 'take', quest: 'what-the-tide-took' }]);
+    // Some other word from the room is not the answer.
+    lists([]);
+    expect(panel.buttons).toEqual(['I will help*', 'Not now']);
+    lists([at('what-the-tide-took')]);
+    expect(panel.lines.at(-1)).toBe('To do: Pick up glass floats on the long beach 0/5');
+    expect(panel.buttons).toEqual(['Close']);
+  });
+
+  it('says what they wait for before their usual lines', () => {
+    const { panel, asked, meet, lists } = island();
+    lists([at('what-the-tide-took')]);
+    meet('nell');
+    expect(panel.lines).toEqual([
+      stepAt('what-the-tide-took', 0).waiting,
+      ...personOf('nell').lines,
+    ]);
+    expect(panel.buttons).toEqual(['Close']);
+    expect(asked).toEqual([]);
+  });
+
+  it('tells them the news at once, and then hears what they have to ask', () => {
+    const next: Quest = {
+      ...questOf('supper-for-six'),
+      id: 'next',
+      name: 'And Another',
+      giver: 'nell',
+      needs: { quests: ['what-the-tide-took'] },
+    };
+    const { panel, asked, meet, lists, says } = island([...QUESTS, next]);
+    lists([at('what-the-tide-took', 1)]);
+    meet('nell');
+    const lines = linesAt('what-the-tide-took', 1);
+    expect(panel.lines).toEqual(lines);
+    expect(panel.buttons).toEqual(['Close']);
+    expect(asked).toEqual([{ type: 'tell', quest: 'what-the-tide-took' }]);
+    const bait = { id: 'shore-shrimp', count: 15 };
+    says({ type: 'done', quest: 'what-the-tide-took', coins: 120, xp: 150, bait });
+    expect(panel.lines).toEqual([...lines, 'You got 120 coins, 150 XP, 15 Shore Shrimp.']);
+    expect(panel.buttons).toEqual(['Close']);
+    lists([finished('what-the-tide-took')]);
+    expect(panel.lines).toHaveLength(lines.length + 1);
+    expect(panel.buttons).toEqual(['Quest: And Another*', 'Goodbye']);
+
+    // With nothing else new to talk about, it is not drawn again.
+    const { openings } = panel;
+    lists([finished('what-the-tide-took')]);
+    expect(panel.openings).toBe(openings);
+  });
+
+  it('counts the fish they wait for, and says why some do not count', () => {
+    const { panel, bag, asked, meet, lists } = island();
+    const petra = personOf('petra');
+    const { waiting } = stepAt('supper-for-six', 0);
+    lists([at('supper-for-six')]);
+    bag.push(...fishes('dock-sprat', 2), ...fishes('pier-darter', 9));
+    meet('petra');
+    expect(panel.lines).toEqual([waiting, 'Dock Sprats: 2 of 6', ...petra.lines]);
+    expect(panel.buttons).toEqual(['Do you need a fish?', 'Goodbye']);
+    bag.push(...fishes('dock-sprat', 9).map((one) => ({ ...one, favourite: true })));
+    meet('petra');
+    expect(panel.lines).toEqual([
+      waiting,
+      'Dock Sprats: 2 of 6',
+      'Favourites and special fish are never taken.',
+      ...petra.lines,
+    ]);
+    expect(asked).toEqual([]);
+  });
+
+  it('gives the rule about favourites whenever it cannot see the bag', () => {
+    const { panel, meet, lists } = island(QUESTS, false);
+    lists([at('supper-for-six')]);
+    meet('petra');
+    expect(panel.lines[2]).toBe('Favourites and special fish are never taken.');
+  });
+
+  it('hands over fish once there are enough, and thanks only for what the room took', () => {
+    const { panel, bag, asked, meet, lists, says } = island();
+    lists([at('supper-for-six')]);
+    bag.push(...fishes('dock-sprat', 6));
+    meet('petra');
+    expect(panel.lines).toEqual([stepAt('supper-for-six', 0).waiting]);
+    expect(panel.buttons).toEqual(['Hand over 6 Dock Sprats*', 'Do you need a fish?', 'Goodbye']);
+    expect(asked).toEqual([]);
+    panel.press('Hand over 6 Dock Sprats');
+    panel.press('Hand over 6 Dock Sprats');
+    panel.press('Do you need a fish?');
+    expect(asked).toEqual([{ type: 'tell', quest: 'supper-for-six' }]);
+    expect(panel.lines).toHaveLength(1);
+    says({ type: 'done', quest: 'supper-for-six', coins: 150, xp: 160 });
+    bag.length = 0;
+    lists([finished('supper-for-six')]);
+    expect(panel.lines).toEqual([...linesAt('supper-for-six', 0), 'You got 150 coins, 160 XP.']);
+    expect(panel.buttons).toEqual(['Do you need a fish?', 'Goodbye']);
+  });
+
+  it("speaks for itself when the quest is somebody else's", () => {
+    const errand: Quest = { ...questOf('supper-for-six'), id: 'errand', giver: 'nell' };
+    const { panel, bag, meet, lists, says } = island([errand]);
+    lists([at('errand')]);
+    meet('petra');
+    expect(panel.lines.slice(0, 2)).toEqual([
+      'I was promised 6 Dock Sprats.',
+      'Dock Sprats: 0 of 6',
+    ]);
+    bag.push(...fishes('dock-sprat', 6));
+    meet('petra');
+    expect(panel.lines).toEqual(['I was promised 6 Dock Sprats.']);
+    panel.press('Hand over 6 Dock Sprats');
+    // A step done with more to come pays nothing yet.
+    says({ type: 'step', quest: 'errand' });
+    expect(panel.lines).toEqual(linesAt('supper-for-six', 0));
+  });
+
+  it('never has more to choose from than three things, the most pressing first', () => {
+    const supper = questOf('supper-for-six');
+    const suppers = ['One', 'Two', 'Three', 'Four'].map((name) => ({ ...supper, id: name, name }));
+    const { panel, bag, meet, lists } = island(suppers);
+    lists([at('Four')]);
+    bag.push(...fishes('dock-sprat', 6));
+    meet('petra');
+    expect(panel.buttons).toEqual([
+      'Hand over 6 Dock Sprats*',
+      'Quest: One',
+      'Quest: Two',
+      'Goodbye',
+    ]);
+  });
+});
+
+describe('the fish people ask for', () => {
+  const wants = { person: 'petra', fish: 'dock-sprat', coins: 36, xp: 12 };
+  /** Petra, with nothing else to talk about. */
+  const market = () => {
+    const page = island();
+    const list = (...changes: Partial<RequestView>[]): void =>
+      page.lists([finished('supper-for-six')], changes);
+    list();
+    return { ...page, list };
+  };
+
+  it('are chosen by the room, and shown with what they pay', () => {
+    const { panel, asked, meet, list } = market();
+    meet('petra');
+    // Nothing presses, so Enter still says goodbye.
+    expect(panel.buttons).toEqual(['Do you need a fish?', 'Goodbye']);
+    panel.press('Do you need a fish?');
+    panel.press('Do you need a fish?');
+    expect(asked).toEqual([{ type: 'request', person: 'petra' }]);
+    list(wants);
+    expect(panel.lines).toEqual([
+      'I have a buyer who will take nothing but a Dock Sprat. I pay well over the stall for one.',
+      'Pays 36 coins, 12 XP.',
+      'You have none to give.',
+    ]);
+    expect(panel.above).toMatchObject({ fishId: 'dock-sprat' });
+    // Saying no to it is not what a keyboard starts on.
+    expect(panel.buttons).toEqual(['Not that one', 'Close']);
+  });
+
+  it('are remembered, and handed over at the lightest', () => {
+    const { panel, bag, asked, says, meet, list } = market();
+    list({ ...wants, done: 4 });
+    bag.push(fish('dock-sprat', { grams: 1240 }), fish('dock-sprat', { grams: 240 }));
+    meet('petra');
+    expect(panel.buttons).toEqual(['The Dock Sprat you wanted*', 'Goodbye']);
+    panel.press('The Dock Sprat you wanted');
+    expect(asked).toEqual([]);
+    // Every fifth comes with bait.
+    expect(panel.lines.at(-1)).toBe('Pays 36 coins, 12 XP, 5 Goldleaf Minnow.');
+    expect(panel.buttons).toEqual(['Hand it over (240 g)*', 'Not that one', 'Close']);
+    panel.press('Hand it over (240 g)');
+    panel.press('Not that one');
+    expect(asked).toEqual([{ type: 'deliver', person: 'petra' }]);
+    const { person, coins, xp } = wants;
+    says({ type: 'paid', person, fish: wants.fish, coins, xp });
+    expect(panel.lines).toEqual([
+      ...(REQUESTS.people[0]?.thanks ?? []),
+      'You got 36 coins, 12 XP.',
+    ]);
+    list({ person, done: 5, restUntil: NOON + 10 * MINUTE });
+    expect(panel.buttons).toEqual(['Close']);
+  });
+
+  it("are never one of the player's favourites", () => {
+    const { panel, bag, meet, list } = market();
+    list(wants);
+    bag.push(fish('dock-sprat', { shiny: true }));
+    meet('petra');
+    expect(panel.buttons).toEqual(['The Dock Sprat you wanted', 'Goodbye']);
+    panel.press('The Dock Sprat you wanted');
+    expect(panel.lines.at(-1)).toBe(
+      'You have none to give. Favourites and special fish are never taken.',
+    );
+    expect(panel.buttons).toEqual(['Not that one', 'Close']);
+  });
+
+  it('can be turned down for something else, after a rest', () => {
+    const { panel, asked, clock, meet, list } = market();
+    list(wants);
+    meet('petra');
+    panel.press('The Dock Sprat you wanted');
+    panel.press('Not that one');
+    expect(asked).toEqual([{ type: 'pass', person: 'petra' }]);
+    const rests = { person: 'petra', restUntil: NOON + REQUESTS.restMinutes * MINUTE };
+    list(rests);
+    expect(panel.lines).toEqual(['Never mind. I will ask again in 10 minutes.']);
+    expect(panel.buttons).toEqual(['Close']);
+
+    // Asked meanwhile, she says how long, and the room need not be asked.
+    clock.now += 3.5 * MINUTE;
+    meet('petra');
+    panel.press('Do you need a fish?');
+    expect(panel.lines).toEqual(['Nothing just now. Ask me again in 7 minutes.']);
+    expect(panel.buttons).toEqual(['Close']);
+    expect(asked).toHaveLength(1);
+  });
+});
+
+describe('a talk that waits for the room', () => {
+  it('says plainly why the room did nothing', () => {
+    const said = (['away', 'fish', 'rest', 'unknown'] as const).map((problem) => {
+      const { panel, meet, lists, refuses } = island();
+      lists([]);
+      meet('petra');
+      // Nothing was asked yet, so this is about something else.
+      refuses(problem);
+      expect(panel.lines).toEqual(personOf('petra').lines);
+      panel.press('Do you need a fish?');
+      refuses(problem);
+      lists([]);
+      expect(panel.lines).toHaveLength(1);
+      expect(panel.buttons).toEqual(['Close']);
+      return panel.lines[0];
+    });
+    expect(new Set(said).size).toBe(4);
+  });
+
+  it('opens nothing once the panel is shut, or shows something else', () => {
+    const { panel, meet, lists } = island();
+    lists([]);
+    for (const leave of ['shut', 'read'] as const) {
+      meet('nell');
+      panel.press('Quest: What the Tide Took');
+      panel.press('I will help');
+      panel.isOpen = false;
+      if (leave === 'read') panel.open('Notice board', ['Mind the gulls.']);
+      const { openings } = panel;
+      lists([at('what-the-tide-took')]);
+      expect(panel.openings).toBe(openings);
+      lists([]);
+      expect(panel.openings).toBe(openings);
+    }
+  });
+
+  it('is forgotten when the player talks to somebody again', () => {
+    const { panel, asked, meet, lists } = island();
+    lists([]);
+    meet('petra');
+    panel.press('Do you need a fish?');
+    meet('petra');
+    lists([], [{ person: 'petra', fish: 'dock-sprat' }]);
+    // The answer to the talk before only changes what there is to ask about.
+    expect(panel.lines).toEqual(personOf('petra').lines);
+    expect(panel.buttons.at(-2)).toBe('The Dock Sprat you wanted');
+    expect(asked).toHaveLength(1);
+  });
+});
+
+describe('everything anybody can say', () => {
+  it('is in letters the pixel font has', () => {
+    const seen = new Set<string>();
+    const look = ({ panel }: { panel: Panel }): void => {
+      for (const words of [panel.title, panel.role ?? '', ...panel.lines, ...panel.buttons]) {
+        seen.add(words);
+      }
+    };
+    for (const quest of QUESTS) {
+      const page = island();
+      // Whoever has been everywhere may be asked anything.
+      Object.assign(page.player, { level: 100, visited: SEA.places.map(({ id }) => id) });
+      page.lists([]);
+      page.meet(quest.giver);
+      look(page);
+      page.panel.press(`Quest: ${quest.name}`);
+      look(page);
+      page.panel.press('I will help');
+      page.lists([at(quest.id)]);
+      look(page);
+      quest.steps.forEach(({ task }, step) => {
+        page.lists([at(quest.id, step)]);
+        page.meet(quest.giver);
+        look(page);
+        if ('person' in task) page.meet(task.person);
+        look(page);
+      });
+    }
+    expect(seen.size).toBeGreaterThan(QUESTS.length * 4);
+    for (const words of seen) expect(words).toMatch(/^[\x20-\x7e]+$/);
+  });
+});

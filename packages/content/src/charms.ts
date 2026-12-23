@@ -65,4 +65,12 @@ export const CHARMS: readonly Charm[] = [
     stats: { luck: 20 },
     area: 'coral-steps',
   },
+  {
+    id: 'owl-feather',
+    name: 'Owl Feather',
+    description: 'Left on a sill in thanks. The dark is quieter with it on.',
+    earn: { by: 'quest', quest: 'the-old-watchers' },
+    stats: { control: 3, calm: 6 },
+    time: ['night'],
+  },
 ];

@@ -2,6 +2,9 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FISH, RODS } from './index.ts';
+import stair from './maps/coralSteps.json' with { type: 'json' };
+import footprints from './maps/footprints.json' with { type: 'json' };
+import { ISLETS } from './maps/islets.ts';
 import { CONTENT, type Content, validate } from './secret.ts';
 
 /** The shipped data with one thing changed, without touching the real lists. */
@@ -22,6 +25,12 @@ function fish(content: Mutable<Content>, id: string) {
 function secret(content: Mutable<Content>, id: string) {
   const found = content.secrets[id];
   if (!found) throw new Error(`No secret ${id}`);
+  return found;
+}
+
+function quest(content: Mutable<Content>, id: string) {
+  const found = content.quests.find((entry) => entry.id === id);
+  if (!found) throw new Error(`No quest ${id}`);
   return found;
 }
 
@@ -210,8 +219,11 @@ describe('bait, charms and bobbers', () => {
 
   it('are as many as the owner asked for', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
-    expect(CONTENT.charms).toHaveLength(8);
-    expect(CONTENT.bobbers).toHaveLength(15);
+    // Prizes of quests are on top of these.
+    const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
+      list.filter(({ earn }) => earn?.by !== 'quest');
+    expect(own(CONTENT.charms)).toHaveLength(8);
+    expect(own(CONTENT.bobbers)).toHaveLength(15);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
   });
 
@@ -871,6 +883,127 @@ describe('bad data is refused in plain words', () => {
     );
     expect(problems).toContain('Area "godsdeep": it has fish, so baseXp must be above 0.');
     expect(problems).toContain('Area "godsdeep": it has fish, so it needs at least one habitat.');
+  });
+});
+
+describe('quests that cannot be followed are refused', () => {
+  it('names the step whose goal is too long, and the one with nothing to say meanwhile', () => {
+    const problems = changed((content) => {
+      const first = quest(content, 'what-the-tide-took').steps[0];
+      if (!first) throw new Error('No first step');
+      first.goal = 'Pick up every last glass float along the whole of the long beach';
+      delete first.waiting;
+    });
+    expect(problems).toEqual([
+      'Quest "what-the-tide-took": the goal of step 1 is 64 characters but the most is 46.',
+      'Quest "what-the-tide-took": step 1 must say what the giver answers meanwhile.',
+    ]);
+  });
+
+  it('refuses people, fish and things that are not there', () => {
+    const problems = changed((content) => {
+      quest(content, 'clean-hands').giver = 'nobody';
+      const supper = quest(content, 'supper-for-six').steps[0]?.task;
+      if (supper?.by === 'bring') supper.fish = 'paper-fish';
+      const owls = quest(content, 'the-old-watchers').steps[0]?.task;
+      if (owls?.by === 'solve') owls.puzzle = 'new-watchers';
+    });
+    expect(problems).toContain(
+      'Quest "clean-hands": its giver nobody is not one of the townsfolk.',
+    );
+    expect(problems).toContain('Quest "supper-for-six": paper-fish is not a fish.');
+    expect(problems).toContain('Quest "the-old-watchers": "new-watchers" is not a puzzle.');
+    expect(problems).toContain('Puzzle "old-watchers": no quest asks for it.');
+  });
+
+  it('refuses a quest that waits for a later one, or that ends with nobody there', () => {
+    const problems = changed((content) => {
+      quest(content, 'supper-for-six').needs = { quests: ['the-jugs-song'] };
+      quest(content, 'the-shy-pond').steps.pop();
+    });
+    expect(problems).toContain(
+      'Quest "supper-for-six": it needs "the-jugs-song", which is not a quest before it in the list.',
+    );
+    expect(problems).toContain(
+      'Quest "the-shy-pond": its last step must end beside a person, who gives the prize.',
+    );
+  });
+
+  it('refuses two spots of one quest with the same name, even in different steps', () => {
+    const problems = changed((content) => {
+      const steps = quest(content, 'three-cuttings').steps;
+      if (steps[0]) steps.unshift(structuredClone(steps[0]));
+    });
+    expect(problems).toEqual(['Quest "three-cuttings": two of its spots are called "near".']);
+  });
+
+  it('refuses a sight that is of no known kind, or too far off to be seen from the place', () => {
+    const problems = changed((content) => {
+      const pond = quest(content, 'the-shy-pond').steps[0]?.task;
+      if (pond?.by !== 'visit' || !pond.sight) throw new Error('Nothing to see at the pond');
+      pond.sight.kind = 'ghosts' as 'lights';
+      pond.sight.x = pond.x + 9;
+      pond.sight.z = pond.z;
+    });
+    expect(problems).toEqual([
+      'Quest "the-shy-pond": the kind of its sight is "ghosts" but must be one of: lights, flare.',
+      'Quest "the-shy-pond": the distance to its sight is 9 but must be from 0 to 6.',
+    ]);
+  });
+
+  it('refuses a least price that is no price, or for no rarity', () => {
+    const problems = changed((content) => {
+      content.requests.least = { common: 0, shiny: 50 } as typeof content.requests.least;
+    });
+    expect(problems).toEqual([
+      'Requests: least.common is 0 but must be a whole number from 1 to 10000.',
+      'Requests: a rarity in least is "shiny" but must be one of: common, uncommon, rare, epic, legendary, mythic.',
+    ]);
+  });
+
+  it('refuses a puzzle that is solved before anybody touches it, or has no whole answer', () => {
+    const problems = changed((content) => {
+      const owls = content.puzzles.find(({ id }) => id === 'old-watchers');
+      const answer = content.answers['old-watchers']?.pieces;
+      if (owls?.pieces[0] && answer?.[0] !== undefined) owls.pieces[0].turn = answer[0];
+      content.answers['jugs-song'] = { pieces: [4, 3, 2, 1, 1] };
+    });
+    expect(problems).toEqual([
+      'Puzzle "old-watchers": every piece must begin turned the wrong way.',
+      'Puzzle "jugs-song": its answer must name each piece once.',
+    ]);
+  });
+});
+
+describe('what a quest sends people to is there as they are told', () => {
+  const finds = CONTENT.quests.flatMap(({ id, steps }) =>
+    steps.flatMap(({ task }) => (task.by === 'find' ? [{ quest: id, ...task }] : [])),
+  );
+  const standing = (model: string) =>
+    ISLETS.flatMap(({ things }) => things.filter((one) => one.model === model));
+
+  it('has a rail under every ribbon to tie, turned the same way', () => {
+    const ribbons = finds.flatMap(({ leaves, spots }) => (leaves === 'tied-ribbon' ? spots : []));
+    expect(ribbons).toHaveLength(3);
+    for (const { id, x, y, z, turn = 0 } of ribbons) {
+      const rail = standing('wish-ribbons').find((one) => Math.hypot(one.x - x, one.z - z) < 0.05);
+      expect(rail?.y, id).toBe(y);
+      expect(rail?.turn ?? 0, id).toBeCloseTo((turn * Math.PI) / 180);
+    }
+  });
+
+  it('has the other foot at its spot, and as long as the puddle on the stair', () => {
+    const [spot] = finds.find(({ quest }) => quest === 'the-other-foot')?.spots ?? [];
+    const [foot] = standing('giant-footprint');
+    if (!spot || !foot) throw new Error('No footprint');
+    expect(Math.hypot(foot.x - spot.x, foot.z - spot.z)).toBeLessThan(0.05);
+    const [, from = 0, , to = 0] = footprints['giant-footprint'][0] ?? [];
+    const puddle = [
+      ...stair.pools.heel.outline.map(([, z = 0]) => z),
+      ...stair.toes.map(([, z = 0, across = 0]) => z - across),
+    ];
+    const length = Math.max(...puddle) - Math.min(...puddle);
+    expect(Math.abs((to - from) * (foot.scale ?? 1) - length)).toBeLessThan(0.2);
   });
 });
 

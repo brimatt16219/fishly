@@ -391,4 +391,83 @@ describe.each([
       });
     });
   });
+
+  describe('a quest', () => {
+    const ended = { quest: 'supper-for-six', step: 1, count: 0, found: [], done: true };
+
+    it('is kept as it goes on, and paid once when it ends', async () => {
+      const player = await store.devPlayer('key-quest', 'driftwood-rod');
+      const itemId = randomUUID();
+      await store.recordCatch(player.id, fish('dock-sprat', 40), itemId);
+      const begun = { quest: 'supper-for-six', step: 0, count: 0, found: [], done: false };
+      await store.setQuest(player.id, begun);
+      expect((await store.load(player.id)).quests).toEqual([begun]);
+      const pay = { coins: 60, xp: 40, bait: { id: 'lugworm', count: 3 } };
+      await store.setQuest(player.id, ended, { given: [itemId], pay });
+      // Two pages that had both read the save before it ended.
+      await expect(store.setQuest(player.id, ended, { pay })).rejects.toThrow('already');
+      const saved = await store.load(player.id);
+      expect(saved).toMatchObject({ quests: [ended], fish: [], coins: 60, xp: 45 });
+      expect(saved.baits).toEqual({ lugworm: 3 });
+      const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
+      expect(lines).toMatchObject([{ change: 60, balance: 60, reason: 'quest supper-for-six' }]);
+    });
+  });
+
+  describe('a fish somebody asked for', () => {
+    const wants = (fishId: string, done: number) => ({
+      person: 'petra',
+      fish: fishId,
+      done,
+      restUntil: 0,
+    });
+    const rests = (done: number) => ({
+      person: 'petra',
+      fish: null,
+      done,
+      restUntil: Date.parse('2027-01-01T00:00:00Z'),
+    });
+    const pay = { coins: 45, xp: 10 };
+
+    it('is paid for once, though two pages that read the same save both bring it', async () => {
+      const player = await store.devPlayer('key-request', 'driftwood-rod');
+      const first = randomUUID();
+      const second = randomUUID();
+      for (const id of [first, second])
+        await store.recordCatch(player.id, fish('dock-sprat', 40), id);
+      await store.setRequest(player.id, wants('dock-sprat', 0));
+      await store.setRequest(player.id, rests(1), { given: [first], pay });
+      await expect(store.setRequest(player.id, rests(1), { given: [second], pay })).rejects.toThrow(
+        'already',
+      );
+      const saved = await store.load(player.id);
+      expect(saved.coins).toBe(45);
+      expect(saved.xp).toBe(20);
+      expect(saved.fish.map(({ id }) => id)).toEqual([second]);
+      expect(saved.requests).toEqual([rests(1)]);
+      const lines = await database.db.select().from(ledger).where(eq(ledger.playerId, player.id));
+      expect(lines).toHaveLength(1);
+    });
+
+    it('still counts after an old page says no to it', async () => {
+      const player = await store.devPlayer('key-stale', 'driftwood-rod');
+      await store.setRequest(player.id, wants('dock-sprat', 4));
+      await store.setRequest(player.id, rests(5), { pay });
+      await expect(store.setRequest(player.id, rests(4))).rejects.toThrow('already');
+      expect((await store.load(player.id)).requests).toEqual([rests(5)]);
+    });
+
+    it('is followed by the next, each paid for, and one turned down counts for nothing', async () => {
+      const player = await store.devPlayer('key-requests', 'driftwood-rod');
+      await store.setRequest(player.id, wants('dock-sprat', 0));
+      await store.setRequest(player.id, rests(1), { pay });
+      await store.setRequest(player.id, wants('dock-sprat', 1));
+      await store.setRequest(player.id, rests(1));
+      await store.setRequest(player.id, wants('pier-darter', 1));
+      await store.setRequest(player.id, rests(2), { pay });
+      const saved = await store.load(player.id);
+      expect(saved.coins).toBe(90);
+      expect(saved.requests).toEqual([rests(2)]);
+    });
+  });
 });

@@ -426,7 +426,9 @@ export type Earn =
   /** So many different coats seen on caught fish. */
   | { by: 'coats'; coats: number }
   /** Buried chests dug up: certain by this many, and with luck sooner. */
-  | { by: 'chests'; chests: number };
+  | { by: 'chests'; chests: number }
+  /** A quest finished: the thing is its prize. */
+  | { by: 'quest'; quest: string };
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -953,6 +955,11 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   aquarium: AquariumRules;
+  quests: readonly Quest[];
+  puzzles: readonly Puzzle[];
+  /** How each puzzle is solved, by its id. */
+  answers: Readonly<Record<string, PuzzleAnswer>>;
+  requests: RequestRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1371,6 +1378,171 @@ export interface GuideRules {
   /** The rod a new player is guided to save for, by id. */
   rod: string;
   steps: readonly GuideStep[];
+}
+
+// ---------------------------------------------------------------- quests
+
+/**
+ * An errand is one small favour, a chain several steps for one prize, a main
+ * quest the tale of a place, and a riddle the long one across every island.
+ */
+export const QUEST_KINDS = ['errand', 'chain', 'main', 'riddle'] as const;
+export type QuestKind = (typeof QUEST_KINDS)[number];
+
+/** Somewhere a quest leads: a spot in the world, with the height of the ground there. */
+export interface QuestSpot {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  /** Which way what stands there is turned, in degrees. */
+  turn?: number;
+}
+
+/**
+ * What a player can see at a place a quest sends them to, so that nobody is
+ * asked about something that was never there. Only the page draws it.
+ *
+ * - lights: a few small lights going slowly round, whenever the step's hours
+ *   and weather hold, from that step until the quest is done.
+ * - flare: a burst of gold light as the step ends.
+ */
+export const QUEST_SIGHTS = ['lights', 'flare'] as const;
+export interface QuestSight {
+  kind: (typeof QUEST_SIGHTS)[number];
+  /** Its middle, which is up in the air. */
+  x: number;
+  y: number;
+  z: number;
+}
+
+/** What finishes a step of a quest. The room sees it done. */
+export type QuestTask =
+  /** Talk to somebody, who says these lines. */
+  | { by: 'talk'; person: string; lines: readonly string[] }
+  /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
+  | { by: 'bring'; person: string; fish: string; count: number; lines: readonly string[] }
+  /** Land fish that fit everything named here. */
+  | {
+      by: 'catch';
+      count: number;
+      fish?: string;
+      area?: AreaId;
+      habitat?: string;
+      /** This rarity, or a rarer one. */
+      rarity?: RarityId;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      clean?: true;
+    }
+  /**
+   * Go to each spot and do something there, by a button that says `label`.
+   * `model` stands there until it is done, and `leaves` from then on.
+   */
+  | {
+      by: 'find';
+      label: string;
+      model?: string;
+      leaves?: string;
+      reach: number;
+      spots: readonly QuestSpot[];
+    }
+  /** Stand somewhere, at an hour or in a weather if they are named. */
+  | {
+      by: 'visit';
+      x: number;
+      z: number;
+      reach: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      /** What there is to see there. Without one, the words must not speak of any. */
+      sight?: QuestSight;
+    }
+  | { by: 'solve'; puzzle: string };
+
+export interface QuestStep {
+  /** The goal line at the top of the screen. A count is added to it. */
+  goal: string;
+  task: QuestTask;
+  /** What the giver says if asked meanwhile. */
+  waiting?: string;
+  /** Set for a step whose place is for the player to work out: no marker leads there. */
+  hidden?: true;
+}
+
+/** What a quest pays at its end, besides the things whose `earn` names it. */
+export interface QuestPrize {
+  coins: number;
+  xp: number;
+  bait?: { id: string; count: number };
+}
+
+/** A favour or a tale. It ends beside a person, who gives the prize. Done once by each player. */
+export interface Quest {
+  /** Saved with the player. Never change one. */
+  id: string;
+  name: string;
+  kind: QuestKind;
+  /** The townsperson who asks, by id. */
+  giver: string;
+  /** What must come first: a level, quests finished, places landed on. */
+  needs?: { level?: number; quests?: readonly string[]; visited?: string };
+  /** What the giver says in asking. */
+  ask: readonly string[];
+  steps: readonly QuestStep[];
+  prize: QuestPrize;
+}
+
+/**
+ * Things standing in the world that a player turns or strikes. Each player has
+ * them as they left them, and once solved they stay so for that player.
+ *
+ * - turn: each piece faces one of eight ways, and a touch turns it one on.
+ * - order: each piece is struck once, in the right order.
+ */
+export interface Puzzle {
+  id: string;
+  kind: 'turn' | 'order';
+  /** What the button by a piece says. */
+  label: string;
+  reach: number;
+  /** The part that turns, or lights up as it is struck: a model of its own. */
+  model: string;
+  /** How high over the ground that part sits. */
+  lift: number;
+  /** `turn` is which way a piece faces at first, in eighths of a whole turn. */
+  pieces: readonly QuestSpot[];
+}
+
+/** Which way each piece must face in eighths of a turn, or the order they are struck in, by place in the list. */
+export interface PuzzleAnswer {
+  pieces: readonly number[];
+  /** The parts of the day it answers in; always if left out. */
+  time?: readonly TimeOfDay[];
+}
+
+/** Somebody who asks for one fish after another, with no end. */
+export interface Requester {
+  person: string;
+  /** The page of the book they choose from. */
+  area: AreaId;
+  /** What they say in asking, with `{fish}` for its name; and once they have it. */
+  ask: readonly string[];
+  thanks: readonly string[];
+}
+
+export interface RequestRules {
+  people: readonly Requester[];
+  /** Times what a fish stall gives for the fish. */
+  pays: number;
+  /** The least paid for one, by rarity. The smallest fish would else pay less than an ordinary cast brings. */
+  least: Readonly<Partial<Record<RarityId, number>>>;
+  /** Which rarities are asked for once a player has done so many for somebody. */
+  rungs: readonly { from: number; rarities: readonly RarityId[] }[];
+  /** Bait on top, every so many. */
+  gift: { every: number; bait: { id: string; count: number } };
+  /** Minutes before the same person asks again. */
+  restMinutes: number;
 }
 
 // ---------------------------------------------------------------- the aquarium

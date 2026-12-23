@@ -9,7 +9,9 @@ export class Keys {
       this.held.add(event.code);
       this.pressed.add(event.code);
     });
-    target.addEventListener('keyup', (event) => this.held.delete(event.code));
+    // Heard on the way down: an open panel stops keys on the way up, and one
+    // let go there would stay held.
+    target.addEventListener('keyup', (event) => this.held.delete(event.code), true);
     target.addEventListener('blur', () => this.held.clear());
   }
 

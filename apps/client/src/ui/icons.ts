@@ -26,6 +26,19 @@ export const BOOK = [
   '....#....',
 ] as const;
 
+/** A note with one corner turned down, and a mark on it. */
+export const NOTE = [
+  '.####.#..',
+  '.####.##.',
+  '.####....',
+  '.#######.',
+  '.###.###.',
+  '.###.###.',
+  '.#######.',
+  '.###.###.',
+  '.#######.',
+] as const;
+
 /** A chart unrolled between its two rods, with a cross on it. */
 export const CHART = [
   '#########',
