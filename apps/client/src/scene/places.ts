@@ -23,6 +23,7 @@ import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { createRandom } from '../util/random';
+import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
 import { byCell, CELL, type Cell, surfacesByCell } from './cells';
@@ -220,7 +221,9 @@ function* growPlants(
         const above = { ...grass, surfaces: shoreAt(x + 1, z + 1), minY: grassAbove };
         spots.push(...(yield* scatter(above)));
       }
-      if (spots.length > 0) plants.push(buildTufts(spots, GRASS, wind, random));
+      // Nor in a puddle that lies on the grass.
+      const dry = spots.filter(({ x, z }) => poolLevel(x, z) === undefined);
+      if (dry.length > 0) plants.push(buildTufts(dry, GRASS, wind, random));
       yield;
     }
   }

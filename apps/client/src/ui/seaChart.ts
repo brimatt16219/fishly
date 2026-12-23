@@ -10,7 +10,7 @@ import { drawText, measureText } from './pixelFont';
  */
 
 /** Metres of sea to a pixel of the chart, and the sea shown round the outermost places. */
-export const METRES_PER_PIXEL = 4.4;
+export const METRES_PER_PIXEL = 6;
 const MARGIN = 62;
 /** Metres from a shore that the shallows are drawn. */
 const SHALLOWS = 9;
@@ -154,7 +154,9 @@ export function withBuoys(
 
 function landColour(names: readonly string[]): number {
   const has = (word: string) => names.some((name) => name === word || name.endsWith(`:${word}`));
-  if (has('cliff') || has('rock')) return ROCK;
+  // The stone hand, and the ring of the Snuffed Light.
+  const ofStone = names.some((name) => /:(palm|core|stone\d)$/.test(name));
+  if (has('cliff') || has('rock') || ofStone) return ROCK;
   // The steps of Coral Steps, turn about, so that the stair shows.
   if (has('summit') || has('step2')) return PALE;
   if (has('step3') || has('step1')) return STONE;
@@ -247,16 +249,70 @@ export function drawChart(
       }
     }
   }
-  for (const place of sea.places) {
-    if (hidden.includes(place.id)) continue;
-    const been = visited.includes(place.id);
-    const middle = onChart(frame, place.x, place.z);
-    const top = (lowest.get(place.id) ?? middle.y + 5) + 5;
-    label(picture, place.name, middle.x, top, been ? PAPER : FAINT);
-  }
+  // Those the player has been to first: where there is no room for a name it is left
+  // out, and the list under the chart has it.
+  const known = sea.places.filter(({ id }) => !hidden.includes(id));
+  const marks = [true, false].flatMap((been) =>
+    known
+      .filter(({ id }) => visited.includes(id) === been)
+      .map((place) => {
+        const { x, y } = onChart(frame, place.x, place.z);
+        const bottom = lowest.get(place.id) ?? y + 5;
+        return { name: place.name, x, y, half: bottom - y, been };
+      }),
+  );
+  const spots = nameSpots(marks, width, height);
+  marks.forEach(({ name, been }, i) => {
+    const spot = spots[i];
+    if (spot) label(picture, name, spot.x, spot.y, been ? PAPER : FAINT);
+  });
   // In the dark water between the two southern places.
   label(picture, 'The Deep', Math.round(width * 0.46), height - 22, FAINT);
   return picture;
+}
+
+/** How high a name is, with the dark edge round it. */
+const NAME_HIGH = 9;
+
+/**
+ * Where the name of each place goes, middle and top: under it, over it or to
+ * one side, wherever it covers neither a place nor a name before it. Nothing
+ * for one that has no room.
+ */
+export function nameSpots(
+  marks: readonly { name: string; x: number; y: number; half: number }[],
+  width: number,
+  height: number,
+): ({ x: number; y: number; wide: number } | undefined)[] {
+  const font = FONTS.find((entry) => entry.name === 'Narrow') ?? FONTS[0];
+  type Box = readonly [left: number, top: number, right: number, bottom: number];
+  const places = marks.map(
+    ({ x, y, half }): Box => [x - half, y - half, x + half + 1, y + half + 1],
+  );
+  const taken: Box[] = [];
+  const meets = (a: Box, b: Box): boolean =>
+    a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  return marks.map(({ name, x, y, half }, index) => {
+    const wide = (font ? measureText(font, name) : 0) + 2;
+    const aside = half + 3 + wide / 2;
+    const within = (at: number): number =>
+      Math.max(1 + wide / 2, Math.min(width - 1 - wide / 2, at));
+    for (const [atX, atY] of [
+      [within(x), y + half + 4],
+      [within(x), y - half - NAME_HIGH - 1],
+      [x + aside, y - 4],
+      [x - aside, y - 4],
+      [within(x), y + half + 9],
+    ] as const) {
+      const box: Box = [atX - wide / 2, atY - 1, atX + wide / 2, atY - 1 + NAME_HIGH];
+      if (box[0] < 0 || box[2] > width || box[1] < 0 || box[3] > height) continue;
+      if (places.some((place, other) => other !== index && meets(box, place))) continue;
+      if (taken.some((other) => meets(box, other))) continue;
+      taken.push(box);
+      return { x: Math.round(atX), y: Math.round(atY), wide };
+    }
+    return undefined;
+  });
 }
 
 /** A name in the narrow font with a dark edge, kept inside the picture. */

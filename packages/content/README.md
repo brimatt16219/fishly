@@ -58,6 +58,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
+| `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
@@ -78,6 +80,19 @@ An animal that is not a fish is a body with `parts` laid on it: legs, claws, a s
 
 A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a ghost of the whole fish. `only: 'bell'` in its secret half keeps a fish to the time the Spirit Bell rings: it wishes for a bait at most, nobody asks for one, and it never counts as the Common fish that every water needs.
 
+## Adding a small place
+
+The smaller places of the sea are one file each in `src/places`, listed in `src/places/index.ts`. Everything else that has to know of a place, the chart, the walk map, the scene and the boats' docks, reads that list.
+
+1. Write `src/places/<id>.ts`: a `PlaceData` with its spot in the sea (from the table in section 8 of the build plan), its ground, rows of what stands on it, outlines of land, walls and waters, and its dock. All of it is round the place's own middle, and a boat lands on its +z side. Let a script in `tools/models/place_<id>.py` build the ground from the same outlines: put those in `src/places/<id>.json` and read them in both.
+2. Its models go in a group `islet-<id>`, so that the page loads them only near it. The ground is `isle-<id>`. Name its file in `MODULES` in `tools/models/pipeline.py`, build it in the open Blender window, look at it there, then run `node tools/models/footprints.mjs`.
+3. Its waters belong to a region (`near-isles`, `midway-isles`, `far-isles`, `ember-isles`), which is an area without levels and a page of the book. Add each water to the region's `habitats` in `src/areas.ts`, and set its `baseXp` with its first fish: 19 for the near ones, 24 midway, 28 far, 32 by the Caldera. Every water needs a Common fish with no preferences.
+4. Its fish go in `src/fish/<id>.ts` and `src/secret/<id>.ts`, as for an area.
+5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
+6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
+8. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+
 ## Adding a coat
 
 1. Add it to `coats` in `src/variants.ts`: a name of at most 12 letters, a price above 1, a look made of the parts in `VariantLook`, and an aura made of the kinds in `AURA_KINDS`. How far the aura reaches comes from the price. From 7 times, set `announce` so the island hears of it.
@@ -91,7 +106,8 @@ In the game, `F` shows a fish and `G` steps it through every look.
 1. Add it to `src/rods.ts`. `soldIn` says whose shop sells it: the one in `src/shops.ts` whose `wares` is that area. `needs` asks for something done first, such as half a page of the book.
 2. Build a model named as its id in `tools/models/rods.py`. A test fails without one.
 3. `effect` gives it sparks and `coat` a coat of its own; both are optional. A rod's coat may add at most a quarter to what an average fish is worth, which the build checks.
-4. Run `pnpm pacing` and `pnpm reel`.
+4. `heatproof: true` marks a rod that lava does not burn. Only a rod born so has it, and `mayCastInto` in `packages/shared` asks for it.
+5. Run `pnpm pacing` and `pnpm reel`.
 
 ## Adding a bait, bobber or charm
 

@@ -123,7 +123,7 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
-export { type Bearing, bearings, type ChartMessage, chartOf, placeAt } from './chart.ts';
+export { type Bearing, bearings, type ChartMessage, chartOf, placeAt, placeSky } from './chart.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,
@@ -272,7 +272,20 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export {
+  beamAngle,
+  beamCovers,
+  handAt,
+  hasOil,
+  type IsleRequest,
+  type KettleState,
+  kettleAt,
+  lampHolds,
+  readIsleRequest,
+  waterNow,
+} from './isles.ts';
 export { nextLight } from './light.ts';
+export { type Liquid, mayCastInto } from './liquid.ts';
 export {
   baitKept,
   charmSlots,

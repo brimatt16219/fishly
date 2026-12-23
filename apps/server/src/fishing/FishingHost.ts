@@ -74,6 +74,8 @@ export interface Water {
   /** What the player is told of why they do: a shoal, or the drifting light. */
   shoal?: boolean;
   light?: boolean;
+  /** A weather or a season that the place keeps for itself, besides the real one. */
+  borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
 }

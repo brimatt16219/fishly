@@ -42,6 +42,10 @@ export const AREA_IDS = [
   'open-sea',
   'room-below',
   'pot-luck',
+  'near-isles',
+  'midway-isles',
+  'far-isles',
+  'ember-isles',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -379,6 +383,8 @@ export interface Rod {
   worth?: number;
   /** What it does besides its stats. */
   gives?: GearGives;
+  /** Born heat-proof: it can be cast into lava, which burns any other. */
+  heatproof?: true;
   /** What it gives off in the hand. Only a look. */
   effect?: GearEffect;
 }
@@ -591,6 +597,8 @@ export interface CatchOdds {
   offPreference: number;
   /** The same outside its season. Gentler, since a season is hours away and not minutes. */
   offSeason: number;
+  /** The same where the place has the hour, weather or season it wishes for, and the real sky has not. */
+  borrowed: number;
 }
 
 /** When a coat comes and how often. A list left out means at any time. */
@@ -1050,6 +1058,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  isles: IslesRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1324,6 +1333,21 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** A sky of its own over it, whatever it does elsewhere. */
+  sky?: PlaceSky;
+}
+
+/**
+ * A sky that a place keeps for itself. Fish that wish for it bite there at any
+ * time, though less often than under the real one (`CatchOdds.borrowed`), and
+ * the coats of a weather or a season come only from the real sky.
+ */
+export interface PlaceSky {
+  /** How far past the place's edge it reaches, in metres, so that a boat is under it before it lands. */
+  reach?: number;
+  weather?: OrdinaryWeather;
+  /** The same season all over, or four: to its +z, +x, -z and -x sides. */
+  season?: Season | readonly [Season, Season, Season, Season];
 }
 
 /**
@@ -1415,6 +1439,48 @@ export interface ShoalRules {
   /** How far it keeps from the edge of every place, and from the edge of the sea. */
   fromPlaces: number;
   fromEdge: number;
+}
+
+/**
+ * What the small places do by the hour of the day, and by nothing else: the
+ * room and the page work it out alike (`packages/shared/src/isles.ts`).
+ * Lengths of time are in hours of the game's day, which are real minutes.
+ */
+export interface IslesRules {
+  /** The pool of Kettle Rock: at every so many hours it boils, and before that it whistles. */
+  kettle: { every: number; whistles: number; boils: number };
+  /**
+   * The lamp of the Snuffed Light. Once somebody who has brought it oil has
+   * lit it, after `from`, it burns until `to`, and its beam goes round over the
+   * water. Fish bite sooner where the beam lies.
+   */
+  beam: {
+    place: string;
+    from: number;
+    to: number;
+    /** Hours the beam takes to go round once: out over the +z side first, and on by way of +x. */
+    round: number;
+    /** Degrees it lies over to each side of its middle, and from where to where, in metres from the lamp. */
+    half: number;
+    near: number;
+    far: number;
+    /** What the wait for a bite is multiplied by there. */
+    wait: number;
+    /** Where somebody stands to light it, the quest that fills it for them, and the first of its steps, counted from 0, on which it is full. */
+    lamp: Place;
+    quest: string;
+    step: number;
+  };
+  /** The Open Palm: the hours its fingers begin to close and to open, and how long either takes. */
+  hand: { closes: number; opens: number; takes: number };
+  /** Water that is another water for a time, with fish of its own. */
+  turns: readonly {
+    area: AreaId;
+    habitat: string;
+    becomes: string;
+    /** `boil`: while the kettle boils. `closed`: while the hand is shut. */
+    while: 'boil' | 'closed';
+  }[];
 }
 
 /** A spot of water where a drifting light may lie. */

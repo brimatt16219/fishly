@@ -39,6 +39,8 @@ export interface CatchConditions {
   wait?: number;
   /** The id of the bait on the hook, if any. What it does to the stats is already in `rod`. */
   bait?: string;
+  /** An hour, a weather or a season that is there besides the real one, where the bobber lies. */
+  borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** What the gear does to all this (`gearOf`). Each is 1 if left out. */
   gear?: {
     heavier?: number;
@@ -187,18 +189,22 @@ function secretOf(content: Content, species: FishSpecies): FishSecret {
 /** 1 for a fish in all its preferences; a fraction for each one it misses. */
 function inSeason(content: Content, species: FishSpecies, conditions: CatchConditions): number {
   const { prefers } = secretOf(content, species);
-  const times = conditions.gear?.outOfHours ?? 1;
-  const off = Math.min(1, content.odds.offPreference * times);
-  const offSeason = Math.min(1, content.odds.offSeason * times);
-  let kept = 1;
-  if (prefers.time && !prefers.time.includes(conditions.time)) kept *= off;
-  if (prefers.weather && !prefers.weather.includes(conditions.weather)) {
-    kept *= off;
-  }
-  if (prefers.season && !prefers.season.includes(conditions.season)) {
-    kept *= offSeason;
-  }
-  return kept;
+  const { time, weather, season, borrowed = {}, gear } = conditions;
+  const { odds } = content;
+  // Some gear makes a fish mind less what it wishes for.
+  const times = gear?.outOfHours ?? 1;
+  const offPreference = Math.min(1, odds.offPreference * times);
+  const offSeason = Math.min(1, odds.offSeason * times);
+  /** Whole under the sky it wishes for, less under a borrowed one, and a fraction under any other. */
+  const part = <T>(wish: readonly T[] | undefined, real: T, lent: T | undefined, off: number) => {
+    if (!wish || wish.includes(real)) return 1;
+    return lent !== undefined && wish.includes(lent) ? Math.max(odds.borrowed, off) : off;
+  };
+  return (
+    part(prefers.time, time, borrowed.time, offPreference) *
+    part(prefers.weather, weather, borrowed.weather, offPreference) *
+    part(prefers.season, season, borrowed.season, offSeason)
+  );
 }
 
 /** Raises the parts of the fish that prefer the bait, in place. */

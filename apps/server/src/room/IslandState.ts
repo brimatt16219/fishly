@@ -113,6 +113,8 @@ export const IslandState = schema(
     buoys: t.map(BuoyState),
     /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
     lights: t.map(LightState),
+    /** Whether the lamp of the Snuffed Light burns. Which way its beam points follows from the hour. */
+    beam: t.boolean().default(false),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */

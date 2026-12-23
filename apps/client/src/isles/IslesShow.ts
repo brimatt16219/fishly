@@ -1,0 +1,90 @@
+import type { SeaPlace } from '@fishly/content';
+import { SEA } from '@fishly/content';
+import * as THREE from 'three/webgpu';
+import type { Effect } from '../audio/recipes';
+import type { Sparks } from '../effects/Sparks';
+import type { ModelLibrary } from '../models/ModelLibrary';
+import { Beam } from './Beam';
+import { Cloud } from './Cloud';
+import { Hand } from './Hand';
+import { Kettle } from './Kettle';
+
+/** A frame, as the shows of the small places need to know it. */
+export interface IslesFrame {
+  /** Seconds since the last frame, and since the page began. */
+  delta: number;
+  seconds: number;
+  /** The hour of the room's day, running smoothly between what the room says. */
+  hour: number;
+  player: THREE.Vector3;
+  camera: THREE.Camera;
+  /** Whether the lamp of the Snuffed Light burns, as the room has it. */
+  lampLit: boolean;
+}
+
+/** What the shows ask of the rest of the page. */
+export interface IsleEvents {
+  splash(x: number, z: number, droplets: number, power: number): void;
+  ripple(x: number, z: number): void;
+  playAt(effect: Effect, x: number, z: number): void;
+  /** A line for the player, at the top of the screen. */
+  say(words: string): void;
+}
+
+/** What moves or changes on one small place, besides what is built there. */
+export interface IsleShow {
+  readonly group: THREE.Group;
+  /** The place it belongs to, by its id. */
+  readonly place: string;
+  /** Only called while the player is near enough to see it. */
+  update(frame: IslesFrame): void;
+}
+
+/** Farther from a place's edge than this, nothing of it is in any picture. */
+const SEEN_WITHIN = 45;
+
+/**
+ * The small places near home, as far as they move: the cloud over Drizzle
+ * End, the boil of Kettle Rock, the beam of the Snuffed Light and the fingers
+ * of the Open Palm.
+ * Each is made once its place's models are here, and rests while nobody is near.
+ */
+export class IslesShow {
+  readonly group = new THREE.Group();
+  private readonly waiting: { place: SeaPlace; make: () => IsleShow }[];
+  private readonly shows: { place: SeaPlace; show: IsleShow }[] = [];
+
+  constructor(
+    private readonly models: ModelLibrary,
+    events: IsleEvents,
+    sparks: Sparks,
+  ) {
+    this.group.name = 'isles';
+    const at = (id: string, make: (place: SeaPlace) => IsleShow) => {
+      const place = SEA.places.find((one) => one.id === id);
+      return place ? [{ place, make: () => make(place) }] : [];
+    };
+    this.waiting = [
+      ...at('drizzle-end', (place) => new Cloud(models, place)),
+      ...at('kettle-rock', (place) => new Kettle(models, place, events)),
+      ...at('snuffed-light', (place) => new Beam(place, sparks)),
+      ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
+    ];
+  }
+
+  update(frame: IslesFrame): void {
+    for (const next of [...this.waiting]) {
+      if (!this.models.holds(`islet-${next.place.id}`)) continue;
+      const show = next.make();
+      this.waiting.splice(this.waiting.indexOf(next), 1);
+      this.shows.push({ place: next.place, show });
+      this.group.add(show.group);
+    }
+    const { x, z } = frame.player;
+    for (const { place, show } of this.shows) {
+      const away = Math.hypot(place.x - x, place.z - z) - place.radius;
+      show.group.visible = away < SEEN_WITHIN;
+      if (show.group.visible) show.update(frame);
+    }
+  }
+}
