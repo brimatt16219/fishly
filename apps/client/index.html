@@ -256,8 +256,14 @@
         align-items: center;
         gap: 10px;
       }
-      #book .stamp {
-        flex: none;
+      /* The stamps are turned by the browser: the owner prefers them so to stepped pixels. */
+      #book .stamp,
+      #catch .catch-stamp {
+        display: inline-block;
+        padding: 2px 8px;
+        color: #ffd84a;
+        border: 3px solid #ffd84a;
+        transform: rotate(-6deg);
       }
       #book .fish-grid {
         display: grid;
@@ -338,12 +344,12 @@
         margin: 3px 0;
         white-space: pre-wrap;
       }
-      /* A fish new to the book: the stamp comes down hard, in steps, by whole pixels. */
+      /* A fish new to the book: the stamp comes down hard, in steps. */
       #catch .catch-stamp {
         position: absolute;
         top: 10px;
         right: 10px;
-        transform-origin: 100% 0;
+        background: #1c2a3a;
         animation: stamp 0.5s steps(1, end) both;
       }
       #catch .catch-stamp[hidden] {
@@ -352,17 +358,17 @@
       @keyframes stamp {
         0% {
           opacity: 0;
-          transform: scale(3);
+          transform: rotate(-6deg) scale(2);
         }
         33% {
           opacity: 1;
-          transform: scale(2);
+          transform: rotate(-6deg) scale(1.5);
         }
         66% {
-          transform: translateY(var(--px));
+          transform: rotate(-6deg) scale(0.9);
         }
         100% {
-          transform: none;
+          transform: rotate(-6deg) scale(1);
         }
       }
       @media (prefers-reduced-motion: reduce) {

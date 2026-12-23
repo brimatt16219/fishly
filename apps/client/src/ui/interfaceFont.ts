@@ -8,10 +8,6 @@ export const FONT_FAMILY = 'Fishly';
 export const TEXT_POINTS = 2;
 const TITLE_POINTS = 3;
 
-let points = TEXT_POINTS;
-/** Screen points per font pixel for ordinary text, at the size the player chose. */
-export const textPoints = (): number => points;
-
 /**
  * Builds Fishly's Regular font as a font file and hands it to the page, so
  * every HTML screen uses it. Resolves once it is ready; text waits for it.
@@ -32,7 +28,6 @@ export async function loadInterfaceFont(): Promise<void> {
  */
 export function setTextSizes(root: HTMLElement, devicePixelRatio: number, textSize = 1): void {
   const larger = Math.max(0, Math.round(textSize) - 1);
-  points = TEXT_POINTS + larger;
   const cssPixels = (points: number) =>
     chooseInterfacePixel(devicePixelRatio, points) / devicePixelRatio;
   root.style.setProperty('--text', `${cssPixels(TEXT_POINTS + larger) * PIXELS_PER_EM}px`);
