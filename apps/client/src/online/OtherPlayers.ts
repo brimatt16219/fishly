@@ -532,6 +532,11 @@ export class OtherPlayers {
     return this.others.get(id)?.name;
   }
 
+  /** Where another player is drawn now, or nothing if they are not here. */
+  whereIs(id: string): THREE.Vector3 | undefined {
+    return this.others.get(id)?.character.root.position;
+  }
+
   /** How many others are aboard a player's boat. */
   aboard(ownerId: string): number {
     return [...this.others.values()].filter((other) => other.aboard === ownerId).length;

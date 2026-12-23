@@ -41,7 +41,7 @@ export interface BossHooks {
   spark: (spark: Spark) => void;
   playAt: (effect: BossEffect, x: number, z: number) => void;
   play: (effect: BossEffect) => void;
-  feel: Feel;
+  feel: () => Feel;
   ask: (request: BossRequest) => void;
   /** The player's rod: throws a line at a spot, brings it in. */
   throwLine: (x: number, z: number) => void;
@@ -135,9 +135,10 @@ export class BossShow {
   private tired = 1;
   private strength = 1;
   private now = 0;
-  private lit = 0;
   private saidAt = Number.NEGATIVE_INFINITY;
   private inside = false;
+  /** They went in by the gate, and have not come out. */
+  private passed = false;
   private turnedFor = -1;
   /** How far the camera has gone over from the player to the lair, 0 to 1. */
   private lean = 0;
@@ -160,7 +161,7 @@ export class BossShow {
     this.line = new BossLine(line.recastSeconds, line.stepsPerSecond, hooks.ask, {
       took: () => {
         hooks.play('bossHooked');
-        hooks.feel.freeze(0.04);
+        hooks.feel().freeze(0.04);
       },
       snapped: () => {
         hooks.play('bossSnap');
@@ -175,6 +176,11 @@ export class BossShow {
   /** Its id while it is awake, for the gate and the mist. */
   get awake(): string | undefined {
     return this.mood === 'asleep' ? undefined : this.boss.id;
+  }
+
+  /** The gate lets the player by: it is awake, or it has gone and they are still inside. */
+  get opensGate(): string | undefined {
+    return this.awake ?? (this.passed ? this.boss.id : undefined);
   }
 
   /** The fight is on, and the player in it: the button is for this and not for usual fishing. */
@@ -273,7 +279,7 @@ export class BossShow {
   }
 
   private struck(flames: number): void {
-    const { feel } = this.hooks;
+    const feel = this.hooks.feel();
     this.hooks.play(flames > 0 ? 'bossStruck' : 'bossDown');
     if (!this.calm) feel.shake(flames > 0 ? 2 : 3, 0.25);
     feel.freeze(0.06);
@@ -327,7 +333,9 @@ export class BossShow {
     const { x, z } = this.boss.arena;
     const near = Math.hypot(player.x - x, player.z - z) < NEAR;
     if (view) this.follow(view);
-    this.inside = frame.onFoot && this.mood !== 'asleep' && inLair(this.boss, player);
+    const within = frame.onFoot && inLair(this.boss, player);
+    this.inside = within && this.mood !== 'asleep';
+    this.passed = within && (this.passed || this.inside);
     const since = now - this.moodAt;
 
     this.group.visible = near;
@@ -417,13 +425,12 @@ export class BossShow {
       hooks.playAt('bossCrack', x, z);
       this.glitter(14, 3);
     }
-    if (this.lit !== view.stir) this.lit = view.stir;
   }
 
   /** What is heard and felt as it goes from one stage to the next. */
   private heard(was: SerpentMood, mood: SerpentMood, x: number, z: number): void {
     const { hooks, boss } = this;
-    const { feel } = hooks;
+    const feel = hooks.feel();
     const shake = (pixels: number, seconds: number): void => {
       if (!this.calm && this.inside) feel.shake(pixels, seconds);
     };
@@ -495,9 +502,9 @@ export class BossShow {
     this.hooks.playAt(LANDS[mark.kind], x, z);
     this.lair.strike(mark, this.phase, this.now);
     if (this.calm || !this.inside) return;
-    if (mark.kind === 'lunge' || mark.kind === 'tail') this.hooks.feel.shake(3, 0.4);
-    else if (mark.kind === 'grasp') this.hooks.feel.shake(2, 0.25);
-    else this.hooks.feel.shake(1, 0.12);
+    if (mark.kind === 'lunge' || mark.kind === 'tail') this.hooks.feel().shake(3, 0.4);
+    else if (mark.kind === 'grasp') this.hooks.feel().shake(2, 0.25);
+    else this.hooks.feel().shake(1, 0.12);
   }
 
   /** Gold and light from a mask that cracks or breaks. */

@@ -9,6 +9,7 @@ import {
   BOATS,
   BOBBERS,
   BOOK,
+  BOSSES,
   CAST_RULES,
   CHARMS,
   type CharacterLook,
@@ -46,6 +47,7 @@ import {
   ashoreFrom,
   BOARD_REACH,
   type BoatProblem,
+  bossDeeds,
   type CaughtFish,
   castLanding,
   type Deeds,
@@ -90,6 +92,7 @@ import { WorldAuras } from './aura/WorldAuras';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
+import { BossShow } from './boss/BossShow';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
@@ -548,6 +551,34 @@ async function start(): Promise<void> {
   /** When the spirit bell was last rung, and what comes of it. */
   const bell = new BellWatch(BELL);
   const bellCount = new BellCount(BELL.rings);
+  /** Ithmere, its lair, and the player's own line on it. The gallery has none. */
+  const bossShow = world
+    ? new BossShow({
+        models,
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        spark: (spark) => sparks.add(spark),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        play: (effect) => sound.play(effect),
+        feel: () => feel,
+        ask: (request) => link.askBoss(request),
+        throwLine: (x, z) => {
+          bossCast = { x, z };
+          facing = Math.atan2(x - player.position.x, z - player.position.z);
+          player.rotation.y = facing;
+          character.startCast();
+          sound.play('cast', { size: 2 });
+        },
+        bringIn: () => bossLineIn(),
+        say: (words, lasts) => say(words, lasts),
+        news: (words) => chatPanel.news(words),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('page')),
+        face: (way) => rig.turnClearOf(way),
+        hasLight: () => SEA.mists.every(({ quest }) => hasLight(quest)),
+      })
+    : undefined;
+  if (bossShow) scene.add(bossShow.group);
   const voices = new Voices(others.names);
   const firstSight = new FirstSight();
   const blueLight = world ? new BlueLight(sparks) : undefined;
@@ -558,6 +589,10 @@ async function start(): Promise<void> {
   let wakesAt = 0;
   const FEN_TOWER = { x: FEN_AT.x + TOWER.x, y: 2.5, z: FEN_AT.z + TOWER.z };
   document.body.append(bellCount.element);
+  if (bossShow) {
+    const { top, line: bar, stir, heads } = bossShow.hud;
+    document.body.append(heads, top, bar, stir);
+  }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
@@ -778,6 +813,11 @@ async function start(): Promise<void> {
       window.devicePixelRatio,
     );
     menu.setScreen(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    bossShow?.hud.setScreen(
+      window.innerWidth,
+      chooseInterfacePixel(window.devicePixelRatio),
+      window.devicePixelRatio,
+    );
     hud.setScreen(
       window.innerWidth,
       chooseInterfacePixel(window.devicePixelRatio),
@@ -800,6 +840,7 @@ async function start(): Promise<void> {
     water.mesh,
     blobShadow,
     ...(fen?.unmirrored ?? []),
+    ...(bossShow ? [bossShow.marks.group, bossShow.lair.group] : []),
     ...(bank ? [bank.group] : []),
   );
   pipeline.reflection.shadows.push(sun.light.shadow);
@@ -1180,7 +1221,7 @@ async function start(): Promise<void> {
     ask: (request) => link.askBoat(request),
     sea: new SeaMap(SEA_MAP, walk ?? new WalkMap(SEA_MAP)),
     mists: crewMists,
-    letIn: (ownerId) => boats.letIn(ownerId),
+    letIn: (ownerId) => boats.letIn(ownerId) || bossShow?.awake !== undefined,
     turnedBack: (mist) => {
       const [first, later] = mist.turned;
       say(readStored(TURNED_STORE) ? later : first);
@@ -1586,6 +1627,7 @@ async function start(): Promise<void> {
   const deeds = (): Deeds => ({
     chests: chestsDug,
     quests: questLog.done().map(({ id }) => id),
+    bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string): HTMLElement | undefined => {
@@ -1714,6 +1756,7 @@ async function start(): Promise<void> {
   const walkNow = (): WalkMap | undefined => {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
+      awake: bossShow?.opensGate,
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
     });
@@ -2345,6 +2388,7 @@ async function start(): Promise<void> {
     seaShoals.clear();
     seaFinds.clear();
     bell.forget();
+    bossShow?.clear();
     questThings?.clear();
     questUses = [];
     questsDue = true;
@@ -2482,6 +2526,7 @@ async function start(): Promise<void> {
         sound.play('spiritToll');
       }
     },
+    boss: (message) => bossShow?.receive(message),
     bell: (message) => {
       if (message.type === 'rung') bell.rung(message.ago, seconds);
       else if (message.type === 'sank') {
@@ -2714,6 +2759,17 @@ async function start(): Promise<void> {
     }
   };
 
+  /** Where a line thrown at a great boss goes, while one is out, and what it is fast to. */
+  let bossCast: { x: number; z: number } | undefined;
+  const bossHook = new THREE.Vector3();
+  const bossLineIn = (): void => {
+    if (!bossCast) return;
+    if (line.state === 'stowed') {
+      bossCast = undefined;
+      character.finishFishing();
+    } else line.reel(false);
+  };
+
   const loop = new FishingLoop(
     (message) => link.send(message),
     () => link.available,
@@ -2842,6 +2898,7 @@ async function start(): Promise<void> {
       bagPanel,
       seaShoals,
       fen,
+      boss: bossShow,
       seaFinds,
       quests: questLog,
       questPanel,
@@ -2855,7 +2912,7 @@ async function start(): Promise<void> {
   window.addEventListener('pointerdown', (event) => {
     const mouse =
       event.pointerType === 'mouse' && event.button === 0 && event.target === pipeline.canvas;
-    const thumb = event.pointerType !== 'mouse' && loop.busy;
+    const thumb = event.pointerType !== 'mouse' && (loop.busy || bossShow?.isReeling === true);
     if (mouse || thumb) actionPointers.add(event.pointerId);
   });
   for (const type of ['pointerup', 'pointercancel'] as const) {
@@ -2864,6 +2921,11 @@ async function start(): Promise<void> {
   window.addEventListener('blur', () => actionPointers.clear());
 
   character.onRelease = () => {
+    if (bossCast) {
+      character.rodTip(rodTip);
+      line.cast(rodTip, bossCast.x, bossCast.z);
+      return;
+    }
     if (loop.stage !== 'throwing') return;
     const spot = landingFor(loop.charge);
     character.rodTip(rodTip);
@@ -2871,6 +2933,13 @@ async function start(): Promise<void> {
     loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
+    if (bossCast) {
+      splashes.burst(x, z, 9, 1.2);
+      line.fast = bossHook;
+      line.taut = true;
+      character.startReel();
+      return;
+    }
     sound.play('plunk');
     ripple(x, z);
     splashes.burst(x, z, 7);
@@ -2879,6 +2948,11 @@ async function start(): Promise<void> {
   line.onSpout = (x, z) => splashes.burst(x, z, 5, 0.8);
   line.onStowed = () => {
     character.finishFishing();
+    if (bossCast) {
+      bossCast = undefined;
+      line.fast = undefined;
+      return;
+    }
     loop.lineBack();
     if (!hooked) return;
     sound.play('reveal');
@@ -3007,14 +3081,19 @@ async function start(): Promise<void> {
     const down = !panelOpen && (keys.isHeld('Space') || actionPointers.size > 0);
     // Down and up again within one frame.
     const tapped = !panelOpen && !down && keys.wasPressed('Space');
-    const reeling = loop.stage === 'hooking' || loop.stage === 'fighting';
+    const reeling =
+      loop.stage === 'hooking' || loop.stage === 'fighting' || bossShow?.isReeling === true;
     const actionHeld = reelInput.update(down, tapped, reeling, settings.reeling);
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
       crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
     const inHall = isInHall(player.position.z);
     if (inHall !== sky.indoors) showIndoors(inHall);
-    if (inHall && !actionWasHeld && (actionHeld || tapped)) {
+    if (bossShow?.isFighting && !loop.busy) {
+      // Where it is up, every line is thrown at it.
+      if (loop.stage !== 'idle' && loop.stage !== 'returning') loop.walk();
+      if ((actionHeld || tapped) && !actionWasHeld && character.action === 'free') bossShow.press();
+    } else if (inHall && !actionWasHeld && (actionHeld || tapped)) {
       say('There is nothing to cast into in here.');
     } else if (rocking && !actionWasHeld && (actionHeld || tapped)) {
       say('Wait for the boat to stop before you cast.');
@@ -3037,6 +3116,8 @@ async function start(): Promise<void> {
       reelSound = progress >= lastProgress ? 'fast' : 'slow';
     }
     lastProgress = progress ?? 0;
+    const onBoss = bossShow?.line.picture();
+    if (onBoss) reelSound = onBoss.inside ? 'fast' : 'slow';
     sound.reel(reelSound);
     // The next rod the player owns.
     if (import.meta.env.DEV && keys.wasPressed('Backquote')) {
@@ -3115,13 +3196,15 @@ async function start(): Promise<void> {
       lastFish = reel.fish;
     }
     // The rod bends with a fish on, and more while the fish is out of the bar.
-    const bendTo = reel
-      ? reel.state.inside
-        ? BEND_HELD
-        : BEND_STRAINED
-      : loop.busy
-        ? BEND_HELD
-        : 0;
+    const bendTo = onBoss
+      ? BEND_STRAINED
+      : reel
+        ? reel.state.inside
+          ? BEND_HELD
+          : BEND_STRAINED
+        : loop.busy
+          ? BEND_HELD
+          : 0;
     rodBend += (bendTo - rodBend) * Math.min(1, delta * 10);
     character.setRodBend(Math.round(rodBend * 100) / 100);
 
@@ -3169,7 +3252,7 @@ async function start(): Promise<void> {
         TURN_RATE,
         free ? helm : undefined,
       );
-    } else if (wantsToMove && character.action === 'free' && !hop.going) {
+    } else if (wantsToMove && character.action === 'free' && !hop.going && !bossShow?.isHeld) {
       move.normalize();
       const stride = WALK_SPEED * push * delta;
       const fromX = player.position.x;
@@ -3335,6 +3418,7 @@ async function start(): Promise<void> {
       pipeline.setEffects(pipeline.glow, rainbowSeen || QUALITY[quality].lightShafts);
     }
     sky.place = inHall ? undefined : fen?.look(sky.hour, player.position.x, player.position.z);
+    if (sky.place && bossShow) sky.place.look = bossShow.tint(sky.place.look);
     water.setPlace(FEN_WATER, sky.place?.share ?? 0);
     const [green] = FEN_WATER.pools;
     bank?.update(
@@ -3500,7 +3584,8 @@ async function start(): Promise<void> {
       boatLookedAt = seconds;
       boatHere = boatUse();
     }
-    const usable = island !== undefined && !panelOpen && !loop.busy;
+    const usable =
+      island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
     const place =
       usable && !crew.aboard && !inHall
         ? nearest(
@@ -3599,6 +3684,9 @@ async function start(): Promise<void> {
     rig.focus.x += lookAhead.x;
     rig.focus.z += lookAhead.y;
     if (crew.aboard && !hop.going) rig.focus.y = deckFocus;
+    // In a fight the camera stands between the player and what they fight.
+    const upright = window.innerHeight > window.innerWidth;
+    bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
     // The first time in the Fen, a look up the drowned street to the tower.
     if (fen && !inHall && !readStored(FEN_SEEN_STORE)) {
       const { x, z } = player.position;
@@ -3622,27 +3710,57 @@ async function start(): Promise<void> {
       // Close in on the tank, with nobody standing in front of it.
       const { width, height } = rig.span;
       const zoom = tankZoom(tankSeen, rig.span);
-      const upright = height > width;
+      const tallView = height > width;
       rig.setZoom(zoom);
-      rig.raise = upright ? DRESSING_RAISE : 0;
+      rig.raise = tallView ? DRESSING_RAISE : 0;
       rig.focus.set(
         HALL_AT.x + tankSeen.x,
         tankSeen.stand + tankSeen.size[2] / 2,
         HALL_AT.z + tankSeen.z,
       );
-      if (!upright) {
+      if (!tallView) {
         rig.focus.addScaledVector(rig.rightward(toCamera), (width * TANK_ASIDE) / zoom);
       }
       closeUp = true;
-    } else if (closeUp) {
-      rig.setZoom(1);
-      rig.raise = 0;
-      player.rotation.y = facing;
-      closeUp = false;
+    } else {
+      if (closeUp) {
+        rig.setZoom(1);
+        player.rotation.y = facing;
+        closeUp = false;
+      }
+      rig.raise = upright ? (bossShow?.raise ?? 0) : 0;
     }
     player.visible = !tankSeen;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
     rig.update(delta);
+    if (bossShow) {
+      bossShow.serpent.headAt(bossHook);
+      bossHook.y -= 1.6;
+      bossShow.update(island?.boss, {
+        now: frameNow,
+        delta: drawnDelta,
+        player: player.position,
+        onFoot: island !== undefined && !crew.aboard && !inHall && !hop.going,
+        holding: actionHeld,
+        gateOpen: openWays(SEA_MAP.ways, {
+          bell: false,
+          awake: bossShow.opensGate,
+          quests: questLog.done().map(({ id }) => id),
+          puzzles: [],
+        }).includes('fen-gate'),
+        camera: rig.camera,
+        canvas: pipeline.canvas,
+        top: topBar.bottom,
+        touch: touch.visible,
+        calm: settings.lessFlashing,
+        ownId: link.id,
+        whereIs: (id) => others.whereIs(id),
+        covered: panelOpen,
+      });
+      // Knocked out, they lie where they fell.
+      const lies = bossShow.isDown ? -Math.PI / 2 : 0;
+      player.rotation.x += (lies - player.rotation.x) * Math.min(1, delta * 9);
+    }
     boats.cutRound(player.position, rig.camera.getWorldDirection(toCamera).negate());
     sparks.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     weatherShow.update({
