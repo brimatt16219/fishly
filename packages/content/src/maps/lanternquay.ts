@@ -19,6 +19,7 @@ import { placements } from './rows.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { BASIN, SCALES } from '../places/weighhouse.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';

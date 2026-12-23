@@ -34,7 +34,7 @@ export const STOPCLOCK_FISH: readonly FishSpecies[] = [
       pectoral: 0.12,
       pelvic: 0.06,
       eye: 0.28,
-      colors: { back: ENAMEL, side: 0xffffff, belly: 0xe8e0d0, fin: BRASS, eye: DARK_EYE },
+      colors: { back: 0xe8e2d2, side: ENAMEL, belly: 0xd8d2c4, fin: BRASS, eye: DARK_EYE },
       pattern: { kind: 'bars', color: INK, amount: 8 },
       marks: [{ color: BRASS, from: 0, to: 0.1 }],
     },

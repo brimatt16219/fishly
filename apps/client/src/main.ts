@@ -266,6 +266,7 @@ import { waveHeight } from './water/waves';
 import { WEATHER_LOOKS } from './weather/looks';
 import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
+import { WorksDesk } from './works/WorksDesk';
 
 const WALK_SPEED = WORLD_RULES.walkSpeed;
 /** How quickly the character turns to face the way it walks. */
@@ -749,7 +750,36 @@ async function start(): Promise<void> {
     document.body.append(heads, top, bar, stir);
   }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
-  /** What moves on the small places near home. The gallery has none. */
+  /** The clock of Stopclock and the scales of the Weighhouse, as they stand for this player. */
+  const works = new WorksDesk({
+    hour: () => sky.hour,
+    seconds: () => seconds,
+    records: () => questLog.records,
+    best: (fishId) =>
+      Math.max(
+        0,
+        ...bookPanel.records
+          .filter((record) => fishId === undefined || record.fishId === fishId)
+          .map(({ heaviestGrams }) => heaviestGrams),
+      ),
+    picture: (fishId) => fishPicture(fishId),
+    askHands: (request) => link.askHands(request),
+    askScales: (request) => link.askScales(request),
+    askBoard: (request) => link.askBoard(request),
+    openBoard: (fishId) => openBoard({ type: 'fish', fishId }),
+    say: (words) => say(words),
+    sound: (name) => sound.play(name),
+    beforePanel: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      // The stone goes by the heaviest fish in the book.
+      link.askBook();
+      return true;
+    },
+  });
+  document.body.append(works.hands.element, works.scales.element);
+  /** What moves on the small places. The gallery has none. */
   const isles = world
     ? new IslesShow(
         models,
@@ -760,6 +790,7 @@ async function start(): Promise<void> {
           say: (words) => say(words),
         },
         sparks,
+        works.state,
       )
     : undefined;
   if (isles) scene.add(isles.group);
@@ -1491,6 +1522,7 @@ async function start(): Promise<void> {
   };
   /** Whether a line thrown from where the player stands would land in water here. */
   const isOpenWater = (x: number, z: number): boolean => {
+    if (!works.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
     if (level === undefined) return ground === undefined;
@@ -2106,6 +2138,7 @@ async function start(): Promise<void> {
   let offered: readonly string[] | undefined;
   const showQuests = (): void => {
     questsDue = false;
+    works.settle();
     // A new player has one thing to follow at a time, and the guide comes first.
     const free = island !== undefined && !guided();
     for (const { id } of TOWNSFOLK.people) {
@@ -2537,6 +2570,8 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       altarDesk.panel,
+      works.hands,
+      works.scales,
       noticePanel,
       hallPanel,
       guildHallPanel,
@@ -2562,6 +2597,8 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       altarDesk.panel,
+      works.hands,
+      works.scales,
       bookPanel,
       questPanel,
       chartPanel,
@@ -2809,6 +2846,7 @@ async function start(): Promise<void> {
         }
       },
     },
+    ...works.uses,
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     ...SHOPS.rodShops.map((shop) => ({
@@ -3223,6 +3261,7 @@ async function start(): Promise<void> {
     chartPanel.setMap(null);
     leaveHall();
     altarDesk.left();
+    works.left();
     if (isIndoors(player.position.z)) {
       const { x, z } = outOfDoors();
       player.position.set(x, landHeight(x, z), z);
@@ -3299,6 +3338,8 @@ async function start(): Promise<void> {
     lightGone: (id) => driftingLight.remove(id),
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
+    hands: (message) => works.hearHands(message),
+    scales: (message) => works.hearScales(message),
     boat: (message) => {
       switch (message.type) {
         case 'called':
@@ -3353,7 +3394,10 @@ async function start(): Promise<void> {
     },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
-    boards: (message) => boardPanel.heard(message),
+    boards: (message) => {
+      boardPanel.heard(message);
+      works.heardBoard(message);
+    },
     word: (message) => desk.heard(message),
     note: (message) => desk.heardNote(message),
     guild: (message) => {
@@ -3452,6 +3496,7 @@ async function start(): Promise<void> {
           shrinePanel.setBag(message.bag);
           benchPanel.update(message.bag);
           altarDesk.panel.update(message.bag);
+          works.setBag(message.bag);
           showRodSparks();
           showBag();
           hallPanel.refresh();
@@ -3800,6 +3845,7 @@ async function start(): Promise<void> {
       driftingLight,
       fen,
       isles,
+      works,
       boss: bossShow,
       seaFinds,
       arches,
@@ -4357,7 +4403,9 @@ async function start(): Promise<void> {
     );
     const below = !inHall && isBelow(player.position.x, player.position.z);
     sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
-    sky.heldHour = below ? HOUR_BELOW : undefined;
+    sky.heldHour = below
+      ? HOUR_BELOW
+      : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
     if (!inHall) weatherShow.group.visible = !below;
     sky.season = weatherShow.season;
     sky.flash = weatherShow.flash;
@@ -4435,7 +4483,9 @@ async function start(): Promise<void> {
         }
       }
     }
-    const clock = `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
+    const clock =
+      works.clockWords(player.position.x, player.position.z) ??
+      `${formatHour(sky.hour)}${sky.paused ? ' (paused)' : ''}`;
     if (clock !== clockText) {
       clockText = clock;
       topBar.clock(clock);
@@ -4667,7 +4717,11 @@ async function start(): Promise<void> {
       sound.update(sky.hour, rain, false, false);
     } else if (below) sound.update(sky.hour, 0, false, false);
     else {
-      sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
+      sound.update(
+        sky.heldHour ?? sky.hour,
+        weatherShow.look.rain,
+        grassAt(player.position.x, player.position.z),
+      );
     }
 
     // Islands ahead are built and those far behind taken down. From inside the

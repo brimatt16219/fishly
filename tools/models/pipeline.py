@@ -63,6 +63,7 @@ MODULES = (
     "place_stopclock",
     "place_weighhouse",
     "trade_folk",
+    "place_raftmarket",
     "place_dawdler",
     "place_whistling_arches",
 )

@@ -244,7 +244,6 @@ def weigh_booth(m, v):
     for side in (-1, 1):
         m.box(0.03, 0.44, 0.03).at(0.4 + side * 0.42, 1.28, 0.5).paint("brass")
         m.cylinder(0.1, 0.06, 7, top=0.2).at(0.4 + side * 0.42, 1.24, 0.5).paint("sunGold")
-    m.box(0.36, 0.04, 0.26).at(-0.7, 1.04, 0.54).turn(8).paint("canvas")
     # The awning.
     for i in range(5):
         x = -1.65 + (i + 0.5) * 0.66

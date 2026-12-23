@@ -124,7 +124,7 @@ def clock_post(m, v):
 def clock_hand(m, v):
     """The short hand and the long one, lying out from the post to -z, over the water."""
     long, wide = ((5.1, 0.5), (7.6, 0.34))[v]
-    y = (0.68, 0.84)[v]
+    y = 0.0
     m.cylinder(0.5, 0.12, 12).at(0, y, 0).paint("clothNavy")
     m.box(wide, 0.12, long * 0.62).at(0, y, -long * 0.31 - 0.3).paint("clothNavy")
     m.box(wide * 0.36, 0.14, long * 0.6).at(0, y, -long * 0.31 - 0.3).paint("inkIndigo")

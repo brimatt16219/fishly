@@ -34,6 +34,8 @@ import {
   type GuildRequest,
   type HallMessage,
   type HallRequest,
+  type HandsMessage,
+  type HandsRequest,
   type IsleRequest,
   type LineSight,
   type LookAnswer,
@@ -48,6 +50,8 @@ import {
   ROOM,
   ROOM_NAME,
   readHeld,
+  type ScalesMessage,
+  type ScalesRequest,
   type ServerMessage,
   type Shown,
   type ShrineMessage,
@@ -225,6 +229,10 @@ export interface RoomEvents {
   finds(message: FindsMessage): void;
   /** The player's run through the Whistling Arches. */
   course(message: CourseMessage): void;
+  /** Where the hands of Stopclock stand for this player. */
+  hands(message: HandsMessage): void;
+  /** How long the player's basin at the Weighhouse holds water. */
+  scales(message: ScalesMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -389,6 +397,16 @@ export class Connection implements FishingLink {
   /** Lights the lamp of the Snuffed Light, which the player stands by. */
   askIsle(request: IsleRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
+  }
+
+  /** Sets the hands of Stopclock, or lets them go with the sun. */
+  askHands(request: HandsRequest): void {
+    if (this.available) this.room?.send(ROOM.hands, request);
+  }
+
+  /** Lays fish in the bowl of the Weighhouse. */
+  askScales(request: ScalesRequest): void {
+    if (this.available) this.room?.send(ROOM.scales, request);
   }
 
   /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
@@ -605,6 +623,8 @@ export class Connection implements FishingLink {
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
+    on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
+    on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));

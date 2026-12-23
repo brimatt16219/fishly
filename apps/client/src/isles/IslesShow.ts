@@ -4,6 +4,9 @@ import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { ClockFace } from '../works/ClockFace';
+import { Scales } from '../works/Scales';
+import type { WorksState } from '../works/state';
 import { Beam } from './Beam';
 import { Cloud } from './Cloud';
 import { Hand } from './Hand';
@@ -44,9 +47,9 @@ export interface IsleShow {
 const SEEN_WITHIN = 45;
 
 /**
- * The small places near home, as far as they move: the cloud over Drizzle
- * End, the boil of Kettle Rock, the beam of the Snuffed Light and the fingers
- * of the Open Palm.
+ * The small places, as far as they move: the cloud over Drizzle End, the boil
+ * of Kettle Rock, the beam of the Snuffed Light, the fingers of the Open Palm,
+ * the hands of Stopclock and the scales of the Weighhouse.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
@@ -58,6 +61,7 @@ export class IslesShow {
     private readonly models: ModelLibrary,
     events: IsleEvents,
     sparks: Sparks,
+    works: WorksState,
   ) {
     this.group.name = 'isles';
     const at = (id: string, make: (place: SeaPlace) => IsleShow) => {
@@ -69,6 +73,8 @@ export class IslesShow {
       ...at('kettle-rock', (place) => new Kettle(models, place, events)),
       ...at('snuffed-light', (place) => new Beam(place, sparks)),
       ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
+      ...at('stopclock', (place) => new ClockFace(models, place, events, works)),
+      ...at('weighhouse', (place) => new Scales(models, place, events, works)),
     ];
   }
 
