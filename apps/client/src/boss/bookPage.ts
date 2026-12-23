@@ -11,14 +11,13 @@ export function bossLines(boss: Boss, record: BossRecord | undefined): string[] 
     return [book.unmet, ...(record?.shards ? [`${shard.names}: ${record.shards}`] : [])];
   }
   const { wins, fewestHits, firstWon } = record;
-  const hits = fewestHits === 1 ? 'once' : `${fewestHits} times`;
   const most = prizes.unhurt === 1 ? 'one hit' : `${prizes.unhurt} hits`;
   return [
     ...book.met,
     `Beaten ${wins === 1 ? 'once' : `${wins} times`}, first on ${new Date(firstWon).toLocaleDateString('en-GB')}`,
     fewestHits <= prizes.unhurt
       ? `Fewest hits: ${fewestHits}. The gold trophy is yours`
-      : `Fewest hits: ${hits}. A gold trophy for ${most} at most`,
+      : `Fewest hits: ${fewestHits}. A gold trophy for ${most} at most`,
     `${shard.names}: ${record.shards}. ${rod.shards} of them make its rod`,
   ];
 }

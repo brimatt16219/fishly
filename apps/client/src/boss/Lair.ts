@@ -222,7 +222,8 @@ export class Lair {
           const angle = i * 2.39996;
           const out = 9.6 + ((i * 0.618) % 1) * 4.8;
           const { x, z } = outAlong(ITHMERE, angle, out);
-          if (mark.safe?.some((one) => Math.hypot(one.x - x, one.z - z) < mark.size)) continue;
+          if (mark.safe?.some((one) => Math.hypot(one.x - x, one.z - z) < mark.size + 0.4))
+            continue;
           this.raise(x, z, now + (i % 5) * 0.03, 0.8 + (i % 4) * 0.14);
         }
         break;
