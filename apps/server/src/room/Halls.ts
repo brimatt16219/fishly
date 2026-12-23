@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { OwnerView } from '@fishly/shared';
+import type { Floor, OwnerView } from '@fishly/shared';
 import type { Hall } from './Hall.ts';
 
 /** A hall someone is in, and whose it is. */
@@ -11,14 +11,18 @@ export interface Inside {
   about: OwnerView;
 }
 
-/** Where somebody indoors is: in a hall, or down in the altar's grotto or the Low Hold, each of which is one for all. */
-export type Indoors = Inside | 'grotto' | 'hold';
+/** Where somebody indoors is: in a hall, or down in the altar's grotto, the Low Hold or the Bellows, each of which is one for all. */
+export type Indoors = Inside | 'grotto' | 'hold' | 'bellows';
+
+/** Whether that floor is a part of the sea's own map, with water to fish. */
+export const onSeaMap = (indoors: Indoors | undefined): boolean =>
+  indoors === 'hold' || indoors === 'bellows';
 
 export const hallIn = (indoors: Indoors | undefined): Inside | undefined =>
   typeof indoors === 'string' ? undefined : indoors;
 
 /** What the room and `insideOf` call the floor somebody is on. */
-export const floorOf = (indoors: Indoors | undefined): 'hall' | 'grotto' | 'hold' | undefined =>
+export const floorOf = (indoors: Indoors | undefined): Floor | undefined =>
   typeof indoors === 'string' ? indoors : indoors && 'hall';
 
 /** Whether two are on one floor: the same hall, both at the altar, both in the hold, or both out of doors. */

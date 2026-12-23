@@ -71,6 +71,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
 | `src/shadows.ts`        | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
 | `src/hold.ts`           | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
+| `src/slagwaterCut.ts`   | Slagwater Cut: when each crack of the crust parts and shuts, what lives in it, and where slag drips     |
+| `src/bellows.ts`        | The Bellows: the giant's breath, what the lava is while it is low and high, the hatch and the door      |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
 | `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
@@ -102,16 +104,18 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters (`turned` has them meet along x and z). Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
    Water that lies quite still over land one walks on is a pool marked `still`: the page draws it apart, as a mirror (`apps/client/src/skyglass`). It has no walls round it, so it is waded in.
-7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` with a name of its own in `insideOf`.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` and `src/places/bellows.ts` with a name of its own in `insideOf`.
 8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches, `{ by: 'visit', afloat: true }` counts only aboard a boat, and `{ by: 'lull' }` is being there as the giant of Emberjaw is sung to sleep. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
 9. A line in `src/flights.ts`: what the camera glides over at a player's first landing, ending at what the place is remembered by, and the words under its name. A test fails for a place without one, among them those that move and those on no chart.
 10. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+
+A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from where and through which waters. A pool marked `cloud` is no water, and its model draws all of it. A water that holds one visitor for one player, as a flower of `src/cinderbloom.ts` does, needs no Common fish of its own.
 
 The first small places, in `src/places`, each have a rule of their own in one public file and, where something is secret, one in `src/secret`: the trees and fruit of Windfall Orchard (`src/orchard.ts`), the winches of Long Legs (`src/winches.ts`) and the moths of Mothwick Wood (`src/moths.ts`). A fish that comes up only for fallen fruit has `under` in its secret half. Their people, quests and hidden places are in `src/places/folk.ts`, `quests.ts` and `hidden.ts`, and join the lists of the whole game from there. A place may have `pools`, water on its land, and one with a `flow` is a stream.
 
 ## Lava
 
-A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everything goes by that one mark: only a heat-proof rod may be cast into it (`mayCastInto` in `packages/shared/src/liquid.ts`), nobody can stand in it, no trap lies in it, now and then gold comes up with a fish (`slag` in `src/secret/rules.ts`), and the page draws, splashes and cools it as lava. It has to lie in a map's `pools`, over the sea. Two pools of it whose outlines share an edge are drawn as one sheet. Its Common fish must still be light enough for the weakest rod. Whatever sends a player to a fish or a water has to ask first whether they own a heat-proof rod (`hasHeatproof` in the room's `Bag`).
+A water is lava when its habitat in `src/areas.ts` has `liquid: 'lava'`. Everything goes by that one mark: only a heat-proof rod may be cast into it (`mayCastInto` in `packages/shared/src/liquid.ts`), nobody can stand in it, no trap lies in it, now and then gold comes up with a fish (`slag` in `src/secret/rules.ts`), and the page draws, splashes and cools it as lava. It has to lie in a map's `pools`, over the sea. Two pools of it whose outlines share an edge are drawn as one sheet. Its Common fish must still be light enough for the weakest rod. Whatever sends a player to a fish or a water has to ask first whether they own a heat-proof rod (`hasHeatproof` in the room's `Bag`). Lava that rises and sinks is marked `moves`: its `y` is its highest, and the page draws it apart.
 
 ## Adding a coat
 
@@ -143,6 +147,7 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A recipe goes in `src/recipes.ts`, on an area's page. What it makes must be there and be marked `earn: { by: 'made' }`, or for a rod `path: 'crafted'` with a `worth`. Every part must come from an area open at the recipe's level. A charm's recipe needs `needs`; what is made once may give `xp`.
 3. What a rod or a charm does beyond its stats goes in its `gives`. Everything `GearGives` can hold has words in `apps/client/src/ui/givesWords.ts` and is read in one place, `gearOf` in `packages/shared/src/gear.ts`.
 4. Run `pnpm economy`, and `pnpm reel` if it helps at the reel.
+5. Every part, and every bait, has a use in the kiln of Glasswrack: put its id under a shape or a heart in `src/glasswrackKiln.ts`. The checker fails without it.
 
 ## Adding an enchant or a weekly job
 

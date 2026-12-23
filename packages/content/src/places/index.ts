@@ -1,10 +1,14 @@
+import { CINDERBLOOM_BEDS } from './cinderbloomBeds.ts';
 import { DRIZZLE_END } from './drizzleEnd.ts';
+import { GLASSWRACK } from './glasswrack.ts';
 import { KETTLE_ROCK } from './kettleRock.ts';
+import { KITEHOOK_BLUFF } from './kitehookBluff.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { OPEN_PALM } from './openPalm.ts';
 import { QUARTERHOLM } from './quarterholm.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
+import { SLAGWATER_CUT } from './slagwaterCut.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import { STOPCLOCK_PLACE } from './stopclock.ts';
 import type { PlaceData } from './types.ts';
@@ -30,6 +34,10 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   WINDFALL_ORCHARD,
   LONG_LEGS,
   MOTHWICK_WOOD,
+  SLAGWATER_CUT,
+  GLASSWRACK,
+  CINDERBLOOM_BEDS,
+  KITEHOOK_BLUFF,
   QUARTERHOLM,
   STOPCLOCK_PLACE,
   WEIGHHOUSE_PLACE,

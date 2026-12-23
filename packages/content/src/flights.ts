@@ -152,6 +152,36 @@ export const FLIGHTS: readonly Flight[] = [
   { place: 'stopclock', line: 'It lay down for a minute', seconds: 3.4, stops: [[-1, 0.8, -1]] },
   { place: 'weighhouse', line: 'It wants no more and no less', seconds: 3.6, stops: [[0, 4, -3]] },
 
+  // Round the Caldera.
+  {
+    place: 'glasswrack',
+    line: 'Lightning took root here',
+    seconds: 3.8,
+    stops: [
+      [3.4, 1.5, -3.6],
+      [-5.4, 4, -6.2],
+    ],
+  },
+  { place: 'cinderbloom-beds', line: 'Mind the ash', seconds: 3.4, stops: [[0, 1.5, 0]] },
+  {
+    place: 'kitehook-bluff',
+    line: 'As far up as the land goes',
+    seconds: 4.4,
+    stops: [
+      [-4, 5, -2.4],
+      [12, 3, -0.6],
+    ],
+  },
+  {
+    place: 'slagwater-cut',
+    line: 'Fire on the one side, sea on the other',
+    seconds: 4.4,
+    stops: [
+      [2.5, 1, 6],
+      [0, 1, -7.6],
+    ],
+  },
+
   // Those that move. Once round the shell; along the stalls to the cat.
   { place: 'dawdler', line: 'It did not notice you', seconds: 3.4, stops: [[0, 3, 5.5]] },
   { place: 'raftmarket', line: 'Here today', seconds: 3.4, stops: [[0, 1, -1.5]] },
@@ -159,10 +189,11 @@ export const FLIGHTS: readonly Flight[] = [
   // Rooms: short, as one sees most of them at once.
   { place: 'room-below', line: 'It was here all along', seconds: 3.4, stops: [[0, 0, -1.5]] },
   { place: 'low-hold', line: 'Still afloat, in its way', seconds: 3.4, stops: [[-5.4, 1, -1.5]] },
+  { place: 'bellows', line: 'In, and out', seconds: 3.8, stops: [[10.8, 1, -7.1]] },
 ];
 
 /** Rooms on no chart, which the page itself remembers having shown. */
-export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold'] as const;
+export const FLIGHT_ROOMS = [ROOM_BELOW.id, 'low-hold', 'bellows'] as const;
 
 /** The flight over a place, by its id. */
 export const flightOver = (place: string): Flight | undefined =>

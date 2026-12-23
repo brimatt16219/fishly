@@ -39,6 +39,8 @@ export class Splashes {
   readonly mesh: THREE.InstancedMesh;
   /** The share of droplets each splash throws, from 0 to 1. Lower quality throws fewer. */
   share = 1;
+  /** Says whether something else shows a splash there: over a cloud no droplets fly. */
+  instead: ((x: number, z: number, count: number) => boolean) | undefined;
 
   private readonly droplets: Droplet[] = Array.from({ length: MAX_DROPLETS }, () => ({
     position: new THREE.Vector3(),
@@ -73,6 +75,7 @@ export class Splashes {
    * `power` of 1 is a bobber landing; a fish breaking the surface is more.
    */
   burst(x: number, z: number, count: number, strength = 1): void {
+    if (this.instead?.(x, z, count)) return;
     let power = strength;
     const level = poolLevel(x, z);
     const molten = level !== undefined && isLava(x, z);

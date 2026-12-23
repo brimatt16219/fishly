@@ -40,6 +40,8 @@ export function bellAt({ rings, rests }: BellRules, since: number): BellState {
 /** What decides which ways are open to a player. */
 export interface WaysOpenBy {
   bell: boolean;
+  /** The giant has breathed in, and the ledges in his chest are dry (`bellows.ts`). */
+  breath?: boolean;
   /** The boss that is awake, if one is. */
   awake?: string | undefined;
   /** Quests finished and puzzles solved. */
@@ -49,9 +51,10 @@ export interface WaysOpenBy {
 
 /** The ways open to a player, by their ids, in the map's order. */
 export function openWays(ways: readonly Way[] | undefined, standing: WaysOpenBy): string[] {
-  const { bell, awake, quests, puzzles } = standing;
+  const { bell, breath = false, awake, quests, puzzles } = standing;
   const fits = (key: WayKey): boolean => {
     if (key.by === 'bell') return bell;
+    if (key.by === 'breath') return breath;
     if (key.by === 'awake') return key.boss === awake;
     return key.by === 'quest' ? quests.includes(key.quest) : puzzles.includes(key.puzzle);
   };

@@ -125,8 +125,9 @@ describe('the streets of the past', () => {
     expect(past.fits(street.x, street.z)).toBe(true);
     expect(present.fits(street.x, street.z)).toBe(false);
     expect(present.waterAt(street.x, street.z)?.area).toBe('mistmere-fen');
-    // Every way is one the map knows, and only the gate and the streets there are.
-    expect(BY_BELL).toEqual(SEA_MAP.ways?.map(({ id }) => id).filter((id) => id !== 'fen-gate'));
+    // Every way is one the map knows, and only the gate, the ledges of the Bellows and the streets there are.
+    const others = ['fen-gate', CONTENT.breath.way];
+    expect(BY_BELL).toEqual(SEA_MAP.ways?.map(({ id }) => id).filter((id) => !others.includes(id)));
   });
 
   it('lead where the present does not, and shorten the way to the shrine', () => {

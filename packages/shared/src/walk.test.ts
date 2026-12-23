@@ -14,6 +14,7 @@ import { BOAT_DOCK, CORAL_STEPS, ISLAND_PATHS, STAIRS, stepAt } from '@fishly/co
 import { describe, expect, it } from 'vitest';
 import { castLanding } from './cast.ts';
 import { placeAt } from './chart.ts';
+import { insideOf } from './hall.ts';
 import { ROOM_SLACK, WalkMap } from './walk.ts';
 
 const walk = new WalkMap(SEA_MAP);
@@ -299,7 +300,8 @@ describe('the paths of Lanternquay', () => {
   });
 
   // One test for each, as the search for a way takes seconds on a busy computer.
-  it.each(TOWNSFOLK.people)(
+  // Whoever is in the Bellows is walked up to in `bellows.test.ts`.
+  it.each(TOWNSFOLK.people.filter(({ x, z }) => insideOf(x, z) === undefined))(
     'can walk up to $name, who stands in the way',
     { timeout: 30_000 },
     (person) => {

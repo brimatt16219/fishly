@@ -106,6 +106,8 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `bobbers.py` builds the bobbers a player can fish with (tasks 2.5, 2.9, 2.10, 3.1 and 3.3), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
 
+`ember_blown.py` builds those that players blow at the kiln (task 4.12): `bobber-blown-<shape>` for each shape, in the page's colours on its `tint` and `trim` surfaces, and `blown-heart` with a version for each thing in the bubble, in the order of `packages/content/src/glasswrackKiln.ts`.
+
 ## Rods
 
 `rods.py` builds the rods (tasks 2.10, 3.3 and 3.7), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.

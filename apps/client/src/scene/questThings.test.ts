@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  OFF_CHART,
   PUZZLES,
   type Puzzle,
   QUESTS,
@@ -227,14 +228,16 @@ describe('what quests put in the world', () => {
 
   it('has the island built, or being built, wherever something is near enough to draw', () => {
     const spots = [...finds.flatMap(({ spots }) => spots), ...PUZZLES.flatMap((one) => one.pieces)];
+    // And in the places that no chart shows.
+    const places = [...SEA.places, ...OFF_CHART];
     for (const { id, x, z } of spots) {
-      const home = SEA.places.find((place) => Math.hypot(place.x - x, place.z - z) <= place.radius);
+      const home = places.find((place) => Math.hypot(place.x - x, place.z - z) <= place.radius);
       expect(home, id).toBeDefined();
       for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
         const from = [x + Math.cos(angle) * SHOWN_WITHIN, z + Math.sin(angle) * SHOWN_WITHIN];
         const [fromX = 0, fromZ = 0] = from;
         expect(
-          placesWanted(SEA.places, () => false, fromX, fromZ),
+          placesWanted(places, () => false, fromX, fromZ),
           id,
         ).toContain(home?.id);
       }

@@ -32,8 +32,15 @@ export const isIndoors = (z: number): boolean => z < INDOORS_FROM;
 /** The Low Hold lies the other way, beyond the sea on its +z side (`hold.ts`): its middle, and how far its dark reaches. */
 export const HOLD_AT = { x: 0, z: 1700, radius: 40 } as const;
 
+/** Farther out that way still lies the Bellows (`bellows.ts`). */
+export const BELLOWS_AT = { x: 0, z: 2000, radius: 50 } as const;
+
+/** The floors that are apart from the sea. */
+export type Floor = 'hall' | 'grotto' | 'hold' | 'bellows';
+
 /** Which floor a spot is on. Nothing means out of doors. */
-export function insideOf(x: number, z: number): 'hall' | 'grotto' | 'hold' | undefined {
+export function insideOf(x: number, z: number): Floor | undefined {
+  if (Math.hypot(x - BELLOWS_AT.x, z - BELLOWS_AT.z) <= BELLOWS_AT.radius) return 'bellows';
   if (Math.hypot(x - HOLD_AT.x, z - HOLD_AT.z) <= HOLD_AT.radius) return 'hold';
   if (!isIndoors(z)) return undefined;
   return x > (HALL_AT.x + GROTTO_AT.x) / 2 ? 'grotto' : 'hall';

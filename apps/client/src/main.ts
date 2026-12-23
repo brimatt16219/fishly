@@ -13,10 +13,12 @@ import {
   BOBBERS,
   BOOK,
   BOSSES,
+  BREATH,
   CAST_RULES,
   type CarrierRules,
   CHARMS,
   type CharacterLook,
+  CRUST,
   DAWDLER,
   FISH,
   FLOTSAM,
@@ -28,6 +30,7 @@ import {
   HOLD_RULES,
   ISLAND_PATHS,
   ISLES,
+  KITE,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -64,7 +67,7 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { FLATS } from '@fishly/content/lanternquay';
+import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT, TOWER } from '@fishly/content/lanternquay';
 import {
   anvilNext,
   ashoreFrom,
@@ -77,6 +80,7 @@ import {
   carriedOn,
   castLanding,
   castRulesWith,
+  crustWater,
   type Deeds,
   deckDistance,
   earnProgress,
@@ -92,12 +96,14 @@ import {
   type HallMessage,
   HOLD_AT,
   hasOil,
+  inside,
   insideOf,
   isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
   lampHolds,
+  ledgesHold,
   mayCastInto,
   mistAt,
   mistKnows,
@@ -135,6 +141,7 @@ import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
+import { BellowsShow, inBellows } from './bellows/Bellows';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
@@ -144,7 +151,7 @@ import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
 import { matters } from './character/dress';
-import { FishingLine } from './character/FishingLine';
+import { FishingLine, type Flown } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
@@ -165,6 +172,7 @@ import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effect
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
+import { EmberIsles } from './emberIsles/EmberIsles';
 import { Feel } from './feel/Feel';
 import { BellCount, countWords } from './fen/BellCount';
 import { BellWatch } from './fen/BellWatch';
@@ -202,6 +210,8 @@ import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
 import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
+import { KiteCast } from './kitehook/KiteCast';
+import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -308,6 +318,9 @@ const GUIDE_SAYS_SECONDS = 6;
 const HELM_NOTE_SECONDS = 7;
 /** CSS pixels from the bottom of a phone's screen to over the helm's button. */
 const HELM_CLEARANCE = 364;
+/** The cloud under Kitehook Bluff in the sea, and the layers over it as the gauge shows them. */
+const CLOUD_AT = BLUFF_CLOUD.map(([x, z]) => [x + KITEHOOK_AT.x, z + KITEHOOK_AT.z] as const);
+const KITE_BANDS = KITE.bands.map(({ name }, i) => ({ name, end: KITE.bands[i + 1]?.from ?? 1 }));
 /** How often the aim mark checks whether it is over water, in seconds. */
 const AIM_CHECK_EVERY = 0.1;
 /** With a fish on, the rod bends this far while the fish is in the bar, and this far while it is out. */
@@ -465,6 +478,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
+  page: BREATH.locked,
   trading: 'Finish your trade first.',
 };
 
@@ -540,7 +554,10 @@ async function start(): Promise<void> {
   player.add(blobShadow);
 
   const bobbers = new Bobbers(models);
-  const line = new FishingLine(CAST_RULES.flightSeconds, bobbers);
+  const makeKite = (): KiteRig => new KiteRig(models);
+  const line = new FishingLine(CAST_RULES.flightSeconds, bobbers, makeKite);
+  /** Casting from the top of Kitehook Bluff. The gallery has none. */
+  const kite = walk ? new KiteCast(walk, () => island?.weather ?? 'clear') : undefined;
   scene.add(line.object);
   const aim = new AimMark();
   scene.add(aim.mesh);
@@ -574,7 +591,8 @@ async function start(): Promise<void> {
   const water = new Water();
   /** Starts a ring spreading over the sea, or the pool at that spot. */
   const ripple = (x: number, z: number): void => {
-    if (skyglass?.covers(x, z)) skyglass.ring(x, z);
+    if (isles?.clouds && inside(CLOUD_AT, x, z)) isles.clouds.puff(x, BLUFF.cloud, z, 2);
+    else if (skyglass?.covers(x, z)) skyglass.ring(x, z);
     else if (poolLevel(x, z) === undefined) water.addRipple(x, z);
     else if (isLava(x, z)) ringLava(x, z);
     else ripplePool(x, z);
@@ -716,6 +734,7 @@ async function start(): Promise<void> {
     {
       parts: models,
       bobbers,
+      makeKite,
       sparks,
       ripple: (x, z) => ripple(x, z),
       splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
@@ -737,7 +756,7 @@ async function start(): Promise<void> {
       sees: (inside, x, z) => {
         const { position } = player;
         if (isIndoors(position.z)) return floorAt(position)?.sees(inside, x, z) === true;
-        return inside === (inHold(position.x, position.z) ? 'hold' : '');
+        return inside === (deepFloor(position.x, position.z) ?? '');
       },
     },
     CAST_RULES.flightSeconds,
@@ -768,6 +787,11 @@ async function start(): Promise<void> {
       ? new GrottoScene(ALTAR, models, altarKeeper, TOWNSFOLK.greetReach, others.names)
       : undefined;
   if (grotto) scene.add(grotto.group);
+  /** The floor of the sea's own map, far from all of it, that a spot is on, if it is on one. */
+  const deepFloor = (x: number, z: number): 'hold' | 'bellows' | undefined => {
+    const floor = insideOf(x, z);
+    return floor === 'hold' || floor === 'bellows' ? floor : undefined;
+  };
   /** The indoor floor that a spot is on, if it is on one. */
   const floorAt = ({ x, z }: { x: number; z: number }): Indoors | undefined => {
     const floor = insideOf(x, z);
@@ -874,7 +898,7 @@ async function start(): Promise<void> {
         {
           splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
           ripple: (x, z) => ripple(x, z),
-          playAt: (effect, x, z, note) => sound.playAt(effect, x, z, { note }),
+          playAt: (effect, x, z, note, size) => sound.playAt(effect, x, z, { note, size }),
           say: (words) => say(words),
           tremble: () => {
             if (!settings.lessFlashing) feel.shake(1, 0.4);
@@ -885,10 +909,39 @@ async function start(): Promise<void> {
       )
     : undefined;
   if (isles) scene.add(isles.group);
+  // What goes into the cloud or comes out of it throws puffs of it, and no water.
+  splashes.instead = (x, z, count) => {
+    if (!isles?.clouds || !inside(CLOUD_AT, x, z)) return false;
+    isles.clouds.puff(x, BLUFF.cloud, z, Math.min(9, 2 + Math.round(count / 2)));
+    sound.playAt('cloudPuff', x, z);
+    return true;
+  };
   /** The mirror of Skyglass Flats with the shadows on it, and the inside of the wreck. */
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
+  /** The giant's chest, behind the forge of Emberjaw. */
+  const bellows = world
+    ? new BellowsShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+          tremble: () => {
+            if (!settings.lessFlashing) feel.shake(1, 0.4);
+          },
+        },
+        sparks,
+      )
+    : undefined;
+  if (bellows) scene.add(bellows.group);
+  /** Where bobbers float now: the player's own, and others'. */
+  const afloat = (): { x: number; z: number }[] => {
+    const { x, z } = line.bobberPosition;
+    return [...(line.state === 'floating' ? [{ x, z }] : []), ...others.floating()];
+  };
   /** Whether the player's own lamp burns in the hold, as the room has it. */
   let holdLit = true;
   let toldSoftly = false;
@@ -1586,6 +1639,7 @@ async function start(): Promise<void> {
         child !== trapRing.mesh &&
         child !== buoys.group &&
         child !== midway.group &&
+        child !== ember.group &&
         child !== quarterholm.group &&
         child !== hooked?.root &&
         child !== auras.group,
@@ -2016,6 +2070,36 @@ async function start(): Promise<void> {
     shine: (x, y, z) => specialBurst(sparks, x, y, z, ALTAR_LIGHT, false),
   });
   document.body.append(altarDesk.panel.element);
+  // --- The kiln and the beds of the Ember Isles ---
+  const ember = new EmberIsles({
+    models,
+    lampLevel,
+    sparks,
+    ask: (request) => link.askEmber(request),
+    quests: () => questLog.done().map(({ id }) => id),
+    records: () => questLog.records,
+    say: (words, lasts) => say(words, lasts),
+    sound: (name) => sound.play(name),
+    beforePanel: () => {
+      loop.walk();
+      shutPanels();
+    },
+    fishPicture: (fishId) => {
+      const species = FISH.find(({ id }) => id === fishId);
+      return (
+        species &&
+        pictureOf(
+          shelf.get(species, {}).then((image) => image ?? new ImageData(1, 1)),
+          { width: PORTRAIT_WIDTH, height: PORTRAIT_HEIGHT },
+          1,
+        )
+      );
+    },
+    stuffPicture: (id) => smallIcon(id, 3),
+    bobberPicture: (id) => pictureOf(bobberPortraits.get(id), BOBBER_PICTURE, 3),
+  });
+  document.body.append(...ember.panels.map(({ element }) => element));
+  scene.add(ember.group);
   // --- Traps and nets ---
   // The room decides all of it. The desk hears it, says it, and knows what can be done from here.
   const trapDesk = new TrapDesk({
@@ -2315,6 +2399,14 @@ async function start(): Promise<void> {
     const target = questLog.target(player.position);
     // Nothing up there is any way to walk from the Room Below.
     if (!target || isBelow(player.position.x, player.position.z)) return undefined;
+    // Nor from the Bellows to anywhere else. To what is down there leads its hatch.
+    const { x: hereX, z: hereZ } = player.position;
+    if (inBellows(hereX, hereZ) !== inBellows(target.x, target.z)) {
+      if (inBellows(hereX, hereZ)) return undefined;
+      const { x, z } = BREATH.out;
+      const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
+      return { ...target, x, z, reach: 1, top, person: undefined, place: 'emberjaw-caldera' };
+    }
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;
@@ -2355,6 +2447,7 @@ async function start(): Promise<void> {
   const walkNow = (): WalkMap | undefined => {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
+      breath: ledgesHold(BREATH, sky.hour),
       awake: bossShow?.opensGate,
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
@@ -2711,6 +2804,7 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       altarDesk.panel,
+      ...ember.panels,
       works.hands,
       works.scales,
       swapPanel,
@@ -2739,6 +2833,7 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       altarDesk.panel,
+      ...ember.panels,
       works.hands,
       works.scales,
       swapPanel,
@@ -2800,7 +2895,13 @@ async function start(): Promise<void> {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
     if (!floor) return { x, z };
-    const way = floor === 'grotto' ? ALTAR.way : floor === 'hold' ? HOLD_RULES.out : AQUARIUM.doors;
+    const ways = {
+      grotto: ALTAR.way,
+      hold: HOLD_RULES.out,
+      bellows: BREATH.out,
+      hall: AQUARIUM.doors,
+    };
+    const way = ways[floor];
     return { x: way.x, z: way.z };
   };
   /** Where the player is and the way they face, or the way their boat points. */
@@ -3132,6 +3233,16 @@ async function start(): Promise<void> {
       },
     },
     {
+      label: 'Climb out',
+      places: [{ area: 'lanternquay' as const, ...BREATH.door }],
+      use: () => {
+        if (seconds < pressAgainAt) return;
+        pressAgainAt = seconds + ANSWER_WITHIN;
+        loop.walk();
+        link.askIsle({ type: 'climb' });
+      },
+    },
+    {
       // Anywhere else down there. The ladder, where it is near, comes first.
       get label() {
         return holdLamp().label;
@@ -3405,6 +3516,7 @@ async function start(): Promise<void> {
   let boatHere: ReturnType<typeof boatUse>;
   let trapsHere: ReturnType<TrapDesk['use']>;
   let midwayHere: ReturnType<Midway['use']>;
+  let emberHere: ReturnType<EmberIsles['use']>;
   const trapRing = new AimMark();
   scene.add(trapRing.mesh);
   let boatLookedAt = 0;
@@ -3471,6 +3583,7 @@ async function start(): Promise<void> {
     buoys.clear();
     trapDesk.left();
     midway.left();
+    ember.left();
     quarterholm.left();
     bell.forget();
     arches?.left();
@@ -3526,7 +3639,13 @@ async function start(): Promise<void> {
         isHeld: isIndoor || isFighting || closeUp || hop.going,
       },
       aboard: aboard?.ownerId,
-      room: inHold(x, z) ? HOLD_RULES.hidden : isBelow(x, z) ? ROOM_BELOW.id : undefined,
+      room: inHold(x, z)
+        ? HOLD_RULES.hidden
+        : inBellows(x, z)
+          ? 'bellows'
+          : isBelow(x, z)
+            ? ROOM_BELOW.id
+            : undefined,
       isFree:
         island !== undefined &&
         (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
@@ -3617,6 +3736,7 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     midway: (message) => midway.hear(message, player.position),
+    ember: (message) => ember.hear(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
@@ -3674,12 +3794,21 @@ async function start(): Promise<void> {
         if (insideOf(move.x, move.z) !== insideOf(wasX, wasZ)) {
           player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
-          if (inHold(move.x, move.z) || inHold(wasX, wasZ)) {
+          if (deepFloor(move.x, move.z) || deepFloor(wasX, wasZ)) {
             // Up or down the ladder, dark for as long as it takes.
             fade.classList.add('dark');
             wakesAt = seconds + STEP_SECONDS;
             sound.play('step', { surface: 'boards' });
           }
+        } else if (
+          inBellows(move.x, move.z) &&
+          Math.hypot(move.x - wasX, move.z - wasZ) > 3 &&
+          !ledgesHold(BREATH, sky.hour)
+        ) {
+          // Caught on a ledge as he breathed out.
+          fade.classList.add('dark');
+          wakesAt = seconds + STEP_SECONDS;
+          say(BREATH.blown);
         }
         if (Math.hypot(move.x - player.position.x, move.z - player.position.z) > 3)
           isSetDown = true;
@@ -3800,6 +3929,7 @@ async function start(): Promise<void> {
           shrinePanel.setBag(message.bag);
           benchPanel.update(message.bag);
           altarDesk.panel.update(message.bag);
+          ember.update(message.bag);
           works.setBag(message.bag);
           swapPanel.setBag(message.bag);
           showRodSparks();
@@ -3883,9 +4013,14 @@ async function start(): Promise<void> {
       link.start(devKey(params.get('player'), window.localStorage, () => crypto.randomUUID()));
     },
   );
+  /** Whether the player's next line goes up on a kite. */
+  const flies = (): boolean =>
+    !crew.aboard && kite?.fliesFrom(player.position.x, player.position.z) === true;
   /** Where a cast of this charge would land. */
-  const landingFor = (charge: number): { x: number; z: number } =>
-    castLanding(
+  const landingFor = (charge: number): { x: number; z: number } => {
+    const { x, z } = player.position;
+    if (kite && flies()) return kite.spot(x, z, facing);
+    return castLanding(
       player.position.x,
       player.position.z,
       facing,
@@ -3895,11 +4030,24 @@ async function start(): Promise<void> {
         RODS.find(({ id }) => id === loop.rodId),
       ),
     );
+  };
+  /** How a line on a kite hangs with this much string. */
+  const flownBy = (out: number): Flown => ({
+    over: kite?.over(out) ?? 0,
+    own: questLog.done().some(({ id }) => id === KITE.own),
+  });
+  let kiteTips = 0;
   /** Whether the rod in hand would burn where a cast of this charge lands: words that say so, or nothing. */
   const wouldBurn = (charge: number): string | undefined => {
     const spot = landingFor(charge);
     const rod = RODS.find(({ id }) => id === loop.rodId);
     return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
+  };
+  /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
+  const covered = (charge: number): string | undefined => {
+    const spot = landingFor(charge);
+    const found = walk?.waterAt(spot.x, spot.z);
+    return found && crustWater(CRUST, found, spot, sky.hour).covered ? CRUST.covered : undefined;
   };
   /** A new level: the banner, a burst of light over the player, the chime, and a flash. */
   const markLevel = (): void => {
@@ -4037,17 +4185,35 @@ async function start(): Promise<void> {
     CAST_RULES,
     {
       canLand: (charge) => {
+        const { x, z } = player.position;
+        if (kite && flies()) return kite.isOver(x, z, facing);
         const spot = landingFor(charge);
         return isOpenWater(spot.x, spot.z);
       },
-      wouldBurn,
+      chargeOf: (held) => (flies() ? kite?.out(held) : undefined),
+      wouldBurn: (charge) => wouldBurn(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
+        if (!kite || !flies()) return;
+        // Out over the cloud, whichever way they stand.
+        const { x, z } = player.position;
+        const way = kite.way(x, z, facing);
+        if (way === undefined) {
+          say('Stand nearer the brink, over the cloud.');
+          return;
+        }
+        facing = way;
+        player.rotation.y = way;
+        sound.play('kiteUp');
+        if (kiteTips++ < 3) say('Let go when the bait hangs as high as you want it.', 4);
       },
-      lower: () => character.cancelCast(),
+      lower: () => {
+        character.cancelCast();
+        if (line.state === 'raised') line.stow();
+      },
       throwLine: () => {
-        sound.play('cast', { size: 1 + loop.charge * 2 });
+        if (!line.isFlown) sound.play('cast', { size: 1 + loop.charge * 2 });
         character.throwCast();
       },
       nibble: () => {
@@ -4186,6 +4352,9 @@ async function start(): Promise<void> {
       grotto,
       buoys,
       midway,
+      ember,
+      kite,
+      line,
       quarterholm,
       social,
     });
@@ -4214,7 +4383,7 @@ async function start(): Promise<void> {
     if (loop.stage !== 'throwing') return;
     const spot = landingFor(loop.charge);
     character.rodTip(rodTip);
-    line.cast(rodTip, spot.x, spot.z);
+    line.cast(rodTip, spot.x, spot.z, flies() ? flownBy(loop.charge) : undefined);
     loop.lineLeft(player.position.x, player.position.z, facing);
   };
   line.onLand = (x, z) => {
@@ -4225,9 +4394,12 @@ async function start(): Promise<void> {
       character.startReel();
       return;
     }
-    sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
-    ripple(x, z);
-    splashes.burst(x, z, 7);
+    // A bait on a kite only stops where it hangs.
+    if (!line.isFlown) {
+      sound.play(isLava(x, z) ? 'sizzle' : 'plunk');
+      ripple(x, z);
+      splashes.burst(x, z, 7);
+    }
     loop.lineLanded();
   };
   line.onSpout = (x, z) => splashes.burst(x, z, 5, 0.8);
@@ -4455,7 +4627,10 @@ async function start(): Promise<void> {
     if (!noteElement.hidden && seconds > noteUntil) noteElement.hidden = true;
 
     // The mark on the water where the cast will land.
-    if (loop.stage === 'charging') {
+    if (loop.stage === 'charging' && flies()) {
+      // A bait on a kite has its shadow on the cloud instead.
+      aim.hide();
+    } else if (loop.stage === 'charging') {
       // On the flats the player turns with the shadow they mean, a little ahead of it.
       const { x, z } = player.position;
       const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : undefined;
@@ -4471,7 +4646,8 @@ async function start(): Promise<void> {
         const burns = wouldBurn(loop.charge);
         // Said while there is still time to aim elsewhere, and so before anything is wasted.
         if (burns && noteElement.hidden) say(burns);
-        aimOpen = isOpenWater(spot.x, spot.z) && burns === undefined;
+        aimOpen =
+          isOpenWater(spot.x, spot.z) && burns === undefined && covered(loop.charge) === undefined;
       }
       // Over ground the mark lies on the ground, so it is not hidden under it.
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
@@ -4540,7 +4716,7 @@ async function start(): Promise<void> {
       const box = pipeline.canvas.getBoundingClientRect();
       markPoint.copy(line.bobberPosition);
       const over = poolLevel(markPoint.x, markPoint.z);
-      markPoint.y = (over ?? 0) + MARK_HEIGHT;
+      markPoint.y = line.isFlown ? line.bobberPosition.y + 0.7 : (over ?? 0) + MARK_HEIGHT;
       markPoint.project(rig.camera);
       hud.showHookNow(
         loop.sinceStage,
@@ -4551,7 +4727,14 @@ async function start(): Promise<void> {
     } else {
       hud.hideHookNow();
     }
-    if (loop.stage === 'charging') hud.showCharge(loop.charge);
+    if (loop.stage === 'charging' && kite && flies()) {
+      const out = loop.charge;
+      hud.showKite(out, kite.band(out), KITE_BANDS);
+      character.rodTip(rodTip);
+      const { x, z } = player.position;
+      const spot = kite.spot(x, z, facing);
+      if (kite.isOver(x, z, facing)) line.raise(rodTip, spot.x, spot.z, flownBy(out));
+    } else if (loop.stage === 'charging') hud.showCharge(loop.charge);
     else if (reel) {
       hud.showReel({
         bar: reel.state.bar,
@@ -4770,7 +4953,10 @@ async function start(): Promise<void> {
       roomWeather === undefined,
     );
     const holdHere = !inHall && inHold(player.position.x, player.position.z);
-    const below = holdHere || (!inHall && isBelow(player.position.x, player.position.z));
+    const bellowsHere = !inHall && inBellows(player.position.x, player.position.z);
+    const below =
+      holdHere || bellowsHere || (!inHall && isBelow(player.position.x, player.position.z));
+    bellows?.update({ delta, seconds, hour: sky.hour, player: player.position });
     hold?.update({
       delta,
       seconds,
@@ -4803,7 +4989,8 @@ async function start(): Promise<void> {
     const emberPlace = inHall
       ? undefined
       : calderaPlace(sky.hour, player.position.x, player.position.z);
-    const belowLook = holdHere && hold ? hold.look : LOOK_BELOW;
+    const deepLook = holdHere ? hold?.look : bellowsHere ? bellows?.look : undefined;
+    const belowLook = deepLook ?? LOOK_BELOW;
     sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(emberPlace ? CALDERA_WATER : FEN_WATER, sky.place?.share ?? 0);
@@ -4838,6 +5025,7 @@ async function start(): Promise<void> {
       lullaby: island?.lullaby ?? 0,
       sighs: island?.sighs === true,
       dark: sky.dark,
+      lines: afloat(),
     });
     if (skyglass) {
       skyglass.update({
@@ -4937,6 +5125,8 @@ async function start(): Promise<void> {
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
+    ember.frame(drawnDelta, player.position);
+    watchKitesFrom(rig.yawAngle);
     quarterholm.update(
       seconds,
       drawnDelta,
@@ -5063,6 +5253,7 @@ async function start(): Promise<void> {
       boatHere = boatUse();
       trapsHere = trapDesk.use();
       midwayHere = crew.aboard ? undefined : midway.use(player.position.x, player.position.z);
+      emberHere = crew.aboard ? undefined : ember.use(player.position.x, player.position.z);
     }
     const usable =
       island !== undefined && !panelOpen && !loop.busy && !(bossShow?.isFighting ?? false);
@@ -5088,7 +5279,8 @@ async function start(): Promise<void> {
         )
       : Number.POSITIVE_INFINITY;
     // The nearest of what the boat, the traps and the place have to offer.
-    const elsewhere = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere] : [];
+    const elsewhere =
+      usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere] : [];
     const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)
@@ -5108,7 +5300,7 @@ async function start(): Promise<void> {
     } else trapRing.hide();
     placeHere = here;
     // A catch's card lies where these buttons do, so they wait until it is put away.
-    placePrompt.hidden = !here || card.visible;
+    placePrompt.hidden = !here || card.visible || line.state === 'raised';
     if (here && placePrompt.textContent !== here.label) placePrompt.textContent = here.label;
     // Taking the helm of the player's own boat, or leaving it to walk the deck.
     const helmHere = usable && (crew.atHelm || crew.canTakeHelm);
@@ -5175,8 +5367,8 @@ async function start(): Promise<void> {
     // hall the island is still there, just outside its doors.
     const { doors } = AQUARIUM;
     const airAt = outOfDoors();
-    // The hold is a place of the world, as what is under the sky is.
-    const builtAt = inHold(player.position.x, player.position.z) ? player.position : airAt;
+    // The hold and the Bellows are places of the world, as what is under the sky is.
+    const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
     world?.update(builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -5186,6 +5378,10 @@ async function start(): Promise<void> {
     const { x: hatchX, z: hatchZ } = HOLD_RULES.out;
     if (Math.hypot(hatchX - player.position.x, hatchZ - player.position.z) < HALL_WITHIN) {
       hold?.prepare();
+    }
+    const { x: doorX, z: doorZ } = BREATH.out;
+    if (Math.hypot(doorX - player.position.x, doorZ - player.position.z) < HALL_WITHIN) {
+      bellows?.prepare();
     }
     if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
       hall?.prepare();
@@ -5317,7 +5513,9 @@ async function start(): Promise<void> {
     }
     // Once there is something to see, the dark over the doors lifts.
     const canSee =
-      (!inHall || indoors?.ready) && (!holdHere || world?.standing.includes('low-hold'));
+      (!inHall || indoors?.ready) &&
+      (!holdHere || world?.standing.includes('low-hold')) &&
+      (!bellowsHere || world?.standing.includes('bellows'));
     if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
@@ -5355,7 +5553,7 @@ async function start(): Promise<void> {
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // Before all of them comes the friend the player has just asked to be led to.
-    const toFriend = inHall || holdHere ? undefined : social.lead(friendTarget);
+    const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
     const running = arches?.goal;
     guideBar.goal(
@@ -5373,9 +5571,11 @@ async function start(): Promise<void> {
     const going =
       panelOpen || card.visible || inHall || holdHere || inFight
         ? undefined
-        : lead
-          ? guidePlace()
-          : (mapSpot ?? questAt);
+        : bellowsHere
+          ? questAt
+          : lead
+            ? guidePlace()
+            : (mapSpot ?? questAt);
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     let pointed = going !== undefined && !arrived;
