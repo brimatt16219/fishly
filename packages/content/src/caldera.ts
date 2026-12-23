@@ -80,8 +80,8 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     ],
   }),
   at(0, 10.4, 0, {
-    id: 'abel',
-    name: 'Abel Thrum',
+    id: 'barnaby',
+    name: 'Barnaby Thrum',
     role: 'Lullaby keeper',
     y: JAW.tongue,
     reach: 2,
@@ -94,8 +94,8 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     ],
   }),
   at(-9.2, 25.2, 160, {
-    id: 'dilly',
-    name: 'Dilly Brushett',
+    id: 'posy',
+    name: 'Posy Brushett',
     role: 'Tooth warden',
     y: JAW.jaw,
     reach: 2,
@@ -107,8 +107,8 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     ],
   }),
   at(2.4, -31.6, 20, {
-    id: 'sorrel',
-    name: 'Keeper Sorrel',
+    id: 'amity',
+    name: 'Keeper Amity',
     role: 'Shrine keeper',
     y: JAW.face,
     reach: 2.2,

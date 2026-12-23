@@ -148,7 +148,7 @@ export class Sleeper implements IsleShow {
       this.events.playAt('stirs', nose.x, nose.z);
       this.events.say('He stirs! Strike the anvil that glows.');
     }
-    if (settled && !sighs) this.events.say('Abel has hushed him. He sleeps, but he did not sigh.');
+    if (settled && !sighs) this.events.say('Barnaby has hushed him. He sleeps, but he did not sigh.');
     if (stirs && seconds >= this.nextShake) {
       this.nextShake = seconds + 2.6;
       this.events.tremble?.();

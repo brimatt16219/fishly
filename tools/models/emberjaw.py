@@ -177,7 +177,7 @@ def isle_emberjaw_jaw(m, v):
                 continue
             size = m.between(0.22, 0.34)
             m.lathe([(size, 0), (size * 0.8, 0.09), (0, 0.13)], 6).at(x, TONGUE - 0.02, z).paint("blush")
-    # The square: slabs of slag laid in a ring round where Abel stands.
+    # The square: slabs of slag laid in a ring round where Barnaby stands.
     for radius, count in ((1.5, 7), (2.7, 12), (3.9, 17)):
         for i in range(count):
             a = (i + (radius * 0.31)) / count * math.tau

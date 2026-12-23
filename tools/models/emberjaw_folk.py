@@ -119,12 +119,12 @@ def ysolt_head(m, v):
     m.box(0.12, 0.03, 0.03).at(0, 0.11, FRONT).paint("trunk")
 
 
-# --- Abel Thrum, who keeps the lullaby ---------------------------------------------------------------
+# --- Barnaby Thrum, who keeps the lullaby ---------------------------------------------------------------
 
 
-@townsperson("abel")
-def abel(m, v):
-    """Abel Thrum: thin, a long quiet coat, felt slippers, a small hammer held like a baton."""
+@townsperson("barnaby")
+def barnaby(m, v):
+    """Barnaby Thrum: thin, a long quiet coat, felt slippers, a small hammer held like a baton."""
     legs(m, "clothGrey", "canvasBlue", leg=0.17)
     for x in (-0.12, 0.12):
         m.box(0.21, 0.13, 0.32).at(x, 0, 0.05).paint("canvasBlue")
@@ -142,8 +142,8 @@ def abel(m, v):
     baton.at(0, -0.3, 0.02).tilt(x=60)
 
 
-@head_of("abel")
-def abel_head(m, v):
+@head_of("barnaby")
+def barnaby_head(m, v):
     skull(m, "skinTan")
     # His eyes are shut: he is listening.
     for x in (-0.11, 0.11):
@@ -160,12 +160,12 @@ def abel_head(m, v):
     m.ball(0.08).at(0.38, 0.24, -0.08).paint("sunGold")
 
 
-# --- Dilly Brushett, with thirty teeth to do ------------------------------------------------------------
+# --- Posy Brushett, with thirty teeth to do ------------------------------------------------------------
 
 
-@townsperson("dilly")
-def dilly(m, v):
-    """Dilly Brushett, tooth warden: a white overall, a sash, and a brush as tall as she is."""
+@townsperson("posy")
+def posy(m, v):
+    """Posy Brushett, tooth warden: a white overall, a sash, and a brush as tall as she is."""
     legs(m, "paintWhite", "paintBlue", leg=0.2)
     body(m, "paintWhite", width=0.52, depth=0.32, belt="canvasBlue")
     m.box(0.12, 0.78, 0.03).at(0, HIP + 0.0, 0.17).tilt(z=32).paint("poolMint")
@@ -180,8 +180,8 @@ def dilly(m, v):
     brush.at(0, -0.3, 0.03).tilt(x=90)
 
 
-@head_of("dilly")
-def dilly_head(m, v):
+@head_of("posy")
+def posy_head(m, v):
     skull(m, "skinMid")
     eyes(m, height=0.11)
     hair_cap(m, "hairBlond", back=0.22)
@@ -195,12 +195,12 @@ def dilly_head(m, v):
     m.box(0.12, 0.12, 0.04).at(0, 0.5, 0.2).paint("poolMint")
 
 
-# --- Keeper Sorrel, who tucks him in -----------------------------------------------------------------------
+# --- Keeper Amity, who tucks him in -----------------------------------------------------------------------
 
 
-@townsperson("sorrel")
-def sorrel(m, v):
-    """Keeper Sorrel: a quilted robe like a blanket, a candle in a jar, a finger to the lips."""
+@townsperson("amity")
+def amity(m, v):
+    """Keeper Amity: a quilted robe like a blanket, a candle in a jar, a finger to the lips."""
     m.lathe([(0.42, 0), (0.38, 0.4), (0.3, HIP + 0.1)], 9).paint("clothPurple")
     m.lathe([(0.44, 0.0), (0.43, 0.12)], 9).paint("sunGold")
     body(m, "clothPurple", width=0.52, depth=0.34)
@@ -219,8 +219,8 @@ def sorrel(m, v):
     jar.at(0, -0.32, 0.02).tilt(x=90)
 
 
-@head_of("sorrel")
-def sorrel_head(m, v):
+@head_of("amity")
+def amity_head(m, v):
     skull(m, "skinDark")
     eyes(m, y=0.26, height=0.07)
     # Close grey curls, and a wreath of ash-blooms.
