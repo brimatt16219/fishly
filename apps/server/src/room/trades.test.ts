@@ -200,6 +200,7 @@ describe('a trade in the room', () => {
       swap: [{ swap: 'minnows', stay: 0 }],
       door: [{ type: 'through', door: 'wet-way', side: 'a' }],
       cups: [{ type: 'float', course: 'stair' }],
+      lamps: [{ type: 'take' }, { type: 'light', lamp: 0 }],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];

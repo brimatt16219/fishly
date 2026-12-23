@@ -16,7 +16,7 @@ export const LOW_HARBOUR_SECRETS: Readonly<Record<string, FishSecret>> = {
     habitats: ['sunk-light'],
     share: 1,
     prefers: { time: ['night'], bait: ['lugworm'] },
-    fight: { behaviours: ['darter', 'circler'], tempo: 0.6, stamina: 0.42 },
+    fight: { behaviours: ['darter', 'drifter'], tempo: 0.48, stamina: 0.42 },
   },
   'fanlight-ray': {
     habitats: ['sunk-light'],
