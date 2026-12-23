@@ -138,6 +138,18 @@ export class Quests {
     return moved;
   }
 
+  /** Development: puts a player at a step of a quest, or at its end. */
+  putAt(questId: string, step: number | undefined): void {
+    const quest = this.questOf(questId);
+    if (!quest) return;
+    const done = step === undefined || step >= quest.steps.length;
+    this.records.set(questId, {
+      ...newQuest(questId),
+      step: done ? quest.steps.length : Math.max(0, Math.floor(step)),
+      done,
+    });
+  }
+
   // -------------------------------------------------------------- puzzles
 
   puzzleOf(id: string): Puzzle | undefined {
