@@ -39,6 +39,7 @@ describe('gear on the page', () => {
     expect(charm('keepers-pebble')).toBe('Luck +20 at Coral Steps');
     expect(RODS.flatMap(rodCoatWords)).toEqual([
       'Turns 20% of plain fish Reefgrown, wherever you fish',
+      'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('bait-tin')).toBe('Keeps the bait 25% of the time');
     expect(charm('owl-feather')).toBe('Control +3, Calm +6 at night');

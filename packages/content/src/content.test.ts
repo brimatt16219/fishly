@@ -91,7 +91,7 @@ describe('the shipped data', () => {
     const special = RODS.filter((rod) => rod.path === 'sidegrade');
     expect(special).toHaveLength(3);
     // All but the last on the main path, which is dearer and asks for half the page.
-    const rivals = RODS.filter((rod) => rod.id !== 'reefheart-rod');
+    const rivals = RODS.filter((rod) => rod.id !== 'reefheart-rod' && rod.path !== 'boss');
     for (const rod of special) {
       const stats = ['lure', 'luck', 'control', 'calm', 'strength'] as const;
       const leads = (stat: (typeof stats)[number]) =>
@@ -104,7 +104,7 @@ describe('the shipped data', () => {
   });
 
   it('gives a rod light only from the dearer ones up, and never to the first three', () => {
-    const lit = RODS.filter((rod) => rod.effect).map((rod) => rod.price);
+    const lit = RODS.filter((rod) => rod.effect && rod.soldIn).map((rod) => rod.price);
     expect(Math.min(...lit)).toBeGreaterThan(10_000);
   });
 });

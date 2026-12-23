@@ -847,8 +847,8 @@ export const VARIANTS: VariantRules = {
       // Only Ithmere gives it: on one fish for each win, and now and then by the rod made of its masks.
       id: 'moonmasked',
       name: 'Moonmasked',
+      // Not told to the island: whoever has the rod lands one in twenty.
       price: 5,
-      announce: true,
       look: {
         colors: { back: 0x131c30, side: 0x2a3f68, belly: 0xf4f0e7, fin: 0x4b4f96 },
         blend: 0.94,
