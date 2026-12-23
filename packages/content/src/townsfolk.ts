@@ -53,7 +53,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       greeting: 'Looking for company?',
       lines: [
         'A guild is people who fish the better for knowing each other. I keep the books for all of them.',
-        'Level 10 will do to join one. To start your own, come at level 50 with 50,000 coins.',
+        'Level 15 will do to join one. To start your own, come at level 50 with 50,000 coins.',
         'Great catches and the goal of the week add to the rating. Every month begins a clean page.',
         'The four statues wear the crests of last month. The crests change. The bronze is patient.',
         'One hour in every four, one fish counts for far more. Your guild page says which, and when.',
