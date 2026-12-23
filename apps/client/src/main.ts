@@ -26,6 +26,7 @@ import {
   GOOD_NIGHTS,
   GUIDE,
   GUILDS,
+  HAZARDS,
   HIDDEN_PLACES,
   HOLD_RULES,
   ISLAND_PATHS,
@@ -150,13 +151,14 @@ import { CALDERA_WATER, calderaPlace } from './caldera/look';
 import { buildBlobShadow } from './character/BlobShadow';
 import { Bobbers } from './character/Bobbers';
 import { Character } from './character/Character';
-import { matters } from './character/dress';
+import { matters, SUIT_PIECE } from './character/dress';
 import { FishingLine, type Flown } from './character/FishingLine';
 import { DEFAULT_LOOK, randomLook } from './character/look';
 import {
   BOAT_PICTURE,
   BOBBER_PICTURE,
   DECOR_PICTURE,
+  GEAR_PICTURE,
   ModelPortraits,
   ROD_PICTURE,
   TRAP_PICTURE,
@@ -204,6 +206,7 @@ import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
+import { HazardDesk } from './hazard/HazardDesk';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
@@ -724,6 +727,24 @@ async function start(): Promise<void> {
   /** What large places are heard by, part by part. */
   const placeSounds = new PlaceSounds((effect, x, z, size) => sound.playAt(effect, x, z, { size }));
 
+  /** Cold, storm and depth: the line, the edge closing in, and what is worn against them. */
+  const hazardDesk = new HazardDesk({
+    rules: HAZARDS,
+    character,
+    sparks,
+    ask: (request) => link.askHazard(request),
+    say: (words) => say(words, HELM_NOTE_SECONDS),
+    sayAtStall: (words) => bagPanel.say(words),
+    changed: () => bagPanel.refresh(),
+    placeName: (id) => SEA.places.find((place) => place.id === id)?.name,
+    play: (effect) => sound.play(effect),
+    wakes: () => {
+      fade.classList.add('dark');
+      wakesAt = seconds + WAKE_SECONDS;
+    },
+    read: readStored,
+    write: writeStored,
+  });
   const rig = new CameraRig();
   const sun = new Sun(scene);
   const pipeline = new PixelPipeline(scene, rig.camera, { forceWebGL: params.has('gl') });
@@ -955,6 +976,7 @@ async function start(): Promise<void> {
   await pipeline.init();
   pipeline.canvas.id = 'game';
   document.body.prepend(pipeline.canvas);
+  pipeline.canvas.after(hazardDesk.edges.element);
 
   const overlayElement = document.getElementById('overlay');
   if (!overlayElement) throw new Error('Missing #overlay element');
@@ -1821,6 +1843,23 @@ async function start(): Promise<void> {
     },
     ROD_PICTURE,
   );
+  /** Somebody of the player's own build in each piece of gear. */
+  const gearPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => {
+      const wearer = new Character(look, models);
+      wearer.emptyHands();
+      wearer.setSuit(id);
+      wearer.update(0, 0, 0);
+      return wearer.root;
+    },
+    GEAR_PICTURE,
+  );
+  const gearPicture = async (id: string): Promise<ImageData> => {
+    // Its models are in a file of their own, which comes when somebody first asks.
+    while (!models.ready(SUIT_PIECE)) await new Promise((resolve) => setTimeout(resolve, 100));
+    return gearPortraits.get(id);
+  };
   const boatPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => {
@@ -1878,6 +1917,17 @@ async function start(): Promise<void> {
     deeds: () => deeds(),
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
+    weather: {
+      sells: () => {
+        const { x, z } = player.position;
+        const stall = HAZARDS.shops.find((one) => Math.hypot(one.x - x, one.z - z) < one.reach + 1);
+        return stall?.sells ?? [];
+      },
+      buy: (gear) => link.askHazard({ type: 'buy', gear }),
+      worn: () => hazardDesk.worn,
+      wear: (gear) => hazardDesk.wear(gear),
+      picture: gearPicture,
+    },
   });
   document.body.append(bagPanel.element);
   // --- The aquarium hall ---
@@ -3138,6 +3188,11 @@ async function start(): Promise<void> {
       use: () => openBag('shop', shop),
     })),
     { label: 'Buy bait', places: SHOPS.baitShops, use: () => openBag('bait') },
+    ...HAZARDS.shops.map(({ name, x, z, reach }) => ({
+      label: name,
+      places: [{ area: 'lanternquay' as const, x, z, reach }],
+      use: () => openBag('weather'),
+    })),
     {
       label: 'Workbench',
       places: BENCH.benches,
@@ -3741,6 +3796,7 @@ async function start(): Promise<void> {
     trap: (message) => trapDesk.hearTrap(message),
     midway: (message) => midway.hear(message, player.position),
     ember: (message) => ember.hear(message),
+    hazard: (message) => hazardDesk.receive(message),
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
@@ -3961,6 +4017,7 @@ async function start(): Promise<void> {
             boat: BOATS,
             decor: AQUARIUM.decor,
             trap: TRAPS.kinds,
+            key: HAZARDS.gear,
           }[kind];
           const name = list.find((entry) => entry.id === id)?.name ?? kind;
           sound.play('coin');
@@ -5130,6 +5187,12 @@ async function start(): Promise<void> {
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
     ember.frame(drawnDelta, player.position);
+    const own = link.id === undefined ? undefined : island?.players.get(link.id);
+    hazardDesk.frame(
+      own && { id: link.id ?? '', suit: own.suit, ails: own.ails },
+      seconds,
+      player.position,
+    );
     watchKitesFrom(rig.yawAngle);
     quarterholm.update(
       seconds,

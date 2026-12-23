@@ -10,6 +10,8 @@ export interface HazardGround {
   /** 1 is the mildest. Gear of this grade or a higher one, and the hazard is not there. */
   grade: number;
   outline: readonly Corner[];
+  /** What the ground is called, for the page of the gear that opens it: "the Shin Road". The place's own name, if left out. */
+  name?: string;
   /** It reaches those on the deck of a boat as well. A deck is shelter, if left out. */
   afloat?: true;
 }

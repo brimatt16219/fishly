@@ -56,7 +56,8 @@
   "islet-proving-ground-d1": "islet-proving-ground-d1.glb",
   "islet-proving-ground-d2": "islet-proving-ground-d2.glb",
   "islet-proving-ground-e1": "islet-proving-ground-e1.glb",
-  "islet-proving-ground-e2": "islet-proving-ground-e2.glb"
+  "islet-proving-ground-e2": "islet-proving-ground-e2.glb",
+  "weather-gear": "weather-gear.glb"
  },
  "models": [
   {
@@ -43847,6 +43848,1098 @@
       0.3
      ],
      "lights": []
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-torso__0",
+     "triangles": 84,
+     "min": [
+      -0.36,
+      0.0,
+      -0.235
+     ],
+     "max": [
+      0.36,
+      0.61,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.235,
+      0.36,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-hips",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-hips__0",
+     "triangles": 80,
+     "min": [
+      -0.425,
+      -0.4,
+      -0.282
+     ],
+     "max": [
+      0.425,
+      0.05,
+      0.282
+     ],
+     "lights": [],
+     "feet": [
+      -0.425,
+      -0.282,
+      0.425,
+      0.282
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-upper__0",
+     "triangles": 12,
+     "min": [
+      -0.12,
+      -0.3,
+      -0.12
+     ],
+     "max": [
+      0.12,
+      0.02,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.12,
+      0.12,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-lower__0",
+     "triangles": 48,
+     "min": [
+      -0.13,
+      -0.34,
+      -0.13
+     ],
+     "max": [
+      0.145,
+      0.0,
+      0.13
+     ],
+     "lights": [],
+     "feet": [
+      -0.13,
+      -0.13,
+      0.145,
+      0.13
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-thigh__0",
+     "triangles": 12,
+     "min": [
+      -0.105,
+      -0.34,
+      -0.105
+     ],
+     "max": [
+      0.105,
+      0.0,
+      0.105
+     ],
+     "lights": [],
+     "feet": [
+      -0.105,
+      -0.105,
+      0.105,
+      0.105
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-shin__0",
+     "triangles": 36,
+     "min": [
+      -0.14,
+      -0.32,
+      -0.14
+     ],
+     "max": [
+      0.14,
+      0.03,
+      0.225
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.14,
+      0.14,
+      0.225
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-felted-coat-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-felted-coat-head__0",
+     "triangles": 144,
+     "min": [
+      -0.3,
+      -0.03,
+      -0.445
+     ],
+     "max": [
+      0.3,
+      0.64,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.445,
+      0.3,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-torso__0",
+     "triangles": 200,
+     "min": [
+      -0.4,
+      -0.02,
+      -0.28
+     ],
+     "max": [
+      0.4,
+      0.615,
+      0.3
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.28,
+      0.4,
+      0.3
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-upper__0",
+     "triangles": 88,
+     "min": [
+      -0.145,
+      -0.31,
+      -0.145
+     ],
+     "max": [
+      0.145,
+      0.045,
+      0.145
+     ],
+     "lights": [],
+     "feet": [
+      -0.145,
+      -0.145,
+      0.145,
+      0.145
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-lower__0",
+     "triangles": 100,
+     "min": [
+      -0.135,
+      -0.35,
+      -0.135
+     ],
+     "max": [
+      0.135,
+      0.015,
+      0.135
+     ],
+     "lights": [],
+     "feet": [
+      -0.135,
+      -0.135,
+      0.135,
+      0.135
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-thigh__0",
+     "triangles": 88,
+     "min": [
+      -0.15,
+      -0.34,
+      -0.16
+     ],
+     "max": [
+      0.15,
+      0.035,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.16,
+      0.15,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-shin__0",
+     "triangles": 68,
+     "min": [
+      -0.16,
+      -0.32,
+      -0.15
+     ],
+     "max": [
+      0.16,
+      0.015,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.16,
+      -0.15,
+      0.16,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-down-suit-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-down-suit-head__0",
+     "triangles": 120,
+     "min": [
+      -0.34,
+      -0.03,
+      -0.315
+     ],
+     "max": [
+      0.34,
+      0.64,
+      0.27
+     ],
+     "lights": [],
+     "feet": [
+      -0.34,
+      -0.315,
+      0.34,
+      0.27
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-torso__0",
+     "triangles": 72,
+     "min": [
+      -0.36,
+      0.0,
+      -0.23
+     ],
+     "max": [
+      0.36,
+      0.62,
+      0.245
+     ],
+     "lights": [],
+     "feet": [
+      -0.36,
+      -0.23,
+      0.36,
+      0.245
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-hips",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-hips__0",
+     "triangles": 56,
+     "min": [
+      -0.46,
+      -0.44,
+      -0.314
+     ],
+     "max": [
+      0.46,
+      0.05,
+      0.314
+     ],
+     "lights": [],
+     "feet": [
+      -0.46,
+      -0.314,
+      0.46,
+      0.314
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-upper__0",
+     "triangles": 12,
+     "min": [
+      -0.11,
+      -0.3,
+      -0.11
+     ],
+     "max": [
+      0.11,
+      0.02,
+      0.11
+     ],
+     "lights": [],
+     "feet": [
+      -0.11,
+      -0.11,
+      0.11,
+      0.11
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-lower__0",
+     "triangles": 36,
+     "min": [
+      -0.12,
+      -0.33,
+      -0.12
+     ],
+     "max": [
+      0.12,
+      0.01,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.12,
+      0.12,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-thigh__0",
+     "triangles": 12,
+     "min": [
+      -0.115,
+      -0.34,
+      -0.115
+     ],
+     "max": [
+      0.115,
+      0.0,
+      0.115
+     ],
+     "lights": [],
+     "feet": [
+      -0.115,
+      -0.115,
+      0.115,
+      0.115
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-shin__0",
+     "triangles": 36,
+     "min": [
+      -0.14,
+      -0.32,
+      -0.14
+     ],
+     "max": [
+      0.14,
+      0.03,
+      0.215
+     ],
+     "lights": [],
+     "feet": [
+      -0.14,
+      -0.14,
+      0.14,
+      0.215
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-oilskins-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-oilskins-head__0",
+     "triangles": 106,
+     "min": [
+      -0.35,
+      -0.02,
+      -0.537
+     ],
+     "max": [
+      0.35,
+      0.69,
+      0.358
+     ],
+     "lights": [],
+     "feet": [
+      -0.35,
+      -0.537,
+      0.35,
+      0.358
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-glass-clogs-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-glass-clogs-shin__0",
+     "triangles": 136,
+     "min": [
+      -0.17,
+      -0.32,
+      -0.175
+     ],
+     "max": [
+      0.17,
+      0.01,
+      0.295
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.175,
+      0.17,
+      0.295
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-torso__0",
+     "triangles": 136,
+     "min": [
+      -0.428,
+      0.0,
+      -0.351
+     ],
+     "max": [
+      0.428,
+      0.6,
+      0.351
+     ],
+     "lights": [],
+     "feet": [
+      -0.428,
+      -0.351,
+      0.428,
+      0.351
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-upper__0",
+     "triangles": 24,
+     "min": [
+      -0.125,
+      -0.3,
+      -0.125
+     ],
+     "max": [
+      0.125,
+      0.02,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.125,
+      -0.125,
+      0.125,
+      0.125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-lower__0",
+     "triangles": 36,
+     "min": [
+      -0.12,
+      -0.35,
+      -0.12
+     ],
+     "max": [
+      0.12,
+      0.01,
+      0.12
+     ],
+     "lights": [],
+     "feet": [
+      -0.12,
+      -0.12,
+      0.12,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-thigh__0",
+     "triangles": 24,
+     "min": [
+      -0.135,
+      -0.34,
+      -0.14
+     ],
+     "max": [
+      0.135,
+      0.03,
+      0.16
+     ],
+     "lights": [],
+     "feet": [
+      -0.135,
+      -0.14,
+      0.135,
+      0.16
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-shin__0",
+     "triangles": 36,
+     "min": [
+      -0.155,
+      -0.32,
+      -0.145
+     ],
+     "max": [
+      0.155,
+      0.0,
+      0.25
+     ],
+     "lights": [],
+     "feet": [
+      -0.155,
+      -0.145,
+      0.155,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-canvas-suit-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-canvas-suit-head__0",
+     "triangles": 310,
+     "min": [
+      -0.371,
+      -0.05,
+      -0.39
+     ],
+     "max": [
+      0.371,
+      0.74,
+      0.39
+     ],
+     "lights": [],
+     "feet": [
+      -0.371,
+      -0.39,
+      0.371,
+      0.39
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-torso__0",
+     "triangles": 264,
+     "min": [
+      -0.435,
+      0.0,
+      -0.322
+     ],
+     "max": [
+      0.435,
+      0.6,
+      0.335
+     ],
+     "lights": [],
+     "feet": [
+      -0.435,
+      -0.322,
+      0.435,
+      0.335
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-upper__0",
+     "triangles": 108,
+     "min": [
+      -0.162,
+      -0.3,
+      -0.17
+     ],
+     "max": [
+      0.162,
+      0.14,
+      0.17
+     ],
+     "lights": [],
+     "feet": [
+      -0.162,
+      -0.17,
+      0.162,
+      0.17
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-lower__0",
+     "triangles": 80,
+     "min": [
+      -0.139,
+      -0.35,
+      -0.139
+     ],
+     "max": [
+      0.139,
+      0.01,
+      0.139
+     ],
+     "lights": [],
+     "feet": [
+      -0.139,
+      -0.139,
+      0.139,
+      0.139
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-thigh__0",
+     "triangles": 56,
+     "min": [
+      -0.157,
+      -0.34,
+      -0.157
+     ],
+     "max": [
+      0.157,
+      0.0,
+      0.157
+     ],
+     "lights": [],
+     "feet": [
+      -0.157,
+      -0.157,
+      0.157,
+      0.157
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-shin__0",
+     "triangles": 84,
+     "min": [
+      -0.17,
+      -0.32,
+      -0.16
+     ],
+     "max": [
+      0.17,
+      0.0,
+      0.26
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.16,
+      0.17,
+      0.26
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-brass-suit-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-brass-suit-head__0",
+     "triangles": 398,
+     "min": [
+      -0.4,
+      -0.055,
+      -0.377
+     ],
+     "max": [
+      0.4,
+      0.74,
+      0.377
+     ],
+     "lights": [],
+     "feet": [
+      -0.4,
+      -0.377,
+      0.4,
+      0.377
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-torso",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-torso__0",
+     "triangles": 284,
+     "min": [
+      -0.473,
+      0.0,
+      -0.522
+     ],
+     "max": [
+      0.473,
+      0.62,
+      0.4
+     ],
+     "lights": [],
+     "feet": [
+      -0.473,
+      -0.522,
+      0.473,
+      0.4
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-upper",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-upper__0",
+     "triangles": 192,
+     "min": [
+      -0.181,
+      -0.3,
+      -0.19
+     ],
+     "max": [
+      0.181,
+      0.15,
+      0.19
+     ],
+     "lights": [],
+     "feet": [
+      -0.181,
+      -0.19,
+      0.181,
+      0.19
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-lower",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-lower__0",
+     "triangles": 176,
+     "min": [
+      -0.148,
+      -0.36,
+      -0.148
+     ],
+     "max": [
+      0.148,
+      0.0,
+      0.148
+     ],
+     "lights": [],
+     "feet": [
+      -0.148,
+      -0.148,
+      0.148,
+      0.148
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-thigh",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-thigh__0",
+     "triangles": 168,
+     "min": [
+      -0.166,
+      -0.34,
+      -0.166
+     ],
+     "max": [
+      0.166,
+      0.02,
+      0.166
+     ],
+     "lights": [],
+     "feet": [
+      -0.166,
+      -0.166,
+      0.166,
+      0.166
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-shin",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-shin__0",
+     "triangles": 168,
+     "min": [
+      -0.185,
+      -0.32,
+      -0.175
+     ],
+     "max": [
+      0.185,
+      0.0,
+      0.275
+     ],
+     "lights": [],
+     "feet": [
+      -0.185,
+      -0.175,
+      0.185,
+      0.275
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gear-pressure-suit-head",
+   "group": "weather-gear",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "gear-pressure-suit-head__0",
+     "triangles": 410,
+     "min": [
+      -0.41,
+      -0.055,
+      -0.377
+     ],
+     "max": [
+      0.41,
+      0.74,
+      0.377
+     ],
+     "lights": [],
+     "feet": [
+      -0.41,
+      -0.377,
+      0.41,
+      0.377
+     ]
     }
    ]
   }

@@ -1,4 +1,4 @@
-import { LOOKS, type LookCatalogue, type LookPart, type LookStyle } from '@fishly/content';
+import { HAZARDS, LOOKS, type LookCatalogue, type LookPart, type LookStyle } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import { crestColors, crestOf } from '../guild/crests';
 import { markShape } from '../guild/crestThings';
@@ -9,6 +9,8 @@ import type { CharacterLook } from './look';
 /** Where the models a character wears come from. */
 export interface WornLibrary {
   has(name: string): boolean;
+  /** Whether a model that comes in a file of its own is here. If it is not, that is sent for. */
+  ready?(name: string): boolean;
   partsOf(name: string): readonly Piece[];
 }
 
@@ -50,6 +52,11 @@ const ON_CAPE = new THREE.Matrix4()
   .multiply(new THREE.Matrix4().makeRotationX((8 * Math.PI) / 180))
   .multiply(new THREE.Matrix4().makeRotationY(Math.PI));
 
+/** Gear that goes over other gear, and has only its own pieces. */
+const GOES_OVER: Readonly<Record<string, string>> = { 'glass-clogs': 'oilskins' };
+/** A piece of any of it, to ask whether the file they are in is here. */
+export const SUIT_PIECE = 'gear-oilskins-torso';
+
 const TOP_LIMBS = ['torso', 'hips', 'upper', 'lower'] as const;
 const BOTTOM_LIMBS = ['torso', 'hips', 'thigh', 'shin'] as const;
 
@@ -85,13 +92,15 @@ function styleOf(looks: LookCatalogue, part: keyof LookCatalogue['styles'], id: 
  * Everything a look is made of, joined into one shape for each limb with the
  * colours painted in, so that a dressed character is about a dozen things to
  * draw however much they wear. The caller throws the shapes away. What a guild
- * gives wears the colours of the player's guild, by its `crest`.
+ * gives wears the colours of the player's guild, by its `crest`. A `suit` is
+ * gear against cold, storm or depth, which covers all but the face.
  */
 export function dress(
   look: CharacterLook,
   library: WornLibrary,
   looks: LookCatalogue = LOOKS,
   crest = '',
+  suit = '',
 ): Map<Limb, THREE.BufferGeometry> {
   const build = buildOf(look);
   const body = [build.width / CUT_FOR.width, 1, build.depth / CUT_FOR.depth] as const;
@@ -108,6 +117,7 @@ export function dress(
     shin: leg,
   };
 
+  const hidesHair = look.hat !== 'none' && !styleOf(looks, 'hat', look.hat)?.showsHair;
   const layers = new Map<Limb, Layer[]>();
   const put = (limb: Limb, layer: Layer): void => {
     const list = layers.get(limb);
@@ -135,7 +145,22 @@ export function dress(
     }
   };
 
-  const hidesHair = look.hat !== 'none' && !styleOf(looks, 'hat', look.hat)?.showsHair;
+  if (suit) {
+    // Nothing of the clothes shows under it, nor hair under a hood. A beard has room in one, and none in a helmet.
+    const isHelmet = HAZARDS.gear.find(({ id }) => id === suit)?.against === 'depth';
+    put('head', { geometry: head(), colour: look.skin, scale: asBuilt, back: 0 });
+    wear('head', `face-${look.face}`, { tint: look.eyes });
+    if (!isHelmet) {
+      wear('head', `beard-${look.beard}`, {});
+      wear('head', `glasses-${look.glasses}`, { tint: look.glassesColor });
+    }
+    for (const limb of LIMBS) {
+      const own = `gear-${suit}-${limb}`;
+      wear(limb, library.has(own) ? own : `gear-${GOES_OVER[suit] ?? suit}-${limb}`, {});
+    }
+    return new Map([...layers].map(([limb, list]) => [limb, joined(list)]));
+  }
+
   put('head', { geometry: head(), colour: look.skin, scale: asBuilt, back: 0 });
   wear('head', `face-${look.face}`, { tint: look.eyes });
   wear('head', `hairStyle-${look.hairStyle}`, {});

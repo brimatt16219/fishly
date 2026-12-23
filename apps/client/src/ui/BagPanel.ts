@@ -13,6 +13,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  HAZARDS,
   LEVELS,
   NETS,
   type NetKind,
@@ -24,6 +25,7 @@ import {
   RODS,
   type Rod,
   type RodShop,
+  type SafeGear,
   SHOPS,
   TRAPS,
   type TrapKind,
@@ -52,6 +54,7 @@ import {
 import {
   BOAT_PICTURE,
   BOBBER_PICTURE,
+  GEAR_PICTURE,
   ROD_PICTURE,
   TRAP_PICTURE,
 } from '../character/ModelPortraits';
@@ -65,15 +68,26 @@ import { darkIcon, gearIcon } from './gearIcons';
 import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
 import { trapLines, trapName } from './trapWords';
+import { gearOpens, gearWays } from './weatherWords';
 
 /**
  * Where the panel was opened. `bag`: anywhere, to mark favourites, let a fish
  * go or choose what to fish with. `merchant`: at a merchant, to sell. `shop`:
  * at a tackle shop, to buy. `bait`: at a trader who sells only bait. `boatyard`: at the shipwright's, to buy a boat or
- * call one. `dock`: at any other dock, to call one.
+ * call one. `dock`: at any other dock, to call one. `weather`: at a stall with gear against cold, storm and depth.
  */
-export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock';
-type Tab = 'fish' | 'rods' | 'bait' | 'bobbers' | 'charms' | 'parts' | 'traps' | 'bags' | 'boats';
+export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock' | 'weather';
+type Tab =
+  | 'fish'
+  | 'rods'
+  | 'bait'
+  | 'bobbers'
+  | 'charms'
+  | 'parts'
+  | 'traps'
+  | 'bags'
+  | 'boats'
+  | 'weather';
 
 const TITLES: Record<BagMode, string> = {
   bag: 'Bag',
@@ -82,15 +96,27 @@ const TITLES: Record<BagMode, string> = {
   bait: 'Bait for sale',
   boatyard: 'Boatyard',
   dock: 'Your boats',
+  weather: 'Weather gear',
 };
 /** The first of each is what opens. */
 const TABS: Record<BagMode, readonly Tab[]> = {
-  bag: ['fish', 'rods', 'bait', 'bobbers', 'charms', 'parts', 'traps'],
+  bag: [
+    'fish',
+    'rods',
+    'bait',
+    'bobbers',
+    'charms',
+    'parts',
+    'traps',
+    // While nothing in the sea asks for it, nobody is shown a page of what cannot be had.
+    ...(HAZARDS.zones.length > 0 ? (['weather'] as const) : []),
+  ],
   merchant: ['fish'],
   shop: ['rods', 'bait', 'bobbers', 'bags'],
   bait: ['bait'],
   boatyard: ['boats'],
   dock: ['boats'],
+  weather: ['weather'],
 };
 const TAB_NAMES: Record<Tab, string> = {
   fish: 'Fish',
@@ -102,6 +128,7 @@ const TAB_NAMES: Record<Tab, string> = {
   traps: 'Traps',
   bags: 'Bags',
   boats: 'Boats',
+  weather: 'Weather',
 };
 
 export interface BagPanelOptions {
@@ -143,6 +170,16 @@ export interface BagPanelOptions {
   sort: Sort;
   sorted: (sort: Sort) => void;
   closed?: () => void;
+  /** Gear against cold, storm and depth. */
+  weather: {
+    /** What the stall stood at sells, by id. */
+    sells: () => readonly string[];
+    buy: (id: string) => void;
+    /** What is worn wherever the player is, by its id, or nothing. */
+    worn: () => string | null;
+    wear: (id: string | null) => void;
+    picture: (id: string) => Promise<ImageData>;
+  };
 }
 
 const PROBLEMS: Record<BagProblem, string> = {
@@ -435,6 +472,8 @@ export class BagPanel extends ListPanel {
         return this.bagRows(bag);
       case 'boats':
         return this.boatRows(bag);
+      case 'weather':
+        return this.weatherRows(bag);
     }
   }
 
@@ -458,6 +497,8 @@ export class BagPanel extends ListPanel {
         return bag.traps.length > 0
           ? 'A trap keeps its fish for ever, also while you are away.'
           : 'Traps and nets are made at a workbench, the first at level 10.';
+      case 'weather':
+        return 'It goes on by itself where it is needed, and is yours for good.';
       case 'bags':
         return 'Your fish move over by themselves.';
       case 'boats':
@@ -671,6 +712,39 @@ export class BagPanel extends ListPanel {
       rows.push(...nets.map((net) => this.netRow(net, bag)));
     }
     return rows;
+  }
+
+  /** Gear against cold, storm and depth: all there is of it, or what this stall sells. */
+  private weatherRows(bag: BagView): HTMLElement[] {
+    const { sells } = this.options.weather;
+    const stall = this.mode === 'weather' ? sells() : undefined;
+    return HAZARDS.gear
+      .filter(({ id }) => stall?.includes(id) ?? true)
+      .map((gear) => this.gearRow(gear, bag));
+  }
+
+  private gearRow(gear: SafeGear, bag: BagView): HTMLElement {
+    const { weather } = this.options;
+    const picture = this.modelPicture(weather.picture(gear.id), GEAR_PICTURE);
+    const does = [gear.description, ...gearOpens(gear)];
+    const { id, name, price } = gear;
+    if (bag.keys.includes(id)) {
+      const isWorn = weather.worn() === id;
+      const wear = this.button(isWorn ? 'Put away' : 'Wear always', () =>
+        weather.wear(isWorn ? null : id),
+      );
+      wear.setAttribute('aria-label', isWorn ? `Put away the ${name}` : `Always wear the ${name}`);
+      return this.row(picture, name, ['Yours', ...does], wear);
+    }
+    const title = `${name}   ${coins(price)}`;
+    const ways = [...does, ...gearWays(gear)];
+    if (this.mode !== 'weather') return this.lockedRow(picture, title, ways);
+    return this.row(
+      picture,
+      title,
+      ways,
+      this.buyButton('Buy', name, price, () => weather.buy(id)),
+    );
   }
 
   private trapRow(trap: TrapView): HTMLElement {

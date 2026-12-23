@@ -2,6 +2,7 @@ import { RODS, SOCIAL } from '@fishly/content';
 import type { SeatSpot } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { ToonMaterial } from '../render/toon';
+import { type Ailment, ail } from './ailing';
 import {
   CAST_RELEASE,
   CAST_SECONDS,
@@ -12,7 +13,7 @@ import {
   WIND_UP_ENDS,
   walkPose,
 } from './animations';
-import { buildOf, dress, type Limb, type WornLibrary } from './dress';
+import { buildOf, dress, type Limb, SUIT_PIECE, type WornLibrary } from './dress';
 import { emotePose, GROUND_HIPS, hasEmote, sitDown } from './emotes';
 import type { CharacterLook } from './look';
 import { NET_SECONDS, swingOver } from './net';
@@ -95,6 +96,11 @@ export class Character {
   private readonly worn: THREE.Mesh[] = [];
   private look: CharacterLook | undefined;
   private crest = '';
+  /** Gear against cold, storm or depth that is on over the clothes, and what is to be, once its models are here. */
+  private suit = '';
+  private suitWanted = '';
+  /** What has hold of them, if anything has. */
+  ailment: Ailment | undefined;
   private readonly shapes: THREE.BufferGeometry[] = [];
 
   private readonly target = restPose();
@@ -150,7 +156,7 @@ export class Character {
     this.hipL.position.set(hipX, 0, 0);
     this.hipR.position.set(-hipX, 0, 0);
 
-    for (const [limb, shape] of dress(look, this.library, undefined, crest)) {
+    for (const [limb, shape] of dress(look, this.library, undefined, crest, this.suit)) {
       this.shapes.push(shape);
       for (const joint of this.limbs[limb]) {
         const mesh = new THREE.Mesh(shape, painted);
@@ -160,6 +166,15 @@ export class Character {
         this.worn.push(mesh);
       }
     }
+  }
+
+  /** Puts gear on over the clothes, by its id, or with an empty word takes it off. */
+  setSuit(id: string): void {
+    this.suitWanted = id;
+    if (id === this.suit) return;
+    if (id && this.library.ready?.(SUIT_PIECE) === false) return;
+    this.suit = id;
+    if (this.look) this.setLook(this.look);
   }
 
   /** Their guild's crest, or empty: what a guild gave them wears its colours. */
@@ -294,6 +309,12 @@ export class Character {
     this.sinceSwing = 0;
   }
 
+  /** Puts the rod away for good, as in a small picture of what somebody wears. */
+  emptyHands(): void {
+    this.hidesRod = true;
+    this.rod.visible = false;
+  }
+
   /** Where the tip of the rod is in the world. */
   rodTip(out: THREE.Vector3): THREE.Vector3 {
     return this.rodPoint(1, out);
@@ -374,6 +395,11 @@ export class Character {
     if (isSwinging) swingOver(this.shown, this.sinceSwing / NET_SECONDS);
     this.net.visible = isSwinging;
     if (this.net.children.length > 0) this.rod.visible = !isSwinging && !this.hidesRod;
+    if (this.suitWanted !== this.suit) this.setSuit(this.suitWanted);
+    if (this.ailment) {
+      const isFree = this.action === 'free' && !this.doing && !isSwinging;
+      ail(this.shown, this.ailment, seconds, isFree);
+    }
     this.applyPose(this.shown);
   }
 
