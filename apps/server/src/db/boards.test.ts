@@ -6,6 +6,7 @@ import { type PlayerBoard, readFirst, readNear, standBook, standEverybody } from
 import { type OpenDatabase, openDatabase, openPostgres } from './database.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import { accounts, bookStandings, players, speciesProgress, watch } from './schema.ts';
+import { flip } from './switches.ts';
 
 const REAL = process.env.FISHLY_TEST_DATABASE_URL;
 const COUNT = 1_500;
@@ -109,6 +110,9 @@ describe.each([
     const [first] = await readFirst(db, { fishId: FISH });
     const playerId = first?.playerId ?? '';
     await db.insert(watch).values({ playerId, state: 'limited' });
+    // The watch's limits are off to begin with, and then a flag does nothing.
+    expect((await readFirst(db, { fishId: FISH }))[0]?.playerId).toBe(playerId);
+    await flip(db, 'limits', false);
     const without = await readFirst(db, { fishId: FISH });
     expect(without.some((row) => row.playerId === playerId)).toBe(false);
     expect((await readNear(db, { fishId: FISH }, without[0]?.playerId ?? ''))?.above).toBe(0);

@@ -1,6 +1,7 @@
 import { eq, inArray, or, type SQL, sql } from 'drizzle-orm';
 import type { Database, Transaction } from './database.ts';
 import { blocks, guildMembers, guilds } from './schema.ts';
+import { countsOnBoards } from './watch.ts';
 
 /**
  * The boards: who has landed the heaviest of each species, and whose book is
@@ -19,8 +20,7 @@ const standing = (board: PlayerBoard): SQL =>
         from species_progress where fish_id = ${board.fishId} and line_grams > 0)`;
 
 /** Not limited for how they play. Left out here, when a board is read: nothing of theirs is deleted. */
-const fair = sql`not exists (select 1 from watch w where w.player_id = s.player_id
-  and w.state = 'limited' and (w.until is null or w.until > now()))`;
+const fair = countsOnBoards(sql`s.player_id`);
 
 /**
  * The first fifty. Only the first two hundred are looked up among the

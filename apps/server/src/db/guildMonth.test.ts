@@ -24,6 +24,7 @@ import { foundGuild, joinGuild, leaveGuild, type NotDone } from './guilds.ts';
 import { databaseCode, moving } from './moving.ts';
 import { PlayerStore } from './PlayerStore.ts';
 import { guildMembers, guildScores, guilds, items, players, watch } from './schema.ts';
+import { flip } from './switches.ts';
 
 const REAL = process.env.FISHLY_TEST_DATABASE_URL;
 const WEEK = 2974;
@@ -235,6 +236,9 @@ describe.each([
         [b.tag, 400],
       ]);
       await database.db.insert(watch).values({ playerId: script, state: 'limited' });
+      // While the watch's limits are off, a flag does nothing.
+      expect((await board('rating'))[0]).toEqual([a.tag, 1000]);
+      await flip(database.db, 'limits', false);
       expect(await board('rating')).toEqual([
         [b.tag, 400],
         [a.tag, 100],
@@ -251,6 +255,7 @@ describe.each([
         [a.tag, 1000],
         [b.tag, 400],
       ]);
+      await flip(database.db, 'limits', true);
     });
 
     it('put the earlier of two equal catches first', async () => {

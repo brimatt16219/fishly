@@ -17,6 +17,7 @@ import {
   players,
   trophies,
 } from './schema.ts';
+import { countsOnBoards } from './watch.ts';
 
 /**
  * A guild's month in the database: what each member adds to it, the goal of
@@ -190,8 +191,7 @@ export const boardQuery = (month: string, board: string, counted: number, most =
         rank() over (partition by m.guild_id order by s.heaviest desc) as top_heaviest
       from guild_members m
       join guild_scores s on s.player_id = m.player_id and s.guild_id = m.guild_id and s.month = ${month}
-      where not exists (select 1 from watch w where w.player_id = m.player_id
-        and w.state = 'limited' and (w.until is null or w.until > now()))
+      where ${countsOnBoards(sql`m.player_id`)}
     )
     select g.id, g.name, g.tag, g.crest, ${worth}::bigint as value, ${first} as first_at, ${fish} as fish
     from parts p join guilds g on g.id = p.guild_id
