@@ -448,3 +448,12 @@ Scaling is whole-number nearest-neighbour with the sub-pixel shift from section 
 ## Lava
 
 `apps/client/src/water/Lava.ts` holds the one material of all lava, for every quality level and both renderers. Two slow noises make dark plates of crust; where they pass through nothing there is a crack, and how near a spot is to one picks its colour from five steps of the palette, so nothing is blended. The picture changes eight times a second. It is unlit, as flames are, and its bright steps go into the glow picture. How hot it runs is one number a frame (`runLava`), which rises as the giant breathes out. Rings in it are slow and thick (`ringLava`), and up to six floating things each lie in a dark patch with a pale edge (`coolLava`), which makes a bobber of any colour stand out by brightness.
+
+## Rooms under a roof
+
+A room of an inside (task 5.3) is a place like an island, built by `SeaScene` from a floor and up to eight walls, one for each way a wall can face. Only the walls behind the room are drawn, and the stubs of the others are part of its floor, so the camera sees in from every side. Walls cast no shadow, for the light of a room comes from over them. The room next door is built while the player is still a few steps from its door, a little in each frame.
+
+- **Light:** no sun, sky, weather or sea. `Sky.room` gives a light from overhead and a soft one from above and below, in the room's own colours, and what lies past the walls is near black with some of the ruling colour in it. The data is checked for a least brightness.
+- **Water is the lamp:** `water/GlowPool.ts` draws a pool whole, in four flat bands from a pale rim to a deep middle, with a bright net, glints and dark shapes swimming in it. It takes no light, so it is the brightest thing at every quality level. A few of the scene's lamps are set round it in its own colour (`LampSpot`); on low they are off and the pool still reads.
+- **The camera** rests on the middle of a room that fits into the picture and comes twice as near if all of it still does. In a larger one it goes with the player.
+- **What it costs:** on the development desktop at 1602 by 1002, the Scullery takes about 1.6 ms a frame on high and 1.3 on low, where the village outside takes 5.9 and 3.2 (`fishly.measure(24, 10)`, rough).
