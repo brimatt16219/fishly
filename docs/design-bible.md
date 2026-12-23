@@ -999,6 +999,8 @@ Levels unlock tools and social features, not places: joining a guild at 15, trad
 - **A level gives only what it unlocks.** No coins or items are handed out for a new level: the reward is what the level opens, such as a rod that can now be bought or trading at 20. A level that opens nothing is still marked.
 - **A banner, and fishing goes on.** A pixel banner names the new level and what it opened, for about three seconds, with the chime. Nothing stops, and nearby players see a burst of light over the player.
 - **No "next level brings" line.** The player panel keeps its XP bar and numbers; it does not name the next unlock.
+- **A title every few levels (decided 2026-12-23, built in task 5.84):** 37 of them, every three to five levels up to 50 and every ten from there to 300, from "Slightly Damp" at 3 to "And Then Home for Tea" at 300. They are worn as the others are, under the name, and chosen in the quest book, which tells only of the next one still to come. Names are proposals (`packages/content/src/levelTitles.ts`).
+- **XP for finding things (decided 2026-12-23, built in task 5.84),** once each: for a place landed on, 100 and 0.3 for each metre it lies from home; for a rod come by, 100 and 8 for each level it asks for; for a finished page, three times what its least fish gives, for each fish on it. Every place there is brings about what fishing for as long as the round trip does, to level 10 and no further. Whoever had found, owned or finished something before gets theirs at their next visit, with no word said. What was paid for is kept with their quests as one record, and the database takes it only if it has grown, so nothing pays twice.
 - **Effects follow the pixel rules (decided with task 2.1).** Bursts of light are sparks drawn into the low-resolution picture on whole pixels, in palette steps, moving on twos, and thinning by a pattern instead of fading. Every moment shares one feel: a short freeze, shake by whole pixels, a flash. The interface moves in steps, never gliding. A player who asks for less flashing gets no flash or shake. `docs/research/effects.md` holds the research behind this.
 
 ### Loadout
@@ -1126,6 +1128,20 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 **Decided:** Strength is a hard filter, the same rule as Fisch. A rod never hooks a species whose lightest fish is heavier than its Strength. That species' chance goes to the other fish of its rarity in the water, or to all the rest if there are none. The rule looks only at the lightest of the species, so a species the rod can hook may still come up heavier than its Strength, and is fought like any other fish. The data checker makes sure the weakest rod can always hook something in every water.
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
+
+**A deed for every main rod (decided 2026-12-23, built in task 5.83).** From the Lamplighter on, each main rod asks for its coins and for a small adventure of its own, five to twenty-five minutes long, that suits the rod and is another thing to do each time. None is a list of fish, asks for a coat or hangs on luck. The rod stands beside whoever gives its deed until the player has their own, the shop says in lines of gold what is still to do and leads there by "Show me", and the quest book has the rest. The first is short, so that nobody new is held up. The halves of a page that three rods asked for already stay. Whoever owns a rod keeps it and uses it, whatever their level, and is not asked for its deed. The tales are proposals:
+
+| Rod         | Level | Its deed                         | What one does                                                                                    |
+| ----------- | ----- | -------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Lamplighter | 6     | A Lamp for the Late, with Amos   | Hangs three lamps by hand, for whoever comes home late                                           |
+| Stairwright | 15    | How the Stair Is, with Corin     | Asks the people of five steps what each step is like, and stands on the third to find out        |
+| Reefheart   | 24    | Its Face to the Wall, with Corin | Plants a tip of it, leaves it alone for a day of the game, and sees whom it turns to             |
+| Ferrypole   | 38    | The Last Crossing, with Jory     | Finds who still waits on the pier while the bell rings, and sails her out to the ferryman's punt |
+| Moonrake    | 60    | Raking for the Moon, with Jory   | Works out by night where the moon lies in the Fen, and what one has to do to be given it         |
+| Cradlerail  | 78    | One Bar of a Cradle, with Ysolt  | Sits up with the giant, falls asleep, and shows Ysolt a fish that does the same                  |
+| Hundredheat | 98    | The Last Three, with Ysolt       | Quenches it in water that boils, in water that freezes, and in the first water they ever fished  |
+
+**A level on nearly every rod (decided 2026-12-23, built in task 5.84; the numbers are proposals).** None on the first two. It is asked where the rod is come by, in the shop, at the bench or by whoever gives it, and never of somebody who has it. Side rods: Buttress 12, Derrick 14, Wishribbon and Spillway 16, Bogoak 32, Reedwhistle 34, Strayfire 35, Toothpick and Highflier 44, Quickmatch 50, Longstraw 54. Given: Mothwing, Windpipe and Slowcoach 15, Pothook and Contrary 20, Pendulum 26, the Tenth Lamp 45, Held Breath 52. Made and won ones keep theirs. Section 11 shows that nobody who fishes waits for one. A place still asks for no level.
 
 **Heat-proof (decided 2026-12-23, built in task 4.2 as a mark):** a few rods are born heat-proof and nothing makes another so. The shop, the bag and the workbench say it in a line under the rod. One rule, `mayCastInto` in `packages/shared/src/liquid.ts`, says which rod may be cast into lava. The first is the **Pothook Rod** from Kettle Rock (proposed: Lure 22, Luck 28, Control 9, Calm 15, 850 kg, counted as worth 6,000 coins at the altar): behind the Stairwright Rod, which coins buy at that level, in everything but a little Calm.
 
@@ -2085,44 +2101,59 @@ One who plays 2 hours a day. Coins are for each hour in the game:
 | Levels     | Hours | From fish | Aquarium | Traps, nets | Week, errands | Aquarium's share | Spent   |
 | ---------- | ----- | --------- | -------- | ----------- | ------------- | ---------------- | ------- |
 | Collector  |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.6   | 3,150     | 565      | 59          | 767           | 12%              | 4,226   |
-| 15 to 35   | 8.1   | 3,875     | 2,777    | 441         | 1,718         | 31%              | 7,135   |
-| 35 to 60   | 14.5  | 7,469     | 7,558    | 768         | 2,522         | 41%              | 16,770  |
-| 60 to 95   | 28.4  | 7,862     | 13,486   | 923         | 3,300         | 53%              | 21,211  |
-| 95 to 135  | 43.1  | 31,500    | 22,204   | 1,017       | 1,971         | 39%              | 59,432  |
-| 135 to 180 | 59.9  | 44,016    | 25,443   | 1,017       | 4,157         | 34%              | 73,276  |
-| 180 to 235 | 54.6  | 60,868    | 85,819   | 1,017       | 9,300         | 55%              | 145,905 |
-| 235 to 300 | 73.8  | 84,104    | 110,034  | 1,017       | 20,229        | 51%              | 199,335 |
+| 1 to 15    | 2.5   | 3,133     | 531      | 59          | 889           | 12%              | 4,378   |
+| 15 to 35   | 7.7   | 3,910     | 2,422    | 447         | 2,063         | 27%              | 7,485   |
+| 35 to 60   | 13.8  | 7,404     | 7,221    | 764         | 3,031         | 39%              | 17,589  |
+| 60 to 95   | 28.8  | 7,994     | 11,606   | 1,015       | 3,741         | 48%              | 20,538  |
+| 95 to 135  | 42.8  | 31,500    | 22,728   | 1,013       | 1,971         | 40%              | 59,880  |
+| 135 to 180 | 59.5  | 44,016    | 26,764   | 1,013       | 4,157         | 35%              | 73,742  |
+| 180 to 235 | 54.3  | 60,868    | 87,700   | 1,013       | 9,300         | 55%              | 146,708 |
+| 235 to 300 | 75.7  | 84,104    | 111,769  | 1,013       | 20,229        | 51%              | 194,801 |
 | Fisher     |       |           |          |             |               |                  |         |
-| 1 to 15    | 2.9   | 3,389     | 468      | 62          | 729           | 10%              | 2,782   |
-| 15 to 35   | 7.4   | 5,278     | 2,249    | 449         | 1,842         | 23%              | 8,101   |
-| 35 to 60   | 12.2  | 12,644    | 3,813    | 799         | 2,887         | 19%              | 15,509  |
-| 60 to 95   | 22.8  | 20,066    | 16,295   | 1,030       | 3,879         | 39%              | 40,053  |
-| 95 to 135  | 43.4  | 31,500    | 27,119   | 1,017       | 1,971         | 44%              | 28,039  |
-| 135 to 180 | 41.5  | 44,016    | 67,483   | 1,017       | 4,157         | 58%              | 73,582  |
-| 180 to 235 | 52.8  | 60,868    | 101,699  | 1,017       | 9,300         | 59%              | 131,237 |
-| 235 to 300 | 70.7  | 84,104    | 128,063  | 1,017       | 20,229        | 55%              | 143,859 |
+| 1 to 15    | 2.8   | 3,390     | 448      | 63          | 840           | 9%               | 2,875   |
+| 15 to 35   | 7.3   | 5,082     | 2,705    | 457         | 2,153         | 26%              | 8,210   |
+| 35 to 60   | 11.9  | 12,527    | 3,675    | 795         | 3,420         | 18%              | 15,884  |
+| 60 to 95   | 22.2  | 19,948    | 15,895   | 1,025       | 4,575         | 38%              | 41,112  |
+| 95 to 135  | 43.4  | 31,500    | 27,055   | 1,013       | 1,971         | 44%              | 28,067  |
+| 135 to 180 | 41.6  | 44,016    | 67,237   | 1,013       | 4,157         | 58%              | 73,461  |
+| 180 to 235 | 52.8  | 60,868    | 101,636  | 1,013       | 9,300         | 59%              | 131,126 |
+| 235 to 300 | 70.8  | 84,104    | 128,032  | 1,013       | 20,229        | 55%              | 143,767 |
 
 When each has the main rods, by level and hour:
 
 | Rod          | Coins     | Fisher        | Collector     |
 | ------------ | --------- | ------------- | ------------- |
 | Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
-| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.7 h  |
-| Stairwright  | 10,000    | 17, in 3.7 h  | 23, in 5.8 h  |
-| Reefheart    | 30,000    | 27, in 7.5 h  | 37, in 12 h   |
-| Ferrypole    | 75,000    | 42, in 14 h   | 63, in 28 h   |
-| Moonrake     | 200,000   | 69, in 28 h   | 95, in 54 h   |
-| Cradlerail   | 400,000   | 87, in 40 h   | 119, in 78 h  |
-| Hundredheat  | 800,000   | 108, in 57 h  | 144, in 108 h |
-| Frostspire's | 1,600,000 | 135, in 89 h  | 178, in 155 h |
-| Stormcrown's | 3,500,000 | 181, in 131 h | 225, in 201 h |
-| The Choir's  | 7,000,000 | 242, in 190 h | 277, in 256 h |
+| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.8 h  |
+| Stairwright  | 10,000    | 17, in 3.8 h  | 23, in 5.9 h  |
+| Reefheart    | 30,000    | 31, in 9.0 h  | 38, in 12 h   |
+| Ferrypole    | 75,000    | 44, in 15 h   | 64, in 28 h   |
+| Moonrake     | 200,000   | 69, in 28 h   | 96, in 55 h   |
+| Cradlerail   | 400,000   | 87, in 40 h   | 120, in 78 h  |
+| Hundredheat  | 800,000   | 108, in 58 h  | 144, in 108 h |
+| Frostspire's | 1,600,000 | 135, in 90 h  | 178, in 155 h |
+| Stormcrown's | 3,500,000 | 181, in 132 h | 224, in 200 h |
+| The Choir's  | 7,000,000 | 242, in 192 h | 275, in 256 h |
 
-- **The climb.** Level 300 comes after 254 hours for the fisher at two hours a day, and 285 for the collector; 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
+**Whether the levels on rods hold anybody up (task 5.84).** The level each kind of player is at when they first have the coins for a main rod, and its half of a page where it asks for one:
+
+| Main rod    | Asks for level | Fishes, no tanks | The fisher | An hour of an evening | An hour a day, every tank for nothing |
+| ----------- | -------------- | ---------------- | ---------- | --------------------- | ------------------------------------- |
+| Quayside    | none           | 4                | 4          | 4                     | 4                                     |
+| Lamplighter | 6              | 8                | 8          | 8                     | 8                                     |
+| Stairwright | 15             | 16               | 17         | 17                    | 16                                    |
+| Reefheart   | 24             | 28               | 31         | 29                    | 27                                    |
+| Ferrypole   | 38             | 44               | 44         | 43                    | 39                                    |
+| Moonrake    | 60             | 66               | 69         | 71                    | 60                                    |
+| Cradlerail  | 78             | 93               | 87         | 88                    | 77                                    |
+| Hundredheat | 98             | 118              | 111        | 106                   | 97, waits 12 min                      |
+
+So whoever fishes has the level before the coins, and a level only ever stands in the way of coins that came out of tanks. The last player is one nobody can be, with every tank their level opens given to them. The script now takes the time of each deed as well, 4 to 20 minutes in which nothing is caught.
+
+- **The climb.** Level 300 comes after 255 hours for the fisher at two hours a day, and 287 for the collector; before the deeds it was 254 and 284. It was 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
 - **Every hour has something to save for,** for the collector to the very end and for the fisher all but one or two. Both end with 2 to 12 million coins of the 32 to 34 million they earned, where the old numbers left 474 of 611 million unspent.
 - **Where the coins go:** rods 48% for the collector and 60% for the fisher, the aquarium 36 and 30%, boats, bags and bobbers 14 and 8%. Offerings and guilds are not in it.
-- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. Nobody is shut out by it, since levels are advice, but the Caldera's own rods are bought at its end and not in its middle.
+- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. No place shuts anybody out by a level, but the Caldera's own rods are bought at its end and not in its middle.
 - **Nothing makes coins out of nothing (task 4.13).** Raftmarket's stalls take fish worth 0.95 to 1.35 times what their bait costs in a shop, and no stall buys bait, bobbers or decorations back. Moths are bait that cannot be sold. The Weighhouse and the kiln take fish and give fishing time and looks. The gold out of lava needs a fish landed there. A loose scale costs nothing, and gives one fish in 1.5 to 16 hours, at the best a Legendary worth about 850 coins. A trap on the long rope of a winch earns what one by the best dock does, about 200 coins an hour.
 - **Enchants and the Tide Table (tasks 3.9 and 3.12)** are in the tables: a liked plain enchant from level 30 and a liked strong one from 60, a Clay Relic a week and a Silver one every other week, and every job of the week done.
 - **Traps and nets (task 3.11):** every place the level opens works four fifths of the time and is full once each night, and three tenths of the hours with a boat go by at sea, at seven hauls an hour. They bring 2 to 8% of what comes in up to level 95.

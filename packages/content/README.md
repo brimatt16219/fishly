@@ -19,6 +19,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/areas.ts`              | The eight areas and the open sea, their level bands, base XP and waters                                 |
 | `src/rarities.ts`           | The six rarities and their XP multipliers                                                               |
 | `src/rods.ts`               | Rods. Each needs a model of the same name as its id                                                     |
+| `src/deeds.ts`              | What each main rod asks for beside its coins: a small adventure each                                    |
+| `src/levelTitles.ts`        | A title every few levels                                                                                |
 | `src/shops.ts`              | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
 | `src/bags.ts`               | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
 | `src/baits.ts`              | Baits: price, level and what each does. Which fish like one is secret                                   |
@@ -152,6 +154,7 @@ One rule for all three (`packages/shared/src/hazard.ts`, decided by the room in 
 - **Where it is sold** is `gearShop` of the place. The checker refuses a zone whose gear is sold nowhere.
 - **The other way to it** is `way`: a recipe that makes `{ kind: 'key', id }`, or a quest whose prize has `gear`. The checker wants both ends to agree.
 - **Where people wake** is `wakes` of a place with a shrine: four spots or more, a metre apart.
+
 ## Adding an inside
 
 An inside is a group of rooms joined by doors: a cellar, a home, a temple, a library. It is all data, in `src/insides`, and its types with a note on every field are in `src/insideTypes.ts`. Each room is a floor of its own on the sea's one map, far off every chart (`src/insides/index.ts` finds it a spot), so whatever works out of doors works in it with nothing more: walking, heights, fishing, people, quests, puzzles, hidden places, other players. Two players see each other when they are in the same room, and are too far apart to be seen or heard when they are not.
@@ -189,7 +192,19 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. Build a model named as its id in `tools/models/rods.py`. A test fails without one.
 3. `effect` gives it sparks and `coat` a coat of its own; both are optional. A rod's coat may add at most a quarter to what an average fish is worth, which the build checks.
 4. `heatproof: true` marks a rod that lava does not burn. Only a rod born so has it, and `mayCastInto` in `packages/shared` asks for it.
-5. Run `pnpm pacing` and `pnpm reel`.
+5. Give it a `level`: one that whoever fishes has before the coins. The last table of `pnpm economy` shows it for main rods. A side rod lies between the two main rods whose prices it lies between. A rod that a quest gives has the level of that quest, and a made one that of its recipe; the checker compares them. The level is asked where the rod is come by and never of somebody who owns it.
+6. Run `pnpm pacing`, `pnpm reel` and `pnpm economy`.
+
+### A deed for a main rod
+
+Every main rod but the first two asks for a deed beside its coins: a quest in `src/deeds.ts` with `kind: 'deed'`, `opens` for the rod and `stands` for where the rod is to be seen until the player has it, beside the giver. The shop, the quest book, the banner, the marker and the room all go by `opens`, so there is no code to write. The checker wants one for every main rod, at the rod's own level.
+
+- **Begin with the rod's description,** and ask what somebody would have to do for that line to become true. The deed is the answer. It should fit no other rod.
+- **Another thing each time.** Look down the list first. There is one of lamps hung by hand, one of people asked, one of something planted and left alone, one sailed, one worked out by night, one sat through and shown, and one voyage. Find an eighth. A test fails for two deeds of the same steps.
+- **Five to twenty-five minutes,** the early ones the shortest, in places and with people that are there already. Add its minutes to `ASSUMED.deeds` in `tools/balance/economy.mjs`.
+- **Always a sure way.** No list of fish, no coat, nothing that luck alone decides, no wait of more than two of the game's days. A Rare fish of the rod's own waters is as much as one may ask for.
+- **Two or three lines at each end.** The giver wants something odd and says why. The last step turns it round once more, and says that the rod may now be had, and that it has a price all the same.
+- **One line some days later** (`says` with `done` and `days`), by somebody whom it touched.
 
 ## Adding a bait, bobber or charm
 
@@ -241,12 +256,18 @@ A person is one entry with everything about them in it: `id`, `name`, `role`, wh
 ```ts
 says: [
   {
-    when: { weather: ['storm'] },
-    greet: 'Get under!',
-    line: 'It rains up here first. We are proud of that.',
+    when: { weather: ["storm"] },
+    greet: "Get under!",
+    line: "It rains up here first. We are proud of that.",
   },
-  { when: { done: 'the-shy-pond', days: 2 }, line: 'I said good night to them. One said it back.' },
-  { when: { number: { of: 'lost', least: 10 } }, line: 'You have let {n} get away.' },
+  {
+    when: { done: "the-shy-pond", days: 2 },
+    line: "I said good night to them. One said it back.",
+  },
+  {
+    when: { number: { of: "lost", least: 10 } },
+    line: "You have let {n} get away.",
+  },
 ];
 ```
 
