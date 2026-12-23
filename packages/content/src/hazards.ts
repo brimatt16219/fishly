@@ -15,9 +15,9 @@ import { SHRINE } from './shrine.ts';
  * A place says where its ground asks for gear (`hazards`, beside its walls),
  * and where its shrine lets people wake (`wakes`). Its shop is a line below.
  *
- * Prices are a first proposal, from `docs/research/m5-late-game.md`, section
- * 3.5: the first grade of each about half an hour of what a player earns as
- * they arrive.
+ * Prices are a proposal: one and a half to four hours of fishing at what an
+ * hour is meant to bring in the area that needs each, by the targets in
+ * section 7 of the design bible.
  */
 const GEAR: readonly SafeGear[] = [
   {
@@ -35,7 +35,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'Mostly feathers. The rest of it is pockets.',
     against: 'cold',
     grade: 2,
-    price: 150_000,
+    price: 70_000,
   },
   {
     id: 'oilskins',
@@ -43,7 +43,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'Yellow, so that they can find you. They will not need to.',
     against: 'storm',
     grade: 1,
-    price: 180_000,
+    price: 80_000,
   },
   {
     id: 'glass-clogs',
@@ -51,7 +51,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'Go with oilskins. Lightning looks for a way down, and it is not you.',
     against: 'storm',
     grade: 2,
-    price: 600_000,
+    price: 150_000,
   },
   {
     id: 'canvas-suit',
@@ -59,7 +59,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'Tarred canvas, and a brass hat with a window in it.',
     against: 'depth',
     grade: 1,
-    price: 600_000,
+    price: 120_000,
   },
   {
     id: 'brass-suit',
@@ -67,7 +67,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'A bell that goes for walks along the bottom.',
     against: 'depth',
     grade: 2,
-    price: 1_800_000,
+    price: 240_000,
   },
   {
     id: 'pressure-suit',
@@ -75,7 +75,7 @@ const GEAR: readonly SafeGear[] = [
     description: 'Ribbed and riveted. The sea leans on it and sighs.',
     against: 'depth',
     grade: 3,
-    price: 3_000_000,
+    price: 320_000,
   },
 ];
 

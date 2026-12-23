@@ -1612,19 +1612,19 @@ Each has something hidden.
 - **With the gear the hazard is not there.** Nothing runs down, wears out or has to be put on. It goes on by itself where it is needed, over whatever is worn, and others see it. "Wear" in the bag keeps it on everywhere.
 - **Without it, lines and no clocks.** At the line a sentence says what is missing, where it is sold and for how much. The player's own figure shows it, to others too: shivering and smoking breath, staggering bent into the wind, or a held nose and bubbles. The edge of the picture closes in three plain steps over 15 seconds. Turning back undoes all of it in three. So one can run in for 12 seconds and see what is there.
 - **What the room makes of odd cases.** A deck is shelter, unless a zone says that it reaches the sea. Whoever was put there by the room, or dropped out while standing there, has the same seconds; dropping out does not start them afresh. Nobody can cast there, so no fish is lost to the cold. A trade ends as it does when two walk apart. In the lair of a boss only the boss counts.
-- **The gear and its prices,** a first proposal. Income is from the table in section 11, for two hours a day, in the area a player is in when they need it:
+- **The gear and its prices,** a proposal, by the targets of an hour's fishing in section 7. The study that they come from had 150,000 to 3 million, from targets that no rod could have reached; the hours are about the same:
 
-| Gear          | Against, grade | Coins     | Of all income | Of fish alone | The other way                                       |
-| ------------- | -------------- | --------- | ------------- | ------------- | --------------------------------------------------- |
-| Felted Coat   | Cold, 1        | 40,000    | 36 min        | 1.3 h         | Sewn at the workbench from down, and 5,000 coins    |
-| Down Suit     | Cold, 2        | 150,000   | 27 min        | 2.0 h         | A quest of the bone-carver                          |
-| Oilskins      | Storm, 1       | 180,000   | 32 min        | 2.4 h         | A quest: ring the bell for 20 seventh waves         |
-| Glass Clogs   | Storm, 2       | 600,000   | 36 min        | 3.4 h         | Blown from glass that lightning leaves in the sand  |
-| Canvas Suit   | Depth, 1       | 600,000   | 36 min        | 3.4 h         | Five parts of an old suit, never later than a third |
-| Brass Suit    | Depth, 2       | 1,800,000 | 42 min        | 4.4 h         | A quest of the bell-founder                         |
-| Pressure Suit | Depth, 3       | 3,000,000 | 70 min        | 7.3 h         | Riveted from rare parts, and 300,000 coins          |
+| Gear          | Against, grade | Where            | Coins   | Fishing there | The other way                                       |
+| ------------- | -------------- | ---------------- | ------- | ------------- | --------------------------------------------------- |
+| Felted Coat   | Cold, 1        | Frostspire Reach | 40,000  | 1.3 h         | Sewn at the workbench from down, and 5,000 coins    |
+| Down Suit     | Cold, 2        | Frostspire Reach | 70,000  | 2.3 h         | A quest of the bone-carver                          |
+| Oilskins      | Storm, 1       | Stormcrown Isles | 80,000  | 1.9 h         | A quest: ring the bell for 20 seventh waves         |
+| Glass Clogs   | Storm, 2       | Stormcrown Isles | 150,000 | 3.6 h         | Blown from glass that lightning leaves in the sand  |
+| Canvas Suit   | Depth, 1       | The Sunken Choir | 120,000 | 2.1 h         | Five parts of an old suit, never later than a third |
+| Brass Suit    | Depth, 2       | The Sunken Choir | 240,000 | 4.1 h         | A quest of the bell-founder                         |
+| Pressure Suit | Depth, 3       | The Godsdeep     | 320,000 | 4 h           | Riveted from rare parts, and 30,000 coins           |
 
-Together 6.4 million, about one in ninety of the coins a player earns on the way to level 300: a toll, and rods stay the goal. The Pressure Suit is long for somebody who only fishes, which is what its other way is for. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
+Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million each. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
 
 - **Three more pieces** of the study, an Iron Nose for thin ice, Fins, and a Sounding Lamp for the dark ledge, guard against nothing and come with the areas that need them.
 
