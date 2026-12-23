@@ -67,6 +67,7 @@ import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } fr
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
+import { rateFish } from './rarity';
 import { trapLines, trapName } from './trapWords';
 import { gearOpens, gearWays } from './weatherWords';
 
@@ -398,7 +399,7 @@ export class BagPanel extends ListPanel {
     const words = document.createElement('div');
     words.className = 'words';
     words.append(
-      this.text(fish.favourite ? `* ${name}` : name, 'name'),
+      rateFish(this.text(fish.favourite ? `* ${name}` : name, 'name'), fish.fishId),
       this.text(`${formatWeight(fish.grams)}   ${coins(fish.value)}`, 'detail'),
       ...(fish.catcher === undefined ? [] : [this.text(`Caught by ${fish.catcher}`, 'detail')]),
     );

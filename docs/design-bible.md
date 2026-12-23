@@ -2171,7 +2171,7 @@ Full detail is in `docs/rendering.md`.
 
 ### Accessibility
 
-**Decided:** at launch. Rarity is shown by shape and label as well as colour. Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
+**Decided:** at launch. Rarity is shown by shape and label as well as colour. (Built with task 5.74: grey, green, blue, violet, orange and rose, each with a mark of its own from a dot to a star with a crown, wherever a caught fish is named. Nothing tells it before the card.) Options: text size, reduced flashing and screen shake, hold or toggle reeling, and separate volume controls.
 
 ### Controls
 
