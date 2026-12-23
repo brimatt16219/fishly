@@ -6,8 +6,9 @@ import { formatReport, readReport } from './src/debug/benchmark.ts';
 
 /** Where the page finds the game server. Must match `GAME_PATH` in src/online/Connection.ts. */
 const GAME_PATH = '/game';
-/** The game server's port, from apps/server/src/gameServer.ts. */
-const GAME_PORT = 2567;
+/** The game server's port, from apps/server/src/gameServer.ts, and the page's own. A second copy of the repository sets others. */
+const GAME_PORT = Number(process.env.FISHLY_GAME_PORT ?? 2567);
+const PAGE_PORT = Number(process.env.FISHLY_PAGE_PORT ?? 5173);
 
 /** Where measurements sent by the demo are kept, from the repository's root. */
 const RUNS_FILE = 'docs/results-runs.txt';
@@ -81,7 +82,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: phone ? [basicSsl(), saveResults()] : [saveResults()],
     server: {
-      ...(phone ? { host: true, port: 5174 } : { port: 5173 }),
+      ...(phone ? { host: true, port: 5174 } : { port: PAGE_PORT }),
       strictPort: true,
       // The game server, started beside this one by `pnpm dev`. The page
       // reaches it at /game on its own address, so a phone on https needs

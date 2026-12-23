@@ -155,6 +155,8 @@ export interface Move {
  * weather or season. A season of nothing goes back to the real one.
  */
 export interface ClockChange {
+  /** Lends this player a spirit lantern, or takes it back. */
+  lantern?: boolean;
   hour?: number;
   paused?: boolean;
   fast?: boolean;

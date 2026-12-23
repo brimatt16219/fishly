@@ -11,6 +11,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `terrain.py`                                        | Land: the island the dock stands on                                           |
 | `islets.py`                                         | The four islets of the open sea and what stands only there                    |
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns           |
+| `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past       |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
@@ -44,7 +45,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []

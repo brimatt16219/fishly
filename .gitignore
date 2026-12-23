@@ -5,6 +5,7 @@ dist/
 .env.*
 !.env.example
 .claude/settings.local.json
+.claude/worktrees/
 .DS_Store
 # The development database (PGlite)
 apps/server/.data/

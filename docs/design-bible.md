@@ -763,7 +763,11 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 - An enchant is a random bonus on a rod, rolled at an altar from a relic. Relics are caught while fishing or bought.
 - **Decided:** each rod has one enchant slot. A late-game relic opens a second.
 - **Decided (2026-12-22):** the set of enchants follows Fisch's: about 29 plain ones from a common relic, 8 stronger ones from a rare relic, 8 small ones for the second slot from a very rare relic, and 7 with a price attached from a strange relic. Their names are Fishly's own. Their luck is set to Fishly's own scale when they are built.
-- **Proposed:** the altar lies under the shrine islet and wakes at night. The first enchant is at level 30.
+- **Decided (2026-12-22, later the same day):**
+  - One relic gives one enchant. The new one takes the place of the last for good: a rod does not remember what it had, and nothing is carried to the next rod.
+  - The altar is made in the manner of Fisch's two altars, the Keepers' Altar and the Statue of Sovereignty, with Fishly's own names, looks and place. The first enchant is at level 30.
+  - The climb to level 300 may get shorter by what gear, traps, weekly tasks and enchants add. The XP levels ask for stays as it is.
+  - Crafting and crab traps take over every idea on Fisch's own pages about them that fits, with names of our own: crafted rods too, none better than the best rod sold at its level; traps are made once and kept, and can hold a Shiny at the plain odds. Nets cannot.
 - An enchant that has been rolled leaves the pool until the pool is empty, so a full cycle guarantees every enchant. This comes from Fisch and is its best anti-frustration rule.
 - Crafting parts drop alongside fish. Parts needed for progression have a visible guarantee at three times the average number of catches.
 
@@ -1146,7 +1150,8 @@ There is no race for a single catch. Fisch ends many hunts on one catch, so most
 **Proposed rules:**
 
 - Both players at level 20 or above with accounts at least 3 days old.
-- **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards.
+- **Decided (2026-12-22):** a traded fish keeps the name of who caught it. Its new owner can show it in an aquarium, where it earns, and sell it, but it does not count for the book, mastery, quests or leaderboards. It earns whether or not they have ever caught its kind: asked twice, the owner chose so knowing that a rich friend's fish can out-earn fishing.
+- **Decided (2026-12-22):** guilds have a chat of their own, with the filter, limits, blocks and reports of open chat, and nothing kept but reports; it goes to the lawyer's review before the open beta. The last ten reel fights of a player flagged for playing by script are kept for up to 30 days, for the person who judges them, and the privacy notice says so.
 - Tradeable: fish, crafting parts, bait, cosmetics. Not tradeable: coins, rods, enchants, charms, offerings.
 - A two-step confirm screen showing exactly what changes hands.
 - The server performs each trade as one indivisible database operation and writes it to a permanent log.
