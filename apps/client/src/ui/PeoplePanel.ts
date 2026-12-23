@@ -1,5 +1,6 @@
 import type {
   FriendView,
+  PastTrade,
   PeopleMessage,
   PeopleProblem,
   PeopleRequest,
@@ -7,6 +8,7 @@ import type {
   ReportReason,
 } from '@fishly/shared';
 import { ListPanel } from './ListPanel';
+import { toldWords } from './tradeWords';
 
 export const PEOPLE_PROBLEMS: Record<PeopleProblem, string> = {
   self: 'That is you.',
@@ -51,6 +53,9 @@ export interface PeoplePanelOptions {
   /** The friend the marker leads to, by their id in the room, and a way to choose one or none. */
   finding: () => string | undefined;
   find: (friend: { playerId: string; name: string } | undefined) => void;
+  /** Asks for the player's past trades, and reports one of them. */
+  askPast: () => void;
+  reportTrade: (tradeId: string, reason: ReportReason) => void;
 }
 
 /** As long as a player's name can be, with room for one typed wrong. */
@@ -69,12 +74,15 @@ export class PeoplePanel extends ListPanel {
   private readonly friendRows: string[] = [];
   /** The player whose page is open. */
   private chosen: Here | undefined;
+  /** The trades of the last thirty days, while their page is open. */
+  private past: readonly PastTrade[] | 'looking' | undefined;
+  /** The one that is being reported. */
+  private wrong: string | undefined;
   private reporting = false;
   private readonly name = document.createElement('input');
 
   constructor(private readonly options: PeoplePanelOptions) {
     super('people');
-    this.element.className = 'side';
     this.name.type = 'text';
     this.name.maxLength = LONGEST_NAME;
     this.name.placeholder = "A player's name";
@@ -87,6 +95,7 @@ export class PeoplePanel extends ListPanel {
   }
 
   protected override get page(): string {
+    if (this.past) return 'past';
     return this.chosen ? `player ${this.chosen.id}` : this.tab;
   }
 
@@ -110,6 +119,7 @@ export class PeoplePanel extends ListPanel {
   open(tab?: PeopleTab): void {
     this.tab = tab ?? (this.waiting > 0 ? 'friends' : this.tab);
     this.chosen = undefined;
+    this.past = undefined;
     this.reporting = false;
     this.rows.clear();
     this.friendRows.length = 0;
@@ -129,6 +139,12 @@ export class PeoplePanel extends ListPanel {
     super.close();
   }
 
+  /** The player's trades of the last thirty days, as the log has them. */
+  showPast(trades: readonly PastTrade[]): void {
+    if (this.past) this.past = trades;
+    this.refresh();
+  }
+
   update(people: Extract<PeopleMessage, { type: 'people' }>): void {
     this.people = people;
     this.refresh();
@@ -141,6 +157,10 @@ export class PeoplePanel extends ListPanel {
   }
 
   protected override draw(): void {
+    if (this.past) {
+      this.drawPast(this.past);
+      return;
+    }
     if (this.chosen) {
       this.drawPlayer(this.chosen);
       return;
@@ -160,7 +180,68 @@ export class PeoplePanel extends ListPanel {
     if (this.asking) this.drawAsking(this.asking);
     else if (this.tab === 'here') this.drawHere();
     else this.drawFriends();
-    this.drawFoot(this.button('Close', () => this.close()));
+    this.drawFoot(
+      this.button('Past trades', () => {
+        this.past = 'looking';
+        this.wrong = undefined;
+        this.note = '';
+        this.options.askPast();
+        this.render();
+      }),
+      this.button('Close', () => this.close()),
+    );
+  }
+
+  private drawPast(past: readonly PastTrade[] | 'looking'): void {
+    this.panel.append(this.heading('Past trades'));
+    const list = this.addList();
+    if (past === 'looking') list.append(this.text('Looking...'));
+    else if (past.length === 0) list.append(this.text('No trades in the last thirty days.'));
+    else {
+      for (const { id, at, name, gave, got } of past) {
+        const day = new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
+        const lines = [day, `You gave: ${toldWords(gave)}`, `You got: ${toldWords(got)}`];
+        const report = this.button('Report', () => {
+          this.wrong = id;
+          this.render();
+        });
+        report.setAttribute(
+          'aria-label',
+          `Report the trade with ${name ?? 'a player who is gone'}`,
+        );
+        const row = this.row(undefined, name ?? 'A player who is gone', lines);
+        if (this.wrong === id) {
+          const reasons = document.createElement('div');
+          reasons.className = 'packs';
+          for (const [words, reason] of [
+            ['They cheated me', 'cheating'],
+            ['Something else', 'other'],
+          ] as const) {
+            reasons.append(
+              this.button(words, () => {
+                this.wrong = undefined;
+                this.options.reportTrade(id, reason);
+              }),
+            );
+          }
+          row.append(reasons);
+        } else if (name !== undefined) row.append(report);
+        list.append(row);
+      }
+      list.append(
+        this.text(
+          'A trade is for good, and the game gives nothing back. A report is read by a person.',
+        ),
+      );
+    }
+    this.drawFoot(
+      this.button('Back', () => {
+        this.past = undefined;
+        this.note = '';
+        this.render();
+      }),
+      this.button('Close', () => this.close()),
+    );
   }
 
   private drawFoot(...buttons: HTMLButtonElement[]): void {
@@ -168,9 +249,8 @@ export class PeoplePanel extends ListPanel {
     this.panel.append(this.actions(...buttons));
   }
 
-  private listBox(): HTMLElement {
-    const list = document.createElement('div');
-    list.className = 'list';
+  private addList(): HTMLElement {
+    const list = this.listBox();
     this.panel.append(list);
     return list;
   }
@@ -178,7 +258,7 @@ export class PeoplePanel extends ListPanel {
   private drawHere(): void {
     const here = this.options.here().sort((a, b) => a.away - b.away);
     for (const { id, name } of here) this.rows.set(id, name);
-    const list = this.listBox();
+    const list = this.addList();
     if (this.rows.size === 0) list.append(this.text('You have this sea to yourself just now.'));
     for (const [id, name] of this.rows) {
       const player = here.find((one) => one.id === id);
@@ -213,7 +293,7 @@ export class PeoplePanel extends ListPanel {
     if (this.asking) this.drawAsking(this.asking);
     else if (!isHere) this.panel.append(this.text('They are not here any more.'));
     else {
-      const list = this.listBox();
+      const list = this.addList();
       list.classList.add('choices');
       if (this.reporting) this.drawReasons(list, player);
       else {
@@ -270,7 +350,7 @@ export class PeoplePanel extends ListPanel {
   }
 
   private drawFriends(): void {
-    const list = this.listBox();
+    const list = this.addList();
     const { people } = this;
     if (!people) {
       list.append(this.text('Looking...'));

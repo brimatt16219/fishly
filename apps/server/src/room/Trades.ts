@@ -77,9 +77,11 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   hall: true,
   quest: true,
   finds: true,
+  shrine: true,
   // Walking off, boarding or sailing away ends a trade by the distance.
   move: false,
   boat: false,
+  bell: false,
   look: false,
   book: false,
   guide: false,

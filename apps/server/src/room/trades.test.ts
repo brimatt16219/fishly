@@ -171,6 +171,7 @@ describe('a trade in the room', () => {
         { type: 'collect' },
         { type: 'buyTank', tankId: 'first-light' },
       ],
+      shrine: [{ type: 'offer', wish: CONTENT.shrine.wishes[0]?.id, fish: [mine] }],
       quest: [
         { type: 'take', quest: CONTENT.quests[0]?.id },
         { type: 'deliver', person: 'tamsin' },
@@ -179,12 +180,18 @@ describe('a trade in the room', () => {
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];
       if (!waiting || channel === 'fishing' || channel === 'finds') continue;
+      // The shrine is asked at its bowl alone, so that is where they stand.
+      if (channel === 'shrine') {
+        const { altar } = CONTENT.shrine;
+        for (const page of [a, b]) page.stand(altar.x, altar.z);
+      }
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
         const answer = await a.ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused');
         expect(answer.problem, JSON.stringify(request)).toBe('trading');
       }
     }
+    for (const page of [a, b]) page.stand(2, 12);
     const { x, z } = a.seat.placed;
     a.room.send(ROOM.fishing, { type: 'equip', rodId: 'driftwood-rod' });
     const cast = await a.ask<{ reason: string }>(

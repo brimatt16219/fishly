@@ -1,5 +1,13 @@
-import { AQUARIUM, SOCIAL } from '@fishly/content';
-import type { ActRequest, PeopleMessage, PeopleRequest } from '@fishly/shared';
+import { AQUARIUM, type FishSpecies, SOCIAL } from '@fishly/content';
+import type {
+  ActRequest,
+  BagView,
+  FishVariant,
+  PeopleMessage,
+  PeopleRequest,
+  TradeMessage,
+  TradeRequest,
+} from '@fishly/shared';
 import type * as THREE from 'three/webgpu';
 import { AskCard } from '../ui/AskCard';
 import type { ChatPanel } from '../ui/ChatPanel';
@@ -7,6 +15,8 @@ import { EmoteTray } from '../ui/EmoteTray';
 import { type Here, PEOPLE_PROBLEMS, PeoplePanel, type PlayerAct } from '../ui/PeoplePanel';
 import type { SettingsPanel } from '../ui/SettingsPanel';
 import type { TopBar } from '../ui/TopBar';
+import { TradePanel } from '../ui/TradePanel';
+import { OVER_WORDS, TRADE_PROBLEMS } from '../ui/tradeWords';
 import './social.css';
 
 /** Finding a friend ends this near them, in metres. */
@@ -18,10 +28,11 @@ const OVER_FRIEND = 3.2;
 export interface SocialWorld {
   askPeople: (request: PeopleRequest) => void;
   act: (request: ActRequest) => void;
+  askTrade: (request: TradeRequest) => void;
   /** Goes to a friend's sea with the room's ticket. */
   moveTo: (ticket: unknown) => void;
   say: (words: string) => void;
-  sound: (name: 'questStep' | 'bell') => void;
+  sound: (name: 'questStep' | 'bell' | 'stamp') => void;
   /** Everybody else here, where they are and the hall they are in. */
   others: () => { id: string; name: string; inside: string; at: THREE.Vector3 }[];
   player: THREE.Vector3;
@@ -32,6 +43,11 @@ export interface SocialWorld {
   /** Looks for the aquarium of a player, at its doors. */
   visit: (name: string) => void;
   isAtDoors: () => boolean;
+  level: () => number;
+  bag: () => BagView | undefined;
+  /** Small pictures for the slots of a trade. */
+  fishPicture: (species: FishSpecies, variant: FishVariant) => Promise<ImageData | undefined>;
+  bobberPicture: (id: string) => Promise<ImageData | undefined>;
   chat: ChatPanel;
   topBar: TopBar;
   settings: SettingsPanel;
@@ -52,6 +68,7 @@ export class SocialSide {
   readonly people: PeoplePanel;
   readonly emotes: EmoteTray;
   readonly card = new AskCard();
+  readonly trade: TradePanel;
   private finding: Finding | undefined;
 
   constructor(private readonly world: SocialWorld) {
@@ -61,6 +78,14 @@ export class SocialSide {
       acts: (player) => this.acts(player),
       finding: () => this.finding?.playerId,
       find: (friend) => this.find(friend),
+      askPast: () => world.askTrade({ type: 'past' }),
+      reportTrade: (tradeId, reason) => world.askTrade({ type: 'report', tradeId, reason }),
+    });
+    this.trade = new TradePanel({
+      request: world.askTrade,
+      bag: world.bag,
+      fish: world.fishPicture,
+      bobber: world.bobberPicture,
     });
     this.emotes = new EmoteTray(
       SOCIAL.emotes,
@@ -71,7 +96,7 @@ export class SocialSide {
 
   /** Whether a panel of these is open, which holds the player still. */
   get isOpen(): boolean {
-    return this.people.isOpen;
+    return this.people.isOpen || this.trade.isOpen;
   }
 
   close(): void {
@@ -141,10 +166,64 @@ export class SocialSide {
     }
   }
 
+  heardTrade(message: TradeMessage): void {
+    const { world, people, trade } = this;
+    switch (message.type) {
+      case 'asked':
+        world.sound('bell');
+        this.card.ask({
+          words: `${message.name} wants to trade.`,
+          yes: 'Trade',
+          no: 'No thanks',
+          seconds: message.seconds,
+          answer: (yes) => {
+            if (!yes || world.makeWay()) world.askTrade({ type: 'answer', yes });
+            else world.say(TRADE_PROBLEMS.busy);
+          },
+        });
+        break;
+      case 'waiting':
+        this.tell(`Asked ${message.name}. They have ${message.seconds} seconds to answer.`);
+        break;
+      case 'trade':
+        if (!trade.isOpen) {
+          world.makeWay();
+          world.sound('questStep');
+        }
+        trade.update(message);
+        break;
+      case 'made':
+        trade.end();
+        world.sound('stamp');
+        world.say('Trade made.');
+        break;
+      case 'over':
+        trade.end();
+        this.tell(OVER_WORDS[message.why]);
+        break;
+      case 'past':
+        people.showPast(message.trades);
+        break;
+      case 'reported':
+        this.tell('Thanks. Your report was sent for review.');
+        break;
+      case 'refused':
+        if (trade.isOpen) trade.say(TRADE_PROBLEMS[message.problem]);
+        else this.tell(TRADE_PROBLEMS[message.problem]);
+        break;
+    }
+  }
+
+  /** The bag changed: the trade window lists it. */
+  bagChanged(): void {
+    this.trade.refresh();
+  }
+
   /** The connection is gone, or the player goes to another sea. */
   left(): void {
     this.finding = undefined;
     this.card.clear();
+    this.trade.end();
     this.close();
   }
 
@@ -205,6 +284,16 @@ export class SocialSide {
         label: 'Add friend',
         ...(people.isFriend(id) && { why: 'you are friends' }),
         press: () => world.askPeople({ type: 'ask', playerId: id }),
+      },
+      {
+        label: 'Trade',
+        why:
+          world.level() < SOCIAL.trading.level
+            ? `from level ${SOCIAL.trading.level}`
+            : player.away > SOCIAL.trading.reach
+              ? 'come closer'
+              : undefined,
+        press: () => world.askTrade({ type: 'ask', playerId: id }),
       },
       {
         label: 'Visit aquarium',

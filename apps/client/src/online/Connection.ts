@@ -4,6 +4,8 @@ import {
   type ActRequest,
   type BagMessage,
   type BagRequest,
+  type BellMessage,
+  type BellRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -30,6 +32,10 @@ import {
   ROOM_NAME,
   type ServerMessage,
   type Shown,
+  type ShrineMessage,
+  type ShrineRequest,
+  type TradeMessage,
+  type TradeRequest,
 } from '@fishly/shared';
 import type { FishingLink } from '../fishing/FishingLink';
 
@@ -162,12 +168,18 @@ export interface RoomEvents {
   guide(message: GuideMessage): void;
   /** The player's quests and puzzles, what people ask them for, and the answers about them. */
   quest(message: QuestMessage): void;
+  /** The spirit bell was rung, or what the room made of the player's asking. */
+  bell(message: BellMessage): void;
+  /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
+  shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
   hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
   chart(message: ChartMessage): void;
   /** Friends, asks, and the answers about them. */
   people(message: PeopleMessage): void;
+  /** A trade as it stands, and the answers about it. */
+  trade(message: TradeMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
 }
@@ -281,6 +293,16 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
   }
 
+  /** Pulls the bell rope the player stands at, or calls the punt. */
+  askBell(request: BellRequest): void {
+    if (this.available) this.room?.send(ROOM.bell, request);
+  }
+
+  /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
+  askShrine(request: ShrineRequest): void {
+    if (this.available) this.room?.send(ROOM.shrine, request);
+  }
+
   /** Tells the room the player talked to the guide, or skips the guide. */
   askGuide(request: GuideRequest): void {
     if (this.available) this.room?.send(ROOM.guide, request);
@@ -297,6 +319,11 @@ export class Connection implements FishingLink {
   /** Asks about friends, or answers one who asked. */
   askPeople(request: PeopleRequest): void {
     if (this.available) this.room?.send(ROOM.people, request);
+  }
+
+  /** Asks somebody to trade, or does something in the trade that is open. */
+  askTrade(request: TradeRequest): void {
+    if (this.available) this.room?.send(ROOM.trade, request);
   }
 
   /** Plays an emote, sits down, stops, or holds up a fish. */
@@ -420,12 +447,15 @@ export class Connection implements FishingLink {
     on(ROOM.book, (message: BookMessage) => this.events.book(message));
     on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
+    on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
+    on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {

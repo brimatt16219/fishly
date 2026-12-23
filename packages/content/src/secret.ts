@@ -11,6 +11,7 @@ import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
+import { BELL } from './bell.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -38,6 +39,7 @@ import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { SHOPS } from './shops.ts';
+import { SHRINE } from './shrine.ts';
 import { SOCIAL } from './social.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import type { Content, FishSecret } from './types.ts';
@@ -113,4 +115,6 @@ export const CONTENT: Content = {
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
   social: SOCIAL,
+  bell: BELL,
+  shrine: SHRINE,
 };

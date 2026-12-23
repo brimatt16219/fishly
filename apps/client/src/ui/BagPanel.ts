@@ -333,6 +333,7 @@ export class BagPanel extends ListPanel {
     words.append(
       this.text(fish.favourite ? `* ${name}` : name, 'name'),
       this.text(`${formatWeight(fish.grams)}   ${coins(fish.value)}`, 'detail'),
+      ...(fish.catcher === undefined ? [] : [this.text(`Caught by ${fish.catcher}`, 'detail')]),
     );
     const favourite = this.button(fish.favourite ? 'Unmark' : 'Favourite', () =>
       this.options.request({ type: 'favourite', itemId: fish.id, on: !fish.favourite }),

@@ -103,6 +103,7 @@ export class SettingsPanel {
   ) {
     this.settings = { ...settings };
     this.element.id = 'settings';
+    this.element.className = 'screen';
     this.element.hidden = true;
     this.panel.className = 'panel';
     this.panel.setAttribute('role', 'dialog');
