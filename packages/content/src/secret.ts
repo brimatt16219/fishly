@@ -20,15 +20,18 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { BEDS } from './cinderbloom.ts';
 import { DAWDLER } from './dawdler.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
+import { KILN } from './glasswrackKiln.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
 import { FISH } from './index.ts';
 import { ISLES } from './isles.ts';
+import { KITE } from './kitehook.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -41,12 +44,15 @@ import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
+import { CINDERBLOOM_BEDS_SECRETS } from './secret/cinderbloomBeds.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
 import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
+import { KITEHOOK_BLUFF_SECRETS } from './secret/kitehookBluff.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
@@ -124,6 +130,9 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...OPEN_PALM_SECRETS,
   ...SKYGLASS_FLATS_SECRETS,
   ...LOW_HOLD_SECRETS,
+  ...GLASSWRACK_SECRETS,
+  ...CINDERBLOOM_BEDS_SECRETS,
+  ...KITEHOOK_BLUFF_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -188,6 +197,9 @@ export const CONTENT: Content = {
   bell: BELL,
   arches: ARCHES,
   dawdler: DAWDLER,
+  kiln: KILN,
+  beds: BEDS,
+  kite: KITE,
   shrine: SHRINE,
   enchants: ENCHANTS,
   altar: ALTAR,

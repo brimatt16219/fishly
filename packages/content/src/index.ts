@@ -5,10 +5,13 @@
  * Nothing reachable from this file may import from `./secret`. A test checks
  * that, and that the client never asks for `@fishly/content/secret`.
  */
+import { CINDERBLOOM_BEDS_FISH } from './fish/cinderbloomBeds.ts';
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
+import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
@@ -48,7 +51,9 @@ export {
 } from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
+export { BEDS } from './cinderbloom.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
+export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
@@ -76,6 +81,7 @@ export {
   type WeekNeed,
   type WeekRules,
 } from './gearTypes.ts';
+export { BLOWN_BOBBERS, blownId, KILN } from './glasswrackKiln.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -83,6 +89,7 @@ export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
 export { ISLES } from './isles.ts';
+export { KITE } from './kitehook.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -267,4 +274,7 @@ export const FISH: readonly FishSpecies[] = [
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,
+  ...GLASSWRACK_FISH,
+  ...CINDERBLOOM_BEDS_FISH,
+  ...KITEHOOK_BLUFF_FISH,
 ];

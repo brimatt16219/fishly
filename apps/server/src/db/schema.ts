@@ -392,6 +392,16 @@ export const traps = pgTable(
   ],
 );
 
+/** What grows in a player's bed at Cinderbloom Beds: the scale of a fish, and since when. No row is an empty bed. */
+export const beds = pgTable('beds', {
+  playerId: uuid('player_id')
+    .primaryKey()
+    .references(() => players.id, { onDelete: 'cascade' }),
+  /** The species the scale was from, by its id in the game data. */
+  fishId: text('fish_id').notNull(),
+  plantedAt: timestamp('planted_at', { withTimezone: true }).notNull(),
+});
+
 /** The enchant each rod wears: one in the first slot, and from the Star Relic one in the second. A rod keeps nothing of what it wore before. */
 export const rodEnchants = pgTable(
   'rod_enchants',

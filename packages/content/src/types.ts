@@ -10,6 +10,7 @@
  */
 
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
@@ -477,6 +478,8 @@ export type Earn =
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
   | { by: 'made' }
+  /** Blown by the player at the kiln of Glasswrack (`glasswrackKiln.ts`). */
+  | { by: 'blown' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
@@ -556,6 +559,8 @@ export type Bobber = {
   description: string;
   /** What it gives off on the water. */
   effect?: GearEffect;
+  /** One that a player blew at the kiln: what it is made of. */
+  blown?: Blown;
 } & (
   | { soldIn: AreaId; price: number; earn?: undefined }
   /** Earned, or everyone's from the start with no `earn`. */
@@ -1096,6 +1101,9 @@ export interface Content {
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
+  kiln: KilnRules;
+  beds: BedRules;
+  kite: KiteRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;

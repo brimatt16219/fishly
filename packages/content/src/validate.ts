@@ -53,6 +53,7 @@ import {
 } from './types.ts';
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
+import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
@@ -96,6 +97,7 @@ export function validate(content: Content): string[] {
   checkFlotsam(content, problems);
   checkLights(content, problems);
   checkFar(content, problems);
+  checkEmber(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);
@@ -440,6 +442,7 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
+    case 'blown':
       break;
     case 'places':
       if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
@@ -668,7 +671,7 @@ function checkMainPath(rods: readonly Rod[], problems: string[]): void {
 
 // ---------------------------------------------------------------- secrets
 
-function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[]): void {
+function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: string[]): void {
   const known = new Set(fish.map((species) => species.id));
   for (const id of Object.keys(secrets)) {
     if (!known.has(id)) {
@@ -698,6 +701,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
     const local = fish.filter((species) => species.area === area.id);
     if (local.length === 0) continue;
     for (const habitat of area.habitats) {
+      if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (

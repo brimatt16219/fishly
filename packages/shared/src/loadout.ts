@@ -156,6 +156,7 @@ export function earnProgress(
       return out(deeds.chests ?? 0, earn.chests);
     // Handed over by the workbench and by the week, never by the book.
     case 'made':
+    case 'blown':
       return out(0, 1);
     case 'cards':
       return out(deeds.cards ?? 0, earn.cards);

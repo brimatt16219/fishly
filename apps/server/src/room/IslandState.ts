@@ -44,6 +44,11 @@ export const PlayerState = schema(
     /** Where their bobber lies: in the sea, or on the Dawdler's own ground for whoever it carries. */
     bobberX: t.float32().default(0),
     bobberZ: t.float32().default(0),
+    /**
+     * For a bait that hangs from a kite: 1 to 101 for how much of the string is out, and 0 for a bobber.
+     * More by 101 for one's own kite, not a lent one.
+     */
+    kite: t.uint8().default(0),
     /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
     net: t.string().default(''),
     towing: t.boolean().default(false),

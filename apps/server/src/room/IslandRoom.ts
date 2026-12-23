@@ -182,6 +182,7 @@ import { Bell } from './Bell.ts';
 import { Boards } from './Boards.ts';
 import { Boss, type BossOutcome } from './Boss.ts';
 import { COUNT_MS, Counts } from './Counts.ts';
+import { Bed, Ember } from './Ember.ts';
 import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Guilds, type Scoring } from './Guilds.ts';
@@ -411,6 +412,8 @@ export interface Seat {
   /** Their traps in the water, and the net of their boat. */
   traps: Traps;
   nets: Nets;
+  /** What grows in their bed at Cinderbloom Beds. */
+  bed: Bed;
   /** What the altar has put on their rods, and their jobs of the week. */
   altar: Altar;
   week: Week;
@@ -495,6 +498,22 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly notes = new Notes(this.around);
   private readonly counts = new Counts(this.around, () => islandSettings.tallies);
   private acts = new Acts(this.around);
+  private readonly ember = new Ember({
+    content: () => islandSettings.content,
+    stands: (seat, spot, reach) => this.stands(seat, spot, reach),
+    isTrading: (seat) => this.trades.isTrading(seat),
+    send: (seat, message) => this.clients.getById(seat.id)?.send(ROOM.ember, message),
+    write: (seat, run) => this.write(seat, run),
+    deed: (seat, deed) => this.deed(seat, deed),
+    wear: (seat, bobberId) => {
+      seat.bag.useBobber(bobberId);
+      this.saveGear(seat);
+      const player = this.state.players.get(seat.id);
+      if (player) player.bobber = seat.bag.gear.bobber;
+      this.sendBag(seat);
+    },
+    sendBag: (seat) => this.sendBag(seat),
+  });
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -577,6 +596,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.altar, (client, message: unknown) => this.altarRequest(client, message));
     this.onMessage(ROOM.week, (client, message: unknown) => this.weekRequest(client, message));
     this.onMessage(ROOM.midway, (client, message: unknown) => this.midwayRequest(client, message));
+    this.onMessage(ROOM.ember, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.ember.receive(seat, message);
+    });
     this.onMessage(ROOM.people, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.people.receive(seat, message);
@@ -734,12 +757,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       },
       now: () => performance.now(),
       seed: newSeed,
-      waterAt: (x, z, from) => {
+      lands: (x, z, facing) =>
+        this.seats.get(id)?.aboard ? undefined : this.ember.lands(x, z, facing),
+      waterAt: (x, z, from, power) => {
         const found = this.walk.waterAt(x, z);
         if (!found || !this.walk.castReaches(from.x, from.z, x, z)) return undefined;
         const { isles, hold } = islandSettings.content;
         const lit = this.seats.get(id)?.lampOut !== true;
-        const water = holdWater(hold, waterNow(isles, found, this.state.hour), lit);
+        const turned = holdWater(hold, waterNow(isles, found, this.state.hour), lit);
+        const water = this.ember.water(this.seats.get(id), turned, from, power);
+        if (!water) return undefined;
         // A bobber on the deck of the boat it was cast from is not in the water.
         const aboard = this.seats.get(id)?.aboard;
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
@@ -814,6 +841,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       bosses,
       traps,
       nets,
+      bed: new Bed(content, saved?.bed),
       altar,
       week,
       ...(saved && { playerId: saved.id }),
@@ -832,6 +860,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.sendMidway(seat);
     this.sendBosses(seat);
     this.sendTraps(seat);
+    this.ember.tell(seat);
     this.sendWeek(seat);
     this.tellHall(seat, { type: 'doors', open: hall.open });
     if (saved && seat.guideStep !== saved.guideStep) this.saveGuide(seat);
@@ -1053,13 +1082,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const { owedBy } = change;
       const owes = seat.bosses.find(({ boss }) => boss === owedBy);
       if (owes) owes.coated--;
+      const visitor = this.ember.visited(seat, change.water);
       const landed = this.keepFish(seat, fish);
       const other = second && this.keepFish(seat, second);
       seat.bag.pouch.landed(drops);
       // A second fish off the same line counts for a guild like the first.
       const all = second ? [fish, second] : [fish];
       const more = this.guilds.landed(seat, all, timeOfDay(this.state.hour));
-      const extra = { drops, second: other, owedBy };
+      const extra = { drops, second: other, owedBy, visitor };
       if (more) {
         seat.landing = this.writingFor(seat, (store, who) =>
           store.recordCatch(who, fish, landed.itemId, { ...extra, more }),
@@ -4257,6 +4287,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       case 'out':
         player.line = 'out';
         Object.assign(player, this.bobberOf(id, sight));
+        player.kite = this.ember.kiteShown(this.seats.get(id), sight.flown);
         player.casts = (player.casts + 1) % 65536;
         this.shadows.thrown(id, sight.x, sight.z, seconds(), this.flight, sight.bites / 1000);
         break;
@@ -4303,6 +4334,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           this.guide(seat, { type: 'landed' });
           const { water } = seat;
           delete seat.water;
+          this.ember.tell(seat);
           const { fish } = sight;
           for (const one of water ? [fish, ...(fish.second ? [fish.second] : [])] : []) {
             if (!water) continue;
@@ -4412,6 +4444,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const set = seat.traps.wait(hall);
       this.write(seat, (store, who) => store.keepTraps(who, set));
       this.sendTraps(seat);
+      this.ember.wait(seat, hall);
     }
     if (typeof give === 'object' && give !== null && seat) this.giveForLooking(seat, give);
     if (typeof lantern === 'boolean' && seat) {

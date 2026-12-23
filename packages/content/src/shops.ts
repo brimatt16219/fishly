@@ -16,6 +16,8 @@ export const SHOPS: ShopRules = {
     { area: 'lanternquay', x: -388.4, z: 59.9, reach: 1.7 },
     // Before Dorrit's counter by the pier of Mistmere Fen.
     { area: 'lanternquay', x: -282.7, z: -214.9, reach: 1.9 },
+    // Before Dorcas's scale on Kitehook Bluff.
+    { area: 'lanternquay', x: 226.8, z: -561, reach: 1.8 },
   ],
   // In front of the tackle shop on the rise.
   rodShops: [
@@ -56,6 +58,16 @@ export const SHOPS: ShopRules = {
       reach: 1.8,
       name: "Jory's reed hall",
       wares: 'mistmere-fen',
+      bags: false,
+    },
+    // The rack of kites at the brink of Kitehook Bluff.
+    {
+      area: 'lanternquay',
+      x: 230.2,
+      z: -569.4,
+      reach: 1.7,
+      name: "Swithin's rack",
+      wares: 'ember-isles',
       bags: false,
     },
   ],
