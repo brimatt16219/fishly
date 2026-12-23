@@ -1,0 +1,123 @@
+import { FISH, type GearGives, PARTS, RELICS } from '@fishly/content';
+import type { CaughtFish } from '@fishly/shared';
+import { describe, expect, it } from 'vitest';
+import { cameWithWords } from './cameWith';
+import { darkIcon, GEAR_COLORS, gearIcon } from './gearIcons';
+import { givesWords } from './givesWords';
+import { carriedWords, comesFrom, stockList } from './pouchWords';
+
+const part = (id: string) => PARTS.find((one) => one.id === id) ?? never(id);
+const relic = (id: string) => RELICS.find((one) => one.id === id) ?? never(id);
+const never = (id: string): never => {
+  throw new Error(`No ${id}`);
+};
+
+describe('the pouch on the page', () => {
+  it('has a picture for every part and relic, each a shape of its own', () => {
+    const shapes = new Map<string, string>();
+    for (const { id } of [...PARTS, ...RELICS]) {
+      const icon = gearIcon(id) ?? never(id);
+      expect(icon.width, id).toBeLessThanOrEqual(12);
+      expect(icon.height, id).toBeLessThanOrEqual(12);
+      for (const cell of icon.cells) expect(cell).toBeLessThan(GEAR_COLORS.length);
+      const dark = darkIcon(id) ?? never(id);
+      const shape = [dark.width, ...dark.cells].join(' ');
+      // The four relics are one kind of thing, and share a shape.
+      if (!RELICS.some((one) => one.id === id)) expect(shapes.get(shape), id).toBeUndefined();
+      shapes.set(shape, id);
+    }
+  });
+
+  it('says where each comes from, and how many more fish until it is certain', () => {
+    const nobody = () => false;
+    const at = { since: { 'tarred-twine': 13, 'lamp-glass': 4 } };
+    expect(comesFrom(part('tarred-twine'), at, 10, nobody)).toEqual([
+      'About 1 in 18 fish of Lanternquay',
+      'Sure within 41 more',
+    ]);
+    expect(comesFrom(part('lamp-glass'), at, 10, (id) => id === 'wickfish')).toEqual([
+      '1 in 3 Wickfish, 3 fish you have not met',
+      'Sure within 5 more of them',
+    ]);
+    expect(comesFrom(part('sea-oak'), at, 3, nobody)).toEqual([
+      'Comes up beside fish from level 7',
+    ]);
+    expect(comesFrom(relic('silver-relic'), at, 44, nobody)[0]).toContain('level 45');
+    expect(comesFrom(relic('clay-relic'), at, 20, nobody)[1]).toBe('Sure within 1,050 more');
+  });
+
+  it('says on a fish’s page what it carries', () => {
+    expect(carriedWords('brass-gurnard')).toEqual(['Carries Brass Scale, 1 in 3']);
+    expect(carriedWords('dock-sprat')).toEqual([]);
+  });
+
+  it('puts at most three small lines on the card, a relic before a part', () => {
+    const [species] = FISH;
+    if (!species) throw new Error('No fish');
+    const fish: CaughtFish = {
+      fishId: species.id,
+      grams: 800,
+      size: 'normal',
+      value: 17,
+      xp: 5,
+      clean: true,
+      isNew: false,
+    };
+    expect(cameWithWords(fish)).toEqual([]);
+    const lots = { ...fish, found: ['sea-oak', 'clay-relic', 'tarred-twine'], second: fish };
+    const words = cameWithWords(lots).map((line) => line.words);
+    expect(words).toHaveLength(3);
+    expect(words[0]).toMatch(/^And a .*800 g/);
+    expect(words[1]).toBe('Also on the line: Clay Relic');
+    expect(stockList({ 'sea-oak': 2, 'tarred-twine': 0 })).toEqual(['2 Sea Oak']);
+  });
+});
+
+describe('what gear gives, in words', () => {
+  const everything: Required<GearGives> = {
+    stats: { lure: 6, control: -14 },
+    when: { time: ['dusk', 'night'], stats: { lure: 12 } },
+    streak: { lure: 1.5, most: 10, back: 2 },
+    strength: 4,
+    reel: { fill: 1.25, start: 0.15, drain: 0.7, slack: 2 },
+    strike: { chance: 0.4, seconds: 0.8 },
+    hold: { chance: 0.4, seconds: 1.5 },
+    nap: 2,
+    heavier: 1.5,
+    giants: 3,
+    coats: 2,
+    coat: { id: 'reefgrown', chance: 0.1 },
+    shiny: 1.5,
+    blessed: 3,
+    xp: 0.8,
+    second: 0.1,
+    bait: { kept: 0.5, stronger: 1.25 },
+    parts: 2,
+    outOfHours: 1.6,
+    shoal: 0.4,
+    stir: 2,
+  };
+
+  it('has some for everything it can hold', () => {
+    for (const [key, value] of Object.entries(everything)) {
+      const words = givesWords({ [key]: value });
+      expect(words.length, key).toBeGreaterThan(0);
+      for (const line of words) expect(line, key).toMatch(/^[ -~]{6,70}$/);
+    }
+    expect(givesWords(undefined)).toEqual([]);
+  });
+
+  it('says it as a player would', () => {
+    expect(givesWords({ stats: { lure: 6, control: -14 } })).toEqual(['Lure +6, Control -14']);
+    expect(givesWords({ when: everything.when })).toEqual(['Lure +12 at dusk and night']);
+    expect(givesWords({ reel: { start: 0.1 } })).toEqual([
+      'Every fight starts with the reel 10% fuller',
+    ]);
+    expect(givesWords({ coats: 1.5 })).toEqual(['Coats 50% more often']);
+    expect(givesWords({ strike: { chance: 0.25, seconds: 0.8 } })).toEqual([
+      '25% of its moves pull a fish in, if you are on it',
+    ]);
+    expect(givesWords({ xp: 0.8 })).toEqual(['XP -20%']);
+    expect(givesWords({ shoal: 0.4 })).toEqual(['In a shoal, fish bite in 40% of the time']);
+  });
+});
