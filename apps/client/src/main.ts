@@ -233,7 +233,7 @@ import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
 import { LevelBanner } from './ui/LevelBanner';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
-import { type Choice, NoticePanel } from './ui/NoticePanel';
+import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
@@ -739,6 +739,7 @@ async function start(): Promise<void> {
     wear: (title) => link.wearTitle(title),
     portrait: (species, variant) => shelf.get(species, variant),
     records: (fishId) => openBoard({ type: 'fish', fishId }),
+    fullest: () => openBoard({ type: 'books' }),
     bosses: () => bossShow?.records ?? [],
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
   });
@@ -1809,15 +1810,10 @@ async function start(): Promise<void> {
   // The notice board's tips: reading only.
   const noticePanel = new NoticePanel();
   document.body.append(noticePanel.element);
-  const readNotices = (
-    title: string,
-    lines: readonly string[],
-    above?: HTMLElement,
-    choices?: readonly Choice[],
-  ): void => {
+  const readNotices = (title: string, lines: readonly string[], above?: HTMLElement): void => {
     if (loop.busy) return;
     loop.walk();
-    noticePanel.open(title, lines, undefined, above, choices);
+    noticePanel.open(title, lines, undefined, above);
   };
   /** The weather to come and the season, for the top of the notice board. */
   const forecast = (): HTMLElement | undefined => {
@@ -2695,10 +2691,7 @@ async function start(): Promise<void> {
     {
       label: 'Notice board',
       places: NOTICES.boards,
-      use: () =>
-        readNotices('Notice board', NOTICES.tips, forecast(), [
-          { label: 'Fullest books', use: () => openBoard({ type: 'books' }) },
-        ]),
+      use: () => readNotices('Notice board', NOTICES.tips, forecast()),
       get also() {
         if ((shownLevel ?? 1) < WEEK.level) return undefined;
         return {

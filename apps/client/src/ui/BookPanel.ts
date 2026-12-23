@@ -39,6 +39,8 @@ export interface BookPanelOptions {
   wear: (title: string | null) => void;
   /** Opens the board of the heaviest of a species. */
   records: (fishId: string) => void;
+  /** Opens the board of the fullest books. */
+  fullest: () => void;
   closed?: () => void;
   /** What the player has done against the great bosses. */
   bosses?: () => readonly BossRecord[];
@@ -356,7 +358,12 @@ export class BookPanel {
       grid.append(cell);
     }
     this.panel.append(grid);
-    this.panel.append(this.actions(this.button('Close', () => this.close())));
+    this.panel.append(
+      this.actions(
+        this.button('Fullest books', () => this.options.fullest()),
+        this.button('Close', () => this.close()),
+      ),
+    );
   }
 
   /** A great boss has a page to itself. */
