@@ -169,7 +169,8 @@ describe('an offering in the room', () => {
     await until(() => here.heard.some((m) => m.type === 'refused' && m.problem === 'fish'));
     here.room.send(ROOM.shrine, { type: 'offer', wish: 'fog', fish: [one] });
     await until(() => other.heard.some(({ type }) => type === 'granted'));
-    expect(other.room.state.weather).toBe('fog');
+    // The sky is sent a moment after the word of it.
+    await until(() => other.room.state.weather === 'fog');
     expect(other.heard.at(-1)).toMatchObject({ type: 'granted', wish: 'fog' });
     await here.saved();
     const after = await store.load(giver.id);
