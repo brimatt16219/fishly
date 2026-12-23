@@ -57,6 +57,8 @@ export class FishingLine {
   sink = 0;
   /** How far a fish has dragged the floating bobber from where it landed, in metres. */
   readonly drag = new THREE.Vector2();
+  /** What the line is fast to, instead of floating: something larger than a fish. */
+  fast: THREE.Vector3 | undefined;
   /** A fish on the line pulls it straight. */
   taut = false;
 
@@ -180,6 +182,7 @@ export class FishingLine {
       const x = this.to.x + this.drag.x * this.room;
       const z = this.to.z + this.drag.y * this.room;
       bobber.set(x, waterLevel(x, z, seconds) + 0.03 - this.sink, z);
+      if (this.fast) bobber.copy(this.fast);
       slack = this.taut ? 0.04 : 0.45;
       if (this.spouts && this.sink < 0.02 && seconds >= this.nextSpout) {
         if (this.nextSpout > 0) this.onSpout?.(x, z);

@@ -549,6 +549,11 @@ export class OtherPlayers {
     return this.others.get(id)?.name;
   }
 
+  /** Where another player is drawn now, or nothing if they are not here. */
+  whereIs(id: string): THREE.Vector3 | undefined {
+    return this.others.get(id)?.character.root.position;
+  }
+
   /** Everybody else, with where they are, and the hall they are in, if any. */
   get all(): { id: string; name: string; inside: string; at: THREE.Vector3 }[] {
     return [...this.others].map(([id, { name, inside, character }]) => ({

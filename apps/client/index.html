@@ -776,6 +776,67 @@
       }
       /* The guided first catch: the goal at the top, and a marker over where to go. */
       /* In the top bar, between the player panel and the buttons. */
+      /* A great boss: its strength at the top, the meter that wakes it, and flames over heads. */
+      #boss-top {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        width: max-content;
+        max-width: calc(100vw - 16px);
+        font: var(--text) / 1.2 Fishly, monospace;
+        text-align: center;
+        color: #f4ead0;
+        text-shadow:
+          var(--px) 0 #10202b,
+          calc(var(--px) * -1) 0 #10202b,
+          0 var(--px) #10202b,
+          0 calc(var(--px) * -1) #10202b;
+        pointer-events: none;
+      }
+      #boss-top b {
+        font-weight: normal;
+      }
+      #boss-top .says {
+        color: #cfe4ff;
+      }
+      #boss-top canvas,
+      #boss-line,
+      #boss-stir canvas,
+      #boss-flames canvas {
+        image-rendering: pixelated;
+      }
+      #boss-stir {
+        position: fixed;
+        left: calc(8px + env(safe-area-inset-left));
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        color: #cfe4ff;
+        font: var(--text) / 1.2 Fishly, monospace;
+        pointer-events: none;
+      }
+      /* In a fight what matters over a head is how many flames are left. */
+      body.in-fight .name-tag {
+        visibility: hidden;
+      }
+      #boss-flames canvas {
+        position: fixed;
+        left: 0;
+        top: 0;
+        pointer-events: none;
+      }
+      #boss-top[hidden],
+      #boss-top [hidden],
+      #boss-line[hidden],
+      #boss-stir[hidden],
+      #boss-flames [hidden] {
+        display: none;
+      }
       #bell-count {
         position: fixed;
         left: calc(8px + env(safe-area-inset-left));
@@ -1162,6 +1223,7 @@
         margin: 0;
       }
       /* The cast meter, the mark at the bite and the reel bar. */
+      #boss-line,
       #fishing {
         position: fixed;
         left: 50%;
@@ -1171,6 +1233,7 @@
         pointer-events: none;
       }
       /* On a phone it sits above the thumbs. */
+      body.touch #boss-line,
       body.touch #fishing {
         bottom: calc(206px + env(safe-area-inset-bottom));
       }

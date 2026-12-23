@@ -22,6 +22,18 @@ export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
+export {
+  BOSSES,
+  type Boss,
+  type BossLineRules,
+  type BossPhase,
+  type BossPrize,
+  ITHMERE,
+  LINE_ATTACKS,
+  type LineAttackKind,
+  MARK_KINDS,
+  type MarkKind,
+} from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';

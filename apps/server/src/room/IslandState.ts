@@ -1,6 +1,7 @@
 import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
+import { BossState } from './BossState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -117,6 +118,8 @@ export const IslandState = schema(
     season: t.string<Season>().default('spring'),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
+    /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
+    boss: t.ref(BossState),
   },
   'IslandState',
 );

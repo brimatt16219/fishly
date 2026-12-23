@@ -461,3 +461,32 @@ def fourwater(m, v):
         m.box(0.05, 0.05, 0.1).at(0, 0.055, z).paint("sunGold")
         m.ball(0.045).at(0, 0.075, z).paint(color).use("flame")
     m.ball(0.045).at(0, -0.12, TIP - 0.1).paint("moonWhite").use("flame")
+
+
+@rod("ithmere-rod")
+def fourth_face(m, v):
+    """Black water gone hard, bound with gold, and three broken faces round the hand that look three ways."""
+    shaft(m, 0.062, 0.042, ["serpentDeep", "serpentMid", "serpentDeep", "inkIndigo", "serpentDeep", "serpentMid"])
+    grip(m, "voidBlack", 0.058)
+    for z in (0.14, 0.56, 1.0, 1.42):
+        ring_on(m, z, "sunGold", 0.068 - z * 0.012, 0.045)
+    # Pieces of the masks, set round the shaft a third of a turn apart.
+    for turn, z, paint in ((0, 0.4, "inkIndigo"), (120, 0.5, "sunGold"), (240, 0.6, "inkRed")):
+        with m.group() as face:
+            m.loft([[(-0.1, 0.05, -0.13), (0.1, 0.05, -0.1), (0.09, 0.05, 0.12), (-0.05, 0.05, 0.17)],
+                    [(-0.07, 0.12, -0.09), (0.07, 0.12, -0.07), (0.06, 0.12, 0.08), (-0.03, 0.12, 0.12)]]).paint("porcelain")
+            m.box(0.1, 0.02, 0.045).at(0.0, 0.115, 0.0).paint(paint)
+            m.box(0.04, 0.025, 0.035).at(0.01, 0.125, 0.0).paint("wisp").use("flame")
+        face.tilt(z=turn).at(0, 0, z)
+    # A small moon for a reel, in a cage of gold.
+    m.lathe([(0.0, -0.1), (0.08, -0.06), (0.1, 0.0), (0.08, 0.06), (0.0, 0.1)], 8).tilt(z=90).at(0, -0.17, 0.22).paint("moonlight").use("flame")
+    m.box(0.04, 0.12, 0.05).at(0, -0.1, 0.22).paint("sunGold")
+    for x in (-0.09, 0.09):
+        m.box(0.035, 0.2, 0.06).at(x, -0.27, 0.22).paint("sunGold")
+    m.box(0.21, 0.035, 0.06).at(0, -0.29, 0.22).paint("sunGold")
+    # A fin behind the hand, and a crescent before the tip.
+    m.loft([[(-0.02, 0.03, BUTT), (0.02, 0.03, BUTT), (0.02, 0.03, BUTT + 0.2), (-0.02, 0.03, BUTT + 0.2)],
+            [(-0.015, 0.3, BUTT - 0.12), (0.015, 0.3, BUTT - 0.12), (0.015, 0.26, BUTT), (-0.015, 0.26, BUTT)]]).paint("finViolet")
+    for a in (-50, -20, 10, 40):
+        r = math.radians(a)
+        m.box(0.05, 0.05, 0.07).at(0, 0.13 * math.cos(r) - 0.02, 1.66 + 0.13 * math.sin(r)).paint("moonlight").use("flame")

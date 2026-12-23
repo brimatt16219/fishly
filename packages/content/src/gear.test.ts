@@ -163,15 +163,13 @@ describe('what waits for the boss', () => {
   };
 
   it('is sound as soon as they are there', () => {
-    // The third use of his shards, his own rod, is written with him.
-    expect(validate(all).filter((problem) => !problem.includes('mask-shard'))).toEqual([]);
+    expect(validate(all)).toEqual([]);
   });
 
   it('leaves every part with three uses or more', () => {
     for (const { id } of all.parts) {
       const uses = all.recipes.filter(({ parts }) => parts.some((part) => part.id === id));
-      // The boss's rod, the third use of his shards, is written with him.
-      expect(uses.length, id).toBeGreaterThanOrEqual(id === 'mask-shard' ? 2 : 3);
+      expect(uses.length, id).toBeGreaterThanOrEqual(3);
     }
   });
 });
