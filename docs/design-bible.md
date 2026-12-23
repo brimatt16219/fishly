@@ -1119,6 +1119,22 @@ One page for the middle places. Task 4.4 writes nine of them (proposed): at the 
 - **The small scales** weigh any one fish for nothing: against its kind, the player's own best, and the first on that species' board. They read the boards of the book and nothing else, so names are hidden there as they are on the boards.
 - **Four fish** live only in the basin: Makeweight, Pennyweight, Avoirdupois and Equipoise. Hester Scruple, the weighmaster, asks for two Makeweights (the Pocket Scales bobber).
 
+### Raftmarket
+
+**Proposed values (task 4.6),** for levels 25 to 90. `packages/content/src/raftmarket.ts` holds its berths, stalls and people, `packages/shared/src/raftmarket.ts` its rule.
+
+- **What it is:** nine rafts lashed into one, with three striped stalls, strings of lanterns, a well in the middle, and a cat.
+- **It lies somewhere else every day of the game.** Eleven berths, each off a place that is there already, one after another. Which one follows from the time alone, so it is the same on every server and needs no more than a number sent. The notice board on Lanternquay says where it is, for how long, and where it goes next; the chart shows it to everybody, and an arrow points to it from 260 m.
+- **Whoever is on it goes along.** The rafts cast off, the screen is dark for a moment, and everybody on them stands where they stood, at the next berth. Boats tied up to them go too, with whoever is in them, and so does a line that is out. It is said 45 seconds before. A boat that only lies near stays where it is, and one that lies where the rafts tie up is moved aside. The bell calls a player's boat from any berth, and takes home a player who owns none. So nobody is ever stranded, and nobody loses anything.
+- **No coins are taken, and none are given.** Each stall wants a certain fish for each thing, and another at every berth: Dilly Haggerty gives bait, Juno Truck bobbers no shop has, Osric Lash things for tanks. Bait costs fish worth about what the bait costs in coins (a test holds it between 0.95 and 1.35 times), so nothing is made by going round in circles. Favourites, special fish and fish that somebody else caught are never taken, and it asks first.
+- **Four fish** live in its shade and go where it goes: Fenderfish, Awningfin, Haggler and Strungalong. Juno asks for four Fenderfish for Ballast, the cat (the Stowaway bobber).
+
+It was planned for two evenings of each season. A berth for each day of the game was chosen instead: a season is nearly ten hours, and hardly anybody would ever have met it.
+
+### The fish of the Far Isles
+
+One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.

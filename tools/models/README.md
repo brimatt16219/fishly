@@ -123,6 +123,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `ithmere.py` builds the first great boss (task 3.7) in the group `ithmere`, which the page fetches near the Fen. Every piece is made about its own joint with a body's radius as one metre, and `apps/client/src/boss/Serpent.ts` draws it 1.36 times as large. A length of the body runs along z with the head's end at +z and its back at +y; its four versions carry the moon from new to full. A mask faces +z with its back at z = 0, and its second version is cracked. The page gives all of it materials of its own.
 
+## Raftmarket
+
+`place_raftmarket.py` builds the rafts as one model, and their stalls, bell and cat each by themselves, for the page to stand on them. Where players stand, the well and the spots are in `packages/content/src/places/raftmarket.json`, which the page and the room read too.
+
 ## The Dawdler
 
 `place_dawdler.py` builds the crab in pieces, each about its own joint: the shell with the garden (`isle-dawdler`), the head, an eye with three lids, two claws and four legs. Where players stand, the pond and the joints are in `packages/content/src/places/dawdler.json`, which the page and the room read too: change a stair or a ledge there.

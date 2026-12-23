@@ -58,7 +58,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/guilds.ts`                         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`                         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/arches.ts`                         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
-| `src/stopclock.ts`, `src/weighhouse.ts` | The clock whose hands a player sets, and the scales that open a pool                                    |
+| `src/raftmarket.ts`     | Raftmarket: its berths, what players stand on, and what its stalls want for what they give              |
+| `src/stopclock.ts`      | Stopclock: where its hands are set, and what opens that                                                 |
+| `src/weighhouse.ts`     | The Weighhouse: how heavy a player's stone is, and how long the basin stays full                        |
 | `src/dawdler.ts`                        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
 | `src/secret/puzzles.ts`                 | How each puzzle is solved. Only the room knows                                                          |
 | `src/places/`                           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
@@ -94,7 +96,7 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
 7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
-8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round has to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
+8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `dawdler.test.ts` and `raftmarket.test.ts` in `packages/shared/src` measure it. What is each player's own on a place, as an hour or a pool, is kept as one more quest record (`HANDS_RECORD`), and a pool that is not always there says `comesAndGoes`.
 9. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
 
 ## Adding a coat
