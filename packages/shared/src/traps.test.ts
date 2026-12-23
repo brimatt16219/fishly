@@ -87,15 +87,14 @@ describe('what comes out of a trap', () => {
     expect(seeds.size).toBeGreaterThan(10);
   });
 
-  it('is mostly Common, at half the XP, and now and then something no hook brings', () => {
+  it('is mostly Common, at half the XP, and lives in that very water', () => {
     const all = many(POT);
     const share = (test: (fish: HauledFish) => boolean) => all.filter(test).length / all.length;
     expect(share((fish) => rarityOf(fish) === 'common')).toBeGreaterThan(0.6);
     expect(share((fish) => rarityOf(fish) === 'rare')).toBeLessThan(0.15);
-    const own = share(
-      ({ fishId }) => CONTENT.fish.find(({ id }) => id === fishId)?.area === traps.only.area,
-    );
-    expect(own).toBeCloseTo(traps.only.chance, 1);
+    for (const { fishId } of all) {
+      expect(CONTENT.secrets[fishId]?.habitats, fishId).toContain('harbour');
+    }
     const sprat = all.find(({ fishId }) => fishId === 'dock-sprat');
     expect(sprat?.xp).toBe(10);
   });
@@ -108,25 +107,6 @@ describe('what comes out of a trap', () => {
     for (const { fishId } of all) {
       const species = CONTENT.fish.find(({ id }) => id === fishId);
       expect(species?.weight.min, fishId).toBeLessThanOrEqual(POT.heaviest);
-    }
-  });
-
-  it('brings every creature of its page to somebody who waits', () => {
-    const seen = new Set<string>();
-    for (const [area, habitat] of [
-      ['lanternquay', 'harbour'],
-      ['coral-steps', 'lagoon'],
-      ['open-sea', 'channels'],
-    ] as const) {
-      const kind = { ...POT, heaviest: 100 };
-      for (let number = 0; number < 3000; number++) {
-        const lying_ = { seed: 5, area, habitat, kind };
-        const fish = trapFish(CONTENT, traps, lying_, number, { season: 'autumn' });
-        if (fish) seen.add(fish.fishId);
-      }
-    }
-    for (const { id, area } of CONTENT.fish) {
-      if (area === traps.only.area) expect(seen, id).toContain(id);
     }
   });
 

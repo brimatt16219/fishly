@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as fen from './fenGear.ts';
+import { POT_LUCK_FISH, POT_LUCK_OPEN, POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Part } from './gearTypes.ts';
+import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { CONTENT, validate } from './secret.ts';
 import type { Content } from './types.ts';
 
@@ -125,6 +127,21 @@ describe('the workbench', () => {
     expect(problemsWith({ recipes: recipes.slice(1) })).toContain('no recipe makes it');
     const again = [...bench.again, 'rod'] as const;
     expect(problemsWith({ bench: { ...bench, again } })).toContain('owned once');
+  });
+});
+
+describe('what only a trap would bring', () => {
+  it('is out of the game until the owner wants it, and sound the day it goes in', () => {
+    expect(POT_LUCK_OPEN).toBe(false);
+    expect(CONTENT.fish.some(({ area }) => area === CONTENT.traps.only.area)).toBe(false);
+    const opened: Partial<Content> = {
+      areas: CONTENT.areas.map((area) =>
+        area.id === CONTENT.traps.only.area ? { ...area, habitats: POT_LUCK_WATERS } : area,
+      ),
+      fish: [...CONTENT.fish, ...POT_LUCK_FISH],
+      secrets: { ...CONTENT.secrets, ...POT_LUCK_SECRETS },
+    };
+    expect(problemsWith(opened)).toBe('');
   });
 });
 

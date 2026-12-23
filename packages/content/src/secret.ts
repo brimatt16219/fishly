@@ -18,6 +18,7 @@ import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { POT_LUCK_OPEN } from './fish/potLuck.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { FISH } from './index.ts';
@@ -78,7 +79,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...OPEN_SEA_SECRETS,
-  ...POT_LUCK_SECRETS,
+  ...(POT_LUCK_OPEN ? POT_LUCK_SECRETS : {}),
 };
 
 /** Everything, as the checker and the server take it. */
