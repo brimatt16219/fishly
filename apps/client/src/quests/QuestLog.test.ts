@@ -94,7 +94,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     ...changes,
   });
   const tell = (quests: QuestRecord[], requests: RequestView[] = []) =>
-    log.set({ type: 'quests', quests, requests, now: clock.room });
+    log.set({ type: 'quests', quests, requests, places: [], now: clock.room });
   return { log, bag, player, clock, written, tell };
 }
 

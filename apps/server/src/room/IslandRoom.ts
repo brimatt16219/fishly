@@ -1,6 +1,13 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { type AuthContext, type Client, Deferred, Room, ServerError } from '@colyseus/core';
-import { type AreaId, type Place, SEASONS, type Season, WEATHERS } from '@fishly/content';
+import {
+  type AreaId,
+  type HiddenPlace,
+  type Place,
+  SEASONS,
+  type Season,
+  WEATHERS,
+} from '@fishly/content';
 import { CONTENT, type Content } from '@fishly/content/secret';
 import {
   addToBook,
@@ -381,13 +388,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const content = islandSettings.content;
     const book = new Map((saved?.book ?? []).map((record) => [record.fishId, record]));
     const catchesOf = (fishId: string): number => book.get(fishId)?.catches ?? 0;
-    if (saved?.title && titleEarned(saved.title, content, catchesOf)) player.title = saved.title;
+    const quests = new Quests(content, newSeed, saved);
+    const titleDeeds = { quests: quests.done, places: quests.places };
+    if (saved?.title && titleEarned(saved.title, content, catchesOf, titleDeeds))
+      player.title = saved.title;
     const bag = new Bag(content, saved, catchesOf);
     // Charms and bobbers earned before there were any, or before a change to what earns them.
     const finds = new Finds(content, this.walk, newSeed, saved?.sea);
     const hall = new Hall(content, saved?.hall, catchesOf);
-    const quests = new Quests(content, newSeed, saved);
-    const deeds = { chests: finds.chests, quests: quests.done };
+    const deeds = { chests: finds.chests, ...titleDeeds };
     const earned = [...bag.earn(book.values(), deeds), ...hall.earn(book.values(), deeds)];
     player.bobber = bag.gear.bobber;
     // A rod saved before there was a shop, but never bought, goes back on the rack.
@@ -1652,7 +1661,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** What a player has done besides catching fish, for things earned by it. */
   private deeds(seat: Seat): Deeds {
-    return { chests: seat.finds.chests, quests: seat.quests.done };
+    return { chests: seat.finds.chests, quests: seat.quests.done, places: seat.quests.places };
   }
 
   /** Everything a player has just come to have earned. */
@@ -1719,7 +1728,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const player = this.state.players.get(seat.id);
     if (!player || player.title === title) return;
     const catchesOf = (fishId: string): number => seat.book.get(fishId)?.catches ?? 0;
-    if (title && !titleEarned(title, islandSettings.content, catchesOf)) return;
+    if (title && !titleEarned(title, islandSettings.content, catchesOf, this.deeds(seat))) return;
     player.title = title;
     this.write(seat, (store, who) => store.setTitle(who, title || null));
   }
@@ -2073,6 +2082,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (turned.solved) this.quest(seat, { type: 'solved', puzzle: puzzle.id });
         return undefined;
       }
+      case 'place': {
+        if (seat.aboard || seat.inside) return 'away';
+        const place = quests.placeAt(seat.placed, request.place);
+        if (!place?.label) return 'away';
+        if (place.light && !hasLight(seat)) return 'light';
+        this.findPlace(seat, place);
+        if (place.leads) this.putAshore(seat, place.leads);
+        return undefined;
+      }
       case 'request':
       case 'deliver':
       case 'pass':
@@ -2128,7 +2146,32 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (seat.aboard || seat.inside) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
+    const hidden = seat.quests.placeAt(seat.placed);
+    if (hidden) this.findPlace(seat, hidden);
     this.quest(seat, { type: 'at', x, z, time: timeOfDay(hour), weather, ...this.struck });
+  }
+
+  /** A player comes to a hidden place: the first time it is noted, and pays what lies in it. */
+  private findPlace(seat: Seat, place: HiddenPlace): void {
+    const record = seat.quests.find(place);
+    const nothing = { coins: 0, xp: 0 };
+    if (!record) {
+      // Whoever pressed its button is told what is there again; whoever only walks by is not.
+      if (place.label === undefined) return;
+      this.tellQuest(seat, { type: 'place', place: place.id, found: false, ...nothing });
+      return;
+    }
+    const { xp } = place.prize ?? nothing;
+    const paid = place.prize ? seat.bag.paid(place.prize) : { coins: 0 };
+    const things = this.earned(seat);
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, { ...(place.prize && { pay: { ...paid, xp } }), things }),
+    );
+    if (xp > 0) seat.host.gainXp(xp);
+    this.tellQuest(seat, { type: 'place', place: place.id, found: true, xp, ...paid });
+    this.tellEarned(seat, things);
+    if (place.prize) this.sendBag(seat);
+    this.sendQuests(seat);
   }
 
   /** Something a player did, which may move their quests on. */

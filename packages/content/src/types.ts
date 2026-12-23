@@ -432,7 +432,56 @@ export type Earn =
   /** Buried chests dug up: certain by this many, and with luck sooner. */
   | { by: 'chests'; chests: number }
   /** A quest finished: the thing is its prize. */
-  | { by: 'quest'; quest: string };
+  | { by: 'quest'; quest: string }
+  /** Hidden places found, all of these. */
+  | { by: 'places'; ids: readonly string[] };
+
+/** A few words to wear under one's name, for something other than mastering a fish. */
+export interface Title {
+  /** Saved with the player. Never change one. */
+  id: string;
+  name: string;
+  earn: Earn;
+}
+
+/**
+ * A place with something in it that nothing points to. It is found by standing
+ * there, or by a button if it has a label; each player finds it once, and
+ * comes back as often as they like.
+ */
+export interface HiddenPlace {
+  /** Saved with the player. Never change one. */
+  id: string;
+  /** The place in the sea it is on. */
+  island: string;
+  name: string;
+  /** What the quest book says of it before it is found. */
+  hint: string;
+  x: number;
+  y: number;
+  z: number;
+  reach: number;
+  /** What the button there says. Without one, being there is enough. */
+  label?: string;
+  /** It takes the flame of the lantern that the mist of its island asks for. */
+  light?: true;
+  /** Where whoever presses the button comes out. */
+  leads?: { x: number; z: number };
+  /** What is read there. */
+  lines: readonly string[];
+  /** What lies in it, once. */
+  prize?: QuestPrize;
+  /** What stands there from then on, for whoever has found it. */
+  leaves?: {
+    model: string;
+    variant?: number;
+    x: number;
+    y: number;
+    z: number;
+    turn: number;
+    scale?: number;
+  };
+}
 
 /** A charm: a small bonus that lasts while it is worn. Earned, never bought or traded. */
 export interface Charm {
@@ -971,6 +1020,8 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  hidden: readonly HiddenPlace[];
+  titles: readonly Title[];
   bell: BellRules;
   shrine: ShrineRules;
 }

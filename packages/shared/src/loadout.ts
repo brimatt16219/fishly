@@ -89,6 +89,8 @@ export interface Deeds {
   chests?: number;
   /** Quests finished, by id. */
   quests?: readonly string[];
+  /** Hidden places found, by id. */
+  places?: readonly string[];
 }
 
 /**
@@ -141,6 +143,8 @@ export function earnProgress(
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
+    case 'places':
+      return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
   }

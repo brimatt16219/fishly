@@ -23,6 +23,7 @@ export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { FLOTSAM } from './flotsam.ts';
 export { GUIDE } from './guide.ts';
+export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -89,6 +90,7 @@ export type {
   GuideStep,
   Habitat,
   HallRoom,
+  HiddenPlace,
   IslandMap,
   Levels,
   LevelUnlock,
@@ -131,6 +133,7 @@ export type {
   Tank,
   TankHabitat,
   TimeOfDay,
+  Title,
   TownsfolkRules,
   Townsperson,
   VariantLook,

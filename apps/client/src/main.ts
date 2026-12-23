@@ -17,6 +17,7 @@ import {
   type GearEffect,
   GOOD_NIGHTS,
   GUIDE,
+  HIDDEN_PLACES,
   ISLAND_PATHS,
   LEVELS,
   LOOKS,
@@ -363,6 +364,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have that fish to give.',
   rest: 'They want nothing just now.',
   bell: 'That is only there while the bell rings.',
+  light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
 };
 
@@ -1584,6 +1586,7 @@ async function start(): Promise<void> {
     puzzles: PUZZLES,
     requests: REQUESTS,
     people: [...TOWNSFOLK.people, ...PAST_FOLK],
+    hidden: HIDDEN_PLACES,
     carried: () => bagPanel.view?.fish ?? [],
     standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
     kept: {
@@ -1603,6 +1606,7 @@ async function start(): Promise<void> {
   const deeds = (): Deeds => ({
     chests: chestsDug,
     quests: questLog.done().map(({ id }) => id),
+    places: questLog.places,
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
   const fishPicture = (fishId: string): HTMLElement | undefined => {
@@ -1643,6 +1647,9 @@ async function start(): Promise<void> {
     log: questLog,
     people: TOWNSFOLK.people,
     prizeThing: questThing,
+    progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
+    title: () => bookPanel.title,
+    wear: (title) => link.wearTitle(title),
     picture: fishPicture,
     coins: () => bagPanel.view?.coins ?? 0,
     guided,
@@ -1857,6 +1864,18 @@ async function start(): Promise<void> {
           },
         );
         break;
+      case 'place': {
+        const place = HIDDEN_PLACES.find(({ id }) => id === message.place);
+        if (!place) break;
+        pressAgainAt = 0;
+        const pays = message.found ? prizeWords(message) : [];
+        noticePanel.open(place.name, [
+          ...place.lines,
+          ...(pays.length > 0 ? [`You take ${pays.join(' and ')}.`] : []),
+        ]);
+        if (message.found) sound.play('pickUp');
+        break;
+      }
       // The talk says these two itself, unless it was shut meanwhile.
       case 'paid':
         sound.play('coin');
@@ -2213,6 +2232,22 @@ async function start(): Promise<void> {
         },
       },
     },
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach }) =>
+      label === undefined
+        ? []
+        : [
+            {
+              label,
+              places: [{ area: 'lanternquay' as const, x, z, reach }],
+              use: () => {
+                if (loop.busy || seconds < pressAgainAt) return;
+                pressAgainAt = seconds + ANSWER_WITHIN;
+                loop.walk();
+                askQuest({ type: 'place', place: id });
+              },
+            },
+          ],
+    ),
     ...PAST_FOLK.map((person) => ({
       label: `Talk to ${lowerFirst(person.name)}`,
       get places(): readonly Place[] {
@@ -2603,6 +2638,7 @@ async function start(): Promise<void> {
     },
     book: (message) => {
       bookPanel.update(message);
+      questPanel.refresh();
       bagPanel.refresh();
     },
     bag: (message) => {

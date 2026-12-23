@@ -19,6 +19,7 @@ import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
+import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
@@ -120,6 +121,8 @@ export const CONTENT: Content = {
   puzzles: PUZZLES,
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
+  hidden: HIDDEN_PLACES,
+  titles: TITLES,
   bell: BELL,
   shrine: SHRINE,
 };

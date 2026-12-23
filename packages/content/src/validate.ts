@@ -515,6 +515,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
         entry.fail('earn.chests must be the chest its prize is certain by.');
       }
       break;
+    case 'places':
+      if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
+      for (const id of earn.ids) {
+        if (!content.hidden.some((place) => place.id === id)) {
+          entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
+        }
+      }
+      break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
@@ -2127,6 +2135,33 @@ function checkQuests(content: Content, problems: string[]): void {
         entry.fail('every piece must begin turned the wrong way.');
       }
     }
+  }
+
+  const twicePlace = repeated(content.hidden.map(({ id }) => id));
+  if (twicePlace) problems.push(`Hidden places: two are called ${twicePlace}.`);
+  for (const place of content.hidden) {
+    const entry = new Entry(`Hidden place ${show(place.id)}`, problems);
+    entry.id('id', place.id);
+    entry.text('name', place.name, LONGEST_NAME);
+    entry.text('hint', place.hint, LONGEST_HINT);
+    entry.range('reach', place.reach, 0.5, 5);
+    if (place.label !== undefined) entry.text('label', place.label, LONGEST_LABEL);
+    if (place.leads && place.label === undefined) entry.fail('it leads on, but has no button.');
+    checkLines(entry, 'what is read there', place.lines);
+    if (!content.sea.places.some(({ id }) => id === place.island)) {
+      entry.fail(`${show(place.island)} is no place in the sea.`);
+    }
+    if (place.prize) {
+      entry.whole('prize.coins', place.prize.coins, 0, 1_000_000);
+      entry.whole('prize.xp', place.prize.xp, 0, 1_000_000);
+      checkBait(entry, place.prize.bait);
+    }
+  }
+  for (const title of content.titles) {
+    const entry = new Entry(`Title ${show(title.id)}`, problems);
+    entry.id('id', title.id);
+    entry.text('name', title.name, LONGEST_NAME);
+    checkEarn(entry, title.earn, content);
   }
 
   const asked = new Entry('Requests', problems);

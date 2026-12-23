@@ -196,6 +196,7 @@ export {
   mayTake,
   newQuest,
   newRequest,
+  PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
   type QuestEvent,

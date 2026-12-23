@@ -193,6 +193,12 @@ export function questAfter(
   }
 }
 
+/**
+ * Hidden places found are kept as one more quest, which has no end: more
+ * places may be added to it. Its `found` are their ids.
+ */
+export const PLACES_RECORD = 'hidden-places';
+
 /** What there is to say to somebody about quests, the most pressing first. */
 export type QuestMatter =
   /** A step that ends with them. A `bring` step may still lack fish. */
@@ -352,6 +358,8 @@ export type QuestRequest =
   | { type: 'tell'; quest: string }
   | { type: 'use'; quest: string; spot: string }
   | { type: 'touch'; puzzle: string; piece: number }
+  /** Sees to a hidden place by its button. */
+  | { type: 'place'; place: string }
   /** Asks what somebody wants, hands it over, or says no to it. */
   | { type: 'request'; person: string }
   | { type: 'deliver'; person: string }
@@ -361,9 +369,10 @@ export type QuestRequest =
  * Why nothing came of it. `away`: too far from the person or the thing.
  * `fish`: not enough of the fish in the bag that may be given up. `rest`: they
  * want nothing for now. `bell`: it is there only while the spirit bell rings.
+ * `light`: it wants the flame of the spirit lantern.
  * `unknown`: no such quest, or not at that step.
  */
-export type QuestProblem = 'away' | 'fish' | 'rest' | 'bell' | 'unknown';
+export type QuestProblem = 'away' | 'fish' | 'rest' | 'bell' | 'light' | 'unknown';
 
 /** A puzzle as the page shows it. */
 export interface PuzzleView {
@@ -375,7 +384,23 @@ export interface PuzzleView {
 /** From the room. */
 export type QuestMessage =
   /** Everything: on joining, and after each change. `now` is the room's clock, for `restUntil`. */
-  | { type: 'quests'; quests: QuestRecord[]; requests: RequestView[]; now: number }
+  | {
+      type: 'quests';
+      quests: QuestRecord[];
+      requests: RequestView[];
+      /** Hidden places found, by id. */
+      places: string[];
+      now: number;
+    }
+  /** At a hidden place: found just now with what lay in it, or come back to by its button. */
+  | {
+      type: 'place';
+      place: string;
+      found: boolean;
+      coins: number;
+      xp: number;
+      bait?: { id: string; count: number };
+    }
   | ({ type: 'puzzle'; touched?: number; wrong?: true; solved?: true } & PuzzleView)
   /** A step finished, with more to come. */
   | { type: 'step'; quest: string }
@@ -402,7 +427,7 @@ const ID = /^[a-z0-9-]{1,40}$/;
 /** A request from a browser, or nothing if it is not one. */
 export function readQuestRequest(value: unknown): QuestRequest | undefined {
   if (typeof value !== 'object' || value === null) return undefined;
-  const { type, quest, spot, puzzle, piece, person } = value as Record<string, unknown>;
+  const { type, quest, spot, puzzle, piece, person, place } = value as Record<string, unknown>;
   const isId = (id: unknown): id is string => typeof id === 'string' && ID.test(id);
   switch (type) {
     case 'take':
@@ -414,6 +439,8 @@ export function readQuestRequest(value: unknown): QuestRequest | undefined {
       return isId(puzzle) && typeof piece === 'number' && Number.isInteger(piece) && piece >= 0
         ? { type, puzzle, piece }
         : undefined;
+    case 'place':
+      return isId(place) ? { type, place } : undefined;
     case 'request':
     case 'deliver':
     case 'pass':

@@ -12,6 +12,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  HIDDEN_PLACES,
   QUESTS,
   RARITIES,
   type Rod,
@@ -118,6 +119,13 @@ export function earnWords(earn: Earn): string {
       return `Catch fish in ${earn.coats} different coats`;
     case 'chests':
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
+    case 'places': {
+      const [id] = earn.ids;
+      const place = HIDDEN_PLACES.find((one) => one.id === id);
+      return earn.ids.length === 1 && place
+        ? `Find a hidden place: "${place.hint}"`
+        : `Find ${earn.ids.length} hidden places`;
+    }
     case 'quest': {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;

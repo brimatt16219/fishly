@@ -56,6 +56,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have the fish to give any more.',
   rest: 'Nothing is wanted just now. Ask again later.',
   bell: 'That is only there while the bell rings.',
+  light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
 };
 

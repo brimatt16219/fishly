@@ -1,4 +1,4 @@
-import type { FishSpecies, Puzzle, Quest, Requester, Season } from '@fishly/content';
+import type { FishSpecies, HiddenPlace, Puzzle, Quest, Requester, Season } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   averageGrams,
@@ -10,6 +10,7 @@ import {
   mayTake,
   newQuest,
   newRequest,
+  PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
   pick,
@@ -55,6 +56,8 @@ export class Quests {
   private readonly seed: () => number;
   private readonly records = new Map<string, QuestRecord>();
   private readonly requests = new Map<string, RequestRecord>();
+  /** Hidden places found, by id. */
+  private readonly found: string[] = [];
   /** The fish somebody was just told no to, by person. Kept only while the player is here. */
   private readonly refused = new Map<string, string>();
   /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
@@ -68,6 +71,7 @@ export class Quests {
     this.content = content;
     this.seed = seed;
     for (const record of saved?.quests ?? []) {
+      if (record.quest === PLACES_RECORD) this.found.push(...record.found);
       const quest = this.questOf(record.quest);
       // A quest taken out of the game, or made shorter, since it was saved.
       if (!quest) continue;
@@ -102,8 +106,32 @@ export class Quests {
         const bell = this.content.secrets[request.fish ?? '']?.only === 'bell';
         return { ...request, ...this.payFor(request.fish), ...(bell && { bell }) };
       }),
+      places: [...this.found],
       now,
     };
+  }
+
+  // --------------------------------------------------------- hidden places
+
+  /** The hidden places found, by id. */
+  get places(): readonly string[] {
+    return this.found;
+  }
+
+  /** The hidden places a player stands in, by what they do there: with a button, or simply by being there. */
+  placeAt(spot: { x: number; z: number }, id?: string): HiddenPlace | undefined {
+    return this.content.hidden.find(
+      (place) =>
+        (id === undefined ? place.label === undefined : place.id === id) &&
+        Math.hypot(place.x - spot.x, place.z - spot.z) <= place.reach,
+    );
+  }
+
+  /** A hidden place is found. Gives the record to save, or nothing if it was found before. */
+  find(place: HiddenPlace): QuestRecord | undefined {
+    if (this.found.includes(place.id)) return undefined;
+    this.found.push(place.id);
+    return { ...newQuest(PLACES_RECORD), found: [...this.found] };
   }
 
   /** Takes a quest, if the player may. Gives nothing if not. */

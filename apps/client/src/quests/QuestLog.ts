@@ -1,4 +1,5 @@
 import type {
+  HiddenPlace,
   Puzzle,
   Quest,
   QuestSight,
@@ -42,6 +43,8 @@ export interface QuestThing {
   model: string | undefined;
   /** Which version of it. */
   variant?: number;
+  /** How large, where 1 is as built. */
+  scale?: number;
   /** Still to be seen to: it glints, and it can be used. False for what stays behind afterwards. */
   open: boolean;
 }
@@ -98,6 +101,7 @@ export interface QuestLogOptions {
   puzzles: readonly Puzzle[];
   requests: RequestRules;
   people: readonly Townsperson[];
+  hidden?: readonly HiddenPlace[];
   /** The fish in the bag now. */
   carried: () => readonly BagFish[];
   standing: () => { level: number; visited: readonly string[] };
@@ -147,6 +151,8 @@ export class QuestLog {
   /** What to add to this computer's clock to have the room's, in milliseconds. */
   private clockOffset = 0;
   private heard = false;
+  /** Hidden places found, by id. */
+  private found: readonly string[] = [];
   /** Always a quest with a step in hand, once the room has been heard. */
   private followedId: string | undefined;
 
@@ -163,7 +169,7 @@ export class QuestLog {
    * those under way is followed in its place, or none if there is no other.
    * Gives what is new, which is nothing on the first list.
    */
-  set({ quests, requests, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
+  set({ quests, requests, places, now }: Extract<QuestMessage, { type: 'quests' }>): QuestNews {
     const isFirst = !this.heard;
     const before = new Set(this.taken.map(({ quest }) => quest.id));
     const open = this.openThings();
@@ -175,6 +181,7 @@ export class QuestLog {
     });
     const { people } = this.options.requests;
     this.requests = requests.filter(({ person }) => people.some((one) => one.person === person));
+    this.found = places;
     this.clockOffset = now - this.options.now();
     this.heard = true;
 
@@ -247,6 +254,11 @@ export class QuestLog {
   done(): Quest[] {
     const finished = this.taken.filter(({ record }) => record.done).map(({ quest }) => quest);
     return this.options.quests.filter((quest) => finished.includes(quest));
+  }
+
+  /** The hidden places found, by id. */
+  get places(): readonly string[] {
+    return this.found;
   }
 
   isDone(quest: string): boolean {
@@ -419,6 +431,21 @@ export class QuestLog {
           open: false,
         });
       }
+    }
+    for (const { id, leaves } of this.options.hidden ?? []) {
+      if (!leaves || !this.found.includes(id)) continue;
+      const { model, variant, scale, ...spot } = leaves;
+      things.push({
+        key: `place/${id}`,
+        quest: '',
+        spot: { id, ...spot },
+        reach: 0,
+        label: '',
+        model,
+        ...(variant !== undefined && { variant }),
+        ...(scale !== undefined && { scale }),
+        open: false,
+      });
     }
     return things;
   }

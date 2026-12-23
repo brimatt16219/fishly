@@ -155,6 +155,7 @@ function island(quests: readonly Quest[] = QUESTS, knowsBag = true) {
           xp: 0,
           ...wants.find((want) => want.person === person),
         })),
+        places: [],
         now: clock.now,
       }),
     refuses: (problem: QuestProblem): void => says({ type: 'refused', problem }),

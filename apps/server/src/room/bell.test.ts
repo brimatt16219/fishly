@@ -1,6 +1,15 @@
 import { matchMaker } from '@colyseus/core';
 import { Client, type Room } from '@colyseus/sdk';
-import { LOOKS, PAST_FOLK, PUZZLES, QUESTS, SEA, SEA_MAP, WORLD_RULES } from '@fishly/content';
+import {
+  HIDDEN_PLACES,
+  LOOKS,
+  PAST_FOLK,
+  PUZZLES,
+  QUESTS,
+  SEA,
+  SEA_MAP,
+  WORLD_RULES,
+} from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type BellMessage,
@@ -257,6 +266,16 @@ describe('quests that wait for the bell', () => {
     }
   });
 
+  it('has a way to every hidden place, and one on from where any of them leads', () => {
+    const only = ['bell-yard', 'supper-loft', 'water-house'];
+    for (const place of HIDDEN_PLACES) {
+      const needsBell = only.includes(place.id);
+      expect(comes(present, place), place.id).toBe(!needsBell);
+      expect(comes(past, place), place.id).toBe(true);
+      if (place.leads) expect(comes(present, { ...place.leads, reach: 0.4 }), place.id).toBe(true);
+    }
+  });
+
   it('give nothing while it is silent', async () => {
     const page = await join();
     const heard: QuestMessage[] = [];
@@ -282,5 +301,50 @@ describe('quests that wait for the bell', () => {
     page.stand(at(25, 3.6));
     page.room.send(ROOM.quest, ask);
     await until(() => quests.records.get(quest)?.step === 2);
+  }, 20_000);
+
+  it('finds a hidden place once, pays what lies in it, and leads on from the well', async () => {
+    const page = await join();
+    const heard: QuestMessage[] = [];
+    page.room.onMessage(ROOM.quest, (message: QuestMessage) => heard.push(message));
+    const spotOf = (id: string) => {
+      const place = HIDDEN_PLACES.find((one) => one.id === id);
+      if (!place) throw new Error(`No ${id}`);
+      return place;
+    };
+    const press = (place: string) => page.room.send(ROOM.quest, { type: 'place', place });
+    const told = (id: string) =>
+      heard.flatMap((m) => (m.type === 'place' && m.place === id ? [m] : []));
+
+    // Too far off, nothing is found.
+    page.stand(STAGE);
+    press('still-reeds');
+    await until(() => heard.some((m) => m.type === 'refused' && m.problem === 'away'));
+    page.stand(spotOf('still-reeds'));
+    press('still-reeds');
+    await until(() => told('still-reeds').length === 1);
+    expect(told('still-reeds')[0]).toMatchObject({ found: true, coins: 3000 });
+    press('still-reeds');
+    await until(() => told('still-reeds').length === 2);
+    expect(told('still-reeds')[1]).toMatchObject({ found: false, coins: 0 });
+
+    // The shrine's lamp wants the flame of the lantern.
+    page.stand(spotOf('dark-shrine'));
+    press('dark-shrine');
+    await until(() => heard.some((m) => m.type === 'refused' && m.problem === 'light'));
+
+    const well = spotOf('humming-well');
+    page.stand(well);
+    press('humming-well');
+    await until(() => told('humming-well').length === 1);
+    expect(page.seat().placed).toMatchObject({ x: well.leads?.x, z: well.leads?.z });
+    const places = heard.flatMap((m) => (m.type === 'quests' ? [m.places] : [])).at(-1);
+    expect(places).toEqual(['still-reeds', 'humming-well']);
+
+    // Its title may be worn now, and the one for all of them not yet.
+    const title = () => page.room.state.players.get(page.room.sessionId)?.title;
+    page.room.send(ROOM.book, { type: 'title', title: 'knows-the-way' });
+    page.room.send(ROOM.book, { type: 'title', title: 'sooty' });
+    await until(() => title() === 'sooty');
   }, 20_000);
 });

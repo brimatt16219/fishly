@@ -280,6 +280,7 @@ export class QuestThings {
     const thing = known ?? { ...this.stand(now.spot), now, nextGlint: 0 };
     thing.now = now;
     thing.root.rotation.y = ((now.spot.turn ?? 0) * Math.PI) / 180;
+    thing.root.scale.setScalar(now.scale ?? 1);
     // The library shares its shapes between everything it gives out, so there
     // is nothing of the old model to throw away.
     thing.root.clear();
