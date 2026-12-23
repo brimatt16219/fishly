@@ -3349,7 +3349,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const ownerId = seat.aboard?.ownerId;
     if (ownerId === undefined) {
       const spot = at(ahead);
-      return this.walk.castReaches(x, z, spot.x, spot.z) ? spot : undefined;
+      // A trap would only fall through a cloud.
+      const isCloud =
+        this.walk.waterAt(spot.x, spot.z)?.habitat === islandSettings.content.kite.habitat;
+      return !isCloud && this.walk.castReaches(x, z, spot.x, spot.z) ? spot : undefined;
     }
     for (let far = ahead; far <= ahead + MOST_DECK; far += 0.5) {
       const spot = at(far);

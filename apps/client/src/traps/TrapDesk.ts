@@ -1,4 +1,4 @@
-import { TRAPS } from '@fishly/content';
+import { KITE, TRAPS } from '@fishly/content';
 import type {
   BagView,
   CaughtFish,
@@ -222,8 +222,12 @@ export class TrapDesk {
       if (!under.covers(spot.x, spot.z)) break;
     }
     const map = walk();
+    const water = map?.waterAt(spot.x, spot.z);
     const good =
-      map?.waterAt(spot.x, spot.z) !== undefined &&
+      map !== undefined &&
+      water !== undefined &&
+      // A trap would only fall through a cloud.
+      water.habitat !== KITE.habitat &&
       (under !== undefined || map.castReaches(x, z, spot.x, spot.z)) &&
       book.all.every((trap) => Math.hypot(trap.x - spot.x, trap.z - spot.z) >= TRAPS.apart);
     return { ...spot, good };

@@ -90,7 +90,7 @@ export class EmberIsles {
       }
       case 'blown':
         sound('glassBlow');
-        specialBurst(sparks, KILN.spot.x + 1, 1.2, KILN.spot.z + 1, [0xffe9c0, 0xffb347], false);
+        specialBurst(sparks, KILN.spot.x, 1, KILN.spot.z, [0xffe9c0, 0xffb347], false);
         this.kiln.blown(message.bobberId);
         break;
       case 'refused': {

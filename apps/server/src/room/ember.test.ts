@@ -58,7 +58,7 @@ describe('the kiln of Glasswrack', () => {
     const kept = again.land({ fishId: 'pollen-dory' });
 
     expect(await refused(again, { ...load, fish })).toBe('away');
-    again.stand(KILN.spot.x, KILN.spot.z + 2);
+    again.stand(KILN.spot.x, KILN.spot.z);
     expect(await refused(again, { ...load, fish: 'no-such' })).toBe('fish');
     expect(await refused(again, { ...load, fish, partId: 'copper-nail' })).toBe('stuff');
     again.seat.bag.favourite(kept, true);
@@ -212,6 +212,14 @@ describe('a bait on a kite at Kitehook Bluff', () => {
     expect(await cast(page, east, 0.5)).toBe('open-air');
     expect(shown()).toBe(51 + 101);
     await pullIn(page);
+    // No trap lies on a cloud, however it is let down.
+    page.seat.bag.made('trap', 'wicker-pot', 1);
+    const no = await page.ask<{ problem: string }>(
+      ROOM.trap,
+      { type: 'set', kindId: 'wicker-pot' },
+      'refused',
+    );
+    expect(no.problem).toBe('water');
     // Inland there is nothing under it.
     expect(await cast(page, -east, 0.5)).toBe('The bobber did not land in water.');
   });

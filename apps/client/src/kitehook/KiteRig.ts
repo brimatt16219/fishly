@@ -10,6 +10,12 @@ const BOWS = 5;
 /** Metres of tail between two bows. */
 const BOW_EVERY = 0.34;
 
+/** Which way the camera looks from, in radians. A kite shows whoever watches its face: from its edge it is a line. */
+let watched = Math.PI / 4;
+export function watchKitesFrom(yaw: number): void {
+  watched = yaw;
+}
+
 /**
  * The kite that a bait hangs from at Kitehook Bluff: cloth, a tail of bows, the
  * string from the rod up to it and the line from it down to the bait, and the
@@ -75,8 +81,9 @@ export class KiteRig {
       const isIt = version === (own ? 1 : 0);
       kite.visible = isIt;
       kite.position.copy(at);
-      // Its face to whoever holds the string, leaning back on the wind.
-      kite.rotation.set(-0.35 + pull * 0.25, Math.atan2(-away.x, -away.z), sway * 1.4, 'YXZ');
+      // Leaning back on the wind, and over towards where its string goes.
+      const lean = (away.x * Math.cos(watched) - away.z * Math.sin(watched)) * 0.3;
+      kite.rotation.set(-0.4 + pull * 0.3, watched, sway * 1.2 - lean, 'YXZ');
       bows.forEach((bow, i) => {
         bow.visible = isIt;
         const down = 0.72 + (i + 1) * BOW_EVERY;

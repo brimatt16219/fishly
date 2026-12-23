@@ -8,8 +8,9 @@ type Outline = readonly Corner[];
 
 /** Its middle in the sea. */
 export const GLASSWRACK_AT = { x: 660, z: -330 } as const;
-/** The kiln: where it stands, and how near one has to be to blow glass there. Round the place's own middle. */
-export const KILN_AT = { x: 3.4, z: -3.6, reach: 2.6 } as const;
+/** The kiln, round the place's own middle, and the spot before its mouth where one blows glass. */
+export const KILN_AT = { x: 3.4, z: -3.6 } as const;
+export const KILN_MOUTH = { x: 4.7, z: -2.3, reach: 1.7 } as const;
 /** The water in the bowl of glass, over the sea. */
 const BOWL_WATER = 0.8;
 
@@ -54,11 +55,11 @@ export const GLASSWRACK: PlaceData = {
     ['glass-arch', -4.6, SAND, 7.2, 100],
     ['float-line', 0.2, SAND, -5.6, 45, 0],
     ['float-line', 9.4, SAND, -3.9, 118, 1],
-    ['blowing-bench', 6.2, SAND, -2, 45],
+    ['blowing-bench', 7.2, SAND, -1.4, 45],
     ['cullet-heap', 1.2, SAND, -2.6, 0, 0],
     ['cullet-heap', 5.6, SAND, -8.8, 40, 1],
     ['log-pile', 0.6, SAND, -7.6, 45],
-    ['bucket', 4.9, SAND, -1.6, 20],
+    ['bucket', 5.9, SAND, -4.2, 20],
     ['crate', 4.6, SAND, -6.6, 35, 1],
     ['driftwood', -6.6, SAND, 8, -20, 1],
     ['odd-flask', -7.6, SAND, -8.4, 30],

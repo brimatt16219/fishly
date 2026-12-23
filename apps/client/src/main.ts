@@ -196,7 +196,7 @@ import { TouchControls } from './input/TouchControls';
 import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
-import { KiteRig } from './kitehook/KiteRig';
+import { KiteRig, watchKitesFrom } from './kitehook/KiteRig';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -4074,10 +4074,12 @@ async function start(): Promise<void> {
       character.startReel();
       return;
     }
-    if (line.isFlown) return;
-    sound.play('plunk');
-    ripple(x, z);
-    splashes.burst(x, z, 7);
+    // A bait on a kite only stops where it hangs.
+    if (!line.isFlown) {
+      sound.play('plunk');
+      ripple(x, z);
+      splashes.burst(x, z, 7);
+    }
     loop.lineLanded();
   };
   line.onSpout = (x, z) => splashes.burst(x, z, 5, 0.8);
@@ -4764,6 +4766,7 @@ async function start(): Promise<void> {
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
     ember.frame(drawnDelta, player.position);
+    watchKitesFrom(rig.yawAngle);
     dawdler?.update(
       drawnDelta,
       seconds,

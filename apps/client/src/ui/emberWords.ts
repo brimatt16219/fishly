@@ -1,5 +1,6 @@
 import { BEDS, type BedFlower, FISH } from '@fishly/content';
 import { type BedView, type EmberProblem, stageOf } from '@fishly/shared';
+import { KEPT_SPACE } from './keptSpace';
 
 /** What the kiln, the beds and the kite say, in words. */
 export const EMBER_PROBLEMS: Readonly<Record<EmberProblem, string>> = {
@@ -20,8 +21,9 @@ export function leftWords(milliseconds: number): string {
   const minutes = Math.max(1, Math.ceil(milliseconds / 60_000));
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
-  if (hours === 0) return `${rest} min`;
-  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+  const words = [...(hours > 0 ? [hours, 'h'] : []), ...(rest > 0 ? [rest, 'min'] : [])];
+  // Never split between two lines.
+  return words.join(KEPT_SPACE);
 }
 
 export const flowerOf = (id: string | undefined): BedFlower | undefined =>

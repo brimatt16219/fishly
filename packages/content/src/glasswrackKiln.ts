@@ -1,5 +1,5 @@
 import type { Blown, KilnRules } from './emberTypes.ts';
-import { GLASSWRACK_AT, KILN_AT } from './places/glasswrack.ts';
+import { GLASSWRACK_AT, KILN_MOUTH } from './places/glasswrack.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -13,7 +13,11 @@ import type { Bobber } from './types.ts';
  * checker says so. Never rename or take out an id: players own these.
  */
 export const KILN: KilnRules = {
-  spot: { x: GLASSWRACK_AT.x + KILN_AT.x, z: GLASSWRACK_AT.z + KILN_AT.z, reach: KILN_AT.reach },
+  spot: {
+    x: GLASSWRACK_AT.x + KILN_MOUTH.x,
+    z: GLASSWRACK_AT.z + KILN_MOUTH.z,
+    reach: KILN_MOUTH.reach,
+  },
   price: 2400,
   coal: { quest: 'a-coal-that-kept', price: 800 },
   colors: [

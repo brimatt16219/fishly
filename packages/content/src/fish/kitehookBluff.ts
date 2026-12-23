@@ -424,7 +424,7 @@ export const KITEHOOK_BLUFF_FISH: readonly FishSpecies[] = [
       pelvic: 0,
       sideFins: { shape: 'blade', edge: 0xffffff },
       eye: 0.12,
-      eyesAt: { along: 0.13, up: -0.05 },
+      eyesAt: { along: 0.2, up: 0.08, out: 0.012 },
       colors: { back: 0xffffff, side: 0xf0f4fe, belly: 0x9fb2dc, fin: 0xdfe8fa, eye: 0x1c2a4c },
       pattern: { kind: 'none', color: 0xffffff, amount: 0 },
       marks: [
