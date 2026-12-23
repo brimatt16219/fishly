@@ -81,6 +81,8 @@ const TAB_NAMES: Record<Tab, string> = {
 export interface BagPanelOptions {
   /** Sends a request to the room, which answers with a new bag. */
   request: (request: BagRequest) => void;
+  /** Holds up a fish for others to see. */
+  show: (itemId: string) => void;
   /** Takes up an owned rod. */
   equip: (rodId: string) => void;
   /** The rod in hand. */
@@ -354,7 +356,9 @@ export class BagPanel extends ListPanel {
       });
       release.disabled = fish.favourite;
       release.setAttribute('aria-label', `Let ${name} go`);
-      row.append(release);
+      const show = this.button('Show', () => this.options.show(fish.id));
+      show.setAttribute('aria-label', `Hold up ${name}`);
+      row.append(show, release);
     }
     return row;
   }

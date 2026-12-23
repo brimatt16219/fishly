@@ -23,11 +23,14 @@ import { HeldFish, hangFrom, holdSeconds, shownScale } from '../fish/HeldFish';
 import { sparkColors } from '../fish/variant';
 import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
+import { Actor } from '../social/Actor';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
 /** How high over a player's feet the name sits. */
 const NAME_HEIGHT = 2.05;
+/** How much lower the name is over somebody who sits. */
+const SITTING_LOWER = 0.45;
 /** The name's height over the feet while a fish is held up above it. */
 const SHOWN_NAME_HEIGHT = 3.3;
 /** A fish on the line is drawn at least this long, so a small one can be seen. */
@@ -118,7 +121,7 @@ export interface OthersWorld {
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
   sound?: (
-    name: 'cast' | 'plunk' | 'bite' | 'landed' | 'coat' | 'special',
+    name: 'cast' | 'plunk' | 'bite' | 'landed' | 'coat' | 'special' | 'clap' | 'cheer' | 'laugh',
     x: number,
     z: number,
     size?: number,
@@ -188,6 +191,9 @@ class Other {
   private readonly spot: Spot = { x: 0, z: 0, facing: 0 };
   private readonly tip = new THREE.Vector3();
   private readonly head = new THREE.Vector3();
+  /** Where their body is: on a seat, not where they stood. */
+  private readonly body = new THREE.Vector3();
+  private readonly actor: Actor;
   private placed = false;
   /** Whether ground was found under them last time. */
   private grounded = false;
@@ -200,6 +206,7 @@ class Other {
     flightSeconds: number,
   ) {
     this.character = new Character(LOOKS.starting, world.parts);
+    this.actor = new Actor(this.character);
     this.line = new FishingLine(flightSeconds, world.bobbers);
     this.rodSparks = new GearSparks(world.sparks);
     this.bobberSparks = new GearSparks(world.sparks);
@@ -266,6 +273,11 @@ class Other {
       const look = readLook(parsed, LOOKS);
       if (look) this.character.setLook(look);
     }
+    const begun = this.actor.take(view.pose, view.poses);
+    if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') {
+      const at = this.character.root.position;
+      if (this.character.root.visible) this.world.sound?.(begun, at.x, at.z);
+    }
     if (view.casts !== this.casts) {
       this.casts = view.casts;
       if (view.line !== 'stowed') this.throwTo(view.bobberX, view.bobberZ);
@@ -290,7 +302,8 @@ class Other {
     this.group.add(model.root);
     const size = shown.size === 'tiny' ? 'Tiny ' : shown.size === 'giant' ? 'Giant ' : '';
     const name = fishName(shown, { fish: FISH, variants: VARIANTS });
-    this.held = { model, shown, words: `${size}${name}  ${formatWeight(shown.grams)}` };
+    const caught = shown.catcher === undefined ? '' : `\nCaught by ${shown.catcher}`;
+    this.held = { model, shown, words: `${size}${name}  ${formatWeight(shown.grams)}${caught}` };
     if (shown.level !== undefined) this.held.level = shown.level;
     // The line may already be in, if the room's word on it came first.
     if (this.line.state === 'stowed') this.raiseHeld();
@@ -299,7 +312,9 @@ class Other {
   /** The line is in: from now their fish is held up, for its time. */
   private raiseHeld(): void {
     const held = this.held;
-    if (held && held.left === undefined) held.left = holdSeconds(held.shown);
+    if (held && held.left === undefined) {
+      held.left = held.shown.seconds ?? holdSeconds(held.shown);
+    }
   }
 
   update(delta: number, seconds: number, now: number, right: THREE.Vector3): void {
@@ -382,7 +397,7 @@ class Other {
           }
           this.revealSpecial(held.shown);
         }
-        held.raised.update(root.position, right, seconds);
+        held.raised.update(this.character.bodyAt(this.body), right, seconds);
       } else {
         this.dropHeld();
       }
@@ -405,8 +420,9 @@ class Other {
 
   /** Where the name goes on the screen, and what is said of a fish held up. */
   label(): { at: THREE.Vector3; held: string } {
-    const at = this.head.copy(this.character.root.position);
+    const at = this.character.bodyAt(this.head);
     at.y += this.held?.left !== undefined ? SHOWN_NAME_HEIGHT : NAME_HEIGHT;
+    if (this.character.isSitting) at.y -= SITTING_LOWER;
     return { at, held: this.held?.left !== undefined ? this.held.words : '' };
   }
 
@@ -530,6 +546,16 @@ export class OtherPlayers {
   /** Another player's name, or nothing if they are not here. */
   nameOf(id: string): string | undefined {
     return this.others.get(id)?.name;
+  }
+
+  /** Everybody else, with where they are, and the hall they are in, if any. */
+  get all(): { id: string; name: string; inside: string; at: THREE.Vector3 }[] {
+    return [...this.others].map(([id, { name, inside, character }]) => ({
+      id,
+      name,
+      inside,
+      at: character.root.position,
+    }));
   }
 
   /** How many others are aboard a player's boat. */

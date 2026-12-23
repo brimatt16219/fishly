@@ -1,3 +1,4 @@
+import type { Privacy } from '@fishly/shared';
 import {
   type Reeling,
   type Settings,
@@ -15,6 +16,8 @@ export interface SettingsActions {
   quality: (choice: QualityChoice) => void;
   /** The player's aquarium opens to visitors, or shuts. The room keeps it. */
   doors: (open: boolean) => void;
+  /** Who may ask the player things, join them and see them. The room keeps it. */
+  privacy: (privacy: Privacy) => void;
 }
 
 interface Choice<T> {
@@ -53,6 +56,28 @@ const DOOR_CHOICES: Choice<boolean>[] = [
   { value: false, label: 'Shut' },
 ];
 
+const YES_NO: Choice<boolean>[] = [
+  { value: true, label: 'Yes' },
+  { value: false, label: 'No' },
+];
+
+const ASK_CHOICES: Choice<Privacy['asks']>[] = [
+  { value: 'anyone', label: 'Anyone' },
+  { value: 'here', label: 'Players here' },
+  { value: 'nobody', label: 'Nobody' },
+];
+
+const TRADE_CHOICES: Choice<Privacy['trades']>[] = [
+  { value: 'anyone', label: 'Anyone' },
+  { value: 'friends', label: 'Friends' },
+  { value: 'nobody', label: 'Nobody' },
+];
+
+const JOIN_CHOICES: Choice<Privacy['joins']>[] = [
+  { value: 'friends', label: 'Yes' },
+  { value: 'nobody', label: 'No' },
+];
+
 /**
  * The Settings screen: text size, quality, how the reel is worked, whether
  * the bite mark blinks, and the account. Settings are kept in this browser;
@@ -67,6 +92,8 @@ export class SettingsPanel {
   private account: HTMLElement | undefined;
   /** Whether visitors may enter the player's aquarium, once the room has said. */
   private doorsOpen: boolean | undefined;
+  /** Who may ask them things and find them, once the room has said. */
+  private privacy: Privacy | undefined;
   /** Called when the panel opens or shuts. */
   shown: ((open: boolean) => void) | undefined;
 
@@ -117,6 +144,13 @@ export class SettingsPanel {
     if (this.isOpen) this.render();
   }
 
+  /** Who may ask the player things and find them, as the room has it. */
+  setPrivacy(privacy: Privacy): void {
+    if (JSON.stringify(privacy) === JSON.stringify(this.privacy)) return;
+    this.privacy = privacy;
+    if (this.isOpen) this.render();
+  }
+
   /** The quality in use, so the screen shows it when it opens. */
   setQuality(choice: QualityChoice): void {
     this.quality = choice;
@@ -139,6 +173,23 @@ export class SettingsPanel {
   toggle(): void {
     if (this.isOpen) this.close();
     else this.open();
+  }
+
+  private privacyRows(privacy: Privacy): HTMLElement[] {
+    const change = (next: Partial<Privacy>): void => {
+      this.privacy = { ...privacy, ...next };
+      this.actions.privacy(this.privacy);
+      this.render();
+    };
+    const heading = document.createElement('h2');
+    heading.textContent = 'Friends and others';
+    return [
+      heading,
+      row('Friend asks from', ASK_CHOICES, privacy.asks, (asks) => change({ asks })),
+      row('Trades with', TRADE_CHOICES, privacy.trades, (trades) => change({ trades })),
+      row('Friends may join or find me', JOIN_CHOICES, privacy.joins, (joins) => change({ joins })),
+      row('Friends see me online', YES_NO, privacy.online, (online) => change({ online })),
+    ];
   }
 
   private render(): void {
@@ -164,6 +215,7 @@ export class SettingsPanel {
         row('Your aquarium', DOOR_CHOICES, this.doorsOpen, (open) => this.actions.doors(open)),
       );
     }
+    if (this.privacy) rows.push(...this.privacyRows(this.privacy));
     const sound = document.createElement('h2');
     sound.textContent = 'Sound';
     rows.push(sound);

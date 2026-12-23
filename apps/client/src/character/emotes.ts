@@ -1,0 +1,178 @@
+import { idlePose } from './animations';
+import { type Pose, poseOf } from './pose';
+
+/**
+ * What a character does when somebody picks it from the emote tray, as plain
+ * functions of the seconds since it began. How long each lasts is game data
+ * (`packages/content/src/social.ts`).
+ */
+
+const TURN = Math.PI * 2;
+
+function smooth(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return x * x * (3 - 2 * x);
+}
+
+/** 0 before `from`, 1 after `to`, and smoothly between. */
+const rise = (t: number, from: number, to: number): number => smooth((t - from) / (to - from));
+
+/** An angle brought within half a turn of nothing, so that easing out of it never spins. */
+const within = (angle: number): number => Math.atan2(Math.sin(angle), Math.cos(angle));
+
+const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
+  /** The left arm goes up and the hand swings three times. */
+  wave: (t) => ({
+    armLOut: 2.55 + Math.sin(t * 9) * 0.3,
+    armLElbow: 0.15,
+    headYaw: 0.15,
+    lean: -0.04,
+  }),
+  /** Both arms fly up twice, with a small hop each time. */
+  cheer: (t) => {
+    const beat = Math.abs(Math.sin((t / 1.1) * Math.PI));
+    return {
+      bob: Math.max(0, beat - 0.35) * 0.3,
+      armLSwing: 2.2 + beat * 0.8,
+      armRSwing: 2.2 + beat * 0.8,
+      armLOut: 0.35,
+      armROut: 0.35,
+      armLElbow: 0.5 - beat * 0.4,
+      armRElbow: 0.5 - beat * 0.4,
+      legLKnee: (1 - beat) * 0.35,
+      legRKnee: (1 - beat) * 0.35,
+      legLSwing: (1 - beat) * 0.2,
+      legRSwing: (1 - beat) * 0.2,
+      headPitch: -0.2,
+    };
+  },
+  /** The hands meet six times before the chest. */
+  clap: (t) => {
+    const apart = Math.abs(Math.cos((t / 2.4) * Math.PI * 6));
+    return {
+      armLSwing: 1.15,
+      armRSwing: 1.15,
+      armLOut: -0.32 + apart * 0.45,
+      armROut: -0.32 + apart * 0.45,
+      armLElbow: 0.55,
+      armRElbow: 0.55,
+      headPitch: 0.05,
+    };
+  },
+  /** The body bends from the hips, waits, and comes up. */
+  bow: (t) => {
+    const down = rise(t, 0, 0.5) - rise(t, 1.05, 1.6);
+    return {
+      lean: down * 1.05,
+      headPitch: down * 0.35,
+      armLSwing: 0.7 * down,
+      armLElbow: 1.5 * down,
+      armLOut: -0.15 * down,
+      armRSwing: 0.25,
+      armRElbow: 1 - down * 0.4,
+      armROut: 0.08,
+      rodTilt: 0.1 + down * 0.9,
+    };
+  },
+  /** The left arm goes straight ahead, with one short jab. */
+  point: (t) => ({
+    armLSwing: 1.55,
+    armLElbow: rise(t, 0.55, 0.7) * 0.7 - rise(t, 0.75, 0.88) * 0.7,
+    armLOut: 0.02,
+    twist: -0.25,
+    lean: 0.06,
+    legLSwing: 0.2,
+    legRSwing: -0.15,
+  }),
+  /** The head goes back, the shoulders shake, the left hand is on the belly. */
+  laugh: (t) => {
+    const shake = Math.sin(t * 26);
+    return {
+      lean: -0.16 + shake * 0.035,
+      headPitch: -0.35 + shake * 0.05,
+      bob: shake * 0.012,
+      armLSwing: 0.55,
+      armLElbow: 1.7,
+      armLOut: -0.25,
+    };
+  },
+  /** Both hands out, the shoulders up, the head to one side. */
+  shrug: (t) => {
+    const up = rise(t, 0, 0.25) - rise(t, 1.15, 1.5);
+    return {
+      armLOut: 0.35 + up * 0.35,
+      armROut: 0.35 + up * 0.35,
+      armLSwing: 0.5 * up,
+      armRSwing: 0.5 * up,
+      armLElbow: 1.3 * up,
+      armRElbow: 1.3 * up,
+      headYaw: 0.35 * up,
+      headPitch: 0.12 * up,
+      bob: 0.02 * up,
+    };
+  },
+  /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
+  dance: (t) => {
+    const step = Math.sin(t * TURN * 0.9);
+    const beat = Math.abs(Math.cos(t * TURN * 0.9));
+    return {
+      turn: within((t / 10) * TURN),
+      sway: step * 0.13,
+      twist: step * 0.3,
+      bob: -0.05 + beat * 0.05,
+      armLSwing: 1.4 + step * 1.2,
+      armRSwing: 1.4 - step * 1.2,
+      armLOut: 0.45,
+      armROut: 0.45,
+      armLElbow: 0.9,
+      armRElbow: 0.9,
+      legLSwing: Math.max(0, step) * 0.35,
+      legRSwing: Math.max(0, -step) * 0.35,
+      legLKnee: Math.max(0, step) * 0.6 + 0.12,
+      legRKnee: Math.max(0, -step) * 0.6 + 0.12,
+      headYaw: -step * 0.2,
+    };
+  },
+};
+
+/** Whether there is a pose for an emote. */
+export const hasEmote = (id: string): boolean => Object.hasOwn(EMOTES, id);
+
+/** An emote `t` seconds after it began. The rod stays in the right hand unless the pose moves it. */
+export function emotePose(id: string, t: number): Pose {
+  const { armRSwing, armRElbow, armROut, rodTilt } = idlePose(t);
+  return poseOf({ armRSwing, armRElbow, armROut, rodTilt, ...EMOTES[id]?.(t) });
+}
+
+/** From the ground to the hips of somebody sitting on it. */
+export const GROUND_HIPS = 0.13;
+
+/**
+ * Sits a pose down: the legs and the back change, and the arms go on with
+ * whatever they were doing, so that somebody can fish from a seat. On a seat
+ * the thighs lie ahead and the shins hang, swinging a little; on the ground
+ * the knees are up.
+ */
+export function sitDown(pose: Pose, seconds: number, onSeat: boolean, armsFree: boolean): Pose {
+  const swing = Math.sin(seconds * 1.6);
+  const legs = onSeat
+    ? {
+        legLSwing: 1.5,
+        legRSwing: 1.5,
+        legLKnee: 1.42 + swing * 0.16,
+        legRKnee: 1.42 - swing * 0.16,
+      }
+    : { legLSwing: 2.05, legRSwing: 1.9, legLKnee: 2.15, legRKnee: 1.9 };
+  const seated: Pose = {
+    ...pose,
+    ...legs,
+    bob: 0,
+    turn: 0,
+    sway: 0,
+    lean: onSeat ? 0.02 : -0.12,
+  };
+  // One hand behind, to lean on.
+  if (!onSeat && armsFree)
+    Object.assign(seated, { armLSwing: -0.55, armLOut: 0.3, armLElbow: 0.1 });
+  return seated;
+}

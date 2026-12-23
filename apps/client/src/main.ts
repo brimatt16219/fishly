@@ -68,6 +68,7 @@ import {
   type QuestRequest,
   readLook,
   SeaMap,
+  type Shown,
   statueFish,
   type Thing,
   tankDistance,
@@ -168,6 +169,8 @@ import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
+import { Actor, seatIn } from './social/Actor';
+import { SocialSide } from './social/SocialSide';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BookPanel } from './ui/BookPanel';
@@ -602,9 +605,13 @@ async function start(): Promise<void> {
     book: () => toggleBook(),
     quests: () => toggleQuests(),
     chart: () => toggleChart(),
+    people: () => {
+      if (island) social.togglePeople();
+    },
     chat: () => {
       if (island) chatPanel.toggle();
     },
+    emotes: () => social.emotes.toggle(),
     settings: () => {
       const opens = !settingsPanel.isOpen;
       shutPanels();
@@ -640,6 +647,8 @@ async function start(): Promise<void> {
   /** The readout's line about the rod, the player's standing and the water. Set once fishing is wired up. */
   let fishingInfo = (): string => '';
 
+  /** The page's side of other people, once it is made. */
+  let socialMade: SocialSide | undefined;
   let sizeText = '';
   let pictureText = '';
   let clockText = '';
@@ -711,12 +720,12 @@ async function start(): Promise<void> {
       lines.push(
         'WASD move  Q/E turn camera',
         'Hold Space or the mouse to cast, press at the bite, hold to reel',
-        'R next rod  C new look  F next fish  G next variant',
+        'R next rod  C new look  Shift+F next fish  Shift+G next variant',
         '[ ] change hour  P pause time  hold T fast  (for everyone in the room)',
         'Y weather  U season  V wind  (this page only)',
         'B glow  L light shafts  X reflections',
         '1 2 3 quality  0 auto',
-        'I bag  J book  Z quests  M sea chart',
+        'I bag  J book  Z quests  M sea chart  F people  G emotes',
         'O sample menu  N font  - text size  arrows pick',
         'K measure every quality level',
       );
@@ -737,6 +746,10 @@ async function start(): Promise<void> {
     auras.setPictureSize(size.width, size.height);
     weatherShow.setPictureSize(size.width, size.height);
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
+    socialMade?.emotes.setPixel(
+      chooseInterfacePixel(window.devicePixelRatio),
+      window.devicePixelRatio,
+    );
     setTextSizes(document.documentElement, window.devicePixelRatio, settings.textSize);
     setFrames(document.documentElement, window.devicePixelRatio);
     topBar.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
@@ -825,6 +838,7 @@ async function start(): Promise<void> {
     },
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
     doors: (open) => link.askHall({ type: 'open', open }),
+    privacy: (privacy) => link.askPeople({ type: 'privacy', privacy }),
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -908,7 +922,7 @@ async function start(): Promise<void> {
     ],
     ['Rod', () => keys.press('KeyR')],
     ['Look', () => keys.press('KeyC')],
-    ['Fish card', () => keys.press('KeyF')],
+    ['Fish card', () => showNextFish()],
     ['Wind', () => keys.press('KeyV')],
     ['Weather', () => keys.press('KeyY')],
     ['Season', () => keys.press('KeyU')],
@@ -1099,6 +1113,13 @@ async function start(): Promise<void> {
     auras.group.add(model.root);
     held = new HeldFish(model, auras);
     heldFor = lasting;
+  };
+  /** A fish of the player's own out of the bag, which the room shows to everybody. */
+  const holdOwn = (shown: Shown): void => {
+    const species = FISH.find((entry) => entry.id === shown.fishId);
+    if (!species) return;
+    hideCard();
+    holdUp(new FishModel(designOf(species), variantOf(shown), true), shown.seconds);
   };
   void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
@@ -1307,6 +1328,10 @@ async function start(): Promise<void> {
   );
   const bagPanel = new BagPanel({
     request: (request) => link.askBag(request),
+    show: (itemId) => {
+      bagPanel.close();
+      link.act({ type: 'show', itemId });
+    },
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
     level: () => shownLevel ?? 1,
@@ -1794,8 +1819,42 @@ async function start(): Promise<void> {
     ownId: () => link.id,
     spoke: (line) => others.say(line.from, line.text, line.from === link.id),
     unread: (count) => topBar.unread(count),
+    more: (id, name) => social.openAt(id, name),
   });
   document.body.append(chatPanel.element);
+  // --- Other people ---
+  // Friends, emotes and finding one another. The room decides all of it.
+  const ownActor = new Actor(character);
+  const social = new SocialSide({
+    askPeople: (request) => link.askPeople(request),
+    act: (request) => link.act(request),
+    moveTo: (ticket) => {
+      loop.connectionLost();
+      fade.classList.add('dark');
+      void link.moveTo(ticket).finally(() => fade.classList.remove('dark'));
+    },
+    say: (words) => say(words),
+    sound: (name) => sound.play(name),
+    others: () => others.all,
+    player: player.position,
+    isFree: () => island !== undefined && !loop.busy && !panelIsOpen(),
+    makeWay: () => {
+      if (loop.busy) return false;
+      loop.walk();
+      shutPanels();
+      return true;
+    },
+    visit: (name) => visitPanel.openHalls(name),
+    isAtDoors: () =>
+      withinReach([AQUARIUM.doors], 'lanternquay', player.position.x, player.position.z),
+    chat: chatPanel,
+    topBar,
+    settings: settingsPanel,
+  });
+  socialMade = social;
+  social.emotes.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
+  touch.addBeside(social.emotes.button);
+  document.body.append(social.people.element, social.emotes.element, social.card.element);
   others.followOwn(player.position);
   /** One panel at a time: they all come up in the same place, one over another. */
   const shutPanels = (): void => {
@@ -1808,10 +1867,26 @@ async function start(): Promise<void> {
       hallPanel,
       visitPanel,
       settingsPanel,
+      social,
     ]) {
       panel.close();
     }
   };
+  /** An open panel holds the player still: on a phone it covers the thumbs. */
+  const panelIsOpen = (): boolean =>
+    lookMaker.isOpen ||
+    [
+      bagPanel,
+      hallPanel,
+      visitPanel,
+      bookPanel,
+      questPanel,
+      chartPanel,
+      chatPanel,
+      noticePanel,
+      settingsPanel,
+      social,
+    ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
   const openBag = (mode: BagMode, shop?: RodShop): void => {
     if (loop.busy) return;
@@ -2243,8 +2318,10 @@ async function start(): Promise<void> {
       roomHour = Number.NaN;
       // A start hour in the address sets the room's clock, for everyone in it.
       if (params.has('hour') && Number.isFinite(startHour)) link.changeClock({ hour: startHour });
-      // The room puts every arrival at the same spot; say where this one really is.
-      if (!crew.aboard) link.move({ x: player.position.x, z: player.position.z, facing });
+      // The room puts every arrival at the same spot; say where this one really is. In a friend's
+      // sea it is the room that says.
+      if (!crew.aboard && !link.moving)
+        link.move({ x: player.position.x, z: player.position.z, facing });
       showInfo();
     },
     dropped: () => {
@@ -2264,6 +2341,7 @@ async function start(): Promise<void> {
       others.clear();
       abandonShip();
       chatPanel.clear();
+      social.left();
       showInfo();
     },
     arrived: (id, view) => {
@@ -2328,7 +2406,19 @@ async function start(): Promise<void> {
       facing = move.facing;
       player.rotation.y = facing;
     },
-    shown: (shown) => others.show(shown),
+    shown: (shown) => {
+      if (shown.playerId === link.id) holdOwn(shown);
+      else others.show(shown);
+    },
+    people: (message) => social.heardPeople(message),
+    ownPose: (pose, poses) => {
+      const begun = ownActor.take(pose, poses);
+      if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') sound.play(begun);
+      const seat = seatIn(pose);
+      if (!seat) return;
+      facing = seat.facing;
+      player.rotation.y = facing;
+    },
     ownLook: (text) => {
       let parsed: unknown;
       try {
@@ -2664,6 +2754,7 @@ async function start(): Promise<void> {
   };
   connectionStatus = (): string | undefined => {
     if (!link.joining) return 'Sign in to join the island';
+    if (link.moving) return "On the way to your friend's sea";
     if (!link.available) return 'Not connected to the game server. Trying again';
     return undefined;
   };
@@ -2700,6 +2791,7 @@ async function start(): Promise<void> {
       quests: questLog,
       questPanel,
       questThings,
+      social,
     });
   }
 
@@ -2764,6 +2856,16 @@ async function start(): Promise<void> {
   };
 
   const toCamera = new THREE.Vector3();
+  /** Where the player's body is, which on a seat is not where they stood. */
+  const bodyPoint = new THREE.Vector3();
+  const friendTarget = new THREE.Vector3();
+  /** Development: every fish in the game data, one after another. */
+  const showNextFish = (): void => {
+    const design = demoFish(catches++);
+    const variant = DEMO_VARIANTS[demoVariant] ?? {};
+    holdUp(new FishModel(design, variant, true), Number.POSITIVE_INFINITY);
+    showCard(design, variant);
+  };
   /** The camera is close in on something: the character being dressed, or a tank. */
   let closeUp = false;
   let lastProgress = 0;
@@ -2803,18 +2905,7 @@ async function start(): Promise<void> {
     if (keys.isHeld('KeyA')) move.sub(right);
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
-    // An open panel holds the player still: on a phone it covers the thumbs.
-    const panelOpen =
-      dressing ||
-      bagPanel.isOpen ||
-      hallPanel.isOpen ||
-      visitPanel.isOpen ||
-      bookPanel.isOpen ||
-      questPanel.isOpen ||
-      chartPanel.isOpen ||
-      chatPanel.isOpen ||
-      noticePanel.isOpen ||
-      settingsPanel.isOpen;
+    const panelOpen = panelIsOpen();
     // A screen opened over the island puts the last catch's card away.
     if (panelOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
@@ -2822,6 +2913,8 @@ async function start(): Promise<void> {
     topBar.setLook('quests', { open: questPanel.isOpen });
     topBar.setLook('chart', { open: chartPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
+    topBar.setLook('people', { open: social.people.isOpen });
+    topBar.setLook('emotes', { open: social.emotes.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
     // At the helm the same keys and stick are the boat's own: ahead, slower, left and right.
@@ -2881,7 +2974,11 @@ async function start(): Promise<void> {
     }
     actionWasHeld = actionHeld;
     // Walking away calls a cast off and brings the line in, but not with a fish on.
-    if (wantsToMove) loop.walk();
+    if (wantsToMove) {
+      loop.walk();
+      // On their feet at once; the room says so to the others.
+      if (!loop.busy) character.act(undefined);
+    }
     loop.update(delta);
     // The reel clicks quickly while the fish is in the bar and line comes in, slowly while it pulls.
     let reelSound: ReelSound = 'off';
@@ -2902,6 +2999,15 @@ async function start(): Promise<void> {
       if (next) loop.equip(next);
     }
     if (keys.wasPressed('Slash') && !dressing && !bagPanel.isOpen && island) chatPanel.show();
+    const shifted = keys.isHeld('ShiftLeft') || keys.isHeld('ShiftRight');
+    if (keys.wasPressed('KeyF') && !shifted && !dressing && island) social.togglePeople();
+    if (keys.wasPressed('KeyG') && !shifted) social.emotes.toggle();
+    if (keys.wasPressed('Escape')) social.escape();
+    /** The number keys are the tray's while it is open. */
+    const pickedEmote = social.emotes.isOpen;
+    if (pickedEmote) {
+      for (let i = 0; i < 9; i++) if (keys.wasPressed(`Digit${i + 1}`)) social.emotes.pick(i);
+    }
     if (keys.wasPressed('KeyJ') && !dressing && island) toggleBook();
     if (keys.wasPressed('KeyZ') && !dressing && island) toggleQuests();
     if (keys.wasPressed('KeyM') && !dressing) toggleChart();
@@ -3106,13 +3212,8 @@ async function start(): Promise<void> {
     }
 
     // --- Fish ---
-    if (keys.wasPressed('KeyF')) {
-      const design = demoFish(catches++);
-      const variant = DEMO_VARIANTS[demoVariant] ?? {};
-      holdUp(new FishModel(design, variant, true), Number.POSITIVE_INFINITY);
-      showCard(design, variant);
-    }
-    if (keys.wasPressed('KeyG') && shown) {
+    if (import.meta.env.DEV && shifted && keys.wasPressed('KeyF')) showNextFish();
+    if (import.meta.env.DEV && shifted && keys.wasPressed('KeyG') && shown) {
       demoVariant = (demoVariant + 1) % DEMO_VARIANTS.length;
       const { design } = shown;
       const variant = DEMO_VARIANTS[demoVariant] ?? {};
@@ -3134,7 +3235,7 @@ async function start(): Promise<void> {
     }
     heldFor -= delta;
     if (held && heldFor <= 0) putAway();
-    held?.update(player.position, right, seconds);
+    held?.update(character.bodyAt(bodyPoint), right, seconds);
     if (bookPanel.isOpen) bookPanel.animate(seconds, settings.lessFlashing);
     if (shown) {
       shown.setSwim(seconds * 4, 0.03);
@@ -3300,7 +3401,9 @@ async function start(): Promise<void> {
       if (!document.hidden) bench.frame(frameSeconds * 1000);
       rendersPerFrame = bench.repeats;
     } else {
-      for (const [code, level] of QUALITY_KEYS) if (keys.wasPressed(code)) chooseLevel(level);
+      if (!pickedEmote) {
+        for (const [code, level] of QUALITY_KEYS) if (keys.wasPressed(code)) chooseLevel(level);
+      }
       if (keys.wasPressed('Digit0')) chooseLevel(undefined);
     }
     // While the device is choosing, slow frames step the level down. Frames
@@ -3550,7 +3653,12 @@ async function start(): Promise<void> {
           ? questGoal
           : undefined;
     const guideSpeaks = seconds < guideSaysUntil;
-    guideBar.goal(fishingNow || guideSpeaks ? undefined : goal, lead !== undefined);
+    // Before all of them comes the friend the player has just asked to be led to.
+    const toFriend = inHall ? undefined : social.lead(friendTarget);
+    guideBar.goal(
+      fishingNow || guideSpeaks ? undefined : (toFriend ?? goal),
+      toFriend === undefined && lead !== undefined,
+    );
     const mapSpot =
       digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
     if (questing && seconds >= questLeadAt) {
@@ -3582,8 +3690,9 @@ async function start(): Promise<void> {
         guideTarget.set(going.x, ground + over, going.z);
       }
     }
+    const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     guideBar.update(
-      pointed ? guideTarget : undefined,
+      friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined,
       seconds,
       rig.camera,
       pipeline.canvas,
