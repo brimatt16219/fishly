@@ -18,11 +18,13 @@ export const WALKWAY_EDGE = 0.2;
 export const ROOM_SLACK = 0.15;
 /** Something this wide or less, from its middle to a corner, is walked round when bumped head on. */
 const SMALL = 1.2;
-/** Side of the squares the island is cut into to find what is near a spot. */
+/** Side of the squares the map is cut into to find what is near a spot. */
 const CELL = 8;
-/** The same for pieces of land, which are few and large, and how far past their own box each is filed. */
+/** The same for land and water, whose pieces are large, and how far past its own box each is filed. */
 const LAND_CELL = 32;
 const LAND_PAST = 4;
+/** A walk over more squares than this is held against every wall there is. */
+const MOST_SQUARES = 64;
 
 /** A model's footprint as placed: turned, moved and scaled. */
 export interface Box {
@@ -107,7 +109,9 @@ export function distanceSquared(segment: Segment, x: number, z: number): number 
 }
 
 /** The box an outline fits in: [lowest x, lowest z, highest x, highest z]. */
-function boundsOf(outline: readonly Corner[]): readonly [number, number, number, number] {
+export function boundsOf(
+  outline: readonly Corner[],
+): readonly [minX: number, minZ: number, maxX: number, maxZ: number] {
   const xs = outline.map(([x]) => x);
   const zs = outline.map(([, z]) => z);
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
@@ -143,25 +147,81 @@ function crossing(a: Segment, b: Segment): number | undefined {
   return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? t : undefined;
 }
 
-/** Things filed by the squares of the island they reach into. */
-class Cells<T> {
-  private readonly cells = new Map<string, T[]>();
+type Bounds = readonly [minX: number, minZ: number, maxX: number, maxZ: number];
 
-  add(item: T, minX: number, minZ: number, maxX: number, maxZ: number): void {
-    for (let i = Math.floor(minX / CELL); i <= Math.floor(maxX / CELL); i++) {
-      for (let j = Math.floor(minZ / CELL); j <= Math.floor(maxZ / CELL); j++) {
-        const key = `${i},${j}`;
-        const list = this.cells.get(key);
+const within = ([minX, minZ, maxX, maxZ]: Bounds, x: number, z: number, reach = 0): boolean =>
+  x >= minX - reach && x <= maxX + reach && z >= minZ - reach && z <= maxZ + reach;
+
+/**
+ * Things filed by the squares of the map they reach into, so that a sea full
+ * of islands, or an island 400 m long, is no slower to walk on than a small
+ * one. What is in a square keeps the order it was filed in.
+ */
+class Cells<T> {
+  private readonly cells = new Map<number, T[]>();
+  private readonly size: number;
+
+  constructor(size = CELL) {
+    this.size = size;
+  }
+
+  private key(i: number, j: number): number {
+    return i * 65_536 + j;
+  }
+
+  add(item: T, [minX, minZ, maxX, maxZ]: Bounds, past = 0): void {
+    const { size } = this;
+    for (let i = Math.floor((minX - past) / size); i <= Math.floor((maxX + past) / size); i++) {
+      for (let j = Math.floor((minZ - past) / size); j <= Math.floor((maxZ + past) / size); j++) {
+        const list = this.cells.get(this.key(i, j));
         if (list) list.push(item);
-        else this.cells.set(key, [item]);
+        else this.cells.set(this.key(i, j), [item]);
       }
     }
   }
 
   /** Everything filed in the square a spot is in. */
   at(x: number, z: number): readonly T[] {
-    return this.cells.get(`${Math.floor(x / CELL)},${Math.floor(z / CELL)}`) ?? [];
+    return this.cells.get(this.key(Math.floor(x / this.size), Math.floor(z / this.size))) ?? [];
   }
+
+  /** Whether anything filed in the squares of a box answers, or nothing if it is a box of too many. */
+  some([minX, minZ, maxX, maxZ]: Bounds, answers: (item: T) => boolean): boolean | undefined {
+    const { size } = this;
+    const [fromI, toI] = [Math.floor(minX / size), Math.floor(maxX / size)];
+    const [fromJ, toJ] = [Math.floor(minZ / size), Math.floor(maxZ / size)];
+    if ((toI - fromI + 1) * (toJ - fromJ + 1) > MOST_SQUARES) return undefined;
+    for (let i = fromI; i <= toI; i++) {
+      for (let j = fromJ; j <= toJ; j++) {
+        if (this.cells.get(this.key(i, j))?.some(answers)) return true;
+      }
+    }
+    return false;
+  }
+}
+
+/** Outlines filed by the squares they reach into, each with the box it fits in. */
+function filed<T extends { outline: readonly Corner[] }>(
+  items: readonly T[],
+  past = 0,
+): Cells<{ item: T; bounds: Bounds }> {
+  const cells = new Cells<{ item: T; bounds: Bounds }>(LAND_CELL);
+  for (const item of items) {
+    const bounds = boundsOf(item.outline);
+    cells.add({ item, bounds }, bounds, past);
+  }
+  return cells;
+}
+
+/** The first of some filed outlines that a spot is in. */
+function firstAt<T extends { outline: readonly Corner[] }>(
+  cells: Cells<{ item: T; bounds: Bounds }>,
+  x: number,
+  z: number,
+): T | undefined {
+  return cells
+    .at(x, z)
+    .find(({ item, bounds }) => within(bounds, x, z) && inside(item.outline, x, z))?.item;
 }
 
 /** How far around a spot anything is looked for: a body, the slack and some spare. */
@@ -174,29 +234,100 @@ function footprintOf(map: IslandMap, spot: Placement): readonly number[] {
   return box;
 }
 
+type MapPool = NonNullable<IslandMap['pools']>[number];
+type Filed<T extends { outline: readonly Corner[] }> = Cells<{ item: T; bounds: Bounds }>;
+
+/** Everything about a map that is the same whichever of its ways are open. */
+interface Ground {
+  land: Piece[];
+  /** By the squares it reaches into, as all that follows. */
+  landIn: Cells<Piece>;
+  pools: Filed<MapPool>;
+  /** Those of them that are lava. */
+  lava: Filed<MapPool>;
+  terraces: Filed<{ y: number; outline: readonly Corner[] }>;
+  waters: Filed<IslandMap['waters'][number]>;
+  stillWaters: Filed<{ outline: readonly Corner[] }>;
+  walkways: Deck[];
+  walkwaysIn: Cells<Deck>;
+  obstacles: Cells<Box>;
+  walls: Cells<Segment>;
+  allWalls: Segment[];
+}
+
+/** A piece of land. */
+interface Piece {
+  name: string;
+  outline: readonly Corner[];
+  edges: Segment[];
+  /** The box it fits in, so that a piece of another island is passed over at once. */
+  bounds: Bounds;
+}
+
+/** A walkway as it was placed, and the ground it covers. */
+interface Deck {
+  spot: Placement;
+  box: Box;
+}
+
+function deckOf(map: IslandMap, spot: Placement): Deck {
+  return { spot, box: boxOf(spot, footprintOf(map, spot), 1) };
+}
+
+/** Works out the ground of a map: once for each, as it takes a while for a whole sea. */
+function groundOf(map: IslandMap): Ground {
+  const land = Object.entries(map.land).map(([name, outline]) => ({
+    name,
+    outline,
+    edges: segmentsOf(outline, true),
+    bounds: boundsOf(outline),
+  }));
+  const landIn = new Cells<Piece>(LAND_CELL);
+  for (const piece of land) landIn.add(piece, piece.bounds, LAND_PAST);
+  const pools = map.pools ?? [];
+  const around = ({ x, z, radius }: Box): Bounds => [
+    x - radius,
+    z - radius,
+    x + radius,
+    z + radius,
+  ];
+  const walkways = map.walkways.map((spot) => deckOf(map, spot));
+  const walkwaysIn = new Cells<Deck>();
+  for (const deck of walkways) walkwaysIn.add(deck, around(deck.box), LOOK);
+  const obstacles = new Cells<Box>();
+  for (const spot of map.obstacles) {
+    const share = map.blocking[spot.model];
+    if (share === undefined) continue;
+    const box = boxOf(spot, footprintOf(map, spot), share);
+    obstacles.add(box, around(box), LOOK);
+  }
+  const allWalls = map.walls.flatMap((wall) => segmentsOf(wall, false));
+  const walls = new Cells<Segment>();
+  for (const wall of allWalls) {
+    const { ax, az, bx, bz } = wall;
+    walls.add(wall, [Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz)], LOOK);
+  }
+  return {
+    land,
+    landIn,
+    pools: filed(pools),
+    lava: filed(pools.filter(({ liquid }) => liquid === 'lava')),
+    terraces: filed(map.terraces ?? []),
+    waters: filed(map.waters),
+    stillWaters: filed(map.stillWaters.map((outline) => ({ outline }))),
+    walkways,
+    walkwaysIn,
+    obstacles,
+    walls,
+    allWalls,
+  };
+}
+
 export class WalkMap {
   readonly map: IslandMap;
-  private readonly land: {
-    name: string;
-    outline: readonly Corner[];
-    edges: Segment[];
-    /** The box it fits in, so that a piece of another island is passed over at once. */
-    bounds: readonly [number, number, number, number];
-  }[];
-  /** The land by the squares it reaches into, so that a sea full of islands is no slower than one. */
-  private readonly landIn: Map<string, WalkMap['land']>;
-  private readonly pools: {
-    pool: NonNullable<IslandMap['pools']>[number];
-    bounds: readonly [number, number, number, number];
-  }[];
-  /** Those of them that are lava. */
-  private readonly lava: WalkMap['pools'];
-  private readonly walkways: Box[];
-  /** The same walkways as they were placed. */
-  private readonly decks: readonly Placement[];
-  private readonly obstacles: Cells<Box>;
-  private readonly walls: Cells<Segment>;
-  private readonly allWalls: Segment[];
+  private readonly ground: Ground;
+  /** What is walked on where a way is open on this map: a few, so each is looked at. */
+  private readonly extra: readonly Deck[];
   /** What bars the ways that are shut on this map: a few lines, so each is looked at. */
   private readonly barred: Segment[];
   /** The ways open on this map, and the maps made from it with others open. */
@@ -212,69 +343,10 @@ export class WalkMap {
     this.barred = ways
       .filter(({ id }) => !this.opened.has(id))
       .flatMap(({ walls = [] }) => walls.flatMap((wall) => segmentsOf(wall, false)));
-    if (from) {
-      const base = this.made.get('') ?? from;
-      const { land, landIn, pools, lava, obstacles, walls, allWalls } = base;
-      this.land = land;
-      this.landIn = landIn;
-      this.pools = pools;
-      this.lava = lava;
-      this.obstacles = obstacles;
-      this.walls = walls;
-      this.allWalls = allWalls;
-      const extra = ways
-        .filter(({ id }) => this.opened.has(id))
-        .flatMap(({ walkways }) => walkways);
-      this.decks = [...map.walkways, ...extra];
-      this.walkways = [
-        ...base.walkways,
-        ...extra.map((spot) => boxOf(spot, footprintOf(map, spot), 1)),
-      ];
-      return;
-    }
-    this.decks = map.walkways;
-    this.obstacles = new Cells<Box>();
-    this.walls = new Cells<Segment>();
-    this.land = Object.entries(map.land).map(([name, outline]) => ({
-      name,
-      outline,
-      edges: segmentsOf(outline, true),
-      bounds: boundsOf(outline),
-    }));
-    this.landIn = new Map();
-    for (const piece of this.land) {
-      const [minX, minZ, maxX, maxZ] = piece.bounds;
-      const square = (at: number): number => Math.floor(at / LAND_CELL);
-      for (let i = square(minX - LAND_PAST); i <= square(maxX + LAND_PAST); i++) {
-        for (let j = square(minZ - LAND_PAST); j <= square(maxZ + LAND_PAST); j++) {
-          const key = `${i},${j}`;
-          const list = this.landIn.get(key);
-          if (list) list.push(piece);
-          else this.landIn.set(key, [piece]);
-        }
-      }
-    }
-    this.pools = (map.pools ?? []).map((pool) => ({ pool, bounds: boundsOf(pool.outline) }));
-    this.lava = this.pools.filter(({ pool }) => pool.liquid === 'lava');
-    const footprint = (spot: Placement): readonly number[] => footprintOf(map, spot);
-    this.walkways = map.walkways.map((spot) => boxOf(spot, footprint(spot), 1));
-    for (const spot of map.obstacles) {
-      const share = map.blocking[spot.model];
-      if (share === undefined) continue;
-      const box = boxOf(spot, footprint(spot), share);
-      const reach = box.radius + LOOK;
-      this.obstacles.add(box, box.x - reach, box.z - reach, box.x + reach, box.z + reach);
-    }
-    this.allWalls = map.walls.flatMap((wall) => segmentsOf(wall, false));
-    for (const wall of this.allWalls) {
-      this.walls.add(
-        wall,
-        Math.min(wall.ax, wall.bx) - LOOK,
-        Math.min(wall.az, wall.bz) - LOOK,
-        Math.max(wall.ax, wall.bx) + LOOK,
-        Math.max(wall.az, wall.bz) + LOOK,
-      );
-    }
+    this.ground = from?.ground ?? groundOf(map);
+    this.extra = ways
+      .filter(({ id }) => this.opened.has(id))
+      .flatMap(({ walkways }) => walkways.map((spot) => deckOf(map, spot)));
   }
 
   /**
@@ -295,15 +367,10 @@ export class WalkMap {
   }
 
   /** The pieces of land a spot could be on, or within `reach` metres of. */
-  private landNear(x: number, z: number, reach = 0): WalkMap['land'] {
-    const near =
-      reach > LAND_PAST
-        ? this.land
-        : (this.landIn.get(`${Math.floor(x / LAND_CELL)},${Math.floor(z / LAND_CELL)}`) ?? []);
-    return near.filter(
-      ({ bounds: [minX, minZ, maxX, maxZ] }) =>
-        x >= minX - reach && x <= maxX + reach && z >= minZ - reach && z <= maxZ + reach,
-    );
+  private landNear(x: number, z: number, reach = 0): Piece[] {
+    const { land, landIn } = this.ground;
+    const near = reach > LAND_PAST ? land : landIn.at(x, z);
+    return near.filter(({ bounds }) => within(bounds, x, z, reach));
   }
 
   /** Whether a spot is on the land itself, not in the water around it. */
@@ -320,13 +387,15 @@ export class WalkMap {
 
   /** The walkway a spot is on, if any: the first listed. */
   walkwayAt(x: number, z: number): Placement | undefined {
-    const index = this.walkways.findIndex((box) => inBox(box, x, z, 0));
-    return index < 0 ? undefined : this.decks[index];
+    const on = ({ box }: Deck): boolean => inBox(box, x, z, 0);
+    return (this.ground.walkwaysIn.at(x, z).find(on) ?? this.extra.find(on))?.spot;
   }
 
   /** Whether a spot is on a dock, a quay or another built walkway. */
   onWalkway(x: number, z: number, grow = 0): boolean {
-    return this.walkways.some((box) => inBox(box, x, z, grow));
+    const { walkways, walkwaysIn } = this.ground;
+    const on = ({ box }: Deck): boolean => inBox(box, x, z, grow);
+    return (grow > LOOK ? walkways : walkwaysIn.at(x, z)).some(on) || this.extra.some(on);
   }
 
   /** Whether a spot is on land, or in water shallow enough to wade, `reach` metres from it. */
@@ -367,10 +436,11 @@ export class WalkMap {
       return false;
     }
     const room = BODY - slack;
-    if (this.obstacles.at(x, z).some((box) => inBox(box, x, z, room))) return false;
+    const { obstacles, walls } = this.ground;
+    if (obstacles.at(x, z).some((box) => inBox(box, x, z, room))) return false;
     const most = room * room;
     const touches = (wall: Segment): boolean => distanceSquared(wall, x, z) < most;
-    return !this.walls.at(x, z).some(touches) && !this.barred.some(touches);
+    return !walls.at(x, z).some(touches) && !this.barred.some(touches);
   }
 
   /**
@@ -393,7 +463,16 @@ export class WalkMap {
       const bz = z - wall.bz;
       return ax * ax + az * az > most && bx * bx + bz * bz > most;
     };
-    return this.allWalls.some(goesThrough) || this.barred.some(goesThrough);
+    const { walls, allWalls } = this.ground;
+    const over: Bounds = [
+      Math.min(fromX, toX),
+      Math.min(fromZ, toZ),
+      Math.max(fromX, toX),
+      Math.max(fromZ, toZ),
+    ];
+    return (
+      (walls.some(over, goesThrough) ?? allWalls.some(goesThrough)) || this.barred.some(goesThrough)
+    );
   }
 
   /**
@@ -420,7 +499,7 @@ export class WalkMap {
     // Head on into something small, such as a post or a barrel: step aside,
     // away from its middle, to walk round it. A building or a wall stops the
     // player instead.
-    const small = this.obstacles
+    const small = this.ground.obstacles
       .at(toX, toZ)
       .find((box) => box.radius <= SMALL && inBox(box, toX, toZ, BODY));
     if (small) {
@@ -543,26 +622,19 @@ export class WalkMap {
   }
 
   /** The pool on raised ground a spot is in, if any, and how high its water lies. */
-  poolAt(x: number, z: number): NonNullable<IslandMap['pools']>[number] | undefined {
-    const pool = this.pools.find(
-      ({ bounds: [minX, minZ, maxX, maxZ], pool: { outline } }) =>
-        x >= minX && x <= maxX && z >= minZ && z <= maxZ && inside(outline, x, z),
-    )?.pool;
+  poolAt(x: number, z: number): MapPool | undefined {
+    const pool = firstAt(this.ground.pools, x, z);
     return pool && !this.onWalkway(x, z) ? pool : undefined;
   }
 
   /** Whether a spot is over lava, and not on a bridge across it. Asked at every step, so only lava is looked at. */
   inLava(x: number, z: number): boolean {
-    for (const { bounds, pool } of this.lava) {
-      if (x < bounds[0] || z < bounds[1] || x > bounds[2] || z > bounds[3]) continue;
-      if (inside(pool.outline, x, z)) return !this.onWalkway(x, z);
-    }
-    return false;
+    return firstAt(this.ground.lava, x, z) !== undefined && !this.onWalkway(x, z);
   }
 
   /** How high the ground is at a spot, where it is raised beside a pool: 0 for the shore, a deck or the sea. */
   private terraceAt(x: number, z: number): number {
-    return this.map.terraces?.find(({ outline }) => inside(outline, x, z))?.y ?? 0;
+    return firstAt(this.ground.terraces, x, z)?.y ?? 0;
   }
 
   /** Whether a line thrown from one spot can land at another: not up onto a step higher than its thrower's. */
@@ -582,9 +654,9 @@ export class WalkMap {
       return { area, habitat, ...(liquid && { liquid }) };
     }
     if (this.onLand(x, z) || this.onWalkway(x, z)) return undefined;
-    if (this.map.stillWaters.some((outline) => inside(outline, x, z))) return undefined;
-    const { area, waters, openWater, beyond } = this.map;
-    const named = waters.find((water) => inside(water.outline, x, z));
+    if (firstAt(this.ground.stillWaters, x, z)) return undefined;
+    const { area, openWater, beyond } = this.map;
+    const named = firstAt(this.ground.waters, x, z);
     const out = Math.hypot(x, z);
     if (!beyond || out < beyond.from) {
       return { area: named?.area ?? area, habitat: named?.habitat ?? openWater };
