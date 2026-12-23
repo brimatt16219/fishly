@@ -184,6 +184,7 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export { nextLight } from './light.ts';
 export {
   baitKept,
   charmSlots,
@@ -220,7 +221,7 @@ export {
   type Shown,
   type Standing,
 } from './messages.ts';
-export { keepsToLane, type Mist, mistAt, mistsOf, steerOut } from './mist.ts';
+export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export {
   type ActRequest,
   type FriendView,
@@ -240,6 +241,7 @@ export {
   seatsOf,
 } from './people.ts';
 export {
+  bellHolds,
   FACES,
   freshPuzzle,
   holdsNow,
@@ -249,6 +251,7 @@ export {
   mayTake,
   newQuest,
   newRequest,
+  PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
   type QuestEvent,
@@ -265,6 +268,7 @@ export {
   readQuestRequest,
   requestGift,
   requestRarities,
+  rightPieces,
   solvedPuzzle,
   stepCount,
   stepOf,

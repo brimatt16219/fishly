@@ -229,9 +229,9 @@ describe('what a guild opens', () => {
   });
 
   it('gives a title for points over all months', () => {
-    expect(titleWords('guild:oar', CONTENT.fish, rules)).toBe('Steady Oar');
-    expect(titleEarned('guild:oar', CONTENT, () => 9999, 9_999)).toBe(false);
-    expect(titleEarned('guild:oar', CONTENT, () => 0, 10_000)).toBe(true);
+    expect(titleWords('steady-oar', CONTENT)).toBe('Steady Oar');
+    expect(titleEarned('steady-oar', CONTENT, () => 9999, { guildPoints: 9_999 })).toBe(false);
+    expect(titleEarned('steady-oar', CONTENT, () => 0, { guildPoints: 10_000 })).toBe(true);
   });
 });
 

@@ -62,8 +62,13 @@ export interface Water {
   time: TimeOfDay;
   weather: Weather;
   season: Season;
-  /** In a shoal: what the wait for a bite is multiplied by. */
+  /** Where fish bite sooner: what the wait for a bite is multiplied by. */
   wait?: number;
+  /** What the player is told of why they do: a shoal, or the drifting light. */
+  shoal?: boolean;
+  light?: boolean;
+  /** Whether the Spirit Bell has the past standing: some fish bite only then. */
+  past?: boolean;
 }
 
 /**
@@ -325,8 +330,8 @@ export class FishingHost {
     const { stowedAt } = this;
     const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;
     this.options.watch?.cast(power, pause);
-    const shoal = water.wait !== undefined;
-    send({ type: 'fishing', habitat: water.habitat, ...(shoal && { shoal }) });
+    const { habitat, shoal, light } = water;
+    send({ type: 'fishing', habitat, ...(shoal && { shoal }), ...(light && { light }) });
     this.options.show?.({ type: 'out', x: spot.x, z: spot.z });
 
     // The wait starts when the bobber lands.

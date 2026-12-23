@@ -9,7 +9,7 @@ import {
   VARIANTS,
 } from '@fishly/content';
 import { fishName, type GuildNews, type GuildProblem } from '@fishly/shared';
-import { formatWeight } from './format';
+import { formatWeight } from '../fishing/format';
 
 export const GUILD_PROBLEMS: Record<GuildProblem, string> = {
   level: `Joining a guild opens at level ${GUILDS.joinLevel}, and founding one at level ${GUILDS.found.level}.`,

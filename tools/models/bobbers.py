@@ -298,3 +298,135 @@ def humming_bowl(m, v):
     m.box(0.05, 0.05, 0.3).turn(40).at(0.02, 0.16, 0).paint("plank")
     m.ball(0.06).at(0.12, 0.14, 0.13).paint("canvasRed")
     m.box(0.04, 0.2, 0.04).at(0, 0.13, 0).paint("bronzeDark")
+
+
+# Mistmere Fen (task 3.3). Three of them have a second version, shown from a bite on.
+
+
+@model("bobber-lily-frog", "bobbers", variants=2, sits="water")
+def lily_frog(m, v):
+    # Asleep on its leaf until something happens.
+    leaf = []
+    for i in range(9):
+        a = math.radians(20 + 320 * i / 8)
+        leaf.append((0.34 * math.sin(a), 0.34 * math.cos(a)))
+    leaf.append((0, 0.05))
+    m.land(leaf, 0.02, -0.05).paint("leaves")
+    m.ball(0.06, 1).at(-0.23, 0.0, -0.16).paint("blossom")
+    m.pyramid(0.09, 0.09, 0.09).at(-0.23, 0.05, -0.16).paint("blossomLight")
+    if v == 0:
+        m.ball(0.17, 2).scale(1.05, 0.62, 1.15).at(0.02, 0.0, -0.03).paint("palmLeaf")
+        for x in (-0.08, 0.12):
+            m.ball(0.055, 1).at(x, 0.17, 0.08).paint("palmLeaf")
+            m.box(0.07, 0.025, 0.03).at(x, 0.2, 0.125).paint("eye")
+        m.box(0.24, 0.05, 0.06).at(0.02, 0.05, 0.155).paint("ivoryLight")
+    else:
+        # Up on its front legs, wide awake.
+        m.ball(0.16, 2).scale(1, 1.25, 0.95).at(0.02, 0.03, -0.05).paint("palmLeaf")
+        m.box(0.2, 0.18, 0.05).at(0.02, 0.09, 0.09).paint("ivoryLight")
+        for x in (-0.075, 0.115):
+            m.ball(0.08, 1).at(x, 0.32, 0.0).paint("palmLeaf")
+            m.box(0.08, 0.08, 0.03).at(x, 0.36, 0.07).paint("sparkWhite")
+            m.box(0.04, 0.05, 0.03).at(x, 0.37, 0.09).paint("eye")
+        for x in (-0.12, 0.16):
+            m.box(0.05, 0.17, 0.05).at(x, 0.02, 0.12).paint("leavesLight")
+    for x in (-0.15, 0.19):
+        m.box(0.09, 0.05, 0.16).turn(-x * 90).at(x, 0.02, 0.0).paint("leavesLight")
+
+
+@model("bobber-little-roof", "bobbers", variants=2, sits="water")
+def little_roof(m, v):
+    # Thatch, a ridge and a chimney: whoever lives there is in the kitchen.
+    m.box(0.4, 0.1, 0.3).at(0, -0.12, 0).paint("bogWood")
+    m.prism(0.46, 0.27, 0.42).at(0, -0.02, 0).paint("thatch")
+    m.box(0.09, 0.05, 0.45).at(0, 0.225, 0).paint("rope")
+    for z in (-0.13, 0.13):
+        for side in (-1, 1):
+            m.box(0.03, 0.24, 0.04).tilt(z=side * 42).at(side * 0.2, 0.0, z).paint("thatchWet")
+    m.box(0.11, 0.22, 0.11).at(0.09, 0.13, -0.1).paint("kilnBrick")
+    m.box(0.14, 0.04, 0.14).at(0.09, 0.34, -0.1).paint("fenStoneTop")
+    # A round window under the gable, lit when somebody is up.
+    m.box(0.11, 0.11, 0.04).at(0, 0.03, 0.2).paint("windowLit" if v else "ghostCloth").use(
+        "flame" if v else "solid"
+    )
+    if v:
+        for x, y, r in ((0.1, 0.43, 0.06), (0.05, 0.53, 0.075), (0.13, 0.65, 0.06)):
+            m.ball(r, 1).at(x, y - r, -0.1).paint("moonWhite")
+
+
+@bobber("chipped-mask")
+def chipped_mask(m, v):
+    # A face of porcelain afloat on its back, a piece gone from its brow, its cheek mended in gold.
+    def oval(share, y):
+        ring = []
+        for i in range(12):
+            a = math.tau * (i + 0.5) / 12
+            chip = 0.62 if i == 7 else 1
+            ring.append((0.24 * share * chip * math.sin(a), y, 0.31 * share * chip * math.cos(a)))
+        return ring
+
+    with m.group() as mask:
+        m.loft([oval(0.6, -0.08), oval(1, 0.0), oval(0.82, 0.08)]).paint("sparkWhite")
+        m.box(0.05, 0.05, 0.12).at(0, 0.07, 0.0).paint("ivoryDark")
+        for x in (-0.095, 0.095):
+            m.box(0.1, 0.03, 0.07).at(x, 0.065, -0.06).paint("eye")
+        m.box(0.08, 0.03, 0.05).at(0, 0.065, 0.15).paint("canvasRed")
+        m.box(0.05, 0.03, 0.1).at(-0.1, 0.065, 0.06).paint("paintBlue")
+        for x, z, turn in ((0.12, 0.05, 25), (0.09, 0.14, -35), (0.12, 0.21, 20)):
+            m.box(0.045, 0.03, 0.11).turn(turn).at(x, 0.065, z).paint("sunGold")
+    mask.tilt(x=30).at(0, 0.07, 0)
+
+
+@bobber("pickled-wisp")
+def pickled_wisp(m, v):
+    # A jam jar with a cloth lid, and in it a marsh light, brightest in the middle.
+    m.cylinder(0.17, 0.05, 8).at(0, -0.11, 0).paint("fenStone")
+    m.cylinder(0.15, 0.1, 8).at(0, -0.06, 0).paint("poolTurquoise").use("flame")
+    m.cylinder(0.155, 0.16, 8).at(0, 0.04, 0).paint("sparkWhite").use("flame")
+    m.cylinder(0.15, 0.08, 8, top=0.12).at(0, 0.2, 0).paint("poolMint").use("flame")
+    for i in range(4):
+        a = math.tau * (i + 0.5) / 4
+        m.box(0.045, 0.32, 0.045).turn(math.degrees(a)).at(
+            0.155 * math.sin(a), -0.08, 0.155 * math.cos(a)
+        ).paint("poolDeep")
+    m.cylinder(0.125, 0.05, 8).at(0, 0.27, 0).paint("rope")
+    m.lathe([(0.15, 0.31), (0.12, 0.35), (0.04, 0.37)], 8).paint("clothPurple")
+    m.light(0, 0.12, 0)
+
+
+@model("bobber-swallowed-bell", "bobbers", variants=2, sits="water")
+def swallowed_bell(m, v):
+    # Bourdon's own, hardly bigger than a cup. On its side, until something rings it.
+    with m.group() as bell:
+        m.lathe([(0.24, 0.0), (0.21, 0.06), (0.16, 0.2), (0.14, 0.3), (0.06, 0.37)], 9).paint(
+            "bronze"
+        )
+        m.lathe([(0.25, -0.02), (0.255, 0.03), (0.22, 0.06)], 9).paint("sunGold")
+        m.lathe([(0.175, 0.17), (0.17, 0.21), (0.155, 0.22)], 9).paint("sunGold")
+        m.cylinder(0.2, 0.015, 9).at(0, -0.03, 0).paint("bronzeDark")
+        m.ball(0.06, 1).at(0, -0.09, 0.02).paint("sunGold")
+        m.box(0.11, 0.08, 0.04).at(0, 0.36, 0).paint("sunGold")
+        # A face that has not forgiven anybody.
+        for x in (-0.07, 0.07):
+            m.box(0.055, 0.035, 0.05).at(x, 0.24, 0.13).paint("eye")
+        m.box(0.09, 0.03, 0.05).at(0, 0.12, 0.17).paint("eye")
+    if v == 0:
+        bell.tilt(x=38, z=74).turn(-18).at(0.16, 0.06, 0.02)
+        m.ball(0.12, 1).scale(1.5, 0.35, 1).at(-0.02, -0.08, 0.1).paint("fenMoss")
+    else:
+        bell.at(0, 0.02, 0)
+        m.cylinder(0.25, 0.04, 9).at(0, -0.07, 0).paint("fenMoss")
+
+
+@bobber("reed-whistle")
+def reed_whistle(m, v):
+    # Cut for whoever is nosy enough: a reed with a mouth and four holes, afloat on end.
+    m.lathe([(0.07, -0.14), (0.1, -0.06), (0.1, 0.04)], 7).paint("fenDeck")
+    m.cylinder(0.085, 0.42, 7).at(0, 0.02, 0).paint("reedStem")
+    for y in (0.1, 0.28):
+        m.cylinder(0.1, 0.035, 7).at(0, y, 0).paint("thatch")
+    for i in range(4):
+        m.box(0.04, 0.03, 0.03).at(0, 0.15 + i * 0.045 + (0.05 if i > 1 else 0), 0.08).paint("eye")
+    m.box(0.14, 0.08, 0.09).tilt(z=20).at(0, 0.42, 0.01).paint("woodPale")
+    m.box(0.05, 0.03, 0.1).at(0, 0.42, 0.03).paint("eye")
+    m.box(0.24, 0.05, 0.05).tilt(z=-28).at(0.12, 0.2, -0.03).paint("canvasRed")

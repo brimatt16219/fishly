@@ -2,10 +2,10 @@ import {
   type Behaviour,
   BOBBERS,
   FISH,
-  GUILDS,
   type GearEffect,
   LOOKS,
   RODS,
+  TITLES,
   VARIANTS,
 } from '@fishly/content';
 import { fishName, isNews, readLook, type Shown, titleWords, variantOf } from '@fishly/shared';
@@ -243,7 +243,7 @@ class Other {
   /** Takes the room's latest word on this player. */
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
-    this.title = titleWords(view.title, FISH, GUILDS) ?? '';
+    this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
     this.line.setBobber(view.bobber);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);
@@ -562,6 +562,15 @@ export class OtherPlayers {
   /** How many others are aboard a player's boat. */
   aboard(ownerId: string): number {
     return [...this.others.values()].filter((other) => other.aboard === ownerId).length;
+  }
+
+  /** Where everyone ashore stands. */
+  *ashore(): Generator<{ x: number; z: number; facing: number }> {
+    for (const { aboard, character } of this.others.values()) {
+      if (aboard || !character.root.visible) continue;
+      const { position, rotation } = character.root;
+      yield { x: position.x, z: position.z, facing: rotation.y };
+    }
   }
 
   /** The names of everyone else, for tests and the readout. */

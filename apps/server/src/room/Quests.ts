@@ -1,4 +1,4 @@
-import type { FishSpecies, Puzzle, Quest, Requester, Season } from '@fishly/content';
+import type { FishSpecies, HiddenPlace, Puzzle, Quest, Requester, Season } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   averageGrams,
@@ -10,6 +10,7 @@ import {
   mayTake,
   newQuest,
   newRequest,
+  PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
   pick,
@@ -20,6 +21,7 @@ import {
   type RequestRecord,
   requestGift,
   requestRarities,
+  rightPieces,
   saleValue,
   solvedPuzzle,
   stepOf,
@@ -54,6 +56,8 @@ export class Quests {
   private readonly seed: () => number;
   private readonly records = new Map<string, QuestRecord>();
   private readonly requests = new Map<string, RequestRecord>();
+  /** Hidden places found, by id. */
+  private readonly found: string[] = [];
   /** The fish somebody was just told no to, by person. Kept only while the player is here. */
   private readonly refused = new Map<string, string>();
   /** Puzzles as they stand, once touched on this visit. A solved one is a step done. */
@@ -67,6 +71,7 @@ export class Quests {
     this.content = content;
     this.seed = seed;
     for (const record of saved?.quests ?? []) {
+      if (record.quest === PLACES_RECORD) this.found.push(...record.found);
       const quest = this.questOf(record.quest);
       // A quest taken out of the game, or made shorter, since it was saved.
       if (!quest) continue;
@@ -79,6 +84,11 @@ export class Quests {
   /** The quests finished, by id. */
   get done(): string[] {
     return [...this.records.values()].filter(({ done }) => done).map(({ quest }) => quest);
+  }
+
+  /** Every quest taken, and where it stands. */
+  get taken(): Iterable<QuestRecord> {
+    return this.records.values();
   }
 
   /** The puzzles solved, by id. */
@@ -95,8 +105,32 @@ export class Quests {
         const request = this.requests.get(person) ?? newRequest(person);
         return { ...request, ...this.payFor(request.fish) };
       }),
+      places: [...this.found],
       now,
     };
+  }
+
+  // --------------------------------------------------------- hidden places
+
+  /** The hidden places found, by id. */
+  get places(): readonly string[] {
+    return this.found;
+  }
+
+  /** The hidden places a player stands in, by what they do there: with a button, or simply by being there. */
+  placeAt(spot: { x: number; z: number }, id?: string): HiddenPlace | undefined {
+    return this.content.hidden.find(
+      (place) =>
+        (id === undefined ? place.label === undefined : place.id === id) &&
+        Math.hypot(place.x - spot.x, place.z - spot.z) <= place.reach,
+    );
+  }
+
+  /** A hidden place is found. Gives the record to save, or nothing if it was found before. */
+  find(place: HiddenPlace): QuestRecord | undefined {
+    if (this.found.includes(place.id)) return undefined;
+    this.found.push(place.id);
+    return { ...newQuest(PLACES_RECORD), found: [...this.found] };
   }
 
   /** Takes a quest, if the player may. Gives nothing if not. */
@@ -131,6 +165,18 @@ export class Quests {
     return moved;
   }
 
+  /** Development: puts a player at a step of a quest, or at its end. */
+  putAt(questId: string, step: number | undefined): void {
+    const quest = this.questOf(questId);
+    if (!quest) return;
+    const done = step === undefined || step >= quest.steps.length;
+    this.records.set(questId, {
+      ...newQuest(questId),
+      step: done ? quest.steps.length : Math.max(0, Math.floor(step)),
+      done,
+    });
+  }
+
   // -------------------------------------------------------------- puzzles
 
   puzzleOf(id: string): Puzzle | undefined {
@@ -154,7 +200,7 @@ export class Quests {
    */
   touch(puzzle: Puzzle, piece: number): { turned: Turned; kept?: QuestRecord } {
     const answer = this.answerOf(puzzle);
-    const before = litPieces(puzzle, answer, this.stateOf(puzzle));
+    const before = rightPieces(puzzle, answer, this.stateOf(puzzle));
     const { state, solved, wrong } = touchPuzzle(puzzle, answer, this.stateOf(puzzle), piece);
     this.states.set(puzzle.id, state);
     const lit = litPieces(puzzle, answer, state);
@@ -167,7 +213,8 @@ export class Quests {
     };
     const record = this.askedFor(puzzle.id);
     // Solved, the step is done, and the record says so without this.
-    if (!record || solved || lit.join() === before.join()) return { turned };
+    if (!record || solved || rightPieces(puzzle, answer, state).join() === before.join())
+      return { turned };
     const kept = { ...record, found: state.map(String) };
     this.records.set(kept.quest, kept);
     return { turned, kept };
@@ -239,6 +286,8 @@ export class Quests {
         fish.area === requester.area &&
         rarities.includes(fish.rarity) &&
         canHook(fish, strongest * EASY_SHARE) &&
+        // Nobody asks for what bites only while the bell rings.
+        !this.content.secrets[fish.id]?.only &&
         (this.content.secrets[fish.id]?.prefers.season?.includes(season) ?? true),
     );
     if (fits.length === 0) return undefined;

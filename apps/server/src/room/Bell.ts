@@ -29,6 +29,11 @@ export class Bell {
     return this.at(now).state === 'rings';
   }
 
+  /** Seconds since the stroke while it rings, and nothing at any other time. */
+  since(now: number): number | undefined {
+    return this.rings(now) ? now - this.rungAt : undefined;
+  }
+
   /** Whether the streets still hold. */
   holds(now: number): boolean {
     return now - this.rungAt < this.rules.rings + HELD_ON;

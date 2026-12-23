@@ -40,6 +40,7 @@ export const CATCH_RULES: CatchRules = {
       windcombed: { chance: 0.01, weather: ['wind'] },
       stormglass: { chance: 0.008, weather: ['storm'] },
       reefgrown: { chance: 0.008, area: 'coral-steps' },
+      bogwrapped: { chance: 0.008, area: 'mistmere-fen' },
       petalfall: { chance: 0.004, season: ['spring'] },
       highsummer: { chance: 0.004, season: ['summer'] },
       harvestgilt: { chance: 0.004, season: ['autumn'] },

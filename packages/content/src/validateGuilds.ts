@@ -185,18 +185,6 @@ export function checkGuilds(content: Content, entry: (where: string) => Entry): 
     if (bait && !knowsBait(bait.id)) all.fail(`its gift ${id} has the bait ${bait.id}, unknown.`);
     if (look && !isLook(look)) all.fail(`its gift ${id} has the look ${look}, unknown.`);
   }
-  once(
-    'titles',
-    guilds.titles.map(({ id }) => id),
-  );
-  rising(
-    'the points of its titles',
-    guilds.titles.map(({ points }) => points),
-  );
-  for (const { id, words } of guilds.titles) {
-    if (!id.startsWith('guild:')) all.fail(`its title ${id} must begin with "guild:".`);
-    all.text(`the title ${id}`, words, LONGEST_WORDS);
-  }
 
   // The statues.
   if (guilds.boards.map(({ id }) => id).join() !== GUILD_BOARDS.join()) {

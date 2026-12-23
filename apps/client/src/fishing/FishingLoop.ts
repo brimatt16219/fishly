@@ -241,6 +241,7 @@ export class FishingLoop {
       case 'fishing':
         this.habitat = message.habitat;
         if (message.shoal) this.events.note('You cast into the shoal. Fish bite sooner here.');
+        if (message.light) this.events.note('You cast into the light. Fish bite sooner here.');
         break;
       case 'refused':
         if (this.stage === 'flying' || this.stage === 'waiting' || this.stage === 'throwing') {

@@ -20,10 +20,12 @@ import { CHARMS } from './charms.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
+import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { FISH } from './index.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
+import { PAST_FOLK } from './past.ts';
 import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
@@ -33,6 +35,8 @@ import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
+import { DRIFTING_LIGHTS } from './secret/lights.ts';
+import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
@@ -58,6 +62,7 @@ export type {
   FightRules,
   FishSecret,
   FlotsamOdds,
+  LightRules,
   MoveRules,
   PuzzleAnswer,
   Season,
@@ -74,6 +79,7 @@ export { CATCH_ODDS, CATCH_RULES, FIGHT_RULES };
 export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
+  ...MISTMERE_FEN_SECRETS,
   ...OPEN_SEA_SECRETS,
 };
 
@@ -104,17 +110,21 @@ export const CONTENT: Content = {
   looks: LOOKS,
   shops: SHOPS,
   townsfolk: TOWNSFOLK,
+  pastFolk: PAST_FOLK,
   guide: GUIDE,
   maps: [SEA_MAP],
   sea: SEA,
   flotsam: FLOTSAM,
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
+  lights: DRIFTING_LIGHTS,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
+  hidden: HIDDEN_PLACES,
+  titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,
   bell: BELL,

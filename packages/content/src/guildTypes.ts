@@ -135,8 +135,6 @@ export interface GuildRules {
   gifts: readonly GuildGift[];
   /** For gear, gifts and trophies: days in the guild. For gifts and trophies: points of one's own that month. */
   taking: { days: number; points: number };
-  /** Titles for the points a player has earned over all months. */
-  titles: readonly { id: string; words: string; points: number }[];
   boards: readonly GuildBoard[];
   /** Guilds given a trophy, and the first places of each finish. */
   trophies: readonly { finish: 'gold' | 'silver' | 'bronze' | 'painted'; to: number }[];

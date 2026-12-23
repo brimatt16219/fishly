@@ -174,12 +174,6 @@ export const GUILDS: GuildRules = {
     { id: 'cape', rating: 80_000, look: 'crestcape', bait: { id: 'goldleaf-minnow', count: 40 } },
   ],
   taking: { days: 7, points: 100 },
-  titles: [
-    { id: 'guild:company', words: 'In Good Company', points: 1_000 },
-    { id: 'guild:oar', words: 'Steady Oar', points: 10_000 },
-    { id: 'guild:never-alone', words: 'Never Rows Alone', points: 50_000 },
-    { id: 'guild:ten-hands', words: 'Worth Ten Hands', points: 200_000 },
-  ],
   boards: [
     {
       id: 'rating',

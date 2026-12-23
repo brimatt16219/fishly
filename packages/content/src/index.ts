@@ -7,6 +7,7 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
+import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -25,11 +26,22 @@ export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
+export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
-export { GHOSTS, type Ghost, GOOD_NIGHTS, ghostAt, LAST_STROKES, TOLLS } from './past.ts';
+export {
+  GHOSTS,
+  type Ghost,
+  GOOD_NIGHTS,
+  ghostAt,
+  LAST_STROKES,
+  PAST_FOLK,
+  SUNK_LAMPS,
+  SUPPER_TALK,
+  TOLLS,
+} from './past.ts';
 export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { REEL_RULES } from './reel.ts';
@@ -83,6 +95,7 @@ export type {
   GuideStep,
   Habitat,
   HallRoom,
+  HiddenPlace,
   IslandMap,
   Levels,
   LevelUnlock,
@@ -125,6 +138,7 @@ export type {
   Tank,
   TankHabitat,
   TimeOfDay,
+  Title,
   TownsfolkRules,
   Townsperson,
   VariantLook,
@@ -164,5 +178,6 @@ export { WORLD_RULES } from './world.ts';
 export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
+  ...MISTMERE_FEN_FISH,
   ...OPEN_SEA_FISH,
 ];

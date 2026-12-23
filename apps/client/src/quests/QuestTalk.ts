@@ -5,6 +5,7 @@ import {
   CHARMS,
   type Earn,
   FISH,
+  LOOKS,
   type Quest,
   type QuestPrize,
   REQUESTS,
@@ -54,6 +55,8 @@ const PROBLEMS: Record<QuestProblem, string> = {
   away: 'You are too far away. Step closer and talk again.',
   fish: 'You do not have the fish to give any more.',
   rest: 'Nothing is wanted just now. Ask again later.',
+  bell: 'That is only there while the bell rings.',
+  light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
   trading: 'Finish your trade first.',
 };
@@ -107,13 +110,21 @@ function listLine(start: string, things: readonly string[]): string[] {
   return list ? [`${start} ${list}.`] : [];
 }
 
+/** Something to wear that finishing a quest earns. */
+function questStyle(questId: string): string | undefined {
+  return Object.values(LOOKS.styles)
+    .flat()
+    .find(({ earn }) => earn?.by === 'quest' && earn.quest === questId)?.name;
+}
+
 /** The thing that finishing a quest earns, such as "Folded Fish bobber", or undefined. */
 export function questThing(questId: string): string | undefined {
   for (const { kind, list } of EARNED) {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
-  return undefined;
+  const style = questStyle(questId);
+  return style && `${style} to wear`;
 }
 
 /** All that a quest pays, in words: coins, XP and bait, and the thing it earns. */
@@ -173,16 +184,24 @@ function waitingLines(person: Townsperson, matter: QuestMatter, held: Holding): 
 
 /**
  * What somebody says first. Once the player has the fish they asked for, only
- * that; until then whatever they wait on, and after it their usual lines.
+ * that; until then whatever they wait on, and after it their usual lines and
+ * what they mean to ask later.
  */
 function openingLines(
   person: Townsperson,
   matters: readonly QuestMatter[],
+  soon: readonly string[],
+  after: string | undefined,
   held: Holding,
 ): string[] {
   const ready = matters.find((matter) => isReady(matter, held));
   if (ready) return waitingLines(person, ready, held);
-  return [...matters.flatMap((matter) => waitingLines(person, matter, held)), ...person.lines];
+  return [
+    ...matters.flatMap((matter) => waitingLines(person, matter, held)),
+    ...(after ? [after] : []),
+    ...person.lines,
+    ...soon,
+  ];
 }
 
 /** Something to bring up with somebody: a button under what they say. */
@@ -266,7 +285,12 @@ class Talk {
   begin(): void {
     const news = this.matters.find(isNews);
     if (news) this.tell(news);
-    else this.show({ lines: openingLines(this.person, this.matters, this.held) });
+    else {
+      const soon = this.options.log.soon(this.person.id);
+      const { after: later } = this.person;
+      const after = later && this.options.log.isDone(later.quest) ? later.line : undefined;
+      this.show({ lines: openingLines(this.person, this.matters, soon, after, this.held) });
+    }
   }
 
   heard(message: QuestMessage): void {

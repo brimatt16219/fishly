@@ -13,6 +13,7 @@ import {
   type Earn,
   FISH,
   GUILDS,
+  HIDDEN_PLACES,
   QUESTS,
   RARITIES,
   type Rod,
@@ -65,10 +66,11 @@ export function baitWords(bait: Bait): string {
   return words.join('. ');
 }
 
-/** Such as "at Coral Steps". The sea is the one place that is not a place name. */
+/** Such as "at Coral Steps". One is in a fen, and in the sea, which alone is no place name. */
 function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
-  return id === 'open-sea' ? `in the ${name}` : `at ${name}`;
+  if (id === 'open-sea') return `in the ${name}`;
+  return id === 'mistmere-fen' ? `in ${name}` : `at ${name}`;
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */
@@ -118,10 +120,19 @@ export function earnWords(earn: Earn): string {
       return `Catch fish in ${earn.coats} different coats`;
     case 'chests':
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
+    case 'places': {
+      const [id] = earn.ids;
+      const place = HIDDEN_PLACES.find((one) => one.id === id);
+      return earn.ids.length === 1 && place
+        ? `Find a hidden place: "${place.hint}"`
+        : `Find ${earn.ids.length} hidden places`;
+    }
     case 'quest': {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;
     }
+    case 'guildPoints':
+      return `Bring your guilds ${number(earn.points)} points, over all months`;
     case 'guild':
       if (earn.thing.startsWith('trophy-')) return 'For the first 50 guilds of a month';
       return GUILDS.gear.some(({ id }) => id === earn.thing)

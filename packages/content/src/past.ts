@@ -1,4 +1,6 @@
 import { MOUND } from './maps/mistmereFen.ts';
+import { SEA as OPEN_SEA } from './sea.ts';
+import type { Townsperson } from './types.ts';
 
 /**
  * Mistmere Fen as it was, second by second while the spirit bell rings: who
@@ -191,3 +193,60 @@ export function ghostAt(
   const there = Math.min(1, (second - first[3]) / 1.5);
   return { x: mix(0), y: mix(1), z: mix(2), facing: Math.atan2(bx - ax, bz - az), there, walks };
 }
+
+/**
+ * Five stone lamps that have sunk and twisted, in the order in which each
+ * looked at the next. `turn` is the eighth of a turn each has come to, and
+ * `shone` the spot its light once fell on: that it draws again while the bell rings.
+ */
+export const SUNK_LAMPS: readonly {
+  id: string;
+  x: number;
+  z: number;
+  turn: number;
+  shone: { x: number; z: number };
+}[] = [
+  { id: 'quay', x: 24.5, z: 20.3, turn: 4, shone: { x: 9.8, z: 35.1 } },
+  { id: 'reedbank', x: 9.8, z: 35.1, turn: 4, shone: { x: -0.8, z: 35.1 } },
+  { id: 'reedwalk', x: -0.8, z: 35.1, turn: 1, shone: { x: -1, z: 10.6 } },
+  { id: 'mound', x: -1, z: 10.6, turn: 1, shone: { x: 11.2, z: -1.6 } },
+  { id: 'wall', x: 11.2, z: -1.6, turn: 2, shone: { x: 11.2, z: -21.4 } },
+];
+
+const fen = OPEN_SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
+
+/** Folk of the past who can be talked to, while the bell rings and no longer. */
+export const PAST_FOLK: readonly Townsperson[] = [
+  {
+    id: 'supper-cook',
+    name: 'The cook',
+    role: 'At supper',
+    area: 'lanternquay',
+    x: fen.x + 23.9,
+    y: FLOOR,
+    z: fen.z + 3.5,
+    turn: 45,
+    reach: 1.4,
+    greeting: 'Wipe your feet. Or do not.',
+    lines: [
+      'Eight at the table and seven to eat. I always lay for eight. One does not like to ask.',
+      'Mind the soup. It has been hot for longer than I care to say.',
+    ],
+  },
+];
+
+/** What is said at supper, a line at each ring, for whoever has a chair there. */
+export const SUPPER_TALK: readonly string[] = [
+  'Pass the salt. No, the other salt.',
+  'Who laid eight places? There are seven of us.',
+  'Is it me, or is the floor a little damp?',
+  'Nobody make a speech. Remember the last speech.',
+  'He only knows the one tune, but he knows it very well.',
+  'I said I would only stay a minute.',
+  'Somebody has hushed the other bell. It is so quiet without it.',
+  'Leave that chair. Somebody always comes late.',
+  'My boots are by the door. I hope they are still by the door.',
+  'More soup? There is always more soup. That is the trouble with soup.',
+  'We should ask the neighbour more often. It never says much.',
+  'Look up there. Somebody is fishing off our roof.',
+];

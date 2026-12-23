@@ -89,8 +89,12 @@ export interface Deeds {
   chests?: number;
   /** Quests finished, by id. */
   quests?: readonly string[];
+  /** Hidden places found, by id. */
+  places?: readonly string[];
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
+  /** Points earned for guilds, over all months. */
+  guildPoints?: number;
 }
 
 /**
@@ -143,10 +147,14 @@ export function earnProgress(
       return out(new Set(records.flatMap((record) => record.coats)).size, earn.coats);
     case 'chests':
       return out(deeds.chests ?? 0, earn.chests);
+    case 'places':
+      return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
       return out(deeds.quests?.includes(earn.quest) ? 1 : 0, 1);
     case 'guild':
       return out(deeds.guild?.includes(earn.thing) ? 1 : 0, 1);
+    case 'guildPoints':
+      return out(deeds.guildPoints ?? 0, earn.points);
   }
 }
 
