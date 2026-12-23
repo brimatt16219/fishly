@@ -57,7 +57,7 @@ export const AREAS: readonly Area[] = [
   },
   {
     id: 'stormcrown-isles',
-    name: 'Stormcrown Midway',
+    name: 'Stormcrown Isles',
     levels: { from: 135, to: 180 },
     baseXp: 0,
     habitats: [],
