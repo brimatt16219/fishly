@@ -511,8 +511,9 @@
       :is(.list-panel, #screen) .tabs > * {
         flex-basis: var(--tab, 30%);
       }
-      /* A bag has seven: four and three. */
+      /* A bag has seven, four and three; the bench and a trade have four. */
       #bag[data-mode='bag'],
+      #trade,
       #bench {
         --tab: 21%;
       }
@@ -1616,8 +1617,10 @@
         }
       }
       /* The sea has grown to the west: its picture may need more than a list does. */
-      #chart {
-        width: min(446px, calc(100vw - 24px));
+      @media (min-aspect-ratio: 1/1) {
+        #chart {
+          width: min(456px, calc(100vw - 24px));
+        }
       }
       #chart canvas {
         display: block;

@@ -218,6 +218,12 @@ export class Boats {
   }
 
   /** How high a deck is over a still sea, for a camera that does not bob. */
+  /** Whether anybody's boat lies over a spot, where a buoy would come up through its deck. */
+  isOver(x: number, z: number): boolean {
+    for (const ownerId of this.boats.keys()) if (this.covers(ownerId, x, z)) return true;
+    return false;
+  }
+
   deckOver(boat: Boat, x: number, z: number): number {
     return deckHeight(boat, x, z, 0.3) ?? deckHeight(boat, boat.helm.x, boat.helm.z) ?? 0;
   }
