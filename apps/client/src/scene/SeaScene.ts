@@ -1,8 +1,9 @@
-import { OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
+import { INSIDE_ROOMS, OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
+import { WALL_WAYS } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
-import type { LampLevel, Lamps } from '../sky/lamps';
+import type { LampLevel, LampSpot, Lamps } from '../sky/lamps';
 import type { Wind } from '../wind/Wind';
 import type { Cell } from './cells';
 import { type BuiltPlace, buildPlace, clearPlace, PLACES, type PlaceParts } from './places';
@@ -42,6 +43,10 @@ const MOST_LIGHTS = 8;
 
 /** The places of the sea, and those that are on no chart. */
 const EVERY_PLACE = [...SEA.places, ...OFF_CHART];
+/** The rooms of insides, which stand only when asked for by name. */
+const ROOMS = INSIDE_ROOMS.map(({ sea }) => sea);
+/** A wall that is seen edge on hides nothing, and stays. */
+const EDGE_ON = -0.1;
 
 /** Metres from a spot to the edge of a place, below nothing inside it. */
 const toEdge = (place: SeaPlace, x: number, z: number): number =>
@@ -70,10 +75,16 @@ export function placesWanted(
     .map(({ id }) => id);
 }
 
+/** The room of an inside that the player is in, and those behind doors near them. */
+export interface RoomsWanted {
+  here?: string;
+  near: readonly string[];
+}
+
 export class SeaScene {
   readonly scene = new THREE.Scene();
   /** The lantern lights and how brightly they burn. The sky turns them up at dusk. */
-  readonly lamps: Lamps & { spots: THREE.Vector3[] };
+  readonly lamps: Lamps & { spots: LampSpot[] };
   /**
    * What stands now, in lists that change in place as places come and go:
    * grass and reeds, the land, docks and stairs, and the cells of everything
@@ -117,8 +128,12 @@ export class SeaScene {
   }
 
   /** Builds and takes down what the player's place asks for, a little at a time. Call every frame. */
-  update(x: number, z: number): void {
-    const wanted = placesWanted(EVERY_PLACE, (id) => this.built.has(id), x, z);
+  update(x: number, z: number, rooms: RoomsWanted = { near: [] }): void {
+    const isKnown = (id: string): boolean => ROOMS.some((room) => room.id === id);
+    const out = placesWanted(EVERY_PLACE, (id) => this.built.has(id), x, z);
+    // The room the player is in first, for nothing else is seen from there.
+    const inside = [...(rooms.here ? [rooms.here] : []), ...rooms.near];
+    const wanted = [...new Set(inside.filter(isKnown)), ...out];
     for (const id of [...this.built.keys()]) if (!wanted.includes(id)) this.takeDown(id);
     if (this.building && !wanted.includes(this.building.id)) this.building = undefined;
     if (!this.building) {
@@ -129,7 +144,9 @@ export class SeaScene {
     if (!building) return;
     // A player who was put down on an island cannot wait for it.
     const here = EVERY_PLACE.find((place) => place.id === building.id);
-    const near = here !== undefined && toEdge(here, x, z) < LOAD_WITHIN / 4;
+    const near =
+      building.id === rooms.here ||
+      (rooms.here === undefined && here !== undefined && toEdge(here, x, z) < LOAD_WITHIN / 4);
     const from = performance.now();
     let before = from;
     for (;;) {
@@ -162,10 +179,19 @@ export class SeaScene {
 
   /** Whether a place's models are here. If they are not, they are sent for. */
   private ready(id: string): boolean {
-    const { pack } = this.partsOf(id);
-    if (!pack || this.models.holds(pack)) return true;
-    this.models.fetch(pack);
-    return false;
+    const { pack, alsoPack } = this.partsOf(id);
+    const missing = [pack, alsoPack].filter((one) => one !== undefined && !this.models.holds(one));
+    for (const one of missing) if (one) this.models.fetch(one);
+    return missing.length === 0;
+  }
+
+  /** Leaves out the walls of rooms that stand between the camera and the floor. Call every frame. */
+  faceCamera(yaw: number): void {
+    for (const { sides } of this.built.values()) {
+      for (const { way, group } of sides) {
+        group.visible = Math.cos((way / WALL_WAYS) * Math.PI * 2 - yaw) > EDGE_ON;
+      }
+    }
   }
 
   private partsOf(id: string): PlaceParts {

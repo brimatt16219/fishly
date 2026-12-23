@@ -17,8 +17,6 @@ export {
   readAltarRequest,
   stillIn,
 } from './altar.ts';
-export * from './cups.ts';
-export * from './insides.ts';
 export {
   archOver,
   COURSE_MARKS,
@@ -156,6 +154,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export * from './cups.ts';
 export {
   byTheWater,
   carriedOn,
@@ -306,6 +305,7 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export * from './insides.ts';
 export {
   beamAngle,
   beamCovers,

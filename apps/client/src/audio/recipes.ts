@@ -1,5 +1,6 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type InsideEffect, insideRecipes } from './insideRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
@@ -135,6 +136,7 @@ const E6 = 1318.51;
 const G6 = 1567.98;
 
 export type Effect =
+  | InsideEffect
   | 'whistle'
   | 'cast'
   | 'plunk'
@@ -712,6 +714,7 @@ const RECIPES: Record<Effect, Recipe> = {
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
   ...calderaRecipes(tone, hiss),
+  ...insideRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),

@@ -518,7 +518,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly stopclock = new Stopclock(this.around);
   private readonly weighhouse = new Weighhouse(this.around);
   private insides = this.makeInsides();
-  private readonly cups = new Cups(this.around, seconds, (seat) => this.give(seat, this.earned(seat)));
+  private readonly cups = new Cups(this.around, seconds, (seat) =>
+    this.give(seat, this.earned(seat)),
+  );
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -912,7 +914,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     // From indoors no distance is measured: the hall is far off on the same map.
     const { out } = islandSettings.content.hold;
     const indoors = friend?.inside === 'hold' ? out : aquarium.doors;
-    const at = friend?.inside ? indoors : (friend && this.insides.outside(friend)) || friend?.placed;
+    const at = friend?.inside
+      ? indoors
+      : (friend && this.insides.outside(friend)) || friend?.placed;
     const landing =
       at &&
       this.fleet.landingNear(at.x, at.z, (dock) =>

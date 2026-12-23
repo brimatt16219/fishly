@@ -1,14 +1,15 @@
-import { TRAPS } from '@fishly/content';
-import type {
-  BagView,
-  CaughtFish,
-  NetMessage,
-  NetRequest,
-  Pose,
-  TrapMessage,
-  TrapRequest,
-  TrapView,
-  WalkMap,
+import { INSIDE_ROOMS, TRAPS } from '@fishly/content';
+import {
+  type BagView,
+  type CaughtFish,
+  insideAt,
+  type NetMessage,
+  type NetRequest,
+  type Pose,
+  type TrapMessage,
+  type TrapRequest,
+  type TrapView,
+  type WalkMap,
 } from '@fishly/shared';
 import { HaulPanel } from '../ui/HaulPanel';
 import { emptyLabel, NET_PROBLEMS, TRAP_PROBLEMS, waitingWords } from '../ui/trapWords';
@@ -225,6 +226,8 @@ export class TrapDesk {
     const good =
       map?.waterAt(spot.x, spot.z) !== undefined &&
       !map.inLava(spot.x, spot.z) &&
+      // None is let down indoors.
+      !insideAt(INSIDE_ROOMS, spot.x, spot.z) &&
       (under !== undefined || map.castReaches(x, z, spot.x, spot.z)) &&
       book.all.every((trap) => Math.hypot(trap.x - spot.x, trap.z - spot.z) >= TRAPS.apart);
     return { ...spot, good };

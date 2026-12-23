@@ -497,7 +497,7 @@ def strainer_rim(m, v):
 @here("strainer-shut")
 def strainer_shut(m, v):
     """The strainer in its place, heaped with cups that never got any further."""
-    m.lathe([(0.9, 0.1), (0.72, 0.3), (0.3, 0.38)], 12).paint("sunGold")
+    m.lathe([(0.9, 0), (0.88, 0.14), (0.72, 0.3), (0.3, 0.38)], 12).paint("sunGold")
     for i in range(8):
         a = i / 8 * math.tau
         m.box(0.12, 0.05, 0.3).turn(math.degrees(a)).at(math.sin(a) * 0.55, 0.32, math.cos(a) * 0.55).paint("voidBlack")
@@ -514,7 +514,7 @@ def strainer_open(m, v):
         for i in range(8):
             a = i / 8 * math.tau
             m.box(0.12, 0.05, 0.3).turn(math.degrees(a)).at(math.sin(a) * 0.55, 0.22, math.cos(a) * 0.55).paint("voidBlack")
-    lid.tilt(x=62).at(0.2, 0.86, -1.0)
+    lid.tilt(x=62).at(0.2, 0.78, -1.0)
 
 
 @here("drying-cups", 2)

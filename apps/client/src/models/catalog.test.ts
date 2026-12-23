@@ -21,6 +21,10 @@ const MOST_TRIANGLES_OF_LAND = 6000;
 const MOST_TRIANGLES_OF_A_BOAT = 1000;
 /** A wall of the Great Hall is 38 m long, and only one or two walls are seen at once. */
 const MOST_TRIANGLES_OF_A_HALL = 1000;
+/** A room of an inside is all there is to draw while a player is in it: a shelf of cups may show each cup. */
+const MOST_TRIANGLES_INDOORS = 1500;
+/** The shell of such a room is its floor, its stubs and what is raised in it. */
+const isShell = (name: string): boolean => name.startsWith('inside-');
 /** A great boss is one of a kind, as tall as a house and looked at for minutes. */
 const MOST_TRIANGLES_OF_A_BOSS = 1000;
 const MOST_BY_GROUP: Readonly<Record<string, number>> = {
@@ -137,9 +141,11 @@ describe('the model files', () => {
           );
           expect(triangles).toBe(version.triangles);
           expect(triangles).toBeLessThanOrEqual(
-            model.name.startsWith('isle-')
+            model.name.startsWith('isle-') || isShell(model.name)
               ? MOST_TRIANGLES_OF_LAND
-              : (MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
+              : model.group.startsWith('inside-')
+                ? MOST_TRIANGLES_INDOORS
+                : (MOST_BY_GROUP[model.group] ?? MOST_TRIANGLES),
           );
         });
 
@@ -174,7 +180,11 @@ describe('the model files', () => {
             /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
               model.name,
             );
-          if (model.sits === 'ground') {
+          if (isShell(model.name)) {
+            // Built at the height it lies at, round the middle of its room.
+            expect(lowY).toBeGreaterThanOrEqual(-1);
+            expect(highY).toBeLessThanOrEqual(12);
+          } else if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are. The decks of Long Legs,
             // which have no ground, hang their beams under the planks one walks on.
             const hangs = ofHall || /^legs-(deck|stair|bridge)/.test(model.name);
@@ -206,7 +216,9 @@ describe('the model files', () => {
           } else if (model.sits === 'wall') {
             // Against a wall as high as one step of the stair, a little let into it at most.
             expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.05 : -0.01);
-            expect(highY).toBeLessThanOrEqual(ofHall ? 9 : 2.8);
+            expect(highY).toBeLessThanOrEqual(
+              ofHall || model.group.startsWith('inside-') ? 9 : 2.8,
+            );
             expect(lowZ).toBeGreaterThanOrEqual(ofHall ? -0.8 : -0.6);
             expect(highZ).toBeGreaterThan(0);
           } else if (model.sits === 'air') {

@@ -27,7 +27,11 @@ import {
   type ClientMessage,
   type ClockChange,
   type CourseMessage,
+  type CupMessage,
+  type CupRequest,
   type Device,
+  type DoorMessage,
+  type DoorRequest,
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
@@ -246,6 +250,10 @@ export interface RoomEvents {
   course(message: CourseMessage): void;
   /** A stall of Raftmarket gave something, or did not. */
   swap(message: SwapMessage): void;
+  /** A door of an inside stays shut to this player. */
+  door(message: DoorMessage): void;
+  /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
+  cups(message: CupMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -425,6 +433,15 @@ export class Connection implements FishingLink {
   /** Lights the lamp of the Snuffed Light, or strikes an anvil of Emberjaw, which the player stands by. */
   askIsle(request: IsleRequest | AnvilRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
+  }
+
+  /** Goes through a door of an inside. */
+  askDoor(request: DoorRequest): void {
+    if (this.available) this.room?.send(ROOM.door, request);
+  }
+
+  askCup(request: CupRequest): void {
+    if (this.available) this.room?.send(ROOM.cups, request);
   }
 
   /** Sets the hands of Stopclock, or lets them go with the sun. */
@@ -660,6 +677,8 @@ export class Connection implements FishingLink {
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.door, (message: DoorMessage) => this.events.door(message));
+    on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

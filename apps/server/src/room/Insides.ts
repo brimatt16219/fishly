@@ -3,12 +3,12 @@ import {
   type Done,
   type DoorMessage,
   type DoorProblem,
+  insideAt,
   isOpen,
   outOf,
   ROOM,
   ROOM_SLACK,
   readDoorRequest,
-  insideAt,
   type Threshold,
   thresholdsOf,
 } from '@fishly/shared';

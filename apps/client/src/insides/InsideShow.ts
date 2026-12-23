@@ -1,0 +1,251 @@
+import {
+  INSIDE_ROOMS,
+  INSIDES,
+  type Inside,
+  type Motes,
+  type PlacedRoom,
+  type RoomLook,
+} from '@fishly/content';
+import {
+  DARK_SECONDS,
+  type Done,
+  type DoorMessage,
+  type DoorRequest,
+  hasDone,
+  insideAt,
+  isOpen,
+  isWalkedInto,
+  outOf,
+  type Threshold,
+  thresholdsOf,
+  wayThrough,
+} from '@fishly/shared';
+import * as THREE from 'three/webgpu';
+import type { Effect } from '../audio/recipes';
+import { SPARK_STEP, type Sparks } from '../effects/Sparks';
+import type { RoomsWanted } from '../scene/SeaScene';
+import type { RoomLight } from '../sky/Sky';
+
+/** What stands at a door out in the world is sent for from this near, and the room behind it built. */
+const FETCH_WITHIN = 45;
+const BUILD_WITHIN = 11;
+/** Seconds a door's answer is waited for in the dark, at most. */
+const ANSWER_WITHIN = 2;
+/** Motes are let go this far round the player, where they have no place of their own. */
+const MOTES_WITHIN = 9;
+/** What going through sounds like. */
+const SOUNDS = {
+  door: 'latch',
+  stairs: 'latch',
+  ladder: 'ropeCreak',
+  lift: 'cupLift',
+  crawl: 'crawl',
+  slide: 'crawl',
+} as const satisfies Record<string, Effect>;
+
+export interface InsideShowOptions {
+  sparks: Sparks;
+  play: (effect: Effect) => void;
+  playAt: (effect: Effect, x: number, z: number) => void;
+  /** What the player has done, for doors and for rooms that change by it. */
+  done: () => Done;
+  ask: (request: DoorRequest) => void;
+  say: (words: string) => void;
+  /** Darkens the picture for so many seconds, from now. */
+  darken: (seconds: number) => void;
+}
+
+/**
+ * The insides of the sea, as the page has them: which room the player is in,
+ * how it looks and sounds, and its doors. The walls, floors and water of a
+ * room are built by `SeaScene` like any other place.
+ */
+export class InsideShow {
+  readonly doors: readonly Threshold[] = thresholdsOf(INSIDES, INSIDE_ROOMS);
+  private readonly options: InsideShowOptions;
+  /** The door that was asked for last, until the room has answered. */
+  private asked: { door: string; until: number } | undefined;
+  private readonly due = new Map<object, number>();
+  private readonly ramps = new Map<Motes, THREE.Color[]>();
+  private readonly dark = new THREE.Color();
+
+  constructor(options: InsideShowOptions) {
+    this.options = options;
+  }
+
+  /** The room a spot is in, if any. */
+  at({ x, z }: { x: number; z: number }): PlacedRoom | undefined {
+    return insideAt(INSIDE_ROOMS, x, z);
+  }
+
+  /** How a room looks to this player now. */
+  lookOf({ room }: PlacedRoom): RoomLook {
+    const { look, turns } = room;
+    if (!turns) return look;
+    const done = this.options.done();
+    let now = look;
+    for (const turn of turns) if (hasDone(turn.once, done)) now = { ...now, ...turn.look };
+    return now;
+  }
+
+  /** The same as the sky takes it. */
+  lightOf(place: PlacedRoom): RoomLight {
+    const { light, soft, lamps } = this.lookOf(place);
+    return {
+      light: light.color,
+      strength: light.strength,
+      lamps: 1,
+      ...(lamps !== undefined && { lampColor: lamps }),
+      above: soft.above,
+      below: soft.below,
+      ambient: soft.strength,
+    };
+  }
+
+  /** What is seen past the walls of a room. */
+  darkOf(place: PlacedRoom): THREE.Color {
+    return this.dark.set(this.lookOf(place).dark);
+  }
+
+  /** Where somebody is out of doors: before the way in, for whoever is in a room. */
+  outside(at: { x: number; z: number }): { x: number; z: number } | undefined {
+    const place = this.at(at);
+    return place && outOf(this.doors, place.room.id);
+  }
+
+  /** The door to take towards a spot in another room or out of doors. Nothing if it is on the same floor. */
+  wayTo(from: { x: number; z: number }, to: { x: number; z: number }): Threshold | undefined {
+    const here = this.at(from)?.room.id;
+    const there = this.at(to)?.room.id;
+    if (here === there) return undefined;
+    return wayThrough(this.doors, { room: here, ...from }, there, this.options.done());
+  }
+
+  /** The files and the rooms to have ready for a player at a spot: the one they are in, and those behind doors near them. */
+  wanted(at: { x: number; z: number }): { packs: string[]; rooms: RoomsWanted } {
+    const here = this.at(at);
+    const near = this.doors.filter(
+      ({ room, x, z }) =>
+        room === here?.room.id && Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN),
+    );
+    const packOf = ({ pack }: Inside): string => `inside-${pack}`;
+    const rooms = near
+      .filter(({ x, z }) => Math.hypot(x - at.x, z - at.z) < BUILD_WITHIN)
+      .flatMap(({ to }) => to.room ?? []);
+    return {
+      packs: [...new Set(near.map(({ inside }) => packOf(inside)))],
+      rooms: { ...(here && { here: here.room.id }), near: rooms },
+    };
+  }
+
+  /** The room has put the player somewhere: whatever was asked is answered. */
+  arrived(): void {
+    this.asked = undefined;
+  }
+
+  hear({ problem }: DoorMessage): void {
+    const door = this.doors.find((one) => one.door.id === this.asked?.door)?.door;
+    this.asked = undefined;
+    if (problem === 'shut') this.options.say(door?.shut ?? 'It is shut.');
+    else if (problem === 'trading') this.options.say('Finish your trade first.');
+  }
+
+  /** Whether the picture stays dark for a door that has not been answered yet. */
+  isWaiting(seconds: number): boolean {
+    return this.asked !== undefined && seconds < this.asked.until;
+  }
+
+  /** Goes through a door, or says why it does not open. */
+  go(threshold: Threshold, seconds: number): void {
+    if (this.isWaiting(seconds)) return;
+    const { door, side } = threshold;
+    if (!isOpen(threshold, this.options.done())) {
+      this.options.play('rattle');
+      this.options.say(door.shut ?? 'It is shut.');
+      return;
+    }
+    this.asked = { door: door.id, until: seconds + ANSWER_WITHIN };
+    this.options.play(SOUNDS[door.kind]);
+    this.options.darken(DARK_SECONDS[door.kind]);
+    this.options.ask({ type: 'through', door: door.id, side });
+  }
+
+  /** Walks a player on through the open door they have stepped into, if they have. */
+  walk(at: { x: number; z: number }, seconds: number): boolean {
+    if (this.isWaiting(seconds) || !this.at(at)) return false;
+    const done = this.options.done();
+    const into = this.doors.find(
+      (one) =>
+        isWalkedInto(one) &&
+        Math.hypot(one.x - at.x, one.z - at.z) <= one.reach &&
+        isOpen(one, done),
+    );
+    if (!into) return false;
+    this.go(into, seconds);
+    return true;
+  }
+
+  /** Whether a door shows its button now. */
+  hasButton(threshold: Threshold): boolean {
+    return !isWalkedInto(threshold) || !isOpen(threshold, this.options.done());
+  }
+
+  /** What drifts and sounds in the room the player is in. Call every frame. */
+  update(delta: number, seconds: number, player: { x: number; y: number; z: number }): void {
+    const place = this.at(player);
+    if (!place) {
+      this.due.clear();
+      return;
+    }
+    const { motes = [], sounds = [] } = this.lookOf(place);
+    for (const one of motes) this.drift(one, delta, place, player);
+    for (const one of sounds) {
+      const at = this.due.get(one);
+      const [least, most] = one.every;
+      if (at === undefined || seconds >= at) {
+        this.due.set(one, seconds + least + Math.random() * (most - least));
+        // Not at once on coming in.
+        if (at === undefined) continue;
+        const spot = one.at
+          ? { x: place.sea.x + one.at.x, z: place.sea.z + one.at.z }
+          : {
+              x: player.x + (Math.random() - 0.5) * 14,
+              z: player.z + (Math.random() - 0.5) * 14,
+            };
+        this.options.playAt(one.effect as Effect, spot.x, spot.z);
+      }
+    }
+  }
+
+  private drift(
+    motes: Motes,
+    delta: number,
+    { sea, room }: PlacedRoom,
+    player: { x: number; z: number },
+  ): void {
+    const { sparks } = this.options;
+    if (Math.random() > motes.every * delta * sparks.share) return;
+    const { from, rise } = motes;
+    const floor = room.shape.floor;
+    const spread = (): number => Math.random() - 0.5;
+    const at = from
+      ? { x: sea.x + from.x, y: from.y, z: sea.z + from.z, wide: from.within * 2 }
+      : { x: player.x, y: floor + 0.4 + Math.random() * 2.2, z: player.z, wide: MOTES_WITHIN * 2 };
+    let ramp = this.ramps.get(motes);
+    if (!ramp) {
+      ramp = motes.colors.map((color) => new THREE.Color(color));
+      this.ramps.set(motes, ramp);
+    }
+    sparks.add({
+      x: at.x + spread() * at.wide,
+      y: at.y,
+      z: at.z + spread() * at.wide,
+      vx: spread() * 0.16,
+      vy: rise * (0.7 + Math.random() * 0.6),
+      vz: spread() * 0.16,
+      life: 22 * SPARK_STEP + Math.random() * 2.4,
+      ramp,
+      shapes: motes.shape === 'ring' ? ['ring', 'ring', 'ring', 'plus'] : [motes.shape],
+    });
+  }
+}

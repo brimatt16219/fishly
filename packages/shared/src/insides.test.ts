@@ -5,11 +5,11 @@ import { courseSeconds, cupAt, legSeconds, readCupRequest } from './cups.ts';
 import {
   type Done,
   hasDone,
+  insideAt,
   isOpen,
   isWalkedInto,
   outOf,
   readDoorRequest,
-  insideAt,
   type Threshold,
   thresholdsOf,
   wayThrough,

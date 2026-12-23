@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
+  INSIDE_ROOMS,
   PUZZLES,
   type Puzzle,
   QUESTS,
@@ -8,6 +9,7 @@ import {
   type QuestSpot,
   SEA,
 } from '@fishly/content';
+import { insideAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 import { ROUND_EVERY } from '../effects/bursts';
@@ -228,6 +230,8 @@ describe('what quests put in the world', () => {
   it('has the island built, or being built, wherever something is near enough to draw', () => {
     const spots = [...finds.flatMap(({ spots }) => spots), ...PUZZLES.flatMap((one) => one.pieces)];
     for (const { id, x, z } of spots) {
+      // A room of an inside stands whenever anybody is in it.
+      if (insideAt(INSIDE_ROOMS, x, z)) continue;
       const home = SEA.places.find((place) => Math.hypot(place.x - x, place.z - z) <= place.radius);
       expect(home, id).toBeDefined();
       for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {

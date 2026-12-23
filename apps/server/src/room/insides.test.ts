@@ -3,9 +3,9 @@ import {
   type CupMessage,
   cupAt,
   type DoorMessage,
+  insideAt,
   legSeconds,
   ROOM,
-  insideAt,
   type Threshold,
   thresholdsOf,
 } from '@fishly/shared';
@@ -35,12 +35,12 @@ const door = (id: string, side: 'a' | 'b'): Threshold => {
   return found;
 };
 /** Where one stands who has just come out on this side of a door. */
-const before = (id: string, side: 'a' | 'b') => door(id, side === 'a' ? 'b' : 'a').to;
+const standBy = (id: string, side: 'a' | 'b') => door(id, side === 'a' ? 'b' : 'a').to;
 const roomOf = (page: Page): string | undefined =>
   insideAt(INSIDE_ROOMS, page.seat.placed.x, page.seat.placed.z)?.room.id;
 
 const through = async (page: Page, id: string, side: 'a' | 'b'): Promise<void> => {
-  const { x, z } = before(id, side);
+  const { x, z } = standBy(id, side);
   page.stand(x, z);
   page.room.send(ROOM.door, { type: 'through', door: id, side });
   const { to } = door(id, side);
@@ -76,7 +76,7 @@ describe('the doors of an inside', () => {
     // From within the back door is never shut, though it is from the house.
     await through(page, 'cup-house-back', 'b');
     expect(roomOf(page)).toBe('cup-house');
-    const { x, z } = before('cup-house-back', 'a');
+    const { x, z } = standBy('cup-house-back', 'a');
     page.stand(x, z);
     expect(await refused(page, 'cup-house-back', 'a')).toMatchObject({ problem: 'shut' });
     page.room.send(ROOM.clock, { quest: 'cups-that-went-under', step: 2 });
@@ -87,7 +87,7 @@ describe('the doors of an inside', () => {
   it('open to nobody who is not before them, has a fish on or is trading', async () => {
     const page = await join('far-caller');
     expect(await refused(page, 'cup-house-door', 'a')).toMatchObject({ problem: 'away' });
-    const { x, z } = before('wet-way', 'a');
+    const { x, z } = standBy('wet-way', 'a');
     page.stand(x, z);
     const { host } = page.seat as unknown as { host: { stage: string } };
     host.stage = 'fighting';
@@ -244,7 +244,14 @@ describe('a cup on the stream', () => {
       for (let twice = 0; twice < 2; twice++) {
         options(page).waterAt(cup.x, cup.z, { x: 128, z: 355 });
         const { save } = page.server as unknown as { save: (id: string, change: object) => void };
-        const fish = { fishId: 'rinsefin', grams: 90, size: 'normal', value: 7, xp: 9, clean: true };
+        const fish = {
+          fishId: 'rinsefin',
+          grams: 90,
+          size: 'normal',
+          value: 7,
+          xp: 9,
+          clean: true,
+        };
         const water = { area: 'scullery', habitat: 'cup-wake', time: 'day', weather: 'clear' };
         save.call(page.server, page.id, { type: 'catch', fish: { ...fish, isNew: false }, water });
         show.call(page.server, page.id, { type: 'landed', fish: { ...fish, isNew: false } });
