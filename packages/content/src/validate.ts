@@ -2174,8 +2174,7 @@ function checkQuests(content: Content, problems: string[]): void {
   asked.whole('gift.every', requests.gift.every, 1, 100);
   checkBait(asked, requests.gift.bait);
   if (requests.rungs[0]?.from !== 0) asked.fail('the first rung must be from 0.');
-  for (const { person, area, ask, thanks, bellWarning } of requests.people) {
-    if (bellWarning) checkLines(asked, `the warning of ${person}`, [bellWarning]);
+  for (const { person, area, ask, thanks } of requests.people) {
     if (!isPerson(person)) asked.fail(`${person} is not one of the townsfolk.`);
     checkLines(asked, `what ${person} asks`, ask);
     checkLines(asked, `the thanks of ${person}`, thanks);

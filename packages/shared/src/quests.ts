@@ -310,8 +310,6 @@ export interface RequestRecord {
 export interface RequestView extends RequestRecord {
   coins: number;
   xp: number;
-  /** The fish bites only while the spirit bell rings, which whoever asks for it says. */
-  bell?: true;
 }
 
 export const newRequest = (person: string): RequestRecord => ({

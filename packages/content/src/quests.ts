@@ -838,7 +838,6 @@ export const REQUESTS: RequestRules = {
       thanks: [
         'That will do nicely. Go and sit by the kettle. Somebody will want something else by and by.',
       ],
-      bellWarning: 'They only bite while the bell rings. I did not say that it would be easy.',
     },
   ],
   pays: 3,

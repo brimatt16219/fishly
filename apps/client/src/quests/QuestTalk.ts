@@ -364,7 +364,6 @@ class Talk {
     const { fish, coins, xp, done } = request;
     const lines = [
       ...askLines(this.requester?.ask ?? [], nameOf(fish)),
-      ...(request?.bell && this.requester?.bellWarning ? [this.requester.bellWarning] : []),
       ...listLine('Pays', prizeWords({ coins, xp, bait: requestGift(REQUESTS, done + 1) })),
     ];
     const choices: Choice[] = [{ label: 'Not that one', use: () => this.pass() }];

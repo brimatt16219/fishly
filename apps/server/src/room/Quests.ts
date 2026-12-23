@@ -103,8 +103,7 @@ export class Quests {
       quests: [...this.records.values()],
       requests: this.content.requests.people.map(({ person }) => {
         const request = this.requests.get(person) ?? newRequest(person);
-        const bell = this.content.secrets[request.fish ?? '']?.only === 'bell';
-        return { ...request, ...this.payFor(request.fish), ...(bell && { bell }) };
+        return { ...request, ...this.payFor(request.fish) };
       }),
       places: [...this.found],
       now,

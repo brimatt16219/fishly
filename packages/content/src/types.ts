@@ -1749,8 +1749,6 @@ export interface Requester {
   /** What they say in asking, with `{fish}` for its name; and once they have it. */
   ask: readonly string[];
   thanks: readonly string[];
-  /** Said besides, of a fish that bites only while the spirit bell rings. */
-  bellWarning?: string;
 }
 
 export interface RequestRules {
