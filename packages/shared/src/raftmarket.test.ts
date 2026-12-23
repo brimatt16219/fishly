@@ -134,6 +134,41 @@ describe('on the rafts', () => {
     expect(fitsDeck(body, body.helm.x, body.helm.z)).toBe(true);
   });
 
+  it('is crossed from raft to raft anywhere along their sides, not by the planks alone', () => {
+    for (const [from, to] of [
+      [
+        { x: 2.6, z: 3 },
+        { x: 3.8, z: 3 },
+      ],
+      [
+        { x: -1.9, z: 2.3 },
+        { x: -3, z: 0.4 },
+      ],
+      [
+        { x: 0, z: -1.6 },
+        { x: 0, z: -2.6 },
+      ],
+      [
+        { x: 6.8, z: -1.4 },
+        { x: 6.8, z: -0.4 },
+      ],
+      [
+        { x: -4.4, z: -1.8 },
+        { x: -4.4, z: -0.8 },
+      ],
+    ] as const) {
+      let at: { x: number; z: number } = from;
+      for (let i = 1; i <= 20; i++) {
+        const step = {
+          x: from.x + ((to.x - from.x) * i) / 20,
+          z: from.z + ((to.z - from.z) * i) / 20,
+        };
+        at = walkDeck(body, at, step);
+      }
+      expect(Math.hypot(at.x - to.x, at.z - to.z), `${from.x} ${from.z}`).toBeLessThan(0.05);
+    }
+  });
+
   it('has its own water round it and in the well, and none under its boards', () => {
     const at = raftAt(RAFTMARKET, 3);
     const water = (x: number, z: number) => raftWater(RAFTMARKET, at, toSea(at, x, z));

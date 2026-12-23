@@ -174,7 +174,9 @@ export function withRafts(
       picture.cells[cellY * picture.width + cellX] = RAFT_COLORS[row[x] ?? 'k'] ?? INK;
     }
   });
-  label(picture, name, at.x, at.y + 5, GOLD);
+  // Under them, or over them where the chart ends there.
+  const under = at.y + 5 + NAME_HIGH < picture.height;
+  label(picture, name, at.x, under ? at.y + 5 : at.y - 5 - NAME_HIGH, GOLD);
   return picture;
 }
 

@@ -2814,7 +2814,6 @@ async function start(): Promise<void> {
     stay: () => raft?.stayNumber ?? 0,
     notice: () => raft?.notice(pageSeconds()),
     picture: (makes) => madePicture(makes),
-    fish: (fishId) => fishPicture(fishId),
     swapped: () => sound.play('pickUp'),
   });
   document.body.append(swapPanel.element);

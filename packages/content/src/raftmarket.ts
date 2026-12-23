@@ -6,6 +6,8 @@ import { WORLD_RULES } from './world.ts';
 type Joint = readonly [x: number, y: number, z: number];
 
 const deck = shapes.deck as unknown as readonly DeckPiece[];
+/** The narrow gaps between the rafts, which anybody steps over without a plank. */
+const seams = shapes.seams as unknown as readonly DeckPiece[];
 const [BELL_X = 0, BELL_Z = 0] = shapes.bell;
 
 /** Where the pieces of its model stand, for the page: `tools/models/place_raftmarket.py` builds the rest as one. */
@@ -220,7 +222,7 @@ export const RAFTMARKET: RaftmarketRules = {
     length: 19,
     beam: 14,
     helm: { x: 0.4, z: 5.2 },
-    deck,
+    deck: [...deck, ...seams],
     posts: shapes.posts as unknown as readonly DeckPost[],
     soldIn: null,
     price: 0,

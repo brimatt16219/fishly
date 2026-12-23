@@ -1133,7 +1133,7 @@ It was planned for two evenings of each season. A berth for each day of the game
 
 ### The fish of the Far Isles
 
-One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere.
+One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. `pnpm pacing far-isles` gives, over these three waters and without bait, about 7,600 coins an hour with the Ferrypole Rod and 11,100 with the Moonrake; the Weighhouse's water counts there as if it were always full, so real hours pay a little less.
 
 ### Hazards
 

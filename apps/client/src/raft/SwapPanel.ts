@@ -28,9 +28,8 @@ export interface SwapPanelOptions {
   /** The stay the rafts are on, where they go next, and in how many seconds. */
   stay: () => number;
   notice: () => { next: string; left: number } | undefined;
-  /** A picture of what a stall gives, and of a fish. */
+  /** A picture of what a stall gives. */
   picture: (makes: Pick<Recipe, 'makes'>) => HTMLElement | undefined;
-  fish: (fishId: string) => HTMLElement | undefined;
   swapped: () => void;
 }
 

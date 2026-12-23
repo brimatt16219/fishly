@@ -13,61 +13,61 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 ## Files
 
-| File                                    | Holds                                                                                                   |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/types.ts`                          | The shape of every entry, with a note on each field                                                     |
-| `src/areas.ts`                          | The eight areas and the open sea, their level bands, base XP and waters                                 |
-| `src/rarities.ts`                       | The six rarities and their XP multipliers                                                               |
-| `src/rods.ts`                           | Rods. Each needs a model of the same name as its id                                                     |
-| `src/shops.ts`                          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
-| `src/bags.ts`                           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
-| `src/baits.ts`                          | Baits: price, level and what each does. Which fish like one is secret                                   |
-| `src/bobbers.ts`                        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
-| `src/charms.ts`                         | Charms: what earns each and what it does                                                                |
-| `src/gearTypes.ts`                      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
-| `src/parts.ts`                          | Crafting parts, and how often and beside which fish each comes up                                       |
-| `src/altar.ts`                          | The relics, the altar in its grotto, its hours and prices                                               |
-| `src/enchants.ts`                       | What the altar puts on a rod, in four pools                                                             |
-| `src/week.ts`                           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
-| `src/recipes.ts`                        | What the workbench makes, out of what, and where one stands                                             |
-| `src/traps.ts`                          | Traps and nets                                                                                          |
-| `src/fenGear.ts`                        | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
-| `src/fish/<area>.ts`                    | The public half of each fish in an area                                                                 |
-| `src/variants.ts`                       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
-| `src/weather.ts`                        | What each weather does and is called, how many are forecast, the seasons and their length               |
-| `src/secret/weather.ts`                 | How often each weather comes, and when the rare ones can                                                |
-| `src/secret/<area>.ts`                  | The secret half of each fish in an area, by fish id                                                     |
-| `src/secret/odds.ts`                    | The chance of each rarity and its ceiling under luck                                                    |
-| `src/secret/rules.ts`                   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes          |
-| `src/cast.ts`                           | How far a cast goes, how long it charges and flies. Public                                              |
-| `src/world.ts`                          | The length of a game day and how fast a player walks. Public                                            |
-| `src/levels.ts`                         | The level cap and the scale of the XP curve                                                             |
-| `src/reel.ts`                           | How the reel bar moves and scores. Public                                                               |
-| `src/secret/fight.ts`                   | How each behaviour moves a fish in a fight                                                              |
-| `src/sea.ts`                            | The one sea: how far it reaches, and every place in it with its name, note, middle and size             |
-| `src/aquarium.ts`                       | Aquarium halls: rooms, tanks, habitats, decorations, what each costs, what fish earn, food and stickers |
-| `src/flotsam.ts`                        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
-| `src/secret/flotsam.ts`                 | How often things float by, what they hold, and where chests are buried                                  |
-| `src/secret/shoals.ts`                  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
-| `src/secret/lights.ts`                  | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
-| `src/townsfolk.ts`                      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
-| `src/guide.ts`                          | The guided first catch, step by step                                                                    |
-| `src/bosses.ts`                         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
-| `src/secret/bosses.ts`                  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
-| `src/quests.ts`                         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
-| `src/guilds.ts`                         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
-| `src/hidden.ts`                         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
-| `src/arches.ts`                         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
+| File                    | Holds                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`          | The shape of every entry, with a note on each field                                                     |
+| `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                                 |
+| `src/rarities.ts`       | The six rarities and their XP multipliers                                                               |
+| `src/rods.ts`           | Rods. Each needs a model of the same name as its id                                                     |
+| `src/shops.ts`          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
+| `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
+| `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                                   |
+| `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
+| `src/charms.ts`         | Charms: what earns each and what it does                                                                |
+| `src/gearTypes.ts`      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
+| `src/parts.ts`          | Crafting parts, and how often and beside which fish each comes up                                       |
+| `src/altar.ts`          | The relics, the altar in its grotto, its hours and prices                                               |
+| `src/enchants.ts`       | What the altar puts on a rod, in four pools                                                             |
+| `src/week.ts`           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
+| `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
+| `src/traps.ts`          | Traps and nets                                                                                          |
+| `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
+| `src/fish/<area>.ts`    | The public half of each fish in an area                                                                 |
+| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
+| `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length               |
+| `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                                |
+| `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                                     |
+| `src/secret/odds.ts`    | The chance of each rarity and its ceiling under luck                                                    |
+| `src/secret/rules.ts`   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes          |
+| `src/cast.ts`           | How far a cast goes, how long it charges and flies. Public                                              |
+| `src/world.ts`          | The length of a game day and how fast a player walks. Public                                            |
+| `src/levels.ts`         | The level cap and the scale of the XP curve                                                             |
+| `src/reel.ts`           | How the reel bar moves and scores. Public                                                               |
+| `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                              |
+| `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size             |
+| `src/aquarium.ts`       | Aquarium halls: rooms, tanks, habitats, decorations, what each costs, what fish earn, food and stickers |
+| `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
+| `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                                  |
+| `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
+| `src/secret/lights.ts`  | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
+| `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
+| `src/guide.ts`          | The guided first catch, step by step                                                                    |
+| `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
+| `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
+| `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
+| `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
+| `src/arches.ts`         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
 | `src/raftmarket.ts`     | Raftmarket: its berths, what players stand on, and what its stalls want for what they give              |
 | `src/stopclock.ts`      | Stopclock: where its hands are set, and what opens that                                                 |
 | `src/weighhouse.ts`     | The Weighhouse: how heavy a player's stone is, and how long the basin stays full                        |
-| `src/dawdler.ts`                        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
-| `src/secret/puzzles.ts`                 | How each puzzle is solved. Only the room knows                                                          |
-| `src/places/`                           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
-| `src/isles.ts`                          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
-| `src/maps/`                             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
-| `src/validate.ts`                       | The checker: every rule the data must keep                                                              |
-| `src/check.ts`                          | Runs the checker for `pnpm build`                                                                       |
+| `src/dawdler.ts`        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
+| `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
+| `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
+| `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
+| `src/validate.ts`       | The checker: every rule the data must keep                                                              |
+| `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
 
 ## Adding a fish
 
