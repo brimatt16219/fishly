@@ -10,7 +10,8 @@ import { flip } from './switches.ts';
 
 const REAL = process.env.FISHLY_TEST_DATABASE_URL;
 const COUNT = 1_500;
-const FISH = 'dock-sprat';
+/** A species of this file's own: on GitHub every test file writes to the same real database at once. */
+const FISH = 'board-sprat';
 
 describe.each([
   ['built-in', () => openDatabase()],
@@ -98,9 +99,12 @@ describe.each([
     }
     // Every book was counted at the same moment, so there only the numbers can be compared.
     const [, books] = slow;
-    const rows = await readFirst(db, 'books');
+    // Players of other test files may stand among them.
+    const mine = new Set<string>(people.map(({ id }) => id));
+    const rows = (await readFirst(db, 'books')).filter(({ playerId }) => mine.has(playerId));
+    expect(rows.length).toBeGreaterThan(20);
     expect(rows.map(({ a, b }) => [a, b])).toEqual(
-      books?.[1].slice(0, 50).map((one) => [one.species, tiersOf(one)]),
+      books?.[1].slice(0, rows.length).map((one) => [one.species, tiersOf(one)]),
     );
     expect(await readNear(db, board, randomUUID())).toBeUndefined();
   });
@@ -116,7 +120,10 @@ describe.each([
     const without = await readFirst(db, { fishId: FISH });
     expect(without.some((row) => row.playerId === playerId)).toBe(false);
     expect((await readNear(db, { fishId: FISH }, without[0]?.playerId ?? ''))?.above).toBe(0);
-    await db.update(watch).set({ until: sql`now() - interval '1 minute'` });
+    await db
+      .update(watch)
+      .set({ until: sql`now() - interval '1 minute'` })
+      .where(eq(watch.playerId, playerId));
     expect((await readFirst(db, { fishId: FISH }))[0]?.playerId).toBe(playerId);
   });
 
