@@ -784,10 +784,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         (rope.quest === undefined || seat.quests.done.includes(rope.quest)),
     );
     if (!near) return 'away';
+    return this.strike(seat) ? undefined : 'rests';
+  }
+
+  /** One stroke of the bell, for everybody, unless it rings already or rests. */
+  private strike(seat: Seat): boolean {
     const name = this.state.players.get(seat.id)?.name ?? '';
-    if (!this.bell.ring(seconds(), name)) return 'rests';
+    if (!this.bell.ring(seconds(), name)) return false;
     for (const one of this.seats.values()) this.sendBell(one);
-    return undefined;
+    return true;
   }
 
   /** From a floor of the past that stays, once the street to it has gone. */
@@ -2253,6 +2258,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         }
         // The fish is in the bag. Only now, after the reveal, may the bag show it.
         if (seat) {
+          // The other bell of the Fen has been landed, and the one in the tower answers.
+          if (sight.fish.fishId === islandSettings.content.bell.answers) this.strike(seat);
           this.give(seat, this.earned(seat));
           this.sendBag(seat);
           this.sendBook(seat);

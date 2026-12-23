@@ -282,7 +282,7 @@ Proposed chance of each tier on a plain cast, and the most that luck can raise i
 | Legendary | 0.5%         | 1.5%           | 15                      |
 | Mythic    | 0.1%         | 0.4%           | 40                      |
 
-When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, the open sea's 22 and Coral Steps' 26. A catch whose reel progress never drops pays one and a half times the XP.
+When a water has no fish of a tier that the rod can hook, that tier's chance is shared among the rest. Lanternquay's base XP is 19, the open sea's 22, Coral Steps' 26 and Mistmere Fen's 28. A catch whose reel progress never drops pays one and a half times the XP.
 
 ### How a fish is drawn
 
@@ -385,6 +385,34 @@ The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It wai
 
 The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
+### The fish of Mistmere Fen
+
+**Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
+
+| Fish             | Tier      | Weight, kg     | Coins per kg | Water                     | Prefers                       | Fights as                 |
+| ---------------- | --------- | -------------- | ------------ | ------------------------- | ----------------------------- | ------------------------- |
+| Eavesdropper     | Common    | 0.01 to 0.08   | 236          | Lanes, green              |                               | Darter, drifter           |
+| Doormat Sole     | Common    | 0.1 to 0.9     | 21           | Lanes                     |                               | Diver, sulker             |
+| Thatchdrift      | Common    | 0.02 to 0.16   | 118          | Candlereeds               |                               | Drifter, diver            |
+| Latchkey Tadpole | Common    | 0.05 to 0.4    | 47           | Lanes, candlereeds        | Day                           | Drifter, darter           |
+| Potlid           | Common    | 0.3 to 1.6     | 11           | Candlereeds, green        |                               | Sulker, diver             |
+| Rafter Catfish   | Uncommon  | 0.3 to 2.2     | 20           | Lanes                     | Dusk, night                   | Drifter, sulker           |
+| Chimneyclaw      | Uncommon  | 0.08 to 0.5    | 84           | Candlereeds               | Rain, spring                  | Sulker, darter            |
+| Sillwatcher      | Uncommon  | 0.1 to 0.7     | 62           | Candlereeds               | Dawn, day, clear, wind        | Darter, drifter           |
+| Knockernose      | Uncommon  | 0.15 to 1.1    | 40           | Lanes, candlereeds        | Night, autumn                 | Diver, darter             |
+| Lingerling       | Uncommon  | 0.08 to 0.6    | 73           | Lanes                     | **only while the bell rings** | Drifter, sulker           |
+| Hushabye         | Rare      | 8 to 60        | 2.6          | Lanes, green              | Dusk, night                   | Sulker, thrasher          |
+| Bellpull Gourami | Rare      | 0.4 to 2.6     | 59           | Candlereeds, green        | Dawn, day, summer             | Circler, drifter          |
+| Staybehind       | Rare      | 0.5 to 3.5     | 44           | Candlereeds               | **only while the bell rings** | Feinter, darter           |
+| Pilgrim Snail    | Epic      | 2 to 14        | 34           | Lanes, candlereeds, green | Rain, fog                     | Sulker, circler           |
+| Wedding Guest    | Epic      | 60 to 190      | 2.05         | Green                     | **only while the bell rings** | Leaper, circler, drifter  |
+| Oarfather        | Legendary | 50 to 220      | 7.1          | Lanes, green              | Fog, winter                   | Diver, circler, darter    |
+| Bourdon          | Mythic    | 1,200 to 3,200 | 2.5          | Green                     | Night, wind, storm            | Circler, sulker, thrasher |
+
+The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Green, which has no Uncommon fish and so pays best. The three of the past wish for no more than a bait, so the bell never has to wait for the weather. The Reefheart Rod can hook every one of them, so nobody has to buy a rod to finish the page. **When somebody lands a Bourdon, the bell in the tower answers with a stroke of its own,** if it is not ringing or resting, and the past stands up for everybody.
+
+**The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -440,14 +468,14 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 | Harvestgilt | Autumn        | 4 in 1,000  | 3 times   | Rust and gold leaf, dropping leaves               |
 | Snowdusted  | Winter        | 4 in 1,000  | 3 times   | Frosted white along the back, with falling flakes |
 
-**A coat of a place and of a rod (task 2.10, numbers proposed).** Reefgrown, coral pink and teal with patches of growth and rising bubbles, sells for 2 times. It comes on 8 in 1,000 of Coral Steps' fish. The Reefheart Rod also puts it on a fifth of the fish that would have had no coat, wherever they are caught. A coat of the water comes first, then the bait's, then the rod's, so none takes another's place.
+**A coat of a place and of a rod (task 2.10, numbers proposed).** Reefgrown, coral pink and teal with patches of growth and rising bubbles, sells for 2 times. It comes on 8 in 1,000 of Coral Steps' fish. Bogwrapped (task 3.3), deep teal under water lilies, with fireflies about it, sells for 2.5 times and comes on 8 in 1,000 of the Fen's, and on 16 in 100 with the Moonrake Rod. The Reefheart Rod also puts it on a fifth of the fish that would have had no coat, wherever they are caught. A coat of the water comes first, then the bait's, then the rod's, so none takes another's place.
 
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
 | Source         | With                 | Coats                                                                  |
 | -------------- | -------------------- | ---------------------------------------------------------------------- |
 | Rods, enchants | Tasks 2.15 and later | Forgemarked, Ropebound, and one belonging to each rod late in the game |
-| Areas          | Each area            | Bogwrapped (Mistmere Fen), Icebound (Frostspire Reach), others         |
+| Areas          | Each area            | Icebound (Frostspire Reach), others                                    |
 | Bosses, events | Milestone 3          | Drownsong, Wyrmscaled, Lanternfest                                     |
 
 Lessons kept from Fisch: natural variants stay modest and the strong ones belong to gear and events; a fish wears one coat, so prices cannot stack without end; and the limit of 25 times is there from the start.
@@ -534,6 +562,33 @@ For Coral Steps' 17, over its three waters:
 | Reefheart Rod, all mastered   | 55.7      | 42.0         | 100%   | 94%   | 201           | 11,167     | 8,434         |
 
 The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there from the Lamplighter up. Coins start at about 27 with the Lamplighter and reach 40 with the Reefheart, the best rod the island sells, so its prices were left alone. The Wishribbon comes close on coins for a third of the price, but its small bar is hard to keep clean. The Buttress earns least in an hour: it is bought for the giants nothing else can lift.
+
+For Mistmere Fen's 17, over its three waters, without the three that bite only while the bell rings:
+
+| Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
+| ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
+| Driftwood Rod                 | 43.7      | 25.2         | 100%   | 47%   | 107           | 4,697      | 2,706         |
+| Driftwood Rod, all mastered   | 50.8      | 26.8         | 100%   | 93%   | 136           | 6,933      | 3,658         |
+| Quayside Rod                  | 46.8      | 28.9         | 100%   | 53%   | 115           | 5,381      | 3,323         |
+| Quayside Rod, all mastered    | 53.1      | 30.7         | 100%   | 93%   | 147           | 7,775      | 4,494         |
+| Lamplighter Rod               | 51.1      | 32.7         | 100%   | 61%   | 123           | 6,288      | 4,026         |
+| Lamplighter Rod, all mastered | 56.1      | 34.6         | 100%   | 93%   | 158           | 8,848      | 5,459         |
+| Stairwright Rod               | 54.6      | 35.4         | 100%   | 68%   | 132           | 7,233      | 4,686         |
+| Stairwright Rod, all mastered | 58.5      | 37.4         | 100%   | 93%   | 172           | 10,036     | 6,408         |
+| Reefheart Rod                 | 62.9      | 52.3         | 100%   | 80%   | 144           | 9,084      | 7,548         |
+| Reefheart Rod, all mastered   | 65.1      | 55.1         | 100%   | 93%   | 188           | 12,256     | 10,371        |
+| Bogoak Rod                    | 73.1      | 51.7         | 100%   | 98%   | 116           | 8,450      | 5,970         |
+| Bogoak Rod, all mastered      | 73.3      | 54.2         | 100%   | 99%   | 139           | 10,203     | 7,553         |
+| Reedwhistle Rod               | 60.7      | 45.0         | 100%   | 64%   | 184           | 11,155     | 8,267         |
+| Reedwhistle Rod, all mastered | 65.0      | 47.5         | 100%   | 89%   | 265           | 17,195     | 12,567        |
+| Strayfire Rod                 | 68.6      | 64.0         | 100%   | 54%   | 134           | 9,178      | 8,568         |
+| Strayfire Rod, all mastered   | 73.8      | 67.5         | 100%   | 84%   | 170           | 12,510     | 11,458        |
+| Ferrypole Rod                 | 72.9      | 55.4         | 100%   | 87%   | 151           | 11,037     | 8,393         |
+| Ferrypole Rod, all mastered   | 74.1      | 58.2         | 100%   | 94%   | 196           | 14,497     | 11,402        |
+| Moonrake Rod                  | 78.9      | 74.8         | 100%   | 93%   | 159           | 12,541     | 11,892        |
+| Moonrake Rod, all mastered    | 79.5      | 78.6         | 100%   | 96%   | 205           | 16,270     | 16,102        |
+
+The targets there are 65 XP and 90 coins a catch, 130 catches and 11,700 coins an hour. The Moonrake reaches 11,900. The Ferrypole brings only about a tenth more coins an hour than the Reefheart, though a fifth more XP. Each side rod wins one thing: the Bogoak is clean nearly every time and lifts 30,000 kg, the Strayfire makes the most coins a cast short of the Moonrake, and the Reedwhistle the most casts.
 
 And for the open sea's 12, over its three waters:
 
@@ -622,34 +677,39 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 
 **Decided (task 2.5):** some are sold and some are earned, and an earned one is never sold. All are Blender models, and none changes a number.
 
-| Bobber        | How to get it                                                      |
-| ------------- | ------------------------------------------------------------------ |
-| Red Cap       | Everyone starts with it                                            |
-| Striped Quill | 60 coins                                                           |
-| Bath Duck     | 250 coins                                                          |
-| Little Buoy   | 500 coins                                                          |
-| Paper Boat    | 900 coins                                                          |
-| Sleepy Turtle | 2,000 coins                                                        |
-| Quay Lantern  | Finish the Lanternquay page. It glows at night                     |
-| Fallen Star   | A Shiny of 3 species                                               |
-| Paint Pot     | Fish in 10 different coats                                         |
-| Golden Float  | One species at the highest mastery tier                            |
-| Little Whale  | Finish the Open Sea page. It spouts now and then                   |
-| Bottled Ship  | By luck in a buried chest, certain by the 25th                     |
-| Teacup Crab   | 3,500 coins, only at Coral Steps                                   |
-| Pearl Clam    | 8,000 coins, only at Coral Steps. It glints                        |
-| Dreaming God  | Finish the Coral Steps page. It opens its eyes and glows at a bite |
-| Folded Fish   | The Shy Pond, an errand for Pip                                    |
-| Big Toe       | The Other Foot, an errand for Fig                                  |
-| Humming Bowl  | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
+| Bobber         | How to get it                                                      |
+| -------------- | ------------------------------------------------------------------ |
+| Red Cap        | Everyone starts with it                                            |
+| Striped Quill  | 60 coins                                                           |
+| Bath Duck      | 250 coins                                                          |
+| Little Buoy    | 500 coins                                                          |
+| Paper Boat     | 900 coins                                                          |
+| Sleepy Turtle  | 2,000 coins                                                        |
+| Quay Lantern   | Finish the Lanternquay page. It glows at night                     |
+| Fallen Star    | A Shiny of 3 species                                               |
+| Paint Pot      | Fish in 10 different coats                                         |
+| Golden Float   | One species at the highest mastery tier                            |
+| Little Whale   | Finish the Open Sea page. It spouts now and then                   |
+| Bottled Ship   | By luck in a buried chest, certain by the 25th                     |
+| Teacup Crab    | 3,500 coins, only at Coral Steps                                   |
+| Pearl Clam     | 8,000 coins, only at Coral Steps. It glints                        |
+| Dreaming God   | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+| Lily Frog      | 12,000 coins, only in Mistmere Fen. It sits up at a bite           |
+| Little Roof    | 18,000 coins, only in Mistmere Fen. Its chimney puffs at a bite    |
+| Chipped Mask   | 28,000 coins, only in Mistmere Fen. It glints                      |
+| Pickled Wisp   | 45,000 coins, only in Mistmere Fen. It gives off embers            |
+| Swallowed Bell | Finish the Mistmere Fen page. It stands up at a bite and glints    |
+| Folded Fish    | The Shy Pond, an errand for Pip                                    |
+| Big Toe        | The Other Foot, an errand for Fig                                  |
+| Humming Bowl   | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
 
 **Decided (2026-12-22): bobbers get better-looking as they get dearer or harder to earn,** by effects and auras alone. The Fallen Star, Golden Float, Pearl Clam and Dreaming God give off a few sparks now, and throw a handful at a bite. Later ones give off more.
 
-More come with areas and bosses.
+Each says a line about itself in the shop and the bag. More come with areas and bosses.
 
 ### Charms
 
-**Decided (task 2.5):** six to begin with, a seventh with the open sea (task 2.9), an eighth with Coral Steps (task 2.10) and a ninth from a quest (task 3.1). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
+**Decided (task 2.5):** six to begin with, a seventh with the open sea (task 2.9), an eighth with Coral Steps (task 2.10), a ninth from a quest (task 3.1) and a tenth with Mistmere Fen (task 3.3). One can be worn from level 10, two from 40 and three from 100. They are earned, never bought and never traded. Bosses and guilds add more later.
 
 | Charm           | How to earn it                     | What it does                         |
 | --------------- | ---------------------------------- | ------------------------------------ |
@@ -662,6 +722,7 @@ More come with areas and bosses.
 | Salt Compass    | Finish the Open Sea page           | Lure +12 in the open sea             |
 | Keeper's Pebble | Finish the Coral Steps page        | Luck +20 at Coral Steps              |
 | Owl Feather     | The Old Watchers, Morwen's chain   | Control +3 and Calm +6 at night      |
+| Thimble Bell    | Finish the Mistmere Fen page       | Lure +6 and Luck +14 in Mistmere Fen |
 
 Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
@@ -707,18 +768,31 @@ Rules for the ladder:
 | Spillway Rod    | 12,000 | 55   | 25   | 10      | 5    | 120 kg    | Quick, but weak                                   |
 | Reefheart Rod   | 30,000 | 42   | 60   | 20      | 20   | 2,500 kg  | The best all round. Needs 9 of the page's 17 fish |
 
-The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of the eight rods only the Buttress and the Reefheart can hook the Isleback.
+The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those eight rods only the Buttress and the Reefheart can hook the Isleback.
+
+**Built (2026-12-22, task 3.3): Mistmere Fen sells five more,** thirteen in all, in the same way: Jory Withy has three specialists and two on the main path. Names and numbers are proposals.
+
+| Rod             | Coins   | Lure | Luck | Control | Calm | Strength  | Kind                                                                                      |
+| --------------- | ------- | ---- | ---- | ------- | ---- | --------- | ----------------------------------------------------------------------------------------- |
+| Bogoak Rod      | 45,000  | 10   | 80   | 32      | 34   | 30,000 kg | The steadiest and strongest, for serpents. Slow to a bite                                 |
+| Reedwhistle Rod | 55,000  | 72   | 70   | 14      | 12   | 300 kg    | The quickest, but too weak for the Bourdon                                                |
+| Strayfire Rod   | 60,000  | 42   | 200  | 4       | 18   | 2,500 kg  | The luckiest, with a small bar                                                            |
+| Ferrypole Rod   | 75,000  | 50   | 100  | 24      | 24   | 4,000 kg  | All-round                                                                                 |
+| Moonrake Rod    | 200,000 | 56   | 130  | 28      | 28   | 8,000 kg  | The best all round. Needs 9 of the page's 17 fish, and turns 16% of plain fish Bogwrapped |
+
+The Bogoak has less Control and Calm than first planned (40 and 40), so that enchants cannot make it land fish by itself. With nobody steering, the steadiest rods land up to about one easy Common fish in five, one Rare in ten at the most, and nothing rarer to speak of.
 
 **Decided (2026-12-22): every rod is a Blender model, and rods look and do more the nearer they are to the end of the game.** Everyone sees the rod in another player's hand. The owner's pattern is Fisch's: early rods plain, late ones with effects, auras and mechanics of their own. The proposed steps:
 
-| Step                     | Looks                                                      | Does                                                            |
-| ------------------------ | ---------------------------------------------------------- | --------------------------------------------------------------- |
-| First three rods         | Plain wood and brass                                       | Only its numbers                                                |
-| Coral Steps' first two   | Its own shape and stones                                   | Only its numbers                                                |
-| Coral Steps' other three | A few sparks: petals, drips or bubbles                     | One number far ahead; the Reefheart adds a coat of its own      |
-| The middle areas         | Steady sparks, a part that glows, a longer burst at a bite | A stronger coat, heavier fish or more XP                        |
-| The late areas           | An aura round the whole rod                                | Changes the reel: a head start, or a strike that stuns the fish |
-| The last rods            | Moving parts, a large aura, a cast of its own              | A mechanic nothing else has                                     |
+| Step                     | Looks                                                         | Does                                                            |
+| ------------------------ | ------------------------------------------------------------- | --------------------------------------------------------------- |
+| First three rods         | Plain wood and brass                                          | Only its numbers                                                |
+| Coral Steps' first two   | Its own shape and stones                                      | Only its numbers                                                |
+| Coral Steps' other three | A few sparks: petals, drips or bubbles                        | One number far ahead; the Reefheart adds a coat of its own      |
+| Mistmere Fen's five      | A glowing part each but the Bogoak, which is plain on purpose | One number far ahead; the Moonrake adds a stronger coat         |
+| The middle areas         | Steady sparks, a part that glows, a longer burst at a bite    | A stronger coat, heavier fish or more XP                        |
+| The late areas           | An aura round the whole rod                                   | Changes the reel: a head start, or a strike that stuns the fish |
+| The last rods            | Moving parts, a large aura, a cast of its own                 | A mechanic nothing else has                                     |
 
 At the coins an hour in section 7's table, the second rod is about 12 minutes away and the third about 55 minutes after it. **Decided (task 2.9):** Strength was raised, from 5, 15 and 40 kg, to steps like Fisch's, so that the sea's giants can be hooked. The starter rod can now hook the Tidewarden, which weighs 9 kg or more, though it is a long fight; the Quayside Rod reaches the barracuda, marlin and opah; and the Lamplighter Rod everything written so far but the Isleback.
 
@@ -915,6 +989,7 @@ Rules:
   - **Dusk holds from 17:30 to about 21:00 in the Fen, in its light only.** The clock, and what bites when, are the same as everywhere.
 - **The way in is a quest.** A short tale gives a spirit lantern that leads a boat through the mist. Without it the mist gently turns the boat round. No level or book page is asked for; the tale says plainly which levels the place is made for (35 to 60).
 - **Built (2026-12-22):** the place, the bell and the shrine. An empty boat is put away after two minutes at its dock. At the shrine a weather, dawn or dusk costs 5,000 coins and a rare weather, which the player chooses, 40,000; a fish in the bowl counts twice what a stall pays. Each wish rests 24 minutes for the whole server, and nobody can cut short a sky that somebody else has paid for. The first hazard is a blue light that leads whoever follows it to the shrine, and costs nothing.
+- **Built (2026-12-22, task 3.3): the fishing,** in section 6 and section 7: 17 fish, a coat, five rods, five bobbers, a charm, an ornament and a habitat for the aquarium, and the drifting light. **The tale, A Light That Answers,** is Morwen Hale's, for whoever has set foot on Coral Steps. Keeper Ilo gives a paper lantern, the lamp on Tidelight Knoll lights it, and from that moment the mist lets the player by, for the tale ends inside it, beside Wick. It pays 2,500 coins and 1,800 XP.
 - **Its boss** is Ithmere, below.
 
 ### Hazards
@@ -1238,19 +1313,20 @@ Rules:
 | ---------------- | ----- | --------- | ----------------- | ---------------- | --------- |
 | Lanternquay      | 3.3   | 3,009     | 735               | 20%              | 3,488     |
 | Coral Steps      | 12.4  | 3,177     | 2,723             | 46%              | 5,916     |
-| Mistmere Fen     | 20.1  | 10,530    | 11,443            | 52%              | 21,025    |
-| Emberjaw Caldera | 33.7  | 25,200    | 33,834            | 57%              | 53,754    |
-| Frostspire Reach | 42.1  | 60,750    | 122,726           | 67%              | 162,979   |
-| Stormcrown Isles | 46.1  | 144,000   | 611,445           | 81%              | 634,740   |
-| The Sunken Choir | 58.6  | 336,600   | 1,850,494         | 85%              | 1,667,481 |
-| The Godsdeep     | 78.5  | 729,000   | 4,592,637         | 86%              | 12,203    |
+| Mistmere Fen     | 22.2  | 5,522     | 7,143             | 56%              | 12,059    |
+| Emberjaw Caldera | 33.1  | 25,200    | 47,640            | 65%              | 71,232    |
+| Frostspire Reach | 34.2  | 60,750    | 275,113           | 82%              | 286,515   |
+| Stormcrown Isles | 39.5  | 144,000   | 831,678           | 85%              | 965,404   |
+| The Sunken Choir | 53.5  | 336,600   | 2,154,826         | 86%              | 1,599,493 |
+| The Godsdeep     | 73.5  | 729,000   | 4,994,201         | 87%              | 12,203    |
 
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
   - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP brings level 300 at about 295 hours for 2 hours a day, 220 for 1 hour a day and 400 for 4 hours a day, not 645. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 450 of 590 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
+  - Its XP brings level 300 at about 272 hours for 2 hours a day, not 645. Before Mistmere Fen had its fish it was 295, and 220 for 1 hour a day and 400 for 4; those two were not played again. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 470 of 607 million coins are unspent, since offerings, crafting, relics and guilds are not built and the last areas sell only a rod each.
 - **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
-- **The first 20 hours,** in the two islands that exist: every hour ends with something to save for. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
+- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 14,600 in all. One who buys one of everything makes 5,500 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
+- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 16th. In 18 of them something opens or is bought, and in the other two (the 9th and 13th) the next purchase is over 90% saved.
 
 ## 12. Money
 

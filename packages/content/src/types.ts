@@ -1205,6 +1205,8 @@ export interface BellRules {
   /** While it rings fish bite after this share of the usual wait, anywhere in this area's water. */
   area: AreaId;
   wait: number;
+  /** The fish it answers with a stroke of its own, for everybody, once somebody lands one. */
+  answers: string;
   /** Where it can be rung from, and what the button there says. Some only for whoever has done a quest. */
   ropes: readonly (Place & { label: string; quest?: string })[];
   /** Floors that stay when the only way to them has gone, and where a punt takes whoever is left there. */

@@ -396,7 +396,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 0.08, max: 0.6 },
     pricePerKg: 73,
     look: {
-      seeThrough: 0.35,
+      seeThrough: 0.18,
       length: 0.2,
       depth: 0.58,
       girth: 0.9,
@@ -524,7 +524,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 0.5, max: 3.5 },
     pricePerKg: 44,
     look: {
-      seeThrough: 0.35,
+      seeThrough: 0.18,
       length: 0.85,
       depth: 0.19,
       girth: 0.32,
@@ -615,7 +615,7 @@ export const MISTMERE_FEN_FISH: readonly FishSpecies[] = [
     weight: { min: 60, max: 190 },
     pricePerKg: 2.05,
     look: {
-      seeThrough: 0.35,
+      seeThrough: 0.18,
       length: 2.4,
       depth: 0.12,
       girth: 3,

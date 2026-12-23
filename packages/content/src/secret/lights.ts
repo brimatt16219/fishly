@@ -23,7 +23,8 @@ const spot = (
  * The drifting light of Mistmere Fen: about every eight minutes it settles by
  * one of nine places to stand and lies there for five. Fish bite as much
  * sooner in it as in a shoal at sea. It moves players about the village, and
- * off the one spot that pays best. Server only, like the shoals.
+ * off the one spot that pays best. The one by the pier keeps clear of both
+ * berths. Server only, like the shoals.
  */
 export const DRIFTING_LIGHTS: LightRules = {
   area: 'mistmere-fen',
@@ -32,7 +33,7 @@ export const DRIFTING_LIGHTS: LightRules = {
   lasts: 300,
   rest: { least: 150, most: 210 },
   spots: [
-    spot('pier', 'off the end of the pier', 'drowned-lanes', [46.4, 40.4], [42.9, 36.9, 45]),
+    spot('pier', 'by the pier', 'drowned-lanes', [42.1, 28.9], [38.5, 32.5, 135]),
     spot('long-roof', 'below the Long Roof', 'drowned-lanes', [34.5, 4.4], [29.7, 5.7, 120]),
     spot('flood-wall', 'by the flood wall', 'drowned-lanes', [11.9, -11.4], [13.2, -6.6, -165]),
     spot('crossing', 'by the roofed crossing', 'candlereeds', [18, 34.1], [20.5, 29.8, -30]),
