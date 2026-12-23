@@ -2095,10 +2095,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell } = raw as Record<
-      string,
-      unknown
-    >;
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, at } =
+      raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
@@ -2109,6 +2107,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    const spot = at as { x?: unknown; z?: unknown } | undefined;
+    if (seat && typeof spot?.x === 'number' && typeof spot.z === 'number') {
+      this.putAshore(seat, { x: spot.x, z: spot.z });
+    }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
     if (typeof paused === 'boolean') this.state.paused = paused;

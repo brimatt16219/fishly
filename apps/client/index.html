@@ -747,6 +747,32 @@
       }
       /* The guided first catch: the goal at the top, and a marker over where to go. */
       /* In the top bar, between the player panel and the buttons. */
+      #bell-count {
+        position: fixed;
+        left: calc(8px + env(safe-area-inset-left));
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        color: #cfe4ff;
+        font: var(--text) / 1.2 Fishly, monospace;
+        pointer-events: none;
+      }
+      #bell-count[hidden] {
+        display: none;
+      }
+      #bell-count .marks {
+        display: flex;
+        gap: var(--px);
+      }
+      #bell-count .marks i {
+        width: calc(var(--px) * 2);
+        height: calc(var(--px) * 5);
+        background-color: #ffc060;
+      }
+      #bell-count .marks i.out {
+        background-color: #3a4a72;
+      }
       #goal {
         flex: 0 1 auto;
         min-width: 0;

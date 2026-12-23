@@ -3,6 +3,8 @@ import type { Season, Weather } from '@fishly/content';
 import {
   type BagMessage,
   type BagRequest,
+  type BellMessage,
+  type BellRequest,
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
@@ -152,6 +154,8 @@ export interface RoomEvents {
   guide(message: GuideMessage): void;
   /** The player's quests and puzzles, what people ask them for, and the answers about them. */
   quest(message: QuestMessage): void;
+  /** The spirit bell was rung, or what the room made of the player's asking. */
+  bell(message: BellMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
   hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
@@ -256,6 +260,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
   }
 
+  /** Pulls the bell rope the player stands at, or calls the punt. */
+  askBell(request: BellRequest): void {
+    if (this.available) this.room?.send(ROOM.bell, request);
+  }
+
   /** Tells the room the player talked to the guide, or skips the guide. */
   askGuide(request: GuideRequest): void {
     if (this.available) this.room?.send(ROOM.guide, request);
@@ -328,6 +337,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    room.onMessage(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     room.onMessage(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
