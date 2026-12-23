@@ -148,7 +148,7 @@ export async function leaveGuild(
   who: Who,
   guildId: string,
   by?: { who: Who; aDay: number; month: string },
-): Promise<{ ended: boolean; founder?: string }> {
+): Promise<{ ended: boolean; founder?: string; fish: string[] }> {
   const playerId = idOf(who);
   return moving(db, by ? [who, by.who] : [who], async (tx) => {
     await tx.select({ id: guilds.id }).from(guilds).where(eq(guilds.id, guildId)).for('update');
@@ -158,10 +158,13 @@ export async function leaveGuild(
       .where(and(eq(guildMembers.playerId, playerId), eq(guildMembers.guildId, guildId)))
       .returning({ rank: guildMembers.rank });
     if (!gone) throw new NotDone('member');
-    await tx
+    // What they kept in the hall is in their bag again.
+    const back = await tx
       .update(items)
       .set({ guildId: null, tankId: null })
-      .where(and(eq(items.playerId, playerId), eq(items.guildId, guildId)));
+      .where(and(eq(items.playerId, playerId), eq(items.guildId, guildId)))
+      .returning({ id: items.id });
+    const fish = back.map(({ id }) => id);
     if (!by) {
       await tx.update(players).set({ guildLeftAt: sql`now()` }).where(eq(players.id, playerId));
     }
@@ -169,7 +172,7 @@ export async function leaveGuild(
     await tx
       .insert(guildNews)
       .values({ guildId, kind: 'left', playerId, about: by ? { by: idOf(by.who) } : null });
-    if (gone.rank !== 'founder') return { ended: false };
+    if (gone.rank !== 'founder') return { ended: false, fish };
     // As `heirOf`: whoever the founder chose, but only once the days of waiting are over. Else somebody
     // with a stolen account could choose, leave, and have given the guild away in a minute.
     const chosen = sql`(select heir_id from guilds where id = ${guildId} and heir_at <= now())`;
@@ -187,10 +190,10 @@ export async function leaveGuild(
       .returning({ playerId: guildMembers.playerId });
     if (heir) {
       await tx.update(guilds).set({ heirId: null, heirAt: null }).where(eq(guilds.id, guildId));
-      return { ended: false, founder: heir.playerId };
+      return { ended: false, founder: heir.playerId, fish };
     }
     await tx.update(guilds).set({ endedAt: sql`now()` }).where(eq(guilds.id, guildId));
-    return { ended: true };
+    return { ended: true, fish };
   });
 }
 

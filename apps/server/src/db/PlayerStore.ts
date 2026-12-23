@@ -974,6 +974,12 @@ export class PlayerStore {
       .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
   }
 
+  /** Whether one player has blocked another. */
+  async hasBlocked(blockerId: string, blockedId: string): Promise<boolean> {
+    const both = and(eq(blocks.blockerId, blockerId), eq(blocks.blockedId, blockedId));
+    return (await this.db.$count(blocks, both)) > 0;
+  }
+
   /** Saves a report for the moderation screen. */
   async report(report: NewReport): Promise<void> {
     await this.db.insert(reports).values(report);

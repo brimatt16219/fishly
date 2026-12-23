@@ -35,6 +35,24 @@ const KEEPER_HALF = 0.35;
 /** A fish in a tank. `moves` is how it fights, which is also how it swims. */
 export interface TankFish extends BagFish {
   moves: Behaviour;
+  /** In a guild's hall: whose it is. */
+  lent?: LentFish;
+}
+
+/** Whose a fish in a guild's hall is, by the name they have today, and whether it is the player's own. */
+export interface LentFish {
+  owner: string;
+  own?: true;
+}
+
+/** What the hall of a guild adds. */
+export interface GuildHallView {
+  guild: { name: string; tag: string; crest: string; open: boolean };
+  /** What this player may do here: only look, keep fish of their own, or arrange everything. */
+  may: 'look' | 'lend' | 'arrange';
+  /** How many fish of theirs are here, and how many each member may keep. */
+  kept: number;
+  each: number;
 }
 
 /** What stands in a tank's places, by the ids of decorations. An empty place is null. */
@@ -86,6 +104,8 @@ export interface HallListing {
   fish: number;
   /** Its owner is on this island now. */
   here: boolean;
+  /** It is a guild's, and `owner` is the guild's name. */
+  guild?: { tag: string; crest: string };
 }
 
 /** One hall, as those inside it see it. */
@@ -100,6 +120,8 @@ export interface HallView {
   decor: Record<string, number>;
   /** For the owner. */
   income?: IncomeView;
+  /** It is a guild's hall, where `mine` is never so: `may` says what a member can do. */
+  guild?: GuildHallView;
   about: OwnerView;
   /** The guest book, newest first. */
   guests: GuestSticker[];

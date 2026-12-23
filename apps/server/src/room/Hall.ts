@@ -53,7 +53,7 @@ const no = (problem: HallProblem): { ok: false; problem: HallProblem } => ({ ok:
  */
 export class Hall {
   /** Names it to those in the room, afresh each time its owner joins. */
-  readonly key = randomUUID();
+  readonly key: string;
   private readonly content: Content;
   private readonly tanks = new Map<string, SavedTank>();
   private readonly fish = new Map<string, { tankId: string; fish: SavedFish }>();
@@ -72,7 +72,9 @@ export class Hall {
     content: Content,
     saved?: SavedHall,
     catchesOf: (fishId: string) => number = () => 0,
+    key: string = randomUUID(),
   ) {
+    this.key = key;
     this.content = content;
     this.catchesOf = catchesOf;
     this.open = saved?.open ?? true;

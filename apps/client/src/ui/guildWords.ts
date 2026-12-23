@@ -33,6 +33,7 @@ export const GUILD_PROBLEMS: Record<GuildProblem, string> = {
   self: 'That is you.',
   owned: 'You have that already.',
   each: `Each member can keep ${GUILDS.fishEach} fish there.`,
+  long: 'That fish is too long for this tank.',
   size: 'The guild cannot grow further, or has no such tank yet.',
   away: 'That is done with Ida Fairlead, on her square by the harbour lane.',
   trading: 'Finish your trade first.',

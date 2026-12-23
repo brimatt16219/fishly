@@ -1,11 +1,12 @@
 import type { GuildGear } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import type { CaughtFish, ChatProblem, Privacy, WalkMap } from '@fishly/shared';
+import type { CaughtFish, ChatProblem, HallProblem, Privacy, WalkMap } from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { SwitchName } from '../db/switches.ts';
 import type { Social } from '../social/Social.ts';
 import type { Fleet } from './Fleet.ts';
+import type { Inside } from './Halls.ts';
 import type { Seat } from './IslandRoom.ts';
 import type { PlayerState } from './IslandState.ts';
 
@@ -80,6 +81,12 @@ export interface Around {
   showFlag(seat: Seat): void;
   /** Something of a guild's is a player's now, and saved. */
   gotGuildThing(seat: Seat, thing: { id: string; kind: GuildGear['kind'] }): void;
+  /** Why a player cannot go in by the aquarium's doors now, if they cannot. */
+  atDoors(seat: Seat): HallProblem | undefined;
+  /** Puts a player down in a hall, or with none back outside, as it was shut to them. */
+  enterHall(seat: Seat, inside: Inside | undefined): void;
+  /** Shows a player the hall they are in, as it is now. */
+  showHallTo(seat: Seat): void;
   report(error: unknown, what: string): void;
   /** Counts a report by a player, with those of chat. Says whether they may make one more. */
   mayReport(seat: Seat): boolean;

@@ -39,6 +39,7 @@ import { checkGuildName, checkTag } from '../auth/names.ts';
 import type { KeptLine } from '../chat/ChatLog.ts';
 import type { Transaction } from '../db/database.ts';
 import { playerNamed } from '../db/friends.ts';
+import { fishInBag } from '../db/guildHall.ts';
 import {
   addToGoal,
   buyGear,
@@ -82,6 +83,7 @@ import { guildLog, hearGuild } from '../social/GuildTalk.ts';
 import { Often } from '../social/Often.ts';
 import type { GuildNudge } from '../social/Social.ts';
 import type { Around } from './around.ts';
+import { GuildHalls } from './GuildHalls.ts';
 import type { Seat } from './IslandRoom.ts';
 
 const NO_NAME = 'Unnamed player';
@@ -123,8 +125,12 @@ export class Guilds {
   private readonly byRef = new Map<string, string>();
   private lookedAt = 0;
 
+  /** The halls of guilds, which ask here who is a member. */
+  readonly halls: GuildHalls;
+
   constructor(room: Around) {
     this.room = room;
+    this.halls = new GuildHalls(room, this);
   }
 
   private get rules() {
@@ -152,8 +158,11 @@ export class Guilds {
     this.members.set(seat, member);
     if (!playerId) return;
     // People hears the same words, for friends; each takes its own.
-    member.deaf = this.room.social.hear(playerId, ({ kind }) => {
-      if (kind === 'guild') this.room.run('reading a guild', () => this.refind(seat));
+    member.deaf = this.room.social.hear(playerId, (nudge) => {
+      if (nudge.kind === 'guild') this.room.run('reading a guild', () => this.refind(seat));
+      if (nudge.kind === 'fish') {
+        this.room.run('taking fish back', () => this.fishBack(seat, nudge.ids));
+      }
     });
     this.room.run('reading a guild', async () => {
       if (guildId) await this.enter(seat, guildId);
@@ -373,10 +382,11 @@ export class Guilds {
         if (!house || !rank || !other) return 'unknown';
         if (!mayRemove(rank, other.rank)) return 'rank';
         const by = { aDay: rules.removals, month: monthOf(Date.now()) };
-        await this.writing(seat, (saved, who) =>
+        const { fish } = await this.writing(seat, (saved, who) =>
           leaveGuild(saved.db, other.playerId, house.id, { ...by, who }),
         );
         this.room.social.tell(other.playerId, { kind: 'guild' });
+        this.room.social.tell(other.playerId, { kind: 'fish', ids: fish });
         this.changed(house.id);
         return undefined;
       }
@@ -403,8 +413,9 @@ export class Guilds {
         if (!house) return 'member';
         if (this.room.isTrading(seat)) return 'trading';
         const { id } = house;
-        await this.writing(seat, (saved, who) => leaveGuild(saved.db, who, id));
+        const { fish } = await this.writing(seat, (saved, who) => leaveGuild(saved.db, who, id));
         this.exit(seat, member);
+        await this.fishBack(seat, fish);
         this.changed(id);
         await this.done(seat, request);
         return undefined;
@@ -494,10 +505,26 @@ export class Guilds {
         return this.gift(seat, house, request.giftId, request.month);
       case 'prize':
         return this.prize(seat, house, store, me);
-      default:
-        // The hall comes with task 3.17.
-        return 'unknown';
+      default: {
+        const problem = await this.halls.handle(seat, request);
+        if (!problem) await this.done(seat, request);
+        return problem;
+      }
     }
+  }
+
+  /** Fish of a player's are in their bag again, by the database: the room takes them in, whatever the bag holds. */
+  private async fishBack(seat: Seat, ids: readonly string[]): Promise<void> {
+    if (ids.length === 0) return;
+    const fish = await this.writing(seat, ({ db }, { playerId }) => fishInBag(db, playerId, ids));
+    const back = fish.filter(({ id }) => !seat.bag.fishOf(id));
+    if (back.length === 0) return;
+    for (const one of back) seat.bag.moveIn(one);
+    this.room.bagChanged(seat);
+    this.tell(seat, {
+      type: 'back',
+      fish: back.map((one) => ({ fishId: one.fishId, ...variantOf(one) })),
+    });
   }
 
   /** Puts a write in a player's queue, after the ones before it, and gives what came of it. */

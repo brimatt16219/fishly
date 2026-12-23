@@ -141,6 +141,8 @@ const RETELL_MS = 1500;
 const CLOCK_WRITE_MS = 1000;
 /** How often the room looks up what others have decided: the owner's switches, and a word on the watch. */
 const LOOK_UP_MS = 30_000;
+/** Marks a guild among the owners of halls, whose ids are players'. */
+const OF_GUILD = 'guild:';
 /** How often it looks whether a month of the guilds was closed. */
 const STATUES_MS = 10 * 60_000;
 /** How far a shoal drifts before the shared state says so, in metres. The page glides between. */
@@ -650,6 +652,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       screen: (seat, text) => this.chat.screen(seat, text),
       rarenessOf: (fish) => rarenessOf(fish, islandSettings.content, coatsOf()),
       showFlag: (seat) => this.showFlag(seat.id),
+      atDoors: (seat) => this.atDoors(seat),
+      enterHall: (seat, inside) => this.moveBetween(seat, inside, false, inside === undefined),
+      showHallTo: (seat) => this.sendHall(seat),
       gotGuildThing: (seat, { id, kind }) => {
         if (kind === 'bobber' || kind === 'rod') seat.bag.gotGear(kind, id);
         else seat.guildThings.add(id);
@@ -1610,6 +1615,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private sendHall(seat: Seat, welcome = false): void {
     const { inside } = seat;
     if (!inside) return;
+    const guildId = this.guilds.halls.guildOf(seat);
+    if (guildId) {
+      const hall = this.guilds.halls.view(seat, guildId);
+      const rest = { about: inside.about, guests: [], maySign: false };
+      if (hall) this.tellHall(seat, { type: 'hall', hall: { ...hall, ...rest } });
+      return;
+    }
     const mine = inside.hall === seat.hall;
     if (mine) inside.hall.settle(Date.now());
     const { playerId } = seat;
@@ -1648,6 +1660,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   private tidyHalls(): void {
     this.halls.tidy(new Set([...this.seats.values()].flatMap((one) => one.inside?.hall ?? [])));
+    this.guilds.halls.tidy();
   }
 
   /** Puts everyone but its owner out of a hall. */
@@ -1664,7 +1677,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const { playerId } = seat;
     if (!store || !playerId) return this.tellHall(seat, { type: 'halls', halls: [] });
     const saved = await store.openHalls(playerId, name);
-    const halls: HallListing[] = [];
+    const ofGuild = (id: string): string => this.halls.refOf(`${OF_GUILD}${id}`);
+    const halls: HallListing[] = await this.guilds.halls.list(seat, store, ofGuild, name);
     const listed = new Set<string>([playerId]);
     for (const other of this.seats.values()) {
       const id = other.playerId;
@@ -1689,6 +1703,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const refuse = (problem: HallProblem): void =>
       this.tellHall(seat, { type: 'refused', problem });
     if (!store || !seat.playerId || !ownerId || ownerId === seat.playerId) return refuse('shut');
+    if (ownerId.startsWith(OF_GUILD)) {
+      const problem = await this.guilds.halls.visit(seat, ownerId.slice(OF_GUILD.length));
+      if (problem) refuse(problem);
+      return;
+    }
     const inRoom = (): Seat | undefined =>
       [...this.seats.values()].find((other) => other.playerId === ownerId);
     // Loaded even if somebody is in it already, to see who has been blocked since.

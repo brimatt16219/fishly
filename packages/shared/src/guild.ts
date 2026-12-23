@@ -317,7 +317,7 @@ export type GuildRequest =
  * - `name`, `tag`: not the right letters. `rude`, `taken`: not this one. `renamed`: changed less than 30 days ago.
  * - `full`, `closed`, `gone`: no place, not taking anyone, or ended. `member`: in a guild already, or not in one.
  * - `rank`: not theirs to do. `waiting`, `day`: too many asks. `points`: too few of one's own this month.
- * - `each`: three fish there already. `size`: no such tank yet. `owned`: they have that gear.
+ * - `each`: three fish there already. `long`: too long for that tank. `size`: no such tank yet. `owned`: they have that gear.
  * - `away`: not where that is done. `trading`: finish the trade first.
  */
 export type GuildProblem =
@@ -342,6 +342,7 @@ export type GuildProblem =
   | 'self'
   | 'owned'
   | 'each'
+  | 'long'
   | 'size'
   | 'away'
   | 'trading'
@@ -454,6 +455,8 @@ export type GuildMessage =
   | { type: 'line'; line: GuildLine }
   /** A line of guild chat was turned down, as in open chat. */
   | { type: 'unsaid'; problem: ChatProblem }
+  /** Fish of the player's came back from the guild's hall to their bag. */
+  | { type: 'back'; fish: ({ fishId: string } & FishVariant)[] }
   /** The player was put out of their guild. */
   | { type: 'putOut' }
   /** What this player's last fish, task or prize brought. */

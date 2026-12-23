@@ -150,6 +150,7 @@ export {
 export {
   fishLength,
   type GuestSticker,
+  type GuildHallView,
   growthOf,
   HALL_AT,
   type HallListing,
@@ -160,6 +161,7 @@ export {
   hallWalkMap,
   type IncomeView,
   isInHall,
+  type LentFish,
   type OwnerView,
   openRooms,
   placesIn,

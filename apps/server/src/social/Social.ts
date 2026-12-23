@@ -9,10 +9,11 @@ export interface Notes {
 }
 
 /** Something for one player, whichever room has them. It only says what to read again. */
-export interface Nudge {
+export type Nudge =
   /** The list of friends or of asks changed; or which guild they are in, or who invites them to one. */
-  kind: 'friends' | 'guild';
-}
+  | { kind: 'friends' | 'guild' }
+  /** Fish of theirs, by their ids, came back from a guild's hall into their bag. */
+  | { kind: 'fish'; ids: string[] };
 
 /** A line of guild chat on its way to every room with a member. `not`: members the speaker has blocked. */
 export interface GuildLineSaid {
