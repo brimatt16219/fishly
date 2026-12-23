@@ -190,6 +190,11 @@ describe('the model files', () => {
             for (const value of [...version.min, ...version.max]) {
               expect(Math.abs(value)).toBeLessThanOrEqual(6);
             }
+          } else if (model.group === 'islet-dawdler' && model.sits === 'joint') {
+            // The limbs of a crab as big as a house.
+            for (const value of [...version.min, ...version.max]) {
+              expect(Math.abs(value)).toBeLessThanOrEqual(7);
+            }
           } else if (model.sits === 'joint') {
             // A part of the character, hung on the head or the back: within
             // 1.2 metres of the joint it hangs from (a net handle rises highest).

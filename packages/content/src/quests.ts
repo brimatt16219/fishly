@@ -924,6 +924,139 @@ export const QUESTS: readonly Quest[] = [
     prize: { coins: 25_000, xp: 12_000, rod: 'tenth-lamp-rod' },
   },
   ...NEAR_QUESTS,
+  // ------------------------------------------------------------ The Whistling Arches
+  {
+    id: 'all-in-one-breath',
+    name: 'All in One Breath',
+    kind: 'errand',
+    giver: 'bryony',
+    ask: [
+      'There is a course here as old as the stone: north under the small arch, and south under the middle one.',
+      'North again under the great one, turn, and home the same way.',
+      'I time each boat against its own kind, so a bathtub may shame a cutter.',
+      'Bring me a fair time. It is on the slate for whatever you are sailing.',
+    ],
+    steps: [
+      {
+        goal: 'Weave the arches and back in a fair time',
+        waiting:
+          'It begins going north, under the small arch. Ease off for the turns. Everybody forgets the turns.',
+        task: { by: 'sail', within: 'fair' },
+      },
+      {
+        goal: 'Hear what Bryony heard',
+        task: {
+          by: 'talk',
+          person: 'bryony',
+          lines: [
+            'There. In at the small one and out again, all on one breath. I held mine too.',
+            'My mother gave this to anybody who did it. She gave away three in forty years. The turns, you see.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 250, xp: 420 },
+  },
+  {
+    id: 'before-the-echo',
+    name: 'Before the Echo',
+    kind: 'errand',
+    giver: 'bryony',
+    needs: { quests: ['all-in-one-breath'] },
+    ask: [
+      'Shout under the great arch, and count. That is how long the echo takes to come home. Not long.',
+      'There is a swift time on the slate, under the fair one. Sail that, and you are back before it is.',
+    ],
+    steps: [
+      {
+        goal: 'Weave the arches and back in a swift time',
+        waiting:
+          'The swift time is the lower one. Any boat can do it. I have heard a barrel raft do it.',
+        task: { by: 'sail', within: 'swift' },
+      },
+      {
+        goal: 'Tell Bryony, who has heard already',
+        task: {
+          by: 'talk',
+          person: 'bryony',
+          lines: [
+            'I heard you go out, and I heard you come in, and the echo came in after you, quite put out.',
+            'Take this. It fell off the great arch in a storm, and it has been playing itself ever since.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 400, xp: 700, rod: 'windpipe-rod' },
+  },
+  // ------------------------------------------------------------ The Dawdler
+  {
+    id: 'a-week-of-crusts',
+    name: 'A Week of Crusts',
+    kind: 'errand',
+    giver: 'perpetua',
+    ask: [
+      'I save them my crusts all week, the little yellow ones behind the feet. I have never seen one close.',
+      'I should like to know they are eating. Catch eight for me and have a good look at each.',
+    ],
+    steps: [
+      {
+        goal: 'Land Crumbchasers round the Dawdler',
+        waiting:
+          'Off the ledges, or from your boat, anywhere its feet have been. A lugworm would help.',
+        task: { by: 'catch', count: 8, fish: 'crumbchaser' },
+      },
+      {
+        goal: 'Tell Perpetua how they looked',
+        task: {
+          by: 'talk',
+          person: 'perpetua',
+          lines: [
+            'Round as buttons! All eight? Then somebody else feeds them too. I am not jealous. I am a little jealous.',
+            'I whittled this in the evenings. The face is not right. It never looks round for long enough.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 180, xp: 340, bait: { id: 'bread-crust', count: 12 } },
+  },
+  {
+    id: 'post-from-the-dawdler',
+    name: 'Post from the Dawdler',
+    kind: 'errand',
+    giver: 'perpetua',
+    needs: { quests: ['a-week-of-crusts'] },
+    ask: [
+      'I have a letter box, and nobody has ever put anything in it. I think I have to go first.',
+      'There is a woman at the Whistling Arches who listens. I see her scarf as we go by. Would you take her this?',
+      'We shall not be here when you come back, of course. We shall be somewhere.',
+    ],
+    steps: [
+      {
+        goal: "Take Perpetua's letter to Bryony Fetch",
+        waiting: 'Her scarf is yellow, and it never hangs down. You cannot miss her.',
+        task: {
+          by: 'talk',
+          person: 'bryony',
+          lines: [
+            'From the crab? I have heard that crab every other day for years. I never knew that anybody was aboard.',
+            'She writes that the beans are up. Tell her it favours its left front foot, and that I will write on Sunday.',
+          ],
+        },
+      },
+      {
+        goal: 'Find the Dawdler, and tell Perpetua',
+        task: {
+          by: 'talk',
+          person: 'perpetua',
+          lines: [
+            'On Sunday! Its left front foot. I have been leaning to the right for two years and never knew why.',
+            'Take this. It was a bean pole until somebody left it in the ground. It is in no hurry, and I find it catches.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
+  },
 ];
 
 /**
@@ -1022,6 +1155,19 @@ export const REQUESTS: RequestRules = {
       ],
       thanks: [
         'That will do nicely. Go and sit by the kettle. Somebody will want something else by and by.',
+      ],
+    },
+    {
+      person: 'perpetua',
+      area: 'midway-isles',
+      ask: [
+        'I have the pot on, and nothing for it but beans. If you should meet a {fish}, I would swap you.',
+        'We passed a {fish} on Tuesday and I had nothing to catch it with. Would you?',
+        'I have it on good authority that a {fish} is just the thing for roses.',
+      ],
+      thanks: [
+        'Oh, well done. You had to go back for it, too. We never can.',
+        'Look at that. I shall tell the beans.',
       ],
     },
   ],

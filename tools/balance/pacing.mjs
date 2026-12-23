@@ -179,12 +179,12 @@ for (const area of CONTENT_AREAS) {
     console.log(`\nEach water with the ${best.name}.`);
     console.table(byWater);
   }
-  // A region of small places has none: it is a choice beside the big areas.
-  if (target) {
-    console.log(
-      `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
-    );
-  }
+  // A region of small places is no stage of the climb, and has no targets.
+  console.log(
+    target
+      ? `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`
+      : 'No targets.',
+  );
   const day = (clean) =>
     DAY_PARTS.reduce(
       (sum, part) => sum + (hoursIn(part.id) / 24) * averageWorth(area.id, part.id, clean),

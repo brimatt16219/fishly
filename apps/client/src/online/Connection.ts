@@ -25,6 +25,7 @@ import {
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type CourseMessage,
   type Device,
   type FindsMessage,
   type GuideMessage,
@@ -127,6 +128,8 @@ export interface BoatView {
   lantern: boolean;
   /** The mist lets it through. */
   letIn: boolean;
+  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  hitch: number;
 }
 
 /** A buoy as the room shows it to everybody. */
@@ -173,6 +176,8 @@ export interface IslandView {
   season: Season;
   /** Whole minutes of real time until the season turns. */
   seasonMinutes: number;
+  /** Seconds the Dawdler is into its round. Written every few seconds. */
+  dawdler: number;
   /** Who stands on each guild statue, for `readStatue`. */
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
@@ -218,6 +223,8 @@ export interface RoomEvents {
   lightGone(id: string): void;
   /** What the player finds afloat, their map, and what they took. */
   finds(message: FindsMessage): void;
+  /** The player's run through the Whistling Arches. */
+  course(message: CourseMessage): void;
   /** The room's answers about boats. */
   boat(message: BoatMessage): void;
   /** The room put this player somewhere other than where they walked. */
@@ -597,6 +604,7 @@ export class Connection implements FishingLink {
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
+    on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));
     on(ROOM.people, (message: PeopleMessage) => this.events.people(message));
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));

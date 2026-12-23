@@ -11,6 +11,7 @@ import type {
   Weather,
 } from '@fishly/content';
 import type { PuzzleAnswer } from '@fishly/content/secret';
+import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
 import type { FishVariant } from './variants.ts';
 
@@ -117,6 +118,8 @@ export type QuestEvent =
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
+  /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
+  | { type: 'sailed'; mark?: CourseMark }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
 
@@ -173,8 +176,8 @@ export function questAfter(
     const step = record.step + 1;
     return { quest: quest.id, step, count: 0, found: [], done: step >= quest.steps.length };
   };
-  if (event.type !== 'landed' && event.type !== 'solved' && !bellHolds(task, event.bell)) {
-    return undefined;
+  if (event.type !== 'landed' && event.type !== 'solved' && event.type !== 'sailed') {
+    if (!bellHolds(task, event.bell)) return undefined;
   }
   switch (task.by) {
     case 'talk':
@@ -206,6 +209,12 @@ export function questAfter(
     }
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
+    case 'sail': {
+      if (event.type !== 'sailed') return undefined;
+      const { within } = task;
+      const good = !within || event.mark === 'swift' || event.mark === within;
+      return good ? next() : undefined;
+    }
   }
 }
 

@@ -112,6 +112,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // Only the room speaks on these.
   shown: false,
   chart: false,
+  course: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of this server. */

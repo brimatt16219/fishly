@@ -162,6 +162,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
       ['rock', 17.6, SAND, 1.4, 50, 2],
       // The other foot (`the-other-foot` in quests.ts), as long as the one full of rain on Coral Steps.
       ['giant-footprint', -11, SAND, 2.5, -80, 0, 1.65],
+      // Something has been across here, and into the sea again.
+      ['dawdler-tracks', 15.6, SAND, -0.4, 8],
       ['gull', -3.2, SAND, 0.4, 30],
       ['gull', -4.4, SAND, 1.6, 110],
       ['gull', 10.2, SAND, -1.6, -60],
@@ -341,8 +343,9 @@ export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
-  bigIsland(ROOM_BELOW_ISLAND),
   ...SMALL_PLACES.map(smallPlace),
+  // On no chart, so after everything that is.
+  bigIsland(ROOM_BELOW_ISLAND),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */

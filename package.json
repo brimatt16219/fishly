@@ -15,6 +15,7 @@
     "pacing": "node tools/balance/pacing.mjs",
     "economy": "node tools/balance/economy.mjs",
     "bounty": "node tools/balance/bounty.mjs",
+    "arches": "node tools/balance/arches.mjs",
     "reel": "node tools/balance/reel.mjs",
     "gear": "node tools/balance/gear.mjs",
     "boss": "node tools/balance/boss.mjs",

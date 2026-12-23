@@ -113,7 +113,18 @@ export const AREAS: readonly Area[] = [
       { id: 'closed-hand', name: 'The Closed Hand' },
     ],
   },
-  { id: 'midway-isles', name: 'The Midway Isles', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'midway-isles',
+    name: 'The Midway Isles',
+    levels: null,
+    baseXp: 24,
+    habitats: [
+      { id: 'arch-water', name: 'Under the Arches' },
+      { id: 'humming-water', name: 'Humming Water' },
+      { id: 'stirred-water', name: 'Stirred Water' },
+      { id: 'shell-pond', name: 'The Shell Pond' },
+    ],
+  },
   { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
   { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
 ];

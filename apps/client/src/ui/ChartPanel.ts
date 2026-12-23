@@ -1,11 +1,22 @@
 import type { SeaRules } from '@fishly/content';
 import { paint, type Sprite } from './pixelArt';
-import { CHART_COLORS, drawChart, withBuoys, withCross, withPlayer } from './seaChart';
+import { CHART_COLORS, drawChart, withBuoys, withCross, withPlayer, withWalker } from './seaChart';
 
 export interface ChartPanelOptions {
   sea: SeaRules;
   /** The names of the land at a spot, or none on water. */
   landAt: (x: number, z: number) => readonly string[];
+  /** A place that is never where it was, and where it is now. The chart has it once the player has been on it. */
+  walker?: Walker;
+}
+
+export interface Walker {
+  id: string;
+  name: string;
+  note: string;
+  /** What is said of it before that. */
+  rumour: string;
+  at: () => { x: number; z: number; facing: number } | undefined;
 }
 
 interface Spot {
@@ -88,21 +99,24 @@ export class ChartPanel {
     this.chart = undefined;
     this.shown = '';
     const { places } = this.options.sea;
-    this.count.textContent = `${visited.length} of ${places.length} places landed on`;
+    const { walker } = this.options;
+    const all = [...places, ...(walker ? [walker] : [])];
+    this.count.textContent = `${visited.length} of ${all.length} places landed on`;
     this.list.replaceChildren(
-      ...places.map((place) => {
+      ...all.map((place) => {
         const been = visited.includes(place.id);
         const item = document.createElement('li');
         item.classList.toggle('been', been);
         const name = document.createElement('b');
         const unheard = hidden.includes(place.id);
-        name.textContent = unheard ? 'A bank of mist' : place.name;
+        const rumour = place === walker && !been ? walker.rumour : undefined;
+        name.textContent = rumour ? 'Something out there' : unheard ? 'A bank of mist' : place.name;
         const note = document.createElement('span');
         note.textContent = been
           ? place.note
           : unheard
             ? 'It turns every boat round. Somebody must know why.'
-            : 'Not landed on yet.';
+            : (rumour ?? 'Not landed on yet.');
         item.append(name, note);
         return item;
       }),
@@ -141,12 +155,16 @@ export class ChartPanel {
     if (!this.isOpen) return;
     this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt, this.hidden);
     const eighth = Math.round(at.facing / (Math.PI / 4));
-    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}`;
+    const { walker } = this.options;
+    const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
+    const spot = walks ? ` ${Math.round(walks.x / 3)} ${Math.round(walks.z / 3)}` : '';
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}`;
     if (key === this.shown) return;
     this.shown = key;
     const { sea } = this.options;
     const buoyed = withBuoys(sea, this.chart, this.traps);
-    const chart = this.spot ? withCross(sea, buoyed, this.spot) : buoyed;
+    const walked = walks && walker ? withWalker(sea, buoyed, walks, walker.name) : buoyed;
+    const chart = this.spot ? withCross(sea, walked, this.spot) : walked;
     paint(this.canvas, withPlayer(sea, chart, at), CHART_COLORS, this.pixel, this.devicePixelRatio);
   }
 }

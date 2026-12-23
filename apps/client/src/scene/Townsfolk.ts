@@ -126,6 +126,16 @@ export class Townsfolk {
     }
   }
 
+  /** Stands somebody where their game data has them now, turned some way in radians: for whoever is carried about. */
+  stand(id: string, turn: number): void {
+    const one = this.standing.find(({ person }) => person.id === id);
+    if (!one) return;
+    const { x, y, z } = one.person;
+    one.body.position.set(x, y, z);
+    one.body.rotation.y = turn;
+    one.tagAt.set(x, y + (NECKS[id] ?? NECK) + TAG_ABOVE_NECK, z);
+  }
+
   /** Who the player stands near enough to be greeted by, for tests. */
   get nearby(): string[] {
     return this.standing.filter((one) => one.near).map((one) => one.person.id);
