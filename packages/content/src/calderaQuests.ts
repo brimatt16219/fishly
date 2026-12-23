@@ -16,7 +16,7 @@ const spot = <T extends object>(x: number, z: number, rest: T, turn?: number) =>
 /** Where his pillow has a gap under it, before the bowl of the shrine. */
 const PILLOW = { x: 2.2, z: -33.4 } as const;
 /** Beside the last finger of the hand to the west, where the blue thread comes out. */
-const HAND = { x: -14.9, z: 36.6 } as const;
+const HAND = { x: -14.5, z: 36.7 } as const;
 
 /** The six teeth that Posy never gets round to: the middle of the face of each, and how far it is turned outward. */
 const LAST_TEETH: readonly (readonly [id: string, x: number, z: number, turn: number])[] = [
@@ -360,7 +360,7 @@ export const CALDERA_PUZZLES: readonly Puzzle[] = [
     id: 'iron-hand',
     kind: 'order',
     label: 'Strike the chime',
-    reach: 1.3,
+    reach: 1.5,
     model: 'iron-finger',
     lift: 0.3,
     pieces: [

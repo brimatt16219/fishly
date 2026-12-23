@@ -672,10 +672,10 @@ export const VARIANTS: VariantRules = {
       name: 'Quenched',
       price: 3,
       look: {
-        colors: { back: 0x3a5cc0, side: 0x7a6ad0, belly: 0xe8c878, fin: 0x4a86d8 },
-        blend: 0.86,
-        mark: 0xd8f0ff,
-        patches: { colors: [0xb05ab8, 0xe8b45a, 0x4ab0e0], amount: 0.34, where: 'all' },
+        colors: { back: 0x34509c, side: 0x6a78c4, belly: 0xdcb870, fin: 0x4a7cc8 },
+        blend: 0.88,
+        mark: 0xb8d8f0,
+        patches: { colors: [0x9a50a0, 0xd8a452, 0x7a58b0], amount: 0.24, where: 'all' },
         sparks: [0xffffff, 0xa8e0ff, 0x8a6ae0],
         aura: [
           { kind: 'haze', colors: [0xc8e8ff, 0x7a9ae8, 0x5a4ab0] },

@@ -218,10 +218,10 @@ const ON_THE_LIP: readonly Row[] = [
 const BEACH: readonly Row[] = [
   ['landing-bell', -2.6, SAND, 38.6, -10],
   ['signpost', 2.2, SAND, 37.4, 30],
-  ['crate', -11, SAND, 38, 20, 1],
-  ['crate', -12.2, SAND, 37, -10],
-  ['barrel', -10.2, SAND, 36.8],
-  ['fish-crate', -13, SAND, 38.4, 15],
+  ['crate', -9.6, SAND, 37.4, 20, 1],
+  ['crate', -10.8, SAND, 36.4, -10],
+  ['barrel', -8.8, SAND, 36.2],
+  ['fish-crate', -10.7, SAND, 38.6, 15],
   ['net-rack', -21.4, SAND, 33.2, 40],
   ['rowboat', 24.2, SAND, 31, 58],
   // He has pulled the beach up to his chin like a blanket, and holds on to it.

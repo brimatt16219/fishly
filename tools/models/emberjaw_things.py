@@ -343,15 +343,15 @@ def giant_penny(m, v):
 @ember("tooth-soot", sits="wall")
 def tooth_soot(m, v):
     """What Posy never gets round to: soot on the face of a tooth, at the height of a brush. It faces +z."""
-    for x, y, wide, tall in ((-0.3, 0.75, 0.42, 0.3), (0.1, 0.95, 0.5, 0.36), (0.38, 0.62, 0.3, 0.26), (-0.12, 0.5, 0.34, 0.22)):
+    for x, y, wide, tall in ((-0.3, 1.15, 0.46, 0.34), (0.12, 1.4, 0.56, 0.4), (0.4, 1.0, 0.32, 0.28), (-0.1, 0.8, 0.36, 0.24)):
         m.ball(0.5, 1).scale(wide, tall, 0.22).at(x, y - tall / 2, 0).paint("eye" if tall > 0.28 else "bogWood")
-    m.ball(0.5, 1).scale(0.16, 0.13, 0.26).at(0.04, 1.0, 0.03).paint("fenMossSun")
+    m.ball(0.5, 1).scale(0.16, 0.13, 0.26).at(0.06, 1.46, 0.04).paint("fenMossSun")
 
 
 @ember("tooth-shine", sits="wall")
 def tooth_shine(m, v):
     """And once it has been brushed: a gleam, as in any picture of a good tooth."""
-    for x, y, size in ((-0.2, 1.05, 0.42), (0.32, 0.72, 0.24)):
+    for x, y, size in ((-0.2, 1.4, 0.42), (0.32, 1.0, 0.24)):
         for turn in range(4):
             with m.group() as ray:
                 m.pyramid(size * 0.3, size, 0.05).paint("sparkWhite").use("flame")
@@ -387,7 +387,7 @@ def rag_whale(m, v):
                     [(side * 1.3, 0.1, 0.1), (side * 1.3, 0.2, 0.1), (side * 1.24, 0.2, -0.45), (side * 1.24, 0.1, -0.45)]]).paint("canvasRed")
             m.loft([[(0, 1.02, -1.4), (0, 1.14, -1.4), (0, 1.14, -1.7), (0, 1.02, -1.7)],
                     [(side * 0.7, 1.34, -1.75), (side * 0.7, 1.42, -1.75), (side * 0.62, 1.42, -2.15), (side * 0.62, 1.34, -2.15)]]).paint("canvasBlue")
-    whale.scale(0.85)
+    whale.scale(1.1)
 
 
 def _round(wide, tall, z, up, sides=8):
