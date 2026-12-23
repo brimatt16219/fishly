@@ -295,6 +295,7 @@ function checkTraps({ traps, nets, levels }: Content, problems: string[]): void 
   }
   entry.range('xp', traps.xp, 0.1, 0.5);
   entry.whole('mostBait', traps.mostBait, 1, 20);
+  entry.range('only.chance', traps.only.chance, 0, 0.5);
   let before = 0;
   for (const kind of traps.kinds) {
     const one = new Entry(`Trap "${kind.id}"`, problems);

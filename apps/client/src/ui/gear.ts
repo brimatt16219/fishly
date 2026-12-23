@@ -19,6 +19,7 @@ import {
 } from '@fishly/content';
 import type { Thing } from '@fishly/shared';
 import { givesWords, statWords } from './givesWords';
+import { KEPT_SPACE } from './keptSpace';
 
 /**
  * What baits, charms and bobbers do, how they are earned and what a quest
@@ -56,6 +57,21 @@ export function baitWords(bait: Bait): string {
 function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
   return id === 'open-sea' ? `in the ${name}` : `at ${name}`;
+}
+
+/** A rod's five numbers, each on the line of its name. */
+export function rodLine(rod: Rod): string {
+  const { lure, luck, control, calm, strength } = rod.stats;
+  // Each number stays on the line of its name.
+  return [
+    `Lure ${lure}`,
+    `Luck ${luck}`,
+    `Control ${control}`,
+    `Calm ${calm}`,
+    `Strength ${strength.toLocaleString('en-GB')} kg`,
+  ]
+    .map((words) => words.replaceAll(' ', KEPT_SPACE))
+    .join('  ');
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */

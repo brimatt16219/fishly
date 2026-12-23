@@ -37,6 +37,7 @@ import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
+import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -77,6 +78,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...OPEN_SEA_SECRETS,
+  ...POT_LUCK_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */

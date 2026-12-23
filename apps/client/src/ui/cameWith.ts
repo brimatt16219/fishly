@@ -64,7 +64,7 @@ export function cameWithWords({
       : []),
     ...relicsFirst.map((id) => ({
       id,
-      words: `Also on the line: ${thingInPouch(id)?.name ?? id}`,
+      words: `Also: ${thingInPouch(id)?.name ?? id}`,
     })),
   ].slice(0, MOST_LINES);
 }

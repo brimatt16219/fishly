@@ -55,10 +55,9 @@ export function comesFrom(
   const met = from.fish.filter(caught).map((id) => FISH.find((fish) => fish.id === id)?.name ?? id);
   const unmet = from.fish.length - met.length;
   const others = unmet === 0 ? [] : [`${unmet} fish you have not met`];
-  return [
-    `1 in ${from.every} ${[...met, ...others].join(', ')}`,
-    `Sure within ${sure} more of them`,
-  ];
+  const all = [...met, ...others];
+  const listed = all.length < 2 ? all.join('') : `${all.slice(0, -1).join(', ')} and ${all.at(-1)}`;
+  return [`About 1 in ${from.every} beside ${listed}`, `Sure within ${sure} more of them`];
 }
 
 /** Parts that a fish carries, for its page in the book, such as "Carries Brass Scale, 1 in 3". */

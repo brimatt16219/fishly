@@ -160,7 +160,7 @@ export {
   type TankView,
   tankDistance,
 } from './hall.ts';
-export { rollSecond } from './haul.ts';
+export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
 export {
   type EarningFish,
   emptyOut,
@@ -316,6 +316,7 @@ export {
 } from './stock.ts';
 export { DAY_PARTS, hoursIn, timeOfDay } from './time.ts';
 export { masterTitle, titleEarned, titleWords } from './titles.ts';
+export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export {
   type CoatConditions,
   coatChances,

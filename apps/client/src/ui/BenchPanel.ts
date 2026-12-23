@@ -42,7 +42,11 @@ export interface BenchPanelOptions {
 }
 
 /** The names of the pages, short enough for a row of tabs on a phone. */
-const PAGE_NAMES: Partial<Record<AreaId, string>> = { 'open-sea': 'Sea', 'mistmere-fen': 'Fen' };
+const PAGE_NAMES: Partial<Record<AreaId, string>> = {
+  'open-sea': 'Sea',
+  'coral-steps': 'Coral',
+  'mistmere-fen': 'Fen',
+};
 
 /**
  * The workbench: every recipe there is, a page for each area, also those far above
@@ -210,7 +214,7 @@ export class BenchPanel extends ListPanel {
       `${name} ${have.toLocaleString('en-GB')}/${need}${hint ? `, ${hint}` : ''}`,
       have < need ? 'taken short' : 'taken',
     );
-    const icon = id === undefined ? undefined : smallIcon(id, 1);
+    const icon = id === undefined ? undefined : smallIcon(id, 1.5);
     if (icon) line.prepend(icon);
     return line;
   }

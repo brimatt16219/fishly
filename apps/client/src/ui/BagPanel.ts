@@ -43,9 +43,9 @@ import {
 import { BOAT_PICTURE, BOBBER_PICTURE, ROD_PICTURE } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
-import { baitWords, boatWords, charmWords, earnWords, rodCoatWords } from './gear';
+import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
-import { coins, KEPT_SPACE, ListPanel } from './ListPanel';
+import { coins, ListPanel } from './ListPanel';
 import { comesFrom } from './pouchWords';
 
 /**
@@ -141,20 +141,6 @@ function asksFirst(fish: BagFish): boolean {
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
-}
-
-function rodLine(rod: Rod): string {
-  const { lure, luck, control, calm, strength } = rod.stats;
-  // Each number stays on the line of its name.
-  return [
-    `Lure ${lure}`,
-    `Luck ${luck}`,
-    `Control ${control}`,
-    `Calm ${calm}`,
-    `Strength ${strength.toLocaleString('en-GB')} kg`,
-  ]
-    .map((words) => words.replaceAll(' ', KEPT_SPACE))
-    .join('  ');
 }
 
 /** How charms are worn at this level, and when the next slot opens. */

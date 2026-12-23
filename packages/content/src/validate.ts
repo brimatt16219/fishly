@@ -1252,7 +1252,7 @@ function cornersFinite(corners: readonly Corner[]): boolean {
  * Each island map: in a real area, with land, sensible wading, waters whose
  * habitats the area has, and every model it places with a known footprint.
  */
-function checkMaps({ maps, areas }: Content, problems: string[]): void {
+function checkMaps({ maps, areas, traps }: Content, problems: string[]): void {
   // An area is fished once it has waters, and from then on it needs a map.
   for (const area of areas) {
     const mapped = maps.some(
@@ -1261,7 +1261,7 @@ function checkMaps({ maps, areas }: Content, problems: string[]): void {
         map.beyond?.area === area.id ||
         map.waters.some((water) => water.area === area.id),
     );
-    if (area.habitats.length > 0 && !mapped) {
+    if (area.habitats.length > 0 && !mapped && area.id !== traps.only.area) {
       problems.push(`Maps: area ${area.id} has no map.`);
     }
   }

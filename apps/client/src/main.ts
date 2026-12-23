@@ -105,6 +105,7 @@ import {
   DECOR_PICTURE,
   ModelPortraits,
   ROD_PICTURE,
+  TRAP_PICTURE,
 } from './character/ModelPortraits';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
@@ -1484,7 +1485,7 @@ async function start(): Promise<void> {
   const trapPortraits = new ModelPortraits(
     pipeline.renderer,
     (id) => new THREE.Group().add(models.spawn(id)),
-    BOBBER_PICTURE,
+    TRAP_PICTURE,
   );
   /** A picture of something the workbench makes. */
   const madePicture = ({ makes: { kind, id } }: Recipe): HTMLElement | undefined => {
@@ -1497,7 +1498,7 @@ async function start(): Promise<void> {
         return pictureOf(decorPortraits.get(id), DECOR_PICTURE);
       case 'trap':
       case 'net':
-        return pictureOf(trapPortraits.get(`${kind}-${id}`), BOBBER_PICTURE);
+        return pictureOf(trapPortraits.get(`${kind}-${id}`), TRAP_PICTURE);
       default:
         return smallIcon(id, 3);
     }

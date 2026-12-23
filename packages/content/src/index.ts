@@ -8,6 +8,7 @@
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
+import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import type { FishSpecies } from './types.ts';
 
 export { RELICS } from './altar.ts';
@@ -181,4 +182,5 @@ export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
   ...OPEN_SEA_FISH,
+  ...POT_LUCK_FISH,
 ];

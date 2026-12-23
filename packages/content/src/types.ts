@@ -34,6 +34,7 @@ export const AREA_IDS = [
   'sunken-choir',
   'godsdeep',
   'open-sea',
+  'pot-luck',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 

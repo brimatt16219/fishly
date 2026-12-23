@@ -36,7 +36,7 @@ describe('the pouch on the page', () => {
       'Sure within 41 more',
     ]);
     expect(comesFrom(part('lamp-glass'), at, 10, (id) => id === 'wickfish')).toEqual([
-      '1 in 3 Wickfish, 3 fish you have not met',
+      'About 1 in 3 beside Wickfish and 3 fish you have not met',
       'Sure within 5 more of them',
     ]);
     expect(comesFrom(part('sea-oak'), at, 3, nobody)).toEqual([
@@ -68,7 +68,7 @@ describe('the pouch on the page', () => {
     const words = cameWithWords(lots).map((line) => line.words);
     expect(words).toHaveLength(3);
     expect(words[0]).toMatch(/^And a .*800 g/);
-    expect(words[1]).toBe('Also on the line: Clay Relic');
+    expect(words[1]).toBe('Also: Clay Relic');
     expect(stockList({ 'sea-oak': 2, 'tarred-twine': 0 })).toEqual(['2 Sea Oak']);
   });
 });

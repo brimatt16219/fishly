@@ -10,6 +10,7 @@ export const TRAPS: TrapRules = {
   apart: 1.5,
   xp: 0.5,
   mostBait: 20,
+  only: { area: 'pot-luck', chance: 0.2 },
   kinds: [
     {
       id: 'wicker-pot',

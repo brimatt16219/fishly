@@ -181,6 +181,8 @@ export interface TrapRules {
   xp: number;
   /** The most pieces of bait one holds. */
   mostBait: number;
+  /** The page of what comes up only in traps, and the chance that a fish in one is from it. */
+  only: { area: AreaId; chance: number };
   kinds: readonly TrapKind[];
 }
 

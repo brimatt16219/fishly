@@ -20,8 +20,7 @@ import {
   VARIANTS,
 } from '@fishly/content';
 import { type BagView, type BenchProblem, fishFor, madeAgain, sureWithin } from '@fishly/shared';
-import { baitWords, charmWords, rodCoatWords } from './gear';
-import { statWords } from './givesWords';
+import { baitWords, charmWords, rodCoatWords, rodLine } from './gear';
 import { isRelic, thingInPouch } from './pouchWords';
 
 /** What the page says about the workbench: what a thing does, what it takes, and what is short. */
@@ -81,7 +80,7 @@ export function doesWords({ makes: { kind, id } }: Recipe, bag: BagView): string
   switch (kind) {
     case 'rod': {
       const rod = RODS.find((one) => one.id === id);
-      return rod ? [statWords(rod.stats), ...rodCoatWords(rod)] : [];
+      return rod ? [rodLine(rod), ...rodCoatWords(rod)] : [];
     }
     case 'charm': {
       const charm = CHARMS.find((one) => one.id === id);
