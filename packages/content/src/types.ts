@@ -197,6 +197,8 @@ export interface FishLook {
     /** How far they splay and curl: 1 for an octopus, which is meant if left out, and 0 for straight. */
     curl?: number;
   };
+  /** The share of it seen through, as of a ghost. */
+  seeThrough?: number;
   /** Degrees it leans towards whoever looks at it from the side, to show its back. */
   lean?: number;
   /** Degrees its face is turned towards whoever looks at it from the side. */
@@ -279,6 +281,8 @@ export interface PaintedBand {
   to: number;
   /** The first and last of the five rows it covers: 0 is the back and 4 the belly. All, if left out. */
   rows?: readonly [number, number];
+  /** It gives off a little light, as porcelain by a lamp does. */
+  glows?: boolean;
 }
 
 export interface FinLook {
@@ -451,6 +455,8 @@ export interface Charm {
 export type Bobber = {
   id: string;
   name: string;
+  /** What it says of itself in the shop and the bag. */
+  description: string;
   /** What it gives off on the water. */
   effect?: GearEffect;
 } & (
@@ -465,6 +471,8 @@ export type Bobber = {
 export interface FishSecret {
   /** Which of its area's waters it lives in. */
   habitats: readonly string[];
+  /** It bites at no other time: `bell`, only while the Spirit Bell has the village of the past standing. */
+  only?: 'bell';
   /** Its share of catches among fish of the same rarity in the same water. 1 is ordinary. */
   share: number;
   /**
@@ -954,6 +962,7 @@ export interface Content {
   flotsam: FlotsamRules;
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
+  lights: LightRules;
   aquarium: AquariumRules;
   quests: readonly Quest[];
   puzzles: readonly Puzzle[];
@@ -1223,8 +1232,9 @@ export interface MistRules {
   /** Nearer than this, a boat with a light keeps to the way in: an outline in the sea. */
   narrows: number;
   lane: readonly Corner[];
-  /** The quest that gives the light. */
+  /** The quest that gives the light, and the first of its steps, counted from 0, on which the player has it. */
   quest: string;
+  from: number;
   /** What a turned player reads the first time, and after that. */
   turned: readonly [string, string];
   /** What a guest without a light of their own reads as they step ashore. */
@@ -1296,6 +1306,35 @@ export interface ShoalRules {
   /** How far it keeps from the edge of every place, and from the edge of the sea. */
   fromPlaces: number;
   fromEdge: number;
+}
+
+/** A spot of water where a drifting light may lie. */
+export interface LightSpot {
+  id: string;
+  /** Where that is, in words that follow "on the water". */
+  words: string;
+  /** Its area's water that it lies on. */
+  habitat: string;
+  x: number;
+  z: number;
+  /** Where somebody stands to cast into it, and which way they face, in degrees. */
+  stand: { x: number; z: number; turn: number };
+}
+
+/**
+ * A pale light that settles on the water at one place after another, where
+ * fish bite sooner. Server only: the page is told where it is, and no more.
+ */
+export interface LightRules {
+  area: AreaId;
+  /** Metres from it within which fish bite sooner, and what the wait is multiplied by there. */
+  radius: number;
+  wait: number;
+  /** Seconds it lies in one place, and seconds before it lies in the next. */
+  lasts: number;
+  rest: Span;
+  /** It never lies twice running on the same water. */
+  spots: readonly LightSpot[];
 }
 
 // ---------------------------------------------------------------- boats
@@ -1589,6 +1628,8 @@ export interface Quest {
   giver: string;
   /** What must come first: a level, quests finished, places landed on. */
   needs?: { level?: number; quests?: readonly string[]; visited?: string };
+  /** What the giver says, after their own lines, to a player who has not yet what it needs. */
+  soon?: string;
   /** What the giver says in asking. */
   ask: readonly string[];
   steps: readonly QuestStep[];

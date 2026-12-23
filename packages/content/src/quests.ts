@@ -280,6 +280,59 @@ export const QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 500, xp: 700 },
   },
+  {
+    // The way into Mistmere Fen: from its third step on, the mist lets the player by (`sea.ts`).
+    id: 'a-light-that-answers',
+    name: 'A Light That Answers',
+    kind: 'chain',
+    giver: 'morwen',
+    needs: { visited: 'coral-steps' },
+    soon: 'There is a light in the west I mean to ask about. Come by again when you have seen Coral Steps.',
+    ask: [
+      'At night I count my light going round. This past month something has been counting back.',
+      'It comes from the west, where the chart is blank. They say the mist there lets a borrowed flame by.',
+      'I will be plain with you. What lies beyond that mist is made for levels 35 to 60.',
+    ],
+    steps: [
+      {
+        goal: 'Ask Keeper Ilo for a paper lantern',
+        waiting:
+          'Keeper Ilo folds lanterns, at the top of Coral Steps. It is a long stair and a good view.',
+        task: {
+          by: 'talk',
+          person: 'ilo',
+          lines: [
+            'One lantern left. It has never been lit. I think it has been waiting to be asked.',
+            'No matches. It wants a flame that somebody else has kept. There is one on Tidelight Knoll.',
+          ],
+        },
+      },
+      {
+        goal: 'Light the lantern on Tidelight Knoll',
+        waiting:
+          'Tidelight Knoll. Its lamp never goes out. I would know. I look at it every night.',
+        task: {
+          by: 'find',
+          label: 'Borrow the flame',
+          reach: 1.8,
+          spots: [{ id: 'lamp', x: 188, y: 1.65, z: -167.4 }],
+        },
+      },
+      {
+        goal: 'Find the light that answers, to the west',
+        waiting: 'Out past the long beach, and keep west. My light will be behind you all the way.',
+        task: {
+          by: 'talk',
+          person: 'wick',
+          lines: [
+            'That was HER? Up on the cliff? I have been answering for a month. I thought she was saying good night.',
+            'Keep the lantern. The mist knows it now, and it will let you by whenever you like.',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 2500, xp: 1800 },
+  },
   // ------------------------------------------------------------ Coral Steps
   {
     id: 'three-cuttings',

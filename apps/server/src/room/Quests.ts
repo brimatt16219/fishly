@@ -81,6 +81,11 @@ export class Quests {
     return [...this.records.values()].filter(({ done }) => done).map(({ quest }) => quest);
   }
 
+  /** Every quest taken, and where it stands. */
+  get taken(): Iterable<QuestRecord> {
+    return this.records.values();
+  }
+
   /** The puzzles solved, by id. */
   get solved(): string[] {
     return this.content.puzzles.filter((puzzle) => this.isSolved(puzzle)).map(({ id }) => id);
@@ -239,6 +244,8 @@ export class Quests {
         fish.area === requester.area &&
         rarities.includes(fish.rarity) &&
         canHook(fish, strongest * EASY_SHARE) &&
+        // Nobody asks for what bites only while the bell rings.
+        !this.content.secrets[fish.id]?.only &&
         (this.content.secrets[fish.id]?.prefers.season?.includes(season) ?? true),
     );
     if (fits.length === 0) return undefined;

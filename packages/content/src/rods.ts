@@ -5,6 +5,7 @@ import type { Rod } from './types.ts';
  * sells five: three specialists, each the best at one thing and poor at
  * another, and two all-round ones on the main path. The dearest shows what
  * later rods bring: a coat of its own for the fish it lands, and more light.
+ * Mistmere Fen sells five more in the same way.
  * Quest and boss rods come later. Each is a Blender model of the same name as
  * its id (`tools/models/rods.py`). Names are placeholders.
  */
@@ -93,5 +94,63 @@ export const RODS: readonly Rod[] = [
     stats: { lure: 42, luck: 60, control: 20, calm: 20, strength: 2500 },
     coat: { id: 'reefgrown', chance: 0.2 },
     effect: { kind: 'bubbles', colors: [0xffd9a0, 0xff8f86, 0x6fd3d6], rate: 1.6, burst: 10 },
+  },
+  {
+    id: 'bogoak-rod',
+    name: 'Bogoak Rod',
+    description:
+      'Five thousand years in peat. For serpents and heavy fish. It will not make you rich.',
+    path: 'sidegrade',
+    soldIn: 'mistmere-fen',
+    price: 45_000,
+    level: 1,
+    // Any steadier, and with the best enchants it would land fish by itself (gear-systems.md, 4.5).
+    stats: { lure: 10, luck: 80, control: 32, calm: 34, strength: 30_000 },
+  },
+  {
+    id: 'reedwhistle-rod',
+    name: 'Reedwhistle Rod',
+    description: 'Hollow all the way down. The bite sings in it before you feel it.',
+    path: 'sidegrade',
+    soldIn: 'mistmere-fen',
+    price: 55_000,
+    level: 1,
+    stats: { lure: 72, luck: 70, control: 14, calm: 12, strength: 300 },
+    effect: { kind: 'glint', colors: [0xf4f0c0, 0x9ad8a0], rate: 1.4, burst: 9 },
+  },
+  {
+    id: 'strayfire-rod',
+    name: 'Strayfire Rod',
+    description: 'It points at treasure or at a bog. Nobody can say which until they are in it.',
+    path: 'sidegrade',
+    soldIn: 'mistmere-fen',
+    price: 60_000,
+    level: 1,
+    stats: { lure: 42, luck: 200, control: 4, calm: 18, strength: 2500 },
+    effect: { kind: 'embers', colors: [0xb8fff0, 0x5fd8d0, 0x8a7ae0], rate: 1.6, burst: 9 },
+  },
+  {
+    id: 'ferrypole-rod',
+    name: 'Ferrypole Rod',
+    description: 'Cut down from a ferry pole. It knows every yard of the bottom.',
+    path: 'main',
+    soldIn: 'mistmere-fen',
+    price: 75_000,
+    level: 1,
+    stats: { lure: 50, luck: 100, control: 24, calm: 24, strength: 4000 },
+    effect: { kind: 'drip', colors: [0xbfe8e0, 0x4f9a96], rate: 1.2, burst: 8 },
+  },
+  {
+    id: 'moonrake-rod',
+    name: 'Moonrake Rod',
+    description: 'Everyone laughed at the ones who raked the mere for the moon.',
+    path: 'main',
+    soldIn: 'mistmere-fen',
+    price: 200_000,
+    level: 1,
+    needs: { by: 'page', area: 'mistmere-fen', share: 0.5 },
+    stats: { lure: 56, luck: 130, control: 28, calm: 28, strength: 8000 },
+    coat: { id: 'bogwrapped', chance: 0.16 },
+    effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
 ];

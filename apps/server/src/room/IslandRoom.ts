@@ -44,6 +44,7 @@ import {
   lightAt,
   loadoutStats,
   type Move,
+  mistKnows,
   nearestDeck,
   type OwnerView,
   onlyWornChanged,
@@ -98,7 +99,8 @@ import { Finds, hourNow, type Taken } from './Finds.ts';
 import { Fleet } from './Fleet.ts';
 import { Hall } from './Hall.ts';
 import { Halls, type Inside } from './Halls.ts';
-import { BoatState, IslandState, PlayerState, ShoalState } from './IslandState.ts';
+import { BoatState, IslandState, LightState, PlayerState, ShoalState } from './IslandState.ts';
+import { Lights } from './Lights.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
 import { pickName } from './names.ts';
 import { type Moved, Quests } from './Quests.ts';
@@ -269,6 +271,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private runsOn = false;
   private fleet = new Fleet(islandSettings.content, this.walk);
   private shoals = new Shoals(islandSettings.content, this.walk, newSeed);
+  private lights = new Lights(islandSettings.content, newSeed);
   private readonly halls = new Halls();
 
   override onCreate(): void {
@@ -277,12 +280,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.bell = new Bell(islandSettings.content.bell);
     this.shrine = new Shrine(islandSettings.content.shrine);
     this.shoals = new Shoals(islandSettings.content, this.walk, newSeed);
+    this.lights = new Lights(islandSettings.content, newSeed);
     this.showShoals();
+    this.showLight();
     this.setWeather(startWeather(islandSettings.content, newSeed()));
     this.turnSeason();
     this.clock.setInterval(() => {
       this.turnClock(CLOCK_WRITE_MS / 1000);
       this.showShoals();
+      this.showLight();
       this.clearDocks();
       this.endPast();
       for (const seat of this.seats.values()) {
@@ -411,6 +417,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
           weather: this.state.weather,
           season: this.state.season,
           ...this.soonerAt(x, z, water.area),
+          past: this.bell.rings(seconds()),
         };
       },
       show: (sight) => this.show(id, sight),
@@ -846,11 +853,26 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.clients.getById(seat.id)?.send(ROOM.move, move);
   }
 
-  /** What makes fish bite sooner at a spot: a shoal at sea, or in the Fen the bell while it rings. */
-  private soonerAt(x: number, z: number, area: string): { wait?: number } {
-    const { shoals, bell } = islandSettings.content;
-    if (this.shoals.covers(x, z, seconds())) return { wait: shoals.wait };
-    return area === bell.area && this.bell.rings(seconds()) ? { wait: bell.wait } : {};
+  /**
+   * What makes fish bite sooner at a spot: a shoal at sea, and in the Fen the
+   * drifting light, and the bell while it rings. They never add up: the
+   * shortest wait counts.
+   */
+  private soonerAt(
+    x: number,
+    z: number,
+    area: string,
+  ): { wait?: number; shoal?: boolean; light?: boolean } {
+    const now = seconds();
+    const { shoals, lights, bell } = islandSettings.content;
+    const shoal = this.shoals.covers(x, z, now);
+    const light = this.lights.covers(x, z, now);
+    const waits = [
+      ...(shoal ? [shoals.wait] : []),
+      ...(light ? [lights.wait] : []),
+      ...(area === bell.area && this.bell.rings(now) ? [bell.wait] : []),
+    ];
+    return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
 
   // ------------------------------------------------------------ the shrine
@@ -968,6 +990,19 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       shown.radius = islandSettings.content.shoals.radius;
       if (isNew) shoals.set(id, shown);
     }
+  }
+
+  /** Writes where the drifting light lies into the shared state, when it has settled or gone out. */
+  private showLight(): void {
+    const now = this.lights.at(seconds());
+    const { lights } = this.state;
+    for (const id of [...lights.keys()]) if (id !== now?.id) lights.delete(id);
+    if (!now || lights.has(now.id)) return;
+    const shown = new LightState();
+    shown.x = now.x;
+    shown.z = now.z;
+    shown.words = now.words;
+    lights.set(now.id, shown);
   }
 
   /** Time passes for what one player finds: nearer the next while their boat is under way. */
@@ -2210,7 +2245,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private changeClock(client: Client, raw: unknown): void {
     if (!islandSettings.devTools) return;
     if (typeof raw !== 'object' || raw === null) return;
-    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, at } =
+    const { hour, paused, fast, weather, season, shoal, find, hall, lantern, bell, at, light } =
       raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
@@ -2225,6 +2260,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const spot = at as { x?: unknown; z?: unknown } | undefined;
     if (seat && typeof spot?.x === 'number' && typeof spot.z === 'number') {
       this.putAshore(seat, { x: spot.x, z: spot.z });
+    }
+    if (light === true || typeof light === 'string') {
+      this.lights.move(seconds(), light === true ? undefined : light);
+      this.showLight();
     }
     this.bringToSea(this.seats.get(client.sessionId), shoal === true, find);
     if (typeof hour === 'number' && Number.isFinite(hour)) this.state.hour = wrapHour(hour);
@@ -2246,10 +2285,10 @@ const CHANGES_INCOME: ReadonlySet<HallRequest['type']> = new Set([
   'habitat',
 ]);
 
-/** Whether a player has a light that every mist in the sea knows: the prize of a quest. */
+/** Whether a player has a light that every mist in the sea knows: from the step of a quest that gives it. */
 const hasLight = (seat: Seat): boolean =>
   seat.lantern === true ||
-  islandSettings.content.sea.mists.every(({ quest }) => seat.quests.done.includes(quest));
+  islandSettings.content.sea.mists.every((mist) => mistKnows(mist, seat.quests.taken));
 
 /** The day it is, the same everywhere in the world: "2026-12-22". */
 const today = (): string => new Date().toISOString().slice(0, 10);

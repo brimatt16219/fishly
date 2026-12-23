@@ -31,6 +31,8 @@ export const SEA: SeaRules = {
       narrows: 114,
       lane: FEN_LANE,
       quest: 'a-light-that-answers',
+      // From the moment the lantern is lit: its last step ends inside the mist.
+      from: 2,
       turned: [
         'The mist has turned you round. Ask Morwen Hale at the lighthouse about a light.',
         'The mist turns you round. It wants to see a light it knows.',
