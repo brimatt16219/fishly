@@ -218,6 +218,39 @@ An earlier run won only 14 of 20 because the stand-ins looked for a way out on e
 
 On the page, the serpent added about 1.6 ms to a frame at high quality and 1.2 ms at low on the development computer, by the rough measure of `fishly.measure(24, 10)`. No real phone has been measured.
 
+### With every place of milestone 4 (task 4.17)
+
+Taken 2026-12-23, with the Caldera and twenty smaller places in the sea, **while other copies of the project kept the computer 60 to 100% busy.** So read the times as an upper bound.
+
+| What                  | 20 fishing, 5 minutes            | 20 sailing, 1 minute  | 20 fight Ithmere, to the end |
+| --------------------- | -------------------------------- | --------------------- | ---------------------------- |
+| Server busy           | 3.4% typical, 15.5% at most      | 3.5%, 4.7% at most    | 3.4%, 9.5% at most           |
+| Processor             | 2.5%, 14.3% at most              | 3.1%, 7.8% at most    | 2.2%, 12.5% at most          |
+| Event loop, 99th      | 24 ms, 252 ms at worst           | 20 ms, 43 ms at worst | 22 ms                        |
+| Memory at most        | 467 MB                           | 471 MB                | 477 MB                       |
+| Traffic a player      | 0.5 kB/s down                    | 2.6 down, 0.5 up      | 0.4 down, 0.2 up             |
+| What came of it       | 194 bites, none missed; 188 landed, none lost as late | 254 m a boat, none put back | 20 of 20 won and paid, in 390 s |
+
+Before milestone 4 the first of these was 2.2% on a computer about as busy. A full room still costs a few percent of one core.
+
+**What the room does by its clock.** Much more follows the clock now than at the end of milestone 3. `pnpm load parts` is new: it stands 20 players about the sea, four each at Skyglass Flats, Mothwick Wood, Slagwater Cut and the Caldera, and times every part from outside. Milliseconds of work in each second:
+
+| Part                                                | ms a second | Longest, ms |
+| --------------------------------------------------- | ----------- | ----------- |
+| The shadows of Skyglass Flats, five times a second  | 1.59        | 2.2         |
+| The boss and what stirs it                          | 0.20        | 0.2         |
+| The Dawdler and Raftmarket, moving on and telling   | 0.21        | 0.1         |
+| Traps                                               | 0.18        | 1.0         |
+| Quests, by where each player stands                 | 0.15        | 0.3         |
+| Shoals                                              | 0.09        | 1.4         |
+| The owner's words, asked for every three seconds    | 0.05        | 0.3         |
+| Moths                                               | 0.04        | 0.9         |
+| Crates and bottles, the Tide Table, the clock       | 0.11        | 0.1         |
+| The other eleven together                           | 0.08        | 0.1         |
+| **All of it**                                       | **2.7**     |             |
+
+That is 0.3% of one core, so nothing had to be made cheaper. The shadows cost most and only while somebody is on the flats; with nobody there they cost nothing. What the parts ask of the database is not in the table but in the server's cost above it.
+
 ### The reel on slow connections
 
 Before task 1.17, the server allowed a quarter of a second on top of the 1.5-second window for a press at the bite to reach it, and the window was counted on the server. A round trip over about 1.4 seconds lost every bite: at 1.6 and 2.4 seconds every one of 45 bites was missed. Now the page keeps the player to 1.5 seconds on their own screen, the same on every connection, and the server waits 1 second more for the press to travel.
