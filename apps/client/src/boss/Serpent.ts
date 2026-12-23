@@ -355,7 +355,7 @@ export class Serpent {
           // Stunned on the stone where it came down, and dragged back off it.
           const off = ease((since - 1.1) / 1.5);
           const dazed = { up: 2.6, out: 11.6 - 7.4 * off, nod: 1.32 - 0.9 * off };
-          return { ...still, ...dazed, roll: Math.PI * (1 - off) * 0.86, within: 0.35 };
+          return { ...still, ...dazed, roll: Math.PI * (1 - off), within: 0.3 };
         }
         const [side, yaw] = [pull * 6.4, pull * 0.7];
         return {
@@ -363,7 +363,7 @@ export class Serpent {
           out: 3.6 + tug * 2,
           side,
           yaw,
-          nod: 0.34 + tug * 0.5,
+          nod: 0.02 + tug * 0.5,
           roll: -pull * 0.5,
           within: 0.42,
         };
@@ -390,7 +390,8 @@ export class Serpent {
   /** Each kind of strike has a pose of its own: drawn back while it shows, thrown forward as it lands. */
   private striking(mark: Mark, left: number, facing: number, rest: Pose): Pose {
     const off = Math.atan2(Math.sin(mark.angle - facing), Math.cos(mark.angle - facing));
-    const landed = left <= 0.12;
+    // It sets off a little before, so that it is there as the mark lands.
+    const landed = left <= (mark.kind === 'lunge' ? 0.3 : 0.14);
     const kind: MarkKind = mark.kind;
     switch (kind) {
       case 'circle':
@@ -420,7 +421,8 @@ export class Serpent {
         return { ...rest, yaw: off };
       case 'lunge':
         return landed
-          ? { ...rest, up: 2.5, out: 12, nod: 1.36, within: 0.13 }
+          ? // It rolls over as it falls, so that its face is up when it lies there.
+            { ...rest, up: 2.6, out: 12, nod: 1.3, roll: Math.PI, within: 0.15 }
           : { ...rest, up: 8.2, out: -2.6, nod: -0.5, within: 0.6 };
     }
   }

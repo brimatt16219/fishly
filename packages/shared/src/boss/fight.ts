@@ -371,6 +371,7 @@ export class BossFight {
   private toOne: { to: string; event: BossEvent }[] = [];
 
   private playLines(now: number): void {
+    if (this.strength <= 0) return;
     const until = Math.min(this.stepAt(now) - BEHIND, this.sentUntil);
     const rate = this.boss.line.stepsPerSecond;
     const { pullSeconds } = this.phaseSecret;

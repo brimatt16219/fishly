@@ -3757,6 +3757,7 @@ async function start(): Promise<void> {
         ownId: link.id,
         whereIs: (id) => others.whereIs(id),
         covered: panelOpen,
+        bannered: banner.visible && touch.visible,
       });
       // Knocked out, they lie where they fell.
       const lies = bossShow.isDown ? -Math.PI / 2 : 0;
@@ -3830,7 +3831,8 @@ async function start(): Promise<void> {
           ? questGoal
           : undefined;
     const guideSpeaks = seconds < guideSaysUntil;
-    guideBar.goal(fishingNow || guideSpeaks ? undefined : goal, lead !== undefined);
+    const inFight = bossShow?.isFighting === true;
+    guideBar.goal(fishingNow || guideSpeaks || inFight ? undefined : goal, lead !== undefined);
     const mapSpot =
       digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
     if (questing && seconds >= questLeadAt) {
@@ -3840,7 +3842,11 @@ async function start(): Promise<void> {
     const questAt = questing ? questLead : undefined;
     // Nothing leads anywhere from inside the hall but its own doors.
     const going =
-      panelOpen || card.visible || inHall ? undefined : lead ? guidePlace() : (mapSpot ?? questAt);
+      panelOpen || card.visible || inHall || inFight
+        ? undefined
+        : lead
+          ? guidePlace()
+          : (mapSpot ?? questAt);
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     let pointed = going !== undefined && !arrived;

@@ -77,12 +77,12 @@ function paint(edge: Float, pattern: Float, fill: Float): THREE.Material {
   const strong = max(edge, pattern);
   const own = mix(vec3(dark.r, dark.g, dark.b), vec3(danger.r, danger.g, danger.b), strong);
   const seen = mix(own, vec3(danger.r, danger.g, danger.b), fill);
-  const colour = mix(seen, hot, lands);
+  const colour = mix(seen, hot, lands.mul(0.85));
   material.colorNode = colour;
   // Under the pattern the stone is darkened, so that it shows by day as well.
   const cover = max(max(strong, fill.mul(0.62)), float(0.34));
-  material.maskNode = max(cover, lands).greaterThan(bayerThreshold());
-  glows(material, colour.mul(max(strong.mul(0.35), lands.mul(0.8))));
+  material.maskNode = max(cover, lands.mul(0.78)).greaterThan(bayerThreshold());
+  glows(material, colour.mul(max(strong.mul(0.35), lands.mul(0.3))));
   return material;
 }
 

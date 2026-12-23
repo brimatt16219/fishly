@@ -38,6 +38,8 @@ export const BOT_SKILLS: Readonly<Record<'sharp' | 'steady' | 'slow' | 'careless
 export type BotAct =
   { type: 'cast' } | { type: 'press'; turn: number; step: number; held: boolean };
 
+/** The fewest steps between a press and letting go. */
+const THUMB = 6;
 /** How near the edges of the ring it walks, as metres from the middle of the basin. */
 const NEAR = 10.4;
 const FAR = 14.2;
@@ -57,7 +59,9 @@ export class BossBot {
   private turnAt = 0;
   private path: number[] = [];
   private attacks: LineAttack[] = [];
-  private line: { setup: LineSetup; state: LineState; holding: boolean } | undefined;
+  private line:
+    | { setup: LineSetup; state: LineState; holding: boolean; changed: number }
+    | undefined;
   private castAt = 0;
   private hooked = false;
   private marks: { mark: Mark; at: number; from: number }[] = [];
@@ -99,6 +103,7 @@ export class BossBot {
           setup: event.setup,
           state: startLine(event.setup, event.from),
           holding: false,
+          changed: 0,
         };
         break;
       case 'fix':
@@ -160,9 +165,11 @@ export class BossBot {
     while (line.state.step <= until && this.path[line.state.step] !== undefined) {
       if (line.state.snapped) break;
       const { step } = line.state;
-      const held = this.steer(line);
+      // A thumb does not change its mind sixty times a second.
+      const held = step - line.changed < THUMB ? line.holding : this.steer(line);
       if (held !== line.holding) {
         line.holding = held;
+        line.changed = step;
         acts.push({ type: 'press', turn: this.turn, step, held });
       }
       stepLine(line.state, line.setup, this.path[step] ?? 500, this.attacks, held);

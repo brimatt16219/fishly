@@ -7,12 +7,14 @@ import {
   length,
   max,
   mix,
+  normalWorld,
   positionLocal,
   sin,
   step,
   uniform,
   uv,
   vec3,
+  vertexColor,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import { bayerThreshold } from '../effects/dither';
@@ -62,6 +64,7 @@ export class Lair {
   private faces: THREE.Group[][] = [];
   private open = 0;
   private fled = 0;
+  private seen = false;
 
   private hands: THREE.InstancedMesh[] = [];
   private readonly reaching: (Risen & { x: number; z: number; turn: number; size: number })[] = [];
@@ -129,9 +132,13 @@ export class Lair {
     this.group.add(gate);
     this.hands = models.partsOf('ithmere-hand', 1).flatMap(({ geometry }) => {
       const material = new THREE.MeshBasicNodeMaterial();
-      const pale = vec3(0.77, 0.93, 0.95);
+      // Lit from below, so that the fingers stand out from one another.
+      const face = step(0.35, normalWorld.y)
+        .mul(0.22)
+        .add(step(0.2, normalWorld.x.abs()).mul(0.16));
+      const pale = vertexColor().rgb.mul(face.add(0.52));
       material.colorNode = pale;
-      glows(material, pale.mul(0.45));
+      glows(material, pale.mul(0.16));
       const mesh = new THREE.InstancedMesh(geometry, material, MOST_HANDS);
       mesh.count = 0;
       mesh.frustumCulled = false;
@@ -259,7 +266,10 @@ export class Lair {
   ): void {
     const { seconds, now, delta, stir, awake, open, swirl } = options;
     this.group.visible = near;
-    if (!near) return;
+    if (!near) {
+      this.seen = false;
+      return;
+    }
     this.build();
     this.seconds.value = seconds;
     this.swirl.value += (swirl - this.swirl.value) * Math.min(1, delta * 0.8);
@@ -267,8 +277,10 @@ export class Lair {
 
     const towards = (value: number, to: boolean, within: number): number =>
       Math.min(1, Math.max(0, value + ((to ? 1 : -1) * delta) / within));
-    this.open = towards(this.open, open, 1.1);
-    this.fled = towards(this.fled, awake, 1.8);
+    // On coming here it is simply as it is; after that it moves.
+    this.open = this.seen ? towards(this.open, open, 1.1) : Number(open);
+    this.fled = this.seen ? towards(this.fled, awake, 1.8) : Number(awake);
+    this.seen = true;
     if (this.roots) {
       const { shut, aside } = this.roots;
       const drawn = ease(this.open);

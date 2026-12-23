@@ -96,6 +96,9 @@ export class BossFightBot {
         if (message.type === 'wakes') bot.way = way;
       }
     });
+    room.onLeave((code) => {
+      if (!this.over) console.log(`Bot ${this.index} was cut off (${code})`);
+    });
     // Every other kind of message a page listens to as well.
     room.onMessage('*', () => {});
     room.send(ROOM.clock, { at: { x: bot.x, z: bot.z } });
@@ -116,7 +119,7 @@ export class BossFightBot {
     let moved = 0;
     let told = { x: 0, z: 0 };
     const mood = (): string => (room.state as { boss?: { mood?: string } }).boss?.mood ?? '';
-    while (!this.over && performance.now() < until) {
+    while (!this.over && room.connection.isOpen && performance.now() < until) {
       await pause(FRAME_MS);
       const now = performance.now();
       if (mood() !== 'line') bot.loose();

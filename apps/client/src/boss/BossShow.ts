@@ -79,10 +79,12 @@ export interface BossFrame {
   whereIs: (id: string) => THREE.Vector3 | undefined;
   /** A panel is open over the picture. */
   covered: boolean;
+  /** A banner stands where the meter does. */
+  bannered: boolean;
 }
 
 /** How far over a player's feet their flames stand. */
-const OVER_HEAD = 2.55;
+const OVER_HEAD = 2.3;
 /** Metres from the lair within which it is drawn at all. */
 const NEAR = 80;
 /** Seconds a few words at the start of a phase stay up. */
@@ -240,10 +242,14 @@ export class BossShow {
     focus.y += this.lean * 0.8;
   }
 
-  /** How far a line in it is raised up the screen on a phone, clear of the bar. */
+  /**
+   * How far the picture is raised on a phone: up while a line is out, clear of
+   * the bar, and down while it stands tall, clear of what lies at the top.
+   */
   get raise(): number {
-    return this.line.isOn ? 0.07 : 0;
+    return this.lift;
   }
+  private lift = 0;
 
   // -------------------------------------------------------------- what the room says
 
@@ -306,7 +312,7 @@ export class BossShow {
     ].filter((line) => line !== '');
     if (unhurt) lines.push('Hardly touched!');
     // After the light has gone up.
-    const wait = won ? 5200 : 1500;
+    const wait = won ? 8600 : 1500;
     setTimeout(
       () =>
         this.hooks.announce(won ? 'Beaten' : `${name} sank`, won ? title : 'It got away', lines),
@@ -380,6 +386,8 @@ export class BossShow {
     this.lean += ((this.isFighting && this.mood !== 'called' ? 1 : 0) - this.lean) * drawn;
     const dark = this.phase === 2 && (this.mood === 'line' || this.mood === 'loose');
     this.dimmed += ((dark && this.inside ? 1 : 0) - this.dimmed) * drawn;
+    const lift = this.line.isOn ? 0.07 : this.isFighting && this.mood !== 'line' ? -0.075 : 0;
+    this.lift += (lift - this.lift) * drawn;
     this.tired += (this.strength - this.tired) * Math.min(1, delta * 1.8);
     if (this.mood === 'won' && since > 5 && since < 11) this.motes(delta);
 
@@ -576,9 +584,9 @@ export class BossShow {
     const stir = called
       ? { share: 1, words: `${this.boss.name} comes up in ${countWords(view.left)}` }
       : asleep && inFen
-        ? { share: view.stir, words: `Stir ${Math.floor(view.stir * 100)}%` }
+        ? { share: view.stir, words: `Stir ${Math.min(99, Math.round(view.stir * 100))}%` }
         : undefined;
-    hud.showStir(covered ? undefined : stir, frame.top);
+    hud.showStir(covered || frame.bannered ? undefined : stir, frame.top);
 
     const over: FlameOver[] = [];
     if (sees) {

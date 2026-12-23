@@ -221,7 +221,7 @@ export class Boss {
       this.call(now);
       if (what === 'rise' && this.risesAt !== undefined) this.risesAt = now;
     } else if (what === 'break' && this.fight) {
-      this.fight.strength = 0.001;
+      this.fight.strength = 0;
     } else if (what === 'sleep' && this.awake) this.sleep(false, now);
   }
 
