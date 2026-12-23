@@ -161,12 +161,18 @@ An inside is a group of rooms joined by doors: a cellar, a home, a temple, a lib
    - A pool names its area and habitat. Its water is the lamp of the room: `glow` is its light and `shines` where that falls on the floor. `shapes` swim in it, for looks. Fish go in as anywhere else (Adding a fish); every water needs its Common fish without preferences. An inside with a page of its own gets an area without levels, as the Scullery has. Adding fish to the page of a big island makes that page longer for everybody.
    - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
    - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
+   - **Two times in one room:** `past` gives a room of Mistmere Fen another look while the bell rings, with things that are there `thenOnly` or `nowOnly` and folk of the past. A pool with `drains` is dry floor for as long, and whoever stands on it when the bell stops is put back where the pool says. A quest step with `bell` counts only while it rings, one with `still` only while it does not.
+   - `opens` can also wait for a `time` of day, or for a dream (`dreams: true`). A pool that is `dreamt` takes its water, fish and light from what its player has whispered (`src/dreams.ts`).
    - A cave that a boat sails into is not built yet. Give it a door at its mouth.
 4. **People, quests, hidden places** go in their own lists, at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
 5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
 6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
 
 `fishly.connection.changeClock({ at: ... })` with a spot of a room stands you in it.
+
+## Somebody to see home, and dreams
+
+`src/homes.ts` has who can be lost in Mistmere Fen while the bell rings, and the houses with their hints. A hint must fit its house and no other, by what can be seen on the roof; the room sends the words only, never the house. `src/dreams.ts` has the words that can be whispered to the giant of Emberjaw: each is a look, a habitat with its Common fish, things, a colour for his eyelid and what then hangs over his eye. What a player has done is kept in the quests table under `homes` and `dreams`, so those two can never be the name of a quest.
 
 ## Lava
 
