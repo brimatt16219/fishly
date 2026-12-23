@@ -129,6 +129,8 @@ export function buildTufts(
   style: TuftStyle,
   wind: Wind,
   random: () => number,
+  /** The colours at a spot, where a place has more than one ground. */
+  colorsAt?: (x: number, z: number) => readonly number[] | undefined,
 ): THREE.InstancedMesh {
   const kept = materials.get(wind) ?? new Map<TuftStyle, THREE.Material>();
   materials.set(wind, kept);
@@ -146,7 +148,7 @@ export function buildTufts(
     turn.setFromAxisAngle(up, random() * Math.PI * 2);
     size.set(height, height, height);
     mesh.setMatrixAt(i, matrix.compose(spot, turn, size));
-    mesh.setColorAt(i, color.set(pick(random, style.colors)));
+    mesh.setColorAt(i, color.set(pick(random, colorsAt?.(spot.x, spot.z) ?? style.colors)));
   });
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

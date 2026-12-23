@@ -2,6 +2,8 @@ import type { Season, Weather } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import { Sparks } from '../effects/Sparks';
 import { PALETTE, type Paint } from '../models/palette';
+import { QuarterAir } from '../quarterholm/QuarterAir';
+import { outsideIt } from '../quarterholm/seasons';
 import { createRandom } from '../util/random';
 import { Falling } from './Falling';
 import { blendLooks, SEASON_LOOKS, WEATHER_LOOKS, type WeatherLook } from './looks';
@@ -87,7 +89,9 @@ export class WeatherShow {
   private from: WeatherLook = WEATHER_LOOKS.clear;
   private turned = 1;
   private readonly rain = new Falling({ most: 1100, opacity: 0.5, streaks: true });
-  private readonly drift = new Falling({ most: 900, opacity: 1 });
+  /** The season's, everywhere but over Quarterholm, which has four of its own. */
+  private readonly drift = new Falling({ most: 900, opacity: 1, within: outsideIt });
+  private readonly quarters = new QuarterAir();
   private readonly bolt = new Bolt();
   /** Sparks of its own, so that falling stars never push out those of a catch. */
   private readonly stars = new Sparks();
@@ -106,7 +110,13 @@ export class WeatherShow {
   constructor(private readonly events: WeatherEvents) {
     this.rain.size.value.set(1, 9);
     this.rain.setColors([0xd8ecf8, 0xb4d4e8, 0xf4fbff]);
-    this.group.add(this.rain.mesh, this.drift.mesh, this.bolt.mesh, this.stars.mesh);
+    this.group.add(
+      this.rain.mesh,
+      this.drift.mesh,
+      this.bolt.mesh,
+      this.stars.mesh,
+      this.quarters.group,
+    );
   }
 
   /** What the reflection in the sea leaves out. */
@@ -163,6 +173,14 @@ export class WeatherShow {
       ...common,
       velocity: this.velocity,
       density: count * look.drift * Math.max(LEAST_SHARE, this.share),
+    });
+
+    this.quarters.update(delta, seconds, {
+      ...common,
+      focus: frame.focus,
+      wind: frame.wind,
+      blown: 0.3 + 1.7 * look.wind * look.wind,
+      share: look.drift * Math.max(LEAST_SHARE, this.share),
     });
 
     this.right.setFromMatrixColumn(camera.matrixWorld, 0);

@@ -1205,6 +1205,17 @@ Rules:
 - **Seven hidden places,** which nothing on the chart or the goal line leads to. The quest book has a page that lists them by their hints until they are found. They give a mask to wear, an ornament, 3,000 coins and bait, a short way by a chimney, and two titles: Sooty, and for all seven Knows the Way.
 - **Its boss** is Ithmere, below.
 
+### The Near Isles
+
+**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+
+- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
+- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
+- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+
+A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
 ### The Midway Isles
 
 **Decided (2026-12-23):** three places for levels 10 to 38, beside the Dawdler and the Arches. **Built (task 4.3), names, people and numbers proposed.** Each has one thing that can be done nowhere else, and the room decides it.
@@ -1242,14 +1253,74 @@ By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
 
+### Quarterholm
+
+**Proposed values (task 4.7),** for levels 30 to 60, far out to the north-west. The rule is in `packages/content/src/quarterholm.ts`, the place in `places/quarterholm.ts`.
+
+- **What it is:** a round island cut like a cake. Two lines of worn kerb stones cross in its middle, and each quarter keeps one season for ever: summer to the right of the pier with wheat, hives and a hay-cock, autumn to its left, winter beyond with an ice shelf and floes, and spring with cherry trees. **Here the ground itself differs,** besides the light, the grass, the shore and what drifts in the air; everywhere else a season stays a tint and things in the air, as decided.
+- **Stepping over a line.** The light and the snow belong to their quarter and end at the stones, so both sides are in the picture at once and nothing jumps; only the wash of the whole picture turns over a few steps. Each season gives a note of its own as a line is crossed, and the icon beside the time shows the season one stands in.
+- **The season on demand is a lent sky.** Fish that wish for a season have 0.7 of their chance in its quarter, and all of it only while that season is really on. So one quarter is always the strong one: a brass hare on a vane in the middle runs towards it. Coats of a season come only from the real one.
+- **The odd day.** Four quarters of ninety-one days leave one day over, and it is kept in a basin where the lines cross, under a lid of four stones. **Land a fish in each season, in the order of the year, standing in that season,** beginning with any of them. Each stone lights, and after the fourth the lid goes down for three minutes. Three fish live only there, among them the Yearwheel, and they bite after 0.85 of the wait. A fish out of turn costs nothing. The lid is each player's own, lasts as long as they stay in the game, and no new round begins while it is open.
+- **Who is there:** Hesper Lammas, who rakes the leaves back over the line (_Once Round_, which teaches the round, for the Shaken Globe bobber), Tobit Candlemas on the ice, who buys fish, and **the Odd Gate,** a gate with no wall on either side, which asks four riddles, one to a season, and then a fifth (_Five Good Questions_). For those it gives the **Contrary Rod** (Lure 34, Luck 48, Control 15, Calm 16, 2,400 kg): behind what coins buy at its level, and fish out of their hour, weather or season bite half as often again on it. Between winter and spring lies the week of mud, which is a hidden place.
+
+### The fish of the Far Isles
+
+One page for the far places. Task 4.7 writes twelve of them (proposed), all on Quarterholm. Base XP is 28.
+
+| Fish           | Tier      | Weight, kg  | Coins per kg | Water           | Prefers             | Fights as                  |
+| -------------- | --------- | ----------- | ------------ | --------------- | ------------------- | -------------------------- |
+| Workaday Roach | Common    | 0.08 to 0.6 | 28.5         | All four ponds  |                     | Drifter                    |
+| Catkin Catfish | Uncommon  | 0.3 to 1.8  | 23           | Blossom Pond    | Spring              | Sulker, drifter            |
+| Petalskirt     | Rare      | 0.3 to 1.9  | 77           | Blossom Pond    | Spring              | Circler, drifter           |
+| Dogday Bream   | Uncommon  | 0.4 to 2.2  | 18           | Midsummer Pool  | Summer              | Sulker                     |
+| Haymaker       | Epic      | 2 to 9      | 48           | Midsummer Pool  | Summer, dawn, day   | Thrasher, darter           |
+| Conkerhead     | Uncommon  | 0.4 to 2.2  | 18           | Leaffall Tarn   | Autumn              | Diver, sulker              |
+| Stagleaf       | Rare      | 1 to 5      | 29           | Leaffall Tarn   | Autumn              | Leaper, diver              |
+| Bobble Cod     | Uncommon  | 0.3 to 1.6  | 26           | The Ice Hole    | Winter              | Drifter, diver             |
+| Solstice Pike  | Epic      | 3 to 11     | 37           | The Ice Hole    | Winter, dusk, night | Feinter, darter, sulker    |
+| Leapling       | Common    | 0.04 to 0.3 | 56           | **The Odd Day** |                     | Darter                     |
+| Yesterfin      | Rare      | 0.5 to 3    | 49           | **The Odd Day** |                     | Feinter, circler           |
+| Yearwheel      | Legendary | 12 to 48    | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
+
+`pnpm pacing far-isles` (with a day taken as average over the seasons) gives 2,750 coins an hour with the Quayside Rod, 3,770 with the Stairwright, 5,700 with the Reefheart and 8,400 with the Moonrake over all five waters. With the Moonrake the ponds pay 5,900 to 7,200 an hour and the Odd Day 15,600, so that going round and round comes to about 12,000 with the walking counted: what the Fen pays (11,900), and nobody earns more by standing still.
+
 ### The Near Isles
 
-**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+### Stopclock
 
-- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
-- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
-- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
-- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+**Proposed values (task 4.6),** for levels 40 to 75, 500 m out to the east. The rule is in `packages/content/src/stopclock.ts` and `packages/shared/src/stopclock.ts`, the place in `places/stopclock.ts`.
+
+- **What it is:** a clock tower that lay down in the sea to look at the sky. Its face is a ring of white enamel to walk on, and the middle of it is still water with the wheels in it. It reads upright in the first picture.
+- **Set the hands and it is that hour, there and for that player alone.** At the setting wheel the hands on the great face and the sky over the place turn as the player turns them, and stay as they are left, also after a break, until they are set again or let go with the sun. The hour is lent to the water in the face and to nothing else: a fish that wishes for it keeps 0.7 of its chance, as under any borrowed sky.
+- **Three lost parts open it:** Ottilie Tarry, the clockminder, asks for the short hand from Gullwing Bar, the long one from Kettle Rock and the key from Tidelight Knoll (the Cuckoo bobber). Until then its water has the real hour, like any other.
+- **Six fish:** the Tickfin and the Second Hand mind no hour; the Cockcrow wants dawn, the Gnomon Bream the day, the Dimmet Ray dusk and the Mainspring night.
+- **The Pendulum Rod,** for three Cockcrows: twice as good as another rod at bringing up fish outside their hour, weather or season, and otherwise ordinary for its worth.
+
+### The Weighhouse
+
+**Proposed values (task 4.6),** for levels 40 and up, 530 m out to the west. The rule is in `packages/content/src/weighhouse.ts` and `packages/shared/src/scales.ts`.
+
+- **What it is:** a stone figure on one knee, its eyes shut, holding a beam over its head with a bowl as wide as a boat at either end.
+- **Balance the scales.** A player lays fish from their bag into the empty bowl until it weighs what the stone in the other does, to within 5 in 100. The beam outside leans as they choose. It asks first; then the fish are gone, the basin before the figure fills, and for ten minutes that player can fish it. Favourites and special fish cannot be laid in.
+- **The stone is each player's own** and grows slowly with the heaviest fish they ever caught: 4 kg for a best of 1 kg, 22 kg for one of 100 kg. The heavy and cheap fish of any bag will do, which gives old fish a use at every level. The basin and its time are saved with the fish that paid for them, in one write.
+- **The small scales** weigh any one fish for nothing: against its kind, the player's own best, and the first on that species' board. They read the boards of the book and nothing else, so names are hidden there as they are on the boards.
+- **Four fish** live only in the basin: Makeweight, Pennyweight, Avoirdupois and Equipoise. Hester Scruple, the weighmaster, asks for two Makeweights (the Pocket Scales bobber).
+
+### Raftmarket
+
+**Proposed values (task 4.6),** for levels 25 to 90. `packages/content/src/raftmarket.ts` holds its berths, stalls and people, `packages/shared/src/raftmarket.ts` its rule.
+
+- **What it is:** nine rafts lashed into one, with three striped stalls, strings of lanterns, a well in the middle, and a cat.
+- **It lies somewhere else every day of the game.** Eleven berths, each off a place that is there already, one after another. Which one follows from the time alone, so it is the same on every server and needs no more than a number sent. The notice board on Lanternquay says where it is, for how long, and where it goes next; the chart shows it to everybody, and an arrow points to it from 260 m.
+- **Whoever is on it goes along.** The rafts cast off, the screen is dark for a moment, and everybody on them stands where they stood, at the next berth. Boats tied up to them go too, with whoever is in them, and so does a line that is out. It is said 45 seconds before. A boat that only lies near stays where it is, and one that lies where the rafts tie up is moved aside. The bell calls a player's boat from any berth, and takes home a player who owns none. So nobody is ever stranded, and nobody loses anything.
+- **No coins are taken, and none are given.** Each stall wants a certain fish for each thing, and another at every berth: Dilly Haggerty gives bait, Juno Truck bobbers no shop has, Osric Lash things for tanks. Bait costs fish worth about what the bait costs in coins (a test holds it between 0.95 and 1.35 times), so nothing is made by going round in circles. Favourites, special fish and fish that somebody else caught are never taken, and it asks first.
+- **Four fish** live in its shade and go where it goes: Fenderfish, Awningfin, Haggler and Strungalong. Juno asks for four Fenderfish for Ballast, the cat (the Stowaway bobber).
+
+It was planned for two evenings of each season. A berth for each day of the game was chosen instead: a season is nearly ten hours, and hardly anybody would ever have met it.
+
+### The fish of the Far Isles
+
+One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. `pnpm pacing far-isles` gives, over these three waters and without bait, about 7,600 coins an hour with the Ferrypole Rod and 11,100 with the Moonrake; the Weighhouse's water counts there as if it were always full, so real hours pay a little less.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 

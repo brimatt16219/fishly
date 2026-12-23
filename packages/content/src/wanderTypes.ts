@@ -58,37 +58,23 @@ export interface HitchSpot {
 }
 
 /**
- * A place that walks. What is on it is in metres from its own middle, with its
- * head at +z, as a boat's bow is; `round` is in the sea.
+ * A place that is not always in one spot, and carries players and the boats
+ * tied up to it along, as a boat carries its crew. What is on it is in metres
+ * from its own middle.
  */
-export interface DawdlerRules {
+export interface CarrierRules {
   /** A short word that players' charts are saved with, and that boats' owners never have. Never change it. */
   id: string;
   name: string;
   note: string;
-  /** What the chart says of it to whoever has not been on it. */
-  rumour: string;
   /** Everything of it is within this of its middle. */
   radius: number;
-  /** Whose page its fish are on, and its two waters. */
+  /** Whose page its fish are on. */
   area: AreaId;
-  pondWater: string;
-  stirredWater: string;
-  /** The corners of its round, joined by a smooth line, and how many seconds once round takes. */
-  round: readonly Corner[];
-  roundSeconds: number;
-  /** Metres of one stride, and how unevenly it goes within one: 0 as a boat does, up to 0.9. */
-  stride: number;
-  surge: number;
   /** What a player stands on, as a boat has it. Nobody steers it, buys it or calls it. */
   body: Boat;
-  /** What a boat is nudged off, and where no bobber lies. */
+  /** What a boat is nudged off. The first is what boats are tied up beside. */
   girths: readonly Girth[];
-  solid: readonly Girth[];
-  /** The pond on its shell, and how high its water is. */
-  pond: { outline: readonly Corner[]; y: number };
-  /** How far from its middle its feet stir up the sea. */
-  stirs: number;
   /** How near a hull comes to its side for whoever is aboard to climb over. */
   climb: number;
   /** Deck no higher than this is by the water, where boats are boarded. */
@@ -98,6 +84,27 @@ export interface DawdlerRules {
   bell: { x: number; z: number; reach: number };
   /** Who lives on it. Their place is on it too. */
   people: readonly Townsperson[];
+}
+
+/** A place that walks, with its head at +z, as a boat's bow is; `round` is in the sea. */
+export interface DawdlerRules extends CarrierRules {
+  /** What the chart says of it to whoever has not been on it. */
+  rumour: string;
+  /** Its two waters. */
+  pondWater: string;
+  stirredWater: string;
+  /** The corners of its round, joined by a smooth line, and how many seconds once round takes. */
+  round: readonly Corner[];
+  roundSeconds: number;
+  /** Metres of one stride, and how unevenly it goes within one: 0 as a boat does, up to 0.9. */
+  stride: number;
+  surge: number;
+  /** Where no bobber lies. */
+  solid: readonly Girth[];
+  /** The pond on its shell, and how high its water is. */
+  pond: { outline: readonly Corner[]; y: number };
+  /** How far from its middle its feet stir up the sea. */
+  stirs: number;
   /** From how far off its gulls are seen from a boat. */
   gulls: number;
 }

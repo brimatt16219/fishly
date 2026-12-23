@@ -225,6 +225,8 @@ export interface Pool {
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** It is not always there: what draws it is the page's own (`apps/client/src/isles`). */
+  comesAndGoes?: true;
   /** What it is, if not water. It is drawn, walked round and fished by that. */
   liquid?: 'lava';
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */

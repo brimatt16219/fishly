@@ -18,9 +18,13 @@ import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
+import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
+import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
+import { STOPCLOCK_FISH } from './fish/stopclock.ts';
+import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
 import type { FishSpecies } from './types.ts';
@@ -109,7 +113,9 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
@@ -121,7 +127,9 @@ export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
+export { STOPCLOCK } from './stopclock.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export type * from './tradeTypes.ts';
 export { NETS, TRAPS } from './traps.ts';
 export type {
   AquariumRules,
@@ -248,6 +256,7 @@ export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
+export { WEIGHHOUSE } from './weighhouse.ts';
 export { WINCHES, type Winch, type WinchHook, type WinchRules } from './winches.ts';
 export { WORLD_RULES } from './world.ts';
 
@@ -263,6 +272,7 @@ export const FISH: readonly FishSpecies[] = [
   ...WINDFALL_ORCHARD_FISH,
   ...LONG_LEGS_FISH,
   ...MOTHWICK_WOOD_FISH,
+  ...QUARTERHOLM_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
   ...DRIZZLE_END_FISH,
@@ -271,4 +281,7 @@ export const FISH: readonly FishSpecies[] = [
   ...OPEN_PALM_FISH,
   ...SKYGLASS_FLATS_FISH,
   ...LOW_HOLD_FISH,
+  ...STOPCLOCK_FISH,
+  ...WEIGHHOUSE_FISH,
+  ...RAFTMARKET_FISH,
 ];

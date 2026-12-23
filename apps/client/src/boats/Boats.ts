@@ -1,5 +1,5 @@
 import { BOATS, type Boat } from '@fishly/content';
-import { deckHeight, oneTurn, type Pose, toBoat, toSea } from '@fishly/shared';
+import { deckHeight, oneTurn, type Pose, readHitch, toBoat, toSea } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { CrestFlag } from '../guild/crestThings';
 import type { ModelLibrary } from '../models/ModelLibrary';
@@ -34,10 +34,10 @@ export interface BoatsWorld {
   splash(x: number, z: number, droplets: number, power: number): void;
 }
 
-/** Seconds a boat takes to come round to where it is tied up beside the Dawdler. */
+/** Seconds a boat takes to come round to where it is tied up beside a carrier. */
 const TIE_SECONDS = 2.6;
 
-/** A place that carries players as a boat does, though nobody sails it: the Dawdler. */
+/** A place that carries players as a boat does, though nobody sails it: the Dawdler and Raftmarket. */
 export interface Carrier {
   id: string;
   boat: Boat;
@@ -68,9 +68,9 @@ class Afloat {
   /** Whether the mist lets it through, as the room has it. */
   letIn = false;
   lit = false;
-  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  /** What it is tied up beside, and at which spot, as one number (`hitchCode`), or 0. */
   hitch = 0;
-  /** Where it lay when it was tied up, on the Dawdler's own ground, and for how long it has been. */
+  /** Where it lay when it was tied up, on the carrier's own ground, and for how long it has been. */
   tiedFrom: Pose | undefined;
   tiedFor = 0;
   /** The spirit lantern at its bow, once it has had one. */
@@ -175,7 +175,8 @@ export class Boats {
 
   constructor(
     private readonly world: BoatsWorld,
-    private readonly carrier?: Carrier,
+    /** In the order the room counts them by. */
+    private readonly carriers: readonly Carrier[] = [],
   ) {
     this.group.add(this.wake.mesh);
   }
@@ -203,8 +204,8 @@ export class Boats {
       afloat.glide = new Glide();
       afloat.tiedFor = 0;
       afloat.tiedFrom = undefined;
-      const { carrier } = this;
-      if (view.hitch > 0 && carrier && afloat.placed) {
+      const carrier = this.hitchedTo(view.hitch);
+      if (carrier && afloat.placed) {
         const lay = toBoat(carrier.at, afloat.at.x, afloat.at.z);
         afloat.tiedFrom = { ...lay, facing: oneTurn(afloat.at.facing - carrier.at.facing) };
       }
@@ -243,33 +244,42 @@ export class Boats {
     return this.carrying(ownerId) ?? this.boats.get(ownerId);
   }
 
-  /** The Dawdler, if that is whose id it is and its place is known. */
+  /** The carrier whose id it is, if its place is known. */
   private carrying(ownerId: string): Carrier | undefined {
-    const { carrier } = this;
-    return carrier?.isKnown && carrier.id === ownerId ? carrier : undefined;
+    return this.carriers.find(({ id, isKnown }) => isKnown && id === ownerId);
   }
 
-  /** Whether whoever is aboard is carried along by the Dawdler: on it, or on a boat tied up to it. */
+  private hitchedTo(hitch: number): Carrier | undefined {
+    return this.carriers[readHitch(hitch)?.carrier ?? -1];
+  }
+
+  /** What carries whoever is aboard along: they are on it, or on a boat tied up to it. */
+  carrierOf(ownerId: string): Carrier | undefined {
+    return this.carrying(ownerId) ?? this.hitchedTo(this.boats.get(ownerId)?.hitch ?? 0);
+  }
+
   isCarried(ownerId: string): boolean {
-    return this.carrying(ownerId) !== undefined || (this.boats.get(ownerId)?.hitch ?? 0) > 0;
+    return this.carrierOf(ownerId) !== undefined;
   }
 
-  /** Where a player's boat lies tied up beside the Dawdler, or nothing if it is not. */
+  /** Where a player's boat lies tied up beside a carrier, or nothing if it is not. */
   tiedAt(ownerId: string): Pose | undefined {
     const afloat = this.boats.get(ownerId);
     return afloat && this.tied(afloat);
   }
 
-  /** The boats tied up beside the Dawdler, by their owners' ids. */
-  get atTheDawdler(): string[] {
-    return [...this.boats].filter(([, { hitch }]) => hitch > 0).map(([ownerId]) => ownerId);
+  /** The boats tied up beside a carrier, by their owners' ids. */
+  tiedTo(id: string): string[] {
+    return [...this.boats]
+      .filter(([, { hitch }]) => this.hitchedTo(hitch)?.id === id)
+      .map(([ownerId]) => ownerId);
   }
 
-  /** Where a boat that is tied up lies now: over from where it lay, on the Dawdler's own ground. */
+  /** Where a boat that is tied up lies now: over from where it lay, on the carrier's own ground. */
   private tied({ boat, hitch, tiedFrom, tiedFor }: Afloat): Pose | undefined {
-    const { carrier } = this;
-    if (hitch === 0 || !carrier?.isKnown) return undefined;
-    const lies = carrier.hitched(boat, hitch - 1);
+    const carrier = this.hitchedTo(hitch);
+    if (!carrier?.isKnown) return undefined;
+    const lies = carrier.hitched(boat, readHitch(hitch)?.spot ?? 0);
     const t = tiedFor / TIE_SECONDS;
     if (!tiedFrom || t >= 1) return lies;
     const share = t * t * (3 - 2 * t);
@@ -287,7 +297,7 @@ export class Boats {
   }
 
   underWay(ownerId: string): boolean {
-    // Beside the Dawdler, or on it, it is the sea that goes by.
+    // Beside a carrier, or on it, it is the sea that goes by.
     return !this.isCarried(ownerId) && (this.boats.get(ownerId)?.speed ?? 0) > UNDER_WAY;
   }
 
@@ -344,20 +354,20 @@ export class Boats {
     this.seenThrough = ownerId;
     const now = this.rootOf(ownerId);
     if (now) this.cut.apply(now, true);
-    this.dressed = this.carrier?.parts ?? 0;
+    this.dressed = this.carriers.find(({ id }) => id === ownerId)?.parts ?? 0;
   }
 
   private dressed = 0;
   private rootOf(ownerId: string | undefined): THREE.Object3D | undefined {
     if (ownerId === undefined) return undefined;
-    return ownerId === this.carrier?.id ? this.carrier.root : this.boats.get(ownerId)?.root;
+    return (this.carriers.find(({ id }) => id === ownerId) ?? this.boats.get(ownerId))?.root;
   }
 
   /** Where the player is, for the cut. `toCamera` points from the island to the camera. */
   cutRound(player: THREE.Vector3, toCamera: THREE.Vector3): void {
-    // What was built onto the Dawdler since is cut as the rest of it is.
-    const { carrier, seenThrough } = this;
-    if (carrier && seenThrough === carrier.id && carrier.parts !== this.dressed) {
+    // What was built onto a carrier since is cut as the rest of it is.
+    const carrier = this.carriers.find(({ id }) => id === this.seenThrough);
+    if (carrier && carrier.parts !== this.dressed) {
       this.dressed = carrier.parts;
       this.cut.apply(carrier.root, true);
     }
@@ -376,6 +386,13 @@ export class Boats {
         afloat.tiedFor += delta;
         const lies = this.tied(afloat);
         if (!lies) continue;
+        // The rafts are at another berth, and the boat with them: it did not sail there.
+        if (Math.hypot(lies.x - at.x, lies.z - at.z) > CALLED_FAR) {
+          afloat.follow = new Follow();
+          Object.assign(was, lies);
+          afloat.speed = 0;
+          afloat.turning = 0;
+        }
         Object.assign(at, lies);
         afloat.follow.take(was, at, delta);
       } else {

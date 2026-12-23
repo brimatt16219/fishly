@@ -57,6 +57,8 @@ describe('gear on the page', () => {
       'Turns 20% of plain fish Quenched, wherever you fish',
       'Heat-proof: lava does not burn it',
       'Fish come heavier',
+      'Fish out of their hour or season bite 100% more often',
+      'Fish out of their hour or season bite 50% more often',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

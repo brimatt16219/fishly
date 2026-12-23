@@ -1,8 +1,10 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
+import { type WorksEffect, worksRecipes } from './worksRecipes';
 
 /**
  * Fishly's sound effects, made in code from tones and filtered noise, the
@@ -177,8 +179,10 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
+  | WorksEffect
   | CalderaEffect
   | MidwayEffect
+  | QuarterEffect
   | WanderEffect;
 
 export interface EffectOptions {
@@ -709,7 +713,9 @@ const RECIPES: Record<Effect, Recipe> = {
   ...bossRecipes(tone, hiss),
   ...calderaRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
+  ...worksRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

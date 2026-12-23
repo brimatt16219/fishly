@@ -64,7 +64,7 @@ const LISTS: Readonly<Record<MadeKind, readonly { id: string; name: string }[]>>
 };
 
 /** What a recipe makes, by name, with how many when it is more than one: "10 Changeling Grub". */
-export function madeName({ makes }: Recipe, times = 1): string {
+export function madeName({ makes }: Pick<Recipe, 'makes'>, times = 1): string {
   const name = LISTS[makes.kind].find(({ id }) => id === makes.id)?.name ?? makes.id;
   const count = (makes.count ?? 1) * times;
   return count === 1 ? name : `${count} ${name}`;
@@ -77,7 +77,7 @@ export const trapWords = ({ minutes, holds, heaviest }: TrapKind): string =>
   `A fish every ${minutes} min, holds ${holds}, ${kilos(heaviest)}`;
 
 /** What the thing does, and beside what the player has when that is worth saying. */
-export function doesWords({ makes: { kind, id } }: Recipe, bag: BagView): string[] {
+export function doesWords({ makes: { kind, id } }: Pick<Recipe, 'makes'>, bag: BagView): string[] {
   switch (kind) {
     case 'rod': {
       const rod = RODS.find((one) => one.id === id);

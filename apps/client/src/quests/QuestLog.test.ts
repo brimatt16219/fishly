@@ -8,6 +8,7 @@ import {
   type Quest,
   type QuestStep,
   type QuestTask,
+  RAFTMARKET,
   RARITIES,
   REQUESTS,
   TOWNSFOLK,
@@ -30,7 +31,9 @@ const never = (what: string): never => {
 };
 const questOf = (id: string): Quest => QUESTS.find((quest) => quest.id === id) ?? never(id);
 const personOf = (id: string): Townsperson =>
-  [...TOWNSFOLK.people, ...DAWDLER.people].find((person) => person.id === id) ?? never(id);
+  [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people].find(
+    (person) => person.id === id,
+  ) ?? never(id);
 const puzzleOf = (id: string): Puzzle => PUZZLES.find((puzzle) => puzzle.id === id) ?? never(id);
 const stepAt = (id: string, step: number): QuestStep =>
   questOf(id).steps[step] ?? never(`step ${step} of ${id}`);
@@ -87,7 +90,7 @@ function page(kept: string | null = null, changes: Partial<QuestLogOptions> = {}
     quests: QUESTS,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: [...TOWNSFOLK.people, ...DAWDLER.people, ...PAST_FOLK],
+    people: [...TOWNSFOLK.people, ...DAWDLER.people, ...RAFTMARKET.people, ...PAST_FOLK],
     carried: () => bag,
     standing: () => player,
     kept: { read: () => kept, write: (quest) => written.push(quest) },
