@@ -27,6 +27,27 @@ export function smallIcon(id: string, scale = SCALE): HTMLCanvasElement | undefi
   return canvas;
 }
 
+/** A canvas that a model's picture is put on once it is drawn, at whole pixels. */
+export function pictureOf(
+  picture: Promise<ImageData>,
+  { width, height }: { width: number; height: number },
+  scale = 2,
+): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'picture';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.style.width = `${width * scale}px`;
+  canvas.style.height = `${height * scale}px`;
+  // A picture that could not be drawn leaves its place empty.
+  void picture.then(
+    (image) => canvas.getContext('2d')?.putImageData(image, 0, 0),
+    () => undefined,
+  );
+  return canvas;
+}
+
 /** What to say of it, a relic before a part. A second fish says all of itself on one line. */
 export function cameWithWords({
   found = [],

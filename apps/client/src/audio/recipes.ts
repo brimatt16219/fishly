@@ -147,6 +147,7 @@ export type Effect =
   | 'part'
   | 'relic'
   | 'tug'
+  | 'hammer'
   | 'special'
   | 'page'
   | 'bell'
@@ -422,6 +423,23 @@ const RECIPES: Record<Effect, Recipe> = {
   relic: (kit, out, when) => {
     tone(kit, out, when, { from: 164, peak: 0.24, attack: 0.03, decay: 1.1 });
     return tone(kit, out, when, { from: 169, peak: 0.24, attack: 0.03, decay: 1.1 });
+  },
+  // Something made at the workbench: two knocks on oak, the second home.
+  hammer: (kit, out, when) => {
+    for (const [after, from] of [
+      [0, 210],
+      [0.17, 260],
+    ] as const) {
+      hiss(kit, out, when + after, {
+        filter: 'bandpass',
+        from: 1800,
+        q: 1.4,
+        peak: 0.4,
+        decay: 0.04,
+      });
+      tone(kit, out, when + after, { from, to: 120, glide: 0.05, peak: 0.34, decay: 0.09 });
+    }
+    return when + 0.32;
   },
   // The rod pulls at the fish: one short tick.
   tug: (kit, out, when) =>

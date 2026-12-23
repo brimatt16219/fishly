@@ -547,6 +547,20 @@
         align-self: flex-start;
         image-rendering: pixelated;
       }
+      /* What a recipe takes, each with its picture. What is short stands out. */
+      .list-panel .taken {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        color: #86d67c;
+      }
+      .list-panel .taken.short {
+        color: #f0a060;
+      }
+      .list-panel .taken canvas {
+        flex: none;
+        image-rendering: pixelated;
+      }
       /* The name of an area over the parts that come from it. */
       #bag .list > .group {
         margin: 8px 0 0;
