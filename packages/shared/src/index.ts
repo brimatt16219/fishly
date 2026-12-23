@@ -160,6 +160,7 @@ export {
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
+  CLOSE_RELOAD,
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,

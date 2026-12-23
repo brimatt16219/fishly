@@ -16,6 +16,7 @@ import {
 import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, sql } from 'drizzle-orm';
 import { nextNameChange } from '../auth/names.ts';
 import type { Database, Transaction } from './database.ts';
+import { claim, databaseCode, giveUp, idOf, moving, type SeatKey, type Who } from './moving.ts';
 import {
   accounts,
   authUser,
@@ -176,12 +177,7 @@ export const GUESTS_SHOWN = 60;
 const HALLS_LISTED = 30;
 
 /** Whether an error is PostgreSQL refusing a second copy of a unique value. */
-function isDuplicate(error: unknown): boolean {
-  for (let at: unknown = error; at instanceof Object; at = (at as { cause?: unknown }).cause) {
-    if ((at as { code?: unknown }).code === '23505') return true;
-  }
-  return false;
-}
+const isDuplicate = (error: unknown): boolean => databaseCode(error) === '23505';
 
 /**
  * Reads and writes players. Every write that changes more than one table is
@@ -192,6 +188,21 @@ export class PlayerStore {
 
   constructor(db: Database) {
     this.db = db;
+  }
+
+  /** Takes a player for one page, which waits for any other to finish (`moving.ts`). */
+  claim(playerId: string, patience?: number): Promise<SeatKey> {
+    return claim(this.db, playerId, patience);
+  }
+
+  /** Lets go of them, as the page's last write. */
+  giveUp(seat: SeatKey): Promise<void> {
+    return giveUp(this.db, seat);
+  }
+
+  /** Every change to what one player has goes through here. */
+  private change<T>(who: Who, run: (tx: Transaction, playerId: string) => Promise<T>): Promise<T> {
+    return moving(this.db, [who], (tx) => run(tx, idOf(who)));
   }
 
   /**
@@ -378,11 +389,13 @@ export class PlayerStore {
   }
 
   /** Keeps a player's look. The room and the account routes check it first. `remade` uses up a second choice of body. */
-  async setLook(playerId: string, look: CharacterLook, remade = false): Promise<void> {
-    await this.db
-      .update(players)
-      .set({ look, ...(remade && { canRemake: false }) })
-      .where(eq(players.id, playerId));
+  async setLook(who: Who, look: CharacterLook, remade = false): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(players)
+        .set({ look, ...(remade && { canRemake: false }) })
+        .where(eq(players.id, playerId));
+    });
   }
 
   /** Where a signed-in person, by their sign-in id, stands. */
@@ -479,24 +492,28 @@ export class PlayerStore {
     });
   }
 
-  async setRod(playerId: string, rodId: string): Promise<void> {
-    await this.db.update(players).set({ rodId }).where(eq(players.id, playerId));
+  async setRod(who: Who, rodId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ rodId }).where(eq(players.id, playerId));
+    });
   }
 
   /** Keeps the bait for the hook, the bobber in use and the charms worn. The room checks them. */
   async setGear(
-    playerId: string,
+    who: Who,
     gear: { bait: string | null; bobber: string; worn: readonly string[] },
   ): Promise<void> {
-    await this.db
-      .update(players)
-      .set({ baitId: gear.bait, bobberId: gear.bobber, charms: [...gear.worn] })
-      .where(eq(players.id, playerId));
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(players)
+        .set({ baitId: gear.bait, bobberId: gear.bobber, charms: [...gear.worn] })
+        .where(eq(players.id, playerId));
+    });
   }
 
   /** Buys bait: the coins go, with a ledger line, and the pieces are added. */
-  async buyBait(playerId: string, baitId: string, count: number, price: number): Promise<number> {
-    return this.db.transaction(async (tx) => {
+  async buyBait(who: Who, baitId: string, count: number, price: number): Promise<number> {
+    return this.change(who, async (tx, playerId) => {
       const coins = await coinsChange(tx, playerId, -price, `bought ${count} ${baitId}`);
       await addBait(tx, playerId, baitId, count);
       return coins;
@@ -504,29 +521,35 @@ export class PlayerStore {
   }
 
   /** A bite took one piece of bait. */
-  async useBait(playerId: string, baitId: string): Promise<void> {
-    await this.db
-      .update(bait)
-      .set({ count: sql`${bait.count} - 1` })
-      .where(and(eq(bait.playerId, playerId), eq(bait.baitId, baitId)));
+  async useBait(who: Who, baitId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(bait)
+        .set({ count: sql`${bait.count} - 1` })
+        .where(and(eq(bait.playerId, playerId), eq(bait.baitId, baitId)));
+    });
   }
 
   /** Gives a player charms, bobbers and boats they have earned, for good. */
-  async give(playerId: string, things: readonly Thing[]): Promise<void> {
+  async give(who: Who, things: readonly Thing[]): Promise<void> {
     if (things.length === 0) return;
-    await this.db
-      .insert(items)
-      .values(things.map(({ kind, id }) => ({ playerId, kind, contentId: id })));
+    await this.change(who, async (tx, playerId) => {
+      await giveThings(tx, playerId, things);
+    });
   }
 
   /** Keeps where a player is in the guided first catch. */
-  async setGuideStep(playerId: string, guideStep: number): Promise<void> {
-    await this.db.update(players).set({ guideStep }).where(eq(players.id, playerId));
+  async setGuideStep(who: Who, guideStep: number): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ guideStep }).where(eq(players.id, playerId));
+    });
   }
 
   /** Keeps the places a player has landed on. */
-  async setVisited(playerId: string, visited: string[]): Promise<void> {
-    await this.db.update(players).set({ visited }).where(eq(players.id, playerId));
+  async setVisited(who: Who, visited: string[]): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ visited }).where(eq(players.id, playerId));
+    });
   }
 
   /**
@@ -534,11 +557,11 @@ export class PlayerStore {
    * ledger line, the bait, and where their finds now stand, all at once.
    */
   async found(
-    playerId: string,
+    who: Who,
     { count, burial, chests }: SavedFinds,
     held?: Findings & { reason: string },
   ): Promise<void> {
-    await this.db.transaction(async (tx) => {
+    await this.change(who, async (tx, playerId) => {
       await tx
         .update(players)
         .set({ findHour: count.hour, finds: count.finds, burial, chests })
@@ -550,16 +573,18 @@ export class PlayerStore {
   }
 
   /** Keeps the title a player wears, or none. The room checks it was earned. */
-  async setTitle(playerId: string, title: string | null): Promise<void> {
-    await this.db.update(players).set({ title }).where(eq(players.id, playerId));
+  async setTitle(who: Who, title: string | null): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.update(players).set({ title }).where(eq(players.id, playerId));
+    });
   }
 
   /**
    * Saves a landed fish: it goes into the player's items, counts in their
    * species book, and adds its XP, all at once or not at all.
    */
-  async recordCatch(playerId: string, fish: CaughtFish, itemId: string): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async recordCatch(who: Who, fish: CaughtFish, itemId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
       await tx.insert(items).values({
         id: itemId,
         playerId,
@@ -579,6 +604,7 @@ export class PlayerStore {
           fishId: fish.fishId,
           catches: 1,
           heaviestGrams: fish.grams,
+          lineGrams: fish.grams,
           giant: fish.size === 'giant',
           tiny: fish.size === 'tiny',
           shiny: fish.shiny ?? false,
@@ -591,6 +617,8 @@ export class PlayerStore {
           set: {
             catches: sql`${speciesProgress.catches} + 1`,
             heaviestGrams: sql`greatest(${speciesProgress.heaviestGrams}, ${fish.grams})`,
+            lineGrams: sql`greatest(${speciesProgress.lineGrams}, ${fish.grams})`,
+            lineAt: sql`case when ${speciesProgress.lineGrams} < ${fish.grams} then now() else ${speciesProgress.lineAt} end`,
             ...(fish.size === 'giant' && { giant: true }),
             ...(fish.size === 'tiny' && { tiny: true }),
             ...(fish.shiny && { shiny: true }),
@@ -613,8 +641,8 @@ export class PlayerStore {
    * one transaction. Refuses, changing nothing, a change that would leave the
    * player below nothing. Gives the new balance.
    */
-  async changeCoins(playerId: string, change: number, reason: string): Promise<number> {
-    return this.db.transaction((tx) => coinsChange(tx, playerId, change, reason));
+  async changeCoins(who: Who, change: number, reason: string): Promise<number> {
+    return this.change(who, async (tx, playerId) => coinsChange(tx, playerId, change, reason));
   }
 
   /**
@@ -622,9 +650,9 @@ export class PlayerStore {
    * transaction: the fish go and the coins come with a ledger line. Refuses,
    * changing nothing, if any of them is not in the bag or is a favourite.
    */
-  async sellFish(playerId: string, itemIds: readonly string[], coins: number): Promise<number> {
+  async sellFish(who: Who, itemIds: readonly string[], coins: number): Promise<number> {
     if (itemIds.length === 0) throw new Error('Nothing to sell');
-    return this.db.transaction(async (tx) => {
+    return this.change(who, async (tx, playerId) => {
       const gone = await tx
         .delete(items)
         .where(
@@ -647,32 +675,36 @@ export class PlayerStore {
   }
 
   /** Lets a fish go for nothing. A favourite stays. */
-  async releaseFish(playerId: string, itemId: string): Promise<void> {
-    const gone = await this.db
-      .delete(items)
-      .where(
-        and(
-          eq(items.playerId, playerId),
-          eq(items.id, itemId),
-          eq(items.kind, 'fish'),
-          eq(items.favourite, false),
-          isNull(items.tankId),
-        ),
-      )
-      .returning({ id: items.id });
-    if (gone.length !== 1) throw new Error(`Player ${playerId} cannot let fish ${itemId} go`);
+  async releaseFish(who: Who, itemId: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      const gone = await tx
+        .delete(items)
+        .where(
+          and(
+            eq(items.playerId, playerId),
+            eq(items.id, itemId),
+            eq(items.kind, 'fish'),
+            eq(items.favourite, false),
+            isNull(items.tankId),
+          ),
+        )
+        .returning({ id: items.id });
+      if (gone.length !== 1) throw new Error(`Player ${playerId} cannot let fish ${itemId} go`);
+    });
   }
 
-  async setFavourite(playerId: string, itemId: string, favourite: boolean): Promise<void> {
-    await this.db
-      .update(items)
-      .set({ favourite })
-      .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')));
+  async setFavourite(who: Who, itemId: string, favourite: boolean): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(items)
+        .set({ favourite })
+        .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')));
+    });
   }
 
   /** Buys a tank for the player's hall, or for nothing gives the first. */
-  async buyTank(playerId: string, tank: SavedTank, price: number): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async buyTank(who: Who, tank: SavedTank, price: number): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
       if (price > 0) await coinsChange(tx, playerId, -price, `bought tank ${tank.id}`);
       const { id: tankId, ...look } = tank;
       await tx.insert(tanks).values({ playerId, tankId, ...look });
@@ -680,39 +712,45 @@ export class PlayerStore {
   }
 
   /** Keeps a tank's habitat and what is set out in it. The room checks them. */
-  async setTank(playerId: string, { id, ...look }: SavedTank): Promise<void> {
-    await this.db
-      .update(tanks)
-      .set(look)
-      .where(and(eq(tanks.playerId, playerId), eq(tanks.tankId, id)));
+  async setTank(who: Who, { id, ...look }: SavedTank): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(tanks)
+        .set(look)
+        .where(and(eq(tanks.playerId, playerId), eq(tanks.tankId, id)));
+    });
   }
 
   /** Moves a fish from the bag into a tank, or with null back into the bag. */
-  async moveFish(playerId: string, itemId: string, tankId: string | null): Promise<void> {
-    const moved = await this.db
-      .update(items)
-      .set({ tankId })
-      .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')))
-      .returning({ id: items.id });
-    if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
+  async moveFish(who: Who, itemId: string, tankId: string | null): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      const moved = await tx
+        .update(items)
+        .set({ tankId })
+        .where(and(eq(items.playerId, playerId), eq(items.id, itemId), eq(items.kind, 'fish')))
+        .returning({ id: items.id });
+      if (moved.length !== 1) throw new Error(`Player ${playerId} has no fish ${itemId}`);
+    });
   }
 
   /** Keeps what waits in a player's hall, as it was last worked out. */
-  async setHallStore(playerId: string, store: HallStore): Promise<void> {
-    await keepStore(this.db, playerId, store);
+  async setHallStore(who: Who, store: HallStore): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await keepStore(tx, playerId, store);
+    });
   }
 
   /** Buys food for the hall's fish. `store` says what they have now. */
-  async buyFood(playerId: string, foodId: string, price: number, store: HallStore): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async buyFood(who: Who, foodId: string, price: number, store: HallStore): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
       await coinsChange(tx, playerId, -price, `bought ${foodId}`);
       await keepStore(tx, playerId, store);
     });
   }
 
   /** Takes what waited in the hall: the coins with a ledger line, the XP, the bait, and what is left. */
-  async collect(playerId: string, taken: Rate, left: HallStore): Promise<void> {
-    await this.db.transaction(async (tx) => {
+  async collect(who: Who, taken: Rate, left: HallStore): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
       await keepStore(tx, playerId, left);
       if (taken.coins > 0) await coinsChange(tx, playerId, taken.coins, 'aquarium earnings');
       if (taken.xp > 0) {
@@ -729,15 +767,19 @@ export class PlayerStore {
 
   /**
    * Keeps where a quest stands, all at once with the fish handed over for the
-   * step and, when it is finished, its prize. A quest already finished is
-   * never paid again.
+   * step and, when it is finished, its prize and the things it earns. A quest
+   * already finished is never paid again.
    */
   async setQuest(
-    playerId: string,
+    who: Who,
     record: QuestRecord,
-    { given = [], pay }: { given?: readonly string[]; pay?: Pay | undefined } = {},
+    {
+      given = [],
+      pay,
+      things = [],
+    }: { given?: readonly string[]; pay?: Pay; things?: readonly Thing[] } = {},
   ): Promise<void> {
-    await this.db.transaction(async (tx) => {
+    await this.change(who, async (tx, playerId) => {
       const { quest: questId, step, count, found, done } = record;
       const set = { step, count, found, doneAt: done ? sql`now()` : null };
       const kept = await tx
@@ -752,6 +794,7 @@ export class PlayerStore {
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
       await handOver(tx, playerId, given);
       if (pay) await payOut(tx, playerId, pay, `quest ${questId}`);
+      await giveThings(tx, playerId, things);
     });
   }
 
@@ -762,11 +805,11 @@ export class PlayerStore {
    * never paid for twice, and what was brought is never forgotten.
    */
   async setRequest(
-    playerId: string,
+    who: Who,
     { person: personId, fish: fishId, done, restUntil }: RequestRecord,
     { given = [], pay }: { given?: readonly string[]; pay?: Pay } = {},
   ): Promise<void> {
-    await this.db.transaction(async (tx) => {
+    await this.change(who, async (tx, playerId) => {
       const set = { fishId, done, restUntil: restUntil > 0 ? new Date(restUntil) : null };
       const kept = await tx
         .insert(requests)
@@ -786,11 +829,13 @@ export class PlayerStore {
   }
 
   /** Opens a player's hall to visitors, or shuts it. */
-  async setHallOpen(playerId: string, open: boolean): Promise<void> {
-    await this.db
-      .insert(halls)
-      .values({ playerId, open })
-      .onConflictDoUpdate({ target: halls.playerId, set: { open } });
+  async setHallOpen(who: Who, open: boolean): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .insert(halls)
+        .values({ playerId, open })
+        .onConflictDoUpdate({ target: halls.playerId, set: { open } });
+    });
   }
 
   /**
@@ -861,12 +906,12 @@ export class PlayerStore {
 
   /** Buys a rod, a bobber, a bag, a boat or something for a tank: the coins go, with a ledger line, and it is the player's for good. */
   async buyItem(
-    playerId: string,
+    who: Who,
     kind: 'rod' | 'bobber' | 'bag' | 'boat' | 'habitat' | 'decor',
     contentId: string,
     price: number,
   ): Promise<number> {
-    return this.db.transaction(async (tx) => {
+    return this.change(who, async (tx, playerId) => {
       const coins =
         price > 0 ? await coinsChange(tx, playerId, -price, `bought ${contentId}`) : null;
       await tx.insert(items).values({ playerId, kind, contentId });
@@ -926,6 +971,19 @@ async function handOver(
   if (gone.length !== itemIds.length) {
     throw new Error(`Player ${playerId} cannot give ${itemIds.length - gone.length} of those fish`);
   }
+}
+
+/** Gives things earned for good. One they have already is not given twice. */
+async function giveThings(
+  tx: Transaction,
+  playerId: string,
+  things: readonly Thing[],
+): Promise<void> {
+  if (things.length === 0) return;
+  await tx
+    .insert(items)
+    .values(things.map(({ kind, id }) => ({ playerId, kind, contentId: id })))
+    .onConflictDoNothing();
 }
 
 /** Pays coins with a ledger line, XP and bait. */

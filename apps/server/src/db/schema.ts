@@ -104,6 +104,8 @@ export const players = pgTable(
     chests: integer('chests').notNull().default(0),
     /** The id of the title worn under the name (see `titles.ts` in packages/shared), if any. */
     title: text('title'),
+    /** Made afresh by the page the player sits down on, and emptied as it goes (`moving.ts`). */
+    seatKey: uuid('seat_key'),
     createdAt: created(),
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }).notNull().defaultNow(),
   },
@@ -148,7 +150,15 @@ export const items = pgTable(
     tankId: text('tank_id'),
     createdAt: created(),
   },
-  (table) => [index('items_player').on(table.playerId)],
+  (table) => [
+    index('items_player').on(table.playerId),
+    // One of each: a second save of the same purchase or prize is refused.
+    uniqueIndex('items_owned_once')
+      .on(table.playerId, table.kind, table.contentId)
+      .where(
+        sql`${table.kind} in ('rod', 'bobber', 'charm', 'boat', 'bag', 'habitat', 'look', 'flag', 'trap', 'net', 'key')`,
+      ),
+  ],
 );
 
 /** The tanks in a player's aquarium hall, and what each is made to look like. */
@@ -281,6 +291,9 @@ export const speciesProgress = pgTable(
     fishId: text('fish_id').notNull(),
     catches: integer('catches').notNull().default(0),
     heaviestGrams: integer('heaviest_grams').notNull(),
+    /** The heaviest off the player's own line, and when it came: traps and nets do not count for it. */
+    lineGrams: integer('line_grams').notNull().default(0),
+    lineAt: timestamp('line_at', { withTimezone: true }).notNull().defaultNow(),
     /** Whether a Giant one, and a Tiny one, has been caught. */
     giant: boolean('giant').notNull().default(false),
     tiny: boolean('tiny').notNull().default(false),

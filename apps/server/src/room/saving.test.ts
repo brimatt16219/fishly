@@ -3,6 +3,7 @@ import { Client, type Room } from '@colyseus/sdk';
 import { LOOKS } from '@fishly/content';
 import {
   type CaughtFish,
+  CLOSE_RELOAD,
   CLOSE_REPLACED,
   ROOM,
   ROOM_NAME,
@@ -190,6 +191,37 @@ describe('a saved player in the room', () => {
       });
       await page.room.leave();
     }
+  });
+});
+
+describe('a write that does not go through', () => {
+  it('closes a page whose player another server has taken, and leaves the save alone', async () => {
+    const key = 'saving-other-server';
+    const page = await join(key);
+    const { id } = await store.devPlayer(key, 'driftwood-rod');
+    // As another server does once it has waited long enough.
+    const there = await store.claim(id, 0);
+    change(page.server, page.room.sessionId, { type: 'catch', fish: sprat });
+    await until(() => page.closed() !== undefined);
+    expect(page.closed()).toBe(CLOSE_REPLACED);
+    await page.server.saved();
+    expect((await store.load(id)).book).toEqual([]);
+    // The page that was closed did not let go of what is no longer its own.
+    await store.setTitle(there, null);
+  });
+
+  it('closes the page to start again from the save, when it was refused', async () => {
+    const page = await join('saving-refused');
+    // A rod in hand that is no rod at all, to a database that wants one.
+    change(page.server, page.room.sessionId, {
+      type: 'rod',
+      rodId: null as unknown as string,
+    });
+    await until(() => page.closed() !== undefined);
+    expect(page.closed()).toBe(CLOSE_RELOAD);
+    const again = await join('saving-refused');
+    expect(again.welcome.rodId).toBe('driftwood-rod');
+    await again.room.leave();
   });
 });
 
