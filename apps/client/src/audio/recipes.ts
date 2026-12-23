@@ -1,5 +1,6 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 
@@ -177,6 +178,7 @@ export type Effect =
   | 'step'
   | BossEffect
   | MidwayEffect
+  | QuarterEffect
   | WanderEffect;
 
 export interface EffectOptions {
@@ -706,6 +708,7 @@ const RECIPES: Record<Effect, Recipe> = {
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
 };
 

@@ -216,7 +216,7 @@ def _slice(r, inset=0.05, count=6):
     return corners
 
 
-@model("odd-lid", GROUP, variants=8, sits="joint")
+@model("odd-lid", GROUP, variants=8)
 def odd_lid(m, v):
     """
     One quarter of the lid, reaching from the hinge at the rim (its origin)
@@ -276,7 +276,7 @@ def season_vane(m, v):
 def season_vane_arrow(m, v):
     """The arrow points along +z, with a hare running on it."""
     m.box(0.07, 0.07, 1.7).at(0, -0.03, 0).paint("brass")
-    m.pyramid(0.4, 0.42, 0.08).tilt(x=90).at(0, 0, 0.8).paint("sunGold")
+    m.pyramid(0.4, 0.38, 0.08).tilt(x=90).at(0, 0, 0.8).paint("sunGold")
     m.box(0.06, 0.34, 0.36).at(0, -0.17, -0.82).paint("canvasRed")
     # The hare: body, head, ears back, legs out.
     m.ball(0.14).scale(0.6, 0.9, 1.7).at(0, 0.08, -0.1).paint("sunGold")
@@ -367,7 +367,8 @@ def mud_boot(m, v):
     if v:
         for i, colour in enumerate(("canvasRed", "paintWhite", "canvasRed", "paintWhite")):
             m.box(0.16, 0.1, 0.07).at(0.02, 0.5 - i * 0.1, 0.2).paint(colour)
-        m.box(0.16, 0.09, 0.2).at(0.02, 0.13, 0.27).paint("canvasRed")
+        m.box(0.16, 0.2, 0.08).at(0.02, 0, 0.2).paint("canvasRed")
+        m.box(0.16, 0.09, 0.2).at(0.02, 0, 0.27).paint("canvasRed")
         return
     m.land(m.uneven([(x * 1.2, z * 0.95) for x, z in ring(1, 10)], 3, 0.1), 0.02, -0.1, 0).paint("bogWood")
     m.land([(x * 0.8 + 0.1, z * 0.6) for x, z in ring(1, 9)], 0.032, -0.1, 0).paint("peat")
@@ -605,7 +606,7 @@ def ice_rock(m, v):
     for i in range((3, 4, 2)[v]):
         a = i * 1.9 + v
         h = m.between(0.7, 1.7)
-        m.cylinder(m.between(0.26, 0.42), h, 5, top=0.12).tilt(x=math.sin(a) * 18, z=math.cos(a) * 18).at(math.cos(a) * 0.42, -0.1, math.sin(a) * 0.36).paint(("ice", "iceBlue", "iceSheet", "ice")[i])
+        m.cylinder(m.between(0.26, 0.42), h, 5, top=0.12).tilt(x=math.sin(a) * 18, z=math.cos(a) * 18).at(math.cos(a) * 0.42, -0.02, math.sin(a) * 0.36).paint(("ice", "iceBlue", "iceSheet", "ice")[i])
     m.ball(0.42).scale(1.5, 0.4, 1.2).at(0, -0.06, 0.2).paint("snow")
 
 
@@ -630,7 +631,7 @@ def pond_petals(m, v):
         a, r = i * 2.4, 0.2 + i * (0.13 if v != 1 else 0.36)
         x, z = math.cos(a) * r, math.sin(a) * r
         if v == 0:
-            m.box(0.2, 0.03, 0.16).turn(i * 47).at(x, 0.0, z).paint(("blossom", "blossomLight", "paintWhite")[i % 3])
+            m.box(0.2, 0.04, 0.16).turn(i * 47).at(x, -0.01, z).paint(("blossom", "blossomLight", "paintWhite")[i % 3])
         elif v == 1:
             size = (0.46, 0.36, 0.3)[i]
             m.land([(x + size * math.cos(k / 8 * math.tau), z + size * math.sin(k / 8 * math.tau)) for k in range(7)] + [(x, z)], 0.03, -0.03, 0).paint(("leaves", "leavesLight", "clothGreen")[i])
@@ -639,7 +640,7 @@ def pond_petals(m, v):
                     t = k * 60
                     m.box(0.12, 0.2, 0.05).tilt(x=32).turn(t).at(x + math.sin(math.radians(t)) * 0.1, 0.04, z + math.cos(math.radians(t)) * 0.1).paint("coralYellow" if k % 2 else "paintWhite")
         else:
-            m.box(0.26, 0.03, 0.2).turn(i * 53).at(x, 0.0, z).paint(("maple", "mapleOrange", "mapleGold")[i % 3])
+            m.box(0.26, 0.04, 0.2).turn(i * 53).at(x, -0.01, z).paint(("maple", "mapleOrange", "mapleGold")[i % 3])
 
 
 # --- Who stands there: the gate ------------------------------------------------------------

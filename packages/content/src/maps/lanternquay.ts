@@ -20,6 +20,7 @@ export { KETTLE } from '../places/kettleRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
+export { BASIN, VANE } from '../places/quarterholm.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';

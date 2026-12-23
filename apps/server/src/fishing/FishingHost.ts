@@ -82,6 +82,8 @@ export interface Water {
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
+  /** Why nobody can fish in it just now, in words for the player: a lid is on it. */
+  shut?: string;
 }
 
 /**
@@ -365,6 +367,10 @@ export class FishingHost {
     const water = this.options.waterAt(spot.x, spot.z, { x, z });
     if (!water) {
       send({ type: 'refused', reason: 'The bobber did not land in water.' });
+      return;
+    }
+    if (water.shut) {
+      send({ type: 'refused', reason: water.shut });
       return;
     }
     const seed = this.options.seed();

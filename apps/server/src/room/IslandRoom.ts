@@ -200,6 +200,7 @@ import { Notes } from './Notes.ts';
 import { pickName } from './names.ts';
 import { Orchard } from './Orchard.ts';
 import { People, type Ticket } from './People.ts';
+import { Quarterholm } from './Quarterholm.ts';
 import { type Moved, Quests } from './Quests.ts';
 import { Shoals } from './Shoals.ts';
 import { RUNS_ON, Shrine, type ShrineSky } from './Shrine.ts';
@@ -470,6 +471,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private lights = new Lights(islandSettings.content, newSeed);
   private readonly orchard = new Orchard(newSeed);
   private readonly moths = new Moths(newSeed);
+  private readonly quarterholm = new Quarterholm(islandSettings.content.sea);
   private lamp = new SnuffedLight(islandSettings.content.isles, islandSettings.content.sea);
   private readonly halls = new Halls();
   /** What the owner has turned off, by name (`db/switches.ts`). */
@@ -725,13 +727,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId === this.fleet.dawdler.id);
         if (moving === null) return undefined;
+        const sooner = this.soonerAt(x, z, water.area);
         return {
           ...water,
           ...moving,
           time: timeOfDay(this.state.hour),
           weather: this.state.weather,
           season: this.state.season,
-          ...this.soonerAt(x, z, water.area),
+          ...sooner,
+          ...this.quarterholm.over(id, { ...water, ...sooner }, seconds()),
           past: this.bell.rings(seconds()),
           borrowed: placeSky(islandSettings.content.sea, x, z),
           ...this.orchard.under(x, z, seconds()),
@@ -1026,6 +1030,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const { second, ...fish } = change.fish;
       if (change.water)
         seat.water = { ...change.water, shoal: false, baited: false, ...change.how };
+      const year =
+        change.water && this.quarterholm.landed(id, change.water, seat.placed, seconds());
+      if (year) this.clients.getById(id)?.send(ROOM.year, year);
       const { owedBy } = change;
       const owes = seat.bosses.find(({ boss }) => boss === owedBy);
       if (owes) owes.coated--;
@@ -1313,6 +1320,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     seat?.host.close();
     this.boss.left(client.sessionId);
     this.moths.left(client.sessionId);
+    this.quarterholm.left(client.sessionId);
     this.state.players.delete(client.sessionId);
     this.showBuoys(client.sessionId, undefined);
     // Their boat goes with them, and whoever was aboard is put ashore.
@@ -1760,6 +1768,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.tellMidway(seat, { type: 'fell', ...fall });
     }
     this.tellMidway(seat, { type: 'moths', moths: this.moths.all(seconds()) });
+    this.clients.getById(seat.id)?.send(ROOM.year, this.quarterholm.tell(seat.id, seconds()));
   }
 
   private tellMidway(seat: Seat, message: MidwayMessage): void {
@@ -4270,6 +4279,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       boss,
       give,
       dawdler,
+      oddDay,
     } = raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
@@ -4285,6 +4295,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (seat.aboard) this.showLantern(seat.aboard.ownerId);
     }
     if (bell === true) this.bell.ready();
+    if (oddDay === true && seat) client.send(ROOM.year, this.quarterholm.open(seat.id, seconds()));
     if (dawdler === true && seat) {
       this.fleet.dawdler.bring(seat.placed);
       this.tellDawdler();
