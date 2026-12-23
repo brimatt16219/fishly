@@ -87,6 +87,7 @@ export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
+export { RULES } from './rules.ts';
 export { ROOM_BELOW, SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';

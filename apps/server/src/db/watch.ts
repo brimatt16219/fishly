@@ -1,8 +1,9 @@
 import { and, asc, eq, inArray, lt, ne, type SQL, sql } from 'drizzle-orm';
 import type { Sign, Standing, WatchNumbers } from '../watching/signs.ts';
 import { FIGHT_DAYS, type KeptFight, type WatchRecord } from '../watching/Watch.ts';
-import type { Database } from './database.ts';
+import type { Database, Transaction } from './database.ts';
 import { idOf, moving, type Who } from './moving.ts';
+import { keepsBoards } from './sanctions.ts';
 import { players, watch } from './schema.ts';
 
 type Row = typeof watch.$inferSelect;
@@ -15,12 +16,14 @@ const numbersOf = (value: unknown): WatchNumbers | undefined =>
 /**
  * True of a row whose player the boards may count: not limited for how they
  * play, or limited while the owner has the watch's limits switched off, when a
- * flag has no effect at all. `player` is the column with the player's id.
+ * flag has no effect at all. Nor may they count somebody the owner has put off
+ * them, whatever the switch says. `player` is the column with the player's id.
  */
 export const countsOnBoards = (player: SQL): SQL => sql`(
-  exists (select 1 from switches where name = 'limits' and off)
+  (exists (select 1 from switches where name = 'limits' and off)
   or not exists (select 1 from watch w where w.player_id = ${player}
-    and w.state = 'limited' and (w.until is null or w.until > now())))`;
+    and w.state = 'limited' and (w.until is null or w.until > now())))
+  and ${keepsBoards(player)})`;
 
 const standingOf = ({ state, since, until }: Pick<Row, 'state' | 'since' | 'until'>): Standing => ({
   state: state as Standing['state'],
@@ -107,7 +110,7 @@ export async function listWatched(
 
 /** A person's word on a player: nothing for `days`, or a limit that does not end by itself. */
 export async function decide(
-  db: Database,
+  db: Database | Transaction,
   playerId: string,
   state: 'cleared' | 'limited',
   days?: number,

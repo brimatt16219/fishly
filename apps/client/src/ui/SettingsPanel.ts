@@ -18,6 +18,9 @@ export interface SettingsActions {
   doors: (open: boolean) => void;
   /** Who may ask the player things, join them and see them. The room keeps it. */
   privacy: (privacy: Privacy) => void;
+  /** Writes a note to whoever makes the game. */
+  note: () => void;
+  rules: () => void;
 }
 
 interface Choice<T> {
@@ -201,7 +204,14 @@ export class SettingsPanel {
       this.actions.changed(this.settings);
       this.render();
     };
+    const tell = document.createElement('div');
+    tell.className = 'actions tell';
+    tell.append(
+      plain('Send a note', () => this.actions.note()),
+      plain('The rules', () => this.actions.rules()),
+    );
     const rows = [
+      tell,
       row('Text size', TEXT_CHOICES, this.settings.textSize, (textSize) => change({ textSize })),
       row('Quality', QUALITY_CHOICES, this.quality, (choice) => {
         this.quality = choice;
@@ -304,6 +314,14 @@ function volumeRow(label: string, current: number, pick: (value: number) => void
   group.append(step('-', 'Lower', -1), bar, step('+', 'Raise', 1), shown);
   element.append(name, group);
   return element;
+}
+
+function plain(label: string, press: () => void): HTMLButtonElement {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.addEventListener('click', press);
+  return button;
 }
 
 function row<T>(

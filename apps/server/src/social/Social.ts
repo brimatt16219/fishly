@@ -12,6 +12,8 @@ export interface Notes {
 export type Nudge =
   /** The list of friends or of asks changed; or which guild they are in, or who invites them to one. */
   | { kind: 'friends' | 'guild' }
+  /** The owner has said something of them, or undone it (`Words`). `away`: their page must make room for a moment. */
+  | { kind: 'words' | 'away' }
   /** Fish of theirs, by their ids, came back from a guild's hall into their bag. */
   | { kind: 'fish'; ids: string[] };
 

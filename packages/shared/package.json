@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./owner": "./src/owner.ts",
+    "./word": "./src/word.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

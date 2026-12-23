@@ -41,6 +41,7 @@ const PROBLEMS: Record<ChatProblem, string> = {
   reports: 'You have sent a lot of reports. Try again later.',
   self: 'You cannot do that to yourself.',
   unsaved: 'Sign in to report or block players.',
+  muted: 'Your chat is paused.',
 };
 
 const REASONS: Record<ReportReason, string> = {
@@ -93,6 +94,8 @@ export class ChatPanel {
   private showingBlocked = false;
   private pendingBlock: string | undefined;
   private open = false;
+  /** While the player's chat is paused: until when, in words. */
+  paused: (() => string) | undefined;
   private readonly unread: Record<ChatTab, number> = { sea: 0, guild: 0 };
 
   constructor(options: ChatPanelOptions) {
@@ -211,7 +214,8 @@ export class ChatPanel {
   }
 
   refuse(problem: ChatProblem, tab: ChatTab): void {
-    this.add({ note: PROBLEMS[problem] }, tab);
+    const note = (problem === 'muted' && this.paused?.()) || PROBLEMS[problem];
+    this.add({ note }, tab);
     this.render();
   }
 

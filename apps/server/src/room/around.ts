@@ -1,6 +1,13 @@
 import type { GuildGear } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
-import type { CaughtFish, ChatProblem, HallProblem, Privacy, WalkMap } from '@fishly/shared';
+import type {
+  CaughtFish,
+  ChatProblem,
+  HallProblem,
+  Privacy,
+  WalkMap,
+  WordMessage,
+} from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
 import type { SwitchName } from '../db/switches.ts';
@@ -25,6 +32,8 @@ export interface Around {
   readonly devTools: boolean;
   readonly fleet: Fleet;
   readonly walk: WalkMap;
+  /** Where players write if they think the owner was wrong, once that is set. */
+  readonly appeals: string | undefined;
   /** Whether the owner has turned something off. */
   isOff(name: SwitchName): boolean;
   seats(): Iterable<Seat>;
@@ -40,6 +49,8 @@ export interface Around {
   isTrading(seat: Seat): boolean;
   /** Whether the watch has paused trading and the boards for them, and that counts. */
   isLimited(seat: Seat): boolean;
+  /** Whether the owner has put them off the boards, of which they were told. */
+  isOffBoards(seat: Seat): boolean;
   isAtHelm(seat: Seat): boolean;
   /** Whether they stand where the great boss fights now. */
   inFight(seat: Seat): boolean;
@@ -59,6 +70,8 @@ export interface Around {
   /** Closes a page to start again from the save, or because another server has its player. */
   reload(seat: Seat): void;
   lost(seat: Seat): void;
+  /** Tells a suspended or banned player why, and closes their page for good. */
+  hold(seat: Seat, message: Extract<WordMessage, { type: 'held' }>): void;
   /**
    * Queues a write and gives what came of it. An error that `mild` knows is a
    * rule standing against it: nothing was changed, and the page plays on.
