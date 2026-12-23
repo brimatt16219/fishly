@@ -4,6 +4,7 @@ import {
   type AreaId,
   BAITS,
   type Bait,
+  BOSSES,
   BOATS,
   BOBBERS,
   BOOK,
@@ -120,6 +121,12 @@ export function earnWords(earn: Earn): string {
     case 'quest': {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;
+    }
+    case 'boss': {
+      const name = BOSSES.find((boss) => boss.id === earn.boss)?.name ?? earn.boss;
+      const most = BOSSES.find((boss) => boss.id === earn.boss)?.prizes.unhurt ?? 0;
+      if (earn.unhurt) return `Beat ${name} hit ${most === 1 ? 'once' : `${most} times`} at most`;
+      return earn.wins === 1 ? `Beat ${name}` : `Beat ${name} ${earn.wins} times`;
     }
   }
 }
