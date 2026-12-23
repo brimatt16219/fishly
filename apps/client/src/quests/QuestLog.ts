@@ -364,7 +364,8 @@ export class QuestLog {
     const { task } = lead.step;
     // Nothing is there while the bell is silent, so first it must be rung.
     const { bell } = this.options;
-    if (bell && !bellHolds(task, bell.since() === undefined ? undefined : Infinity)) {
+    const isStill = task.by === 'find' && task.still === true;
+    if (bell && !isStill && !bellHolds(task, bell.since() === undefined ? undefined : Infinity)) {
       return this.canTell(lead) ? bell.rope : undefined;
     }
     switch (task.by) {

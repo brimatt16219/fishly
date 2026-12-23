@@ -48,6 +48,7 @@ import {
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   CUPS_RECORD,
+  HOMES_RECORD,
   castRulesWith,
   chartOf,
   chestStock,
@@ -208,6 +209,7 @@ import { Hall } from './Hall.ts';
 import { floorOf, Halls, hallIn, type Indoors, type Inside, onSeaMap } from './Halls.ts';
 import { Hazards } from './Hazards.ts';
 import { type HuntHost, Hunts } from './Hunts.ts';
+import { Homes } from './Homes.ts';
 import { Insides } from './Insides.ts';
 import {
   BoatState,
@@ -602,6 +604,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly cups = new Cups(this.around, seconds, (seat) =>
     this.give(seat, this.earned(seat)),
   );
+  private readonly homes = new Homes(
+    this.around,
+    seconds,
+    () => {
+      const bell = this.bell.at(seconds());
+      return bell.state === 'rings' ? bell.left : undefined;
+    },
+    (seat) => this.give(seat, this.earned(seat)),
+  );
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -653,6 +664,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.cups.tick();
+      this.homes.tick();
       this.endPast();
       this.shutCracks();
       this.breatheOut();
@@ -771,6 +783,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.cups.receive(seat, message);
     });
+    this.onMessage(ROOM.within, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (seat) this.homes.receive(seat, message);
+    });
     this.onMessage(ROOM.swap, (client, message: unknown) => this.swapRequest(client, message));
     this.tellCarriers();
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
@@ -873,6 +889,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: quests.done,
       places: quests.places,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
+      homes: saved?.quests.find(({ quest }) => quest === HOMES_RECORD)?.found.length ?? 0,
       guild: [...guildThings],
       guildPoints,
       bosses: bossDeeds(bosses, content.bosses),
@@ -933,7 +950,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (aboard && this.fleet.covers(aboard.ownerId, x, z)) return undefined;
         const moving = this.watersOf(x, z, aboard?.ownerId);
         if (moving === null || !this.weighhouse.holds(id, water)) return undefined;
-        const wake = this.cups.wake(id, x, z);
+        // The floor of a room that the bell has emptied is no water.
+        if (this.walk.poolAt(x, z)?.drains && this.bell.holds(seconds())) return undefined;
+        const wake =
+          this.cups.wake(id, x, z) ??
+          (found.area === islandSettings.content.bell.area ? this.homes.light(id, x, z) : undefined);
         const sooner = this.soonerAt(x, z, { ...water, ...moving });
         if (wake) sooner.wait = Math.min(sooner.wait ?? 1, wake.wait);
         return {
@@ -1049,6 +1070,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
+    this.homes.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -1554,6 +1576,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hunts.returned(seat);
     this.hazards.returned(seat);
     this.cups.greet(seat);
+    this.homes.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1589,6 +1612,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.hunts.left(seat);
       this.cups.left(seat);
+      this.homes.gone(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -1899,7 +1923,14 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (this.boss.awake) return false;
     const name = this.state.players.get(seat.id)?.name ?? '';
     if (!this.bell.ring(seconds(), name)) return false;
-    for (const one of this.seats.values()) this.sendBell(one);
+    this.homes.rung();
+    for (const one of this.seats.values()) {
+      this.sendBell(one);
+      // The water goes out of the kitchen under the kettle, and lines with it.
+      if (!one.host.busy && this.insides.drains(one)) {
+        one.host.pullIn('The water goes out from under your line.');
+      }
+    }
     return true;
   }
 
@@ -3285,6 +3316,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: seat.quests.done,
       places: seat.quests.places,
       cup: this.cups.best(seat),
+      homes: this.homes.count(seat),
       guild: [...seat.guildThings],
       guildPoints: seat.guildPoints,
       cards: seat.week.cards,

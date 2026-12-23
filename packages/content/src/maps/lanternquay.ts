@@ -38,6 +38,7 @@ export { type RoomSide, WALL_WAYS } from './insideRooms.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
+export { HIGH_MOSS, MOSS, MOSS_LAMPS, onMoss } from './highMoss.ts';
 export { MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
 
 /**
@@ -153,12 +154,13 @@ export const SEA_MAP: IslandMap = {
   stillWaters: [...LANTERNQUAY_MAP.stillWaters, ...ISLETS.flatMap(({ dry = [] }) => dry)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
-    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid }) => ({
+    pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid, drains }) => ({
       habitat,
       area,
       y,
       outline,
       ...(liquid && { liquid }),
+      ...(drains && { drains }),
     })),
   ),
   // The highest first, whichever place it is on.

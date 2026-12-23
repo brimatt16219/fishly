@@ -141,6 +141,11 @@ export interface RoomShape {
       string,
       {
         y: number;
+        /**
+         * It covers all of the room that is no raised floor, and is gone while the
+         * spirit bell of Mistmere Fen rings: then what is under it is walked on.
+         */
+        drains?: true;
         outline: readonly Corner[];
         gaps?: readonly { x: number; z: number; width: number; depth: number }[];
       }
@@ -163,6 +168,22 @@ export interface InsideRoom {
     /** Light that falls on the room from then on, as from lamps the player has lit. */
     shines?: readonly { x: number; y: number; z: number; color: number }[];
   }[];
+  /**
+   * How it was, for as long as the spirit bell rings: its look then, what
+   * stands in it only then and only now, and who is there.
+   */
+  past?: {
+    look: Partial<RoomLook>;
+    then?: readonly Row[];
+    now?: readonly Row[];
+    folk?: readonly {
+      as: 'man' | 'woman' | 'child' | 'old';
+      x: number;
+      y: number;
+      z: number;
+      turn: number;
+    }[];
+  };
   pools?: readonly RoomPool[];
   falls?: readonly Fall[];
   /** Everything that stands in it. What hangs on a wall goes in `hung`, so that it goes when its wall does. */

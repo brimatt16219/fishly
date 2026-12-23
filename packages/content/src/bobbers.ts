@@ -112,6 +112,15 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'quest', quest: 'cups-that-went-under' },
   },
   {
+    id: 'doorstep-lamp',
+    name: 'Doorstep Lamp',
+    description: 'Left out for whoever is still on the way.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'homes', count: 8 },
+    effect: { kind: 'embers', colors: [0xfff0c0, 0xffc860, 0xe08a3c], rate: 0.8, burst: 9 },
+  },
+  {
     id: 'quay-lantern',
     name: 'Quay Lantern',
     description: 'A small light from the old quay, for all who know its fish.',

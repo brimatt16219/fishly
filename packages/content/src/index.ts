@@ -26,6 +26,7 @@ import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
@@ -65,7 +66,9 @@ export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CUPS } from './cups.ts';
+export { HOMES } from './homes.ts';
 export type * from './cupTypes.ts';
+export type * from './homeTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -306,6 +309,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
+  ...MISTMERE_WITHIN_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,

@@ -33,6 +33,7 @@ import { GUILDS } from './guilds.ts';
 import { HAZARDS } from './hazards.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { HOLD_RULES } from './hold.ts';
+import { HOMES } from './homes.ts';
 import { HUNTS } from './hunts.ts';
 import { FISH } from './index.ts';
 import { INSIDES } from './insides/index.ts';
@@ -80,6 +81,7 @@ import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
+import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -142,6 +144,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...EMBERJAW_CALDERA_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
+  ...MISTMERE_WITHIN_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -227,6 +230,7 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   insides: INSIDES,
   cups: CUPS,
+  homes: HOMES,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,

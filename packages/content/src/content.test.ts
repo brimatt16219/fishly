@@ -260,7 +260,9 @@ describe('bait, charms and bobbers', () => {
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(
         ({ earn }) =>
-          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt'].includes(earn?.by ?? ''),
+          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt', 'homes'].includes(
+            earn?.by ?? '',
+          ),
       );
     expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places.

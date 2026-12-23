@@ -16,7 +16,9 @@ import {
 } from './insides.ts';
 import { WalkMap } from './walk.ts';
 
-const sea = new WalkMap(SEA_MAP);
+const shut = new WalkMap(SEA_MAP);
+/** With the old streets of the Fen standing, and what lies under its kitchen: every way there ever is. */
+const sea = shut.with((SEA_MAP.ways ?? []).map(({ id }) => id));
 const doors = thresholdsOf(INSIDES, INSIDE_ROOMS);
 const nothing: Done = { records: [], places: [] };
 const everything: Done = {
@@ -69,13 +71,16 @@ describe('the rooms of every inside', () => {
       it('lets nobody walk out of it, into its water or off its shelves', () => {
         const { shell } = room.shape;
         for (const [x, z] of shell) expect(sea.fits(place.x + x, place.z + z)).toBe(false);
-        for (const { outline } of Object.values(room.shape.pools ?? {})) {
+        for (const { outline, drains } of Object.values(room.shape.pools ?? {})) {
           const [mx, mz] = outline
             .reduce(([sx, sz], [x, z]) => [sx + x, sz + z] as const, [0, 0] as const)
             .map((sum) => sum / outline.length) as [number, number];
           const [from] = stands;
           if (!from) continue;
-          expect(sea.route(from, { x: place.x + mx, z: place.z + mz }, 0.25, 40)).toBeUndefined();
+          // What the bell drains is walked on while it rings, and not before.
+          const goal = { x: place.x + mx, z: place.z + mz };
+          expect(shut.route(from, goal, 0.25, 40)).toBeUndefined();
+          if (!drains) expect(sea.route(from, goal, 0.25, 40)).toBeUndefined();
         }
       });
 
@@ -85,7 +90,7 @@ describe('the rooms of every inside', () => {
           const [x, z] = outline
             .reduce(([sx, sz], [cx, cz]) => [sx + cx, sz + cz] as const, [0, 0] as const)
             .map((sum) => sum / outline.length) as [number, number];
-          expect(sea.waterAt(place.x + x, place.z + z)).toMatchObject({ area, habitat });
+          expect(shut.waterAt(place.x + x, place.z + z)).toMatchObject({ area, habitat });
         }
         expect(sea.waterAt(place.x + place.radius + 3, place.z)).toBeUndefined();
       });
@@ -114,6 +119,38 @@ describe('the rooms of every inside', () => {
   }
 });
 
+/** Where one first stands on each island that has insides. */
+const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
+  'coral-steps': { x: 103, z: 408 },
+  'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
+};
+
+describe('a room that the bell empties', () => {
+  const rooms = INSIDE_ROOMS.filter(({ room }) =>
+    Object.values(room.shape.pools ?? {}).some(({ drains }) => drains),
+  );
+
+  it('has firm ground for everybody who is caught on its floor', () => {
+    expect(rooms.length).toBeGreaterThan(0);
+    for (const { room } of rooms) {
+      const firm = doors.filter(({ to }) => to.room === room.id && shut.fits(to.x, to.z));
+      expect(firm.length, room.id).toBeGreaterThan(0);
+    }
+  });
+
+  it('has a floor to walk on while it is dry, and water to cast into while it is not', () => {
+    for (const { room, sea: place } of rooms) {
+      for (const { outline, drains } of Object.values(room.shape.pools ?? {})) {
+        if (!drains) continue;
+        const [x, z] = outline
+          .reduce(([sx, sz], [cx, cz]) => [sx + cx, sz + cz] as const, [0, 0] as const)
+          .map((sum) => sum / outline.length) as [number, number];
+        expect(shut.poolAt(place.x + x, place.z + z)?.drains).toBe(true);
+      }
+    }
+  });
+});
+
 describe('doors', () => {
   it('stand where one can walk to them out of doors, and put nobody down in a wall', () => {
     for (const one of doors.filter(({ room }) => room === undefined)) {
@@ -122,7 +159,9 @@ describe('doors', () => {
       expect(sea.fits(back.to.x, back.to.z), one.door.id).toBe(true);
       expect(Math.hypot(back.to.x - one.x, back.to.z - one.z)).toBeLessThan(one.reach);
       // From the landing of its island.
-      expect(sea.route({ x: 103, z: 408 }, back.to, 0.5, 90), one.door.id).toBeDefined();
+      const from = LANDINGS[one.inside.of];
+      expect(from, one.inside.of).toBeDefined();
+      if (from) expect(sea.route(from, back.to, 0.5, 130), one.door.id).toBeDefined();
     }
   });
 

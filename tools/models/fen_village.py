@@ -508,7 +508,7 @@ def old_house(m, v):
         m.box(0.74, 0.14, 0.74).at(1.2, 4.4, -1.4).paint("ghostPath")
 
 
-@built("roof-mark", 3)
+@built("roof-mark", 5)
 def roof_mark(m, v):
     """What people put on a ridge so that everybody knew whose house it was."""
     if v == 0:
@@ -525,6 +525,19 @@ def roof_mark(m, v):
                 m.lathe([(0.24, 0), (0.27, 0.35), (0.16, 0.7), (0.08, 0.92)], 7).paint("rope")
                 m.lathe([(0.285, 0.3), (0.285, 0.38)], 7).paint("reedStem")
             basket.at(x, 0, 0).turn(turn).tilt(x=8)
+    elif v == 3:
+        # A net thrown over it to dry, with its floats.
+        for i in range(7):
+            m.box(0.04, 0.04, 2.0).at(-0.6 + i * 0.2, 0.2 - abs(i - 3) * 0.12, 0).paint("net")
+            m.box(1.3, 0.04, 0.04).at(0, 0.08, -0.9 + i * 0.3).paint("net")
+        for i in range(5):
+            m.ball(0.1).at(0.66, -0.2, -0.9 + i * 0.44).paint("canvasRed" if i % 2 else "woodPale")
+    elif v == 4:
+        # A chimney made like a barrel. It leaks.
+        m.lathe([(0.3, 0), (0.38, 0.45), (0.3, 0.95)], 9).paint("crate")
+        for y in (0.12, 0.42, 0.74):
+            m.lathe([(0.35 + (0.05 if y == 0.42 else 0), y), (0.36 + (0.05 if y == 0.42 else 0), y + 0.08)], 9).paint("iron")
+        m.cylinder(0.24, 0.02, 9).at(0, 0.95, 0).paint("bogWood")
     else:
         with m.group() as oar:
             m.box(0.09, 0.09, 1.9).at(0, 0.2, 0).paint("woodPale")

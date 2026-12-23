@@ -179,6 +179,8 @@ export const ROOM = {
   door: 'door',
   /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
   cups: 'cups',
+  /** Browser to room: a HomeRequest. Room to browser: a HomeMessage. For those of Mistmere Fen who are lost. */
+  within: 'within',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */

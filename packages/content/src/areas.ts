@@ -105,6 +105,20 @@ export const AREAS: readonly Area[] = [
       { id: 'cup-wake', name: "A Cup's Wake" },
     ],
   },
+  // Behind the doors of Mistmere Fen and on its High Moss (`insides/fenInsides.ts`,
+  // `maps/highMoss.ts`), and the light of a house somebody was seen home to (`homes.ts`).
+  {
+    id: 'mistmere-within',
+    name: 'Mistmere Within',
+    levels: null,
+    baseXp: 28,
+    habitats: [
+      { id: 'flooded-kitchen', name: 'The Flooded Kitchen' },
+      { id: 'second-bell', name: 'The Second Bell' },
+      { id: 'homelight', name: 'The Light of a House' },
+      { id: 'high-water', name: 'The High Water' },
+    ],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

@@ -12,6 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
+import type { HomeRules } from './homeTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -39,6 +40,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
+export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
@@ -58,6 +60,7 @@ export const AREA_IDS = [
   'open-sea',
   'room-below',
   'scullery',
+  'mistmere-within',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -502,6 +505,8 @@ export type Earn =
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
+  /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
+  | { by: 'homes'; count: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
@@ -1123,6 +1128,7 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  homes: HomeRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1271,6 +1277,8 @@ export interface IslandMap {
     outline: readonly Corner[];
     /** As its habitat has it. Nobody ever stands in lava, whatever else the map says of the spot. */
     liquid?: 'lava';
+    /** Gone while the spirit bell rings: nothing is cast into it then. */
+    drains?: true;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
@@ -1874,6 +1882,7 @@ export type QuestTask =
       lines: readonly string[];
       /** What they want for it, in coins. */
       coins?: number;
+      bell?: number;
     }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {
@@ -1909,6 +1918,8 @@ export type QuestTask =
       reach: number;
       spots: readonly QuestSpot[];
       bell?: number;
+      /** Only while the spirit bell does not ring: what the past has left, and not what is there in it. */
+      still?: true;
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       /** In the order of the list: one out of its turn, and they begin again. */

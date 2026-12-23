@@ -106,6 +106,18 @@ def quay_lantern(m, v):
     m.light(0, 0.17, 0)
 
 
+@bobber("doorstep-lamp")
+def doorstep_lamp(m, v):
+    # A stone step no longer than a thumb, a lamp on it and a mat before it.
+    m.box(0.36, 0.09, 0.26).at(0, -0.05, 0).paint("fenStone")
+    m.box(0.3, 0.03, 0.2).at(0, 0.04, 0).paint("fenStoneTop")
+    m.box(0.14, 0.02, 0.08).at(-0.08, 0.07, 0.06).paint("roof")
+    m.box(0.13, 0.03, 0.13).at(0.05, 0.07, -0.02).paint("bogWood")
+    m.box(0.1, 0.16, 0.1).at(0.05, 0.1, -0.02).paint("lantern").use("lamp")
+    m.pyramid(0.17, 0.09, 0.17).at(0.05, 0.26, -0.02).paint("bogWood")
+    m.light(0.05, 0.2, 0)
+
+
 @bobber("fallen-star")
 def fallen_star(m, v):
     def star(radius, z):

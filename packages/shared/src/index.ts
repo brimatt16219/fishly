@@ -178,6 +178,7 @@ export {
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
 export * from './cups.ts';
+export * from './homes.ts';
 export {
   byTheWater,
   carriedOn,

@@ -141,6 +141,8 @@ export function earnWords(earn: Earn): string {
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
+    case 'homes':
+      return `See somebody home to each of the ${earn.count} old houses of Mistmere Fen`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);

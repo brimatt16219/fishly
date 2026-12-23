@@ -66,6 +66,13 @@ export class Insides {
     return aboard || inside ? undefined : insideAt(INSIDE_ROOMS, placed.x, placed.z)?.room.id;
   }
 
+  /** Whether somebody is in a room that the spirit bell empties of its water. */
+  drains(seat: Seat): boolean {
+    const id = this.roomOf(seat);
+    const pools = INSIDE_ROOMS.find(({ room }) => room.id === id)?.room.shape.pools ?? {};
+    return Object.values(pools).some(({ drains }) => drains);
+  }
+
   /** Where they are out of doors: before the way in to where they are. Nothing for somebody who is out. */
   outside(seat: Seat): { x: number; z: number } | undefined {
     const room = this.roomOf(seat);

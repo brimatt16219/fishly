@@ -98,6 +98,8 @@ export interface Deeds {
   places?: readonly string[];
   /** The most waters of one cup's way they have landed a fish on. */
   cup?: number;
+  /** To how many of the old houses of Mistmere Fen they have seen somebody home. */
+  homes?: number;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
   /** Points earned for guilds, over all months. */
@@ -167,6 +169,8 @@ export function earnProgress(
       return out(deeds.cards ?? 0, earn.cards);
     case 'cup':
       return out(deeds.cup ?? 0, earn.waters);
+    case 'homes':
+      return out(deeds.homes ?? 0, earn.count);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
