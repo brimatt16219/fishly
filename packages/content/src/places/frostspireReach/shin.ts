@@ -204,6 +204,12 @@ export const SHIN: PlacePart = {
     ...edgeWalls(STACK, GAPS),
     ...BONES.flatMap((bone) => sideWalls(bone, 'x')),
   ],
+  afloat: [
+    ['ice-horn', 6, 0, 82, 60, 1],
+    ['drift-floe', 26, 0, 85, 0, 1],
+    ['drift-floe', 48, 0, 82, 40, 0],
+    ['drift-floe', -10, 0, 79, 90, 3],
+  ],
   waters: [],
   pools: [{ habitat: 'green-deep', y: GREEN, outline: line(pool) }],
   terraces: [

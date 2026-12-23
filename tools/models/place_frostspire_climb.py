@@ -314,23 +314,6 @@ def boat_in_ice(m, v):
     m.lathe([(1.9, -0.02), (1.7, 0.1), (1.2, 0.12)], 10).scale(0.95, 1, 1.5).paint("iceSheet")
 
 
-@ribs("antler-ice")
-def antler_ice(m, v):
-    """
-    Where the lake is clearest one sees it without rubbing: the points of two
-    antlers, each as long as a boat, and nothing below them but dark. Flat, on the ice.
-    """
-    for side in (-1, 1):
-        with m.group() as one:
-            beam = [(0.7, 2.6), (1.7, 1.2), (2.4, -0.6), (2.5, -2.6), (1.9, -4.4)]
-            for i, ((ax, az), (bx, bz)) in enumerate(zip(beam, beam[1:])):
-                long = math.hypot(bx - ax, bz - az)
-                m.box(0.46 - i * 0.07, 0.02, long + 0.2).turn(math.degrees(math.atan2(bx - ax, bz - az))).at((ax + bx) / 2, 0, (az + bz) / 2).paint("iceBlack")
-            for x, z, turn, long in ((2.6, 0.5, 70, 1.8), (3.3, -1.4, 60, 2.0), (3.2, -3.4, 40, 1.7), (1.4, -2.0, -40, 1.2), (1.2, 0.2, -50, 1.0)):
-                m.box(0.22, 0.02, long).turn(turn).at(x, 0, z).paint("iceBlack")
-        one.scale(side, 1, 1)
-
-
 @ribs("lake-goal", 2)
 def lake_goal(m, v):
     """Two boots and a stick across them: the children's goal, at which nobody has yet beaten the old climber."""

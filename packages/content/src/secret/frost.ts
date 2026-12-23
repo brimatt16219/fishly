@@ -20,5 +20,36 @@ export const FROST_ODDS: FrostOdds = {
       coins: { least: 3500, most: 6000 },
     },
     { share: 8, words: 'One ski. It is always the left one.', coins: { least: 10, most: 10 } },
+    {
+      share: 14,
+      words: "Somebody's packed lunch, as fresh as the day it was packed.",
+      coins: { least: 200, most: 600 },
+      bait: { id: 'hot-crumb', count: 8 },
+    },
+    {
+      share: 10,
+      words: 'A jar of marrow, with a label in very old handwriting: NOT YET.',
+      coins: { least: 0, most: 0 },
+      bait: { id: 'marrow-dab', count: 12 },
+    },
+    {
+      share: 9,
+      words: 'A splinter as long as your arm. Of his arm, that is.',
+      coins: { least: 0, most: 0 },
+      part: 'bone-splinter',
+    },
+    {
+      share: 9,
+      words: 'A lump of ice that was in no hurry to get here.',
+      coins: { least: 0, most: 0 },
+      part: 'old-ice',
+    },
+    {
+      share: 2,
+      words: 'A star of frost, whole, without a scratch.',
+      coins: { least: 2000, most: 4000 },
+      part: 'star-rime',
+    },
+    { share: 5, words: 'A snowman. He has enjoyed it.', coins: { least: 50, most: 50 } },
   ],
 };

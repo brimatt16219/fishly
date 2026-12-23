@@ -289,6 +289,15 @@ export const BOOT: PlacePart = {
     shaft(0, 1.96),
     shaft(4.04, 11),
   ],
+  // What has broken off, and drifts no farther; and the end of a lace.
+  afloat: [
+    ['drift-floe', 112, 0, 97, 10, 0],
+    ['drift-floe', 92, 0, 91, 70, 1],
+    ['drift-floe', 80, 0, 83, 30, 2],
+    ['drift-floe', 157, 0, 87, 50, 3],
+    ['ice-horn', 77, 0, 95, 20, 0],
+    ['lace-end', 101, 0, 95, 24],
+  ],
   waters: [
     {
       habitat: 'floe-water',
