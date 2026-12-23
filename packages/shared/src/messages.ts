@@ -137,6 +137,8 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
+  bell: 'bell',
 } as const;
 
 /**
@@ -155,6 +157,8 @@ export interface Move {
  * weather or season. A season of nothing goes back to the real one.
  */
 export interface ClockChange {
+  /** Lets the bell ring again at once. */
+  bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */
   lantern?: boolean;
   hour?: number;

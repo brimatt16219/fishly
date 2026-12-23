@@ -17,6 +17,16 @@ export {
   type ThingKind,
   withinReach,
 } from './bag.ts';
+export {
+  type BellMessage,
+  type BellProblem,
+  type BellRequest,
+  type BellState,
+  bellAt,
+  openWays,
+  readBellRequest,
+  type WaysOpenBy,
+} from './bell.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
 export {
   type BoatMessage,

@@ -164,6 +164,13 @@ class Cells<T> {
 /** How far around a spot anything is looked for: a body, the slack and some spare. */
 const LOOK = 1;
 
+/** The box a thing on a map stands in, as its model takes it up. */
+function footprintOf(map: IslandMap, spot: Placement): readonly number[] {
+  const box = map.footprints[spot.model]?.[spot.variant ?? 0];
+  if (!box) throw new Error(`The map has no footprint for ${spot.model}`);
+  return box;
+}
+
 export class WalkMap {
   readonly map: IslandMap;
   private readonly land: {
@@ -178,12 +185,44 @@ export class WalkMap {
     bounds: readonly [number, number, number, number];
   }[];
   private readonly walkways: Box[];
-  private readonly obstacles = new Cells<Box>();
-  private readonly walls = new Cells<Segment>();
+  private readonly obstacles: Cells<Box>;
+  private readonly walls: Cells<Segment>;
   private readonly allWalls: Segment[];
+  /** What bars the ways that are shut on this map: a few lines, so each is looked at. */
+  private readonly barred: Segment[];
+  /** The ways open on this map, and the maps made from it with others open. */
+  private readonly opened: ReadonlySet<string>;
+  private readonly made: Map<string, WalkMap>;
 
-  constructor(map: IslandMap) {
+  /** `from` is another map of the same place, to take over but for the ways that are open. */
+  constructor(map: IslandMap, open: readonly string[] = [], from?: WalkMap) {
     this.map = map;
+    this.opened = new Set(open);
+    this.made = from?.made ?? new Map([['', this]]);
+    const ways = map.ways ?? [];
+    this.barred = ways
+      .filter(({ id }) => !this.opened.has(id))
+      .flatMap(({ walls = [] }) => walls.flatMap((wall) => segmentsOf(wall, false)));
+    if (from) {
+      const base = this.made.get('') ?? from;
+      const { land, pools, obstacles, walls, allWalls } = base;
+      this.land = land;
+      this.pools = pools;
+      this.obstacles = obstacles;
+      this.walls = walls;
+      this.allWalls = allWalls;
+      this.walkways = [
+        ...base.walkways,
+        ...ways
+          .filter(({ id }) => this.opened.has(id))
+          .flatMap(({ walkways }) =>
+            walkways.map((spot) => boxOf(spot, footprintOf(map, spot), 1)),
+          ),
+      ];
+      return;
+    }
+    this.obstacles = new Cells<Box>();
+    this.walls = new Cells<Segment>();
     this.land = Object.entries(map.land).map(([name, outline]) => ({
       name,
       outline,
@@ -191,11 +230,7 @@ export class WalkMap {
       bounds: boundsOf(outline),
     }));
     this.pools = (map.pools ?? []).map((pool) => ({ pool, bounds: boundsOf(pool.outline) }));
-    const footprint = (spot: Placement): readonly number[] => {
-      const box = map.footprints[spot.model]?.[spot.variant ?? 0];
-      if (!box) throw new Error(`The map has no footprint for ${spot.model}`);
-      return box;
-    };
+    const footprint = (spot: Placement): readonly number[] => footprintOf(map, spot);
     this.walkways = map.walkways.map((spot) => boxOf(spot, footprint(spot), 1));
     for (const spot of map.obstacles) {
       const share = map.blocking[spot.model];
@@ -214,6 +249,23 @@ export class WalkMap {
         Math.max(wall.az, wall.bz) + LOOK,
       );
     }
+  }
+
+  /**
+   * The same map with some of its ways open, by their ids. Each is made once.
+   * Only walking goes by it: what is cast, sailed and stepped ashore onto goes
+   * by the map as it stands.
+   */
+  with(open: readonly string[]): WalkMap {
+    const known = new Set((this.map.ways ?? []).map(({ id }) => id));
+    const ids = [...new Set(open)].filter((id) => known.has(id)).sort();
+    const key = ids.join(' ');
+    let map = this.made.get(key);
+    if (!map) {
+      map = new WalkMap(this.map, ids, this);
+      this.made.set(key, map);
+    }
+    return map;
   }
 
   /** The pieces of land a spot could be on, or within `reach` metres of. */
@@ -285,7 +337,8 @@ export class WalkMap {
     const room = BODY - slack;
     if (this.obstacles.at(x, z).some((box) => inBox(box, x, z, room))) return false;
     const most = room * room;
-    return !this.walls.at(x, z).some((wall) => distanceSquared(wall, x, z) < most);
+    const touches = (wall: Segment): boolean => distanceSquared(wall, x, z) < most;
+    return !this.walls.at(x, z).some(touches) && !this.barred.some(touches);
   }
 
   /**
@@ -296,7 +349,7 @@ export class WalkMap {
   crossesWall(fromX: number, fromZ: number, toX: number, toZ: number, ends = 0): boolean {
     const walk: Segment = { ax: fromX, az: fromZ, bx: toX, bz: toZ };
     const most = ends * ends;
-    return this.allWalls.some((wall) => {
+    const goesThrough = (wall: Segment): boolean => {
       const t = crossing(walk, wall);
       if (t === undefined) return false;
       if (ends <= 0) return true;
@@ -307,7 +360,8 @@ export class WalkMap {
       const bx = x - wall.bx;
       const bz = z - wall.bz;
       return ax * ax + az * az > most && bx * bx + bz * bz > most;
-    });
+    };
+    return this.allWalls.some(goesThrough) || this.barred.some(goesThrough);
   }
 
   /**

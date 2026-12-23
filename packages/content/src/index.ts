@@ -14,6 +14,7 @@ export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
+export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
@@ -42,6 +43,7 @@ export type {
   BagSize,
   Bait,
   Behaviour,
+  BellRules,
   Boat,
   BoatDock,
   BoatFleet,
@@ -119,6 +121,8 @@ export type {
   Townsperson,
   VariantLook,
   VariantRules,
+  Way,
+  WayKey,
   Weather,
   WeatherEffects,
   WeatherKind,

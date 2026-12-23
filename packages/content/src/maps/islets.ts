@@ -10,7 +10,7 @@
  */
 
 import { SEA } from '../sea.ts';
-import type { AreaId, Corner, IslandMap, Placement, SeaPlace } from '../types.ts';
+import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
@@ -197,6 +197,8 @@ export interface Islet {
   /** Its raised ground and how high it is, the highest first. */
   terraces?: IslandMap['terraces'];
   falls?: readonly Fall[];
+  /** Ways on it that come and go. */
+  ways?: readonly Way[];
 }
 
 /** The surface of a pool. */
@@ -256,6 +258,7 @@ interface BigIsland {
   terraces?: NonNullable<IslandMap['terraces']>;
   pools?: readonly Pool[];
   falls?: readonly Fall[];
+  ways?: readonly Way[];
 }
 
 /** A big island as it stands in the sea. Its waters are its own area's. */
@@ -266,7 +269,7 @@ function bigIsland(island: BigIsland): Islet {
   const line = (corners: readonly Corner[]): Corner[] =>
     corners.map(([cx, cz]) => [cx + x, cz + z] as const);
   const { id, shore, cliffs, lawn, walkways, lamps, things, afloat } = island;
-  const { terraces, pools, falls } = island;
+  const { terraces, pools, falls, ways } = island;
   return {
     id,
     pack: `islet-${id}`,
@@ -291,6 +294,13 @@ function bigIsland(island: BigIsland): Islet {
     }),
     ...(pools && { pools: pools.map((pool) => ({ ...pool, outline: line(pool.outline) })) }),
     ...(falls && { falls: move(falls) }),
+    ...(ways && {
+      ways: ways.map((way) => ({
+        ...way,
+        walkways: move(way.walkways),
+        ...(way.walls && { walls: way.walls.map(line) }),
+      })),
+    }),
   };
 }
 

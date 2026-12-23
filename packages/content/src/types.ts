@@ -960,6 +960,7 @@ export interface Content {
   /** How each puzzle is solved, by its id. */
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
+  bell: BellRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1080,6 +1081,8 @@ export interface IslandMap {
   pools?: readonly { habitat: string; area?: AreaId; y: number; outline: readonly Corner[] }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];
+  /** Ways that come and go. All are shut on the map as it stands. */
+  ways?: readonly Way[];
   /** The sea past the area's own water, if the map has any. */
   beyond?: WatersBeyond;
   /** Water that is not fished, such as a stream. A bobber there is refused. */
@@ -1104,6 +1107,45 @@ export interface WatersBeyond {
   /** Farther out than `from` it is deep, except within `clear` metres of a place's edge. */
   deep: { habitat: string; from: number; clear: number };
   places: readonly SeaPlace[];
+}
+
+/** What opens a way: the bell while it rings, a boss while it is awake, or something the player has done. */
+export type WayKey =
+  | { by: 'bell' }
+  | { by: 'awake'; boss: string }
+  | { by: 'quest'; quest: string }
+  | { by: 'puzzle'; puzzle: string };
+
+/**
+ * A way that is not there for everybody, or not always. Any one of its keys
+ * opens it. Casting, boats and stepping ashore go by the map without it.
+ */
+export interface Way {
+  id: string;
+  /** What is walked on while it is open. */
+  walkways: readonly Placement[];
+  /** What bars it while it is shut. */
+  walls?: readonly (readonly Corner[])[];
+  open: readonly WayKey[];
+}
+
+/**
+ * The spirit bell of Mistmere Fen. While it rings the village is there as it
+ * was, for everybody in the room at once; then it rests.
+ */
+export interface BellRules {
+  /** The place it is heard in. */
+  place: string;
+  /** Seconds it rings, and rests after that. */
+  rings: number;
+  rests: number;
+  /** While it rings fish bite after this share of the usual wait, anywhere in this area's water. */
+  area: AreaId;
+  wait: number;
+  /** Where it can be rung from, and what the button there says. Some only for whoever has done a quest. */
+  ropes: readonly (Place & { label: string; quest?: string })[];
+  /** Floors that stay when the only way to them has gone, and where a punt takes whoever is left there. */
+  stranded: readonly (Place & { to: { x: number; z: number } })[];
 }
 
 /** One size of fish bag. Bought in order, and the largest bought is the one in use. */
