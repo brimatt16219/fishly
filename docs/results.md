@@ -191,6 +191,8 @@ Taken again for the full five minutes after tasks 3.13 to 3.19 added friends, tr
 
 Taken again for one minute at a time on 2026-12-22 and 23, after tasks 3.10 and 3.11 added parts, the workbench, traps and nets. Every stand-in is now of level 46 with four traps out, so that each catch writes a count for every part and relic of its water. Three runs, on a computer that was busy with other work: busy 2.7 to 3% typical, traffic 0.8 kB a second to each player, no bite missed. In the second and third no fish was lost as late (event loop delay 345 and 83 ms at worst, busy 12.9% and 4.9% at most). In the first, 7 of 53 fights were lost as late, with one pause of 785 ms and the server busy 32% at most: the cause was not found and it did not come back, so look at that number the next time this is run on a quiet computer. The slow-connection run was not repeated.
 
+Taken again for the full five minutes with everything of milestone 3 merged in, 2026-12-23, while four other copies of the project were at work on the same computer: busy 2.2% typical and 11.5% at most, processor 1.9% typical and 11.2% at most, one pause of 492 ms, 851 MB of memory at most and 400 MB typical, 0.5 kB a second to each player. 219 casts, 206 bites with none missed, 201 fish landed and none lost as late.
+
 ### Twenty fight Ithmere
 
 `pnpm load boss 20`, 2026-12-22: twenty stand-ins of mixed skill in one room, each behind a 100 ms round trip, from the rise to the end. The computer was busy with other work. The numbers are from just before friends and trading were merged in.
@@ -237,6 +239,8 @@ Taken again after tasks 3.13 to 3.19, 2026-12-23. One join at 500 ms had to be t
 | 1000 ms    | 21     | 81%    | 5%      | 0%           | 0 of 21      | 1.49 s                  |
 | 1600 ms    | 20     | 85%    | 5%      | 0%           | 0 of 21      | 2.17 s                  |
 | 2400 ms    | 0      | -      | -       | -            | 28 of 28     | -                       |
+
+And with everything of milestone 3 merged in, the same day, on a computer that was 87% busy with other work: up to a 1-second round trip 90 to 100% of 85 fights were landed, none lost as late and no bite missed. At 1.6 seconds 3 of 19 were lost as late. To see whether guilds had caused that, `pnpm load slow 1600` was run three times on this version and three times on the one before, taking turns: 2 of 61 fights were lost as late with guilds and 13 of 60 without, nine of those in one run whose connection had dropped. So it is the busy computer, and 1.6 seconds stays the edge of what can be played.
 
 Taken again after task 2.7, 2026-12-21, with the weather as it came:
 

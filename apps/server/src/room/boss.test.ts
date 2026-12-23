@@ -247,6 +247,14 @@ describe('Ithmere in a room', () => {
 
   it('wakes a knocked-out player at the shrine, and sinks when nobody comes back', async () => {
     const page = await join('boss-lost-key');
+    // A line that lies still is under the mark now and then. In a fight as short as these, that
+    // alone beat Ithmere one time in ten: here it takes a minute of it.
+    const strong = secret.phases
+      .slice(0, 2)
+      .map((face) => ({ ...face, pullSeconds: 60, count: 1 }));
+    Object.assign(page.boss, {
+      secret: { ...QUICK.bossSecrets.ithmere, phases: strong },
+    });
     page.stand(ON_RING);
     page.clock({ boss: 'rise' });
     await until(() => page.mood() === 'line');
