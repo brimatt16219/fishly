@@ -1,6 +1,7 @@
 import { BOATS, type Boat } from '@fishly/content';
 import { deckHeight, oneTurn, type Pose, toBoat, toSea } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { CrestFlag } from '../guild/crestThings';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
@@ -33,6 +34,22 @@ export interface BoatsWorld {
   splash(x: number, z: number, droplets: number, power: number): void;
 }
 
+/** Seconds a boat takes to come round to where it is tied up beside the Dawdler. */
+const TIE_SECONDS = 2.6;
+
+/** A place that carries players as a boat does, though nobody sails it: the Dawdler. */
+export interface Carrier {
+  id: string;
+  boat: Boat;
+  at: Pose;
+  root: THREE.Object3D;
+  isKnown: boolean;
+  /** How many times something has been built onto it. */
+  parts: number;
+  covers(x: number, z: number): boolean;
+  hitched(boat: Boat, spot: number): Pose;
+}
+
 /** One boat on the water, as drawn. */
 class Afloat {
   readonly root = new THREE.Group();
@@ -51,8 +68,15 @@ class Afloat {
   /** Whether the mist lets it through, as the room has it. */
   letIn = false;
   lit = false;
+  /** Tied up beside the Dawdler: one more than the number of its spot, or 0. */
+  hitch = 0;
+  /** Where it lay when it was tied up, on the Dawdler's own ground, and for how long it has been. */
+  tiedFrom: Pose | undefined;
+  tiedFor = 0;
   /** The spirit lantern at its bow, once it has had one. */
   private lantern: THREE.Object3D | undefined;
+  private flag: CrestFlag | undefined;
+  private flown = '';
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
   private set: THREE.Object3D | undefined;
@@ -85,6 +109,28 @@ class Afloat {
       this.root.add(this.lantern);
     }
     if (this.lantern) this.lantern.visible = lit;
+  }
+
+  /** Flies the owner's flag at the stern, or takes it in. */
+  fly(flag: string, models: ModelLibrary): void {
+    if (flag === this.flown) return;
+    this.flown = flag;
+    this.flag?.drop();
+    this.flag = undefined;
+    if (!flag) return;
+    this.flag = new CrestFlag(models, flag === 'plain' ? '' : flag);
+    const { helm, length } = this.boat;
+    const stern = -length / 2 + 0.35;
+    // On the deck if it goes that far, or as high as the helm stands.
+    const deck =
+      deckHeight(this.boat, 0, stern + 0.3, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
+    this.flag.object.position.set(0, deck ?? 0.4, stern);
+    this.root.add(this.flag.object);
+  }
+
+  /** Moves what the wind moves. */
+  wave(seconds: number): void {
+    this.flag?.update(seconds, Math.min(1, this.speed / 6));
   }
 
   /** Hangs a net over the stern, or with no name takes it off. */
@@ -127,7 +173,10 @@ export class Boats {
   /** Where the room's reports put the boat being drawn. */
   private readonly reported: Pose = { x: 0, z: 0, facing: 0 };
 
-  constructor(private readonly world: BoatsWorld) {
+  constructor(
+    private readonly world: BoatsWorld,
+    private readonly carrier?: Carrier,
+  ) {
     this.group.add(this.wake.mesh);
   }
 
@@ -148,13 +197,26 @@ export class Boats {
       if (this.seenThrough === ownerId) this.cut.apply(afloat.root, true);
     }
     const { x, z, facing } = view;
-    if (afloat.placed && Math.hypot(x - afloat.at.x, z - afloat.at.z) > CALLED_FAR) {
+    if (view.hitch !== afloat.hitch) {
+      // Tied up or cast off, where it was before says nothing of where it goes.
+      afloat.hitch = view.hitch;
+      afloat.glide = new Glide();
+      afloat.tiedFor = 0;
+      afloat.tiedFrom = undefined;
+      const { carrier } = this;
+      if (view.hitch > 0 && carrier && afloat.placed) {
+        const lay = toBoat(carrier.at, afloat.at.x, afloat.at.z);
+        afloat.tiedFrom = { ...lay, facing: oneTurn(afloat.at.facing - carrier.at.facing) };
+      }
+    }
+    if (afloat.placed && !view.hitch && Math.hypot(x - afloat.at.x, z - afloat.at.z) > CALLED_FAR) {
       afloat.glide = new Glide();
       afloat.follow = new Follow();
       afloat.placed = false;
     }
     afloat.letIn = view.letIn || view.lantern;
     afloat.lit = view.lantern;
+    afloat.fly(view.flag, this.world.models);
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -178,7 +240,45 @@ export class Boats {
   }
 
   of(ownerId: string): { boat: Boat; at: Pose } | undefined {
-    return this.boats.get(ownerId);
+    return this.carrying(ownerId) ?? this.boats.get(ownerId);
+  }
+
+  /** The Dawdler, if that is whose id it is and its place is known. */
+  private carrying(ownerId: string): Carrier | undefined {
+    const { carrier } = this;
+    return carrier?.isKnown && carrier.id === ownerId ? carrier : undefined;
+  }
+
+  /** Whether whoever is aboard is carried along by the Dawdler: on it, or on a boat tied up to it. */
+  isCarried(ownerId: string): boolean {
+    return this.carrying(ownerId) !== undefined || (this.boats.get(ownerId)?.hitch ?? 0) > 0;
+  }
+
+  /** Where a player's boat lies tied up beside the Dawdler, or nothing if it is not. */
+  tiedAt(ownerId: string): Pose | undefined {
+    const afloat = this.boats.get(ownerId);
+    return afloat && this.tied(afloat);
+  }
+
+  /** The boats tied up beside the Dawdler, by their owners' ids. */
+  get atTheDawdler(): string[] {
+    return [...this.boats].filter(([, { hitch }]) => hitch > 0).map(([ownerId]) => ownerId);
+  }
+
+  /** Where a boat that is tied up lies now: over from where it lay, on the Dawdler's own ground. */
+  private tied({ boat, hitch, tiedFrom, tiedFor }: Afloat): Pose | undefined {
+    const { carrier } = this;
+    if (hitch === 0 || !carrier?.isKnown) return undefined;
+    const lies = carrier.hitched(boat, hitch - 1);
+    const t = tiedFor / TIE_SECONDS;
+    if (!tiedFrom || t >= 1) return lies;
+    const share = t * t * (3 - 2 * t);
+    const from = { ...toSea(carrier.at, tiedFrom.x, tiedFrom.z) };
+    return {
+      x: from.x + (lies.x - from.x) * share,
+      z: from.z + (lies.z - from.z) * share,
+      facing: oneTurn(lies.facing + tiedFrom.facing * (1 - share)),
+    };
   }
 
   /** Whether the mist lets a player's boat through. */
@@ -187,11 +287,14 @@ export class Boats {
   }
 
   underWay(ownerId: string): boolean {
-    return (this.boats.get(ownerId)?.speed ?? 0) > UNDER_WAY;
+    // Beside the Dawdler, or on it, it is the sea that goes by.
+    return !this.isCarried(ownerId) && (this.boats.get(ownerId)?.speed ?? 0) > UNDER_WAY;
   }
 
   /** Whether a spot on the sea is under a boat's hull, where no bobber can lie. As the room has it. */
   covers(ownerId: string, x: number, z: number): boolean {
+    const carrier = this.carrying(ownerId);
+    if (carrier) return carrier.covers(x, z);
     const afloat = this.boats.get(ownerId);
     if (!afloat) return false;
     const spot = toBoat(afloat.at, x, z);
@@ -211,6 +314,11 @@ export class Boats {
     facing: number,
     out: THREE.Vector3,
   ): number | undefined {
+    const carrier = this.carrying(ownerId);
+    if (carrier) {
+      out.set(x, this.deckOver(carrier.boat, x, z), z).applyMatrix4(carrier.root.matrix);
+      return oneTurn(carrier.at.facing + facing);
+    }
     const afloat = this.boats.get(ownerId);
     if (!afloat?.placed) return undefined;
     out.set(x, this.deckOver(afloat.boat, x, z), z).applyMatrix4(afloat.root.matrix);
@@ -231,15 +339,28 @@ export class Boats {
   /** Names the boat the player is aboard, or none, which is cut away where it hides them. */
   cutAway(ownerId: string | undefined): void {
     if (ownerId === this.seenThrough) return;
-    const was = this.seenThrough && this.boats.get(this.seenThrough);
-    if (was) this.cut.apply(was.root, false);
+    const was = this.rootOf(this.seenThrough);
+    if (was) this.cut.apply(was, false);
     this.seenThrough = ownerId;
-    const now = ownerId && this.boats.get(ownerId);
-    if (now) this.cut.apply(now.root, true);
+    const now = this.rootOf(ownerId);
+    if (now) this.cut.apply(now, true);
+    this.dressed = this.carrier?.parts ?? 0;
+  }
+
+  private dressed = 0;
+  private rootOf(ownerId: string | undefined): THREE.Object3D | undefined {
+    if (ownerId === undefined) return undefined;
+    return ownerId === this.carrier?.id ? this.carrier.root : this.boats.get(ownerId)?.root;
   }
 
   /** Where the player is, for the cut. `toCamera` points from the island to the camera. */
   cutRound(player: THREE.Vector3, toCamera: THREE.Vector3): void {
+    // What was built onto the Dawdler since is cut as the rest of it is.
+    const { carrier, seenThrough } = this;
+    if (carrier && seenThrough === carrier.id && carrier.parts !== this.dressed) {
+      this.dressed = carrier.parts;
+      this.cut.apply(carrier.root, true);
+    }
     this.cut.round(player, toCamera);
   }
 
@@ -251,6 +372,12 @@ export class Boats {
       if (own?.id === ownerId) {
         Object.assign(at, own.at);
         if (afloat.placed) afloat.follow.take(was, at, delta);
+      } else if (afloat.hitch > 0) {
+        afloat.tiedFor += delta;
+        const lies = this.tied(afloat);
+        if (!lies) continue;
+        Object.assign(at, lies);
+        afloat.follow.take(was, at, delta);
       } else {
         if (!afloat.glide.at(now, this.reported)) continue;
         if (afloat.placed) afloat.follow.step(at, this.reported, delta);
@@ -264,11 +391,13 @@ export class Boats {
         afloat.speed += (speed - afloat.speed) * Math.min(1, delta * 10);
         afloat.turning += (turning - afloat.turning) * Math.min(1, delta * 4);
       }
-      if (afloat.speed > SAILS_UP) afloat.setSails(true);
-      else if (afloat.speed < SAILS_DOWN) afloat.setSails(false);
+      // Towed along, it needs no sail.
+      if (afloat.speed > SAILS_UP && afloat.hitch === 0) afloat.setSails(true);
+      else if (afloat.speed < SAILS_DOWN || afloat.hitch > 0) afloat.setSails(false);
       afloat.hang(afloat.lit, this.world.models);
       const net = this.nets.get(ownerId);
       afloat.carry(net?.id ?? '', net?.isTowed ?? false, this.world.models);
+      afloat.wave(seconds);
       this.lay(afloat, delta, seconds);
       this.leaveFoam(afloat, delta);
     }

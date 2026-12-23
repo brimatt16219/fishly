@@ -410,9 +410,8 @@ describe('Coral Steps', () => {
       const [i = 0, j = 0] = spot.split(',').map(Number);
       return { x: i * STEP, z: j * STEP };
     });
-    for (const pool of SEA_MAP.pools ?? []) {
-      const { outline, y, habitat } = pool;
-      if (habitat !== 'pools') continue;
+    for (const pool of (SEA_MAP.pools ?? []).filter(({ area }) => area === 'coral-steps')) {
+      const { outline, y } = pool;
       const [x, z] = [0, 1].map(
         (axis) => outline.reduce((sum, at) => sum + (at[axis] ?? 0), 0) / outline.length,
       ) as [number, number];

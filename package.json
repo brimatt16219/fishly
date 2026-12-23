@@ -14,6 +14,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "pacing": "node tools/balance/pacing.mjs",
     "economy": "node tools/balance/economy.mjs",
+    "bounty": "node tools/balance/bounty.mjs",
+    "arches": "node tools/balance/arches.mjs",
     "reel": "node tools/balance/reel.mjs",
     "gear": "node tools/balance/gear.mjs",
     "boss": "node tools/balance/boss.mjs",
@@ -22,6 +24,8 @@
     "trades": "node apps/server/src/tools/showTrades.ts",
     "watch": "node apps/server/src/tools/showWatch.ts",
     "switch": "node apps/server/src/tools/flip.ts",
+    "sound": "node apps/server/src/tools/checkCopy.ts",
+    "guild": "node apps/server/src/tools/resetGuild.ts",
     "load": "node apps/server/src/load/run.ts",
     "release": "git push origin main:live"
   },

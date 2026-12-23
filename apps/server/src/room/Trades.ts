@@ -91,6 +91,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   boat: false,
   bell: false,
   midway: false,
+  isle: false,
   // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
   boss: false,
   look: false,
@@ -100,12 +101,19 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   people: false,
   act: false,
   trade: false,
+  // What costs coins, gives something or moves a fish asks `isTrading` for itself, in `Guilds`.
+  guild: false,
+  boards: false,
   clock: false,
   // Changing a job of the week changes nothing that is carried.
   week: false,
+  // A note to the owner, and that one of theirs was read.
+  note: false,
+  word: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,
+  course: false,
 };
 
 /** Until when one player may not ask another to trade again, by both ids, in whichever room of this server. */

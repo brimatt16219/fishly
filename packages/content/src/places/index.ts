@@ -1,6 +1,11 @@
+import { DRIZZLE_END } from './drizzleEnd.ts';
+import { KETTLE_ROCK } from './kettleRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
+import { OPEN_PALM } from './openPalm.ts';
+import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import type { PlaceData } from './types.ts';
+import { WHISTLING_ARCHES } from './whistlingArches.ts';
 import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
 
 /**
@@ -11,4 +16,13 @@ import { WINDFALL_ORCHARD } from './windfallOrchard.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [WINDFALL_ORCHARD, LONG_LEGS, MOTHWICK_WOOD];
+export const SMALL_PLACES: readonly PlaceData[] = [
+  DRIZZLE_END,
+  KETTLE_ROCK,
+  SNUFFED_LIGHT,
+  OPEN_PALM,
+  WHISTLING_ARCHES,
+  WINDFALL_ORCHARD,
+  LONG_LEGS,
+  MOTHWICK_WOOD,
+];

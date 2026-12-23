@@ -24,7 +24,10 @@ export function placeSky(
   x: number,
   z: number,
 ): { weather?: Weather; season?: Season } {
-  const place = placeAt(sea, x, z);
+  const place = sea.places.find(
+    ({ x: atX, z: atZ, radius, sky }) =>
+      sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
+  );
   const { weather, season } = place?.sky ?? {};
   let here: Season | undefined;
   if (typeof season === 'string') here = season;
@@ -38,9 +41,10 @@ export function placeSky(
 
 /** What a player's chart shows from what was saved: known places only, home always, in the sea's order. */
 export function chartOf(sea: SeaRules, saved: readonly string[]): string[] {
-  return sea.places
+  const places = sea.places
     .filter((place, index) => index === 0 || saved.includes(place.id))
     .map((place) => place.id);
+  return [...places, ...sea.wanderers.filter((id) => saved.includes(id))];
 }
 
 /** A place seen from a boat: how far its shore is, and the way there, 0 to +z and a quarter turn to +x. */

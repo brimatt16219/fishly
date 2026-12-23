@@ -4,28 +4,29 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 
 ## What is here
 
-| File                                                | What it holds                                                                 |
-| --------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock |
-| `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                             |
-| `terrain.py`                                        | Land: the island the dock stands on                                           |
-| `islets.py`                                         | The four islets of the open sea and what stands only there                    |
-| `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns           |
-| `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past       |
-| `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
-| `place_<id>.py`, `midway_folk.py`                    | The small places, one file each, and their people, bobbers and rods           |
-| `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
-| `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics     |
-| `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
-| `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                     |
-| `ithmere.py`                                        | The first great boss, in pieces the page swims it with                        |
-| `fleet.py`                                          | The boats players own and sail                                                |
-| `bobbers.py`                                        | What floats at the end of a player's line                                     |
-| `rods.py`                                           | What a player holds                                                           |
-| `pipeline.py`                                       | Builds every model and writes the files the game loads                        |
-| `build.py`, `run.mjs`                               | What `pnpm models` runs                                                       |
-| `out/`                                              | The last build's Blender scene and log. Not kept in git                       |
-| `.venv/`                                            | The Blender MCP server. Not kept in git                                       |
+| File                                                | What it holds                                                                                                                    |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock                                                    |
+| `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                                                                                |
+| `terrain.py`                                        | Land: the island the dock stands on                                                                                              |
+| `islets.py`                                         | The four islets of the open sea and what stands only there                                                                       |
+| `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                              |
+| `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
+| `place_<id>.py`, `near_*.py`, `midway_folk.py`      | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
+| `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
+| `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
+| `guilds.py`                                         | The guild clerk's square, statues and trophies, and what guilds sell and give                                                    |
+| `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics                                                        |
+| `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                                                                         |
+| `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                                                                        |
+| `ithmere.py`                                        | The first great boss, in pieces the page swims it with                                                                           |
+| `fleet.py`                                          | The boats players own and sail                                                                                                   |
+| `bobbers.py`                                        | What floats at the end of a player's line                                                                                        |
+| `rods.py`                                           | What a player holds                                                                                                              |
+| `pipeline.py`                                       | Builds every model and writes the files the game loads                                                                           |
+| `build.py`, `run.mjs`                               | What `pnpm models` runs                                                                                                          |
+| `out/`                                              | The last build's Blender scene and log. Not kept in git                                                                          |
+| `.venv/`                                            | The Blender MCP server. Not kept in git                                                                                          |
 
 The colours are in `apps/client/src/models/palette.json`, which the game reads too. The built models go to `apps/client/public/models`: one `.glb` file per group and `catalog.json`, which lists every model with its size and triangle count. Those files are kept in git, so the game runs on a computer without Blender.
 
@@ -48,7 +49,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build") or n.startswith(("place_", "near_"))]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -102,11 +103,11 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 ## Bobbers
 
-`bobbers.py` builds the twenty-three bobbers a player can fish with (tasks 2.5, 2.9, 2.10, 3.1 and 3.3), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
+`bobbers.py` builds the bobbers a player can fish with (tasks 2.5, 2.9, 2.10, 3.1 and 3.3), each named `bobber-<id>` with the id from `packages/content/src/bobbers.ts`; a test fails if one there has no model. Their origin is the water's surface and the line is tied to the top of the model. The gallery shows them with the things that sit on water. A second version of a bobber is how it looks from a bite until the line is in, as the Dreaming God's open eyes are.
 
 ## Rods
 
-`rods.py` builds the nineteen rods (tasks 2.10, 3.3 and 3.7), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
+`rods.py` builds the rods (tasks 2.10, 3.3 and 3.7), each named as its id in `packages/content/src/rods.ts`; a test fails if one there has no model. The origin is the hand, and the tip is exactly 1.9 m in front of it along z, where the line leaves. The game bends whatever is in front of the hand, so long pieces there are cut into short lengths. A shaft must never be thinner than a game pixel, 1/16 m, or it breaks into dots as it turns.
 
 ## Things of the sea
 
@@ -122,6 +123,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `ithmere.py` builds the first great boss (task 3.7) in the group `ithmere`, which the page fetches near the Fen. Every piece is made about its own joint with a body's radius as one metre, and `apps/client/src/boss/Serpent.ts` draws it 1.36 times as large. A length of the body runs along z with the head's end at +z and its back at +y; its four versions carry the moon from new to full. A mask faces +z with its back at z = 0, and its second version is cracked. The page gives all of it materials of its own.
 
+## The Dawdler
+
+`place_dawdler.py` builds the crab in pieces, each about its own joint: the shell with the garden (`isle-dawdler`), the head, an eye with three lids, two claws and four legs. Where players stand, the pond and the joints are in `packages/content/src/places/dawdler.json`, which the page and the room read too: change a stair or a ledge there.
+
 ## Traps and nets
 
 `traps.py`, all in one file the game loads, `traps.glb`. A trap is `trap-<id>` and a net over a stern `net-<id>`, its origin on the rail, hanging out behind. `trap-buoy` has two versions for each kind of trap in the order of `packages/content/src/traps.ts`, plain and with its flag up; `net-towed` has one for each net, its origin at the middle of the stern on the water. The game scales a hung net to the boat's beam.
@@ -135,6 +140,8 @@ The decks in the game data say where players walk and at what height. After chan
 ## Character parts
 
 `character.py` builds the faces, hair, beards, hats, glasses, earrings, scarves, gloves and back items a character can wear, and `clothes.py` the tops, trousers, skirts and shoes, one model for each joint they cover (tasks 1.9 and 2.16). Only the bare head is a box made in code. Clothes are cut for the sturdy build and stretched by the game for the others, and bring the skin they leave bare.
+
+`guilds.py` builds the guild clerk's square and desk, the four statues, the trophies made after them, and what guilds sell and give (tasks 3.15 to 3.17). The page paints a guild's crest on a blank square that a statue's plinth, a flag, the cape and the hall's banner each have; where those are is written in `apps/client/src/guild` and `character/dress.ts`, so change both together.
 
 `townsfolk.py` builds the islanders who stand about and greet players (task 1.12). Each is two models: `townsfolk-<id>`, a body standing on the ground and facing +z, with their clothes and whatever they hold, and `townsfolk-<id>-head`, whose origin is the neck (`sits="joint"`) so the page can turn it towards a player. They share the players' proportions, neck at 1.26 m (the child Pip's at 0.84 m, which `apps/client/src/scene/Townsfolk.ts` also knows). A tool in a hand is made inside `with hand, m.group() as tool:`, so it moves with the forearm; tilt it back by the arm's swing and bend to hang it upright.
 

@@ -13,6 +13,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  GUILDS,
   HIDDEN_PLACES,
   QUESTS,
   RARITIES,
@@ -60,6 +61,7 @@ export function baitWords(bait: Bait): string {
 function placeWords(id: AreaId): string {
   const name = AREAS.find((area) => area.id === id)?.name ?? 'home';
   if (id === 'open-sea') return `in the ${name}`;
+  if (id.endsWith('-isles') && name.startsWith('The ')) return `in the ${name.slice(4)}`;
   return id === 'mistmere-fen' ? `in ${name}` : `at ${name}`;
 }
 
@@ -79,8 +81,8 @@ export function rodLine(rod: Rod): string {
 }
 
 /** What a rod does besides its numbers. Most do nothing more. */
-export function rodCoatWords({ coat, gives }: Rod): string[] {
-  const words = givesWords(gives);
+export function rodCoatWords({ coat, gives, heatproof }: Rod): string[] {
+  const words = [...(heatproof ? ['Heat-proof: lava does not burn it'] : []), ...givesWords(gives)];
   if (!coat) return words;
   const name = VARIANTS.coats.find((entry) => entry.id === coat.id)?.name ?? 'its own coat';
   return [`Turns ${percent(coat.chance)} of plain fish ${name}, wherever you fish`, ...words];
@@ -142,6 +144,13 @@ export function earnWords(earn: Earn): string {
       const name = QUESTS.find((quest) => quest.id === earn.quest)?.name ?? earn.quest;
       return `Finish the quest "${name}"`;
     }
+    case 'guildPoints':
+      return `Bring your guilds ${number(earn.points)} points, over all months`;
+    case 'guild':
+      if (earn.thing.startsWith('trophy-')) return 'For the first 50 guilds of a month';
+      return GUILDS.gear.some(({ id }) => id === earn.thing)
+        ? 'From the guild clerk'
+        : "A gift for a guild's great month";
     case 'boss': {
       const name = BOSSES.find((boss) => boss.id === earn.boss)?.name ?? earn.boss;
       const most = BOSSES.find((boss) => boss.id === earn.boss)?.prizes.unhurt ?? 0;

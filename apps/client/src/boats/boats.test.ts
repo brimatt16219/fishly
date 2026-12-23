@@ -26,6 +26,8 @@ function crewOf(id: string, at: Pose, ownId = 'me', letIn = false) {
     letIn: () => letIn,
     turnedBack: (mist) => turned.push(mist.place),
     walkSpeed: 4,
+    tiedAt: () => undefined,
+    keepOff: () => undefined,
   });
   return { crew, boat, asked, turned };
 }

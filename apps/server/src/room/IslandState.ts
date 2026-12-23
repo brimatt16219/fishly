@@ -14,6 +14,9 @@ export const PlayerState = schema(
     name: t.string().default(''),
     /** The id of the title worn under the name, or empty. The room checks it was earned. */
     title: t.string().default(''),
+    /** Their guild's tag and crest (`crestText`), or empty. */
+    tag: t.string().default(''),
+    crest: t.string().default(''),
     /** The look as JSON, checked by `readLook` before it is stored. */
     look: t.string().default(''),
     /** The id of the rod in their hand. */
@@ -36,6 +39,7 @@ export const PlayerState = schema(
     poses: t.uint16().default(0),
     /** Counts casts, so a new cast shows even when the line was already out. */
     casts: t.uint16().default(0),
+    /** Where their bobber lies: in the sea, or on the Dawdler's own ground for whoever it carries. */
     bobberX: t.float32().default(0),
     bobberZ: t.float32().default(0),
     /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
@@ -59,8 +63,12 @@ export const BoatState = schema(
     facing: t.float32().default(0),
     /** Somebody aboard has a spirit lantern, which hangs at the bow. */
     lantern: t.boolean().default(false),
+    /** Its owner's Crest Flag: empty for none, 'plain' for somebody in no guild, or their guild's crest. */
+    flag: t.string().default(''),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
+    /** Tied up beside the Dawdler: one more than the number of its spot, or 0. It goes where that goes. */
+    hitch: t.uint8().default(0),
   },
   'BoatState',
 );
@@ -108,6 +116,8 @@ export const IslandState = schema(
     buoys: t.map(BuoyState),
     /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
     lights: t.map(LightState),
+    /** Whether the lamp of the Snuffed Light burns. Which way its beam points follows from the hour. */
+    beam: t.boolean().default(false),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
     hour: t.float32().default(9),
     /** Development tools: a stopped clock, and a clock running fast. */
@@ -118,8 +128,12 @@ export const IslandState = schema(
     /** The weathers forecast, soonest first. Never says that a rare one is coming. */
     forecast: t.array('string'),
     season: t.string<Season>().default('spring'),
+    /** Seconds the Dawdler is into its round, written now and then; pages walk it on between. */
+    dawdler: t.float32().default(0),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
+    /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */
+    statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
   },

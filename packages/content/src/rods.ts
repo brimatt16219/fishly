@@ -1,4 +1,5 @@
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
+import { NEAR_RODS } from './places/nearQuests.ts';
 import type { Rod } from './types.ts';
 
 /**
@@ -165,6 +166,18 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'bogwrapped', chance: 0.16 },
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
+  {
+    // From the guild clerk, for the price in `GUILDS.gear`. No shop sells it and nobody owns it from the start.
+    id: 'manyhands-rod',
+    name: 'Manyhands Rod',
+    description: 'Every length was bound by a different hand, and it forgives all of yours.',
+    path: 'guild',
+    soldIn: null,
+    price: 0,
+    worth: 75_000,
+    level: 40,
+    stats: { lure: 60, luck: 62, control: 30, calm: 30, strength: 4_000 },
+  },
   // The prize of the long riddle (`a-step-down` in quests.ts): the quickest to a
   // bite of all that are this strong, and no steadier than most.
   {
@@ -192,6 +205,37 @@ export const RODS: readonly Rod[] = [
     stats: { lure: 26, luck: 40, control: 12, calm: 10, strength: 700 },
     gives: { bait: { kept: 0.3, stronger: 1.3 } },
     effect: { kind: 'petals', colors: [0xfffaf0, 0xcfe4ff, 0x7f78d8], rate: 0.9, burst: 8 },
+  },
+  // For the swift time through the Whistling Arches (`before-the-echo`): nothing much on a
+  // still day, and the best of its worth while it blows.
+  {
+    id: 'windpipe-rod',
+    name: 'Windpipe Rod',
+    description:
+      'Hold it up on a still day and it is a stick. Hold it up in a gale and stand back.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 12_000,
+    level: 1,
+    stats: { lure: 28, luck: 34, control: 12, calm: 14, strength: 1_500 },
+    gives: { when: { weather: ['wind', 'storm'], stats: { lure: 22, luck: 45 } } },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf6d04d, 0x5fa08c], rate: 0.7, burst: 6 },
+  },
+  // Perpetua's, for her letter (`post-from-the-dawdler`): in no hurry, and no more is the fish.
+  {
+    id: 'slowcoach-rod',
+    name: 'Slowcoach Rod',
+    description:
+      'A bean pole that took root. Nothing about it hurries, and soon nor does the fish.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 14_000,
+    level: 1,
+    stats: { lure: 4, luck: 48, control: 14, calm: 14, strength: 2_000 },
+    gives: { nap: 2, hold: { chance: 0.25, seconds: 0.5 } },
+    effect: { kind: 'petals', colors: [0xf7aebf, 0xffd9e0, 0x7cbf4e], rate: 0.4, burst: 5 },
   },
   // Made at the workbench (`recipes.ts`).
   {
@@ -233,6 +277,7 @@ export const RODS: readonly Rod[] = [
     effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
   },
   ...(FEN_OPEN ? FEN_RODS : []),
+  ...NEAR_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
   // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
   // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and

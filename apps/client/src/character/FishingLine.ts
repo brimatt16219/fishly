@@ -80,6 +80,7 @@ export class FishingLine {
   /** The share of a fish's pull there is room for: less near the rim of a pool. */
   private room = 1;
   private landing = false;
+  private crest = '';
   private readonly flightSeconds: number;
 
   /** `flightSeconds` is how long a cast is in the air, which the game data sets. */
@@ -105,11 +106,13 @@ export class FishingLine {
     this.object.visible = false;
   }
 
-  /** Ties on a bobber, by its id. */
-  setBobber(id: string): void {
-    if (id === this.bobberId && this.bobber.children.length > 0) return;
+  /** Ties on a bobber, by its id. One of a guild's wears the colours of the crest. */
+  setBobber(id: string, crest = this.crest): void {
+    const same = id === this.bobberId && crest === this.crest;
+    if (same && this.bobber.children.length > 0) return;
     this.bobberId = id;
-    const { object, awake, top, spouts } = this.bobbers.make(id);
+    this.crest = crest;
+    const { object, awake, top, spouts } = this.bobbers.make(id, crest);
     this.spouts = spouts;
     this.asleep = object;
     this.awake = awake;
@@ -151,6 +154,16 @@ export class FishingLine {
     this.taut = false;
     this.state = 'flying';
     this.object.visible = true;
+  }
+
+  /** Takes the line along with whatever carries whoever holds it, wherever its bobber has got to. */
+  carry(move: (x: number, z: number) => { x: number; z: number }): void {
+    if (this.state === 'stowed') return;
+    for (const spot of [this.from, this.to, this.bobber.position]) {
+      const { x, z } = move(spot.x, spot.z);
+      spot.x = x;
+      spot.z = z;
+    }
   }
 
   /** Pulls the bobber back to the rod. `withFish` lifts a catch out in a slow arc. */

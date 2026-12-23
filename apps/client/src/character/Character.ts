@@ -93,6 +93,8 @@ export class Character {
   };
   /** What is drawn for the current look, and its shapes, which are thrown away with it. */
   private readonly worn: THREE.Mesh[] = [];
+  private look: CharacterLook | undefined;
+  private crest = '';
   private readonly shapes: THREE.BufferGeometry[] = [];
 
   private readonly target = restPose();
@@ -136,7 +138,9 @@ export class Character {
   }
 
   /** Swaps the body and clothes. The joints and the current pose stay. */
-  setLook(look: CharacterLook): void {
+  setLook(look: CharacterLook, crest = this.crest): void {
+    this.look = look;
+    this.crest = crest;
     this.undress();
     const { width, arm, leg } = buildOf(look);
     const shoulderX = width / 2 + arm / 2;
@@ -146,7 +150,7 @@ export class Character {
     this.hipL.position.set(hipX, 0, 0);
     this.hipR.position.set(-hipX, 0, 0);
 
-    for (const [limb, shape] of dress(look, this.library)) {
+    for (const [limb, shape] of dress(look, this.library, undefined, crest)) {
       this.shapes.push(shape);
       for (const joint of this.limbs[limb]) {
         const mesh = new THREE.Mesh(shape, painted);
@@ -156,6 +160,11 @@ export class Character {
         this.worn.push(mesh);
       }
     }
+  }
+
+  /** Their guild's crest, or empty: what a guild gave them wears its colours. */
+  setCrest(crest: string): void {
+    if (crest !== this.crest && this.look) this.setLook(this.look, crest);
   }
 
   private undress(): void {

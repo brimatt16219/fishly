@@ -1,4 +1,5 @@
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
+import { NEAR_BOBBERS } from './places/nearQuests.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -229,6 +230,30 @@ export const BOBBERS: readonly Bobber[] = [
     price: 0,
     earn: { by: 'quest', quest: 'what-fell-today' },
   },
+  {
+    id: 'pennant-float',
+    name: 'Pennant Float',
+    description: 'Your colours go out ahead of you.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'guild', thing: 'pennant-float' },
+  },
+  {
+    id: 'weathercock',
+    name: 'Weathercock',
+    description: 'It points at the wind, and crows about it.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'all-in-one-breath' },
+  },
+  {
+    id: 'little-dawdler',
+    name: 'Little Dawdler',
+    description: 'It would get there in the end, if you did not keep pulling it back.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'quest', quest: 'a-week-of-crusts' },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'glass-float',
@@ -257,4 +282,5 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'cards', cards: 3 },
   },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
+  ...NEAR_BOBBERS,
 ];

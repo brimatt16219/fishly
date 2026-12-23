@@ -196,12 +196,14 @@ Task 1.17 tried the reel at round trips up to 2.4 seconds with `pnpm load slow` 
 
 ### Built so far (task 1.7)
 
-- **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress`, `ledger`, `blocks` and `reports` (task 1.11), `friends`, `trades`, `watch` and `switches` (tasks 3.13, 3.14 and 3.19), and Better Auth's four (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, task 1.8). The rest of the sketch below comes with the tasks that need it.
+- **Tables** are written in TypeScript with Drizzle in `apps/server/src/db/schema.ts`: `accounts`, `players`, `items`, `species_progress`, `ledger`, `blocks` and `reports` (task 1.11), `friends`, `trades`, `watch` and `switches` (tasks 3.13, 3.14 and 3.19), the guilds' and `book_standings` (tasks 3.15 to 3.18), and Better Auth's four (`auth_user`, `auth_session`, `auth_account`, `auth_verification`, task 1.8). The rest of the sketch below comes with the tasks that need it.
 - **Migrations.** A change to the tables needs a migration: `pnpm --filter @fishly/server db:generate` compares the tables with the last migration and writes the SQL to `apps/server/drizzle`, which is committed. The server applies any new ones when it starts. A migration is never edited once merged.
 - **Where it runs.** In development the database is PGlite, PostgreSQL built into the game server, with its files in `apps/server/.data/dev` (ignored by git; delete the folder to start everyone afresh). Tests use a fresh one in memory. The public game uses a PostgreSQL server (Supabase) with the same migrations, through `openPostgres`, with prepared statements off so a connection pooler's address works. The player tests run on both: PGlite built in, and PGlite served over a real connection to the same driver.
 - **Reading and writing** go through `PlayerStore`. A landed fish is one transaction: the fish into `items`, the count, the heaviest and whether a Giant or a Tiny has come into `species_progress` (the book; Giant and Tiny since migration 0006), and its XP onto the player. The room keeps each player's book while they are in it and sends it (`ROOM.book`, a `BookMessage`) on joining, when the book is opened, when the rod changes, and after each reveal, never before: `bookEntry` in `packages/shared` adds what each species' mastery tier has earned from the secret half of the game data (time and weather at tier 1, season at tier 2, the exact chance in each water at tier 3, for the room's hour and the rod in hand). A browser is sent only species the player has caught. Coins change only through a ledger line written with the balance in the same transaction (`changeCoins`, and inside `sellFish` and `buyRod`, which also remove the sold fish or add the rod); a change that would go below nothing is refused, and the table refuses negative coins too. Sold or released fish are deleted from `items`; a fish marked as a favourite (`items.favourite`, migration 0002) cannot be sold or released. A bought rod is an item of kind `rod`; the starter rod, which costs nothing, is owned without one.
 - **Friends and presence** (task 3.13). `apps/server/src/social/Social.ts` carries notes between rooms: who is in which room, and a word to a player or a guild wherever they are. It goes through Colyseus's own presence, so it would reach several server processes once they share one. `room/People.ts` answers what a page asks of friends, `room/Acts.ts` emotes, seats and showing a fish, and `db/friends.ts` keeps one row for each pair of players. Pages know people by the room's session id or by a reference made up for the room, never by a player's id. A page moves to a friend's sea on a pass the room gives it, good for one place in one room for a few seconds (`room/moving.test.ts`).
 - **Trades** (task 3.14). `room/Trades.ts` holds the offers and `db/trade.ts` makes the trade: one transaction that locks both players in the order of their ids, then the items, looks at everything again as the database has it, moves it, and writes the log. A write that fails in any way moves nothing. The order of locks everywhere is players by id, then the guild, then items, then bait and parts. While a trade is open, whatever else a page asks that would change what the player has is refused; `WAITS_FOR_TRADE` in `Trades.ts` makes every new channel say which it is. `db/audit.ts` looks once a day for what cannot be.
+- **Guilds** (tasks 3.15 to 3.17). `room/Guilds.ts` answers the page and keeps one entry for each guild with a member in the room; `db/guilds.ts`, `db/guildMonth.ts` and `db/guildHall.ts` look at every rule again under the guild's lock, since other rooms have members too. After a change the room publishes one word on the guild's topic (`Social.tellGuild`) and every room with a member reads the guild again: what a room holds is never the truth. One row of `guild_scores` stands for a guild, a month and a member, so the rating is a sum over the members of now. A landed fish writes its points in the transaction of the catch, and the page is told after the reveal. `tendGuilds` closes months, hands guilds on and forgets old news, once an hour, and is safe to run from two servers at once. A fish lent to the guild's hall is still its owner's row in `items`, with `guild_id` beside `tank_id`.
+- **Boards** (task 3.18). `db/boards.ts` reads the first fifty and a player's own place; `room/Boards.ts` keeps the first fifty for a minute and makes each reader's rows from them, without names that are blocked or switched off. How rare a fish is (`fishing/rareness.ts`) is written down for the guilds' board and never sent.
 - **The watch** (task 3.19). `apps/server/src/watching` measures how a player fishes while they play and saves sums, never each press; `db/watch.ts` keeps the last ten fights of a flagged player. `db/switches.ts` holds what the owner can turn off without a new version, read by every room twice a minute.
 - **Mastery** (task 2.3) is worked out from `species_progress` each time and never stored. When a hooked fish is one the player quick-reels, `FishingHost` answers the `hook` message with the `result` at once and never sends a `fight`. The title worn is kept as an id in `players.title`, checked against the player's catches when it is chosen (`ROOM.book`, type `title`) and again on joining, and shown to the room in `PlayerState.title`.
 - **The room** loads a player when they join and hands the fishing host their XP, species and rod. Each catch or rod change is saved in the order it happened, one after another per player. A failed write is logged and play goes on. The room waits for pending writes before it closes.
@@ -232,8 +234,11 @@ First sketch of tables:
 | requests         | Per player and townsperson: the fish asked for, how many were brought, and until when they rest   |
 | friends          | Friend links and requests                                                                         |
 | guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents                    |
-| reports          | Chat reports and moderation actions                                                               |
-| events           | Anonymous gameplay events for balancing (section 11)                                              |
+| reports          | What players reported, with the chat round it                                                     |
+| sanctions        | Every warning, mute, suspension, ban, name or gains taken, and when it was undone                 |
+| owner_log        | Everything done on the owner's page. Never changed                                                |
+| notes            | Notes from the button in Settings, with no word of who sent them                                  |
+| tallies          | How often what happened on a day, over everybody (section 11)                                     |
 
 Rules:
 
@@ -266,8 +271,17 @@ Rules:
 - Display names pass the same filter as chat.
 - Chat messages pass through the server: word filter, link and contact-detail blocking, rate limit, then delivery to the room.
 - Reports store the message, its recent context, and both account ids.
-- A password-protected moderation page lists reports and can warn, mute, suspend or ban, and records appeals.
+- The owner's page (below) lists reports and can warn, mute, suspend or ban, and undo each. Appeals come by email.
 - Players can delete their account and export their data before the open beta.
+
+### The owner's page (task 4.14)
+
+- **Where.** `apps/server/src/owner`: `ownerRoutes.ts` answers at `/owner` on the game server, which is `/game/owner` on the page's address, and `pageFiles.ts` hands out the page's code from `apps/client/src/owner` with its types taken out. The game's own build never sees that folder, and a test holds it to that.
+- **Who.** Each request asks Better Auth who is signed in, and compares the proved email address with `FISHLY_OWNERS`. Anybody else is passed on and gets the answer of an address that does not exist, byte for byte. A sign-in older than 12 hours shows nothing, and one older than 15 minutes cannot suspend, ban, take gains back or undo those. A ban and taking gains also ask for the player's name to be typed.
+- **Other sites.** Everything it asks and does is a POST with the page's own origin. The answers may not be framed or stored, and the page runs no code but its own (a content security policy).
+- **What holds.** `sanctions` is the only truth. `apps/server/src/room/Words.ts` reads it for the players in a room every three seconds, and at once when the owner's page tells it to, so that it holds on every server. A held player is refused in `onAuth` and again when their seat is taken, with the word itself in the refusal (`packages/shared/src/word.ts`).
+- **Gains.** The player's page is made to go, and the server takes their seat as another page would (`claim` in `moving.ts`), so that no room holds what is gone. Taken are the coins got for fish since a day, as far as they are still there, and fish the player caught since and that never changed hands. What was taken is kept with the word, so that undoing it gives back the very same.
+- **Providers' word.** A sign-in provider's email address counts only if the provider says that it was proved. Better Auth's `trustedProviders` is empty for that reason: with Discord in it, anybody could have taken over a player, or the owner, by typing their address into a new Discord account.
 
 ## 8. Hosting
 
@@ -310,16 +324,18 @@ The download should be small. Target: under 10 MB before the first cast, with ot
 
 Anonymous gameplay events only, stored in the game's own database. No third-party tracking and no advertising identifiers.
 
-| Event                                                  | Used for                        |
-| ------------------------------------------------------ | ------------------------------- |
-| Catch: area, species, rarity, time taken, clean or not | Catch rates and reel difficulty |
-| Coins earned and spent, by reason                      | Economy balance                 |
-| Level reached and hours played to reach it             | Pacing against the targets      |
-| Area unlocked                                          | Where players get stuck         |
-| Session start and end                                  | Session length                  |
-| Frame rate bucket and quality level                    | Performance on real devices     |
+An event is not a row: it adds one to a count (`apps/server/src/db/tallies.ts`). A count is a day, one kind of thing and what it was about, over everybody together. No player, no number standing for one, no hour, and never two facts in one row, so that nothing can lead back to somebody, also with ten players. Each server writes its counts once a minute.
 
-Events carry a random per-account number, not a name or email, and are deleted with the account.
+| Count                                      | Used for                       |
+| ------------------------------------------ | ------------------------------ |
+| `landed`, `lost`, by fish                  | How hard each fish is to reel  |
+| `struck`, `missed`                         | How often a bite is missed     |
+| `level`, by level; `minute`, by range      | Pacing: hours each level takes |
+| `at`, by place                             | Where players spend their time |
+| `visit`, by how long it lasted             | Session length                 |
+| `guide`, by step, and `skipped` and `done` | Where new players stop         |
+
+The Numbers tab of the owner's page shows them, with sums the save gives without storing anything more: coins by reason from the ledger, players by level, who has landed where. Frame rate and quality level are not counted.
 
 ## 12. MCP servers for development
 

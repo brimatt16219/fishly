@@ -54,6 +54,8 @@ export interface PeoplePanelOptions {
   finding: () => string | undefined;
   find: (friend: { playerId: string; name: string } | undefined) => void;
   /** Asks for the player's past trades, and reports one of them. */
+  /** Goes to the guild, which has a panel of its own under the same tabs. */
+  guild: () => void;
   askPast: () => void;
   reportTrade: (tradeId: string, reason: ReportReason) => void;
 }
@@ -169,11 +171,16 @@ export class PeoplePanel extends ListPanel {
     this.panel.append(
       this.heading('People'),
       this.tabs(
-        ['here', 'friends'],
-        { here: 'Here', friends: asks > 0 ? `Friends (${asks})` : 'Friends' },
-        this.tab,
+        ['here', 'friends', 'guild'],
+        {
+          here: 'Here',
+          friends: asks > 0 ? `Friends (${asks})` : 'Friends',
+          guild: 'Guild',
+        },
+        this.tab as PeopleTab | 'guild',
         (tab) => {
-          this.tab = tab;
+          if (tab === 'guild') this.options.guild();
+          else this.tab = tab;
         },
       ),
     );

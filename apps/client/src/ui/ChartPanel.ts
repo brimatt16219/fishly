@@ -1,11 +1,33 @@
 import type { SeaRules } from '@fishly/content';
 import { paint, type Sprite } from './pixelArt';
-import { CHART_COLORS, drawChart, withBuoys, withCross, withPlayer } from './seaChart';
+import {
+  CHART_COLORS,
+  type ChartFrame,
+  chartFrame,
+  chartNumbers,
+  drawChart,
+  nearFrame,
+  withBuoys,
+  withCross,
+  withPlayer,
+  withWalker,
+} from './seaChart';
 
 export interface ChartPanelOptions {
   sea: SeaRules;
   /** The names of the land at a spot, or none on water. */
   landAt: (x: number, z: number) => readonly string[];
+  /** A place that is never where it was, and where it is now. The chart has it once the player has been on it. */
+  walker?: Walker;
+}
+
+export interface Walker {
+  id: string;
+  name: string;
+  note: string;
+  /** What is said of it before that. */
+  rumour: string;
+  at: () => { x: number; z: number; facing: number } | undefined;
 }
 
 interface Spot {
@@ -25,10 +47,15 @@ export class ChartPanel {
   private readonly count = document.createElement('p');
   private readonly list = document.createElement('ul');
   private readonly done = document.createElement('button');
+  /** Goes from the whole sea to the part round the player, and back. */
+  private readonly turn = document.createElement('button');
+  private isNear = false;
+  private frame: ChartFrame | undefined;
   private readonly map = document.createElement('p');
   private visited: readonly string[] = [];
   private hidden: readonly string[] = [];
   private spot: { x: number; z: number } | undefined;
+  private at: Spot | undefined;
   private chart: Sprite | undefined;
   private shown = '';
   private pixel = 2;
@@ -54,7 +81,10 @@ export class ChartPanel {
     this.done.addEventListener('click', () => this.close());
     const actions = document.createElement('div');
     actions.className = 'actions';
-    actions.append(this.done);
+    this.turn.type = 'button';
+    this.turn.addEventListener('click', () => this.look(!this.isNear));
+    this.turn.textContent = 'Near you';
+    actions.append(this.turn, this.done);
     panel.append(heading, this.canvas, this.map, this.count, this.list, actions);
     this.element.append(panel);
     // Keys pressed here are for the panel, not for walking or fishing.
@@ -87,22 +117,52 @@ export class ChartPanel {
     this.hidden = hidden;
     this.chart = undefined;
     this.shown = '';
+    this.write();
+  }
+
+  /** Shows the whole sea, or the part of it round the player, where every name has room. */
+  private look(near: boolean): void {
+    this.isNear = near;
+    this.turn.textContent = near ? 'Whole sea' : 'Near you';
+    this.frame = undefined;
+    this.chart = undefined;
+    this.shown = '';
+    if (this.at) this.update(this.at);
+    this.write();
+  }
+
+  /** The places in words, with the numbers that some have on the chart. */
+  private write(): void {
+    const { visited, hidden } = this;
     const { places } = this.options.sea;
-    this.count.textContent = `${visited.length} of ${places.length} places landed on`;
+    const { walker } = this.options;
+    const all = [...places, ...(walker ? [walker] : [])];
+    this.count.textContent = `${visited.length} of ${all.length} places landed on. The dark water far out is the Deep.`;
+    // The places with a number on the chart come first, in the order of the numbers.
+    const numbers = chartNumbers(this.options.sea, hidden, this.frame);
+    const order = ({ id }: { id: string }) => Number(numbers.get(id) ?? 1000);
+    all.sort((a, b) => order(a) - order(b));
     this.list.replaceChildren(
-      ...places.map((place) => {
+      ...all.map((place) => {
         const been = visited.includes(place.id);
         const item = document.createElement('li');
         item.classList.toggle('been', been);
         const name = document.createElement('b');
         const unheard = hidden.includes(place.id);
-        name.textContent = unheard ? 'A bank of mist' : place.name;
+        const rumour = place === walker && !been ? walker.rumour : undefined;
+        name.textContent = rumour ? 'Something out there' : unheard ? 'A bank of mist' : place.name;
+        const number = numbers.get(place.id);
+        if (number) {
+          const chip = document.createElement('i');
+          chip.textContent = number;
+          name.prepend(chip);
+        }
         const note = document.createElement('span');
         note.textContent = been
           ? place.note
           : unheard
             ? 'It turns every boat round. Somebody must know why.'
-            : 'Not landed on yet.';
+            : (rumour ?? 'Not landed on yet.');
         item.append(name, note);
         return item;
       }),
@@ -139,14 +199,31 @@ export class ChartPanel {
   /** Paints the chart again when the player has moved far enough to show. */
   update(at: Spot): void {
     if (!this.isOpen) return;
-    this.chart ??= drawChart(this.options.sea, this.visited, this.options.landAt, this.hidden);
+    this.at = at;
+    const { sea, landAt } = this.options;
+    const frame = this.isNear ? nearFrame(at, this.frame) : (this.frame ?? chartFrame(sea));
+    if (frame !== this.frame) {
+      this.frame = frame;
+      this.chart = undefined;
+      this.write();
+    }
+    this.chart ??= drawChart(sea, this.visited, landAt, this.hidden, frame);
     const eighth = Math.round(at.facing / (Math.PI / 4));
-    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}`;
+    const { walker } = this.options;
+    const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
+    const spot = walks ? ` ${Math.round(walks.x / 3)} ${Math.round(walks.z / 3)}` : '';
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}`;
     if (key === this.shown) return;
     this.shown = key;
-    const { sea } = this.options;
-    const buoyed = withBuoys(sea, this.chart, this.traps);
-    const chart = this.spot ? withCross(sea, buoyed, this.spot) : buoyed;
-    paint(this.canvas, withPlayer(sea, chart, at), CHART_COLORS, this.pixel, this.devicePixelRatio);
+    const buoyed = withBuoys(frame, this.chart, this.traps);
+    const walked = walks && walker ? withWalker(frame, buoyed, walks) : buoyed;
+    const chart = this.spot ? withCross(frame, walked, this.spot) : walked;
+    paint(
+      this.canvas,
+      withPlayer(frame, chart, at),
+      CHART_COLORS,
+      this.pixel,
+      this.devicePixelRatio,
+    );
   }
 }

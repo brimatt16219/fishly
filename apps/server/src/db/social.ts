@@ -1,8 +1,8 @@
 import { type Privacy, readPrivacy } from '@fishly/shared';
-import { eq } from 'drizzle-orm';
+import { and, eq, inArray } from 'drizzle-orm';
 import type { WatchRecord } from '../watching/Watch.ts';
 import type { Database } from './database.ts';
-import { players } from './schema.ts';
+import { guildMembers, items, players } from './schema.ts';
 import { loadWatch } from './watch.ts';
 
 /** What friends, trades and the watch need of a player as they sit down. */
@@ -11,16 +11,33 @@ export interface SavedSocial {
   /** When their player was made, in milliseconds since 1970. */
   madeAt: number;
   watch: WatchRecord | undefined;
+  /** The guild they are in, the points they have earned for guilds, and the looks and the flag they have from them. */
+  guildId: string | undefined;
+  guildPoints: number;
+  guildThings: string[];
 }
 
 export async function loadSocial(db: Database, playerId: string): Promise<SavedSocial> {
   const [player] = await db
-    .select({ privacy: players.privacy, madeAt: players.createdAt })
+    .select({
+      privacy: players.privacy,
+      madeAt: players.createdAt,
+      guildPoints: players.guildPoints,
+      guildId: guildMembers.guildId,
+    })
     .from(players)
+    .leftJoin(guildMembers, eq(guildMembers.playerId, players.id))
     .where(eq(players.id, playerId));
+  const things = await db
+    .select({ id: items.contentId })
+    .from(items)
+    .where(and(eq(items.playerId, playerId), inArray(items.kind, ['look', 'flag'])));
   return {
     privacy: readPrivacy(player?.privacy),
     madeAt: player?.madeAt.getTime() ?? Date.now(),
     watch: await loadWatch(db, playerId),
+    guildId: player?.guildId ?? undefined,
+    guildPoints: player?.guildPoints ?? 0,
+    guildThings: things.map(({ id }) => id),
   };
 }

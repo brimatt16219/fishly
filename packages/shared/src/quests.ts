@@ -11,6 +11,7 @@ import type {
   Weather,
 } from '@fishly/content';
 import type { PuzzleAnswer } from '@fishly/content/secret';
+import type { CourseMark } from './arches.ts';
 import type { CaughtFish } from './messages.ts';
 import type { FishVariant } from './variants.ts';
 
@@ -120,6 +121,8 @@ export type QuestEvent =
   | { type: 'solved'; puzzle: string }
   /** So many moths in one swing of a net. */
   | { type: 'netted'; count: number }
+  /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
+  | { type: 'sailed'; mark?: CourseMark }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
 
@@ -215,6 +218,12 @@ export function questAfter(
     }
     case 'solve':
       return event.type === 'solved' && event.puzzle === task.puzzle ? next() : undefined;
+    case 'sail': {
+      if (event.type !== 'sailed') return undefined;
+      const { within } = task;
+      const good = !within || event.mark === 'swift' || event.mark === within;
+      return good ? next() : undefined;
+    }
   }
 }
 

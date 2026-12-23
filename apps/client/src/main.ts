@@ -1,6 +1,7 @@
 import {
   ALTAR,
   AQUARIUM,
+  ARCHES,
   AREAS,
   type AreaId,
   BAGS,
@@ -15,13 +16,16 @@ import {
   CAST_RULES,
   CHARMS,
   type CharacterLook,
+  DAWDLER,
   FISH,
   FLOTSAM,
   type GearEffect,
   GOOD_NIGHTS,
   GUIDE,
+  GUILDS,
   HIDDEN_PLACES,
   ISLAND_PATHS,
+  ISLES,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -59,9 +63,12 @@ import { TOWER } from '@fishly/content/lanternquay';
 import {
   ashoreFrom,
   BOARD_REACH,
+  type BoardsRequest,
   type BoatProblem,
   bossDeeds,
+  byTheWater,
   type CaughtFish,
+  carriedOn,
   castLanding,
   castRulesWith,
   type Deeds,
@@ -77,11 +84,13 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
+  hasOil,
   insideOf,
   isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
+  lampHolds,
   mistAt,
   mistKnows,
   mistsOf,
@@ -91,6 +100,7 @@ import {
   type QuestProblem,
   type QuestRequest,
   readLook,
+  readStatue,
   SeaMap,
   type Shown,
   statueFish,
@@ -107,6 +117,8 @@ import {
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { AltarDesk } from './altar/AltarDesk';
+import { ArchesShow } from './arches/ArchesShow';
+import { slateLines } from './arches/slate';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
@@ -129,11 +141,13 @@ import {
   ROD_PICTURE,
   TRAP_PICTURE,
 } from './character/ModelPortraits';
+import { DawdlerShow } from './dawdler/DawdlerShow';
 import { Benchmark, type BenchReport, formatBrief, formatReport } from './debug/benchmark';
 import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
+import { Desk } from './desk/Desk';
 import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
@@ -164,6 +178,8 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { Statues } from './guild/Statues';
+import { decorModel } from './hall/decorModel';
 import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
 import type { Indoors } from './hall/Indoors';
@@ -172,6 +188,7 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { IslesShow } from './isles/IslesShow';
 import { Midway } from './midway/Midway';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
@@ -217,6 +234,7 @@ import { TrapDesk } from './traps/TrapDesk';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
+import { BoardPanel } from './ui/BoardPanel';
 import { BookPanel } from './ui/BookPanel';
 import { readSort, SORT_STORE } from './ui/bagList';
 import { recipeGoal } from './ui/benchWords';
@@ -228,6 +246,7 @@ import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
+import { GuildHallPanel } from './ui/GuildHallPanel';
 import { prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
@@ -238,7 +257,7 @@ import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
-import { placesAhead, SeaMarks } from './ui/SeaMarks';
+import { placesAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
 import { ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
@@ -247,7 +266,7 @@ import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
-import { poolLevel } from './water/level';
+import { carryPool, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
@@ -332,6 +351,9 @@ const BELL_PROBLEMS = {
 } as const;
 /** Whether this browser has shown Mistmere Fen to its player before. */
 const FEN_SEEN_STORE = 'fishly.fen';
+/** The first sight of the Whistling Arches, and the last run through them. */
+const ARCHES_SEEN_STORE = 'fishly.arches';
+const ARCHES_RUN_STORE = 'fishly.arches.run';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
 /** The hour at which the old houses say good night to whoever has said it to them. */
@@ -530,12 +552,33 @@ async function start(): Promise<void> {
   water.setCameraPitch(CAMERA_PITCH);
   scene.add(water.mesh);
 
+  /** For the names of those on the Dawdler: among everybody else's, which are made later. */
+  const nameLayer = document.createElement('div');
+  /** The place that walks. The gallery has none. Boats and the pond's water both ask where it is. */
+  const dawdler = world
+    ? new DawdlerShow({
+        models,
+        names: nameLayer,
+        ripple: (x, z) => ripple(x, z),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        foam: (x, z, from, to, life) => boats.wake.add(x, z, 0, 0, from, to, life),
+        playAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+      })
+    : undefined;
+  if (dawdler) {
+    scene.add(dawdler.group);
+    carryPool((x, z) => dawdler.pondAt(x, z));
+  }
+
   /** Every boat on the water. */
-  const boats = new Boats({
-    models,
-    ripple: (x, z) => ripple(x, z),
-    splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
-  });
+  const boats = new Boats(
+    {
+      models,
+      ripple: (x, z) => ripple(x, z),
+      splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+    },
+    dawdler,
+  );
   scene.add(boats.group);
 
   /** Gulls and splashes over the shoals of the open sea, where the room has them. */
@@ -629,6 +672,8 @@ async function start(): Promise<void> {
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
+      bobberAt: (aboard, spot) =>
+        dawdler && boats.isCarried(aboard) ? dawdler.toSea(spot.x, spot.z) : spot,
       sees: (inside, x, z) => {
         const { position } = player;
         return isIndoors(position.z)
@@ -640,11 +685,16 @@ async function start(): Promise<void> {
     pipeline.unreflected,
   );
   scene.add(others.group);
+  others.names.append(nameLayer);
   // The people of every island, each in their own spot. The gallery has none.
   const townsfolk = world
     ? new Townsfolk(models, TOWNSFOLK.people, TOWNSFOLK.greetReach, others.names)
     : undefined;
   if (townsfolk) scene.add(townsfolk.group);
+  // The guild statues' plates, on the clerk's square.
+  const statues = world ? new Statues(others.names) : undefined;
+  let statuesShown = '';
+  if (statues) scene.add(statues.group);
   /** The aquarium hall the player is in, when they are in one. */
   const curator = TOWNSFOLK.people.find((person) => person.id === AQUARIUM.keeper.person);
   const hall =
@@ -706,13 +756,47 @@ async function start(): Promise<void> {
   let lightHere: number | undefined;
   /** Until this page second the player is only just waking at the shrine. */
   let wakesAt = 0;
+  /** The Whistling Arches: the one that hums, and the player's own run through them. The gallery has none. */
+  const arches = world
+    ? new ArchesShow({
+        models,
+        sparks,
+        ripple: (x, z) => ripple(x, z),
+        playAt: (effect, x, z, options) => sound.playAt(effect, x, z, options),
+        play: (effect, options) => sound.play(effect, options),
+        say: (words) => say(words),
+        announce: (heading, title, lines) => banner.announce(heading, title, lines),
+        kept: {
+          read: () => readStored(ARCHES_RUN_STORE),
+          write: (track) => writeStored(ARCHES_RUN_STORE, track),
+        },
+      })
+    : undefined;
+  if (arches) scene.add(arches.group);
+  const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
   const FEN_TOWER = { x: FEN_AT.x + TOWER.x, y: 2.5, z: FEN_AT.z + TOWER.z };
+  /** What the camera goes to look at, at the first sight of a place. */
+  let sightAt = FEN_TOWER;
   document.body.append(bellCount.element);
   if (bossShow) {
     const { top, line: bar, stir, heads } = bossShow.hud;
     document.body.append(heads, top, bar, stir);
   }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
+  /** What moves on the small places near home. The gallery has none. */
+  const isles = world
+    ? new IslesShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+        },
+        sparks,
+      )
+    : undefined;
+  if (isles) scene.add(isles.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -762,10 +846,21 @@ async function start(): Promise<void> {
     refresh: () => link.askBook(),
     wear: (title) => link.wearTitle(title),
     portrait: (species, variant) => shelf.get(species, variant),
+    records: (fishId) => openBoard({ type: 'fish', fishId }),
+    fullest: () => openBoard({ type: 'books' }),
     bosses: () => bossShow?.records ?? [],
     partsHeld: (id) => bagPanel.view?.pouch[id] ?? 0,
   });
   document.body.append(bookPanel.element);
+  const boardPanel = new BoardPanel((request) => link.askBoard(request));
+  document.body.append(boardPanel.element);
+  /** Opens a board in place of whatever panel is open. */
+  const openBoard = (request: BoardsRequest): void => {
+    if (loop.busy) return;
+    loop.walk();
+    shutPanels();
+    boardPanel.open(request);
+  };
   auras.calm = settings.lessFlashing;
   card.calm = settings.lessFlashing;
   weatherShow.calm = settings.lessFlashing;
@@ -780,6 +875,9 @@ async function start(): Promise<void> {
   const chartPanel = new ChartPanel({
     sea: SEA,
     landAt: (x, z) => walk?.landAt(x, z) ?? [],
+    ...(dawdler && {
+      walker: { ...DAWDLER, at: () => (dawdler.isKnown ? dawdler.at : undefined) },
+    }),
   });
   const seaMarks = new SeaMarks();
   document.body.append(chartPanel.element, seaMarks.element);
@@ -1031,6 +1129,8 @@ async function start(): Promise<void> {
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
     doors: (open) => link.askHall({ type: 'open', open }),
     privacy: (privacy) => link.askPeople({ type: 'privacy', privacy }),
+    note: () => desk.writeNote(),
+    rules: () => desk.showRules(),
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -1280,6 +1380,8 @@ async function start(): Promise<void> {
   let held: HeldFish | undefined;
   /** Seconds of play left before they put it away. Counted as drawn, so a stall takes none of it. */
   let heldFor = 0;
+  /** What the fish on its way in brought the player's guild, for its card. */
+  const broughtDue: string[] = [];
   /** What happens once a special fish has had its moment in the world. */
   let cardDue: { after: number; reveal: () => void } | undefined;
 
@@ -1300,6 +1402,7 @@ async function start(): Promise<void> {
     portraits.setFish(shown);
     const aura = auraOf(variant);
     card.show(design.name, rarityName(design.id), variant, details, stamp, aura, also);
+    for (const words of broughtDue.splice(0)) card.bring(words);
   };
   const putAway = (): void => {
     held?.dispose();
@@ -1322,6 +1425,8 @@ async function start(): Promise<void> {
   void standBy.readyPortraits(portraits, () => shown === undefined);
   const hideCard = (): void => {
     cardDue = undefined;
+    // Its card will not come, so this is said without it.
+    if (!landed) for (const words of broughtDue.splice(0)) say(words);
     putAway();
     closeCard();
   };
@@ -1335,6 +1440,12 @@ async function start(): Promise<void> {
 
   /** The height of the land, the dock or anything else solid at a spot, or nothing over open water. */
   const groundAt = (x: number, z: number): number | undefined => {
+    if (dawdler && dawdler.away(x, z) < DAWDLER.radius) {
+      // Its pond is there for whoever is on it, and its back is in the way of everybody.
+      const pond = crew.aboard?.ownerId === dawdler.id ? dawdler.pondAt(x, z) : undefined;
+      if (pond !== undefined) return pond - 0.02;
+      if (dawdler.covers(x, z) || dawdler.pondAt(x, z) !== undefined) return DECK_IN_THE_WAY;
+    }
     raycaster.set(castTarget.set(x, 40, z), down);
     const solid = scene.children.filter(
       (child) =>
@@ -1342,6 +1453,7 @@ async function start(): Promise<void> {
         child !== player &&
         child !== others.group &&
         child !== boats.group &&
+        child !== dawdler?.group &&
         child !== seaShoals.group &&
         child !== seaFinds.group &&
         // Mist, light and the village as it was: a bobber falls through all of it.
@@ -1351,10 +1463,12 @@ async function start(): Promise<void> {
         child !== fen?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
+        child !== isles?.group &&
         child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
+        child !== arches?.group &&
         child !== trapRing.mesh &&
         child !== buoys.group &&
         child !== midway.group &&
@@ -1383,6 +1497,8 @@ async function start(): Promise<void> {
       writeStored(TURNED_STORE, 'yes');
     },
     walkSpeed: WALK_SPEED,
+    tiedAt: (ownerId) => boats.tiedAt(ownerId),
+    keepOff: (boat, at) => dawdler?.keepOff(boat, at),
   });
   /** The jump between shore and deck, and where on the shore it goes. */
   const hop = new Hop();
@@ -1390,16 +1506,19 @@ async function start(): Promise<void> {
   /** Where the camera looks, from the player, and how high the deck is under a still sea. */
   const lookAhead = new THREE.Vector2();
   let deckFocus = 0;
+  /** Whether somebody's boat has room for a guest. The owner's place is always kept. */
+  const hasRoom = (ownerId: string): boolean => {
+    const { boat } = boats.of(ownerId) ?? {};
+    const isAboard = island?.players.get(ownerId)?.aboard === ownerId;
+    return boat !== undefined && others.aboard(ownerId) - (isAboard ? 1 : 0) < boat.places - 1;
+  };
   /** Boats the player ashore could step onto. */
   const boardable = (): { ownerId: string; away: number }[] => {
     if (crew.aboard) return [];
     const { x, z } = player.position;
     const found: { ownerId: string; away: number }[] = [];
     for (const { ownerId, boat, at } of boats.nearby(x, z, BOARD_REACH)) {
-      const mine = ownerId === link.id;
-      // The owner's place is always kept.
-      const guests = others.aboard(ownerId) - (island?.players.get(ownerId)?.aboard ? 1 : 0);
-      if (!mine && guests >= boat.places - 1) continue;
+      if (ownerId !== link.id && !hasRoom(ownerId)) continue;
       const away = deckDistance(boat, at, x, z);
       if (away <= BOARD_REACH) found.push({ ownerId, away });
     }
@@ -1589,7 +1708,10 @@ async function start(): Promise<void> {
     pipeline.renderer,
     (id) => {
       const fish = FISH.find((entry) => entry.id === statueFish(id));
-      if (!fish) return models.spawn(`decor-${id}`);
+      if (!fish) {
+        const { model, variant } = decorModel(id);
+        return models.spawn(model, variant);
+      }
       const statue = new FishModel(goldFish(designOf(fish)));
       statue.root.rotation.y = Math.PI / 2;
       return new THREE.Group().add(statue.root);
@@ -1606,6 +1728,13 @@ async function start(): Promise<void> {
     decor: (id) => decorPortraits.get(id),
   });
   document.body.append(hallPanel.element);
+  const guildHallPanel = new GuildHallPanel({
+    rules: AQUARIUM,
+    request: (request) => link.askGuild(request),
+    bag: () => bagPanel.view,
+    decor: (id) => decorPortraits.get(id),
+  });
+  document.body.append(guildHallPanel.element);
   const visitPanel = new VisitPanel(AQUARIUM, (request) => link.askHall(request));
   document.body.append(visitPanel.element);
   /** Black over the picture while the player goes through the doors, then gone. */
@@ -1619,7 +1748,8 @@ async function start(): Promise<void> {
       case 'hall': {
         const { key, mine, owner, income } = message.hall;
         if (hall?.view?.key !== key) {
-          if (!mine) say(`Welcome to ${owner}'s aquarium.`);
+          if (message.hall.guild) say(`Welcome to the hall of ${owner}.`);
+          else if (!mine) say(`Welcome to ${owner}'s aquarium.`);
           else if (income && income.coins > 0) {
             const ready = income.coins.toLocaleString('en-GB');
             say(`Your fish have earned ${ready} coins. Collect them from ${curator?.name}.`);
@@ -1627,6 +1757,7 @@ async function start(): Promise<void> {
         }
         hall?.set(message.hall);
         hallPanel.update(message.hall);
+        guildHallPanel.update(message.hall);
         visitPanel.update(message.hall);
         if (message.welcome) welcomeDue = true;
         break;
@@ -1684,6 +1815,7 @@ async function start(): Promise<void> {
   const leaveHall = (): void => {
     hall?.set(undefined);
     hallPanel.update(undefined);
+    guildHallPanel.update(undefined);
     visitPanel.update(undefined);
     welcomeDue = false;
   };
@@ -1916,7 +2048,7 @@ async function start(): Promise<void> {
     quests: QUESTS,
     puzzles: PUZZLES,
     requests: REQUESTS,
-    people: [...TOWNSFOLK.people, ...PAST_FOLK],
+    people: [...TOWNSFOLK.people, ...PAST_FOLK, ...(dawdler?.people ?? [])],
     hidden: HIDDEN_PLACES,
     carried: () => bagPanel.view?.fish ?? [],
     standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
@@ -1936,6 +2068,8 @@ async function start(): Promise<void> {
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
+    guild: socialMade?.guild.panel.things ?? [],
+    guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
     cards: questPanel.cards,
     quests: questLog.done().map(({ id }) => id),
@@ -1983,7 +2117,7 @@ async function start(): Promise<void> {
   };
   const questPanel = new QuestPanel({
     log: questLog,
-    people: TOWNSFOLK.people,
+    people: [...TOWNSFOLK.people, ...DAWDLER.people],
     prizeThing: questThing,
     progress: (earn) => earnProgress(earn, { fish: FISH, book: BOOK }, bookPanel.records, deeds()),
     title: () => bookPanel.title,
@@ -2020,6 +2154,9 @@ async function start(): Promise<void> {
     for (const { id } of TOWNSFOLK.people) {
       townsfolk?.setMark(id, free ? questLog.mark(id) : undefined);
     }
+    for (const { id } of DAWDLER.people) {
+      dawdler?.folk.setMark(id, free ? questLog.mark(id) : undefined);
+    }
     const goal = free ? questLog.goal() : undefined;
     questGoal = goal && goalWords(goal);
     const followed = RECIPES.find(({ id }) => id === bagPanel.view?.recipe);
@@ -2052,7 +2189,9 @@ async function start(): Promise<void> {
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;
-    const person = [...TOWNSFOLK.people, ...PAST_FOLK].find(({ id }) => id === target.person);
+    const person = [...TOWNSFOLK.people, ...PAST_FOLK, ...(dawdler?.people ?? [])].find(
+      ({ id }) => id === target.person,
+    );
     if (person) {
       // Near enough to be greeted, the sign over their head is in view and says the rest.
       return { ...target, reach: TOWNSFOLK.greetReach, top: person.y + OVER_SIGN, place };
@@ -2289,6 +2428,7 @@ async function start(): Promise<void> {
     // What a quest earns is listed with the things still to earn.
     bagPanel.refresh();
     hallPanel.refresh();
+    guildHallPanel.refresh();
   };
   /** Where small lights go round for this player, at the hour and in the weather on the screen. */
   const questLights = (): QuestSight[] =>
@@ -2329,10 +2469,38 @@ async function start(): Promise<void> {
   // The room filters and delivers every line; muting is this page's alone.
   const chatPanel = new ChatPanel({
     send: (request) => link.askChat(request),
+    sendGuild: (request) =>
+      link.askGuild(
+        request.type === 'say'
+          ? request
+          : { type: 'reportLine', lineId: request.lineId, reason: request.reason },
+      ),
+    tagOf: (id) => (id === link.id ? (social.guild.panel.guild?.tag ?? '') : others.tagOf(id)),
     ownId: () => link.id,
     spoke: (line) => others.say(line.from, line.text, line.from === link.id),
     unread: (count) => topBar.unread(count),
     more: (id, name) => social.openAt(id, name),
+  });
+  /** The word of whoever runs the game, and the notes sent to them. */
+  const desk = new Desk({
+    link: {
+      readWord: (id) => link.readWord(id),
+      sendNote: (text, device) => link.sendNote(text, device),
+    },
+    chat: chatPanel,
+    signIn,
+    notices: noticePanel,
+    isFree: () => !panelIsOpen() && !loop.busy && !card.visible,
+    shut: () => {
+      if (!loop.busy) loop.walk();
+      shutPanels();
+    },
+    say: (words) => say(words),
+    named: (name) => {
+      myName = name;
+      topBar.name(name);
+    },
+    signOut: () => void accountApi.signOut().then(restart),
   });
   document.body.append(chatPanel.element);
   // --- Other people ---
@@ -2344,9 +2512,26 @@ async function start(): Promise<void> {
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),
     askTrade: (request) => link.askTrade(request),
+    askGuild: (request) => link.askGuild(request),
+    coins: () => bagPanel.view?.coins ?? 0,
+    isKnown: (fishId) => bookPanel.records.some((record) => record.fishId === fishId),
+    fishPicture,
+    owns: (id) =>
+      bagPanel.view?.rods.includes(id) ||
+      bagPanel.view?.bobbers.includes(id) ||
+      social.guild.panel.things.includes(id),
+    brought: (words) => {
+      // The room says it as the fish comes in, before its card is up.
+      if (landed || cardDue) broughtDue.push(words);
+      else if (card.visible) card.bring(words);
+      else say(words);
+    },
+    changed: () => {
+      bagPanel.refresh();
+    },
     level: () => shownLevel ?? 1,
     bag: () => bagPanel.view,
-    fishPicture: (species, variant) => {
+    smallFish: (species, variant) => {
       smallShelf ??= new PortraitShelf(pipeline.renderer, SMALL);
       return smallShelf.get(species, variant);
     },
@@ -2379,6 +2564,7 @@ async function start(): Promise<void> {
   touch.addBeside(social.emotes.button);
   document.body.append(
     social.people.element,
+    social.guild.panel.element,
     social.trade.element,
     social.emotes.element,
     social.card.element,
@@ -2396,8 +2582,11 @@ async function start(): Promise<void> {
       altarDesk.panel,
       noticePanel,
       hallPanel,
+      guildHallPanel,
+      boardPanel,
       visitPanel,
       settingsPanel,
+      desk,
       social,
     ]) {
       panel.close();
@@ -2409,6 +2598,8 @@ async function start(): Promise<void> {
     [
       bagPanel,
       hallPanel,
+      guildHallPanel,
+      boardPanel,
       visitPanel,
       shrinePanel,
       benchPanel,
@@ -2420,6 +2611,7 @@ async function start(): Promise<void> {
       chatPanel,
       noticePanel,
       settingsPanel,
+      desk,
       social,
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
@@ -2480,13 +2672,15 @@ async function start(): Promise<void> {
     ...outOfDoors(),
     facing: (crew.aboard && boats.of(crew.aboard.ownerId)?.at.facing) ?? facing,
   });
+  /** The crest of the player's own guild, or empty. */
+  let ownCrest = '';
   const showBag = (): void => {
     const bag = bagPanel.view;
     if (!bag) return;
     topBar.bag({ count: bag.fish.length, capacity: bag.capacity, coins: bag.coins });
     const left = bag.baits.find((entry) => entry.id === bag.bait)?.count ?? 0;
     topBar.bait(BAITS.find((entry) => entry.id === bag.bait)?.name ?? '', left);
-    line.setBobber(bag.bobber);
+    line.setBobber(bag.bobber, ownCrest);
     bobberEffect = BOBBERS.find((bobber) => bobber.id === bag.bobber)?.effect;
   };
   /** The catch card's last line: how full the bag is now the fish is in it. */
@@ -2636,6 +2830,28 @@ async function start(): Promise<void> {
         link.askBell({ type: 'punt' });
       },
     },
+    {
+      // Dry for whoever has not brought it oil. By day, or lit, there is nothing to do.
+      get label() {
+        return hasOil(ISLES, questLog.records) ? 'Light the lamp' : 'Look at the lamp';
+      },
+      get places(): readonly Place[] {
+        const { quest, step, lamp } = ISLES.beam;
+        const record = questLog.records.find((one) => one.quest === quest);
+        // On the steps that fill it and first light it, the quest has buttons of its own here.
+        if (record && !record.done && record.step <= step) return [];
+        if (!hasOil(ISLES, questLog.records)) return [lamp];
+        return island?.beam || !lampHolds(ISLES, sky.hour) ? [] : [lamp];
+      },
+      use: () => {
+        if (hasOil(ISLES, questLog.records)) {
+          sound.play('special');
+          link.askIsle({ type: 'light' });
+        } else {
+          say('The lamp is dry. Morwen Hale, at the lighthouse on Lanternquay, keeps oil.');
+        }
+      },
+    },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     ...SHOPS.rodShops.map((shop) => ({
@@ -2653,6 +2869,15 @@ async function start(): Promise<void> {
         shutPanels();
         link.askBook();
         benchPanel.open();
+      },
+    },
+    {
+      label: 'Read the slate',
+      places: [{ area: 'lanternquay', x: ARCHES_AT.x - 6, z: ARCHES_AT.z + 3.6, reach: 1.9 }],
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        noticePanel.open('The slate', slateLines(bagPanel.view?.boats ?? [], arches?.bests ?? {}));
       },
     },
     {
@@ -2693,6 +2918,11 @@ async function start(): Promise<void> {
         altarDesk.arch.use();
       },
     },
+    ...GUILDS.boards.map(({ id, name, place }) => ({
+      label: name,
+      places: [place],
+      use: () => openBoard({ type: 'guilds', board: id }),
+    })),
     {
       label: 'Your aquarium',
       places: [AQUARIUM.doors],
@@ -2767,6 +2997,9 @@ async function start(): Promise<void> {
       label: `Talk to ${person.name}`,
       places: [person],
       use: () => talkTo(person),
+      ...(person.id === GUILDS.clerk && {
+        also: { label: 'Guild books', use: () => social.openClerk() },
+      }),
     })),
   ];
   /**
@@ -2825,21 +3058,25 @@ async function start(): Promise<void> {
         loop.walk();
         link.askHall({ type: 'leave' });
       });
-      add(from(keeper), keeper.reach, view.mine ? 'Earnings and tanks' : 'Talk', () => {
-        if (view.mine) {
-          link.askBook();
-          hallPanel.openKeeper();
-        } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
-      });
+      if (view.guild) {
+        add(from(keeper), keeper.reach, "The guild's desk", () => guildHallPanel.openDesk());
+      } else
+        add(from(keeper), keeper.reach, view.mine ? 'Earnings and tanks' : 'Talk', () => {
+          if (view.mine) {
+            link.askBook();
+            hallPanel.openKeeper();
+          } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
+        });
     }
-    if (!room.from) {
+    if (!room.from && !view.guild) {
       const { guestBook } = AQUARIUM;
       add(from(guestBook), guestBook.reach, 'Guest book', () => visitPanel.openBook());
     }
     for (const tank of AQUARIUM.tanks) {
       if (tank.room !== room.id) continue;
       if (view.tanks.some(({ id }) => id === tank.id)) {
-        add(tankDistance(tank, x, z), tankReach, tank.name, () => hallPanel.openTank(tank.id));
+        const panel = view.guild ? guildHallPanel : hallPanel;
+        add(tankDistance(tank, x, z), tankReach, tank.name, () => panel.openTank(tank.id));
       } else if (view.mine) {
         add(from(tank), 2, `${tank.name}: not here yet`, () => hallPanel.openKeeper('tanks'));
       }
@@ -2870,11 +3107,73 @@ async function start(): Promise<void> {
   /** A little inside the room's reach, so a player at the edge is not refused. */
   const nearer = (places: readonly Place[]): Place[] =>
     places.map((place) => ({ ...place, reach: place.reach - 0.3 }));
+  /** What there is to do where the player stands on the Dawdler: the nearest of it. */
+  const dawdlerUse = (on: { x: number; z: number }): (Use & { away: number }) | undefined => {
+    const uses: (Use & { away: number })[] = [];
+    const { bell } = DAWDLER;
+    const away = (spot: { x: number; z: number }): number =>
+      Math.hypot(spot.x - on.x, spot.z - on.z);
+    if (byTheWater(DAWDLER, on)) {
+      // The player's own first, and then whoever has room.
+      const [ownerId] = boats.atTheDawdler
+        .filter((id) => id === link.id || hasRoom(id))
+        .sort((a, b) => Number(b === link.id) - Number(a === link.id));
+      if (ownerId !== undefined) uses.push(boardUse(ownerId, 0));
+    }
+    if (away(bell) <= bell.reach - 0.2) {
+      uses.push({
+        label: ownsNoBoat() ? 'Ride home' : 'Call a boat',
+        places: [],
+        away: away(bell),
+        use: () => {
+          loop.walk();
+          if (ownsNoBoat()) link.askBoat({ type: 'home' });
+          else openBag('dock');
+        },
+      });
+    }
+    for (const person of DAWDLER.people) {
+      if (away(person) > person.reach - 0.2) continue;
+      uses.push({
+        label: `Talk to ${person.name}`,
+        places: [],
+        away: away(person),
+        use: () => talkTo(person),
+      });
+    }
+    return uses.sort((a, b) => a.away - b.away)[0];
+  };
+  /** Stepping onto somebody's boat. */
+  const boardUse = (ownerId: string, away: number): Use & { away: number } => {
+    const owner = others.nameOf(ownerId);
+    const theirs = owner ? `Board ${owner}'s boat` : 'Board this boat';
+    return {
+      label: ownerId === link.id ? 'Board your boat' : theirs,
+      places: [],
+      away,
+      use: () => {
+        loop.walk();
+        link.askBoat({ type: 'board', ownerId });
+      },
+    };
+  };
   /** What the button offers about boats: stepping aboard one, or back ashore. */
   const boatUse = (): (Use & { away: number }) | undefined => {
     const { aboard } = crew;
+    if (dawdler && aboard?.ownerId === dawdler.id) return dawdlerUse(aboard);
     if (aboard) {
       const found = boats.of(aboard.ownerId);
+      if (found && dawdler?.canClimb(found.boat, found.at)) {
+        return {
+          label: 'Climb the Dawdler',
+          places: [],
+          away: 0,
+          use: () => {
+            loop.walk();
+            link.askBoat({ type: 'board', ownerId: dawdler.id });
+          },
+        };
+      }
       if (!found || !walk || boats.underWay(aboard.ownerId)) return undefined;
       if (!ashoreFrom(found.at, aboard, walk)) return undefined;
       return {
@@ -2889,18 +3188,7 @@ async function start(): Promise<void> {
     }
     const [boat] = boardable();
     if (!boat) return undefined;
-    const { ownerId, away } = boat;
-    const owner = others.nameOf(ownerId);
-    const theirs = owner ? `Board ${owner}'s boat` : 'Board this boat';
-    return {
-      label: ownerId === link.id ? 'Board your boat' : theirs,
-      places: [],
-      away,
-      use: () => {
-        loop.walk();
-        link.askBoat({ type: 'board', ownerId });
-      },
-    };
+    return boardUse(boat.ownerId, boat.away);
   };
   /** The boat's button is worked out a few times a second: it looks round the shore. */
   let boatHere: ReturnType<typeof boatUse>;
@@ -2973,6 +3261,7 @@ async function start(): Promise<void> {
     trapDesk.left();
     midway.left();
     bell.forget();
+    arches?.left();
     bossShow?.clear();
     questThings?.clear();
     questUses = [];
@@ -3021,6 +3310,7 @@ async function start(): Promise<void> {
       abandonShip();
       chatPanel.clear();
       social.left();
+      desk.lost();
       showInfo();
     },
     arrived: (id, view) => {
@@ -3059,6 +3349,7 @@ async function start(): Promise<void> {
     },
     lightGone: (id) => driftingLight.remove(id),
     finds: (message) => foundAtSea(message),
+    course: (message) => arches?.hear(message),
     boat: (message) => {
       switch (message.type) {
         case 'called':
@@ -3115,6 +3406,20 @@ async function start(): Promise<void> {
     },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
+    boards: (message) => boardPanel.heard(message),
+    word: (message) => desk.heard(message),
+    note: (message) => desk.heardNote(message),
+    guild: (message) => {
+      // What is asked at a tank or the desk of the guild's hall is answered there.
+      if (guildHallPanel.isOpen && message.type === 'refused') {
+        guildHallPanel.refused(message.problem);
+      } else social.guild.heard(message);
+    },
+    ownCrest: (crest) => {
+      ownCrest = crest;
+      character.setCrest(crest);
+      showBag();
+    },
     ownPose: (pose, poses) => {
       const begun = ownActor.take(pose, poses);
       if (begun === 'clap' || begun === 'cheer' || begun === 'laugh') sound.play(begun);
@@ -3203,6 +3508,7 @@ async function start(): Promise<void> {
           showRodSparks();
           showBag();
           hallPanel.refresh();
+          guildHallPanel.refresh();
           social.bagChanged();
           questsDue = true;
           break;
@@ -3547,6 +3853,7 @@ async function start(): Promise<void> {
       connection: link,
       boats,
       crew,
+      dawdler,
       world,
       hall,
       hallPanel,
@@ -3555,8 +3862,10 @@ async function start(): Promise<void> {
       seaShoals,
       driftingLight,
       fen,
+      isles,
       boss: bossShow,
       seaFinds,
+      arches,
       quests: questLog,
       questPanel,
       questThings,
@@ -3710,7 +4019,7 @@ async function start(): Promise<void> {
     topBar.setLook('quests', { open: questPanel.isOpen });
     topBar.setLook('chart', { open: chartPanel.isOpen });
     topBar.setLook('chat', { open: chatPanel.isOpen });
-    topBar.setLook('people', { open: social.people.isOpen });
+    topBar.setLook('people', { open: social.people.isOpen || social.guild.panel.isOpen });
     topBar.setLook('emotes', { open: social.emotes.isOpen });
     topBar.setLook('settings', { open: settingsPanel.isOpen });
     if (panelOpen) move.set(0, 0, 0);
@@ -3929,6 +4238,16 @@ async function start(): Promise<void> {
       showInfo();
     }
 
+    // --- The Dawdler ---
+    // It goes on first, and takes along the lines of whoever it carries.
+    if (dawdler) {
+      if (island) dawdler.hear(island.dawdler, frameNow);
+      dawdler.walk(frameNow);
+      const takeAlong = (x: number, z: number) => carriedOn(dawdler.was, dawdler.at, { x, z });
+      if (crew.aboard && boats.isCarried(crew.aboard.ownerId)) line.carry(takeAlong);
+      others.carryLines((ownerId) => boats.isCarried(ownerId), takeAlong);
+    }
+
     // --- Walking ---
     let moved = 0;
     if (crew.aboard) {
@@ -4144,20 +4463,32 @@ async function start(): Promise<void> {
       },
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
+    isles?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      player: player.position,
+      camera: rig.camera,
+      lampLit: island?.beam === true,
+    });
     hearBell();
     lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
-    const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
+    // A sky lent by the place is in the picture, so the icon says so too; what it does is the real one's.
+    const lent = inHall ? undefined : overhead.weather;
+    const skyNow = island ? `${weatherSeen()} ${seasonSeen()} ${lent ?? ''}` : '';
     if (skyNow !== skyShown) {
       skyShown = skyNow;
       const kind = weatherKind(WEATHER, weatherSeen());
       const season = WEATHER.seasons.find((entry) => entry.id === seasonSeen());
       topBar.weather(
         island && {
-          weather: weatherSeen(),
+          weather: lent ?? weatherSeen(),
           season: seasonSeen(),
-          words: `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
+          words: lent
+            ? `${weatherKind(WEATHER, lent).name}: here and nowhere else. ${season?.name ?? ''}`
+            : `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
         },
       );
       showInfo();
@@ -4200,7 +4531,23 @@ async function start(): Promise<void> {
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
+    dawdler?.update(
+      drawnDelta,
+      seconds,
+      player.position,
+      crew.aboard?.ownerId === dawdler.id,
+      sky.dark > 0.5,
+      rig.camera,
+      pipeline.canvas,
+    );
     questThings?.update(drawnDelta, seconds, player.position, questLights);
+    const sailed = crew.atHelm ? boats.of(link.id ?? '') : undefined;
+    arches?.update(
+      seconds,
+      player.position,
+      { weather: weatherSeen(), hour: sky.hour },
+      sailed && { kind: sailed.boat.id, at: sailed.at },
+    );
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
       const over = walk.waterAt(player.position.x, player.position.z)?.habitat;
@@ -4375,7 +4722,11 @@ async function start(): Promise<void> {
               : 'boards'
             : ashore
               ? surfaceAt(walkNow() ?? walk, ISLAND_PATHS, player.position.x, player.position.z)
-              : 'boards';
+              : crew.aboard?.ownerId !== DAWDLER.id
+                ? 'boards'
+                : boats.deckOver(DAWDLER.body, crew.aboard.x, crew.aboard.z) < DAWDLER.pond.y - 0.2
+                  ? 'stone'
+                  : 'grass';
           sound.play('step', { surface });
         }
       }
@@ -4426,12 +4777,23 @@ async function start(): Promise<void> {
       if (Math.hypot(x - FEN_AT.x, z - FEN_AT.z) < 62 && loop.stage === 'idle') {
         writeStored(FEN_SEEN_STORE, 'yes');
         firstSight.begin(seconds);
+        sightAt = FEN_TOWER;
         sound.play('spiritToll');
         banner.announce('You have found', 'Mistmere Fen', ['The village that says good night']);
       }
     }
-    firstSight.lead(rig.focus, FEN_TOWER, seconds);
-    const tankSeen = inHall ? hallPanel.tank : undefined;
+    // And the first time by the arches, a look up at them.
+    if (arches && !inHall && !firstSight.going && !readStored(ARCHES_SEEN_STORE)) {
+      const { x, z } = player.position;
+      if (Math.hypot(x - ARCHES_AT.x, z - ARCHES_AT.z) < 34 && loop.stage === 'idle') {
+        writeStored(ARCHES_SEEN_STORE, 'yes');
+        firstSight.begin(seconds);
+        sightAt = { x: ARCHES_AT.x - 1, y: 6, z: ARCHES_AT.z - 8 };
+        banner.announce('You have found', 'The Whistling Arches', ['Three arches, and one wind']);
+      }
+    }
+    firstSight.lead(rig.focus, sightAt, seconds);
+    const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
       rig.setZoom(DRESSING_ZOOM);
@@ -4514,6 +4876,16 @@ async function start(): Promise<void> {
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
+    if (statues && island) {
+      const told = [...island.statues];
+      if (told.join('|') !== statuesShown) {
+        statuesShown = told.join('|');
+        statues.set(told.flatMap((text) => readStatue(text) ?? []));
+      }
+      statues.update(player.position, rig.camera, pipeline.canvas, !panelIsOpen() && !card.visible);
+      // The clerk stands so close behind them that her name would lie over the words.
+      if (townsfolk) townsfolk.hushed = statues.reads ? GUILDS.clerk : undefined;
+    }
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     if (inHall) {
       indoors?.update({
@@ -4570,9 +4942,11 @@ async function start(): Promise<void> {
     const inFight = bossShow?.isFighting === true;
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall ? undefined : social.lead(friendTarget);
+    // And before that, a run through the arches: it is over in half a minute.
+    const running = arches?.goal;
     guideBar.goal(
-      fishingNow || guideSpeaks || inFight ? undefined : (toFriend ?? goal),
-      toFriend === undefined && lead !== undefined,
+      fishingNow || guideSpeaks || inFight ? undefined : (running ?? toFriend ?? goal),
+      running === undefined && toFriend === undefined && lead !== undefined,
     );
     const mapSpot =
       digging && map && !crew.aboard ? { ...map, reach: FLOTSAM.digReach - 0.3 } : undefined;
@@ -4611,7 +4985,8 @@ async function start(): Promise<void> {
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     guideBar.update(
-      friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined,
+      arches?.next ??
+        (friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined),
       seconds,
       rig.camera,
       pipeline.canvas,
@@ -4620,8 +4995,12 @@ async function start(): Promise<void> {
     // Aboard, arrows at the edge of the screen point to the places near, and always to the
     // one where the quest or the map leads.
     chartPanel.update(onSea());
+    // Alongside the Dawdler, or on it, as alongside any place, they would only hide it.
+    const { x: seaX, z: seaZ } = player.position;
+    const beside = (dawdler?.away(seaX, seaZ) ?? Number.POSITIVE_INFINITY) < DAWDLER.radius + 15;
     const lookout =
       crew.aboard &&
+      !beside &&
       !(touch.visible && helmTip) &&
       !panelOpen &&
       !card.visible &&
@@ -4639,6 +5018,14 @@ async function start(): Promise<void> {
               questAt?.place ?? map?.place,
             ),
             ...(gulls ? [{ name: 'Gulls', ...gulls }] : []),
+            ...(dawdler
+              ? walkerAhead(
+                  dawdler.away(atX, atZ),
+                  dawdler.at,
+                  placesSeen.includes(DAWDLER.id),
+                  DAWDLER.people.some(({ id }) => id === questAt?.person),
+                )
+              : []),
           ]
         : [],
       rig.camera,
@@ -4658,7 +5045,11 @@ async function start(): Promise<void> {
       lampClock = 0;
       if (indoors) {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
-      } else lightNearest(lamps, rig.focus.x, rig.focus.z);
+      } else {
+        // The lamp in the Dawdler's tree goes where it goes.
+        const spots = dawdler ? [...lamps.spots, dawdler.lamp] : lamps.spots;
+        lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
+      }
       if (world) castNearView(world.cells, rig.camera);
     }
     for (const shoal of shoals) shoal.update(seconds);

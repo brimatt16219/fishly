@@ -16,6 +16,8 @@ export const CONTEXT_AFTER = 5;
 export const MOST_REPORTS = 10;
 const HOUR_MS = 60 * 60_000;
 
+type Screened = { text: string } | { problem: ChatProblem };
+
 /** Who is speaking: their id in the room, their saved player id if any, their name. */
 export interface Speaker {
   id: string;
@@ -62,6 +64,17 @@ export class ChatLog {
 
   /** A message from a speaker: the line to send everyone, or why not. */
   say(speaker: Speaker, text: string): { line: ChatLine } | { problem: ChatProblem } {
+    const screened = this.screen(speaker, text);
+    if ('problem' in screened) return screened;
+    const kept = this.keep(speaker, text, screened.text);
+    return { line: { id: kept.id, from: kept.from, name: kept.name, text: kept.shown } };
+  }
+
+  /**
+   * What is shown of a message, or why it is not said. Counts it: whatever a
+   * player says, to the sea or to their guild, goes through the one of their room.
+   */
+  screen(speaker: Pick<Speaker, 'id' | 'playerId'>, text: string): Screened {
     const now = this.now();
     const key = speaker.playerId ?? speaker.id;
     const spoken = this.spoken.get(key) ?? { times: [] };
@@ -76,26 +89,35 @@ export class ChatLog {
     spoken.times.push(now);
     spoken.last = { text: same, at: now };
     this.spoken.set(key, spoken);
+    return screened;
+  }
 
+  /** Keeps a line that was said, for as long as a report may ask for it. */
+  keep(speaker: Speaker, text: string, shown: string): KeptLine {
+    const now = this.now();
     const kept: KeptLine = {
       id: this.nextId++,
       at: now,
       from: speaker.id,
       name: speaker.name,
       said: text,
-      shown: screened.text,
+      shown,
       ...(speaker.playerId && { playerId: speaker.playerId }),
     };
     this.lines.push(kept);
     this.forgetOld(now);
-    return { line: { id: kept.id, from: kept.from, name: kept.name, text: kept.shown } };
+    return kept;
   }
 
   /**
    * Whether a player may report a line, and if so the line and the lines
-   * around it. Counts the report.
+   * around it. Counts the report, with `may` where another log keeps the count.
    */
-  report(reporterId: string, lineId: number): ReportContext | { problem: ChatProblem } {
+  report(
+    reporterId: string,
+    lineId: number,
+    may = () => this.mayReport(reporterId),
+  ): ReportContext | { problem: ChatProblem } {
     const now = this.now();
     this.forgetOld(now);
     const at = this.lines.findIndex((line) => line.id === lineId);
@@ -103,8 +125,10 @@ export class ChatLog {
     if (!line?.playerId) return { problem: 'gone' };
     if (line.playerId === reporterId) return { problem: 'self' };
     if (this.reports.get(reporterId)?.lines.has(lineId)) return { problem: 'reported' };
-    if (!this.mayReport(reporterId)) return { problem: 'reports' };
-    this.reports.get(reporterId)?.lines.add(lineId);
+    if (!may()) return { problem: 'reports' };
+    const made = this.reports.get(reporterId) ?? { times: [], lines: new Set<number>() };
+    made.lines.add(lineId);
+    this.reports.set(reporterId, made);
     return {
       line,
       around: this.lines.slice(Math.max(0, at - CONTEXT_BEFORE), at + 1 + CONTEXT_AFTER),

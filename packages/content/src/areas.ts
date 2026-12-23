@@ -99,18 +99,35 @@ export const AREAS: readonly Area[] = [
   },
   // The small places between the big islands share a page by region, as one
   // page for each would drown the book. Each has a water or more in it.
-  { id: 'near-isles', name: 'The Near Midway', levels: null, baseXp: 0, habitats: [] },
+  {
+    id: 'near-isles',
+    name: 'The Near Isles',
+    levels: null,
+    baseXp: 19,
+    habitats: [
+      { id: 'drizzle-water', name: 'Drizzle Water' },
+      { id: 'kettle', name: 'The Kettle' },
+      { id: 'rolling-boil', name: 'The Rolling Boil' },
+      { id: 'lamplit-water', name: 'Lamplit Water' },
+      { id: 'hollow', name: 'The Hollow' },
+      { id: 'closed-hand', name: 'The Closed Hand' },
+    ],
+  },
   {
     id: 'midway-isles',
-    name: 'The Midway Midway',
+    name: 'The Midway Isles',
     levels: null,
     baseXp: 24,
     habitats: [
       { id: 'windfall-stream', name: 'Windfall Stream' },
       { id: 'under-the-legs', name: 'Under the Legs' },
       { id: 'lamplit-pools', name: 'Lamplit Pools' },
+      { id: 'arch-water', name: 'Under the Arches' },
+      { id: 'humming-water', name: 'Humming Water' },
+      { id: 'stirred-water', name: 'Stirred Water' },
+      { id: 'shell-pond', name: 'The Shell Pond' },
     ],
   },
-  { id: 'far-isles', name: 'The Far Midway', levels: null, baseXp: 0, habitats: [] },
-  { id: 'ember-isles', name: 'The Ember Midway', levels: null, baseXp: 0, habitats: [] },
+  { id: 'far-isles', name: 'The Far Isles', levels: null, baseXp: 0, habitats: [] },
+  { id: 'ember-isles', name: 'The Ember Isles', levels: null, baseXp: 0, habitats: [] },
 ];

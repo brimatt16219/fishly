@@ -451,6 +451,34 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 Seven more come only from the deeper hooks of the winches of Long Legs, on the page of Pot Luck: Mopstar, Cooper Shrimp and Mittenclaw on the half rope, and Cellar Pig, Cobweb Crab, Gramophone Whelk and Nightcap Octopus on the long one. The octopus weighs 12 kg or more, so only a Slatted Pot or better brings it up.
 
+### The fish of the Near Isles
+
+**Proposed (task 4.2):** 19, on one page for the four places. Prices follow the rarity as everywhere.
+
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water                       | Prefers                | Fights as               |
+| ----------------- | --------- | ------------ | ------------ | --------------------------- | ---------------------- | ----------------------- |
+| Dripling          | Common    | 0.01 to 0.07 | 240          | Drizzle Water               |                        | Darter                  |
+| Wellyfish         | Common    | 0.3 to 1.9   | 9.4          | Drizzle Water               | Rain, storm            | Sulker                  |
+| Brollyfish        | Uncommon  | 0.4 to 2.2   | 18           | Drizzle Water               | Rain, storm            | Drifter, diver          |
+| Croakwader        | Rare      | 1 to 5       | 29           | Drizzle Water               | Rain, fog, dusk, night | Leaper, sulker          |
+| Cloudbelly        | Epic      | 2 to 8       | 53           | Drizzle Water               | Rain, fog, storm       | Circler, drifter        |
+| Furred Dace       | Common    | 0.1 to 0.7   | 24           | The Kettle                  |                        | Drifter                 |
+| Cosy Pout         | Uncommon  | 0.5 to 2.6   | 15           | The Kettle                  |                        | Sulker, drifter         |
+| Whistlespout      | Common    | 0.2 to 1.2   | 14           | The Rolling Boil            |                        | Darter, diver           |
+| Copperbottom      | Epic      | 3 to 11      | 37           | The Rolling Boil            |                        | Thrasher, sulker        |
+| Smoulder Minnow   | Common    | 0.02 to 0.18 | 96           | Lamplit Water               |                        | Darter, drifter         |
+| Mothfin           | Common    | 0.05 to 0.4  | 42           | Lamplit Water               | Dusk, night            | Drifter                 |
+| Snuffercap        | Uncommon  | 0.4 to 2.2   | 18           | Lamplit Water               | Dusk, night            | Diver, sulker           |
+| Fluebrush         | Rare      | 1 to 5       | 29           | Lamplit Water               | Dusk, dawn             | Thrasher, diver         |
+| Burning Glass     | Epic      | 2 to 9       | 48           | Lamplit Water               | Night                  | Circler, sulker         |
+| Thumbling         | Common    | 0.05 to 0.35 | 47           | The Hollow                  |                        | Sulker                  |
+| Ringfinger Wrasse | Uncommon  | 0.3 to 1.8   | 22           | The Hollow, The Closed Hand |                        | Darter                  |
+| Knucklebone Goby  | Common    | 0.1 to 0.7   | 23           | The Closed Hand             |                        | Drifter, sulker         |
+| Fortune Fin       | Rare      | 0.8 to 3.2   | 43           | The Closed Hand             |                        | Feinter, drifter        |
+| Lifeline          | Legendary | 8 to 34      | 45           | The Closed Hand             | Night                  | Circler, diver, drifter |
+
+The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long as the kettle boils and the hand is shut (`packages/content/src/isles.ts`). The Near Isles' base XP is 19, as Lanternquay's. `pnpm pacing near-isles` gives, over all six waters, as much as Lanternquay with every rod: about 2,500 coins an hour with the Driftwood Rod and 4,100 with the Stairwright. The Kettle and the Hollow by day pay least, the boil and the closed hand most, and neither lasts.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -661,7 +689,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 ### What levels unlock
 
-Levels unlock tools and social features, not places: trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
+Levels unlock tools and social features, not places: joining a guild at 15, trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
 
 **Decided (task 2.1):**
 
@@ -785,6 +813,8 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 **Decided:** Strength is a hard filter, the same rule as Fisch. A rod never hooks a species whose lightest fish is heavier than its Strength. That species' chance goes to the other fish of its rarity in the water, or to all the rest if there are none. The rule looks only at the lightest of the species, so a species the rod can hook may still come up heavier than its Strength, and is fought like any other fish. The data checker makes sure the weakest rod can always hook something in every water.
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
+
+**Heat-proof (decided 2026-12-23, built in task 4.2 as a mark):** a few rods are born heat-proof and nothing makes another so. The shop, the bag and the workbench say it in a line under the rod. One rule, `mayCastInto` in `packages/shared/src/liquid.ts`, says which rod may be cast into lava. The first is the **Pothook Rod** from Kettle Rock (proposed: Lure 22, Luck 28, Control 9, Calm 15, 850 kg, counted as worth 6,000 coins at the altar): behind the Stairwright Rod, which coins buy at that level, in everything but a little Calm.
 
 Rules for the ladder:
 
@@ -1083,6 +1113,44 @@ Rules:
 
 By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here than on Coral Steps (18 to 24%), and as much XP. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
 
+### The Whistling Arches
+
+**Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
+
+- **What it is:** three arches of banded stone in a row, tall enough for the Old Galleon's masts, each with a line of holes through its top like a flute, and a spit of the same stone where people land.
+- **The one that hums.** The wind of the day plays one arch: still weather and clear nights the small one, a breeze the middle one, wind and storm the great one. Under it fish bite 30% sooner, and two of the four fish live only there. A brass fish on the weather vane swims towards it, and air and rings on the water show it. It hums in gusts, never as a drone.
+- **The course.** North under the small arch, south under the middle, north under the great one, and back the same way. It begins whenever a boat goes in by the small arch: a line at the top gives the seconds and the next arch, and the marker stands in it. The room times it. The player's last run goes with them as a pale boat that only they see, kept in the browser.
+- **Each boat has its own times,** a fair and a swift one, set from a stand-in who steers well (`pnpm arches`), so no boat is better placed than another. The slate shows them with the player's best.
+- **Bryony Fetch,** the timekeeper, gives two errands: a fair time brings the Weathercock bobber, and a swift one the **Windpipe Rod**, plain on a still day and the best of its worth in wind and storm. Any boat will do for both.
+
+### The Dawdler
+
+**Proposed values (task 4.4),** for levels 12 to 40. The place that walks: `packages/content/src/dawdler.ts`, the rule in `packages/shared/src/dawdler.ts`.
+
+- **What it is:** a hermit crab as big as a house, with a garden, a bench and a pond on its shell, that wades once round the whole sea in 48 minutes, which is two days of the game. Where it is follows from the time alone, so it is in the same spot on every server. It keeps 34 m or more clear of every place, those planned included, of the mist and of the edge.
+- **Finding it.** Until a player has been on it the chart has only a rumour, and from a boat within 170 m the arrows say "Gulls": five of them go about with it. A tip on the notice board, a line of Tamsin Rook's and its tracks across Gullwing Bar speak of it too. After that the chart shows where it is, and an arrow names it within 320 m.
+- **Climbing on.** Sail within 3 m of its side, under way or not, and climb. The boat is tied up beside it and comes along, with whoever is still aboard. From either ledge a player steps down into their boat, and it casts off as they steer.
+- **Nobody is ever stranded.** The bell in the garden calls a player's boat to it wherever it is, and takes home a player who owns none. If a boat goes with its owner, its guests are put on the shell.
+- **A boat in its way** is moved along its side, slowly, and lines stay out.
+- **Two waters go where it goes:** the pond on its shell, which only those on it can reach, and the sea its feet stir up, 19 m from its middle, for boats alongside as well. A line that is out goes along with it.
+- **Perpetua Loam,** who lives on it, asks to have her Crumbchasers looked at (the Little Dawdler bobber), then sends a letter to Bryony Fetch, and by the time the answer is back the Dawdler has gone on. For that the **Slowcoach Rod**: slow to a bite, and the fish are slow too. She also asks for one fish after another from the Midway Isles' page.
+- **It is alive:** eyes that turn to whoever is near, blink, and droop at night; a claw that snaps; a groan every half minute or so; feet that come down in a few poses, the shell heaving by whole pixels.
+
+### The fish of the Midway Isles
+
+One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
+
+### The Near Isles
+
+**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+
+- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
+- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
+- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+
+A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
@@ -1302,15 +1370,17 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Decided:** friends with join-a-friend, guilds and leaderboards at launch. No private servers.
 
 - **Friends (built, task 3.13):** at most 100, by asking somebody nearby or by their exact name; both have to say yes. An ask lapses after 14 days, and after a no or an ending the same one cannot ask again for 30 days. Whoever asks is told "Sent" whatever stands in the way, so that nobody learns they were blocked or refused. A friend's row says here, in another sea, or offline, and never when they were last seen. **Find** leads the way to a friend in the same sea, and **Join** moves the player to a friend's sea at their nearest landing, free, once in 10 seconds, if it has room; two of a sea's 20 places are kept for friends. Each player chooses who may ask, who may trade, whether friends may join or find them, and whether friends see them online. A block ends everything between two players.
-- **Guilds (decided 2026-12-22):** after Fisch's crews, with the goals and hall already decided. Numbers are proposed.
-  - Creating one needs level 50 and 50,000 coins. It has a name, a short tag shown by a member's name, a crest, a chat channel, and three ranks: founder, officer, member. It is open, by request or closed.
-  - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for rating and coins.
-  - **Rating** comes from great catches, weekly tasks and bosses. It counts for a season of one calendar month, and leaves with a member who leaves.
-  - **Rating unlocks** a guild bobber, lamp, rod and boat colours to buy with coins, and small gifts for everyone at set marks. The rod is a match for others of its price, never better.
-  - **Ranking:** four statues, for rating, catches, rarest catch and heaviest fish. The first 50 of a season get trophies with their place and the month on them: looks only.
-  - **Bounty:** one fish a day is worth many times the rating for one hour in every four.
-  - **Weekly goals** everyone adds to, and a **shared aquarium hall** that members stock and decorate together.
-- **Leaderboards:** the heaviest catch of each species, collection completion, and guild rankings. Records come from the server's own catch log. Accounts flagged for cheating are left off.
+- **Guilds (decided 2026-12-22; built, tasks 3.15 to 3.17):** after Fisch's crews, with the goals and hall already decided. The numbers are in `packages/content/src/guilds.ts` and can change.
+  - **Ida Fairlead**, the guild clerk, stands on a small square between the market and the harbour lane. Founding one is done with her, from level 50 for 50,000 coins; joining works anywhere from level 15, in the Guild tab of People, a day after leaving another by choice and at once after being put out.
+  - It has a name, a tag of 2 to 4 letters shown in gold before each member's name, a crest (6 shapes, 24 symbols, 2 of 12 colours), up to three phrases chosen from a list, and a chat that reaches members in every sea. It is open, by request or closed. Nobody types a description.
+  - **Ranks:** founder, up to five officers, members. No officer can put out another. A founder's choice of who follows them waits 7 days in the open; a founder gone for 30 days is followed by the longest officer.
+  - It starts with room for 10 and grows to 20, 30, 40 and 50, each step for the rating of its best month so far and coins that members pay in together, 8.6 million in all.
+  - **Rating** is what its members of now brought in this calendar month: 5, 40 and 250 points for an Epic, a Legendary and a Mythic, 50 for the prize of the week's goal, 100 for a job of the Tide Table, 50 for a beaten boss, and more for the bounty. Fish out of traps and nets bring nothing. A member brings at most 2,000 a week. It leaves with a member who leaves.
+  - **Rating unlocks** a bobber, a lamp and a flag in the guild's colours and a rod, to buy with coins, and gifts for each member at set marks: bait, two Clay Relics, and at the most a cape with the crest. The rod is a match for others of its price, never better: `pnpm pacing` prints it beside them.
+  - **Ranking:** four statues, for rating, catches, rarest catch and heaviest fish, wear the crests of last month's first. The first 50 guilds of a month get trophies for their members' own aquariums, with the place and the month on them: looks only. A month is closed a day after it ends, so that a person can look first.
+  - **Bounty:** one fish a day is worth many times the rating for one hour in every four, and that hour moves on by one each day. A fish the player has not caught has no name there. `pnpm bounty` prints what an hour brings.
+  - **Weekly goals** everyone adds to, sized by who has played lately, with a prize for each who did a fifth of a share; and a **shared aquarium hall**, with the tanks its size opens, where each member keeps up to three fish. They stay their owner's, come back at any press, and earn nothing there.
+- **Leaderboards (built, task 3.18):** the heaviest of each species, in the book under Records; the fullest books, on every page of the book; and the four of the guilds, at their statues. Fifty rows, and one's own place with the two on either side. Records come from the server's own catch log, off the player's own line: nothing traded, trapped or netted counts. Players can take their name off, accounts limited for cheating are left out while the limit lasts, and the rarest catch is shown as a fish and never as a number, which would tell the odds.
 
 ### Social actions
 
@@ -1377,6 +1447,15 @@ Minimum to ship with chat:
 
 **Proposed (task 1.11), limits the owner can change:** a message is at most 120 characters; at most 4 messages in 10 seconds, and the same message is not sent twice within 30 seconds; the server keeps 5 minutes of chat, at most 200 lines; a report keeps up to 15 lines before the message and 5 after; a report gives one of four reasons (rude, asking for or sharing personal details, spam, other); a player can report a message once, and at most 10 times an hour.
 
+**Built (tasks 4.14 and 4.15, 2026-12-23):**
+
+- **The owner's page** has five tabs: reports, players, notes, numbers and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
+- **What the player reads** is shown to the owner before it is sent: what happened, for how long, why, and where to say that it is wrong. A warning, a mute or a thing taken back comes up in the game once and stays until it is read. Somebody suspended or banned sees only that, and can sign out.
+- **A mute** stops the chat of the sea and of the guild. All else goes on.
+- **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
+- **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
+- **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
 ### Enforcement
@@ -1389,6 +1468,10 @@ Minimum to ship with chat:
 | Cheating or automation | Gains removed, leaderboard ban | Suspension | Account ban          |
 
 Appeals go by email. Bans for cheating are reviewed by a person and issued in batches.
+
+**Proposed (task 4.14), limits the owner can change:** the page offers a mute of a day, a suspension of 3 days for chat and of 7 for cheating, and the owner may choose others up to 30 days. The two rows are counted apart, and what was undone does not count. "Leaderboard ban" has no end until it is undone.
+
+**What "gains removed" takes (task 4.14):** from a day the owner chooses, the coins got for fish since then, as far as the player still has them, and the fish they caught since and still have. A fish that was ever traded is left where it is, and so is what others got for theirs, because nobody else's things may be touched. XP and the book stay, as they are not written down by day, and so do things already bought. All of it can be undone, and the very same comes back.
 
 ### Cheating and macros
 

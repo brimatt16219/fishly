@@ -44,6 +44,10 @@ describe('gear on the page', () => {
       'Turns 16% of plain fish Bogwrapped, wherever you fish',
       '30% of your bait comes back',
       'Bait works 30% better',
+      'Lure +22, Luck +45 in wind and storm',
+      "25% of a fish's moves come 0.5 s late",
+      'Fish lie still for the first 2 s of a fight',
+      'Heat-proof: lava does not burn it',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

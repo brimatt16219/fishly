@@ -54,7 +54,9 @@ import {
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkGear } from './validateGear.ts';
+import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkWander } from './validateWander.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -100,6 +102,8 @@ export function validate(content: Content): string[] {
     if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
   }
   checkSocial(content, (where) => new Entry(where, problems));
+  checkGuilds(content, (where) => new Entry(where, problems));
+  checkWander(content, problems);
   return problems;
 }
 
@@ -446,6 +450,14 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
         entry.fail(`earn names the quest ${show(earn.quest)}, which does not exist.`);
+      }
+      break;
+    case 'guildPoints':
+      entry.whole('earn.points', earn.points, 1, 10_000_000);
+      break;
+    case 'guild':
+      if (!guildThings(content).has(earn.thing)) {
+        entry.fail(`earn names ${show(earn.thing)}, which no guild gives.`);
       }
       break;
     case 'boss':
@@ -1935,7 +1947,8 @@ function checkQuests(content: Content, problems: string[]): void {
   /** Somebody of the past is there only while the bell rings, so only such a step may end with them. */
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
-  const isPerson = (id: string): boolean => townsfolk.people.some((person) => person.id === id);
+  const isPerson = (id: string): boolean =>
+    [...townsfolk.people, ...content.dawdler.people].some((person) => person.id === id);
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));
@@ -1970,7 +1983,8 @@ function checkQuests(content: Content, problems: string[]): void {
       }
     }
     const { visited } = quest.needs ?? {};
-    if (visited !== undefined && !content.sea.places.some(({ id }) => id === visited)) {
+    const known = [...content.sea.places.map(({ id }) => id), ...content.sea.wanderers];
+    if (visited !== undefined && !known.includes(visited)) {
       entry.fail(`needs.visited is ${show(visited)}, which is no place in the sea.`);
     }
     entry.whole('prize.coins', quest.prize.coins, 0, 1_000_000);
@@ -2053,6 +2067,8 @@ function checkQuests(content: Content, problems: string[]): void {
         }
         case 'net':
           entry.whole('the count of moths', task.count, 1, 50);
+          break;
+        case 'sail':
           break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {

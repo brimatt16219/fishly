@@ -1,6 +1,7 @@
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
 import type { Surface } from './surface';
+import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 
 /**
  * Fishly's sound effects, made in code from tones and filtered noise, the
@@ -131,6 +132,7 @@ const E6 = 1318.51;
 const G6 = 1567.98;
 
 export type Effect =
+  | 'whistle'
   | 'cast'
   | 'plunk'
   | 'nibble'
@@ -174,7 +176,8 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
-  | MidwayEffect;
+  | MidwayEffect
+  | WanderEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -604,6 +607,29 @@ const RECIPES: Record<Effect, Recipe> = {
       decay: 0.18,
     });
   },
+  // A kettle as wide as a house comes to the boil: breath first, then a note that climbs and wavers.
+  whistle: (kit, out, when) => {
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 1400,
+      to: 3200,
+      glide: 3,
+      q: 3,
+      peak: 0.16,
+      attack: 1.2,
+      decay: 2.8,
+    });
+    for (const [apart, peak] of [
+      [1, 0.075],
+      [1.012, 0.05],
+      [2.01, 0.018],
+    ] as const) {
+      const pitch = B5 * apart;
+      const climb = { from: pitch * 0.72, to: pitch * 1.18, glide: 2.6 };
+      tone(kit, out, when + 0.25, { ...climb, peak, attack: 1.1, decay: 2.7 });
+    }
+    return when + 4.1;
+  },
   // Stone ground round on stone: low grains crowding together, and the weight of it settling.
   stoneTurn: (kit, out, when) => {
     for (let i = 0; i < 8; i++) {
@@ -680,6 +706,7 @@ const RECIPES: Record<Effect, Recipe> = {
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...wanderRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

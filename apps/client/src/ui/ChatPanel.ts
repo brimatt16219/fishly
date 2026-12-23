@@ -6,6 +6,7 @@ import {
   type ChatProblem,
   type ChatRequest,
   cleanChat,
+  type GuildLine,
   REPORT_REASONS,
   type ReportReason,
 } from '@fishly/shared';
@@ -13,6 +14,10 @@ import {
 export interface ChatPanelOptions {
   /** Sends a request to the room, which decides it. */
   send: (request: ChatRequest) => void;
+  /** The same for the guild's chat: something to say, or a line of it to report. */
+  sendGuild: (request: Extract<ChatRequest, { type: 'say' | 'report' }>) => void;
+  /** The guild's tag of a player here, or empty: it stands before their name. */
+  tagOf: (playerId: string) => string;
   /** This player's id in the room, so their own lines offer nothing to do. */
   ownId: () => string | undefined;
   /** A line to show over its speaker's head: not muted, not blocked. */
@@ -36,6 +41,7 @@ const PROBLEMS: Record<ChatProblem, string> = {
   reports: 'You have sent a lot of reports. Try again later.',
   self: 'You cannot do that to yourself.',
   unsaved: 'Sign in to report or block players.',
+  muted: 'Your chat is paused.',
 };
 
 const REASONS: Record<ReportReason, string> = {
@@ -49,8 +55,14 @@ const REASONS: Record<ReportReason, string> = {
 /** Lines kept on the page. Older ones scroll away. */
 const MOST_LINES_KEPT = 60;
 
+/** Whose chat is on show: everybody's on this sea, or the player's guild's, wherever its members are. */
+export type ChatTab = 'sea' | 'guild';
+
 /** One entry in the log: a line someone said, or a note only this player sees. */
 type Entry = { line: ChatLine } | { note: string };
+
+/** Stands for a speaker of guild chat, who has no id here: they may be on another sea. */
+const byName = (name: string): string => `guild ${name}`;
 
 /**
  * Chat: the log of recent lines, the box to type in, and what can be done
@@ -66,8 +78,12 @@ export class ChatPanel {
   private readonly form = document.createElement('form');
   private readonly input = document.createElement('input');
   private readonly tools = document.createElement('div');
+  private readonly tabs = document.createElement('div');
   private readonly options: ChatPanelOptions;
-  private entries: Entry[] = [];
+  private readonly entries: Record<ChatTab, Entry[]> = { sea: [], guild: [] };
+  private tab: ChatTab = 'sea';
+  /** The tag of the player's guild, which has a tab of its own. */
+  private guildTag: string | undefined;
   /** Players this page has muted, by room id: forgotten when the page leaves. */
   private readonly muted = new Set<string>();
   /** Players blocked from this page, by room id, while the room confirms. */
@@ -78,7 +94,9 @@ export class ChatPanel {
   private showingBlocked = false;
   private pendingBlock: string | undefined;
   private open = false;
-  private unread = 0;
+  /** While the player's chat is paused: until when, in words. */
+  paused: (() => string) | undefined;
+  private readonly unread: Record<ChatTab, number> = { sea: 0, guild: 0 };
 
   constructor(options: ChatPanelOptions) {
     this.options = options;
@@ -103,7 +121,9 @@ export class ChatPanel {
       this.send();
     });
     this.tools.className = 'tools';
-    this.element.append(this.log, this.tools, this.form);
+    this.tabs.className = 'tabs';
+    this.tabs.setAttribute('role', 'tablist');
+    this.element.append(this.tabs, this.log, this.tools, this.form);
 
     // Typing here is for chat, not walking or fishing. Key-ups still pass, so
     // a key held when the box opened is let go.
@@ -124,9 +144,10 @@ export class ChatPanel {
   }
 
   /** Opens the box to type in, and on a phone the whole log. */
-  show(): void {
+  show(tab: ChatTab = this.tab): void {
     this.open = true;
-    this.unread = 0;
+    this.tab = this.guildTag === undefined ? 'sea' : tab;
+    this.unread[this.tab] = 0;
     this.element.classList.add('open');
     this.options.opened?.(true);
     this.render();
@@ -150,7 +171,7 @@ export class ChatPanel {
         if (this.muted.has(message.line.from) || this.hidden.has(message.line.from)) return;
         this.add({ line: message.line });
         this.options.spoke(message.line);
-        if (!this.open && message.line.from !== this.options.ownId()) this.unread++;
+        this.count('sea', message.line.from === this.options.ownId());
         break;
       }
       case 'refused':
@@ -158,10 +179,10 @@ export class ChatPanel {
           this.hidden.delete(this.pendingBlock);
         }
         this.pendingBlock = undefined;
-        this.add({ note: PROBLEMS[message.problem] });
+        this.refuse(message.problem, 'sea');
         break;
       case 'reported':
-        this.add({ note: 'Thanks. Your report was sent for review.' });
+        this.reported('sea');
         break;
       case 'blocked':
         this.blocked = message.list;
@@ -169,6 +190,43 @@ export class ChatPanel {
         break;
     }
     this.render();
+  }
+
+  /** A line of guild chat. It makes no bubble: its speaker may be on another sea. */
+  receiveGuild({ id, name, text, mine }: GuildLine): void {
+    const from = mine ? (this.options.ownId() ?? '') : byName(name);
+    if (this.muted.has(from)) return;
+    this.add({ line: { id, from, name, text } }, 'guild');
+    this.count('guild', mine === true);
+    this.render();
+  }
+
+  /** The player's guild, by its tag, or none: then its lines go too. */
+  setGuild(tag: string | undefined): void {
+    if (tag === this.guildTag) return;
+    this.guildTag = tag;
+    if (tag === undefined) {
+      this.entries.guild.length = 0;
+      this.unread.guild = 0;
+      this.tab = 'sea';
+    }
+    this.render();
+  }
+
+  refuse(problem: ChatProblem, tab: ChatTab): void {
+    const note = (problem === 'muted' && this.paused?.()) || PROBLEMS[problem];
+    this.add({ note }, tab);
+    this.render();
+  }
+
+  reported(tab: ChatTab): void {
+    this.add({ note: 'Thanks. Your report was sent for review.' }, tab);
+    this.render();
+  }
+
+  /** Counts a line that came in while its tab was not on show. */
+  private count(tab: ChatTab, own: boolean): void {
+    if (!own && !(this.open && this.tab === tab)) this.unread[tab]++;
   }
 
   /**
@@ -183,7 +241,8 @@ export class ChatPanel {
 
   /** A connection lost or a new room: lines from before mean nothing now. */
   clear(): void {
-    this.entries = [];
+    // Guild chat goes on from sea to sea, but who was muted in it is forgotten with the rest.
+    this.entries.sea.length = 0;
     this.muted.clear();
     this.hidden.clear();
     this.choosing = undefined;
@@ -197,9 +256,10 @@ export class ChatPanel {
   setMuted(playerId: string, name: string, on: boolean): void {
     if (on) this.muted.add(playerId);
     else this.muted.delete(playerId);
-    this.add({
-      note: on ? `${name} is muted until you leave the island.` : `${name} is no longer muted.`,
-    });
+    this.add(
+      { note: on ? `${name} is muted until you leave the island.` : `${name} is no longer muted.` },
+      this.tab,
+    );
     this.choosing = undefined;
     this.render();
   }
@@ -215,22 +275,50 @@ export class ChatPanel {
 
   private send(): void {
     const text = cleanChat(this.input.value);
-    if (text) this.options.send({ type: 'say', text });
+    if (text) {
+      const say = { type: 'say', text } as const;
+      if (this.tab === 'guild') this.options.sendGuild(say);
+      else this.options.send(say);
+    }
     this.input.value = '';
     // On a computer the box closes after sending, as in most games; a phone keeps it.
     if (!document.body.classList.contains('touch')) this.close();
   }
 
-  private add(entry: Entry): void {
-    this.entries.push(entry);
-    if (this.entries.length > MOST_LINES_KEPT) this.entries.shift();
+  private add(entry: Entry, tab: ChatTab = 'sea'): void {
+    const entries = this.entries[tab];
+    entries.push(entry);
+    if (entries.length > MOST_LINES_KEPT) entries.shift();
+  }
+
+  /** The two tabs, for whoever is in a guild, with how many lines wait on the other. */
+  private renderTabs(): void {
+    this.tabs.replaceChildren();
+    this.tabs.hidden = !this.open || this.guildTag === undefined;
+    if (this.tabs.hidden) return;
+    for (const [tab, name] of [
+      ['sea', 'Sea'],
+      ['guild', this.guildTag ?? ''],
+    ] as const) {
+      const waiting = this.unread[tab];
+      const button = this.button(waiting > 0 ? `${name} (${waiting})` : name, () => {
+        this.choosing = undefined;
+        this.showingBlocked = false;
+        this.show(tab);
+      });
+      button.setAttribute('role', 'tab');
+      button.setAttribute('aria-selected', String(tab === this.tab));
+      this.tabs.append(button);
+    }
   }
 
   private render(): void {
-    this.options.unread?.(this.unread);
+    this.options.unread?.(this.unread.sea + this.unread.guild);
+    this.renderTabs();
+    this.input.placeholder = this.tab === 'guild' ? 'Say something to your guild' : 'Say something';
     const own = this.options.ownId();
     this.log.replaceChildren();
-    for (const entry of this.entries) {
+    for (const entry of this.entries[this.tab]) {
       const row = document.createElement('p');
       if ('note' in entry) {
         row.className = 'note';
@@ -240,6 +328,12 @@ export class ChatPanel {
         if (this.muted.has(line.from) || this.hidden.has(line.from)) continue;
         const name = document.createElement('b');
         name.textContent = `${line.name}: `;
+        const tag = this.tab === 'sea' ? this.options.tagOf(line.from) : '';
+        if (tag) {
+          const guild = document.createElement('i');
+          guild.textContent = `[${tag}] `;
+          row.append(guild);
+        }
         row.append(name, line.text);
         if (line.from === own) {
           row.className = 'own';
@@ -282,15 +376,21 @@ export class ChatPanel {
       this.tools.append(
         this.text(`${line.name}:`),
         this.button(muted ? 'Unmute' : 'Mute', () => this.setMuted(line.from, line.name, !muted)),
-        this.button('Block', () => this.block(line.from, line.name)),
+        ...(this.tab === 'guild'
+          ? []
+          : [this.button('Block', () => this.block(line.from, line.name))]),
         this.button('Report', () => {
           this.choosing = { line, reporting: true };
           this.render();
         }),
-        this.button('More', () => {
-          this.close();
-          this.options.more?.(line.from, line.name);
-        }),
+        ...(this.tab === 'guild'
+          ? []
+          : [
+              this.button('More', () => {
+                this.close();
+                this.options.more?.(line.from, line.name);
+              }),
+            ]),
         this.button('Cancel', () => {
           this.choosing = undefined;
           this.render();
@@ -304,7 +404,9 @@ export class ChatPanel {
       for (const reason of REPORT_REASONS) {
         this.tools.append(
           this.button(REASONS[reason], () => {
-            this.options.send({ type: 'report', lineId: line.id, reason });
+            const report = { type: 'report', lineId: line.id, reason } as const;
+            if (this.tab === 'guild') this.options.sendGuild(report);
+            else this.options.send(report);
             this.choosing = undefined;
             this.render();
           }),

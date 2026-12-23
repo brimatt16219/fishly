@@ -18,6 +18,22 @@ export {
   stillIn,
 } from './altar.ts';
 export {
+  archOver,
+  COURSE_MARKS,
+  COURSE_RECORD,
+  type CourseMark,
+  type CourseMessage,
+  type CourseRun,
+  type CourseStep,
+  courseAfter,
+  courseMark,
+  courseTime,
+  hummingArch,
+  type Passed,
+  readBests,
+  writeBests,
+} from './arches.ts';
+export {
   BAIT_PACKS,
   type BagFish,
   type BagMessage,
@@ -53,6 +69,12 @@ export {
   whyNot,
 } from './bench.ts';
 export { rollNibbles, type Tell, tellOf } from './bite.ts';
+export {
+  type BoardRow,
+  type BoardsMessage,
+  type BoardsRequest,
+  readBoardsRequest,
+} from './boards.ts';
 export {
   type BoatMessage,
   type BoatProblem,
@@ -131,6 +153,20 @@ export {
   type ReportReason,
   readChatRequest,
 } from './chat.ts';
+export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export {
+  byTheWater,
+  carriedOn,
+  DawdlerRound,
+  dawdlerSeconds,
+  dawdlerWater,
+  facingAboard,
+  freeHitch,
+  gapBeside,
+  hitchedAt,
+  nudgedOff,
+  type Walking,
+} from './dawdler.ts';
 export { type Fight, startFight } from './fight.ts';
 export {
   createFishPath,
@@ -184,9 +220,48 @@ export {
   settled as settledGuide,
 } from './guide.ts';
 export {
+  type Bounty,
+  bountyAt,
+  type Crest,
+  countsFor,
+  crestText,
+  dayOf,
+  finishOf,
+  fishPoints,
+  type GuildCard,
+  type GuildDuty,
+  type GuildLine,
+  type GuildMemberView,
+  type GuildMessage,
+  type GuildNews,
+  type GuildProblem,
+  type GuildRequest,
+  type GuildView,
+  goalOf,
+  goalPart,
+  goalTarget,
+  guildNameFits,
+  guildNameKey,
+  guildTagFits,
+  heirOf,
+  mayDo,
+  mayRemove,
+  monthOf,
+  nextSize,
+  pointsKept,
+  readCrest,
+  readGuildRequest,
+  readStatue,
+  type StatueView,
+  sizeOf,
+  tanksOpen,
+  weekOf,
+} from './guild.ts';
+export {
   fishLength,
   GROTTO_AT,
   type GuestSticker,
+  type GuildHallView,
   growthOf,
   HALL_AT,
   type HallListing,
@@ -198,6 +273,7 @@ export {
   type IncomeView,
   insideOf,
   isIndoors,
+  type LentFish,
   type OwnerView,
   openRooms,
   placesIn,
@@ -210,6 +286,7 @@ export {
   type TankFish,
   type TankPlaces,
   type TankView,
+  type TrophyView,
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
@@ -225,7 +302,20 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export {
+  beamAngle,
+  beamCovers,
+  handAt,
+  hasOil,
+  type IsleRequest,
+  type KettleState,
+  kettleAt,
+  lampHolds,
+  readIsleRequest,
+  waterNow,
+} from './isles.ts';
 export { nextLight } from './light.ts';
+export { type Liquid, mayCastInto } from './liquid.ts';
 export {
   baitKept,
   charmSlots,
@@ -249,6 +339,7 @@ export {
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
+  CLOSE_HELD,
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   type ClientMessage,
@@ -265,6 +356,15 @@ export {
 export * from './midway.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
 export * from './moths.ts';
+export {
+  cleanNote,
+  DEVICES,
+  type Device,
+  NOTE_LONGEST,
+  type NoteMessage,
+  type NoteRequest,
+  readNoteRequest,
+} from './note.ts';
 export * from './orchard.ts';
 export {
   type ActRequest,
@@ -478,3 +578,17 @@ export {
 } from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';
 export * from './winches.ts';
+export {
+  keepsOut,
+  mutedLine,
+  readHeld,
+  readWordRequest,
+  WHY_WORDS,
+  type WhyReason,
+  type Word,
+  type WordFor,
+  type WordKind,
+  type WordMessage,
+  type WordRequest,
+  wordLines,
+} from './word.ts';

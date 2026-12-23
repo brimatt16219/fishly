@@ -74,6 +74,8 @@ export class Townsfolk {
   readonly group = new THREE.Group();
   private readonly standing: Standing[] = [];
   private readonly point = new THREE.Vector3();
+  /** Somebody whose name and greeting stay away for now, as other words stand in their place. */
+  hushed: string | undefined;
   /** Screen pixels to a CSS pixel, as the signs were painted for. */
   private ratio = window.devicePixelRatio;
 
@@ -124,6 +126,16 @@ export class Townsfolk {
         greetUntil: 0,
       });
     }
+  }
+
+  /** Stands somebody where their game data has them now, turned some way in radians: for whoever is carried about. */
+  stand(id: string, turn: number): void {
+    const one = this.standing.find(({ person }) => person.id === id);
+    if (!one) return;
+    const { x, y, z } = one.person;
+    one.body.position.set(x, y, z);
+    one.body.rotation.y = turn;
+    one.tagAt.set(x, y + (NECKS[id] ?? NECK) + TAG_ABOVE_NECK, z);
   }
 
   /** Who the player stands near enough to be greeted by, for tests. */
@@ -183,7 +195,7 @@ export class Townsfolk {
       const greeting = now < one.greetUntil;
       one.bubble.hidden = !greeting;
       const seen = (near || one.mark !== undefined) && this.inView(one.tagAt, camera);
-      const named = near && seen;
+      const named = near && seen && one.person.id !== this.hushed;
       const signed = one.mark !== undefined && seen;
       show(one.tag, named);
       show(one.sign, signed);

@@ -51,7 +51,8 @@ interface Bubble {
 interface Tag {
   tag: HTMLDivElement;
   bubble: HTMLDivElement;
-  name: HTMLDivElement;
+  name: HTMLElement;
+  guild: HTMLElement;
   title: HTMLDivElement;
   held: HTMLDivElement;
 }
@@ -67,11 +68,15 @@ function buildTag(): Tag {
   bubble.className = 'bubble';
   bubble.hidden = true;
   const name = document.createElement('div');
+  // The guild's tag before the name, in gold.
+  const guild = document.createElement('b');
+  const called = document.createElement('span');
+  name.append(guild, called);
   const title = document.createElement('div');
   title.className = 'worn-title';
   const held = document.createElement('div');
   tag.append(bubble, name, title, held);
-  return { tag, bubble, name, title, held };
+  return { tag, bubble, name: called, guild, title, held };
 }
 
 /** A tag's size on screen in CSS pixels, measured again only when its words change. */
@@ -117,6 +122,8 @@ export interface OthersWorld {
     facing: number,
     out: THREE.Vector3,
   ): number | undefined;
+  /** Where the bobber lies of somebody aboard a boat: over the sea, whatever ground the room gave it on. */
+  bobberAt?: (aboard: string, spot: { x: number; z: number }) => { x: number; z: number };
   /** Where characters' faces, hair, hats and back items come from. */
   parts: PartLibrary;
   /** A sound of their fishing at a spot; the bite's and catch's `size` is 1 to 3. */
@@ -159,7 +166,8 @@ class Other {
   readonly tag: HTMLDivElement;
   readonly size = new TagSize();
   readonly bubbleTag: HTMLDivElement;
-  readonly nameTag: HTMLDivElement;
+  readonly nameTag: HTMLElement;
+  readonly guildTag: HTMLElement;
   readonly titleTag: HTMLDivElement;
   readonly heldTag: HTMLDivElement;
   bubble: Bubble | undefined;
@@ -172,6 +180,8 @@ class Other {
   /** Where they were last frame, on the island or on the boat. */
   private readonly last = { x: 0, z: 0 };
   name = '';
+  /** The tag of their guild, or empty. */
+  guild = '';
   /** The title they wear, in words, or empty. */
   title = '';
   private lookText = '';
@@ -216,13 +226,16 @@ class Other {
     this.tag = built.tag;
     this.bubbleTag = built.bubble;
     this.nameTag = built.name;
+    this.guildTag = built.guild;
     this.titleTag = built.title;
     this.heldTag = built.held;
     this.character.onRelease = () => {
       const at = this.character.root.position;
       world.sound?.('cast', at.x, at.z);
       this.character.rodTip(this.tip);
-      this.line.cast(this.tip, this.bobber.x, this.bobber.z);
+      // On the Dawdler it lies where that has got to.
+      const { x, z } = world.bobberAt?.(this.aboard, this.bobber) ?? this.bobber;
+      this.line.cast(this.tip, x, z);
     };
     this.line.onLand = (x, z) => {
       world.sound?.('plunk', x, z);
@@ -242,8 +255,10 @@ class Other {
   /** Takes the room's latest word on this player. */
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
+    this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
-    this.line.setBobber(view.bobber);
+    this.line.setBobber(view.bobber, view.crest);
+    this.character.setCrest(view.crest);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);
     this.rodEffect = rodEffectOf(view.rod, [view.glow]);
@@ -433,6 +448,11 @@ class Other {
     this.tag.remove();
   }
 
+  /** Takes their line along with what carries them. */
+  carryLine(move: (x: number, z: number) => { x: number; z: number }): void {
+    this.line.carry(move);
+  }
+
   private throwTo(x: number, z: number): void {
     this.bobber = { x, z };
     // Nobody casts with a fish still over their head.
@@ -543,6 +563,11 @@ export class OtherPlayers {
     return this.others.size;
   }
 
+  /** The tag of another player's guild, or empty. */
+  tagOf(id: string): string {
+    return this.others.get(id)?.guild ?? '';
+  }
+
   /** Another player's name, or nothing if they are not here. */
   nameOf(id: string): string | undefined {
     return this.others.get(id)?.name;
@@ -566,6 +591,16 @@ export class OtherPlayers {
       inside,
       at: character.root.position,
     }));
+  }
+
+  /** Takes along the lines of everybody whom something carries. */
+  carryLines(
+    isCarried: (aboard: string) => boolean,
+    move: (x: number, z: number) => { x: number; z: number },
+  ): void {
+    for (const other of this.others.values()) {
+      if (other.aboard && isCarried(other.aboard)) other.carryLine(move);
+    }
   }
 
   /** How many others are aboard a player's boat. */
@@ -663,6 +698,8 @@ export class OtherPlayers {
       const { at, held } = other.label();
       const { name, title } = other;
       if (other.nameTag.textContent !== name) other.nameTag.textContent = name;
+      const tag = other.guild ? `[${other.guild}] ` : '';
+      if (other.guildTag.textContent !== tag) other.guildTag.textContent = tag;
       if (other.titleTag.textContent !== title) other.titleTag.textContent = title;
       if (other.heldTag.textContent !== held) other.heldTag.textContent = held;
       if (other.bubble && other.bubble.until < now) other.bubble = undefined;
@@ -679,7 +716,7 @@ export class OtherPlayers {
         this.point.z < 1;
       other.tag.hidden = !seen;
       if (!seen) continue;
-      other.size.measure(other.tag, [said ?? '', name, title, held].join('\n'));
+      other.size.measure(other.tag, [said ?? '', tag, name, title, held].join('\n'));
       const wide = other.size.width;
       const tall = other.size.height;
       const x = Math.round(box.left + (this.point.x * 0.5 + 0.5) * box.width);

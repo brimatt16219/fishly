@@ -5,6 +5,8 @@
     "buildCommand": "echo The game server runs its TypeScript directly, with nothing to build",
     "watchPatterns": [
       "apps/server/**",
+      "apps/client/src/owner/**",
+      "apps/client/src/ui/**",
       "packages/**",
       "package.json",
       "pnpm-lock.yaml",

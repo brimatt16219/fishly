@@ -163,8 +163,10 @@ for (const area of CONTENT_AREAS) {
       return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
     }),
   );
-  // What this area sells, and the main path up to it.
-  const here = RODS.filter((entry) => entry.path === 'main' || entry.soldIn === area.id);
+  // What this area sells, the main path up to it, and what guilds sell.
+  const here = RODS.filter(
+    (entry) => entry.path === 'main' || entry.path === 'guild' || entry.soldIn === area.id,
+  );
   for (const rod of here) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
     rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
@@ -177,9 +179,12 @@ for (const area of CONTENT_AREAS) {
     console.log(`\nEach water with the ${best.name}.`);
     console.table(byWater);
   }
-  console.log(
-    `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
-  );
+  // A region of small places has none: it is a choice beside the big areas.
+  if (target) {
+    console.log(
+      `Targets: ${target.xpPerCatch} XP and ${target.coinsPerCatch} coins a catch, ${target.catchesPerHour} catches an hour.`,
+    );
+  }
   const day = (clean) =>
     DAY_PARTS.reduce(
       (sum, part) => sum + (hoursIn(part.id) / 24) * averageWorth(area.id, part.id, clean),

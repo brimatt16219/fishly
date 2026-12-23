@@ -1,7 +1,7 @@
-import { FISH } from '@fishly/content';
 import type { Told } from '@fishly/shared';
 import { desc, eq, inArray, or, sql } from 'drizzle-orm';
 import { players, trades } from '../db/schema.ts';
+import { givenInWords } from '../owner/words.ts';
 import { openLiveDatabase, stamp } from './liveDatabase.ts';
 
 /**
@@ -46,21 +46,10 @@ try {
         [bId, gaveB, worthB],
       ] as const) {
         console.log(`  ${nameOf(who)} gave about ${worth.toLocaleString('en-GB')} coins' worth:`);
-        for (const line of inWords(gave as Told)) console.log(`    ${line}`);
+        for (const line of givenInWords(gave as Told, true)) console.log(`    ${line}`);
       }
     }
   }
 } finally {
   await database.close();
-}
-
-function inWords({ fish, things }: Told): string[] {
-  return [
-    ...fish.map(({ id, fishId, grams, size, shiny, blessed, coat }) => {
-      const name = FISH.find((one) => one.id === fishId)?.name ?? fishId;
-      const special = [size === 'normal' ? '' : size, shiny && 'shiny', blessed && 'blessed', coat];
-      return `${[...special.filter(Boolean), name].join(' ')}, ${grams} g  ${id}`;
-    }),
-    ...things.map(({ kind, id, count }) => `${count} x ${id} (${kind})`),
-  ];
 }

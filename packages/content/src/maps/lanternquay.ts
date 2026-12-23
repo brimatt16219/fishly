@@ -5,6 +5,7 @@
  * (`footprints.json`, written by `pnpm models`).
  */
 
+import { GUILDS } from '../guilds.ts';
 import { PUZZLES } from '../quests.ts';
 import { SEA } from '../sea.ts';
 import { TOWNSFOLK } from '../townsfolk.ts';
@@ -15,8 +16,11 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
+export { KETTLE } from '../places/kettleRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
+export { FINGERS, PALM } from '../places/openPalm.ts';
+export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
@@ -68,6 +72,8 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   bush: 0.5,
   'tree-round': 1,
   'tree-pine': 0.2,
+  'guild-desk': 1,
+  ...Object.fromEntries(GUILDS.boards.map(({ id }) => [`guild-statue-${id}`, 1])),
   ...ISLET_BLOCKING,
   ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.
@@ -142,7 +148,8 @@ export const SEA_MAP: IslandMap = {
       outline,
     })),
   ),
-  terraces: ISLETS.flatMap(({ terraces = [] }) => terraces),
+  // The highest first, whichever place it is on.
+  terraces: ISLETS.flatMap(({ terraces = [] }) => terraces).sort((a, b) => b.y - a.y),
   beyond: {
     area: 'open-sea',
     from: SEA.waters.home,

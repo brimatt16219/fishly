@@ -106,6 +106,9 @@ export const CLOSE_REPLACED = 4100;
  */
 export const CLOSE_RELOAD = 4101;
 
+/** And with this when the player is suspended or banned. The room has said why just before (`word.ts`). */
+export const CLOSE_HELD = 4102;
+
 /**
  * The room's answer to a change of look. `body`: only worn things may change
  * after sign-up. `away`: clothes are changed at a wardrobe. `unearned`: it
@@ -140,6 +143,8 @@ export const ROOM = {
   chart: 'chart',
   /** Browser to room: a BoatRequest. Room to browser: a BoatMessage. */
   boat: 'boat',
+  /** Room to browser: a CourseMessage, for whoever sails under the Whistling Arches. */
+  course: 'course',
   /** Browser to room: a FindsRequest. Room to browser: a FindsMessage. */
   finds: 'finds',
   /** Browser to room: a HallRequest. Room to browser: a HallMessage. */
@@ -158,6 +163,10 @@ export const ROOM = {
   act: 'act',
   /** Browser to room: a TradeRequest. Room to browser: a TradeMessage. */
   trade: 'trade',
+  /** Browser to room: a GuildRequest. Room to browser: a GuildMessage. */
+  guild: 'guild',
+  /** Browser to room: a BoardsRequest. Room to browser: a BoardsMessage. */
+  boards: 'boards',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
@@ -168,6 +177,12 @@ export const ROOM = {
   week: 'week',
   /** Browser to room: an MidwayRequest. Room to browser: an MidwayMessage. */
   midway: 'midway',
+  /** Browser to room: an IsleRequest, for something on one of the small places. */
+  isle: 'isle',
+  /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
+  word: 'word',
+  /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
+  note: 'note',
 } as const;
 
 /**
@@ -193,6 +208,8 @@ export interface ClockChange {
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
+  /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
+  dawdler?: true | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */
