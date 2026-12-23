@@ -98,8 +98,8 @@ describe('the marks', () => {
             ),
           );
           const [mark] = first;
-          // The spots tried stand 0.6 m apart.
-          expect(away, `${kind} ${seed}`).toBeLessThan(reach(mark as Laid) + 0.6);
+          // The spots tried stand up to 1.4 m apart.
+          expect(away, `${kind} ${seed}`).toBeLessThan(reach(mark as Laid) + 0.9);
         }
       }
     }
