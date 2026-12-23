@@ -58,6 +58,7 @@ export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { ENCHANTS } from './enchants.ts';
 export type * from './farTypes.ts';
 export { SHADOW_KINDS } from './farTypes.ts';
+export { FLIGHT_ROOMS, FLIGHTS, flightOver } from './flights.ts';
 export { FLOTSAM } from './flotsam.ts';
 export {
   type AltarRules,
@@ -163,6 +164,8 @@ export type {
   FishFood,
   FishLook,
   FishSpecies,
+  Flight,
+  FlightStop,
   FloorRect,
   FlotsamRules,
   Footprints,

@@ -6,10 +6,11 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
 import type { TrapUse } from '../traps/TrapDesk';
 import { createRandom } from '../util/random';
+import { SEEN_FAR } from '../view/seen';
 import { clock } from './clock';
 
 /** Farther off than this the trees stand still and nothing is thrown. */
-const SEEN_WITHIN = 60;
+const SEEN_WITHIN = SEEN_FAR;
 /** Fruit that comes down from one tree. It is eaten one by one, so what is left tells the time. */
 const FRUIT_A_TREE = 8;
 /** How a crown rocks at each step of the sparks' clock, in radians: hard, then less and less. */

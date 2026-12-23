@@ -44,6 +44,7 @@ import {
   REQUESTS,
   type Recipe,
   RODS,
+  ROOM_BELOW,
   type RodShop,
   SEA,
   SEA_MAP,
@@ -63,7 +64,7 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { FLATS, TOWER } from '@fishly/content/lanternquay';
+import { FLATS } from '@fishly/content/lanternquay';
 import {
   anvilNext,
   ashoreFrom,
@@ -170,7 +171,6 @@ import { BellWatch } from './fen/BellWatch';
 import { BlueLight } from './fen/BlueLight';
 import { DriftingLight } from './fen/DriftingLight';
 import { ANSWER_EACH, FenShow } from './fen/FenShow';
-import { FirstSight } from './fen/FirstSight';
 import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
 import { Planks } from './fen/Planks';
@@ -285,6 +285,8 @@ import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
 import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
+import { Views } from './view/Views';
+import { WideView } from './view/WideView';
 import { coolLava, ringLava } from './water/Lava';
 import { carryPool, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
@@ -325,6 +327,8 @@ const SPLASH_EVERY = 1.7;
 /** How far ahead of a boat under way the camera looks: seconds of sailing, and metres at most. */
 const LOOK_AHEAD_SECONDS = 0.5;
 const LOOK_AHEAD_MOST = 3;
+/** Metres a second at which a boat is being sailed, and does not just rock. */
+const UNDER_HELM = 0.4;
 /** About how high docks and beaches are, to look for the ground from when stepping ashore. */
 const SHORE_HEIGHT = 0.8;
 /** Stands for the height of the player's own deck where a cast would land on it. */
@@ -370,10 +374,7 @@ const BELL_PROBLEMS = {
   away: 'Stand by the rope to ring the bell.',
   silent: 'The bell is silent.',
 } as const;
-/** Whether this browser has shown Mistmere Fen to its player before. */
-const FEN_SEEN_STORE = 'fishly.fen';
-/** The first sight of the Whistling Arches, and the last run through them. */
-const ARCHES_SEEN_STORE = 'fishly.arches';
+/** The last run through the Whistling Arches. */
 const ARCHES_RUN_STORE = 'fishly.arches.run';
 /** The eighth chair at supper, in the sea. */
 const SUPPER_CHAIR: Place = { area: 'lanternquay', x: -291, z: -231.5, reach: 1.3 };
@@ -807,7 +808,6 @@ async function start(): Promise<void> {
     : undefined;
   if (bossShow) scene.add(bossShow.group);
   const voices = new Voices(others.names);
-  const firstSight = new FirstSight();
   const blueLight = world ? new BlueLight(sparks) : undefined;
   if (blueLight) scene.add(blueLight.group);
   /** The blue light that hangs now, by its place in the list. */
@@ -832,9 +832,6 @@ async function start(): Promise<void> {
     : undefined;
   if (arches) scene.add(arches.group);
   const ARCHES_AT = SEA.places.find(({ id }) => id === ARCHES.place) ?? { x: 0, z: 0 };
-  const FEN_TOWER = { x: FEN_AT.x + TOWER.x, y: 2.5, z: FEN_AT.z + TOWER.z };
-  /** What the camera goes to look at, at the first sight of a place. */
-  let sightAt = FEN_TOWER;
   document.body.append(bellCount.element);
   if (bossShow) {
     const { top, line: bar, stir, heads } = bossShow.hud;
@@ -1123,13 +1120,25 @@ async function start(): Promise<void> {
     showReadout();
   };
 
+  /** How much of the world the picture shows, and all that goes by its size. */
+  const wideView = new WideView({
+    pipeline,
+    rig,
+    sun,
+    water,
+    sized: [sparks, auras, weatherShow],
+    level: () => quality,
+    changed: (size) => {
+      pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
+      sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
+      // Frames of the one view say nothing about the other.
+      frameWatch.reset();
+      showInfo();
+    },
+  });
   const resize = (): void => {
-    const size = pipeline.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
-    rig.setViewSize(size.width, size.height);
-    water.setPictureSize(size.width, size.height);
-    sparks.setPictureSize(size.width, size.height);
-    auras.setPictureSize(size.width, size.height);
-    weatherShow.setPictureSize(size.width, size.height);
+    pipeline.resize(window.innerWidth, window.innerHeight, window.devicePixelRatio);
+    wideView.refit();
     touch.setPixel(chooseInterfacePixel(window.devicePixelRatio), window.devicePixelRatio);
     socialMade?.emotes.setPixel(
       chooseInterfacePixel(window.devicePixelRatio),
@@ -1153,8 +1162,6 @@ async function start(): Promise<void> {
       chooseInterfacePixel(window.devicePixelRatio),
       window.devicePixelRatio,
     );
-    pictureText = `${size.width - PAD * 2}x${size.height - PAD * 2} at x${size.scale}`;
-    sizeText = `${pipeline.backendName}  picture ${size.width - PAD * 2}x${size.height - PAD * 2}  scale x${size.scale}`;
     showInfo();
   };
   window.addEventListener('resize', resize);
@@ -1205,6 +1212,7 @@ async function start(): Promise<void> {
     lamps.lights.forEach((light, index) => {
       light.visible = index < lit;
     });
+    wideView.refit();
     frameWatch.reset();
     showInfo();
   };
@@ -3482,6 +3490,60 @@ async function start(): Promise<void> {
   };
   /** Whether the room has yet said where the drifting light lies. */
   let roomLit = false;
+  const views = new Views({
+    wide: wideView,
+    settings: () => settings,
+    movers: () => carriers,
+    player: player.position,
+    clearOfFog: pipeline.fogCentre.value,
+    announce: ({ line: words, sound: heard }, name) =>
+      banner.announce('You have found', name, [words], () => heard && sound.play(heard)),
+    say: (words) => say(words),
+    read: readStored,
+    write: writeStored,
+  });
+  /** What the camera has to know before anything else is done in a frame. */
+  const lookOut = (delta: number): void => {
+    const { x, z } = player.position;
+    const { aboard, atHelm, way } = crew;
+    const sailed = aboard && boats.of(aboard.ownerId);
+    const isIndoor = isIndoors(z);
+    const isFighting = bossShow?.isFighting === true;
+    // In the Fen its bell and whoever wakes there may ask for the player at any moment.
+    const isCalled = fenShare(x, z) > 0 && (bell.holds(seconds) || bossShow?.awake !== undefined);
+    const hasFish = shown || held || cardDue || landed || card.visible;
+    views.update({
+      seconds,
+      delta,
+      helm: {
+        atHelm,
+        isSailedAlong:
+          aboard !== undefined && aboard.ownerId !== link.id && boats.underWay(aboard.ownerId),
+        isSteering: Math.hypot(way.x, way.z) > UNDER_HELM,
+        pace: Math.hypot(way.x, way.z) / (sailed?.boat.speed || 1),
+        canStepOff: aboard !== undefined && boatHere !== undefined,
+        isFishing: loop.stage !== 'idle',
+        isHeld: isIndoor || isFighting || closeUp || hop.going,
+      },
+      aboard: aboard?.ownerId,
+      room: inHold(x, z) ? HOLD_RULES.hidden : isBelow(x, z) ? ROOM_BELOW.id : undefined,
+      isFree:
+        island !== undefined &&
+        (!aboard || carrierUnder(aboard.ownerId) !== undefined) &&
+        !hop.going &&
+        !isIndoor &&
+        !isFighting &&
+        !isCalled &&
+        !hasFish &&
+        !loop.busy &&
+        loop.stage === 'idle' &&
+        character.action === 'free' &&
+        !arches?.isRunning &&
+        !social.card.isOpen &&
+        !fade.classList.contains('dark') &&
+        !panelIsOpen(),
+    });
+  };
   const roomEvents: RoomEvents = {
     joined: (_id, name, state) => {
       island = state;
@@ -3712,9 +3774,12 @@ async function start(): Promise<void> {
       showChart();
       landedOn = visited;
       questsDue = true;
-      const place = SEA.places.find((entry) => entry.id === found);
-      if (!place) return;
-      say(`${place.name} is on your chart now.`);
+      // A player whose tale has yet to begin is shown the harbour.
+      if (!found) {
+        if (visited.length === 1 && guideAt === 0) views.arrived();
+        return;
+      }
+      views.found(found);
       sound.play('stamp');
       topBar.setLook('chart', { alert: true });
     },
@@ -4089,6 +4154,9 @@ async function start(): Promise<void> {
       others,
       townsfolk,
       guide: { bar: guideBar, step: () => guideAt },
+      /** The camera: `views.held = true` holds the wide view open, and `views.found('coral-steps')` flies over it. */
+      views,
+      wideView,
       connection: link,
       boats,
       crew,
@@ -4237,6 +4305,7 @@ async function start(): Promise<void> {
     seconds = timer.getElapsed();
     /** Seconds what is drawn moves this frame: none while a moment holds still. */
     const drawnDelta = feel.update(seconds, delta);
+    lookOut(delta);
 
     if (baitGone && loop.stage === 'idle') {
       say(`Out of ${baitGone}. Your hook is bare.`);
@@ -4255,7 +4324,8 @@ async function start(): Promise<void> {
     if (keys.isHeld('KeyA')) move.sub(right);
     move.addScaledVector(right, touch.move.x).addScaledVector(forward, touch.move.y);
     const dressing = lookMaker.isOpen;
-    const panelOpen = panelIsOpen();
+    // While the camera is away over a new place the player stands and waits.
+    const panelOpen = panelIsOpen() || views.landing.going;
     // A screen opened over the island puts the last catch's card away.
     if (panelOpen && (shown || held || cardDue)) hideCard();
     topBar.setLook('bag', { open: bagPanel.isOpen });
@@ -4948,7 +5018,8 @@ async function start(): Promise<void> {
     // drawn many times over for measuring, or with the page hidden, do not count.
     const judged = !chosen && !bench.running && rendersPerFrame === 1 && !document.hidden;
     if (judged && frameWatch.add(frameSeconds * 1000)) {
-      const lower = lowerQuality(quality);
+      // The wider view is given up before anything that is always seen.
+      const lower = wideView.slower() ? undefined : lowerQuality(quality);
       if (lower) {
         applyQuality(lower);
         notice = `Slow frames: quality lowered to ${lower}`;
@@ -5133,28 +5204,7 @@ async function start(): Promise<void> {
     // In a fight the camera stands between the player and what they fight.
     const upright = window.innerHeight > window.innerWidth;
     bossShow?.focus(rig.focus, upright && window.innerHeight < 700 ? 0.6 : 0.5);
-    // The first time in the Fen, a look up the drowned street to the tower.
-    if (fen && !inHall && !readStored(FEN_SEEN_STORE)) {
-      const { x, z } = player.position;
-      if (Math.hypot(x - FEN_AT.x, z - FEN_AT.z) < 62 && loop.stage === 'idle') {
-        writeStored(FEN_SEEN_STORE, 'yes');
-        firstSight.begin(seconds);
-        sightAt = FEN_TOWER;
-        sound.play('spiritToll');
-        banner.announce('You have found', 'Mistmere Fen', ['The village that says good night']);
-      }
-    }
-    // And the first time by the arches, a look up at them.
-    if (arches && !inHall && !firstSight.going && !readStored(ARCHES_SEEN_STORE)) {
-      const { x, z } = player.position;
-      if (Math.hypot(x - ARCHES_AT.x, z - ARCHES_AT.z) < 34 && loop.stage === 'idle') {
-        writeStored(ARCHES_SEEN_STORE, 'yes');
-        firstSight.begin(seconds);
-        sightAt = { x: ARCHES_AT.x - 1, y: 6, z: ARCHES_AT.z - 8 };
-        banner.announce('You have found', 'The Whistling Arches', ['Three arches, and one wind']);
-      }
-    }
-    firstSight.lead(rig.focus, sightAt, seconds);
+    views.lead(rig.focus);
     const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.

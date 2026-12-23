@@ -4,12 +4,13 @@ import { uniform, vec3 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { Sparks } from '../effects/Sparks';
 import { glows } from '../render/glow';
+import { SEEN_FAR } from '../view/seen';
 
 /** How high it hangs over the water, and how far it rises and sinks. */
 const HEIGHT = 1.15;
 const BOB = 0.16;
 /** Farther off than this it is out of the picture, in metres. */
-const SEEN_WITHIN = 45;
+const SEEN_WITHIN = SEEN_FAR;
 const SPARKS_EVERY = 0.35;
 const COLORS = [0xffffff, 0xa8d8ff, 0x6fa8e8].map((color) => new THREE.Color(color));
 

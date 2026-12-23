@@ -37,6 +37,8 @@ describe('settings', () => {
       textSize: 3,
       reeling: 'toggle',
       lessFlashing: true,
+      wideHelm: false,
+      firstLanding: 'still',
       master: 0,
       effects: 4,
       ambience: 10,
@@ -48,7 +50,11 @@ describe('settings', () => {
     expect(readSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(readSettings('not json')).toEqual(DEFAULT_SETTINGS);
     expect(readSettings('[1,2]')).toEqual(DEFAULT_SETTINGS);
-    expect(readSettings('{"textSize":9,"reeling":"toggle","lessFlashing":"yes"}')).toEqual({
+    expect(
+      readSettings(
+        '{"textSize":9,"reeling":"toggle","lessFlashing":"yes","wideHelm":1,"firstLanding":"spin"}',
+      ),
+    ).toEqual({
       ...DEFAULT_SETTINGS,
       reeling: 'toggle',
     });

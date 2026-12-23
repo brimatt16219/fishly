@@ -32,8 +32,23 @@ export function chooseScale(deviceWidth: number, deviceHeight: number): number {
   return scale;
 }
 
-export function chooseInternalSize(deviceWidth: number, deviceHeight: number): InternalSize {
-  const scale = chooseScale(deviceWidth, deviceHeight);
+/**
+ * The scale of the wider view a boat is steered in: the smallest whole number
+ * that draws no more than `most` times the pixels of the usual view. With only
+ * 1 left below the usual scale there is none, as pixels of the screen's own
+ * size are no pixel art; such a screen sees the most of all in its usual view.
+ */
+export function chooseWideScale(usual: number, most: number): number {
+  let scale = usual;
+  while (scale > 2 && (usual / (scale - 1)) ** 2 <= most) scale--;
+  return scale;
+}
+
+export function chooseInternalSize(
+  deviceWidth: number,
+  deviceHeight: number,
+  scale = chooseScale(deviceWidth, deviceHeight),
+): InternalSize {
   return {
     scale,
     width: Math.ceil(deviceWidth / scale) + PAD * 2,

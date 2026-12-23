@@ -7,7 +7,11 @@ export const PIXELS_PER_METRE = 16;
 /** How steeply the camera looks down, in radians below horizontal. */
 export const CAMERA_PITCH = THREE.MathUtils.degToRad(32);
 const PITCH = CAMERA_PITCH;
+/** How far the camera stands from what it looks at, at the least, in metres. */
 const DISTANCE = 60;
+/** The tallest thing that is still whole at the foot of the picture, in metres, and how far past the middle is drawn. */
+const TALLEST = 22;
+const BEYOND = 100;
 const YAW_STEP = Math.PI / 4;
 const TURN_SECONDS = 0.28;
 
@@ -45,6 +49,7 @@ export class CameraRig {
   raise = 0;
   private viewWidth = 1;
   private viewHeight = 1;
+  private distance = DISTANCE;
 
   private yawIndex = 1;
   private yaw = YAW_STEP;
@@ -67,6 +72,14 @@ export class CameraRig {
     this.camera.right = halfWidth;
     this.camera.top = halfHeight;
     this.camera.bottom = -halfHeight;
+    // A tall picture looks at ground close under the camera, where a tower would
+    // stand higher than the camera does. Without perspective nothing but that
+    // changes with the distance.
+    this.distance = Math.max(
+      DISTANCE,
+      Math.ceil(halfHeight / Math.tan(PITCH) + TALLEST / Math.sin(PITCH)),
+    );
+    this.camera.far = this.distance + BEYOND;
     this.camera.updateProjectionMatrix();
   }
 
@@ -86,6 +99,12 @@ export class CameraRig {
       width: this.viewWidth / PIXELS_PER_METRE,
       height: this.viewHeight / PIXELS_PER_METRE,
     };
+  }
+
+  /** How far from the middle of the picture ground at sea level is seen, in metres, whichever way it is turned. */
+  get reach(): number {
+    const { camera } = this;
+    return Math.hypot(camera.right, camera.top / Math.sin(PITCH));
   }
 
   /** Brings the camera nearer by a whole number of times; 1 is the usual view. */
@@ -153,7 +172,7 @@ export class CameraRig {
     );
 
     // Point the camera first, to learn which way its right and up axes face.
-    this.camera.position.copy(this.focus).addScaledVector(this.direction, DISTANCE);
+    this.camera.position.copy(this.focus).addScaledVector(this.direction, this.distance);
     this.camera.lookAt(this.focus);
     this.camera.updateMatrixWorld();
     this.right.setFromMatrixColumn(this.camera.matrixWorld, 0);
@@ -174,7 +193,7 @@ export class CameraRig {
       .addScaledVector(this.up, -alongUp.remainder / perMetre)
       .addScaledVector(this.right, Math.round(this.nudge.x) / perMetre)
       .addScaledVector(this.up, Math.round(this.nudge.y) / perMetre);
-    this.camera.position.copy(this.snappedFocus).addScaledVector(this.direction, DISTANCE);
+    this.camera.position.copy(this.snappedFocus).addScaledVector(this.direction, this.distance);
     this.camera.updateMatrixWorld();
   }
 }

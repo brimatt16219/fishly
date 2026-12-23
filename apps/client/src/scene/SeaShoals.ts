@@ -2,6 +2,7 @@ import * as THREE from 'three/webgpu';
 import { type FishShadow, Shoal } from '../fish/shoal';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { createRandom } from '../util/random';
+import { SEEN_FAR } from '../view/seen';
 
 /**
  * The shoals of the open sea as they are seen: gulls circling and now and
@@ -14,7 +15,7 @@ const GULLS = 6;
 /** Farther from the player than this a shoal is not drawn: well out of view. */
 const DRAWN_WITHIN = 75;
 /** Its fish are drawn, and it is heard, within this. */
-const NEAR = 40;
+const NEAR = SEEN_FAR - 7;
 /** The fish shapes under each: no more than the water draws at once. */
 const SHAPES = 13;
 /** How quickly a shoal glides to where the room says: the share closed in a second. */

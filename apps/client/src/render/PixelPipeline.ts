@@ -19,9 +19,15 @@ import {
   vec4,
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
-import { bayerThreshold } from '../effects/dither';
+import { bayerAt, bayerThreshold } from '../effects/dither';
 import { Reflection } from './Reflection';
-import { chooseInternalSize, type InternalSize, PAD } from './resolution';
+import {
+  chooseInternalSize,
+  chooseScale,
+  chooseWideScale,
+  type InternalSize,
+  PAD,
+} from './resolution';
 
 /**
  * Draws the scene small, then scales it up with crisp pixels.
@@ -104,6 +110,10 @@ const MIST_FADE = 3.5;
 const MIST_STEPS = 3;
 /** The most of what is behind that fog hides. */
 const FOG_MOST = 0.86;
+/** While the picture opens out or draws in, what lies past its edge has this much of its light. */
+const VEIL_LIGHT = 0.3;
+/** How wide the band of dots is at that edge, as a share of half the screen. */
+const VEIL_BAND = 0.22;
 /** Rain patters: how many pixels in a thousand flash at once, and how often they change. */
 const PATTER_PER_THOUSAND = 7;
 const PATTER_RATE = 11;
@@ -155,6 +165,13 @@ export class PixelPipeline {
   readonly fogAmount = uniform(0);
   readonly fogColor = uniform(new THREE.Color(1, 1, 1));
   readonly fogCentre = uniform(new THREE.Vector2());
+  /** How many times as far as usual one sees in fog: more while the picture shows more. */
+  readonly fogReach = uniform(1);
+  /**
+   * Where the edge of the picture is while it opens out or draws in, as a share
+   * of half the screen from the middle. Past it is dim. 2 is past every corner.
+   */
+  readonly veil = uniform(2);
   /** How hard it rains on whatever faces the sky, 0 to 1. */
   readonly rain = uniform(0);
   /** Running game time, for drifting the mist. */
@@ -213,6 +230,8 @@ export class PixelPipeline {
   private shaftSide = 1;
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
+  /** The most pixels the wider view may draw, in times of the usual one, or nothing for the usual one. */
+  private wideMost: number | undefined;
   private readonly bufferSize = new THREE.Vector2();
 
   constructor(
@@ -314,7 +333,30 @@ export class PixelPipeline {
     canvas.style.width = `${this.bufferSize.x / devicePixelRatio}px`;
     canvas.style.height = `${this.bufferSize.y / devicePixelRatio}px`;
 
-    this.size = chooseInternalSize(this.bufferSize.x, this.bufferSize.y);
+    return this.fit();
+  }
+
+  /** The scale of the wider view if it may draw `most` times the pixels, and the usual one. */
+  scales(most: number): { usual: number; wide: number } {
+    const usual = chooseScale(this.bufferSize.x, this.bufferSize.y);
+    return { usual, wide: chooseWideScale(usual, most) };
+  }
+
+  /**
+   * Shows more of the world at a smaller whole scale, drawing up to `most` times
+   * the pixels, or the usual view again. Returns the new low-resolution size.
+   */
+  setWide(most: number | undefined): InternalSize {
+    if (most === this.wideMost) return this.size;
+    this.wideMost = most;
+    return this.fit();
+  }
+
+  /** Sizes every small picture for the screen and the scale. */
+  private fit(): InternalSize {
+    const { x, y } = this.bufferSize;
+    const scale = this.wideMost === undefined ? undefined : this.scales(this.wideMost).wide;
+    this.size = chooseInternalSize(x, y, scale);
     this.scenePass.internalWidth = this.size.width;
     this.scenePass.internalHeight = this.size.height;
     for (const picture of [this.edges, this.edgesWithShafts, ...this.glowPasses]) {
@@ -544,6 +586,7 @@ export class PixelPipeline {
       );
       const away = world.xz.sub(this.fogCentre).length().add(billow.mul(3));
       const thick = away
+        .div(this.fogReach)
         .sub(FOG_CLEAR)
         .div(FOG_FULL - FOG_CLEAR)
         .clamp(0, 1)
@@ -665,14 +708,20 @@ export class PixelPipeline {
       const screenPixel = uv().mul(this.screenSize);
       const gamePixel = floor(screenPixel.div(this.scale).add(PAD).add(shift));
       const centre = gamePixel.add(0.5).div(this.internalSize);
-      const picture = (this.shaftsOn ? this.edgesWithShafts : this.edges).sample(centre);
+      const small = (this.shaftsOn ? this.edgesWithShafts : this.edges).sample(centre);
+      // Past the edge of a picture that is opening out it is dim, by the dot
+      // pattern on game pixels, in a frame of the screen's own shape.
+      const aside = centre.sub(0.5).abs().mul(2);
+      const past = aside.x.max(aside.y).sub(this.veil).div(VEIL_BAND);
+      const light = mix(float(1), float(VEIL_LIGHT), step(bayerAt(gamePixel), past));
+      const picture = vec4(small.rgb.mul(light), small.a);
       if (this.glowMode === 'off') return picture;
       // A soft halo reads the blur between game pixels; a pixel halo reads it
       // at the middle of each one.
       const smoothAt = screenPixel.div(this.scale).add(PAD).add(shift).div(this.internalSize);
       const blurred = this.glowBlurred[this.reach];
       const halo = blurred.sample(this.glowMode === 'soft' ? smoothAt : centre).rgb;
-      return vec4(picture.rgb.add(halo.mul(this.glowStrength)), picture.a);
+      return vec4(picture.rgb.add(halo.mul(this.glowStrength).mul(light)), picture.a);
     })();
   }
 }
