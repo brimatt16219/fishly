@@ -9,7 +9,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
-import { POT_LUCK_FISH, POT_LUCK_OPEN } from './fish/potLuck.ts';
+import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -202,5 +202,5 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_FEN_FISH,
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
-  ...(POT_LUCK_OPEN ? POT_LUCK_FISH : []),
+  ...POT_LUCK_FISH,
 ];

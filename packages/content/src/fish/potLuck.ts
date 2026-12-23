@@ -1,14 +1,5 @@
 import type { FishSpecies, Habitat } from '../types.ts';
 
-/**
- * READY, AND WAITING FOR THE OWNER'S WORD. The design bible (section 4) says that no
- * creature comes only from a trap. Later the owner asked for every idea of Fisch's page on
- * crab cages, where 37 of the catch come from nowhere else. With this switch on they are in
- * the game, with a page of the book of their own; nothing else has to change, and a test
- * keeps them sound. While it is off no player can see that they exist.
- */
-export const POT_LUCK_OPEN: boolean = false;
-
 /** The page's waters, which are the areas a trap can lie in. */
 export const POT_LUCK_WATERS: readonly Habitat[] = [
   { id: 'lanternquay', name: 'Traps at Lanternquay' },
