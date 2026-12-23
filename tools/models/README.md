@@ -16,6 +16,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
 | `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                     |
+| `ithmere.py`                                        | The first great boss, in pieces the page swims it with                        |
 | `fleet.py`                                          | The boats players own and sail                                                |
 | `bobbers.py`                                        | What floats at the end of a player's line                                     |
 | `rods.py`                                           | What a player holds                                                           |
@@ -45,7 +46,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -114,6 +115,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 ## Things of quests
 
 `quests.py` builds what quests put in the world (task 3.1), in the group `quests`: things to pick up, places to plant or tie something, and the pieces of puzzles. A place to see to is named for how it looks before (`coral-bed`) and what stays there afterwards is a model of its own (`coral-cutting`). A puzzle's piece is two models: `<model>-base`, which never moves and blocks the way, and `<model>`, whose origin is its foot so the page can turn it, with two versions, the second of them lit. The page places both (`apps/client/src/scene/QuestThings.ts`), because which way a piece faces is each player's own.
+
+## Ithmere
+
+`ithmere.py` builds the first great boss (task 3.7) in the group `ithmere`, which the page fetches near the Fen. Every piece is made about its own joint with a body's radius as one metre, and `apps/client/src/boss/Serpent.ts` draws it 1.36 times as large. A length of the body runs along z with the head's end at +z and its back at +y; its four versions carry the moon from new to full. A mask faces +z with its back at z = 0, and its second version is cracked. The page gives all of it materials of its own.
 
 ## Players' boats
 

@@ -43,6 +43,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
 | `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
 | `src/guide.ts`          | The guided first catch, step by step                                                                    |
+| `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
+| `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
