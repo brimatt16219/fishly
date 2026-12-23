@@ -25,7 +25,7 @@ import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
 import { PAST_FOLK } from './past.ts';
-import { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+import { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 import { RARITIES } from './rarities.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
@@ -39,6 +39,7 @@ import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
+import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
@@ -78,6 +79,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...LANTERNQUAY_SECRETS,
   ...CORAL_STEPS_SECRETS,
   ...MISTMERE_FEN_SECRETS,
+  ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
 };
 
@@ -122,6 +124,7 @@ export const CONTENT: Content = {
   answers: PUZZLE_ANSWERS,
   requests: REQUESTS,
   hidden: HIDDEN_PLACES,
+  passages: PASSAGES,
   titles: TITLES,
   bell: BELL,
   shrine: SHRINE,

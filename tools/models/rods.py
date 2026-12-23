@@ -351,3 +351,22 @@ def moonrake(m, v):
     m.ball(0.085, 2).at(0, -0.09, BUTT - 0.05).paint("moonWhite").use("flame")
     m.box(0.16, 0.04, 0.05).at(0, -0.02, BUTT + 0.05).paint("fishSilver")
     reel(m, "fishSilver", "moonWhite", 0.12, 0.22, -0.15)
+
+
+@rod("tenth-lamp-rod")
+def tenth_lamp(m, v):
+    """A stair rail of dark wood with a tin lamp at its tip that has found its way home."""
+    shaft(m, 0.06, 0.045, ["bogWood", "belowRock"], pieces=6)
+    grip(m, "clothPurple", 0.062)
+    # A rung for each lamp that went out.
+    for i in range(9):
+        z = 0.3 + i * 0.13
+        m.box(0.13 - i * 0.006, 0.04, 0.035).at(0, 0.02, z).paint("moonWhite" if i % 3 == 0 else "bronze")
+    # The lamp hangs in a hoop at the end.
+    for i in range(8):
+        a = math.tau * (i + 0.5) / 8
+        m.box(0.075, 0.05, 0.05).tilt(z=math.degrees(a)).at(0.15 * -math.sin(a), -0.025 + 0.15 * math.cos(a), 1.72).paint("bronze")
+    m.box(0.14, 0.03, 0.14).at(0, 0.055, 1.72).paint("bronzeDark")
+    m.box(0.11, 0.13, 0.11).at(0, -0.075, 1.72).paint("lantern").use("flame")
+    m.box(0.14, 0.03, 0.14).at(0, -0.1, 1.72).paint("bronzeDark")
+    reel(m, "bronze", "lantern", 0.11, 0.2, -0.15)

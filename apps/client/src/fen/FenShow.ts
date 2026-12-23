@@ -43,7 +43,7 @@ const SECOND_ASIDE = -1.9;
 const SECOND_SIZE = 0.82;
 
 /** The stripe of light from each sunk lamp to the next: how high over the water, how wide, and its thickness. */
-const STRIPE = { y: 0.98, wide: 0.24, thick: 0.05 } as const;
+const STRIPE = { y: 0.98, wide: 0.3, thick: 0.06 } as const;
 /** Seconds each house in the water stays lit in its turn as they say good night back, and all five at the end. */
 export const ANSWER_EACH = 3;
 const ANSWER_ALL = 5;
@@ -379,7 +379,7 @@ export class FenShow {
     const light = vec3(0.66, 0.85, 1);
     material.colorNode = light;
     glows(material, light.mul(0.5));
-    material.maskNode = this.streetsUp.mul(0.6).greaterThan(bayerThreshold());
+    material.maskNode = this.streetsUp.greaterThan(bayerThreshold().mul(0.98));
     const group = new THREE.Group();
     for (const { x, z, shone } of SUNK_LAMPS) {
       const long = Math.hypot(shone.x - x, shone.z - z);

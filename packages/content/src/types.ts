@@ -22,6 +22,7 @@ export const AREA_IDS = [
   'sunken-choir',
   'godsdeep',
   'open-sea',
+  'room-below',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -1021,6 +1022,7 @@ export interface Content {
   answers: Readonly<Record<string, PuzzleAnswer>>;
   requests: RequestRules;
   hidden: readonly HiddenPlace[];
+  passages: readonly Passage[];
   titles: readonly Title[];
   bell: BellRules;
   shrine: ShrineRules;
@@ -1622,7 +1624,13 @@ export interface QuestSight {
  */
 export type QuestTask =
   /** Talk to somebody, who says these lines. */
-  | { by: 'talk'; person: string; lines: readonly string[] }
+  | {
+      by: 'talk';
+      person: string;
+      lines: readonly string[];
+      /** What they want for it, in coins. */
+      coins?: number;
+    }
   /** Bring somebody fish of a species from the bag. They say the lines once they have them. */
   | {
       by: 'bring';
@@ -1657,6 +1665,10 @@ export type QuestTask =
       reach: number;
       spots: readonly QuestSpot[];
       bell?: number;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      /** In the order of the list: one out of its turn, and they begin again. */
+      inOrder?: true;
       /** What is written there, read out once the last of them is seen to. */
       reads?: readonly string[];
     }
@@ -1669,6 +1681,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** What is read there as it ends. */
+      reads?: readonly string[];
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
@@ -1691,6 +1705,18 @@ export interface QuestPrize {
   bait?: { id: string; count: number };
 }
 
+/** A way between two places that are not joined, for whoever has finished a quest. */
+export interface Passage {
+  id: string;
+  label: string;
+  quest: string;
+  x: number;
+  z: number;
+  reach: number;
+  /** Where whoever takes it comes out. */
+  to: { x: number; z: number };
+}
+
 /** A favour or a tale. It ends beside a person, who gives the prize. Done once by each player. */
 export interface Quest {
   /** Saved with the player. Never change one. */
@@ -1703,6 +1729,19 @@ export interface Quest {
   needs?: { level?: number; quests?: readonly string[]; visited?: string };
   /** What the giver says, after their own lines, to a player who has not yet what it needs. */
   soon?: string;
+  /**
+   * A place and an hour at which it begins by itself, for whoever may take it.
+   * Its giver never offers it, but knows what to say about it once it is under
+   * way. `sight` is there to see for whoever it waits for, and `ask` is read.
+   */
+  starts?: {
+    x: number;
+    z: number;
+    reach: number;
+    time?: readonly TimeOfDay[];
+    weather?: readonly Weather[];
+    sight: QuestSight;
+  };
   /** What the giver says in asking. */
   ask: readonly string[];
   steps: readonly QuestStep[];

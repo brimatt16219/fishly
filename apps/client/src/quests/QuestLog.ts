@@ -114,6 +114,8 @@ export interface QuestLogOptions {
   now: () => number;
   /** Seconds since the spirit bell was rung, while it rings, and the rope to ring it by. */
   bell?: { since: () => number | undefined; rope: QuestTarget };
+  /** The part of the day and the weather, for what is there only then. */
+  sky?: () => { time: TimeOfDay; weather: Weather };
 }
 
 type InHand = Pick<UnderWay, 'quest' | 'record' | 'step'>;
@@ -214,8 +216,9 @@ export class QuestLog {
   /** What the first of some steps that are over gave to read, if any did. */
   private readIn(over: readonly InHand[]): Pick<QuestNews, 'read'> {
     for (const { quest, step } of over) {
-      if (step.task.by !== 'find' || !step.task.reads) continue;
-      return { read: { title: quest.name, lines: step.task.reads } };
+      const { task } = step;
+      if ((task.by !== 'find' && task.by !== 'visit') || !task.reads) continue;
+      return { read: { title: quest.name, lines: task.reads } };
     }
     return {};
   }
@@ -269,7 +272,8 @@ export class QuestLog {
   offers(): Quest[] {
     if (!this.heard) return [];
     const standing = this.standing();
-    return this.options.quests.filter((quest) => mayTake(quest, standing));
+    // One that begins by itself is for the player to come upon.
+    return this.options.quests.filter((quest) => !quest.starts && mayTake(quest, standing));
   }
 
   // ---------------------------------------------------------------- the people
@@ -404,6 +408,8 @@ export class QuestLog {
         // Nothing gives away a step the player has not come to.
         if (task.by !== 'find' || (!isPast && at > record.step)) return;
         if (!isPast && !bellHolds(task, this.options.bell?.since())) return;
+        const sky = this.options.sky?.();
+        if (!isPast && sky && !holdsNow(task, sky)) return;
         for (const spot of task.spots) {
           const open = !isPast && !record.found.includes(spot.id);
           if (!open && task.leaves === undefined) continue;
@@ -456,13 +462,21 @@ export class QuestLog {
    * them can look again on the way.
    */
   lights(now: { time: TimeOfDay; weather: Weather }): QuestSight[] {
-    return this.inHand().flatMap(({ quest, record }) =>
+    const waiting = this.heard
+      ? this.options.quests.flatMap((quest) =>
+          quest.starts && holdsNow(quest.starts, now) && mayTake(quest, this.standing())
+            ? quest.starts.sight
+            : [],
+        )
+      : [];
+    const underWay = this.inHand().flatMap(({ quest, record }) =>
       quest.steps
         .slice(0, record.step + 1)
         .flatMap(({ task }) =>
           task.by === 'visit' && holdsNow(task, now) ? (sightOf(task, 'lights') ?? []) : [],
         ),
     );
+    return [...waiting, ...underWay];
   }
 
   private openThings(): QuestThing[] {

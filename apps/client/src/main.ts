@@ -23,6 +23,7 @@ import {
   LOOKS,
   type MistRules,
   NOTICES,
+  PASSAGES,
   PAST_FOLK,
   type Place,
   PUZZLES,
@@ -367,6 +368,8 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   fish: 'You do not have that fish to give.',
   rest: 'They want nothing just now.',
   bell: 'That is only there while the bell rings.',
+  coins: 'You do not have the coins.',
+  now: 'There is nothing to be done there just now.',
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
 };
@@ -1616,6 +1619,7 @@ async function start(): Promise<void> {
       since: () => (bell.at(seconds).state === 'rings' ? bell.since(seconds) : undefined),
       rope: BELL.ropes[0] ?? { x: 0, z: 0, reach: 0 },
     },
+    sky: () => ({ time: timeOfDay(sky.hour), weather: weatherSeen() }),
   });
   // The stones of the puzzles stand there for all to see, before a word from the room.
   questThings?.set(questLog.things(), questLog.pieces());
@@ -1798,14 +1802,18 @@ async function start(): Promise<void> {
   };
   /** Whether the bell rang in the last frame: with it come things and people of the past. */
   let wasRinging = false;
+  /** The part of the day and the weather then: some things are there only at an hour or in a weather. */
+  let questSky = '';
   /** When the other bell answers from far down, for whoever gave back its tongue. */
   let deepBellAt = Number.POSITIVE_INFINITY;
   /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const rings = bell.at(seconds).state === 'rings';
-    if (rings !== wasRinging) {
+    const skyNow = `${timeOfDay(sky.hour)} ${weatherSeen()}`;
+    if (rings !== wasRinging || skyNow !== questSky) {
       wasRinging = rings;
+      questSky = skyNow;
       questThings?.set(questLog.things(), questLog.pieces());
       questUses = usesOfQuests();
       questsDue = true;
@@ -1927,6 +1935,8 @@ async function start(): Promise<void> {
       sound.play('pickUp');
       tellStepsAt = seconds + AFTER_PICK_UP;
     }
+    const [begun] = taken.filter(({ starts }) => starts);
+    if (begun) noticePanel.open(begun.name, begun.ask);
     if (read) noticePanel.open(read.title, read.lines);
     for (const { kind, x, y, z } of ends) {
       if (kind === 'answer') {
@@ -2259,6 +2269,16 @@ async function start(): Promise<void> {
         },
       },
     },
+    ...PASSAGES.map(({ id, label, quest, x, z, reach }) => ({
+      label,
+      get places(): readonly Place[] {
+        return questLog.isDone(quest) ? [{ area: 'lanternquay' as const, x, z, reach }] : [];
+      },
+      use: () => {
+        loop.walk();
+        askQuest({ type: 'passage', passage: id });
+      },
+    })),
     ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach }) =>
       label === undefined
         ? []
