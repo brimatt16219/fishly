@@ -270,7 +270,7 @@ def jar_shelf(m, v):
         m.box(0.1, 1.55, 0.45).at(x, 0, 0).paint("plankDark")
     for y in (0.2, 0.75, 1.3):
         m.box(2.0, 0.08, 0.5).at(0, y, 0).paint("woodPale")
-    m.light(0, 1.0, 0.5)
+    m.light(0, 1.0, 0.24)
     for i, (x, y) in enumerate(((-0.68, 0.28), (-0.2, 0.28), (0.35, 0.28), (0.72, 0.28), (-0.6, 0.83), (-0.1, 0.83), (0.5, 0.83), (-0.35, 1.38), (0.3, 1.38))):
         m.cylinder(0.13, 0.26, 7).at(x, y, 0.04).paint(MOTHS[i % 5][0] if i % 5 != 4 else "windowLit").use("lamp")
         m.cylinder(0.11, 0.06, 7).at(x, y + 0.26, 0.04).paint("crateDark")

@@ -421,33 +421,33 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
 
-| Fish              | Tier      | Weight, kg   | Coins per kg | Water           | Prefers                               | Fights as                 |
-| ----------------- | --------- | ------------ | ------------ | --------------- | ------------------------------------- | ------------------------- |
-| Stalkling         | Common    | 0.02 to 0.14 | 119          | Windfall Stream |                                       | Darter                    |
-| Leafturn          | Common    | 0.05 to 0.4  | 42           | Windfall Stream | Autumn                                | Drifter                   |
-| Russet Rudd       | Common    | 0.1 to 0.8   | 21.5         | Windfall Stream | **Apples**                            | Diver                     |
-| Pearbelly         | Uncommon  | 0.3 to 1.8   | 23.5         | Windfall Stream | **Pears**                             | Sulker                    |
-| Damson Loach      | Uncommon  | 0.1 to 0.7   | 61           | Windfall Stream | **Plums**, dusk, night                | Drifter, diver            |
-| Coreling          | Rare      | 0.2 to 1.2   | 121          | Windfall Stream | **Apples**, dawn, day                 | Feinter, drifter          |
-| Waspwaist         | Rare      | 0.15 to 0.9  | 162          | Windfall Stream | **Pears**, clear, wind, summer        | Darter, circler           |
-| Stonedrop         | Epic      | 0.8 to 4     | 108          | Windfall Stream | **Plums**, dusk, night                | Diver, sulker             |
-| The Unpicked      | Legendary | 12 to 48     | 31           | Windfall Stream | **Any fruit**, dawn, dusk, autumn     | Circler, sulker, diver    |
-| Splinterback      | Common    | 0.1 to 0.7   | 24           | Under the Legs  |                                       | Darter                    |
-| Pailmouth         | Common    | 0.3 to 2.2   | 7.6          | Under the Legs  | Rain, storm                           | Sulker                    |
-| Ropewalker        | Uncommon  | 0.2 to 1.2   | 35           | Under the Legs  | Dusk, night                           | Diver, drifter            |
-| Washline Wrasse   | Uncommon  | 0.3 to 1.6   | 26           | Under the Legs  | Dawn, day, clear, wind                | Drifter, darter           |
-| Stiltstander      | Rare      | 0.5 to 3     | 49           | Under the Legs  | Fog, clear                            | Sulker, feinter           |
-| Plumbline         | Epic      | 6 to 28      | 15.5         | Under the Legs  | Dawn, dusk                            | Diver, circler            |
-| Old Counterweight | Legendary | 90 to 380    | 3.9          | Under the Legs  | Night, winter                         | Sulker, diver, thrasher   |
-| Birchbark Dace    | Common    | 0.05 to 0.45 | 38           | Lamplit Pools   |                                       | Darter                    |
-| Snuffling         | Common    | 0.04 to 0.3  | 56           | Lamplit Pools   | Dusk, night, dawn                     | Drifter                   |
-| Paperfin          | Uncommon  | 0.2 to 1.4   | 30.5         | Lamplit Pools   | The Paper Moth                        | Drifter, darter           |
-| Wickwhisker       | Uncommon  | 0.4 to 2.6   | 16.4         | Lamplit Pools   | Dusk, night, the Candle Moth          | Sulker, diver             |
-| Fernfeather       | Rare      | 0.3 to 1.9   | 77           | Lamplit Pools   | Spring, the Fern Moth                 | Circler, drifter          |
-| Gloamwing         | Rare      | 0.4 to 2.4   | 61           | Lamplit Pools   | Dusk, night, the Dusk Moth            | Leaper, drifter           |
-| Cinderowl         | Epic      | 1.5 to 7.5   | 58           | Lamplit Pools   | Night, the Cinder Moth                | Feinter, sulker, darter   |
-| Lampeater         | Legendary | 14 to 60     | 25           | Lamplit Pools   | Night, fog, clear                     | Sulker, thrasher, diver   |
-| Grandmoth         | Mythic    | 95 to 270    | 30           | Lamplit Pools   | Night, summer, autumn                 | Circler, leaper, drifter  |
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water           | Prefers                           | Fights as                |
+| ----------------- | --------- | ------------ | ------------ | --------------- | --------------------------------- | ------------------------ |
+| Stalkling         | Common    | 0.02 to 0.14 | 119          | Windfall Stream |                                   | Darter                   |
+| Leafturn          | Common    | 0.05 to 0.4  | 42           | Windfall Stream | Autumn                            | Drifter                  |
+| Russet Rudd       | Common    | 0.1 to 0.8   | 21.5         | Windfall Stream | **Apples**                        | Diver                    |
+| Pearbelly         | Uncommon  | 0.3 to 1.8   | 23.5         | Windfall Stream | **Pears**                         | Sulker                   |
+| Damson Loach      | Uncommon  | 0.1 to 0.7   | 61           | Windfall Stream | **Plums**, dusk, night            | Drifter, diver           |
+| Coreling          | Rare      | 0.2 to 1.2   | 121          | Windfall Stream | **Apples**, dawn, day             | Feinter, drifter         |
+| Waspwaist         | Rare      | 0.15 to 0.9  | 162          | Windfall Stream | **Pears**, clear, wind, summer    | Darter, circler          |
+| Stonedrop         | Epic      | 0.8 to 4     | 108          | Windfall Stream | **Plums**, dusk, night            | Diver, sulker            |
+| The Unpicked      | Legendary | 12 to 48     | 31           | Windfall Stream | **Any fruit**, dawn, dusk, autumn | Circler, sulker, diver   |
+| Splinterback      | Common    | 0.1 to 0.7   | 24           | Under the Legs  |                                   | Darter                   |
+| Pailmouth         | Common    | 0.3 to 2.2   | 7.6          | Under the Legs  | Rain, storm                       | Sulker                   |
+| Ropewalker        | Uncommon  | 0.2 to 1.2   | 35           | Under the Legs  | Dusk, night                       | Diver, drifter           |
+| Washline Wrasse   | Uncommon  | 0.3 to 1.6   | 26           | Under the Legs  | Dawn, day, clear, wind            | Drifter, darter          |
+| Stiltstander      | Rare      | 0.5 to 3     | 49           | Under the Legs  | Fog, clear                        | Sulker, feinter          |
+| Plumbline         | Epic      | 6 to 28      | 15.5         | Under the Legs  | Dawn, dusk                        | Diver, circler           |
+| Old Counterweight | Legendary | 90 to 380    | 3.9          | Under the Legs  | Night, winter                     | Sulker, diver, thrasher  |
+| Birchbark Dace    | Common    | 0.05 to 0.45 | 38           | Lamplit Pools   |                                   | Darter                   |
+| Snuffling         | Common    | 0.04 to 0.3  | 56           | Lamplit Pools   | Dusk, night, dawn                 | Drifter                  |
+| Paperfin          | Uncommon  | 0.2 to 1.4   | 30.5         | Lamplit Pools   | The Paper Moth                    | Drifter, darter          |
+| Wickwhisker       | Uncommon  | 0.4 to 2.6   | 16.4         | Lamplit Pools   | Dusk, night, the Candle Moth      | Sulker, diver            |
+| Fernfeather       | Rare      | 0.3 to 1.9   | 77           | Lamplit Pools   | Spring, the Fern Moth             | Circler, drifter         |
+| Gloamwing         | Rare      | 0.4 to 2.4   | 61           | Lamplit Pools   | Dusk, night, the Dusk Moth        | Leaper, drifter          |
+| Cinderowl         | Epic      | 1.5 to 7.5   | 58           | Lamplit Pools   | Night, the Cinder Moth            | Feinter, sulker, darter  |
+| Lampeater         | Legendary | 14 to 60     | 25           | Lamplit Pools   | Night, fog, clear                 | Sulker, thrasher, diver  |
+| Grandmoth         | Mythic    | 95 to 270    | 30           | Lamplit Pools   | Night, summer, autumn             | Circler, leaper, drifter |
 
 Seven more come only from the deeper hooks of the winches of Long Legs, on the page of Pot Luck: Mopstar, Cooper Shrimp and Mittenclaw on the half rope, and Cellar Pig, Cobweb Crab, Gramophone Whelk and Nightcap Octopus on the long one. The octopus weighs 12 kg or more, so only a Slatted Pot or better brings it up.
 
@@ -1081,7 +1081,7 @@ Rules:
 - **Long Legs.** A village on crossed stilts with no ground under it: a floor, a yard and homes 3.4 m up, a top deck and a lookout at 5.8 m, two flights and three bridges, so that one can walk a round. One can fish through the hole in its floor. **Traps are hauled by winch:** each of four winches has a rope with three hooks. The first hangs in the water a line reaches; the half rope and the long rope hang deeper, among creatures of their own. A trap on a hook is one of the player's own four and fills by the clock as any other. Abel Creel gives a first Wicker Pot to whoever has none (_Something to Put in It_, level 10), Ottoline Strake wants to show off what lives down there (_The Long Rope_), Una Halyard buys fish and sells bait and a rod, and Midge looks after the hole.
 - **Mothwick Wood.** Birches with paper lamps, two dark pools and a house that is a lamp itself. **Bait is caught here and not bought:** Eudora Wane lends a hand net, for good, to whoever takes _A Borrowed Net_. Moths of five colours go round the lamps, ten at night and three by day, when only the two palest are up; the rarer ones come after dark. A ring shows which one the net would go for and grows when it would reach it. The body turns to the moth by itself, so that one thumb is enough. A miss sends those nearby to another lamp. Each caught is one piece of a bait that no shop sells, and each colour is the favourite of one fish. They bring no coins, and a trade counts one at 3 to 9. _Five Colours_ gives the Mothwing Rod, and one lamp is left dark for somebody to find.
 
-By `pnpm pacing midway-isles`, a rod earns within a fifth of what it does on Coral Steps.
+By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here than on Coral Steps (18 to 24%), and as much XP. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
 
 ### Hazards
 

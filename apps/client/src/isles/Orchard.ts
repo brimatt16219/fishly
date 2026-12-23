@@ -6,6 +6,7 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE, type Paint } from '../models/palette';
 import type { TrapUse } from '../traps/TrapDesk';
 import { createRandom } from '../util/random';
+import { clock } from './clock';
 
 /** Farther off than this the trees stand still and nothing is thrown. */
 const SEEN_WITHIN = 60;
@@ -32,7 +33,7 @@ interface Tree {
   full: THREE.Object3D;
   bare: THREE.Object3D;
   fruit: Dropped[];
-  /** The fruit in the water, or that was, and when it was shaken, in the page's seconds. */
+  /** The fruit in the water, or that was, and when it was shaken, by the clock. */
   fell?: { fruit: FruitId; at: number };
 }
 
@@ -79,7 +80,7 @@ export class Orchard {
 
   /** Fruit has come down from a tree, `ago` seconds since. */
   fell({ tree, fruit, ago }: Fall): void {
-    const at = this.seconds - ago;
+    const at = clock() - ago;
     this.heard.set(tree, { fruit, at });
     const known = this.trees.get(tree);
     if (known) this.drop(known, fruit, at);
@@ -93,7 +94,7 @@ export class Orchard {
   /** How long ago a tree was shaken, or longer than anything lasts. */
   private agoOf(id: string): number {
     const heard = this.heard.get(id);
-    return heard ? this.seconds - heard.at : Number.POSITIVE_INFINITY;
+    return heard ? clock() - heard.at : Number.POSITIVE_INFINITY;
   }
 
   /** What there is to do from where the player stands: shaking a tree that bears. */
@@ -163,7 +164,7 @@ export class Orchard {
       this.group.add(object);
       tree.fruit.push({ object, from, to, turn: i, isDown: false, isGone: false });
     }
-    const ago = this.seconds - at;
+    const ago = clock() - at;
     // One that was shaken before this page came: it has all come down.
     if (ago > 1.5) {
       for (const one of tree.fruit) one.isDown = true;

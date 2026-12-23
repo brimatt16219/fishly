@@ -312,7 +312,14 @@ describe('bait, charms and bobbers', () => {
     );
     expect(
       changed((content) => {
-        for (const mythic of ['isleback', 'godsash', 'harbourlight', 'bourdon', 'longvigil'])
+        for (const mythic of [
+          'isleback',
+          'godsash',
+          'harbourlight',
+          'bourdon',
+          'longvigil',
+          'grandmoth',
+        ])
           fish(content, mythic).rarity = 'legendary';
         at(content.charms, 'moth-jar').earn = { by: 'rarity', rarity: 'mythic' };
       }),

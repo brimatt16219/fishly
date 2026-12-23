@@ -6,6 +6,7 @@ import { AimMark } from '../fishing/AimMark';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { TrapUse } from '../traps/TrapDesk';
 import { createRandom } from '../util/random';
+import { clock } from './clock';
 
 /** Farther from the wood than this nothing of it is drawn. */
 const SEEN_WITHIN = 75;
@@ -27,7 +28,7 @@ const RING = 0.05;
 
 interface Flying {
   seen: MothSeen;
-  /** When its flight began, in the page's seconds. */
+  /** When its flight began, by the clock. */
   at: number;
   root: THREE.Group;
   left: THREE.Object3D;
@@ -102,7 +103,7 @@ export class Moths {
   hear(moths: readonly MothSeen[], isAll: boolean): void {
     if (isAll) this.clear();
     for (const seen of moths) {
-      const at = this.seconds - seen.ago;
+      const at = clock() - seen.ago;
       const known = this.moths.get(seen.id);
       if (known) {
         // Startled: off to another lamp, quicker in the wing.
@@ -274,7 +275,7 @@ export class Moths {
       } else root.position.y += delta * 2.2;
       return;
     }
-    const spot = mothAt(rules, seen, this.seconds - moth.at);
+    const spot = mothAt(rules, seen, clock() - moth.at);
     moth.was.copy(root.position);
     root.position.set(spot.x, rules.y + spot.up + (rests ? -0.03 : lift * 0.07), spot.z);
     const dx = root.position.x - moth.was.x;

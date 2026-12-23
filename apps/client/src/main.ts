@@ -625,13 +625,8 @@ async function start(): Promise<void> {
       news: (id, words) => chatPanel.news(words, id),
       groundAt: (x, feet, z) =>
         isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.heightAt(x, feet, z)),
-      highestAt: (x, feet, z) => {
-        if (isIndoors(z)) return 0;
-        const plank = planks?.heightAt(x, z, waysNow);
-        if (plank !== undefined) return plank;
-        const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
-        return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
-      },
+      highestAt: (x, _feet, z) =>
+        isIndoors(z) ? 0 : (planks?.heightAt(x, z, waysNow) ?? footing?.topAt(x, z)),
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
       sees: (inside, x, z) => {
@@ -2951,6 +2946,8 @@ async function start(): Promise<void> {
     address.searchParams.delete('player');
     window.location.assign(address.toString());
   };
+  /** The room has put the player somewhere else, and their feet have yet to find the ground there. */
+  let isSetDown = false;
   /** How high the ground is, looked for from a dock's height and not from up on a deck. */
   const landHeight = (x: number, z: number): number =>
     footing?.heightAt(x, SHORE_HEIGHT, z) ??
@@ -3104,6 +3101,8 @@ async function start(): Promise<void> {
           player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
         }
+        if (Math.hypot(move.x - player.position.x, move.z - player.position.z) > 3)
+          isSetDown = true;
         player.position.x = move.x;
         player.position.z = move.z;
       }
@@ -4003,7 +4002,15 @@ async function start(): Promise<void> {
       : ashore
         ? footing?.heightAt(player.position.x, player.position.y, player.position.z)
         : undefined;
-    if (floor !== undefined) {
+    // Set down somewhere else, perhaps before that place is built: onto whatever is there.
+    const top =
+      isSetDown && ashore && !inHall
+        ? footing?.topAt(player.position.x, player.position.z)
+        : undefined;
+    if (top !== undefined) {
+      player.position.y = top;
+      isSetDown = false;
+    } else if (floor !== undefined) {
       player.position.y += (floor - player.position.y) * Math.min(1, delta * FOOTING_RATE);
     }
 
