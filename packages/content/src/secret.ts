@@ -7,7 +7,7 @@
  * the files a browser downloads.
  */
 
-import { RELICS } from './altar.ts';
+import { ALTAR, RELICS } from './altar.ts';
 import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
@@ -19,6 +19,7 @@ import { BOOK } from './book.ts';
 import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
+import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -57,6 +58,7 @@ import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
+import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
 export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
@@ -149,4 +151,7 @@ export const CONTENT: Content = {
   bossSecrets: BOSS_SECRETS,
   bell: BELL,
   shrine: SHRINE,
+  enchants: ENCHANTS,
+  altar: ALTAR,
+  week: WEEK,
 };

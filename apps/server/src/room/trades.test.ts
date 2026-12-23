@@ -178,6 +178,12 @@ describe('a trade in the room', () => {
         { type: 'deliver', person: 'tamsin' },
       ],
       bench: [{ type: 'make', recipeId: 'wicker-pot', times: 1 }],
+      altar: [
+        { type: 'enter' },
+        { type: 'draw', relicId: 'clay-relic', rodId: 'driftwood-rod', instead: null },
+        { type: 'buy', relicId: 'clay-relic', count: 1 },
+        { type: 'lantern' },
+      ],
       trap: [
         { type: 'set', kindId: 'wicker-pot' },
         { type: 'empty' },

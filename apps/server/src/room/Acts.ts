@@ -1,6 +1,6 @@
 import {
   hallSeats,
-  isInHall,
+  isIndoors,
   ROOM,
   readActRequest,
   type SeatSpot,
@@ -11,6 +11,7 @@ import {
 } from '@fishly/shared';
 import { Often } from '../social/Often.ts';
 import type { Around } from './around.ts';
+import { sameIndoors } from './Halls.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** Metres somebody may be moved, as by a report that turns them round, and still be sitting. */
@@ -71,13 +72,15 @@ export class Acts {
     const { x, z } = seat.placed;
     const taken = new Set<string>();
     for (const other of this.room.seats()) {
-      if (other === seat || other.inside?.hall !== seat.inside?.hall) continue;
+      if (other === seat || !sameIndoors(other.inside, seat.inside)) continue;
       const pose = this.room.player(other.id)?.pose ?? '';
       if (pose.startsWith('sit:')) taken.add(pose.slice(4));
     }
+    // There is nothing to sit on at the altar but the floor.
+    if (seat.inside === 'grotto') return undefined;
     const walk = seat.inside?.hall.walk ?? this.room.walk;
     return seatNear(
-      isInHall(z) ? this.inHalls : this.seats,
+      isIndoors(z) ? this.inHalls : this.seats,
       { x, z },
       taken,
       this.room.content.social.seats,

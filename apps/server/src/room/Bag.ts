@@ -58,7 +58,14 @@ export interface Price {
 
 /** A sale the bag agreed to: these fish go, for these coins. */
 export type Sale =
-  { ok: true; itemIds: string[]; coins: number } | { ok: false; problem: BagProblem };
+  | {
+      ok: true;
+      itemIds: string[];
+      coins: number;
+      /** Of those, the coins for fish that came on the player's own line and never changed hands. */
+      onLine: number;
+    }
+  | { ok: false; problem: BagProblem };
 
 export type Purchase =
   { ok: true; id: string; count: number; price: number } | { ok: false; problem: BagProblem };
@@ -177,7 +184,7 @@ export class Bag {
   }
 
   /** A landed fish, under the item id the room gave it. */
-  add(itemId: string, caught: CaughtFish): void {
+  add(itemId: string, caught: CaughtFish, onLine = true): void {
     this.fish.set(itemId, {
       id: itemId,
       fishId: caught.fishId,
@@ -185,6 +192,7 @@ export class Bag {
       size: caught.size,
       clean: caught.clean,
       favourite: false,
+      ...(!onLine && { offLine: true as const }),
       ...variantOf(caught),
     });
   }
@@ -686,6 +694,8 @@ export class Bag {
       keys: this.content.keyThings.map(({ id }) => id).filter((id) => this.keys.has(id)),
       recipe: this.recipeId,
       net: null,
+      enchants: {},
+      candle: 0,
     };
   }
 
@@ -712,11 +722,14 @@ export class Bag {
 
   private take(selling: readonly SavedFish[]): Sale {
     let coins = 0;
+    let onLine = 0;
     for (const fish of selling) {
-      coins += this.valueOf(fish);
+      const value = this.valueOf(fish);
+      coins += value;
+      if (!fish.offLine && fish.tradedAt === undefined) onLine += value;
       this.fish.delete(fish.id);
     }
     this.coinsHeld += coins;
-    return { ok: true, itemIds: selling.map((fish) => fish.id), coins };
+    return { ok: true, itemIds: selling.map((fish) => fish.id), coins, onLine };
   }
 }

@@ -2,6 +2,8 @@ import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import type { Season, Weather } from '@fishly/content';
 import {
   type ActRequest,
+  type AltarMessage,
+  type AltarRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -44,6 +46,8 @@ import {
   type TradeRequest,
   type TrapMessage,
   type TrapRequest,
+  type WeekMessage,
+  type WeekRequest,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -66,6 +70,8 @@ export interface PlayerView {
   title: string;
   /** The id of the rod in their hand. */
   rod: string;
+  /** The enchant on it whose sparks show, by its id, or empty. */
+  glow: string;
   /** The id of the bobber on their line. */
   bobber: string;
   /** JSON of a CharacterLook. */
@@ -84,7 +90,7 @@ export interface PlayerView {
    * `z` and `facing` are places on that boat.
    */
   aboard: string;
-  /** The key of the aquarium hall they are in, or empty. */
+  /** The key of the aquarium hall they are in, `grotto` down at the altar, or empty. */
   inside: string;
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
@@ -214,6 +220,8 @@ export interface RoomEvents {
   /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
   boss(message: BossMessage): void;
   bench(message: BenchMessage): void;
+  altar(message: AltarMessage): void;
+  week(message: WeekMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -369,6 +377,16 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.net, request);
   }
 
+  /** Goes down to the altar and up again, gives it a relic, or buys from its keeper. */
+  askAltar(request: AltarRequest): void {
+    if (this.available) this.room?.send(ROOM.altar, request);
+  }
+
+  /** Asks for the Tide Table, or changes one of its jobs. */
+  askWeek(request: WeekRequest): void {
+    if (this.available) this.room?.send(ROOM.week, request);
+  }
+
   /** Makes something at the workbench, or follows a recipe. */
   askBench(request: BenchRequest): void {
     if (this.available) this.room?.send(ROOM.bench, request);
@@ -515,6 +533,8 @@ export class Connection implements FishingLink {
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
+    on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
+    on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

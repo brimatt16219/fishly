@@ -110,6 +110,7 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'page', area: 'coral-steps' },
       },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
+      { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
       {
         id: 'moon',
         name: 'Crescent',
@@ -177,6 +178,7 @@ export const LOOKS: LookCatalogue = {
         over: 'bib',
         earn: { by: 'page', area: 'open-sea', share: 0.5 },
       },
+      { id: 'tides', name: 'Tide coat', over: 'bib', earn: { by: 'cards', cards: 15 } },
     ],
     bottomStyle: [
       { id: 'trousers', name: 'Trousers' },
@@ -230,6 +232,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'shell', name: 'Turtle shell', earn: { by: 'mastery', tier: 3, species: 1 } },
       { id: 'bigfish', name: 'Big catch', earn: { by: 'giant', species: 10 } },
       { id: 'rays', name: 'Ray wings', earn: { by: 'rarity', rarity: 'mythic' } },
+      { id: 'chart', name: 'Rolled chart', earn: { by: 'cards', cards: 6 } },
       { id: 'tide', name: 'Tide mane', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
     ],
   },

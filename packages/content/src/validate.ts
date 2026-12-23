@@ -50,6 +50,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBosses } from './validateBosses.ts';
 import { checkGear } from './validateGear.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -93,6 +94,7 @@ export function validate(content: Content): string[] {
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);
+  checkAltarAndWeek(content, problems);
   for (const { id, needs } of content.recipes) {
     if (needs) checkEarn(new Entry(`Recipe ${show(id)}`, problems), needs, content);
   }
@@ -860,7 +862,7 @@ function checkBook({ book, rarities, rules }: Content, problems: string[]): void
 const LONGEST_COAT = 12;
 
 function checkVariants(
-  { variants, rules, baits, charms, weather, areas, rods }: Content,
+  { variants, rules, baits, charms, weather, areas, rods, enchants }: Content,
   problems: string[],
 ): void {
   const most = rules.mostSaleMultiplier;
@@ -901,8 +903,9 @@ function checkVariants(
     checkVariantLook(entry, coat.look);
     const chance = odds.coats[coat.id];
     if (!chance) {
-      if (![...baits, ...rods].some((gear) => gear.coat?.id === coat.id)) {
-        entry.fail('has no odds, and no bait or rod gives it.');
+      const given = [...baits, ...rods, ...enchants.map(({ gives }) => gives)];
+      if (!given.some((gear) => gear.coat?.id === coat.id)) {
+        entry.fail('has no odds, and no bait, rod or enchant gives it.');
       }
     } else {
       share(entry, 'chance', chance.chance);

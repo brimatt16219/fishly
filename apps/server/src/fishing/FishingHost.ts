@@ -106,6 +106,8 @@ export type Change =
       type: 'catch';
       fish: CaughtFish;
       water?: LandedIn;
+      /** Whether it came out of a shoal, and on bait. */
+      how?: { shoal: boolean; baited: boolean };
       /** Every part and relic rolled beside it, found or not. */
       drops?: readonly DropRoll[];
       /** The boss that owed the first of them its coat. */
@@ -558,6 +560,7 @@ export class FishingHost {
       type: 'catch',
       fish: caught,
       water: { area, habitat, time, weather },
+      how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
       ...(owed && { owedBy: owed.boss }),
     });

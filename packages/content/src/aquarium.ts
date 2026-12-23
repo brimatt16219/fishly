@@ -371,6 +371,14 @@ export const AQUARIUM: AquariumRules = {
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'little-stair', name: 'Little Stair', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    // For the first full Tide Table (`week.ts`).
+    {
+      id: 'sand-glass',
+      name: 'Sand Glass',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'cards', cards: 1 },
+    },
     ...(FEN_OPEN ? FEN_DECOR : []),
     // --- Lights ---
     { id: 'quay-lamp', name: 'Quay Lamp', kind: 'light', price: 500, tint: 0xffd890 },

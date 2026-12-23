@@ -27,6 +27,7 @@ const MOST_BY_GROUP: Readonly<Record<string, number>> = {
   terrain: MOST_TRIANGLES_OF_LAND,
   fleet: MOST_TRIANGLES_OF_A_BOAT,
   aquarium: MOST_TRIANGLES_OF_A_HALL,
+  grotto: MOST_TRIANGLES_OF_A_HALL,
   ithmere: MOST_TRIANGLES_OF_A_BOSS,
 };
 
@@ -169,7 +170,10 @@ describe('the model files', () => {
           const [highX, highY, highZ] = version.max;
           // An aquarium hall is made of rooms: floors as thick as a step, and
           // walls and doors as high as the highest room and as deep as a doorway.
-          const ofHall = /^hall-(doors|.+-(floor|back|front|left|right))$/.test(model.name);
+          const ofHall =
+            /^(hall-(doors|.+-(floor|back|front|left|right))|grotto-(floor|back|front|left|right))$/.test(
+              model.name,
+            );
           if (model.sits === 'ground') {
             // On the ground, or sunk into it a little as bushes are.
             expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.6 : -0.2);
@@ -196,7 +200,7 @@ describe('the model files', () => {
             // Against a wall as high as one step of the stair, a little let into it at most.
             expect(lowY).toBeGreaterThanOrEqual(ofHall ? -0.05 : -0.01);
             expect(highY).toBeLessThanOrEqual(ofHall ? 9 : 2.8);
-            expect(lowZ).toBeGreaterThanOrEqual(-0.6);
+            expect(lowZ).toBeGreaterThanOrEqual(ofHall ? -0.8 : -0.6);
             expect(highZ).toBeGreaterThan(0);
           } else if (model.sits === 'air') {
             // Over every head.

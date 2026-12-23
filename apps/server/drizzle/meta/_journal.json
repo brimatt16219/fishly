@@ -155,6 +155,13 @@
       "when": 1798003991476,
       "tag": "0021_boss_records",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798024646514,
+      "tag": "0022_altar_and_week",
+      "breakpoints": true
     }
   ]
 }

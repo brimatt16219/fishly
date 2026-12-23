@@ -463,6 +463,20 @@ def glass_minnow(m, v):
     m.cylinder(0.03, 0.06, 5).at(0, 0.26, 0).paint("brass")
 
 
+@bobber("tide-dial")
+def tide_dial(m, v):
+    # For the weekly cards: a brass face with a wave across it, and a hand that knows the hour.
+    with m.group() as dial:
+        m.cylinder(0.23, 0.08, 12).tilt(x=90).at(0, 0, -0.04).paint("brass")
+        m.cylinder(0.185, 0.1, 12).tilt(x=90).at(0, 0, -0.05).paint("paintWhite")
+        for i, y in enumerate((-0.03, 0.01, -0.03, 0.01)):
+            m.box(0.085, 0.075, 0.13).at(-0.12 + i * 0.08, y - 0.07, 0).paint("clothTeal")
+        m.box(0.045, 0.16, 0.14).tilt(z=-32).at(0, 0, 0).paint("canvasRed")
+        m.ball(0.035).at(0, -0.035, 0.05).paint("sunGold")
+    dial.tilt(x=-14).at(0, 0.08, 0)
+    m.lathe([(0.03, 0.3), (0.06, 0.33), (0.03, 0.37)], 6).paint("brass")
+
+
 @bobber("paper-lantern")
 def paper_lantern(m, v):
     m.cylinder(0.14, 0.06, 8).at(0, -0.06, 0).paint("bogWood")

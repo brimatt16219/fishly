@@ -110,6 +110,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
     walkways: [],
     lamps: [
       ['tide-shrine', 0, TERRACE, -3.2],
+      // The way down to the altar (`altar.ts`), in the side of the shrine's foot.
+      ['shrine-way', 2.05, TERRACE, -3.2, 90],
       ['lantern-post', -2.6, LAWN, 4.6],
       ['lantern-post', 2.6, LAWN, 4.6],
     ],
@@ -318,6 +320,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'pedlar-hut': 1,
   'sea-stack': 0.8,
   'tide-shrine': 1,
+  'shrine-way': 1,
   'wreck-ribs': 0.8,
   'wreck-mast': 0.8,
   'wreck-bow': 0.9,

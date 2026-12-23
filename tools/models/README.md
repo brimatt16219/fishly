@@ -14,6 +14,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past       |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things   |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture |
+| `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics     |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                      |
 | `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                     |
 | `ithmere.py`                                        | The first great boss, in pieces the page swims it with                        |
@@ -46,7 +47,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "build")]:
     del sys.modules[name]
 import pipeline
 lines = []

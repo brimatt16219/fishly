@@ -11,7 +11,9 @@
 
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type {
+  AltarRules,
   BenchRules,
+  Enchant,
   GearGives,
   KeyThing,
   NetRules,
@@ -20,6 +22,7 @@ import type {
   Relic,
   StockRules,
   TrapRules,
+  WeekRules,
 } from './gearTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 
@@ -1066,6 +1069,9 @@ export interface Content {
   bossSecrets: Readonly<Record<string, BossSecret>>;
   bell: BellRules;
   shrine: ShrineRules;
+  enchants: readonly Enchant[];
+  altar: AltarRules;
+  week: WeekRules;
 }
 
 // ---------------------------------------------------------------- looks

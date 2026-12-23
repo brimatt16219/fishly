@@ -886,6 +886,22 @@ def moss_perch(m, v):
     m.ball(0.07).at(-0.16, 0.05, -0.05).paint("leavesLight")
 
 
+@decor("sand-glass")
+def sand_glass(m, v):
+    # For the first weekly card: an hourglass in a brass frame, half run.
+    for y in (0, 0.66):
+        m.cylinder(0.27, 0.07, 8).at(0, y, 0).paint("brass")
+        m.cylinder(0.22, 0.04, 8).at(0, y + (0.05 if y == 0 else -0.03), 0).paint("clothMustard")
+    for i in range(4):
+        a = (i + 0.5) / 4 * math.tau
+        m.box(0.05, 0.62, 0.05).at(0.21 * math.cos(a), 0.06, 0.21 * math.sin(a)).paint("brass")
+    # Glass is drawn solid, so what is behind it shows as bands of its own.
+    m.lathe([(0.17, 0.08), (0.17, 0.17), (0.12, 0.25)], 8).paint("sunGold")
+    m.lathe([(0.12, 0.25), (0.04, 0.37), (0.08, 0.42)], 8).paint("ice")
+    m.lathe([(0.08, 0.42), (0.17, 0.53)], 8).paint("sunGold")
+    m.lathe([(0.17, 0.53), (0.16, 0.65)], 8).paint("ice")
+
+
 @decor("little-stair")
 def little_stair(m, v):
     # Four pale steps, and one drop of water that never runs off the second.

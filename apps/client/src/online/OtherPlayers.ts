@@ -4,7 +4,6 @@ import {
   FISH,
   type GearEffect,
   LOOKS,
-  RODS,
   TITLES,
   VARIANTS,
 } from '@fishly/content';
@@ -16,7 +15,7 @@ import { buildBlobShadow } from '../character/BlobShadow';
 import type { Bobbers } from '../character/Bobbers';
 import { Character, type PartLibrary } from '../character/Character';
 import { FishingLine } from '../character/FishingLine';
-import { GearSparks, ROD_SPARKS_FROM } from '../effects/GearEffects';
+import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from '../effects/GearEffects';
 import type { Sparks } from '../effects/Sparks';
 import { designOf } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
@@ -247,7 +246,7 @@ class Other {
     this.line.setBobber(view.bobber);
     this.bobberEffect = BOBBERS.find((bobber) => bobber.id === view.bobber)?.effect;
     this.character.setRod(view.rod);
-    this.rodEffect = RODS.find((rod) => rod.id === view.rod)?.effect;
+    this.rodEffect = rodEffectOf(view.rod, [view.glow]);
     if (view.aboard !== this.aboard) {
       this.aboard = view.aboard;
       // Places on a boat and places on the island are not to be mixed.

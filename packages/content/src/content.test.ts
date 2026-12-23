@@ -292,7 +292,7 @@ describe('bait, charms and bobbers', () => {
       changed((content) => (at(content.baits, 'glowpaste').coat = { id: 'velvet', chance: 0.01 })),
     ).toEqual([
       'Bait "glowpaste": its coat "velvet" does not exist.',
-      'Coat neon: has no odds, and no bait or rod gives it.',
+      'Coat neon: has no odds, and no bait, rod or enchant gives it.',
     ]);
     expect(changed((content) => (content.rules.variants.coats.neon = { chance: 0.001 }))).toContain(
       'Bait "glowpaste": its coat "neon" also comes without bait.',
