@@ -908,6 +908,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 45    | The Low Hold         | Ferrypole   | 5,650  | 10,260 | 8,890               | 16,210           |
 | 45    | Skyglass Flats       | Ferrypole   | 5,390  | 9,880  | 7,950               | 14,260           |
 | 60    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
+| 60    | The Low Harbour      | Ferrypole   | 8,930  | 11,940 | 12,680              | 16,320           |
 | 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
 | 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
@@ -917,6 +918,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 60    | Emberjaw Caldera     | Ferrypole   | 6,400  | 12,140 | 9,170               | 17,060           |
 | 60    | Slagwater Cut        | Pothook     | 5,180  | 7,790  | 7,710               | 12,510           |
 | 75    | Stopclock            | Moonrake    | 12,430 | 13,770 | 17,080              | 18,220           |
+| 75    | The Low Harbour      | Moonrake    | 12,270 | 13,300 | 17,530              | 18,160           |
 | 75    | The Weighhouse       | Moonrake    | 10,620 | 12,640 | 14,270              | 16,640           |
 | 75    | Kitehook Bluff       | Moonrake    | 9,920  | 14,040 | 12,970              | 17,520           |
 | 75    | Raftmarket           | Moonrake    | 9,670  | 12,680 | 13,280              | 16,590           |
@@ -926,6 +928,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 75    | Cinderbloom Beds     | Moonrake    | 2,430  | 8,710  | 3,590               | 12,850           |
 | 90    | The Bellows          | Cradlerail  | 15,440 | 13,590 | 22,220              | 18,790           |
 | 90    | Emberjaw Caldera     | Cradlerail  | 15,360 | 16,130 | 21,900              | 22,200           |
+| 90    | The Low Harbour      | Cradlerail  | 13,980 | 15,130 | 20,380              | 21,010           |
 | 90    | The Weighhouse       | Cradlerail  | 12,450 | 14,710 | 16,730              | 18,830           |
 | 90    | Kitehook Bluff       | Cradlerail  | 11,190 | 15,710 | 14,890              | 19,910           |
 | 90    | Raftmarket           | Cradlerail  | 10,830 | 14,210 | 15,240              | 19,050           |
