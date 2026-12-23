@@ -223,6 +223,8 @@ export interface Pool {
   warm: boolean;
   /** So still that it mirrors the sky: the page draws it apart from every other pool (`skyglass`). */
   still?: true;
+  /** It rises and sinks, so the page draws it apart as well (`apps/client/src/bellows`). `y` is its highest. */
+  moves?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;

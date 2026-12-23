@@ -13,9 +13,11 @@ import {
   BOBBERS,
   BOOK,
   BOSSES,
+  BREATH,
   CAST_RULES,
   CHARMS,
   type CharacterLook,
+  CRUST,
   DAWDLER,
   FISH,
   FLOTSAM,
@@ -74,6 +76,7 @@ import {
   carriedOn,
   castLanding,
   castRulesWith,
+  crustWater,
   type Deeds,
   deckDistance,
   earnProgress,
@@ -95,6 +98,7 @@ import {
   isSpecial,
   type LookAnswer,
   lampHolds,
+  ledgesHold,
   mayCastInto,
   mistAt,
   mistKnows,
@@ -130,6 +134,7 @@ import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
 import { WorldAuras } from './aura/WorldAuras';
+import { BellowsShow, inBellows } from './bellows/Bellows';
 import { Boats } from './boats/Boats';
 import { Crew } from './boats/Crew';
 import { Hop } from './boats/Hop';
@@ -454,6 +459,7 @@ const QUEST_PROBLEMS: Record<QuestProblem, string> = {
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'There is nothing to do there now.',
   locked: HOLD_RULES.locked,
+  page: BREATH.locked,
   trading: 'Finish your trade first.',
 };
 
@@ -697,7 +703,7 @@ async function start(): Promise<void> {
       sees: (inside, x, z) => {
         const { position } = player;
         if (isIndoors(position.z)) return floorAt(position)?.sees(inside, x, z) === true;
-        return inside === (inHold(position.x, position.z) ? 'hold' : '');
+        return inside === (deepFloor(position.x, position.z) ?? '');
       },
     },
     CAST_RULES.flightSeconds,
@@ -728,6 +734,11 @@ async function start(): Promise<void> {
       ? new GrottoScene(ALTAR, models, altarKeeper, TOWNSFOLK.greetReach, others.names)
       : undefined;
   if (grotto) scene.add(grotto.group);
+  /** The floor of the sea's own map, far from all of it, that a spot is on, if it is on one. */
+  const deepFloor = (x: number, z: number): 'hold' | 'bellows' | undefined => {
+    const floor = insideOf(x, z);
+    return floor === 'hold' || floor === 'bellows' ? floor : undefined;
+  };
   /** The indoor floor that a spot is on, if it is on one. */
   const floorAt = ({ x, z }: { x: number; z: number }): Indoors | undefined => {
     const floor = insideOf(x, z);
@@ -809,7 +820,7 @@ async function start(): Promise<void> {
         {
           splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
           ripple: (x, z) => ripple(x, z),
-          playAt: (effect, x, z, note) => sound.playAt(effect, x, z, { note }),
+          playAt: (effect, x, z, note, size) => sound.playAt(effect, x, z, { note, size }),
           say: (words) => say(words),
           tremble: () => {
             if (!settings.lessFlashing) feel.shake(1, 0.4);
@@ -823,6 +834,28 @@ async function start(): Promise<void> {
   const skyglass = world ? new Skyglass(pipeline.reflection) : undefined;
   const hold = world ? new HoldShow(models, sparks) : undefined;
   if (skyglass && hold) isles?.group.add(skyglass.group, hold.group);
+  /** The giant's chest, behind the forge of Emberjaw. */
+  const bellows = world
+    ? new BellowsShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+          tremble: () => {
+            if (!settings.lessFlashing) feel.shake(1, 0.4);
+          },
+        },
+        sparks,
+      )
+    : undefined;
+  if (bellows) scene.add(bellows.group);
+  /** Where bobbers float now: the player's own, and others'. */
+  const afloat = (): { x: number; z: number }[] => {
+    const { x, z } = line.bobberPosition;
+    return [...(line.state === 'floating' ? [{ x, z }] : []), ...others.floating()];
+  };
   /** Whether the player's own lamp burns in the hold, as the room has it. */
   let holdLit = true;
   let toldSoftly = false;
@@ -2218,6 +2251,14 @@ async function start(): Promise<void> {
     const target = questLog.target(player.position);
     // Nothing up there is any way to walk from the Room Below.
     if (!target || isBelow(player.position.x, player.position.z)) return undefined;
+    // Nor from the Bellows to anywhere else. To what is down there leads its hatch.
+    const { x: hereX, z: hereZ } = player.position;
+    if (inBellows(hereX, hereZ) !== inBellows(target.x, target.z)) {
+      if (inBellows(hereX, hereZ)) return undefined;
+      const { x, z } = BREATH.out;
+      const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
+      return { ...target, x, z, reach: 1, top, person: undefined, place: 'emberjaw-caldera' };
+    }
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
     )?.id;
@@ -2256,6 +2297,7 @@ async function start(): Promise<void> {
   const walkNow = (): WalkMap | undefined => {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
+      breath: ledgesHold(BREATH, sky.hour),
       awake: bossShow?.opensGate,
       quests: questLog.done().map(({ id }) => id),
       puzzles: questLog.solved(),
@@ -2695,7 +2737,13 @@ async function start(): Promise<void> {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
     if (!floor) return { x, z };
-    const way = floor === 'grotto' ? ALTAR.way : floor === 'hold' ? HOLD_RULES.out : AQUARIUM.doors;
+    const ways = {
+      grotto: ALTAR.way,
+      hold: HOLD_RULES.out,
+      bellows: BREATH.out,
+      hall: AQUARIUM.doors,
+    };
+    const way = ways[floor];
     return { x: way.x, z: way.z };
   };
   /** Where the player is and the way they face, or the way their boat points. */
@@ -3014,6 +3062,16 @@ async function start(): Promise<void> {
       },
       get also() {
         return holdLamp();
+      },
+    },
+    {
+      label: 'Climb out',
+      places: [{ area: 'lanternquay' as const, ...BREATH.door }],
+      use: () => {
+        if (seconds < pressAgainAt) return;
+        pressAgainAt = seconds + ANSWER_WITHIN;
+        loop.walk();
+        link.askIsle({ type: 'climb' });
       },
     },
     {
@@ -3482,12 +3540,21 @@ async function start(): Promise<void> {
         if (insideOf(move.x, move.z) !== insideOf(wasX, wasZ)) {
           player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
-          if (inHold(move.x, move.z) || inHold(wasX, wasZ)) {
+          if (deepFloor(move.x, move.z) || deepFloor(wasX, wasZ)) {
             // Up or down the ladder, dark for as long as it takes.
             fade.classList.add('dark');
             wakesAt = seconds + STEP_SECONDS;
             sound.play('step', { surface: 'boards' });
           }
+        } else if (
+          inBellows(move.x, move.z) &&
+          Math.hypot(move.x - wasX, move.z - wasZ) > 3 &&
+          !ledgesHold(BREATH, sky.hour)
+        ) {
+          // Caught on a ledge as he breathed out.
+          fade.classList.add('dark');
+          wakesAt = seconds + STEP_SECONDS;
+          say(BREATH.blown);
         }
         if (Math.hypot(move.x - player.position.x, move.z - player.position.z) > 3)
           isSetDown = true;
@@ -3701,6 +3768,12 @@ async function start(): Promise<void> {
     const rod = RODS.find(({ id }) => id === loop.rodId);
     return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
   };
+  /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
+  const covered = (charge: number): string | undefined => {
+    const spot = landingFor(charge);
+    const found = walk?.waterAt(spot.x, spot.z);
+    return found && crustWater(CRUST, found, spot, sky.hour).covered ? CRUST.covered : undefined;
+  };
   /** A new level: the banner, a burst of light over the player, the chime, and a flash. */
   const markLevel = (): void => {
     const due = levelDue;
@@ -3840,7 +3913,7 @@ async function start(): Promise<void> {
         const spot = landingFor(charge);
         return isOpenWater(spot.x, spot.z);
       },
-      wouldBurn,
+      wouldBurn: (charge) => wouldBurn(charge) ?? covered(charge),
       windUp: () => {
         hideCard();
         character.startCast(true);
@@ -4263,7 +4336,8 @@ async function start(): Promise<void> {
         const burns = wouldBurn(loop.charge);
         // Said while there is still time to aim elsewhere, and so before anything is wasted.
         if (burns && noteElement.hidden) say(burns);
-        aimOpen = isOpenWater(spot.x, spot.z) && burns === undefined;
+        aimOpen =
+          isOpenWater(spot.x, spot.z) && burns === undefined && covered(loop.charge) === undefined;
       }
       // Over ground the mark lies on the ground, so it is not hidden under it.
       const height = aimGround ?? waveHeight(spot.x, spot.z, seconds);
@@ -4555,7 +4629,10 @@ async function start(): Promise<void> {
       roomWeather === undefined,
     );
     const holdHere = !inHall && inHold(player.position.x, player.position.z);
-    const below = holdHere || (!inHall && isBelow(player.position.x, player.position.z));
+    const bellowsHere = !inHall && inBellows(player.position.x, player.position.z);
+    const below =
+      holdHere || bellowsHere || (!inHall && isBelow(player.position.x, player.position.z));
+    bellows?.update({ delta, seconds, hour: sky.hour, player: player.position });
     hold?.update({
       delta,
       seconds,
@@ -4585,7 +4662,8 @@ async function start(): Promise<void> {
     const emberPlace = inHall
       ? undefined
       : calderaPlace(sky.hour, player.position.x, player.position.z);
-    const belowLook = holdHere && hold ? hold.look : LOOK_BELOW;
+    const deepLook = holdHere ? hold?.look : bellowsHere ? bellows?.look : undefined;
+    const belowLook = deepLook ?? LOOK_BELOW;
     sky.place = below ? { look: belowLook, share: 1 } : (emberPlace ?? fenPlace);
     // The water below is as dark and still as the Fen's.
     water.setPlace(emberPlace ? CALDERA_WATER : FEN_WATER, sky.place?.share ?? 0);
@@ -4620,6 +4698,7 @@ async function start(): Promise<void> {
       lullaby: island?.lullaby ?? 0,
       sighs: island?.sighs === true,
       dark: sky.dark,
+      lines: afloat(),
     });
     if (skyglass) {
       skyglass.update({
@@ -4925,8 +5004,8 @@ async function start(): Promise<void> {
     // hall the island is still there, just outside its doors.
     const { doors } = AQUARIUM;
     const airAt = outOfDoors();
-    // The hold is a place of the world, as what is under the sky is.
-    const builtAt = inHold(player.position.x, player.position.z) ? player.position : airAt;
+    // The hold and the Bellows are places of the world, as what is under the sky is.
+    const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
     world?.update(builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -4936,6 +5015,10 @@ async function start(): Promise<void> {
     const { x: hatchX, z: hatchZ } = HOLD_RULES.out;
     if (Math.hypot(hatchX - player.position.x, hatchZ - player.position.z) < HALL_WITHIN) {
       hold?.prepare();
+    }
+    const { x: doorX, z: doorZ } = BREATH.out;
+    if (Math.hypot(doorX - player.position.x, doorZ - player.position.z) < HALL_WITHIN) {
+      bellows?.prepare();
     }
     if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
       hall?.prepare();
@@ -5088,7 +5171,9 @@ async function start(): Promise<void> {
     }
     // Once there is something to see, the dark over the doors lifts.
     const canSee =
-      (!inHall || indoors?.ready) && (!holdHere || world?.standing.includes('low-hold'));
+      (!inHall || indoors?.ready) &&
+      (!holdHere || world?.standing.includes('low-hold')) &&
+      (!bellowsHere || world?.standing.includes('bellows'));
     if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
@@ -5126,7 +5211,7 @@ async function start(): Promise<void> {
     const guideSpeaks = seconds < guideSaysUntil;
     const inFight = bossShow?.isFighting === true;
     // Before all of them comes the friend the player has just asked to be led to.
-    const toFriend = inHall || holdHere ? undefined : social.lead(friendTarget);
+    const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
     const running = arches?.goal;
     guideBar.goal(
@@ -5144,9 +5229,11 @@ async function start(): Promise<void> {
     const going =
       panelOpen || card.visible || inHall || holdHere || inFight
         ? undefined
-        : lead
-          ? guidePlace()
-          : (mapSpot ?? questAt);
+        : bellowsHere
+          ? questAt
+          : lead
+            ? guidePlace()
+            : (mapSpot ?? questAt);
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
     let pointed = going !== undefined && !arrived;

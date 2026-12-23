@@ -115,7 +115,7 @@ def ribs(m, v):
         m.lathe([(r * 0.9, tall * 0.72), (r * 0.45, tall)], 6).at(x, 0, z).turn(i * 21).paint(FLESH_DEEP if not deep else "eye")
 
 
-@chest("chest-ledge", 2)
+@chest("chest-ledge", 2, sits="water")
 def chest_ledge(m, v):
     """A pad of his gristle, flat on top, that the lava covers when he breathes out. Its top is at y = 0."""
     corners = [(-1.35, -0.7), (-0.7, -1.05), (0.75, -1.05), (1.35, -0.6), (1.3, 0.75), (0.6, 1.05), (-0.8, 1.0), (-1.3, 0.6)]
@@ -129,7 +129,7 @@ def chest_ledge(m, v):
     pad.at(0, 0, 0)
 
 
-@chest("breastbone")
+@chest("breastbone", sits="water")
 def breastbone(m, v):
     """The end of his breastbone, a table of old ivory that is never covered. Its top is at y = 0."""
     corners = [(-3.2, -0.9), (-2.2, -2.0), (0.2, -2.15), (2.3, -1.9), (3.2, -0.7), (3.1, 0.9), (2.0, 2.0), (-0.4, 2.15), (-2.5, 1.9), (-3.2, 0.8)]
@@ -141,7 +141,7 @@ def breastbone(m, v):
         m.box(long, 0.03, 0.1).at(x, 0.015, z).turn(turn).paint("ivoryShade")
 
 
-@chest("heart-shelf")
+@chest("heart-shelf", sits="water")
 def heart_shelf(m, v):
     """A shelf under his heart. Its top is at y = 0."""
     corners = [(-2.1, -0.6), (-1.3, -1.6), (1.4, -1.7), (2.2, -0.7), (2.1, 0.9), (1.0, 1.65), (-1.2, 1.6), (-2.1, 0.7)]
@@ -151,12 +151,12 @@ def heart_shelf(m, v):
     band(m, grow(corners, 0.5), ((0.2, -0.62), (0.14, -0.44), (-0.1, -0.42))).paint("coralOrange").use("flame")
 
 
-@chest("giant-lung", 2, sits="air")
+@chest("giant-lung", 2, sits="water")
 def giant_lung(m, v):
     """One of his lungs, about the middle of its foot. The page fills it and lets it out again."""
     side = -1 if v else 1
     for x, y, z, sx, sy, sz, r, colour in (
-        (0, 0.0, 0, 1.0, 1.05, 0.8, 3.1, "blush"), (side * 2.3, 0.3, 0.3, 0.9, 1.0, 0.8, 2.3, "wallPink"), (-side * 1.9, 0.6, 0.2, 0.9, 1.15, 0.75, 2.1, "blush"),
+        (0, -0.5, 0, 1.0, 1.1, 0.8, 3.1, "blush"), (side * 2.3, 0.3, 0.3, 0.9, 1.0, 0.8, 2.3, "wallPink"), (-side * 1.9, 0.6, 0.2, 0.9, 1.15, 0.75, 2.1, "blush"),
         (side * 0.6, 3.6, 0.0, 0.95, 1.0, 0.75, 2.0, "wallPink"),
     ):
         m.ball(r, 2).roughen(0.03).scale(sx, sy, sz).at(x, y, z).paint(colour)
@@ -165,7 +165,7 @@ def giant_lung(m, v):
         bar(m, x0, y0, 2.0, x1, y1, 2.35, w, w * 0.7, FLESH_DARK, 5)
 
 
-@chest("giant-heart", sits="air")
+@chest("giant-heart", sits="water")
 def giant_heart(m, v):
     """His heart, about its own middle, so that the page can make it beat."""
     m.ball(2.2, 2).scale(1.0, 0.95, 0.82).at(-0.75, -1.5, 0).paint("canvasRed")
@@ -176,7 +176,7 @@ def giant_heart(m, v):
         bar(m, x0, y0, 0, x1, y1, -0.2, w, w * 0.86, colour, 7)
     # The fire in it, seen through the seams.
     # One seam from top to bottom between its two halves, and what branches off it like a river seen from high up.
-    seam = ((0.15, 1.5, 1.05), (-0.05, 0.7, 1.55), (0.3, -0.2, 1.8), (0.0, -1.2, 1.75), (0.25, -2.2, 1.3), (0.1, -2.9, 0.75))
+    seam = ((0.15, 1.5, 1.05), (-0.05, 0.7, 1.55), (0.3, -0.2, 1.8), (0.0, -1.2, 1.75), (0.2, -2.0, 1.15), (0.1, -2.7, 0.6))
     for (x0, y0, z0), (x1, y1, z1) in zip(seam, seam[1:]):
         bar(m, x0, y0, z0, x1, y1, z1, 0.2, 0.2, "coralOrange", 4).use("flame")
         bar(m, x0, y0, z0 + 0.12, x1, y1, z1 + 0.12, 0.1, 0.1, "coralYellow", 4).use("flame")
@@ -283,7 +283,7 @@ def swallowed_boat(m, v):
     sides = 7
     def hull(z, wide, low, high):
         return [(-wide, high, z), (-wide * 0.86, (low + high) / 2, z), (-wide * 0.45, low, z), (wide * 0.45, low, z), (wide * 0.86, (low + high) / 2, z), (wide, high, z)]
-    rows = [hull(-1.5, 0.42, 0.18, 0.72), hull(-0.7, 0.66, 0.04, 0.62), hull(0.4, 0.66, 0.02, 0.6), hull(1.2, 0.36, 0.14, 0.72), hull(1.62, 0.04, 0.4, 0.86)]
+    rows = [hull(-1.5, 0.42, 0.18, 0.72), hull(-0.7, 0.66, 0.04, 0.62), hull(0.4, 0.66, 0.0, 0.6), hull(1.2, 0.36, 0.14, 0.72), hull(1.62, 0.04, 0.4, 0.86)]
     m.loft(rows).paint("canvasBlue")
     inner = [hull(-1.4, 0.34, 0.3, 0.74), hull(-0.7, 0.56, 0.16, 0.64), hull(0.4, 0.56, 0.16, 0.62), hull(1.1, 0.28, 0.3, 0.74)]
     m.loft(inner).paint("door")
@@ -299,12 +299,12 @@ def swallowed_boat(m, v):
 @chest("drip-rib")
 def drip_rib(m, v):
     """A floating rib, bent over the pool of dew. Everything he breathes out runs down it and drips."""
-    spots = [(0.9, -0.3, 0.7, 0.42), (0.7, 1.5, 0.5, 0.38), (-0.1, 3.0, 0.1, 0.32), (-1.5, 3.9, -0.3, 0.26), (-2.9, 3.7, -0.5, 0.18)]
+    spots = [(0.9, 0.1, 0.7, 0.4), (0.7, 1.5, 0.5, 0.38), (-0.1, 3.0, 0.1, 0.32), (-1.5, 3.9, -0.3, 0.26), (-2.9, 3.7, -0.5, 0.18)]
     for k, ((x0, y0, z0, r0), (x1, y1, z1, r1)) in enumerate(zip(spots, spots[1:])):
         bar(m, x0, y0, z0, x1, y1, z1, r0, r1, ("ivoryShade", "ivoryWarm", "ivory", "ivoryLight")[k])
     for x, y, z in ((-2.9, 3.4, -0.5), (-2.2, 3.55, -0.4), (-1.3, 3.5, -0.28)):
         m.pyramid(0.12, 0.3, 0.12).tilt(x=180).at(x, y + 0.12, z).paint("sparkAqua")
-    m.lathe([(0.7, 0), (0.5, 0.2)], 7).at(0.9, 0, 0.7).paint(FLESH_DARK)
+    m.lathe([(0.7, 0), (0.56, 0.34)], 7).at(0.9, 0, 0.7).paint(FLESH_DARK)
 
 
 @model("bellows-hatch", "islet-emberjaw-caldera")

@@ -175,9 +175,9 @@ export class FishingLoop {
     this.holding = false;
     if (this.stage !== 'charging') return;
     const { charge } = this;
-    const wasted = this.events.canLand(charge)
-      ? this.events.wouldBurn?.(charge)
-      : 'Aim at open water to cast.';
+    const wasted =
+      this.events.wouldBurn?.(charge) ??
+      (this.events.canLand(charge) ? undefined : 'Aim at open water to cast.');
     if (wasted !== undefined) {
       this.events.note(wasted);
       this.events.lower();

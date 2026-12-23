@@ -5,6 +5,7 @@ import type { Effect } from '../audio/recipes';
 import { Sleeper } from '../caldera/Sleeper';
 import type { Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
+import { Crust } from '../slagwater/Crust';
 import { Beam } from './Beam';
 import { Cloud } from './Cloud';
 import { Hand } from './Hand';
@@ -26,13 +27,15 @@ export interface IslesFrame {
   sighs: boolean;
   /** How dark the hour is, 0 to 1. */
   dark: number;
+  /** Where bobbers float now, the player's own and others'. */
+  lines: readonly { x: number; z: number }[];
 }
 
 /** What the shows ask of the rest of the page. */
 export interface IsleEvents {
   splash(x: number, z: number, droplets: number, power: number): void;
   ripple(x: number, z: number): void;
-  playAt(effect: Effect, x: number, z: number, note?: number): void;
+  playAt(effect: Effect, x: number, z: number, note?: number, size?: number): void;
   /** A line for the player, at the top of the screen. */
   say(words: string): void;
   /** The ground shakes a little. */
@@ -54,7 +57,7 @@ const SEEN_WITHIN = 45;
 /**
  * The places that do something by themselves, as far as they move: the cloud over Drizzle
  * End, the boil of Kettle Rock, the beam of the Snuffed Light, the fingers of
- * the Open Palm, and the giant of Emberjaw in his sleep.
+ * the Open Palm, the giant of Emberjaw in his sleep, and the crust of Slagwater Cut.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
@@ -78,6 +81,7 @@ export class IslesShow {
       ...at('snuffed-light', (place) => new Beam(place, sparks)),
       ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
+      ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];
   }
 

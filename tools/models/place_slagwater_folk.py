@@ -20,7 +20,7 @@ def crispin(m, v):
     m.box(0.24, 0.06, 0.26).at(0.125, 0.38, 0.02).paint("paintWhite")
     body(m, "canvasBlue", width=0.54, depth=0.34)
     # The hot side of the coat is a leather apron, burnt along the hem.
-    m.box(0.29, 0.62, 0.37).at(-0.135, HIP - 0.02, 0).paint("freckle")
+    m.box(0.29, 0.56, 0.37).at(-0.135, HIP - 0.02, 0).paint("freckle")
     m.box(0.31, 0.44, 0.39).at(-0.135, 0.3, 0).paint("freckle")
     m.box(0.31, 0.07, 0.4).at(-0.135, 0.28, 0).paint("eye")
     m.box(0.29, 0.34, 0.37).at(0.14, 0.36, 0).paint("canvasBlue")

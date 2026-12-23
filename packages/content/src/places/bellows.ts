@@ -117,8 +117,8 @@ export const BELLOWS: Omit<PlaceData, 'dock'> = {
   waters: [],
   pools: [
     { habitat: 'breath-dew', y: CHEST.dew, outline: line(dew) },
-    { habitat: 'banked-fire', y: CHEST.high, outline: line(banked) },
-    { habitat: 'heart-fire', y: CHEST.high, outline: line(heart) },
+    { habitat: 'banked-fire', y: CHEST.high, outline: line(banked), moves: true },
+    { habitat: 'heart-fire', y: CHEST.high, outline: line(heart), moves: true },
   ],
   ways: [{ id: 'chest-ledges', walkways: placements(LEDGES), open: [{ by: 'breath' }] }],
   blocking: {

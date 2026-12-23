@@ -183,9 +183,13 @@ def isle_slagwater_cut(m, v):
         )
 
 
-@cut("isle-slagwater-crust", sits="water")
+@cut("isle-slagwater-crust")
 def isle_slagwater_crust(m, v):
-    """The crust: plates of set slag that nearly meet, with holes where its cracks are."""
+    """
+    The crust: plates of set slag that nearly meet, with holes where its cracks
+    are. Its origin is a little under the lava.
+    """
+    foot = LAVA - 0.06
     keep, drop = pairs(FIELD, 0.42, 1.7)
     seeds = list(keep)
     cold = {}
@@ -224,8 +228,8 @@ def isle_slagwater_crust(m, v):
         by_crack = i in cold
         top = CRUST + (m.between(0.05, 0.14) if by_crack else m.between(-0.04, 0.16))
         lean_x, lean_z = m.between(-0.05, 0.05), m.between(-0.05, 0.05)
-        up = [(px, top + (px - sx) * lean_x + (pz - sz) * lean_z, pz) for px, pz in cell]
-        down = [(px, LAVA - 0.06, pz) for px, pz in shrunk(cell, -0.03)]
+        up = [(px, top - foot + (px - sx) * lean_x + (pz - sz) * lean_z, pz) for px, pz in cell]
+        down = [(px, 0, pz) for px, pz in shrunk(cell, -0.03)]
         m.loft([down, up]).paint(m.pick(("clothGrey", "iron")) if by_crack else m.pick(("bogWood", "belowRock", "bogWood", "eye", "clothGrey")))
 
 
@@ -319,7 +323,7 @@ def slag_spout(m, v):
             w = wide / 2 * share
             m.loft([[(x - w, y1, z1 + out), (x + w, y1, z1 + out), (x + w, y1, z1 - 0.3), (x - w, y1, z1 - 0.3)],
                     [(x - w * 0.8, y0, z0 + out), (x + w * 0.8, y0, z0 + out), (x + w * 0.8, y0, z0 - 0.3), (x - w * 0.8, y0, z0 - 0.3)]]).paint(colour).use("flame")
-    m.light(0.2, 4.0, 4.4)
+    m.light(0.2, 4.0, 3.2)
 
 
 @cut("crust-hut")
@@ -398,7 +402,7 @@ def slag_brazier(m, v):
     m.lathe([(0.42, 0.98), (0.42, 1.06)], 7).paint("brass")
     m.ball(0.3, 1).scale(1, 0.8, 1).at(0, 0.88, 0).paint("coralOrange").use("flame")
     m.ball(0.17, 1).at(0.05, 1.08, 0.05).paint("coralYellow").use("flame")
-    m.light(0, 1.5, 0)
+    m.light(0, 1.3, 0)
 
 
 @cut("cold-drip")

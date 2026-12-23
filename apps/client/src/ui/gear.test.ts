@@ -48,6 +48,8 @@ describe('gear on the page', () => {
       "25% of a fish's moves come 0.5 s late",
       'Fish lie still for the first 2 s of a fight',
       'Heat-proof: lava does not burn it',
+      'Heat-proof: lava does not burn it',
+      'Off the fish, the reel empties 40% slower',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

@@ -16,7 +16,7 @@ import shape from './lanternquay.json' with { type: 'json' };
 import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquayLayout.ts';
 import { placements } from './rows.ts';
 
-export { BELLOWS, CHEST } from '../places/bellows.ts';
+export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
 export { KETTLE } from '../places/kettleRock.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';

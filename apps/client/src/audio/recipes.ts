@@ -1,6 +1,8 @@
+import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
 
@@ -177,7 +179,9 @@ export type Effect =
   | 'doorBell'
   | 'step'
   | BossEffect
+  | BellowsEffect
   | CalderaEffect
+  | SlagwaterEffect
   | MidwayEffect
   | WanderEffect;
 
@@ -708,6 +712,8 @@ const RECIPES: Record<Effect, Recipe> = {
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
   ...bossRecipes(tone, hiss),
   ...calderaRecipes(tone, hiss),
+  ...slagwaterRecipes(tone, hiss),
+  ...bellowsRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
 };

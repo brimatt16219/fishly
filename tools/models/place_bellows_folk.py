@@ -26,12 +26,12 @@ def phyllida(m, v):
     for x in (-0.2, -0.15):
         m.box(0.03, 0.14, 0.03).at(x, 0.76, 0.19).paint("rockLight")
     m.box(0.03, 0.16, 0.03).at(-0.1, 0.76, 0.19).paint("canvasRed")
-    hand = arm(m, -1, "porcelain", "skinDark", width=0.5, thick=0.15, forward=34, bend=104, upper=0.28, lower=0.28)
+    hand = arm(m, -1, "porcelain", "skinDark", width=0.5, thick=0.15, forward=6, bend=78, upper=0.28, lower=0.28)
     with hand, m.group() as trumpet:
-        m.lathe([(0.045, -0.3), (0.06, 0.2), (0.1, 0.5), (0.24, 0.8), (0.27, 0.84)], 9).paint("brass")
-        m.lathe([(0.2, 0.8), (0.2, 0.86)], 9).paint("eye")
-        m.lathe([(0.075, 0.18), (0.085, 0.26)], 9).paint("canvasRed")
-    trumpet.at(0, -0.28, 0.02).tilt(x=66)
+        m.lathe([(0.045, -0.22), (0.055, 0.1), (0.09, 0.34), (0.2, 0.56), (0.23, 0.6)], 9).paint("brass")
+        m.lathe([(0.17, 0.56), (0.17, 0.62)], 9).paint("eye")
+        m.lathe([(0.068, 0.1), (0.078, 0.18)], 9).paint("canvasRed")
+    trumpet.at(0, -0.28, 0.02).tilt(x=112, z=10)
     low = arm(m, 1, "porcelain", "skinDark", width=0.5, thick=0.15, forward=4, bend=8, upper=0.28, lower=0.28)
     with low, m.group() as bag:
         m.box(0.2, 0.3, 0.42).at(0, -0.36, 0).paint("door")

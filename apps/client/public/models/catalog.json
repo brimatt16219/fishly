@@ -34723,19 +34723,19 @@
   {
    "name": "isle-slagwater-crust",
    "group": "islet-slagwater-cut",
-   "sits": "water",
+   "sits": "ground",
    "variants": [
     {
      "node": "isle-slagwater-crust__0",
      "triangles": 5944,
      "min": [
       -25.459,
-      0.54,
+      0.0,
       -16.964
      ],
      "max": [
       23.976,
-      1.024,
+      0.484,
       0.892
      ],
      "lights": [],
@@ -34896,7 +34896,7 @@
       [
        0.2,
        4.0,
-       4.4
+       3.2
       ]
      ],
      "feet": [
@@ -35068,7 +35068,7 @@
      "lights": [
       [
        0.0,
-       1.5,
+       1.3,
        -0.0
       ]
      ],
@@ -35441,7 +35441,7 @@
   {
    "name": "chest-ledge",
    "group": "islet-bellows",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "chest-ledge__0",
@@ -35490,7 +35490,7 @@
   {
    "name": "breastbone",
    "group": "islet-bellows",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "breastbone__0",
@@ -35518,7 +35518,7 @@
   {
    "name": "heart-shelf",
    "group": "islet-bellows",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "heart-shelf__0",
@@ -35546,7 +35546,7 @@
   {
    "name": "giant-lung",
    "group": "islet-bellows",
-   "sits": "air",
+   "sits": "water",
    "variants": [
     {
      "node": "giant-lung__0",
@@ -35595,7 +35595,7 @@
   {
    "name": "giant-heart",
    "group": "islet-bellows",
-   "sits": "air",
+   "sits": "water",
    "variants": [
     {
      "node": "giant-heart__0",
@@ -35810,7 +35810,7 @@
      "triangles": 184,
      "min": [
       -0.66,
-      0.02,
+      0.0,
       -1.555
      ],
      "max": [
@@ -35838,7 +35838,7 @@
      "triangles": 122,
      "min": [
       -2.96,
-      -0.363,
+      0.0,
       -0.678
      ],
      "max": [

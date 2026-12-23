@@ -142,7 +142,7 @@ export const SLAGWATER_CUT: PlaceData = {
   area: 'ember-isles',
   shore: [
     ['isle-slagwater-cut', 0, 0, 0, 45],
-    ['isle-slagwater-crust', 0, 0, 0, 45],
+    ['isle-slagwater-crust', 0, CUT.lava - 0.06, 0, 45],
   ],
   cliffs: [['isle-slagwater-wall', 0, 0, 0, 45]],
   walkways: rows([

@@ -64,6 +64,7 @@ const PROBLEMS: Record<QuestProblem, string> = {
   light: 'It wants a flame that somebody else has kept.',
   unknown: 'That cannot be done just now.',
   locked: 'It is locked.',
+  page: 'That door is shut to you.',
   trading: 'Finish your trade first.',
 };
 

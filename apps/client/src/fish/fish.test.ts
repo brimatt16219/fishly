@@ -103,6 +103,7 @@ describe('a curved body', () => {
       'plumbline',
       'potted-newt',
       'ropewalker',
+      'seamsplitter',
       'snuffercap',
       'stair-loach',
       'staybehind',
@@ -111,6 +112,7 @@ describe('a curved body', () => {
       'volute-seahorse',
       'wedding-guest',
       'wellyfish',
+      'wheezel',
       'whistlespout',
     ]);
     const straight = DEMO_FISH.find(({ spine }) => !spine);
