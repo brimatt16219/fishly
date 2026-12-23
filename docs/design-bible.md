@@ -1029,16 +1029,16 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **On the line** (45 s at most) any throw at the serpent takes hold. The player keeps a grip instead of landing a fish. Control widens the bar and Calm takes movement out of the mark, so a steady rod helps.
 - **Loose** it strikes in 4 to 5 waves and ends with a lunge. With four players or fewer only the side it faces and the two beside it are struck. A player is hit only if they stand in a mark as it lands and a quarter of a second later, reckoned by when their own screen showed it.
 - **Three flames** are a player's life. A hit on foot or a snapped line puts one out, a broken mask lights one.
-- **It lasts 6 to 7 minutes** with stand-in players and nine at most. A slow one alone wins in about 7.
+- **It lasts 6 to 8 minutes** with stand-in players and nine at most. A slow one alone wins in about 8.
 
 | Stand-ins  | Wins | Minutes | Hits each |
 | ---------- | ---- | ------- | --------- |
-| One sharp  | 100% | 6.1     | 0 to 1    |
-| One steady | 100% | 6.3     | 1 to 2    |
-| One slow   | 100% | 7.1     | 3         |
-| Two slow   | 100% | 7.2     | 3         |
-| Five mixed | 100% | 6.0     | 1         |
-| Twenty     | 100% | 5.7     | 1         |
+| One sharp  | 100% | 6.4     | 0 to 1    |
+| One steady | 100% | 6.7     | 1 to 2    |
+| One slow   | 100% | 7.9     | 4         |
+| Two slow   | 100% | 8.3     | 5         |
+| Five mixed | 100% | 6.3     | 1 to 2    |
+| Twenty     | 100% | 6.0     | 1 to 2    |
 
 - **Won:** 6,000 coins, 5,000 XP, 2 Mask Shards of the 12 its rod takes, and the next fish landed wears Moonmasked. The first win gives the statue, the page in the book and the Tide mane; the second the crescent; the third the Hollow Mask. The gold trophy is for one hit at most.
 - **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
