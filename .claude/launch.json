@@ -37,6 +37,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["tools/dev-slot.mjs", "4"],
       "port": 5184
+    },
+    {
+      "name": "fishly-slot-5",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tools/dev-slot.mjs", "5"],
+      "port": 5185
     }
   ]
 }

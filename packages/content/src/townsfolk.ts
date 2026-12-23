@@ -1,6 +1,6 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
-import { CLIFF, DECK, LAWN, ROCK, SAND } from './maps/rows.ts';
+import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import type { TownsfolkRules } from './types.ts';
 
 /**
@@ -142,7 +142,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       greeting: 'Fine day for it.',
       lines: [
         'I cut what the storms bring down, and no more.',
-        'The stream runs in from the sea and fills the pond. Nothing in either takes a hook.',
+        'The bench by my door is for anybody. Bring your own wood.',
         'Cross by the footbridge. The stream is deeper than it looks.',
       ],
     },
@@ -199,6 +199,24 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep bait in the barrel at the other end of the hut. Rods and bobbers you must buy in town.',
         'Every islet has a landing bell. Ring it and your boat comes round, wherever you left it.',
         'No boat of your own? Ring it all the same, and someone will take you home.',
+      ],
+    },
+    {
+      id: 'enid',
+      name: 'Enid Tallow',
+      role: 'Altar keeper',
+      area: 'lanternquay',
+      // On Tidelight Knoll, beside the arch in the foot of the shrine.
+      x: 193,
+      y: TERRACE,
+      z: -167.2,
+      turn: 50,
+      reach: 2,
+      greeting: 'Do you hear it too?',
+      lines: [
+        'There is a stair under the shrine, and at the foot of it a stone that whispers to rods.',
+        'Come back at level 30 and buy a candle. Before that it only gives people a headache.',
+        'It wakes at dusk and sleeps at dawn. I have never had a morning job.',
       ],
     },
     // The people of Coral Steps, out at sea.

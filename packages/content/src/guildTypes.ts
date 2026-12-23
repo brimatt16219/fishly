@@ -34,8 +34,8 @@ export interface GuildGift {
   id: string;
   rating: number;
   bait?: { id: string; count: number };
-  /** Of the common relic (task 3.9), which can be neither sold nor traded. */
-  relics?: number;
+  /** Relics for the altar, which can be neither sold nor traded. */
+  relic?: { id: string; count: number };
   /** A back style, once ever. After that, the bait. */
   look?: string;
 }

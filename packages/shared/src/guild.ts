@@ -341,6 +341,8 @@ export type GuildProblem =
   | 'day'
   | 'self'
   | 'owned'
+  /** No room for more relics in the pouch. */
+  | 'pouch'
   | 'each'
   | 'long'
   | 'size'

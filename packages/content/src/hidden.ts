@@ -111,9 +111,11 @@ export const TITLES: readonly Title[] = [
     name: 'Knows the Way',
     earn: { by: 'places', ids: HIDDEN_PLACES.map(({ id }) => id) },
   },
+  { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },
   { id: 'never-alone', name: 'Never Rows Alone', earn: { by: 'guildPoints', points: 50_000 } },
   { id: 'ten-hands', name: 'Worth Ten Hands', earn: { by: 'guildPoints', points: 200_000 } },
+  { id: 'saw-its-face', name: 'Saw Its Face', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
 ];

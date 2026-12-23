@@ -274,6 +274,7 @@ function fishOf(item: typeof items.$inferSelect, catcher: string | null): SavedF
     size: (item.size ?? 'normal') as CaughtFish['size'],
     clean: item.clean ?? false,
     favourite: item.favourite,
+    ...(item.by !== 'rod' && { offLine: true as const }),
     ...variantOf(item),
     ...(item.tradedAt && { tradedAt: item.tradedAt.getTime(), catcher: catcher ?? NOBODY_NAMED }),
   };

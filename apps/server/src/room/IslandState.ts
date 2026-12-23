@@ -1,6 +1,7 @@
 import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
+import { BossState } from './BossState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -20,11 +21,13 @@ export const PlayerState = schema(
     look: t.string().default(''),
     /** The id of the rod in their hand. */
     rod: t.string().default(''),
+    /** The enchant on that rod whose sparks show, by id, or empty. */
+    glow: t.string().default(''),
     /** The id of the bobber on their line. */
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */
     aboard: t.string().default(''),
-    /** The aquarium hall they are in, by its key, or empty. Those in different ones do not meet. */
+    /** The aquarium hall they are in, by its key, `grotto` down at the altar, or empty. Those in different ones do not meet. */
     inside: t.string().default(''),
     x: t.float32().default(0),
     z: t.float32().default(0),
@@ -38,6 +41,9 @@ export const PlayerState = schema(
     casts: t.uint16().default(0),
     bobberX: t.float32().default(0),
     bobberZ: t.float32().default(0),
+    /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
+    net: t.string().default(''),
+    towing: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */
     splash: t.uint8().default(0),
     motion: t.string().default(''),
@@ -72,6 +78,18 @@ export const ShoalState = schema(
 );
 export type ShoalState = SchemaType<typeof ShoalState>;
 
+/** A trap in the water, which all see as its buoy. */
+export const BuoyState = schema(
+  {
+    kind: t.string().default(''),
+    x: t.float32().default(0),
+    z: t.float32().default(0),
+    /** There is a fish in it. */
+    has: t.boolean().default(false),
+  },
+  'BuoyState',
+);
+export type BuoyState = SchemaType<typeof BuoyState>;
 /** The light that drifts about Mistmere Fen, where it lies now. Fish bite sooner round it. */
 export const LightState = schema(
   {
@@ -91,6 +109,8 @@ export const IslandState = schema(
     boats: t.map(BoatState),
     /** The shoals about now. A new one always has a new id. */
     shoals: t.map(ShoalState),
+    /** The buoys of the traps of everybody here, by their player's id, a space and the trap's place. */
+    buoys: t.map(BuoyState),
     /** The drifting light while it lies somewhere, or none. A new one always has a new id. */
     lights: t.map(LightState),
     /** The hour of the game day, 0 to 24. Written once a second; browsers run the clock between. */
@@ -107,6 +127,8 @@ export const IslandState = schema(
     seasonMinutes: t.uint16().default(0),
     /** Who stands on each guild statue since the last month was closed, as `StatueView`, or empty. */
     statues: t.array('string'),
+    /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
+    boss: t.ref(BossState),
   },
   'IslandState',
 );

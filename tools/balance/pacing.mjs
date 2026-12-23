@@ -149,7 +149,8 @@ const only = process.argv[2];
 for (const area of CONTENT_AREAS) {
   if (only && area.id !== only) continue;
   const local = FISH.filter((species) => species.area === area.id);
-  if (local.length === 0) continue;
+  // What comes only from a trap is on no hook.
+  if (local.length === 0 || area.id === CONTENT.traps.only.area) continue;
   const target = TARGETS[area.id];
   const rows = [];
   // The sea's waters are far apart, so each counts on its own, and with a shoal.

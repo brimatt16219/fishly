@@ -17,6 +17,7 @@ import {
   players,
   trophies,
 } from './schema.ts';
+import { addStock } from './stock.ts';
 import { countsOnBoards } from './watch.ts';
 
 /**
@@ -352,9 +353,10 @@ export async function takeGift(
   db: Database,
   who: Who,
   guildId: string,
+  // How many more of its bait or relic the player has room for.
   { month, gift, room }: { month: string; gift: GuildGift; room: number },
   { taking }: GuildRules,
-): Promise<{ bait: number; look?: string }> {
+): Promise<{ bait: number; relics: number; look?: string }> {
   return asMember(db, who, guildId, undefined, async (tx) => {
     const playerId = idOf(who);
     await mayTake(tx, playerId, taking.days);
@@ -386,11 +388,13 @@ export async function takeGift(
         .values({ playerId, kind: 'look', contentId: gift.look })
         .onConflictDoNothing()
         .returning({ id: items.id });
-      if (given.length > 0) return { bait: 0, look: gift.look };
+      if (given.length > 0) return { bait: 0, relics: 0, look: gift.look };
     }
-    const bait = Math.max(0, Math.min(gift.bait?.count ?? 0, room));
+    const fits = (count = 0): number => Math.max(0, Math.min(count, room));
+    const [bait, relics] = [fits(gift.bait?.count), fits(gift.relic?.count)];
     if (gift.bait && bait > 0) await addBait(tx, playerId, gift.bait.id, bait);
-    return { bait };
+    if (gift.relic) await addStock(tx, playerId, { [gift.relic.id]: relics }, 'guild');
+    return { bait, relics };
   });
 }
 

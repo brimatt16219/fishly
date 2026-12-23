@@ -40,6 +40,11 @@ export function isSpecial(fish: FishVariant): boolean {
   return Boolean(fish.shiny || fish.blessed || fish.coat);
 }
 
+/** Whatever the gear and the sky, no more than one fish in ten is Shiny by chance. */
+const MOST_SHINY = 0.1;
+/** Nor do more than a third wear an ordinary coat, or none is special. `validate.ts` holds bait and charms to the same. */
+const MOST_COATED = 0.33;
+
 export interface VariantConditions {
   /** Where the fish lives, for coats that belong to one area. */
   area?: AreaId;
@@ -49,12 +54,13 @@ export interface VariantConditions {
   clean: boolean;
   /** Catches of this species since the last Shiny one, before this one. */
   sinceShiny: number;
-  /** Times likelier each ordinary coat is, from bait and charms. 1 if left out. */
+  /** Times likelier each ordinary coat is, from the gear. 1 if left out. */
   coatBoost?: number;
-  /** The coat the bait can give, and its chance. */
-  baitCoat?: { id: string; chance: number };
-  /** The same for the rod's own coat. */
-  rodCoat?: { id: string; chance: number };
+  /** Coats of the gear's own, tried in this order: the bait's, the rod's, then what the altar gave. */
+  own?: readonly { from: 'bait' | 'rod' | 'enchant'; id: string; chance: number }[];
+  /** Times likelier a Shiny and a Blessed one are, from the gear. 1 if left out. */
+  shiny?: number;
+  blessed?: number;
 }
 
 /**
@@ -70,17 +76,16 @@ export function rollVariant(content: Content, at: VariantConditions, seed: numbe
   const odds = content.rules.variants;
   const boost = at.clean ? odds.clean : 1;
   const { effects } = weatherKind(content.weather, at.weather);
-  const given = (own: { id: string; chance: number } | undefined, roll: string) =>
-    own && stream(seed, roll)() < own.chance * boost ? own.id : undefined;
-  const coat =
-    rollCoat(content, at, stream(seed, 'coat')()) ??
-    given(at.baitCoat, 'bait coat') ??
-    given(at.rodCoat, 'rod coat');
+  const given = at.own?.find(
+    ({ from, chance }) => stream(seed, `${from} coat`)() < chance * boost,
+  )?.id;
+  const coat = rollCoat(content, at, stream(seed, 'coat')()) ?? given;
   return variantOf({
     shiny:
       at.sinceShiny + 1 >= shiny.guarantee ||
-      stream(seed, 'shiny')() < shiny.chance * boost * (effects.shiny ?? 1),
-    blessed: stream(seed, 'blessed')() < odds.blessed * boost,
+      stream(seed, 'shiny')() <
+        Math.min(MOST_SHINY, shiny.chance * boost * (effects.shiny ?? 1) * (at.shiny ?? 1)),
+    blessed: stream(seed, 'blessed')() < odds.blessed * boost * (at.blessed ?? 1),
     coat,
   });
 }
@@ -99,7 +104,7 @@ export function coatChances(
   const odds = content.rules.variants;
   const { effects } = weatherKind(content.weather, at.weather);
   const boost = (at.clean ? odds.clean : 1) * (at.coatBoost ?? 1) * (effects.coats ?? 1);
-  return content.variants.coats.flatMap(({ id }) => {
+  const coats = content.variants.coats.flatMap(({ id }) => {
     const coat = odds.coats[id];
     if (!coat) return [];
     if (coat.area && coat.area !== at.area) return [];
@@ -108,6 +113,8 @@ export function coatChances(
     if (coat.season && !coat.season.includes(at.season)) return [];
     return [{ id, chance: coat.chance * boost * (coat.favours?.[at.weather] ?? 1) }];
   });
+  const share = coats.reduce((sum, { chance }) => sum + chance, 0) / MOST_COATED;
+  return share <= 1 ? coats : coats.map(({ id, chance }) => ({ id, chance: chance / share }));
 }
 
 /** The coat at a point from 0 to 1 along the chances of those that can come now. */

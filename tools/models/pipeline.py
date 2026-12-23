@@ -38,17 +38,21 @@ MODULES = (
     "fen_village",
     "fen_growth",
     "fen_lair",
+    "room_below",
     "fen_past",
     "fen_small",
+    "ithmere",
     "character",
     "clothes",
     "townsfolk",
     "bobbers",
     "rods",
+    "traps",
     "flotsam",
     "quests",
     "aquarium",
     "guilds",
+    "grotto",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

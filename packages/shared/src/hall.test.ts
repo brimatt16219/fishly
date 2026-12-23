@@ -4,7 +4,7 @@ import {
   fishLength,
   HALL_AT,
   hallWalkMap,
-  isInHall,
+  isIndoors,
   openRooms,
   readHallRequest,
   roomAt,
@@ -46,8 +46,8 @@ describe('walking in a hall', () => {
   const start = inHall(AQUARIUM.entrance);
 
   it('stands far outside the sea', () => {
-    expect(isInHall(start.z)).toBe(true);
-    expect(isInHall(-700)).toBe(false);
+    expect(isIndoors(start.z)).toBe(true);
+    expect(isIndoors(-700)).toBe(false);
   });
 
   it('lets a player reach the glass of every tank in it', () => {

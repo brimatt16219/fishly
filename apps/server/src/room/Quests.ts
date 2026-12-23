@@ -1,4 +1,13 @@
-import type { FishSpecies, HiddenPlace, Puzzle, Quest, Requester, Season } from '@fishly/content';
+import type {
+  FishSpecies,
+  HiddenPlace,
+  Puzzle,
+  Quest,
+  Requester,
+  Season,
+  TimeOfDay,
+  Weather,
+} from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
   averageGrams,
@@ -24,6 +33,7 @@ import {
   rightPieces,
   saleValue,
   solvedPuzzle,
+  startsHere,
   stepOf,
   stream,
   touchPuzzle,
@@ -141,6 +151,15 @@ export class Quests {
     const record = newQuest(quest.id);
     this.records.set(quest.id, record);
     return record;
+  }
+
+  /** A quest that begins by itself where the player stands now, taken for them. */
+  begin(
+    at: { x: number; z: number; time: TimeOfDay; weather: Weather },
+    standing: { level: number; visited: readonly string[] },
+  ): QuestRecord | undefined {
+    const quest = this.content.quests.find((one) => startsHere(one, at));
+    return quest && this.take(quest.id, standing);
   }
 
   /** The step a player is on in a quest. */

@@ -359,3 +359,35 @@ def notice_board(m, v):
     ):
         m.box(w, h, 0.03).at(x, y, 0.06).paint(colour)
         m.box(0.06, 0.06, 0.03).at(x, y + h - 0.08, 0.09).paint("paintRed")
+
+
+@model("workbench", "props")
+def workbench(m, v):
+    # Anybody's: a plank table on two trestles, a vice at one end, rope and a
+    # saw at the other, shavings under it and a lantern that burns at night.
+    for x in (-0.68, 0.68):
+        for z in (-0.24, 0.24):
+            m.box(0.09, 0.78, 0.09).tilt(x=-9 if z > 0 else 9).at(x, 0, z * 1.35).paint("post")
+        m.box(0.08, 0.08, 0.6).at(x, 0.36, 0).paint("post")
+    m.box(1.4, 0.07, 0.08).at(0, 0.36, 0).paint("post")
+    for i, z in enumerate((-0.23, 0, 0.23)):
+        m.box(1.8, 0.1, 0.22).at((i % 2) * 0.03, 0.76, z).paint("plank" if i % 2 else "crate")
+    # The vice.
+    m.box(0.22, 0.16, 0.12).at(-0.72, 0.86, 0.2).paint("iron")
+    m.box(0.22, 0.2, 0.08).at(-0.72, 0.8, 0.4).paint("iron")
+    m.box(0.36, 0.04, 0.04).at(-0.72, 0.88, 0.5).paint("brass")
+    # Something half made, held in it.
+    m.cylinder(0.04, 0.7, 5).tilt(z=78).at(-0.36, 0.98, 0.3).paint("woodPale")
+    # A coil of rope, and a saw.
+    m.lathe([(0.1, 0), (0.17, 0.03), (0.17, 0.09), (0.09, 0.11)], 8).at(0.62, 0.86, 0.14).paint("rope")
+    m.box(0.5, 0.03, 0.13).turn(18).at(0.24, 0.86, 0.06).paint("fishSilver")
+    m.box(0.14, 0.06, 0.18).turn(18).at(-0.05, 0.86, 0.15).paint("canvasRed")
+    # The lantern on its hook.
+    m.box(0.07, 1.62, 0.07).at(0.82, 0, -0.34).paint("post")
+    m.box(0.3, 0.06, 0.06).at(0.7, 1.56, -0.34).paint("iron")
+    m.pyramid(0.24, 0.1, 0.24).at(0.58, 1.44, -0.34).paint("iron")
+    m.box(0.17, 0.2, 0.17).at(0.58, 1.25, -0.34).paint("lantern").use("lamp")
+    m.box(0.21, 0.04, 0.21).at(0.58, 1.22, -0.34).paint("iron")
+    m.light(0.58, 1.35, -0.34)
+    for x, z, turn in ((-0.3, 0.42, 20), (0.05, 0.5, 70), (0.3, 0.36, -30), (-0.1, 0.3, 110)):
+        m.box(0.15, 0.03, 0.06).turn(turn).at(x, 0, z).paint("woodPale")

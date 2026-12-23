@@ -212,6 +212,8 @@ export const ISLAND_PROPS: readonly Row[] = [
   ['fence', -15.6, LAWN, -0.6, 20],
   ['flowers', -12.0, LAWN, -0.8, 0, 1],
   ['bucket', -14.8, LAWN, -0.9, 0],
+  // The workbench by his door, which is for anybody (`BENCH`).
+  ['workbench', -12.6, LAWN, 0.9, 0],
   // The footbridge: a sign at each end, and a bench by the stream.
   ['signpost', -16.8, LAWN, 1.0, 120],
   ['signpost', -27.0, LAWN, 1.2, 200],

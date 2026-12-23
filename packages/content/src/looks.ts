@@ -110,6 +110,13 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'page', area: 'coral-steps' },
       },
       { id: 'crown', name: 'Gold crown', earn: { by: 'shiny', species: 10 } },
+      { id: 'moonhood', name: 'Moon hood', earn: { by: 'cards', cards: 10 } },
+      {
+        id: 'moon',
+        name: 'Crescent',
+        showsHair: true,
+        earn: { by: 'boss', boss: 'ithmere', wins: 2 },
+      },
     ],
     glasses: [
       { id: 'none', name: 'None' },
@@ -122,6 +129,7 @@ export const LOOKS: LookCatalogue = {
       { id: 'eyepatch', name: 'Eyepatch' },
       { id: 'mask', name: 'Dive mask' },
       { id: 'blank', name: 'Blank face', earn: { by: 'places', ids: ['room-of-faces'] } },
+      { id: 'hollow', name: 'Hollow Mask', earn: { by: 'boss', boss: 'ithmere', wins: 3 } },
     ],
     ears: [
       { id: 'none', name: 'None' },
@@ -170,6 +178,7 @@ export const LOOKS: LookCatalogue = {
         over: 'bib',
         earn: { by: 'page', area: 'open-sea', share: 0.5 },
       },
+      { id: 'tides', name: 'Tide coat', over: 'bib', earn: { by: 'cards', cards: 15 } },
     ],
     bottomStyle: [
       { id: 'trousers', name: 'Trousers' },
@@ -208,6 +217,7 @@ export const LOOKS: LookCatalogue = {
     ],
     back: [
       { id: 'none', name: 'None' },
+      { id: 'tenthlamp', name: 'Tenth lamp', earn: { by: 'quest', quest: 'a-step-down' } },
       { id: 'pack', name: 'Pack' },
       { id: 'basket', name: 'Creel' },
       { id: 'tacklebox', name: 'Tackle box' },
@@ -224,6 +234,8 @@ export const LOOKS: LookCatalogue = {
       { id: 'rays', name: 'Ray wings', earn: { by: 'rarity', rarity: 'mythic' } },
       { id: 'musterlamp', name: 'Muster lamp', earn: { by: 'guild', thing: 'musterlamp' } },
       { id: 'crestcape', name: 'Crest cape', earn: { by: 'guild', thing: 'crestcape' } },
+      { id: 'chart', name: 'Rolled chart', earn: { by: 'cards', cards: 6 } },
+      { id: 'tide', name: 'Tide mane', earn: { by: 'boss', boss: 'ithmere', wins: 1 } },
     ],
   },
   swatches: {

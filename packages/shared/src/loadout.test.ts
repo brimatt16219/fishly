@@ -147,7 +147,9 @@ describe('what a bait can turn a fish into', () => {
   it('gives its own coat as often as the data says, and that coat never comes without it', () => {
     const own = bait('peppered-prawn').coat;
     if (!own) throw new Error('No coat');
-    expect(share({ ...at, baitCoat: own }, (coat) => coat === own.id)).toBeCloseTo(own.chance, 1.9);
+    expect(
+      share({ ...at, own: [{ from: 'bait', ...own }] }, (coat) => coat === own.id),
+    ).toBeCloseTo(own.chance, 1.9);
     expect(share(at, (coat) => coat === own.id)).toBe(0);
   });
 
@@ -155,8 +157,8 @@ describe('what a bait can turn a fish into', () => {
     for (let seed = 0; seed < 5000; seed++) {
       const { coat } = rollVariant(CONTENT, at, seed);
       if (!coat) continue;
-      const baitCoat = { id: 'peppered', chance: 0.9 };
-      expect(rollVariant(CONTENT, { ...at, baitCoat }, seed).coat).toBe(coat);
+      const own = [{ from: 'bait', id: 'peppered', chance: 0.9 }] as const;
+      expect(rollVariant(CONTENT, { ...at, own }, seed).coat).toBe(coat);
     }
   });
 

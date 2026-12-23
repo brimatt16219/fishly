@@ -1,4 +1,4 @@
-import { BAITS, BOBBERS, FISH, RARITIES, SOCIAL, VARIANTS } from '@fishly/content';
+import { BAITS, BOBBERS, FISH, PARTS, RARITIES, SOCIAL, VARIANTS } from '@fishly/content';
 import {
   type BagFish,
   type FishVariant,
@@ -36,6 +36,7 @@ export const TRADE_PROBLEMS: Record<TradeProblem, string> = {
   owned: 'They have one of those already.',
   bag: 'One of your bags would be too full.',
   'bait box': 'They can hold no more of that bait.',
+  pouch: 'They can hold no more of that part.',
   limited: 'Trading is paused for you until somebody has looked at how your line is fished.',
   shut: 'Trading is closed just now.',
 };
@@ -47,6 +48,7 @@ export const OVER_WORDS: Record<Extract<TradeMessage, { type: 'over' }>['why'], 
   far: 'You are too far apart. Nothing changed hands.',
   left: 'They have gone. Nothing changed hands.',
   gone: 'Nothing changed hands. Something was no longer there.',
+  fight: 'Ithmere rises. The trade is off, and nothing changed hands.',
   failed: 'Nothing changed hands. Try again.',
   day: 'Nothing changed hands. That is all for today.',
   worth: 'Nothing changed hands. That is more than a new trader can give away in a day.',
@@ -69,7 +71,7 @@ export const inCoins = (amount: number): string => amount.toLocaleString('en-GB'
 
 /** Bait, a bobber or a part, and how many. */
 export function thingName({ kind, id, count }: Told['things'][number]): string {
-  const list = kind === 'bait' ? BAITS : BOBBERS;
+  const list = { bait: BAITS, bobber: BOBBERS, part: PARTS }[kind];
   const name = list.find((one) => one.id === id)?.name ?? id;
   return kind === 'bobber' ? `${name}, a bobber` : `${count} ${name}`;
 }

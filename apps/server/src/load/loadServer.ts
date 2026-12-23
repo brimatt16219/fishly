@@ -1,4 +1,6 @@
 import { monitorEventLoopDelay } from 'node:perf_hooks';
+import { LEVELS } from '@fishly/content';
+import { xpToReach } from '@fishly/shared';
 import { openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { listWatched } from '../db/watch.ts';
@@ -17,6 +19,33 @@ import { islandSettings, MAX_PLAYERS } from '../room/IslandRoom.ts';
 const port = Number(process.argv[2] ?? 2610);
 const EVERY_MS = 5000;
 
+/** Everybody is far enough on that a catch writes all it can: every part and relic has its count, and four traps lie out. */
+class Grown extends PlayerStore {
+  override async devPlayer(...asked: Parameters<PlayerStore['devPlayer']>) {
+    const saved = await super.devPlayer(...asked);
+    if (saved.trapsOut.length > 0) return saved;
+    const { id } = saved;
+    await this.pay(id, { coins: 0, xp: xpToReach(46, LEVELS) }, 'load test');
+    for (const place of [1, 2, 3, 4]) {
+      await this.setTrap(id, {
+        place,
+        kindId: 'wicker-pot',
+        area: 'lanternquay',
+        habitat: 'harbour',
+        x: 6 + place * 2,
+        z: 14 + Math.random() * 10,
+        seed: place,
+        since: Date.now(),
+        left: [],
+        taken: 0,
+        baitId: null,
+        baitLeft: 0,
+      });
+    }
+    return super.devPlayer(...asked);
+  }
+}
+
 class BoatOwners extends PlayerStore {
   override async devPlayer(...asked: Parameters<PlayerStore['devPlayer']>) {
     const { id } = await super.devPlayer(...asked);
@@ -26,7 +55,7 @@ class BoatOwners extends PlayerStore {
 }
 
 const database = await openDatabase();
-const store = new (process.argv[3] === 'boats' ? BoatOwners : PlayerStore)(database.db);
+const store = new (process.argv[3] === 'boats' ? BoatOwners : Grown)(database.db);
 // All twenty in one room, though none of them is a friend.
 islandSettings.strangers = MAX_PLAYERS;
 const server = await startGameServer({ port, devTools: true, store });

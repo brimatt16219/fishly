@@ -145,8 +145,29 @@
     {
       "idx": 20,
       "version": "7",
-      "when": 1798005125819,
-      "tag": "0020_guilds_and_boards",
+      "when": 1798001797443,
+      "tag": "0020_pouch_and_traps",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798003991476,
+      "tag": "0021_boss_records",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798024646514,
+      "tag": "0022_altar_and_week",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798025093149,
+      "tag": "0023_guilds_and_boards",
       "breakpoints": true
     }
   ]

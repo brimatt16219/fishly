@@ -7,6 +7,7 @@ import {
   BOATS,
   BOBBERS,
   BOOK,
+  BOSSES,
   type Boat,
   CHARMS,
   type Charm,
@@ -17,28 +18,17 @@ import {
   QUESTS,
   RARITIES,
   type Rod,
-  type StatChange,
   VARIANTS,
 } from '@fishly/content';
 import type { Thing } from '@fishly/shared';
+import { givesWords, statWords } from './givesWords';
+import { KEPT_SPACE } from './keptSpace';
 
 /**
  * What baits, charms and bobbers do, how they are earned and what a quest
  * pays, in words. All of it is in the public game data; which fish a bait
  * draws is not, and only the book says, as a player masters each fish.
  */
-
-const STAT_NAMES = { lure: 'Lure', luck: 'Luck', control: 'Control', calm: 'Calm' } as const;
-
-/** Such as "Lure +20, Control -6". */
-export function statWords(stats: StatChange): string {
-  return Object.entries(STAT_NAMES)
-    .flatMap(([key, name]) => {
-      const value = stats[key as keyof StatChange];
-      return value ? [`${name} ${value > 0 ? '+' : ''}${value}`] : [];
-    })
-    .join(', ');
-}
 
 const percent = (share: number): string => `${Number((share * 100).toFixed(1))}%`;
 const number = (count: number): string => count.toLocaleString('en-GB');
@@ -73,11 +63,27 @@ function placeWords(id: AreaId): string {
   return id === 'mistmere-fen' ? `in ${name}` : `at ${name}`;
 }
 
+/** A rod's five numbers, each on the line of its name. */
+export function rodLine(rod: Rod): string {
+  const { lure, luck, control, calm, strength } = rod.stats;
+  // Each number stays on the line of its name.
+  return [
+    `Lure ${lure}`,
+    `Luck ${luck}`,
+    `Control ${control}`,
+    `Calm ${calm}`,
+    `Strength ${strength.toLocaleString('en-GB')} kg`,
+  ]
+    .map((words) => words.replaceAll(' ', KEPT_SPACE))
+    .join('  ');
+}
+
 /** What a rod does besides its numbers. Most do nothing more. */
-export function rodCoatWords({ coat }: Rod): string[] {
-  if (!coat) return [];
+export function rodCoatWords({ coat, gives }: Rod): string[] {
+  const words = givesWords(gives);
+  if (!coat) return words;
   const name = VARIANTS.coats.find((entry) => entry.id === coat.id)?.name ?? 'its own coat';
-  return [`Turns ${percent(coat.chance)} of plain fish ${name}, wherever you fish`];
+  return [`Turns ${percent(coat.chance)} of plain fish ${name}, wherever you fish`, ...words];
 }
 
 export function charmWords(charm: Charm): string {
@@ -88,6 +94,7 @@ export function charmWords(charm: Charm): string {
   }
   if (charm.coats) words.push(coatsWords(charm.coats));
   if (charm.keepsBait) words.push(`Keeps the bait ${percent(charm.keepsBait)} of the time`);
+  words.push(...givesWords(charm.gives));
   return words.join('. ');
 }
 
@@ -120,6 +127,10 @@ export function earnWords(earn: Earn): string {
       return `Catch fish in ${earn.coats} different coats`;
     case 'chests':
       return `Dig up ${earn.chests} buried chests, or be lucky in one sooner`;
+    case 'made':
+      return 'Make it at a workbench';
+    case 'cards':
+      return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);
@@ -138,6 +149,12 @@ export function earnWords(earn: Earn): string {
       return GUILDS.gear.some(({ id }) => id === earn.thing)
         ? 'From the guild clerk'
         : "A gift for a guild's great month";
+    case 'boss': {
+      const name = BOSSES.find((boss) => boss.id === earn.boss)?.name ?? earn.boss;
+      const most = BOSSES.find((boss) => boss.id === earn.boss)?.prizes.unhurt ?? 0;
+      if (earn.unhurt) return `Beat ${name} hit ${most === 1 ? 'once' : `${most} times`} at most`;
+      return earn.wins === 1 ? `Beat ${name}` : `Beat ${name} ${earn.wins} times`;
+    }
   }
 }
 

@@ -6,6 +6,7 @@ import {
   type GuildGift,
   LOOKS,
   RARITIES,
+  RELICS,
   VARIANTS,
 } from '@fishly/content';
 import { fishName, type GuildNews, type GuildProblem } from '@fishly/shared';
@@ -32,6 +33,7 @@ export const GUILD_PROBLEMS: Record<GuildProblem, string> = {
   day: 'That is enough of those for one day.',
   self: 'That is you.',
   owned: 'You have that already.',
+  pouch: 'Your pouch holds no more relics.',
   each: `Each member can keep ${GUILDS.fishEach} fish there.`,
   long: 'That fish is too long for this tank.',
   size: 'The guild cannot grow further, or has no such tank yet.',
@@ -68,7 +70,10 @@ export function monthWords(month: string): string {
 }
 
 /** What a gift brings, such as "20 Peeler Crab". */
-export function giftWords({ bait, look }: GuildGift): string {
+export function giftWords({ bait, look, relic }: GuildGift): string {
+  if (relic) {
+    return `${relic.count} ${RELICS.find(({ id }) => id === relic.id)?.name ?? 'relic'}`;
+  }
   const pieces = bait && `${bait.count} ${BAITS.find(({ id }) => id === bait.id)?.name ?? 'bait'}`;
   if (!look) return pieces ?? '';
   const name = LOOKS.styles.back.find(({ id }) => id === look)?.name ?? '';

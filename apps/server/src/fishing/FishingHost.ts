@@ -1,17 +1,19 @@
-import type { AreaId, Rod, RodStats, Season, TimeOfDay, Weather } from '@fishly/content';
+import type { AreaId, GearGives, Rod, Season, TimeOfDay, Weather } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import {
-  baitKept,
   type Catch,
+  type CatchConditions,
   type CaughtFish,
   type ClientMessage,
   castLanding,
-  coatBoost,
+  type DropRoll,
   type Fight,
+  type Gear,
+  gearOf,
+  type HauledFish,
   type LandedIn,
   type Loadout,
   levelAt,
-  loadoutStats,
   markOf,
   masterySale,
   masteryTier,
@@ -21,16 +23,21 @@ import {
   type ReelSetup,
   replayReel,
   rollCatch,
+  rollDrops,
   rollNibbles,
+  rollSecond,
   rollVariant,
   type ServerMessage,
   type Standing,
   saleValue,
   startFight,
+  streakAfter,
   stream,
+  streamSeed,
   type Tell,
   tellOf,
   variantPrices,
+  type Worn,
   weatherKind,
 } from '@fishly/shared';
 import type { FightTrace } from '../watching/signs.ts';
@@ -95,7 +102,18 @@ export interface Progress {
 
 /** Something to save. The host keeps its own count; the room writes these to the database. */
 export type Change =
-  { type: 'catch'; fish: CaughtFish; water?: LandedIn } | { type: 'rod'; rodId: string };
+  | {
+      type: 'catch';
+      fish: CaughtFish;
+      water?: LandedIn;
+      /** Whether it came out of a shoal, and on bait. */
+      how?: { shoal: boolean; baited: boolean };
+      /** Every part and relic rolled beside it, found or not. */
+      drops?: readonly DropRoll[];
+      /** The boss that owed the first of them its coat. */
+      owedBy?: string;
+    }
+  | { type: 'rod'; rodId: string };
 
 export interface HostOptions {
   content: Content;
@@ -116,12 +134,20 @@ export interface HostOptions {
   save?: (change: Change) => void;
   /** Whether the fish bag has no room: a cast is refused until it has. */
   bagFull?: () => boolean;
+  /** How many more fish the bag has room for. Without this, as many as come. */
+  bagRoom?: () => number;
   /** The bait and charms in use now, taken at each cast. Without this, none. */
   loadout?: () => Loadout;
+  /** What the altar put on a rod, the first slot first. Without this, nothing. */
+  enchants?: (rodId: string) => readonly { gives: GearGives }[];
+  /** Fish landed since the last of each part and relic. Without this, none come up. */
+  since?: () => ReadonlyMap<string, number>;
   /** Told that a bite has taken a piece of this bait. */
   baitTaken?: (baitId: string) => void;
   /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
   held?: () => string | undefined;
+  /** A coat the next fish is owed, and by which boss, whatever else it would have worn. */
+  owedCoat?: () => { coat: string; boss: string } | undefined;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -157,11 +183,9 @@ interface Hooked {
   fish: Catch;
   /** The water, the hour and the weather it was cast in. */
   water: Water;
-  /** The bait and charms it was cast with, and the rod's stats with theirs and the weather's added. */
-  loadout: Loadout;
-  stats: RodStats;
-  /** The coat the rod it was cast with can give. */
-  rodCoat: Rod['coat'];
+  /** What it was cast with, and all that comes to. */
+  worn: Worn;
+  gear: Gear;
 }
 
 interface Fighting {
@@ -175,6 +199,26 @@ interface Fighting {
   /** Milliseconds from the bite to the press that began it. */
   strike: number;
 }
+
+/** What a catch is rolled by: the water, and all that the gear does there. */
+function conditionsOf({
+  water,
+  worn,
+  gear,
+}: Pick<Hooked, 'water' | 'worn' | 'gear'>): CatchConditions {
+  const { shoal, stats, heavier, giants, outOfHours, baitStronger, xp } = gear;
+  return {
+    ...water,
+    rod: stats,
+    // In a shoal the shorter of the two waits.
+    ...(water.wait !== undefined && { wait: Math.min(water.wait, shoal ?? water.wait) }),
+    ...(worn.bait && { bait: worn.bait.id }),
+    gear: { heavier, giants, outOfHours, baitStronger, xp },
+  };
+}
+
+const fightOf = (content: Content, { fish, seed, gear }: Hooked): Fight =>
+  startFight(content, fish.fishId, gear.stats, seed, gear);
 
 /**
  * One player's fishing, as the server runs it: it rolls the catch, keeps it
@@ -195,6 +239,8 @@ export class FishingHost {
   private readonly caught = new Map<string, number>();
   /** Catches of each species since its last Shiny one, by fish id. */
   private readonly sinceShiny = new Map<string, number>();
+  /** Clean catches in a row, for gear that lives by them. */
+  private run = 0;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
@@ -316,16 +362,14 @@ export class FishingHost {
       return;
     }
     const seed = this.options.seed();
-    const loadout = this.options.loadout?.() ?? { charms: [] };
-    const sky = weatherKind(content.weather, water.weather);
-    const stats = loadoutStats(this.rod.stats, loadout, water.time, sky, water.area);
-    const bait = loadout.bait?.id;
-    const fish = rollCatch(content, { ...water, rod: stats, ...(bait && { bait }) }, seed);
+    const worn = this.worn();
+    const gear = this.gearIn(water, worn);
+    const fish = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
     if (!fish) {
       send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
       return;
     }
-    this.hooked = { seed, fish, water, loadout, stats, rodCoat: this.rod.coat };
+    this.hooked = { seed, fish, water, worn, gear };
     this.stage = 'waiting';
     const { stowedAt } = this;
     const pause = stowedAt === undefined ? undefined : this.options.now() - stowedAt;
@@ -355,8 +399,8 @@ export class FishingHost {
     this.bittenAt = this.options.now();
     this.options.show?.({ type: 'bite', tell });
     // The bite takes the bait, whatever becomes of the fish. Pulled in before this, it is kept.
-    const { bait } = hooked.loadout;
-    if (bait && stream(hooked.seed, 'bait kept')() >= baitKept(hooked.loadout)) {
+    const { bait } = hooked.worn;
+    if (bait && stream(hooked.seed, 'bait kept')() >= hooked.gear.baitKept) {
       this.options.baitTaken?.(bait.id);
     }
     // The player's window on their own screen, and time for the connection both ways.
@@ -379,7 +423,7 @@ export class FishingHost {
     const hooked = this.hooked;
     if (!hooked) return;
     this.clearTimers();
-    const { setup, path } = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed);
+    const { setup, path } = fightOf(content, hooked);
     const fighting: Fighting = {
       setup,
       stream: path,
@@ -449,7 +493,7 @@ export class FishingHost {
     if (!hooked || !fighting) return;
     const { setup } = fighting;
     // A fresh path from the same seed: the one sent to the browser has moved on.
-    const fresh = startFight(content, hooked.fish.fishId, hooked.stats, hooked.seed).path;
+    const fresh = fightOf(content, hooked).path;
     const trace = { setup, fish: [], bar: [], speed: [], held: [] } as Traced;
     let result: ReelResult;
     try {
@@ -466,7 +510,7 @@ export class FishingHost {
     this.options.watch?.fight(trace, {
       fishId: hooked.fish.fishId,
       seed: hooked.seed,
-      rod: hooked.stats,
+      rod: hooked.gear.stats,
       toggles: [...fighting.toggles],
       strike: Math.round(fighting.strike),
       landed: result.outcome === 'landed',
@@ -486,11 +530,61 @@ export class FishingHost {
 
   /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
   private land(clean: boolean, quick: boolean): void {
-    const { content, send } = this.options;
-    if (!this.hooked) return;
-    const { fish, seed, water, loadout, rodCoat } = this.hooked;
+    const { content, send, bagRoom, since } = this.options;
+    const { hooked } = this;
+    if (!hooked) return;
+    const { fish, seed, water, worn, gear } = hooked;
+    const levelBefore = this.level;
+    // Read before the fish is counted. A second one comes only if both fit the bag.
+    const second =
+      (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
+        ? rollSecond(content, conditionsOf(hooked), gear.second, seed)
+        : undefined;
+    // One fish is owed for a win, so a second on the line wears its own.
+    const owed = this.options.owedCoat?.();
+    const first = this.count(hooked, fish, seed, clean, quick, owed?.coat);
+    const other =
+      second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
+    this.run = streakAfter(this.run, clean, worn);
+    const { area, habitat, time, weather } = water;
+    const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
+    const drops = since ? rollDrops(content, at, since(), seed) : [];
+    const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
+    const caught: CaughtFish = {
+      ...first,
+      ...(found.length > 0 && { found }),
+      ...(other && { second: other }),
+    };
+    this.reset();
+    this.options.save?.({
+      type: 'catch',
+      fish: caught,
+      water: { area, habitat, time, weather },
+      how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
+      drops,
+      ...(owed && { owedBy: owed.boss }),
+    });
+    const standing = this.standing();
+    send({ type: 'result', outcome: 'landed', fish: caught, standing });
+    this.options.show?.(
+      standing.level > levelBefore
+        ? { type: 'landed', fish: caught, level: standing.level }
+        : { type: 'landed', fish: caught },
+    );
+  }
+
+  /** Counts one landed fish in the book and the XP, and says all there is to say of it. */
+  private count(
+    { water, gear }: Hooked,
+    fish: Catch,
+    seed: number,
+    clean: boolean,
+    quick: boolean,
+    owedCoat?: string,
+  ): CaughtFish {
+    const { content } = this.options;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
-    const variant = rollVariant(
+    const rolled = rollVariant(
       content,
       {
         area: water.area,
@@ -499,26 +593,26 @@ export class FishingHost {
         season: water.season,
         clean,
         sinceShiny,
-        coatBoost: coatBoost(loadout),
-        ...(loadout.bait?.coat && { baitCoat: loadout.bait.coat }),
-        ...(rodCoat && { rodCoat }),
+        coatBoost: gear.coatBoost,
+        own: gear.coats,
+        shiny: gear.shiny,
+        blessed: gear.blessed,
       },
       seed,
     );
+    const variant = owedCoat ? { ...rolled, coat: owedCoat } : rolled;
     this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);
     const xp = clean ? fish.cleanXp : fish.xp;
     const before = this.caught.get(fish.fishId) ?? 0;
     const catches = before + 1;
     const isNew = before === 0;
     const tier = masteryTier(catches, content.book);
-    const levelBefore = this.level;
     this.caught.set(fish.fishId, catches);
     this.totalXp += xp;
-    this.reset();
     const species = content.fish.find((entry) => entry.id === fish.fishId);
     const pageDone =
       isNew && species && pageFinished(content.fish, species.area, (id) => this.caught.has(id));
-    const caught: CaughtFish = {
+    return {
       fishId: fish.fishId,
       grams: fish.grams,
       size: fish.size,
@@ -537,19 +631,61 @@ export class FishingHost {
       ...(quick && { quick: true }),
       ...variant,
     };
-    const { area, habitat, time, weather } = water;
-    this.options.save?.({
-      type: 'catch',
-      fish: caught,
-      water: { area, habitat, time, weather },
+  }
+
+  /**
+   * Fish that came some other way than on the line, all at once: counted in the book and
+   * the XP, and told as a card tells them. They are never clean, bring nothing beside
+   * them, and leave the way to a certain Shiny where it is.
+   */
+  landOthers(hauled: readonly HauledFish[]): CaughtFish[] {
+    const { content } = this.options;
+    const landed = hauled.map((fish): CaughtFish => {
+      const before = this.caught.get(fish.fishId) ?? 0;
+      const catches = before + 1;
+      this.caught.set(fish.fishId, catches);
+      this.totalXp += fish.xp;
+      const tier = masteryTier(catches, content.book);
+      const species = content.fish.find((entry) => entry.id === fish.fishId);
+      const isNew = before === 0;
+      const pageDone =
+        isNew && species && pageFinished(content.fish, species.area, (id) => this.caught.has(id));
+      return {
+        ...fish,
+        value: saleValue(species?.pricePerKg ?? 1, fish.grams, content.rules, [
+          ...variantPrices(fish, content.variants),
+          ...masterySale(catches, content.book),
+        ]),
+        clean: false,
+        isNew,
+        ...(pageDone && { pageDone: true }),
+        ...(tier > masteryTier(before, content.book) && { tier }),
+      };
     });
-    const standing = this.standing();
-    send({ type: 'result', outcome: 'landed', fish: caught, standing });
-    this.options.show?.(
-      standing.level > levelBefore
-        ? { type: 'landed', fish: caught, level: standing.level }
-        : { type: 'landed', fish: caught },
-    );
+    if (landed.length > 0) this.options.send({ type: 'standing', standing: this.standing() });
+    return landed;
+  }
+
+  /** The rod in hand with what the altar put on it, the charms and the bait. */
+  private worn(): Worn {
+    const { loadout, enchants } = this.options;
+    return {
+      rod: this.rod,
+      enchants: enchants?.(this.rod.id) ?? [],
+      ...(loadout?.() ?? { charms: [] }),
+    };
+  }
+
+  /** What the gear in use comes to in a water, at an hour, under a sky. */
+  gearIn(at: Pick<Water, 'area' | 'time' | 'weather'>, worn = this.worn()): Gear {
+    const sky = weatherKind(this.options.content.weather, at.weather);
+    return gearOf(worn, { area: at.area, time: at.time, sky, streak: this.run });
+  }
+
+  /** The same with nothing on the hook, for the line on a boss. */
+  gearAgainst(at: Pick<Water, 'area' | 'time' | 'weather'>): Gear {
+    const { bait: _, ...bare } = this.worn();
+    return this.gearIn(at, bare);
   }
 
   /** Seconds between when a step of the fight was due and now. */
@@ -577,16 +713,16 @@ export class FishingHost {
     this.options.send({ type: 'equipped', rodId: rod.id });
   }
 
-  /** The stats of the rod in hand. */
-  get rodStats(): RodStats {
-    return this.rod.stats;
-  }
-
   /** XP from something other than a catch. The room saves it. */
   gainXp(xp: number): void {
     if (xp <= 0) return;
     this.totalXp += xp;
     this.options.send({ type: 'standing', standing: this.standing() });
+  }
+
+  /** All the XP they ever earned. */
+  get xp(): number {
+    return this.totalXp;
   }
 
   /** The player's level now. */

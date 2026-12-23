@@ -9,8 +9,11 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
+import { POT_LUCK_FISH } from './fish/potLuck.ts';
+import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
+export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
@@ -19,9 +22,45 @@ export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
+export {
+  BOSSES,
+  type Boss,
+  type BossLineRules,
+  type BossPhase,
+  type BossPrize,
+  ITHMERE,
+  LINE_ATTACKS,
+  type LineAttackKind,
+  MARK_KINDS,
+  type MarkKind,
+} from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
+export { ENCHANTS } from './enchants.ts';
 export { FLOTSAM } from './flotsam.ts';
+export {
+  type AltarRules,
+  type BenchRules,
+  type Drop,
+  ENCHANT_POOLS,
+  type Enchant,
+  type EnchantPool,
+  type GearGives,
+  type KeyThing,
+  type MadeKind,
+  type NetKind,
+  type NetRules,
+  type Part,
+  type Recipe,
+  type Relic,
+  type StockRules,
+  type TrapKind,
+  type TrapRules,
+  type WeekCount,
+  type WeekKind,
+  type WeekNeed,
+  type WeekRules,
+} from './gearTypes.ts';
 export { GUIDE } from './guide.ts';
 export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
@@ -31,6 +70,7 @@ export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
+export { PARTS, STOCK } from './parts.ts';
 export {
   GHOSTS,
   type Ghost,
@@ -42,16 +82,18 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
-export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
+export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
+export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
-export { SEA } from './sea.ts';
+export { ROOM_BELOW, SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
 export { SOCIAL } from './social.ts';
 export type * from './socialTypes.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
+export { NETS, TRAPS } from './traps.ts';
 export type {
   AquariumRules,
   Area,
@@ -108,6 +150,7 @@ export type {
   Mooring,
   NoticeRules,
   OrdinaryWeather,
+  Passage,
   Place,
   Placement,
   Puzzle,
@@ -172,6 +215,7 @@ export {
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
 export { WEATHER } from './weather.ts';
+export { WEEK } from './week.ts';
 export { WORLD_RULES } from './world.ts';
 
 /** Every species, area by area. A new area adds its list here. */
@@ -179,5 +223,7 @@ export const FISH: readonly FishSpecies[] = [
   ...LANTERNQUAY_FISH,
   ...CORAL_STEPS_FISH,
   ...MISTMERE_FEN_FISH,
+  ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
+  ...POT_LUCK_FISH,
 ];

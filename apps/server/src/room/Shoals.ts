@@ -56,14 +56,19 @@ export class Shoals {
     );
   }
 
-  /** Whether a bobber here is in a shoal. */
-  covers(x: number, z: number, now: number): boolean {
+  /** The shoal a place lies in, by its id. */
+  idAt(x: number, z: number, now: number): string | undefined {
     const { radius } = this.content.shoals;
-    return this.waters.some(({ shoal }) => {
+    return this.waters.find(({ shoal }) => {
       if (!shoal) return false;
       const at = shoalAt(shoal.is, now - shoal.since);
       return Math.hypot(at.x - x, at.z - z) <= radius;
-    });
+    })?.shoal?.id;
+  }
+
+  /** Whether a bobber here is in a shoal. */
+  covers(x: number, z: number, now: number): boolean {
+    return this.idAt(x, z, now) !== undefined;
   }
 
   /** A development tool: a shoal here, in place of the first. */

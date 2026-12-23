@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import {
   type BagFish,
-  isInHall,
+  isIndoors,
   lets,
   MOST_BAIT,
+  mayTrade,
   mayTradeFish,
   newTrade,
   ROOM,
@@ -35,6 +36,7 @@ import {
 } from '../db/trade.ts';
 import type { Around } from './around.ts';
 import type { Handed } from './Bag.ts';
+import { sameIndoors } from './Halls.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** How long everything two players still had to save may take before their trade is given up. */
@@ -78,10 +80,18 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   quest: true,
   finds: true,
   shrine: true,
+  // Making takes parts, a trap gives fish and takes bait, and a net comes in full.
+  bench: true,
+  trap: true,
+  net: true,
+  // A candle, a relic and the keeper's wares are paid for.
+  altar: true,
   // Walking off, boarding or sailing away ends a trade by the distance.
   move: false,
   boat: false,
   bell: false,
+  // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
+  boss: false,
   look: false,
   book: false,
   guide: false,
@@ -93,6 +103,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   guild: false,
   boards: false,
   clock: false,
+  // Changing a job of the week changes nothing that is carried.
+  week: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,
@@ -148,6 +160,13 @@ export class Trades {
   /** One of two has blocked the other. */
   parted(a: Seat, b: Seat): void {
     if (this.trades.get(a)?.sides.includes(b)) this.end(a, 'left');
+  }
+
+  /** Whoever the great boss fights has no eyes for a trade: it ends, and nothing moves. */
+  fought(): void {
+    for (const seat of [...this.trades.keys()]) {
+      if (this.room.inFight(seat)) this.end(seat, 'fight');
+    }
   }
 
   /** Twice a minute: with trading turned off, every trade that is not closing ends. */
@@ -245,7 +264,8 @@ export class Trades {
     const isBusy = (one: Seat): boolean => {
       const open = this.trades.get(one);
       const between = open?.sides.includes(seat) === true && open.sides.includes(other);
-      return !one.host.idle || this.room.isAtHelm(one) || (open !== undefined && !between);
+      if (!one.host.idle || this.room.isAtHelm(one) || this.room.inFight(one)) return true;
+      return open !== undefined && !between;
     };
     if (isBusy(seat) || isBusy(other)) return 'busy';
     if (this.room.apart(seat, other)) return 'asks';
@@ -348,10 +368,14 @@ export class Trades {
         if (bag.baitCount(id) < count) return 'unknown';
         return other.bag.baitCount(id) + count > MOST_BAIT ? 'bait box' : undefined;
       }
-      case 'part':
-        // Crafting parts come with task 3.10. They are to be checked here as bait is, valued by
-        // `worth` in `worthOf`, and moved in `db/trade.ts` and `Bag.gave` and `got`.
-        return 'unknown';
+      case 'part': {
+        const { id, count } = thing;
+        const { parts, stock } = this.room.content;
+        // Never a relic, nor what only a boss gives: those stand for something done.
+        if (!parts.some((part) => part.id === id && mayTrade(part))) return 'unknown';
+        if (bag.pouch.count(id) < count) return 'unknown';
+        return other.bag.pouch.count(id) + count > stock.most ? 'pouch' : undefined;
+      }
     }
   }
 
@@ -402,9 +426,8 @@ export class Trades {
       return {
         fish: offer.flatMap(({ kind, id }) => (kind === 'fish' ? (bag.fishOf(id) ?? []) : [])),
         bobbers: offer.flatMap(({ kind, id }) => (kind === 'bobber' ? [id] : [])),
-        bait: Object.fromEntries(
-          offer.flatMap((thing) => (thing.kind === 'bait' ? [[thing.id, thing.count]] : [])),
-        ),
+        bait: countsOf(offer, 'bait'),
+        parts: countsOf(offer, 'part'),
       };
     };
     return [of(0), of(1)];
@@ -415,8 +438,7 @@ export class Trades {
       const fish = seat.bag.fishOf(thing.id);
       return fish ? seat.bag.worthOf(fish) : 0;
     }
-    const { baits, bobbers } = this.room.content;
-    return thingWorth(thing, { baits, bobbers, parts: [] });
+    return thingWorth(thing, this.room.content);
   }
 
   private worthOf(trade: Trade, side: TradeSide): number {
@@ -494,8 +516,8 @@ export class Trades {
         // Everything there was to save has been saved, if in time; look once more that all is there.
         const handed = this.handed(trade);
         const [a, b] = trade.state.offers;
-        const count = ({ fish, bobbers, bait }: Handed): number =>
-          fish.length + bobbers.length + Object.keys(bait).length;
+        const count = ({ fish, bobbers, bait, parts }: Handed): number =>
+          fish.length + bobbers.length + Object.keys(bait).length + Object.keys(parts).length;
         const isWhole =
           count(handed[0]) === a.length &&
           count(handed[1]) === b.length &&
@@ -525,7 +547,7 @@ export class Trades {
   ): Deal {
     const giving = (side: TradeSide): Giving => {
       const seat = trade.sides[side];
-      const { fish, bobbers, bait } = handed[side];
+      const { fish, bobbers, bait, parts } = handed[side];
       const past = this.traders.get(seat)?.past ?? { today: 0, givenToday: 0 };
       // For the first days the database counts again, with this trade among them.
       const isFresh = Number.isFinite(tradesLeft(past, Date.now(), this.rules).worth);
@@ -534,6 +556,7 @@ export class Trades {
         fish: fish.map(({ id }) => id),
         bobbers,
         bait,
+        parts,
         told: toldOf(handed[side]),
         worth: this.worthOf(trade, side),
         capacity: seat.bag.capacity,
@@ -542,7 +565,13 @@ export class Trades {
       };
     };
     const { keepHours } = this.rules;
-    return { id: trade.id, sides: [giving(0), giving(1)], keepHours, mostBait: MOST_BAIT };
+    return {
+      id: trade.id,
+      sides: [giving(0), giving(1)],
+      keepHours,
+      mostBait: MOST_BAIT,
+      mostParts: this.room.content.stock.most,
+    };
   }
 
   /** Has the database make the trade, and finds out what became of it if no answer comes. */
@@ -666,8 +695,8 @@ export class Trades {
 
   /** Both ashore, on one boat that lies still, or in one hall, and no farther apart than this. */
   private areNear(a: Seat, b: Seat, most: number): boolean {
-    if (a.aboard?.ownerId !== b.aboard?.ownerId || a.inside?.hall !== b.inside?.hall) return false;
-    if (isInHall(a.placed.z) !== isInHall(b.placed.z)) return false;
+    if (a.aboard?.ownerId !== b.aboard?.ownerId || !sameIndoors(a.inside, b.inside)) return false;
+    if (isIndoors(a.placed.z) !== isIndoors(b.placed.z)) return false;
     const ownerId = a.aboard?.ownerId;
     if (ownerId !== undefined && this.room.fleet.underWay(ownerId, performance.now())) return false;
     return Math.hypot(a.placed.x - b.placed.x, a.placed.z - b.placed.z) <= most;
@@ -686,8 +715,19 @@ export class Trades {
   }
 }
 
+/** How many of each bait or part an offer has. */
+const countsOf = (
+  offer: readonly TradeThing[],
+  kind: 'bait' | 'part',
+): Readonly<Record<string, number>> =>
+  Object.fromEntries(
+    offer.flatMap((thing) =>
+      thing.kind === kind && 'count' in thing ? [[thing.id, thing.count]] : [],
+    ),
+  );
+
 /** What one side gave, as the log keeps it. */
-const toldOf = ({ fish, bobbers, bait }: Handed): Told => ({
+const toldOf = ({ fish, bobbers, bait, parts }: Handed): Told => ({
   fish: fish.map((one) => ({
     id: one.id,
     fishId: one.fishId,
@@ -698,6 +738,7 @@ const toldOf = ({ fish, bobbers, bait }: Handed): Told => ({
   things: [
     ...bobbers.map((id) => ({ kind: 'bobber' as const, id, count: 1 })),
     ...Object.entries(bait).map(([id, count]) => ({ kind: 'bait' as const, id, count })),
+    ...Object.entries(parts).map(([id, count]) => ({ kind: 'part' as const, id, count })),
   ],
 });
 

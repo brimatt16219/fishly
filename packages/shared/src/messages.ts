@@ -42,6 +42,10 @@ export interface CaughtFish extends FishVariant {
   tier?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
+  /** Parts and relics that came up beside it, by id. */
+  found?: string[];
+  /** A second fish that the gear brought up with it. */
+  second?: CaughtFish;
 }
 
 /** Where the player stands after a catch. */
@@ -122,6 +126,8 @@ export const ROOM = {
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */
   shown: 'shown',
+  /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
+  boss: 'boss',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
   bag: 'bag',
   /** Browser to room: a ChatRequest. Room to browser: a ChatMessage. */
@@ -140,6 +146,12 @@ export const ROOM = {
   hall: 'hall',
   /** Browser to room: a QuestRequest. Room to browser: a QuestMessage. */
   quest: 'quest',
+  /** Browser to room: a BenchRequest. Room to browser: a BenchMessage. */
+  bench: 'bench',
+  /** Browser to room: a TrapRequest. Room to browser: a TrapMessage. */
+  trap: 'trap',
+  /** Browser to room: a NetRequest. Room to browser: a NetMessage. */
+  net: 'net',
   /** Browser to room: a PeopleRequest. Room to browser: a PeopleMessage. */
   people: 'people',
   /** Browser to room: an ActRequest, for emotes, sitting and holding up a catch. */
@@ -154,6 +166,10 @@ export const ROOM = {
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
   shrine: 'shrine',
+  /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
+  altar: 'altar',
+  /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
+  week: 'week',
 } as const;
 
 /**
@@ -172,6 +188,11 @@ export interface Move {
  * weather or season. A season of nothing goes back to the real one.
  */
 export interface ClockChange {
+  /**
+   * The great boss: fills its meter to a share, calls it up, has it rise at
+   * once, breaks the mask in front, or sends it back to sleep.
+   */
+  boss?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
   /** Lets the bell ring again at once. */
@@ -190,6 +211,8 @@ export interface ClockChange {
   light?: true | string;
   /** Lets this many hours go by in the player's own aquarium hall. */
   hall?: number;
+  /** Takes the player up to a level, and gives coins and so many of every part and relic. */
+  give?: { level?: number; coins?: number; parts?: number };
 }
 
 /**

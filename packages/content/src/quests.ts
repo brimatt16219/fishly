@@ -1,8 +1,8 @@
 import { STEPS } from './maps/coralSteps.ts';
-import { CLIFF, LAWN, SAND } from './maps/rows.ts';
+import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
-import { SEA } from './sea.ts';
-import type { Puzzle, Quest, RequestRules } from './types.ts';
+import { ROOM_BELOW, SEA } from './sea.ts';
+import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
 // ------------------------------------------------------------ Mistmere Fen
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
@@ -739,6 +739,189 @@ export const QUESTS: readonly Quest[] = [
       { ...inFen(34.86, 20.15, { id: 'sole', y: 0.62, turn: 45 }), model: 'doormat', variant: 1 },
     ],
   },
+  // ------------------------------------------------------ over every island
+  {
+    // The long riddle. It begins and ends where small lights go round by night,
+    // and Morwen, who asks for nothing, has a word on every step of it.
+    id: 'a-step-down',
+    name: 'A Step Down',
+    kind: 'riddle',
+    giver: 'morwen',
+    needs: { quests: ['a-light-that-answers', 'the-jugs-song'] },
+    starts: {
+      // On the footbridge, a little way from the pond.
+      x: -21.95,
+      z: 2.8,
+      reach: 1.8,
+      time: ['night'],
+      sight: { kind: 'lights', x: -21.95, y: 1.5, z: 4.6 },
+    },
+    ask: [
+      'One light has left the others in the pond. It waits by the bridge until you are close, and then it speaks.',
+      '"We were ten lamps, and we went out, one here and one there. I am the only one who found the way back."',
+      '"Go and see where the others were. Begin with my sister. She is a good deal taller than I am."',
+    ],
+    steps: [
+      {
+        goal: 'Stand by my sister when nobody can see her',
+        hidden: true,
+        waiting:
+          'Her sister? Only one lamp on this coast is called she. Come up when it is too thick for me to see her.',
+        task: {
+          by: 'visit',
+          x: 34.4,
+          z: 0.8,
+          reach: 4,
+          weather: ['fog'],
+          sight: { kind: 'flare', x: 37, y: CLIFF + 6.95, z: -1 },
+          reads: [
+            'In fog the beam has something to lie on. It goes round once, and stops for a moment over the far bar.',
+            '"Nobody lives there. Go while the sun is new, and dig where a wing would fold."',
+          ],
+        },
+      },
+      {
+        goal: 'Dig where nobody lives, while the sun is new',
+        hidden: true,
+        waiting:
+          'Where nobody lives? Bare sand, bent like a wing, out past the reef. I would be there before breakfast.',
+        task: {
+          by: 'find',
+          label: 'Dig in the wet sand',
+          reach: 2.4,
+          time: ['dawn'],
+          spots: [{ id: 'bar', x: -276, y: SAND, z: 399.4 }],
+          reads: [
+            'A tin lamp with no wick. Scratched into its foot is half a name: "...LING".',
+            '"She broke her back on a reef, and never let go of the other half."',
+          ],
+        },
+      },
+      {
+        goal: 'Read the other half of the name',
+        hidden: true,
+        waiting:
+          'A ship with a broken back? There is one on the reef to the west, with her stern still up.',
+        task: {
+          by: 'find',
+          label: 'Read the name',
+          reach: 2,
+          spots: [{ id: 'stern', x: -218.4, y: SAND, z: 141.6 }],
+          reads: [
+            '"STAR", and there the wood stops. The Starling. She carried lamps for a trader on a rock.',
+            '"He kept one thing back. It has been under a counter ever since, for one coin."',
+          ],
+        },
+      },
+      {
+        goal: 'Buy what was kept back, for one coin',
+        hidden: true,
+        waiting:
+          'A trader on a rock, with a counter? You have sold her fish. Ask, and have a coin ready.',
+        task: {
+          by: 'talk',
+          person: 'tamsin',
+          coins: 1,
+          lines: [
+            'THAT? It has been under the counter since my grandfather. One coin, he said. Somebody would ask.',
+            'It is a wick, and a note. "Light it where a flame leans the wrong way." I never asked. I never do.',
+          ],
+        },
+      },
+      {
+        goal: 'Light the wick where a flame leans wrong',
+        hidden: true,
+        waiting:
+          "My neighbour's flame on the Knoll never goes out. Once, in a storm, I saw it lean INTO the wind.",
+        task: {
+          by: 'find',
+          label: 'Light the wick',
+          reach: 1.8,
+          weather: ['storm'],
+          spots: [{ id: 'knoll', x: 188, y: TERRACE, z: -167.4 }],
+          reads: [
+            'The flame leans into the storm, over your hand, and the wick is lit. It hums five notes that you know.',
+            '"That is how the stair sings going down. We were always sung home the other way."',
+          ],
+        },
+      },
+      {
+        goal: 'Sing the stair its song, from end to start',
+        hidden: true,
+        waiting:
+          'Five bowls, on Coral Steps, and a song that runs down to the beach. Then this one runs up from it.',
+        task: {
+          by: 'find',
+          label: 'Strike the bowl softly',
+          reach: 1.9,
+          inOrder: true,
+          spots: [
+            { id: 'bowl-beach', x: 107, y: SAND, z: 398 },
+            { id: 'bowl-village', x: 145, y: STEPS.step1, z: 389 },
+            { id: 'bowl-second', x: 111, y: STEPS.step2, z: 376 },
+            { id: 'bowl-third', x: 122, y: STEPS.step3, z: 366.5 },
+            { id: 'bowl-summit', x: 115, y: STEPS.summit, z: 357.5 },
+          ],
+          reads: [
+            'The last note does not stop. It goes on up, and hangs over the highest pool, waiting for something.',
+            '"Come back under a sky that comes down to look, or one with curtains. And do not look at the sky."',
+          ],
+        },
+      },
+      {
+        goal: 'Look into the highest pool, not at the sky',
+        hidden: true,
+        waiting:
+          'Falling stars, or lights in the north. You could wait. Or there is a shrine in the Fen that takes requests.',
+        task: {
+          by: 'visit',
+          x: 134,
+          z: 357.9,
+          reach: 6.5,
+          weather: ['stars', 'aurora'],
+          reads: [
+            'There are lights in the pool that are not in the sky. They make a house, upside down, with every window lit.',
+            '"There. They have plenty. Ask at the door, while it has one."',
+          ],
+        },
+      },
+      {
+        goal: 'Borrow a lamp from a house that is not there',
+        hidden: true,
+        waiting:
+          'A house that is only in the water? Wick waved at one, past the reeds. Ring their bell, and somebody may be in.',
+        task: {
+          by: 'find',
+          label: 'Take a lamp',
+          reach: 1.8,
+          bell: 0,
+          spots: [inFen(-8.4, 54.4, { id: 'water-house', y: 0.75 })],
+          reads: [
+            '"Take a lamp in with you," says the old man at the door. "We have plenty, and it is only a step down."',
+            'It is lit already. "Home," says the small light, "is where you first saw the others."',
+          ],
+        },
+      },
+      {
+        goal: 'Take it home, where small lights go round',
+        hidden: true,
+        waiting:
+          'Home? You have walked past it since your first night here, by the sound of it. So have I, every night.',
+        task: {
+          by: 'find',
+          label: 'Hold it to the water',
+          reach: 2.2,
+          time: ['night'],
+          spots: [{ id: 'pond', x: -4.5, y: LAWN, z: -20.5 }],
+          reads: [
+            'Ten lights, and they stop going round. Under them the water has stairs in it. It always had.',
+            '"It is only a step down," says the lamp. "Mind the first one."',
+          ],
+        },
+      },
+    ],
+    prize: { coins: 25_000, xp: 12_000, rod: 'tenth-lamp-rod' },
+  },
 ];
 
 /**
@@ -851,3 +1034,25 @@ export const REQUESTS: RequestRules = {
   gift: { every: 5, bait: { id: 'goldleaf-minnow', count: 5 } },
   restMinutes: 10,
 };
+
+/** The way down from the pond into the Room Below, and up again. */
+export const PASSAGES: readonly Passage[] = [
+  {
+    id: 'step-down',
+    label: 'Step down',
+    quest: 'a-step-down',
+    x: -4.5,
+    z: -20.5,
+    reach: 2.2,
+    to: { x: ROOM_BELOW.x, z: ROOM_BELOW.z + 9 },
+  },
+  {
+    id: 'step-up',
+    label: 'Climb the steps',
+    quest: 'a-step-down',
+    x: ROOM_BELOW.x,
+    z: ROOM_BELOW.z + 10.4,
+    reach: 1.8,
+    to: { x: -4.5, z: -20.5 },
+  },
+];

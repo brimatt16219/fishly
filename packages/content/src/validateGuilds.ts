@@ -1,6 +1,6 @@
+import type { Entry } from './entry.ts';
 import { GUILD_BOARDS } from './guildTypes.ts';
 import type { Content } from './types.ts';
-import type { Entry } from './validate.ts';
 
 /** As for a quest's goal: it stands in the same narrow line on a phone. */
 const LONGEST_GOAL = 46;
@@ -20,7 +20,8 @@ export function guildThings({ guilds }: Content): ReadonlySet<string> {
 
 /** Guilds: sizes, points, the bounty, goals, gear, gifts, boards and crests. */
 export function checkGuilds(content: Content, entry: (where: string) => Entry): void {
-  const { guilds, levels, baits, fish, rods, bobbers, looks, aquarium, townsfolk } = content;
+  const { guilds, levels, baits, relics, fish, rods, bobbers, looks, aquarium, townsfolk } =
+    content;
   const all = entry('Guilds');
   const once = (what: string, ids: readonly string[]): void => {
     if (new Set(ids).size < ids.length) all.fail(`two ${what} have the same id.`);
@@ -180,8 +181,11 @@ export function checkGuilds(content: Content, entry: (where: string) => Entry): 
     'the rating its gifts ask for',
     guilds.gifts.map(({ rating }) => rating),
   );
-  for (const { id, bait, look } of guilds.gifts) {
-    if (!bait && !look) all.fail(`its gift ${id} is empty.`);
+  for (const { id, bait, look, relic } of guilds.gifts) {
+    if (relic && !relics.some((one) => one.id === relic.id)) {
+      all.fail(`its gift ${id} has the relic ${relic.id}, unknown.`);
+    }
+    if (!bait && !look && !relic) all.fail(`its gift ${id} is empty.`);
     if (bait && !knowsBait(bait.id)) all.fail(`its gift ${id} has the bait ${bait.id}, unknown.`);
     if (look && !isLook(look)) all.fail(`its gift ${id} has the look ${look}, unknown.`);
   }

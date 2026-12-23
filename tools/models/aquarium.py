@@ -785,6 +785,50 @@ def house_in_the_water(m, v):
         m.box(0.06, tall, 0.05).tilt(z=6).at(x, 0, z).paint("fenMoss")
 
 
+def small_serpent(m, dark, light, fin, face, glow):
+    """Ithmere, no taller than a hand is long: two loops of it out of the bed, and three faces round its head."""
+    def coil(points, r):
+        n = len(points)
+        for i, (x, y, z) in enumerate(points[:-1]):
+            bx, by, bz = points[i + 1]
+            s = r * (1 - 0.25 * i / n)
+            m.loft([[(x - s, y, z - s), (x + s, y, z - s), (x + s, y, z + s), (x - s, y, z + s)],
+                    [(bx - s, by, bz - s), (bx + s, by, bz - s), (bx + s, by, bz + s), (bx - s, by, bz + s)]]).paint(dark if i % 2 else light)
+    for x0, x1, tall in ((0.72, 0.28, 0.34), (-0.3, -0.78, 0.28)):
+        arch = [(x0 + (x1 - x0) * t / 6, 0.02 + tall * math.sin(math.pi * t / 6), 0.06) for t in range(7)]
+        for i, (x, y, z) in enumerate(arch):
+            m.ball(0.12, 1).at(x, y - 0.06, z).paint(dark if i % 2 else light)
+            if 0 < i < 6:
+                m.pyramid(0.06, 0.16, 0.1).at(x, y + 0.12, z).paint(fin)
+    coil([(0.1, 0, -0.1), (0.02, 0.24, -0.12), (-0.04, 0.46, -0.06), (0, 0.66, 0)], 0.12)
+    for i in range(3):
+        a = i * 120
+        r = math.radians(a)
+        with m.group() as one:
+            m.lathe([(0.0, -0.2), (0.12, -0.13), (0.165, 0.02), (0.13, 0.15), (0.0, 0.2)], 8).scale(1, 1, 0.5).at(0, 0, 0).paint(face)
+            for x in (-0.06, 0.06):
+                m.box(0.05, 0.035, 0.03).at(x, 0.0, 0.075).paint("inkIndigo" if face == "porcelain" else "brass")
+        one.turn(a).at(0.13 * math.sin(r), 0.86, 0.13 * math.cos(r))
+        m.pyramid(0.09, 0.3, 0.05).tilt(z=(i - 1) * 24).at((i - 1) * -0.09, 0.98, -0.02).paint(fin)
+    m.lathe([(0.07, 0), (0.07, 0.04)], 8).tilt(x=90).at(0, 1.0, 0.16).paint(glow).use("flame")
+
+
+@decor("three-masked")
+def three_masked(m, v):
+    """Ithmere, for whoever has beaten it."""
+    small_serpent(m, "serpentDeep", "serpentMid", "finViolet", "porcelain", "moonlight")
+
+
+@decor("golden-serpent")
+def golden_serpent(m, v):
+    """The same in gold on a dark stone, for whoever was hardly touched."""
+    slab(m, -0.92, -0.3, 0.92, 0.42, 0, 0.12).paint("clothNavy")
+    slab(m, -0.84, -0.24, 0.84, 0.36, 0.12, 0.17).paint("sunGold")
+    with m.group() as up:
+        small_serpent(m, "brass", "sunGold", "lantern", "sunGold", "sparkWhite")
+    up.at(0, 0.16, 0)
+
+
 @decor("statue-plinth")
 def statue_plinth(m, v):
     """What the gold statue of a mastered fish stands on. The page adds the fish."""
@@ -792,6 +836,124 @@ def statue_plinth(m, v):
     m.box(0.5, 0.2, 0.38).at(0, 0.12, 0).paint("post")
     slab(m, -0.17, 0.18, 0.17, 0.215, 0.16, 0.28).paint("sunGold")
     m.cylinder(0.04, 0.2, 6).at(0, 0.32, 0).paint("sunGold")
+
+# Made at the workbench (task 3.10).
+
+
+@decor("pot-buoy")
+def pot_buoy(m, v):
+    # It came loose, and lies where it sank, its rope in a loop.
+    with m.group() as buoy:
+        m.lathe([(0.08, 0), (0.26, 0.14)], 8).paint("paintWhite")
+        m.lathe([(0.26, 0.14), (0.28, 0.32)], 8).paint("paintRed")
+        m.lathe([(0.28, 0.32), (0.2, 0.52)], 8).paint("paintWhite")
+        m.cylinder(0.045, 0.5, 6).at(0, 0.5, 0).paint("post")
+    buoy.tilt(z=-68).at(-0.32, 0.18, 0)
+    for i in range(9):
+        a = math.tau * i / 9
+        m.box(0.13, 0.06, 0.06).turn(90 - math.degrees(a)).at(
+            -0.1 + 0.24 * math.cos(a), 0, 0.3 + 0.14 * math.sin(a)
+        ).paint("rope")
+    m.box(0.3, 0.06, 0.06).turn(35).at(-0.36, 0, 0.18).paint("rope")
+
+
+@decor("moss-perch")
+def moss_perch(m, v):
+    # A fish the garden took over: moss from nose to tail, on a post of sea oak.
+    m.box(0.46, 0.09, 0.3).paint("plankDark")
+    m.box(0.09, 0.3, 0.09).at(0.02, 0.07, 0).paint("post")
+    with m.group() as fish:
+        side = [(0.42, 0.2), (0.3, 0.33), (0.08, 0.42), (-0.16, 0.36), (-0.32, 0.24)]
+        under = [(-0.32, 0.17), (-0.14, 0.08), (0.1, 0.02), (0.3, 0.08), (0.42, 0.16)]
+        outline = side + under
+        m.loft([[(x * 0.92, 0.2 + (y - 0.2) * 0.8, z) for x, y in outline] for z in (-0.13, 0.13)]).paint(
+            "leavesLight"
+        )
+        m.loft([[(x, y, z) for x, y in outline] for z in (-0.08, 0.08)]).paint("leaves")
+        # A tail in two halves, and a fin of longer moss along the back.
+        for lean in (-1, 1):
+            m.box(0.12, 0.3, 0.08).tilt(z=90 + lean * 42).at(-0.32, 0.2, 0).paint("leavesLight")
+        for i in range(4):
+            m.pyramid(0.12, 0.15, 0.09).at(0.18 - i * 0.12, 0.36 + (0.03 if i in (1, 2) else -0.02), 0).paint(
+                "fenMossSun"
+            )
+        m.box(0.09, 0.09, 0.3).at(0.27, 0.21, 0).paint("sparkWhite")
+        m.box(0.05, 0.055, 0.32).at(0.28, 0.225, 0).paint("eye")
+        for x, y, c in ((0.02, 0.24, "blossom"), (-0.14, 0.28, "coralYellow"), (0.08, 0.1, "blossom")):
+            m.ball(0.04).at(x, y, 0.13).paint(c)
+    fish.tilt(z=9).at(0, 0.34, 0)
+    m.ball(0.09).at(0.17, 0.05, 0.08).paint("leaves")
+    m.ball(0.07).at(-0.16, 0.05, -0.05).paint("leavesLight")
+
+
+@decor("sand-glass")
+def sand_glass(m, v):
+    # For the first weekly card: an hourglass in a brass frame, half run.
+    for y in (0, 0.66):
+        m.cylinder(0.27, 0.07, 8).at(0, y, 0).paint("brass")
+        m.cylinder(0.22, 0.04, 8).at(0, y + (0.05 if y == 0 else -0.03), 0).paint("clothMustard")
+    for i in range(4):
+        a = (i + 0.5) / 4 * math.tau
+        m.box(0.05, 0.62, 0.05).at(0.21 * math.cos(a), 0.06, 0.21 * math.sin(a)).paint("brass")
+    # Glass is drawn solid, so what is behind it shows as bands of its own.
+    m.lathe([(0.17, 0.08), (0.17, 0.17), (0.12, 0.25)], 8).paint("sunGold")
+    m.lathe([(0.12, 0.25), (0.04, 0.37), (0.08, 0.42)], 8).paint("ice")
+    m.lathe([(0.08, 0.42), (0.17, 0.53)], 8).paint("sunGold")
+    m.lathe([(0.17, 0.53), (0.16, 0.65)], 8).paint("ice")
+
+
+@decor("little-stair")
+def little_stair(m, v):
+    # Four pale steps, and one drop of water that never runs off the second.
+    for i in range(4):
+        m.box(0.62 - i * 0.06, 0.16, 0.6 - i * 0.14).at(0, i * 0.16, -i * 0.07).paint(
+            "ivoryLight" if i % 2 else "ivory"
+        )
+        m.box(0.64 - i * 0.06, 0.035, 0.05).at(0, i * 0.16 + 0.13, 0.29 - i * 0.14).paint("ivoryDark")
+    m.ball(0.08, 2).scale(1, 0.7, 1).at(0.12, 0.31, 0.12).paint("sparkAqua").use("flame")
+    m.ball(0.06).at(-0.2, 0.62, -0.2).paint("coralPink")
+    m.box(0.05, 0.12, 0.05).at(-0.2, 0.62, -0.2).paint("coralOrange")
+
+
+@decor("lost-doorstep")
+def lost_doorstep(m, v):
+    # A step, a frame, a door left ajar. There is nothing behind it.
+    m.box(0.74, 0.12, 0.5).at(0, 0, 0.06).paint("fenStone")
+    m.box(0.6, 0.03, 0.34).at(0, 0.12, 0.08).paint("fenStoneTop")
+    for x in (-0.3, 0.3):
+        m.box(0.1, 0.92, 0.12).at(x, 0.12, -0.1).paint("bogWood")
+    m.box(0.78, 0.11, 0.15).at(0, 1.02, -0.1).paint("bogWood")
+    with m.group() as door:
+        m.box(0.48, 0.86, 0.07).at(0.24, 0, 0).paint("ghostWall")
+        for y in (0.18, 0.62):
+            m.box(0.46, 0.06, 0.09).at(0.24, y, 0).paint("ghostCloth")
+        m.ball(0.045).at(0.41, 0.38, 0.05).paint("sunGold")
+    door.turn(-42).at(-0.24, 0.13, -0.06)
+    m.box(0.14, 0.05, 0.2).turn(12).at(0.14, 0.15, 0.16).paint("canvasRed")
+
+
+@decor("quiet-mask")
+def quiet_mask(m, v):
+    # A painted face with its mouth shut, leaning on a stone.
+    m.rock(0.3).at(0.05, 0, -0.2).paint("fenStone")
+    m.rock(0.16).at(-0.32, 0, 0.02).paint("fenStoneWet")
+    with m.group() as mask:
+        m.loft(
+            [
+                [(-0.3, 0.42, z), (-0.2, 0.08, z), (0, -0.02, z), (0.2, 0.08, z), (0.3, 0.42, z), (0.2, 0.68, z), (0, 0.74, z), (-0.2, 0.68, z)]
+                for z in (0, 0.09)
+            ]
+        ).paint("sparkWhite")
+        for side in (-1, 1):
+            m.box(0.15, 0.035, 0.05).tilt(z=side * -10).at(side * 0.13, 0.42, 0.08).paint("eye")
+            m.box(0.1, 0.09, 0.04).at(side * 0.19, 0.22, 0.075).paint("blush")
+            m.box(0.14, 0.05, 0.05).tilt(z=side * 14).at(side * 0.14, 0.55, 0.075).paint("roof")
+        m.box(0.05, 0.13, 0.06).at(0, 0.27, 0.08).paint("ivory")
+        # The mouth, closed.
+        m.box(0.13, 0.035, 0.05).at(0, 0.14, 0.08).paint("roof")
+        m.box(0.1, 0.12, 0.05).at(0, 0.62, 0.07).paint("sunGold")
+    mask.tilt(x=-17).at(0, 0.03, 0.1)
+    m.box(0.05, 0.05, 0.3).turn(50).at(0.36, 0, 0.12).paint("roof")
 
 
 # ---------------------------------------------------------------- lights

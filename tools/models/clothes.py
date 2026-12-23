@@ -539,6 +539,47 @@ def scales_lower(m, v):
     m.box(WRIST + 0.03, 0.05, WRIST + 0.03).at(0, -0.23, 0).paint("sunGold")
 
 
+# For fifteen weekly cards: a long coat with the tide going up it in three bands.
+def tide_band(m, width, depth, y):
+    trim(m.box(width + 0.02, 0.05, depth + 0.02).at(0, y, 0), "clothTeal")
+    count = max(2, round(width / 0.13))
+    for n in range(count):
+        x = (n - (count - 1) / 2) * width / count
+        for side in (-1, 1):
+            trim(m.box(width / count * 0.6, 0.05, 0.03).at(x, y + 0.045, side * depth / 2), "clothTeal")
+
+
+@piece("topStyle", "tides", "torso")
+def tides(m, v):
+    tint(chest(m, 0.05), "clothNavy")
+    for y in (0.08, 0.26):
+        tide_band(m, WIDTH + 0.05, DEPTH + 0.05, y)
+    m.box(0.05, 0.6, 0.03).at(0, 0, FRONT + 0.045).paint("sunGold")
+    for side in (-1, 1):
+        tint(m.box(0.13, 0.1, 0.34).tilt(z=side * 14).at(side * 0.14, 0.56, 0), "clothNavy")
+    m.ball(0.04).at(0, 0.45, FRONT + 0.05).paint("moonWhite")
+
+
+@piece("topStyle", "tides", "hips")
+def tides_hips(m, v):
+    tails(m, -0.42, color="clothNavy")
+    for side in (-1, 1):
+        trim(m.box(0.05, 0.42, 0.03).at(side * 0.13, -0.38, FRONT + 0.02), "clothTeal")
+
+
+@piece("topStyle", "tides", "upper")
+def tides_upper(m, v):
+    tint(m.box(ARM + 0.04, UPPER, ARM + 0.04).at(0, -UPPER, 0), "clothNavy")
+    tide_band(m, ARM + 0.04, ARM + 0.04, -0.2)
+
+
+@piece("topStyle", "tides", "lower")
+def tides_lower(m, v):
+    tint(m.box(WRIST + 0.07, 0.2, WRIST + 0.07).at(0, -0.2, 0), "clothNavy")
+    tide_band(m, WRIST + 0.07, WRIST + 0.07, -0.18)
+    skin(m.box(WRIST, LOWER, WRIST).at(0, -LOWER, 0))
+
+
 # ---------------------------------------------------------------- trousers and skirts
 
 

@@ -9,7 +9,7 @@ import {
   HALL_AT,
   type HallMessage,
   type HallView,
-  isInHall,
+  isIndoors,
   type Move,
   ROOM,
   ROOM_NAME,
@@ -260,14 +260,14 @@ describe('a hall in the room', () => {
     const [welcome] = await page.ask({ type: 'enter' });
     expect(welcome).toMatchObject({ type: 'hall', welcome: true, hall: { mine: true } });
     expect(page.view().tanks).toMatchObject([{ id: 'first-light', fish: [] }]);
-    await until(() => page.moves.some((move) => isInHall(move.z)));
+    await until(() => page.moves.some((move) => isIndoors(move.z)));
 
     // A move from before the page heard is passed over, and walking inside works.
     page.room.send(ROOM.move, { ...doors, facing: 0 });
     const inside = { x: HALL_AT.x + 0.3, z: HALL_AT.z + AQUARIUM.entrance.z, facing: 1 };
     page.room.send(ROOM.move, inside);
     const others = young.room.state as { players: Map<string, { z: number; inside: string }> };
-    await until(() => isInHall(others.players.get(page.room.sessionId)?.z ?? 0));
+    await until(() => isIndoors(others.players.get(page.room.sessionId)?.z ?? 0));
     expect(others.players.get(page.room.sessionId)?.inside).toBe(page.view().key);
 
     // Nobody fishes in there.

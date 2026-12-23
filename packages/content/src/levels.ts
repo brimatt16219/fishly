@@ -3,9 +3,8 @@ import type { Levels } from './types.ts';
 /**
  * Level 300 is meant to arrive at roughly 650 hours of active play.
  *
- * `unlocks` will hold the first enchant at 30 and crafting recipes, each
- * added by the task that builds it. Rods,
- * baits and bags that need a level say so themselves, and the banner finds them there.
+ * `unlocks` holds no more than two to a level. Rods, baits, bags and what a workbench makes
+ * say themselves which level they need, and the banner finds them there.
  */
 export const LEVELS: Levels = {
   cap: 300,
@@ -13,11 +12,19 @@ export const LEVELS: Levels = {
   unlocks: [
     { level: 8, words: 'Your own aquarium hall' },
     { level: 10, words: 'Your first charm slot' },
-    { level: 10, words: 'Joining a guild' },
+    { level: 10, words: 'The workbench and a first trap' },
+    { level: 13, words: 'The Tide Table' },
+    { level: 14, words: 'A second trap place' },
+    { level: 15, words: 'Joining a guild' },
     { level: 20, words: 'Trading with other players' },
+    { level: 22, words: 'The Hand Net and a third trap' },
+    { level: 26, words: 'A fourth trap place' },
+    { level: 30, words: 'The altar under Tidelight Knoll' },
     { level: 40, words: 'A second charm slot' },
     { level: 50, words: 'Founding a guild' },
+    { level: 60, words: 'Silver Relics for sale' },
     { level: 100, words: 'A third charm slot' },
+    { level: 100, words: 'A second slot on a rod' },
   ],
   charmSlots: [10, 40, 100],
 };

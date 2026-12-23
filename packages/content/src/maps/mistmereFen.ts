@@ -236,7 +236,15 @@ const THINGS: readonly Row[] = [
   ['way-end', -2.33, 0.7, 48.44, -45],
   // The gate, and the ring behind it.
   ['mask-gate', -6.36, 1.2, -6.36, 45],
-  ['gate-roots', -6.36, 1.2, -6.36, 45],
+  // Its roots and faces are the page's to move (apps/client/src/boss/Lair.ts).
+  ['lair-well', -24.04, 1.2, -12.04],
+  ['lair-well', -15.55, 1.2, -15.55],
+  ['lair-well', -12.04, 1.2, -24.04],
+  ['lair-well', -15.55, 1.2, -32.53],
+  ['lair-well', -24.04, 1.2, -36.04],
+  ['lair-well', -32.53, 1.2, -32.53],
+  ['lair-well', -36.04, 1.2, -24.04],
+  ['lair-well', -32.53, 1.2, -15.55],
   ['moon-mirror', -24.04, 1.2, -9.64],
   ['moon-mirror', -9.64, 1.2, -24.04, 90],
   ['moon-mirror', -13.86, 1.2, -34.22, 135],

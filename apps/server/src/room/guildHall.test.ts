@@ -191,7 +191,7 @@ describe("a guild's hall", () => {
       if (!page) throw new Error('no page');
       const fish = ids.map((id) => ({ id, fishId: SPRAT.fishId, grams: SPRAT.grams }));
       const told = { fish, bobbers: [], bait: {} } as unknown as Giving['told'];
-      const rest = { bobbers: [], bait: {}, worth: 1, capacity: 99, most: 99 };
+      const rest = { bobbers: [], bait: {}, worth: 1, capacity: 99, most: 99, parts: {} };
       return { ...keyOf(page), fish: ids, told, ...rest };
     };
     const trade = (id: string) =>
@@ -200,6 +200,7 @@ describe("a guild's hall", () => {
         sides: [side(pages[0], [id]), side(pages[1], [])],
         keepHours: 24,
         mostBait: 999,
+        mostParts: 999,
       });
     // Lent, traded and sold in the same moment: one of them.
     const ends = { lent: 0, traded: 0, sold: 0 };

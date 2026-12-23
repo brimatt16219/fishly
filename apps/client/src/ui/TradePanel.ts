@@ -1,9 +1,10 @@
-import { BAITS, BOBBERS, FISH, type FishSpecies, SOCIAL } from '@fishly/content';
+import { BAITS, BOBBERS, FISH, type FishSpecies, PARTS, SOCIAL } from '@fishly/content';
 import {
   BAIT_PACKS,
   type BagFish,
   type BagView,
   type FishVariant,
+  mayTrade,
   type TradeMessage,
   type TradeRequest,
   type TradeSideView,
@@ -21,9 +22,17 @@ import { blank, paint, stamp } from './pixelArt';
 import { fishLines, inCoins, thingName, wholeName } from './tradeWords';
 
 type Trade = Extract<TradeMessage, { type: 'trade' }>;
-type Tab = 'fish' | 'bait' | 'bobbers';
-const TABS = ['fish', 'bait', 'bobbers'] as const;
-const TAB_NAMES: Record<Tab, string> = { fish: 'Fish', bait: 'Bait', bobbers: 'Bobbers' };
+type Tab = 'fish' | 'parts' | 'bait' | 'bobbers';
+const TABS = ['fish', 'parts', 'bait', 'bobbers'] as const;
+const TAB_NAMES: Record<Tab, string> = {
+  fish: 'Fish',
+  parts: 'Parts',
+  bait: 'Bait',
+  bobbers: 'Bobbers',
+};
+
+/** How many of a part a press puts in: recipes ask for a few. */
+const PART_PACKS = [1, 5] as const;
 
 /** Size of a fish in a slot, in pixels of its own. */
 const SLOT_FISH = SMALL.shown;
@@ -312,26 +321,16 @@ export class TradePanel extends ListPanel {
     if (this.tab === 'bait') {
       const rows = bag.baits.map(({ id, count }) => {
         const name = BAITS.find((bait) => bait.id === id)?.name ?? id;
-        const inside = mine.things.find((thing) => thing.kind === 'bait' && thing.id === id);
-        const given = inside?.count ?? 0;
-        const packs = document.createElement('div');
-        packs.className = 'packs';
-        for (const pack of BAIT_PACKS) {
-          const more = this.button(`+${pack}`, () =>
-            put({ kind: 'bait', id, count: given + pack }),
-          );
-          more.disabled = given + pack > count;
-          more.setAttribute('aria-label', `Put in ${pack} ${name}`);
-          packs.append(more);
-        }
-        return this.row(
-          this.iconPicture(gearIcon(id)),
-          name,
-          [`${given > 0 ? `${given} in the trade, ` : ''}${count - given} left`],
-          packs,
-        );
+        return this.pileRow({ kind: 'bait', id, count }, name, mine, put);
       });
       return rows.length > 0 ? rows : [this.text('No bait.')];
+    }
+    if (this.tab === 'parts') {
+      const rows = PARTS.filter(mayTrade).flatMap(({ id, name }) => {
+        const count = bag.pouch[id] ?? 0;
+        return count > 0 ? [this.pileRow({ kind: 'part', id, count }, name, mine, put)] : [];
+      });
+      return rows.length > 0 ? rows : [this.text('No crafting parts.')];
     }
     const bobbers = BOBBERS.filter(({ id, soldIn }) => soldIn !== null && bag.bobbers.includes(id));
     if (bobbers.length === 0) return [this.text('No bobber that was bought. Those can be traded.')];
@@ -346,6 +345,31 @@ export class TradePanel extends ListPanel {
       );
       return row;
     });
+  }
+
+  /** A pile of one bait or one part, to put some of it in. */
+  private pileRow(
+    { kind, id, count }: { kind: 'bait' | 'part'; id: string; count: number },
+    name: string,
+    mine: TradeSideView,
+    put: (thing: TradeThing) => void,
+  ): HTMLElement {
+    const inside = mine.things.find((thing) => thing.kind === kind && thing.id === id);
+    const given = inside?.count ?? 0;
+    const packs = document.createElement('div');
+    packs.className = 'packs';
+    for (const pack of kind === 'bait' ? BAIT_PACKS : PART_PACKS) {
+      const more = this.button(`+${pack}`, () => put({ kind, id, count: given + pack }));
+      more.disabled = given + pack > count;
+      more.setAttribute('aria-label', `Put in ${pack} ${name}`);
+      packs.append(more);
+    }
+    return this.row(
+      this.thingPicture({ kind, id }),
+      name,
+      [`${given > 0 ? `${given} in the trade, ` : ''}${count - given} left`],
+      packs,
+    );
   }
 
   private fishRow(

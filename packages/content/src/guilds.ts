@@ -10,7 +10,7 @@ const LAWN = 0.95;
  */
 export const GUILDS: GuildRules = {
   found: { level: 50, coins: 50_000 },
-  joinLevel: 10,
+  joinLevel: 15,
   restHours: 24,
   name: { shortest: 3, longest: 20 },
   tag: { shortest: 2, longest: 4 },
@@ -125,7 +125,13 @@ export const GUILDS: GuildRules = {
       counts: { of: 'size' },
       each: 5,
     },
-    // 'Shared Work', to finish weekly tasks (3 each), joins them with the week's pool of task 3.12.
+    {
+      id: 'shared-work',
+      name: 'Shared Work',
+      words: 'Finish {n} jobs of the Tide Table',
+      counts: { of: 'tasks' },
+      each: 3,
+    },
   ],
   goal: {
     activeDays: 14,
@@ -171,8 +177,9 @@ export const GUILDS: GuildRules = {
   gifts: [
     { id: 'crabs', rating: 1_000, bait: { id: 'peeler-crab', count: 20 } },
     { id: 'roe', rating: 4_000, bait: { id: 'salted-roe', count: 20 } },
-    // At 10,000 and at 40,000 comes a Clay Relic each, once there are relics (task 3.9).
+    { id: 'first-relic', rating: 10_000, relic: { id: 'clay-relic', count: 1 } },
     { id: 'minnows', rating: 20_000, bait: { id: 'goldleaf-minnow', count: 20 } },
+    { id: 'second-relic', rating: 40_000, relic: { id: 'clay-relic', count: 1 } },
     { id: 'cape', rating: 80_000, look: 'crestcape', bait: { id: 'goldleaf-minnow', count: 40 } },
   ],
   taking: { days: 7, points: 100 },

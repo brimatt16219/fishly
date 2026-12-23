@@ -665,6 +665,46 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    // ---- Only from an enchant
+    {
+      id: 'ropebound',
+      name: 'Ropebound',
+      price: 2,
+      look: {
+        colors: { back: 0x6e4b33, side: 0xc8b07a, belly: 0xeadfb8, fin: 0x8a5f3a },
+        blend: 0.8,
+        mark: 0x5a3a26,
+        patches: { colors: [0xeadfb8, 0x8a6a3e], amount: 0.36, where: 'all' },
+        sparks: [0xfff3cf, 0xc8b07a, 0x6e4b33],
+        aura: [
+          { kind: 'haze', colors: [0xeadfb8, 0xc8b07a, 0x6e4b33] },
+          {
+            kind: 'motes',
+            colors: [0xfff3cf, 0xeadfb8, 0xc8b07a],
+            shape: 'dot',
+            count: 5,
+            drift: 'down',
+          },
+        ],
+      },
+    },
+    {
+      id: 'forgemarked',
+      name: 'Forgemarked',
+      price: 4,
+      look: {
+        colors: { back: 0x343a46, side: 0x67707e, belly: 0xa9adb4, fin: 0x4a505c },
+        blend: 0.88,
+        mark: 0xff9a3a,
+        patches: { colors: [0xff8a2a, 0xffd27a], amount: 0.16, where: 'all', glows: true },
+        sparks: [0xffffff, 0xffc060, 0xe0501e],
+        aura: [
+          { kind: 'haze', colors: [0xffb45a, 0xb0563a, 0x4a505c] },
+          { kind: 'flares', colors: [0xfff0b0, 0xff9a3a, 0xc8462a], count: 4 },
+          { kind: 'motes', colors: [0xfff0b0, 0xff9a3a, 0xd93a1a], shape: 'dot', count: 8 },
+        ],
+      },
+    },
     // ---- Seasons
     {
       id: 'petalfall',
@@ -864,6 +904,28 @@ export const VARIANTS: VariantRules = {
             count: 4,
             drift: 'down',
           },
+        ],
+      },
+    },
+    {
+      // Only Ithmere gives it: on one fish for each win, and now and then by the rod made of its masks.
+      id: 'moonmasked',
+      name: 'Moonmasked',
+      // Not told to the island: whoever has the rod lands one in twenty.
+      price: 5,
+      look: {
+        colors: { back: 0x131c30, side: 0x2a3f68, belly: 0xf4f0e7, fin: 0x4b4f96 },
+        blend: 0.94,
+        mark: 0xe0b650,
+        patches: { colors: [0xf4f0e7, 0xcfdcf6], amount: 0.3, where: 'all' },
+        glow: { color: 0x7fa8e0, strength: 0.16 },
+        eye: 0xffe39a,
+        sparks: [0xffffff, 0xcfdcf6, 0xe0b650],
+        aura: [
+          { kind: 'halo', colors: [0xffffff, 0xcfdcf6, 0x6f86b8] },
+          { kind: 'haze', colors: [0xcfdcf6, 0x4b4f96, 0x131c30] },
+          { kind: 'orbit', colors: [0xffffff, 0xf4f0e7, 0xe0b650], shape: 'shard', count: 3 },
+          { kind: 'glints', colors: [0xffffff, 0xffe39a], count: 4 },
         ],
       },
     },

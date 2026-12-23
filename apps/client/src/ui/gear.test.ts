@@ -38,10 +38,13 @@ describe('gear on the page', () => {
     expect(charm('salt-compass')).toBe('Lure +12 in the Open Sea');
     expect(charm('keepers-pebble')).toBe('Luck +20 at Coral Steps');
     expect(charm('thimble-bell')).toBe('Lure +6, Luck +14 in Mistmere Fen');
-    expect(RODS.flatMap(rodCoatWords)).toEqual([
+    expect(RODS.filter(({ path }) => path !== 'crafted').flatMap(rodCoatWords)).toEqual([
       'Turns 20% of plain fish Reefgrown, wherever you fish',
       'Turns 16% of plain fish Bogwrapped, wherever you fish',
+      'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
+    expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');
+    expect(charm('pocket-barometer')).toBe('Lure +10 in rain, fog, wind and storm');
     expect(charm('bait-tin')).toBe('Keeps the bait 25% of the time');
     expect(charm('owl-feather')).toBe('Control +3, Calm +6 at night');
     for (const entry of BAITS) expect(baitWords(entry), entry.id).not.toBe('');

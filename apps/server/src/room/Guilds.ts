@@ -78,7 +78,7 @@ import {
   setRank,
 } from '../db/guilds.ts';
 import { databaseCode, moving, type SeatKey } from '../db/moving.ts';
-import { NotEnoughCoins, type PlayerStore } from '../db/PlayerStore.ts';
+import { type Also, NotEnoughCoins, type PlayerStore } from '../db/PlayerStore.ts';
 import { guildLog, hearGuild } from '../social/GuildTalk.ts';
 import { Often } from '../social/Often.ts';
 import type { GuildNudge } from '../social/Social.ts';
@@ -114,6 +114,9 @@ interface Member {
   sent: string;
   deaf: () => void;
 }
+
+/** Writes what a deed brings a guild, in the transaction of the deed, and gives what is to be told of it once all is saved. */
+export type Scoring = Also<() => void>;
 
 /** Guilds: the page's requests, and what the members here are shown and told. */
 export class Guilds {
@@ -613,13 +616,21 @@ export class Guilds {
     if (!house) return 'member';
     if (!gift || !monthsNow().includes(month)) return 'unknown';
     if (this.room.isTrading(seat)) return 'trading';
-    const { bait } = gift;
-    const room = bait ? MOST_BAIT - seat.bag.baitCount(bait.id) : 0;
+    const { bait, relic } = gift;
+    const { pouch } = seat.bag;
+    const most = this.room.content.stock.most;
+    const room = relic
+      ? most - pouch.count(relic.id)
+      : bait
+        ? MOST_BAIT - seat.bag.baitCount(bait.id)
+        : 0;
+    if (relic && room < relic.count) return 'pouch';
     const given = await this.writing(seat, (saved, who) =>
       takeGift(saved.db, who, house.id, { month, gift, room }, this.rules),
     );
     if (bait && given.bait > 0)
       seat.bag.keep({ coins: 0, bait: { id: bait.id, count: given.bait } });
+    if (relic) pouch.add({ [relic.id]: given.relics });
     if (given.look) this.room.gotGuildThing(seat, { id: given.look, kind: 'look' });
     this.room.bagChanged(seat);
     await this.done(seat, { type: 'gift', giftId, month });
@@ -668,72 +679,98 @@ export class Guilds {
   }
 
   /**
-   * What a landed fish adds to its catcher's guild, for the transaction that
-   * saves the catch: its points, the month's best fish, and their part in the
-   * goal of the week. It gives what is to be told of it once all is saved.
-   * Nothing for a player in no guild.
+   * What fish landed on one line add to their catcher's guild, for the
+   * transaction that saves the catch: points, the month's best fish, and their
+   * part in the goal of the week. It gives what is to be told of it once all is
+   * saved. Nothing for a player in no guild. Fish out of traps and nets are
+   * never asked about: they bring a guild nothing.
    */
-  landed(
-    seat: Seat,
-    fish: CaughtFish,
-    time: TimeOfDay,
-  ): ((tx: Transaction, playerId: string) => Promise<() => void>) | undefined {
+  landed(seat: Seat, fishes: readonly CaughtFish[], time: TimeOfDay): Scoring | undefined {
     const house = this.members.get(seat)?.house;
-    const species = this.room.content.fish.find(({ id }) => id === fish.fishId);
-    if (!house || !species) return undefined;
+    if (!house) return undefined;
     const { rules } = this;
+    const { fish: all, variants } = this.room.content;
     const now = Date.now();
     const bounty: Bounty = bountyAt(now, rules);
-    const points = fishPoints(species, rules, bounty);
     const week = weekOf(now);
     const goal = goalOf(week, rules);
-    const counts = countsFor(goal, fish, species.rarity, time);
-    const told = { fishId: fish.fishId, grams: fish.grams, ...variantOf(fish) };
-    // The goal's size is fixed by whoever adds to it first in the week.
-    const target = goalTarget(goal, house.row?.active ?? 0, rules);
+    const parts = fishes.flatMap((fish) => {
+      const species = all.find(({ id }) => id === fish.fishId);
+      if (!species) return [];
+      const told = { fishId: fish.fishId, grams: fish.grams, ...variantOf(fish) };
+      const scored = {
+        guildId: house.id,
+        month: monthOf(now),
+        week,
+        points: fishPoints(species, rules, bounty),
+        catches: 1 as const,
+        grams: fish.grams,
+        rarest: this.room.rarenessOf(fish),
+        fish: told,
+      };
+      const isGreat = GREAT.has(species.rarity) || isNews(fish, variants);
+      return [{ scored, told, isGreat, counts: countsFor(goal, fish, species.rarity, time) }];
+    });
     return async (tx, playerId) => {
-      const kept = await score(
-        tx,
-        playerId,
-        {
-          guildId: house.id,
-          month: monthOf(now),
-          week,
-          points,
-          catches: 1,
-          grams: fish.grams,
-          rarest: this.room.rarenessOf(fish),
-          fish: told,
-        },
-        rules.points.aWeek,
-      );
-      const part = counts
-        ? await addToGoal(tx, { playerId, guildId: house.id }, { week, id: goal.id, target }, 1)
-        : undefined;
+      let kept = 0;
+      for (const { scored } of parts) {
+        kept += await score(tx, playerId, scored, rules.points.aWeek);
+      }
+      const counted = parts.filter(({ counts }) => counts).length;
+      const isMet = await this.addToGoal(tx, house, playerId, week, counted);
       return () => {
         this.brought(seat, house, kept);
-        // One fish at a time, so the target is met exactly once.
-        if (part && part.done === part.target) this.note(house, 'goal');
-        if (GREAT.has(species.rarity) || isNews(fish, this.room.content.variants)) {
-          this.note(house, 'fish', playerId, { fish: told });
+        if (isMet) this.note(house, 'goal');
+        for (const { told, isGreat } of parts) {
+          if (isGreat) this.note(house, 'fish', playerId, { fish: told });
         }
       };
     };
   }
 
-  /** Points for something other than a fish: a task of the week, or a boss that was beaten. */
-  async earned(seat: Seat, what: 'task' | 'boss'): Promise<void> {
+  /**
+   * What jobs of the week or a beaten boss add to a player's guild, for the
+   * transaction that pays the player for them.
+   */
+  worked(seat: Seat, what: 'task' | 'boss', count: number): Scoring | undefined {
     const house = this.members.get(seat)?.house;
-    if (!house) return;
+    if (!house || count < 1) return undefined;
+    const { rules } = this;
     const now = Date.now();
-    const points = this.rules.points[what];
-    const scored = { guildId: house.id, month: monthOf(now), week: weekOf(now), points };
-    const kept = await this.writing(seat, (saved, who) =>
-      moving(saved.db, [who], (tx) =>
-        score(tx, who.playerId, { ...scored, catches: 0 }, this.rules.points.aWeek),
-      ),
-    );
-    this.brought(seat, house, kept);
+    const week = weekOf(now);
+    const scored = {
+      guildId: house.id,
+      month: monthOf(now),
+      week,
+      points: rules.points[what] * count,
+      catches: 0 as const,
+    };
+    const counts = what === 'task' && goalOf(week, rules).counts.of === 'tasks';
+    return async (tx, playerId) => {
+      const kept = await score(tx, playerId, scored, rules.points.aWeek);
+      const isMet = await this.addToGoal(tx, house, playerId, week, counts ? count : 0);
+      return () => {
+        this.brought(seat, house, kept);
+        if (isMet) this.note(house, 'goal');
+      };
+    };
+  }
+
+  /** Adds to the goal of the week, and says whether that met it. */
+  private async addToGoal(
+    tx: Transaction,
+    house: House,
+    playerId: string,
+    week: number,
+    count: number,
+  ): Promise<boolean> {
+    if (count < 1) return false;
+    const goal = goalOf(week, this.rules);
+    // The goal's size is fixed by whoever adds to it first in the week.
+    const target = goalTarget(goal, house.row?.active ?? 0, this.rules);
+    const who = { playerId, guildId: house.id };
+    const part = await addToGoal(tx, who, { week, id: goal.id, target }, count);
+    return part.done >= part.target && part.done - count < part.target;
   }
 
   /** Tells a player what they brought their guild, and now and then brings its best month up to date. */

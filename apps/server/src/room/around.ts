@@ -41,6 +41,8 @@ export interface Around {
   /** Whether the watch has paused trading and the boards for them, and that counts. */
   isLimited(seat: Seat): boolean;
   isAtHelm(seat: Seat): boolean;
+  /** Whether they stand where the great boss fights now. */
+  inFight(seat: Seat): boolean;
   privacyOf(seat: Seat): Privacy;
   areFriends(seat: Seat, other: Seat): boolean;
   /**

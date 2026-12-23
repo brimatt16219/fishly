@@ -470,4 +470,30 @@ describe.each([
       expect(saved.requests).toEqual([rests(2)]);
     });
   });
+
+  it('pays for a fight against a boss once, with all it brought in one write', async () => {
+    const { id } = await store.devPlayer(randomUUID(), 'driftwood-rod');
+    const pay = { coins: 600, xp: 500, stock: { 'mask-shard': 2 } };
+    const won = { boss: 'ithmere', won: true, coated: 1, pay } as const;
+    const fight = randomUUID();
+    await store.bossFought(id, { ...won, fight, hits: 3 }, [{ kind: 'decor', id: 'statue' }]);
+    await expect(store.bossFought(id, { ...won, fight, hits: 0 })).rejects.toThrow(/already/);
+    await store.bossFought(id, { ...won, fight: randomUUID(), hits: 1 });
+    const lost = { ...won, won: false, coated: 0, pay: { coins: 90, xp: 90 } };
+    await store.bossFought(id, { ...lost, fight: randomUUID(), hits: 0 });
+    let saved = await store.load(id);
+    expect(saved).toMatchObject({ coins: 1290, xp: 1090 });
+    expect(saved.hall.decor).toEqual(['statue']);
+    // A lost fight without a hit is no record.
+    expect(saved.bosses).toMatchObject([{ wins: 2, coated: 2, fewestHits: 1 }]);
+    // Its shards lie in the pouch, two for each win.
+    expect(saved.stock['mask-shard']).toMatchObject({ count: 4, known: true });
+    expect(saved.bosses[0]?.firstWon).toBeGreaterThan(0);
+    // The fish it owes in its coat are counted off as they are landed.
+    await store.recordCatch(id, { ...fish('dock-sprat', 40), coat: 'x' }, randomUUID(), {
+      owedBy: 'ithmere',
+    });
+    saved = await store.load(id);
+    expect(saved.bosses[0]?.coated).toBe(1);
+  });
 });
