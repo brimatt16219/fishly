@@ -458,6 +458,7 @@ body.touch #top .for-keys {
   overflow-wrap: anywhere;
 }
 #boards .standing .detail {
+  display: block;
   margin: 0;
 }
 #boards .standing > .worth {

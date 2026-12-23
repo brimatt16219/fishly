@@ -177,7 +177,8 @@ export class GuildPanel extends ListPanel {
   private isDone(what: GuildRequest['type']): void {
     const words: Partial<Record<GuildRequest['type'], string>> = {
       found: 'Your guild is made.',
-      ask: 'Asked.',
+      // An open guild takes them in at once.
+      ask: this.guild ? `You are in ${this.guild.name}.` : 'Asked.',
       invite: 'Sent.',
       inviteName: 'Sent.',
       rename: 'The guild has its new name.',

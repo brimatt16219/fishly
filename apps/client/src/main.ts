@@ -4039,7 +4039,6 @@ async function start(): Promise<void> {
     planks?.update(others.ashore(), waysNow);
     standBy.update(player.position);
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
-    townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     if (statues && island) {
       const told = [...island.statues];
       if (told.join('|') !== statuesShown) {
@@ -4047,7 +4046,10 @@ async function start(): Promise<void> {
         statues.set(told.flatMap((text) => readStatue(text) ?? []));
       }
       statues.update(player.position, rig.camera, pipeline.canvas, !panelIsOpen() && !card.visible);
+      // The clerk stands so close behind them that her name would lie over the words.
+      if (townsfolk) townsfolk.hushed = statues.reads ? GUILDS.clerk : undefined;
     }
+    townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     if (inHall) {
       hall?.update({
         delta: drawnDelta,

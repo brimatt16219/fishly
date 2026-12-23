@@ -147,19 +147,30 @@ export class BoardPanel extends ListPanel {
     }
     who.append(name);
     const what = fish && fishName(fish, { fish: FISH, variants: VARIANTS });
-    if (what) who.append(this.text(what, 'detail'));
+    if (what) who.append(this.detail(what));
+    if (tiers !== undefined) {
+      who.append(this.detail(`${number(tiers)} mastery tier${tiers === 1 ? '' : 's'}`));
+    }
     row.append(at, ...(crest ? [crestPicture(crest)] : []), who);
-    const worth = this.worth(value, tiers);
+    const worth = this.worth(value);
     if (worth) row.append(this.text(worth, 'worth'));
     return row;
   }
 
-  private worth(value: number | undefined, tiers: number | undefined): string {
+  private worth(value: number | undefined): string {
     const { asked } = this;
     if (value === undefined) return '';
-    if (asked.type === 'books') return `${value} of ${FISH.length}, ${number(tiers ?? 0)} tiers`;
+    if (asked.type === 'books') return `${value} of ${FISH.length}`;
     const isWeight = asked.type === 'fish' || asked.board === 'heaviest';
     return isWeight ? formatWeight(value) : number(value);
+  }
+
+  /** A quieter line under a name. A paragraph cannot hold another one. */
+  private detail(words: string): HTMLElement {
+    const line = document.createElement('span');
+    line.className = 'detail';
+    line.textContent = words;
+    return line;
   }
 
   private gap(): HTMLElement {

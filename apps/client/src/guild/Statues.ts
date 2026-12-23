@@ -64,6 +64,11 @@ export class Statues {
     }
   }
 
+  /** Whether the line of a statue is up. */
+  get reads(): boolean {
+    return !this.tag.hidden;
+  }
+
   /** The line over the statue the player stands near, unless something covers the world. */
   update(
     player: THREE.Vector3,
@@ -71,10 +76,12 @@ export class Statues {
     canvas: HTMLCanvasElement,
     on: boolean,
   ): void {
+    // The nearest, as its button is.
+    const far = ({ x, z }: { x: number; z: number }) => Math.hypot(x - player.x, z - player.z);
     const near = on
-      ? GUILDS.boards.find(
-          ({ place }) => Math.hypot(place.x - player.x, place.z - player.z) <= place.reach,
-        )
+      ? GUILDS.boards
+          .filter(({ place }) => far(place) <= place.reach)
+          .sort((a, b) => far(a.place) - far(b.place))[0]
       : undefined;
     this.tag.hidden = near === undefined;
     if (!near) return;
