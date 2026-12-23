@@ -29,6 +29,8 @@ import {
   ROOM_NAME,
   type ServerMessage,
   type Shown,
+  type ShrineMessage,
+  type ShrineRequest,
 } from '@fishly/shared';
 import type { FishingLink } from '../fishing/FishingLink';
 
@@ -156,6 +158,8 @@ export interface RoomEvents {
   quest(message: QuestMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
+  /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
+  shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
   hall(message: HallMessage): void;
   /** The places on the player's sea chart. */
@@ -265,6 +269,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.bell, request);
   }
 
+  /** Asks the shrine how things stand, lays something in its bowl, or follows the blue light. */
+  askShrine(request: ShrineRequest): void {
+    if (this.available) this.room?.send(ROOM.shrine, request);
+  }
+
   /** Tells the room the player talked to the guide, or skips the guide. */
   askGuide(request: GuideRequest): void {
     if (this.available) this.room?.send(ROOM.guide, request);
@@ -337,6 +346,7 @@ export class Connection implements FishingLink {
     room.onMessage(ROOM.book, (message: BookMessage) => this.events.book(message));
     room.onMessage(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     room.onMessage(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
+    room.onMessage(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     room.onMessage(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     room.onMessage(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     room.onMessage(ROOM.chart, (message: ChartMessage) => this.events.chart(message));

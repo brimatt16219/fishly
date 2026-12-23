@@ -54,7 +54,7 @@ export function playBoss(
         if (event.type === 'struck' && event.by === 'snap') snaps++;
         if (event.type === 'wakes') {
           falls++;
-          const [x, z] = boss.arena.wakes[0];
+          const { x, z } = CONTENT.shrine.wakes[0];
           one.bot.x = x;
           one.bot.z = z;
         }

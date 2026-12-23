@@ -130,6 +130,7 @@ export class LookMaker {
     this.look = { ...this.looks.starting };
     this.started = this.look;
     this.element.id = 'looks';
+    this.element.className = 'screen';
     this.element.hidden = true;
     this.panel.className = 'panel';
     this.element.append(this.panel);

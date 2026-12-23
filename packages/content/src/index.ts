@@ -45,6 +45,7 @@ export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
+export { SHRINE } from './shrine.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export type {
   AquariumRules,
@@ -125,6 +126,7 @@ export type {
   SeaRules,
   Season,
   ShopRules,
+  ShrineRules,
   Span,
   StatChange,
   Tank,
@@ -140,6 +142,7 @@ export type {
   WeatherEffects,
   WeatherKind,
   WeatherRules,
+  Wish,
   WorldRules,
 } from './types.ts';
 export {

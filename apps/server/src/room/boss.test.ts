@@ -188,8 +188,8 @@ describe('Ithmere in a room', () => {
     page.clock({ boss: 'sleep' });
     await until(() => page.mood() === 'asleep');
     expect(page.boss.opens(sessionId)).toBe(true);
-    const [out] = ITHMERE.arena.wakes;
-    page.stand({ x: out?.[0] ?? 0, z: out?.[1] ?? 0 });
+    const [out] = CONTENT.shrine.wakes;
+    page.stand(out ?? { x: 0, z: 0 });
     await until(() => !page.boss.opens(sessionId));
   });
 
@@ -229,7 +229,9 @@ describe('Ithmere in a room', () => {
     await until(() => page.heard.some(({ type }) => type === 'wakes'), 60_000);
     clearInterval(again);
     const at = page.seat().placed;
-    expect(ITHMERE.arena.wakes.some(([x, z]) => Math.hypot(at.x - x, at.z - z) < 0.01)).toBe(true);
+    expect(CONTENT.shrine.wakes.some(({ x, z }) => Math.hypot(at.x - x, at.z - z) < 0.01)).toBe(
+      true,
+    );
     await until(() => over(page) !== undefined, 20_000);
     expect(over(page)).toMatchObject({ won: false, shards: 0 });
     await until(() => page.mood() === 'asleep');

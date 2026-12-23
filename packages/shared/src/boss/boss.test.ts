@@ -47,7 +47,7 @@ describe('the arena', () => {
       expect(Math.hypot(spot.x - boss.arena.x, spot.z - boss.arena.z)).toBeGreaterThan(13);
     }
     expect(onRing(boss, { x: boss.arena.x, z: boss.arena.z })).toBe(false);
-    for (const [x, z] of boss.arena.wakes) {
+    for (const { x, z } of CONTENT.shrine.wakes) {
       expect(walk.fits(x, z), `${x}, ${z}`).toBe(true);
       expect(inLair(boss, { x, z })).toBe(false);
       const back = walk.route({ x, z }, outAlong(boss, boss.arena.way.angle, 12));
@@ -57,7 +57,7 @@ describe('the arena', () => {
 
   it('lets nobody by the gate while it is shut', () => {
     const shut = new WalkMap(SEA_MAP);
-    const [x, z] = boss.arena.wakes[0] ?? [0, 0];
+    const [{ x, z } = { x: 0, z: 0 }] = CONTENT.shrine.wakes;
     expect(shut.route({ x, z }, outAlong(boss, boss.arena.way.angle, 12))).toBeUndefined();
   });
 });
@@ -189,7 +189,7 @@ function run(
       heard.push(event);
       for (const [id, bot] of bots) {
         if (to !== undefined && to !== id) continue;
-        if (event.type === 'wakes') [bot.x, bot.z] = boss.arena.wakes[0] ?? [0, 0];
+        if (event.type === 'wakes') Object.assign(bot, CONTENT.shrine.wakes[0]);
         bot.hear(event, now);
       }
     }

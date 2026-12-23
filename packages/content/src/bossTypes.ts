@@ -1,4 +1,4 @@
-import type { AreaId, Behaviour, Corner } from './types.ts';
+import type { AreaId, Behaviour } from './types.ts';
 
 /**
  * The shape of the great bosses' data. A boss is woken by a meter everyone on
@@ -102,9 +102,6 @@ export interface Boss {
     lamps: number;
     /** The way that is open while it is awake, by its id in the island's map. */
     gate: string;
-    /** Where the knocked out wake, in the sea, and the way they face. */
-    wakes: readonly Corner[];
-    wakesFacing: number;
   };
   flames: number;
   seconds: {

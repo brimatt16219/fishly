@@ -171,6 +171,7 @@ export class BookPanel {
   constructor(options: BookPanelOptions) {
     this.options = options;
     this.element.id = 'book';
+    this.element.className = 'screen';
     this.element.hidden = true;
     this.panel.className = 'panel';
     this.panel.setAttribute('role', 'dialog');

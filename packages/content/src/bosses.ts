@@ -1,6 +1,5 @@
 import type { Boss } from './bossTypes.ts';
 import { SEA } from './sea.ts';
-import type { Corner } from './types.ts';
 
 export type * from './bossTypes.ts';
 export { LINE_ATTACKS, MARK_KINDS, WAVES } from './bossTypes.ts';
@@ -14,8 +13,6 @@ export { LINE_ATTACKS, MARK_KINDS, WAVES } from './bossTypes.ts';
  */
 
 const fen = SEA.places.find(({ id }) => id === 'mistmere-fen') ?? { x: 0, z: 0 };
-const inFen = (x: number, z: number): Corner => [fen.x + x, fen.z + z];
-const [middleX, middleZ] = inFen(-24.04, -24.04);
 
 export const ITHMERE: Boss = {
   id: 'ithmere',
@@ -61,8 +58,8 @@ export const ITHMERE: Boss = {
     },
   ],
   arena: {
-    x: middleX,
-    z: middleZ,
+    x: fen.x - 24.04,
+    z: fen.z - 24.04,
     inner: 9,
     outer: 15,
     y: 1.2,
@@ -71,16 +68,6 @@ export const ITHMERE: Boss = {
     wells: 12,
     lamps: 13,
     gate: 'fen-gate',
-    // Before the shrine on the Quiet Mound, and facing back to the gate.
-    wakes: [
-      inFen(-1.4, 3.4),
-      inFen(-2.1, 4.1),
-      inFen(-2.8, 4.8),
-      inFen(3.5, -1.6),
-      inFen(3.4, -2.8),
-      inFen(-3.4, 2.6),
-    ],
-    wakesFacing: (-3 * Math.PI) / 4,
   },
   flames: 3,
   seconds: {
