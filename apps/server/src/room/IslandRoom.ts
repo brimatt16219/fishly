@@ -77,6 +77,7 @@ import {
   type LandedIn,
   type LookAnswer,
   lightAt,
+  liquidOf,
   type Maker,
   type MidwayMessage,
   type Move,
@@ -1917,7 +1918,16 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private strikeAnvil(seat: Seat, anvil: number): void {
     const place = islandSettings.content.sleeper.anvils[anvil];
     if (!place || !this.stands(seat, place, place.reach)) return;
-    if (this.sleeper.strike(anvil, this.state.hour, seconds())) this.showSleeper();
+    if (!this.sleeper.strike(anvil, this.state.hour, seconds())) return;
+    this.showSleeper();
+    if (this.sleeper.next(this.state.hour) !== undefined) return;
+    // Played to its end: it counts for everybody who is there, whoever struck.
+    const { sea, sleeper } = islandSettings.content;
+    for (const one of this.seats.values()) {
+      if (one.inside || placeAt(sea, one.placed.x, one.placed.z)?.id !== sleeper.place) continue;
+      this.quest(one, { type: 'lulled' });
+      this.weekly(one, { on: 'lulled' });
+    }
   }
 
   /** Shows everybody how far the lullaby has got, and whether his warm breath hangs there. */
@@ -3794,16 +3804,17 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     fished.delete(traps.only.area);
     const boat = bag.ownsBoat;
     const open = weekAreas(areas, { fished, level: host.level, boat });
+    const heatproof = bag.hasHeatproof;
+    const { area: his } = islandSettings.content.sleeper;
     const has: [WeekNeed, boolean][] = [
       ['boat', boat],
       ['trap', traps.kinds.some(({ id }) => bag.ownsMade('trap', id))],
       ['net', boat && nets.kinds.some(({ id }) => bag.ownsMade('net', id))],
       ['altar', boat && host.level >= altar.level],
       ['halls', (seat.hallsOpen ?? 0) >= HALLS_FOR_A_JOB],
+      ['lullaby', open.has(his)],
+      ['heatproof', heatproof && open.has(his)],
     ];
-    const heatproof = islandSettings.content.rods.some(
-      (rod) => rod.heatproof && seat.bag.owns(rod.id),
-    );
     return {
       areas: open,
       has: new Set(has.flatMap(([need, held]) => (held ? need : []))),
@@ -4161,8 +4172,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (!this.standsBy(seat, person)) return 'away';
     const now = Date.now();
     if (type === 'request') {
-      const { strongest } = bag;
-      const asked = quests.ask(requester, { now, strongest, season: this.state.season });
+      const { strongest, hasHeatproof: heatproof } = bag;
+      const { season } = this.state;
+      const asked = quests.ask(requester, { now, strongest, heatproof, season });
       if (!asked) return 'rest';
       const { request, isNew } = asked;
       if (isNew) this.write(seat, (store, who) => store.setRequest(who, request));
@@ -4330,6 +4342,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (seat) {
           // The other bell of the Fen has been landed, and the one in the tower answers.
           if (sight.fish.fishId === islandSettings.content.bell.answers) this.strike(seat);
+          // What the giant of Emberjaw once held has been found, and he sighs in his sleep.
+          if (sight.fish.fishId === islandSettings.content.sleeper.answers) {
+            this.sleeper.sigh(seconds());
+            this.showSleeper();
+          }
           this.give(seat, this.earned(seat));
           if (sight.level !== undefined) this.showBench(seat, sight.level);
           this.sendBag(seat);
@@ -4342,7 +4359,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
             if (!water) continue;
             this.quest(seat, { type: 'landed', fish: one, water });
             const { shoal, baited } = water;
-            this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited });
+            const lava = liquidOf(islandSettings.content.areas, water) === 'lava';
+            this.weekly(seat, { on: 'landed', fish: one, water, shoal, baited, lava });
           }
           const { parts } = islandSettings.content;
           const found = (fish.found ?? []).filter((one) => parts.some((part) => part.id === one));

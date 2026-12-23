@@ -123,6 +123,8 @@ export type QuestEvent =
   | { type: 'netted'; count: number }
   /** Sailing the course through the Whistling Arches, and how good the time was for the boat. */
   | { type: 'sailed'; mark?: CourseMark }
+  /** There as the giant of Emberjaw was sung back to sleep. */
+  | { type: 'lulled' }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number };
 
@@ -224,6 +226,8 @@ export function questAfter(
       const good = !within || event.mark === 'swift' || event.mark === within;
       return good ? next() : undefined;
     }
+    case 'lull':
+      return event.type === 'lulled' ? next() : undefined;
   }
 }
 

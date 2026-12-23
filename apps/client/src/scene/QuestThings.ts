@@ -302,6 +302,7 @@ export class QuestThings {
     bright.visible = lit;
     top.add(dark, bright);
     standing.root.add(models.spawn(`${puzzle.model}-base`), top);
+    standing.root.scale.setScalar(spot.scale ?? 1);
     return {
       ...standing,
       now: piece,

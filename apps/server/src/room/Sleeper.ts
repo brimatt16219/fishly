@@ -38,10 +38,13 @@ export class Sleeper {
   strike(anvil: number, hour: number, now: number): boolean {
     if (this.next(hour) !== anvil) return false;
     this.count++;
-    if (this.next(hour) === undefined) {
-      this.warmUntil = now + this.rules.breath * this.hourSeconds;
-    }
+    if (this.next(hour) === undefined) this.sigh(now);
     return true;
+  }
+
+  /** He sighs: for the lullaby, or because somebody has found what he dreams of. */
+  sigh(now: number): void {
+    this.warmUntil = now + this.rules.breath * this.hourSeconds;
   }
 
   /** Whether his warm breath still hangs over the place. */

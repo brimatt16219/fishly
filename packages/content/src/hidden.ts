@@ -1,3 +1,4 @@
+import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { FAR_HIDDEN } from './places/farQuests.ts';
 import { ISLES_HIDDEN } from './places/midwayHidden.ts';
 import { NEAR_HIDDEN } from './places/nearQuests.ts';
@@ -108,6 +109,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   },
   ...NEAR_HIDDEN,
   ...FAR_HIDDEN,
+  ...CALDERA_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
@@ -122,6 +124,7 @@ export const TITLES: readonly Title[] = [
     },
   },
   { id: 'tenth-lamp', name: 'Lamp of Ten', earn: { by: 'quest', quest: 'a-step-down' } },
+  ...CALDERA_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },

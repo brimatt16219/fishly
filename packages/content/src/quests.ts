@@ -1,3 +1,4 @@
+import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { SUNK_LAMPS } from './past.ts';
@@ -1061,6 +1062,7 @@ export const QUESTS: readonly Quest[] = [
   },
   ...NEAR_QUESTS,
   ...FAR_QUESTS,
+  ...CALDERA_QUESTS,
 ];
 
 /**
@@ -1069,6 +1071,7 @@ export const QUESTS: readonly Quest[] = [
  * and `<model>`, whose second version is lit.
  */
 export const PUZZLES: readonly Puzzle[] = [
+  ...CALDERA_PUZZLES,
   {
     id: 'old-watchers',
     kind: 'turn',
@@ -1172,6 +1175,17 @@ export const REQUESTS: RequestRules = {
       thanks: [
         'Oh, well done. You had to go back for it, too. We never can.',
         'Look at that. I shall tell the beans.',
+      ],
+    },
+    {
+      person: 'maud',
+      area: 'emberjaw-caldera',
+      ask: [
+        'There is an order in for a {fish}, smoked on both sides. I pay three times what I give over the counter.',
+        'Somebody up in the back teeth has dreamt of a {fish} two nights running. Would you?',
+      ],
+      thanks: [
+        'One breath on this side, one breath on that. Lovely. They will be asking for another by and by.',
       ],
     },
   ],

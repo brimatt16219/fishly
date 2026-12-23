@@ -382,8 +382,12 @@ const MOST_CHARM_STAT = 20;
  * added more than this would be a must.
  */
 const MOST_BAIT_WORTH = 0.15;
-/** The same for a rod's own coat. Dearer rods will need it raised, on purpose. */
-const MOST_ROD_WORTH = 0.25;
+/**
+ * The same for a rod's own coat. Raised on purpose from 0.25 with the rods of
+ * Emberjaw Caldera: luck has reached its ceilings by then, so what a dear rod
+ * does to a fish is what still makes it worth more.
+ */
+const MOST_ROD_WORTH = 0.4;
 /** The most sparks a second that a rod or bobber gives off, so 20 players' stay cheap. */
 const MOST_EFFECT = { rate: 4, burst: 16 } as const;
 
@@ -2101,6 +2105,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.whole('the count of moths', task.count, 1, 50);
           break;
         case 'sail':
+        case 'lull':
           break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {

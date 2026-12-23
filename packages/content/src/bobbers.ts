@@ -1,3 +1,4 @@
+import { CALDERA_BOBBERS } from './calderaGear.ts';
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
@@ -156,6 +157,7 @@ export const BOBBERS: readonly Bobber[] = [
     earn: { by: 'page', area: 'mistmere-fen' },
     effect: { kind: 'glint', colors: [0xf2c04c, 0xa8e0c4, 0xffffff], rate: 0.8, burst: 14 },
   },
+  ...CALDERA_BOBBERS,
   {
     id: 'bottled-ship',
     name: 'Bottled Ship',

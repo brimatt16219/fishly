@@ -318,7 +318,7 @@ export {
   waterNow,
 } from './isles.ts';
 export { nextLight } from './light.ts';
-export { type Liquid, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
+export { type Liquid, liquidOf, mayCastInto, slagOf, WOULD_BURN } from './liquid.ts';
 export {
   baitKept,
   charmSlots,

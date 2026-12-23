@@ -665,6 +665,25 @@ export const VARIANTS: VariantRules = {
         ],
       },
     },
+    {
+      // Hot steel put in the sea: straw, plum and blue run over it as it cools, and it hisses.
+      // Cool where Ember and Blessed burn.
+      id: 'quenched',
+      name: 'Quenched',
+      price: 3,
+      look: {
+        colors: { back: 0x3a5cc0, side: 0x7a6ad0, belly: 0xe8c878, fin: 0x4a86d8 },
+        blend: 0.86,
+        mark: 0xd8f0ff,
+        patches: { colors: [0xb05ab8, 0xe8b45a, 0x4ab0e0], amount: 0.34, where: 'all' },
+        sparks: [0xffffff, 0xa8e0ff, 0x8a6ae0],
+        aura: [
+          { kind: 'haze', colors: [0xc8e8ff, 0x7a9ae8, 0x5a4ab0] },
+          { kind: 'smoke', colors: [0xffffff, 0xd8ecf8, 0xa8c4e0], drift: 'up', count: 7 },
+          { kind: 'motes', colors: [0xffffff, 0xf2c878, 0x9a7ae8], shape: 'dot', count: 6 },
+        ],
+      },
+    },
     // ---- Only from an enchant
     {
       id: 'ropebound',

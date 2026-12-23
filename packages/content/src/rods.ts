@@ -1,3 +1,4 @@
+import { CALDERA_RODS } from './calderaGear.ts';
 import { FEN_OPEN, FEN_RODS } from './fenGear.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import type { Rod } from './types.ts';
@@ -7,7 +8,7 @@ import type { Rod } from './types.ts';
  * sells five: three specialists, each the best at one thing and poor at
  * another, and two all-round ones on the main path. The dearest shows what
  * later rods bring: a coat of its own for the fish it lands, and more light.
- * Mistmere Fen sells five more in the same way.
+ * Mistmere Fen sells five more in the same way, and Emberjaw Caldera too (`calderaGear.ts`).
  * Quest and boss rods come later. Each is a Blender model of the same name as
  * its id (`tools/models/rods.py`). Names are placeholders.
  */
@@ -166,6 +167,7 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'bogwrapped', chance: 0.16 },
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
+  ...CALDERA_RODS,
   {
     // From the guild clerk, for the price in `GUILDS.gear`. No shop sells it and nobody owns it from the start.
     id: 'manyhands-rod',
