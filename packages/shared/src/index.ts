@@ -445,6 +445,7 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,

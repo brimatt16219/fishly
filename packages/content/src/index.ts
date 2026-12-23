@@ -144,6 +144,16 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export {
+  type BeastMood,
+  PLAYTEST,
+  type PlaytestRules,
+  type PoolRules,
+  type PoolStrength,
+  type TowRules,
+  type TowWay,
+  type WhirlRules,
+} from './playtest.ts';
 export { QUARTERS, type QuarterRules } from './quarterholm.ts';
 export { PASSAGES, PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RAFTMARKET, RAFTMARKET_SPOTS } from './raftmarket.ts';

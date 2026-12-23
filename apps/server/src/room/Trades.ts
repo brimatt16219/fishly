@@ -122,6 +122,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   // A note to the owner, and that one of theirs was read.
   note: false,
   word: false,
+  // The rough tests of a development server carry nothing.
+  playtest: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,
