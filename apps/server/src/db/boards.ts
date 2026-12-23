@@ -91,7 +91,7 @@ export interface Standing {
   b: number;
 }
 
-async function rowsOf<T>(db: Database, query: SQL): Promise<T[]> {
+export async function rowsOf<T>(db: Database, query: SQL): Promise<T[]> {
   const answer = (await db.execute(query)) as unknown;
   // PGlite gives an object with the rows in it, and postgres.js the rows themselves.
   return (Array.isArray(answer) ? answer : (answer as { rows: T[] }).rows) as T[];

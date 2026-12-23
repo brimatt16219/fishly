@@ -134,6 +134,7 @@ import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
+import { Desk } from './desk/Desk';
 import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
@@ -1037,6 +1038,8 @@ async function start(): Promise<void> {
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
     doors: (open) => link.askHall({ type: 'open', open }),
     privacy: (privacy) => link.askPeople({ type: 'privacy', privacy }),
+    note: () => desk.writeNote(),
+    rules: () => desk.showRules(),
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -2360,6 +2363,27 @@ async function start(): Promise<void> {
     unread: (count) => topBar.unread(count),
     more: (id, name) => social.openAt(id, name),
   });
+  /** The word of whoever runs the game, and the notes sent to them. */
+  const desk = new Desk({
+    link: {
+      readWord: (id) => link.readWord(id),
+      sendNote: (text, device) => link.sendNote(text, device),
+    },
+    chat: chatPanel,
+    signIn,
+    notices: noticePanel,
+    isFree: () => !panelIsOpen() && !loop.busy && !card.visible,
+    shut: () => {
+      if (!loop.busy) loop.walk();
+      shutPanels();
+    },
+    say: (words) => say(words),
+    named: (name) => {
+      myName = name;
+      topBar.name(name);
+    },
+    signOut: () => void accountApi.signOut().then(restart),
+  });
   document.body.append(chatPanel.element);
   // --- Other people ---
   // Friends, emotes and finding one another. The room decides all of it.
@@ -2444,6 +2468,7 @@ async function start(): Promise<void> {
       boardPanel,
       visitPanel,
       settingsPanel,
+      desk,
       social,
     ]) {
       panel.close();
@@ -2468,6 +2493,7 @@ async function start(): Promise<void> {
       chatPanel,
       noticePanel,
       settingsPanel,
+      desk,
       social,
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
@@ -3101,6 +3127,7 @@ async function start(): Promise<void> {
       abandonShip();
       chatPanel.clear();
       social.left();
+      desk.lost();
       showInfo();
     },
     arrived: (id, view) => {
@@ -3190,6 +3217,8 @@ async function start(): Promise<void> {
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
     boards: (message) => boardPanel.heard(message),
+    word: (message) => desk.heard(message),
+    note: (message) => desk.heardNote(message),
     guild: (message) => {
       // What is asked at a tank or the desk of the guild's hall is answered there.
       if (guildHallPanel.isOpen && message.type === 'refused') {

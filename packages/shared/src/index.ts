@@ -309,6 +309,7 @@ export {
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
   type CaughtFish,
+  CLOSE_HELD,
   CLOSE_RELOAD,
   CLOSE_REPLACED,
   type ClientMessage,
@@ -323,6 +324,15 @@ export {
   type Standing,
 } from './messages.ts';
 export { keepsToLane, type Mist, mistAt, mistKnows, mistsOf, steerOut } from './mist.ts';
+export {
+  cleanNote,
+  DEVICES,
+  type Device,
+  NOTE_LONGEST,
+  type NoteMessage,
+  type NoteRequest,
+  readNoteRequest,
+} from './note.ts';
 export {
   type ActRequest,
   type FriendView,
@@ -534,3 +544,17 @@ export {
   weekFish,
 } from './week.ts';
 export { averageGrams, canHook, type FishSize, type RolledWeight, rollWeight } from './weight.ts';
+export {
+  keepsOut,
+  mutedLine,
+  readHeld,
+  readWordRequest,
+  WHY_WORDS,
+  type WhyReason,
+  type Word,
+  type WordFor,
+  type WordKind,
+  type WordMessage,
+  type WordRequest,
+  wordLines,
+} from './word.ts';

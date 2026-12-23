@@ -66,7 +66,7 @@ export class AccountPanel {
           const until = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString();
           this.entry = { ...entry, name: changed.name, nextNameChange: until };
           this.onRenamed?.(changed.name);
-          this.render('Name changed. Others see it next time you join.');
+          this.render('Name changed. Others see it in a moment.');
         });
       });
       parts.push(

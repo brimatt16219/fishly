@@ -1368,6 +1368,15 @@ Minimum to ship with chat:
 
 **Proposed (task 1.11), limits the owner can change:** a message is at most 120 characters; at most 4 messages in 10 seconds, and the same message is not sent twice within 30 seconds; the server keeps 5 minutes of chat, at most 200 lines; a report keeps up to 15 lines before the message and 5 after; a report gives one of four reasons (rude, asking for or sharing personal details, spam, other); a player can report a message once, and at most 10 times an hour.
 
+**Built (tasks 4.14 and 4.15, 2026-12-23):**
+
+- **The owner's page** has five tabs: reports, players, notes, numbers and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
+- **What the player reads** is shown to the owner before it is sent: what happened, for how long, why, and where to say that it is wrong. A warning, a mute or a thing taken back comes up in the game once and stays until it is read. Somebody suspended or banned sees only that, and can sign out.
+- **A mute** stops the chat of the sea and of the guild. All else goes on.
+- **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
+- **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
+- **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
 ### Enforcement
@@ -1380,6 +1389,10 @@ Minimum to ship with chat:
 | Cheating or automation | Gains removed, leaderboard ban | Suspension | Account ban          |
 
 Appeals go by email. Bans for cheating are reviewed by a person and issued in batches.
+
+**Proposed (task 4.14), limits the owner can change:** the page offers a mute of a day, a suspension of 3 days for chat and of 7 for cheating, and the owner may choose others up to 30 days. The two rows are counted apart, and what was undone does not count. "Leaderboard ban" has no end until it is undone.
+
+**What "gains removed" takes (task 4.14):** from a day the owner chooses, the coins got for fish since then, as far as the player still has them, and the fish they caught since and still have. A fish that was ever traded is left where it is, and so is what others got for theirs, because nobody else's things may be touched. XP and the book stay, as they are not written down by day, and so do things already bought. All of it can be undone, and the very same comes back.
 
 ### Cheating and macros
 

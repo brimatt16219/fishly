@@ -21,9 +21,11 @@ import {
   type ChartMessage,
   type ChatMessage,
   type ChatRequest,
+  CLOSE_HELD,
   CLOSE_REPLACED,
   type ClientMessage,
   type ClockChange,
+  type Device,
   type FindsMessage,
   type GuideMessage,
   type GuideRequest,
@@ -37,12 +39,14 @@ import {
   type Move,
   type NetMessage,
   type NetRequest,
+  type NoteMessage,
   type PeopleMessage,
   type PeopleRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
   ROOM_NAME,
+  readHeld,
   type ServerMessage,
   type Shown,
   type ShrineMessage,
@@ -53,6 +57,7 @@ import {
   type TrapRequest,
   type WeekMessage,
   type WeekRequest,
+  type WordMessage,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -250,6 +255,9 @@ export interface RoomEvents {
   trade(message: TradeMessage): void;
   guild(message: GuildMessage): void;
   boards(message: BoardsMessage): void;
+  /** What the owner of the game has said of this player; `held` when they cannot play. */
+  word(message: WordMessage): void;
+  note(message: NoteMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -487,6 +495,18 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.finds, { type: 'dig' });
   }
 
+  /** The player has read what the owner said. */
+  readWord(id: string): void {
+    if (this.available) this.room?.send(ROOM.word, { type: 'read', id });
+  }
+
+  /** Sends a note to the owner. Says whether there was a room to send it to. */
+  sendNote(text: string, device: Device): boolean {
+    if (!this.available) return false;
+    this.room?.send(ROOM.note, { type: 'note', text, device });
+    return true;
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -508,6 +528,13 @@ export class Connection implements FishingLink {
     } catch (error) {
       // Not signed in, or not set up: joining again will not help.
       const code = (error as { code?: unknown }).code;
+      // Suspended or banned, with why.
+      const held = code === CLOSE_HELD && readHeld((error as Error).message);
+      if (held) {
+        this.closed = true;
+        this.events.word(held);
+        return;
+      }
       if (code === 401 || code === 403) {
         this.closed = true;
         this.events.refused();
@@ -575,6 +602,8 @@ export class Connection implements FishingLink {
     on(ROOM.trade, (message: TradeMessage) => this.events.trade(message));
     on(ROOM.boards, (message: BoardsMessage) => this.events.boards(message));
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
+    on(ROOM.word, (message: WordMessage) => this.events.word(message));
+    on(ROOM.note, (message: NoteMessage) => this.events.note(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {
@@ -687,6 +716,8 @@ export class Connection implements FishingLink {
         return;
       }
       this.events.left();
+      // Also after CLOSE_HELD: the room said why just before, and if that was lost, being
+      // refused says it again.
       this.retry();
     });
   }

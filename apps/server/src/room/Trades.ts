@@ -106,6 +106,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   clock: false,
   // Changing a job of the week changes nothing that is carried.
   week: false,
+  // A note to the owner, and that one of theirs was read.
+  note: false,
+  word: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,

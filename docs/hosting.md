@@ -81,6 +81,8 @@ Set them per environment. Never put their values in the repository or in chat.
 | `FISHLY_EMAIL_FROM`                          | `Fishly <onboarding@resend.dev>` until a domain is verified; then an address on that domain                                                                                                 |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`   | Optional: Google sign-in is on once both are set                                                                                                                                            |
 | `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET` | Optional: Discord sign-in, the same                                                                                                                                                         |
+| `FISHLY_OWNERS`                              | Who may open the owner's page: the email address the owner signs in to the game with. Several are parted by commas. Without it there is no such page                                        |
+| `FISHLY_APPEALS_EMAIL`                       | Optional: where a player who was warned, muted, suspended or banned is told to write. Without it they are told to ask whoever invited them to the game                                      |
 | `FISHLY_PUBLIC_ADDRESS`                      | Only on a host other than Railway: the server's own address, such as `game.example.com`                                                                                                     |
 
 The server will not start without the first five. It says which are missing, never their values.
@@ -95,6 +97,20 @@ The server will not start without the first five. It says which are missing, nev
 - **Switches:** `pnpm switch` prints what can be turned off without a new version, and `pnpm switch trading off` does it within half a minute. `limits` starts off: turn it on once the numbers of the watch have been set.
 - **Players and trades:** `pnpm watch` lists players flagged for playing by script, and `pnpm trades <name>` a player's trades. Both read `DATABASE_URL` as `pnpm errors` does.
 - **A new version** of the server drops everyone from the room for a few seconds; pages join again by themselves.
+
+## The owner's page
+
+Reports, players, testers' notes, the numbers of the game and the record of everything done there, at `<the page's address>/game/owner`, on a computer or a phone.
+
+1. Set `FISHLY_OWNERS` on the game server, in each environment, to the address you sign in to the game with. It must be one that was proved, by an emailed code or by Google or Discord. Railway starts the server again by itself.
+2. Sign in to the game as usual, then open the address above and keep it as a bookmark. Nothing in the game leads there.
+3. To everybody else the address does not exist: they get the server's ordinary "not found". If you get it too, you are not signed in, or with another address.
+
+- It asks for a fresh sign-in after 12 hours, and for a suspension, a ban, taking gains back or undoing one of those after 15 minutes. **Until a domain is verified with Resend, codes reach only the address the Resend account was made with:** make that one the owner's, or sign in with Google or Discord.
+- What is done there holds within a second for somebody who is playing, and within three seconds if they are on another server, as while a new version goes up.
+- The game server sends the page itself, from `apps/client/src/owner`, and nothing of it is in what Vercel publishes.
+- Closed reports are deleted after 90 days, notes 90 days after they were put away and after a year at the most, and the counts after 400 days.
+- `pnpm watch`, `pnpm trades` and `pnpm guild` still do the same from the command line. What they change is not in the page's record.
 
 ## Costs
 
