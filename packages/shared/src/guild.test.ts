@@ -95,8 +95,7 @@ describe('the bounty', () => {
     const fish = days.map((at) => bountyAt(at, rules).fish);
     for (const { id } of rules.bounty.fish) {
       const times = fish.filter((one) => one === id).length;
-      expect(times).toBeGreaterThanOrEqual(98);
-      expect(times).toBeLessThanOrEqual(102);
+      expect(Math.abs(times - days.length / rules.bounty.fish.length)).toBeLessThanOrEqual(2);
     }
     fish.forEach((id, index) => {
       expect(fish.slice(index + 1, index + 1 + rules.bounty.restDays)).not.toContain(id);

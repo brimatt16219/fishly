@@ -162,8 +162,10 @@ for (const area of CONTENT_AREAS) {
       return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
     }),
   );
-  // What this area sells, and the main path up to it.
-  const here = RODS.filter((entry) => entry.path === 'main' || entry.soldIn === area.id);
+  // What this area sells, the main path up to it, and what guilds sell.
+  const here = RODS.filter(
+    (entry) => entry.path === 'main' || entry.path === 'guild' || entry.soldIn === area.id,
+  );
   for (const rod of here) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
     rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
