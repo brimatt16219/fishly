@@ -3,7 +3,6 @@ import {
   type BoardRow,
   type BoardsMessage,
   type BoardsRequest,
-  dayOf,
   type FishVariant,
   monthOf,
   ROOM,
@@ -169,8 +168,7 @@ export class Boards {
         : await resultsOf(store.db, month, board);
     if (month !== undefined && found.length === 0) return undefined;
     // On the 1st the month before is over and not closed yet.
-    const before = monthOf(now - 24 * 60 * 60_000);
-    const checking = before !== monthOf(now) && dayOf(now) > 0;
+    const checking = monthOf(now - 24 * 60 * 60_000) !== monthOf(now);
     return {
       type: 'board',
       asked: request,
