@@ -11,6 +11,7 @@ import { AQUARIUM } from './aquarium.ts';
 import { AREAS } from './areas.ts';
 import { BAGS } from './bags.ts';
 import { BAITS } from './baits.ts';
+import { BELL } from './bell.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
@@ -116,4 +117,5 @@ export const CONTENT: Content = {
   requests: REQUESTS,
   bosses: BOSSES,
   bossSecrets: BOSS_SECRETS,
+  bell: BELL,
 };

@@ -54,7 +54,7 @@ export const ITHMERE: Boss = {
     way: { angle: Math.PI / 4, until: 24.4, width: 5 },
     wells: 12,
     lamps: 13,
-    gate: 'mask-gate',
+    gate: 'fen-gate',
     // Before the shrine on the Quiet Mound, and facing back to the gate.
     wakes: [
       inFen(-1.4, 3.4),

@@ -100,7 +100,7 @@ export interface Boss {
     wells: number;
     /** The corners have a lamp each; a round of light by one has its middle this far out. */
     lamps: number;
-    /** The wall that is gone while it is awake, by its name in the island's map. */
+    /** The way that is open while it is awake, by its id in the island's map. */
     gate: string;
     /** Where the knocked out wake, in the sea, and the way they face. */
     wakes: readonly Corner[];
