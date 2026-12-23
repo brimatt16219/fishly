@@ -22,10 +22,18 @@ import { WalkMap } from './walk.ts';
 
 /** Where the middle of a hall's first room is, in the sea's own metres. */
 export const HALL_AT = { x: 0, z: -2000 } as const;
-/** Anything farther out than this in that direction is inside a hall. */
-const HALL_FROM = -1000;
+/** The same for the altar's grotto (`altar.ts`): as far out, and well clear of the widest hall. */
+export const GROTTO_AT = { x: 400, z: -2000 } as const;
+/** Anything farther out than this in that direction is indoors: in a hall or in the grotto. */
+const INDOORS_FROM = -1000;
 
-export const isInHall = (z: number): boolean => z < HALL_FROM;
+export const isIndoors = (z: number): boolean => z < INDOORS_FROM;
+
+/** Which floor a spot is on. Nothing means out of doors. */
+export function insideOf(x: number, z: number): 'hall' | 'grotto' | undefined {
+  if (!isIndoors(z)) return undefined;
+  return x > (HALL_AT.x + GROTTO_AT.x) / 2 ? 'grotto' : 'hall';
+}
 
 /** How far a tank's frame stands out past its water, in metres. */
 export const TANK_RIM = 0.25;

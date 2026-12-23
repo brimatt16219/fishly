@@ -1,3 +1,4 @@
+import { ALTAR_LANTERN } from './altar.ts';
 import { FEN_OPEN, FEN_RECIPES } from './fenGear.ts';
 import type { BenchRules, KeyThing, Recipe } from './gearTypes.ts';
 
@@ -14,8 +15,8 @@ export const BENCH: BenchRules = {
   ],
 };
 
-/** Things made once that open something. None yet: a place that asks for one brings it. */
-export const KEY_THINGS: readonly KeyThing[] = [];
+/** Things made or bought once that open something. */
+export const KEY_THINGS: readonly KeyThing[] = [ALTAR_LANTERN];
 
 /**
  * What the workbench makes. Parts are the price and the coins are a small fee, but

@@ -353,10 +353,11 @@ describe('mastery', () => {
     throw new Error('No such catch');
   };
   /** Hooks the fish of a seed, for a player who has caught this many of it. */
-  const hook = (seed: number, catches: number) => {
+  const hook = (seed: number, catches: number, more: Partial<HostOptions> = {}) => {
     const { fish, rod } = rolled(seed);
     const saved: Change[] = [];
     const game = world(seed, () => HARBOUR, {
+      ...more,
       progress: { xp: 0, book: caught([fish.fishId], catches), rodId: rod.id },
       save: (change) => saved.push(change),
     });
@@ -387,6 +388,15 @@ describe('mastery', () => {
       game.host.receive({ type: 'done' });
       expect(game.sent).toHaveLength(sent);
     }
+  });
+
+  it('puts the coat a boss owes on the next fish, and says who owed it', () => {
+    const owedCoat = () => ({ coat: 'moonmasked', boss: 'ithmere' });
+    const { game, saved } = hook(seedOf(['common']), 200, { owedCoat });
+    expect(game.last()).toMatchObject({ type: 'result', fish: { coat: 'moonmasked' } });
+    expect(saved).toMatchObject([
+      { type: 'catch', owedBy: 'ithmere', fish: { coat: 'moonmasked' } },
+    ]);
   });
 
   it('still fights a fish caught 199 times, and a Rare or better however often caught', () => {

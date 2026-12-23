@@ -55,6 +55,7 @@ import {
 } from '../character/ModelPortraits';
 import { formatWeight } from '../fishing/format';
 import type { TrapBook } from '../traps/TrapBook';
+import { wornLines } from './altarWords';
 import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
 import { trapWords } from './benchWords';
 import { baitWords, boatWords, charmWords, earnWords, rodCoatWords, rodLine } from './gear';
@@ -455,7 +456,12 @@ export class BagPanel extends ListPanel {
 
   private rodRow(rod: Rod, bag: BagView): HTMLElement {
     const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
-    const does = [rod.description, rodLine(rod), ...rodCoatWords(rod)];
+    const does = [
+      rod.description,
+      rodLine(rod),
+      ...rodCoatWords(rod),
+      ...wornLines(bag.enchants[rod.id]),
+    ];
     if (bag.rods.includes(rod.id)) {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;

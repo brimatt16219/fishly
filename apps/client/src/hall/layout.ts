@@ -1,4 +1,4 @@
-import type { AquariumRules, HallRoom, Tank } from '@fishly/content';
+import type { AquariumRules, FloorRect, HallRoom, Tank } from '@fishly/content';
 import { openRooms } from '@fishly/shared';
 import type { Placement } from '../models/ModelLibrary';
 import { createRandom } from '../util/random';
@@ -32,6 +32,16 @@ export const BED = 0.06;
 export function wallShows(side: Side, yaw: number): boolean {
   const { x, z } = FACING[side];
   return x * Math.sin(yaw) + z * Math.cos(yaw) > -0.1;
+}
+
+/** Where the middle of one of a floor's walls stands, and its turn. */
+export function sideOf(
+  [x0, z0, x1, z1]: FloorRect,
+  side: Side,
+): { x: number; z: number; turn: number } {
+  const { turn, x, z } = FACING[side];
+  const [halfX, halfZ] = [(x1 - x0) / 2, (z1 - z0) / 2];
+  return { x: (x0 + x1) / 2 - x * halfX, z: (z0 + z1) / 2 - z * halfZ, turn };
 }
 
 /** Where a spot on one of a room's walls is, `along` being its x or z in the hall. */

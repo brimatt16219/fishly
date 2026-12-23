@@ -1,6 +1,7 @@
 import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
+import { BossState } from './BossState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -17,11 +18,13 @@ export const PlayerState = schema(
     look: t.string().default(''),
     /** The id of the rod in their hand. */
     rod: t.string().default(''),
+    /** The enchant on that rod whose sparks show, by id, or empty. */
+    glow: t.string().default(''),
     /** The id of the bobber on their line. */
     bobber: t.string().default(''),
     /** The boat they are aboard, by its owner's id, or empty. Aboard, the place below is the boat's own. */
     aboard: t.string().default(''),
-    /** The aquarium hall they are in, by its key, or empty. Those in different ones do not meet. */
+    /** The aquarium hall they are in, by its key, `grotto` down at the altar, or empty. Those in different ones do not meet. */
     inside: t.string().default(''),
     x: t.float32().default(0),
     z: t.float32().default(0),
@@ -117,6 +120,8 @@ export const IslandState = schema(
     season: t.string<Season>().default('spring'),
     /** Whole minutes of real time until the season turns. */
     seasonMinutes: t.uint16().default(0),
+    /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
+    boss: t.ref(BossState),
   },
   'IslandState',
 );

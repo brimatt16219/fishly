@@ -38,7 +38,7 @@ describe('the fish bag', () => {
     const bag = new Bag(CONTENT, { coins: 10, fish: [], rods: [] });
     bag.add(id(1), { ...sprat, value: 99999 });
     expect(bag.view().fish[0]?.value).toBe(spratPrice());
-    expect(bag.sell(id(1))).toEqual({ ok: true, itemIds: [id(1)], coins: spratPrice() });
+    expect(bag.sell(id(1))).toMatchObject({ ok: true, itemIds: [id(1)], coins: spratPrice() });
     expect(bag.coins).toBe(10 + spratPrice());
     expect(bag.view().fish).toEqual([]);
     expect(bag.sell(id(1))).toEqual({ ok: false, problem: 'unknown' });
@@ -83,7 +83,11 @@ describe('the fish bag', () => {
     expect(bag.favourite(id(2), true)).toEqual({ ok: true });
     expect(bag.sell(id(2))).toEqual({ ok: false, problem: 'favourite' });
     expect(bag.release(id(2))).toEqual({ ok: false, problem: 'favourite' });
-    expect(bag.sellAll()).toEqual({ ok: true, itemIds: [id(1), id(3)], coins: spratPrice() * 2 });
+    expect(bag.sellAll()).toMatchObject({
+      ok: true,
+      itemIds: [id(1), id(3)],
+      coins: spratPrice() * 2,
+    });
     expect(bag.view().fish.map((fish) => fish.id)).toEqual([id(2)]);
     expect(bag.sellAll()).toEqual({ ok: false, problem: 'empty' });
     bag.favourite(id(2), false);
@@ -187,6 +191,8 @@ describe('the fish bag', () => {
       keys: [],
       recipe: null,
       net: null,
+      enchants: {},
+      candle: 0,
     });
   });
 });
@@ -364,7 +370,11 @@ describe('Sell all up to a rarity', () => {
     bag.add(id(4), sprat);
     bag.favourite(id(4), true);
     expect(bag.sellAll('priceless')).toEqual({ ok: false, problem: 'empty' });
-    expect(bag.sellAll('common')).toEqual({ ok: true, itemIds: [id(1)], coins: spratPrice() });
+    expect(bag.sellAll('common')).toMatchObject({
+      ok: true,
+      itemIds: [id(1)],
+      coins: spratPrice(),
+    });
     expect(bag.sellAll('common')).toEqual({ ok: false, problem: 'empty' });
     expect(bag.sellAll('rare')).toMatchObject({ itemIds: [id(2)] });
     expect(bag.view().fish.map((fish) => fish.id)).toEqual([id(3), id(4)]);

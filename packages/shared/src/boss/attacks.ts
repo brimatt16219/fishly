@@ -1,0 +1,64 @@
+import type { BossPhaseSecret } from '@fishly/content/secret';
+import { type Random, stream } from '../random.ts';
+import { type LineAttack, TRACK } from './line.ts';
+
+/**
+ * The attacks on the bar for one turn on the line, one after another and never
+ * two at once. Server only: it reads how the boss fights. The page is sent
+ * each a little before it shows.
+ */
+export interface AttackSource {
+  /** Every attack that shows before a step, given once each and in order. */
+  until(step: number): LineAttack[];
+}
+
+/** Steps from the start of a turn before the first attack shows. */
+const QUIET = 180;
+/** For each kind: steps it shows before it does harm, and steps it then lasts. */
+const TIMES = {
+  whirl: { shows: 54, lasts: 210 },
+  beam: { shows: 72, lasts: 24 },
+  hands: { shows: 45, lasts: 300 },
+} as const;
+
+export function createAttacks(
+  phase: BossPhaseSecret,
+  seed: number,
+  stepsPerSecond: number,
+): AttackSource {
+  const random = stream(seed, 'line attacks');
+  let next: LineAttack | undefined;
+  let at = QUIET;
+  const make = (): LineAttack => {
+    const attack = oneAttack(phase, random, at);
+    const { least, most } = phase.gap;
+    at = attack.until + Math.round((least + (most - least) * random()) * stepsPerSecond);
+    return attack;
+  };
+  return {
+    until(step) {
+      const out: LineAttack[] = [];
+      for (;;) {
+        next ??= make();
+        if (next.shown >= step) return out;
+        out.push(next);
+        next = undefined;
+      }
+    },
+  };
+}
+
+function oneAttack({ attacks }: BossPhaseSecret, random: Random, shown: number): LineAttack {
+  const between = (least: number, most: number): number => least + (most - least) * random();
+  const whole = (share: number): number => Math.round(share * TRACK);
+  const kind = attacks[Math.floor(random() * attacks.length)] ?? 'whirl';
+  const from = shown + TIMES[kind].shows;
+  const until = from + TIMES[kind].lasts;
+  if (kind === 'hands') {
+    const low = whole(between(0.1, 0.22));
+    return { kind, shown, from, until, low, high: whole(1 - between(0.1, 0.22)) };
+  }
+  const wide = kind === 'whirl' ? between(0.22, 0.3) : between(0.15, 0.22);
+  const low = between(0.05, 0.95 - wide);
+  return { kind, shown, from, until, low: whole(low), high: whole(low + wide) };
+}

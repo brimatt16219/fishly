@@ -26,7 +26,9 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/charms.ts`         | Charms: what earns each and what it does                                                                |
 | `src/gearTypes.ts`      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
 | `src/parts.ts`          | Crafting parts, and how often and beside which fish each comes up                                       |
-| `src/altar.ts`          | The relics                                                                                              |
+| `src/altar.ts`          | The relics, the altar in its grotto, its hours and prices                                               |
+| `src/enchants.ts`       | What the altar puts on a rod, in four pools                                                             |
+| `src/week.ts`           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
 | `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
 | `src/traps.ts`          | Traps and nets                                                                                          |
 | `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
@@ -50,6 +52,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/secret/lights.ts`  | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
 | `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
 | `src/guide.ts`          | The guided first catch, step by step                                                                    |
+| `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
+| `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
@@ -72,6 +76,18 @@ A new area also needs its list added to `FISH` in `src/index.ts` and to `FISH_SE
 An animal that is not a fish is a body with `parts` laid on it: legs, claws, a shell, flippers, tentacles and so on (`ExtraPart` in `src/types.ts`). Start from the nearest sample in `apps/client/src/fish/menagerie.ts`, which `await fishly.menagerie()` shows.
 
 A painted band (`marks`) may glow a little (`glows`), and `seeThrough` makes a ghost of the whole fish. `only: 'bell'` in its secret half keeps a fish to the time the Spirit Bell rings: it wishes for a bait at most, nobody asks for one, and it never counts as the Common fish that every water needs.
+
+## Adding a small place
+
+The smaller places of the sea are one file each in `src/places`, listed in `src/places/index.ts`. Everything else that has to know of a place, the chart, the walk map, the scene and the boats' docks, reads that list.
+
+1. Write `src/places/<id>.ts`: a `PlaceData` with its spot in the sea (from the table in section 8 of the build plan), its ground, rows of what stands on it, outlines of land, walls and waters, and its dock. All of it is round the place's own middle, and a boat lands on its +z side. Let a script in `tools/models/place_<id>.py` build the ground from the same outlines: put those in `src/places/<id>.json` and read them in both.
+2. Its models go in a group `islet-<id>`, so that the page loads them only near it. The ground is `isle-<id>`. Name its file in `MODULES` in `tools/models/pipeline.py`, build it in the open Blender window, look at it there, then run `node tools/models/footprints.mjs`.
+3. Its waters belong to a region (`near-isles`, `midway-isles`, `far-isles`, `ember-isles`), which is an area without levels and a page of the book. Add each water to the region's `habitats` in `src/areas.ts`, and set its `baseXp` with its first fish: 19 for the near ones, 24 midway, 28 far, 32 by the Caldera. Every water needs a Common fish with no preferences.
+4. Its fish go in `src/fish/<id>.ts` and `src/secret/<id>.ts`, as for an area.
+5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
+6. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
+7. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
 
 ## Adding a coat
 
@@ -102,6 +118,12 @@ In the game, `F` shows a fish and `G` steps it through every look.
 2. A recipe goes in `src/recipes.ts`, on an area's page. What it makes must be there and be marked `earn: { by: 'made' }`, or for a rod `path: 'crafted'` with a `worth`. Every part must come from an area open at the recipe's level. A charm's recipe needs `needs`; what is made once may give `xp`.
 3. What a rod or a charm does beyond its stats goes in its `gives`. Everything `GearGives` can hold has words in `apps/client/src/ui/givesWords.ts` and is read in one place, `gearOf` in `packages/shared/src/gear.ts`.
 4. Run `pnpm economy`, and `pnpm reel` if it helps at the reel.
+
+## Adding an enchant or a weekly job
+
+1. An enchant goes in `src/enchants.ts`, in one of the four pools. The owner decided how many each has, so a new one needs a word with them. `words` is all that a player reads: the build checks that every number in it is one of the numbers in `gives`. Players own enchants, so one may be made better but never worse, and an id never goes: a test keeps a picture of all of them.
+2. Run `pnpm gear`, which stops if the middle of a pool leaves its band, and the tests of `enchants.test.ts` in `packages/shared`, which play the steadiest rod with no hands.
+3. A job goes in `src/week.ts`. What moves it on is `count`; one that asks for something new needs a word in `weekAfter` (`packages/shared/src/week.ts`) and a call of `weekly` in the room. Say with `needs` what a player must have before it is dealt. A look for cards is marked `earn: { by: 'cards', cards }`.
 
 ## Adding a trap or a net
 

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   type BagFish,
-  isInHall,
+  isIndoors,
   lets,
   MOST_BAIT,
   mayTrade,
@@ -36,6 +36,7 @@ import {
 } from '../db/trade.ts';
 import type { Around } from './around.ts';
 import type { Handed } from './Bag.ts';
+import { sameIndoors } from './Halls.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** How long everything two players still had to save may take before their trade is given up. */
@@ -83,10 +84,14 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   bench: true,
   trap: true,
   net: true,
+  // A candle, a relic and the keeper's wares are paid for.
+  altar: true,
   // Walking off, boarding or sailing away ends a trade by the distance.
   move: false,
   boat: false,
   bell: false,
+  // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
+  boss: false,
   look: false,
   book: false,
   guide: false,
@@ -95,6 +100,8 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   act: false,
   trade: false,
   clock: false,
+  // Changing a job of the week changes nothing that is carried.
+  week: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,
@@ -150,6 +157,13 @@ export class Trades {
   /** One of two has blocked the other. */
   parted(a: Seat, b: Seat): void {
     if (this.trades.get(a)?.sides.includes(b)) this.end(a, 'left');
+  }
+
+  /** Whoever the great boss fights has no eyes for a trade: it ends, and nothing moves. */
+  fought(): void {
+    for (const seat of [...this.trades.keys()]) {
+      if (this.room.inFight(seat)) this.end(seat, 'fight');
+    }
   }
 
   /** Twice a minute: with trading turned off, every trade that is not closing ends. */
@@ -247,7 +261,8 @@ export class Trades {
     const isBusy = (one: Seat): boolean => {
       const open = this.trades.get(one);
       const between = open?.sides.includes(seat) === true && open.sides.includes(other);
-      return !one.host.idle || this.room.isAtHelm(one) || (open !== undefined && !between);
+      if (!one.host.idle || this.room.isAtHelm(one) || this.room.inFight(one)) return true;
+      return open !== undefined && !between;
     };
     if (isBusy(seat) || isBusy(other)) return 'busy';
     if (this.room.apart(seat, other)) return 'asks';
@@ -677,8 +692,8 @@ export class Trades {
 
   /** Both ashore, on one boat that lies still, or in one hall, and no farther apart than this. */
   private areNear(a: Seat, b: Seat, most: number): boolean {
-    if (a.aboard?.ownerId !== b.aboard?.ownerId || a.inside?.hall !== b.inside?.hall) return false;
-    if (isInHall(a.placed.z) !== isInHall(b.placed.z)) return false;
+    if (a.aboard?.ownerId !== b.aboard?.ownerId || !sameIndoors(a.inside, b.inside)) return false;
+    if (isIndoors(a.placed.z) !== isIndoors(b.placed.z)) return false;
     const ownerId = a.aboard?.ownerId;
     if (ownerId !== undefined && this.room.fleet.underWay(ownerId, performance.now())) return false;
     return Math.hypot(a.placed.x - b.placed.x, a.placed.z - b.placed.z) <= most;

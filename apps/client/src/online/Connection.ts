@@ -2,6 +2,8 @@ import { Callbacks, Client, type Room } from '@colyseus/sdk';
 import type { Season, Weather } from '@fishly/content';
 import {
   type ActRequest,
+  type AltarMessage,
+  type AltarRequest,
   type BagMessage,
   type BagRequest,
   type BellMessage,
@@ -11,6 +13,8 @@ import {
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
+  type BossMessage,
+  type BossRequest,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -42,7 +46,10 @@ import {
   type TradeRequest,
   type TrapMessage,
   type TrapRequest,
+  type WeekMessage,
+  type WeekRequest,
 } from '@fishly/shared';
+import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
@@ -63,6 +70,8 @@ export interface PlayerView {
   title: string;
   /** The id of the rod in their hand. */
   rod: string;
+  /** The enchant on it whose sparks show, by its id, or empty. */
+  glow: string;
   /** The id of the bobber on their line. */
   bobber: string;
   /** JSON of a CharacterLook. */
@@ -81,7 +90,7 @@ export interface PlayerView {
    * `z` and `facing` are places on that boat.
    */
   aboard: string;
-  /** The key of the aquarium hall they are in, or empty. */
+  /** The key of the aquarium hall they are in, `grotto` down at the altar, or empty. */
   inside: string;
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
@@ -147,6 +156,8 @@ export interface IslandView {
   season: Season;
   /** Whole minutes of real time until the season turns. */
   seasonMinutes: number;
+  /** The great boss of Mistmere Fen. */
+  boss: BossView;
 }
 
 /** What the game hears from the room, besides fishing. */
@@ -206,7 +217,11 @@ export interface RoomEvents {
   guide(message: GuideMessage): void;
   /** The player's quests and puzzles, what people ask them for, and the answers about them. */
   quest(message: QuestMessage): void;
+  /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
+  boss(message: BossMessage): void;
   bench(message: BenchMessage): void;
+  altar(message: AltarMessage): void;
+  week(message: WeekMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -328,6 +343,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
   }
 
+  /** Throws a line at a great boss, or says when the reel input changed. */
+  askBoss(request: BossRequest): void {
+    if (this.available) this.room?.send(ROOM.boss, request);
+  }
+
   /** Pulls the bell rope the player stands at, or calls the punt. */
   askBell(request: BellRequest): void {
     if (this.available) this.room?.send(ROOM.bell, request);
@@ -355,6 +375,16 @@ export class Connection implements FishingLink {
   /** Hangs a net over the stern, lets it down or pulls it in. */
   askNet(request: NetRequest): void {
     if (this.available) this.room?.send(ROOM.net, request);
+  }
+
+  /** Goes down to the altar and up again, gives it a relic, or buys from its keeper. */
+  askAltar(request: AltarRequest): void {
+    if (this.available) this.room?.send(ROOM.altar, request);
+  }
+
+  /** Asks for the Tide Table, or changes one of its jobs. */
+  askWeek(request: WeekRequest): void {
+    if (this.available) this.room?.send(ROOM.week, request);
   }
 
   /** Makes something at the workbench, or follows a recipe. */
@@ -498,10 +528,13 @@ export class Connection implements FishingLink {
     on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
+    on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));
+    on(ROOM.altar, (message: AltarMessage) => this.events.altar(message));
+    on(ROOM.week, (message: WeekMessage) => this.events.week(message));
     on(ROOM.quest, (message: QuestMessage) => this.events.quest(message));
     on(ROOM.chart, (message: ChartMessage) => this.events.chart(message));
     on(ROOM.boat, (message: BoatMessage) => this.events.boat(message));

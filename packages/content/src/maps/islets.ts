@@ -9,6 +9,8 @@
  * player's boat, and fronts face it.
  */
 
+import { SMALL_PLACES } from '../places/index.ts';
+import type { PlaceData } from '../places/types.ts';
 import { ROOM_BELOW, SEA } from '../sea.ts';
 import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
@@ -110,6 +112,8 @@ const ISLET_ROWS: Readonly<Record<IsletId, IsletRows>> = {
     walkways: [],
     lamps: [
       ['tide-shrine', 0, TERRACE, -3.2],
+      // The way down to the altar (`altar.ts`), in the side of the shrine's foot.
+      ['shrine-way', 2.05, TERRACE, -3.2, 90],
       ['lantern-post', -2.6, LAWN, 4.6],
       ['lantern-post', 2.6, LAWN, 4.6],
     ],
@@ -245,7 +249,9 @@ function islet(id: IsletId): Islet {
 
 /** A big island, which is written in a file of its own and is far more than an islet. */
 interface BigIsland {
-  id: Extract<AreaId, 'coral-steps' | 'mistmere-fen' | 'room-below'>;
+  id: string;
+  /** Whose waters are round it: its own, if left out. */
+  area?: AreaId;
   shore: readonly Row[];
   cliffs: readonly Row[];
   lawn: readonly Row[];
@@ -287,7 +293,7 @@ function bigIsland(island: BigIsland): Islet {
     walls: island.walls.map(line),
     waters: island.waters.map(({ habitat, outline }) => ({
       habitat,
-      area: id,
+      area: island.area ?? (id as AreaId),
       outline: line(outline),
     })),
     ...(terraces && {
@@ -305,11 +311,34 @@ function bigIsland(island: BigIsland): Islet {
   };
 }
 
+/** A small place as it stands in the sea (`places/`). */
+function smallPlace(place: PlaceData): Islet {
+  const { sea, area, shore, land, waters } = place;
+  const { cliffs = [], lawn = [], walls = [], terraces, ways } = place;
+  return bigIsland({
+    id: sea.id,
+    area,
+    shore,
+    cliffs,
+    lawn,
+    walkways: placements(place.walkways ?? []),
+    lamps: placements(place.lamps ?? []),
+    things: placements(place.things),
+    afloat: placements(place.afloat ?? []),
+    land,
+    walls,
+    waters,
+    ...(terraces && { terraces }),
+    ...(ways && { ways }),
+  });
+}
+
 export const ISLETS: readonly Islet[] = [
   ...(Object.keys(shapes) as IsletId[]).map(islet),
   bigIsland(CORAL_STEPS),
   bigIsland(MISTMERE_FEN),
   bigIsland(ROOM_BELOW_ISLAND),
+  ...SMALL_PLACES.map(smallPlace),
 ];
 
 /** Models only islets have that stand in a player's way, as `BLOCKING` for Lanternquay. */
@@ -318,6 +347,7 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   'pedlar-hut': 1,
   'sea-stack': 0.8,
   'tide-shrine': 1,
+  'shrine-way': 1,
   'wreck-ribs': 0.8,
   'wreck-mast': 0.8,
   'wreck-bow': 0.9,
@@ -325,4 +355,5 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
   ...CORAL_STEPS_BLOCKING,
   ...MISTMERE_FEN_BLOCKING,
   ...ROOM_BELOW_BLOCKING,
+  ...Object.assign({}, ...SMALL_PLACES.map(({ blocking = {} }) => blocking)),
 };

@@ -74,6 +74,8 @@ export interface Water {
   /** What the player is told of why they do: a shoal, or the drifting light. */
   shoal?: boolean;
   light?: boolean;
+  /** A weather or a season that the place keeps for itself, besides the real one. */
+  borrowed?: { time?: TimeOfDay; weather?: Weather; season?: Season };
   /** Whether the Spirit Bell has the past standing: some fish bite only then. */
   past?: boolean;
 }
@@ -106,8 +108,12 @@ export type Change =
       type: 'catch';
       fish: CaughtFish;
       water?: LandedIn;
+      /** Whether it came out of a shoal, and on bait. */
+      how?: { shoal: boolean; baited: boolean };
       /** Every part and relic rolled beside it, found or not. */
       drops?: readonly DropRoll[];
+      /** The boss that owed the first of them its coat. */
+      owedBy?: string;
     }
   | { type: 'rod'; rodId: string };
 
@@ -142,6 +148,8 @@ export interface HostOptions {
   baitTaken?: (baitId: string) => void;
   /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
   held?: () => string | undefined;
+  /** A coat the next fish is owed, and by which boss, whatever else it would have worn. */
+  owedCoat?: () => { coat: string; boss: string } | undefined;
   /** Whether the player owns a rod. Without this, every rod may be taken up. */
   owns?: (rodId: string) => boolean;
   /**
@@ -534,7 +542,9 @@ export class FishingHost {
       (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
         ? rollSecond(content, conditionsOf(hooked), gear.second, seed)
         : undefined;
-    const first = this.count(hooked, fish, seed, clean, quick);
+    // One fish is owed for a win, so a second on the line wears its own.
+    const owed = this.options.owedCoat?.();
+    const first = this.count(hooked, fish, seed, clean, quick, owed?.coat);
     const other =
       second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
     this.run = streakAfter(this.run, clean, worn);
@@ -552,7 +562,9 @@ export class FishingHost {
       type: 'catch',
       fish: caught,
       water: { area, habitat, time, weather },
+      how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
+      ...(owed && { owedBy: owed.boss }),
     });
     const standing = this.standing();
     send({ type: 'result', outcome: 'landed', fish: caught, standing });
@@ -570,10 +582,11 @@ export class FishingHost {
     seed: number,
     clean: boolean,
     quick: boolean,
+    owedCoat?: string,
   ): CaughtFish {
     const { content } = this.options;
     const sinceShiny = this.sinceShiny.get(fish.fishId) ?? 0;
-    const variant = rollVariant(
+    const rolled = rollVariant(
       content,
       {
         area: water.area,
@@ -589,6 +602,7 @@ export class FishingHost {
       },
       seed,
     );
+    const variant = owedCoat ? { ...rolled, coat: owedCoat } : rolled;
     this.sinceShiny.set(fish.fishId, variant.shiny ? 0 : sinceShiny + 1);
     const xp = clean ? fish.cleanXp : fish.xp;
     const before = this.caught.get(fish.fishId) ?? 0;
@@ -668,6 +682,12 @@ export class FishingHost {
   gearIn(at: Pick<Water, 'area' | 'time' | 'weather'>, worn = this.worn()): Gear {
     const sky = weatherKind(this.options.content.weather, at.weather);
     return gearOf(worn, { area: at.area, time: at.time, sky, streak: this.run });
+  }
+
+  /** The same with nothing on the hook, for the line on a boss. */
+  gearAgainst(at: Pick<Water, 'area' | 'time' | 'weather'>): Gear {
+    const { bait: _, ...bare } = this.worn();
+    return this.gearIn(at, bare);
   }
 
   /** Seconds between when a step of the fight was due and now. */

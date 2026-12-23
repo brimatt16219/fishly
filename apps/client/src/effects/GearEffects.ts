@@ -1,4 +1,4 @@
-import type { GearEffect, GearEffectKind } from '@fishly/content';
+import { ENCHANTS, type GearEffect, type GearEffectKind, RODS } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import { createRandom } from '../util/random';
 import type { Spark, Sparks } from './Sparks';
@@ -61,6 +61,18 @@ function rampOf(effect: GearEffect): THREE.Color[] {
     ramps.set(effect, ramp);
   }
   return ramp;
+}
+
+/** What a rod gives off: the sparks of the first of these enchants that has any, or else its own. */
+export function rodEffectOf(
+  rodId: string,
+  enchants: readonly (string | undefined)[],
+): GearEffect | undefined {
+  for (const id of enchants) {
+    const effect = ENCHANTS.find((one) => one.id === id)?.effect;
+    if (effect) return effect;
+  }
+  return RODS.find((rod) => rod.id === rodId)?.effect;
 }
 
 /** How far along a rod its sparks start, from the hand at 0: none by the face. */

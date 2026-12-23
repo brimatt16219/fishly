@@ -1,4 +1,14 @@
-import type { AreaId, Earn, Place, RarityId, StatChange, TimeOfDay, Weather } from './types.ts';
+import type {
+  AreaId,
+  Earn,
+  FloorRect,
+  GearEffect,
+  Place,
+  RarityId,
+  StatChange,
+  TimeOfDay,
+  Weather,
+} from './types.ts';
 
 /** What gear can give, and what a player gathers and makes. `types.ts` holds the rest. */
 
@@ -201,4 +211,127 @@ export interface NetRules {
   takes: readonly RarityId[];
   xp: number;
   kinds: readonly NetKind[];
+}
+
+// ---------------------------------------------------------------- the altar
+
+export interface Enchant {
+  /** Saved with players' rods. Never change one, and never make one worse. */
+  id: string;
+  name: string;
+  pool: EnchantPool;
+  /** What it does, in one line. */
+  words: string;
+  /** What it costs the rod, for the ones with a price attached. */
+  cost?: string;
+  gives: GearGives;
+  /** What the rod gives off with it on, over its own. */
+  effect?: GearEffect;
+}
+
+export interface AltarRules {
+  /** The level the way down opens at. */
+  level: number;
+  /** Where on the islet the way down is. */
+  way: Place;
+  /** The hours it takes a relic in, from dusk to dawn. */
+  awake: { from: number; to: number };
+  /** What each trip down costs, in coins. The first is free. */
+  candle: number;
+  /** The key thing that pays for every trip from then on, sold by the keeper. */
+  lantern: { id: string; price: number };
+  /** The relic given on the first visit. */
+  gift: string;
+  /** The grotto: one floor far off on the sea's own map, as an aquarium hall is, in metres from `GROTTO_AT`. */
+  grotto: {
+    floor: FloorRect;
+    height: number;
+    entrance: { x: number; z: number; facing: number };
+    exitReach: number;
+    /** The altar's stone. */
+    stone: { x: number; z: number; reach: number };
+    /** Who sells relics there, said as the aquarium's keeper is. */
+    keeper: {
+      person: string;
+      x: number;
+      z: number;
+      turn: number;
+      reach: number;
+      greeting: string;
+      welcome: readonly string[];
+      lines: readonly string[];
+    };
+    furniture: readonly { model: string; x: number; z: number; turn?: number; foot?: FloorRect }[];
+  };
+}
+
+// ---------------------------------------------------------------- the Tide Table
+
+/** What moves a weekly task on. */
+export type WeekCount =
+  | {
+      on: 'landed';
+      water?: 'dealt';
+      fish?: 'dealt';
+      rarity?: RarityId;
+      time?: readonly TimeOfDay[];
+      weather?: readonly Weather[];
+      clean?: true;
+      /** Starts again at one that is not clean. */
+      inARow?: true;
+      coat?: true;
+      sized?: true;
+      baited?: true;
+      shoal?: true;
+      /** What is added up. Fish, if left out. */
+      sum?: 'kilos' | 'xp' | 'species' | 'waters';
+    }
+  /** The coins for fish the player landed on the line: none out of a trap or a net, and none from a trade. */
+  | { on: 'sold' }
+  | {
+      on:
+        | 'brought'
+        | 'crate'
+        | 'chest'
+        | 'trapped'
+        | 'hauled'
+        | 'part'
+        | 'made'
+        | 'drawn'
+        | 'visited';
+    };
+
+/** What a player must have before a kind of task is dealt to them. */
+export type WeekNeed = 'boat' | 'trap' | 'net' | 'altar' | 'halls';
+
+export interface WeekKind {
+  /** Saved with players' weeks. Never change one. */
+  id: string;
+  /** Three of the nine come from each. */
+  group: 'line' | 'where' | 'else';
+  /** With {n} for the goal and {x} for a dealt water or fish. */
+  words: string;
+  count: WeekCount;
+  /** The same for everyone, or by the player's band, in the order of `bands`. */
+  goal: number | readonly number[];
+  needs?: WeekNeed;
+}
+
+export interface WeekRules {
+  level: number;
+  tasks: number;
+  swaps: number;
+  /** What each task pays, by the last of these areas the player has reached the level of and landed a fish in. */
+  bands: readonly { area: AreaId; coins: number; xp: number }[];
+  kinds: readonly WeekKind[];
+  /** Given at so many tasks done. */
+  prizes: readonly {
+    tasks: number;
+    /** Bait worth so many coins. */
+    bait?: number;
+    relic?: { id: string; level: number };
+    /** So many plain parts, or with `card` so many of one the player chooses. */
+    parts?: number;
+    card?: true;
+  }[];
 }
