@@ -213,7 +213,8 @@ describe('a hall in the room', () => {
     room.onMessage(ROOM.bag, (message: BagMessage) => bag.push(message));
     room.onMessage(ROOM.move, (move: Move) => moves.push(move));
     room.onMessage(ROOM.fishing, (message: ServerMessage) => fishing.push(message));
-    await until(() => bag.length > 0);
+    // Both come as they join. A question asked before would have the second among its answers.
+    await until(() => bag.length > 0 && hall.some(({ type }) => type === 'doors'));
     const ask = async (request: unknown): Promise<HallMessage[]> => {
       const from = hall.length;
       room.send(ROOM.hall, request);
