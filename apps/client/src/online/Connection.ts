@@ -77,7 +77,7 @@ import {
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
-import type { HuntView } from '../hunts/HuntsShow';
+import type { HuntView } from '../hunts/view';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
 export const GAME_PATH = '/game';

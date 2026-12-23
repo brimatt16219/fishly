@@ -119,6 +119,7 @@ import {
   readStatue,
   SeaMap,
   type Shown,
+  type Standing,
   sleeperAt,
   statueFish,
   type Thing,
@@ -4371,15 +4372,19 @@ async function start(): Promise<void> {
       },
     },
   );
+  /** A great fish is theirs, though it never took a hook of theirs: it comes in on whatever line they have. */
+  const takeGreat = (fish: CaughtFish, standing: Standing): void => {
+    bossCast = undefined;
+    line.fast = undefined;
+    hunts?.line.letGo();
+    const stowed = line.state === 'stowed';
+    loop.given(fish, standing);
+    if (stowed) line.onStowed?.();
+  };
   link.onMessage = (message) => {
     if (message.type === 'great') {
-      // Theirs, though it never took a hook of theirs: it comes in on whatever line they have.
-      bossCast = undefined;
-      line.fast = undefined;
-      hunts?.line.letGo();
-      const stowed = line.state === 'stowed';
-      loop.given(message.fish, message.standing);
-      if (stowed) line.onStowed?.();
+      // The room tells of the bag right behind it, which the card is to know.
+      setTimeout(() => takeGreat(message.fish, message.standing), 60);
       return;
     }
     loop.receive(message);
@@ -5245,6 +5250,7 @@ async function start(): Promise<void> {
       covered: panelOpen,
       top: topBar.bottom,
       touch: touch.visible,
+      hooked: loop.busy ? { water: loop.habitat, at: line.bobberPosition } : undefined,
     });
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);

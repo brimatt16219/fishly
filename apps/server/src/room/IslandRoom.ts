@@ -4765,6 +4765,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       raft,
       oddDay,
       hunt,
+      boatAt,
     } = raw as Record<string, unknown>;
     const seat = this.seats.get(client.sessionId);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
@@ -4805,6 +4806,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     }
     if (boss !== undefined) this.boss.force(boss, seconds());
     if (hunt !== undefined) this.hunts.force(hunt, seconds());
+    const lies = boatAt as { x?: unknown; z?: unknown } | undefined;
+    const own = seat?.aboard?.ownerId === seat?.id ? this.fleet.of(seat?.id ?? '') : undefined;
+    if (seat && own && typeof lies?.x === 'number' && typeof lies.z === 'number') {
+      own.at = { ...own.at, x: lies.x, z: lies.z };
+      delete own.hitch;
+      this.tellSail(seat);
+      this.showBoat(seat.id);
+      for (const one of this.aboardOf(seat.id)) this.placeAboard(one);
+    }
     // Not saved: it is gone at the next visit.
     if (typeof quest === 'string' && seat) {
       seat.quests.putAt(quest, typeof step === 'number' ? step : undefined);

@@ -80,9 +80,9 @@ export function poolOfLight(
   // From its own middle, whatever the copy's place.
   const away = length(uv().sub(0.5)).mul(2);
   const strength = step(away, 0.36)
-    .mul(0.42)
-    .add(step(away, 0.66).mul(0.2))
-    .add(step(away, 0.98).mul(0.13));
+    .mul(0.34)
+    .add(step(away, 0.66).mul(0.14))
+    .add(step(away, 0.98).mul(0.07));
   material.maskNode = strength.mul(level).greaterThan(bayerThreshold());
   return { geometry: flat(reach * 2), material };
 }

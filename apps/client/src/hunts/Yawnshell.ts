@@ -49,7 +49,7 @@ export class Yawnshell extends Beast {
       this.seconds,
     );
     light.position.set(0, 0.5, 0.4);
-    const { geometry, material } = poolOfLight(PALETTE.lampRose, 7.5, this.round);
+    const { geometry, material } = poolOfLight(PALETTE.lampRose, 6.2, this.round);
     this.glow = new THREE.Mesh(geometry, material);
     this.glow.position.y = ON_WATER;
     this.glow.renderOrder = 2;

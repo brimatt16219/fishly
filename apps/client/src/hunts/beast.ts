@@ -34,6 +34,8 @@ export interface Sighted {
   next: number;
   /** The mark on the player's own bar, 0 to 1, while they have a line on it. */
   pull: number | undefined;
+  /** Where the one is that is on the player's own hook, of those that everybody lands for themselves. */
+  hooked?: THREE.Vector3 | undefined;
 }
 
 /**

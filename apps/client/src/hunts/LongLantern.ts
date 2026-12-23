@@ -29,6 +29,9 @@ const RAMP = [PALETTE.sparkWhite, PALETTE.lantern, PALETTE.emberGold, PALETTE.ma
 /** The Long Lantern: a line of small paper fish, each with the tail of the one before it in its mouth. */
 export class LongLantern extends Beast {
   private readonly head = new THREE.Group();
+  /** The one on the player's own hook, and the light it throws. */
+  private readonly own = new THREE.Group();
+  private ownLight: THREE.Mesh | undefined;
   private readonly chains: THREE.InstancedMesh[][] = [];
   private readonly pools: THREE.InstancedMesh[] = [];
   /** How much of each is on the chain, 0 to 1. */
@@ -62,6 +65,13 @@ export class LongLantern extends Beast {
       this.pools.push(pool);
       this.light.add(pool);
     });
+    this.own.add(this.dressed('hunt-lantern'));
+    this.own.visible = false;
+    const { geometry, material } = poolOfLight(PAPERS[0], 2.1, this.shine);
+    this.ownLight = new THREE.Mesh(geometry, material);
+    this.ownLight.renderOrder = 2;
+    this.light.add(this.ownLight);
+    this.group.add(this.own);
     this.head.add(this.dressed('hunt-lantern-head'));
     this.head.rotation.order = 'YXZ';
     this.group.add(this.head);
@@ -121,6 +131,7 @@ export class LongLantern extends Beast {
         mesh.instanceMatrix.needsUpdate = true;
       }
     });
+    this.fight(sees.hooked, seconds);
     this.place(sees, -1.35, seconds, this.head);
     const there = up(0);
     this.head.position.y += 0.12 - (1 - there) * 1.4;
@@ -139,6 +150,20 @@ export class LongLantern extends Beast {
       }
     });
     if (!isGoing) this.sing(sees, seconds);
+  }
+
+  /** The one that is on the hook darts about under the bobber, as bright as the rest. */
+  private fight(at: THREE.Vector3 | undefined, seconds: number): void {
+    this.own.visible = at !== undefined;
+    if (this.ownLight) this.ownLight.visible = at !== undefined;
+    if (!at) return;
+    this.own.position.set(
+      at.x + Math.sin(seconds * 3.1) * 0.35,
+      0.1 + Math.sin(seconds * 6.3) * 0.1,
+      at.z + Math.cos(seconds * 2.3) * 0.35,
+    );
+    this.own.rotation.set(0, Math.sin(seconds * 2.7) * 1.4, Math.sin(seconds * 9) * 0.25);
+    this.ownLight?.position.set(this.own.position.x, ON_WATER, this.own.position.z);
   }
 
   /** One leaves the chain as it takes a hook, with a little light left behind, or is back on it. */

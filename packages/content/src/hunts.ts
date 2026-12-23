@@ -119,7 +119,7 @@ export const YAWNSHELL: Hunt = {
       'The pearl is its night light. It lets you look, and then it would like the dark back.',
     ],
   },
-  pays: { helped: { coins: 420, xp: 420 }, gone: { coins: 120, xp: 120 } },
+  pays: { helped: { coins: 380, xp: 400 }, gone: { coins: 120, xp: 120 } },
 };
 
 export const HUM_BELOW: Hunt = {
@@ -178,7 +178,7 @@ export const HUM_BELOW: Hunt = {
       'Answer it and it stays. It had begun to think that it was humming to nobody.',
     ],
   },
-  pays: { helped: { coins: 500, xp: 560 }, gone: { coins: 150, xp: 160 } },
+  pays: { helped: { coins: 340, xp: 450 }, gone: { coins: 110, xp: 150 } },
 };
 
 const { line } = ITHMERE;

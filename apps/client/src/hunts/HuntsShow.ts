@@ -22,6 +22,7 @@ import type { Beast, BeastWorld, Sighted } from './beast';
 import { HumBelow } from './HumBelow';
 import { HuntHud } from './HuntHud';
 import { LongLantern } from './LongLantern';
+import type { HuntView } from './view';
 import { Yawnshell } from './Yawnshell';
 
 /** Each hunt's own picture. A new one gets a line here. */
@@ -32,23 +33,6 @@ const BEASTS: Readonly<Record<string, new (world: BeastWorld) => Beast>> = {
 };
 /** Whether a hunt can be drawn, for the tests: every one must be. */
 export const hasBeast = (id: string): boolean => Object.hasOwn(BEASTS, id);
-
-/** A great fish in the room's shared state. */
-export interface HuntView {
-  says: string;
-  mood: HuntMood;
-  since: number;
-  left: number;
-  x: number;
-  z: number;
-  along: number;
-  speed: number;
-  strength: number;
-  lines: number;
-  count: number;
-  taken: Iterable<number>;
-  next: number;
-}
 
 export interface HuntHooks extends Omit<BeastWorld, 'playAt'> {
   playAt: BeastWorld['playAt'];
@@ -86,6 +70,8 @@ export interface HuntFrame {
   /** CSS pixels: where the panels at the top end, and whether it is a phone. */
   top: number;
   touch: boolean;
+  /** What is on the player's own hook now, by the water it is in, and where. */
+  hooked: { water: string | undefined; at: THREE.Vector3 } | undefined;
 }
 
 /** Farther than this from the player's own spot nothing of one is drawn, in metres. */
@@ -458,7 +444,11 @@ export class HuntsShow {
       visit.beast.group.visible = isDrawn;
       visit.beast.light.visible = isDrawn;
       if (!isDrawn) continue;
-      const sees = this.seen(visit, hunt, own === visit ? this.line.pull(now) : undefined);
+      const { hooked } = frame;
+      const sees = {
+        ...this.seen(visit, hunt, own === visit ? this.line.pull(now) : undefined),
+        hooked: hooked?.water === hunt.id ? hooked.at : undefined,
+      };
       visit.beast.update(sees, seconds, delta);
       visit.tired += (visit.view.strength - visit.tired) * Math.min(1, delta * 1.8);
     }
