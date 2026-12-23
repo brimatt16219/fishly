@@ -342,23 +342,93 @@ Goal: the complete game, open to everyone, with progress that carries into launc
 - **How they open:** anybody may sail to a late area and see its shore and town. Cold, storm or depth stops them going further until they have the right gear.
 - **That gear is bought for coins** first of all, in grades, as Fisch does with its diving equipment.
 - **The way down to the Sunken Choir is a whirlpool.** Several move about in the sea round the drowned temple. A ship that is caught is sucked in with everybody aboard. Whoever has a diving suit goes on below. Whoever has none is knocked out: they wake at the nearest shrine and keep everything. This replaces the locks written in section 8 of the design bible for Stormcrown, the Sunken Choir and the Godsdeep.
+- **Old islands get a full pass each:** two or three insides, one of them with a pool to fish, four to six secrets, a thing to do that is found only there, and things that stay changed by what a player did. The measuring stick is section 2 of `m5-places.md`.
+- **Every kind of place that Fisch has and we lack** is built, as ideas of our own: the fourteen of section 4 of `m5-places.md`. First One Root, the library of rooms and the cave one sails into.
+- **First sight:** the view pulls back while a player steers a boat (tried on phones first), and on a first landing the camera glides over the place for a few seconds.
+- **One quiet story** runs through all eight areas and gates nothing: the giants were a family on a fishing trip who nodded off one evening. It is told by things. Names older and graver than those first proposed. This changes the earlier decision that nothing connects the areas.
+- **The game keeps growing, so nothing is its end or its last boss.** The great fight of the Godsdeep is "the fish still on his line": landed together, quietly, and let go.
+- **Bosses as in Fisch, of two kinds:** hunts, which turn up in the sea for everybody near, at all levels, and staged encounters, one for each late area and for each area after launch. A gauntlet of bosses too. The storm boss is the giant ray, fought from boats; it is tried with three boats first. (`m5-hunts.md`)
+- **A diving suit reaches a depth,** for good, and there is no bar of air.
+- **About 600 fish** at the open beta, each its own, then 40 to 60 with each new area.
+- **Old islands and late areas are worked on at the same time.**
 
-| #    | Task                                                              | Size |
-| ---- | ----------------------------------------------------------------- | ---- |
-| 5.1  | Frostspire Reach                                                  | L    |
-| 5.2  | Stormcrown Isles and the second boss                              | L    |
-| 5.3  | The Sunken Choir, diving as travel, underwater look               | L    |
-| 5.4  | The Godsdeep and the final boss                                   | L    |
-| 5.5  | Rods up to 25, second enchant slot, all charms                    | L    |
-| 5.6  | Remaining area questlines                                         | L    |
-| 5.7  | Accessibility options                                             | M    |
-| 5.8  | Photo mode                                                        | M    |
-| 5.9  | Running many servers at once, and placing players on them         | L    |
-| 5.10 | Security review: trades, inventory, sign-in, chat                 | L    |
-| 5.11 | Account deletion and data export                                  | M    |
-| 5.12 | Legal review applied: age gate, privacy policy, terms, chat rules | M    |
-| 5.13 | Full balance pass against the 430 and 645 hour targets            | L    |
-| 5.14 | Cosmetics system: owning, equipping, previewing                   | L    |
+Where the studies leave a choice and the owner has said nothing, their recommendation holds until the owner plays it: guests may always jump off before a whirlpool takes the boat, the sea grows to 1,300 m, prices as in section 3.5 of `m5-late-game.md` once `pnpm economy` has been run on them.
+
+**First, the ground everything else stands on** (5.1 to 5.5 before the rest; each can be a worker's own):
+
+| #   | Task                                                                                                                                                              | Size | Needs |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
+| 5.1 | The wider view at the helm, tried on a phone at each quality level, and the flight over a place at its first landing, with a point or two of data for each        | M    |       |
+| 5.2 | Large places built and drawn in parts as one walks, a sea of 1,300 m, and the spots of all new places checked against each other and against what moves           | L    |       |
+| 5.3 | A kit for insides: several rooms off the map joined by doors, stairs and lifts, each with a ruling colour, one that breaks it, a pool that lights it, and a sound | L    |       |
+| 5.4 | Cold, storm and depth as one rule with grades of gear, the gear's shop, look and prices, and the soft knock-out at a line one has no gear for                     | M    |       |
+| 5.5 | Hunts as data: how one begins, is seen, moves, is hooked by many and pays everybody who took part; the first three, for Lanternquay, Coral Steps and the open sea | L    |       |
+
+**The places we have:**
+
+| #    | Task                                                                                                                             | Size | Needs |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
+| 5.6  | Every place walked with the measuring stick in hand, on a phone, and the scores shown to the owner                               | S    |       |
+| 5.7  | Coral Steps: the homes in the risers opened, a flooded cellar with a bright pool, secrets, something to do there again and again | L    | 5.3   |
+| 5.8  | Lanternquay: insides, a door for a late player, secrets, what stays changed                                                      | L    | 5.3   |
+| 5.9  | Mistmere Fen and Emberjaw Caldera: insides, heights for the Fen, secrets for the Caldera                                         | L    | 5.3   |
+| 5.10 | The small places: a touch or two each, by their scores; heights for Quarterholm; landings that no longer look alike              | M    | 5.6   |
+
+**New kinds of places,** each with its fish, people and quests:
+
+| #    | Task                                                                       | Size | Needs |
+| ---- | -------------------------------------------------------------------------- | ---- | ----- |
+| 5.11 | One Root: six glowing caves under six places we have                       | L    | 5.3   |
+| 5.12 | The library of rooms, with its first five books                            | L    | 5.3   |
+| 5.13 | The cave one sails into                                                    | L    | 5.3   |
+| 5.14 | The isle that comes and goes, and the wood that everybody grows            | L    |       |
+| 5.15 | The street under the tide, and the garden of moving statues                | L    |       |
+| 5.16 | The hourglass desert, and the cove of bones                                | L    |       |
+| 5.17 | The boat lift with its upper lake, the mine railway, the river with an end | L    |       |
+| 5.18 | The children's forts, and the pier where everybody makes the music         | M    |       |
+
+**The late areas,** each played by the owner before the next is finished. Designs: section 4 of `m5-late-game.md`.
+
+| #    | Task                                                                                                                                                   | Size | Needs      |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ---------- |
+| 5.19 | Frostspire Reach: a titan frozen on his way up, in five zones from his boot to his hand; windows rubbed in the ice; its fish, rods, quests and secrets | L    | 5.2, 5.4   |
+| 5.20 | Frostspire's boss, Ribwater, the Loose Floes and the Half-Made Island                                                                                  | L    | 5.19       |
+| 5.21 | Three boats and the tow, as a plain test                                                                                                               | S    |            |
+| 5.22 | Stormcrown Isles: a fallen crown with a storm for its spin; the seventh wave; fish, rods, quests, secrets                                              | L    | 5.2, 5.4   |
+| 5.23 | The storm ray, Copperwood and Lodestone Rock                                                                                                           | L    | 5.21, 5.22 |
+| 5.24 | The pull of a whirlpool, as a plain circle, played by the owner before any art                                                                         | S    |            |
+| 5.25 | The Sunken Choir: the Spire, the way down, a drowned city whose water changes floors with its song; fish, rods, quests, secrets                        | L    | 5.24, 5.3  |
+| 5.26 | The Choir's boss, the Plughole, the Rehearsal, the Upright Fleet and the Lantern Drift                                                                 | L    | 5.25       |
+| 5.27 | The Godsdeep: ledges down to where he sits, a line let down as deep as one chooses; fish, rods, quests, secrets                                        | L    | 5.25       |
+| 5.28 | The fish still on his line, Hush, the Moon Basin, the Toll Rock and the Toe                                                                            | L    | 5.27       |
+
+**What runs through all of it:**
+
+| #    | Task                                                                                                                                                                              | Size | Needs |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- | ----- |
+| 5.29 | The quiet story: one thing to see and three lines in each area, and its page in the quest book                                                                                    | M    |       |
+| 5.30 | Hunts for every area and level, and the gauntlet                                                                                                                                  | L    | 5.5   |
+| 5.31 | Rods for levels 90 to 300, about 28, each with one job; four of them help at the reel, each tried by hand first; three small jobs for every rod that end in a gilded look         | L    |       |
+| 5.32 | Eight more baits for levels 45 to 270, one that draws a family, tackle drawers, an almanac, marks of one's own on the chart; something that opens at least every 10 levels to 300 | L    |       |
+| 5.33 | New ways for fish to fight, up to twelve                                                                                                                                          | L    |       |
+| 5.34 | A short phrase of music on arriving at each place                                                                                                                                 | M    |       |
+
+**What an open beta needs:**
+
+| #    | Task                                                                         | Size |
+| ---- | ---------------------------------------------------------------------------- | ---- |
+| 5.35 | Accessibility options                                                        | M    |
+| 5.36 | Photo mode                                                                   | M    |
+| 5.37 | Running many servers at once, and placing players on them                    | L    |
+| 5.38 | Security review: trades, inventory, sign-in, chat, the owner's page          | L    |
+| 5.39 | Account deletion and data export                                             | M    |
+| 5.40 | Legal review applied: age gate, privacy policy, terms, chat rules            | M    |
+| 5.41 | Cosmetics system: owning, equipping, previewing                              | L    |
+| 5.42 | Full balance pass over all areas and places, and phones with a sea this full | L    |
+
+**Only the owner can:** have the legal texts reviewed; check that the name Fishly is free and buy an address; play each late area, the whirlpool's pull and the three boats before the next step; and say when it opens.
+
+**What this costs.** Where 5 points is Coral Steps with everything in it, the study of the late game counts about 44 for the four areas, 11 for two of their bosses and 36 for the late small places. Claude's own estimate adds about 8 for two more bosses, 40 for the new kinds of places and 15 for the pass over the old ones. Together that is about thirty times Coral Steps. The places of 5.14 to 5.18 and the last of 5.20 to 5.28 can follow the opening one by one if the owner wants players in sooner.
 
 **Exit:** anyone can sign up; nothing in the game needs resetting before launch.
 
