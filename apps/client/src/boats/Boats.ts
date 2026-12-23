@@ -4,6 +4,7 @@ import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { BoatView } from '../online/Connection';
 import { Glide } from '../online/Glide';
+import { SternNet } from '../traps/SternNet';
 import { cutaway } from './cutaway';
 import { Follow } from './Follow';
 import { rideSwell } from './swell';
@@ -52,6 +53,8 @@ class Afloat {
   lit = false;
   /** The spirit lantern at its bow, once it has had one. */
   private lantern: THREE.Object3D | undefined;
+  /** The net over its stern or behind it, if its owner has one on. */
+  private net: { id: string; drawn: SternNet } | undefined;
   private set: THREE.Object3D | undefined;
   private furled: THREE.Object3D | undefined;
 
@@ -84,6 +87,16 @@ class Afloat {
     if (this.lantern) this.lantern.visible = lit;
   }
 
+  /** Hangs a net over the stern, or with no name takes it off. */
+  carry(netId: string, isTowed: boolean, models: ModelLibrary): void {
+    if ((this.net?.id ?? '') !== netId) {
+      this.net?.drawn.root.removeFromParent();
+      this.net = netId ? { id: netId, drawn: new SternNet(this.boat, netId, models) } : undefined;
+      if (this.net) this.root.add(this.net.drawn.root);
+    }
+    if (this.net) this.net.drawn.isTowed = isTowed;
+  }
+
   setSails(up: boolean): void {
     if (!this.set || !this.furled) return;
     this.set.visible = up;
@@ -105,6 +118,8 @@ export class Boats {
   readonly group = new THREE.Group();
   readonly wake = new Wake();
   private readonly boats = new Map<string, Afloat>();
+  /** The net each player has on, by their id in the room, whether or not their boat is out. */
+  private readonly nets = new Map<string, { id: string; isTowed: boolean }>();
   /** The boat the player is aboard, seen through where it hides them. */
   private seenThrough: string | undefined;
   private readonly cut = cutaway();
@@ -157,6 +172,11 @@ export class Boats {
   }
 
   /** A player's boat and where it is drawn. */
+  /** What net a player has on their stern, and whether it is in the water. */
+  carry(ownerId: string, id: string, isTowed: boolean): void {
+    this.nets.set(ownerId, { id, isTowed });
+  }
+
   of(ownerId: string): { boat: Boat; at: Pose } | undefined {
     return this.boats.get(ownerId);
   }
@@ -241,6 +261,8 @@ export class Boats {
       if (afloat.speed > SAILS_UP) afloat.setSails(true);
       else if (afloat.speed < SAILS_DOWN) afloat.setSails(false);
       afloat.hang(afloat.lit, this.world.models);
+      const net = this.nets.get(ownerId);
+      afloat.carry(net?.id ?? '', net?.isTowed ?? false, this.world.models);
       this.lay(afloat, delta, seconds);
       this.leaveFoam(afloat, delta);
     }

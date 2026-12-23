@@ -166,3 +166,33 @@ def great_net(m, v):
         ).paint("bronze")
     for x in (-0.7, -0.25, 0.25, 0.7):
         m.ball(0.09).at(x, -0.78, -0.16).paint("rockDark")
+
+
+@model("net-towed", "traps", variants=3, sits="water")
+def net_towed(m, v):
+    # A net in the water, a version for each in the order of the game data. Its origin is
+    # the middle of the stern at the water: two lines run back to a half ring of floats.
+    wide = 1.5 + v * 0.35
+    middle = -2.6
+    floats = 9 + v * 2
+    for i in range(floats):
+        angle = math.pi * i / (floats - 1)
+        x, z = wide * math.cos(angle), middle - wide * math.sin(angle)
+        m.ball(0.17).at(x, -0.12, z).paint("paintRed" if i % 3 == 0 else "woodPale")
+        if i:
+            back = math.pi * (i - 0.5) / (floats - 1)
+            m.box(0.07, 0.05, wide * math.pi / floats).turn(-math.degrees(back)).at(
+                wide * math.cos(back), 0.0, middle - wide * math.sin(back)
+            ).paint("rope")
+    for side in (-1, 1):
+        x0, x1 = side * 0.35, side * wide
+        long = math.hypot(x1 - x0, middle)
+        m.box(0.07, 0.05, long).turn(math.degrees(math.atan2(x1 - x0, middle))).at(
+            (x0 + x1) / 2, 0.02, middle / 2
+        ).paint("rope")
+    # The net itself, darker under the water it holds.
+    ring = [
+        (wide * 0.86 * math.cos(math.pi * i / 10), middle - wide * 0.86 * math.sin(math.pi * i / 10))
+        for i in range(11)
+    ]
+    m.loft([[(x, y, z) for x, z in ring] for y in (-0.08, 0.015)]).paint("net")

@@ -181,6 +181,9 @@ import { Townsfolk } from './scene/Townsfolk';
 import { DAY_LENGTH_SECONDS, formatHour, HOURS_PER_DAY } from './sky/dayCycle';
 import { createLampLevel, lightNearest } from './sky/lamps';
 import { Sky } from './sky/Sky';
+import { Buoys } from './traps/Buoys';
+import { hullAway, TrapBook } from './traps/TrapBook';
+import { TrapDesk } from './traps/TrapDesk';
 import { AccountPanel } from './ui/AccountPanel';
 import { type BagMode, BagPanel } from './ui/BagPanel';
 import { BenchPanel } from './ui/BenchPanel';
@@ -301,6 +304,8 @@ const WAKE_SECONDS = 0.9;
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
 const TURNED_STORE = 'fishly.turned';
+/** The trap let down last, and its bait, for the next. */
+const TRAP_STORE = 'fishly.trap';
 /** The number keys that pick a quality level. 0 goes back to choosing automatically. */
 const QUALITY_KEYS: readonly (readonly [string, QualityLevel])[] = [
   ['Digit1', 'low'],
@@ -502,7 +507,8 @@ async function start(): Promise<void> {
     groundAt: (x, z) => footing?.landAt(x, z),
     opened: () => chestOpened(),
   });
-  scene.add(seaShoals.group, seaFinds.group);
+  const buoys = new Buoys({ models, sparks, poolLevel, ownId: () => link.id });
+  scene.add(seaShoals.group, seaFinds.group, buoys.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1174,6 +1180,8 @@ async function start(): Promise<void> {
         child !== line.object &&
         child !== splashes.mesh &&
         child !== aim.mesh &&
+        child !== trapRing.mesh &&
+        child !== buoys.group &&
         child !== hooked?.root &&
         child !== auras.group,
     );
@@ -1350,7 +1358,28 @@ async function start(): Promise<void> {
     },
     BOAT_PICTURE,
   );
+  // The traps in the water and the net of the boat. The room keeps them; this page knows how they stand.
+  const trapBook = new TrapBook({
+    now: () => performance.now(),
+    kept: { read: () => readStored(TRAP_STORE), write: (last) => writeStored(TRAP_STORE, last) },
+  });
+  /** How far a trap is from the player's feet, or from the side of the boat they are aboard. */
+  const trapAway = ({ x, z }: { x: number; z: number }): number => {
+    const on = crew.aboard && boats.of(crew.aboard.ownerId);
+    if (on) return hullAway(on.boat, on.at, x, z);
+    return Math.hypot(x - player.position.x, z - player.position.z);
+  };
+  const trapPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => new THREE.Group().add(models.spawn(id)),
+    TRAP_PICTURE,
+  );
   const bagPanel = new BagPanel({
+    traps: trapBook,
+    askTrap: (request) => link.askTrap(request),
+    askNet: (request) => link.askNet(request),
+    trapsNear: () => trapBook.inReach(trapAway),
+    trap: (id) => trapPortraits.get(id),
     request: (request) => link.askBag(request),
     equip: (rodId) => loop.equip(rodId),
     rodInUse: () => loop.rodId,
@@ -1482,11 +1511,6 @@ async function start(): Promise<void> {
   };
   // --- The workbench ---
   // The room takes the parts and makes the thing; the panel asks and shows.
-  const trapPortraits = new ModelPortraits(
-    pipeline.renderer,
-    (id) => new THREE.Group().add(models.spawn(id)),
-    TRAP_PICTURE,
-  );
   /** A picture of something the workbench makes. */
   const madePicture = ({ makes: { kind, id } }: Recipe): HTMLElement | undefined => {
     switch (kind) {
@@ -1525,6 +1549,56 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(benchPanel.element);
+  // --- Traps and nets ---
+  // The room decides all of it. The desk hears it, says it, and knows what can be done from here.
+  const trapDesk = new TrapDesk({
+    book: trapBook,
+    away: trapAway,
+    ask: { trap: (request) => link.askTrap(request), net: (request) => link.askNet(request) },
+    bag: () => bagPanel.view,
+    level: () => shownLevel ?? 1,
+    player: () => ({ x: player.position.x, z: player.position.z, facing }),
+    boat: () => {
+      const ownerId = crew.aboard?.ownerId;
+      const at = ownerId === undefined ? undefined : boats.of(ownerId)?.at;
+      if (ownerId === undefined || !at) return undefined;
+      return {
+        at,
+        isMoving: boats.underWay(ownerId),
+        atHelm: crew.atHelm,
+        covers: (x, z) => boats.covers(ownerId, x, z),
+      };
+    },
+    walk: () => walk,
+    shoalAt: (x, z) => seaShoals.idAt(x, z),
+    picture: ({ fishId, ...fish }) => {
+      const species = FISH.find(({ id }) => id === fishId);
+      return (
+        species &&
+        pictureOf(
+          shelf.get(species, variantOf(fish)).then((image) => image ?? new ImageData(1, 1)),
+          { width: PORTRAIT_WIDTH, height: PORTRAIT_HEIGHT },
+          1,
+        )
+      );
+    },
+    say: (words, lasts) => {
+      if (bagPanel.isOpen) bagPanel.say(words);
+      else say(words, lasts);
+    },
+    sound: (name) => sound.play(name),
+    splash: (x, z, droplets) => {
+      splashes.burst(x, z, droplets, 1.2);
+      ripple(x, z);
+    },
+    stopFishing: () => loop.walk(),
+    beforeCard: () => shutPanels(),
+    changed: (traps) => {
+      chartPanel.setTraps(traps);
+      bagPanel.refresh();
+    },
+  });
+  document.body.append(trapDesk.panel.element);
   const shrinePanel = new ShrinePanel(SHRINE, WEATHER, (request) => link.askShrine(request));
   document.body.append(shrinePanel.element);
   // The notice board's tips: reading only.
@@ -1959,6 +2033,7 @@ async function start(): Promise<void> {
       questPanel,
       chartPanel,
       benchPanel,
+      trapDesk.panel,
       noticePanel,
       hallPanel,
       visitPanel,
@@ -2371,6 +2446,9 @@ async function start(): Promise<void> {
   };
   /** The boat's button is worked out a few times a second: it looks round the shore. */
   let boatHere: ReturnType<typeof boatUse>;
+  let trapsHere: ReturnType<TrapDesk['use']>;
+  const trapRing = new AimMark();
+  scene.add(trapRing.mesh);
   let boatLookedAt = 0;
   /** At the helm or not, aboard the player's own boat. */
   const helmPrompt = document.createElement('button');
@@ -2429,6 +2507,8 @@ async function start(): Promise<void> {
     boats.clear();
     seaShoals.clear();
     seaFinds.clear();
+    buoys.clear();
+    trapDesk.left();
     bell.forget();
     questThings?.clear();
     questUses = [];
@@ -2475,9 +2555,13 @@ async function start(): Promise<void> {
     },
     arrived: (id, view) => {
       others.arrive(id, view, pageSeconds());
+      boats.carry(id, view.net, view.towing);
       showInfo();
     },
-    changed: (id, view) => others.change(id, view, pageSeconds()),
+    changed: (id, view) => {
+      others.change(id, view, pageSeconds());
+      boats.carry(id, view.net, view.towing);
+    },
     departed: (id) => {
       others.depart(id);
       showInfo();
@@ -2486,6 +2570,12 @@ async function start(): Promise<void> {
     boatGone: (ownerId) => boats.depart(ownerId),
     shoalSeen: (id, shoal) => seaShoals.apply(id, shoal),
     shoalGone: (id) => seaShoals.remove(id),
+    buoySeen: (id, buoy) =>
+      buoys.apply(id, { kind: buoy.kind, x: buoy.x, z: buoy.z, has: buoy.has }),
+    buoyGone: (id) => buoys.remove(id),
+    changedOwn: (view) => boats.carry(link.id ?? '', view.net, view.towing),
+    trap: (message) => trapDesk.hearTrap(message),
+    net: (message) => trapDesk.hearNet(message),
     finds: (message) => foundAtSea(message),
     boat: (message) => {
       switch (message.type) {
@@ -2937,6 +3027,8 @@ async function start(): Promise<void> {
       questPanel,
       questThings,
       benchPanel,
+      traps: trapDesk,
+      buoys,
     });
   }
 
@@ -3053,6 +3145,7 @@ async function start(): Promise<void> {
       visitPanel.isOpen ||
       shrinePanel.isOpen ||
       benchPanel.isOpen ||
+      trapDesk.panel.isOpen ||
       bookPanel.isOpen ||
       questPanel.isOpen ||
       chartPanel.isOpen ||
@@ -3512,6 +3605,7 @@ async function start(): Promise<void> {
     splashes.update(drawnDelta, seconds);
     seaShoals.update(drawnDelta, seconds, player.position.x, player.position.z);
     seaFinds.update(seconds, player.position.x, player.position.z);
+    buoys.update(seconds, player.position.x, player.position.z);
     questThings?.update(drawnDelta, seconds, player.position, questLights);
     if (crew.aboard && walk && seconds - waterChecked >= WATER_CHECK_EVERY) {
       waterChecked = seconds;
@@ -3601,6 +3695,7 @@ async function start(): Promise<void> {
     if (seconds - boatLookedAt > 0.15) {
       boatLookedAt = seconds;
       boatHere = boatUse();
+      trapsHere = trapDesk.use();
     }
     const usable = island !== undefined && !panelOpen && !loop.busy;
     const place =
@@ -3624,13 +3719,23 @@ async function start(): Promise<void> {
           ),
         )
       : Number.POSITIVE_INFINITY;
+    // The nearest of what the boat, the traps and the place have to offer.
+    const others_ = usable && !inHall ? [trapDesk.netUse(), boatHere, trapsHere] : [];
+    const first = others_
+      .flatMap((use) => use ?? [])
+      .sort((a, b) => a.away - b.away)
+      .find(({ away }) => away < placeAway);
     const here: Pick<Use, 'label' | 'use' | 'also'> | undefined = inHall
       ? usable
         ? hallUse()
         : undefined
-      : usable && boatHere && boatHere.away < placeAway
-        ? boatHere
-        : place;
+      : (first ?? place);
+    // Where a trap would go, before it does.
+    if (here !== undefined && here === trapsHere && trapsHere.ring) {
+      const spot = trapDesk.spot();
+      const level = poolLevel(spot.x, spot.z) ?? 0;
+      trapRing.show(spot.x, level + 0.06, spot.z, spot.good);
+    } else trapRing.hide();
     placeHere = here;
     // A catch's card lies where these buttons do, so they wait until it is put away.
     placePrompt.hidden = !here || card.visible;
