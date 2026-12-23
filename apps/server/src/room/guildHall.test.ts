@@ -138,7 +138,7 @@ describe("a guild's hall", () => {
     await visit(founder);
     expect((await ask(founder, { type: 'giveBack', itemId: fish[0] ?? '' })).type).toBe('done');
     await until(() => member.seat.bag.fishOf(fish[0] ?? '') !== undefined, 'the first back');
-    expect(member.count(ROOM.guild, 'back')).toBe(1);
+    await until(() => member.count(ROOM.guild, 'back') === 1, 'the word of it');
     await ask(founder, { type: 'doors', open: false });
     await until(() => swimming(founder).length === GUILDS.fishEach - 1);
     const by = { who: founder.playerId, aDay: 5, month: '2026-12' };
