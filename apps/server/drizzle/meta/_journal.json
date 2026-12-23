@@ -141,6 +141,13 @@
       "when": 1797995510345,
       "tag": "0019_pouch_and_traps",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798000628351,
+      "tag": "0020_altar_and_week",
+      "breakpoints": true
     }
   ]
 }
