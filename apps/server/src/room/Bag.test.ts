@@ -186,6 +186,7 @@ describe('the fish bag', () => {
       nets: [],
       keys: [],
       recipe: null,
+      net: null,
     });
   });
 });

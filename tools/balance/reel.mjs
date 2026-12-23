@@ -20,13 +20,13 @@ export const PLAYERS = [
   { name: 'slow', reactionSteps: 24 },
 ];
 
-/** Plays one fish with one rod `fights` times and gives the averages. */
+/** Plays one fish with one rod `fights` times and gives the averages. `rod.help` is what its gear does at the reel (`gearOf`). */
 export function reelStats(fishId, rod, reactionSteps, fights = 300) {
   let landed = 0;
   let clean = 0;
   let seconds = 0;
   for (let seed = 0; seed < fights; seed++) {
-    const { setup, path } = startFight(CONTENT, fishId, rod.stats, seed);
+    const { setup, path } = startFight(CONTENT, fishId, rod.stats, seed, rod.help);
     const result = playReel(setup, path, reactionSteps);
     seconds += result.seconds;
     if (result.outcome === 'landed') landed++;
@@ -39,7 +39,7 @@ export function reelStats(fishId, rod, reactionSteps, fights = 300) {
 export function unsteered(fishId, rod, holding, fights = 300) {
   let landed = 0;
   for (let seed = 0; seed < fights; seed++) {
-    const { setup, path } = startFight(CONTENT, fishId, rod.stats, seed);
+    const { setup, path } = startFight(CONTENT, fishId, rod.stats, seed, rod.help);
     if (playWithoutSteering(setup, path, holding).outcome === 'landed') landed++;
   }
   return landed / fights;
