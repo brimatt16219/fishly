@@ -401,6 +401,30 @@ export const speciesProgress = pgTable(
   (table) => [primaryKey({ columns: [table.playerId, table.fishId] })],
 );
 
+/** What a player has done against each great boss (task 3.6). */
+export const bossRecords = pgTable(
+  'boss_records',
+  {
+    playerId: uuid('player_id')
+      .notNull()
+      .references(() => players.id, { onDelete: 'cascade' }),
+    /** The boss's id in the game data. */
+    bossId: text('boss_id').notNull(),
+    wins: integer('wins').notNull().default(0),
+    /** Fish still to come up in its coat. */
+    coated: smallint('coated').notNull().default(0),
+    /** The fewest hits taken in a win. */
+    fewestHits: smallint('fewest_hits').notNull().default(0),
+    /** The last fight paid for: none is ever paid for twice. */
+    lastFight: uuid('last_fight').notNull(),
+    firstWonAt: timestamp('first_won_at', { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.bossId] }),
+    check('boss_records_not_negative', sql`${table.coated} >= 0`),
+  ],
+);
+
 /**
  * Every change to a player's coins, with why and the balance after. Never
  * edited: it is how the coins in the game are counted and exploits traced.

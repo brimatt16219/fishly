@@ -11,6 +11,8 @@ import {
   type BoatMessage,
   type BoatRequest,
   type BookMessage,
+  type BossMessage,
+  type BossRequest,
   type CharacterLook,
   type ChartMessage,
   type ChatMessage,
@@ -43,6 +45,7 @@ import {
   type TrapMessage,
   type TrapRequest,
 } from '@fishly/shared';
+import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
@@ -147,6 +150,8 @@ export interface IslandView {
   season: Season;
   /** Whole minutes of real time until the season turns. */
   seasonMinutes: number;
+  /** The great boss of Mistmere Fen. */
+  boss: BossView;
 }
 
 /** What the game hears from the room, besides fishing. */
@@ -206,6 +211,8 @@ export interface RoomEvents {
   guide(message: GuideMessage): void;
   /** The player's quests and puzzles, what people ask them for, and the answers about them. */
   quest(message: QuestMessage): void;
+  /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
+  boss(message: BossMessage): void;
   bench(message: BenchMessage): void;
   /** The spirit bell was rung, or what the room made of the player's asking. */
   bell(message: BellMessage): void;
@@ -326,6 +333,11 @@ export class Connection implements FishingLink {
   /** Asks the room for the book again, as when it is opened. */
   askBook(): void {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
+  }
+
+  /** Throws a line at a great boss, or says when the reel input changed. */
+  askBoss(request: BossRequest): void {
+    if (this.available) this.room?.send(ROOM.boss, request);
   }
 
   /** Pulls the bell rope the player stands at, or calls the punt. */
@@ -498,6 +510,7 @@ export class Connection implements FishingLink {
     on(ROOM.chat, (message: ChatMessage) => this.events.chat(message));
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
+    on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));

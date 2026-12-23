@@ -15,6 +15,7 @@
   "islet-mistmere-fen": "islet-mistmere-fen.glb",
   "islet-room-below": "islet-room-below.glb",
   "islet-mistmere-fen-past": "islet-mistmere-fen-past.glb",
+  "ithmere": "ithmere.glb",
   "character": "character.glb",
   "townsfolk": "townsfolk.glb",
   "bobbers": "bobbers.glb",
@@ -10083,6 +10084,496 @@
    ]
   },
   {
+   "name": "ithmere-mask-tide",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-mask-tide__0",
+     "triangles": 646,
+     "min": [
+      -1.804,
+      -1.523,
+      -0.286
+     ],
+     "max": [
+      1.804,
+      2.074,
+      0.745
+     ],
+     "lights": [],
+     "feet": [
+      -1.804,
+      -0.208,
+      1.804,
+      0.745
+     ]
+    },
+    {
+     "node": "ithmere-mask-tide__1",
+     "triangles": 814,
+     "min": [
+      -1.804,
+      -1.523,
+      -0.286
+     ],
+     "max": [
+      1.804,
+      2.074,
+      0.817
+     ],
+     "lights": [],
+     "feet": [
+      -1.804,
+      -0.208,
+      1.804,
+      0.817
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-mask-moon",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-mask-moon__0",
+     "triangles": 788,
+     "min": [
+      -2.203,
+      -1.444,
+      -0.42
+     ],
+     "max": [
+      2.203,
+      2.51,
+      0.676
+     ],
+     "lights": [],
+     "feet": [
+      -2.203,
+      -0.42,
+      2.203,
+      0.676
+     ]
+    },
+    {
+     "node": "ithmere-mask-moon__1",
+     "triangles": 956,
+     "min": [
+      -2.203,
+      -1.444,
+      -0.42
+     ],
+     "max": [
+      2.203,
+      2.51,
+      0.74
+     ],
+     "lights": [],
+     "feet": [
+      -2.203,
+      -0.42,
+      2.203,
+      0.74
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-mask-hollow",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-mask-hollow__0",
+     "triangles": 618,
+     "min": [
+      -1.106,
+      -1.732,
+      -0.16
+     ],
+     "max": [
+      1.106,
+      1.732,
+      0.767
+     ],
+     "lights": [],
+     "feet": [
+      -1.106,
+      -0.16,
+      1.106,
+      0.767
+     ]
+    },
+    {
+     "node": "ithmere-mask-hollow__1",
+     "triangles": 762,
+     "min": [
+      -1.106,
+      -1.732,
+      -0.16
+     ],
+     "max": [
+      1.106,
+      1.732,
+      0.819
+     ],
+     "lights": [],
+     "feet": [
+      -1.106,
+      -0.16,
+      1.106,
+      0.819
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-bare",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-bare__0",
+     "triangles": 460,
+     "min": [
+      -1.094,
+      -1.47,
+      -0.16
+     ],
+     "max": [
+      1.094,
+      1.47,
+      0.692
+     ],
+     "lights": [],
+     "feet": [
+      -1.094,
+      -0.16,
+      1.094,
+      0.692
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-shard",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-shard__0",
+     "triangles": 36,
+     "min": [
+      -0.5,
+      -0.42,
+      -0.07
+     ],
+     "max": [
+      0.55,
+      0.5,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.5,
+      -0.07,
+      0.55,
+      0.125
+     ]
+    },
+    {
+     "node": "ithmere-shard__1",
+     "triangles": 28,
+     "min": [
+      -0.3,
+      -0.5,
+      -0.07
+     ],
+     "max": [
+      0.42,
+      0.55,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.3,
+      -0.07,
+      0.42,
+      0.125
+     ]
+    },
+    {
+     "node": "ithmere-shard__2",
+     "triangles": 44,
+     "min": [
+      -0.6,
+      -0.34,
+      -0.07
+     ],
+     "max": [
+      0.5,
+      0.3,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.6,
+      -0.07,
+      0.5,
+      0.125
+     ]
+    },
+    {
+     "node": "ithmere-shard__3",
+     "triangles": 28,
+     "min": [
+      -0.24,
+      -0.3,
+      -0.07
+     ],
+     "max": [
+      0.3,
+      0.36,
+      0.125
+     ],
+     "lights": [],
+     "feet": [
+      -0.24,
+      -0.07,
+      0.3,
+      0.125
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-head",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-head__0",
+     "triangles": 688,
+     "min": [
+      -2.725,
+      -1.9,
+      -2.727
+     ],
+     "max": [
+      2.725,
+      3.7,
+      2.28
+     ],
+     "lights": [],
+     "feet": [
+      -2.725,
+      -2.727,
+      2.725,
+      1.993
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-body",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-body__0",
+     "triangles": 388,
+     "min": [
+      -1.094,
+      -1.02,
+      -1.15
+     ],
+     "max": [
+      1.094,
+      2.21,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      -1.094,
+      -0.78,
+      1.094,
+      0.66
+     ]
+    },
+    {
+     "node": "ithmere-body__1",
+     "triangles": 388,
+     "min": [
+      -1.094,
+      -1.02,
+      -1.15
+     ],
+     "max": [
+      1.094,
+      1.91,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      -1.094,
+      -0.85,
+      1.094,
+      0.66
+     ]
+    },
+    {
+     "node": "ithmere-body__2",
+     "triangles": 388,
+     "min": [
+      -1.094,
+      -1.02,
+      -1.15
+     ],
+     "max": [
+      1.094,
+      2.56,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      -1.094,
+      -0.78,
+      1.094,
+      0.66
+     ]
+    },
+    {
+     "node": "ithmere-body__3",
+     "triangles": 388,
+     "min": [
+      -1.094,
+      -1.02,
+      -1.15
+     ],
+     "max": [
+      1.094,
+      2.01,
+      0.66
+     ],
+     "lights": [],
+     "feet": [
+      -1.094,
+      -0.78,
+      1.094,
+      0.66
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-tail",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-tail__0",
+     "triangles": 190,
+     "min": [
+      -0.8,
+      -1.915,
+      -5.067
+     ],
+     "max": [
+      0.8,
+      2.207,
+      0.7
+     ],
+     "lights": [],
+     "feet": [
+      -0.8,
+      -5.067,
+      0.8,
+      0.7
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-hand",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-hand__0",
+     "triangles": 136,
+     "min": [
+      -0.801,
+      -0.6,
+      -0.14
+     ],
+     "max": [
+      0.38,
+      2.611,
+      0.303
+     ],
+     "lights": [],
+     "feet": [
+      -0.801,
+      -0.14,
+      0.38,
+      0.14
+     ]
+    },
+    {
+     "node": "ithmere-hand__1",
+     "triangles": 136,
+     "min": [
+      -0.801,
+      -0.6,
+      -0.14
+     ],
+     "max": [
+      0.38,
+      2.056,
+      0.903
+     ],
+     "lights": [],
+     "feet": [
+      -0.801,
+      -0.14,
+      0.38,
+      0.253
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ithmere-spout",
+   "group": "ithmere",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-spout__0",
+     "triangles": 374,
+     "min": [
+      -1.41,
+      -0.2,
+      -1.477
+     ],
+     "max": [
+      1.5,
+      3.5,
+      1.477
+     ],
+     "lights": [],
+     "feet": [
+      -1.41,
+      -1.477,
+      1.5,
+      1.477
+     ]
+    }
+   ]
+  },
+  {
    "name": "face-calm",
    "group": "character",
    "sits": "joint",
@@ -11847,6 +12338,34 @@
    ]
   },
   {
+   "name": "hat-moon",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "hat-moon__0",
+     "triangles": 132,
+     "min": [
+      -0.419,
+      0.303,
+      -0.235
+     ],
+     "max": [
+      0.419,
+      0.957,
+      0.303
+     ],
+     "lights": [],
+     "feet": [
+      -0.419,
+      -0.235,
+      0.419,
+      0.303
+     ]
+    }
+   ]
+  },
+  {
    "name": "glasses-round",
    "group": "character",
    "sits": "joint",
@@ -12094,6 +12613,34 @@
       -0.24,
       0.255,
       0.295
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glasses-hollow",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "glasses-hollow__0",
+     "triangles": 188,
+     "min": [
+      -0.25,
+      -0.05,
+      0.21
+     ],
+     "max": [
+      0.25,
+      0.5,
+      0.325
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      0.21,
+      0.25,
+      0.325
      ]
     }
    ]
@@ -13074,6 +13621,34 @@
       -0.268,
       0.805,
       -0.01
+     ]
+    }
+   ]
+  },
+  {
+   "name": "back-tide",
+   "group": "character",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "back-tide__0",
+     "triangles": 240,
+     "min": [
+      -0.627,
+      -0.14,
+      -0.523
+     ],
+     "max": [
+      0.627,
+      0.898,
+      0.005
+     ],
+     "lights": [],
+     "feet": [
+      -0.627,
+      -0.523,
+      0.627,
+      0.005
      ]
     }
    ]
@@ -18977,6 +19552,34 @@
    ]
   },
   {
+   "name": "ithmere-rod",
+   "group": "rods",
+   "sits": "joint",
+   "variants": [
+    {
+     "node": "ithmere-rod__0",
+     "triangles": 484,
+     "min": [
+      -0.145,
+      -0.29,
+      -0.4
+     ],
+     "max": [
+      0.142,
+      0.3,
+      1.9
+     ],
+     "lights": [],
+     "feet": [
+      -0.145,
+      -0.4,
+      0.142,
+      1.9
+     ]
+    }
+   ]
+  },
+  {
    "name": "trap-wicker-pot",
    "group": "traps",
    "sits": "ground",
@@ -22284,6 +22887,62 @@
       -0.41,
       0.49,
       0.51
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-three-masked",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-three-masked__0",
+     "triangles": 638,
+     "min": [
+      -0.887,
+      -0.04,
+      -0.24
+     ],
+     "max": [
+      0.827,
+      1.28,
+      0.22
+     ],
+     "lights": [],
+     "feet": [
+      -0.887,
+      -0.24,
+      0.827,
+      0.22
+     ]
+    }
+   ]
+  },
+  {
+   "name": "decor-golden-serpent",
+   "group": "aquarium",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "decor-golden-serpent__0",
+     "triangles": 662,
+     "min": [
+      -0.92,
+      0.0,
+      -0.3
+     ],
+     "max": [
+      0.92,
+      1.44,
+      0.42
+     ],
+     "lights": [],
+     "feet": [
+      -0.92,
+      -0.3,
+      0.92,
+      0.42
      ]
     }
    ]

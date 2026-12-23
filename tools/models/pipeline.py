@@ -41,6 +41,7 @@ MODULES = (
     "room_below",
     "fen_past",
     "fen_small",
+    "ithmere",
     "character",
     "clothes",
     "townsfolk",
