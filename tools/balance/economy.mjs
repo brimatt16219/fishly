@@ -12,6 +12,9 @@
 // of areas with no fish yet (targets.mjs), and that those areas will have fish
 // like those of Coral Steps, priced by their target.
 //
+// `pnpm economy 2 xp` puts the enchants on the rod that bring most XP, in place of
+// those that bring coins, and `pnpm economy 2 none` plays without any.
+//
 // `pnpm economy 1` plays one hour a day in place of two. The aquarium earns
 // around the clock, so it counts for more the less a player plays.
 //
@@ -19,17 +22,21 @@
 // which is the game as a player finds it today.
 
 import {
+  ALTAR,
   AQUARIUM,
   BAGS,
   BOATS,
   BOBBERS,
   AREAS as CONTENT_AREAS,
+  ENCHANTS,
   FLOTSAM,
   LEVELS,
   NETS,
   RECIPES,
+  RELICS,
   RODS,
   TRAPS,
+  WEEK,
 } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
@@ -64,10 +71,23 @@ const ASSUMED = {
   /** Of the casts, how many have a bait bought for them, and at what price. */
   baited: 0.25,
   baitPrice: 5,
+  /** Jobs of the Tide Table done in a week. */
+  jobs: 9,
+  /** What the rod wears from the altar's level on, and from the level Silver Relics are sold: one that is liked, of each pool. */
+  enchants: {
+    coins: ['quicktide', 'full-sail'],
+    xp: ['old-hand', 'full-sail'],
+    none: [],
+  }[process.argv[3] ?? 'coins'],
+  /** Relics bought and trips down paid for in a week, by the pool they are of, once each is for sale. */
+  relicsAWeek: { plain: 1, strong: 0.5 },
+  tripsAWeek: 2,
 };
 if (!(ASSUMED.hoursADay > 0 && ASSUMED.hoursADay <= 24)) {
   throw new Error('Give the hours played a day as a number from 1 to 24.');
 }
+
+if (!ASSUMED.enchants) throw new Error('Say coins, xp or none for the enchants.');
 
 const STEP = 0.05;
 /** How the bible would like spending to be shared out (section 11). */
@@ -122,11 +142,11 @@ function chancesIn(area, rod) {
 
 /** Per hour with a rod: XP, coins, casts and the chances of each species. */
 const fishing = new Map();
-function fishingIn(areaId, rod) {
-  const key = `${areaId} ${rod.id}`;
+function fishingIn(areaId, rod, enchants) {
+  const key = `${areaId} ${rod.id} ${enchants.map(({ id }) => id)}`;
   if (!fishing.has(key)) {
     const area = CONTENT_AREAS.find((entry) => entry.id === areaId);
-    const { fresh, hours } = play(area, rod, 1000, NOTHING, 1, area.habitats, 60);
+    const { fresh, hours } = play(area, rod, 1000, { ...NOTHING, enchants }, 1, area.habitats, 60);
     const casts = 3600 / (fresh.busy / hours + OTHER_SECONDS);
     fishing.set(key, {
       casts,
@@ -153,6 +173,38 @@ function plannedIn(area) {
     });
   }
   return fishing.get(area.id);
+}
+
+/** What the rod wears at a level: a plain enchant first, and a strong one once those are sold. */
+function enchantsAt(level) {
+  const [plain, strong] = ASSUMED.enchants;
+  const from = RELICS.find(({ pool }) => pool === 'strong').sold.level;
+  const worn = level >= from ? strong : level >= ALTAR.level ? plain : undefined;
+  return ENCHANTS.filter(({ id }) => id === worn);
+}
+
+/** What the enchants add to an area with no fish yet: as much as they do where the fish are like its own. */
+function timesWith(enchants, what) {
+  const rod = mainRods.at(-1);
+  return fishingIn(LIKE, rod, enchants)[what] / fishingIn(LIKE, rod, [])[what];
+}
+
+/** An hour's share of a week of jobs, by the farthest area with a band of its own. */
+function weekIn(area, level) {
+  if (level < WEEK.level) return { coins: 0, xp: 0 };
+  const band = WEEK.bands.find((one) => one.area === area.id) ?? WEEK.bands[0];
+  const anHour = ASSUMED.jobs / (7 * ASSUMED.hoursADay);
+  return { coins: band.coins * anHour, xp: band.xp * anHour };
+}
+
+/** What an hour takes for relics and candles, spread over the week. */
+function altarIn(level) {
+  if (level < ALTAR.level || ASSUMED.enchants.length === 0) return 0;
+  const relics = RELICS.reduce((sum, { pool, sold }) => {
+    const bought = sold && level >= sold.level ? (ASSUMED.relicsAWeek[pool] ?? 0) : 0;
+    return sum + bought * (sold?.price ?? 0);
+  }, 0);
+  return (relics + ASSUMED.tripsAWeek * ALTAR.candle) / (7 * ASSUMED.hoursADay);
 }
 
 /** An average fish out of a trap, or of a haul: its coins and its XP. */
@@ -362,6 +414,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     hall: 0,
     finds: 0,
     traps: 0,
+    week: 0,
     spent: newSpend(),
     left: 0,
   });
@@ -402,7 +455,10 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     log[hour] ??= { area: area.name, from: player.level, bought: [], opened: [], fresh: 0 };
     const now = log[hour];
 
-    const water = isWritten(area.id) ? fishingIn(area.id, player.rod) : plannedIn(area);
+    const enchants = enchantsAt(player.level);
+    const water = isWritten(area.id) ? fishingIn(area.id, player.rod, enchants) : plannedIn(area);
+    // The targets of an area with no fish yet are for a bare rod.
+    const times = (what) => (isWritten(area.id) ? 1 : timesWith(enchants, what));
     const sailing = player.boat ? ASSUMED.sailing * STEP : 0;
     const active = STEP - sailing;
     const casts = water.casts * active;
@@ -439,22 +495,29 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     const mid = ({ least, most }) => (least + most) / 2;
     const fromFinds =
       sailing * FLOTSAM.hourly * ((1 - bottle) * mid(crate.coins) + bottle * mid(chest.coins));
-    const fromFish = water.coins * active;
+    const fromFish = water.coins * times('coins') * active;
     const traps = trapsIn(area, player.level);
     const nets = player.boat ? netsIn(player.level) : { coins: 0, xp: 0 };
     const fromTraps = (traps.coins + nets.coins) * STEP;
+    const jobs = weekIn(area, player.level);
+    const fromWeek = jobs.coins * STEP;
+    const forAltar = Math.min(player.coins, altarIn(player.level) * STEP);
     const forBait = casts * ASSUMED.baited * ASSUMED.baitPrice;
     const forFood = (food.price / food.hours) * hallHours;
 
-    player.coins += fromFish + fromHall + fromFinds + fromTraps - forBait - forFood;
+    player.coins +=
+      fromFish + fromHall + fromFinds + fromTraps + fromWeek - forBait - forFood - forAltar;
     player.into +=
-      water.xp * active + hall.xp * food.multiplier * hallHours + (traps.xp + nets.xp) * STEP;
+      water.xp * times('xp') * active +
+      hall.xp * food.multiplier * hallHours +
+      (traps.xp + nets.xp + jobs.xp) * STEP;
     part.hours += STEP;
     part.fish += fromFish;
     part.hall += fromHall;
     part.finds += fromFinds;
     part.traps += fromTraps;
-    part.spent['bait, relics, travel, guilds'] += forBait;
+    part.week += fromWeek;
+    part.spent['bait, relics, travel, guilds'] += forBait + forAltar;
     part.spent.aquarium += forFood;
     hours += STEP;
 
@@ -526,7 +589,7 @@ for (const { name, byArea, hours, coins, owned, wants } of climbs) {
   console.table(
     byArea.map((part) => {
       const spent = Object.values(part.spent).reduce((sum, one) => sum + one, 0);
-      const earned = part.fish + part.hall + part.finds + part.traps;
+      const earned = part.fish + part.hall + part.finds + part.traps + part.week;
       return {
         area: part.name,
         hours: part.hours.toFixed(1),
@@ -534,6 +597,7 @@ for (const { name, byArea, hours, coins, owned, wants } of climbs) {
         aquarium: fmt(part.hall / part.hours),
         finds: fmt(part.finds / part.hours),
         'traps, nets': fmt(part.traps / part.hours),
+        'the week': fmt(part.week / part.hours),
         'coins in': fmt(earned / part.hours),
         'coins out': fmt(spent / part.hours),
         'aquarium share': share(part.hall, earned),

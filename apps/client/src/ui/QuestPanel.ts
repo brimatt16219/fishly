@@ -225,7 +225,7 @@ export class QuestPanel extends ListPanel {
   private hint(): string | undefined {
     const { log } = this.options;
     if (this.tab === 'wanted') return 'Favourites and special fish are never taken.';
-    if (this.tab === 'week') return this.week && 'Every job counts at once, and pays by itself.';
+    if (this.tab === 'week') return this.weekPay();
     if (this.tab === 'done') return undefined;
     const underWay = log.underWay();
     if (underWay.length > 0 && !log.followed) return 'Follow one to keep its goal in sight.';
@@ -340,9 +340,16 @@ export class QuestPanel extends ListPanel {
   // ----------------------------------------------------------- the Tide Table
 
   private weekSummary(week: WeekView): HTMLElement {
-    const swaps = `${week.swapsLeft} swap${week.swapsLeft === 1 ? '' : 's'} left`;
-    const words = `${doneCount(week)} of ${week.tasks.length}${KEPT_SPACE}done. ${newInWords(week.secondsLeft)}. ${swaps}`;
-    return this.text(words, 'summary');
+    const swaps = `${week.swapsLeft}${KEPT_SPACE}swap${week.swapsLeft === 1 ? '' : 's'}`;
+    const done = `${doneCount(week)} of ${week.tasks.length}${KEPT_SPACE}done`;
+    return this.text(`${done}, ${swaps}. ${newInWords(week.secondsLeft)}`, 'summary');
+  }
+
+  /** What each job pays, which is the same for all of a week. */
+  private weekPay(): string | undefined {
+    const [task] = this.week?.tasks ?? [];
+    if (!task) return undefined;
+    return `Each pays ${coins(task.coins)}, ${task.xp.toLocaleString('en-GB')}${KEPT_SPACE}XP at once.`;
   }
 
   /** The nine jobs in their groups, then what so many done bring. */
@@ -378,12 +385,11 @@ export class QuestPanel extends ListPanel {
   private jobRow(task: WeekView['tasks'][number], slot: number, week: WeekView): HTMLElement {
     const words = taskWords(task);
     if (task.count >= task.goal) return this.lockedRow(undefined, words, ['Done and paid']);
-    const pays = paysWords([coins(task.coins), `${task.xp.toLocaleString('en-GB')} XP`]);
     const swap = this.button('Swap', () => {
       const left = week.swapsLeft - 1;
       const lost = task.count > 0 ? ' What you have done of it is lost.' : '';
       this.ask(
-        `Swap this job for another?${lost} ${left} swap${left === 1 ? '' : 's'} left after it.`,
+        `Swap "${words}" for another job?${lost} ${left} swap${left === 1 ? '' : 's'} left after it.`,
         () => this.options.askWeek({ type: 'swap', slot, kindId: task.kindId }),
       );
     });
@@ -392,7 +398,7 @@ export class QuestPanel extends ListPanel {
       undefined,
       words,
       countWords(task),
-      [pays, ...altarHint(task.kindId)],
+      altarHint(task.kindId),
       ...(week.swapsLeft > 0 ? [swap] : []),
     );
   }
