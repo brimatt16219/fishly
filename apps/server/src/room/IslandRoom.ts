@@ -78,6 +78,8 @@ import {
   isAwake,
   isEarned,
   isNews,
+  isQuick,
+  LAMPS_RECORD,
   type LandedIn,
   type LookAnswer,
   lightAt,
@@ -97,10 +99,12 @@ import {
   openWays,
   PRIVACY,
   placeAt,
+  placeIsOpen,
   placeSky,
   type QuestEvent,
   type QuestMessage,
   type QuestProblem,
+  type QuestRecord,
   type QuestRequest,
   ROOM,
   ROOM_SLACK,
@@ -116,6 +120,7 @@ import {
   readGuideRequest,
   readHallRequest,
   readIsleRequest,
+  readLampRecord,
   readLook,
   readMidwayRequest,
   readNetRequest,
@@ -217,6 +222,7 @@ import {
   PlayerState,
   ShoalState,
 } from './IslandState.ts';
+import { LampRound } from './LampRound.ts';
 import { Lights } from './Lights.ts';
 import { Moths } from './Moths.ts';
 import { acceptDeckMove, acceptMove, type Placed, readMove, SPAWN } from './movement.ts';
@@ -602,6 +608,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   private readonly cups = new Cups(this.around, seconds, (seat) =>
     this.give(seat, this.earned(seat)),
   );
+  private readonly lampRound = new LampRound(this.around, seconds, () => this.state.weather, {
+    carries: (seat, flame) => {
+      const player = this.state.players.get(seat.id);
+      if (player) player.flame = flame;
+    },
+    whole: (seat, wage, record) => this.lampsLit(seat, wage, record),
+  });
   private readonly arches = new Arches(this.around, (seat, mark) =>
     this.quest(seat, { type: 'sailed', ...(mark && { mark }) }),
   );
@@ -653,6 +666,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.showSleeper();
       this.clearDocks();
       this.cups.tick();
+      this.lampRound.tick();
+      this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
       this.breatheOut();
@@ -771,6 +786,12 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.cups.receive(seat, message);
     });
+    this.onMessage(ROOM.lamps, (client, message: unknown) => {
+      const seat = this.seats.get(client.sessionId);
+      if (!seat) return;
+      this.lampRound.receive(seat, message);
+      this.state.lamps = this.lampRound.burning;
+    });
     this.onMessage(ROOM.swap, (client, message: unknown) => this.swapRequest(client, message));
     this.tellCarriers();
     this.clock.setInterval(() => this.carryAll(), CARRIERS_TICK_MS);
@@ -873,6 +894,10 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: quests.done,
       places: quests.places,
       cup: Number(saved?.quests.find(({ quest }) => quest === CUPS_RECORD)?.found[0] ?? 0),
+      quickLamps: isQuick(
+        content.lamps,
+        readLampRecord(saved?.quests.find(({ quest }) => quest === LAMPS_RECORD)).best,
+      ),
       guild: [...guildThings],
       guildPoints,
       bosses: bossDeeds(bosses, content.bosses),
@@ -1049,6 +1074,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.weighhouse.arrived(seat, saved?.quests);
     this.hunts.arrived(seat);
     this.cups.arrived(seat, saved?.quests);
+    this.lampRound.arrived(seat, saved?.quests);
     if (joiner?.near) this.putNear(seat, joiner.near);
     this.keepForFriends();
   }
@@ -1554,6 +1580,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.hunts.returned(seat);
     this.hazards.returned(seat);
     this.cups.greet(seat);
+    this.lampRound.greet(seat);
     if (seat.inside) {
       this.sendHall(seat);
       this.tellPlace(seat);
@@ -1589,6 +1616,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.weighhouse.left(seat);
       this.hunts.left(seat);
       this.cups.left(seat);
+      this.lampRound.left(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -2013,6 +2041,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const beam = this.lamp.covers(x, z, this.state.hour);
     const dripped = this.slagwater.wait(x, z, this.state.hour);
     const light = drifting || beam;
+    const town = this.lampRound.wait(area);
     const always = quickWaters[habitat];
     const waits = [
       ...(always === undefined ? [] : [always]),
@@ -2023,6 +2052,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(area === sleeper.area && this.sleeper.sighs(now) ? [sleeper.wait] : []),
       ...(this.humsAt(x, z) ? [islandSettings.content.arches.wait] : []),
       ...(dripped === undefined ? [] : [dripped]),
+      ...(town === undefined ? [] : [town]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }
@@ -3285,6 +3315,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       quests: seat.quests.done,
       places: seat.quests.places,
       cup: this.cups.best(seat),
+      quickLamps: this.lampRound.isQuick(seat),
       guild: [...seat.guildThings],
       guildPoints: seat.guildPoints,
       cards: seat.week.cards,
@@ -4557,6 +4588,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
         if (place.light && !hasLight(seat)) return 'light';
         if (place.id === content.hold.hidden) return this.goDownHatch(seat, place);
         if (place.id === content.breath.hidden) return this.goDownBellows(seat, place);
+        if (!placeIsOpen(place, this.state.hour)) return 'now';
         this.findPlace(seat, place);
         if (place.leads) this.putAshore(seat, place.leads);
         return undefined;
@@ -4626,7 +4658,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       return;
     }
     const hidden = seat.quests.placeAt(seat.placed);
-    if (hidden) this.findPlace(seat, hidden);
+    if (hidden && placeIsOpen(hidden, hour)) this.findPlace(seat, hidden);
     const at = { x, z, time: timeOfDay(hour), weather };
     const begun = seat.quests.begin(at, { level: seat.host.level, visited: seat.visited });
     if (begun) {
@@ -4657,6 +4689,29 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.tellEarned(seat, things);
     if (place.prize) this.sendBag(seat);
     this.sendQuests(seat);
+  }
+
+  /** A whole round of the old lamps: its record, its wage if one is due, and whatever waited for it. */
+  private lampsLit(
+    seat: Seat,
+    wage: { coins: number; xp: number } | undefined,
+    record: QuestRecord,
+  ): void {
+    const paid = wage && seat.bag.paid({ coins: wage.coins });
+    const things = this.earned(seat);
+    this.write(seat, (store, who) =>
+      store.setQuest(who, record, {
+        counted: true,
+        things,
+        ...(wage && paid && { pay: { ...paid, xp: wage.xp } }),
+      }),
+    );
+    if (wage) {
+      seat.host.gainXp(wage.xp);
+      this.sendBag(seat);
+    }
+    this.tellEarned(seat, things);
+    this.quest(seat, { type: 'lampsLit' });
   }
 
   /** Something a player did, which may move their quests on. */

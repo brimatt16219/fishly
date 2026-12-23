@@ -228,6 +228,10 @@ describe('the model files', () => {
             );
             expect(lowZ).toBeGreaterThanOrEqual(ofHall ? -0.8 : -0.6);
             expect(highZ).toBeGreaterThan(0);
+          } else if (model.sits === 'free') {
+            // Part of something else, or as far down as one sees from the lighthouse: it is put where it goes.
+            expect(lowY).toBeGreaterThanOrEqual(-1);
+            expect(highY).toBeLessThanOrEqual(10);
           } else if (model.sits === 'air') {
             // Over every head, though the boughs of an orchard may brush a hat.
             expect(lowY).toBeGreaterThan(model.name.startsWith('orchard-crown') ? 1.9 : 2.5);
