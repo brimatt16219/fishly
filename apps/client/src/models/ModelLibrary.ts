@@ -15,6 +15,7 @@ import { glows } from '../render/glow';
 import { ToonMaterial } from '../render/toon';
 import type { LampLevel } from '../sky/lamps';
 import type { Wind } from '../wind/Wind';
+import { fetchModelFile } from './packed';
 import { PALETTE } from './palette';
 
 /**
@@ -323,10 +324,16 @@ export class ModelLibrary {
     const file = this.catalog.packs[group];
     if (this.holds(group) || this.asked.has(group) || !file) return;
     this.asked.add(group);
-    this.loader.loadAsync(this.base + file).then(
-      (loaded) => this.add(group, loaded.scene),
+    this.open(file).then(
+      (scene) => this.add(group, scene),
       () => setTimeout(() => this.asked.delete(group), RETRY_MS),
     );
+  }
+
+  /** Fetches one file and reads what is in it. */
+  private async open(file: string): Promise<THREE.Object3D> {
+    const bytes = await fetchModelFile(this.base + file, import.meta.env.PROD);
+    return (await this.loader.parseAsync(bytes, this.base)).scene;
   }
 
   /** Loads every model but the islets' and the halls', whose files are fetched as a player nears them, unless `all`. */
@@ -343,9 +350,7 @@ export class ModelLibrary {
     await Promise.all(
       Object.entries(catalog.packs)
         .filter(([group]) => all || !LATER_PACKS.some((later) => group.startsWith(later)))
-        .map(async ([group, file]) =>
-          library.add(group, (await library.loader.loadAsync(base + file)).scene),
-        ),
+        .map(async ([group, file]) => library.add(group, await library.open(file))),
     );
     return library;
   }

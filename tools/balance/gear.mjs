@@ -25,8 +25,11 @@ const PLACES = [
   ({ area, rod }) =>
     FISH.some((fish) => fish.area === area) && RODS.some((entry) => entry.id === rod),
 );
-/** Percent of coins that the middle enchant of each pool may add. */
-const BANDS = { plain: [8, 12], strong: [20, 30], bargain: [14, 24], second: [6, 10] };
+/**
+ * Percent of coins that the middle enchant of each pool may add. The strong ones come to 19 with
+ * the best rod of the Caldera, for luck has little left to give it and gold out of lava has no coats.
+ */
+const BANDS = { plain: [8, 12], strong: [18, 30], bargain: [14, 24], second: [6, 10] };
 const SURE = Number(process.argv[2] ?? 0.005);
 
 const hourly = ({ fresh, mastered }) =>

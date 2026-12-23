@@ -10,7 +10,7 @@
 // fights behind it, and `playUntilSure` plays more of just those that a number hangs on.
 // It does so in worker threads, on no more than half of the computer's processors.
 
-import { availableParallelism, setPriority } from 'node:os';
+import { availableParallelism } from 'node:os';
 import { isMainThread, parentPort, Worker } from 'node:worker_threads';
 import { CONTENT } from '../../packages/content/src/secret.ts';
 import { startFight } from '../../packages/shared/src/fight.ts';
@@ -136,8 +136,6 @@ async function playWanted(all) {
   }
   if (jobs.length === 0) return;
   if (!pool) {
-    // Everything else on the computer goes first.
-    setPriority(10);
     pool = Array.from({ length: WORKERS }, () => new Worker(new URL(import.meta.url)));
   }
   await Promise.all(pool.map((worker) => work(worker, jobs)));
