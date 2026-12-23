@@ -1,4 +1,5 @@
 import {
+  ALTAR,
   AQUARIUM,
   AREAS,
   type AreaId,
@@ -41,6 +42,7 @@ import {
   VARIANTS,
   WEATHER,
   WEATHERS,
+  WEEK,
   type Weather,
   WORLD_RULES,
 } from '@fishly/content';
@@ -63,7 +65,8 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
-  isInHall,
+  insideOf,
+  isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
@@ -86,6 +89,7 @@ import {
   withinReach,
 } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
+import { AltarDesk } from './altar/AltarDesk';
 import { EFFECTS } from './audio/recipes';
 import { measureEffect, type ReelSound, Sound } from './audio/Sound';
 import { surfaceAt } from './audio/surface';
@@ -113,7 +117,7 @@ import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
 import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
-import { GearSparks, ROD_SPARKS_FROM } from './effects/GearEffects';
+import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
@@ -139,7 +143,9 @@ import { AimMark } from './fishing/AimMark';
 import { bitePull, biteSplash, fightPull, nibblePull } from './fishing/bobberMotion';
 import { FishingLoop } from './fishing/FishingLoop';
 import { catchLines, catchStamp, standingLine } from './fishing/format';
+import { GrottoScene } from './hall/GrottoScene';
 import { goldFish, HallScene } from './hall/HallScene';
+import type { Indoors } from './hall/Indoors';
 import { shutDoorways, tankZoom } from './hall/layout';
 import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
@@ -215,6 +221,7 @@ import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
 import { VisitPanel } from './ui/VisitPanel';
+import { doneWords } from './ui/weekWords';
 import { createRandom } from './util/random';
 import { poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
@@ -259,7 +266,9 @@ const SHORE_HEIGHT = 0.8;
 const DECK_IN_THE_WAY = 0.9;
 /** Gulls over a shoal are pointed to from a boat within this many metres of it. */
 const GULLS_SEEN = 180;
-/** The aquarium hall's models are sent for once its doors are this near, in metres. */
+/** The light over the altar's stone as it gives something. */
+const ALTAR_LIGHT = [0xffffff, 0x8ff0ff, 0x2f8f92];
+/** The aquarium hall's models are sent for once its doors are this near, in metres, and the grotto's by its arch. */
 const HALL_WITHIN = 45;
 /** How far round an islet its buried chest is spoken of as here. */
 const BY_PLACE = 25;
@@ -532,16 +541,20 @@ async function start(): Promise<void> {
       special: (x, y, z, colors, big) => specialBurst(sparks, x, y, z, colors, big),
       auras,
       news: (id, words) => chatPanel.news(words, id),
-      groundAt: (x, feet, z) => (isInHall(z) ? 0 : footing?.heightAt(x, feet, z)),
+      groundAt: (x, feet, z) => (isIndoors(z) ? 0 : footing?.heightAt(x, feet, z)),
       highestAt: (x, feet, z) => {
-        if (isInHall(z)) return 0;
+        if (isIndoors(z)) return 0;
         const [near, land] = [footing?.heightAt(x, feet, z), footing?.landAt(x, z)];
         return near === undefined || land === undefined ? (near ?? land) : Math.max(near, land);
       },
       sound: (name, x, z, size) => sound.playAt(name, x, z, { size }),
       deckAt: (ownerId, x, z, way, out) => boats.deckAt(ownerId, x, z, way, out),
-      sees: (inside, x, z) =>
-        isInHall(player.position.z) ? hall?.sees(inside, x, z) === true : inside === '',
+      sees: (inside, x, z) => {
+        const { position } = player;
+        return isIndoors(position.z)
+          ? floorAt(position)?.sees(inside, x, z) === true
+          : inside === '';
+      },
     },
     CAST_RULES.flightSeconds,
     pipeline.unreflected,
@@ -559,6 +572,18 @@ async function start(): Promise<void> {
       ? new HallScene(AQUARIUM, models, curator, TOWNSFOLK.greetReach, others.names)
       : undefined;
   if (hall) scene.add(hall.group);
+  /** The altar's grotto under Tidelight Knoll, when the player is down there. */
+  const altarKeeper = TOWNSFOLK.people.find(({ id }) => id === ALTAR.grotto.keeper.person);
+  const grotto =
+    world && altarKeeper
+      ? new GrottoScene(ALTAR, models, altarKeeper, TOWNSFOLK.greetReach, others.names)
+      : undefined;
+  if (grotto) scene.add(grotto.group);
+  /** The indoor floor that a spot is on, if it is on one. */
+  const floorAt = ({ x, z }: { x: number; z: number }): Indoors | undefined => {
+    const floor = insideOf(x, z);
+    return floor === 'grotto' ? grotto : floor && hall;
+  };
   /** Mistmere Fen's own: its bell, and the village the water remembers. The gallery has none. */
   const fen = world ? new FenShow(models, lampLevel) : undefined;
   const bank = world ? new MistBank() : undefined;
@@ -1090,6 +1115,11 @@ async function start(): Promise<void> {
   let wasLeaping = false;
   let nextThrash = 0;
   let rodName = '';
+  /** The rod in hand gives off what its enchant does, or else what is its own. */
+  const showRodSparks = (): void => {
+    const { first, second } = bagPanel.view?.enchants[loop.rodId ?? ''] ?? {};
+    rodEffect = rodEffectOf(loop.rodId ?? '', [first, second]);
+  };
   let standingText = '';
   /** The level last shown, to mark a new one. */
   let shownLevel: number | undefined;
@@ -1549,6 +1579,33 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(benchPanel.element);
+  // --- The altar ---
+  // The room draws every enchant. The desk hears it, says it, and knows what can be done from here.
+  const altarDesk = new AltarDesk({
+    keeper: altarKeeper,
+    keeperName: altarKeeper?.name ?? '',
+    scene: grotto,
+    request: (request) => link.askAltar(request),
+    bag: () => bagPanel.view,
+    level: () => shownLevel ?? 1,
+    rodInUse: () => loop.rodId ?? '',
+    rod: (id) => pictureOf(rodPortraits.get(id), ROD_PICTURE),
+    hour: () => sky.hour,
+    seconds: () => seconds,
+    say: (words) => say(words),
+    read: (title, lines, role, choices) => {
+      shutPanels();
+      noticePanel.open(title, lines, role, undefined, choices);
+    },
+    shutNotice: () => noticePanel.close(),
+    sound: (name) => sound.play(name),
+    beforePanel: () => {
+      loop.walk();
+      shutPanels();
+    },
+    shine: (x, y, z) => specialBurst(sparks, x, y, z, ALTAR_LIGHT, false),
+  });
+  document.body.append(altarDesk.panel.element);
   // --- Traps and nets ---
   // The room decides all of it. The desk hears it, says it, and knows what can be done from here.
   const trapDesk = new TrapDesk({
@@ -1716,6 +1773,7 @@ async function start(): Promise<void> {
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
     chests: chestsDug,
+    cards: questPanel.cards,
     quests: questLog.done().map(({ id }) => id),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
@@ -1765,6 +1823,8 @@ async function start(): Promise<void> {
     coins: () => bagPanel.view?.coins ?? 0,
     guided,
     landed: () => landedOn,
+    level: () => shownLevel ?? 1,
+    askWeek: (request) => link.askWeek(request),
     followed: () => {
       questsDue = true;
       if (questLog.followed) unfollowRecipe();
@@ -1864,7 +1924,7 @@ async function start(): Promise<void> {
   const hearBell = (): void => {
     const events = bell.passed(seconds);
     const here =
-      !isInHall(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3;
+      !isIndoors(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3;
     bellCount.update(bell.at(seconds), here, topBar.bottom);
     voices.update(
       here ? (fen?.speakers ?? []) : [],
@@ -2034,6 +2094,7 @@ async function start(): Promise<void> {
       chartPanel,
       benchPanel,
       trapDesk.panel,
+      altarDesk.panel,
       noticePanel,
       hallPanel,
       visitPanel,
@@ -2086,11 +2147,18 @@ async function start(): Promise<void> {
     topBar.setLook('chart', { alert: false });
     chartPanel.open(onSea());
   };
+  /** Where the player is out of doors: from inside a hall or the grotto, before its way in. */
+  const outOfDoors = (): { x: number; z: number } => {
+    const { x, z } = player.position;
+    const floor = insideOf(x, z);
+    if (!floor) return { x, z };
+    const way = floor === 'grotto' ? ALTAR.way : AQUARIUM.doors;
+    return { x: way.x, z: way.z };
+  };
   /** Where the player is and the way they face, or the way their boat points. */
   const onSea = (): { x: number; z: number; facing: number } => ({
-    // From inside the hall, its doors.
-    x: isInHall(player.position.z) ? AQUARIUM.doors.x : player.position.x,
-    z: isInHall(player.position.z) ? AQUARIUM.doors.z : player.position.z,
+    // From indoors, the way in.
+    ...outOfDoors(),
     facing: (crew.aboard && boats.of(crew.aboard.ownerId)?.at.facing) ?? facing,
   });
   const showBag = (): void => {
@@ -2194,7 +2262,7 @@ async function start(): Promise<void> {
     places: readonly Place[];
     use: () => void;
     /** A second thing to do there, with a button of its own over the first. */
-    also?: { label: string; use: () => void };
+    also?: { label: string; use: () => void } | undefined;
   }
   const ownsNoBoat = (): boolean => bagPanel.view?.boats.length === 0;
   const placesToUse: Use[] = [
@@ -2282,6 +2350,29 @@ async function start(): Promise<void> {
       label: 'Notice board',
       places: NOTICES.boards,
       use: () => readNotices('Notice board', NOTICES.tips, forecast()),
+      get also() {
+        if ((shownLevel ?? 1) < WEEK.level) return undefined;
+        return {
+          label: 'Tide Table',
+          use: () => {
+            if (loop.busy) return;
+            loop.walk();
+            shutPanels();
+            questPanel.open('week');
+          },
+        };
+      },
+    },
+    // Its label and price change with the bag, so it is asked each time.
+    {
+      get label() {
+        return altarDesk.arch.label;
+      },
+      places: [ALTAR.way],
+      use: () => {
+        loop.walk();
+        altarDesk.arch.use();
+      },
     },
     {
       label: 'Your aquarium',
@@ -2516,8 +2607,9 @@ async function start(): Promise<void> {
     map = null;
     chartPanel.setMap(null);
     leaveHall();
-    if (isInHall(player.position.z)) {
-      const { x, z } = AQUARIUM.doors;
+    altarDesk.left();
+    if (isIndoors(player.position.z)) {
+      const { x, z } = outOfDoors();
       player.position.set(x, landHeight(x, z), z);
     }
   };
@@ -2614,9 +2706,9 @@ async function start(): Promise<void> {
         const mist = mistAt(crewMists, move)?.mist;
         if (mist && !hasLight(mist.quest)) say(mist.guest);
       } else {
-        // Through the hall's doors, their feet are on another floor.
-        if (isInHall(move.z) !== isInHall(player.position.z)) {
-          player.position.y = isInHall(move.z) ? 0 : landHeight(move.x, move.z);
+        // In by a door or out of it, their feet are on another floor.
+        if (isIndoors(move.z) !== isIndoors(player.position.z)) {
+          player.position.y = isIndoors(move.z) ? 0 : landHeight(move.x, move.z);
           moveSent.x = Number.NaN;
         }
         player.position.x = move.x;
@@ -2643,6 +2735,13 @@ async function start(): Promise<void> {
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
     bench: (message) => benchPanel.hear(message),
+    altar: (message) => altarDesk.hear(message),
+    week: (message) => {
+      questPanel.hearWeek(message);
+      if (message.type !== 'done') return;
+      say(doneWords(message.task, message.done, message.prize), HELM_NOTE_SECONDS);
+      sound.play(message.prize?.card ? 'stamp' : 'questStep');
+    },
     shrine: (message) => {
       shrinePanel.hear(message);
       if (message.type === 'granted') {
@@ -2693,6 +2792,8 @@ async function start(): Promise<void> {
           bagPanel.update(message.bag);
           shrinePanel.setBag(message.bag);
           benchPanel.update(message.bag);
+          altarDesk.panel.update(message.bag);
+          showRodSparks();
           showBag();
           hallPanel.refresh();
           questsDue = true;
@@ -2960,7 +3061,7 @@ async function start(): Promise<void> {
         if (rodId) {
           const rod = RODS.find((entry) => entry.id === rodId);
           rodName = rod?.name ?? rodId;
-          rodEffect = rod?.effect;
+          showRodSparks();
           character.setRod(rodId);
         }
         topBar.rod(rodName);
@@ -3028,6 +3129,8 @@ async function start(): Promise<void> {
       questThings,
       benchPanel,
       traps: trapDesk,
+      altar: altarDesk,
+      grotto,
       buoys,
     });
   }
@@ -3146,6 +3249,7 @@ async function start(): Promise<void> {
       shrinePanel.isOpen ||
       benchPanel.isOpen ||
       trapDesk.panel.isOpen ||
+      altarDesk.panel.isOpen ||
       bookPanel.isOpen ||
       questPanel.isOpen ||
       chartPanel.isOpen ||
@@ -3202,7 +3306,9 @@ async function start(): Promise<void> {
     // Nobody casts from a moving deck: the room would refuse it.
     const rocking =
       crew.aboard !== undefined && loop.stage === 'idle' && boats.underWay(crew.aboard.ownerId);
-    const inHall = isInHall(player.position.z);
+    // In an aquarium hall, or down at the altar.
+    const inHall = isIndoors(player.position.z);
+    const indoors = floorAt(player.position);
     if (inHall !== sky.indoors) showIndoors(inHall);
     if (inHall && !actionWasHeld && (actionHeld || tapped)) {
       say('There is nothing to cast into in here.');
@@ -3371,7 +3477,7 @@ async function start(): Promise<void> {
       const fromZ = player.position.z;
       const toX = fromX + move.x * stride;
       const toZ = fromZ + move.z * stride;
-      const floorPlan = inHall ? hall?.walk : walkNow();
+      const floorPlan = inHall ? indoors?.walk : walkNow();
       const to = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
       player.position.x = to.x;
       player.position.z = to.z;
@@ -3727,7 +3833,9 @@ async function start(): Promise<void> {
       .find(({ away }) => away < placeAway);
     const here: Pick<Use, 'label' | 'use' | 'also'> | undefined = inHall
       ? usable
-        ? hallUse()
+        ? indoors === grotto
+          ? altarDesk.use(player.position)
+          : hallUse()
         : undefined
       : (first ?? place);
     // Where a trap would go, before it does.
@@ -3770,7 +3878,9 @@ async function start(): Promise<void> {
         strideLeft = STRIDE;
         if (walk) {
           const surface = inHall
-            ? 'boards'
+            ? indoors === grotto
+              ? 'stone'
+              : 'boards'
             : ashore
               ? surfaceAt(walkNow() ?? walk, ISLAND_PATHS, player.position.x, player.position.z)
               : 'boards';
@@ -3782,16 +3892,24 @@ async function start(): Promise<void> {
     }
     sound.setListener(player.position.x, player.position.z, right.x, right.z);
     // In the hall the rain is on the roof, and no gulls or crickets are heard.
-    if (inHall) sound.update(sky.hour, weatherShow.look.rain * 0.25, false, false);
-    else {
+    // Down at the altar nothing of the sky is.
+    if (inHall) {
+      const rain = indoors === grotto ? 0 : weatherShow.look.rain * 0.25;
+      sound.update(sky.hour, rain, false, false);
+    } else {
       sound.update(sky.hour, weatherShow.look.rain, grassAt(player.position.x, player.position.z));
     }
 
     // Islands ahead are built and those far behind taken down. From inside the
     // hall the island is still there, just outside its doors.
     const { doors } = AQUARIUM;
-    if (inHall) world?.update(doors.x, doors.z);
-    else world?.update(player.position.x, player.position.z);
+    const airAt = outOfDoors();
+    world?.update(airAt.x, airAt.z);
+    if (
+      Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
+    ) {
+      grotto?.prepare();
+    }
     if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
       hall?.prepare();
     }
@@ -3868,7 +3986,7 @@ async function start(): Promise<void> {
     auras.update(drawnDelta, rig.camera, rig.pixelsPerMetre);
     townsfolk?.update(delta, frameNow, player.position, rig.camera, pipeline.canvas);
     if (inHall) {
-      hall?.update({
+      indoors?.update({
         delta: drawnDelta,
         seconds,
         now: frameNow,
@@ -3884,7 +4002,8 @@ async function start(): Promise<void> {
       }
     }
     // Once there is something to see, the dark over the doors lifts.
-    if ((!inHall || hall?.ready) && seconds >= wakesAt) fade.classList.remove('dark');
+    if ((!inHall || indoors?.ready) && seconds >= wakesAt) fade.classList.remove('dark');
+    altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;
     if (questsDue && seen) showQuests();
@@ -3996,8 +4115,8 @@ async function start(): Promise<void> {
     lampClock += delta;
     if (lampClock > 0.25) {
       lampClock = 0;
-      if (inHall && hall) {
-        lightNearest({ ...lamps, spots: hall.spots }, rig.focus.x, rig.focus.z);
+      if (indoors) {
+        lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
       } else lightNearest(lamps, rig.focus.x, rig.focus.z);
       if (world) castNearView(world.cells, rig.camera);
     }

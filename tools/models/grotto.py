@@ -154,7 +154,7 @@ def altar_stone(m, v):
     for x, z, h in ((-0.86, -0.42, 0.2), (0.86, -0.4, 0.28), (0.72, -0.5, 0.14)):
         m.cylinder(0.075, h, 6).at(x, 0.86, z).paint("ivoryLight")
         m.cone(0.05, 0.14, 5).at(x, 0.86 + h, z).paint("lantern").use("flame")
-    m.light(0, 1.5, 0.2)
+    m.light(0, 1.2, 0.2)
 
 
 FISH = [(-0.42, 0.0), (-0.2, -0.2), (0.12, -0.24), (0.4, -0.1), (0.5, 0.02), (0.38, 0.14), (0.1, 0.24), (-0.2, 0.18)]
@@ -163,13 +163,13 @@ TAIL = [(-0.34, 0.0), (-0.62, -0.22), (-0.55, 0.0), (-0.62, 0.22)]
 
 @piece("altar-hollow", variants=2)
 def altar_hollow(m, v):
-    """The hollow in the top of the stone: asleep, and awake."""
+    """The hollow in the top of the stone, which it lies on at 0.85 m: asleep, and awake."""
     color = "sparkAqua" if v else "dropRock"
     for outline, lift in ((FISH, 0.0), (TAIL, 0.002)):
-        part = m.land(outline, 0.875 + lift, 0.85).at(0, 0, 0.06).paint(color)
+        part = m.land(outline, 0.025 + lift, 0).at(0, 0, 0.06).paint(color)
         if v:
             part.use("flame")
-    m.box(0.07, 0.01, 0.07).at(0.32, 0.878, 0.02).paint("fenStoneWet")
+    m.box(0.07, 0.01, 0.07).at(0.32, 0.028, 0.02).paint("fenStoneWet")
 
 
 @piece("relic-shelf")
@@ -204,7 +204,7 @@ def grotto_pool(m, v):
         m.rock(m.between(0.26, 0.38)).at(1.2 * math.cos(a), 0, 1.6 * math.sin(a)).turn(i * 47).paint(
             ("fenStone", "fenStoneTop", "dropRock")[i % 3]
         )
-    m.light(0, 0.6, 0)
+    m.light(0, 0.2, 0)
 
 
 @piece("grotto-candles")
@@ -214,7 +214,7 @@ def grotto_candles(m, v):
     for x, z, h, r in ((-0.2, 0.06, 0.34, 0.09), (0.02, -0.14, 0.62, 0.1), (0.22, 0.02, 0.44, 0.09), (0.0, 0.16, 0.2, 0.08), (0.28, -0.14, 0.26, 0.08)):
         m.cylinder(r, h, 6, top=r * 0.9).at(x, 0.05, z).paint("ivoryLight")
         m.cone(0.06, 0.17, 5).at(x, 0.05 + h, z).paint("lantern").use("flame")
-    m.light(0, 0.9, 0)
+    m.light(0, 0.8, 0)
 
 
 # What a relic looks like as it sinks into the stone, in the order of the game data.

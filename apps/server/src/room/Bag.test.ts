@@ -192,6 +192,7 @@ describe('the fish bag', () => {
       recipe: null,
       net: null,
       enchants: {},
+      candle: 0,
     });
   });
 });

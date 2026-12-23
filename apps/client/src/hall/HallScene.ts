@@ -23,6 +23,7 @@ import { FishModel } from '../fish/FishModel';
 import { shineAt } from '../fish/variant';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { Townsfolk } from '../scene/Townsfolk';
+import type { IndoorFrame, Indoors } from './Indoors';
 import { BED, SIDES, type Side, tankScenery, tankSpots, wallPieces, wallShows } from './layout';
 import { gaitOf, Swimmer } from './swim';
 import { buildTankWater, runTanks } from './water';
@@ -74,7 +75,7 @@ interface BuiltRoom {
  * a phone only ever draws one room. What is in it comes from the room on the
  * server; how the fish swim is this page's own.
  */
-export class HallScene {
+export class HallScene implements Indoors {
   readonly group = new THREE.Group();
   /** Where players may walk in the hall, from its tanks. */
   walk: WalkMap;
@@ -158,15 +159,7 @@ export class HallScene {
     return roomAt(open, x, z);
   }
 
-  update(at: {
-    delta: number;
-    seconds: number;
-    now: number;
-    player: THREE.Vector3;
-    yaw: number;
-    camera: THREE.Camera;
-    canvas: HTMLCanvasElement;
-  }): void {
+  update(at: IndoorFrame): void {
     if (!this.shown || !this.models.holds(HALL_PACK)) return;
     const room = this.roomAt(at.player.x, at.player.z) ?? this.built?.room ?? this.rules.rooms[0];
     if (!room) return;

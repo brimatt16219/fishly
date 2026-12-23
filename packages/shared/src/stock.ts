@@ -23,6 +23,8 @@ export interface PouchView {
   recipe: string | null;
   /** What the altar put on each rod, by rod id. */
   enchants: Record<string, RodEnchants>;
+  /** What the next trip down to the altar costs, in coins. */
+  candle: number;
 }
 
 /** The chance of a drop on one roll, so that with the certain one the average comes out at one in `every`. */

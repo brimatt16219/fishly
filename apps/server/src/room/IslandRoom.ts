@@ -1844,10 +1844,9 @@ export class IslandRoom extends Room<{ state: IslandState }> {
 
   /** Tells a player what they carry. */
   private sendBag(seat: Seat): void {
-    this.tell(seat, {
-      type: 'bag',
-      bag: { ...seat.bag.view(), net: seat.nets.worn, enchants: seat.altar.view() },
-    });
+    const { nets, altar } = seat;
+    const more = { net: nets.worn, enchants: altar.view(), candle: this.candleFor(seat) };
+    this.tell(seat, { type: 'bag', bag: { ...seat.bag.view(), ...more } });
   }
 
   /**
@@ -2466,7 +2465,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     );
   }
 
-  /** Down through the arch: a candle a trip, but for the first and for whoever has the lantern. */
+  /** A candle a trip, but for the first and for whoever has the lantern. */
+  private candleFor({ altar, bag }: Seat): number {
+    const { candle, lantern } = islandSettings.content.altar;
+    return !altar.beenBelow || bag.ownsMade('key', lantern.id) ? 0 : candle;
+  }
+
+  /** Down through the arch. */
   private goBelow(seat: Seat): void {
     const { altar } = islandSettings.content;
     const { bag } = seat;
@@ -2478,15 +2483,13 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       if (!withinReach([altar.way], 'lanternquay', x, z)) return 'away';
       return seat.host.level < altar.level ? 'level' : undefined;
     };
-    const costs = (): number =>
-      !seat.altar.beenBelow || bag.ownsMade('key', altar.lantern.id) ? 0 : altar.candle;
     let gift: string | undefined;
     this.deed(seat, {
       check: () => {
-        const why = whyNot() ?? (bag.coins < costs() ? 'coins' : undefined);
+        const why = whyNot() ?? (bag.coins < this.candleFor(seat) ? 'coins' : undefined);
         if (why) return { ok: false, why };
         gift = seat.altar.beenBelow ? undefined : altar.gift;
-        return { ok: true, price: { coins: costs() } };
+        return { ok: true, price: { coins: this.candleFor(seat) } };
       },
       run: async (store, who, { coins }) => {
         if (coins > 0 || gift) await store.goBelow(who, coins, gift);

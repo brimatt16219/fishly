@@ -631,6 +631,7 @@ export class Bag {
       recipe: this.recipeId,
       net: null,
       enchants: {},
+      candle: 0,
     };
   }
 

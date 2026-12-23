@@ -148,6 +148,7 @@ export type Effect =
   | 'relic'
   | 'tug'
   | 'hammer'
+  | 'whisper'
   | 'special'
   | 'page'
   | 'bell'
@@ -440,6 +441,21 @@ const RECIPES: Record<Effect, Recipe> = {
       tone(kit, out, when + after, { from, to: 120, glide: 0.05, peak: 0.34, decay: 0.09 });
     }
     return when + 0.32;
+  },
+  // The altar takes a relic: a breath that sinks through the stone, then a soft bell.
+  whisper: (kit, out, when) => {
+    hiss(kit, out, when, {
+      filter: 'bandpass',
+      from: 2600,
+      to: 500,
+      glide: 0.8,
+      q: 3,
+      peak: 0.22,
+      attack: 0.25,
+      decay: 0.7,
+    });
+    tone(kit, out, when + 0.85, { from: 523, peak: 0.16, attack: 0.02, decay: 1 });
+    return tone(kit, out, when + 0.85, { from: 1318, peak: 0.05, attack: 0.02, decay: 0.7 });
   },
   // The rod pulls at the fish: one short tick.
   tug: (kit, out, when) =>
