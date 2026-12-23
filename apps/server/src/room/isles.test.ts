@@ -117,6 +117,7 @@ describe('the Snuffed Light', () => {
     const use = (spot: string, ...types: string[]) =>
       keeper.ask(ROOM.quest, { type: 'use', quest, spot }, ...types);
     const { x, z } = beside('morwen');
+    keeper.room.send(ROOM.clock, { give: { level: 5 } });
     await hourIs(keeper, 12);
     keeper.stand(x, z);
     await keeper.ask(ROOM.quest, { type: 'take', quest }, 'quests');

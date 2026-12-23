@@ -86,6 +86,8 @@ export const NEAR_QUESTS: readonly Quest[] = [
     name: 'A Can of Oil',
     kind: 'errand',
     giver: 'morwen',
+    // From when the first boat can be bought.
+    needs: { level: 5 },
     ask: [
       'There was a second light once, on rocks to the south. One night it went out, all at once, like a candle.',
       'Nothing wrong with the lamp. It is only dry. Take it a can of my oil, when next you have a boat.',
