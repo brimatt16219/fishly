@@ -191,6 +191,11 @@ describe('a trade in the room', () => {
         { type: 'lift', place: 1 },
       ],
       net: [{ type: 'wear', netId: null }, { type: 'drop' }, { type: 'pull' }],
+      ember: [
+        { type: 'blow', fish: mine, partId: 'lamp-glass', baitId: 'lugworm' },
+        { type: 'plant', fish: mine },
+        { type: 'dig' },
+      ],
     };
     for (const [channel, waiting] of Object.entries(WAITS_FOR_TRADE)) {
       const requests = asked[channel as keyof typeof ROOM];

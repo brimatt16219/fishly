@@ -6,6 +6,7 @@ import { KEPT_SPACE } from './keptSpace';
 export const EMBER_PROBLEMS: Readonly<Record<EmberProblem, string>> = {
   away: 'Stand closer.',
   busy: 'Finish what you are doing first.',
+  trading: 'Finish your trade first.',
   fish: 'That fish is not in your bag any more.',
   kept: 'That one is too good to melt.',
   stuff: 'You have not got all of that.',

@@ -12,6 +12,7 @@ export type EmberProblem =
   /** Not standing there. */
   | 'away'
   | 'busy'
+  | 'trading'
   /** That fish is not in the bag, or is a favourite, or one too good to melt. */
   | 'fish'
   | 'kept'

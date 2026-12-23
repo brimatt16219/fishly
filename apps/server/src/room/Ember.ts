@@ -117,6 +117,11 @@ export class Ember {
   receive(seat: Seat, raw: unknown): void {
     const request = readEmberRequest(raw);
     if (!request) return;
+    // What lies in a trade stays as it is until that is over.
+    if (this.room.isTrading(seat)) {
+      this.refuse(seat, 'trading');
+      return;
+    }
     if (request.type === 'blow') {
       this.blow(seat, request);
       return;
@@ -191,7 +196,8 @@ export class Ember {
       check: () => {
         const { kiln, fish, bobbers } = room.content();
         const no = (why: EmberProblem) => ({ ok: false, why }) as const;
-        if (room.isTrading(seat) || !seat.host.idle) return no('busy');
+        if (room.isTrading(seat)) return no('trading');
+        if (!seat.host.idle) return no('busy');
         if (!room.stands(seat, kiln.spot, kiln.spot.reach + SLACK)) return no('away');
         const held: SavedFish | undefined = bag.fishOf(load.fish);
         const species = fish.find(({ id }) => id === held?.fishId);
@@ -232,7 +238,7 @@ export class Ember {
   private barred(seat: Seat): EmberProblem | undefined {
     const { beds } = this.room.content();
     if (!this.room.stands(seat, beds.spot, beds.spot.reach + SLACK)) return 'away';
-    if (this.room.isTrading(seat) || !seat.host.idle) return 'busy';
+    if (!seat.host.idle) return 'busy';
     return seat.quests.done.includes(beds.quest) ? undefined : 'shut';
   }
 
