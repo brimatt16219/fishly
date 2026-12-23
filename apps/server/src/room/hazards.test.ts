@@ -63,6 +63,8 @@ const isAtShrine = (page: Page): boolean => {
 };
 const stand = (page: Page, { x, z }: { x: number; z: number }): void => page.stand(x, z);
 /** Coins in the bag and in the save alike. */
+const priceOf = (id: string): number =>
+  HAZARDS.gear.find((piece) => piece.id === id)?.price ?? Number.NaN;
 const rich = async (page: Page, coins = 1_000_000): Promise<void> => {
   await pages.store.pay(page.playerId, { coins, xp: 0 }, 'test');
   page.seat.bag.paid({ coins });
@@ -155,7 +157,7 @@ describe('gear', () => {
     await rich(page);
     const { coins } = page.seat.bag;
     await page.ask(ROOM.hazard, buy, 'bought');
-    expect(page.seat.bag.coins).toBe(coins - 40_000);
+    expect(page.seat.bag.coins).toBe(coins - priceOf('felted-coat'));
     expect(await page.ask(ROOM.hazard, buy, 'refused')).toMatchObject({ problem: 'owned' });
     expect(page.seat.bag.view().keys).toContain('felted-coat');
 
@@ -188,7 +190,7 @@ describe('gear', () => {
     await page.seat.saving;
     const saved = await pages.store.load(page.playerId);
     expect(saved?.keys).toContain('oilskins');
-    expect(saved?.coins).toBe(1_000_000 - 180_000);
+    expect(saved?.coins).toBe(1_000_000 - priceOf('oilskins'));
   });
 });
 
