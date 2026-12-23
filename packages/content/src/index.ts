@@ -6,15 +6,18 @@
  * that, and that the client never asks for `@fishly/content/secret`.
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
+import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import type { FishSpecies } from './types.ts';
 
 export { ALTAR, RELICS } from './altar.ts';
 export { AQUARIUM } from './aquarium.ts';
+export { ARCHES } from './arches.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
@@ -36,6 +39,7 @@ export {
 } from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
+export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
 export { ENCHANTS } from './enchants.ts';
 export { FLOTSAM } from './flotsam.ts';
 export {
@@ -214,6 +218,7 @@ export {
   WEATHERS,
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
+export type * from './wanderTypes.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
 export { WORLD_RULES } from './world.ts';
@@ -226,4 +231,6 @@ export const FISH: readonly FishSpecies[] = [
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
+  ...WHISTLING_ARCHES_FISH,
+  ...DAWDLER_FISH,
 ];

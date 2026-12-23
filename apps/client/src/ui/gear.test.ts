@@ -41,6 +41,9 @@ describe('gear on the page', () => {
     expect(RODS.filter(({ path }) => path !== 'crafted').flatMap(rodCoatWords)).toEqual([
       'Turns 20% of plain fish Reefgrown, wherever you fish',
       'Turns 16% of plain fish Bogwrapped, wherever you fish',
+      'Lure +22, Luck +45 in wind and storm',
+      "25% of a fish's moves come 0.5 s late",
+      'Fish lie still for the first 2 s of a fight',
       'Turns 5% of plain fish Moonmasked, wherever you fish',
     ]);
     expect(charm('brass-thimble')).toBe('Every fight starts with the reel 5% fuller');

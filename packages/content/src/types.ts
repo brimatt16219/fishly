@@ -26,6 +26,9 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
+
+export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
 export type RarityId = (typeof RARITY_IDS)[number];
@@ -1080,6 +1083,8 @@ export interface Content {
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
   bell: BellRules;
+  arches: ArchesRules;
+  dawdler: DawdlerRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;
@@ -1379,6 +1384,8 @@ export interface SeaRules {
   /** Where the home island's own water ends, and where the deep begins, in metres from the middle. */
   waters: { home: number; deep: number; clear: number };
   mists: readonly MistRules[];
+  /** Places that are never where they were, by id. Charts keep them beside the rest. */
+  wanderers: readonly string[];
 }
 
 /** What a player is told of the things they find afloat. */
@@ -1757,7 +1764,9 @@ export type QuestTask =
       /** What there is to see there. Without one, the words must not speak of any. */
       sight?: QuestSight;
     }
-  | { by: 'solve'; puzzle: string };
+  | { by: 'solve'; puzzle: string }
+  /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
+  | { by: 'sail'; within?: 'fair' | 'swift' };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */

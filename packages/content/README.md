@@ -57,6 +57,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
 | `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
+| `src/arches.ts`         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
+| `src/dawdler.ts`        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
 | `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
 | `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
 | `src/validate.ts`       | The checker: every rule the data must keep                                                              |
@@ -88,7 +90,8 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 4. Its fish go in `src/fish/<id>.ts` and `src/secret/<id>.ts`, as for an area.
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters. Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is written like `src/maps/roomBelow.ts` and reached by a `Passage`.
-7. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+7. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches. The Dawdler's round has to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
+8. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
 
 ## Adding a coat
 

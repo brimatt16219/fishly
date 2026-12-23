@@ -18,6 +18,22 @@ export {
   stillIn,
 } from './altar.ts';
 export {
+  archOver,
+  COURSE_MARKS,
+  COURSE_RECORD,
+  type CourseMark,
+  type CourseMessage,
+  type CourseRun,
+  type CourseStep,
+  courseAfter,
+  courseMark,
+  courseTime,
+  hummingArch,
+  type Passed,
+  readBests,
+  writeBests,
+} from './arches.ts';
+export {
   BAIT_PACKS,
   type BagFish,
   type BagMessage,
@@ -137,6 +153,20 @@ export {
   type ReportReason,
   readChatRequest,
 } from './chat.ts';
+export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export {
+  byTheWater,
+  carriedOn,
+  DawdlerRound,
+  dawdlerSeconds,
+  dawdlerWater,
+  facingAboard,
+  freeHitch,
+  gapBeside,
+  hitchedAt,
+  nudgedOff,
+  type Walking,
+} from './dawdler.ts';
 export { type Fight, startFight } from './fight.ts';
 export {
   createFishPath,

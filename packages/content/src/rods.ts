@@ -180,6 +180,37 @@ export const RODS: readonly Rod[] = [
     stats: { lure: 72, luck: 125, control: 22, calm: 26, strength: 9000 },
     effect: { kind: 'embers', colors: [0xffffff, 0xffe0a0, 0xe08a50], rate: 2.4, burst: 14 },
   },
+  // For the swift time through the Whistling Arches (`before-the-echo`): nothing much on a
+  // still day, and the best of its worth while it blows.
+  {
+    id: 'windpipe-rod',
+    name: 'Windpipe Rod',
+    description:
+      'Hold it up on a still day and it is a stick. Hold it up in a gale and stand back.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 12_000,
+    level: 1,
+    stats: { lure: 28, luck: 34, control: 12, calm: 14, strength: 1_500 },
+    gives: { when: { weather: ['wind', 'storm'], stats: { lure: 22, luck: 45 } } },
+    effect: { kind: 'glint', colors: [0xffffff, 0xf6d04d, 0x5fa08c], rate: 0.7, burst: 6 },
+  },
+  // Perpetua's, for her letter (`post-from-the-dawdler`): in no hurry, and no more is the fish.
+  {
+    id: 'slowcoach-rod',
+    name: 'Slowcoach Rod',
+    description:
+      'A bean pole that took root. Nothing about it hurries, and soon nor does the fish.',
+    path: 'quest',
+    soldIn: null,
+    price: 0,
+    worth: 14_000,
+    level: 1,
+    stats: { lure: 4, luck: 48, control: 14, calm: 14, strength: 2_000 },
+    gives: { nap: 2, hold: { chance: 0.25, seconds: 0.5 } },
+    effect: { kind: 'petals', colors: [0xf7aebf, 0xffd9e0, 0x7cbf4e], rate: 0.4, burst: 5 },
+  },
   // Made at the workbench (`recipes.ts`).
   {
     id: 'bollard-rod',

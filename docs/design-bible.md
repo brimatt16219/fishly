@@ -1031,6 +1031,33 @@ Rules:
 - **Seven hidden places,** which nothing on the chart or the goal line leads to. The quest book has a page that lists them by their hints until they are found. They give a mask to wear, an ornament, 3,000 coins and bait, a short way by a chimney, and two titles: Sooty, and for all seven Knows the Way.
 - **Its boss** is Ithmere, below.
 
+### The Whistling Arches
+
+**Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
+
+- **What it is:** three arches of banded stone in a row, tall enough for the Old Galleon's masts, each with a line of holes through its top like a flute, and a spit of the same stone where people land.
+- **The one that hums.** The wind of the day plays one arch: still weather and clear nights the small one, a breeze the middle one, wind and storm the great one. Under it fish bite 30% sooner, and two of the four fish live only there. A brass fish on the weather vane swims towards it, and air and rings on the water show it. It hums in gusts, never as a drone.
+- **The course.** North under the small arch, south under the middle, north under the great one, and back the same way. It begins whenever a boat goes in by the small arch: a line at the top gives the seconds and the next arch, and the marker stands in it. The room times it. The player's last run goes with them as a pale boat that only they see, kept in the browser.
+- **Each boat has its own times,** a fair and a swift one, set from a stand-in who steers well (`pnpm arches`), so no boat is better placed than another. The slate shows them with the player's best.
+- **Bryony Fetch,** the timekeeper, gives two errands: a fair time brings the Weathercock bobber, and a swift one the **Windpipe Rod**, plain on a still day and the best of its worth in wind and storm. Any boat will do for both.
+
+### The Dawdler
+
+**Proposed values (task 4.4),** for levels 12 to 40. The place that walks: `packages/content/src/dawdler.ts`, the rule in `packages/shared/src/dawdler.ts`.
+
+- **What it is:** a hermit crab as big as a house, with a garden, a bench and a pond on its shell, that wades once round the whole sea in 48 minutes, which is two days of the game. Where it is follows from the time alone, so it is in the same spot on every server. It keeps 34 m or more clear of every place, those planned included, of the mist and of the edge.
+- **Finding it.** Until a player has been on it the chart has only a rumour, and from a boat within 170 m the arrows say "Gulls": five of them go about with it. A tip on the notice board, a line of Tamsin Rook's and its tracks across Gullwing Bar speak of it too. After that the chart shows where it is, and an arrow names it within 320 m.
+- **Climbing on.** Sail within 3 m of its side, under way or not, and climb. The boat is tied up beside it and comes along, with whoever is still aboard. From either ledge a player steps down into their boat, and it casts off as they steer.
+- **Nobody is ever stranded.** The bell in the garden calls a player's boat to it wherever it is, and takes home a player who owns none. If a boat goes with its owner, its guests are put on the shell.
+- **A boat in its way** is moved along its side, slowly, and lines stay out.
+- **Two waters go where it goes:** the pond on its shell, which only those on it can reach, and the sea its feet stir up, 19 m from its middle, for boats alongside as well. A line that is out goes along with it.
+- **Perpetua Loam,** who lives on it, asks to have her Crumbchasers looked at (the Little Dawdler bobber), then sends a letter to Bryony Fetch, and by the time the answer is back the Dawdler has gone on. For that the **Slowcoach Rod**: slow to a bite, and the fish are slow too. She also asks for one fish after another from the Midway Isles' page.
+- **It is alive:** eyes that turn to whoever is near, blink, and droop at night; a claw that snaps; a groan every half minute or so; feet that come down in a few poses, the shell heaving by whole pixels.
+
+### The fish of the Midway Isles
+
+One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.

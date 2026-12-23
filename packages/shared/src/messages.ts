@@ -140,6 +140,8 @@ export const ROOM = {
   chart: 'chart',
   /** Browser to room: a BoatRequest. Room to browser: a BoatMessage. */
   boat: 'boat',
+  /** Room to browser: a CourseMessage, for whoever sails under the Whistling Arches. */
+  course: 'course',
   /** Browser to room: a FindsRequest. Room to browser: a FindsMessage. */
   finds: 'finds',
   /** Browser to room: a HallRequest. Room to browser: a HallMessage. */
@@ -195,6 +197,8 @@ export interface ClockChange {
   boss?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
+  /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
+  dawdler?: true | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Lends this player a spirit lantern, or takes it back. */

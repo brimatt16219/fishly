@@ -1,4 +1,5 @@
 import type { PlaceData } from './types.ts';
+import { WHISTLING_ARCHES } from './whistlingArches.ts';
 
 /**
  * The smaller places of the sea, one file each (`<id>.ts`): where it lies,
@@ -8,4 +9,4 @@ import type { PlaceData } from './types.ts';
  *
  * Where each planned place goes is in `docs/build-plan.md`, section 8.
  */
-export const SMALL_PLACES: readonly PlaceData[] = [];
+export const SMALL_PLACES: readonly PlaceData[] = [WHISTLING_ARCHES];

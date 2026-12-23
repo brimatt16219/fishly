@@ -110,6 +110,41 @@ export function withCross(sea: SeaRules, chart: Sprite, spot: { x: number; z: nu
   return picture;
 }
 
+/** The Dawdler from above, its head to the right: a shell, two claws and its legs. */
+const WALKER = ['..k.k.kk.', '.kvvvkRk.', 'kvggvvrrk', 'kvggvvrrk', '.kvvvkRk.', '..k.k.kk.'];
+const WALKER_COLORS: Readonly<Record<string, number>> = {
+  k: INK,
+  v: MIST,
+  g: GRASS,
+  r: GOLD,
+  R: RED,
+};
+
+/** The chart with the place that walks where it is now, its head the way it goes. */
+export function withWalker(
+  sea: SeaRules,
+  chart: Sprite,
+  spot: { x: number; z: number; facing: number },
+  name: string,
+): Sprite {
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  const at = onChart(chartFrame(sea), spot.x, spot.z);
+  const wide = WALKER[0]?.length ?? 0;
+  // Two drawings do: it goes to the right of the chart or to the left.
+  const left = Math.sin(spot.facing) < 0;
+  WALKER.forEach((row, y) => {
+    for (let x = 0; x < wide; x++) {
+      const colour = WALKER_COLORS[row[left ? wide - 1 - x : x] ?? '.'];
+      const [cellX, cellY] = [at.x - 4 + x, at.y - 3 + y];
+      if (colour === undefined || cellX < 0 || cellY < 0) continue;
+      if (cellX >= picture.width || cellY >= picture.height) continue;
+      picture.cells[cellY * picture.width + cellX] = colour;
+    }
+  });
+  label(picture, name, at.x, at.y + 6, PAPER);
+  return picture;
+}
+
 /** Buoys nearer than this many pixels of the chart are one mark on it. */
 const TOGETHER = 9;
 /** A buoy, its flag up over a trap with something in it. */

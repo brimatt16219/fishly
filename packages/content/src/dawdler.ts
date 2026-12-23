@@ -1,0 +1,131 @@
+import shapes from './places/dawdler.json' with { type: 'json' };
+import type { Corner, DeckPiece, DeckPost } from './types.ts';
+import type { DawdlerRules } from './wanderTypes.ts';
+
+const [GARDENER_X = 0, GARDENER_Z = 0] = shapes.gardener;
+const [BELL_X = 0, BELL_Z = 0] = shapes.bell;
+
+type Joint = readonly [x: number, y: number, z: number];
+
+/** Where the pieces of its model hang, for the page to move: `tools/models/place_dawdler.py` builds each about its own. */
+export const DAWDLER_JOINTS = {
+  hips: shapes.hips as unknown as readonly Joint[],
+  claws: shapes.claws as unknown as readonly Joint[],
+  eyes: shapes.eyes as unknown as readonly Joint[],
+  lamp: shapes.lamp as unknown as Joint,
+} as const;
+
+/**
+ * The Dawdler: a hermit crab as big as a house that wades a slow round of the
+ * whole sea, with a garden, a bench and a pond on its shell. A place, though
+ * it is in no list of places, because it is never where it was.
+ *
+ * Where it is follows from the time alone (`packages/shared/src/dawdler.ts`),
+ * so every server and every page has it in the same spot. Its round keeps
+ * clear of every place, those still to be built among them, of the mist and of
+ * the sea's edge; a test measures it. Once round is two days of the game.
+ */
+export const DAWDLER: DawdlerRules = {
+  id: 'dawdler',
+  name: 'The Dawdler',
+  note: 'A garden on a great crab. It walks. This is where it is now.',
+  rumour: 'Rock, says one. Garden, says another. They agree it was not there yesterday.',
+  radius: 12,
+  area: 'midway-isles',
+  pondWater: 'shell-pond',
+  stirredWater: 'stirred-water',
+  round: [
+    [199, 50],
+    [199, 114],
+    [220, 194],
+    [252, 290],
+    [226, 420],
+    [130, 512],
+    [-30, 480],
+    [-138, 340],
+    [-190, 262],
+    [-330, 272],
+    [-384, 162],
+    [-306, 88],
+    [-258, 0],
+    [-172, -124],
+    [-62, -254],
+    [60, -296],
+    [196, -292],
+    [284, -218],
+    [256, -118],
+    [212, -34],
+  ],
+  roundSeconds: 2 * 24 * 60,
+  stride: 1.9,
+  surge: 0.62,
+  body: {
+    id: 'dawdler',
+    name: 'The Dawdler',
+    description: 'Nobody has ever asked it to stop, or known how.',
+    fleet: 'odd',
+    level: 1,
+    places: 40,
+    speed: 0,
+    turn: 0,
+    gather: 1,
+    length: 16,
+    beam: 14.2,
+    helm: { x: 0, z: 0.4 },
+    deck: shapes.deck as unknown as readonly DeckPiece[],
+    posts: shapes.posts as unknown as readonly DeckPost[],
+    soldIn: null,
+    price: 0,
+    earn: { by: 'made' },
+  },
+  girths: [
+    [0, -0.6, 7.6],
+    [0, 5.4, 5.6],
+  ],
+  solid: [
+    [0, -1.6, 6.3],
+    [0, -7.4, 3.4],
+    [0, 5.6, 3.2],
+    [6.3, 0.3, 1.7],
+    [-6.3, 0.3, 1.7],
+  ],
+  pond: { outline: shapes.pond as unknown as readonly Corner[], y: shapes.top + 0.1 },
+  stirs: 19,
+  climb: 3,
+  ledge: shapes.ledge,
+  hitches: [
+    { side: 1, out: 0, bow: 2.6 },
+    { side: -1, out: 0, bow: 2.6 },
+    { side: 1, out: 5.6, bow: 0.5 },
+    { side: -1, out: 5.6, bow: 0.5 },
+    { side: 1, out: 11.2, bow: -1.5 },
+    { side: -1, out: 11.2, bow: -1.5 },
+  ],
+  bell: { x: BELL_X - 0.4, z: BELL_Z, reach: 1.7 },
+  people: [
+    {
+      id: 'perpetua',
+      name: 'Perpetua Loam',
+      role: 'Gardener',
+      area: 'open-sea',
+      // On the grass by the bench, with her back to where it is going.
+      x: GARDENER_X,
+      y: shapes.top,
+      z: GARDENER_Z,
+      turn: -160,
+      reach: 2,
+      greeting: 'Wipe your feet. It cannot.',
+      lines: [
+        'I stepped on for a look at the view, the spring before last. The view keeps changing. I have not got to the end of it.',
+        'It goes right round the sea and begins again. I set my beans by it.',
+        'Its feet stir up breakfast for half the sea, and a good many come along behind to see what there is.',
+        'Ring the bell on the post if you want your boat. She will find you. They always find us. We are not quick.',
+      ],
+      after: {
+        quest: 'a-week-of-crusts',
+        line: 'They come when they hear your boat now. So does it. It put a foot wrong on purpose, I am sure of it.',
+      },
+    },
+  ],
+  gulls: 170,
+};

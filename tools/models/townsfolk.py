@@ -988,3 +988,96 @@ def enid_head(m, v):
     m.box(0.5, 0.52, 0.1).at(0, -0.02, -0.24).paint("clothNavy")
     m.lathe([(0.34, 0.44), (0.33, 0.52), (0.2, 0.64), (0.0, 0.68)], 8).at(0, 0, -0.03).paint("clothNavy")
     m.box(0.56, 0.05, 0.08).at(0, 0.45, 0.2).paint("clothMustard")
+
+
+# --- Bryony, who keeps the times at the Whistling Arches ------------------------------------------
+
+
+@townsperson("bryony")
+def bryony(m, v):
+    """Bryony Fetch, timekeeper: tall, a wind-coloured coat, a sand-glass in one hand, a scarf that never hangs."""
+    legs(m, "hairDark", "trunk")
+    body(m, "clothPurple", width=0.46, depth=0.28)
+    # The coat's skirts, all blown to one side.
+    for i, (x, turn) in enumerate(((-0.12, 6), (0.04, 12), (0.18, 20))):
+        m.box(0.24, 0.5, 0.32).tilt(z=-turn).at(x + 0.05, 0.28, 0).paint("clothPurple" if i != 1 else "finViolet")
+    for y in (0.72, 0.92, 1.1):
+        m.box(0.05, 0.05, 0.03).at(-0.04, y, 0.15).paint("brass")
+    hand = arm(m, -1, "clothPurple", "skinDark", width=0.46, forward=30, bend=72)
+    with hand, m.group() as glass:
+        for y in (-0.2, 0.16):
+            m.box(0.2, 0.04, 0.2).at(0, y, 0).paint("trunk")
+        m.cylinder(0.08, 0.17, 6, top=0.02).at(0, -0.16, 0).paint("sand")
+        m.cylinder(0.02, 0.16, 6, top=0.08).at(0, 0.0, 0).paint("ice")
+    glass.at(0, -0.36, 0).tilt(x=102)
+    arm(m, 1, "clothPurple", "skinDark", width=0.46, forward=-6, out=12)
+    # The scarf: once round the neck, and away downwind.
+    m.box(0.36, 0.13, 0.34).at(0, 1.18, 0).paint("coralYellow")
+    for i, (x, y, tip) in enumerate(((0.3, 1.2, -4), (0.56, 1.25, 8), (0.82, 1.24, -10), (1.06, 1.29, 12))):
+        m.box(0.28, 0.12, 0.05).tilt(z=tip).at(x, y, -0.08).paint("coralYellow" if i % 2 == 0 else "canvasRed")
+
+
+@head_of("bryony")
+def bryony_head(m, v):
+    skull(m, "skinDark")
+    # She listens with her eyes shut.
+    for x in (-0.11, 0.11):
+        m.box(0.12, 0.035, 0.03).at(x, 0.24, FRONT).paint("eye")
+        m.box(0.03, 0.05, 0.03).at(x + (0.05 if x > 0 else -0.05), 0.25, FRONT).paint("eye")
+    m.box(0.14, 0.03, 0.03).at(0, 0.1, FRONT).paint("coralDark")
+    # Short grey curls, blown the same way as everything else.
+    for x, y, z, r in (
+        (-0.16, 0.42, 0.04, 0.15), (0.02, 0.46, 0.06, 0.16), (0.18, 0.44, 0.02, 0.17), (0.28, 0.36, -0.08, 0.15),
+        (-0.06, 0.4, -0.16, 0.18), (0.14, 0.36, -0.2, 0.18), (0.33, 0.44, 0.04, 0.1),
+    ):
+        m.ball(r).at(x, y - r, z).paint("hairGrey")
+    # An ear trumpet, held on by a band, turned to the arches.
+    m.cylinder(0.04, 0.2, 6, top=0.17).tilt(z=62).at(-0.24, 0.24, 0).paint("brass")
+    m.box(0.5, 0.05, 0.08).at(0, 0.5, -0.02).paint("coralDark")
+
+
+# --- Perpetua, who gardens on the Dawdler ----------------------------------------------------------
+
+
+@townsperson("perpetua")
+def perpetua(m, v):
+    """Perpetua Loam, gardener: small and round, a moss-green pinafore, pockets full of seedlings, a watering can."""
+    legs(m, "clothGreen", "coralRed", leg=0.2)
+    m.lathe([(0.36, 0.22), (0.38, 0.5), (0.33, HIP + 0.1), (0.27, 1.0), (0.2, HIP + TORSO)], 9).paint("wallYellow")
+    # The pinafore over it, with two pockets that things grow in.
+    m.box(0.5, 0.66, 0.06).tilt(x=-3).at(0, 0.3, 0.33).paint("fenMoss")
+    m.box(0.3, 0.26, 0.05).at(0, 0.94, 0.25).paint("fenMoss")
+    for x, leaf in ((-0.13, "leavesLight"), (0.13, "palmLeaf")):
+        m.box(0.18, 0.16, 0.05).at(x, 0.52, 0.375).paint("fenMossSun")
+        for i in (-1, 0, 1):
+            m.box(0.04, 0.16, 0.03).tilt(z=i * 22).at(x + i * 0.04, 0.66, 0.38).paint(leaf)
+    m.box(0.05, 0.06, 0.03).at(0.15, 0.82, 0.38).paint("coralPink")
+    hand = arm(m, -1, "wallYellow", "skinLight", width=0.58, thick=0.17, forward=28, bend=56)
+    with hand, m.group() as can:
+        m.cylinder(0.15, 0.24, 8, top=0.13).at(0, -0.36, 0).paint("bronze")
+        m.box(0.05, 0.05, 0.34).tilt(x=-30).at(0, -0.24, 0.2).paint("bronze")
+        m.cylinder(0.08, 0.05, 6).tilt(x=60).at(0, -0.08, 0.36).paint("brass")
+        m.box(0.04, 0.2, 0.04).at(0, -0.14, -0.1).paint("bronzeDark")
+        m.box(0.04, 0.04, 0.2).at(0, 0.02, -0.02).paint("bronzeDark")
+    can.at(0, -0.3, 0).tilt(x=84)
+    arm(m, 1, "wallYellow", "skinLight", width=0.58, thick=0.17, out=14, bend=10)
+
+
+@head_of("perpetua")
+def perpetua_head(m, v):
+    skull(m, "skinLight")
+    eyes(m, y=0.26, height=0.08)
+    hair_cap(m, "paintWhite", back=0.3)
+    for x in (-0.15, 0.15):
+        m.box(0.1, 0.07, 0.03).at(x, 0.13, FRONT).paint("blush")
+    m.box(0.12, 0.03, 0.03).at(0, 0.09, FRONT).paint("skinTan")
+    # A straw hat as wide as a cartwheel, that somebody has moved into: a snail, and a daisy it is saving.
+    m.cylinder(0.5, 0.05, 11, top=0.46).at(0, 0.44, 0).paint("thatch")
+    m.cylinder(0.27, 0.18, 9, top=0.2).at(0, 0.48, 0).paint("rope")
+    m.lathe([(0.285, 0.49), (0.275, 0.55)], 9).paint("coralRed")
+    m.ball(0.09).scale(0.8, 1, 1.1).at(0.3, 0.5, 0.18).paint("coralLavender")
+    m.box(0.07, 0.05, 0.24).at(0.3, 0.485, 0.24).paint("skinMid")
+    m.box(0.02, 0.08, 0.02).at(0.3, 0.52, 0.34).paint("skinMid")
+    m.box(0.03, 0.14, 0.03).at(-0.22, 0.5, 0.24).paint("leaves")
+    m.ball(0.06).at(-0.22, 0.62, 0.24).paint("paintWhite")
+    m.box(0.05, 0.05, 0.05).at(-0.22, 0.66, 0.29).paint("coralYellow")

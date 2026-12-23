@@ -29,5 +29,7 @@ export const NOTICES: NoticeRules = {
     'A net needs a boat and a shoal. Look for the gulls, sail in, and let it down.',
     'From level 13 the Tide Table hangs here: nine jobs a week, in any order, and nothing lost by a week you miss.',
     'Under the shrine on Tidelight Knoll a stone whispers to rods from dusk to dawn. Bring a relic, from level 30.',
+    'Gulls going round and round with no shoal under them are following something. It has a bench on it.',
+    'At the Whistling Arches, far out to the east, fish lie under whichever arch is humming. Any boat may sail the course.',
   ],
 };
