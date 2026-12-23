@@ -91,6 +91,21 @@ export interface Water {
   /** The fallen fruit it lies among, and the luck that golden fruit brings. */
   fruit?: FruitId;
   temporaryLuck?: number;
+  /** A great fish is what takes the hook here. */
+  hunt?: GreatWater;
+}
+
+/** The water about a great fish that has come by (`room/Hunts.ts`). */
+export interface GreatWater {
+  /** The hunt, and this visit of it. */
+  id: string;
+  visit: string;
+  /** Milliseconds until it takes the hook, in place of the usual wait. */
+  bites: { least: number; most: number };
+  /** XP for it, before its rarity and a clean catch. */
+  baseXp: number;
+  /** What somebody is told whose rod is too weak for it. */
+  weak: string;
 }
 
 /**
@@ -127,6 +142,8 @@ export type Change =
       drops?: readonly DropRoll[];
       /** The boss that owed the first of them its coat. */
       owedBy?: string;
+      /** It is a great fish, out of this visit. */
+      hunt?: Pick<GreatWater, 'id' | 'visit'>;
     }
   | { type: 'rod'; rodId: string };
 
@@ -167,6 +184,8 @@ export interface HostOptions {
   since?: () => ReadonlyMap<string, number>;
   /** Told that a bite has taken a piece of this bait. */
   baitTaken?: (baitId: string) => void;
+  /** Whether the player holds a line that is not this one: on a great fish that everybody pulls at. */
+  holding?: () => boolean;
   /** Why nothing can be cast just now, in words for the player, such as on a moving boat. */
   held?: () => string | undefined;
   /** A coat the next fish is owed, and by which boss, whatever else it would have worn. */
@@ -314,12 +333,14 @@ export class FishingHost {
 
   /** A fish is at the hook or on the line: the player must not be moved under it. */
   get busy(): boolean {
-    return this.stage === 'biting' || this.stage === 'fighting';
+    return (
+      this.stage === 'biting' || this.stage === 'fighting' || this.options.holding?.() === true
+    );
   }
 
   /** The line is in, and nothing is being cast. */
   get idle(): boolean {
-    return this.stage === 'idle';
+    return this.stage === 'idle' && this.options.holding?.() !== true;
   }
 
   /** Brings the line in for a reason that is not the player's, and tells them. */
@@ -395,13 +416,19 @@ export class FishingHost {
       return;
     }
     const seed = this.options.seed();
-    const worn = this.worn();
+    // A great fish takes any hook, and leaves the bait on it.
+    const { hunt } = water;
+    const worn = hunt ? this.bare() : this.worn();
     const gear = this.gearIn(water, worn);
-    const fish = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
-    if (!fish) {
-      send({ type: 'refused', reason: 'Every fish in this water is too heavy for this rod.' });
+    const rolled = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
+    if (!rolled) {
+      const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';
+      send({ type: 'refused', reason });
       return;
     }
+    const { least, most } = hunt?.bites ?? { least: 0, most: 0 };
+    const soon = Math.round(least + (most - least) * stream(seed, 'wait')());
+    const fish = hunt ? { ...rolled, waitMs: soon } : rolled;
     this.hooked = { seed, fish, water, worn, gear };
     this.stage = 'waiting';
     const { stowedAt } = this;
@@ -568,9 +595,32 @@ export class FishingHost {
 
   /** The hooked fish is the player's: counts it, saves it, and tells everyone. */
   private land(clean: boolean, quick: boolean): void {
-    const { content, send, bagRoom, since } = this.options;
     const { hooked } = this;
     if (!hooked) return;
+    this.bring(hooked, clean, quick, true);
+  }
+
+  /**
+   * One of the great fish that everybody pulled at together: theirs with no fight of
+   * their own, so never clean. Whatever they are doing with their own line goes on.
+   * They have it even if their bag has filled up in the meantime.
+   */
+  landGreat(water: Water): void {
+    const { content, seed: newSeed } = this.options;
+    const seed = newSeed();
+    const worn = this.bare();
+    const gear = this.gearIn(water, worn);
+    const conditions = conditionsOf({ water, worn, gear });
+    // They held it with a rod that could, whatever is in their hand by now.
+    const strong = { ...conditions, rod: { ...conditions.rod, strength: Number.MAX_VALUE } };
+    const fish = rollCatch(content, strong, seed);
+    if (!fish) throw new Error(`Nothing lives in ${water.habitat}`);
+    this.bring({ seed, fish, water, worn, gear }, false, false, false);
+  }
+
+  /** A fish is the player's. `own`: off their own line, which is in with it. */
+  private bring(hooked: Hooked, clean: boolean, quick: boolean, own: boolean): void {
+    const { content, send, bagRoom, since } = this.options;
     const { fish, seed, water, worn, gear } = hooked;
     const levelBefore = this.level;
     // Read before the fish is counted. A second one comes only if both fit the bag.
@@ -583,7 +633,7 @@ export class FishingHost {
     const first = this.count(hooked, fish, seed, clean, quick, owed?.coat);
     const other =
       second && this.count(hooked, second, streamSeed(seed, 'second fish'), clean, quick);
-    this.run = streakAfter(this.run, clean, worn);
+    if (own) this.run = streakAfter(this.run, clean, worn);
     const { area, habitat, time, weather } = water;
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
@@ -595,7 +645,8 @@ export class FishingHost {
       ...(found.length > 0 && { found }),
       ...(other && { second: other }),
     };
-    this.reset();
+    if (own) this.reset();
+    const { hunt } = water;
     this.options.save?.({
       type: 'catch',
       fish: caught,
@@ -603,9 +654,14 @@ export class FishingHost {
       how: { shoal: water.shoal === true, baited: worn.bait !== undefined },
       drops,
       ...(owed && { owedBy: owed.boss }),
+      ...(hunt && { hunt: { id: hunt.id, visit: hunt.visit } }),
     });
     const standing = this.standing();
-    send({ type: 'result', outcome: 'landed', fish: caught, standing });
+    send(
+      own
+        ? { type: 'result', outcome: 'landed', fish: caught, standing }
+        : { type: 'great', fish: caught, standing },
+    );
     this.options.show?.(
       standing.level > levelBefore
         ? { type: 'landed', fish: caught, level: standing.level }
@@ -724,8 +780,18 @@ export class FishingHost {
 
   /** The same with nothing on the hook, for the line on a boss. */
   gearAgainst(at: Pick<Water, 'area' | 'time' | 'weather'>): Gear {
+    return this.gearIn(at, this.bare());
+  }
+
+  /** What they wear and hold, with no bait on the hook. */
+  private bare(): Worn {
     const { bait: _, ...bare } = this.worn();
-    return this.gearIn(at, bare);
+    return bare;
+  }
+
+  /** The rod in hand. */
+  get rodInHand(): Rod {
+    return this.rod;
   }
 
   /** Seconds between when a step of the fight was due and now. */

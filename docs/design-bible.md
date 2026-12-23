@@ -404,6 +404,21 @@ The smallest are worth the most by weight, because a fish's price follows its ra
 
 By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth. Its base XP is 22, below that of Coral Steps: with 26 it gave over a third more XP than any place beside it.
 
+### The fish of the low harbour
+
+**Proposed (task 5.8), built.** Six, on a page of their own that is there once one of them has been caught, so that the first page of the book is no longer for anybody. They are what the light of the town was the light of: a ripple, the streak under a lamp, the window over a door, a mirror, a candlestick, an evening. One water, under the market lane of Lanternquay, for players from level 60.
+
+| Fish            | Tier      | Weight, kg | Coins per kg | Prefers   | Fights as               |
+| --------------- | --------- | ---------- | ------------ | --------- | ----------------------- |
+| Shimmerdab      | Common    | 0.3 to 2.2 | 15           |           | Drifter, darter         |
+| Quaystreak      | Uncommon  | 0.8 to 5   | 11.2         | Night     | Darter, drifter         |
+| Fanlight Ray    | Uncommon  | 1.2 to 8   | 7.2          |           | Sulker, drifter         |
+| Pierglass Pike  | Rare      | 3 to 18    | 9.8          | Dawn, day | Feinter, darter         |
+| Girandole Squid | Epic      | 5 to 26    | 19.5         | Night     | Circler, diver, feinter |
+| Duskhoard       | Legendary | 40 to 210  | 11           | Dusk      | Sulker, diver, thrasher |
+
+Its base XP is 34. What an hour there brings is in the table of every place in section 7.
+
 ### The fish of Mistmere Fen
 
 **Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
@@ -893,6 +908,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 45    | The Low Hold         | Ferrypole   | 5,650  | 10,260 | 8,890               | 16,210           |
 | 45    | Skyglass Flats       | Ferrypole   | 5,390  | 9,880  | 7,950               | 14,260           |
 | 60    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
+| 60    | The Low Harbour      | Ferrypole   | 8,930  | 11,940 | 12,680              | 16,320           |
 | 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
 | 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
 | 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
@@ -902,6 +918,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 60    | Emberjaw Caldera     | Ferrypole   | 6,400  | 12,140 | 9,170               | 17,060           |
 | 60    | Slagwater Cut        | Pothook     | 5,180  | 7,790  | 7,710               | 12,510           |
 | 75    | Stopclock            | Moonrake    | 12,430 | 13,770 | 17,080              | 18,220           |
+| 75    | The Low Harbour      | Moonrake    | 12,270 | 13,300 | 17,530              | 18,160           |
 | 75    | The Weighhouse       | Moonrake    | 10,620 | 12,640 | 14,270              | 16,640           |
 | 75    | Kitehook Bluff       | Moonrake    | 9,920  | 14,040 | 12,970              | 17,520           |
 | 75    | Raftmarket           | Moonrake    | 9,670  | 12,680 | 13,280              | 16,590           |
@@ -911,6 +928,7 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | 75    | Cinderbloom Beds     | Moonrake    | 2,430  | 8,710  | 3,590               | 12,850           |
 | 90    | The Bellows          | Cradlerail  | 15,440 | 13,590 | 22,220              | 18,790           |
 | 90    | Emberjaw Caldera     | Cradlerail  | 15,360 | 16,130 | 21,900              | 22,200           |
+| 90    | The Low Harbour      | Cradlerail  | 13,980 | 15,130 | 20,380              | 21,010           |
 | 90    | The Weighhouse       | Cradlerail  | 12,450 | 14,710 | 16,730              | 18,830           |
 | 90    | Kitehook Bluff       | Cradlerail  | 11,190 | 15,710 | 14,890              | 19,910           |
 | 90    | Raftmarket           | Cradlerail  | 10,830 | 14,210 | 15,240              | 19,050           |
@@ -1337,6 +1355,18 @@ The Sunken Choir is reached by diving, and fishing there is done with a rod from
 - **Built (task 1.12, part 1):** the map of where players may walk and which water is where is game data that the page, the room and the Blender ground script all read. Players wade up to 1.2 m past the edge of the land and keep 20 cm back from the edge of a dock. The room allows 15 cm more than the page, so a rounding difference never stops anyone, and a cast must start within 1.5 m of where the room has the player.
 - **The town has, besides the fish stall, tackle shop, wardrobe and lighthouse:** the aquarium hall, with its door shut until the aquarium comes (milestone 2); townsfolk who greet players (their quests come in milestone 3); a harbourmaster's hut and a boat dock with berths, ready for boats (milestone 2); and a notice board among the market stalls, with tips now and weekly tasks later.
 
+### Inside Lanternquay
+
+**Proposed (task 5.8), and built as a first version.** The old quay is as it was, and nothing of this is said to a new player before Old Bascombe has done with them: both errands begin at level 4.
+
+- **The lamplighter's round: what one does there again and again.** Nine old lamps stand about the island and want a flame carried to them. Whoever takes the pole off Amos Gutteridge's barrow has 24 seconds to the next lamp, 17 in rain, and each lamp gives the flame its breath back. In any order, at any hour, with an arrow to the nearest. A whole round pays 90 coins and 70 XP, at most once in 20 minutes; it can be walked in about 63 seconds, and one within 75 gives the title Quick Flame. Everybody sees the flame and the lamps. A lamp burns for ten minutes for all, and while all nine burn together waits in the island's own waters are 12% shorter for everybody.
+- **The lighthouse,** open from the first minute. Morwen's room, white and warm, with a red iron stair; the works that turn the lamp, in dark stone; and the gallery, which has no roof: it stands under the sky as it is at that hour, and the whole island lies far below it, drawn small, with a light in every window after dark. A spyglass on three legs looks out over the real harbour, wherever one turns it.
+- **What the story of the eight shows here:** the frame that the tower was built round is older than the tower and far too large. KEEP IT BURNING is cut into it, higher than any ladder reaches, and under it, small and in another hand, "We will." Nobody says more.
+- **Lost Property,** in the warehouse. All that the sea mislays, on shelves, with a blue label on everything, and Cordelia Trove behind a counter. The errand Unclaimed takes three things home, and they stay where they are taken: Pip's boat on the pond, a tin cock on the woodcutter's roof, a parasol on Nell's beach.
+- **The low door,** for a late player. An iron door in a stone hood beside the market, three dark lamps over it, warm light under it; and gratings in the market lane that glow after dark. Everybody walks past it from the first day. From level 60, and once they have been to the Caldera, Amos tells what opens it: a light from the great stair, one from the marsh and one from the mountain. They hang there from then on.
+- **The low harbour** below is what the town was built on. All the light that its lamps ever let fall on the water has run down there: a deep green hall round one basin of gold, with lamp posts that stand in it, still lit. Up its steps is a room where everybody who ever lit the town has hung their lamp on the last evening. The player hangs up theirs, and all of them take light, for good.
+- **Six hidden places:** the frame; the long rail, which is the quick way down; the harbourmaster, whose card says BACK IN FIVE and who is, at five; a shelf for what is not lost yet; a tenth lamp, to be counted from the gallery; and what one sees looking up through a grating. All six give a title.
+
 Rules:
 
 - New areas never reset progress, add a second currency, or weaken old rods. Fisch's Second Sea did all three; 76% of about 45,000 poll votes backed removing it, and it was deleted after five months.
@@ -1756,6 +1786,54 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
+### Hunts
+
+**Decided (2026-12-23):** hunts are great fish that turn up by a clock, a full meter, a weather, a deed or a call, and never by a hidden chance. Everybody near may join, at every level. Everybody who lands their part has one of their own, which is kept, sold, traded, shown and mounted like any other fish; nobody can end it for others or take theirs. A rod too weak for one does not hook it, and says so before the throw; whoever has such a rod does the hunt's other work and is paid coins and XP for that. Hunts knock nobody out and give no luck. One fish is worth about 10 to 15 minutes of fishing.
+
+**As built (proposed, `packages/content/src/hunts.ts`):**
+
+| Hunt             | Where                       | For level | What only it does                                                                                                                                          |
+| ---------------- | --------------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The Long Lantern | Round Lanternquay's shore   | 1         | A chain of 26 to 44 paper-lantern fish passes every dock. Each player lifts one out on the usual reel, and the rest close up behind it                     |
+| Yawnshell        | The lagoon of Coral Steps   | 15        | A clam as big as a boat sleeps and can be held only while it yawns. Yawning is catching: yawn at it and it wakes sooner. All pull at one body              |
+| The Hum Below    | The open sea, south of home | 10        | A whale with three bells on its back, met three times along its way. Rings of its song go out, and whoever rings back as one reaches them keeps it up more |
+
+- **When:** one every 12 minutes, in an order that is shuffled for every round, so each comes about every 36 minutes. It is the same on every server. The news comes two minutes ahead, from level 3, and says where but never what. The notice board says when the next three come. A setting keeps the news to those near by, or switches it off.
+- **Finding it:** a mark on the chart, an arrow at the helm, its light and its sound from far off. What it is called stands there only for players who have landed one.
+- **Two of the three pull together** on the bar of the boss fights, made gentler. Somebody who pulled long enough lands one, whatever they are doing when it ends, and even if their bag has filled up.
+- **Helpers** get 340 to 380 coins and 400 to 450 XP if it is landed, and about a third of that if it gets away.
+- **Keepsakes:** a bobber at the third landing of each, a decoration or a piece to wear on the back at the seventh, and the title Was There for landing all three. Great Fish is a page of its own in the book, which is never finished, because there will be more.
+
+**What else had to be settled (proposed):**
+
+| Where              | What happens                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| The Tide Table     | A great fish does not count for the job of so many kilos. Two jobs of its own: land one, or help |
+| Guild points       | 20 for the first of each kind in a week, instead of points by price                              |
+| The Weighhouse     | They do not make a player's stone heavier, and cannot be laid in the bowl                        |
+| The aquarium       | One earns as an Epic fish does (240 coins' worth at most), so that no tank lives off the clock   |
+| Requests           | Nobody asks for one                                                                              |
+| Trades             | Nobody throws at one while they have a trade open. The fish itself is traded as any other is     |
+| Boards and records | They have a board of the heaviest like any other species                                         |
+| Bait               | A great fish takes any hook, and leaves the bait on it                                           |
+| Ithmere's meter    | One landed counts as ten catches in its area                                                     |
+
+**With stand-in players (`pnpm hunt`, 12 visits each):**
+
+| Hunt             | Alone, sharp / steady / slow | Two slow            | Twenty  | Snapped lines |
+| ---------------- | ---------------------------- | ------------------- | ------- | ------------- |
+| The Long Lantern | all landed, 1.8 min          | 2.1 min             | 1.7 min | none          |
+| Yawnshell        | all landed, 3.6 / 3.7 / 3.9  | 3.5 min             | 2.7 min | none          |
+| The Hum Below    | all landed, 3.6 / 3.8 / 4.2  | 5.2 min, 92% landed | 3.8 min | none          |
+
+| Hunt             | One sells for, with looks | Minutes of fishing | XP         | Minutes of XP |
+| ---------------- | ------------------------- | ------------------ | ---------- | ------------- |
+| The Long Lantern | 499                       | 15                 | 432 or 648 | 10            |
+| Yawnshell        | 923                       | 12                 | 840        | 9             |
+| The Hum Below    | 877                       | 14                 | 1,020      | 16            |
+
+The minutes of coins are against the target for the area. For the Hum Below they are against what the Lamplighter Rod really makes at sea (3,713 coins an hour in `pnpm pacing open-sea`), because the sea's target is lower than any rod brings there.
+
 ## 9. The aquarium
 
 **Decided:** the signature feature. It is the player's home, their offline income, and their visible collection. Income is collected in person.
@@ -1817,7 +1895,7 @@ Why this fits: every fish has a reason to be kept, variants have somewhere to be
 **Proposed numbers:**
 
 - A browser tells the room where its player is up to 10 times a second while it moves. Others are drawn 0.2 seconds in the past, between two known places, so a walk looks even.
-- The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message. A farther move stops where walking would have got to, and the browser is told.
+- The room accepts a move if walking could have made it, with 25% to spare and 0.3 seconds for a late message, of which at most three seconds of walking are saved up (task 5.38). A farther move stops where walking would have got to, and the browser is told.
 - The room keeps the clock and writes the hour once a second; browsers run it between writes and set it right when it drifts by more than 3 minutes of game time.
 - A room holds 20 players; the 21st opens a new room.
 
@@ -1930,6 +2008,15 @@ Minimum to ship with chat:
 - **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
 - **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
 - **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
+**Built (task 5.39, 2026-12-23), leaving for good and getting one's data. Proposed: the owner and the legal review have the last word on it.**
+
+- **Get my data,** under Account in Settings: a file of text that a person can read, with a part for everything that is held about them. It leaves out what would harm somebody else or the game, and says so: reports about them, who has blocked them, what the watch over scripts made of them, and the seeds of their traps. Six times a day at the most.
+- **Delete my account,** beside it, says what goes and what stays, asks once, and then has the player type their name. They are signed out everywhere at once.
+- **Seven days with a way back.** Until then signing in shows nothing but the day, "Keep my account", "Get my data" and "Sign out". To others the player is away, and their aquarium is shut; their name still stands with friends, in their guild and on the boards. After it everything goes in one step, and nobody can bring it back.
+- **What stays, without anybody's name:** a trade, for the other player keeps what they got and the record of it, under an id that is nobody's; a fish they caught that somebody else has, as caught by "another angler"; their guild, which passes to its longest officer or member, or ends if nobody is left; places on closed boards of guilds; and reports they sent about others, without who sent them and without their own lines.
+- **A ban is not washed off.** If the player is banned, suspended or muted when they go, a hash of the address and of the Google or Discord id they signed in with is kept, made with a key that is not in the database. Whoever signs up the same way has the same word standing against them, is told so, and can write about it. A ban is remembered for a year, the others until they would have ended.
+- Somebody who is banned can do both as well, from the screen that tells them.
 
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
@@ -2199,7 +2286,12 @@ Eight areas for one developer is the largest risk in the plan. The closed test h
 
 Few remain. None blocks the visual demo.
 
-1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
+1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta. Of leaving for good (task 5.39) it has to say:
+   - whether seven days before the end are right, and whether an email should tell the player that it was asked for;
+   - whether a ban may be remembered by a hash after the account is gone, and whether a year is right;
+   - whether an open report about somebody may go with them, or has to be kept for a while, as when a child was approached;
+   - whether the file may leave out reports about the player and what the watch found, and how they ask for those;
+   - whether the id of a deleted player in old backups, for seven days, is in order, and what Resend keeps of the emails it sent.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
 4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.

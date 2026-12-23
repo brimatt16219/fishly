@@ -1,3 +1,4 @@
+import { GREAT_WATERS } from './fish/greatFish.ts';
 import { POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Area } from './types.ts';
 
@@ -104,6 +105,14 @@ export const AREAS: readonly Area[] = [
       { id: 'cup-wake', name: "A Cup's Wake" },
     ],
   },
+  // Under the market lane of Lanternquay (`insides/quayInsides.ts`): where its light has run down to.
+  {
+    id: 'low-harbour',
+    name: 'The Low Harbour',
+    levels: null,
+    baseXp: 34,
+    habitats: [{ id: 'sunk-light', name: 'The Sunk Light' }],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',
@@ -189,5 +198,14 @@ export const AREAS: readonly Area[] = [
       { id: 'open-air', name: 'Over the Cloud' },
       { id: 'high-air', name: 'High over the Cloud' },
     ],
+  },
+  // No place either, but the page of the great fish that come by in the hunts (`hunts.ts`). The XP
+  // of each is its hunt's own; what one earns in an aquarium goes by this.
+  {
+    id: 'great-fish',
+    name: 'Great Fish',
+    levels: null,
+    baseXp: 24,
+    habitats: GREAT_WATERS,
   },
 ];

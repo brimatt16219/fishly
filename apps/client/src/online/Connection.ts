@@ -45,8 +45,12 @@ import {
   type HandsRequest,
   type HazardMessage,
   type HazardRequest,
+  type HuntMessage,
+  type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type LampMessage,
+  type LampRequest,
   type LineSight,
   type LookAnswer,
   type MidwayMessage,
@@ -83,6 +87,7 @@ import {
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
+import type { HuntView } from '../hunts/view';
 
 /** Where the page finds the game server: on its own address, passed on by the dev server. */
 export const GAME_PATH = '/game';
@@ -137,6 +142,8 @@ export interface PlayerView {
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
   towing: boolean;
+  /** On the lamplighter's round, with a flame on a pole in place of the rod. */
+  flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
   pose: string;
   /** Goes up with each emote, so that the same one twice is seen twice. */
@@ -198,6 +205,8 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
+  lamps: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
@@ -216,6 +225,8 @@ export interface IslandView {
   statues: Iterable<string>;
   /** The great boss of Mistmere Fen. */
   boss: BossView;
+  /** The great fish about now, or on their way. A new one has a new id. */
+  hunts: Map<string, HuntView>;
 }
 
 /** What the game hears from the room, besides fishing. */
@@ -265,6 +276,8 @@ export interface RoomEvents {
   door(message: DoorMessage): void;
   /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
   cups(message: CupMessage): void;
+  /** The lamplighter's round, for the player alone. */
+  lamps(message: LampMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -289,6 +302,8 @@ export interface RoomEvents {
   quest(message: QuestMessage): void;
   /** A great boss: what it does on the player's bar and to the ground, and what a fight brought. */
   boss(message: BossMessage): void;
+  /** The hunts: what a great fish does on the player's bar, which one is near, and what a visit brought. */
+  hunt(message: HuntMessage): void;
   bench(message: BenchMessage): void;
   altar(message: AltarMessage): void;
   week(message: WeekMessage): void;
@@ -431,6 +446,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.book, { type: 'open' });
   }
 
+  /** Throws a line at a great fish, works on it, or asks what is still to come. */
+  askHunt(request: HuntRequest): void {
+    if (this.available) this.room?.send(ROOM.hunt, request);
+  }
+
   /** Throws a line at a great boss, or says when the reel input changed. */
   askBoss(request: BossRequest): void {
     if (this.available) this.room?.send(ROOM.boss, request);
@@ -463,6 +483,10 @@ export class Connection implements FishingLink {
   /** Goes through a door of an inside. */
   askDoor(request: DoorRequest): void {
     if (this.available) this.room?.send(ROOM.door, request);
+  }
+
+  askLamp(request: LampRequest): void {
+    if (this.available) this.room?.send(ROOM.lamps, request);
   }
 
   askCup(request: CupRequest): void {
@@ -692,6 +716,7 @@ export class Connection implements FishingLink {
     on(ROOM.guide, (message: GuideMessage) => this.events.guide(message));
     on(ROOM.shrine, (message: ShrineMessage) => this.events.shrine(message));
     on(ROOM.boss, (message: BossMessage) => this.events.boss(message));
+    on(ROOM.hunt, (message: HuntMessage) => this.events.hunt(message));
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
@@ -711,6 +736,7 @@ export class Connection implements FishingLink {
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
+    on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

@@ -1,0 +1,50 @@
+import type { Spot3 } from './flight';
+
+/** How fast the glass is swung over the island, in metres a second. */
+const SWINGS = 15;
+/** How far from the middle of the island it can be turned, in metres. */
+const REACHES = 62;
+const MIDDLE = { x: 2, z: -14 };
+/** Where it points first: down over the harbour, from where it stands. */
+const FIRST: Spot3 = { x: 20, y: 1, z: 6 };
+
+/**
+ * The spyglass on top of the lighthouse. While somebody looks through it the
+ * camera is not with them but out over the real harbour, as it is at that
+ * moment, and what would walk them about turns the glass instead.
+ */
+export class Lookout {
+  private at: Spot3 | undefined;
+  private last: Spot3 = FIRST;
+
+  /** Whether the player is at the glass. */
+  get on(): boolean {
+    return this.at !== undefined;
+  }
+
+  /** What the camera looks at, or nothing. */
+  get focus(): Spot3 | undefined {
+    return this.at;
+  }
+
+  open(): void {
+    this.at = { ...this.last };
+  }
+
+  close(): void {
+    if (this.at) this.last = this.at;
+    this.at = undefined;
+  }
+
+  /** Swings it. The way is given in the world, at most one metre long. */
+  turn(x: number, z: number, delta: number): void {
+    const { at } = this;
+    if (!at) return;
+    const toX = at.x + x * SWINGS * delta;
+    const toZ = at.z + z * SWINGS * delta;
+    const away = Math.hypot(toX - MIDDLE.x, toZ - MIDDLE.z);
+    const share = away > REACHES ? REACHES / away : 1;
+    at.x = MIDDLE.x + (toX - MIDDLE.x) * share;
+    at.z = MIDDLE.z + (toZ - MIDDLE.z) * share;
+  }
+}

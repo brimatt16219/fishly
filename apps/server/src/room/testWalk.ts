@@ -1,5 +1,6 @@
 import { CONTENT } from '@fishly/content/secret';
 import { WalkMap } from '@fishly/shared';
+import { walking } from './movement.ts';
 
 let made: WalkMap | undefined;
 function walkMap(): WalkMap {
@@ -39,6 +40,8 @@ export function walkSteps(
   to: { x: number; z: number },
   step: number,
 ): { x: number; z: number }[] {
+  // The tests that send these steps do not wait between them as a page does.
+  walking.mostSaved = Number.POSITIVE_INFINITY;
   const corners = walkMap().route(from, to);
   if (!corners) throw new Error(`No way from ${from.x}, ${from.z} to ${to.x}, ${to.z}`);
   const steps: { x: number; z: number }[] = [];

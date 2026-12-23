@@ -12,10 +12,12 @@ import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
+import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { KITEHOOK_BLUFF_FISH } from './fish/kitehookBluff.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
+import { LOW_HARBOUR_FISH } from './fish/lowHarbour.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
@@ -105,7 +107,10 @@ export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
+export { GREAT_PAGE, HUNTS } from './hunts.ts';
+export type * from './huntTypes.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
+export { SPYGLASS } from './insides/quayTale.ts';
 export type {
   DoorKind,
   DoorSide,
@@ -120,6 +125,8 @@ export type {
 } from './insideTypes.ts';
 export { ISLES } from './isles.ts';
 export { KITE } from './kitehook.ts';
+export { LAMP_ROUND } from './lamps.ts';
+export type { LampRules, OldLamp } from './lampTypes.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -313,6 +320,7 @@ export const FISH: readonly FishSpecies[] = [
   ...EMBERJAW_CALDERA_FISH,
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
+  ...LOW_HARBOUR_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,
@@ -335,4 +343,5 @@ export const FISH: readonly FishSpecies[] = [
   ...STOPCLOCK_FISH,
   ...WEIGHHOUSE_FISH,
   ...RAFTMARKET_FISH,
+  ...GREAT_FISH,
 ];

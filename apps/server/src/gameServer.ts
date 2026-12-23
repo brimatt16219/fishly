@@ -1,13 +1,16 @@
+import type { Server as HttpServer } from 'node:http';
 import { matchMaker, Server } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { ROOM_NAME } from '@fishly/shared';
-import { toNodeHandler } from 'better-auth/node';
 import express from 'express';
 import { ACCOUNT_PATH, addAccountRoutes } from './auth/accountRoutes.ts';
-import { AUTH_PATH, type Auth, type SignInMethods } from './auth/auth.ts';
+import type { makeAuth } from './auth/auth.ts';
+import { addAuthRoutes } from './auth/authRoutes.ts';
 import type { ErrorLog, ErrorReport } from './db/ErrorLog.ts';
 import type { PlayerStore } from './db/PlayerStore.ts';
 import { Tallies } from './db/tallies.ts';
+import { messageOf, quietLog, sayFault } from './edge/faults.ts';
+import { closeToOtherSites, guard } from './edge/guard.ts';
 import { addErrorRoutes } from './errorRoutes.ts';
 import { addOwnerRoutes } from './owner/ownerRoutes.ts';
 import { IslandRoom, islandSettings } from './room/IslandRoom.ts';
@@ -21,7 +24,7 @@ export const serverVersion = (): string =>
 
 /** An error on the server, as the error log keeps it. */
 export function serverReport(error: unknown, place: string): ErrorReport {
-  const message = error instanceof Error ? error.message : String(error);
+  const message = messageOf(error);
   const stack = error instanceof Error ? (error.stack ?? '') : '';
   // The stack starts with the message again; keep only the lines below it.
   const lines = stack.split('\n').filter((line) => line.trim().startsWith('at '));
@@ -70,14 +73,17 @@ export async function startGameServer(options: {
   host?: string;
   devTools?: boolean;
   store?: PlayerStore;
-  signIn?: { auth: Auth; methods: SignInMethods; trusts: (origin: string | undefined) => boolean };
+  signIn?: ReturnType<typeof makeAuth>;
   errors?: ErrorLog;
   owners?: ReadonlySet<string>;
   appeals?: string | undefined;
+  /** The great fish of the clock come by, as on every server of the game. */
+  huntClock?: boolean;
   publicAddress?: string;
 }): Promise<GameServer> {
   islandSettings.devTools = options.devTools === true;
   islandSettings.store = options.store;
+  islandSettings.huntClock = options.huntClock === true;
   islandSettings.signIn = options.signIn;
   const { errors: log } = options;
   islandSettings.reportError = log
@@ -89,7 +95,7 @@ export async function startGameServer(options: {
   const tallies = options.store && new Tallies(options.store.db);
   islandSettings.tallies = tallies;
   const countingFailed = (error: unknown): void => {
-    console.error('Writing the counts failed:', error);
+    sayFault('Writing the counts failed:', error);
     islandSettings.reportError?.(error, 'writing the counts');
   };
   tallies?.start(countingFailed);
@@ -98,17 +104,19 @@ export async function startGameServer(options: {
   const server = new Server({
     transport,
     greet: false,
+    logger: quietLog,
     gracefullyShutdown: false,
     ...(options.publicAddress && { publicAddress: options.publicAddress }),
     ...(signIn &&
       store && {
         express: (app: express.Application) => {
+          app.disable('x-powered-by');
           app.get(HEALTH_PATH, (_request, response) => {
             response.type('text').send('ok');
           });
           if (errors) addErrorRoutes(app, { log: errors, trusts: signIn.trusts });
           // Better Auth reads the request itself, so it comes before any body parser.
-          app.all(`${AUTH_PATH}/{*rest}`, toNodeHandler(signIn.auth));
+          addAuthRoutes(app, { auth: signIn.auth, report: islandSettings.reportError });
           app.use(ACCOUNT_PATH, express.json({ limit: '2kb' }));
           addAccountRoutes(app, {
             auth: signIn.auth,
@@ -116,6 +124,7 @@ export async function startGameServer(options: {
             trusts: signIn.trusts,
             store,
             content: islandSettings.content,
+            barKey: signIn.barKey,
           });
           addOwnerRoutes(app, {
             auth: signIn.auth,
@@ -126,12 +135,35 @@ export async function startGameServer(options: {
             devTools: options.devTools === true,
             report: islandSettings.reportError,
           });
+          // Nothing else is there, and nothing that goes wrong is told in Express's own words.
+          app.use((_request, response) => {
+            response.status(404).end();
+          });
+          app.use(
+            (
+              error: unknown,
+              _request: express.Request,
+              response: express.Response,
+              _next: express.NextFunction,
+            ) => {
+              const { status } = (error ?? {}) as { status?: unknown };
+              const theirs = typeof status === 'number' && status >= 400 && status < 500;
+              if (!theirs) {
+                sayFault('Answering a request failed:', error);
+                islandSettings.reportError?.(error, 'answering a request');
+              }
+              if (response.headersSent) response.end();
+              else response.status(theirs ? status : 500).json({ problem: 'failed' });
+            },
+          );
         },
       }),
   });
   server.define(ROOM_NAME, IslandRoom);
   matchMaker.controller.exposedMethods = ASKED_OF_ROOMS;
+  closeToOtherSites();
   await server.listen(options.port, options.host ?? '127.0.0.1');
+  if (transport.server) guard(transport.server as HttpServer);
   const address = transport.server?.address();
   const port = typeof address === 'object' && address ? address.port : options.port;
   const close = async (): Promise<void> => {

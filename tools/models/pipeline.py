@@ -83,6 +83,8 @@ MODULES = (
     "insides",
     "inside_coral",
     "coral_folk",
+    "inside_quay",
+    "quay_folk",
     "place_slagwater_cut",
     "place_slagwater_folk",
     "place_bellows",
@@ -92,6 +94,7 @@ MODULES = (
     "place_kitehook_bluff",
     "ember_blown",
     "ember_folk",
+    "hunts",
     "place_proving_ground",
     "weather_gear",
 )

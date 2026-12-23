@@ -1,13 +1,14 @@
-import type {
-  AreaId,
-  BookRules,
-  FishSpecies,
-  FruitId,
-  RarityId,
-  RodStats,
-  Season,
-  TimeOfDay,
-  Weather,
+import {
+  type AreaId,
+  type BookRules,
+  type FishSpecies,
+  type FruitId,
+  GREAT_PAGE,
+  type RarityId,
+  type RodStats,
+  type Season,
+  type TimeOfDay,
+  type Weather,
 } from '@fishly/content';
 import type { Content } from '@fishly/content/secret';
 import { type CatchConditions, catchTable } from './catch.ts';
@@ -201,7 +202,8 @@ export function bookEntry(content: Content, record: BookRecord, now: BookConditi
 
 /**
  * Whether every species of an area has been caught: its page of the book is
- * finished. An area with no fish yet has no page to finish.
+ * finished. An area with no fish yet has no page to finish, and that of the great
+ * fish never is: there are always more to come.
  */
 export function pageFinished(
   fish: readonly FishSpecies[],
@@ -209,5 +211,6 @@ export function pageFinished(
   caught: (fishId: string) => boolean,
 ): boolean {
   const page = fish.filter((species) => species.area === area);
+  if (area === GREAT_PAGE) return false;
   return page.length > 0 && page.every((species) => caught(species.id));
 }

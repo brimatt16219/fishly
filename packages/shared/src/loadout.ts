@@ -98,12 +98,16 @@ export interface Deeds {
   places?: readonly string[];
   /** The most waters of one cup's way they have landed a fish on. */
   cup?: number;
+  /** Whether they have ever walked the lamplighter's round in a quick time. */
+  quickLamps?: boolean;
   /** What they have from guilds, by id, that is not kept with the bobbers, the rods or the decorations. */
   guild?: readonly string[];
   /** Points earned for guilds, over all months. */
   guildPoints?: number;
   /** Bosses beaten: how often, and whether ever nearly unhurt. */
   bosses?: readonly { boss: string; wins: number; unhurt: boolean }[];
+  /** Great fish landed in the hunts. */
+  hunts?: readonly { hunt: string; landings: number }[];
 }
 
 /**
@@ -165,6 +169,8 @@ export function earnProgress(
       return out(deeds.cards ?? 0, earn.cards);
     case 'cup':
       return out(deeds.cup ?? 0, earn.waters);
+    case 'lamps':
+      return out(deeds.quickLamps ? 1 : 0, 1);
     case 'places':
       return out(earn.ids.filter((id) => deeds.places?.includes(id)).length, earn.ids.length);
     case 'quest':
@@ -177,6 +183,10 @@ export function earnProgress(
       const beaten = deeds.bosses?.find(({ boss }) => boss === earn.boss);
       return out(earn.unhurt && !beaten?.unhurt ? 0 : (beaten?.wins ?? 0), earn.wins);
     }
+    case 'hunt':
+      return out(deeds.hunts?.find(({ hunt }) => hunt === earn.hunt)?.landings ?? 0, earn.landings);
+    case 'hunts':
+      return out(deeds.hunts?.filter(({ landings }) => landings > 0).length ?? 0, earn.kinds);
   }
 }
 

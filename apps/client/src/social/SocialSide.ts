@@ -111,7 +111,7 @@ export class SocialSide {
       },
     });
     this.emotes = new EmoteTray(
-      SOCIAL.emotes,
+      SOCIAL.emotes.filter(({ apart }) => !apart),
       (id) => world.act({ type: 'emote', id }),
       world.isFree,
     );

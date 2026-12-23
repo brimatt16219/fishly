@@ -74,7 +74,7 @@ export interface ModelEntry {
    * character's joint, is fixed to a wall behind it, or hangs in the air over
    * everything else.
    */
-  sits: 'ground' | 'water' | 'joint' | 'wall' | 'air';
+  sits: 'ground' | 'water' | 'joint' | 'wall' | 'air' | 'free';
   variants: ModelVariant[];
 }
 
@@ -114,8 +114,8 @@ const SHINES: ReadonlySet<Slot> = new Set(['glow', 'lamp', 'flame']);
 const LEAF_LEAN = 0.075;
 /** How fast glowing tips breathe: once in four seconds. */
 const BREATH = (Math.PI * 2) / 4;
-/** Groups named so hold what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, or what is worn against the weather: fetched when needed. */
-const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere', 'weather-gear'];
+/** Groups named so hold what stands on one islet alone, in the rooms under it, in the aquarium halls or at the altar, a boss, the great fish of the hunts, or what is worn against the weather: fetched when needed. */
+const LATER_PACKS = ['islet-', 'inside-', 'aquarium', 'grotto', 'ithmere', 'hunts', 'weather-gear'];
 /** Milliseconds before a file that did not come is asked for again. */
 const RETRY_MS = 5000;
 /** The name of the value that tells a leaf where its own tree stands. */

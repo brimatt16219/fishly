@@ -111,6 +111,22 @@ const EMOTES: Readonly<Record<string, (t: number) => Partial<Pose>>> = {
       bob: 0.02 * up,
     };
   },
+  /** The arms go up and out, the head back, the back bends; and all of it is let go at once. */
+  yawn: (t) => {
+    const up = rise(t, 0.1, 1.3) - rise(t, 1.9, 2.6);
+    const tremble = Math.sin(t * 24) * 0.03 * rise(t, 1, 1.4) * (1 - rise(t, 1.8, 2));
+    return {
+      lean: -0.2 * up,
+      headPitch: -0.5 * up,
+      bob: 0.03 * up,
+      armLSwing: 1.5 * up,
+      armRSwing: 1.2 * up,
+      armLOut: 1.1 * up + tremble,
+      armROut: 1.1 * up + tremble,
+      armLElbow: 0.9 * up,
+      armRElbow: 1.1 * up,
+    };
+  },
   /** A step to each side with the hips, the arms up in turn, and a slow turn round. */
   dance: (t) => {
     const step = Math.sin(t * TURN * 0.9);

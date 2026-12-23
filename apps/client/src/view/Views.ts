@@ -59,6 +59,8 @@ export interface ViewsFrame {
   room: string | undefined;
   /** Nothing goes on that the camera may not leave them in. */
   isFree: boolean;
+  /** They look through a spyglass. */
+  atGlass: boolean;
 }
 
 /** Metres from a spot to the nearest landing: a dock's bell, one of its moorings, or the edge of a place that moves. */
@@ -127,7 +129,7 @@ export class Views {
     if (!this.shown.includes(HOME)) this.found(HOME);
   }
 
-  update({ seconds, delta, helm, aboard, room, isFree }: ViewsFrame): void {
+  update({ seconds, delta, helm, aboard, room, isFree, atGlass }: ViewsFrame): void {
     const { landing, world } = this;
     if (room !== this.room) {
       this.room = room;
@@ -147,7 +149,10 @@ export class Views {
       landing: aboard === undefined ? 0 : toLanding(x, z, world.movers()),
     });
     world.wide.calm = this.lessMotion.matches;
-    world.wide.update(delta, this.held ?? (settings.wideHelm && (wide || landing.going)));
+    world.wide.update(
+      delta,
+      this.held ?? (atGlass || (settings.wideHelm && (wide || landing.going))),
+    );
   }
 
   /** Moves what the camera looks at, given where it looks for the player. Call after `update`. */

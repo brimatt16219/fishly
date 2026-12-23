@@ -77,11 +77,12 @@ import {
   setJoining,
   setRank,
 } from '../db/guilds.ts';
-import { databaseCode, moving, type SeatKey } from '../db/moving.ts';
+import { databaseCode, type SeatKey } from '../db/moving.ts';
 import { type Also, NotEnoughCoins, type PlayerStore } from '../db/PlayerStore.ts';
 import { guildLog, hearGuild } from '../social/GuildTalk.ts';
 import { Often } from '../social/Often.ts';
 import type { GuildNudge } from '../social/Social.ts';
+import { Turns } from '../social/Turns.ts';
 import type { Around } from './around.ts';
 import { GuildHalls } from './GuildHalls.ts';
 import type { Seat } from './IslandRoom.ts';
@@ -113,6 +114,8 @@ interface Member {
   looking: boolean;
   sent: string;
   deaf: () => void;
+  /** What its page asks is done one after another. */
+  turns: Turns;
 }
 
 /** Writes what a deed brings a guild, in the transaction of the deed, and gives what is to be told of it once all is saved. */
@@ -157,7 +160,7 @@ export class Guilds {
 
   arrived(seat: Seat, guildId: string | undefined): void {
     const { playerId } = seat;
-    const member: Member = { looking: false, sent: '', deaf: () => {} };
+    const member: Member = { looking: false, sent: '', deaf: () => {}, turns: new Turns() };
     this.members.set(seat, member);
     if (!playerId) return;
     // People hears the same words, for friends; each takes its own.
@@ -220,6 +223,7 @@ export class Guilds {
     }
     const { playerId } = seat;
     this.room.run('a guild', async () => {
+      const over = await member.turns.next();
       try {
         const problem = await this.handle(seat, member, playerId, store, request);
         if (problem) this.refuse(seat, problem);
@@ -227,6 +231,8 @@ export class Guilds {
         const why = whyNot(error);
         if (!why) throw error;
         this.refuse(seat, why);
+      } finally {
+        over();
       }
     });
   }
@@ -685,7 +691,13 @@ export class Guilds {
    * saved. Nothing for a player in no guild. Fish out of traps and nets are
    * never asked about: they bring a guild nothing.
    */
-  landed(seat: Seat, fishes: readonly CaughtFish[], time: TimeOfDay): Scoring | undefined {
+  landed(
+    seat: Seat,
+    fishes: readonly CaughtFish[],
+    time: TimeOfDay,
+    /** They are a great fish of a hunt. Only the first of its kind in a week scores. */
+    hunt?: { scores?: number },
+  ): Scoring | undefined {
     const house = this.members.get(seat)?.house;
     if (!house) return undefined;
     const { rules } = this;
@@ -702,7 +714,11 @@ export class Guilds {
         guildId: house.id,
         month: monthOf(now),
         week,
-        points: fishPoints(species, rules, bounty),
+        points: hunt
+          ? hunt.scores === undefined
+            ? 0
+            : rules.points.hunt
+          : fishPoints(species, rules, bounty),
         catches: 1 as const,
         grams: fish.grams,
         rarest: this.room.rarenessOf(fish),

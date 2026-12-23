@@ -3,6 +3,7 @@ import {
   type FirstLandingChoice,
   type Reeling,
   type Settings,
+  type SightingChoice,
   type TextSize,
   VOLUME_TOP,
   type VolumeName,
@@ -64,6 +65,12 @@ const LANDING_CHOICES: Choice<FirstLandingChoice>[] = [
   { value: 'glide', label: 'Flies over' },
   { value: 'still', label: 'One look' },
   { value: 'name', label: 'Stays put' },
+];
+
+const SIGHTING_CHOICES: Choice<SightingChoice>[] = [
+  { value: 'all', label: 'All of them' },
+  { value: 'near', label: 'Near me' },
+  { value: 'none', label: 'None' },
 ];
 
 const DOOR_CHOICES: Choice<boolean>[] = [
@@ -239,6 +246,9 @@ export class SettingsPanel {
       ),
       row('Camera at a new place', LANDING_CHOICES, this.settings.firstLanding, (firstLanding) =>
         change({ firstLanding }),
+      ),
+      row('News of great fish', SIGHTING_CHOICES, this.settings.sightings, (sightings) =>
+        change({ sightings }),
       ),
     ];
     if (this.doorsOpen !== undefined) {

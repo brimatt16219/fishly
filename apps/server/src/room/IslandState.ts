@@ -2,6 +2,7 @@ import { type SchemaType, schema, t } from '@colyseus/schema';
 import type { Season, Weather } from '@fishly/content';
 import type { LineSight } from '@fishly/shared';
 import { BossState } from './BossState.ts';
+import { HuntState } from './HuntState.ts';
 
 /**
  * What every player in the room sees alike. Colyseus sends changes to each
@@ -56,6 +57,8 @@ export const PlayerState = schema(
     /** The net over their stern, by its id, or empty; and whether it is in the water behind them. */
     net: t.string().default(''),
     towing: t.boolean().default(false),
+    /** On the lamplighter's round, with a flame on a pole in place of the rod. */
+    flame: t.boolean().default(false),
     /** At a bite: the splash size, 1 to 3, and how the bobber moves. */
     splash: t.uint8().default(0),
     motion: t.string().default(''),
@@ -129,6 +132,8 @@ export const IslandState = schema(
     lights: t.map(LightState),
     /** Whether the lamp of the Snuffed Light burns. Which way its beam points follows from the hour. */
     beam: t.boolean().default(false),
+    /** Which of the old lamps of Lanternquay burn, as bits: `lamps.ts` in the game data has them in order. */
+    lamps: t.uint16().default(0),
     /** How many strokes of the lullaby have been struck since the giant of Emberjaw began to stir, and whether he has sighed. */
     lullaby: t.uint8().default(0),
     sighs: t.boolean().default(false),
@@ -153,6 +158,8 @@ export const IslandState = schema(
     statues: t.array('string'),
     /** The great boss of Mistmere Fen: its meter, and the fight while there is one. */
     boss: t.ref(BossState),
+    /** The great fish about now, or on their way. A new one always has a new id. */
+    hunts: t.map(HuntState),
   },
   'IslandState',
 );

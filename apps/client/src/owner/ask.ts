@@ -99,7 +99,8 @@ function show(done: () => void, given: (why: Refusal) => void): void {
             email,
             type: 'sign-in',
           });
-          if (status !== 200) return start('No code could be sent. Try again in a minute.');
+          if (status !== 200)
+            return start('No code could be sent. Try again in a quarter of an hour.');
           code(email);
         },
         'go',

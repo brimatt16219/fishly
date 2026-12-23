@@ -1,0 +1,33 @@
+import { LOW_DOOR } from '../insides/quayInsides.ts';
+import { LAMP_ROUND } from '../lamps.ts';
+import { LAWN, type Row } from './rows.ts';
+
+/**
+ * What task 5.8 set down on Lanternquay, out of doors: the nine old lamps of
+ * the lamplighter's round and the one that nobody counts, his barrow, the low
+ * iron door, and the gratings in the market lane that light comes up through.
+ * None of it stands on the old quay.
+ */
+export const QUAY_THINGS: readonly Row[] = [
+  ...LAMP_ROUND.lamps.map(({ x, y, z }, i): Row => ['old-lamp', x, y, z, i * 40]),
+  ['ivy-lamp', LAMP_ROUND.tenth.x, LAMP_ROUND.tenth.y, LAMP_ROUND.tenth.z, 60],
+  ['lamp-barrow', 13.9, LAWN, -4.1, -20],
+  ['low-door', LOW_DOOR.x, LAWN, LOW_DOOR.z, LOW_DOOR.turn],
+  ['lane-grate', 9.1, LAWN, -7.4, 4],
+  ['lane-grate', 11.2, LAWN, -12.4, -3],
+  ['lane-grate', 9.5, LAWN, -15.6, 2],
+];
+
+/** How much of its box each of them blocks. */
+export const QUAY_BLOCKING: Readonly<Record<string, number>> = {
+  'old-lamp': 0.5,
+  'ivy-lamp': 0.6,
+  'lamp-barrow': 0.9,
+  'low-door': 1,
+};
+
+/** Two marks out in the bay, one red and one green, that a boat comes in between. */
+export const QUAY_AFLOAT: readonly Row[] = [
+  ['harbour-mark', -19, -0.5, 37, 20, 0],
+  ['harbour-mark', 27, -0.5, 41, -30, 1],
+];

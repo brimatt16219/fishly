@@ -16,6 +16,8 @@ import {
   GUILDS,
   HAZARDS,
   HIDDEN_PLACES,
+  HUNTS,
+  LAMP_ROUND,
   QUESTS,
   RARITIES,
   type Rod,
@@ -140,6 +142,8 @@ export function earnWords(earn: Earn): string {
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
     case 'cup':
       return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
+    case 'lamps':
+      return `Light the nine old lamps of Lanternquay within ${LAMP_ROUND.swift} seconds`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);
@@ -164,6 +168,13 @@ export function earnWords(earn: Earn): string {
       if (earn.unhurt) return `Beat ${name} hit ${most === 1 ? 'once' : `${most} times`} at most`;
       return earn.wins === 1 ? `Beat ${name}` : `Beat ${name} ${earn.wins} times`;
     }
+    case 'hunt': {
+      // By where it comes to: its name is for whoever has landed it.
+      const where = HUNTS.hunts.find(({ id }) => id === earn.hunt)?.words.where ?? 'at sea';
+      return `Land the great fish that comes by ${earn.landings} times. ${where}`;
+    }
+    case 'hunts':
+      return `Land ${earn.kinds} different great fish as they come by`;
   }
 }
 

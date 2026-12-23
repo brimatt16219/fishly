@@ -9,6 +9,7 @@ import {
   type Findings,
   type FishVariant,
   type HallStore,
+  type HuntRecord,
   type Planted,
   type QuestRecord,
   type Rate,
@@ -37,6 +38,7 @@ import {
 import { nextNameChange } from '../auth/names.ts';
 import type { SavedStock, Stock } from '../room/Pouch.ts';
 import type { SavedTrap } from '../room/Traps.ts';
+import { carryOver } from './bars.ts';
 import { standBook } from './boards.ts';
 import type { Database, Transaction } from './database.ts';
 import {
@@ -59,6 +61,7 @@ import {
   bossRecords,
   guestStickers,
   halls,
+  huntRecords,
   items,
   ledger,
   players,
@@ -121,6 +124,7 @@ export interface SavedPlayer {
   quests: QuestRecord[];
   requests: RequestRecord[];
   bosses: SavedBossRecord[];
+  hunts: SavedHuntRecord[];
   /** Their parts and relics, by id. */
   stock: Record<string, SavedStock>;
   /** What the workbench made that is made once, besides gear; and the recipe they follow, unchecked. */
@@ -196,6 +200,24 @@ export interface BossSpoils {
   hits: number;
   coated: number;
   pay: Pay;
+}
+
+/** What a player has done in one of the hunts, with what keeps them from being paid twice. */
+export interface SavedHuntRecord extends HuntRecord {
+  lastVisit: string;
+  /** The last week that one of these brought their guild something. */
+  scoredWeek: number;
+}
+
+/** A visit of a great fish that a player had a part in. */
+export interface HuntMet {
+  hunt: string;
+  visit: string;
+  landed: boolean;
+  /** Players who had a part in it, with them. */
+  company: number;
+  /** The week it brings their guild something in, if it does. */
+  scores?: number;
 }
 
 /** What a quest or a delivery pays. */
@@ -304,8 +326,14 @@ export class NotEnoughCoins extends Refused {
   }
 }
 
+/** A player as sign-in knows them: enough to greet them, without all they own. */
+export type KnownPlayer = Pick<SavedPlayer, 'id' | 'name' | 'look' | 'canRemake'> & {
+  /** When their account is deleted, if they have asked for it. */
+  leavesAt: Date | null;
+};
+
 /** Where a signed-in person stands: not set up yet, or a player. */
-export type SignedIn = { state: 'new' } | { state: 'ready'; player: SavedPlayer };
+export type SignedIn = { state: 'new' } | { state: 'ready'; player: KnownPlayer };
 
 /** The result of changing a name. */
 export type NameChange =
@@ -478,6 +506,10 @@ export class PlayerStore {
       .select()
       .from(bossRecords)
       .where(eq(bossRecords.playerId, playerId));
+    const hunted = await this.db
+      .select()
+      .from(huntRecords)
+      .where(eq(huntRecords.playerId, playerId));
     // Few have any: they are asked for only by somebody who has.
     const won = ownedOf('decor').some((id) => id.startsWith('trophy-'))
       ? await this.db
@@ -567,7 +599,7 @@ export class PlayerStore {
         fish: fish.flatMap(({ tankId, fish: held }) =>
           tankId === null ? [] : [{ tankId, fish: held }],
         ),
-        open: hall?.open ?? true,
+        open: (hall?.open ?? true) && player.leavesAt === null,
         store: hall
           ? {
               coins: hall.coins,
@@ -600,6 +632,11 @@ export class PlayerStore {
         coated,
         fewestHits,
         firstWon: firstWonAt?.getTime() ?? 0,
+      })),
+      hunts: hunted.map(({ huntId, firstLandedAt, playerId: _, ...record }) => ({
+        ...record,
+        hunt: huntId,
+        firstLanded: firstLandedAt?.getTime() ?? 0,
       })),
       stock: Object.fromEntries(
         pouch.map(({ contentId, count, since, known }) => [contentId, { count, since, known }]),
@@ -645,24 +682,34 @@ export class PlayerStore {
   /** Where a signed-in person, by their sign-in id, stands. */
   async signedIn(userId: string): Promise<SignedIn> {
     const [found] = await this.db
-      .select({ id: players.id, name: players.name, checked: accounts.ageCheckedAt })
+      .select({
+        id: players.id,
+        name: players.name,
+        look: players.look,
+        canRemake: players.canRemake,
+        leavesAt: players.leavesAt,
+        checked: accounts.ageCheckedAt,
+      })
       .from(accounts)
       .innerJoin(players, eq(players.accountId, accounts.id))
       .where(and(eq(accounts.provider, 'auth'), eq(accounts.subject, userId)));
     if (!found || found.checked === null || found.name === null) return { state: 'new' };
+    const { checked: _, ...player } = found;
     await this.db.update(players).set({ lastSeenAt: sql`now()` }).where(eq(players.id, found.id));
-    return { state: 'ready', player: await this.load(found.id) };
+    return { state: 'ready', player };
   }
 
   /**
    * Makes the player for someone who has signed in, passed the age check and
    * picked a free name. Only now is anything about them kept besides sign-in.
-   * The name must already have passed `checkName`.
+   * The name must already have passed `checkName`. With `barKey`, what held of
+   * somebody who signed in the same way and deleted their account holds again.
    */
   async setUp(
     userId: string,
     name: string,
     firstRodId: string,
+    barKey?: Buffer,
   ): Promise<{ ok: true; player: SavedPlayer } | { ok: false; problem: 'taken' }> {
     try {
       const id = await this.db.transaction(async (tx) => {
@@ -678,9 +725,14 @@ export class PlayerStore {
         const [player] = await tx
           .insert(players)
           .values({ accountId: account.id, rodId: firstRodId, name })
-          .onConflictDoUpdate({ target: players.accountId, set: { name } })
+          // Asked for twice at once, the first name stands.
+          .onConflictDoUpdate({
+            target: players.accountId,
+            set: { name: sql`coalesce(${players.name}, ${name})` },
+          })
           .returning({ id: players.id });
         if (!player) throw new Error('No player was made or found');
+        if (barKey) await carryOver(tx, { playerId: player.id, userId }, barKey);
         return player.id;
       });
       return { ok: true, player: await this.load(id) };
@@ -703,11 +755,21 @@ export class PlayerStore {
     const until = nextNameChange(player.changedAt);
     if (until && until > now) return { ok: false, problem: 'wait', until };
     try {
-      await this.db
+      // Asked for twice at once, only the first finds the last change as it was read.
+      const changed = await this.db
         .update(players)
         .set({ name, nameChangedAt: now })
-        .where(eq(players.id, playerId));
-      return { ok: true };
+        .where(
+          and(
+            eq(players.id, playerId),
+            player.changedAt
+              ? eq(players.nameChangedAt, player.changedAt)
+              : isNull(players.nameChangedAt),
+          ),
+        )
+        .returning({ id: players.id });
+      if (changed.length > 0) return { ok: true };
+      return { ok: false, problem: 'wait', until: nextNameChange(now) ?? now };
     } catch (error) {
       if (isDuplicate(error)) return { ok: false, problem: 'taken' };
       throw error;
@@ -1170,6 +1232,7 @@ export class PlayerStore {
       visitor,
       more,
       gold = 0,
+      hunt,
     }: {
       drops?: readonly DropRoll[];
       second?: Landed | undefined;
@@ -1180,6 +1243,8 @@ export class PlayerStore {
       more?: Also<T> | undefined;
       /** Coins that were stuck to the first of them, out of lava. */
       gold?: number;
+      /** It is a great fish, out of this visit. */
+      hunt?: HuntMet | undefined;
     } = {},
   ): Promise<T | undefined> {
     return this.change(who, async (tx, playerId) => {
@@ -1197,6 +1262,7 @@ export class PlayerStore {
           .returning({ playerId: beds.playerId });
         if (over.length !== 1) throw new Error(`Player ${playerId} has no such flower`);
       }
+      if (hunt) await metHunt(tx, playerId, hunt);
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');
       await landDrops(tx, playerId, drops);
@@ -1376,7 +1442,8 @@ export class PlayerStore {
   /**
    * Keeps where a quest stands, all at once with the fish handed over for the
    * step and, when it is finished, its prize and the things it earns. A quest
-   * already finished is never paid again.
+   * already finished is never paid again. `counted` is for a record that has no
+   * end but may pay each time its count grows: only then is it paid.
    */
   async setQuest(
     who: Who,
@@ -1385,7 +1452,13 @@ export class PlayerStore {
       given = [],
       pay,
       things = [],
-    }: { given?: readonly string[]; pay?: Pay; things?: readonly Thing[] } = {},
+      counted = false,
+    }: {
+      given?: readonly string[];
+      pay?: Pay;
+      things?: readonly Thing[];
+      counted?: boolean;
+    } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
       const { quest: questId, step, count, found, done } = record;
@@ -1396,7 +1469,9 @@ export class PlayerStore {
         .onConflictDoUpdate({
           target: [quests.playerId, quests.questId],
           set,
-          setWhere: isNull(quests.doneAt),
+          setWhere: counted
+            ? and(isNull(quests.doneAt), lt(quests.count, count))
+            : isNull(quests.doneAt),
         })
         .returning({ questId: quests.questId });
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);
@@ -1481,6 +1556,17 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * Pays a player who helped with a great fish and landed none, once for each
+   * visit. A visit they were paid for already is an error, and changes nothing.
+   */
+  async huntHelped(who: Who, met: HuntMet, pay: Pay): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await metHunt(tx, playerId, met);
+      await payOut(tx, playerId, pay, `helped with ${met.hunt}`);
+    });
+  }
+
   /** Opens a player's hall to visitors, or shuts it. */
   async setHallOpen(who: Who, open: boolean): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -1510,6 +1596,8 @@ export class PlayerStore {
         and(
           ne(players.id, viewerId),
           isNotNull(players.name),
+          // Nobody visits somebody who is about to be deleted.
+          isNull(players.leavesAt),
           sql`coalesce(${halls.open}, true)`,
           sql`exists (
             select 1 from ${items}
@@ -1724,6 +1812,44 @@ async function giveThings(
 }
 
 /** Pays coins with a ledger line, XP, bait and parts. */
+/** Writes that a player had a part in a visit of a great fish. An error if they were paid for it already. */
+async function metHunt(
+  tx: Transaction,
+  playerId: string,
+  { hunt: huntId, visit: lastVisit, landed, company, scores }: HuntMet,
+): Promise<void> {
+  const kept = await tx
+    .insert(huntRecords)
+    .values({
+      playerId,
+      huntId,
+      met: 1,
+      landings: landed ? 1 : 0,
+      lastVisit,
+      firstLandedAt: landed ? sql`now()` : null,
+      company: landed ? company : 0,
+      scoredWeek: scores ?? 0,
+    })
+    .onConflictDoUpdate({
+      target: [huntRecords.playerId, huntRecords.huntId],
+      set: {
+        met: sql`${huntRecords.met} + 1`,
+        lastVisit,
+        ...(scores !== undefined && { scoredWeek: scores }),
+        ...(landed && {
+          landings: sql`${huntRecords.landings} + 1`,
+          firstLandedAt: sql`coalesce(${huntRecords.firstLandedAt}, now())`,
+          company: sql`case when ${huntRecords.landings} = 0 then ${company} else ${huntRecords.company} end`,
+        }),
+      },
+      setWhere: ne(huntRecords.lastVisit, lastVisit),
+    })
+    .returning({ huntId: huntRecords.huntId });
+  if (kept.length === 0) {
+    throw new Error(`Player ${playerId} had their part of ${huntId}, ${lastVisit}, already`);
+  }
+}
+
 async function payOut(
   tx: Transaction,
   playerId: string,

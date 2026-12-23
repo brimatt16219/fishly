@@ -1,5 +1,6 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
+import { QUAY_FOLK } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -140,6 +141,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep the light burning from dusk till dawn.',
         'Some fish bite best after dark. The light keeps night fishers company.',
         'The stairs below the cliff are the only way up. Mind your step.',
+        'The door is open. It is 112 steps to the lamp, and you can see your own house from there.',
         'On a clear night there is a red light, far out to the north-east. It is no lighthouse. It breathes.',
       ],
     },
@@ -346,6 +348,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     ...CUP_FOLK,
+    ...QUAY_FOLK,
     ...ISLES_FOLK,
     {
       id: 'emlyn',

@@ -122,6 +122,7 @@ describe('signing in with an emailed code', () => {
       nextNameChange: null,
       look: null,
       canRemake: false,
+      leaves: null,
     });
   });
 

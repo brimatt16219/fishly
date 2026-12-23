@@ -30,7 +30,9 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
+import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
+import type { LampRules } from './lampTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
@@ -39,6 +41,7 @@ import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
 export type * from './insideTypes.ts';
+export type * from './lampTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -57,11 +60,13 @@ export const AREA_IDS = [
   'open-sea',
   'room-below',
   'scullery',
+  'low-harbour',
   'pot-luck',
   'near-isles',
   'midway-isles',
   'far-isles',
   'ember-isles',
+  'great-fish',
 ] as const;
 export type AreaId = (typeof AREA_IDS)[number];
 
@@ -500,8 +505,13 @@ export type Earn =
   | { by: 'places'; ids: readonly string[] }
   /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
   | { by: 'cup'; waters: number }
+  /** The lamplighter's round of Lanternquay walked in a quick time (`lamps.ts`). */
+  | { by: 'lamps'; swift: true }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
-  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true }
+  /** One of the great fish of a hunt landed so many times, or so many different ones. */
+  | { by: 'hunt'; hunt: string; landings: number }
+  | { by: 'hunts'; kinds: number };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -530,6 +540,10 @@ export interface HiddenPlace {
   reach: number;
   /** What the button there says. Without one, being there is enough. */
   label?: string;
+  /** The hours of the day at which there is anything to it, and what is said at any other. */
+  hours?: { from: number; to: number; else: string };
+  /** What is to be seen there during those hours. */
+  shows?: { model: string; x: number; y: number; z: number; turn: number };
   /** It takes the flame of the lantern that the mist of its island asks for. */
   light?: true;
   /** Where whoever presses the button comes out. */
@@ -1118,6 +1132,7 @@ export interface Content {
   /** Every inside: its rooms and the doors between them. */
   insides: readonly Inside[];
   cups: CupRules;
+  lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1125,6 +1140,9 @@ export interface Content {
   bosses: readonly Boss[];
   /** How each fights, by its id. */
   bossSecrets: Readonly<Record<string, BossSecret>>;
+  /** The great fish that come by, and how each fights, by its id. */
+  hunts: HuntRules;
+  huntSecrets: Readonly<Record<string, HuntSecret>>;
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
@@ -1930,7 +1948,9 @@ export type QuestTask =
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
   | { by: 'sail'; within?: 'fair' | 'swift' }
   /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
-  | { by: 'lull' };
+  | { by: 'lull' }
+  /** Light the nine old lamps of Lanternquay in one round. */
+  | { by: 'lamps' };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */
@@ -2153,6 +2173,11 @@ export interface AquariumIncome {
   earners: number;
   /** Each hour, this share of what a usual fish of the species sells for. */
   coins: number;
+  /**
+   * The most coins that a great fish of the hunts counts as, before its weight and
+   * looks. They come by the clock, so a tank is not to live off them alone.
+   */
+  great: number;
   /** And this share of the XP its catch gives. */
   xp: number;
   /** Each further fish of a species already earning brings this much of the one before. */

@@ -41,11 +41,13 @@ export class BossHud {
 
   constructor() {
     this.top.id = 'boss-top';
+    this.top.className = 'fight-top';
     this.top.hidden = true;
     this.top.setAttribute('role', 'status');
     this.words.className = 'says';
     this.top.append(this.name, this.strength, this.words);
     this.line.id = 'boss-line';
+    this.line.className = 'fight-line';
     this.line.hidden = true;
     this.stir.id = 'boss-stir';
     this.stir.className = 'panel';

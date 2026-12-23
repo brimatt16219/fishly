@@ -116,11 +116,14 @@ export class GuideBar {
     this.point.copy(target).project(camera);
     const x = box.left + (this.point.x * 0.5 + 0.5) * box.width;
     const y = box.top + (0.5 - this.point.y * 0.5) * box.height;
+    // On a phone the goal's own line lies low, and the marker is not to cover its words.
+    const line = this.element.hidden ? undefined : this.element.getBoundingClientRect();
+    const low = line && line.top > box.top + box.height / 2 ? line.top : box.bottom;
     const frame = {
       left: box.left + EDGE,
       right: box.right - EDGE,
       top: Math.max(box.top, under) + EDGE,
-      bottom: box.bottom - EDGE,
+      bottom: Math.min(box.bottom, low) - EDGE,
     };
     const inside = within(frame, x, y);
     // Out of view: on the edge, along the line from the middle of the screen.

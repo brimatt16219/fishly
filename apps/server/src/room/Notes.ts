@@ -34,7 +34,8 @@ export class Notes {
     if (!request || !store) return;
     const { text, device } = request;
     const who = seat.playerId ?? seat.id;
-    if (!sent.allows(who)) {
+    // Counted before it is kept, or many at once would all find room.
+    if (!sent.did(who)) {
       this.tell(seat, { type: 'refused', problem: 'many' });
       return;
     }
@@ -49,7 +50,6 @@ export class Notes {
           z: Math.round(z),
           level: seat.host.level,
         });
-        sent.did(who);
         this.tell(seat, { type: 'kept' });
       } catch (error) {
         this.tell(seat, { type: 'refused', problem: 'failed' });

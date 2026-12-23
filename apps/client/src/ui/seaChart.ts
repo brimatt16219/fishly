@@ -194,6 +194,41 @@ export function withWalker(
   return picture;
 }
 
+/** A great fish that has come by: nobody has drawn it, so it is a splash with a question in it. */
+const VISITOR = [
+  '.kkkkkkk.',
+  'kGGGGGGGk',
+  'kGGkkkGGk',
+  'kGGGGkGGk',
+  'kGGGkGGGk',
+  'kGGGGGGGk',
+  'kGGGkGGGk',
+  'kGGGGGGGk',
+  '.kkkkkkk.',
+];
+
+export function withVisitors(
+  frame: ChartFrame,
+  chart: Sprite,
+  spots: readonly { x: number; z: number }[],
+): Sprite {
+  if (spots.length === 0) return chart;
+  const picture: Sprite = { ...chart, cells: chart.cells.slice() };
+  for (const spot of spots) {
+    const at = onChart(frame, spot.x, spot.z);
+    VISITOR.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) {
+        const mark = row[x];
+        const [cellX, cellY] = [at.x - 4 + x, at.y - 4 + y];
+        if (mark === '.' || cellX < 0 || cellY < 0) continue;
+        if (cellX >= picture.width || cellY >= picture.height) continue;
+        picture.cells[cellY * picture.width + cellX] = mark === 'k' ? INK : GOLD;
+      }
+    });
+  }
+  return picture;
+}
+
 /** Raftmarket from above: three awnings on a square of boards. */
 const RAFTS = ['kkkkkkkkk', 'kRRbBBbYk', 'kRRbBBbYk', 'kbbbbbbbk', 'kbbbbbbbk', 'kkkkkkkkk'];
 const RAFT_COLORS: Readonly<Record<string, number>> = {

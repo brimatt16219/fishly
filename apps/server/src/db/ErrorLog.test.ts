@@ -1,4 +1,7 @@
+import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { sayFault } from '../edge/faults.ts';
+import { serverReport } from '../gameServer.ts';
 import { type OpenDatabase, openDatabase } from './database.ts';
 import { cleanReport, ErrorLog, KEEP_DAYS } from './ErrorLog.ts';
 
@@ -24,6 +27,46 @@ describe('cleaning an error report', () => {
     expect(clean.message).toBe('No player for [email] with key [number]');
     expect(clean.place).toBe('at start (https://fishly.example/assets/main.js)');
     expect(clean.message + clean.place).not.toContain('secret');
+  });
+
+  it('says nothing of what was asked of the database, nor of whom', async () => {
+    const id = '0b9f1c52-6d0e-4b53-9a0a-3f1f6f0b7f11';
+    const { db } = database;
+    // One of the database's own errors, with the values of the query in it.
+    const failed = await db
+      .execute(sql`select * from players where id = ${'Meet me at the old pier'}::uuid`)
+      .then(
+        () => undefined,
+        (error: unknown) => error,
+      );
+    const { message } = cleanReport(serverReport(failed, 'a test'));
+    expect(message).toContain('invalid input syntax for type uuid');
+    expect(message).not.toContain('old pier');
+    const mine = cleanReport({
+      source: 'server',
+      message: `Player ${id} cannot sell 1 of those fish`,
+      place: 'at a',
+      version: 'v',
+    });
+    expect(mine.message).toBe('Player [id] cannot sell 1 of those fish');
+  });
+
+  it("writes neither into the host's log", () => {
+    const said: unknown[] = [];
+    const real = console.error;
+    console.error = (...all: unknown[]) => said.push(...all);
+    const cause = new Error(
+      'duplicate key value violates unique constraint "auth_user_email_unique"',
+    );
+    const error = new Error('Failed query: insert into auth_user\nparams: 1,somebody@example.test');
+    Object.assign(error, { cause, query: 'insert' });
+    try {
+      sayFault('Signing in failed:', error);
+    } finally {
+      console.error = real;
+    }
+    expect(said.join('\n')).toContain('auth_user_email_unique');
+    expect(said.join('\n')).not.toContain('somebody');
   });
 
   it('keeps only the top of the stack and cuts everything to length', () => {

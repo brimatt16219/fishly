@@ -1,0 +1,125 @@
+import { Entry, show } from './entry.ts';
+import { GREAT_PAGE } from './hunts.ts';
+import type { Hunt } from './huntTypes.ts';
+import type { Content } from './types.ts';
+
+/** The page of the great fish, whose waters are the hunts. */
+export const GREAT_AREA = GREAT_PAGE;
+
+const LONGEST_NEWS = 110;
+const LONGEST_NOTE = 130;
+const LONGEST_LABEL = 14;
+/** What no news, page or title calls anything: there is always more to come. */
+const NOT_SAID = /final|last boss|the end\b/i;
+
+/** Checks the hunts, above all that everything about one is there and that nobody is shut out of it unpaid. */
+export function checkHunts(content: Content, problems: string[]): void {
+  const { hunts: rules, huntSecrets, fish, areas, rods } = content;
+  const list = new Entry('Hunts', problems);
+  const { minutes, notice } = rules.clock;
+  list.whole('clock.minutes', minutes, 5, 60);
+  list.range('clock.notice', notice, 30, minutes * 30);
+  list.whole('most', rules.most, 1, 4);
+  const waters = areas.find(({ id }) => id === GREAT_AREA)?.habitats ?? [];
+  for (const { id } of waters) {
+    if (!rules.hunts.some((hunt) => hunt.id === id))
+      list.fail(`${show(id)} is a water of no hunt.`);
+  }
+  for (const species of fish) {
+    if (species.area !== GREAT_AREA) continue;
+    if (!rules.hunts.some((hunt) => hunt.fish === species.id)) {
+      list.fail(`${show(species.id)} is a great fish of no hunt.`);
+    }
+    // A Common or Uncommon one could one day be landed with no fight at all.
+    if (content.book.quickReel.rarities.includes(species.rarity)) {
+      list.fail(
+        `${show(species.id)} is ${species.rarity}, which is landed unfought once mastered.`,
+      );
+    }
+  }
+  const seen = new Set<string>();
+  for (const hunt of rules.hunts) {
+    const entry = new Entry(`Hunt ${show(hunt.id)}`, problems);
+    entry.id('id', hunt.id);
+    if (seen.has(hunt.id)) entry.fail('it is there twice.');
+    seen.add(hunt.id);
+    if (!waters.some(({ id }) => id === hunt.id)) {
+      entry.fail('it has no water in `fish/greatFish.ts`, so its fish could not be caught.');
+    }
+    const own = fish.find(({ id }) => id === hunt.fish);
+    if (own?.area !== GREAT_AREA) entry.fail(`its fish ${show(hunt.fish)} is not a great fish.`);
+    else if (!content.secrets[own.id]?.habitats.includes(hunt.id)) {
+      entry.fail(`its fish ${show(own.id)} does not live in it.`);
+    }
+    checkWay(hunt, entry, minutes * 60 - notice);
+    checkHuntWords(hunt, entry);
+    const secret = huntSecrets[hunt.id];
+    if (!secret) {
+      entry.fail('it has no secret half.');
+      continue;
+    }
+    entry.range('baseXp', secret.baseXp, 1, 100_000);
+    if (hunt.form === 'each' && !secret.bites) entry.fail('it does not say how soon one bites.');
+    if (hunt.form === 'together') {
+      if (!secret.pull) entry.fail('it does not say how it pulls.');
+      if (hunt.body.length === 0) entry.fail('it has no body to pull at.');
+      if (secret.pull && !(secret.pull.tempo > 0 && secret.pull.tempo <= 0.8)) {
+        entry.fail(`it has a tempo of ${secret.pull.tempo}: over 0.8 every line snaps.`);
+      }
+      if (secret.pull?.behaviours.includes('leaper')) entry.fail('nothing leaps on this line.');
+    }
+    // Whoever owns no rod for it must have something else to do there, and be paid for it.
+    const weakest = Math.min(...rods.map(({ stats }) => stats.strength));
+    const isShut = own !== undefined && own.weight.min > weakest;
+    const { helped, gone } = hunt.pays;
+    if (isShut && (!hunt.words.work || secret.works < 1 || helped.coins < 1 || helped.xp < 1)) {
+      entry.fail('the weakest rod cannot hook it, and it has no other work that is paid.');
+    }
+    if (gone.coins > helped.coins || gone.xp > helped.xp) {
+      entry.fail('it pays more when it gets away than when it is landed.');
+    }
+  }
+  for (const id of Object.keys(huntSecrets)) {
+    if (!seen.has(id)) problems.push(`Hunt secret ${show(id)}: no such hunt.`);
+  }
+}
+
+function checkWay({ way, stays, begins, thing, form }: Hunt, entry: Entry, free: number): void {
+  if (way.corners.length === 0) entry.fail('its way has no corner.');
+  if (way.corners.length === 1 && way.speed !== 0) entry.fail('it moves, but has nowhere to go.');
+  if (way.corners.length > 1) entry.range('way.speed', way.speed, 0.2, 4);
+  entry.whole('stays', stays, 60, 900);
+  if (begins.by === 'clock' && stays > free) {
+    entry.fail(`it stays ${stays} s, but the next of the clock comes after ${free} s.`);
+  }
+  if (thing.kind === 'lanterns') {
+    if (form !== 'each') entry.fail('lanterns are for the form `each`.');
+    if (thing.least + thing.each * 19 < 20) entry.fail('it has too few lights for twenty players.');
+  } else if (form !== 'together') entry.fail(`${thing.kind} is for the form \`together\`.`);
+  if (thing.kind === 'yawn') {
+    if (thing.soonest <= thing.draws) entry.fail('nobody could see its next yawn coming.');
+    entry.range('thing.wakes', thing.wakes, 0.1, 0.95);
+  }
+  if (thing.kind === 'meetings' && thing.hums.slack * 2 >= thing.hums.every) {
+    entry.fail('any moment is the right one to answer its hum.');
+  }
+}
+
+function checkHuntWords({ name, words }: Hunt, entry: Entry): void {
+  entry.text('name', name, 24);
+  entry.text('words.where', words.where, 28);
+  entry.text('words.news', words.news, LONGEST_NEWS);
+  entry.text('words.unknown', words.unknown, 24);
+  entry.text('words.near', words.near, LONGEST_NOTE);
+  entry.text('words.weak', words.weak, LONGEST_NOTE);
+  entry.text('words.gone', words.gone, LONGEST_NEWS);
+  entry.text('words.landed', words.landed, LONGEST_NEWS);
+  if (words.work !== undefined) entry.text('words.work', words.work, LONGEST_LABEL);
+  if (words.book.length === 0) entry.fail('its page has nothing to say.');
+  for (const line of words.book) entry.text('words.book', line, LONGEST_NOTE);
+  // The news says where and that there is something, never what.
+  if (words.news.includes(name)) entry.fail('its news names it.');
+  for (const line of [words.news, words.gone, words.landed, ...words.book]) {
+    if (NOT_SAID.test(line)) entry.fail(`${show(line)} sounds as if nothing came after it.`);
+  }
+}

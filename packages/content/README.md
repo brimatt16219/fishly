@@ -54,6 +54,10 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/guide.ts`              | The guided first catch, step by step                                                                    |
 | `src/bosses.ts`             | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
 | `src/secret/bosses.ts`      | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
+| `src/hunts.ts`              | The hunts: when, where, how long, what they say and pay, and the bar. Shapes in `src/huntTypes.ts`      |
+| `src/secret/hunts.ts`       | How each hunt's great fish fights and what XP it gives. Rerun `pnpm hunt` after a change                |
+| `src/fish/greatFish.ts`     | The great fish themselves, on a page of their own whose waters are the hunts                            |
+| `src/huntGear.ts`           | What landing them again gives: bobbers, decorations and a title                                         |
 | `src/quests.ts`             | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
 | `src/guilds.ts`             | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`             | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
@@ -155,10 +159,11 @@ An inside is a group of rooms joined by doors: a cellar, a home, a temple, a lib
 3. **Rooms and doors** go in `src/insides/<name>.ts`, in a list that `src/insides/index.ts` joins to `INSIDES`:
    - `things` stand in the room. `hung` things are on a wall: they go when it does, by the way they face. What one walks up or over is in `walkways`.
    - A pool names its area and habitat. Its water is the lamp of the room: `glow` is its light and `shines` where that falls on the floor. `shapes` swim in it, for looks. Fish go in as anywhere else (Adding a fish); every water needs its Common fish without preferences. An inside with a page of its own gets an area without levels, as the Scullery has. Adding fish to the page of a big island makes that page longer for everybody.
+   - `openAir: true` is for a room without a roof, such as the gallery of the lighthouse: the hour, the weather and the season of the real sky fall on it, and what lies round it stands in it as things, however far down. `view` says how such a room is looked at.
    - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
    - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
    - A cave that a boat sails into is not built yet. Give it a door at its mouth.
-4. **People, quests, hidden places** go in their own lists, at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
+4. **People, quests, hidden places** go in their own lists. A hidden place may have `hours`, with what is said at any other time, and `shows` a model that is there only then. All of them stand at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
 5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
 6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
 
@@ -224,6 +229,24 @@ Every line a person says must be true of the game as it is, and no step may ask 
 ## Adding an emote or a seat
 
 Emotes, seats and the numbers of friends and trading are in `src/social.ts`. An emote also needs its poses in `apps/client/src/character/emotes.ts` and a picture in `apps/client/src/ui/emotePictures.ts`; a test asks for both. Every bench in a layout seats two by itself. A dock's edge is listed with its height and the way it faces: water below, boards behind.
+
+## Adding a hunt
+
+In a hunt a great fish comes by at a time anybody can know, everybody near may join, and each lands one of their own. A new one is mostly data. In this order:
+
+1. **`src/hunts.ts`:** a `Hunt`, and its name in the list. `begins` says what brings it:
+   - `clock` joins the rota, one hunt every 12 minutes, the same on every server. With `n` hunts in the rota each comes every `n * 12` minutes.
+   - `meter`, `weather` and `deed` are ready and tested, but no hunt uses them yet. For a deed, the room calls `this.hunts.deed('its-name')` where it is done.
+   - `call` is ready in the rules and has no button on the page yet.
+2. **Its way:** corners in the sea, rounded off by the game. A single corner is a spot where it stays. A test sails every way and fails if a body comes too near the land. Its `body` is rounds along it, where lines hold and boats are kept off.
+3. **Its form:** `each` is the usual reel, one for each player. `together` is one body that all pull at, on the bar of the bosses. For `together`, copy `yawnshell` in `src/secret/hunts.ts` and change its `seconds` until `pnpm hunt` likes it.
+4. **Its one thing.** Take one of the three kinds with other numbers, or write a new one: its shape in `HuntThing` (`src/huntTypes.ts`), a class in `packages/shared/src/hunt/things` and a line in `makeThing`. It decides from the room's clock and its own seed, and never from the wall clock.
+5. **Its fish** in `src/fish/greatFish.ts` and `src/secret/greatFish.ts`, with the hunt's id as its water. Set `pricePerKg` so that one is worth 10 to 15 minutes of fishing in that area, which `pnpm hunt` prints. Its lightest weight is the Strength a rod needs, and is said to players before they throw.
+6. **Keepsakes** in `src/huntGear.ts`, earned by `{ by: 'hunt', hunt, landings }`: one at 3 and one at 7 so far.
+7. **Its models** in `tools/models/hunts.py`, built in the open Blender window, and **its picture:** a class of `Beast` in `apps/client/src/hunts` and a line in `BEASTS`. `glow.ts` has the pools of light and the shine. Its sounds are recipes in `apps/client/src/audio/huntRecipes.ts`.
+8. **Play it.** `node packages/content/src/check.ts` finds what is missing, and `pnpm hunt <id>` plays it with stand-ins alone and in a crowd. In the running game `fishly.connection.changeClock({ hunt: '<id>' })` brings it at once, `{ hunt: 0.05 }` leaves it that much strength and `{ hunt: 'gone' }` sends all away.
+
+What the system does by itself: the news, the notice board, the chart, the arrows, the wider view, the page in the book, pay for helpers, keeping a part over a lost connection, and paying nobody twice for one visit, on two servers either. Which hunt it is, is told only to pages within 110 m: never put its name in `news`.
 
 ## Adding to guilds
 
