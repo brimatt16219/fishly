@@ -56,6 +56,7 @@ export {
   type ChatProblem,
   type ChatRequest,
   cleanChat,
+  REASONS_FOR_PLAYERS,
   REPORT_REASONS,
   type ReportReason,
   readChatRequest,
@@ -174,6 +175,24 @@ export {
   type Standing,
 } from './messages.ts';
 export { keepsToLane, type Mist, mistAt, mistsOf, steerOut } from './mist.ts';
+export {
+  type ActRequest,
+  type FriendView,
+  hallSeats,
+  lets,
+  type PeopleMessage,
+  type PeopleProblem,
+  type PeopleRequest,
+  PRIVACY,
+  type Privacy,
+  type Reach,
+  readActRequest,
+  readPeopleRequest,
+  readPrivacy,
+  type SeatSpot,
+  seatNear,
+  seatsOf,
+} from './people.ts';
 export {
   FACES,
   freshPuzzle,

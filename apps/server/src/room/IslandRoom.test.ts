@@ -33,6 +33,8 @@ let endpoint: string;
 const joined: Room[] = [];
 
 beforeAll(async () => {
+  // Here a room is filled to its last place, which is otherwise kept for friends.
+  islandSettings.strangers = MAX_PLAYERS;
   server = await startGameServer({ port: 0, devTools: true });
   endpoint = `http://127.0.0.1:${server.port}`;
 });

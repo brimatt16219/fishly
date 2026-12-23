@@ -3,6 +3,7 @@ import { openDatabase } from '../db/database.ts';
 import { PlayerStore } from '../db/PlayerStore.ts';
 import { listWatched } from '../db/watch.ts';
 import { startGameServer } from '../gameServer.ts';
+import { islandSettings, MAX_PLAYERS } from '../room/IslandRoom.ts';
 
 /**
  * The game server for the load test, in a process of its own so the bots'
@@ -26,6 +27,8 @@ class BoatOwners extends PlayerStore {
 
 const database = await openDatabase();
 const store = new (process.argv[3] === 'boats' ? BoatOwners : PlayerStore)(database.db);
+// All twenty in one room, though none of them is a friend.
+islandSettings.strangers = MAX_PLAYERS;
 const server = await startGameServer({ port, devTools: true, store });
 const delay = monitorEventLoopDelay({ resolution: 10 });
 delay.enable();

@@ -27,6 +27,10 @@ export const PlayerState = schema(
     z: t.float32().default(0),
     facing: t.float32().default(0),
     line: t.string<LineSight>().default('stowed'),
+    /** What they are doing: empty, an emote's id, 'sit' on the ground, or 'sit:' and a seat's id. */
+    pose: t.string().default(''),
+    /** Counts emotes, so that waving twice is seen twice. */
+    poses: t.uint16().default(0),
     /** Counts casts, so a new cast shows even when the line was already out. */
     casts: t.uint16().default(0),
     bobberX: t.float32().default(0),

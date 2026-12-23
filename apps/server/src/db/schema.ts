@@ -548,9 +548,9 @@ export const friends = pgTable(
       .notNull()
       .references(() => players.id, { onDelete: 'cascade' }),
     askedBy: uuid('asked_by').notNull(),
-    /** 'asked', 'friends' or 'declined'. */
+    /** 'asked' or 'friends'; or 'declined' for an ask that got a no, and 'ended', which both rest. */
     state: text('state').notNull().default('asked'),
-    /** When it was asked, accepted or declined. */
+    /** When it was asked, accepted, declined or ended. */
     since: when('since').notNull().defaultNow(),
   },
   (table) => [
@@ -558,7 +558,7 @@ export const friends = pgTable(
     index('friends_high').on(table.highId),
     check('friends_order', sql`${table.lowId} < ${table.highId}`),
     check('friends_asker', sql`${table.askedBy} in (${table.lowId}, ${table.highId})`),
-    check('friends_state', sql`${table.state} in ('asked', 'friends', 'declined')`),
+    check('friends_state', sql`${table.state} in ('asked', 'friends', 'declined', 'ended')`),
   ],
 );
 

@@ -1,5 +1,5 @@
 {
-  "id": "2ab73947-f168-4edb-adae-175bafac9555",
+  "id": "1f8dedf6-8d2f-49c8-b910-8713569c6395",
   "prevId": "f0aa9e72-1728-4fe5-b927-7e86bf4d5512",
   "version": "7",
   "dialect": "postgresql",
@@ -729,7 +729,7 @@
         },
         "friends_state": {
           "name": "friends_state",
-          "value": "\"friends\".\"state\" in ('asked', 'friends', 'declined')"
+          "value": "\"friends\".\"state\" in ('asked', 'friends', 'declined', 'ended')"
         }
       },
       "isRLSEnabled": false

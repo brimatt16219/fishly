@@ -141,8 +141,12 @@ export interface SavedBlock {
   name: string | null;
 }
 
-/** A chat report as saved: who reported whom, why, the message and the lines around it. */
+/** A report as saved: who reported whom, for what and why, the message or name and the lines around it. */
 export interface NewReport {
+  /** A line of chat if left out. */
+  kind?: 'chat' | 'name' | 'play' | 'trade';
+  /** For a trade, its id. */
+  about?: unknown;
   reporterId: string;
   reportedId: string;
   reason: string;
@@ -900,7 +904,7 @@ export class PlayerStore {
       .where(and(eq(blocks.id, blockId), eq(blocks.blockerId, blockerId)));
   }
 
-  /** Saves a chat report for the moderation screen. */
+  /** Saves a report for the moderation screen. */
   async report(report: NewReport): Promise<void> {
     await this.db.insert(reports).values(report);
   }

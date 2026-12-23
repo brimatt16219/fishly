@@ -8,7 +8,7 @@ CREATE TABLE "friends" (
 	CONSTRAINT "friends_pair" UNIQUE("low_id","high_id"),
 	CONSTRAINT "friends_order" CHECK ("friends"."low_id" < "friends"."high_id"),
 	CONSTRAINT "friends_asker" CHECK ("friends"."asked_by" in ("friends"."low_id", "friends"."high_id")),
-	CONSTRAINT "friends_state" CHECK ("friends"."state" in ('asked', 'friends', 'declined'))
+	CONSTRAINT "friends_state" CHECK ("friends"."state" in ('asked', 'friends', 'declined', 'ended'))
 );
 --> statement-breakpoint
 CREATE TABLE "switches" (

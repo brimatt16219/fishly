@@ -49,6 +49,7 @@ import {
   type VariantLook,
   WEATHERS,
 } from './types.ts';
+import { checkSocial } from './validateSocial.ts';
 
 /**
  * Checks the game data and returns every problem found, in plain words, each
@@ -86,6 +87,7 @@ export function validate(content: Content): string[] {
   checkSea(content, problems);
   checkFlotsam(content, problems);
   checkAquarium(content, problems);
+  checkSocial(content, (where) => new Entry(where, problems));
   return problems;
 }
 
@@ -107,7 +109,7 @@ const MOST_COLOR = 0xffffff;
 // ---------------------------------------------------------------- helpers
 
 /** Collects problems for one entry, so each message starts with its name. */
-class Entry {
+export class Entry {
   private readonly where: string;
   private readonly problems: string[];
 

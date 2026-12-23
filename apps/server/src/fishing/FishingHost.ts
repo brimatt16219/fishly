@@ -243,6 +243,11 @@ export class FishingHost {
     return this.stage === 'biting' || this.stage === 'fighting';
   }
 
+  /** The line is in, and nothing is being cast. */
+  get idle(): boolean {
+    return this.stage === 'idle';
+  }
+
   /** Brings the line in for a reason that is not the player's, and tells them. */
   pullIn(reason: string): void {
     const { stage } = this;
