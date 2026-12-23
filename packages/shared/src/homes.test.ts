@@ -60,22 +60,42 @@ describe('seeing somebody home', () => {
     expect(longest).toBeLessThan(BELL.rings / 2);
   }, 60_000);
 
-  it('lets one cast into the light of every house from firm ground once the bell is still', () => {
-    const { most } = CONTENT.cast.distance;
-    for (const { house, light } of HOMES.houses) {
-      const { within } = HOMES.lit;
-      const water = still.waterAt(light.x, light.z);
-      expect(water?.area, house).toBe('mistmere-fen');
-      const spots: { x: number; z: number }[] = [];
-      for (let dx = -14; dx <= 14; dx += 0.5)
-        for (let dz = -14; dz <= 14; dz += 0.5) {
-          const away = Math.hypot(dx, dz);
-          if (away < most + within - 1.2 && still.fits(light.x + dx, light.z + dz))
-            spots.push({ x: light.x + dx, z: light.z + dz });
+  it('lets one cast into the light of every house, from its street and from firm ground', () => {
+    const { least, most } = CONTENT.cast.distance;
+    const { within } = HOMES.lit;
+    const quay = { x: -278, z: -203.4 };
+    /** Of 80 casts all round from one spot, how many land in the light, at the best spot there is. */
+    const casts = (
+      map: WalkMap,
+      middle: { x: number; z: number },
+      far: number,
+      light: { x: number; z: number },
+    ): number => {
+      let best = 0;
+      for (let dx = -far; dx <= far; dx += 1.5)
+        for (let dz = -far; dz <= far; dz += 1.5) {
+          const from = { x: middle.x + dx, z: middle.z + dz };
+          if (Math.hypot(from.x - light.x, from.z - light.z) > most + within) continue;
+          if (!map.fits(from.x, from.z)) continue;
+          let hits = 0;
+          for (let i = 0; i < 80; i++) {
+            const away = least + ((most - least) * (i % 5)) / 5;
+            const x = from.x + Math.sin((i * Math.PI) / 8) * away;
+            const z = from.z + Math.cos((i * Math.PI) / 8) * away;
+            if (Math.hypot(x - light.x, z - light.z) > within) continue;
+            if (map.waterAt(x, z)?.area === 'mistmere-fen') hits += 1;
+          }
+          if (hits > best && map.route(quay, from, 0.5, 130)) best = hits;
         }
-      expect(spots.length, house).toBeGreaterThan(3);
+      return best;
+    };
+    for (const home of HOMES.houses) {
+      const { house, light } = home;
+      expect(still.waterAt(light.x, light.z)?.area, house).toBe('mistmere-fen');
+      expect(casts(rung, home, 6, light), `${house} while it rings`).toBeGreaterThan(8);
+      expect(casts(still, light, most + within, light), `${house} after`).toBeGreaterThan(8);
     }
-  });
+  }, 60_000);
 
   it('draws a dark house first, never the same again, and nobody at their own door', () => {
     const all = HOMES.houses.map(({ house }) => house);

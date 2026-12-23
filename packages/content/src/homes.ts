@@ -35,7 +35,7 @@ const HOUSES: readonly LostHome[] = [
       'There is a boat on our roof. Nobody will say how.',
     ],
     thanks: 'That is our boat! And that is our roof under it. Mind the reeds, they are everywhere.',
-    light: at(9.6, 31.6),
+    light: at(15.5, 25.3),
   },
   {
     house: 'eelers',
@@ -47,7 +47,7 @@ const HOUSES: readonly LostHome[] = [
       'We dry long baskets on the roof. Things climb out of them.',
     ],
     thanks: 'Smell that? Home. Come in for supper. No? Everybody says no.',
-    light: at(40.4, 1),
+    light: at(38.6, 2.6),
   },
   {
     house: 'netmakers',
@@ -59,7 +59,7 @@ const HOUSES: readonly LostHome[] = [
       'A net hangs over our roof. It is the first you pass, by water.',
     ],
     thanks: 'She has left it out to dry again. It has never once been dry.',
-    light: at(39.4, 43.4),
+    light: at(41.2, 44.6),
   },
   {
     house: 'coopers',
@@ -96,7 +96,7 @@ const HOUSES: readonly LostHome[] = [
     ],
     thanks:
       'He left the oar out. Then he is in. He will want to row you somewhere. Do not let him.',
-    light: at(23.6, 41.2),
+    light: at(35.2, 39.6),
   },
   {
     house: 'water-house',
