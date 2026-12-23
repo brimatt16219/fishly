@@ -43,6 +43,7 @@ export type Problem =
   | 'wait'
   | 'code'
   | 'signed-out'
+  | 'held'
   | 'look'
   | 'made'
   | 'offline';
@@ -184,6 +185,8 @@ export function explain(problem: Problem, until?: string): string {
       return 'That did not work. Check the code, or ask for a new one.';
     case 'signed-out':
       return 'You were signed out. Please sign in again.';
+    case 'held':
+      return 'You cannot play for now, so your name stays as it is.';
     case 'look':
       return 'That look is not one the game has.';
     case 'made':

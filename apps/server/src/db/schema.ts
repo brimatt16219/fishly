@@ -47,7 +47,7 @@ export const accounts = pgTable(
     provider: text('provider').notNull(),
     /** For 'auth', their id in `auth_user`. For 'dev', a random key their browser keeps. */
     subject: text('subject').notNull(),
-    /** 'active' until the moderation screen adds others. */
+    /** Not used: what holds a player back is in `sanctions`, which knows since when, why and for how long. */
     status: text('status').notNull().default('active'),
     /**
      * When they said they were 13 or over. Their birth date is not kept: only
@@ -666,8 +666,9 @@ export const reports = pgTable(
     shown: text('shown').notNull(),
     /** The lines around it, oldest first: name, player id (if saved), what was shown, when. */
     context: jsonb('context').notNull(),
-    /** 'open' until the moderation screen deals with it. */
+    /** 'open' until the owner deals with it: 'acted' if something followed, else 'dismissed'. Deleted 90 days after. */
     status: text('status').notNull().default('open'),
+    closedAt: when('closed_at'),
     createdAt: created(),
   },
   (table) => [
@@ -1050,5 +1051,116 @@ export const bookStandings = pgTable(
   },
   (table) => [
     index('book_standings_order').on(table.species.desc(), table.tiers.desc(), table.reachedAt),
+  ],
+);
+
+/**
+ * What the owner has given a player: a warning, a pause of chat, a time out of
+ * the game or the end of it, a place off the boards, gains taken back, or a plain
+ * name for a bad one (task 4.14). A row stays when it is undone, and says so.
+ * What holds now is always worked out from here, never kept anywhere else.
+ */
+export const sanctions = pgTable(
+  'sanctions',
+  {
+    /** Made up by the owner's page, so that the same press sent twice counts once. */
+    id: uuid('id').primaryKey(),
+    playerId: player('player_id'),
+    /** `WordKind` in packages/shared. */
+    kind: text('kind').notNull(),
+    /** Why, as `WhyReason`. The player is told, in words of the game's own. */
+    why: text('why').notNull(),
+    /** What the owner adds in their own words, for the player to read. Mostly empty. */
+    said: text('said').notNull().default(''),
+    givenAt: when('given_at').notNull().defaultNow(),
+    /** Empty for what does not end by itself. */
+    until: when('until'),
+    /** When the player had read it. */
+    readAt: when('read_at'),
+    /** When it was undone. */
+    liftedAt: when('lifted_at'),
+    /** For gains and names: what was taken, so that undoing it can give the very same back. */
+    taken: jsonb('taken'),
+  },
+  (table) => [
+    index('sanctions_player').on(table.playerId),
+    check(
+      'sanctions_kinds',
+      sql`${table.kind} in ('warning', 'mute', 'boards', 'gains', 'name', 'suspension', 'ban')`,
+    ),
+    check(
+      'sanctions_whys',
+      sql`${table.why} in ('rude', 'personal', 'spam', 'name', 'cheating', 'other')`,
+    ),
+    check(
+      'sanctions_ends',
+      sql`(${table.kind} in ('mute', 'suspension')) = (${table.until} is not null)`,
+    ),
+  ],
+);
+
+/**
+ * Everything done on the owner's page, one line for each. Never changed. It
+ * holds ids and no names, and no words of anybody's chat.
+ */
+export const ownerLog = pgTable(
+  'owner_log',
+  {
+    id: bigint('id', { mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    at: when('at').notNull().defaultNow(),
+    /** The id in `auth_user` of the owner who did it. */
+    byId: text('by_id').notNull(),
+    /** Such as 'give', 'lift', 'close', 'guild' or 'watch'. */
+    did: text('did').notNull(),
+    playerId: uuid('player_id'),
+    about: jsonb('about').notNull().default({}),
+  },
+  (table) => [index('owner_log_player').on(table.playerId)],
+);
+
+/**
+ * Notes players send with the button in Settings (task 4.15). Nobody's name
+ * and no id: only what they wrote, where they stood, their level and the kind of device.
+ */
+export const notes = pgTable(
+  'notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    text: text('text').notNull(),
+    /** The place in the sea by its id, 'sea' between them, or 'hall' or 'grotto'; and the spot, to a metre. */
+    place: text('place').notNull(),
+    x: integer('x').notNull(),
+    z: integer('z').notNull(),
+    level: smallint('level').notNull(),
+    /** 'phone', 'tablet' or 'computer'. */
+    device: text('device').notNull(),
+    /** When the owner put it away. */
+    readAt: when('read_at'),
+    createdAt: created(),
+  },
+  (table) => [
+    index('notes_created').on(table.createdAt),
+    check('notes_devices', sql`${table.device} in ('phone', 'tablet', 'computer')`),
+  ],
+);
+
+/**
+ * How often something happened in the game on one day, over all players
+ * (task 4.16). Never who, never the hour, and never two facts in one row, so
+ * that no row can lead back to anybody.
+ */
+export const tallies = pgTable(
+  'tallies',
+  {
+    /** The day in UTC. */
+    day: date('day').notNull(),
+    /** What happened, as `TallyKind`, and to what: a fish, a level or a place. */
+    kind: text('kind').notNull(),
+    about: text('about').notNull().default(''),
+    count: integer('count').notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.day, table.kind, table.about] }),
+    check('tallies_count', sql`${table.count} > 0`),
   ],
 );

@@ -24,7 +24,10 @@ export function placeSky(
   x: number,
   z: number,
 ): { weather?: Weather; season?: Season } {
-  const place = placeAt(sea, x, z);
+  const place = sea.places.find(
+    ({ x: atX, z: atZ, radius, sky }) =>
+      sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
+  );
   const { weather, season } = place?.sky ?? {};
   let here: Season | undefined;
   if (typeof season === 'string') here = season;

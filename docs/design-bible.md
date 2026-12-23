@@ -417,6 +417,34 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
 
+### The fish of the Near Isles
+
+**Proposed (task 4.2):** 19, on one page for the four places. Prices follow the rarity as everywhere.
+
+| Fish              | Tier      | Weight, kg   | Coins per kg | Water                       | Prefers                | Fights as               |
+| ----------------- | --------- | ------------ | ------------ | --------------------------- | ---------------------- | ----------------------- |
+| Dripling          | Common    | 0.01 to 0.07 | 240          | Drizzle Water               |                        | Darter                  |
+| Wellyfish         | Common    | 0.3 to 1.9   | 9.4          | Drizzle Water               | Rain, storm            | Sulker                  |
+| Brollyfish        | Uncommon  | 0.4 to 2.2   | 18           | Drizzle Water               | Rain, storm            | Drifter, diver          |
+| Croakwader        | Rare      | 1 to 5       | 29           | Drizzle Water               | Rain, fog, dusk, night | Leaper, sulker          |
+| Cloudbelly        | Epic      | 2 to 8       | 53           | Drizzle Water               | Rain, fog, storm       | Circler, drifter        |
+| Furred Dace       | Common    | 0.1 to 0.7   | 24           | The Kettle                  |                        | Drifter                 |
+| Cosy Pout         | Uncommon  | 0.5 to 2.6   | 15           | The Kettle                  |                        | Sulker, drifter         |
+| Whistlespout      | Common    | 0.2 to 1.2   | 14           | The Rolling Boil            |                        | Darter, diver           |
+| Copperbottom      | Epic      | 3 to 11      | 37           | The Rolling Boil            |                        | Thrasher, sulker        |
+| Smoulder Minnow   | Common    | 0.02 to 0.18 | 96           | Lamplit Water               |                        | Darter, drifter         |
+| Mothfin           | Common    | 0.05 to 0.4  | 42           | Lamplit Water               | Dusk, night            | Drifter                 |
+| Snuffercap        | Uncommon  | 0.4 to 2.2   | 18           | Lamplit Water               | Dusk, night            | Diver, sulker           |
+| Fluebrush         | Rare      | 1 to 5       | 29           | Lamplit Water               | Dusk, dawn             | Thrasher, diver         |
+| Burning Glass     | Epic      | 2 to 9       | 48           | Lamplit Water               | Night                  | Circler, sulker         |
+| Thumbling         | Common    | 0.05 to 0.35 | 47           | The Hollow                  |                        | Sulker                  |
+| Ringfinger Wrasse | Uncommon  | 0.3 to 1.8   | 22           | The Hollow, The Closed Hand |                        | Darter                  |
+| Knucklebone Goby  | Common    | 0.1 to 0.7   | 23           | The Closed Hand             |                        | Drifter, sulker         |
+| Fortune Fin       | Rare      | 0.8 to 3.2   | 43           | The Closed Hand             |                        | Feinter, drifter        |
+| Lifeline          | Legendary | 8 to 34      | 45           | The Closed Hand             | Night                  | Circler, diver, drifter |
+
+The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long as the kettle boils and the hand is shut (`packages/content/src/isles.ts`). The Near Isles' base XP is 19, as Lanternquay's. `pnpm pacing near-isles` gives, over all six waters, as much as Lanternquay with every rod: about 2,500 coins an hour with the Driftwood Rod and 4,100 with the Stairwright. The Kettle and the Hollow by day pay least, the boil and the closed hand most, and neither lasts.
+
 ### Weight and variants
 
 - Most fish weigh within the species range, more of them light than heavy. 2 in 100 are **Giant**, heavier than the range by up to twice its top, and 2 in 100 are **Tiny**, down to half its bottom. Value follows weight, so a Giant is worth more only because it weighs more. Weights are kept in whole grams.
@@ -746,6 +774,8 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 
 **Decided:** about 25 rods at launch. **Proposed split:** 12 main-path rods, 6 sidegrades, 4 quest rods and 3 boss rods.
 
+**Heat-proof (decided 2026-12-23, built in task 4.2 as a mark):** a few rods are born heat-proof and nothing makes another so. The shop, the bag and the workbench say it in a line under the rod. One rule, `mayCastInto` in `packages/shared/src/liquid.ts`, says which rod may be cast into lava. The first is the **Pothook Rod** from Kettle Rock (proposed: Lure 22, Luck 28, Control 9, Calm 15, 850 kg, counted as worth 6,000 coins at the altar): behind the Stairwright Rod, which coins buy at that level, in everything but a little Calm.
+
 Rules for the ladder:
 
 - The first sidegrades each push one stat and give up another. This teaches the stats better than a tutorial. They arrive in milestone 2.
@@ -1058,6 +1088,17 @@ Rules:
 
 One page for the middle places. Task 4.4 writes nine of them (proposed): at the arches the Fippleback, Lintel Bream, Tuning Gar and Diapason; with the Dawdler the Crumbchaser, Saucer Loach, Barnacle Porter, Potted Newt and Upstairs Lodger. Prices follow rarity as everywhere.
 
+### The Near Isles
+
+**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+
+- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
+- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
+- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+
+A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
 ### Hazards
 
 **Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
@@ -1354,6 +1395,15 @@ Minimum to ship with chat:
 
 **Proposed (task 1.11), limits the owner can change:** a message is at most 120 characters; at most 4 messages in 10 seconds, and the same message is not sent twice within 30 seconds; the server keeps 5 minutes of chat, at most 200 lines; a report keeps up to 15 lines before the message and 5 after; a report gives one of four reasons (rude, asking for or sharing personal details, spam, other); a player can report a message once, and at most 10 times an hour.
 
+**Built (tasks 4.14 and 4.15, 2026-12-23):**
+
+- **The owner's page** has five tabs: reports, players, notes, numbers and the record of everything done there. Reports stand together by player, the most urgent first (personal details before everything, then what several players reported), with the chat round them and the step the table below comes to next as the main button. A player's page shows what they were given before, the reports, trades, coins by day and what the watch noticed.
+- **What the player reads** is shown to the owner before it is sent: what happened, for how long, why, and where to say that it is wrong. A warning, a mute or a thing taken back comes up in the game once and stays until it is read. Somebody suspended or banned sees only that, and can sign out.
+- **A mute** stops the chat of the sea and of the guild. All else goes on.
+- **A bad name** becomes a plain one, such as Angler_48213, seen by everybody at once, and the player may choose another straight away. A guild's name, tag and crest become plain ones as with `pnpm guild`.
+- **The rules** are eight lines (`packages/content/src/rules.ts`), agreed to at sign-up and always in Settings. Their wording is Proposed.
+- **Notes:** "Send a note" at the top of Settings. The page says what goes with it: the place, the level and the kind of device, and no name.
+
 **This needs a lawyer's review before the open beta.** A cute fishing game will attract children whatever the stated age. In the United States the amended COPPA rule has been in full effect since April 2026. Other countries have their own rules.
 
 ### Enforcement
@@ -1366,6 +1416,10 @@ Minimum to ship with chat:
 | Cheating or automation | Gains removed, leaderboard ban | Suspension | Account ban          |
 
 Appeals go by email. Bans for cheating are reviewed by a person and issued in batches.
+
+**Proposed (task 4.14), limits the owner can change:** the page offers a mute of a day, a suspension of 3 days for chat and of 7 for cheating, and the owner may choose others up to 30 days. The two rows are counted apart, and what was undone does not count. "Leaderboard ban" has no end until it is undone.
+
+**What "gains removed" takes (task 4.14):** from a day the owner chooses, the coins got for fish since then, as far as the player still has them, and the fish they caught since and still have. A fish that was ever traded is left where it is, and so is what others got for theirs, because nobody else's things may be touched. XP and the book stay, as they are not written down by day, and so do things already bought. All of it can be undone, and the very same comes back.
 
 ### Cheating and macros
 

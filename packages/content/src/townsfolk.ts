@@ -1,6 +1,7 @@
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
+import { NEAR_FOLK } from './places/nearFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -487,5 +488,6 @@ export const TOWNSFOLK: TownsfolkRules = {
         line: 'I still have your time in my ear. It hums a little, on quiet evenings.',
       },
     },
+    ...NEAR_FOLK,
   ],
 };

@@ -9,6 +9,7 @@ import { ErrorLog } from './db/ErrorLog.ts';
 import { tendGuilds } from './db/guildMonth.ts';
 import { PlayerStore } from './db/PlayerStore.ts';
 import { GAME_PORT, startGameServer } from './gameServer.ts';
+import { readOwners } from './owner/ownerRoutes.ts';
 import { islandSettings } from './room/IslandRoom.ts';
 
 /**
@@ -53,6 +54,8 @@ const server = await startGameServer({
   store,
   signIn,
   errors: new ErrorLog(database.db),
+  owners: readOwners(process.env.FISHLY_OWNERS),
+  appeals: process.env.FISHLY_APPEALS_EMAIL,
 });
 // As the public server does, once an hour.
 const tend = (): void => {

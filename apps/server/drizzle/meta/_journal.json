@@ -169,6 +169,13 @@
       "when": 1798025093149,
       "tag": "0023_guilds_and_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798027952645,
+      "tag": "0024_the_owners_page",
+      "breakpoints": true
     }
   ]
 }

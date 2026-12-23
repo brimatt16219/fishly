@@ -7,11 +7,15 @@
  */
 import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
+import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
+import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
+import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
 import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
+import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -70,6 +74,7 @@ export { GUILDS } from './guilds.ts';
 export type * from './guildTypes.ts';
 export { GUILD_BOARDS, GUILD_JOINING, GUILD_RANKS } from './guildTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
+export { ISLES } from './isles.ts';
 export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
@@ -91,6 +96,7 @@ export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
+export { RULES } from './rules.ts';
 export { ROOM_BELOW, SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
 export { SHRINE } from './shrine.ts';
@@ -143,6 +149,7 @@ export type {
   HallRoom,
   HiddenPlace,
   IslandMap,
+  IslesRules,
   Levels,
   LevelUnlock,
   LookCatalogue,
@@ -233,4 +240,8 @@ export const FISH: readonly FishSpecies[] = [
   ...POT_LUCK_FISH,
   ...WHISTLING_ARCHES_FISH,
   ...DAWDLER_FISH,
+  ...DRIZZLE_END_FISH,
+  ...KETTLE_ROCK_FISH,
+  ...SNUFFED_LIGHT_FISH,
+  ...OPEN_PALM_FISH,
 ];

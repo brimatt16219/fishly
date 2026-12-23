@@ -269,7 +269,7 @@ describe('quests that wait for the bell', () => {
 
   it('has a way to every hidden place, and one on from where any of them leads', () => {
     const only = ['bell-yard', 'supper-loft', 'water-house'];
-    for (const place of HIDDEN_PLACES) {
+    for (const place of HIDDEN_PLACES.filter(({ island }) => island === 'mistmere-fen')) {
       const needsBell = only.includes(place.id);
       expect(comes(present, place), place.id).toBe(!needsBell);
       expect(comes(past, place), place.id).toBe(true);

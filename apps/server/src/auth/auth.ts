@@ -70,8 +70,10 @@ export function makeAuth(options: AuthOptions) {
       modelName: 'authAccount',
       updateAccountOnSignIn: false,
       // One person, one player: Google, Discord and the emailed code agree
-      // on who someone is when they share a verified email address.
-      accountLinking: { enabled: true, trustedProviders: ['google', 'discord', 'email-otp'] },
+      // on who someone is when they share a verified email address. None is
+      // "trusted", which would take its word for an address nobody has proved:
+      // Discord hands those out too, and anybody could type in another player's.
+      accountLinking: { enabled: true, trustedProviders: [] },
     },
     verification: { modelName: 'authVerification' },
     emailAndPassword: { enabled: false },
@@ -106,7 +108,10 @@ export function makeAuth(options: AuthOptions) {
     databaseHooks: {
       user: {
         create: {
-          before: async (user) => ({ data: { ...user, name: PLACEHOLDER_NAME, image: null } }),
+          // Nor is a person made from an address that is not proved: whoever it belongs to
+          // would later sign in with a code, and share the player with a stranger.
+          before: async (user) =>
+            user.emailVerified ? { data: { ...user, name: PLACEHOLDER_NAME, image: null } } : false,
         },
       },
       session: {

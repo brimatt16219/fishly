@@ -234,8 +234,11 @@ First sketch of tables:
 | requests         | Per player and townsperson: the fish asked for, how many were brought, and until when they rest   |
 | friends          | Friend links and requests                                                                         |
 | guilds           | Guild name, tag, members and roles, weekly goal progress, shared hall contents                    |
-| reports          | Chat reports and moderation actions                                                               |
-| events           | Anonymous gameplay events for balancing (section 11)                                              |
+| reports          | What players reported, with the chat round it                                                     |
+| sanctions        | Every warning, mute, suspension, ban, name or gains taken, and when it was undone                 |
+| owner_log        | Everything done on the owner's page. Never changed                                                |
+| notes            | Notes from the button in Settings, with no word of who sent them                                  |
+| tallies          | How often what happened on a day, over everybody (section 11)                                     |
 
 Rules:
 
@@ -268,8 +271,17 @@ Rules:
 - Display names pass the same filter as chat.
 - Chat messages pass through the server: word filter, link and contact-detail blocking, rate limit, then delivery to the room.
 - Reports store the message, its recent context, and both account ids.
-- A password-protected moderation page lists reports and can warn, mute, suspend or ban, and records appeals.
+- The owner's page (below) lists reports and can warn, mute, suspend or ban, and undo each. Appeals come by email.
 - Players can delete their account and export their data before the open beta.
+
+### The owner's page (task 4.14)
+
+- **Where.** `apps/server/src/owner`: `ownerRoutes.ts` answers at `/owner` on the game server, which is `/game/owner` on the page's address, and `pageFiles.ts` hands out the page's code from `apps/client/src/owner` with its types taken out. The game's own build never sees that folder, and a test holds it to that.
+- **Who.** Each request asks Better Auth who is signed in, and compares the proved email address with `FISHLY_OWNERS`. Anybody else is passed on and gets the answer of an address that does not exist, byte for byte. A sign-in older than 12 hours shows nothing, and one older than 15 minutes cannot suspend, ban, take gains back or undo those. A ban and taking gains also ask for the player's name to be typed.
+- **Other sites.** Everything it asks and does is a POST with the page's own origin. The answers may not be framed or stored, and the page runs no code but its own (a content security policy).
+- **What holds.** `sanctions` is the only truth. `apps/server/src/room/Words.ts` reads it for the players in a room every three seconds, and at once when the owner's page tells it to, so that it holds on every server. A held player is refused in `onAuth` and again when their seat is taken, with the word itself in the refusal (`packages/shared/src/word.ts`).
+- **Gains.** The player's page is made to go, and the server takes their seat as another page would (`claim` in `moving.ts`), so that no room holds what is gone. Taken are the coins got for fish since a day, as far as they are still there, and fish the player caught since and that never changed hands. What was taken is kept with the word, so that undoing it gives back the very same.
+- **Providers' word.** A sign-in provider's email address counts only if the provider says that it was proved. Better Auth's `trustedProviders` is empty for that reason: with Discord in it, anybody could have taken over a player, or the owner, by typing their address into a new Discord account.
 
 ## 8. Hosting
 
@@ -312,16 +324,18 @@ The download should be small. Target: under 10 MB before the first cast, with ot
 
 Anonymous gameplay events only, stored in the game's own database. No third-party tracking and no advertising identifiers.
 
-| Event                                                  | Used for                        |
-| ------------------------------------------------------ | ------------------------------- |
-| Catch: area, species, rarity, time taken, clean or not | Catch rates and reel difficulty |
-| Coins earned and spent, by reason                      | Economy balance                 |
-| Level reached and hours played to reach it             | Pacing against the targets      |
-| Area unlocked                                          | Where players get stuck         |
-| Session start and end                                  | Session length                  |
-| Frame rate bucket and quality level                    | Performance on real devices     |
+An event is not a row: it adds one to a count (`apps/server/src/db/tallies.ts`). A count is a day, one kind of thing and what it was about, over everybody together. No player, no number standing for one, no hour, and never two facts in one row, so that nothing can lead back to somebody, also with ten players. Each server writes its counts once a minute.
 
-Events carry a random per-account number, not a name or email, and are deleted with the account.
+| Count                                      | Used for                       |
+| ------------------------------------------ | ------------------------------ |
+| `landed`, `lost`, by fish                  | How hard each fish is to reel  |
+| `struck`, `missed`                         | How often a bite is missed     |
+| `level`, by level; `minute`, by range      | Pacing: hours each level takes |
+| `at`, by place                             | Where players spend their time |
+| `visit`, by how long it lasted             | Session length                 |
+| `guide`, by step, and `skipped` and `done` | Where new players stop         |
+
+The Numbers tab of the owner's page shows them, with sums the save gives without storing anything more: coins by reason from the ledger, players by level, who has landed where. Frame rate and quality level are not counted.
 
 ## 12. MCP servers for development
 

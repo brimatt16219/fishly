@@ -215,6 +215,9 @@ export interface Pool {
   y: number;
   /** Fed by a warm spring: tinted, with steam over it. */
   warm: boolean;
+  /** Which water it is, and whose. A tide pool of Coral Steps, if left out. */
+  habitat?: string;
+  area?: AreaId;
 }
 
 function islet(id: IsletId): Islet {
@@ -316,7 +319,7 @@ function bigIsland(island: BigIsland): Islet {
 /** A small place as it stands in the sea (`places/`). */
 function smallPlace(place: PlaceData): Islet {
   const { sea, area, shore, land, waters } = place;
-  const { cliffs = [], lawn = [], walls = [], terraces, ways } = place;
+  const { cliffs = [], lawn = [], walls = [], pools, terraces, ways } = place;
   return bigIsland({
     id: sea.id,
     area,
@@ -330,6 +333,7 @@ function smallPlace(place: PlaceData): Islet {
     land,
     walls,
     waters,
+    ...(pools && { pools: pools.map((pool) => ({ ...pool, area, warm: false })) }),
     ...(terraces && { terraces }),
     ...(ways && { ways }),
   });

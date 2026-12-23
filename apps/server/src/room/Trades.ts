@@ -90,6 +90,7 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   move: false,
   boat: false,
   bell: false,
+  isle: false,
   // Nothing is asked there but to throw at the boss, and a trade in its lair has ended by then.
   boss: false,
   look: false,
@@ -105,6 +106,9 @@ export const WAITS_FOR_TRADE: Readonly<Record<keyof typeof ROOM, boolean>> = {
   clock: false,
   // Changing a job of the week changes nothing that is carried.
   week: false,
+  // A note to the owner, and that one of theirs was read.
+  note: false,
+  word: false,
   // Only the room speaks on these.
   shown: false,
   chart: false,

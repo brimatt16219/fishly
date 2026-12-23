@@ -25,6 +25,7 @@
       #chart canvas,
       #sea-marks > div,
       #settings .steps,
+      textarea,
       input {
         border: calc(var(--px) * 2) solid transparent;
         border-image: var(--frame-line) var(--cut-line) / calc(var(--px) * 3) stretch;
@@ -56,6 +57,7 @@
         border-image: var(--frame-down) var(--cut-down) / calc(var(--px) * 4) calc(var(--px) * 3)
           calc(var(--px) * 3) stretch;
       }
+      textarea,
       input {
         box-sizing: border-box;
         margin: 0;
@@ -240,6 +242,34 @@
       }
       :is(.screen, #screen) .warning {
         color: #ffcf8a;
+      }
+      /* A word from whoever runs the game, and a note to them. */
+      #note-panel textarea {
+        display: block;
+        width: 100%;
+        min-height: 110px;
+        padding: 6px 8px;
+        font: inherit;
+        resize: none;
+      }
+      :is(#word, #note-panel) .hint {
+        color: #b9c8d4;
+      }
+      #note-panel .said:empty {
+        display: none;
+      }
+      #note-panel .said {
+        color: #ffd84a;
+      }
+      #settings .tell {
+        margin: 4px 0 10px;
+      }
+      /* As tall as the book: these are words to be read whole. */
+      @media (max-aspect-ratio: 1/1) {
+        #word,
+        #note-panel {
+          max-height: 72vh;
+        }
       }
       /* The book: wider beside the character, taller below it on a phone. */
       #book {
@@ -1438,7 +1468,8 @@
         position: fixed;
         inset: 0;
         display: flex;
-        align-items: center;
+        /* One taller than the screen begins at its top, where it can be scrolled to. */
+        align-items: safe center;
         justify-content: center;
         padding: 16px;
         box-sizing: border-box;
@@ -1447,6 +1478,10 @@
       }
       #signin[hidden] {
         display: none;
+      }
+      /* What stands along the top would cover the head of a tall one. */
+      body:has(#signin:not([hidden])) #top {
+        visibility: hidden;
       }
       #signin .panel {
         box-sizing: border-box;

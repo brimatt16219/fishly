@@ -2,6 +2,7 @@ import type { Content } from '@fishly/content/secret';
 import { type CharacterLook, readLook, savedLook, unearnedParts } from '@fishly/shared';
 import type { Application, Request, Response } from 'express';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { heldBy, standingOf } from '../db/sanctions.ts';
 import type { Auth, SignInMethods } from './auth.ts';
 import { ageOn, checkName, YOUNGEST } from './names.ts';
 
@@ -116,6 +117,10 @@ export function addAccountRoutes(app: Application, options: AccountRouteOptions)
     if (!userId) return send(response, 401, { problem: 'signed-out' });
     const standing = await store.signedIn(userId);
     if (standing.state === 'new') return send(response, 409, { problem: 'not-set-up' });
+    // Nor may somebody who cannot play choose what others would read.
+    const { id } = standing.player;
+    const words = (await standingOf(store.db, [id])).get(id)?.words ?? [];
+    if (heldBy(words)) return send(response, 403, { problem: 'held' });
     const body = readBody(request);
     const name = typeof body.name === 'string' ? body.name.trim() : '';
     const problem = checkName(name);

@@ -27,6 +27,7 @@ import { GUIDE } from './guide.ts';
 import { GUILDS } from './guilds.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
 import { FISH } from './index.ts';
+import { ISLES } from './isles.ts';
 import { LEVELS } from './levels.ts';
 import { LOOKS } from './looks.ts';
 import { SEA_MAP } from './maps/lanternquay.ts';
@@ -41,18 +42,22 @@ import { SEA } from './sea.ts';
 import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
+import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
+import { KETTLE_ROCK_SECRETS } from './secret/kettleRock.ts';
 import { LANTERNQUAY_SECRETS } from './secret/lanternquay.ts';
 import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
+import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
 import { OPEN_SEA_SECRETS } from './secret/openSea.ts';
 import { POT_LUCK_SECRETS } from './secret/potLuck.ts';
 import { PUZZLE_ANSWERS } from './secret/puzzles.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
+import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
 import { SHOPS } from './shops.ts';
@@ -100,6 +105,10 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...POT_LUCK_SECRETS,
   ...WHISTLING_ARCHES_SECRETS,
   ...DAWDLER_SECRETS,
+  ...DRIZZLE_END_SECRETS,
+  ...KETTLE_ROCK_SECRETS,
+  ...SNUFFED_LIGHT_SECRETS,
+  ...OPEN_PALM_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -137,6 +146,7 @@ export const CONTENT: Content = {
   flotsamOdds: FLOTSAM_ODDS,
   shoals: SHOAL_RULES,
   lights: DRIFTING_LIGHTS,
+  isles: ISLES,
   aquarium: AQUARIUM,
   quests: QUESTS,
   puzzles: PUZZLES,

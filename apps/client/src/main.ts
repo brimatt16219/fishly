@@ -25,6 +25,7 @@ import {
   GUILDS,
   HIDDEN_PLACES,
   ISLAND_PATHS,
+  ISLES,
   LEVELS,
   LOOKS,
   type MistRules,
@@ -79,11 +80,13 @@ import {
   guideStep,
   HALL_AT,
   type HallMessage,
+  hasOil,
   insideOf,
   isIndoors,
   isNews,
   isSpecial,
   type LookAnswer,
+  lampHolds,
   mistAt,
   mistKnows,
   mistsOf,
@@ -138,6 +141,7 @@ import { DemoMenu } from './debug/DemoMenu';
 import { GalleryLabels } from './debug/GalleryLabels';
 import { Overlay } from './debug/Overlay';
 import { ResultsPanel } from './debug/ResultsPanel';
+import { Desk } from './desk/Desk';
 import { levelUpBurst, madeBurst, newSpeciesBurst, specialBurst } from './effects/bursts';
 import { GearSparks, ROD_SPARKS_FROM, rodEffectOf } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
@@ -178,6 +182,7 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { IslesShow } from './isles/IslesShow';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
@@ -744,6 +749,20 @@ async function start(): Promise<void> {
     document.body.append(heads, top, bar, stir);
   }
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
+  /** What moves on the small places near home. The gallery has none. */
+  const isles = world
+    ? new IslesShow(
+        models,
+        {
+          splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+          ripple: (x, z) => ripple(x, z),
+          playAt: (effect, x, z) => sound.playAt(effect, x, z),
+          say: (words) => say(words),
+        },
+        sparks,
+      )
+    : undefined;
+  if (isles) scene.add(isles.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
   pipeline.unreflected.push(sparks.mesh, auras.group, weatherShow.group, boats.wake.mesh);
@@ -1076,6 +1095,8 @@ async function start(): Promise<void> {
     quality: (choice: QualityChoice) => chooseLevel(choice === 'auto' ? undefined : choice),
     doors: (open) => link.askHall({ type: 'open', open }),
     privacy: (privacy) => link.askPeople({ type: 'privacy', privacy }),
+    note: () => desk.writeNote(),
+    rules: () => desk.showRules(),
   });
   settingsPanel.setQuality(chosen ?? 'auto');
   document.body.append(settingsPanel.element);
@@ -1408,6 +1429,7 @@ async function start(): Promise<void> {
         child !== fen?.group &&
         child !== planks?.mesh &&
         child !== bank?.group &&
+        child !== isles?.group &&
         child !== questThings?.group &&
         child !== line.object &&
         child !== splashes.mesh &&
@@ -2416,6 +2438,27 @@ async function start(): Promise<void> {
     unread: (count) => topBar.unread(count),
     more: (id, name) => social.openAt(id, name),
   });
+  /** The word of whoever runs the game, and the notes sent to them. */
+  const desk = new Desk({
+    link: {
+      readWord: (id) => link.readWord(id),
+      sendNote: (text, device) => link.sendNote(text, device),
+    },
+    chat: chatPanel,
+    signIn,
+    notices: noticePanel,
+    isFree: () => !panelIsOpen() && !loop.busy && !card.visible,
+    shut: () => {
+      if (!loop.busy) loop.walk();
+      shutPanels();
+    },
+    say: (words) => say(words),
+    named: (name) => {
+      myName = name;
+      topBar.name(name);
+    },
+    signOut: () => void accountApi.signOut().then(restart),
+  });
   document.body.append(chatPanel.element);
   // --- Other people ---
   // Friends, emotes and finding one another. The room decides all of it.
@@ -2500,6 +2543,7 @@ async function start(): Promise<void> {
       boardPanel,
       visitPanel,
       settingsPanel,
+      desk,
       social,
     ]) {
       panel.close();
@@ -2524,6 +2568,7 @@ async function start(): Promise<void> {
       chatPanel,
       noticePanel,
       settingsPanel,
+      desk,
       social,
     ].some((panel) => panel.isOpen);
   /** Opens the panel. A cast or wait is called off; a fish on the line keeps it shut. */
@@ -2740,6 +2785,28 @@ async function start(): Promise<void> {
       use: () => {
         loop.walk();
         link.askBell({ type: 'punt' });
+      },
+    },
+    {
+      // Dry for whoever has not brought it oil. By day, or lit, there is nothing to do.
+      get label() {
+        return hasOil(ISLES, questLog.records) ? 'Light the lamp' : 'Look at the lamp';
+      },
+      get places(): readonly Place[] {
+        const { quest, step, lamp } = ISLES.beam;
+        const record = questLog.records.find((one) => one.quest === quest);
+        // On the steps that fill it and first light it, the quest has buttons of its own here.
+        if (record && !record.done && record.step <= step) return [];
+        if (!hasOil(ISLES, questLog.records)) return [lamp];
+        return island?.beam || !lampHolds(ISLES, sky.hour) ? [] : [lamp];
+      },
+      use: () => {
+        if (hasOil(ISLES, questLog.records)) {
+          sound.play('special');
+          link.askIsle({ type: 'light' });
+        } else {
+          say('The lamp is dry. Morwen Hale, at the lighthouse on Lanternquay, keeps oil.');
+        }
       },
     },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
@@ -3196,6 +3263,7 @@ async function start(): Promise<void> {
       abandonShip();
       chatPanel.clear();
       social.left();
+      desk.lost();
       showInfo();
     },
     arrived: (id, view) => {
@@ -3286,6 +3354,8 @@ async function start(): Promise<void> {
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
     boards: (message) => boardPanel.heard(message),
+    word: (message) => desk.heard(message),
+    note: (message) => desk.heardNote(message),
     guild: (message) => {
       // What is asked at a tank or the desk of the guild's hall is answered there.
       if (guildHallPanel.isOpen && message.type === 'refused') {
@@ -3729,6 +3799,7 @@ async function start(): Promise<void> {
       seaShoals,
       driftingLight,
       fen,
+      isles,
       boss: bossShow,
       seaFinds,
       arches,
@@ -4320,20 +4391,32 @@ async function start(): Promise<void> {
       },
       { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
+    isles?.update({
+      delta,
+      seconds,
+      hour: sky.hour,
+      player: player.position,
+      camera: rig.camera,
+      lampLit: island?.beam === true,
+    });
     hearBell();
     lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
-    const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
+    // A sky lent by the place is in the picture, so the icon says so too; what it does is the real one's.
+    const lent = inHall ? undefined : overhead.weather;
+    const skyNow = island ? `${weatherSeen()} ${seasonSeen()} ${lent ?? ''}` : '';
     if (skyNow !== skyShown) {
       skyShown = skyNow;
       const kind = weatherKind(WEATHER, weatherSeen());
       const season = WEATHER.seasons.find((entry) => entry.id === seasonSeen());
       topBar.weather(
         island && {
-          weather: weatherSeen(),
+          weather: lent ?? weatherSeen(),
           season: seasonSeen(),
-          words: `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
+          words: lent
+            ? `${weatherKind(WEATHER, lent).name}: here and nowhere else. ${season?.name ?? ''}`
+            : `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
         },
       );
       showInfo();
