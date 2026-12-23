@@ -57,8 +57,8 @@ export const FEN_INSIDES: readonly Inside[] = [
           rules: 0x2f6e74,
           breaks: 0xffa24a,
           wears: 'a fire that burns under the water',
-          light: { color: 0xc8f0ea, strength: 0.72 },
-          soft: { above: 0x7fb8bc, below: 0x3c6c74, strength: 1.3 },
+          light: { color: 0xc8f0ea, strength: 0.9 },
+          soft: { above: 0x8cc4c8, below: 0x447880, strength: 1.35 },
           lamps: 0xffa850,
           lampsLit: 0.45,
           dark: 0x07131a,
@@ -107,6 +107,8 @@ export const FEN_INSIDES: readonly Inside[] = [
           folk: [
             { as: 'woman', x: 4.1, y: FLOOR, z: -1.6, turn: -70 },
             { as: 'man', x: 4.4, y: FLOOR, z: 3.2, turn: -110 },
+            // Nan, who can be talked to (`fenTale.ts`).
+            { as: 'child', x: -1.2, y: FLOOR, z: 2.2, turn: 45 },
           ],
         },
         pools: [
@@ -141,7 +143,7 @@ export const FEN_INSIDES: readonly Inside[] = [
           ['kitchen-table', 2.3, FLOOR, 1.4, 0],
           ['stopped-clock', 5.8, FLOOR, -2.5, -20],
           ['kitchen-dresser', -3.4, FLOOR, 3, 90],
-          ['way-mat', 4.6, FLOOR, 4.6, 0],
+          ['fen-mat', 4.6, FLOOR, 4.6, 0],
           // Up on the landing, where somebody sleeps, or did.
           ['little-bed', -5.3, LANDING, -4.4, 0],
           ['sea-chest', -5.6, LANDING, 0.4, 90],
@@ -171,10 +173,11 @@ export const FEN_INSIDES: readonly Inside[] = [
         id: 'kettle-flue',
         kind: 'ladder',
         a: {
-          ...outside(38.5, -4.9),
+          // The stump of a chimney with Aunt Posset's kettle on it.
+          ...outside(49.21, 3.11),
           reach: 1.7,
           label: 'Climb down the chimney',
-          stand: { ...outside(39.7, -3.9), facing: 45 },
+          stand: { ...outside(48.1, 2.4), facing: 45 },
         },
         b: {
           room: 'drowned-kitchen',
@@ -187,13 +190,13 @@ export const FEN_INSIDES: readonly Inside[] = [
       },
       {
         // There only while the bell rings, from either side: the floor behind it is under water.
-        id: 'eelers-door',
+        id: 'kettle-door',
         kind: 'door',
         a: {
-          ...outside(39.8, 2.3),
-          reach: 1.2,
+          ...outside(49.4, 7.6),
+          reach: 1.3,
           label: 'Knock and go in',
-          stand: { ...outside(40.5, 3), facing: 60 },
+          stand: { ...outside(49.2, 6.5), facing: 180 },
         },
         b: {
           room: 'drowned-kitchen',
@@ -272,7 +275,7 @@ export const FEN_INSIDES: readonly Inside[] = [
           ['up-rope', -5.2, FLOOR, 5.6, 0],
           ['up-stool', 5.6, FLOOR, 1.2, 30],
           ['eight-pegs', -5.6, FLOOR, 0.2, 90],
-          ['way-mat', 1.4, FLOOR, 7.3, 0],
+          ['fen-mat', 1.4, FLOOR, 7.3, 0],
         ],
         hung: [
           ['up-window', -2.6, FLOOR, -7.55, 0],
@@ -334,7 +337,7 @@ export const FEN_INSIDES: readonly Inside[] = [
           ['kept-boots', 2.1, FLOOR, 0.2, -30],
           ['gold-moss', -2.2, FLOOR, 1, 0],
           ['gold-moss', 2.4, FLOOR, -1.4, 90, 1],
-          ['way-mat', 0, FLOOR, 1.75, 0],
+          ['fen-mat', 0, FLOOR, 1.75, 0],
         ],
         blocking: { 'butter-barrel': 0.9, 'kept-cake': 0.9, 'kept-boots': 0.8 },
       },

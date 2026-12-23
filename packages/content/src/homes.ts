@@ -31,8 +31,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(12.5, 23.3),
     y: STREET,
     hints: [
-      'My bed rustles. All the beds in our house rustle. Father brings his work home.',
-      'There is a boat on our roof. Nobody will say how it got there.',
+      'All the beds in our house rustle. Father brings his work home.',
+      'There is a boat on our roof. Nobody will say how.',
     ],
     thanks: 'That is our boat! And that is our roof under it. Mind the reeds, they are everywhere.',
     light: at(9.6, 31.6),
@@ -43,8 +43,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(41.6, 3.6),
     y: STREET,
     hints: [
-      'You smell our house before you see it. One gets to like it, by and by.',
-      'We keep long baskets on the roof, to dry. Things have been known to climb out of them.',
+      'You smell our house before you see it. I like it now.',
+      'We dry long baskets on the roof. Things climb out of them.',
     ],
     thanks: 'Smell that? Home. Come in for supper. No? Everybody says no.',
     light: at(40.4, 1),
@@ -55,8 +55,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(37.2, 55.6),
     y: STREET,
     hints: [
-      'Mother says our house is mostly holes, tied together. It is a joke about her work.',
-      'There is always a net over our roof. It is the first roof you pass, coming in by water.',
+      'Mother says our house is mostly holes, tied together.',
+      'A net hangs over our roof. It is the first you pass, by water.',
     ],
     thanks: 'She has left it out to dry again. It has never once been dry.',
     light: at(39.4, 43.4),
@@ -68,7 +68,7 @@ const HOUSES: readonly LostHome[] = [
     y: STREET,
     hints: [
       'Nothing stays where you put it in our house. It rolls.',
-      'Our chimney has hoops round it, and it leaks. My uncle made it. He makes barrels.',
+      'Our chimney has hoops round it. My uncle makes barrels.',
     ],
     thanks: 'He is asleep in the big one. You can hear him. It booms.',
     light: at(46.6, 25.6),
@@ -79,8 +79,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(6.2, 21.2),
     y: STREET,
     hints: [
-      'My granny waters the roof. She says that somebody has to.',
-      'There is a flower in a pot, right up on the ridge. It is older than I am.',
+      'My granny waters the roof. Somebody has to, she says.',
+      'There is a flower in a pot, right up on the ridge.',
     ],
     thanks: 'She has kept me a slice. She always keeps a slice. She does not say who for.',
     light: at(5.8, 21.6),
@@ -91,8 +91,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(33.2, 45.6),
     y: STREET,
     hints: [
-      'People knock on our window in the night and say: are you awake? Then Father goes out.',
-      'We have an oar on the roof, so that people know who to wake.',
+      'People knock on our window at night, and Father goes out.',
+      'There is an oar on our roof, so that people know who to wake.',
     ],
     thanks:
       'He left the oar out. Then he is in. He will want to row you somewhere. Do not let him.',
@@ -104,8 +104,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(-6.7, 52.8),
     y: STREET,
     hints: [
-      'We have six chairs and all of them are wet. Granddad says it is the fashion.',
-      'It is past the reeds, all by itself, where the boards stop. You see it better in the water.',
+      'We have six chairs, and one of them is always wet.',
+      'It is past the reeds, all by itself, where the boards stop.',
     ],
     thanks: 'You found it! Hardly anybody does. Take a lamp. We have such a lot of lamps.',
     light: at(-5.4, 51.2),
@@ -116,8 +116,8 @@ const HOUSES: readonly LostHome[] = [
     ...at(21.3, 1.8),
     y: STREET,
     hints: [
-      'We eat off the good plates every day. They are the ones that came out wrong.',
-      'Our roof is blue. The tiles were a mistake as well, and Mother liked them.',
+      'We eat off the good plates. They are the ones that came out wrong.',
+      'Our roof is blue. The tiles were a mistake as well.',
     ],
     thanks: 'Blue as anything. You must take a plate. Take two. Please, take some plates.',
     light: at(19.6, 5.2),

@@ -61,8 +61,8 @@ def spade_marks(m, outline, top, foot):
     for (ax, az), (bx, bz) in zip(outline, outline[1:] + outline[:1]):
         long = math.hypot(bx - ax, bz - az)
         turn = -math.degrees(math.atan2(bz - az, bx - ax))
-        for i in range(int(long / 0.62)):
-            t = (i + 0.5) * 0.62 / long
+        for i in range(int(long / 1.1)):
+            t = (i + 0.5) * 1.1 / long
             x, z = ax + (bx - ax) * t, az + (bz - az) * t
             if z < -6 or at_steps(x, z, -0.1):
                 continue
@@ -136,6 +136,13 @@ def isle_moss(m, v):
                  (wide[k][0], TOP + 0.05, wide[k][1]), (wide[k][0], TOP - 0.7, wide[k][1])] for k in (i, j)]).paint(
             ("maple", "inkRed", "mapleOrange")[i % 3])
 
+
+
+@moss("isle-mistmere-fen-cushions", sits="water")
+def isle_cushions(m, v):
+    """What grows on it, and where feet and spades have been."""
+    foot, low, middle, top, eye = (line(n) for n in ("foot", "low", "middle", "top", "eye"))
+    m.box(0.2, 0.3, 0.2).at(-46, -0.2, 0).paint("peat")
     # Peat laid bare on the step that is being cut, and where feet go.
     m.land([(-57, 4.4), (-52, 5.2), (-44, 5.9), (-38, 5.4), (-34.6, 4), (-33, 6.2), (-37, 8.2), (-44, 9.4), (-52, 8.2), (-57.6, 5.6)],
            LOW + 0.012, LOW - 0.1).paint("cinderStem")
@@ -184,9 +191,9 @@ def peat_stack(m, v):
     if v == 0:
         for layer in range(5):
             long = 2.5 - layer * 0.28
-            for i in range(int(long / 0.3)):
+            for i in range(int(long / 0.42)):
                 for side in (-1, 1):
-                    m.box(0.22, 0.2, 0.46).turn(m.between(-6, 6)).at(-long / 2 + (i + 0.5) * 0.3, layer * 0.2, side * (0.34 - layer * 0.06)).paint(
+                    m.box(0.32, 0.2, 0.46).turn(m.between(-6, 6)).at(-long / 2 + (i + 0.5) * 0.42, layer * 0.2, side * (0.34 - layer * 0.06)).paint(
                         m.pick(("bogWood", "cinderStem", "peat")))
         m.box(1.4, 0.1, 0.5).at(0, 1.0, 0).paint("fenMossSun")
         return
@@ -250,7 +257,7 @@ def turf_hut(m, v):
     m.box(0.8, 0.62, 0.1).at(0.75, 0.55, deep / 2 + 0.03).paint("windowLit").use("window")
     m.box(0.06, 0.62, 0.12).at(0.75, 0.55, deep / 2 + 0.05).paint("fenRootTop")
     m.box(0.8, 0.06, 0.12).at(0.75, 0.83, deep / 2 + 0.05).paint("fenRootTop")
-    m.light(0.75, 0.9, deep / 2 + 0.6)
+    m.light(0.75, 0.9, deep / 2 + 0.3)
     m.cylinder(0.2, 0.7, 7).at(1.0, 2.2, -0.3).paint("fenStone")
     m.cylinder(0.24, 0.1, 7).at(1.0, 2.86, -0.3).paint("fenStoneWet")
 
@@ -295,10 +302,11 @@ def sundew(m, v):
     """Flat red rosettes, each finger with a bright drop at its end."""
     for k in range(3):
         cx, cz = 0.3 * math.cos(k * 2.1 + v), 0.3 * math.sin(k * 2.1 + v)
-        for i in range(7):
-            a = i / 7 * math.tau + k
+        m.box(0.1, 0.08, 0.1).at(cx, 0, cz).paint("fenMoss")
+        for i in range(5):
+            a = i / 5 * math.tau + k
             m.box(0.24, 0.03, 0.07).turn(-math.degrees(a)).at(cx + 0.14 * math.cos(a), 0.06, cz + 0.14 * math.sin(a)).paint("maple" if i % 2 else "inkRed")
-            m.ball(0.035).at(cx + 0.28 * math.cos(a), 0.08, cz + 0.28 * math.sin(a)).paint("sparkWhite").use("glow")
+            m.box(0.05, 0.05, 0.05).at(cx + 0.28 * math.cos(a), 0.08, cz + 0.28 * math.sin(a)).paint("sparkWhite").use("glow")
 
 
 @moss("moss-lamp", 2)

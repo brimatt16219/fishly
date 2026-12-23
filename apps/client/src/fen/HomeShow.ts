@@ -28,6 +28,8 @@ const LAST_WORD = 5;
 const OVER = 0.32;
 /** Beyond this from the Fen's middle nothing of it is drawn. */
 const SHOWN_WITHIN = 110;
+/** How clearly they are seen, of 1. */
+const STRENGTH = 0.95;
 
 const LOST_LINES: Readonly<Record<Stray['as'], readonly string[]>> = {
   man: [
@@ -91,6 +93,8 @@ export class HomeShow {
   private readonly time = uniform(0);
   private last: { words: string; until: number } | undefined;
   private seconds = 0;
+  /** Whether the player is in the Fen, or in a room of it. */
+  private near = false;
   private nextSpark = 0;
   private readonly ramp = [0xfff6d8, 0xffc860, 0xe08a3c].map((hex) => new THREE.Color(hex));
 
@@ -191,6 +195,7 @@ export class HomeShow {
   /** What the goal line says, while there is something to say. */
   get goal(): string | undefined {
     const { own, lit, seconds } = this;
+    if (!this.near) return undefined;
     if (own?.with) return 'Which house is theirs? Knock and see';
     if (own) return `Somebody is lost ${own.stray.where}`;
     if (lit) return `A window is lit. Cast into its light ${countWords(lit.until - seconds)}`;
@@ -200,6 +205,7 @@ export class HomeShow {
   /** Where that leads, for an arrow. Nobody points at a house. */
   get at(): THREE.Vector3 | undefined {
     const { own, lit } = this;
+    if (!this.near) return undefined;
     if (own && !own.with) return this.arrow.set(own.stray.x, own.stray.y + 2.2, own.stray.z);
     if (!own && lit) return this.arrow.set(lit.home.light.x, 1.4, lit.home.light.z);
     return undefined;
@@ -221,7 +227,8 @@ export class HomeShow {
     camera: THREE.Camera,
     seconds: number,
     player: { x: number; y: number; z: number },
-    strength: number,
+    /** In a room of the Fen, where all of it is known and none of it seen. */
+    inRoom: boolean,
   ): void {
     this.seconds = seconds;
     this.time.value = Math.floor(seconds / SPARK_STEP) * SPARK_STEP;
@@ -230,6 +237,7 @@ export class HomeShow {
       this.last = { words: 'The window has gone dark.', until: seconds + LAST_WORD };
     }
     const near = Math.hypot(player.x - FEN_AT.x, player.z - FEN_AT.z) < SHOWN_WITHIN;
+    this.near = near || inRoom;
     this.group.visible = near && this.ready();
     if (!this.group.visible) return;
     this.shine(seconds);
@@ -260,7 +268,7 @@ export class HomeShow {
     for (const as of KINDS)
       for (let slot = used[as]; slot < OF_EACH; slot++)
         figures.set(KINDS.indexOf(as) * OF_EACH + slot, 0);
-    figures.strength.value = strength;
+    figures.strength.value = STRENGTH;
     figures.update(camera, seconds);
   }
 

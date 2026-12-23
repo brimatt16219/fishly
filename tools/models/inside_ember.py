@@ -62,6 +62,14 @@ def folds(m, long, high, edge):
 ear.walls(folds)
 
 
+@here("ember-mat")
+def ember_mat(m, v):
+    """A mat of red felt before a door in the near wall, and what light comes in under it."""
+    m.box(1.7, 0.02, 0.5).at(0, 0, 0.42).paint("emberWhite")
+    m.box(1.4, 0.05, 0.75).paint("canvasRed")
+    m.box(1.1, 0.055, 0.45).paint("clothMustard")
+
+
 @here("whorl-steps")
 def whorl_steps(m, v):
     """Up onto the whorl, towards -z: four soft steps, a rope to hold."""
@@ -128,7 +136,7 @@ def fork_rack(m, v):
 @here("ear-drum", sits="wall")
 def ear_drum(m, v):
     """The drum: a pale round skin as tall as a barn door, tight, with light behind it."""
-    m.cylinder(1.5, 0.16, 18).tilt(x=90).at(0, 1.42, -0.04).paint("coralDark")
+    m.cylinder(1.5, 0.16, 18).tilt(x=90).at(0, 1.52, -0.04).paint("coralDark")
     m.cylinder(1.34, 0.12, 18).tilt(x=90).at(0, 1.42, 0.05).paint("skinLight").use("flame")
     m.cylinder(0.72, 0.06, 14).tilt(x=90).at(0.1, 1.5, 0.14).paint("blossomLight").use("flame")
     m.box(0.12, 1.0, 0.05).tilt(z=-28).at(-0.1, 1.5, 0.19).paint("ivoryLight")
@@ -302,7 +310,7 @@ def great_button(m, v):
 @here("warm-drift", 2)
 def warm_drift(m, v):
     for x, z, r, colour in ((0, 0, 1.1, "blossomLight"), (1.1, 0.3, 0.8, "coralOrange"), (-1.0, 0.4, 0.75, "cloudWhite"), (0.3, 0.7, 0.6, "cloudWhite")):
-        m.ball(r * (0.86 if v else 1)).scale(1.2, 0.62, 1).at(x, -0.22, z).paint("lampRose" if colour == "coralOrange" else colour)
+        m.ball(r * (0.86 if v else 1)).scale(1.2, 0.62, 1).at(x, -0.18, z).paint("lampRose" if colour == "coralOrange" else colour)
 
 
 @here("sun-snowman")
@@ -353,14 +361,14 @@ def check_cloth(m, v):
     from insides import within
     outline = grow(dream.shell, -0.12)
     hole = grow(dream.pools["dream"][1], 0.44)
-    size = 0.95
-    for i in range(-11, 12):
-        for j in range(-10, 11):
+    size = 1.3
+    for i in range(-8, 9):
+        for j in range(-7, 8):
             x, z = i * size, j * size
             corners = [(x + dx * size * 0.49, z + dz * size * 0.49) for dx, dz in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
             if not all(within(outline, cx, cz) and not within(hole, cx, cz) for cx, cz in corners):
                 continue
-            m.land(corners, 0.07, 0.0).paint("canvasRed" if (i + j) % 2 else "paintWhite")
+            m.land(corners, 0.07, -0.02).paint("canvasRed" if (i + j) % 2 else "paintWhite")
     # The rim of the plate that the pool is.
     rim, inner = grow(dream.pools["dream"][1], 0.5), grow(dream.pools["dream"][1], 0.02)
     for i in range(len(rim)):
@@ -383,7 +391,7 @@ def great_pea(m, v):
 @here("bread-hill")
 def bread_hill(m, v):
     """Half a roll, as large as a haystack, with a slab of butter sliding down it."""
-    m.ball(1.5, 2).scale(1.25, 0.8, 0.95).at(0, -0.3, 0).paint("crate")
+    m.ball(1.5, 2).scale(1.25, 0.8, 0.95).at(0, -0.18, 0).paint("crate")
     m.ball(1.3, 2).scale(1.2, 0.62, 0.9).at(0, 0.62, 0.02).paint("crateDark")
     for x in (-0.7, 0, 0.7):
         m.box(0.12, 0.08, 1.3).tilt(z=-x * 24).at(x, 2.0 - abs(x) * 0.36, 0.1).paint("lantern")
@@ -434,7 +442,7 @@ def camp_lamp(m, v):
     m.lathe([(0.24, 0.92), (0.26, 0.95), (0.24, 0.98)], 9).paint("iron")
     for i, (r, colour) in enumerate(((1.5, "emberMid"), (0.95, "emberGold"))):
         m.cylinder(r, 0.02 + i * 0.01, 14).paint(colour).use("flame")
-    m.light(0, 1.0, 0)
+    m.light(0, 0.9, 0)
 
 
 # --- The Night Exchange ----------------------------------------------------------------------
@@ -450,14 +458,14 @@ def tooth_drawers(m, v):
     wide = (3.4, 4.0)[v]
     m.box(wide, 2.9, 0.4).at(0, 0, 0.18).paint("trunk")
     m.box(wide + 0.14, 0.12, 0.5).at(0, 2.9, 0.2).paint("sunGold")
-    columns = int(wide / 0.48)
+    columns = int(wide / 0.6)
     for i in range(columns):
-        for j in range(6):
-            x, y = -wide / 2 + (i + 0.5) * wide / columns, 0.1 + j * 0.46
+        for j in range(5):
+            x, y = -wide / 2 + (i + 0.5) * wide / columns, 0.1 + j * 0.55
             out = 0.16 if v == 1 and i == 4 and j == 2 else 0
-            m.box(wide / columns - 0.06, 0.4, 0.06 + out).at(x, y, 0.4 + out / 2).paint(("door", "plankDark")[(i + j) % 2])
+            m.box(wide / columns - 0.06, 0.48, 0.06 + out).at(x, y, 0.4 + out / 2).paint(("door", "plankDark")[(i + j) % 2])
             m.box(0.09, 0.11, 0.07).at(x, y + 0.14, 0.45 + out).paint("porcelain")
-            m.box(0.2, 0.05, 0.02).at(x, y + 0.29, 0.44 + out).paint("ivoryDark")
+            m.box(0.2, 0.05, 0.02).at(x, y + 0.36, 0.44 + out).paint("ivoryDark")
 
 
 @here("tooth-counter")
@@ -486,7 +494,7 @@ def tooth_counter(m, v):
     m.box(0.09, 0.1, 0.08).at(0.24, 1.27, 0.1).paint("porcelain")
     m.box(0.4, 0.05, 0.3).turn(-10).at(-0.4, 1.05, 0.2).paint("canvasRed")
     m.cylinder(0.07, 0.22, 6).at(-1.0, 1.06, 0.1).paint("lantern").use("flame")
-    m.light(-1.0, 1.6, 0.4)
+    m.light(-1.0, 1.45, 0.4)
 
 
 @here("coin-heap")
@@ -561,7 +569,7 @@ def tooth_notice(m, v):
     m.box(0.4, 0.05, 0.02).at(-0.3, 1.16, 0.1).paint("blossom")
 
 
-@model("cradle-frame", ISLAND, sits="air")
+@model("cradle-frame", ISLAND)
 def cradle_frame(m, v):
     """What his dreams hang from: a hoop on a long bent pole, planted behind his brow. Its foot is at the origin."""
     at = [(0, 0, 0), (0, 2.6, 0.1), (0, 4.4, 0.9), (0, 5.2, 2.4), (0, 5.2, 3.6)]
@@ -569,17 +577,19 @@ def cradle_frame(m, v):
         r = 0.08
         m.loft([[(ax - r, ay, az - r), (ax + r, ay, az - r), (ax + r, ay, az + r), (ax - r, ay, az + r)],
                 [(bx - r, by, bz - r), (bx + r, by, bz - r), (bx + r, by, bz + r), (bx - r, by, bz + r)]]).paint("post")
-    m.lathe([(1.0, 0), (1.06, 0.05), (1.0, 0.1)], 14).at(0, 4.6, 3.6).paint("woodPale")
+    for i in range(16):
+        a = (i + 0.5) / 16 * math.tau
+        m.box(0.42, 0.09, 0.09).turn(-math.degrees(a) + 90).at(math.cos(a), 4.6, 3.6 + math.sin(a)).paint("woodPale")
     for i in range(4):
         a = i / 4 * math.tau + 0.4
         m.loft([[(math.cos(a) - 0.015, 4.66, 3.6 + math.sin(a)), (math.cos(a) + 0.015, 4.66, 3.6 + math.sin(a)), (math.cos(a), 4.69, 3.6 + math.sin(a))],
                 [(-0.015, 5.2, 3.6), (0.015, 5.2, 3.6), (0, 5.22, 3.6)]]).paint("rope")
 
 
-@model("cradle-piece", ISLAND, variants=4, sits="air")
+@model("cradle-piece", ISLAND, variants=4, sits="water")
 def cradle_piece(m, v):
     """What hangs from it for each dream: a knitted whale, a flake, a pea in its pod, a lamp. Hung from its top."""
-    m.box(0.025, 0.7, 0.025).at(0, -0.7, 0).paint("rope")
+    m.box(0.025, 0.74, 0.025).at(0, -0.7, 0).paint("rope")
     if v == 0:
         m.ball(0.3).scale(1.5, 0.9, 0.8).at(0, -1.2, 0).paint("canvasBlue")
         m.box(0.12, 0.3, 0.4).at(-0.52, -1.05, 0).paint("canvasBlue")
@@ -587,7 +597,8 @@ def cradle_piece(m, v):
         m.box(0.06, 0.06, 0.5).at(0.26, -0.96, 0).paint("sunGold")
     elif v == 1:
         for turn in (0, 60, 120):
-            m.box(0.95, 0.1, 0.1).tilt(z=turn).at(0.475 * math.cos(math.radians(turn)), -1.05 - 0.475 * math.sin(math.radians(turn)), 0).paint("cloudWhite")
+            a = math.radians(turn)
+            m.loft([[(s * 0.5 * math.cos(a) + k * 0.05 * -math.sin(a), -1.1 + s * 0.5 * math.sin(a) + k * 0.05 * math.cos(a), z) for s, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for z in (-0.05, 0.05)]).paint("cloudWhite")
         m.box(0.2, 0.2, 0.16).at(0, -1.12, 0).paint("coralOrange").use("flame")
     elif v == 2:
         m.loft([[(-0.6, -1.0, 0)] * 6, [(0.0 + 0.0, -1.0 + 0.2 * math.sin(a), 0.2 * math.cos(a)) for a in [k / 6 * math.tau for k in range(6)]], [(0.6, -1.0, 0)] * 6]).paint("leaves")
@@ -599,9 +610,10 @@ def cradle_piece(m, v):
         m.box(0.3, 0.06, 0.3).at(0, -1.16, 0).paint("iron")
 
 
-@model("lid-glow", ISLAND, sits="air")
+@model("lid-glow", ISLAND, sits="water")
 def lid_glow(m, v):
     """The light that comes out under his lid while he dreams, along the rim of it: tinted by the page."""
+    m.box(0.1, 0.1, 0.1).at(0, -0.06, 0).paint("sparkWhite").use("flame")
     count = 14
     for i in range(count):
         t0, t1 = i / count * 2 - 1, (i + 0.86) / count * 2 - 1

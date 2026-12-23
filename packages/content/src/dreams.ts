@@ -112,8 +112,8 @@ export const DREAMS: DreamRules = {
       look: {
         rules: 0x2c3a78,
         breaks: 0xffb454,
-        light: { color: 0xd0dcff, strength: 0.85 },
-        soft: { above: 0x8c9ce0, below: 0x3c4a90, strength: 1.35 },
+        light: { color: 0xd0dcff, strength: 0.62 },
+        soft: { above: 0x7c8cd4, below: 0x303c80, strength: 1.2 },
         dark: 0x060818,
         lampsLit: 0.6,
         motes: [{ colors: [0xffffff, 0xffe9a8, 0x8c9ce0], rise: 0.03, every: 1.6, shape: 'plus' }],

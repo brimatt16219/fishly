@@ -275,7 +275,7 @@ export const EMBERJAW_WITHIN_FISH: readonly FishSpecies[] = [
       pelvic: 0,
       sideFins: { shape: 'rays', edge: SNOW },
       eye: 0.16,
-      colors: { back: 0xffd8c0, side: 0xffffff, belly: 0xffeedc, fin: 0xffc8a0, eye: EYE },
+      colors: { back: 0xffd8c0, side: 0xfff2ea, belly: 0xffeedc, fin: 0xffc8a0, eye: EYE },
       pattern: { kind: 'dots', color: 0xffb488, amount: 0.4, rows: [1, 3] },
     },
   },

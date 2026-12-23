@@ -1,5 +1,5 @@
 import { BELL, GHOSTS, GOOD_NIGHTS, ghostAt, SUNK_LAMPS } from '@fishly/content';
-import { MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/lanternquay';
+import { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, TOWER } from '@fishly/content/lanternquay';
 import type { BellState } from '@fishly/shared';
 import { length, positionWorld, step, uniform, vec2, vec3, vertexColor } from 'three/tsl';
 import * as THREE from 'three/webgpu';
@@ -282,6 +282,8 @@ export class FenShow {
         }),
       ),
       { model: 'ghost-supper', ...at(TABLE.x, TABLE.z), y: TABLE.y, turn: turned },
+      // The front door of the house under the kettle, with its light on.
+      { model: 'ghost-doorway', ...at(KETTLE_DOOR.x, KETTLE_DOOR.z + 0.9), y: 0.6 },
       { model: 'ghost-garlands', ...at(TOWER.x, TOWER.z), turn: Math.PI / 4 },
       // Seven at the table, their feet hidden under it.
       ...DINERS.map((as, i): Memory => {

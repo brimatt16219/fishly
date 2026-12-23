@@ -124,7 +124,10 @@ const cotton: Row[] = PATCHES.flatMap(([x, z, y, reach, count], patch) =>
 );
 
 export const HIGH_MOSS = {
-  ground: ['isle-mistmere-fen-moss', 0, 0, 0, 45] as Row,
+  ground: [
+    ['isle-mistmere-fen-moss', 0, 0, 0, 45],
+    ['isle-mistmere-fen-cushions', 0, 0, 0, 45],
+  ] as readonly Row[],
   walkways: turnedSpots(WALKWAYS),
   lamps: turnedSpots(LAMPS),
   things: [

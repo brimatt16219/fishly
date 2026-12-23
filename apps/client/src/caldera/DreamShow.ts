@@ -1,4 +1,10 @@
-import { DREAMS, type DreamWord, INSIDE_ROOMS, type RoomLook } from '@fishly/content';
+import {
+  DREAMS,
+  type DreamWord,
+  INSIDE_ROOMS,
+  type PlacedRoom,
+  type RoomLook,
+} from '@fishly/content';
 import {
   CRADLE,
   EMBERJAW_CALDERA,
@@ -66,6 +72,8 @@ export class DreamShow {
   private readonly pieces = new Map<string, THREE.Object3D>();
   private last: { words: string; until: number } | undefined;
   private seconds = 0;
+  /** Whether the player is on the Caldera, or inside it. */
+  private isNear = false;
   private readonly place = INSIDE_ROOMS.find(({ room }) => room.id === DREAMS.room);
 
   constructor(options: DreamShowOptions) {
@@ -141,14 +149,18 @@ export class DreamShow {
     return this.now?.look;
   }
 
-  /** The lights that stand in the dream. */
-  lamps(room: string | undefined): readonly LampSpot[] {
-    if (room !== DREAMS.room) return [];
-    return this.built.get(this.now?.id ?? '')?.lights ?? [];
+  /**
+   * The lights of the dream, of its water among them, in place of those that
+   * the room has of its own. Nothing for any other room.
+   */
+  lamps(room: string | undefined): readonly LampSpot[] | undefined {
+    const now = this.now;
+    return room === DREAMS.room && now ? this.built.get(now.id)?.lights : undefined;
   }
 
   get goal(): string | undefined {
     const { dream, seconds } = this;
+    if (!this.isNear) return undefined;
     const left = dream && dreamLeft(DREAMS, seconds - dream.from);
     if (dream && left !== undefined) {
       const what = dream.word.label.replace(/^.*: /, '');
@@ -159,14 +171,16 @@ export class DreamShow {
     return this.last && seconds < this.last.until ? this.last.words : undefined;
   }
 
-  update(seconds: number, player: { x: number; z: number }, room: string | undefined): void {
+  update(seconds: number, player: { x: number; z: number }, place: PlacedRoom | undefined): void {
     this.seconds = seconds;
+    const room = place?.room.id;
     const now = this.now;
     const inDream = room === DREAMS.room;
     if (inDream && now && !this.built.has(now.id)) this.build(now);
     for (const [id, { group }] of this.built) group.visible = inDream && id === now?.id;
     const at = EMBERJAW_CALDERA_AT;
     const near = !room && Math.hypot(player.x - at.x, player.z - at.z) < SHOWN_WITHIN;
+    this.isNear = near || place?.inside.of === DREAMS.place;
     if (near) this.standOutside();
     const { outside } = this;
     if (!outside) return;
@@ -202,7 +216,12 @@ export class DreamShow {
       group.add(made.value);
     }
     this.group.add(group);
-    this.built.set(word.id, { group, lights: [...lights] as LampSpot[] });
+    const shines = (place.room.pools ?? []).flatMap(({ shines: spots = [] }) =>
+      spots.map(({ x, y, z }) =>
+        Object.assign(new THREE.Vector3(sea.x + x, y, sea.z + z), { color: word.glow.rim }),
+      ),
+    );
+    this.built.set(word.id, { group, lights: [...(lights as LampSpot[]), ...shines] });
   }
 
   /** What there is of it on his face. */

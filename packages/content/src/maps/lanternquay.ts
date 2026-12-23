@@ -39,7 +39,7 @@ export { type RoomSide, WALL_WAYS } from './insideRooms.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
-export { MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
+export { KETTLE_DOOR, MISTMERE_FEN, OLD_HOUSES, type OldHouse, TOWER } from './mistmereFen.ts';
 export { placements } from './rows.ts';
 
 /**

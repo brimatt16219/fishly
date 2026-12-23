@@ -102,7 +102,7 @@ export const EMBER_INSIDES: readonly Inside[] = [
           ['fork-rack', -4.6, FLOOR, 4.6, 130],
           ['ember-lamp', 2.4, WHORL, -5.7, 0],
           ['ember-lamp', -5.9, FLOOR, 3, 0],
-          ['way-mat', 1.2, FLOOR, 6.9, 0],
+          ['ember-mat', 1.2, FLOOR, 6.9, 0],
         ],
         hung: [['ear-drum', 0.1, WHORL, -7.2, 0]],
         blocking: {
@@ -120,8 +120,8 @@ export const EMBER_INSIDES: readonly Inside[] = [
           rules: 0x5c3a5e,
           breaks: 0xf2d9a0,
           wears: 'three small bones, each as large as a cart',
-          light: { color: 0xf4dcf0, strength: 0.8 },
-          soft: { above: 0xa880b0, below: 0x5c3a5e, strength: 1.3 },
+          light: { color: 0xf8e4f0, strength: 1 },
+          soft: { above: 0xbc94c4, below: 0x6c466e, strength: 1.4 },
           lamps: 0xffd890,
           lampsLit: 0.45,
           dark: 0x140c18,
@@ -137,7 +137,7 @@ export const EMBER_INSIDES: readonly Inside[] = [
         ],
         things: [
           ...BONES.map(({ id, x, z }) => [`bone-${id}`, x, FLOOR, z, -20] as const),
-          ['way-mat', 0, FLOOR, 3.1, 0],
+          ['ember-mat', 0, FLOOR, 3.1, 0],
         ],
         blocking: { 'bone-hammer': 0.8, 'bone-anvil': 0.85, 'bone-stirrup': 0.8 },
       },
@@ -276,7 +276,7 @@ export const EMBER_INSIDES: readonly Inside[] = [
           ['coin-heap', 3.2, FLOOR, -2, 0],
           ['little-steps', -3.2, FLOOR, -2.2, 0],
           ['night-coat', 3.9, FLOOR, 1.9, -40],
-          ['way-mat', -2.6, FLOOR, 2.95, 0],
+          ['ember-mat', -2.6, FLOOR, 2.95, 0],
         ],
         hung: [
           ['tooth-drawers', -2.6, FLOOR, -3.35, 0, 0],

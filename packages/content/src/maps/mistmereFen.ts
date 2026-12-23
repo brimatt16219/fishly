@@ -232,8 +232,6 @@ const THINGS: readonly Row[] = [
   ['laid-table', 50.35, 0.6, -1.13, 125],
   ['humming-well', 52.75, 0.6, -2.69, 45],
   ['chimney-stack', 39.03, 0, -4.24, 45],
-  // The way down into the house under it (`insides/fenInsides.ts`), with Aunt Posset's kettle on it.
-  ['warm-flue', 38.5, 0.66, -4.9, 45],
   ['chimney-stack', 36.35, 0, -8.34, 45],
   // Where an old way stops short.
   ['way-end', 3.11, 0.6, 25.17, 135],
@@ -511,6 +509,9 @@ function laid(ax: number, az: number, bx: number, bz: number): Row[] {
   });
 }
 
+/** Where the front door stood of the house that nobody lives under now. */
+export const KETTLE_DOOR = { x: 49.4, z: 7.6 } as const;
+
 /** The old streets. They hold whoever walks on them while the bell rings, and some for good once earned. */
 const STREETS: readonly { id: string; rows: readonly Row[]; open: readonly WayKey[] }[] = [
   {
@@ -576,7 +577,8 @@ const STREETS: readonly { id: string; rows: readonly Row[]; open: readonly WayKe
     rows: [
       ...laid(12.1, 17.6, 12.6, 23.6),
       ...laid(43.6, 4.6, 39.6, 2.6),
-      ...laid(39.2, -2.6, 39.4, 2.4),
+      // The front step of the house under Aunt Posset's kettle (`insides/fenInsides.ts`).
+      ...laid(KETTLE_DOOR.x - 0.6, 4, KETTLE_DOOR.x, KETTLE_DOOR.z),
       // The High Street, from the pier to the netmakers', and off it to the ferrymen's.
       ...laid(40.8, 37.6, 38, 55.8),
       ...laid(39.4, 45.8, 33, 45.6),
@@ -767,7 +769,7 @@ export const MISTMERE_FEN = {
     ['isle-mistmere-fen-bed', 0, 0, 0],
     ['isle-mistmere-fen-ground', 0, 0, 0],
   ] as readonly Row[],
-  cliffs: [HIGH_MOSS.ground] as readonly Row[],
+  cliffs: HIGH_MOSS.ground,
   lawn: [] as readonly Row[],
   walkways: placedWays,
   lamps: placedLamps,
@@ -802,7 +804,6 @@ export const MISTMERE_FEN = {
 /** Models only the Fen has that stand in a player's way. */
 export const MISTMERE_FEN_BLOCKING: Readonly<Record<string, number>> = {
   ...HIGH_MOSS_BLOCKING,
-  'warm-flue': 0.8,
   'bell-stairhead': 0.9,
   belfry: 1,
   'sunk-roof': 1,

@@ -2,6 +2,7 @@ import {
   type Earn,
   FISH,
   HIDDEN_PLACES,
+  INSIDE_ROOMS,
   QUESTS,
   type Quest,
   REQUESTS,
@@ -11,6 +12,7 @@ import {
   WEEK,
 } from '@fishly/content';
 import {
+  insideAt,
   insideOf,
   requestGift,
   type WeekMessage,
@@ -77,7 +79,11 @@ export interface QuestPanelOptions {
  */
 export function roleWords({ role, x, z }: Townsperson): string {
   if (insideOf(x, z) === 'bellows') return `${role} in the Bellows, on Emberjaw Caldera`;
-  const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
+  // Somebody indoors is on the island that their room is in.
+  const { of } = insideAt(INSIDE_ROOMS, x, z)?.inside ?? {};
+  const place = SEA.places.find((one) =>
+    of === undefined ? Math.hypot(x - one.x, z - one.z) <= one.radius : one.id === of,
+  );
   return place ? `${role} on ${place.name}` : role;
 }
 

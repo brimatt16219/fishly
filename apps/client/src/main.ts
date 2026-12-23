@@ -3601,7 +3601,7 @@ async function start(): Promise<void> {
           ],
     ),
     ...PAST_FOLK.map((person) => ({
-      label: `Talk to ${lowerFirst(person.name)}`,
+      label: `Talk to ${person.name.replace(/^The /, 'the ')}`,
       get places(): readonly Place[] {
         return wasRinging ? [person] : [];
       },
@@ -5398,8 +5398,13 @@ async function start(): Promise<void> {
       delta,
       bell.holds(seconds) && (bell.since(seconds) ?? 0) > 0.5,
     );
-    homes?.update(rig.camera, seconds, player.position, 0.95);
-    dreams?.update(seconds, player.position, insides?.at(player.position)?.room.id);
+    homes?.update(
+      rig.camera,
+      seconds,
+      player.position,
+      insides?.at(player.position)?.inside.of === HOMES.place,
+    );
+    dreams?.update(seconds, player.position, insides?.at(player.position));
     // Quarterholm's four are where they lie (`quarterholm/seasons.ts`); the wash goes by where the player is.
     sky.season = washAt(SEASON_LOOKS, weatherShow.season, player.position.x, player.position.z);
     sky.flash = weatherShow.flash;
@@ -6166,10 +6171,11 @@ async function start(): Promise<void> {
       } else if (!hold?.group.visible) {
         // The lamp in the Dawdler's tree goes where it goes.
         const spots = [
-          ...(pastRooms?.still(lamps.spots, inRoom) ?? lamps.spots),
+          ...(dreams?.lamps(inRoom?.room.id) ??
+            pastRooms?.still(lamps.spots, inRoom) ??
+            lamps.spots),
           ...((inRoom && insides?.lit(inRoom)) ?? []),
           ...((inRoom && pastRooms?.lamps(inRoom)) ?? []),
-          ...(dreams?.lamps(inRoom?.room.id) ?? []),
           ...(dawdler ? [dawdler.lamp] : []),
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),

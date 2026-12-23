@@ -74,7 +74,8 @@ export const FEN_TALE: readonly Quest[] = [
     steps: [
       {
         goal: 'Climb down the chimney under the kettle',
-        waiting: 'The kettle sits on it. Along the boards, from chimney to chimney. Mind the soot.',
+        waiting:
+          'It is the stump with my kettle on it, right behind me. Mind the soot, and mind the kettle.',
         task: {
           by: 'visit',
           ...inRoom('drowned-kitchen', 4.6, -3.9),

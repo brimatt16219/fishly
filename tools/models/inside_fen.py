@@ -48,11 +48,11 @@ def kitchen_shell(m, v):
     for (ax, bx) in ((-3.9, -3.55), (-1.65, 6.4)):
         for i in range(max(2, int((bx - ax) / 0.9) + 1)):
             count = max(1, int((bx - ax) / 0.9))
-            m.box(0.09, 0.62, 0.09).at(ax + (bx - ax) * i / count, top, -3.06).paint("bogWood")
-        m.box(bx - ax, 0.08, 0.14).at((ax + bx) / 2, top + 0.6, -3.06).paint("fenRootTop")
+            m.box(0.09, 0.62, 0.09).at(ax + (bx - ax) * i / count, top, -2.93).paint("bogWood")
+        m.box(bx - ax, 0.08, 0.14).at((ax + bx) / 2, top + 0.6, -2.93).paint("fenRootTop")
     for i in range(9):
-        m.box(0.09, 0.62, 0.09).at(-3.96, top, -2.9 + i).paint("bogWood")
-    m.box(0.14, 0.08, 8.1).at(-3.96, top + 0.6, 1.1).paint("fenRootTop")
+        m.box(0.09, 0.62, 0.09).at(-3.82, top, -2.9 + i).paint("bogWood")
+    m.box(0.14, 0.08, 8.1).at(-3.82, top + 0.6, 1.1).paint("fenRootTop")
     # Low edges on the two open sides.
     m.box(10.4, 0.2, 0.3).at(1.25, FLOOR - 0.05, 5.32).paint("fenStone")
     m.box(0.3, 0.2, 8.5).at(6.52, FLOOR - 0.05, 1.1).paint("fenStone")
@@ -70,9 +70,18 @@ def kitchen_floor(m, v):
 kitchen.walls(studs("wallBlue", "bogWood", "fenDeck", every=2.1))
 
 
+@here("fen-mat")
+def fen_mat(m, v):
+    """A mat of plaited reed before a door in the near wall, and what light comes in under it."""
+    m.box(1.7, 0.02, 0.5).at(0, 0, 0.42).paint("spiritPale")
+    for i in range(5):
+        m.box(1.4, 0.05, 0.13).at(0, 0, -0.3 + i * 0.15).paint("reedStem" if i % 2 else "rope")
+
+
 @here("kitchen-flight", sits="water")
 def kitchen_flight(m, v):
     """The stair from the landing down to the floor, towards +z. Its lower half is green."""
+    m.box(1.6, 0.08, 0.5).at(0, -0.06, 2.5).paint("fenStone")
     for i in range(7):
         y = 1.9 * (7 - i) / 7 - 0.02
         m.box(1.6, 0.1, 0.42).at(0, y - 0.1, 0.18 + i * 0.36).paint("fenDeck" if i < 2 else "mossBlue" if i % 2 else "fenWood")
@@ -102,19 +111,20 @@ def kitchen_hearth(m, v):
 @here("hearth-blaze")
 def hearth_blaze(m, v):
     """The fire as it was: over the logs, and all over the floor before it."""
+    m.box(1.4, 0.18, 0.2).at(0, 0, 0.1).paint("coralOrange").use("flame")
     for x, tall, colour in ((-0.5, 0.5, "coralOrange"), (-0.15, 0.75, "lantern"), (0.25, 0.6, "coralOrange"), (0.55, 0.42, "lantern"), (0.02, 0.4, "sparkWhite")):
         m.cone(0.2, tall, 6).at(x, 0.18, 0.1).paint(colour).use("flame")
     for i, (w, colour) in enumerate(((2.6, "coralOrange"), (1.9, "lantern"))):
         m.box(w, 0.012, 1.3 - i * 0.5).at(0, 0.03 + i * 0.006, 1.1).paint(colour).use("flame")
-    m.light(0, 1.0, 1.0)
+    m.light(0, 0.9, 1.0)
 
 
 @here("hearth-under", sits="water")
 def hearth_under(m, v):
     """The same fire seen through the water, from over it: a warm stain, in steps."""
-    for i, (w, d, colour) in enumerate(((3.4, 1.7, "emberMid"), (2.4, 1.1, "coralOrange"), (1.3, 0.55, "lantern"))):
-        m.box(w, 0.012, d).at(0, i * 0.008, d / 2).paint(colour).use("flame")
-    m.light(0, 0.8, 0.8)
+    for i, (w, d, colour) in enumerate(((1.75, 1.9, "poolMint"), (1.4, 1.45, "emberMid"), (0.95, 0.95, "coralOrange"), (0.5, 0.5, "lantern"))):
+        ring = m.uneven([(w * math.cos(k / 10 * math.pi), d * math.sin(k / 10 * math.pi)) for k in range(11)], 9, 0.1)
+        m.land(ring, 0.004 + i * 0.008, -0.004).paint(colour).use("flame")
 
 
 @here("kitchen-table")
@@ -139,7 +149,7 @@ def laid_supper(m, v):
     m.lathe([(0.1, 0), (0.15, 0.14), (0.08, 0.3), (0.1, 0.36)], 7).at(0.55, 0, 0).paint("paintBlue")
     m.cylinder(0.04, 0.24, 6).at(0.05, 0, 0).paint("ivoryLight")
     m.cone(0.05, 0.14, 5).at(0.05, 0.24, 0).paint("sparkWhite").use("flame")
-    m.light(0.05, 0.5, 0)
+    m.light(0.05, 0.34, 0)
 
 
 @here("afloat-things", sits="water")
@@ -250,11 +260,9 @@ def top_shelf(m, v):
 
 @here("round-window", sits="wall")
 def round_window(m, v):
-    """A window with the lake on the wrong side of it: green, and a fish going by."""
+    """A round window over the bed, with nothing but white behind it: mist, or the day."""
     m.cylinder(0.62, 0.1, 12).tilt(x=90).at(0, 1.45, 0.0).paint("bogWood")
-    m.cylinder(0.5, 0.1, 12).tilt(x=90).at(0, 1.45, 0.03).paint("poolMint").use("flame")
-    m.box(0.3, 0.12, 0.03).at(0.05, 1.42, 0.14).paint("poolDeep")
-    m.box(0.1, 0.2, 0.03).at(-0.15, 1.38, 0.14).paint("poolDeep")
+    m.cylinder(0.5, 0.1, 12).tilt(x=90).at(0, 1.45, 0.03).paint("spiritPale").use("flame")
     m.box(1.0, 0.06, 0.05).at(0, 1.42, 0.13).paint("bogWood")
 
 
@@ -287,7 +295,7 @@ def nans_lamp(m, v):
     m.box(0.3, 0.05, 0.3).paint("bogWood")
     m.box(0.22, 0.32, 0.22).at(0, 0.05, 0).paint("lantern").use("flame")
     m.pyramid(0.34, 0.16, 0.34).at(0, 0.37, 0).paint("bogWood")
-    m.light(0, 0.6, 0)
+    m.light(0, 0.5, 0)
 
 
 # --- Under the bell: everything hangs from the floor -----------------------------------------
@@ -462,24 +470,10 @@ def gold_moss(m, v):
         a = i * 2.4 + v
         r = 0.13 * math.sqrt(i) * 2.2
         m.ball(0.2 - i * 0.012).scale(1, 0.6, 1).at(r * math.cos(a), -0.02, r * math.sin(a)).paint("birchLeafPale" if i % 3 == 0 else "birchLeaf").use("glow")
-    m.light(0, 0.5, 0)
+    m.light(0, 0.2, 0)
 
 
 # --- Out of doors, what belongs to them ------------------------------------------------------
-
-
-@model("warm-flue", FEN)
-def warm_flue(m, v):
-    """A chimney pot broad enough to climb into, its lid pushed over, a kettle on the rim."""
-    m.cylinder(0.56, 0.42, 9, top=0.5).paint("kilnBrick")
-    m.lathe([(0.6, 0.34), (0.62, 0.48), (0.5, 0.48)], 9).paint("roofDark")
-    m.cylinder(0.42, 0.03, 9).at(0, 0.46, 0).paint("blackSandDark")
-    m.cylinder(0.26, 0.02, 8).at(0, 0.49, 0).paint("lantern").use("lamp")
-    m.box(0.5, 0.05, 0.05).at(0, 0.5, 0.1).paint("iron")
-    m.lathe([(0.2, 0.5), (0.25, 0.6), (0.2, 0.76), (0.08, 0.82)], 8).at(-0.3, 0, -0.2).paint("clothTeal")
-    m.box(0.2, 0.05, 0.05).tilt(z=-30).at(-0.06, 0.66, -0.14).paint("clothTeal")
-    m.box(0.26, 0.04, 0.04).at(-0.3, 0.92, -0.2).paint("iron")
-    m.light(0, 1.0, 0)
 
 
 @model("bell-stairhead", FEN, sits="water")
