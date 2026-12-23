@@ -448,9 +448,9 @@ describe('steps to show, wait, gather, wave and keep still', () => {
     const shown = (fish: { fishId: string; coat?: string; shiny?: true }, person = 'corin') =>
       questAfter(quest, newQuest(quest.id), { type: 'shown', person, fish }, CONTENT);
     expect(shown({ fishId: 'dock-sprat' })).toBeUndefined();
-    expect(shown({ fishId: 'dock-sprat', shiny: true })).toBeUndefined();
     expect(shown({ fishId: 'dock-sprat', coat: 'mossback' }, 'marisol')).toBeUndefined();
     expect(shown({ fishId: 'dock-sprat', coat: 'mossback' })?.step).toBe(1);
+    expect(shown({ fishId: 'dock-sprat', shiny: true })?.step).toBe(1);
   });
 
   it('waits from the first look at the clock, also while nobody looks', () => {

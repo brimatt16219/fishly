@@ -15,7 +15,7 @@ export const NOTICING_QUESTS: readonly Quest[] = [
     needs: { level: 10, visited: 'coral-steps' },
     ask: [
       'I have made a varnish, and I cannot tell you what colour it is. It keeps changing its mind.',
-      'Show me a fish with a coat on. Any coat. I only want to look, and then I shall know what I have made.',
+      'Show me a fish that is dressed up: in a coat, or Shiny. I only want to look, and then I shall know.',
     ],
     replies: [
       {
@@ -33,13 +33,13 @@ export const NOTICING_QUESTS: readonly Quest[] = [
     off: 'It is NOT just brown!',
     steps: [
       {
-        goal: 'Show Corin Vask a fish with a coat on',
+        goal: 'Show Corin a fish in a coat, or a Shiny one',
         waiting:
-          'A coat, mind. Mossy, rusty, glassy, whatever they are wearing. You keep the fish.',
+          'Mossy, rusty, glassy, Shiny, whatever they are wearing. You keep the fish. Fog is good for coats.',
         task: {
           by: 'show',
           person: 'corin',
-          wants: { special: 'coat' },
+          wants: { special: 'any' },
           lines: [
             'Hold it to the light. No, there. THAT is what it is. I have made that, and by the bucket.',
             'There, one rod done. Now nobody breathes on it for two days. You may breathe elsewhere.',
