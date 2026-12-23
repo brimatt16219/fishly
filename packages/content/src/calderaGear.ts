@@ -68,7 +68,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     description: 'A hundred times into the fire, and into the sea after each. It remembers both.',
     path: 'main',
     soldIn: 'emberjaw-caldera',
-    price: 900_000,
+    price: 800_000,
     level: 1,
     needs: { by: 'page', area: 'emberjaw-caldera', share: 0.5 },
     stats: { lure: 70, luck: 215, control: 32, calm: 32, strength: 60_000 },

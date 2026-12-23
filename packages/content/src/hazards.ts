@@ -1,7 +1,9 @@
 import type { KeyThing } from './gearTypes.ts';
 import type { GearShop, HazardGround, HazardRules, HazardZone, SafeGear } from './hazardTypes.ts';
+import { INSIDE_ROOMS } from './insides/index.ts';
 import { SMALL_PLACES } from './places/index.ts';
 import { LARGE_PLACES } from './places/large.ts';
+import { SEA } from './sea.ts';
 import { SHRINE } from './shrine.ts';
 
 /**
@@ -129,6 +131,14 @@ export const HAZARDS: HazardRules = {
   zones: [
     ...SMALL_PLACES.flatMap(({ sea, hazards }) => lies(sea, hazards)),
     ...LARGE_PLACES.flatMap(({ sea, parts }) => parts.flatMap(({ hazards }) => lies(sea, hazards))),
+    ...INSIDE_ROOMS.flatMap(({ sea, inside, room }) => {
+      const over = SEA.places.find(({ id }) => id === inside.of);
+      return lies(sea, room.hazards).map((zone) => ({
+        ...zone,
+        place: inside.of,
+        ...(over && { under: { x: over.x, z: over.z } }),
+      }));
+    }),
   ],
   wakes: [
     ...SHRINE.wakes,

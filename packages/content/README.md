@@ -13,72 +13,75 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 
 ## Files
 
-| File                    | Holds                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------- |
-| `src/types.ts`          | The shape of every entry, with a note on each field                                                     |
-| `src/areas.ts`          | The eight areas and the open sea, their level bands, base XP and waters                                 |
-| `src/rarities.ts`       | The six rarities and their XP multipliers                                                               |
-| `src/rods.ts`           | Rods. Each needs a model of the same name as its id                                                     |
-| `src/shops.ts`          | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
-| `src/bags.ts`           | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
-| `src/baits.ts`          | Baits: price, level and what each does. Which fish like one is secret                                   |
-| `src/bobbers.ts`        | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
-| `src/charms.ts`         | Charms: what earns each and what it does                                                                |
-| `src/gearTypes.ts`      | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
-| `src/parts.ts`          | Crafting parts, and how often and beside which fish each comes up                                       |
-| `src/altar.ts`          | The relics, the altar in its grotto, its hours and prices                                               |
-| `src/enchants.ts`       | What the altar puts on a rod, in four pools                                                             |
-| `src/week.ts`           | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
-| `src/recipes.ts`        | What the workbench makes, out of what, and where one stands                                             |
-| `src/traps.ts`          | Traps and nets                                                                                          |
-| `src/fenGear.ts`        | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
-| `src/fish/<area>.ts`    | The public half of each fish in an area                                                                 |
-| `src/variants.ts`       | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
-| `src/weather.ts`        | What each weather does and is called, how many are forecast, the seasons and their length               |
-| `src/secret/weather.ts` | How often each weather comes, and when the rare ones can                                                |
-| `src/secret/<area>.ts`  | The secret half of each fish in an area, by fish id                                                     |
-| `src/secret/odds.ts`    | The chance of each rarity and its ceiling under luck                                                    |
-| `src/secret/rules.ts`   | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes          |
-| `src/cast.ts`           | How far a cast goes, how long it charges and flies. Public                                              |
-| `src/world.ts`          | The length of a game day and how fast a player walks. Public                                            |
-| `src/levels.ts`         | The level cap and the scale of the XP curve                                                             |
-| `src/reel.ts`           | How the reel bar moves and scores. Public                                                               |
-| `src/secret/fight.ts`   | How each behaviour moves a fish in a fight                                                              |
-| `src/sea.ts`            | The one sea: how far it reaches, and every place in it with its name, note, middle and size             |
-| `src/aquarium.ts`       | Aquarium halls: rooms, tanks, habitats, decorations, what each costs, what fish earn, food and stickers |
-| `src/flotsam.ts`        | What floats at sea and what a buried chest is certain to give, as players are told it                   |
-| `src/secret/flotsam.ts` | How often things float by, what they hold, and where chests are buried                                  |
-| `src/secret/shoals.ts`  | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
-| `src/secret/lights.ts`  | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
-| `src/townsfolk.ts`      | The townsfolk: who they are, where they stand, their greeting and lines                                 |
-| `src/guide.ts`          | The guided first catch, step by step                                                                    |
-| `src/bosses.ts`         | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
-| `src/secret/bosses.ts`  | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
-| `src/quests.ts`         | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
-| `src/guilds.ts`         | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
-| `src/hidden.ts`         | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
-| `src/arches.ts`         | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
-| `src/raftmarket.ts`     | Raftmarket: its berths, what players stand on, and what its stalls want for what they give              |
-| `src/stopclock.ts`      | Stopclock: where its hands are set, and what opens that                                                 |
-| `src/weighhouse.ts`     | The Weighhouse: how heavy a player's stone is, and how long the basin stays full                        |
-| `src/dawdler.ts`        | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
-| `src/quarterholm.ts`    | Quarterholm: whose pond is whose, and how long the day left over lasts                                  |
-| `src/secret/puzzles.ts` | How each puzzle is solved. Only the room knows                                                          |
-| `src/places/`           | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
-| `src/places/large.ts`   | The places too large to be drawn whole, which come in parts                                             |
-| `src/planned.ts`        | Where every place still to be built goes. Only tests read it                                            |
-| `src/hazards.ts`        | Cold, storm and depth: the gear, its prices and grades, and what is said                                |
-| `src/caldera.ts`        | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
-| `src/calderaGear.ts`    | Its rods, bobbers, charms and ornament                                                                  |
-| `src/calderaQuests.ts`  | Its quests, the chimes, its hidden places and titles                                                    |
-| `src/isles.ts`          | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
-| `src/shadows.ts`        | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
-| `src/hold.ts`           | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
-| `src/slagwaterCut.ts`   | Slagwater Cut: when each crack of the crust parts and shuts, what lives in it, and where slag drips     |
-| `src/bellows.ts`        | The Bellows: the giant's breath, what the lava is while it is low and high, the hatch and the door      |
-| `src/maps/`             | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
-| `src/validate.ts`       | The checker: every rule the data must keep                                                              |
-| `src/check.ts`          | Runs the checker for `pnpm build`                                                                       |
+| File                        | Holds                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `src/types.ts`              | The shape of every entry, with a note on each field                                                     |
+| `src/areas.ts`              | The eight areas and the open sea, their level bands, base XP and waters                                 |
+| `src/rarities.ts`           | The six rarities and their XP multipliers                                                               |
+| `src/rods.ts`               | Rods. Each needs a model of the same name as its id                                                     |
+| `src/shops.ts`              | Where fish are sold and gear is bought, and whose rods each tackle shop sells                           |
+| `src/bags.ts`               | Fish bags, smallest first: how many fish, price and level. Never remove or shrink one                   |
+| `src/baits.ts`              | Baits: price, level and what each does. Which fish like one is secret                                   |
+| `src/bobbers.ts`            | Bobbers, sold or earned. Each needs a model, `bobber-<id>`                                              |
+| `src/charms.ts`             | Charms: what earns each and what it does                                                                |
+| `src/gearTypes.ts`          | What gear can give (`GearGives`), and the shape of parts, relics, recipes, traps and nets               |
+| `src/parts.ts`              | Crafting parts, and how often and beside which fish each comes up                                       |
+| `src/altar.ts`              | The relics, the altar in its grotto, its hours and prices                                               |
+| `src/enchants.ts`           | What the altar puts on a rod, in four pools                                                             |
+| `src/week.ts`               | The Tide Table: the jobs of a week, what they pay and the prizes                                        |
+| `src/recipes.ts`            | What the workbench makes, out of what, and where one stands                                             |
+| `src/traps.ts`              | Traps and nets                                                                                          |
+| `src/fenGear.ts`            | The Fen's parts, recipes and gear, and what waits for its boss, behind a switch                         |
+| `src/fish/<area>.ts`        | The public half of each fish in an area                                                                 |
+| `src/variants.ts`           | What can be special about a fish: Shiny, Blessed, and the coats, with looks and prices                  |
+| `src/weather.ts`            | What each weather does and is called, how many are forecast, the seasons and their length               |
+| `src/secret/weather.ts`     | How often each weather comes, and when the rare ones can                                                |
+| `src/secret/<area>.ts`      | The secret half of each fish in an area, by fish id                                                     |
+| `src/secret/odds.ts`        | The chance of each rarity and its ceiling under luck                                                    |
+| `src/secret/rules.ts`       | The numbers behind a catch: wait, weight, caps, the time to hook a bite, nibbles, splash sizes          |
+| `src/cast.ts`               | How far a cast goes, how long it charges and flies. Public                                              |
+| `src/world.ts`              | The length of a game day and how fast a player walks. Public                                            |
+| `src/levels.ts`             | The level cap and the scale of the XP curve                                                             |
+| `src/reel.ts`               | How the reel bar moves and scores. Public                                                               |
+| `src/secret/fight.ts`       | How each behaviour moves a fish in a fight                                                              |
+| `src/sea.ts`                | The one sea: how far it reaches, and every place in it with its name, note, middle and size             |
+| `src/aquarium.ts`           | Aquarium halls: rooms, tanks, habitats, decorations, what each costs, what fish earn, food and stickers |
+| `src/flotsam.ts`            | What floats at sea and what a buried chest is certain to give, as players are told it                   |
+| `src/secret/flotsam.ts`     | How often things float by, what they hold, and where chests are buried                                  |
+| `src/secret/shoals.ts`      | Shoals: how many, how long, how fast they drift and how much sooner fish bite                           |
+| `src/secret/lights.ts`      | The drifting light of Mistmere Fen: where it may lie, how long and how much sooner fish bite            |
+| `src/townsfolk.ts`          | The townsfolk: who they are, where they stand, their greeting and lines                                 |
+| `src/guide.ts`              | The guided first catch, step by step                                                                    |
+| `src/bosses.ts`             | The great bosses: arena, masks, marks, the bar, the meter, news and prizes. Types in `src/bossTypes.ts` |
+| `src/secret/bosses.ts`      | How each boss fights and what wakes it. Rerun `pnpm boss` after a change                                |
+| `src/quests.ts`             | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/guilds.ts`             | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
+| `src/hidden.ts`             | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
+| `src/arches.ts`             | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
+| `src/raftmarket.ts`         | Raftmarket: its berths, what players stand on, and what its stalls want for what they give              |
+| `src/stopclock.ts`          | Stopclock: where its hands are set, and what opens that                                                 |
+| `src/weighhouse.ts`         | The Weighhouse: how heavy a player's stone is, and how long the basin stays full                        |
+| `src/dawdler.ts`            | The Dawdler: its round, what players stand on, where boats are tied up, its waters and who lives there  |
+| `src/quarterholm.ts`        | Quarterholm: whose pond is whose, and how long the day left over lasts                                  |
+| `src/secret/quickWaters.ts` | Waters in which fish always bite sooner than elsewhere, and by how much                                 |
+| `src/secret/puzzles.ts`     | How each puzzle is solved. Only the room knows                                                          |
+| `src/places/`               | The small places of the sea, one file each, and the people, quests and gear of the Near Isles           |
+| `src/places/large.ts`       | The places too large to be drawn whole, which come in parts                                             |
+| `src/planned.ts`            | Where every place still to be built goes. Only tests read it                                            |
+| `src/hazards.ts`            | Cold, storm and depth: the gear, its prices and grades, and what is said                                |
+| `src/caldera.ts`            | Emberjaw Caldera's people, and the lullaby that sends its giant back to sleep                           |
+| `src/calderaGear.ts`        | Its rods, bobbers, charms and ornament                                                                  |
+| `src/calderaQuests.ts`      | Its quests, the chimes, its hidden places and titles                                                    |
+| `src/isles.ts`              | What the small places do by the hour of the day: the boil, the closing hand, the beam                   |
+| `src/shadows.ts`            | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`  |
+| `src/insides/`              | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them        |
+| `src/cups.ts`               | The cups that float down Coral Steps: their two ways, how fast, and the water beside them               |
+| `src/hold.ts`               | The Low Hold: its key, its hatch and ladder, and its two waters by a player's lamp                      |
+| `src/slagwaterCut.ts`       | Slagwater Cut: when each crack of the crust parts and shuts, what lives in it, and where slag drips     |
+| `src/bellows.ts`            | The Bellows: the giant's breath, what the lava is while it is low and high, the hatch and the door      |
+| `src/maps/`                 | Each island: what stands where, the land, walls and waters, and what blocks. Public                     |
+| `src/validate.ts`           | The checker: every rule the data must keep                                                              |
+| `src/check.ts`              | Runs the checker for `pnpm build`                                                                       |
 
 ## Adding a fish
 
@@ -107,10 +110,11 @@ The smaller places of the sea are one file each in `src/places`, listed in `src/
 5. A place may keep a `sky` of its own: a weather, a season, or four seasons by its quarters (`turned` has them meet along x and z). Fish that wish for it bite there at any time, though less often than under the real sky (`borrowed` in `src/secret/odds.ts`), and coats of a weather or a season never come from it.
 6. What a place does by the hour, as the kettle boils and the stone hand closes, is data in `src/isles.ts` with its rule in `packages/shared/src/isles.ts`: work it out from the hour alone, so that the room and every page agree with nothing sent. A water may turn into another one meanwhile (`turns`), with fish of its own. What moves is drawn in `apps/client/src/isles`. Water lying on the land that is fished goes in `pools`, and a sky may `reach` past the shore.
    Water that lies quite still over land one walks on is a pool marked `still`: the page draws it apart, as a mirror (`apps/client/src/skyglass`). It has no walls round it, so it is waded in.
-7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` and `src/places/bellows.ts` with a name of its own in `insideOf`.
+7. People, shops, quests and hidden places are added to their own lists. A place that nobody can sail to is in `OFF_CHART` in `src/sea.ts`. It is written like `src/maps/roomBelow.ts` and reached by a `Passage`, or, if those in it should meet nobody outside, like `src/places/lowHold.ts` and `src/places/bellows.ts` with a name of its own in `insideOf`. A new one is an inside instead: see below.
 8. A step `{ by: 'sail', within: 'fair' }` of a quest is the course of the Whistling Arches, `{ by: 'visit', afloat: true }` counts only aboard a boat, and `{ by: 'lull' }` is being there as the giant of Emberjaw is sung to sleep. The Dawdler's round and the berths of Raftmarket have to stay clear of a new place: `packages/shared/src/dawdler.test.ts` measures it.
-9. A line in `src/flights.ts`: what the camera glides over at a player's first landing, ending at what the place is remembered by, and the words under its name. A test fails for a place without one, among them those that move and those on no chart.
-10. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
+9. Add it to `PLACES` in `tools/balance/places.mjs`, with its levels, its waters and what it does to a cast, and run `pnpm places`: beside the others of its levels it should be best at something, within about a quarter of the middle one in coins and XP. If it brings too little, a line in `src/secret/quickWaters.ts` is the least that helps. Prices of fish go by rarity alone.
+10. A line in `src/flights.ts`: what the camera glides over at a player's first landing, ending at what the place is remembered by, and the words under its name. A test fails for a place without one, among them those that move and those on no chart.
+11. A row in the Progress table of the build plan, a paragraph in the design bible, and a look at it on desktop and on a portrait phone.
 
 A line may go up on a kite instead of being thrown: `src/kitehook.ts` says from where and through which waters. A pool marked `cloud` is no water, and its model draws all of it. A water that holds one visitor for one player, as a flower of `src/cinderbloom.ts` does, needs no Common fish of its own.
 
@@ -137,11 +141,28 @@ A place of more than about 150 m is written in **parts**. The page builds each p
 
 One rule for all three (`packages/shared/src/hazard.ts`, decided by the room in `apps/server/src/room/Hazards.ts`). With gear of a zone's grade the zone is not there: no bar, no upkeep, nothing wears out. Without it a player is told at the line what is missing and where it is sold, shows it, holds out for 15 seconds while the edge of the picture closes in three steps, may turn back at any time, and at last wakes at the nearest shrine with everything.
 
-- **A zone** is a line in `hazards` of a small place or of a part: `{ kind: 'cold', grade: 1, outline, name: 'the Shin Road' }`. `name` is what the gear's page says it opens. A deck is shelter unless the zone says `afloat: true`. Let the line lie where it can be seen, and leave something worth seeing within 12 seconds of it.
+- **A zone** is a line in `hazards` of a small place, of a part or of a room of an inside: `{ kind: 'cold', grade: 1, outline, name: 'the Shin Road' }`. `name` is what the gear's page says it opens. A deck is shelter unless the zone says `afloat: true`. Let the line lie where it can be seen, and leave something worth seeing within 12 seconds of it.
 - **Gear** is in `src/hazards.ts`, by grades from 1, each dearer than the last. It is a key thing: owned once, saved for good, never traded. Its look is `gear-<id>-<joint>` in `tools/models/weather_gear.py`.
 - **Where it is sold** is `gearShop` of the place. The checker refuses a zone whose gear is sold nowhere.
 - **The other way to it** is `way`: a recipe that makes `{ kind: 'key', id }`, or a quest whose prize has `gear`. The checker wants both ends to agree.
 - **Where people wake** is `wakes` of a place with a shrine: four spots or more, a metre apart.
+## Adding an inside
+
+An inside is a group of rooms joined by doors: a cellar, a home, a temple, a library. It is all data, in `src/insides`, and its types with a note on every field are in `src/insideTypes.ts`. Each room is a floor of its own on the sea's one map, far off every chart (`src/insides/index.ts` finds it a spot), so whatever works out of doors works in it with nothing more: walking, heights, fishing, people, quests, puzzles, hidden places, other players. Two players see each other when they are in the same room, and are too far apart to be seen or heard when they are not.
+
+1. **Write the look down first:** the colour that rules a room, the one that breaks it and what wears it (`rules`, `breaks`, `wears`). Two rooms side by side should never be alike; a plain passage between them makes the change felt. The build stops at a room too dark to walk in on a phone by day.
+2. **Outlines** go in `src/insides/<name>.json`, which Blender reads too: for each room its `floor`, the `shell` its walls stand on, how high the `wall` is, `raised` floors with `gaps` where a stair or a bridge meets them, `pools`, and `open` where there is no wall but an edge. Walls, water and the edges of raised floors stop players by themselves. A flight of stairs needs `walls` along its sides.
+3. **Rooms and doors** go in `src/insides/<name>.ts`, in a list that `src/insides/index.ts` joins to `INSIDES`:
+   - `things` stand in the room. `hung` things are on a wall: they go when it does, by the way they face. What one walks up or over is in `walkways`.
+   - A pool names its area and habitat. Its water is the lamp of the room: `glow` is its light and `shines` where that falls on the floor. `shapes` swim in it, for looks. Fish go in as anywhere else (Adding a fish); every water needs its Common fish without preferences. An inside with a page of its own gets an area without levels, as the Scullery has. Adding fish to the page of a big island makes that page longer for everybody.
+   - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
+   - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
+   - A cave that a boat sails into is not built yet. Give it a door at its mouth.
+4. **People, quests, hidden places** go in their own lists, at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
+5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
+6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
+
+`fishly.connection.changeClock({ at: ... })` with a spot of a room stands you in it.
 
 ## Lava
 

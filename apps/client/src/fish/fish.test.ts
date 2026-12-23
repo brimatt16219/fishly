@@ -96,6 +96,7 @@ describe('a curved body', () => {
       'forkstroke',
       'fortune-fin',
       'godsash',
+      'jughandle-eel',
       'kippertie',
       'knockernose',
       'ladlejaw',

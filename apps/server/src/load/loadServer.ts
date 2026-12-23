@@ -8,6 +8,7 @@ import { PlayerStore } from '../db/PlayerStore.ts';
 import { listWatched } from '../db/watch.ts';
 import { startGameServer } from '../gameServer.ts';
 import { islandSettings, MAX_PLAYERS } from '../room/IslandRoom.ts';
+import { readParts, scatter, timeParts } from './parts.ts';
 
 /**
  * The game server for the load test, in a process of its own so the bots'
@@ -17,7 +18,8 @@ import { islandSettings, MAX_PLAYERS } from '../room/IslandRoom.ts';
  * prints a line of JSON with what it is costing: how late its event loop
  * runs (the delay every message waits behind), processor time and memory.
  * With `boats` after the port, every stand-in owns a rowboat, and with `walk` all the
- * gear against cold, storm and depth.
+ * gear against cold, storm and depth. With `parts`, most of them stand about the sea, and
+ * it says what each thing costs that the room does by its clock.
  */
 const port = Number(process.argv[2] ?? 2610);
 const EVERY_MS = 5000;
@@ -72,6 +74,8 @@ class Walkers extends PlayerStore {
 
 const STORES = { boats: BoatOwners, walk: Walkers } as const;
 const kind = process.argv[3];
+const parts = kind === 'parts';
+if (parts) timeParts();
 const database = await openDatabase();
 const store = new (kind === 'boats' || kind === 'walk' ? STORES[kind] : Grown)(database.db);
 // All twenty in one room, though none of them is a friend.
@@ -112,6 +116,10 @@ setInterval(() => {
       loopMaxMs: Math.round(delay.max / 1e4) / 100,
     }),
   );
+  if (parts) {
+    console.log(JSON.stringify({ parts: readParts((now - at) / 1000) }));
+    scatter();
+  }
   delay.reset();
   utilisation = performance.eventLoopUtilization();
   cpu = process.cpuUsage();

@@ -15,6 +15,7 @@ import { WalkBot } from './walkBot.ts';
  *   pnpm load boats         20 bots sail a boat each for a minute, all in sight of one another
  *   pnpm load walk          20 bots only walk for a minute, on the quay and then all over
  *                           the proving ground, 400 by 200 m (docs/results.md, section 6)
+ *   pnpm load parts         what each thing costs that the room does by its clock, for a minute
  *   pnpm load boss          20 bots fight Ithmere in one room, from its call to its end
  *   pnpm load slow          the reel on slow connections: a few bots at each delay
  *   pnpm load slow 1600     the same at one round trip, in milliseconds
@@ -39,33 +40,39 @@ const PORT = 2610;
 const run = Date.now().toString(36);
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/** One part of what a room does by its clock: milliseconds and calls a second, and its longest call. */
+interface Part {
+  part: string;
+  ms: number;
+  calls: number;
+  most: number;
+}
+
 async function startServer(
-  boats = false,
-  proving = false,
-): Promise<{ child: ChildProcess; samples: Sample[] }> {
-  const child = spawn(
-    process.execPath,
-    [SERVER, String(PORT), ...(boats ? ['boats'] : proving ? ['walk'] : [])],
-    {
-      stdio: ['ignore', 'pipe', 'inherit'],
-      env: { ...process.env, FISHLY_PROVING: proving ? '1' : '' },
-    },
-  );
+  mode?: 'boats' | 'parts' | 'walk',
+): Promise<{ child: ChildProcess; samples: Sample[]; parts: Part[][] }> {
+  const child = spawn(process.execPath, [SERVER, String(PORT), ...(mode ? [mode] : [])], {
+    stdio: ['ignore', 'pipe', 'inherit'],
+    // Those who walk do so on the proving ground, which nobody else ever sees.
+    env: { ...process.env, FISHLY_PROVING: mode === 'walk' ? '1' : '' },
+  });
   const samples: Sample[] = [];
+  const parts: Part[][] = [];
   const lines = createInterface({ input: child.stdout as NodeJS.ReadableStream });
   await new Promise<void>((ready, failed) => {
     child.once('exit', () => failed(new Error('The load server stopped before it was ready')));
     lines.on('line', (line) => {
       try {
-        const data = JSON.parse(line) as Sample & { ready?: boolean };
+        const data = JSON.parse(line) as Sample & { ready?: boolean; parts?: Part[] };
         if (data.ready) ready();
+        else if (data.parts) parts.push(data.parts);
         else samples.push(data);
       } catch {
         console.log(line);
       }
     });
   });
-  return { child, samples };
+  return { child, samples, parts };
 }
 
 function add(tallies: Tally[]): Tally {
@@ -139,7 +146,7 @@ async function play(
 }
 
 async function crowd(seconds: number, boats = false): Promise<void> {
-  const { child, samples } = await startServer(boats);
+  const { child, samples } = await startServer(boats ? 'boats' : undefined);
   try {
     const before = samples.length;
     const { tally, bytes, elapsed } = await play(20, seconds, 0, 0, boats);
@@ -179,7 +186,7 @@ async function crowd(seconds: number, boats = false): Promise<void> {
 
 /** Twenty stand-ins walk to and fro: what it costs the room to look where each of them may stand. */
 async function walk(seconds: number, far: boolean): Promise<void> {
-  const { child, samples } = await startServer(false, true);
+  const { child, samples } = await startServer('walk');
   const target = { host: '127.0.0.1', port: PORT };
   const proxy = await startDelayProxy({ target, oneWayMs: 0, jitterMs: 0 });
   try {
@@ -203,6 +210,44 @@ async function walk(seconds: number, far: boolean): Promise<void> {
     await Promise.all(bots.map((bot) => bot.stop()));
   } finally {
     await proxy.close();
+    child.kill();
+  }
+}
+
+/** What the room does by its clock, part by part, with twenty in it of whom most stand about the sea. */
+async function clockwork(seconds: number): Promise<void> {
+  const { child, samples, parts } = await startServer('parts');
+  try {
+    await play(20, seconds, 0, 0);
+    const counted = parts.slice(-Math.max(1, Math.floor(seconds / 5) - 1));
+    const names = counted[0]?.map(({ part }) => part) ?? [];
+    const rows = names.map((name) => {
+      const each = counted.flatMap((all) => all.filter(({ part }) => part === name));
+      const average = (of: (one: Part) => number) =>
+        each.reduce((sum, one) => sum + of(one), 0) / each.length;
+      return {
+        part: name,
+        ms: average(({ ms }) => ms),
+        calls: average(({ calls }) => calls),
+        most: Math.max(...each.map(({ most }) => most)),
+      };
+    });
+    console.log('\nWhat the room does by its clock, for each second, with 20 in it');
+    console.table(
+      rows
+        .sort((a, b) => b.ms - a.ms)
+        .map(({ part, ms, calls, most }) => ({
+          part,
+          'ms a second': ms.toFixed(3),
+          'calls a second': calls.toFixed(1),
+          'longest, ms': most.toFixed(1),
+        })),
+    );
+    const all = rows.reduce((sum, { ms }) => sum + ms, 0);
+    console.log(
+      `Together ${all.toFixed(1)} ms of every second. The server was busy ${median(samples.slice(-counted.length).map(({ busyPercent }) => busyPercent))}% of the time.`,
+    );
+  } finally {
     child.kill();
   }
 }
@@ -284,6 +329,7 @@ else if (mode === 'boss') await boss(Number(process.argv[3] ?? 20) || 20);
 else if (mode === 'walk') {
   await walk(Number(process.argv[3] ?? 60) || 60, false);
   await walk(Number(process.argv[3] ?? 60) || 60, true);
-} else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
+} else if (mode === 'parts') await clockwork(Number(process.argv[3] ?? 60) || 60);
+else if (mode === 'boats') await crowd(Number(process.argv[3] ?? 60) || 60, true);
 else await crowd(Number(mode ?? 300) || 300);
 process.exit(0);

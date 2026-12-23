@@ -3,14 +3,15 @@
 // A stand-in player fishes from level 1 to the cap in steps of a few minutes,
 // earns from fish, the aquarium, traps, nets and finds at sea, and spends at the real
 // prices. It answers: does every hour have something to save for, where do the
-// coins go, and what is left over? Two players are compared: a collector who
-// buys one of everything, and a fisher who buys only the main path.
+// coins go, and what is left over? Two players are compared: a collector who goes to
+// every place of their level in turn and buys one of everything, and a fisher who goes
+// where coins and XP together are most, and buys only the main path.
 //
 // What is real: prices, levels, the XP curve, the aquarium's and the finds'
-// rules, and the fish of areas that are written, played through the catch
-// rules and the reel. What is assumed: the numbers under ASSUMED, the targets
-// of areas with no fish yet (targets.mjs), and that those areas will have fish
-// like those of Coral Steps, priced by their target.
+// rules, and every place that is built, fished through the catch rules and the reel
+// (`places.mjs`), with what the player has mastered by then. What is assumed: the numbers
+// under ASSUMED, the targets of the areas with no fish yet (targets.mjs), and that those
+// will have fish like those of Coral Steps, at the price that their rarity has everywhere.
 //
 // `pnpm economy 2 xp` puts the enchants on the rod that bring most XP, in place of
 // those that bring coins, and `pnpm economy 2 none` plays without any.
@@ -27,36 +28,35 @@ import {
   BAGS,
   BOATS,
   BOBBERS,
-  AREAS as CONTENT_AREAS,
+  BOOK,
   ENCHANTS,
   FLOTSAM,
   LEVELS,
   NETS,
+  QUESTS,
   RECIPES,
   RELICS,
   RODS,
   TRAPS,
   WEEK,
+  WINCHES,
 } from '../../packages/content/src/index.ts';
 import { CONTENT, SEASONS } from '../../packages/content/src/secret.ts';
 import {
   averageGrams,
-  catchTable,
   DAY_PARTS,
+  fishLength,
   hallRates,
-  hoursIn,
   hoursKept,
-  loadoutStats,
-  mayCastInto,
   netFish,
   saleValue,
   totalRate,
   trapFish,
   unlocksReached,
   variantPrices,
-  weatherKind,
 } from '../../packages/shared/src/index.ts';
-import { HALF_OF, NOTHING, OTHER_SECONDS, play, SKIES } from './play.mjs';
+import { hourOf, PLACES, watersOf } from './places.mjs';
+import { NOTHING, playAll } from './play.mjs';
 import { AREAS, isWritten, LEVEL_CAP, ROD_PRICES, TARGETS, xpToNext } from './targets.mjs';
 
 const ASSUMED = {
@@ -74,6 +74,9 @@ const ASSUMED = {
   baitPrice: 5,
   /** Jobs of the Tide Table done in a week. */
   jobs: 9,
+  /** Fish brought in an hour to those who ask for one, and what each pays over the stall. */
+  requests: 1.5,
+  requestPays: 200,
   /** What the rod wears from the altar's level on, and from the level Silver Relics are sold. */
   enchants: {
     coins: ['quicktide', 'full-sail'],
@@ -107,73 +110,83 @@ const share = (part, whole) => `${Math.round((100 * part) / Math.max(1, whole))}
 // What an hour of fishing gives.
 
 const mainRods = RODS.filter((rod) => rod.path === 'main');
+/** What the fish of an area with none yet are taken from. */
 const LIKE = 'coral-steps';
 
-/** The chance of each species in one cast, over an area's waters, hours, weathers and seasons. */
-function chancesIn(area, rod) {
-  const chances = new Map();
-  let whole = 0;
-  for (const habitat of area.habitats) {
-    if (!mayCastInto(rod, habitat.liquid ?? 'water')) continue;
-    for (const part of DAY_PARTS) {
-      const skies = SKIES[HALF_OF[part.id]];
-      for (const weather of new Set(skies)) {
-        const often = skies.filter((entry) => entry === weather).length / skies.length;
-        const sky = weatherKind(CONTENT.weather, weather);
-        for (const season of SEASONS) {
-          const weight = hoursIn(part.id) * often;
-          whole += weight;
-          const table = catchTable(CONTENT, {
-            area: area.id,
-            habitat: habitat.id,
-            time: part.id,
-            weather,
-            season,
-            rod: loadoutStats(rod.stats, NOTHING, part.id, sky),
-          });
-          for (const { fish, chance } of table) {
-            chances.set(fish.id, (chances.get(fish.id) ?? 0) + weight * chance);
-          }
-        }
-      }
-    }
-  }
-  return new Map([...chances].map(([id, sum]) => [id, sum / whole]));
+/** Every place there is to fish: those that are built, and the areas to come as one place each. */
+const ALL_PLACES = [
+  ...PLACES,
+  ...AREAS.filter(({ id }) => !isWritten(id)).map((area) => ({
+    name: area.name,
+    area: area.id,
+    levels: [area.from, area.to],
+    planned: area,
+  })),
+];
+
+const fishing = new Map();
+const keyOf = (place, rod, enchants) => `${place.name} ${rod.id} ${enchants.map(({ id }) => id)}`;
+/** Plays these places with these rods, but for what has been played already. */
+async function prepare(places, rods, enchants) {
+  const jobs = places
+    .filter(({ planned }) => !planned)
+    .flatMap((place) => rods.map((rod) => ({ place, rod, key: keyOf(place, rod, enchants) })))
+    .filter(({ key }) => !fishing.has(key));
+  if (jobs.length === 0) return;
+  const played = await playAll(
+    jobs.map(({ place, rod }) => ({
+      ...watersOf(place),
+      rod,
+      loadout: { ...NOTHING, enchants },
+    })),
+    0.02,
+  );
+  jobs.forEach(({ key }, i) => {
+    fishing.set(key, played[i]);
+  });
 }
 
-/** Per hour with a rod: XP, coins, casts and the chances of each species. */
-const fishing = new Map();
-function fishingIn(areaId, rod, enchants) {
-  const key = `${areaId} ${rod.id} ${enchants.map(({ id }) => id)}`;
-  if (!fishing.has(key)) {
-    const area = CONTENT_AREAS.find((entry) => entry.id === areaId);
-    const { fresh, hours } = play(area, rod, 1000, { ...NOTHING, enchants }, 1, area.habitats, 60);
-    const casts = 3600 / (fresh.busy / hours + OTHER_SECONDS);
-    fishing.set(key, {
-      casts,
-      xp: (fresh.xp / hours) * casts,
-      coins: (fresh.coins / hours) * casts,
-      chances: chancesIn(area, rod),
-    });
+const QUICK_FROM = BOOK.mastery[BOOK.quickReel.tier - 1];
+const quickIds = new Set(
+  CONTENT.fish.filter(({ rarity }) => BOOK.quickReel.rarities.includes(rarity)).map(({ id }) => id),
+);
+/**
+ * An hour at a place with one rod for somebody who has landed so many of each fish: between
+ * what it brings with nothing mastered and with everything, by how many of the fish that
+ * can be landed without a fight are mastered.
+ */
+function hourAt(place, rod, enchants, landed) {
+  const rates = fishing.get(keyOf(place, rod, enchants));
+  if (!rates) return undefined;
+  const { fresh, mastered, chances } = rates;
+  let [quick, known] = [0, 0];
+  for (const [id, chance] of chances) {
+    if (!quickIds.has(id)) continue;
+    quick += chance;
+    if ((landed.get(id) ?? 0) >= QUICK_FROM) known += chance;
   }
-  return fishing.get(key);
+  const share = quick === 0 ? 0 : known / quick;
+  const [none, all] = [hourOf(place, fresh), hourOf(place, mastered)];
+  const between = (what) => none[what] + (all[what] - none[what]) * share;
+  return { casts: between('casts'), xp: between('xp'), coins: between('coins'), chances };
 }
 
 /** The same for an area with no fish yet, at its target, with fish like those of Coral Steps. */
-function plannedIn(area) {
-  if (!fishing.has(area.id)) {
-    const chances = chancesIn(
-      CONTENT_AREAS.find((entry) => entry.id === LIKE),
-      mainRods.at(-1),
-    );
-    fishing.set(area.id, {
-      casts: area.catchesPerHour,
-      xp: area.catchesPerHour * area.xpPerCatch,
-      coins: area.catchesPerHour * area.coinsPerCatch,
-      chances: new Map([...chances].map(([id, chance]) => [`${area.id}:${id}`, chance])),
-    });
-  }
-  return fishing.get(area.id);
+async function plannedHours(enchants) {
+  const like = PLACES.find(({ area }) => area === LIKE);
+  const rod = mainRods.at(-1);
+  await prepare([like], [rod], []);
+  await prepare([like], [rod], enchants);
+  const bare = fishing.get(keyOf(like, rod, []));
+  const worn = fishing.get(keyOf(like, rod, enchants));
+  // The targets are for a bare rod. Enchants add as much as they do at Coral Steps.
+  const times = (what) => worn.fresh[what] / bare.fresh[what];
+  return ({ planned }) => ({
+    casts: planned.catchesPerHour,
+    xp: planned.catchesPerHour * planned.xpPerCatch * times('xpPerHour'),
+    coins: planned.catchesPerHour * planned.coinsPerCatch * times('coinsPerHour'),
+    chances: new Map([...bare.chances].map(([id, chance]) => [`${planned.id}:${id}`, chance])),
+  });
 }
 
 /** What the rod wears at a level: a plain enchant first, and a rarer one once Silver Relics are sold. */
@@ -184,19 +197,21 @@ function enchantsAt(level) {
   return ENCHANTS.filter(({ id }) => id === worn);
 }
 
-/** What the enchants add to an area with no fish yet: as much as they do where the fish are like its own. */
-function timesWith(enchants, what) {
-  const rod = mainRods.at(-1);
-  return fishingIn(LIKE, rod, enchants)[what] / fishingIn(LIKE, rod, [])[what];
-}
-
-/** An hour's share of a week of jobs, by the farthest area with a band of its own. */
-function weekIn(area, level) {
+/** An hour's share of a week of jobs, by the farthest area of the player's level. */
+function weekIn(level) {
   if (level < WEEK.level) return { coins: 0, xp: 0 };
-  const band = WEEK.bands.find((one) => one.area === area.id) ?? WEEK.bands[0];
+  const farthest = AREAS.filter(({ from }) => from <= level).at(-1);
+  const band = WEEK.bands.find((one) => one.area === farthest.id) ?? WEEK.bands[0];
   const anHour = ASSUMED.jobs / (7 * ASSUMED.hoursADay);
   return { coins: band.coins * anHour, xp: band.xp * anHour };
 }
+
+/** What all errands and tales pay, and how much of it a player has had by a level: little at first, and all by the last level with quests. */
+const PRIZES = QUESTS.reduce(
+  (sum, { prize }) => ({ coins: sum.coins + (prize.coins ?? 0), xp: sum.xp + (prize.xp ?? 0) }),
+  { coins: 0, xp: 0 },
+);
+const prizesBy = (level) => Math.min(1, Math.max(0, (level - 5) / 90)) ** 2;
 
 /** What an hour takes for relics and candles, spread over the week. */
 function altarIn(level) {
@@ -213,7 +228,7 @@ const caught = new Map();
 function averageOf(key, roll) {
   if (!caught.has(key)) {
     let [coins, xp, count] = [0, 0, 0];
-    for (let number = 0; number < 4000; number++) {
+    for (let number = 0; number < 1200; number++) {
       const fish = roll(number);
       if (!fish) continue;
       const { pricePerKg } = CONTENT.fish.find(({ id }) => id === fish.fishId);
@@ -237,28 +252,29 @@ const bestMade = (kind, kinds, level) =>
     )
     .at(-1);
 
-/** An hour of traps: every place the level opens, in the waters of the area, seen to now and then and full each morning. */
-function trapsIn(area, level) {
+/** Where a trap can lie: the waters of an area, or a hook of the winches at Long Legs. */
+const DEEP = WINCHES.hooks.filter(({ area }) => area === TRAPS.only.area);
+function trapAt(area, habitat, kind) {
+  return averageOf(`trap ${area} ${habitat} ${kind.id}`, (number) => {
+    const season = SEASONS[number % SEASONS.length];
+    return trapFish(CONTENT, TRAPS, { seed: 7, area, habitat, kind }, number, { season });
+  });
+}
+
+/** An hour of traps: every place the level opens, in the waters where the player is, seen to now and then and full each morning. */
+function trapsIn(areaId, level) {
   const kind = bestMade('trap', TRAPS.kinds, level);
   const places = TRAPS.places.filter((from) => level >= from).length;
   if (!kind || places === 0) return { coins: 0, xp: 0 };
-  const written = isWritten(area.id);
-  const from = CONTENT_AREAS.find(({ id }) => id === (written ? area.id : LIKE));
-  const one = averageOf(`trap ${from.id} ${kind.id}`, (number) => {
-    // No trap lies in lava.
-    const waters = from.habitats.filter(({ liquid }) => !liquid);
-    const habitat = waters[number % waters.length].id;
-    const season = SEASONS[number % SEASONS.length];
-    return trapFish(CONTENT, TRAPS, { seed: 7, area: from.id, habitat, kind }, number, { season });
-  });
-  // Where there are no fish yet, as much more as the area's own fish are to bring.
-  const times = (what) => (written ? 1 : area[what] / TARGETS[LIKE][what]);
+  const from = CONTENT.areas.find(({ id }) => id === (isWritten(areaId) ? areaId : LIKE));
+  // No trap lies in lava, and a flower's pool is there for an hour.
+  const once = CONTENT.beds.flowers.map(({ habitat }) => habitat);
+  const waters = from.habitats.filter(({ id, liquid }) => !liquid && !once.includes(id));
+  const each = waters.map(({ id }) => trapAt(from.id, id, kind));
+  const average = (what) => each.reduce((sum, one) => sum + one[what], 0) / each.length;
   const fish =
     places * ((ASSUMED.trapsSeenTo * 60) / kind.minutes + kind.holds / ASSUMED.hoursADay);
-  return {
-    coins: fish * one.coins * times('coinsPerCatch'),
-    xp: fish * one.xp * times('xpPerCatch'),
-  };
+  return { coins: fish * average('coins'), xp: fish * average('xp') };
 }
 
 /** An hour with a boat, of which some is spent hauling shoals. */
@@ -276,7 +292,7 @@ function netsIn(level) {
   return { coins: fish * one.coins, xp: fish * one.xp };
 }
 
-/** The game data with stand-in fish in the areas that have none. */
+/** The game data with stand-in fish in the areas that have none. Their price goes by their rarity, as everywhere. */
 const FULL = {
   ...CONTENT,
   areas: CONTENT.areas.map((area) =>
@@ -290,20 +306,39 @@ const FULL = {
       : area,
   ),
   fish: [
-    ...CONTENT.fish.filter(({ area }) => isWritten(area)),
+    ...CONTENT.fish,
     ...AREAS.filter((area) => !isWritten(area.id)).flatMap((area) =>
       CONTENT.fish
         .filter((species) => species.area === LIKE)
-        .map((species) => ({
-          ...species,
-          id: `${area.id}:${species.id}`,
-          area: area.id,
-          pricePerKg: species.pricePerKg * (area.coinsPerCatch / TARGETS[LIKE].coinsPerCatch),
-        })),
+        .map((species) => ({ ...species, id: `${area.id}:${species.id}`, area: area.id })),
     ),
   ],
 };
 const speciesById = new Map(FULL.fish.map((species) => [species.id, species]));
+
+/** What a hall with these tanks earns an hour, with a fish of each species landed, each in the smallest tank with room. */
+function hallWith(tankIds, landed) {
+  const room = AQUARIUM.tanks
+    .filter(({ id }) => tankIds.includes(id))
+    .map(({ holds, fits }) => ({ holds, fits }))
+    .sort((a, b) => a.fits - b.fits);
+  const fish = [...landed]
+    .filter(([, count]) => count >= 1)
+    .map(([id]) => {
+      const species = speciesById.get(id);
+      return { id, fishId: id, species, grams: averageGrams(species, FULL.rules), habitat: '' };
+    })
+    .sort((a, b) => b.species.pricePerKg * b.grams - a.species.pricePerKg * a.grams)
+    // More than ever earn, but not the whole book for each step.
+    .slice(0, 40);
+  const put = fish.filter(({ species, grams }) => {
+    const long = fishLength(species, grams);
+    const tank = room.find(({ holds, fits }) => holds > 0 && long <= fits);
+    if (tank) tank.holds--;
+    return tank !== undefined;
+  });
+  return totalRate(hallRates(put, FULL, (id) => landed.get(id) ?? 0).values());
+}
 
 // ---------------------------------------------------------------------------
 // What there is to buy.
@@ -396,13 +431,22 @@ function plannedRods() {
 // ---------------------------------------------------------------------------
 // The climb.
 
-/** `areas` are those the player can go to, and `until` is the hour to stop at. */
-function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
+/** Rods that are given, for whoever goes where they are: from which level, and what else it takes. */
+const GIVEN = [
+  { rod: 'pothook-rod', level: 20 },
+  { rod: 'held-breath-rod', level: 70, page: { area: 'emberjaw-caldera', share: 0.5 } },
+];
+const STAGES = AREAS.map(({ from, to }) => ({ from, to, name: `${from} to ${to}` }));
+
+/** `places` are those the player can go to, and `until` is the hour to stop at. */
+async function climb({ wants, chooses }, places = ALL_PLACES, until = Number.POSITIVE_INFINITY) {
   const player = {
     level: 1,
     into: 0,
     coins: 0,
     rod: mainRods[0],
+    /** Every rod they have for lava, for places that ask for one. */
+    heatproof: [],
     owned: new Set(),
     tanks: AQUARIUM.tanks.filter((tank) => tank.price === 0).map((tank) => tank.id),
     /** How many of each species are expected to have been landed. */
@@ -410,7 +454,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     boat: false,
   };
   const newSpend = () => Object.fromEntries(Object.keys(PLANNED).map((sink) => [sink, 0]));
-  const newPart = (name) => ({
+  const newPart = ({ name }) => ({
     name,
     hours: 0,
     fish: 0,
@@ -421,9 +465,12 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     spent: newSpend(),
     left: 0,
   });
-  const byArea = new Map();
+  const stages = new Map();
+  /** Hours at each place, by its name. */
+  const been = new Map();
   const log = [];
   const bought = [];
+  const mainPath = [];
   let hall = { coins: 0, xp: 0 };
   let hallAge = 1;
   let hours = 0;
@@ -434,34 +481,70 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
       local.filter((species) => (player.landed.get(species.id) ?? 0) >= 1).length / local.length
     );
   };
+  const isOpen = (place) =>
+    place.levels[0] <= player.level && (place.area === 'lanternquay' || player.boat);
   const reached = (areaId) =>
-    !areaId ||
-    ((areas.find((area) => area.id === areaId)?.from ?? Number.POSITIVE_INFINITY) <= player.level &&
-      (areaId === areas[0].id || player.boat));
+    !areaId || places.some((place) => place.area === areaId && isOpen(place));
+  const hasPage = (page) => !page || pageOf(page.area) >= (page.share ?? 1);
   const onSale = (ware) =>
     !player.owned.has(ware) &&
     ware.level <= player.level &&
     reached(ware.area) &&
-    (!ware.page || pageOf(ware.page.area) >= (ware.page.share ?? 1));
-  // The next thing saved for: the cheapest, but a main rod is worth waiting twice as long for.
-  const weigh = (ware) => (ware.rod?.path === 'main' || ware.name.includes(' rod') ? 0.5 : 1);
+    hasPage(ware.page);
+  // The next thing saved for: the cheapest, but a main rod is worth waiting four times as long for.
+  const weigh = (ware) => (ware.rod?.path === 'main' || ware.name.includes(' rod') ? 0.25 : 1);
   const nextGoal = () =>
     WARES.filter((ware) => wants(ware) && onSale(ware)).sort(
       (a, b) => a.price * weigh(a) - b.price * weigh(b),
     )[0];
+  /** The page that a main rod waits for, where the player can already fish for it. */
+  const pageWanted = () =>
+    WARES.find(
+      (ware) =>
+        ware.main &&
+        ware.page &&
+        !player.owned.has(ware) &&
+        reached(ware.area) &&
+        !hasPage(ware.page),
+    )?.page.area;
+  /** An hour at a place with the better of the rods in hand: for coins, or for a page that is wanted, for fish not yet landed. */
+  const bestHour = (place, enchants, planned, page) => {
+    if (place.planned) return planned(place);
+    const fresh = ({ chances }) =>
+      [...chances].reduce(
+        (sum, [id, chance]) => sum + ((player.landed.get(id) ?? 0) < 1 ? chance : 0),
+        0,
+      );
+    return [player.rod, ...player.heatproof]
+      .map((rod) => hourAt(place, rod, enchants, player.landed))
+      .filter((hour) => hour !== undefined)
+      .sort((a, b) => (place.area === page && fresh(b) - fresh(a)) || b.coins - a.coins)[0];
+  };
 
   while (player.level < LEVEL_CAP && hours < until) {
-    const area = areas.filter((entry) => reached(entry.id)).at(-1);
-    if (!byArea.has(area.id)) byArea.set(area.id, newPart(area.name));
-    const part = byArea.get(area.id);
-    const hour = Math.floor(hours + 1e-9);
-    log[hour] ??= { area: area.name, from: player.level, bought: [], opened: [], fresh: 0 };
-    const now = log[hour];
-
+    for (const { rod: id, level, page } of GIVEN) {
+      const rod = RODS.find((one) => one.id === id);
+      if (player.heatproof.includes(rod) || player.level < level || !player.boat) continue;
+      if (hasPage(page)) player.heatproof.push(rod);
+    }
     const enchants = enchantsAt(player.level);
-    const water = isWritten(area.id) ? fishingIn(area.id, player.rod, enchants) : plannedIn(area);
-    // The targets of an area with no fish yet are for a bare rod.
-    const times = (what) => (isWritten(area.id) ? 1 : timesWith(enchants, what));
+    const open = places.filter(isOpen);
+    await prepare(open, [player.rod, ...player.heatproof], enchants);
+    const planned = await plannedHours(enchants);
+    const page = pageWanted();
+    const { place, water } = chooses(
+      open.map((one) => ({ place: one, water: bestHour(one, enchants, planned, page) })),
+      { level: player.level, been, page },
+    );
+    been.set(place.name, (been.get(place.name) ?? 0) + STEP);
+    const stage = STAGES.find(({ to }) => player.level < to) ?? STAGES.at(-1);
+    if (!stages.has(stage)) stages.set(stage, newPart(stage));
+    const part = stages.get(stage);
+    const hour = Math.floor(hours + 1e-9);
+    log[hour] ??= { from: player.level, bought: [], opened: [], fresh: 0, places: new Set() };
+    const now = log[hour];
+    now.places.add(place.name);
+
     const sailing = player.boat ? ASSUMED.sailing * STEP : 0;
     const active = STEP - sailing;
     const casts = water.casts * active;
@@ -474,17 +557,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
 
     // The aquarium, worked out again now and then: it changes slowly.
     if (player.level >= AQUARIUM.level && hallAge++ % 10 === 0) {
-      const room = AQUARIUM.tanks
-        .filter((tank) => player.tanks.includes(tank.id))
-        .reduce((sum, tank) => sum + tank.holds, 0);
-      const fish = [...player.landed]
-        .filter(([, count]) => count >= 1)
-        .map(([id]) => {
-          const species = speciesById.get(id);
-          return { id, fishId: id, grams: averageGrams(species, FULL.rules), habitat: '' };
-        });
-      const best = [...hallRates(fish, FULL, (id) => player.landed.get(id) ?? 0).values()];
-      hall = totalRate(best.slice(0, room));
+      hall = hallWith(player.tanks, player.landed);
     }
     // Earnings go on while the player is away, until the desk is full.
     const away = Math.min(24 - ASSUMED.hoursADay, hoursKept(AQUARIUM, player.tanks));
@@ -498,12 +571,13 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     const mid = ({ least, most }) => (least + most) / 2;
     const fromFinds =
       sailing * FLOTSAM.hourly * ((1 - bottle) * mid(crate.coins) + bottle * mid(chest.coins));
-    const fromFish = water.coins * times('coins') * active;
-    const traps = trapsIn(area, player.level);
+    const fromFish = water.coins * active;
+    const traps = trapsIn(place.area, player.level);
     const nets = player.boat ? netsIn(player.level) : { coins: 0, xp: 0 };
     const fromTraps = (traps.coins + nets.coins) * STEP;
-    const jobs = weekIn(area, player.level);
-    const fromWeek = jobs.coins * STEP;
+    const jobs = weekIn(player.level);
+    const asked = player.level >= 5 ? ASSUMED.requests * ASSUMED.requestPays : 0;
+    const fromWeek = (jobs.coins + asked) * STEP;
     const forAltar = Math.min(player.coins, altarIn(player.level) * STEP);
     const forBait = casts * ASSUMED.baited * ASSUMED.baitPrice;
     const forFood = (food.price / food.hours) * hallHours;
@@ -511,7 +585,7 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     player.coins +=
       fromFish + fromHall + fromFinds + fromTraps + fromWeek - forBait - forFood - forAltar;
     player.into +=
-      water.xp * times('xp') * active +
+      water.xp * active +
       hall.xp * food.multiplier * hallHours +
       (traps.xp + nets.xp + jobs.xp) * STEP;
     part.hours += STEP;
@@ -530,6 +604,10 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
       player.level++;
     }
     if (player.level > before) {
+      const done = prizesBy(player.level) - prizesBy(before);
+      player.coins += PRIZES.coins * done;
+      player.into += PRIZES.xp * done;
+      part.week += PRIZES.coins * done;
       now.opened.push(
         ...unlocksReached(before, player.level, {
           levels: LEVELS,
@@ -541,9 +619,9 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
         ...AQUARIUM.tanks
           .filter((tank) => tank.price > 0 && tank.level > before && tank.level <= player.level)
           .map((tank) => `${tank.name} tank`),
-        ...areas
-          .filter((entry) => entry.from > before && entry.from <= player.level)
-          .map((entry) => entry.name),
+        ...places
+          .filter(({ levels: [from] }) => from > before && from <= player.level)
+          .map((one) => one.name),
       );
     }
 
@@ -551,7 +629,11 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
       player.coins -= goal.price;
       player.owned.add(goal);
       part.spent[goal.sink] += goal.price;
+      if (goal.rod?.heatproof) player.heatproof.push(goal.rod);
       if (goal.rod?.path === 'main') player.rod = goal.rod;
+      if (goal.main && goal.sink === 'rods and crafting') {
+        mainPath.push({ name: goal.name, price: goal.price, level: player.level, at: hours });
+      }
       if (goal.boat) player.boat = true;
       if (goal.xp) player.into += goal.xp;
       if (goal.tank) player.tanks.push(goal.tank);
@@ -566,9 +648,11 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
     part.hallRate = hall.coins;
   }
   return {
-    byArea: [...byArea.values()],
+    stages: [...stages.values()],
+    been,
     log,
     bought,
+    mainPath,
     hours,
     coins: player.coins,
     owned: player.owned,
@@ -578,29 +662,48 @@ function climb(wants, areas = AREAS, until = Number.POSITIVE_INFINITY) {
 // ---------------------------------------------------------------------------
 // What it prints.
 
+/** The one with the most of something. */
+const most = (list, of) => list.reduce((a, b) => (of(b) > of(a) ? b : a));
 const players = [
-  { name: 'The collector, who buys one of everything', wants: () => true },
-  { name: 'The fisher, who buys main rods, bags, tanks and one boat', wants: (ware) => ware.main },
+  {
+    name: 'The collector, who goes to every place of their level and buys one of everything',
+    wants: () => true,
+    /** The place of their level where they have been least. */
+    chooses: (hours, { level, been }) => {
+      const near = hours.filter(({ place }) => level <= place.levels[1]);
+      return most(near.length ? near : hours, ({ place }) => -(been.get(place.name) ?? 0));
+    },
+  },
+  {
+    name: 'The fisher, who goes where it pays and buys main rods, bags, tanks and one boat',
+    wants: (ware) => ware.main,
+    /** Wherever coins and XP together are most, but for a page that the next rod asks for. */
+    chooses: (hours, { page }) => {
+      const wanted = hours.filter(({ place }) => place.area === page);
+      return most(wanted.length ? wanted : hours, ({ water }) => water.coins + water.xp);
+    },
+  },
 ];
-const climbs = players.map((player) => ({ ...player, ...climb(player.wants) }));
+const climbs = [];
+for (const player of players) climbs.push({ ...player, ...(await climb(player)) });
 
 console.log(
-  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Emberjaw Caldera have no fish yet: their numbers are targets.`,
+  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Emberjaw Caldera have no fish yet: what fishing brings there is a target.`,
 );
-for (const { name, byArea, hours, coins, owned, wants } of climbs) {
+for (const { name, stages, been, mainPath, hours, coins, owned, wants } of climbs) {
   console.log(`\n${name}. Coins an hour in the game.`);
   console.table(
-    byArea.map((part) => {
+    stages.map((part) => {
       const spent = Object.values(part.spent).reduce((sum, one) => sum + one, 0);
       const earned = part.fish + part.hall + part.finds + part.traps + part.week;
       return {
-        area: part.name,
+        levels: part.name,
         hours: part.hours.toFixed(1),
         fish: fmt(part.fish / part.hours),
         aquarium: fmt(part.hall / part.hours),
         finds: fmt(part.finds / part.hours),
         'traps, nets': fmt(part.traps / part.hours),
-        'the week': fmt(part.week / part.hours),
+        'week, quests': fmt(part.week / part.hours),
         'coins in': fmt(earned / part.hours),
         'coins out': fmt(spent / part.hours),
         'aquarium share': share(part.hall, earned),
@@ -609,7 +712,7 @@ for (const { name, byArea, hours, coins, owned, wants } of climbs) {
     }),
   );
   const sums = Object.keys(PLANNED).map((sink) =>
-    byArea.reduce((sum, part) => sum + part.spent[sink], 0),
+    stages.reduce((sum, part) => sum + part.spent[sink], 0),
   );
   const spent = sums.reduce((sum, one) => sum + one, 0);
   const wanted = WARES.filter(wants);
@@ -625,14 +728,44 @@ for (const { name, byArea, hours, coins, owned, wants } of climbs) {
       planned: `${plan * 100}%`,
     })),
   );
+  console.log('Main rods:');
+  console.table(
+    mainPath.map(({ name: rod, price, level, at }, i) => ({
+      rod,
+      price: fmt(price),
+      'bought at level': level,
+      hour: at.toFixed(1),
+      'hours after the last': (at - (mainPath[i - 1]?.at ?? 0)).toFixed(1),
+    })),
+  );
+  const where = [...been].filter(([, spentThere]) => spentThere >= 1).sort((a, b) => b[1] - a[1]);
+  console.log(
+    `Hours at each place: ${where.map(([place, n]) => `${place} ${n.toFixed(0)}`).join(', ')}.`,
+  );
 }
 
-const FIRST = 20;
-const today = climb(
-  () => true,
-  AREAS.filter((area) => isWritten(area.id)),
-  FIRST - STEP / 2,
+// Where a trap earns most: beside a dock, or on a hook of the winches, deeper than a line goes.
+const pot = bestMade('trap', TRAPS.kinds, 45);
+const anHour = 60 / pot.minutes;
+console.log(`\nA ${pot.name} for an hour that never stands full, by where it lies.`);
+console.table(
+  [
+    ...PLACES.filter(({ waters }) => !waters).flatMap(({ area }) => {
+      const { habitats } = CONTENT.areas.find(({ id }) => id === area);
+      return habitats
+        .filter(({ liquid }) => !liquid)
+        .map(({ id, name }) => ({ name: `${name}, ${area}`, one: trapAt(area, id, pot) }));
+    }),
+    ...DEEP.map(({ name, area, habitat }) => ({ name, one: trapAt(area, habitat, pot) })),
+  ].map(({ name, one }) => ({
+    water: name,
+    coins: Math.round(one.coins * anHour),
+    xp: Math.round(one.xp * anHour),
+  })),
 );
+
+const FIRST = 20;
+const today = await climb(players[0], PLACES, FIRST - STEP / 2);
 const quiet = today.log.filter((hour) => hour.opened.length + hour.bought.length === 0).length;
 for (const { name, log, bought, hours } of climbs) {
   const gaps = bought.map(({ at, name: what }, index) => ({

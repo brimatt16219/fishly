@@ -39,6 +39,8 @@ export interface SocialWorld
   say: (words: string) => void;
   sound: (name: 'questStep' | 'bell' | 'stamp') => void;
   /** Everybody else here, where they are and the hall they are in. */
+  /** The door to take towards somebody on another floor of the sea's own map. */
+  wayTo: (at: { x: number; z: number }) => { x: number; z: number } | undefined;
   others: () => { id: string; name: string; inside: string; at: THREE.Vector3 }[];
   player: THREE.Vector3;
   /** Whether nothing is on the line and no other screen is open. */
@@ -274,7 +276,9 @@ export class SocialSide {
       this.world.say(`${finding.name} has left this sea.`);
       return undefined;
     }
-    if (friend.inside === '') out.copy(friend.at);
+    const way = friend.inside === '' ? this.world.wayTo(friend.at) : undefined;
+    if (way) out.set(way.x, 1, way.z);
+    else if (friend.inside === '') out.copy(friend.at);
     else {
       const deep = friend.inside === 'hold' ? HOLD_RULES.out : undefined;
       const { x, z } = friend.inside === 'bellows' ? BREATH.out : (deep ?? AQUARIUM.doors);
@@ -284,7 +288,7 @@ export class SocialSide {
     if (away <= FOUND) {
       this.find(undefined);
       this.world.say(
-        friend.inside === '' ? `Here is ${finding.name}.` : `${finding.name} is inside.`,
+        friend.inside === '' && !way ? `Here is ${finding.name}.` : `${finding.name} is inside.`,
       );
       return undefined;
     }

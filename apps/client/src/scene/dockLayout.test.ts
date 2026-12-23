@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { OFF_CHART, SEA } from '@fishly/content';
+import { INSIDE_ROOMS, OFF_CHART, SEA } from '@fishly/content';
 import { ALL_PLACEMENTS, ISLETS, LAMPS, WALKWAYS } from '@fishly/content/lanternquay';
 import { describe, expect, it } from 'vitest';
 import type { Catalog } from '../models/ModelLibrary';
@@ -73,8 +73,9 @@ describe('the places in the sea', () => {
   const none = () => false;
 
   it('each have something to draw, and use only models that are loaded by then', () => {
-    // And those that no chart shows.
-    const all = [...SEA.places, ...OFF_CHART].map(({ id }) => id);
+    // And those that no chart shows, and every room of an inside.
+    const rooms = INSIDE_ROOMS.map(({ sea }) => sea);
+    const all = [...SEA.places, ...OFF_CHART, ...rooms].map(({ id }) => id);
     expect(PLACES.map((place) => place.id).sort()).toEqual(all.sort());
     for (const place of PLACES) {
       const spots = [
@@ -84,11 +85,14 @@ describe('the places in the sea', () => {
         ...place.walkways,
         ...place.things,
         ...place.afloat,
+        ...(place.sides ?? []).flatMap(({ things }) => things),
       ];
       expect(spots.length).toBeGreaterThan(5);
       for (const spot of spots) {
         const group = models.get(spot.model)?.group ?? '';
-        if (group.startsWith('islet-')) expect(group, spot.model).toBe(place.pack);
+        // What stands indoors may be of the island the room is under, too.
+        const here = [place.pack, place.alsoPack];
+        if (/^(islet|inside)-/.test(group)) expect(here, spot.model).toContain(group);
       }
     }
   });

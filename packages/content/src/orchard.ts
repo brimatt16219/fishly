@@ -35,6 +35,8 @@ export interface OrchardRules {
   radius: number;
   /** Among golden fruit rare fish are this many times likelier, inside the limit on such luck. */
   goldenLuck: number;
+  /** What the wait is multiplied by among fallen fruit of any kind. */
+  wait: number;
 }
 
 export const ORCHARD: OrchardRules = {
@@ -70,4 +72,5 @@ export const ORCHARD: OrchardRules = {
   bears: 150,
   radius: 2.4,
   goldenLuck: 2,
+  wait: 0.75,
 };

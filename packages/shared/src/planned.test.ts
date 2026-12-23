@@ -1,5 +1,6 @@
 import { DAWDLER, OFF_CHART, RAFTMARKET, SEA } from '@fishly/content';
 import { describe, expect, it } from 'vitest';
+import { INSIDE_ROOMS } from '../../content/src/insides/index.ts';
 import { BELLOWS_PLACE } from '../../content/src/places/bellows.ts';
 import {
   DOUBTFUL_RADIUS,
@@ -138,6 +139,9 @@ describe('what is on no chart', () => {
         expect(between(one, other), `${one.id} ${other.id}`).toBeGreaterThan(90);
       }
     });
+    for (const { sea } of INSIDE_ROOMS) {
+      expect(sea.z, sea.id).toBeGreaterThanOrEqual(ROOMS_FROM);
+    }
     // The sea and all that is planned in it end long before the rooms.
     expect(ROOMS_FROM - SEA.reach).toBeGreaterThan(1000);
     // Halls lie the other way, and nowhere in the sea counts as indoors.

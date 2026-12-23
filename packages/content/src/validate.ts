@@ -1,4 +1,5 @@
 import { DRAWABLE, Entry, ID, MOST_COLOR, repeated, show } from './entry.ts';
+import { INSIDE_ROOMS } from './insides/index.ts';
 import { MOTHS } from './moths.ts';
 import { LARGE_PLACES } from './places/large.ts';
 import {
@@ -60,6 +61,7 @@ import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkHazards } from './validateHazards.ts';
+import { checkInsides } from './validateInsides.ts';
 import { checkLargePlaces } from './validateLarge.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
@@ -103,7 +105,9 @@ export function validate(content: Content): string[] {
   checkLava(content, problems);
   checkFlotsam(content, problems);
   checkLights(content, problems);
+  checkQuickWaters(content, problems);
   checkFar(content, problems);
+  checkInsides(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
   checkEmber(content, problems);
@@ -470,6 +474,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
           entry.fail(`earn names the hidden place ${show(id)}, which does not exist.`);
         }
       }
+      break;
+    case 'cup':
+      entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
       break;
     case 'quest':
       if (!content.quests.some((quest) => quest.id === earn.quest)) {
@@ -1487,6 +1494,7 @@ function checkSea(content: Content, problems: string[]): void {
     if (!steps) entry.fail(`its quest ${show(quest)} does not exist.`);
     else entry.whole('from', from, 1, steps.length);
   }
+  const rooms = INSIDE_ROOMS.map((one) => one.sea);
   const spots: [string, { x: number; z: number }][] = [
     ...boatDocks.map((dock) => [`The ${dock.name}`, dock] as [string, BoatDock]),
     ...[...shops.merchants, ...shops.rodShops, ...shops.baitShops].map(
@@ -1495,10 +1503,10 @@ function checkSea(content: Content, problems: string[]): void {
     ...townsfolk.people.map((person) => [person.name, person] as [string, Place]),
   ];
   for (const [what, spot] of spots) {
-    // Or in the Bellows, which no chart shows.
+    // Whoever lives indoors stands in a room, or in the Bellows, which are on no chart.
     const { x, z } = content.breath.entrance;
     const isBelow = Math.hypot(spot.x - x, spot.z - z) < 50;
-    if (!isBelow && !sea.places.some((place) => holdsSpot(place, spot))) {
+    if (!isBelow && ![...sea.places, ...rooms].some((place) => holdsSpot(place, spot))) {
       list.fail(`${what} at ${spot.x}, ${spot.z} is in none of its places.`);
     }
   }
@@ -1566,6 +1574,16 @@ function checkFlotsam(content: Content, problems: string[]): void {
 
 /** The longest line about a tank or a habitat, to fit two lines of a row on a phone. */
 const LONGEST_TANK_LINE = 80;
+
+/** Every water in which fish always bite sooner is there, and none is so quick that a rod's Lure no longer matters. */
+function checkQuickWaters({ quickWaters, areas }: Content, problems: string[]): void {
+  const entry = new Entry('Quick waters', problems);
+  const waters = new Set(areas.flatMap(({ habitats }) => habitats.map(({ id }) => id)));
+  for (const [id, wait] of Object.entries(quickWaters)) {
+    if (!waters.has(id)) entry.fail(`${show(id)} is no water.`);
+    entry.range(id, wait, 0.3, 0.95);
+  }
+}
 
 /** The drifting light: sound numbers, on waters its area has, with another water to go to each time. */
 function checkLights({ lights, areas, cast }: Content, problems: string[]): void {

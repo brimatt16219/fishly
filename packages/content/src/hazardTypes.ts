@@ -20,6 +20,8 @@ export interface HazardGround {
 export interface HazardZone extends HazardGround {
   /** The place it is of. */
   place: string;
+  /** For the ground of a room, which lies far off the chart: where in the sea it is under, from which the nearest shrine is chosen. */
+  under?: { x: number; z: number };
 }
 
 /** Something worn against a hazard: bought or earned once, kept for good, never traded, and never worn out. */

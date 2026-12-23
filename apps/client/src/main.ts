@@ -19,6 +19,7 @@ import {
   CHARMS,
   type CharacterLook,
   CRUST,
+  CUPS,
   DAWDLER,
   FISH,
   FLOTSAM,
@@ -111,6 +112,7 @@ import {
   mistsOf,
   openWays,
   type Pose,
+  placeAt,
   placeSky,
   type QuestMessage,
   type QuestProblem,
@@ -211,6 +213,8 @@ import { Keys } from './input/Keys';
 import { ReelInput } from './input/reelInput';
 import { stickSteer } from './input/stick';
 import { TouchControls } from './input/TouchControls';
+import { CupShow } from './insides/CupShow';
+import { InsideShow } from './insides/InsideShow';
 import { HoldShow, inHold } from './isles/Hold';
 import { IslesShow } from './isles/IslesShow';
 import { KiteCast } from './kitehook/KiteCast';
@@ -916,6 +920,48 @@ async function start(): Promise<void> {
     },
   });
   document.body.append(works.hands.element, works.scales.element);
+  /** Rooms under the ground and behind doors, and the cups on the stream of Coral Steps. The gallery has none. */
+  const insides = world
+    ? new InsideShow({
+        sparks,
+        play: (effect) => sound.play(effect),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        done: () => ({ records: questLog.records, places: questLog.places }),
+        ask: (request) => link.askDoor(request),
+        say: (words) => say(words, HELM_NOTE_SECONDS),
+        darken: (lasts) => {
+          fade.classList.add('dark');
+          wakesAt = seconds + lasts;
+        },
+      })
+    : undefined;
+  const cups = world
+    ? new CupShow({
+        models,
+        sparks,
+        ownId: () => link.id,
+        ripple: (x, z) => ripple(x, z),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        playAt: (effect, x, z) => sound.playAt(effect, x, z),
+        play: (effect) => sound.play(effect),
+        say: (words) => say(words),
+        announce: (heading, title, lines) =>
+          banner.announce(heading, title, lines, () => sound.play('page')),
+        ask: (request) => link.askCup(request),
+      })
+    : undefined;
+  if (cups) scene.add(cups.group);
+  /** The room the player is in, by its id, as the picture was last set for it. */
+  let roomShown: string | undefined;
+  /** How much nearer the camera is for it. */
+  let roomZoom = 1;
+  /** Where the arrow of the player's own cup points: at it, or at the door to the floor it is on. */
+  const cupTarget = (): THREE.Vector3 | undefined => {
+    const at = cups?.at;
+    const door = at && insides?.wayTo(player.position, at);
+    return door ? doorTarget.set(door.x, player.position.y + OVER_PLACE, door.z) : at;
+  };
+  const doorTarget = new THREE.Vector3();
   /** What moves on the small places. The gallery has none. */
   const isles = world
     ? new IslesShow(
@@ -2050,7 +2096,9 @@ async function start(): Promise<void> {
   /** Shows the inside of the hall or the world outside, whichever the player is in. */
   const showIndoors = (inside: boolean): void => {
     sky.indoors = inside;
-    scene.background = inside ? dark : outside;
+    const room = insides?.at(player.position);
+    sky.room = room && insides?.lightOf(room);
+    scene.background = !inside ? outside : ((room && insides?.darkOf(room)) ?? dark);
     water.mesh.visible = !inside;
     weatherShow.group.visible = !inside;
     setReflections(QUALITY[quality].reflections && !inside);
@@ -2340,6 +2388,7 @@ async function start(): Promise<void> {
     cards: questPanel.cards,
     quests: questLog.done().map(({ id }) => id),
     places: questLog.places,
+    cup: cups?.best ?? 0,
     bosses: bossDeeds(bossShow?.records ?? [], BOSSES),
   });
   /** A fish somebody asks for: its portrait, or its shape alone until one is in the book. */
@@ -2460,6 +2509,14 @@ async function start(): Promise<void> {
       const { x, z } = BREATH.out;
       const top = (footing?.landAt(x, z) ?? player.position.y) + OVER_PLACE;
       return { ...target, x, z, reach: 1, top, person: undefined, place: 'emberjaw-caldera' };
+    }
+    // On another floor, it leads to the door that goes there.
+    const door = insides?.wayTo(player.position, target);
+    if (door) {
+      const { x, z, reach } = door;
+      const ground = footing?.landAt(x, z) ?? player.position.y;
+      const place = placeAt(SEA, x, z)?.id;
+      return { x, z, reach: reach * 0.8, top: ground + OVER_PLACE, place };
     }
     const place = SEA.places.find(
       ({ x, z, radius }) => Math.hypot(target.x - x, target.z - z) <= radius,
@@ -2787,6 +2844,7 @@ async function start(): Promise<void> {
   /** Small pictures of fish, for the slots of a trade. Made when there is a trade. */
   let smallShelf: PortraitShelf | undefined;
   const social = new SocialSide({
+    wayTo: (at) => insides?.wayTo(player.position, at),
     askPeople: (request) => link.askPeople(request),
     act: (request) => link.act(request),
     askTrade: (request) => link.askTrade(request),
@@ -2948,7 +3006,7 @@ async function start(): Promise<void> {
   const outOfDoors = (): { x: number; z: number } => {
     const { x, z } = player.position;
     const floor = insideOf(x, z);
-    if (!floor) return { x, z };
+    if (!floor) return insides?.outside({ x, z }) ?? { x, z };
     const ways = {
       grotto: ALTAR.way,
       hold: HOLD_RULES.out,
@@ -3309,6 +3367,43 @@ async function start(): Promise<void> {
       places: [{ area: 'lanternquay' as const, x: HOLD_AT.x, z: HOLD_AT.z + 30, reach: 40 }],
       use: () => holdLamp().use(),
     },
+    ...(insides?.doors ?? []).map((threshold) => ({
+      label: threshold.label,
+      get places(): readonly Place[] {
+        const { x, z, reach } = threshold;
+        return insides?.hasButton(threshold) ? [{ area: 'lanternquay' as const, x, z, reach }] : [];
+      },
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        insides?.go(threshold, seconds);
+      },
+    })),
+    {
+      label: CUPS.courses[0]?.label ?? '',
+      get places(): readonly Place[] {
+        return cups?.isAfloat ? [] : [{ area: 'lanternquay' as const, ...CUPS.start }];
+      },
+      use: () => {
+        if (loop.busy) return;
+        loop.walk();
+        cups?.float(CUPS.courses[0]?.id ?? '');
+      },
+      get also() {
+        const other = CUPS.courses.find(
+          ({ quest }) => quest !== undefined && questLog.isDone(quest),
+        );
+        if (!other) return undefined;
+        return {
+          label: other.label,
+          use: () => {
+            if (loop.busy) return;
+            loop.walk();
+            cups?.float(other.id);
+          },
+        };
+      },
+    },
     ...PASSAGES.map(({ id, label, quest, x, z, reach }) => ({
       label,
       get places(): readonly Place[] {
@@ -3655,7 +3750,8 @@ async function start(): Promise<void> {
     leaveHall();
     altarDesk.left();
     works.left();
-    if (isIndoors(player.position.z)) {
+    cups?.left();
+    if (isIndoors(player.position.z) || insides?.at(player.position)) {
       const { x, z } = outOfDoors();
       player.position.set(x, landHeight(x, z), z);
     }
@@ -3810,6 +3906,8 @@ async function start(): Promise<void> {
     finds: (message) => foundAtSea(message),
     course: (message) => arches?.hear(message),
     swap: (message) => swapPanel.hear(message),
+    door: (message) => insides?.hear(message),
+    cups: (message) => cups?.hear(message),
     hands: (message) => works.hearHands(message),
     scales: (message) => works.hearScales(message),
     boat: (message) => {
@@ -3869,6 +3967,16 @@ async function start(): Promise<void> {
           fade.classList.add('dark');
           wakesAt = seconds + STEP_SECONDS;
           say(BREATH.blown);
+        }
+        if (insides && insides.at(move) !== insides.at(player.position)) {
+          insides.arrived();
+          moveSent.x = Number.NaN;
+          // By a door it is dark already. By anything else it is for as long as a door takes.
+          if (!fade.classList.contains('dark')) {
+            fade.classList.add('dark');
+            wakesAt = seconds + STEP_SECONDS;
+          }
+          rig.focus.set(move.x, 0, move.z);
         }
         if (Math.hypot(move.x - player.position.x, move.z - player.position.z) > 3)
           isSetDown = true;
@@ -4411,6 +4519,8 @@ async function start(): Promise<void> {
       traps: trapDesk,
       altar: altarDesk,
       grotto,
+      insides,
+      cups,
       buoys,
       midway,
       ember,
@@ -4619,7 +4729,12 @@ async function start(): Promise<void> {
     // In an aquarium hall, or down at the altar.
     const inHall = isIndoors(player.position.z);
     const indoors = floorAt(player.position);
-    if (inHall !== sky.indoors) showIndoors(inHall);
+    /** A room of an inside, which is on the sea's own map and is walked and fished by it. */
+    const inRoom = insides?.at(player.position);
+    if ((inHall || inRoom !== undefined) !== sky.indoors || inRoom?.room.id !== roomShown) {
+      roomShown = inRoom?.room.id;
+      showIndoors(inHall || inRoom !== undefined);
+    } else if (inRoom && insides) sky.room = insides.lightOf(inRoom);
     if (bossShow?.isFighting && !loop.busy) {
       // Where it is up, every line is thrown at it.
       if (loop.stage !== 'idle' && loop.stage !== 'returning') loop.walk();
@@ -4865,6 +4980,8 @@ async function start(): Promise<void> {
       const turn = Math.atan2(Math.sin(wanted - facing), Math.cos(wanted - facing));
       facing += turn * Math.min(1, delta * TURN_RATE);
       player.rotation.y = facing;
+      // An open door is gone through by walking into it.
+      if (inRoom && moved > 0 && !loop.busy && !panelOpen) insides?.walk(player.position, seconds);
     }
     // Feet follow the ground, quickly but not in one jump. Over open water
     // there is no ground, and the character keeps the height it had.
@@ -5018,7 +5135,10 @@ async function start(): Promise<void> {
     const holdHere = !inHall && inHold(player.position.x, player.position.z);
     const bellowsHere = !inHall && inBellows(player.position.x, player.position.z);
     const below =
-      holdHere || bellowsHere || (!inHall && isBelow(player.position.x, player.position.z));
+      holdHere ||
+      bellowsHere ||
+      inRoom !== undefined ||
+      (!inHall && isBelow(player.position.x, player.position.z));
     bellows?.update({ delta, seconds, hour: sky.hour, player: player.position });
     hold?.update({
       delta,
@@ -5040,6 +5160,8 @@ async function start(): Promise<void> {
       ? HOUR_BELOW
       : works.skyHour(sky.hour, player.position.x, player.position.z, delta);
     if (!inHall) weatherShow.group.visible = !below;
+    insides?.update(delta, seconds, player.position);
+    cups?.update(seconds, player.position);
     // Quarterholm's four are where they lie (`quarterholm/seasons.ts`); the wash goes by where the player is.
     sky.season = washAt(SEASON_LOOKS, weatherShow.season, player.position.x, player.position.z);
     sky.flash = weatherShow.flash;
@@ -5172,7 +5294,7 @@ async function start(): Promise<void> {
     }
 
     // --- Water ---
-    if (seconds >= nextSplash && !inHall) {
+    if (seconds >= nextSplash && !inHall && !inRoom) {
       nextSplash = seconds + SPLASH_EVERY;
       const angle = seconds * 2.4;
       const distance = 6 + ((seconds * 7.3) % 9);
@@ -5427,6 +5549,9 @@ async function start(): Promise<void> {
     if (inHall) {
       const rain = indoors === grotto ? 0 : weatherShow.look.rain * 0.25;
       sound.update(sky.hour, rain, false, false);
+    } else if (inRoom) {
+      const rain = weatherShow.look.rain * (inRoom.room.look.rain ?? 0);
+      sound.update(sky.hour, rain, false, false);
     } else if (below) sound.update(sky.hour, 0, false, false);
     else {
       sound.update(
@@ -5442,8 +5567,13 @@ async function start(): Promise<void> {
     const airAt = outOfDoors();
     // The hold and the Bellows are places of the world, as what is under the sky is.
     const builtAt = deepFloor(player.position.x, player.position.z) ? player.position : airAt;
-    // A flight over a place looks at what is far from the player.
-    world?.update(builtAt.x, builtAt.z, views.landing.going ? rig.focus : undefined);
+    const beyond = insides?.wanted(player.position);
+    for (const pack of beyond?.packs ?? []) models.fetch(pack);
+    world?.update(builtAt.x, builtAt.z, {
+      ...(beyond && { rooms: beyond.rooms }),
+      // A flight over a place looks at what is far from the player.
+      ...(views.landing.going && { seen: rig.focus }),
+    });
     if (world) placeSounds.update(world.sounds, seconds, builtAt.x, builtAt.z);
     if (
       Math.hypot(ALTAR.way.x - player.position.x, ALTAR.way.z - player.position.z) < HALL_WITHIN
@@ -5458,7 +5588,11 @@ async function start(): Promise<void> {
     if (Math.hypot(doorX - player.position.x, doorZ - player.position.z) < HALL_WITHIN) {
       bellows?.prepare();
     }
-    if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
+    // Everybody begins in sight of the aquarium, and nobody has one before a certain level: until
+    // then its models come only for whoever walks up to the doors, to visit somebody.
+    const has = (shownLevel ?? 1) >= AQUARIUM.level;
+    const doorsWithin = has ? HALL_WITHIN : HALL_WITHIN / 4;
+    if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < doorsWithin) {
       hall?.prepare();
     }
     rig.focus.copy(player.position);
@@ -5502,11 +5636,18 @@ async function start(): Promise<void> {
       closeUp = true;
     } else {
       if (closeUp) {
-        rig.setZoom(1);
+        rig.setZoom(roomZoom);
         player.rotation.y = facing;
         closeUp = false;
       }
       rig.raise = upright ? (bossShow?.raise ?? 0) : 0;
+      // A small room is seen whole, and from nearer.
+      const framed = inRoom && insides?.frame(inRoom, rig.span);
+      if ((framed?.zoom ?? 1) !== roomZoom) {
+        roomZoom = framed?.zoom ?? 1;
+        rig.setZoom(roomZoom);
+      }
+      if (framed?.middle) rig.focus.copy(framed.middle);
     }
     player.visible = !tankSeen;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
@@ -5590,7 +5731,9 @@ async function start(): Promise<void> {
     const canSee =
       (!inHall || indoors?.ready) &&
       (!holdHere || world?.standing.includes('low-hold')) &&
-      (!bellowsHere || world?.standing.includes('bellows'));
+      (!bellowsHere || world?.standing.includes('bellows')) &&
+      (!inRoom || world?.standing.includes(inRoom.room.id)) &&
+      !insides?.isWaiting(seconds);
     if (canSee && seconds >= wakesAt) fade.classList.remove('dark');
     altarDesk.update(indoors?.ready === true && !fade.classList.contains('dark'));
     // A fish still coming in is seen before what it counted for is told.
@@ -5630,7 +5773,7 @@ async function start(): Promise<void> {
     // Before all of them comes the friend the player has just asked to be led to.
     const toFriend = inHall || holdHere || bellowsHere ? undefined : social.lead(friendTarget);
     // And before that, a run through the arches: it is over in half a minute.
-    const running = arches?.goal;
+    const running = arches?.goal ?? cups?.goal;
     guideBar.goal(
       fishingNow || guideSpeaks || inFight ? undefined : (running ?? toFriend ?? goal),
       running === undefined && toFriend === undefined && lead !== undefined,
@@ -5649,7 +5792,10 @@ async function start(): Promise<void> {
         : bellowsHere
           ? questAt
           : lead
-            ? guidePlace()
+            ? // The first steps are all out of doors, and nothing leads there from in here.
+              inRoom
+              ? undefined
+              : guidePlace()
             : (mapSpot ?? questAt);
     const arrived =
       going && Math.hypot(going.x - player.position.x, going.z - player.position.z) <= going.reach;
@@ -5675,6 +5821,7 @@ async function start(): Promise<void> {
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     guideBar.update(
       arches?.next ??
+        (inFight || panelOpen || card.visible ? undefined : cupTarget()) ??
         (friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined),
       seconds,
       rig.camera,
@@ -5748,7 +5895,12 @@ async function start(): Promise<void> {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
       } else if (!hold?.group.visible) {
         // The lamp in the Dawdler's tree goes where it goes.
-        const spots = [...lamps.spots, ...(dawdler ? [dawdler.lamp] : []), ...(raft?.lamps ?? [])];
+        const spots = [
+          ...lamps.spots,
+          ...((inRoom && insides?.lit(inRoom)) ?? []),
+          ...(dawdler ? [dawdler.lamp] : []),
+          ...(raft?.lamps ?? []),
+        ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }
       if (world) castNearView(world.cells, rig.camera);
@@ -5769,6 +5921,7 @@ async function start(): Promise<void> {
       ].filter(({ x, z }) => isLava(x, z)),
     );
     // Drawing the frame several times over is only for measuring what it costs.
+    world?.faceCamera(rig.yawAngle);
     pipeline.render(rig.offset);
     for (let i = 1; i < rendersPerFrame; i++) {
       if (!pipeline.renderAgain(rig.offset)) repeatsWork = false;

@@ -1,8 +1,9 @@
-import { OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
+import { INSIDE_ROOMS, OFF_CHART, SEA, type SeaPlace } from '@fishly/content';
+import { WALL_WAYS } from '@fishly/content/lanternquay';
 import * as THREE from 'three/webgpu';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { PALETTE } from '../models/palette';
-import type { LampLevel, Lamps } from '../sky/lamps';
+import type { LampLevel, LampSpot, Lamps } from '../sky/lamps';
 import { landFalls } from '../water/Pools';
 import type { Wind } from '../wind/Wind';
 import type { Cell } from './cells';
@@ -78,6 +79,10 @@ type Part = Pick<(typeof PARTS)[number], 'id' | 'box'>;
 const EVERY_PLACE = [...SEA.places, ...OFF_CHART].filter(
   ({ id }) => !PARTS.some(({ of }) => of === id),
 );
+/** The rooms of insides, which stand only when asked for by name. */
+const ROOMS = INSIDE_ROOMS.map(({ sea }) => sea);
+/** A wall that is seen edge on hides nothing, and stays. */
+const EDGE_ON = -0.1;
 
 /** Metres from a spot to the edge of a place, below nothing inside it. */
 const toEdge = (place: SeaPlace, x: number, z: number): number =>
@@ -124,10 +129,16 @@ export function placesWanted(
     .map(({ id }) => id);
 }
 
+/** The room of an inside that the player is in, and those behind doors near them. */
+export interface RoomsWanted {
+  here?: string;
+  near: readonly string[];
+}
+
 export class SeaScene {
   readonly scene = new THREE.Scene();
   /** The lantern lights and how brightly they burn. The sky turns them up at dusk. */
-  readonly lamps: Lamps & { spots: THREE.Vector3[] };
+  readonly lamps: Lamps & { spots: LampSpot[] };
   /**
    * What stands now, in lists that change in place as places come and go:
    * grass and reeds, the land, docks and stairs, and the cells of everything
@@ -198,14 +209,31 @@ export class SeaScene {
 
   /**
    * Builds and takes down what the player's place asks for, a little at a
-   * time. Call every frame. `seen` is what the camera looks at, where that is
-   * somewhere else, as in a flight over a place.
+   * time. Call every frame. `rooms` are those of insides that are asked for by
+   * name, and `seen` is what the camera looks at, where that is somewhere
+   * else, as in a flight over a place.
    */
-  update(x: number, z: number, seen?: { x: number; z: number }): void {
+  update(
+    x: number,
+    z: number,
+    { rooms = { near: [] }, seen }: { rooms?: RoomsWanted; seen?: { x: number; z: number } } = {},
+  ): void {
     const wanted = this.wanted(x, z);
     for (const one of seen ? this.wanted(seen.x, seen.z) : []) {
       if (!wanted.some(({ id }) => id === one.id)) wanted.push(one);
     }
+    // In a room nothing out of doors is seen, so nobody waits for that.
+    if (rooms.here) for (const one of wanted) one.away = LOAD_WITHIN;
+    // The room the player is in first, for nothing else is seen from there.
+    const isKnown = (id: string): boolean => ROOMS.some((room) => room.id === id);
+    const inside = [...new Set([...(rooms.here ? [rooms.here] : []), ...rooms.near])];
+    wanted.unshift(
+      ...inside.filter(isKnown).map((id) => ({
+        id,
+        away: id === rooms.here ? 0 : LOAD_WITHIN,
+        isPart: false,
+      })),
+    );
     const isWanted = (id: string): boolean => wanted.some((one) => one.id === id);
     for (const id of [...this.built.keys()]) if (!isWanted(id)) this.takeDown(id);
     if (this.building && !isWanted(this.building.id)) this.building = undefined;
@@ -287,9 +315,7 @@ export class SeaScene {
       ? [shore, cliffs, lawn, walkways, things, afloat].flatMap((list) =>
           list.map(({ model }) => this.models.entry(model).group),
         )
-      : place.pack
-        ? [place.pack]
-        : [];
+      : [place.pack, place.alsoPack].flatMap((pack) => pack ?? []);
     const packs = [...new Set(groups)];
     this.packs.set(id, packs);
     return packs;
@@ -300,6 +326,15 @@ export class SeaScene {
     const missing = this.packsOf(id).filter((pack) => !this.models.holds(pack));
     for (const pack of missing) this.models.fetch(pack);
     return missing.length === 0;
+  }
+
+  /** Leaves out the walls of rooms that stand between the camera and the floor. Call every frame. */
+  faceCamera(yaw: number): void {
+    for (const { sides } of this.built.values()) {
+      for (const { way, group } of sides) {
+        group.visible = Math.cos((way / WALL_WAYS) * Math.PI * 2 - yaw) > EDGE_ON;
+      }
+    }
   }
 
   private partsOf(id: string): PlaceParts {

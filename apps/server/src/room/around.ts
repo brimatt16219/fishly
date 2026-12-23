@@ -52,6 +52,8 @@ export interface Around {
   /** Whether the owner has put them off the boards, of which they were told. */
   isOffBoards(seat: Seat): boolean;
   isAtHelm(seat: Seat): boolean;
+  /** Whether a boss has knocked them down, so that they lie where they fell. */
+  isHeld(seat: Seat): boolean;
   /** Whether they stand where the great boss fights now. */
   inFight(seat: Seat): boolean;
   privacyOf(seat: Seat): Privacy;

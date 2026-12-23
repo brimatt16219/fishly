@@ -1,4 +1,4 @@
-import type { HazardKind, HazardRules } from '@fishly/content';
+import type { HazardKind, HazardRules, HazardZone } from '@fishly/content';
 import {
   ailing,
   ailStep,
@@ -12,6 +12,7 @@ import {
 } from '@fishly/shared';
 import type { SeatKey } from '../db/moving.ts';
 import type { PlayerStore } from '../db/PlayerStore.ts';
+import { onSeaMap } from './Halls.ts';
 import type { Seat } from './IslandRoom.ts';
 
 /** The room, as far as this needs it. */
@@ -121,8 +122,8 @@ export class Hazards {
 
   /** The zone a player is in that asks more than they have. */
   private zoneOf(seat: Seat, rules: HazardRules) {
-    // The insides of places are floors of their own, off the map.
-    if (seat.inside && seat.inside !== 'bellows') return undefined;
+    // Halls and the grotto are not on the sea's map, and what lies there is something else.
+    if (seat.inside && !onSeaMap(seat.inside)) return undefined;
     const { x, z } = this.room.where(seat);
     const zone = this.map.at(x, z, seat.aboard !== undefined);
     if (!zone || this.room.inFight(seat)) return undefined;
@@ -137,7 +138,7 @@ export class Hazards {
     if (kind) {
       const endures = endured(rules, before?.seconds ?? 0, seconds, zone !== undefined);
       if (zone && endures >= rules.holdsOut) {
-        this.knockOut(seat, kind, rules);
+        this.knockOut(seat, zone, rules);
         return;
       }
       if (zone || endures > 0) this.out.set(seat.id, { kind, seconds: endures });
@@ -159,24 +160,27 @@ export class Hazards {
   }
 
   /** They wake at the nearest shrine, with everything but the line that was out. */
-  private knockOut(seat: Seat, kind: HazardKind, { wakes }: HazardRules): void {
+  private knockOut(seat: Seat, { kind, under }: HazardZone, { wakes }: HazardRules): void {
     this.out.delete(seat.id);
     this.told.delete(seat.id);
     this.show(seat, 0);
-    const { x, z } = this.room.where(seat);
+    // A room lies far off the chart: what counts is the place it is under.
+    const { x, z } = under ?? this.room.where(seat);
     const from = (spot: { x: number; z: number }): number => Math.hypot(spot.x - x, spot.z - z);
     const nearest = [...wakes].sort((a, b) => from(a) - from(b))[0];
     if (!nearest) return;
-    // The spots by one shrine lie close together: the first of those with nobody on it.
-    const taken = (spot: { x: number; z: number }): boolean =>
-      [...this.room.seats()].some(
+    // The spots by one shrine lie close together: the emptiest of them.
+    const crowd = (spot: { x: number; z: number }): number =>
+      [...this.room.seats()].filter(
         (one) =>
           one !== seat &&
           !one.aboard &&
           Math.hypot(one.placed.x - spot.x, one.placed.z - spot.z) < APART,
-      );
-    const beside = wakes.filter((spot) => Math.hypot(spot.x - nearest.x, spot.z - nearest.z) < 12);
-    this.room.putAshore(seat, beside.find((spot) => !taken(spot)) ?? nearest);
+      ).length;
+    const [free = nearest] = wakes
+      .filter((spot) => Math.hypot(spot.x - nearest.x, spot.z - nearest.z) < 12)
+      .sort((a, b) => crowd(a) - crowd(b));
+    this.room.putAshore(seat, free);
     if (this.room.isAway(seat)) this.missed.set(seat.id, kind);
     else this.room.send(seat, { type: 'out', kind });
   }
@@ -189,7 +193,7 @@ export class Hazards {
   /** What a player has on over their clothes: whatever they own against where they are, or what they chose to wear. */
   private dress(seat: Seat, rules: HazardRules): void {
     const { x, z } = this.room.where(seat);
-    const zone = seat.inside && seat.inside !== 'bellows' ? undefined : this.map.at(x, z);
+    const zone = seat.inside && !onSeaMap(seat.inside) ? undefined : this.map.at(x, z);
     const needed = zone && bestGear(rules, (id) => seat.bag.ownsMade('key', id), zone.kind)?.id;
     const suit = needed ?? this.worn.get(seat.id) ?? '';
     const player = this.room.player(seat);

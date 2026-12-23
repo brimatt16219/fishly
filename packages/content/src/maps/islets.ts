@@ -10,6 +10,7 @@
  */
 
 import { AREAS } from '../areas.ts';
+import { INSIDE_ROOMS } from '../insides/index.ts';
 import { BELLOWS } from '../places/bellows.ts';
 import { SMALL_PLACES } from '../places/index.ts';
 import { LARGE_PLACES } from '../places/large.ts';
@@ -26,6 +27,7 @@ import { OFF_CHART, SEA } from '../sea.ts';
 import type { AreaId, Corner, IslandMap, Placement, SeaPlace, Way } from '../types.ts';
 import { CORAL_STEPS, CORAL_STEPS_BLOCKING, type Fall } from './coralSteps.ts';
 import { EMBERJAW_BLOCKING, EMBERJAW_CALDERA } from './emberjawCaldera.ts';
+import { type RoomSide, roomPlace } from './insideRooms.ts';
 import shapes from './islets.json' with { type: 'json' };
 import { MISTMERE_FEN, MISTMERE_FEN_BLOCKING } from './mistmereFen.ts';
 import { ROOM_BELOW_BLOCKING, ROOM_BELOW_ISLAND } from './roomBelow.ts';
@@ -223,6 +225,12 @@ export interface Islet {
   falls?: readonly Fall[];
   /** Ways on it that come and go. */
   ways?: readonly Way[];
+  /** For a room of an inside: its walls by the way they face, with what hangs on them. */
+  sides?: readonly RoomSide[];
+  /** Outlines round it where there is no water, whatever else lies about. */
+  dry?: IslandMap['stillWaters'];
+  /** Where light falls on it that is not a lamp's, as from its water. */
+  shines?: readonly { x: number; y: number; z: number; color: number }[];
 }
 
 /** The surface of a pool. */
@@ -245,6 +253,10 @@ export interface Pool {
   comesAndGoes?: true;
   /** What it is, if not water. It is drawn, walked round and fished by that. */
   liquid?: 'lava';
+  /** It is a lamp to the room it is in: the colour at its rim, over its depth, and of what moves on it. */
+  glow?: { rim: number; deep: number; light: number };
+  /** So many dark shapes swim in it, for looks. */
+  shapes?: number;
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */
   flow?: readonly Corner[];
 }
@@ -408,6 +420,7 @@ export const ISLETS: readonly Islet[] = [
   // On no chart, so after everything that is.
   bigIsland(ROOM_BELOW_ISLAND),
   smallPlace(LOW_HOLD),
+  ...INSIDE_ROOMS.map(roomPlace),
   smallPlace(BELLOWS),
 ];
 
@@ -433,4 +446,5 @@ export const ISLET_BLOCKING: Readonly<Record<string, number>> = {
       ({ blocking = {} }) => blocking,
     ),
   ),
+  ...Object.assign({}, ...INSIDE_ROOMS.map(({ room: { blocking = {} } }) => blocking)),
 };

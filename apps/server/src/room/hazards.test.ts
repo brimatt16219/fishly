@@ -9,11 +9,32 @@ import { type Page, TestPages, until } from './testPages.ts';
 
 /** Cold, storm and depth through a real room, on the proving ground, with seconds that go by faster. */
 const HOLDS_OUT = 1.5;
+/** A cold room far off the chart, that belongs to the proving ground. */
+const ROOM_AT = { x: 40, z: 9000 };
 const pages = new TestPages();
 beforeAll(async () => {
   islandSettings.content = {
     ...CONTENT,
-    hazards: { ...HAZARDS, holdsOut: HOLDS_OUT, passes: 0.5 },
+    hazards: {
+      ...HAZARDS,
+      holdsOut: HOLDS_OUT,
+      passes: 0.5,
+      zones: [
+        ...HAZARDS.zones,
+        {
+          place: 'proving-ground',
+          kind: 'cold',
+          grade: 1,
+          under: { x: -60, z: -960 },
+          outline: [
+            [ROOM_AT.x - 5, ROOM_AT.z - 5],
+            [ROOM_AT.x + 5, ROOM_AT.z - 5],
+            [ROOM_AT.x + 5, ROOM_AT.z + 5],
+            [ROOM_AT.x - 5, ROOM_AT.z + 5],
+          ],
+        },
+      ],
+    },
   };
   await pages.open();
 }, 30_000);
@@ -89,6 +110,14 @@ describe('somebody without the gear', () => {
     const cast = { type: 'cast', ...COLD, facing: 0, power: 0.5 };
     const answer = await page.ask<ServerMessage>(ROOM.fishing, cast, 'fishing', 'refused');
     expect(answer).toEqual({ type: 'refused', reason: HAZARDS.kinds.cold.noCast });
+  });
+
+  it('wakes by the shrine of the place that a room is under, however far off its floor lies', async () => {
+    const page = await pages.join('cold-room');
+    stand(page, ROOM_AT);
+    await until(() => page.count(ROOM.hazard, 'out') === 1, 'the end of it');
+    expect(isAtShrine(page)).toBe(true);
+    expect(Math.hypot(page.seat.placed.x + 74, page.seat.placed.z + 873)).toBeLessThan(5);
   });
 
   it('wakes beside others who were knocked out with them, not in them', async () => {

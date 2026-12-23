@@ -13,12 +13,12 @@ import {
   DAY_PARTS,
   hoursIn,
   loadoutStats,
+  mayCastInto,
   weatherKind,
 } from '../../packages/shared/src/index.ts';
-import { HALF_OF, NOTHING, OTHER_SECONDS, play, SKIES } from './play.mjs';
+import { HALF_OF, NOTHING, playAll, SKIES } from './play.mjs';
 import { PLAYERS, reelStats } from './reel.mjs';
 
-const CASTS = Number(process.env.CASTS ?? 3_000);
 const steady = PLAYERS.find(({ name }) => name === 'steady');
 
 /** How likely a cast into one water is to hook a fish, over every hour, weather and season. */
@@ -41,29 +41,33 @@ function chanceOf(fish, water, rod, seasons = SEASONS) {
 
 /** Casts in an hour in one water. Many fish need the same few, so each is played once. */
 const played = new Map();
-function castsAnHour(area, water, rod) {
+async function castsAnHour(area, water, rod) {
   const key = `${area.id} ${water.id} ${rod.id}`;
   if (!played.has(key)) {
-    const { fresh, hours } = play(area, rod, CASTS, NOTHING, 1, [water], 100);
-    played.set(key, 3600 / (fresh.busy / hours + OTHER_SECONDS));
+    const [{ fresh }] = await playAll([{ area, rod, habitats: [water] }]);
+    played.set(key, fresh.castsPerHour);
   }
   return played.get(key);
 }
 
 const more = process.argv.slice(2).map((id) => ({ id, points: 1 }));
-const rows = [...GUILDS.bounty.fish, ...more].map(({ id, points }) => {
+const rows = [];
+for (const { id, points } of [...GUILDS.bounty.fish, ...more]) {
   const fish = FISH.find((one) => one.id === id);
   if (!fish) throw new Error(`There is no fish ${id}`);
   const area = AREAS.find((one) => one.id === fish.area);
   const row = { fish: fish.name, rarity: fish.rarity, area: area.name, points };
   for (const rodId of ['quayside-rod', 'lamplighter-rod', 'reefheart-rod']) {
     const rod = RODS.find((one) => one.id === rodId);
-    const { landed } = reelStats(id, rod, steady.reactionSteps);
-    const waters = area.habitats
-      .map((water) => ({ water, chance: chanceOf(fish, water, rod) }))
-      .filter(({ chance }) => chance > 0)
-      .map((one) => ({ ...one, n: one.chance * castsAnHour(area, one.water, rod) * landed }))
-      .sort((a, b) => b.n - a.n);
+    const [{ landed }] = await reelStats([id], rod, steady.reactionSteps);
+    const waters = [];
+    for (const water of area.habitats) {
+      if (!mayCastInto(rod, water.liquid ?? 'water')) continue;
+      const chance = chanceOf(fish, water, rod);
+      if (chance === 0) continue;
+      waters.push({ water, chance, n: chance * (await castsAnHour(area, water, rod)) * landed });
+    }
+    waters.sort((a, b) => b.n - a.n);
     const [best] = waters;
     if (!best) continue;
     row[rod.name] = Math.round(best.n * points);
@@ -72,6 +76,6 @@ const rows = [...GUILDS.bounty.fish, ...more].map(({ id, points }) => {
     row['caught in the hour'] = best.n.toFixed(1);
     row['worst season'] = `${Math.round(100 * Math.min(...each))}%`;
   }
-  return row;
-});
+  rows.push(row);
+}
 console.table(rows);

@@ -11,6 +11,7 @@
 
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CupRules } from './cupTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -29,12 +30,15 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
+import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './cupTypes.ts';
+export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -52,6 +56,7 @@ export const AREA_IDS = [
   'godsdeep',
   'open-sea',
   'room-below',
+  'scullery',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -493,6 +498,8 @@ export type Earn =
   | { by: 'swap' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
+  /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
+  | { by: 'cup'; waters: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true };
 
@@ -1084,6 +1091,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  quickWaters: QuickWaters;
   isles: IslesRules;
   sleeper: SleeperRules;
   shadows: ShadowRules;
@@ -1107,6 +1115,9 @@ export interface Content {
   nets: NetRules;
   hidden: readonly HiddenPlace[];
   passages: readonly Passage[];
+  /** Every inside: its rooms and the doors between them. */
+  insides: readonly Inside[];
+  cups: CupRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1520,6 +1531,9 @@ export interface ShoalRules {
  * room and the page work it out alike (`packages/shared/src/isles.ts`).
  * Lengths of time are in hours of the game's day, which are real minutes.
  */
+/** By the id of a water: what the wait for a bite there is multiplied by. */
+export type QuickWaters = Readonly<Record<string, number>>;
+
 export interface IslesRules {
   /** The pool of Kettle Rock: at every so many hours it boils, and before that it whistles. */
   kettle: { every: number; whistles: number; boils: number };
