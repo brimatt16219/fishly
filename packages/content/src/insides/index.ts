@@ -1,5 +1,6 @@
 import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
 import { CORAL_INSIDES } from './coralInsides.ts';
+import { QUAY_INSIDES } from './quayInsides.ts';
 
 /**
  * Every inside of the game, and where its rooms lie. No chart shows them and
@@ -7,7 +8,7 @@ import { CORAL_INSIDES } from './coralInsides.ts';
  * out of sight and hearing of the next. Nothing is saved by where they are,
  * so a new inside may go anywhere in the list.
  */
-export const INSIDES: readonly Inside[] = [...CORAL_INSIDES];
+export const INSIDES: readonly Inside[] = [...CORAL_INSIDES, ...QUAY_INSIDES];
 
 /** The first row of rooms lies here, past the sea and everything else that is off the chart. */
 const FROM_Z = 3000;

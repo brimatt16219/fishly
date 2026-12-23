@@ -282,6 +282,10 @@ export const RAFTMARKET: RaftmarketRules = {
         line: 'She sat on your side of the raft all morning. I should not read too much into it.',
       },
       says: [
+        {
+          when: { time: ['day'] },
+          line: 'Cordelia Trove asked me for a list of my stock. I sent one. It says: "Things."',
+        },
         { when: { time: ['night'] }, greet: 'You did not see me here either.' },
         {
           when: { weather: ['fog'] },

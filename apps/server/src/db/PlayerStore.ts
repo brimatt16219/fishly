@@ -1443,7 +1443,8 @@ export class PlayerStore {
   /**
    * Keeps where a quest stands, all at once with the fish handed over for the
    * step and, when it is finished, its prize and the things it earns. A quest
-   * already finished is never paid again.
+   * already finished is never paid again. `counted` is for a record that has no
+   * end but may pay each time its count grows: only then is it paid.
    */
   async setQuest(
     who: Who,
@@ -1452,7 +1453,13 @@ export class PlayerStore {
       given = [],
       pay,
       things = [],
-    }: { given?: readonly string[]; pay?: Pay; things?: readonly Thing[] } = {},
+      counted = false,
+    }: {
+      given?: readonly string[];
+      pay?: Pay;
+      things?: readonly Thing[];
+      counted?: boolean;
+    } = {},
   ): Promise<void> {
     await this.change(who, async (tx, playerId) => {
       const { quest: questId, step, count, found, done } = record;
@@ -1463,7 +1470,9 @@ export class PlayerStore {
         .onConflictDoUpdate({
           target: [quests.playerId, quests.questId],
           set,
-          setWhere: isNull(quests.doneAt),
+          setWhere: counted
+            ? and(isNull(quests.doneAt), lt(quests.count, count))
+            : isNull(quests.doneAt),
         })
         .returning({ questId: quests.questId });
       if (kept.length === 0) throw new Error(`Player ${playerId} has finished ${questId} already`);

@@ -1,5 +1,6 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
 import { CUP_FOLK } from './insides/coralTale.ts';
+import { QUAY_FOLK } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -286,6 +287,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep the light burning from dusk till dawn.',
         'Some fish bite best after dark. The light keeps night fishers company.',
         'The stairs below the cliff are the only way up. Mind your step.',
+        'The door is open. It is 112 steps to the lamp, and you can see your own house from there.',
         'On a clear night there is a red light, far out to the north-east. It is no lighthouse. It breathes.',
       ],
       says: [
@@ -330,6 +332,10 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
       says: [
         {
+          when: { done: 'unclaimed', weather: ['wind', 'storm'] },
+          line: 'The cock on my roof says that it is blowing from the east. It has said so ever since you brought it back.',
+        },
+        {
           when: { weather: ['storm'] },
           greet: 'Fine day for it. Later.',
           line: 'Every storm brings me a tree. I have never asked for one. It is like having a cat.',
@@ -367,6 +373,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'Try the rocks below the cliff too. They have fish of their own.',
       ],
       says: [
+        {
+          when: { done: 'unclaimed' },
+          line: 'I found my parasol, as you will have heard. On the beach. Where I found it.',
+        },
         {
           when: { weather: ['storm'] },
           greet: 'Good. Something will come in.',
@@ -410,6 +420,10 @@ export const TOWNSFOLK: TownsfolkRules = {
         'When I am bigger I will fish off the end of the old quay.',
       ],
       says: [
+        {
+          when: { done: 'unclaimed', days: 1 },
+          line: 'The Unsinkable has sunk twice this week. She is getting really good at it.',
+        },
         {
           when: { time: ['night'] },
           greet: 'I AM in bed.',
@@ -794,6 +808,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       ],
     },
     ...CUP_FOLK,
+    ...QUAY_FOLK,
     ...ISLES_FOLK,
     {
       id: 'emlyn',

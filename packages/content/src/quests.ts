@@ -1,5 +1,6 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
+import { QUAY_QUESTS } from './insides/quayTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
@@ -513,6 +514,7 @@ export const QUESTS: readonly Quest[] = [
     prize: { coins: 900, xp: 900 },
   },
   ...CUP_QUESTS,
+  ...QUAY_QUESTS,
   // ------------------------------------------------------------ Mistmere Fen
   {
     id: 'the-second-bell',

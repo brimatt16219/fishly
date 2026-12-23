@@ -49,6 +49,8 @@ import {
   type HuntRequest,
   type IsleMessage,
   type IsleRequest,
+  type LampMessage,
+  type LampRequest,
   type LineSight,
   type LookAnswer,
   type MidwayMessage,
@@ -138,6 +140,8 @@ export interface PlayerView {
   /** The net over their stern, by its id, or empty, and whether it is in the water. */
   net: string;
   towing: boolean;
+  /** On the lamplighter's round, with a flame on a pole in place of the rod. */
+  flame: boolean;
   /** What they are doing: empty, an emote's id, 'sit', or 'sit:' and a seat's id. */
   pose: string;
   /** Goes up with each emote, so that the same one twice is seen twice. */
@@ -199,6 +203,8 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
+  lamps: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */
   lullaby: number;
   sighs: boolean;
@@ -268,6 +274,8 @@ export interface RoomEvents {
   door(message: DoorMessage): void;
   /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
   cups(message: CupMessage): void;
+  /** The lamplighter's round, for the player alone. */
+  lamps(message: LampMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -471,6 +479,10 @@ export class Connection implements FishingLink {
   /** Goes through a door of an inside. */
   askDoor(request: DoorRequest): void {
     if (this.available) this.room?.send(ROOM.door, request);
+  }
+
+  askLamp(request: LampRequest): void {
+    if (this.available) this.room?.send(ROOM.lamps, request);
   }
 
   askCup(request: CupRequest): void {
@@ -715,6 +727,7 @@ export class Connection implements FishingLink {
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
+    on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

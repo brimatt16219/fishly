@@ -2,6 +2,7 @@ import type {
   AreaId,
   FishSpecies,
   GatherPart,
+  HiddenPlace,
   Puzzle,
   Quest,
   QuestStep,
@@ -195,6 +196,8 @@ export type QuestEvent =
   | { type: 'sailed'; mark?: CourseMark }
   /** There as the giant of Emberjaw was sung back to sleep. */
   | { type: 'lulled' }
+  /** A whole round of the old lamps of Lanternquay. */
+  | { type: 'lampsLit' }
   /** Talking to somebody, or handing over what they asked for. */
   | { type: 'told'; person: string; bell?: number }
   /** Showing somebody a fish of one's own. */
@@ -325,6 +328,8 @@ function taskAfter(
     }
     case 'lull':
       return event.type === 'lulled' ? 'done' : undefined;
+    case 'lamps':
+      return event.type === 'lampsLit' ? 'done' : undefined;
     case 'gather': {
       let left = found;
       for (const part of task.parts) {
@@ -364,6 +369,10 @@ export function questAfter(
  * places may be added to it. Its `found` are their ids.
  */
 export const PLACES_RECORD = 'hidden-places';
+
+/** Whether there is anything to a hidden place at this hour. */
+export const placeIsOpen = ({ hours }: Pick<HiddenPlace, 'hours'>, hour: number): boolean =>
+  !hours || (hour >= hours.from && hour < hours.to);
 
 /**
  * Whom a player has talked to is kept in the same way: `found` has each

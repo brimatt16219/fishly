@@ -363,7 +363,6 @@ describe('talking to somebody', () => {
       waiting,
       'Dock Sprats: 2 of 6',
       'Favourites and special fish are never taken.',
-      ...petra.lines,
     ]);
     expect(asked).toEqual([]);
   });

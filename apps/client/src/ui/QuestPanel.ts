@@ -2,6 +2,7 @@ import {
   type Earn,
   FISH,
   HIDDEN_PLACES,
+  INSIDE_ROOMS,
   QUESTS,
   type Quest,
   REQUESTS,
@@ -76,8 +77,16 @@ export interface QuestPanelOptions {
  * Lanternquay". The island comes from where they stand: the whole sea is one
  * map, so everybody's `area` is the same.
  */
+/** A room's name inside a sentence: "the cup maker's house". */
+const lowerThe = (name: string): string => name.replace(/^The /, 'the ');
+
 export function roleWords({ role, x, z }: Townsperson): string {
   if (insideOf(x, z) === 'bellows') return `${role} in the Bellows, on Emberjaw Caldera`;
+  const room = INSIDE_ROOMS.find(({ sea }) => Math.hypot(x - sea.x, z - sea.z) <= sea.radius);
+  if (room) {
+    const island = SEA.places.find(({ id }) => id === room.inside.of);
+    return `${role} on ${island?.name ?? ''}, in ${lowerThe(room.room.name)}`;
+  }
   const place = SEA.places.find((one) => Math.hypot(x - one.x, z - one.z) <= one.radius);
   return place ? `${role} on ${place.name}` : role;
 }
