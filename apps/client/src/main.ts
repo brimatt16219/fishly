@@ -145,7 +145,7 @@ import { TouchControls } from './input/TouchControls';
 import { ModelLibrary } from './models/ModelLibrary';
 import { PALETTE } from './models/palette';
 import { accountApi, explain } from './online/account';
-import { Connection, type IslandView } from './online/Connection';
+import { Connection, GAME_PATH, type IslandView, type RoomEvents } from './online/Connection';
 import { devKey } from './online/devKey';
 import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
@@ -2448,7 +2448,7 @@ async function start(): Promise<void> {
       player.position.set(x, landHeight(x, z), z);
     }
   };
-  const link = new Connection(look, {
+  const roomEvents: RoomEvents = {
     joined: (_id, name, state) => {
       island = state;
       myName = name;
@@ -2673,7 +2673,8 @@ async function start(): Promise<void> {
       );
     },
     refused: () => restart(),
-  });
+  };
+  const link = new Connection(look, roomEvents, `${window.location.origin}${GAME_PATH}`);
   // Development: a stand-in plays without signing in, saved under a key this
   // browser keeps. `?player=` in the address, or the button on the sign-in
   // screen (remembered for this tab), chooses one.

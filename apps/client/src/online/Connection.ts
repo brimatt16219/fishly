@@ -207,12 +207,8 @@ export class Connection implements FishingLink {
   private started = false;
   private travelling = false;
 
-  /** `endpoint` is where the game server is: for the page, behind its own address. */
-  constructor(
-    look: CharacterLook,
-    events: RoomEvents,
-    endpoint = `${window.location.origin}${GAME_PATH}`,
-  ) {
+  /** `endpoint` is where the game server is: for the page, behind its own address (`GAME_PATH`). */
+  constructor(look: CharacterLook, events: RoomEvents, endpoint: string) {
     this.look = look;
     this.events = events;
     this.client = new Client(endpoint);
