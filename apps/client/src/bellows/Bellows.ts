@@ -18,8 +18,6 @@ export const inBellows = (x: number, z: number): boolean => insideOf(x, z) === '
 
 const PACK = 'islet-bellows';
 const PIXEL = 1 / 16;
-/** Stone and flesh move in steps, so many a second. */
-const STEPS = 12;
 /** His lungs, and the heart, as the place is written: their middles, how high, and which model. */
 const LUNGS = [
   { ...inChest(-9.4, -17.6), y: 0.4, variant: 0 },
@@ -35,7 +33,7 @@ const STROKES = [
   { at: 0, by: 0.1, lasts: 0.22 },
   { at: 0.3, by: 0.05, lasts: 0.2 },
 ] as const;
-/** The seam of it is heard from this near. */
+/** It is heard from this near. */
 const HEARD_WITHIN = 26;
 /** Embers a second over the lake with the lava low, and high. */
 const EMBERS = { low: 4, high: 18 } as const;

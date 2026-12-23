@@ -71,7 +71,7 @@ export class Crust implements IsleShow {
 
   constructor(
     models: ModelLibrary,
-    private readonly at: SeaPlace,
+    at: SeaPlace,
     private readonly events: IsleEvents,
     private readonly sparks: Sparks,
   ) {
