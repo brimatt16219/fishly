@@ -27,7 +27,11 @@ import {
   type ClientMessage,
   type ClockChange,
   type CourseMessage,
+  type CupMessage,
+  type CupRequest,
   type Device,
+  type DoorMessage,
+  type DoorRequest,
   type EmberMessage,
   type EmberRequest,
   type FindsMessage,
@@ -39,6 +43,8 @@ import {
   type HallRequest,
   type HandsMessage,
   type HandsRequest,
+  type HazardMessage,
+  type HazardRequest,
   type HuntMessage,
   type HuntRequest,
   type IsleMessage,
@@ -101,6 +107,9 @@ export interface PlayerView {
   glow: string;
   /** The id of the bobber on their line. */
   bobber: string;
+  /** The gear against cold, storm or depth they have on, by its id, or empty; and what has hold of them (`readAiling`). */
+  suit: string;
+  ails: number;
   /** Their guild's tag and crest, or empty. */
   tag: string;
   crest: string;
@@ -255,6 +264,10 @@ export interface RoomEvents {
   course(message: CourseMessage): void;
   /** A stall of Raftmarket gave something, or did not. */
   swap(message: SwapMessage): void;
+  /** A door of an inside stays shut to this player. */
+  door(message: DoorMessage): void;
+  /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
+  cups(message: CupMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -291,6 +304,8 @@ export interface RoomEvents {
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
   ember(message: EmberMessage): void;
+  /** Cold, storm or depth: a line crossed, a knock-out, or gear bought. */
+  hazard(message: HazardMessage): void;
   /** How far round the seasons of Quarterholm the player is. */
   year(message: YearMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
@@ -435,6 +450,10 @@ export class Connection implements FishingLink {
   }
 
   /** Blows glass at the kiln, or sees to the player's own bed. */
+  askHazard(request: HazardRequest): void {
+    if (this.available) this.room?.send(ROOM.hazard, request);
+  }
+
   askEmber(request: EmberRequest): void {
     if (this.available) this.room?.send(ROOM.ember, request);
   }
@@ -447,6 +466,15 @@ export class Connection implements FishingLink {
   /** Lights the lamp of the Snuffed Light, or strikes an anvil of Emberjaw, which the player stands by. */
   askIsle(request: IsleRequest | AnvilRequest): void {
     if (this.available) this.room?.send(ROOM.isle, request);
+  }
+
+  /** Goes through a door of an inside. */
+  askDoor(request: DoorRequest): void {
+    if (this.available) this.room?.send(ROOM.door, request);
+  }
+
+  askCup(request: CupRequest): void {
+    if (this.available) this.room?.send(ROOM.cups, request);
   }
 
   /** Sets the hands of Stopclock, or lets them go with the sun. */
@@ -671,6 +699,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
+    on(ROOM.hazard, (message: HazardMessage) => this.events.hazard(message));
     on(ROOM.ember, (message: EmberMessage) => this.events.ember(message));
     on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
@@ -684,6 +713,8 @@ export class Connection implements FishingLink {
     on(ROOM.finds, (message: FindsMessage) => this.events.finds(message));
     on(ROOM.course, (message: CourseMessage) => this.events.course(message));
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
+    on(ROOM.door, (message: DoorMessage) => this.events.door(message));
+    on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

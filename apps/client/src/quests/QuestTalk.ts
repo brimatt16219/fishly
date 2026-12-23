@@ -5,6 +5,7 @@ import {
   CHARMS,
   type Earn,
   FISH,
+  HAZARDS,
   LOOKS,
   QUESTS,
   type Quest,
@@ -130,8 +131,9 @@ export function questThing(questId: string): string | undefined {
     const its = list.find(({ earn }) => earn?.by === 'quest' && earn.quest === questId);
     if (its) return thingWords({ kind, id: its.id });
   }
-  const rod = QUESTS.find(({ id }) => id === questId)?.prize.rod;
+  const { rod, gear } = QUESTS.find(({ id }) => id === questId)?.prize ?? {};
   if (rod) return RODS.find(({ id }) => id === rod)?.name;
+  if (gear) return HAZARDS.gear.find(({ id }) => id === gear)?.name;
   const style = questStyle(questId);
   return style && `${style} to wear`;
 }

@@ -80,6 +80,9 @@ MODULES = (
     "place_low_hold",
     "far_folk",
     "far_things",
+    "insides",
+    "inside_coral",
+    "coral_folk",
     "place_slagwater_cut",
     "place_slagwater_folk",
     "place_bellows",
@@ -90,6 +93,8 @@ MODULES = (
     "ember_blown",
     "ember_folk",
     "hunts",
+    "place_proving_ground",
+    "weather_gear",
 )
 COLLECTION = "Fishly models"
 # Space between models where they stand in the Blender scene, for looking at.

@@ -175,12 +175,18 @@ export const ROOM = {
   guild: 'guild',
   /** Browser to room: a BoardsRequest. Room to browser: a BoardsMessage. */
   boards: 'boards',
+  /** Browser to room: a DoorRequest, at a door of an inside. Room to browser: a DoorMessage, if it stays shut. */
+  door: 'door',
+  /** Browser to room: a CupRequest. Room to browser: a CupMessage. */
+  cups: 'cups',
   /** Browser to room: a BellRequest. Room to browser: a BellMessage. */
   bell: 'bell',
   /** Browser to room: a ShrineRequest. Room to browser: a ShrineMessage. */
   shrine: 'shrine',
   /** Browser to room: an AltarRequest. Room to browser: an AltarMessage. */
   altar: 'altar',
+  /** Browser to room: a HazardRequest. Room to browser: a HazardMessage. For cold, storm and depth. */
+  hazard: 'hazard',
   /** Browser to room: a WeekRequest. Room to browser: a WeekMessage. */
   week: 'week',
   /** Browser to room: a MidwayRequest. Room to browser: a MidwayMessage. */

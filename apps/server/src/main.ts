@@ -1,3 +1,6 @@
+// First, so that it is known before the game data is read.
+import './tools/proving.ts';
+
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -263,7 +263,10 @@ function checkRecipes(content: Content, problems: string[]): void {
     }
   }
   for (const { kind, id, earn, path } of things) {
-    // The altar's keeper sells her lantern.
+    // The altar's keeper sells her lantern, and gear against cold, storm and depth is sold where
+    // it is needed; its other way is looked at by `checkHazards`.
+    const guards = content.hazards.gear.some((one) => one.id === id);
+    if (kind === 'key' && guards) continue;
     const bought = kind === 'key' && id === content.altar.lantern.id;
     const byHand =
       earn?.by === 'made' || path === 'crafted' || (ALWAYS_MADE.includes(kind) && !bought);

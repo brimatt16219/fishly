@@ -14,6 +14,7 @@ import {
   type Earn,
   FISH,
   GUILDS,
+  HAZARDS,
   HIDDEN_PLACES,
   HUNTS,
   QUESTS,
@@ -138,6 +139,8 @@ export function earnWords(earn: Earn): string {
       return 'Given for fish at Raftmarket';
     case 'cards':
       return `Fill the Tide Table ${earn.cards === 1 ? 'once' : `${earn.cards} times`}`;
+    case 'cup':
+      return `Land a fish beside one cup on ${earn.waters} waters of Coral Steps`;
     case 'places': {
       const [id] = earn.ids;
       const place = HIDDEN_PLACES.find((one) => one.id === id);
@@ -209,9 +212,11 @@ export function thingWords(thing: Thing): string {
     ...BOATS,
     ...AQUARIUM.decor,
     ...TRAPS.kinds,
+    ...HAZARDS.gear,
   ];
   const name = list.find((entry) => entry.id === thing.id)?.name ?? thing.id;
   // A boat's name says that it is one.
   if (thing.kind === 'decor') return `${name} for a tank`;
-  return thing.kind === 'boat' || thing.kind === 'trap' ? name : `${name} ${thing.kind}`;
+  const isNamed = ['boat', 'trap', 'key'].includes(thing.kind);
+  return isNamed ? name : `${name} ${thing.kind}`;
 }

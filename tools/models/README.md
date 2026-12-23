@@ -14,8 +14,11 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
 | `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
 | `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
+| `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                     |
+| `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                           |
 | `corals.py`, `stair_village.py`                     | What grows on Coral Steps, and its homes, stairs, stalls and giant's things                                                      |
 | `aquarium.py`                                       | The aquarium halls: floors, walls, tanks, habitats, decorations and furniture                                                    |
+| `weather_gear.py`                                   | What players wear against cold, storm and depth, over everything else                                                            |
 | `guilds.py`                                         | The guild clerk's square, statues and trophies, and what guilds sell and give                                                    |
 | `grotto.py`                                         | The altar's grotto: floor, walls, the stone, its pool, candles and relics                                                        |
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                                                                         |
@@ -51,7 +54,7 @@ import sys, io, contextlib
 path = r"D:\Projects\fishly\tools\models"
 if path not in sys.path:
     sys.path.insert(0, path)
-for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build") or n.startswith(("place_", "near_", "emberjaw"))]:
+for name in [n for n in list(sys.modules) if n in ("pipeline", "grotto", "traps", "weather_gear", "kit", "props", "buildings", "nature", "terrain", "islets", "coral_steps", "corals", "stair_village", "mistmere_fen", "fen_village", "fen_growth", "fen_lair", "fen_past", "fen_small", "ithmere", "boats", "fleet", "character", "clothes", "townsfolk", "bobbers", "rods", "flotsam", "quests", "aquarium", "guilds", "build") or n.startswith(("place_", "near_", "emberjaw", "inside", "coral_"))]:
     del sys.modules[name]
 import pipeline
 lines = []
@@ -135,6 +138,10 @@ The MCP server is Blender's own, from Blender Lab: <https://www.blender.org/lab/
 
 `place_dawdler.py` builds the crab in pieces, each about its own joint: the shell with the garden (`isle-dawdler`), the head, an eye with three lids, two claws and four legs. Where players stand, the pond and the joints are in `packages/content/src/places/dawdler.json`, which the page and the room read too: change a stair or a ledge there.
 
+## Insides
+
+`insides.py` reads the outlines of a room from `packages/content/src/insides/*.json`. `Room(file, room, group)` then registers its floor (`.floor(tiles(...))` or `boards(...)`, with holes where its pools are) and its walls (`.walls(plain(...))`, `studs(...)` or `tiled(...)`), one model for each of the eight ways a wall can face: `inside-<room>-wall-<way>`, where 0 looks to +z. They are built at the height they lie at, round the room's own middle. A wall of another make is a function that builds one with its inner face at z = 0 and its foot at y = 0. A room may be drawn from any of the eight sides, so nothing tall stands free in its middle.
+
 ## Traps and nets
 
 `traps.py`, all in one file the game loads, `traps.glb`. A trap is `trap-<id>` and a net over a stern `net-<id>`, its origin on the rail, hanging out behind. `trap-buoy` has two versions for each kind of trap in the order of `packages/content/src/traps.ts`, plain and with its flag up; `net-towed` has one for each net, its origin at the middle of the stern on the water. The game scales a hung net to the boat's beam.
@@ -148,6 +155,8 @@ The decks in the game data say where players walk and at what height. After chan
 ## Character parts
 
 `character.py` builds the faces, hair, beards, hats, glasses, earrings, scarves, gloves and back items a character can wear, and `clothes.py` the tops, trousers, skirts and shoes, one model for each joint they cover (tasks 1.9 and 2.16). Only the bare head is a box made in code. Clothes are cut for the sturdy build and stretched by the game for the others, and bring the skin they leave bare.
+
+`weather_gear.py` builds the seven outfits against cold, storm and depth (task 5.4), named `gear-<id>-<joint>` with the id from `packages/content/src/hazards.ts`. They are cut like clothes and cover all of a body but the face, and `character/dress.ts` leaves out whatever they cover. The group `weather-gear` is a file of its own, fetched when somebody first has one on.
 
 `guilds.py` builds the guild clerk's square and desk, the four statues, the trophies made after them, and what guilds sell and give (tasks 3.15 to 3.17). The page paints a guild's crest on a blank square that a statue's plinth, a flag, the cape and the hall's banner each have; where those are is written in `apps/client/src/guild` and `character/dress.ts`, so change both together.
 

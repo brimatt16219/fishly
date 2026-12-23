@@ -6,6 +6,7 @@ import {
   chartFrame,
   chartNumbers,
   drawChart,
+  leavesOut,
   nearFrame,
   withBuoys,
   withCross,
@@ -143,7 +144,9 @@ export class ChartPanel {
     const { places } = this.options.sea;
     const { walker, rafts } = this.options;
     const all = [...places, ...(walker ? [walker] : []), ...(rafts ? [rafts] : [])];
-    this.count.textContent = `${visited.length} of ${all.length} places landed on. The dark water far out is the Deep.`;
+    this.count.textContent = `${visited.length} of ${all.length} places landed on. The dark water far out is the Deep.${
+      this.frame && leavesOut(this.frame) ? ' Near you has the names of the small ones.' : ''
+    }`;
     // The places with a number on the chart come first, in the order of the numbers.
     const numbers = chartNumbers(this.options.sea, hidden, this.frame);
     const order = ({ id }: { id: string }) => Number(numbers.get(id) ?? 1000);

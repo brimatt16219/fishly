@@ -32,6 +32,10 @@ export const PlayerState = schema(
     inside: t.string().default(''),
     /** In the Low Hold: whether their lamp is out. */
     dark: t.boolean().default(false),
+    /** The gear against cold, storm or depth they have on over their clothes, by its id, or empty. */
+    suit: t.string().default(''),
+    /** How cold, storm or depth has hold of them, as `ailing` writes it, or 0. */
+    ails: t.uint8().default(0),
     x: t.float32().default(0),
     z: t.float32().default(0),
     facing: t.float32().default(0),

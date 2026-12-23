@@ -134,7 +134,7 @@ describe('lava', () => {
     expect(RODS.filter(({ heatproof }) => heatproof).map(({ id }) => id)).toContain('pothook-rod');
   });
 
-  it('gives gold with about one fish in eight, always the same for the same catch, and water none', () => {
+  it('gives gold with about one fish in five, always the same for the same catch, and water none', () => {
     const { slag } = CONTENT.rules;
     const tries = 20_000;
     let [found, coins] = [0, 0];
@@ -150,8 +150,9 @@ describe('lava', () => {
       expect(Number.isInteger(gold)).toBe(true);
     }
     expect(found / tries).toBeCloseTo(slag.chance, 1);
-    expect(coins / found).toBeGreaterThan(60);
-    expect(coins / found).toBeLessThan(70);
+    const usual = (slag.coins.least + slag.coins.most) / 2;
+    expect(coins / found).toBeGreaterThan(usual * 0.95);
+    expect(coins / found).toBeLessThan(usual * 1.05);
   });
 });
 

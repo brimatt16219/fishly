@@ -1,4 +1,5 @@
 import { EMBERJAW_FOLK } from './caldera.ts';
+import { CUP_FOLK } from './insides/coralTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { BANK } from './maps/mistmereFen.ts';
 import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
@@ -7,6 +8,7 @@ import { EMBER_FOLK } from './places/emberFolk.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { provingFolk } from './places/provingGround.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { SLAGWATER_FOLK } from './places/slagwaterFolk.ts';
 import { TRADE_FOLK } from './places/tradeFolk.ts';
@@ -343,6 +345,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'One foot is here. I think about the other one a LOT.',
       ],
     },
+    ...CUP_FOLK,
     ...ISLES_FOLK,
     {
       id: 'emlyn',
@@ -507,5 +510,6 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...BELLOWS_FOLK,
     ...EMBER_FOLK,
     ...TRADE_FOLK,
+    ...(globalThis.__FISHLY_PROVING__ ? provingFolk() : []),
   ],
 };

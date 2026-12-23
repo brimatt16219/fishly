@@ -34,6 +34,7 @@ export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfa
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';
 export { ANVILS, EMBERJAW_CALDERA, JAW, turned } from './emberjawCaldera.ts';
+export { type RoomSide, WALL_WAYS } from './insideRooms.ts';
 export { ISLETS, type Islet, type Pool } from './islets.ts';
 export { AQUARIUM, BOAT_DOCK, ISLAND_PATHS, STAIRS } from './lanternquayIsland.ts';
 export * from './lanternquayLayout.ts';
@@ -87,13 +88,13 @@ export const BLOCKING: Readonly<Record<string, number>> = {
   ...ISLET_BLOCKING,
   ...Object.fromEntries(PUZZLES.map(({ model }) => [`${model}-base`, 0.9])),
   // Townsfolk are narrower than their boxes, which take in their tools.
-  ...Object.fromEntries(TOWNSFOLK.people.map((person) => [`townsfolk-${person.id}`, 0.7])),
+  ...Object.fromEntries(TOWNSFOLK.people.map(({ id, model }) => [`townsfolk-${model ?? id}`, 0.7])),
 };
 
 /** Where the townsfolk stand, on every island, as models in the way. */
 export const TOWNSFOLK_PLACED = placements(
   TOWNSFOLK.people.map(
-    (person) => [`townsfolk-${person.id}`, person.x, person.y, person.z, person.turn] as const,
+    ({ id, model, x, y, z, turn }) => [`townsfolk-${model ?? id}`, x, y, z, turn] as const,
   ),
 );
 
@@ -149,6 +150,7 @@ export const SEA_MAP: IslandMap = {
   },
   walls: [...LANTERNQUAY_MAP.walls, ...ISLETS.flatMap(({ walls }) => walls)],
   waters: [...LANTERNQUAY_MAP.waters, ...ISLETS.flatMap(({ waters }) => waters)],
+  stillWaters: [...LANTERNQUAY_MAP.stillWaters, ...ISLETS.flatMap(({ dry = [] }) => dry)],
   ways: ISLETS.flatMap(({ ways = [] }) => ways),
   pools: ISLETS.flatMap(({ pools = [] }) =>
     pools.map(({ y, outline, habitat = 'pools', area = 'coral-steps', liquid }) => ({

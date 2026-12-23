@@ -11,6 +11,7 @@
 
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { CupRules } from './cupTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -28,13 +29,17 @@ import type {
   WeekRules,
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
+import type { HazardRules } from './hazardTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
+import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
 import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './cupTypes.ts';
+export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
@@ -52,6 +57,7 @@ export const AREA_IDS = [
   'godsdeep',
   'open-sea',
   'room-below',
+  'scullery',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -494,6 +500,8 @@ export type Earn =
   | { by: 'swap' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
+  /** A fish landed beside one cup on so many of the waters of its way (`cups.ts`). */
+  | { by: 'cup'; waters: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
@@ -1088,6 +1096,7 @@ export interface Content {
   flotsamOdds: FlotsamOdds;
   shoals: ShoalRules;
   lights: LightRules;
+  quickWaters: QuickWaters;
   isles: IslesRules;
   sleeper: SleeperRules;
   shadows: ShadowRules;
@@ -1111,6 +1120,9 @@ export interface Content {
   nets: NetRules;
   hidden: readonly HiddenPlace[];
   passages: readonly Passage[];
+  /** Every inside: its rooms and the doors between them. */
+  insides: readonly Inside[];
+  cups: CupRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1134,6 +1146,7 @@ export interface Content {
   enchants: readonly Enchant[];
   altar: AltarRules;
   week: WeekRules;
+  hazards: HazardRules;
 }
 
 // ---------------------------------------------------------------- looks
@@ -1407,6 +1420,8 @@ export interface SeaPlace {
   z: number;
   /** Everything on it is within this of its middle. */
   radius: number;
+  /** Half its length along x and along z, for a place that is far longer than it is wide: how near it is goes by these. */
+  half?: readonly [x: number, z: number];
   /** A sky of its own over it, whatever it does elsewhere. */
   sky?: PlaceSky;
 }
@@ -1524,6 +1539,9 @@ export interface ShoalRules {
  * room and the page work it out alike (`packages/shared/src/isles.ts`).
  * Lengths of time are in hours of the game's day, which are real minutes.
  */
+/** By the id of a water: what the wait for a bite there is multiplied by. */
+export type QuickWaters = Readonly<Record<string, number>>;
+
 export interface IslesRules {
   /** The pool of Kettle Rock: at every so many hours it boils, and before that it whistles. */
   kettle: { every: number; whistles: number; boils: number };
@@ -1742,6 +1760,8 @@ export interface NoticeRules {
 export interface Townsperson extends Place {
   /** A short word, unique, that also names the models: `townsfolk-<id>`. */
   id: string;
+  /** Whose models they have, if not their own: for people who only stand in while a place is tried out. */
+  model?: string;
   /** Their name, as the talk panel heads it. */
   name: string;
   /** What they do, a word or two: "Shipwright". */
@@ -1939,6 +1959,8 @@ export interface QuestPrize {
   rod?: string;
   /** A trap of a kind the workbench makes, for whoever has none of it. */
   trap?: string;
+  /** Gear against cold, storm or depth, for whoever has none of it. */
+  gear?: string;
 }
 
 /** A way between two places that are not joined, for whoever has finished a quest. */

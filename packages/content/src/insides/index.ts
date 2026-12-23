@@ -1,0 +1,42 @@
+import type { Inside, InsideRoom, PlacedRoom } from '../insideTypes.ts';
+import { CORAL_INSIDES } from './coralInsides.ts';
+
+/**
+ * Every inside of the game, and where its rooms lie. No chart shows them and
+ * nobody can sail there: a room is a floor by itself, far beyond the sea and
+ * out of sight and hearing of the next. Nothing is saved by where they are,
+ * so a new inside may go anywhere in the list.
+ */
+export const INSIDES: readonly Inside[] = [...CORAL_INSIDES];
+
+/** The first row of rooms lies here, past the sea and everything else that is off the chart. */
+const FROM_Z = 3000;
+/** From the middle of one to the next, in metres: more than twice what the widest picture shows. */
+const APART = 130;
+const IN_A_ROW = 16;
+
+/** How far its shell reaches from its middle. */
+const reachOf = ({ shape: { shell } }: InsideRoom): number =>
+  Math.ceil(Math.max(...shell.map(([x, z]) => Math.hypot(x, z)))) + 2;
+
+export const INSIDE_ROOMS: readonly PlacedRoom[] = INSIDES.flatMap((inside) =>
+  inside.rooms.map((room) => ({ inside, room })),
+).map(({ inside, room }, index) => ({
+  inside,
+  room,
+  sea: {
+    id: room.id,
+    name: room.name,
+    note: inside.name,
+    x: ((index % IN_A_ROW) - (IN_A_ROW - 1) / 2) * APART,
+    z: FROM_Z + Math.floor(index / IN_A_ROW) * APART,
+    radius: reachOf(room),
+  },
+}));
+
+/** A spot in a room, given from the room's own middle, on the sea's map: for people, quests and hidden places. */
+export function inRoom(id: string, x: number, z: number): { x: number; z: number } {
+  const place = INSIDE_ROOMS.find(({ room }) => room.id === id);
+  if (!place) throw new Error(`No inside has a room called ${id}`);
+  return { x: place.sea.x + x, z: place.sea.z + z };
+}

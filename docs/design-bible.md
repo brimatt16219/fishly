@@ -79,7 +79,7 @@ Fishly is a free online fishing game that runs in the browser on desktop and pho
 | Boss rewards         | Everyone's fishing summons the boss, and everyone who helped is rewarded                                                                                                        |
 | Boats                | Sailed across one open sea. Owned for good, summoned at docks, no upkeep or damage                                                                                              |
 | The open sea         | About 400 m between big islands, with small islets, fish of its own, shoals to chase and things afloat between them                                                             |
-| Crossing the sea     | By sailing only. No fast travel and no ferry, also when the sea grows to about 900 m (decided 2026-12-23)                                                                       |
+| Crossing the sea     | By sailing only. No fast travel and no ferry, also as the sea grows, to 1,300 m since task 5.2 (decided 2026-12-23)                                                             |
 | Finding the way      | Arrows to the places near while aboard, and a sea chart that fills in as places are landed on                                                                                   |
 | World-changing items | Players can change weather and call events for the whole server, with shared limits                                                                                             |
 | Timed events         | Yearly festivals that return every year. Nothing is lost forever                                                                                                                |
@@ -389,6 +389,21 @@ The Isleback weighs a tonne or more, so no rod of Lanternquay's hooks it. It wai
 
 The smallest are worth the most by weight, because a fish's price follows its rarity. The Undertread, the Dreambrow and the Noonshadow Ray need the Quayside Rod or better, and the Godsash the Lamplighter Rod or better.
 
+### The fish of the Scullery
+
+**Proposed (task 5.7), built.** Six, on a page of their own that is there once one of them has been caught, so that the page of Coral Steps is no longer for anybody. They are crockery, suds and what is left in the bottom of a cup. Two waters: the great sink under the steps, and the water beside a floating cup, wherever it has got to.
+
+| Fish          | Tier      | Weight, kg   | Coins per kg | Water            | Prefers | Fights as               |
+| ------------- | --------- | ------------ | ------------ | ---------------- | ------- | ----------------------- |
+| Rinsefin      | Common    | 0.03 to 0.22 | 76           | Sink, cup's wake |         | Darter, drifter         |
+| Lathersnout   | Uncommon  | 0.2 to 1.6   | 27           | Sink             |         | Drifter, sulker         |
+| Jughandle Eel | Rare      | 0.3 to 2.4   | 44           | Sink             |         | Circler, sulker         |
+| Cupshadow     | Rare      | 0.8 to 6     | 17.5         | Cup's wake       |         | Drifter, diver          |
+| Mendseam      | Epic      | 1.2 to 9     | 40           | Sink, cup's wake |         | Feinter, darter         |
+| Old Dregs     | Legendary | 8 to 52      | 26           | Sink             | Night   | Sulker, diver, thrasher |
+
+By `pnpm pacing scullery` a cast there brings about a fifth more coins than one on Coral Steps, as in the Midway Isles, and a cup's wake takes a third of the wait besides. That is what the run down the stair is worth. Its base XP is 22, below that of Coral Steps: with 26 it gave over a third more XP than any place beside it.
+
 ### The fish of Mistmere Fen
 
 **Decided (task 3.3):** 17, on a page of their own, three of which bite only while the spirit bell rings and count for the page all the same. Each is a part, a person or a habit of the drowned village. From Rare up each wears a face of white porcelain, and from Epic up a mended seam of gold. Names, preferences and fights are proposed.
@@ -525,7 +540,7 @@ The Rolling Boil and The Closed Hand are the Kettle and the Hollow for as long a
 | Stowaway Eel      | Uncommon  | 1 to 6      | 6.8          | The Dark Hold                 |             | Sulker, darter             |
 | Gunport Sturgeon  | Legendary | 30 to 150   | 10.4         | The Dark Hold                 | Dusk, night | Diver, thrasher, drifter   |
 
-The Far Isles' base XP is 28. A script plays them without the shadows: it knows the waters and not the stalking, so what an hour on the flats brings in practice is still to be learnt from play. With the Moonrake Rod and no bait it gives 6,850 coins and 10,500 XP an hour over all six waters. A bite takes a quarter of the usual wait once a shadow has turned, which is meant to pay for the time it took to find one.
+The Far Isles' base XP is 28. A bite takes a quarter of the usual wait once a shadow has turned, which pays for the time it took to find one: a stand-in who creeps about has a shadow at the bobber about four seconds after the last fish. In the dark of the hold fish bite three tenths sooner. What an hour brings at each is in section 7.
 
 ### The fish of the Ember Isles
 
@@ -548,7 +563,7 @@ The Far Isles' base XP is 28. A script plays them without the shadows: it knows 
 | Leather Bellowsfish | Epic      | 3 to 14      | 31           | The Risen Fire, Under the Heart                 |            | Diver, leaper              |
 | Kindleheart         | Legendary | 40 to 210    | 7.8          | Under the Heart                                 |            | Circler, thrasher, drifter |
 
-The Ember Isles' base XP is 32, as the Caldera's. With the Moonrake Rod and no bait an hour over all seven waters brings about 10,800 coins and 13,700 XP. The Quench brings 6,000 coins, the red cracks 7,100 and the banked fire 4,300. The Grin brings 12,300, the risen fire 12,900 and the water under the heart 20,800, but each of those is there only a part of the time: half of it in the Bellows, a quarter at the Grin. An hour in the Bellows comes to about 8,600 from the breastbone and 12,500 under the heart, before the walking.
+The Ember Isles' base XP is 32, as the Caldera's. In the cracks of Slagwater Cut fish bite a third sooner than elsewhere, for a crack is open for a minute or so. The Grin and the water under the heart pay best, but each is there only a part of the time: half of it in the Bellows, a quarter at the Grin. What an hour brings is in section 7.
 
 **Proposed (task 4.12):** 19 so far, five at Glasswrack, five at Cinderbloom Beds and nine over the cloud of Kitehook Bluff. Slagwater Cut and The Bellows share the page. Base XP is 32. Prices follow the rarity as everywhere.
 
@@ -574,7 +589,7 @@ The Ember Isles' base XP is 32, as the Caldera's. With the Moonrake Rod and no b
 | Marestail Seahorse | Epic      | 0.5 to 3     | 148          | High over the Cloud                 | Dawn, day               | Feinter, circler         |
 | Cumulus Calf       | Legendary | 40 to 220    | 7.4          | High over the Cloud                 | Day, clear, wind        | Thrasher, diver, drifter |
 
-The four at a flower come one to a flower and no other way, for certain (section 8). They are not in the script's sums. `pnpm pacing ember-isles` gives 8,800 coins and 13,300 XP an hour with the Moonrake Rod over the other six waters: high over the cloud pays most, about 16,000, for whoever stops the string there.
+The four at a flower come one to a flower and no other way, for certain (section 8). They are not in the script's sums. High over the cloud pays most, for whoever stops the string there.
 
 ### Weight and variants
 
@@ -679,52 +694,65 @@ From `tools/balance/pacing.mjs`, for active play only:
 | Lanternquay      | 1 to 15    | 5             | 5           | 2,000          |
 | Coral Steps      | 15 to 35   | 15            | 20          | 4,800          |
 | Mistmere Fen     | 35 to 60   | 28            | 48          | 11,700         |
-| Emberjaw Caldera | 60 to 95   | 51            | 99          | 28,000         |
-| Frostspire Reach | 95 to 135  | 74            | 174         | 67,500         |
-| Stormcrown Isles | 135 to 180 | 103           | 276         | 160,000        |
-| The Sunken Choir | 180 to 235 | 151           | 427         | 374,000        |
-| The Godsdeep     | 235 to 300 | 218           | 645         | 810,000        |
+| Emberjaw Caldera | 60 to 95   | 51            | 99          | 20,000         |
+| Frostspire Reach | 95 to 135  | 74            | 174         | 30,000         |
+| Stormcrown Isles | 135 to 180 | 103           | 276         | 42,000         |
+| The Sunken Choir | 180 to 235 | 151           | 427         | 58,000         |
+| The Godsdeep     | 235 to 300 | 218           | 645         | 80,000         |
+
+**The Caldera's target is 20,000 (task 4.13), and the four after it are proposals for milestone 5.** They were 28,000, 67,500, 160,000, 374,000 and 810,000, from before any late rod was played, and no rod could have come near them. Fish cost the same everywhere for their rarity, and every rarity has a ceiling that luck stops at, so with the best Luck and the shortest waits fish as they are bring about 16,000 coins an hour, by the page of the Caldera. All above that has to come from what a rod does to a fish. What a rod with every rarity near its ceiling makes there with nothing mastered:
+
+| The rod's own coat                       | Coins an hour | Would fit        |
+| ---------------------------------------- | ------------- | ---------------- |
+| None                                     | 16,300        |                  |
+| Worth 3 times, on three fish in ten      | 23,900        | Emberjaw Caldera |
+| Worth 5 times, on three fish in ten      | 31,200        | Frostspire Reach |
+| Worth 8 times, on four fish in ten       | 49,600        | Stormcrown Isles |
+| The same, a second fish one time in four | about 62,000  | The Sunken Choir |
+| The same again, and fish twice as heavy  | about 80,000  | The Godsdeep     |
+
+(The last two rows are sums and were not played.) With everything mastered each is about half as much again. **Proposed main-path prices to go with them:** 1.6, 3.5, 7 and 14 million coins for the rods of the four areas, in place of 4, 10, 25 and 60 million, which is about what the climb in section 11 can pay. `docs/research/m5-late-game.md` rests its suits and coats on the old numbers: at half an hour to an hour of all that comes in, its first pieces would cost about 40,000 coins in Frostspire, 80,000 in Stormcrown, 120,000 in the Choir and 170,000 in the Godsdeep.
 
 - The last area opens at about 430 hours.
 - The level cap of 300 arrives at about 645 hours for a player who only fishes. The aquarium's XP shortens that a great deal: see the economy script in section 11.
 - Collections continue past 1,000 hours (see mastery below).
 - XP to the next level is `135 × (L + L²/100)`. Half of all XP falls after level 231, so early levels arrive quickly.
 
-The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. For Lanternquay's 17 fish:
+The script also plays the fish that are written through the real catch rules, for each rod in each water at each time of day, through every season and every weather as often as it comes. Since task 4.13 which fish bites, its weight and its coats are worked out exactly and only the fight is played, so every number is good to about 1%, and the script says how good. For Lanternquay's 17 fish:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 33.0      | 21.7         | 100%   | 81%   | 118           | 3,911      | 2,574         |
-| Driftwood Rod, all mastered   | 34.7      | 22.9         | 100%   | 96%   | 141           | 4,893      | 3,231         |
-| Quayside Rod                  | 34.5      | 23.3         | 100%   | 85%   | 127           | 4,376      | 2,958         |
-| Quayside Rod, all mastered    | 35.8      | 24.6         | 100%   | 96%   | 152           | 5,454      | 3,746         |
-| Lamplighter Rod               | 36.5      | 26.5         | 100%   | 89%   | 136           | 4,965      | 3,600         |
-| Lamplighter Rod, all mastered | 37.4      | 27.9         | 100%   | 96%   | 166           | 6,192      | 4,613         |
-| Stairwright Rod               | 38.0      | 28.3         | 100%   | 91%   | 147           | 5,580      | 4,160         |
-| Stairwright Rod, all mastered | 38.6      | 29.8         | 100%   | 96%   | 182           | 7,008      | 5,411         |
-| Reefheart Rod                 | 41.1      | 38.7         | 100%   | 94%   | 161           | 6,623      | 6,236         |
-| Reefheart Rod, all mastered   | 41.4      | 40.7         | 100%   | 96%   | 204           | 8,437      | 8,293         |
+| Driftwood Rod                 | 32.8      | 21.8         | 100%   | 78%   | 118           | 3,873      | 2,576         |
+| Driftwood Rod, all mastered   | 34.7      | 23.0         | 100%   | 96%   | 141           | 4,891      | 3,240         |
+| Quayside Rod                  | 34.3      | 23.4         | 100%   | 83%   | 127           | 4,346      | 2,961         |
+| Quayside Rod, all mastered    | 35.8      | 24.6         | 100%   | 96%   | 152           | 5,452      | 3,755         |
+| Lamplighter Rod               | 36.3      | 26.4         | 100%   | 87%   | 136           | 4,930      | 3,590         |
+| Lamplighter Rod, all mastered | 37.3      | 27.8         | 100%   | 96%   | 166           | 6,179      | 4,605         |
+| Stairwright Rod               | 37.8      | 28.2         | 100%   | 90%   | 147           | 5,547      | 4,137         |
+| Stairwright Rod, all mastered | 38.5      | 29.7         | 100%   | 96%   | 182           | 6,988      | 5,386         |
+| Reefheart Rod                 | 40.9      | 38.7         | 100%   | 93%   | 161           | 6,596      | 6,233         |
+| Reefheart Rod, all mastered   | 41.2      | 40.7         | 100%   | 96%   | 204           | 8,413      | 8,293         |
 
 For Coral Steps' 17, over its three waters:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 38.1      | 20.1         | 100%   | 41%   | 108           | 4,124      | 2,175         |
-| Driftwood Rod, all mastered   | 45.8      | 21.5         | 100%   | 94%   | 140           | 6,437      | 3,020         |
-| Quayside Rod                  | 40.9      | 23.9         | 100%   | 47%   | 116           | 4,741      | 2,773         |
-| Quayside Rod, all mastered    | 47.9      | 25.5         | 100%   | 94%   | 151           | 7,235      | 3,853         |
-| Lamplighter Rod               | 44.1      | 27.4         | 100%   | 56%   | 124           | 5,484      | 3,405         |
-| Lamplighter Rod, all mastered | 50.0      | 29.1         | 100%   | 93%   | 164           | 8,192      | 4,761         |
-| Buttress Rod                  | 48.6      | 27.8         | 100%   | 80%   | 100           | 4,843      | 2,765         |
-| Buttress Rod, all mastered    | 51.5      | 29.3         | 100%   | 96%   | 121           | 6,207      | 3,539         |
-| Stairwright Rod               | 46.5      | 29.2         | 100%   | 63%   | 134           | 6,243      | 3,918         |
-| Stairwright Rod, all mastered | 51.6      | 30.9         | 100%   | 93%   | 179           | 9,254      | 5,549         |
-| Wishribbon Rod                | 47.5      | 37.6         | 100%   | 35%   | 114           | 5,420      | 4,288         |
-| Wishribbon Rod, all mastered  | 55.9      | 40.0         | 100%   | 87%   | 154           | 8,599      | 6,149         |
-| Spillway Rod                  | 43.5      | 27.3         | 100%   | 52%   | 163           | 7,091      | 4,454         |
-| Spillway Rod, all mastered    | 49.9      | 29.1         | 100%   | 93%   | 240           | 11,969     | 6,966         |
-| Reefheart Rod                 | 51.8      | 39.6         | 100%   | 72%   | 148           | 7,642      | 5,845         |
-| Reefheart Rod, all mastered   | 55.7      | 42.0         | 100%   | 94%   | 201           | 11,167     | 8,434         |
+| Driftwood Rod                 | 38.3      | 20.1         | 100%   | 43%   | 109           | 4,156      | 2,183         |
+| Driftwood Rod, all mastered   | 45.8      | 21.5         | 100%   | 94%   | 141           | 6,441      | 3,025         |
+| Quayside Rod                  | 41.3      | 23.9         | 100%   | 50%   | 116           | 4,798      | 2,780         |
+| Quayside Rod, all mastered    | 47.9      | 25.5         | 100%   | 94%   | 151           | 7,244      | 3,855         |
+| Lamplighter Rod               | 44.5      | 27.2         | 100%   | 59%   | 125           | 5,546      | 3,392         |
+| Lamplighter Rod, all mastered | 50.0      | 28.9         | 100%   | 93%   | 164           | 8,192      | 4,732         |
+| Buttress Rod                  | 48.4      | 27.6         | 100%   | 79%   | 100           | 4,824      | 2,746         |
+| Buttress Rod, all mastered    | 51.4      | 29.1         | 100%   | 96%   | 121           | 6,199      | 3,515         |
+| Stairwright Rod               | 46.7      | 29.0         | 100%   | 64%   | 134           | 6,282      | 3,894         |
+| Stairwright Rod, all mastered | 51.6      | 30.7         | 100%   | 93%   | 179           | 9,250      | 5,510         |
+| Wishribbon Rod                | 47.7      | 37.4         | 100%   | 37%   | 115           | 5,464      | 4,281         |
+| Wishribbon Rod, all mastered  | 55.9      | 39.7         | 100%   | 87%   | 154           | 8,614      | 6,126         |
+| Spillway Rod                  | 43.9      | 27.2         | 100%   | 55%   | 164           | 7,182      | 4,442         |
+| Spillway Rod, all mastered    | 49.9      | 28.9         | 100%   | 93%   | 240           | 11,985     | 6,928         |
+| Reefheart Rod                 | 51.6      | 39.3         | 100%   | 72%   | 148           | 7,619      | 5,803         |
+| Reefheart Rod, all mastered   | 55.6      | 41.8         | 100%   | 94%   | 201           | 11,172     | 8,383         |
 
 The targets there are 45 XP and 40 coins a catch and 120 catches an hour. XP is there from the Lamplighter up. Coins start at about 27 with the Lamplighter and reach 40 with the Reefheart, the best rod the island sells, so its prices were left alone. The Wishribbon comes close on coins for a third of the price, but its small bar is hard to keep clean. The Buttress earns least in an hour: it is bought for the giants nothing else can lift.
 
@@ -732,26 +760,26 @@ For Mistmere Fen's 17, over its three waters, without the three that bite only w
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 43.7      | 25.2         | 100%   | 47%   | 107           | 4,697      | 2,706         |
-| Driftwood Rod, all mastered   | 50.8      | 26.8         | 100%   | 93%   | 136           | 6,933      | 3,658         |
-| Quayside Rod                  | 46.8      | 28.9         | 100%   | 53%   | 115           | 5,381      | 3,323         |
-| Quayside Rod, all mastered    | 53.1      | 30.7         | 100%   | 93%   | 147           | 7,775      | 4,494         |
-| Lamplighter Rod               | 51.1      | 32.7         | 100%   | 61%   | 123           | 6,288      | 4,026         |
-| Lamplighter Rod, all mastered | 56.1      | 34.6         | 100%   | 93%   | 158           | 8,848      | 5,459         |
-| Stairwright Rod               | 54.6      | 35.4         | 100%   | 68%   | 132           | 7,233      | 4,686         |
-| Stairwright Rod, all mastered | 58.5      | 37.4         | 100%   | 93%   | 172           | 10,036     | 6,408         |
-| Reefheart Rod                 | 62.9      | 52.3         | 100%   | 80%   | 144           | 9,084      | 7,548         |
-| Reefheart Rod, all mastered   | 65.1      | 55.1         | 100%   | 93%   | 188           | 12,256     | 10,371        |
-| Bogoak Rod                    | 73.1      | 51.7         | 100%   | 98%   | 116           | 8,450      | 5,970         |
-| Bogoak Rod, all mastered      | 73.3      | 54.2         | 100%   | 99%   | 139           | 10,203     | 7,553         |
-| Reedwhistle Rod               | 60.7      | 45.0         | 100%   | 64%   | 184           | 11,155     | 8,267         |
-| Reedwhistle Rod, all mastered | 65.0      | 47.5         | 100%   | 89%   | 265           | 17,195     | 12,567        |
-| Strayfire Rod                 | 68.6      | 64.0         | 100%   | 54%   | 134           | 9,178      | 8,568         |
-| Strayfire Rod, all mastered   | 73.8      | 67.5         | 100%   | 84%   | 170           | 12,510     | 11,458        |
-| Ferrypole Rod                 | 72.9      | 55.4         | 100%   | 87%   | 151           | 11,037     | 8,393         |
-| Ferrypole Rod, all mastered   | 74.1      | 58.2         | 100%   | 94%   | 196           | 14,497     | 11,402        |
-| Moonrake Rod                  | 78.9      | 74.8         | 100%   | 93%   | 159           | 12,541     | 11,892        |
-| Moonrake Rod, all mastered    | 79.5      | 78.6         | 100%   | 96%   | 205           | 16,270     | 16,102        |
+| Driftwood Rod                 | 43.6      | 25.3         | 100%   | 46%   | 107           | 4,684      | 2,716         |
+| Driftwood Rod, all mastered   | 50.9      | 26.9         | 100%   | 93%   | 136           | 6,944      | 3,678         |
+| Quayside Rod                  | 46.7      | 28.9         | 100%   | 52%   | 115           | 5,373      | 3,324         |
+| Quayside Rod, all mastered    | 53.1      | 30.7         | 100%   | 93%   | 147           | 7,779      | 4,501         |
+| Lamplighter Rod               | 50.9      | 32.6         | 100%   | 61%   | 123           | 6,269      | 4,012         |
+| Lamplighter Rod, all mastered | 56.0      | 34.5         | 100%   | 93%   | 158           | 8,839      | 5,447         |
+| Stairwright Rod               | 54.3      | 35.3         | 100%   | 68%   | 132           | 7,188      | 4,669         |
+| Stairwright Rod, all mastered | 58.2      | 37.3         | 100%   | 92%   | 172           | 9,995      | 6,393         |
+| Reefheart Rod                 | 62.7      | 52.2         | 100%   | 79%   | 144           | 9,041      | 7,521         |
+| Reefheart Rod, all mastered   | 65.0      | 55.0         | 100%   | 93%   | 188           | 12,224     | 10,346        |
+| Bogoak Rod                    | 73.0      | 51.7         | 100%   | 97%   | 116           | 8,438      | 5,968         |
+| Bogoak Rod, all mastered      | 73.3      | 54.3         | 100%   | 99%   | 139           | 10,212     | 7,559         |
+| Reedwhistle Rod               | 60.6      | 45.0         | 100%   | 64%   | 184           | 11,114     | 8,261         |
+| Reedwhistle Rod, all mastered | 64.7      | 47.5         | 100%   | 89%   | 265           | 17,140     | 12,580        |
+| Strayfire Rod                 | 68.3      | 63.7         | 100%   | 53%   | 134           | 9,132      | 8,528         |
+| Strayfire Rod, all mastered   | 73.6      | 67.3         | 100%   | 84%   | 170           | 12,500     | 11,423        |
+| Ferrypole Rod                 | 72.6      | 55.4         | 100%   | 86%   | 151           | 10,984     | 8,386         |
+| Ferrypole Rod, all mastered   | 73.9      | 58.3         | 100%   | 94%   | 196           | 14,462     | 11,412        |
+| Moonrake Rod                  | 78.5      | 74.7         | 100%   | 92%   | 159           | 12,457     | 11,848        |
+| Moonrake Rod, all mastered    | 79.2      | 78.5         | 100%   | 96%   | 205           | 16,221     | 16,081        |
 
 The targets there are 65 XP and 90 coins a catch, 130 catches and 11,700 coins an hour. The Moonrake reaches 11,900. The Ferrypole brings only about a tenth more coins an hour than the Reefheart, though a fifth more XP. Each side rod wins one thing: the Bogoak is clean nearly every time and lifts 30,000 kg, the Strayfire makes the most coins a cast short of the Moonrake, and the Reedwhistle the most casts.
 
@@ -759,24 +787,24 @@ And for the open sea's 12, over its three waters:
 
 | Rod                           | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ----------------------------- | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Driftwood Rod                 | 31.5      | 18.7         | 100%   | 41%   | 113           | 3,548      | 2,102         |
-| Driftwood Rod, all mastered   | 38.3      | 20.0         | 100%   | 97%   | 142           | 5,442      | 2,847         |
-| Quayside Rod                  | 35.5      | 24.9         | 100%   | 50%   | 119           | 4,221      | 2,971         |
-| Quayside Rod, all mastered    | 40.9      | 26.6         | 100%   | 94%   | 151           | 6,190      | 4,017         |
-| Lamplighter Rod               | 39.4      | 29.0         | 100%   | 64%   | 128           | 5,045      | 3,713         |
-| Lamplighter Rod, all mastered | 43.3      | 30.7         | 100%   | 95%   | 164           | 7,116      | 5,049         |
-| Stairwright Rod               | 42.1      | 30.9         | 100%   | 76%   | 138           | 5,826      | 4,278         |
-| Stairwright Rod, all mastered | 44.6      | 32.6         | 100%   | 95%   | 180           | 8,053      | 5,890         |
-| Reefheart Rod                 | 47.3      | 47.1         | 100%   | 87%   | 152           | 7,193      | 7,150         |
-| Reefheart Rod, all mastered   | 48.3      | 49.5         | 100%   | 95%   | 203           | 9,787      | 10,031        |
+| Driftwood Rod                 | 31.5      | 18.7         | 100%   | 41%   | 112           | 3,540      | 2,102         |
+| Driftwood Rod, all mastered   | 38.3      | 20.1         | 100%   | 97%   | 142           | 5,436      | 2,850         |
+| Quayside Rod                  | 35.1      | 25.0         | 100%   | 48%   | 119           | 4,172      | 2,969         |
+| Quayside Rod, all mastered    | 40.8      | 26.6         | 100%   | 94%   | 151           | 6,167      | 4,021         |
+| Lamplighter Rod               | 39.0      | 29.0         | 100%   | 62%   | 128           | 4,985      | 3,700         |
+| Lamplighter Rod, all mastered | 43.2      | 30.7         | 100%   | 95%   | 164           | 7,100      | 5,041         |
+| Stairwright Rod               | 41.8      | 30.9         | 100%   | 73%   | 138           | 5,770      | 4,264         |
+| Stairwright Rod, all mastered | 44.6      | 32.6         | 100%   | 95%   | 180           | 8,045      | 5,883         |
+| Reefheart Rod                 | 47.0      | 46.5         | 100%   | 85%   | 152           | 7,120      | 7,043         |
+| Reefheart Rod, all mastered   | 48.2      | 48.9         | 100%   | 94%   | 202           | 9,750      | 9,906         |
 
 With the Lamplighter Rod, each of its waters alone, and inside a shoal:
 
 | Water        | Coins an hour | In a shoal |
 | ------------ | ------------- | ---------- |
-| The channels | 6,375         | 7,925      |
-| The reef     | 5,721         | 7,024      |
-| The deep     | 9,345         | 11,524     |
+| The channels | 3,602         | 4,655      |
+| The reef     | 3,438         | 4,397      |
+| deep         | 4,086         | 5,259      |
 
 So the sea pays a little less than the quay with the first rod, and about an eighth more with the third. Sailing out is not counted.
 
@@ -790,30 +818,159 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 
 | Rod                                  | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
 | ------------------------------------ | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
-| Reefheart Rod (shore)                | 67.6      | 39.6         | 100%   | 77%   | 146           | 9,856      | 5,767         |
-| Reefheart Rod (shore), all mastered  | 71.2      | 41.8         | 100%   | 96%   | 195           | 13,871     | 8,151         |
-| Moonrake Rod (shore)                 | 80.0      | 51.3         | 100%   | 91%   | 162           | 12,992     | 8,335         |
-| Moonrake Rod (shore), all mastered   | 81.3      | 54.0         | 100%   | 98%   | 219           | 17,774     | 11,802        |
-| Toothpick Rod                        | 86.4      | 58.3         | 100%   | 96%   | 122           | 10,565     | 7,120         |
-| Toothpick Rod, all mastered          | 87.1      | 60.9         | 100%   | 100%  | 152           | 13,221     | 9,246         |
-| Quickmatch Rod (shore)               | 68.7      | 38.0         | 100%   | 64%   | 209           | 14,376     | 7,958         |
-| Quickmatch Rod (shore), all mastered | 74.0      | 40.2         | 100%   | 91%   | 329           | 24,348     | 13,229        |
-| Longstraw Rod (shore)                | 70.4      | 43.7         | 100%   | 58%   | 145           | 10,212     | 6,335         |
-| Longstraw Rod (shore), all mastered  | 76.4      | 46.2         | 100%   | 88%   | 193           | 14,790     | 8,946         |
-| Cradlerail Rod                       | 92.9      | 80.1         | 100%   | 97%   | 168           | 15,609     | 13,465        |
-| Cradlerail Rod, all mastered         | 93.5      | 83.9         | 100%   | 100%  | 226           | 21,163     | 19,000        |
-| Hundredheat Rod                      | 93.0      | 97.9         | 100%   | 95%   | 177           | 16,493     | 17,359        |
-| Hundredheat Rod, all mastered        | 93.8      | 102.6        | 100%   | 99%   | 244           | 22,928     | 25,080        |
-| Pothook Rod                          | 59.4      | 39.4         | 100%   | 49%   | 121           | 7,194      | 4,772         |
-| Pothook Rod, all mastered            | 67.5      | 41.4         | 100%   | 93%   | 159           | 10,728     | 6,584         |
+| Reefheart Rod (shore)                | 67.1      | 39.6         | 100%   | 75%   | 145           | 9,753      | 5,753         |
+| Reefheart Rod (shore), all mastered  | 70.9      | 41.8         | 100%   | 95%   | 194           | 13,790     | 8,135         |
+| Moonrake Rod (shore)                 | 79.8      | 51.6         | 100%   | 90%   | 163           | 12,976     | 8,395         |
+| Moonrake Rod (shore), all mastered   | 81.2      | 54.3         | 100%   | 98%   | 218           | 17,691     | 11,840        |
+| Toothpick Rod                        | 86.1      | 66.0         | 100%   | 96%   | 122           | 10,533     | 8,074         |
+| Toothpick Rod, all mastered          | 86.8      | 68.7         | 100%   | 100%  | 152           | 13,192     | 10,438        |
+| Quickmatch Rod (shore)               | 68.2      | 38.5         | 100%   | 62%   | 208           | 14,188     | 8,013         |
+| Quickmatch Rod (shore), all mastered | 73.8      | 40.7         | 100%   | 90%   | 327           | 24,109     | 13,294        |
+| Longstraw Rod (shore)                | 69.5      | 43.9         | 100%   | 55%   | 144           | 10,041     | 6,342         |
+| Longstraw Rod (shore), all mastered  | 75.9      | 46.5         | 100%   | 86%   | 193           | 14,623     | 8,957         |
+| Cradlerail Rod                       | 92.4      | 88.0         | 100%   | 96%   | 168           | 15,534     | 14,791        |
+| Cradlerail Rod, all mastered         | 93.0      | 91.8         | 100%   | 99%   | 227           | 21,094     | 20,807        |
+| Hundredheat Rod                      | 92.6      | 106.0        | 100%   | 95%   | 177           | 16,428     | 18,804        |
+| Hundredheat Rod, all mastered        | 93.4      | 110.7        | 100%   | 99%   | 245           | 22,871     | 27,098        |
+| Pothook Rod                          | 58.6      | 46.8         | 100%   | 46%   | 121           | 7,091      | 5,664         |
+| Pothook Rod, all mastered            | 67.2      | 48.9         | 100%   | 93%   | 159           | 10,700     | 7,784         |
+| Held Breath                          | 79.2      | 63.9         | 100%   | 75%   | 126           | 9,972      | 8,047         |
+| Held Breath, all mastered            | 83.5      | 66.7         | 100%   | 97%   | 160           | 13,360     | 10,672        |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
-| Warm Shore   | 12,501        | 13,856         |
-| The Slowfire | 17,050        | 18,738         |
-| The Throat   | 23,617        | 25,988         |
+| Warm Shore   | 12,255        | 13,589         |
+| The Slowfire | 18,624        | 20,471         |
+| The Throat   | 25,078        | 27,597         |
 
-(The waters are with the Hundredheat Rod.) The best rod makes about 17,400 coins an hour over all three waters and 23,600 in the Throat, or 25,100 over all with everything mastered, where the Moonrake makes 11,900 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player comes near it only in the Throat, late. To make 28,000 on average with nothing mastered, the Hundredheat would have to put its coat on more than half of its fish, or its coat sell for about 7 times instead of 3. The balance of the whole milestone is task 4.13.
+(The waters are with the Hundredheat Rod.) Two things were raised in task 4.13. Gold is stuck to one fish in five out of lava, 40 to 160 coins, where it was one in eight and 30 to 100: about 20 coins a cast in place of 8. That is what makes lava worth a rod that is good at nothing else, and it helps a lesser rod more than the best. And the Hundredheat costs 800,000 coins and not 900,000, the least that the ladder's own rule allows after the Cradlerail. With it the Caldera brings 18,800 coins an hour over its three waters, and 27,100 with everything mastered.
+
+### What an hour is worth at every place (task 4.13)
+
+`pnpm places` plays every place of the sea with the rods that a player of its levels has in hand, by the economy script, and counts what the place itself does to a cast: the rain at Drizzle End, the hour that Stopclock lends, the wait under the arch that hums, the seconds it takes to stalk a shadow. It is without bait. Sailing there, traps, moths, quests and Ithmere are not in it.
+
+| Level | Place                | Rod         | Coins  | XP     | Coins, all mastered | XP, all mastered |
+| ----- | -------------------- | ----------- | ------ | ------ | ------------------- | ---------------- |
+| 3     | Lanternquay          | Driftwood   | 2,580  | 3,870  | 3,240               | 4,890            |
+| 3     | The Open Palm        | Driftwood   | 2,490  | 3,410  | 3,280               | 5,140            |
+| 10    | Drizzle End          | Lamplighter | 4,400  | 5,340  | 5,670               | 6,770            |
+| 10    | The Snuffed Light    | Lamplighter | 4,290  | 5,470  | 5,660               | 7,140            |
+| 10    | The open sea         | Lamplighter | 4,170  | 5,650  | 5,890               | 8,290            |
+| 10    | Lanternquay          | Lamplighter | 3,590  | 4,930  | 4,610               | 6,180            |
+| 10    | Windfall Orchard     | Lamplighter | 3,370  | 5,590  | 4,560               | 7,760            |
+| 10    | The Open Palm        | Lamplighter | 3,370  | 4,720  | 4,450               | 6,510            |
+| 10    | Kettle Rock          | Lamplighter | 2,990  | 4,850  | 4,060               | 6,570            |
+| 20    | Mothwick Wood        | Stairwright | 5,340  | 7,000  | 7,330               | 9,690            |
+| 20    | Long Legs            | Stairwright | 5,050  | 6,400  | 6,930               | 8,940            |
+| 20    | Drizzle End          | Stairwright | 5,040  | 6,050  | 6,570               | 7,670            |
+| 20    | The Snuffed Light    | Stairwright | 4,910  | 6,200  | 6,580               | 8,130            |
+| 20    | The open sea         | Stairwright | 4,760  | 6,440  | 6,820               | 9,320            |
+| 20    | The Scullery         | Stairwright | 5,030  | 7,270  | 6,570               | 9,210            |
+| 20    | The Whistling Arches | Stairwright | 4,370  | 7,260  | 6,070               | 9,920            |
+| 20    | Coral Steps          | Stairwright | 3,890  | 6,280  | 5,510               | 9,250            |
+| 20    | The Dawdler          | Stairwright | 3,840  | 6,240  | 5,730               | 9,910            |
+| 20    | Windfall Orchard     | Stairwright | 3,830  | 6,300  | 5,230               | 8,610            |
+| 20    | Kettle Rock          | Stairwright | 3,410  | 5,370  | 4,720               | 7,360            |
+| 30    | Mothwick Wood        | Reefheart   | 7,930  | 8,520  | 11,020              | 11,530           |
+| 30    | The open sea         | Reefheart   | 7,780  | 7,860  | 11,340              | 11,160           |
+| 30    | Long Legs            | Reefheart   | 7,560  | 8,000  | 10,420              | 10,740           |
+| 30    | Quarterholm          | Reefheart   | 7,530  | 8,970  | 9,910               | 11,610           |
+| 30    | Raftmarket           | Reefheart   | 6,780  | 9,810  | 9,170               | 12,700           |
+| 30    | The Scullery         | Reefheart   | 7,470  | 8,770  | 9,750               | 10,960           |
+| 30    | The Whistling Arches | Reefheart   | 6,530  | 8,810  | 9,280               | 12,030           |
+| 30    | Coral Steps          | Reefheart   | 5,800  | 7,620  | 8,380               | 11,170           |
+| 30    | The Dawdler          | Reefheart   | 5,600  | 7,610  | 8,670               | 11,890           |
+| 30    | The Low Hold         | Reefheart   | 5,550  | 8,790  | 8,660               | 14,020           |
+| 30    | Skyglass Flats       | Reefheart   | 5,460  | 9,100  | 8,130               | 13,460           |
+| 45    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
+| 45    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
+| 45    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
+| 45    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
+| 45    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
+| 45    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |
+| 45    | The Whistling Arches | Ferrypole   | 6,860  | 10,240 | 9,840               | 14,040           |
+| 45    | Glasswrack           | Ferrypole   | 6,480  | 11,830 | 9,060               | 16,100           |
+| 45    | The Low Hold         | Ferrypole   | 5,650  | 10,260 | 8,890               | 16,210           |
+| 45    | Skyglass Flats       | Ferrypole   | 5,390  | 9,880  | 7,950               | 14,260           |
+| 60    | Mistmere Fen         | Ferrypole   | 9,290  | 12,170 | 13,060              | 16,550           |
+| 60    | Stopclock            | Ferrypole   | 8,740  | 12,160 | 11,970              | 16,210           |
+| 60    | Quarterholm          | Ferrypole   | 8,410  | 11,090 | 10,860              | 13,860           |
+| 60    | The open sea         | Ferrypole   | 8,250  | 9,100  | 12,130              | 12,850           |
+| 60    | The Weighhouse       | Ferrypole   | 7,470  | 11,130 | 10,130              | 15,160           |
+| 60    | Raftmarket           | Ferrypole   | 6,990  | 11,370 | 9,530               | 14,780           |
+| 60    | Glasswrack           | Ferrypole   | 6,480  | 11,830 | 9,060               | 16,100           |
+| 60    | Emberjaw Caldera     | Ferrypole   | 6,400  | 12,140 | 9,170               | 17,060           |
+| 60    | Slagwater Cut        | Pothook     | 5,180  | 7,790  | 7,710               | 12,510           |
+| 75    | Stopclock            | Moonrake    | 12,430 | 13,770 | 17,080              | 18,220           |
+| 75    | The Weighhouse       | Moonrake    | 10,620 | 12,640 | 14,270              | 16,640           |
+| 75    | Kitehook Bluff       | Moonrake    | 9,920  | 14,040 | 12,970              | 17,520           |
+| 75    | Raftmarket           | Moonrake    | 9,670  | 12,680 | 13,280              | 16,590           |
+| 75    | Emberjaw Caldera     | Moonrake    | 8,780  | 13,570 | 12,580              | 18,800           |
+| 75    | The Bellows          | Held Breath | 8,230  | 8,910  | 11,200              | 12,010           |
+| 75    | Slagwater Cut        | Moonrake    | 6,930  | 13,180 | 11,650              | 21,380           |
+| 75    | Cinderbloom Beds     | Moonrake    | 2,430  | 8,710  | 3,590               | 12,850           |
+| 90    | The Bellows          | Cradlerail  | 15,440 | 13,590 | 22,220              | 18,790           |
+| 90    | Emberjaw Caldera     | Cradlerail  | 15,360 | 16,130 | 21,900              | 22,200           |
+| 90    | The Weighhouse       | Cradlerail  | 12,450 | 14,710 | 16,730              | 18,830           |
+| 90    | Kitehook Bluff       | Cradlerail  | 11,190 | 15,710 | 14,890              | 19,910           |
+| 90    | Raftmarket           | Cradlerail  | 10,830 | 14,210 | 15,240              | 19,050           |
+| 90    | Cinderbloom Beds     | Cradlerail  | 2,750  | 10,330 | 4,080               | 14,580           |
+
+**What was wanted:** at each level several places, each best at something and none a waste of time. What the table shows:
+
+- **Within a level nearly every place lies within a quarter of the middle one** in coins, and within 15% in XP. The rod makes the income, and the place is a choice. Four stand out by about a third in coins: Slagwater Cut below at 60, where a player has no good rod for lava yet, Stopclock above at 75, where its levels end, and the Caldera and the Bellows above at 90.
+- **Coins and XP seldom lead at the same place.** The sea pays coins and little XP; the Arches, Raftmarket and Skyglass Flats the other way round. Of the big islands the Fen leads from 40 on and the Caldera once its own rods are bought.
+- **Before the Cradlerail the Caldera's pay is in its deeper lava.** Over all three waters a Toothpick or Held Breath brings 8,000 coins an hour, but in the Throat, and under the giant's heart in the Bellows, about 11,000 to 12,000, as much as a Moonrake brings in the Fen.
+- **Cinderbloom Beds pays next to nothing by the hour,** and is not meant to: its one Common fish is there to pass the time. What is worth coming for are the flowers, each with a fish that comes for certain, a Legendary among them.
+- **Small places are mastered quickly.** Two or three everyday fish are soon caught 200 times, and then bite without a fight, so the Arches or Glasswrack pay their best after about three hours and the Fen after about twelve.
+
+**What was changed, all of it upward but one:** in some waters fish now always bite sooner (`packages/content/src/secret/quickWaters.ts`), as each brought a fifth to two fifths less than its neighbours: the Rolling Boil (half the wait, so that forty seconds are three bites), the water the Dawdler stirs up (three quarters), the dark of the Low Hold (0.7) and the cracks of Slagwater Cut (0.65). Among fallen fruit in the orchard it is three quarters too, and where slag drips into the Quench half, not 0.65. The arch that hums gives 20% and no longer 30%, for it was the best place for XP at every level from 15 to 45. No price of a fish was touched.
+
+### Every rod side by side (task 4.13)
+
+`pnpm places rods`: an hour in the three waters of Mistmere Fen with nothing mastered, and in the Caldera's two of lava for the rods that lava does not burn. The worth of a rod that no shop sells is what the altar reckons with.
+
+| Rod            | Kind  | Price or worth | Sold             | Coins  | XP     | Clean | Casts | Lifts, kg | In lava, coins and XP |
+| -------------- | ----- | -------------- | ---------------- | ------ | ------ | ----- | ----- | --------- | --------------------- |
+| Driftwood      | Main  | 0              |                  | 2,720  | 4,680  | 46%   | 107   | 10        |                       |
+| Quayside       | Main  | 500            | Lanternquay      | 3,320  | 5,370  | 52%   | 115   | 100       |                       |
+| Lamplighter    | Main  | 2,500          | Lanternquay      | 4,010  | 6,270  | 61%   | 123   | 600       |                       |
+| Bollard        | Made  | 3,000          |                  | 4,270  | 7,120  | 77%   | 130   | 800       |                       |
+| Pothook        | Quest | 6,000          |                  | 4,170  | 6,480  | 62%   | 125   | 850       | 6,700 and 7,030       |
+| Buttress       | Side  | 7,000          | Coral Steps      | 3,380  | 5,570  | 84%   | 98    | 10,000    |                       |
+| Derrick        | Side  | 9,500          | Midway Isles     | 4,240  | 6,490  | 68%   | 122   | 3,000     |                       |
+| Stairwright    | Main  | 10,000         | Coral Steps      | 4,670  | 7,190  | 68%   | 132   | 900       |                       |
+| Wishribbon     | Side  | 11,000         | Coral Steps      | 5,450  | 6,220  | 34%   | 111   | 600       |                       |
+| Spillway       | Side  | 12,000         | Coral Steps      | 5,230  | 8,060  | 57%   | 161   | 120       |                       |
+| Windpipe       | Quest | 12,000         |                  | 5,320  | 7,490  | 65%   | 134   | 1,500     |                       |
+| Mothwing       | Quest | 13,000         |                  | 4,640  | 6,870  | 62%   | 127   | 700       |                       |
+| Slowcoach      | Quest | 14,000         |                  | 4,580  | 6,870  | 86%   | 112   | 2,000     |                       |
+| Mosaic         | Made  | 14,000         |                  | 4,910  | 6,730  | 60%   | 130   | 1,200     |                       |
+| Gullwake       | Made  | 18,000         |                  | 4,990  | 7,230  | 64%   | 133   | 4,000     |                       |
+| Contrary       | Quest | 22,000         |                  | 6,110  | 8,170  | 69%   | 134   | 2,400     |                       |
+| Reefheart      | Main  | 30,000         | Coral Steps      | 7,520  | 9,040  | 79%   | 144   | 2,500     |                       |
+| Pendulum       | Quest | 40,000         |                  | 7,170  | 8,890  | 71%   | 132   | 2,500     |                       |
+| Bogoak         | Side  | 45,000         | Mistmere Fen     | 5,970  | 8,440  | 97%   | 116   | 30,000    |                       |
+| Reedwhistle    | Side  | 55,000         | Mistmere Fen     | 8,260  | 11,110 | 64%   | 184   | 300       |                       |
+| Strayfire      | Side  | 60,000         | Mistmere Fen     | 8,530  | 9,130  | 53%   | 134   | 2,500     |                       |
+| Held Breath    | Quest | 70,000         |                  | 6,730  | 8,890  | 80%   | 129   | 6,000     | 9,500 and 10,180      |
+| Ferrypole      | Main  | 75,000         | Mistmere Fen     | 8,390  | 10,990 | 86%   | 151   | 4,000     |                       |
+| Manyhands      | Guild | 75,000         |                  | 7,830  | 11,650 | 95%   | 172   | 4,000     |                       |
+| Highflier      | Side  | 90,000         | Ember Isles      | 9,170  | 11,490 | 75%   | 164   | 3,500     |                       |
+| Toothpick      | Side  | 90,000         | Emberjaw Caldera | 6,830  | 9,380  | 97%   | 124   | 60,000    | 9,560 and 10,830      |
+| Fourwater      | Made  | 110,000        |                  | 8,990  | 11,840 | 89%   | 159   | 6,000     |                       |
+| Quickmatch     | Side  | 130,000        | Emberjaw Caldera | 10,310 | 13,040 | 63%   | 202   | 400       |                       |
+| Fourth Face    | Boss  | 140,000        |                  | 9,950  | 11,350 | 96%   | 148   | 12,000    |                       |
+| The Tenth Lamp | Quest | 150,000        |                  | 11,040 | 13,850 | 85%   | 183   | 9,000     |                       |
+| Longstraw      | Side  | 150,000        | Emberjaw Caldera | 9,360  | 9,580  | 53%   | 140   | 3,000     |                       |
+| Moonrake       | Main  | 200,000        | Mistmere Fen     | 11,850 | 12,460 | 92%   | 159   | 8,000     |                       |
+| Cradlerail     | Main  | 400,000        | Emberjaw Caldera | 13,690 | 14,210 | 98%   | 172   | 20,000    | 17,300 and 15,980     |
+| Hundredheat    | Main  | 800,000        | Emberjaw Caldera | 18,050 | 14,970 | 97%   | 182   | 60,000    | 21,830 and 16,900     |
+
+- **Each rung of the main path is worth its step,** and each specialist leads its price in one thing: casts, clean catches, weight or luck.
+- **Held Breath,** free in the Bellows, came out ahead of the Toothpick for 90,000 coins. It now has Lure 28 and not 40: a little behind it in lava in both coins and XP, and far behind in Strength and clean catches.
+- **The Tenth Lamp,** the prize of the longest riddle, brings within 7% of what the Moonrake does and more XP, so whoever has solved it can pass over the Ferrypole and wait with the Moonrake. It was left as it is, for players may have it.
+- **The Longstraw** is poor in coins for its price, since past Luck 200 every rarity is near its ceiling. It is for whoever hunts Shiny and Blessed fish.
 
 ### What levels unlock
 
@@ -890,6 +1047,7 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Teacup Crab    | 3,500 coins, only at Coral Steps                                   |
 | Pearl Clam     | 8,000 coins, only at Coral Steps. It glints                        |
 | Dreaming God   | Finish the Coral Steps page. It opens its eyes and glows at a bite |
+| Leftover Cup   | Finish The Cups That Went Under                                    |
 | Lily Frog      | 12,000 coins, only in Mistmere Fen. It sits up at a bite           |
 | Little Roof    | 18,000 coins, only in Mistmere Fen. Its chimney puffs at a bite    |
 | Chipped Mask   | 28,000 coins, only in Mistmere Fen. It glints                      |
@@ -956,7 +1114,7 @@ Five stats, each with one job and a stated limit. Four are percentages, where 0 
 Rules for the ladder:
 
 - The first sidegrades each push one stat and give up another. This teaches the stats better than a tutorial. They arrive in milestone 2.
-- Main-path rods are priced from 500 to 60,000,000 coins, each 2 to 5 times the last, and none is worse at anything than the one before it. The data check enforces both. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
+- Main-path rods are priced from 500 coins to 14 million (proposed; it was 60 before task 4.13), each 2 to 5 times the last, and none is worse at anything than the one before it. The data check enforces both. Together they cost about 40% of the coins a player earns from fish on the way to the cap.
 - Stats flatten in the late game, so late rods are defined by a passive that changes how the reel plays.
 - The kind of gate escalates: coins, then level, then an area's collection, then variant collection, then a boss.
 - Bosses' rods are crafted from what only a win gives. Three more rods are made at the workbench, on a path of their own beside the ladder, and none is better than the best one sold at its level. Every recipe is visible from the start, so the player can choose one as a target.
@@ -999,9 +1157,9 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Quickmatch Rod  | 130,000 | 88   | 95   | 14      | 12   | 400 kg    | No         | One long fuse: the quickest there is, and weak                                                             |
 | Longstraw Rod   | 150,000 | 48   | 270  | 4       | 18   | 3,000 kg  | No         | The luckiest, with a small bar. Shiny and Blessed half as often again                                      |
 | Cradlerail Rod  | 400,000 | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
-| Hundredheat Rod | 900,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
+| Hundredheat Rod | 800,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
 
-The two dear ones were planned at 600,000 and 1,500,000 coins. `pnpm economy` shows a player making about 20,000 an hour here from fish and aquarium together, so at those prices the Hundredheat came long after level 95.
+The two dear ones were planned at 600,000 and 1,500,000 coins. By `pnpm economy` a player who goes where it pays and buys the main path has the Cradlerail at about level 87 and the Hundredheat at about 108, in the 40th and 57th hour. A quarter off both prices would bring it only some four levels sooner, so the price is not what holds it up: levels come about twice as fast as this section planned.
 
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
@@ -1232,6 +1390,19 @@ Rules:
   - The island's own coat is Reefgrown: see Variants in section 6.
 - **Proposed look:** warm ivory stone with lilac shade, turquoise water that darkens in clear bands, and an accent of its own for each height: pink coral at the lagoon, orange and yellow on the middle steps, green and blossom at the top. One main sight to a terrace, then plain stone to rest the eye. The size of the stair is shown by small things against it: stairs for people cut into the giant ones, ladders, washing lines, little doors.
 
+### Inside Coral Steps
+
+**Proposed (task 5.7), and built as a first version.** The owner decided that every old island gets insides, secrets, something to do there again and again and things that stay changed (milestone 5). Coral Steps came first, for it had none of them.
+
+- **Cups on the stream: what one does there again and again.** The village floats cups. Take one from the rack at the top spring, set it on the water and run: it drifts down through five waters in about three minutes, over every fall, and whoever casts beside it fishes in its wake, which has fish of its own that are quick to bite. The goal line counts the seconds until it goes over the next edge. A line can be let down to it from the step above. Everybody sees everybody's cup and may fish beside it. A fish on all five waters of one cup earns the title Cupbearer. Nobody pays for a cup, nobody waits for one, and nothing is lost if it gets away.
+- **The cup maker's house,** on the first step, with a cup for a sign: a brown room with a kiln alight in it and a wall of blue cups. Clemency Glazebrook makes them. Behind torn paper is a door that her grandmother papered over.
+- **The papered stair,** plain on purpose: a brown passage of nine steps with cold bright water-light at its foot.
+- **The Scullery.** What the great stair stands on is the scullery of whoever slept on it. A sink as wide as a pond, and the brightest thing in a dark blue room; a tap as tall as a house, running; plates stood up to dry; a spoon for a bridge; a bar of soap that looks like a stone. Only the people are a person's size.
+- **The high shelf** over it, ridden up to in a cup on a chain. Nearly bare: one long pale board, one lamp that somebody has kept lit, and the rings of eight cups. Seven are thick with dust. The eighth has been wiped. This is all that the quiet story of the giants shows here.
+- **The painter's room** on the second step, white with one red chair, and what he keeps behind a picture that hangs crooked: a small island he has painted nine times, never in the same place. It is on no chart yet.
+- **The Cups That Went Under,** a chain of five steps. Septimus Rill sits by a crack in the second step and listens: forty cups have gone in and none has broken. It leads through all of this, and what it leaves stays so for that player: the back door open, three lamps lit and the Scullery lighter for it, the strainer lifted, the cups stood up to dry and some of them home again. From then on a cup may be sent under the stair as well, and comes out of the great tap.
+- **Six hidden places:** the quiet fall in the cove, which is a second way in for whoever has not taken the quest; the pale stone; the eight rings; behind the picture; nobody at home; and the lost marble. Three are jokes, and two give a title.
+
 ### Mistmere Fen
 
 **Decided (2026-12-22):**
@@ -1260,7 +1431,7 @@ Rules:
 
 - **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
 - **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
-- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil, in half the usual time. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
 - **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
@@ -1269,18 +1440,18 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 
 **Decided (2026-12-23):** three places for levels 10 to 38, beside the Dawdler and the Arches. **Built (task 4.3), names, people and numbers proposed.** Each has one thing that can be done nowhere else, and the room decides it.
 
-- **Windfall Orchard.** Crooked trees over a slow stream that falls into the sea beside the dock. Shake one of eight trees and its fruit drops in the water, for everybody: for a minute the fish that come up for that fruit bite within 2.4 m of it, and the tree bears again after two and a half minutes. Without fruit only two small fish are about. The oldest tree bears a bit of everything, and by the seventh shake at the latest it drops gold, which brings them all with twice the luck. The fruit in the water is eaten one by one, which shows how much of the minute is left. Damaris Pomeroy keeps the place and Tib finds windfalls. _What Fell Today_ asks for one fish of each fruit and gives a bobber, the Bitten Apple. A cup at the spring is hidden.
+- **Windfall Orchard.** Crooked trees over a slow stream that falls into the sea beside the dock. Shake one of eight trees and its fruit drops in the water, for everybody: for a minute the fish that come up for that fruit bite within 2.4 m of it, a quarter sooner than elsewhere, and the tree bears again after two and a half minutes. Without fruit only two small fish are about. The oldest tree bears a bit of everything, and by the seventh shake at the latest it drops gold, which brings them all with twice the luck. The fruit in the water is eaten one by one, which shows how much of the minute is left. Damaris Pomeroy keeps the place and Tib finds windfalls. _What Fell Today_ asks for one fish of each fruit and gives a bobber, the Bitten Apple. A cup at the spring is hidden.
 - **Long Legs.** A village on crossed stilts with no ground under it: a floor, a yard and homes 3.4 m up, a top deck and a lookout at 5.8 m, two flights and three bridges, so that one can walk a round. One can fish through the hole in its floor. **Traps are hauled by winch:** each of four winches has a rope with three hooks. The first hangs in the water a line reaches; the half rope and the long rope hang deeper, among creatures of their own. A trap on a hook is one of the player's own four and fills by the clock as any other. Abel Creel gives a first Wicker Pot to whoever has none (_Something to Put in It_, level 10), Ottoline Strake wants to show off what lives down there (_The Long Rope_), Una Halyard buys fish and sells bait and a rod, and Midge looks after the hole.
 - **Mothwick Wood.** Birches with paper lamps, two dark pools and a house that is a lamp itself. **Bait is caught here and not bought:** Eudora Wane lends a hand net, for good, to whoever takes _A Borrowed Net_. Moths of five colours go round the lamps, ten at night and three by day, when only the two palest are up; the rarer ones come after dark. A ring shows which one the net would go for and grows when it would reach it. The body turns to the moth by itself, so that one thumb is enough. A miss sends those nearby to another lamp. Each caught is one piece of a bait that no shop sells, and each colour is the favourite of one fish. They bring no coins, and a trade counts one at 3 to 9. _Five Colours_ gives the Mothwing Rod, and one lamp is left dark for somebody to find.
 
-By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here than on Coral Steps (18 to 24%), and as much XP. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
+What an hour brings at each is in section 7. A moth on the hook adds nothing to that once it is counted at its worth in a trade; it chooses the fish.
 
 ### The Whistling Arches
 
 **Proposed values (task 4.4),** for levels 15 to 45, 340 m out to the east. The rule and the course are in `packages/content/src/arches.ts`, the place in `places/whistlingArches.ts`.
 
 - **What it is:** three arches of banded stone in a row, tall enough for the Old Galleon's masts, each with a line of holes through its top like a flute, and a spit of the same stone where people land.
-- **The one that hums.** The wind of the day plays one arch: still weather and clear nights the small one, a breeze the middle one, wind and storm the great one. Under it fish bite 30% sooner, and two of the four fish live only there. A brass fish on the weather vane swims towards it, and air and rings on the water show it. It hums in gusts, never as a drone.
+- **The one that hums.** The wind of the day plays one arch: still weather and clear nights the small one, a breeze the middle one, wind and storm the great one. Under it fish bite 20% sooner, and two of the four fish live only there. A brass fish on the weather vane swims towards it, and air and rings on the water show it. It hums in gusts, never as a drone.
 - **The course.** North under the small arch, south under the middle, north under the great one, and back the same way. It begins whenever a boat goes in by the small arch: a line at the top gives the seconds and the next arch, and the marker stands in it. The room times it. The player's last run goes with them as a pale boat that only they see, kept in the browser.
 - **Each boat has its own times,** a fair and a swift one, set from a stand-in who steers well (`pnpm arches`), so no boat is better placed than another. The slate shows them with the player's best.
 - **Bryony Fetch,** the timekeeper, gives two errands: a fair time brings the Weathercock bobber, and a swift one the **Windpipe Rod**, plain on a still day and the best of its worth in wind and storm. Any boat will do for both.
@@ -1294,7 +1465,7 @@ By `pnpm pacing midway-isles`, a rod earns about a fifth more coins an hour here
 - **Climbing on.** Sail within 3 m of its side, under way or not, and climb. The boat is tied up beside it and comes along, with whoever is still aboard. From either ledge a player steps down into their boat, and it casts off as they steer.
 - **Nobody is ever stranded.** The bell in the garden calls a player's boat to it wherever it is, and takes home a player who owns none. If a boat goes with its owner, its guests are put on the shell.
 - **A boat in its way** is moved along its side, slowly, and lines stay out.
-- **Two waters go where it goes:** the pond on its shell, which only those on it can reach, and the sea its feet stir up, 19 m from its middle, for boats alongside as well. A line that is out goes along with it.
+- **Two waters go where it goes:** the pond on its shell, which only those on it can reach, and the sea its feet stir up, 19 m from its middle, for boats alongside as well, where fish bite a quarter sooner. A line that is out goes along with it.
 - **Perpetua Loam,** who lives on it, asks to have her Crumbchasers looked at (the Little Dawdler bobber), then sends a letter to Bryony Fetch, and by the time the answer is back the Dawdler has gone on. For that the **Slowcoach Rod**: slow to a bite, and the fish are slow too. She also asks for one fish after another from the Midway Isles' page.
 - **It is alive:** eyes that turn to whoever is near, blink, and droop at night; a claw that snaps; a groan every half minute or so; feet that come down in a few poses, the shell heaving by whole pixels.
 
@@ -1331,7 +1502,7 @@ One page for the far places. Task 4.7 writes twelve of them (proposed), all on Q
 | Yesterfin      | Rare      | 0.5 to 3    | 49           | **The Odd Day** |                     | Feinter, circler           |
 | Yearwheel      | Legendary | 12 to 48    | 31           | **The Odd Day** |                     | Circler, thrasher, drifter |
 
-`pnpm pacing far-isles` (with a day taken as average over the seasons) gives 2,750 coins an hour with the Quayside Rod, 3,770 with the Stairwright, 5,700 with the Reefheart and 8,400 with the Moonrake over all five waters. With the Moonrake the ponds pay 5,900 to 7,200 an hour and the Odd Day 15,600, so that going round and round comes to about 12,000 with the walking counted: what the Fen pays (11,900), and nobody earns more by standing still.
+What an hour on the round brings is in section 7: about what the Fen does. The Odd Day pays three times what a pond does, and nobody earns more by standing still.
 
 ### The Near Isles
 
@@ -1369,7 +1540,7 @@ It was planned for two evenings of each season. A berth for each day of the game
 
 ### The fish of the Far Isles
 
-One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. `pnpm pacing far-isles` gives, over these three waters and without bait, about 7,600 coins an hour with the Ferrypole Rod and 11,100 with the Moonrake; the Weighhouse's water counts there as if it were always full, so real hours pay a little less.
+One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. **The Weighhouse's stone is a price anybody can pay (looked at in task 4.13):** a bag of thirty everyday fish hangs level nine times in ten, however heavy the player's best fish, with three or four fish worth 40 to 130 coins, for ten minutes in which the basin brings 1,200 to 2,800.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 
@@ -1398,7 +1569,7 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 
 - **Two waters of it,** the Slowfire round the tongue and the Throat under the upper teeth, and the Warm Shore, which is sea and takes any rod.
 - **The wrong rod costs nothing.** While the cast is charging, the mark over the lava is crossed out and a line says that this rod would burn; let go, and the rod is lowered. The room refuses such a cast by the same rule before anything is rolled. No bait, wait or run of clean catches is lost.
-- **Gold in the slag.** One fish in eight out of lava has gold stuck to it, 30 to 100 coins, about 8 coins a cast, paid at once. No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger. It is about an eighth on top of what fish bring at these levels, a small answer to the gap that `docs/research/m4-progression.md` finds.
+- **Gold in the slag.** One fish in five out of lava has gold stuck to it, 40 to 160 coins, about 20 coins a cast, paid at once (one in eight and 30 to 100 before task 4.13). No rod, bait or luck changes that. The room decides it, and it has a line of its own in the coin ledger.
 - **Nobody is ever in it.** No player can stand in lava, whatever else the walk map says of the spot, and a trap let down there is refused.
 - **To be seen by anybody:** a bobber lies in a dark patch with a pale rim that it has cooled, the mark of the bite stands on a dark plate, and the mark of a cast that cannot go there is crossed out, so that nothing hangs on telling orange from red.
 
@@ -1411,7 +1582,7 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
   - One drip that never fell stands at the end of the path, and is a hidden place.
 - **The Bellows,** the inside of his chest, off every chart, for levels 70 to 95. The way in is a hatch by the town's forge, which opens to whoever has half of the Caldera's page and then stays open to them for good, however long the page grows. **He breathes, once in three minutes.** Breathing in, the lava sinks for 78 seconds and uncovers ledges, out to his breastbone and on to a shelf under his heart. A deep sound warns a quarter of a minute before he breathes out. Then the lava rises, and the great fish come with it, one of them only under the heart. Whoever is still on a ledge is set back at the door by a hot gust, and that is the worst that can happen; with a fish on, the ledge holds until it is over. The breastbone and the shelf are never covered, so a breath can be sat out on either. The ladder by the door is always there, and whoever loses the connection for good starts at the quay.
   - Beside the door lies a pool of what he breathes out, clear water for any rod, with two fish of its own.
-  - Phyllida Rales, who looks after his chest, asks to have it listened to from the front, and for two fish of the risen fire. She gives the rod **Held Breath,** heat-proof (Lure 40, Luck 86, Control 20, Calm 22, 6,000 kg, counted as worth 70,000 coins): a fish that is let slip gets away from it four tenths slower, which no other rod does, and in the rest it stays behind the Ferrypole Rod. A rowing boat that he once swallowed is a hidden place.
+  - Phyllida Rales, who looks after his chest, asks to have it listened to from the front, and for two fish of the risen fire. She gives the rod **Held Breath,** heat-proof (Lure 28, Luck 86, Control 20, Calm 22, 6,000 kg, counted as worth 70,000 coins): a fish that is let slip gets away from it four tenths slower, which no other rod does, and in the rest it stays behind the Ferrypole Rod. A rowing boat that he once swallowed is a hidden place.
 
 All of it follows from the hour of the day, so it is the same for everybody and nothing is sent.
 
@@ -1434,7 +1605,28 @@ Each has something hidden.
 
 ### Hazards
 
-**Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine they have visited and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
+**Decided:** mild, with a small setback. Cold, heat, deep water and storms can knock a player out. They wake at the nearest shrine and keep everything. A fish on the line at that moment is lost. Gear such as warm clothing and diving equipment removes the hazard, which is what makes gear gates matter.
+
+**One rule for cold, storm and depth (task 5.4).** Decided 2026-12-23: anybody may sail to a late area and see its shore and town; gear bought for coins, in grades, opens the rest; a diving suit reaches a depth for good, with no bar of air; whoever goes on without it wakes at the nearest shrine with everything. Built as a first version, and proposed where not decided:
+
+- **With the gear the hazard is not there.** Nothing runs down, wears out or has to be put on. It goes on by itself where it is needed, over whatever is worn, and others see it. "Wear" in the bag keeps it on everywhere.
+- **Without it, lines and no clocks.** At the line a sentence says what is missing, where it is sold and for how much. The player's own figure shows it, to others too: shivering and smoking breath, staggering bent into the wind, or a held nose and bubbles. The edge of the picture closes in three plain steps over 15 seconds. Turning back undoes all of it in three. So one can run in for 12 seconds and see what is there.
+- **What the room makes of odd cases.** A deck is shelter, unless a zone says that it reaches the sea. Whoever was put there by the room, or dropped out while standing there, has the same seconds; dropping out does not start them afresh. Nobody can cast there, so no fish is lost to the cold. A trade ends as it does when two walk apart. In the lair of a boss only the boss counts.
+- **The gear and its prices,** a proposal, by the targets of an hour's fishing in section 7. The study that they come from had 150,000 to 3 million, from targets that no rod could have reached; the hours are about the same:
+
+| Gear          | Against, grade | Where            | Coins   | Fishing there | The other way                                       |
+| ------------- | -------------- | ---------------- | ------- | ------------- | --------------------------------------------------- |
+| Felted Coat   | Cold, 1        | Frostspire Reach | 40,000  | 1.3 h         | Sewn at the workbench from down, and 5,000 coins    |
+| Down Suit     | Cold, 2        | Frostspire Reach | 70,000  | 2.3 h         | A quest of the bone-carver                          |
+| Oilskins      | Storm, 1       | Stormcrown Isles | 80,000  | 1.9 h         | A quest: ring the bell for 20 seventh waves         |
+| Glass Clogs   | Storm, 2       | Stormcrown Isles | 150,000 | 3.6 h         | Blown from glass that lightning leaves in the sand  |
+| Canvas Suit   | Depth, 1       | The Sunken Choir | 120,000 | 2.1 h         | Five parts of an old suit, never later than a third |
+| Brass Suit    | Depth, 2       | The Sunken Choir | 240,000 | 4.1 h         | A quest of the bell-founder                         |
+| Pressure Suit | Depth, 3       | The Godsdeep     | 320,000 | 4 h           | Riveted from rare parts, and 30,000 coins           |
+
+Together about a million: a toll, and rods stay the goal, at 1.6 to 14 million each. No level is asked. The other ways can be written as data, and come with the parts and people of each area.
+
+- **Three more pieces** of the study, an Iron Nose for thin ice, Fins, and a Sounding Lamp for the dark ledge, guard against nothing and come with the areas that need them.
 
 ### Time, weather and seasons
 
@@ -1510,7 +1702,7 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 - **Aboard (decided):** the owner sails. Nearby players can hop on until it is full, and everyone walks about on deck, also while it sails. Anyone can fish from the deck once it lies still; a boat cannot set off while someone aboard has a fish on. Setting off pulls in every other line.
 - **Leaving it (decided):** it stays where it was left until its owner comes back, calls it to a dock or leaves the game. Others see it but cannot take it. A player whose boat is put away while they are aboard stands at the nearest dock.
 - A player who has blocked, or is blocked by, the owner cannot board.
-- **The edge of the sea** is 620 m from the middle of Lanternquay. It moves out as islands are added.
+- **The edge of the sea** is 1,300 m from the middle of Lanternquay (task 5.2). Where every place of milestone 5 goes in it is in section 9 of the build plan.
 - Fast travel returns to Lanternquay and to shrines already visited, for a fee. Sailing stays the way to reach somewhere new.
 - Diving gear, warm clothing and a fish finder are gear gates and coin sinks. The fish finder names the species under a shadow.
 
@@ -1642,7 +1834,7 @@ The minutes of coins are against the target for the area. For the Hum Below they
 - **Proposed: a special fish's price counts only in part.** A fish that sells for 5 times the price earns 2 times, a quarter of the extra. Counted in full, one Shiny Mythic would earn more by the hour than fishing does.
 - **Earnings wait for the player:** 12 hours of them, and 3 more for every wing opened, up to 24. They are collected in person from Ambrose, the hall's keeper, and nothing more is earned once they are full.
 - **Fish food:** Quay Flakes, Kelp Cakes and Keeper's Supper, for 300, 2,500 and 12,000 coins, raise coins, XP and bait by 15, 30 and 50% for 12 hours. A dearer one pays only in a better hall.
-- **What it comes to** (`pnpm pacing` prints it): Lanternquay's best ten earn about 390 coins an hour without its Mythic and 1,660 with it; the best ten of every place so far about 980, and 4,700 with all three Mythics, which is near what fishing at Coral Steps pays. This is more than the first proposal below. Section 11 has what it does to the whole climb; the owner saw that and kept the rates.
+- **What it comes to** (`pnpm pacing` prints it): Lanternquay's best ten earn about 390 coins an hour without its Mythic and 1,660 with it; the best ten of every place of milestone 4 about 2,150, and 9,500 with all seven Mythics, more than half of what the best rod brings by fishing, and around the clock. This is more than the first proposal below. Section 11 has what it does to the whole climb; the owner saw that and kept the rates.
 - **Visiting:** the aquarium's doors have a second button, "Visit others", with a list of open halls and a search by name. A visitor walks about, looks, and may leave one of ten stickers a day in the guest book by the door, with their name and the date. The book also shows the owner's title, their rarest catch and how much of the collection book is filled. Shutting the doors, a setting, sends any visitor back outside.
 
 **Proposed design:**
@@ -1837,30 +2029,62 @@ Rules:
 - Balance changes after launch should add goals, not cut the value of what players already earned.
 - Watch total coins in the economy from the first online build, using the coin ledger.
 
-### What the economy script shows (task 2.17)
+### What the economy script shows (task 2.17, taken again in 4.13)
 
-`pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. Areas with no fish yet use their targets, with fish like those of Coral Steps. This is one who plays 2 hours a day and buys one of everything. Coins are for each hour in the game:
+`pnpm economy` sends a stand-in player from level 1 to 300, earning and buying at the real prices. It was rebuilt in task 4.13 and knows every place of the sea now: a collector goes to each place of their level in turn and buys one of everything, and a fisher goes wherever coins and XP together are most and buys the main path, bags, tanks and a boat. Both master the fish they catch as they go. Ithmere, the errands, the week, traps, nets and the people who ask for a fish are counted. Areas with no fish yet bring the target of section 7, with fish like those of Coral Steps, **at the price that their rarity has everywhere.** Until 4.13 the script gave them prices that rose with the targets, which made their aquariums earn millions an hour that no fish could bring.
 
-| Area             | Hours | From fish | From the aquarium | Traps and nets | The week | Aquarium's share | Spent     |
-| ---------------- | ----- | --------- | ----------------- | -------------- | -------- | ---------------- | --------- |
-| Lanternquay      | 3.5   | 3,001     | 774               | 93             | 16       | 20%              | 3,822     |
-| Coral Steps      | 10.2  | 3,245     | 2,523             | 456            | 116      | 39%              | 6,397     |
-| Mistmere Fen     | 20.3  | 5,525     | 5,211             | 759            | 289      | 44%              | 11,838    |
-| Emberjaw Caldera | 28.7  | 30,573    | 31,559            | 4,184          | 643      | 47%              | 63,776    |
-| Frostspire Reach | 30.8  | 73,703    | 251,395           | 9,157          | 1,671    | 75%              | 291,280   |
-| Stormcrown Isles | 35.9  | 174,703   | 794,120           | 20,096         | 3,857    | 80%              | 1,030,515 |
-| The Sunken Choir | 48.8  | 408,368   | 2,109,286         | 43,964         | 9,000    | 82%              | 1,817,091 |
-| The Godsdeep     | 67.3  | 884,433   | 4,927,648         | 89,710         | 19,929   | 83%              | 13,824    |
+One who plays 2 hours a day. Coins are for each hour in the game:
 
-- **Enchants and the Tide Table (tasks 3.9 and 3.12).** The table is with a liked plain enchant from level 30 and a liked strong one from level 60, a Clay Relic a week and a Silver one every other week, and every job of the week done. The week's coins are 0.4% of what comes in on Lanternquay and 1 to 2.5% on Coral Steps and in the Fen. Level 300 then comes at about 245 hours for 2 hours a day, 182 for 1 and 328 for 4. With enchants chosen for XP it is 242 for 2 hours a day, and with none 260, so the week takes only about 3 hours off the climb and enchants 15 to 18. Relics and candles take about 0.4 million coins in all, which is no real sink late in the game.
-- **Traps and nets (task 3.11)** add 3% to what fishing brings on Lanternquay and about 15% on Coral Steps, where the Hand Net and all four places open, and in the Fen; after it 12 to 17%, on targets. The script lets every place the level opens work four fifths of the time and be full once each night, and spends three tenths of the hours with a boat at sea, at seven hauls an hour. The coins the bench asks are in the table; the parts it asks are not, for they come up by themselves.
+| Levels     | Hours | From fish | Aquarium | Traps, nets | Week, errands | Aquarium's share | Spent   |
+| ---------- | ----- | --------- | -------- | ----------- | ------------- | ---------------- | ------- |
+| Collector  |       |           |          |             |               |                  |         |
+| 1 to 15    | 2.6   | 3,150     | 565      | 59          | 767           | 12%              | 4,226   |
+| 15 to 35   | 8.1   | 3,875     | 2,777    | 441         | 1,718         | 31%              | 7,135   |
+| 35 to 60   | 14.5  | 7,469     | 7,558    | 768         | 2,522         | 41%              | 16,770  |
+| 60 to 95   | 28.4  | 7,862     | 13,486   | 923         | 3,300         | 53%              | 21,211  |
+| 95 to 135  | 43.1  | 31,500    | 22,204   | 1,017       | 1,971         | 39%              | 59,432  |
+| 135 to 180 | 59.9  | 44,016    | 25,443   | 1,017       | 4,157         | 34%              | 73,276  |
+| 180 to 235 | 54.6  | 60,868    | 85,819   | 1,017       | 9,300         | 55%              | 145,905 |
+| 235 to 300 | 73.8  | 84,104    | 110,034  | 1,017       | 20,229        | 51%              | 199,335 |
+| Fisher     |       |           |          |             |               |                  |         |
+| 1 to 15    | 2.9   | 3,389     | 468      | 62          | 729           | 10%              | 2,782   |
+| 15 to 35   | 7.4   | 5,278     | 2,249    | 449         | 1,842         | 23%              | 8,101   |
+| 35 to 60   | 12.2  | 12,644    | 3,813    | 799         | 2,887         | 19%              | 15,509  |
+| 60 to 95   | 22.8  | 20,066    | 16,295   | 1,030       | 3,879         | 39%              | 40,053  |
+| 95 to 135  | 43.4  | 31,500    | 27,119   | 1,017       | 1,971         | 44%              | 28,039  |
+| 135 to 180 | 41.5  | 44,016    | 67,483   | 1,017       | 4,157         | 58%              | 73,582  |
+| 180 to 235 | 52.8  | 60,868    | 101,699  | 1,017       | 9,300         | 59%              | 131,237 |
+| 235 to 300 | 70.7  | 84,104    | 128,063  | 1,017       | 20,229        | 55%              | 143,859 |
+
+When each has the main rods, by level and hour:
+
+| Rod          | Coins     | Fisher        | Collector     |
+| ------------ | --------- | ------------- | ------------- |
+| Quayside     | 500       | 4, in 0.3 h   | 4, in 0.3 h   |
+| Lamplighter  | 2,500     | 8, in 1.1 h   | 11, in 1.7 h  |
+| Stairwright  | 10,000    | 17, in 3.7 h  | 23, in 5.8 h  |
+| Reefheart    | 30,000    | 27, in 7.5 h  | 37, in 12 h   |
+| Ferrypole    | 75,000    | 42, in 14 h   | 63, in 28 h   |
+| Moonrake     | 200,000   | 69, in 28 h   | 95, in 54 h   |
+| Cradlerail   | 400,000   | 87, in 40 h   | 119, in 78 h  |
+| Hundredheat  | 800,000   | 108, in 57 h  | 144, in 108 h |
+| Frostspire's | 1,600,000 | 135, in 89 h  | 178, in 155 h |
+| Stormcrown's | 3,500,000 | 181, in 131 h | 225, in 201 h |
+| The Choir's  | 7,000,000 | 242, in 190 h | 277, in 256 h |
+
+- **The climb.** Level 300 comes after 254 hours for the fisher at two hours a day, and 285 for the collector; 178 and 338 for a fisher who plays one hour a day or four. With enchants chosen for XP it is 237, and with none 286. It was about 245 before the later areas had targets a rod can reach.
+- **Every hour has something to save for,** for the collector to the very end and for the fisher all but one or two. Both end with 2 to 12 million coins of the 32 to 34 million they earned, where the old numbers left 474 of 611 million unspent.
+- **Where the coins go:** rods 48% for the collector and 60% for the fisher, the aquarium 36 and 30%, boats, bags and bobbers 14 and 8%. Offerings and guilds are not in it.
+- **Levels come faster than rods.** The fisher is at level 69 before the Moonrake, which was meant for 35 to 60. Nobody is shut out by it, since levels are advice, but the Caldera's own rods are bought at its end and not in its middle.
+- **Nothing makes coins out of nothing (task 4.13).** Raftmarket's stalls take fish worth 0.95 to 1.35 times what their bait costs in a shop, and no stall buys bait, bobbers or decorations back. Moths are bait that cannot be sold. The Weighhouse and the kiln take fish and give fishing time and looks. The gold out of lava needs a fish landed there. A loose scale costs nothing, and gives one fish in 1.5 to 16 hours, at the best a Legendary worth about 850 coins. A trap on the long rope of a winch earns what one by the best dock does, about 200 coins an hour.
+- **Enchants and the Tide Table (tasks 3.9 and 3.12)** are in the tables: a liked plain enchant from level 30 and a liked strong one from 60, a Clay Relic a week and a Silver one every other week, and every job of the week done.
+- **Traps and nets (task 3.11):** every place the level opens works four fifths of the time and is full once each night, and three tenths of the hours with a boat go by at sea, at seven hauls an hour. They bring 2 to 8% of what comes in up to level 95.
 - **The aquarium keeps Fisch's rates (decided 2026-12-22, task 2.17).** The owner was shown these numbers and gentler rates, and chose to keep them. What follows from it:
-  - From Mistmere Fen on, the aquarium brings in more than fishing does, mostly from Mythics.
-  - Its XP, with that of traps, nets and first makings since task 3.11, brought level 300 at about 263 hours for 2 hours a day, 193 for 1 hour a day and 360 for 4 hours a day, not 645; enchants and the week shorten it further, as above. Without traps and the bench it was 272 for 2 hours a day, and 295 before Mistmere Fen had its fish. The owner has accepted a shorter climb. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
-  - Prices of later areas must be set against this income, not against fishing alone. By level 300 about 435 of 573 million coins are unspent, since offerings and guilds are not in the script yet and the last areas sell only a rod each.
-- **Spending so far:** 74% rods, 21% aquarium, 5% boats, bags and bobbers. The table above it is the plan for when every sink exists.
-- **Mistmere Fen with its own fish (task 3.3).** A player who buys only the main rods makes 7,200 coins an hour from fish there and as much from the aquarium, 15,300 in all with traps and nets. One who buys one of everything makes 5,000 from fish, about half of the target, because side rods, decorations and boats come before the Ferrypole and the Moonrake. The later areas are still targets with fish like those of Coral Steps, but their aquariums fill faster, since the Moonrake brings more Mythics than the Reefheart did.
-- **The first 20 hours,** in the islands that exist: every hour ends with something to save for, and the Fen is reached in the 14th. In every one of them something opens or is bought.
+  - From the middle of the climb the aquarium brings in about as much as fishing does, mostly from Mythics. It stops growing once ten of them swim in it: about 12,600 coins an hour, day and night, before food. **All seven of today's bring 9,500 an hour,** so for one who plays two hours a day the hall is worth five times their fishing once every Mythic is in it.
+  - Its XP shortens the climb a great deal, from the 645 hours of section 7. The owner has accepted that. The 500 to 1,000 hours of section 2 then rest on collections and mastery more than on levels.
+  - Prices of later areas must be set against this income, not against fishing alone.
+- **The first 20 hours,** in the places that exist: every hour ends with something to save for, the Fen is reached in the 11th, and in every one of them something opens or is bought.
+- **For the owner to decide:** a win over Ithmere pays 6,000 coins and 5,000 XP every time, and one player's own catches wake it about every hour and a half. That makes the Fen the best place for coins and XP together until a Hundredheat is in hand: about a third more than fishing there alone. It was left as it is.
 
 ## 12. Money
 

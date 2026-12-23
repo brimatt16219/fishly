@@ -13,6 +13,9 @@ import * as THREE from 'three/webgpu';
  */
 export const CELL = 40;
 
+/** Corners of triangles sorted between two pauses. */
+const CORNERS_A_STEP = 1500;
+
 /** The name of the cell a spot is in. */
 export function cellOf(x: number, z: number, size = CELL): string {
   return `${Math.floor(x / size)},${Math.floor(z / size)}`;
@@ -36,25 +39,30 @@ export function byCell<T extends { x: number; z: number }>(
 /**
  * Copies the triangles of some surfaces into one invisible shape per cell,
  * for dropping lines onto. A triangle that crosses into several cells is in
- * each of them. The shapes are in world space and are never drawn.
+ * each of them. The shapes are in world space and are never drawn. It stops
+ * for breath as it goes, as everything does that builds a place.
  */
-export function surfacesByCell(
+export function* surfacesByCell(
   objects: readonly THREE.Object3D[],
   size = CELL,
-): (x: number, z: number) => THREE.Object3D[] {
+): Generator<void, (x: number, z: number) => THREE.Object3D[]> {
   const cells = new Map<string, number[]>();
   const a = new THREE.Vector3();
   const b = new THREE.Vector3();
   const c = new THREE.Vector3();
   for (const object of objects) {
     object.updateMatrixWorld(true);
+    const meshes: THREE.Mesh[] = [];
     object.traverse((child) => {
-      if (!(child instanceof THREE.Mesh)) return;
+      if (child instanceof THREE.Mesh) meshes.push(child);
+    });
+    for (const child of meshes) {
       const geometry = child.geometry as THREE.BufferGeometry;
       const position = geometry.getAttribute('position');
       const index = geometry.getIndex();
       const count = index ? index.count : position.count;
       for (let i = 0; i < count; i += 3) {
+        if (i % CORNERS_A_STEP === CORNERS_A_STEP - 3) yield;
         const corner = (k: number) => (index ? index.getX(i + k) : i + k);
         a.fromBufferAttribute(position, corner(0)).applyMatrix4(child.matrixWorld);
         b.fromBufferAttribute(position, corner(1)).applyMatrix4(child.matrixWorld);
@@ -72,7 +80,7 @@ export function surfacesByCell(
           }
         }
       }
-    });
+    }
   }
   // Only ever hit from above, like the ground the plants grow on.
   const material = new THREE.MeshBasicMaterial({ side: THREE.FrontSide });

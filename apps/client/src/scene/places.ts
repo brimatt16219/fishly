@@ -1,4 +1,4 @@
-import { type Corner, QUARTERS, SEA } from '@fishly/content';
+import { type Corner, INSIDE_ROOMS, QUARTERS, SEA } from '@fishly/content';
 import {
   AFLOAT,
   BUILDINGS,
@@ -15,6 +15,7 @@ import {
   PATHS,
   type Pool,
   PROPS,
+  type RoomSide,
   SHORE,
   WALKWAYS,
 } from '@fishly/content/lanternquay';
@@ -23,6 +24,7 @@ import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { tuftsAt } from '../quarterholm/seasons';
+import type { LampSpot } from '../sky/lamps';
 import { createRandom } from '../util/random';
 import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
@@ -54,6 +56,10 @@ export interface PlaceParts {
   id: string;
   /** The model file only this place uses, if it has one, fetched when it is first needed. */
   pack?: string;
+  /** For one part of a place too large to be drawn whole: which place, and the ground it covers. */
+  part?: NonNullable<Islet['part']>;
+  /** What is heard on it now and then. */
+  sounds?: NonNullable<Islet['sounds']>;
   /** Land too flat to cast a shadow worth drawing. */
   shore: readonly Placement[];
   /** Land that casts shadows. */
@@ -75,6 +81,11 @@ export interface PlaceParts {
   /** Water lying on the land, and falling from one level to the next. */
   pools?: readonly Pool[];
   falls?: readonly Fall[];
+  /** For a room of an inside: its walls by the way they face, and where its water shines from. */
+  sides?: readonly RoomSide[];
+  shines?: Islet['shines'];
+  /** Another file it takes models from: that of the island it is under. */
+  alsoPack?: string;
   /** It paints the light of its lamps on the ground itself, so no light is moved to them. */
   paintsLamps?: boolean;
 }
@@ -93,10 +104,16 @@ const LANTERNQUAY: PlaceParts = {
   land: LANTERNQUAY_MAP.land,
 };
 
+/** The file of the island that a room is under, whose things may stand in it as well. */
+const packAround = (roomId: string): string =>
+  `islet-${INSIDE_ROOMS.find(({ room }) => room.id === roomId)?.inside.of}`;
+
 /** An islet's ground is one low model, with grass on it only if it has a lawn. */
-const isletParts = (islet: Islet): PlaceParts => ({
+export const isletParts = (islet: Islet): PlaceParts => ({
   id: islet.id,
-  pack: islet.pack,
+  // A part may be made of the models of any file: which ones follows from what stands on it.
+  ...(islet.part ? { part: islet.part } : { pack: islet.pack }),
+  ...(islet.sounds && { sounds: islet.sounds }),
   shore: islet.ground,
   cliffs: islet.cliffs ?? [],
   lawn: islet.lawn ?? [],
@@ -107,6 +124,8 @@ const isletParts = (islet: Islet): PlaceParts => ({
   land: islet.land,
   ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
+  ...(islet.sides && { sides: islet.sides, alsoPack: packAround(islet.id) }),
+  ...(islet.shines && { shines: islet.shines }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
   ...(islet.id === QUARTERS.place && { tuftsAt }),
 });
@@ -117,9 +136,17 @@ export const PLACES: readonly PlaceParts[] = [LANTERNQUAY, ...ISLETS.map(isletPa
 /** Whether a spot is on a place with grass on it. */
 export function grassAt(x: number, z: number): boolean {
   const id = placeAt(SEA, x, z)?.id;
-  const place = PLACES.find((one) => one.id === id);
+  const place = PLACES.find(({ part, ...one }) =>
+    part ? part.of === id && inBox(part.box, x, z) : one.id === id,
+  );
   return place !== undefined && (place.lawn.length > 0 || place.grassAbove !== undefined);
 }
+
+const inBox = (
+  [minX, minZ, maxX, maxZ]: NonNullable<PlaceParts['part']>['box'],
+  x: number,
+  z: number,
+): boolean => x >= minX && x <= maxX && z >= minZ && z <= maxZ;
 
 /** A place as it stands in the world. */
 export interface BuiltPlace {
@@ -134,7 +161,9 @@ export interface BuiltPlace {
   /** Everything else, joined cell by cell. Only cells near the view cast shadows. */
   cells: readonly Cell[];
   /** Where its lamps shine from. None where the place paints its lamplight itself (`fen/LampMap.ts`). */
-  spots: readonly THREE.Vector3[];
+  spots: readonly LampSpot[];
+  /** For a room of an inside: its walls, each to be left out while it stands before the camera. */
+  sides: readonly { way: number; group: THREE.Group }[];
 }
 
 /** The box a place's land fits in: x, then z. */
@@ -205,8 +234,8 @@ function* growPlants(
     (name) => models.entry(name),
     (entry) => (entry.group === 'nature' ? PLANT_FOOTPRINT : 1),
   );
-  const lawnAt = surfacesByCell(lawn);
-  const shoreAt = surfacesByCell(shore);
+  const lawnAt = yield* surfacesByCell(lawn);
+  const shoreAt = yield* surfacesByCell(shore);
   yield;
   const box = boxOf(place.land);
   const perCell = Math.round(CELL * CELL * GRASS_PER_SQUARE_METRE);
@@ -299,13 +328,27 @@ export function* buildPlace(
   yield;
   // Everything else is joined cell by cell: one cell's things are drawn
   // together, and a cell off screen is not drawn at all.
-  const spots: THREE.Vector3[] = [];
+  const spots: LampSpot[] = (place.shines ?? []).map(({ x, y, z, color }) =>
+    Object.assign(new THREE.Vector3(x, y, z), { color }),
+  );
   const cells: Cell[] = [];
   for (const placements of byCell([...place.things, ...place.afloat]).values()) {
     const cell = yield* models.placeSlowly(placements);
     group.add(cell.group);
     if (!place.paintsLamps) spots.push(...cell.lights);
     cells.push({ group: cell.group, box: new THREE.Box3().setFromObject(cell.group) });
+    yield;
+  }
+  const sides: BuiltPlace['sides'][number][] = [];
+  for (const { way, things } of place.sides ?? []) {
+    const side = yield* models.placeSlowly(things);
+    // The light of a room comes from over its walls, which are not to shade it.
+    side.group.traverse((part) => {
+      part.castShadow = false;
+    });
+    group.add(side.group);
+    spots.push(...side.lights);
+    sides.push({ way, group: side.group });
     yield;
   }
   // What lies quite still is a mirror, and what moves goes up and down: both are drawn apart (`skyglass`, `bellows`).
@@ -325,7 +368,15 @@ export function* buildPlace(
       models,
       wind,
     ));
-  return { group, plants, ground: land, decks: [walkways.group], cells, spots };
+  return { group, plants, ground: land, decks: [walkways.group], cells, spots, sides };
+}
+
+/** Lets go of the plants of a place that are not to be kept any longer. */
+export function clearPlants(plants: readonly THREE.InstancedMesh[]): void {
+  for (const plant of plants) {
+    plant.geometry.dispose();
+    plant.dispose();
+  }
 }
 
 /** Lets go of the shapes a place was joined into. Its models and plants are kept. */

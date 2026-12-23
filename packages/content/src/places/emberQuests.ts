@@ -1,3 +1,4 @@
+import { emberjaw } from '../caldera.ts';
 import { ROCK, SAND } from '../maps/rows.ts';
 import type { Bobber, HiddenPlace, Quest, Rod } from '../types.ts';
 import { CINDERBLOOM_AT, OWN_BED_AT } from './cinderbloomBeds.ts';
@@ -20,20 +21,20 @@ export const EMBER_QUESTS: readonly Quest[] = [
     giver: 'lettice',
     ask: [
       'My fire is driftwood, and it eats like a horse. That is what you pay for when you blow glass here.',
-      'What it wants is a coal that has never gone out. I have seen them glow in warm ash, a good way west.',
+      'What it wants is a coal that has never gone out. They have a heap of those at Emberjaw, west of here.',
       'Bring me one, and it stays in for you. Your glass would cost you a third of what it does now.',
     ],
     steps: [
       {
-        goal: 'Find a live coal at Cinderbloom Beds',
+        goal: 'Find a live coal on the shore of Emberjaw',
         waiting:
-          'Grey ash, on an islet with a garden in it. Look outside the wall, where it is cracked.',
+          'They tip out the forge on the beach, not far from the dock. One in the heap is still glowing.',
         task: {
           by: 'find',
           label: 'Take the coal',
           model: 'live-coal',
           reach: 1.9,
-          spots: [{ id: 'crack', ...at(CINDERBLOOM_AT, 9.4, 4), y: ROCK, turn: 30 }],
+          spots: [{ id: 'heap', ...emberjaw(6, 37.4), y: SAND, turn: 30 }],
           reads: [
             'It is as warm as an egg, and it ticks. You put it in your tin, with some ash for company.',
           ],

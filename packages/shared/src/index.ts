@@ -154,7 +154,15 @@ export {
   rollCatch,
   rollWait,
 } from './catch.ts';
-export { type Bearing, bearings, type ChartMessage, chartOf, placeAt, placeSky } from './chart.ts';
+export {
+  type Bearing,
+  bearings,
+  type ChartMessage,
+  chartOf,
+  placeAt,
+  placeSky,
+  toPlace,
+} from './chart.ts';
 export {
   type BlockedPlayer,
   CHAT_LONGEST,
@@ -169,6 +177,7 @@ export {
   readChatRequest,
 } from './chat.ts';
 export { type BotHand, bestCourse, sailCourse } from './courseBot.ts';
+export * from './cups.ts';
 export {
   byTheWater,
   carriedOn,
@@ -315,6 +324,21 @@ export {
   tankDistance,
 } from './hall.ts';
 export { type HauledFish, netFish, rollSecond, trapFish } from './haul.ts';
+export {
+  ailing,
+  ailStep,
+  asksMore,
+  bestGear,
+  endured,
+  gearFor,
+  HazardMap,
+  type HazardMessage,
+  type HazardProblem,
+  type HazardRequest,
+  lineWords,
+  readAiling,
+  readHazardRequest,
+} from './hazard.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
 export { HuntBot } from './hunt/bot.ts';
 export { type Due, HuntCalls } from './hunt/calls.ts';
@@ -357,6 +381,7 @@ export {
   settleStore,
   totalRate,
 } from './income.ts';
+export * from './insides.ts';
 export {
   beamAngle,
   beamCovers,

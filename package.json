@@ -13,6 +13,7 @@
     "format": "biome check --write .",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "pacing": "node tools/balance/pacing.mjs",
+    "places": "node tools/balance/places.mjs",
     "economy": "node tools/balance/economy.mjs",
     "bounty": "node tools/balance/bounty.mjs",
     "arches": "node tools/balance/arches.mjs",
