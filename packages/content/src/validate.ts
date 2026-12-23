@@ -102,6 +102,7 @@ export function validate(content: Content): string[] {
   checkLava(content, problems);
   checkFlotsam(content, problems);
   checkLights(content, problems);
+  checkQuickWaters(content, problems);
   checkFar(content, problems);
   checkInsides(content, problems);
   checkSlagwater(content, problems);
@@ -1568,6 +1569,16 @@ function checkFlotsam(content: Content, problems: string[]): void {
 
 /** The longest line about a tank or a habitat, to fit two lines of a row on a phone. */
 const LONGEST_TANK_LINE = 80;
+
+/** Every water in which fish always bite sooner is there, and none is so quick that a rod's Lure no longer matters. */
+function checkQuickWaters({ quickWaters, areas }: Content, problems: string[]): void {
+  const entry = new Entry('Quick waters', problems);
+  const waters = new Set(areas.flatMap(({ habitats }) => habitats.map(({ id }) => id)));
+  for (const [id, wait] of Object.entries(quickWaters)) {
+    if (!waters.has(id)) entry.fail(`${show(id)} is no water.`);
+    entry.range(id, wait, 0.3, 0.95);
+  }
+}
 
 /** The drifting light: sound numbers, on waters its area has, with another water to go to each time. */
 function checkLights({ lights, areas, cast }: Content, problems: string[]): void {

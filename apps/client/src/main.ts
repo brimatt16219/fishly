@@ -5510,7 +5510,11 @@ async function start(): Promise<void> {
     if (Math.hypot(doorX - player.position.x, doorZ - player.position.z) < HALL_WITHIN) {
       bellows?.prepare();
     }
-    if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < HALL_WITHIN) {
+    // Everybody begins in sight of the aquarium, and nobody has one before a certain level: until
+    // then its models come only for whoever walks up to the doors, to visit somebody.
+    const has = (shownLevel ?? 1) >= AQUARIUM.level;
+    const doorsWithin = has ? HALL_WITHIN : HALL_WITHIN / 4;
+    if (Math.hypot(doors.x - player.position.x, doors.z - player.position.z) < doorsWithin) {
       hall?.prepare();
     }
     rig.focus.copy(player.position);
