@@ -63,6 +63,7 @@ import {
   type WeekMessage,
   type WeekRequest,
   type WordMessage,
+  type YearMessage,
 } from '@fishly/shared';
 import type { BossView } from '../boss/view';
 import type { FishingLink } from '../fishing/FishingLink';
@@ -263,6 +264,8 @@ export interface RoomEvents {
   isle(message: IsleMessage): void;
   /** What goes on at the small places with a rule of their own. */
   midway(message: MidwayMessage): void;
+  /** How far round the seasons of Quarterholm the player is. */
+  year(message: YearMessage): void;
   /** The shrine: how it stands, what somebody was granted, or that the player woke there. */
   shrine(message: ShrineMessage): void;
   /** The aquarium hall the player is in, and the answers to what they do there. */
@@ -615,6 +618,7 @@ export class Connection implements FishingLink {
     on(ROOM.bell, (message: BellMessage) => this.events.bell(message));
     on(ROOM.isle, (message: IsleMessage) => this.events.isle(message));
     on(ROOM.midway, (message: MidwayMessage) => this.events.midway(message));
+    on(ROOM.year, (message: YearMessage) => this.events.year(message));
     on(ROOM.trap, (message: TrapMessage) => this.events.trap(message));
     on(ROOM.net, (message: NetMessage) => this.events.net(message));
     on(ROOM.bench, (message: BenchMessage) => this.events.bench(message));

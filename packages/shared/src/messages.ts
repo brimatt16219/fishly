@@ -181,6 +181,8 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
+  year: 'year',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
   word: 'word',
   /** Browser to room: a NoteRequest. Room to browser: a NoteMessage. */
@@ -214,6 +216,8 @@ export interface ClockChange {
   dawdler?: true | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
+  /** Opens the basin of Quarterholm to this player. */
+  oddDay?: true;
   /** Puts the player down in the Low Hold, with no key. */
   hold?: true;
   /** Lends this player a spirit lantern, or takes it back. */

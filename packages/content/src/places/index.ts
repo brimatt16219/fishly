@@ -3,6 +3,7 @@ import { KETTLE_ROCK } from './kettleRock.ts';
 import { LONG_LEGS } from './longLegs.ts';
 import { MOTHWICK_WOOD } from './mothwickWood.ts';
 import { OPEN_PALM } from './openPalm.ts';
+import { QUARTERHOLM } from './quarterholm.ts';
 import { SKYGLASS_FLATS } from './skyglassFlats.ts';
 import { SNUFFED_LIGHT } from './snuffedLight.ts';
 import type { PlaceData } from './types.ts';
@@ -27,4 +28,5 @@ export const SMALL_PLACES: readonly PlaceData[] = [
   WINDFALL_ORCHARD,
   LONG_LEGS,
   MOTHWICK_WOOD,
+  QUARTERHOLM,
 ];

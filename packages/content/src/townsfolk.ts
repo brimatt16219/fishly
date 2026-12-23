@@ -5,6 +5,7 @@ import { CLIFF, DECK, LAWN, ROCK, SAND, TERRACE } from './maps/rows.ts';
 import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
+import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -494,6 +495,7 @@ export const TOWNSFOLK: TownsfolkRules = {
       },
     },
     ...NEAR_FOLK,
+    ...QUARTERHOLM_FOLK,
     ...FAR_FOLK,
   ],
 };

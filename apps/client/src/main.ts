@@ -217,6 +217,8 @@ import {
   QUALITY_LEVELS,
   type QualityLevel,
 } from './quality/quality';
+import { Quarterholm } from './quarterholm/Quarterholm';
+import { washAt } from './quarterholm/seasons';
 import { QuestLog, type QuestTarget } from './quests/QuestLog';
 import { QuestTalk, questThing } from './quests/QuestTalk';
 import { CAMERA_PITCH, CameraRig } from './render/CameraRig';
@@ -281,7 +283,7 @@ import { carryPool, isLava, poolLevel } from './water/level';
 import { ripplePool, runPools } from './water/Pools';
 import { Water } from './water/Water';
 import { waveHeight } from './water/waves';
-import { WEATHER_LOOKS } from './weather/looks';
+import { SEASON_LOOKS, WEATHER_LOOKS } from './weather/looks';
 import { WeatherShow } from './weather/WeatherShow';
 import { Wind } from './wind/Wind';
 
@@ -657,7 +659,15 @@ async function start(): Promise<void> {
     swingOther: (id) => others.swingNet(id),
     whereIs: (id) => (id === link.id ? player.position : others.whereIs(id)),
   });
+  /** The lid, the vane and the lines of Quarterholm. */
+  const quarterholm = new Quarterholm({
+    models,
+    sparks,
+    sound: (name, x, z, note) => sound.playAt(name, x, z, note === undefined ? {} : { note }),
+    say: (words, lasts) => say(words, lasts),
+  });
   scene.add(seaShoals.group, seaFinds.group, driftingLight.group, buoys.group, midway.group);
+  scene.add(quarterholm.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1504,6 +1514,7 @@ async function start(): Promise<void> {
         child !== trapRing.mesh &&
         child !== buoys.group &&
         child !== midway.group &&
+        child !== quarterholm.group &&
         child !== hooked?.root &&
         child !== auras.group,
     );
@@ -3339,6 +3350,7 @@ async function start(): Promise<void> {
     buoys.clear();
     trapDesk.left();
     midway.left();
+    quarterholm.left();
     bell.forget();
     arches?.left();
     bossShow?.clear();
@@ -3429,6 +3441,7 @@ async function start(): Promise<void> {
     },
     trap: (message) => trapDesk.hearTrap(message),
     midway: (message) => midway.hear(message, player.position),
+    year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
     lightSeen: (id, light) => {
       driftingLight.apply(id, light);
@@ -3981,6 +3994,7 @@ async function start(): Promise<void> {
       grotto,
       buoys,
       midway,
+      quarterholm,
       social,
     });
   }
@@ -4551,7 +4565,7 @@ async function start(): Promise<void> {
     const overhead = placeSky(SEA, player.position.x, player.position.z);
     weatherShow.show(
       lookAs.weather ?? overhead.weather ?? weatherSeen(),
-      lookAs.season ?? overhead.season ?? seasonSeen(),
+      seasonSeen(),
       roomWeather === undefined,
     );
     const holdHere = !inHall && inHold(player.position.x, player.position.z);
@@ -4574,7 +4588,8 @@ async function start(): Promise<void> {
     sky.weather = below ? WEATHER_LOOKS.clear : weatherShow.look;
     sky.heldHour = below ? HOUR_BELOW : undefined;
     if (!inHall) weatherShow.group.visible = !below;
-    sky.season = weatherShow.season;
+    // Quarterholm's four are where they lie (`quarterholm/seasons.ts`); the wash goes by where the player is.
+    sky.season = washAt(SEASON_LOOKS, weatherShow.season, player.position.x, player.position.z);
     sky.flash = weatherShow.flash;
     if ((weatherShow.look.rainbow > 0 && !inHall && !below) !== rainbowSeen) {
       rainbowSeen = !rainbowSeen;
@@ -4654,18 +4669,27 @@ async function start(): Promise<void> {
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
     // A sky lent by the place is in the picture, so the icon says so too; what it does is the real one's.
     const lent = inHall ? undefined : overhead.weather;
-    const skyNow = island ? `${weatherSeen()} ${seasonSeen()} ${lent ?? ''}` : '';
+    const lentSeason = inHall ? undefined : overhead.season;
+    const skyNow = island
+      ? `${weatherSeen()} ${seasonSeen()} ${lent ?? ''} ${lentSeason ?? ''}`
+      : '';
     if (skyNow !== skyShown) {
       skyShown = skyNow;
       const kind = weatherKind(WEATHER, weatherSeen());
-      const season = WEATHER.seasons.find((entry) => entry.id === seasonSeen());
+      const nameOf = (id: Season): string =>
+        WEATHER.seasons.find((entry) => entry.id === id)?.name ?? '';
+      const season = !lentSeason
+        ? nameOf(seasonSeen())
+        : lentSeason === seasonSeen()
+          ? `${nameOf(lentSeason)}, here and everywhere: the best of the four.`
+          : `${nameOf(lentSeason)}, on this quarter. ${nameOf(seasonSeen())} elsewhere.`;
       topBar.weather(
         island && {
           weather: lent ?? weatherSeen(),
-          season: seasonSeen(),
+          season: lentSeason ?? seasonSeen(),
           words: lent
-            ? `${weatherKind(WEATHER, lent).name}: here and nowhere else. ${season?.name ?? ''}`
-            : `${kind.name}: ${kind.note} ${season?.name ?? ''}`,
+            ? `${weatherKind(WEATHER, lent).name}: here and nowhere else. ${season}`
+            : `${kind.name}: ${kind.note} ${season}`,
         },
       );
       showInfo();
@@ -4708,6 +4732,13 @@ async function start(): Promise<void> {
     seaFinds.update(seconds, player.position.x, player.position.z);
     buoys.update(seconds, player.position.x, player.position.z);
     midway.update(seconds, drawnDelta, player.position);
+    quarterholm.update(
+      seconds,
+      drawnDelta,
+      player.position,
+      seasonSeen(),
+      line.state !== 'stowed' && quarterholm.holds(line.bobberPosition),
+    );
     dawdler?.update(
       drawnDelta,
       seconds,

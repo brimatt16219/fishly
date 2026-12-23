@@ -1,9 +1,11 @@
 import {
   cameraProjectionMatrix,
+  cameraWorldMatrix,
   float,
   floor,
   hash,
   instanceIndex,
+  mix,
   mod,
   positionGeometry,
   sin,
@@ -26,6 +28,8 @@ export interface FallingKind {
   opacity: number;
   /** Leans along the way it moves, as a streak of rain does. */
   streaks?: boolean;
+  /** Leaves out whatever is over ground where this is 0, by x and z in the world: air that belongs to one place. */
+  within?: (xz: THREE.Node<'vec2'>) => THREE.Node<'float'>;
 }
 
 /** One frame of what falls. */
@@ -108,7 +112,13 @@ export class Falling {
       .add(kind.streaks ? corner.y.mul(tall).mul(this.slant) : 0);
     const y = snap(upward, this.edge.y).add(corner.y.mul(tall));
     const z = this.distance.negate().add(own(3).mul(2).sub(1).mul(DEPTH));
-    material.vertexNode = cameraProjectionMatrix.mul(vec4(vec2(x, y), z, 1));
+    // Each is in or out as a whole, by where its corner hangs in the world.
+    const there = cameraWorldMatrix.mul(vec4(across, upward, z, 1)).xz;
+    const shown = kind.within ? kind.within(there as unknown as THREE.Node<'vec2'>) : float(1);
+    const [left, foot] = [snap(across, this.edge.x), snap(upward, this.edge.y)];
+    material.vertexNode = cameraProjectionMatrix.mul(
+      vec4(vec2(mix(left, x, shown), mix(foot, y, shown)), z, 1),
+    );
 
     const pick = own(8);
     const [first, second, third] = this.colors;

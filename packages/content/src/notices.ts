@@ -33,6 +33,7 @@ export const NOTICES: NoticeRules = {
     'From level 13 the Tide Table hangs here: nine jobs a week, in any order, and nothing lost by a week you miss.',
     'Under the shrine on Tidelight Knoll a stone whispers to rods from dusk to dawn. Bring a relic, from level 30.',
     'Gulls going round and round with no shoal under them are following something. It has a bench on it.',
+    'On Quarterholm, far to the north-west, all four seasons stand side by side. Fish wait there for the one they like, whatever the date is here.',
     'At the Whistling Arches, far out to the east, fish lie under whichever arch is humming. Any boat may sail the course.',
   ],
 };

@@ -24,6 +24,8 @@ export const TARGETS = {
   'open-sea': { catchesPerHour: 110, xpPerCatch: 36, coinsPerCatch: 25 },
   // The small places on the way to Coral Steps and past it, for levels 10 to 38.
   'midway-isles': { catchesPerHour: 120, xpPerCatch: 45, coinsPerCatch: 40 },
+  // The small places far out, for levels 25 to 90: between Coral Steps and the Fen.
+  'far-isles': { catchesPerHour: 125, xpPerCatch: 55, coinsPerCatch: 60 },
   // Four fish for whoever has solved the long riddle.
   'room-below': { catchesPerHour: 130, xpPerCatch: 65, coinsPerCatch: 90 },
 };

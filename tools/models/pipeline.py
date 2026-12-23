@@ -66,6 +66,8 @@ MODULES = (
     "place_open_palm",
     "near_folk",
     "near_things",
+    "place_quarterholm",
+    "quarterholm_folk",
     "emberjaw",
     "emberjaw_town",
     "emberjaw_folk",

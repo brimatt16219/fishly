@@ -387,6 +387,7 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './quarterholm.ts';
 export {
   bellHolds,
   FACES,

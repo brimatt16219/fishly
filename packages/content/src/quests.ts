@@ -4,6 +4,7 @@ import { SUNK_LAMPS } from './past.ts';
 import { FAR_QUESTS } from './places/farQuests.ts';
 import { ISLES_QUESTS } from './places/midwayQuests.ts';
 import { NEAR_QUESTS } from './places/nearQuests.ts';
+import { QUARTERHOLM_QUESTS } from './places/quarterholmGives.ts';
 import { ROOM_BELOW, SEA } from './sea.ts';
 import type { Passage, Puzzle, Quest, RequestRules } from './types.ts';
 
@@ -1060,6 +1061,7 @@ export const QUESTS: readonly Quest[] = [
     prize: { coins: 350, xp: 650, rod: 'slowcoach-rod' },
   },
   ...NEAR_QUESTS,
+  ...QUARTERHOLM_QUESTS,
   ...FAR_QUESTS,
 ];
 

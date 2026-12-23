@@ -1,6 +1,7 @@
 import { FEN_BOBBERS, FEN_OPEN } from './fenGear.ts';
 import { FAR_BOBBERS } from './places/farQuests.ts';
 import { NEAR_BOBBERS } from './places/nearQuests.ts';
+import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
 import type { Bobber } from './types.ts';
 
 /**
@@ -284,5 +285,6 @@ export const BOBBERS: readonly Bobber[] = [
   },
   ...(FEN_OPEN ? FEN_BOBBERS : []),
   ...NEAR_BOBBERS,
+  ...QUARTERHOLM_BOBBERS,
   ...FAR_BOBBERS,
 ];
