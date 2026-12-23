@@ -21,6 +21,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `flotsam.py`                                        | Gulls, crates, bottles and buried chests                                                                                         |
 | `character.py`, `clothes.py`, `townsfolk.py`        | Parts a player wears, and the islanders who greet players                                                                        |
 | `ithmere.py`                                        | The first great boss, in pieces the page swims it with                                                                           |
+| `hunts.py`                                          | The great fish of the hunts, in pieces the page moves, and their keepsakes                                                       |
 | `fleet.py`                                          | The boats players own and sail                                                                                                   |
 | `bobbers.py`                                        | What floats at the end of a player's line                                                                                        |
 | `rods.py`                                           | What a player holds                                                                                                              |
