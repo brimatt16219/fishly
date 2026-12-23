@@ -94,6 +94,12 @@ export const ROOM_NAME = 'island';
 export const CLOSE_REPLACED = 4100;
 
 /**
+ * And with this when something a player did could not be saved: what the page
+ * shows may no longer be true, so it joins again and starts from the save.
+ */
+export const CLOSE_RELOAD = 4101;
+
+/**
  * The room's answer to a change of look. `body`: only worn things may change
  * after sign-up. `away`: clothes are changed at a wardrobe. `unearned`: it
  * has something on that the player has not earned.
