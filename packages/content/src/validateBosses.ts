@@ -5,7 +5,7 @@ import type { Content } from './types.ts';
 const TO_REACT = 0.8;
 /** Metres somebody in the middle of a mark has to go to be out of it. */
 const wayOut = (kind: string, size: number): number =>
-  kind === 'circle' ? size + 0.25 : kind === 'band' || kind === 'side' ? size : size / 2 + 0.25;
+  kind === 'circle' ? size + 0.25 : kind === 'band' ? size : size / 2 + 0.25;
 
 /** Checks the great bosses, above all that every strike can be walked out of in time. */
 export function checkBosses(content: Content, problems: string[]): void {
@@ -36,7 +36,7 @@ export function checkBosses(content: Content, problems: string[]): void {
       const far = kind === 'grasp' ? 9.3 : kind === 'tail' ? 5 : wayOut(kind, size);
       const reach = world.walkSpeed * (warning - TO_REACT);
       if (warning < 1.2) fail(`a ${kind} shows for ${warning} s, under the least of 1.2 s.`);
-      if (reach + 1e-9 < far && kind !== 'side') {
+      if (reach + 1e-9 < far) {
         fail(`a ${kind} takes ${far} m to leave, and in ${warning} s a player gets ${reach} m.`);
       }
     }

@@ -402,7 +402,6 @@ export class Serpent {
           ? { ...rest, yaw: off, out: 2.6, up: 5, nod: 0.42, within: 0.12 }
           : { ...rest, yaw: off, out: -0.8, up: 6.4, nod: -0.24, within: 0.3 };
       case 'band':
-      case 'side':
         return {
           ...rest,
           yaw: off * 0.6,

@@ -103,7 +103,6 @@ export function isStruck(boss: Boss, mark: Mark, spot: Spot): boolean {
     return out > 0 && Math.abs(along) <= mark.size / 2;
   }
   if (Math.abs(along) > out * HALF_SIDE) return false;
-  if (mark.kind === 'side') return true;
   const half = (boss.arena.inner + boss.arena.outer) / 2;
   return mark.outer ? out >= half : out <= half;
 }

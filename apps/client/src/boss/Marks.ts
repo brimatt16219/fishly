@@ -167,7 +167,7 @@ export class Marks {
     (grasp as THREE.MeshBasicNodeMaterial).maskNode = (
       maskNode as unknown as THREE.Node<'bool'>
     ).and(away.greaterThan(spared));
-    this.paints = { circle: round, lane, lunge, tail: lunge, band, side: band, grasp };
+    this.paints = { circle: round, lane, lunge, tail: lunge, band, grasp };
 
     // A round of light: two calm rings that do not turn.
     const calm = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false });
@@ -342,9 +342,8 @@ function shapeOf(mark: Mark): THREE.BufferGeometry {
       return strip(across, inner, outer);
     case 'tail':
       return strip(across, outer, way.until);
-    case 'side':
     case 'band': {
-      const from = mark.kind === 'side' ? inner : bandFrom(mark);
+      const from = bandFrom(mark);
       const to = from + mark.size;
       const [near, far] = [from * HALF_SIDE, to * HALF_SIDE];
       const corners = [

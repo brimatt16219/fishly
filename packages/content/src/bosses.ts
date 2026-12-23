@@ -85,7 +85,6 @@ export const ITHMERE: Boss = {
     lane: { size: 3, warning: 1.5 },
     lunge: { size: 5, warning: 2 },
     band: { size: 3, warning: 2 },
-    side: { size: 6, warning: 3 },
     grasp: { size: 2.2, warning: 4 },
     tail: { size: 5, warning: 3 },
   },

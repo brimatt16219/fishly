@@ -18,11 +18,10 @@ export type LineAttackKind = (typeof LINE_ATTACKS)[number];
  * - lane: straight out from the basin and across the ring.
  * - lunge: the same, wider: the boss itself comes down on it.
  * - band: the inner or the outer half of one side of the ring.
- * - side: one whole side of the ring.
  * - grasp: the whole ring but for some rounds of light, which are safe.
  * - tail: the way in, from the ring to the gate.
  */
-export const MARK_KINDS = ['circle', 'lane', 'lunge', 'band', 'side', 'grasp', 'tail'] as const;
+export const MARK_KINDS = ['circle', 'lane', 'lunge', 'band', 'grasp', 'tail'] as const;
 export type MarkKind = (typeof MARK_KINDS)[number];
 
 /** The reel bar of a boss fight. The page moves it by these the moment the player presses. */
