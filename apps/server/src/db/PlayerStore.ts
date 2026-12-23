@@ -720,6 +720,33 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * An offering at the shrine: the fish go, and the coins with a ledger line,
+   * at once. Refuses, changing nothing, if any of the fish is not there to give.
+   */
+  async offer(who: Who, itemIds: readonly string[], coins: number, wish: string): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      if (itemIds.length > 0) {
+        const gone = await tx
+          .delete(items)
+          .where(
+            and(
+              eq(items.playerId, playerId),
+              eq(items.kind, 'fish'),
+              eq(items.favourite, false),
+              isNull(items.tankId),
+              inArray(items.id, [...itemIds]),
+            ),
+          )
+          .returning({ id: items.id });
+        if (gone.length !== itemIds.length) {
+          throw new Error(`Player ${playerId} cannot offer all of those fish`);
+        }
+      }
+      if (coins > 0) await coinsChange(tx, playerId, -coins, `offered for ${wish}`);
+    });
+  }
+
   /** Lets a fish go for nothing. A favourite stays. */
   async releaseFish(who: Who, itemId: string): Promise<void> {
     await this.change(who, async (tx, playerId) => {

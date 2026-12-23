@@ -12,6 +12,7 @@ import {
   sin,
   step,
   uniform,
+  uniformArray,
   vec3,
   vec4,
   vertexColor,
@@ -37,10 +38,15 @@ export interface Memory {
   spins?: boolean;
 }
 
+/** The most things one set may have that move or go dark by themselves. */
+const MOST = 40;
+
 /** How far over the still water a picture in it is laid, so that no wave covers it. */
 const OVER = 0.34;
 /** What lies nearer in the picture is laid this much nearer, for each metre. */
 const ORDER = 0.004;
+/** The colour of a window with no light behind it. */
+const DARK_GLASS = [0.07, 0.1, 0.24] as const;
 /** How fast dancers turn, in radians a second. */
 const SPIN = 0.85;
 /** How much of a wall is seen, for each part of a window. */
@@ -70,11 +76,22 @@ export class Remembered {
   /** Turns the colours into another light: how much, and which. */
   readonly wash = uniform(new THREE.Color(1, 1, 1));
 
+  /** Where each stands now, as (x, height of its foot, z, turn), and how large and how lit it is. */
+  private readonly poses = uniformArray(
+    Array.from({ length: MOST }, () => new THREE.Vector4(0, 0, 0, 0)),
+  );
+  private readonly states = uniformArray(
+    Array.from({ length: MOST }, () => new THREE.Vector2(1, 1)),
+  );
   private readonly seconds = uniform(0);
   private readonly toCamera = uniform(new THREE.Vector3(0, 1, 0));
   private readonly rightward = uniform(new THREE.Vector3(1, 0, 0));
 
   constructor(models: ModelLibrary, memories: readonly Memory[], glowing = 0.5) {
+    if (memories.length > MOST) throw new Error('Too many things to remember at once');
+    memories.forEach(({ x, y = 0, z, turn = 0 }, i) => {
+      this.move(i, x, y, z, turn);
+    });
     const geometry = joined(models, memories);
     // The nearest surface first, with nothing drawn, so that a see-through
     // house shows its near side and not the walls behind it.
@@ -88,8 +105,11 @@ export class Remembered {
       material.positionNode = this.place();
     }
     seen.depthWrite = false;
-    const lit = attribute<'float'>('lit', 'float');
-    const colour = vertexColor().rgb;
+    const lit = attribute<'float'>('lit', 'float').mul(this.state().y);
+    // A window that has gone dark is as blue as the wall round it.
+    const own = vertexColor().rgb;
+    const glass = attribute<'float'>('lit', 'float').sub(lit);
+    const colour = mix(own, vec3(...DARK_GLASS), glass);
     seen.colorNode = mix(colour.mul(this.wash), colour, lit);
     seen.opacityNode = this.shown(lit);
     glows(seen, colour.mul(lit).mul(this.strength).mul(glowing));
@@ -102,6 +122,16 @@ export class Remembered {
     this.group.visible = false;
   }
 
+  /** Stands one of them somewhere, by its place in the list. */
+  move(index: number, x: number, y: number, z: number, turn: number): void {
+    (this.poses.array[index] as THREE.Vector4).set(x, y, z, turn);
+  }
+
+  /** How large one of them is, 0 for not there, and how brightly its windows are lit. */
+  set(index: number, size: number, light = 1): void {
+    (this.states.array[index] as THREE.Vector2).set(size, light);
+  }
+
   update(camera: THREE.Camera, seconds: number): void {
     this.group.visible = this.strength.value > 0.01;
     if (!this.group.visible) return;
@@ -110,16 +140,26 @@ export class Remembered {
     this.rightward.value.setFromMatrixColumn(camera.matrixWorld, 0);
   }
 
+  private pose(): THREE.Node<'vec4'> {
+    const which = attribute<'float'>('which', 'float').toInt();
+    return this.poses.element(which) as unknown as THREE.Node<'vec4'>;
+  }
+
+  private state(): THREE.Node<'vec2'> {
+    const which = attribute<'float'>('which', 'float').toInt();
+    return this.states.element(which) as unknown as THREE.Node<'vec2'>;
+  }
+
   private place(): THREE.Node<'vec3'> {
-    const base = attribute<'vec3'>('base', 'vec3');
+    const base = this.pose();
     const ways = attribute<'vec2'>('ways', 'vec2');
     const [aside, spins] = [ways.x, ways.y];
-    const angle = this.seconds.mul(SPIN).add(base.x.mul(1.7)).mul(step(0.5, spins));
-    const own = positionLocal;
+    const angle = this.seconds.mul(SPIN).add(base.x.mul(1.7)).mul(step(0.5, spins)).add(base.w);
+    const own = positionLocal.mul(this.state().x);
     const [c, s] = [cos(angle), sin(angle)];
     const x = own.x.mul(c).add(own.z.mul(s));
     const z = own.z.mul(c).sub(own.x.mul(s));
-    const height = own.y.mul(this.stand);
+    const height = own.y.add(base.y).mul(this.stand);
     const under = step(height, 0);
     // In the water it sways a little, more the deeper it hangs.
     const sway = sin(this.seconds.mul(0.9).add(height.mul(1.3)).add(base.x))
@@ -152,27 +192,26 @@ export class Remembered {
   }
 }
 
-/** Every memory in one shape: corners as metres from their own foot, and where that is. */
+/** Every memory in one shape: corners as metres from their own foot, and which one they belong to. */
 function joined(models: ModelLibrary, memories: readonly Memory[]): THREE.BufferGeometry {
   const positions: number[] = [];
   const colours: number[] = [];
-  const bases: number[] = [];
+  const which: number[] = [];
   const ways: number[] = [];
   const lit: number[] = [];
   const point = new THREE.Vector3();
-  const up = new THREE.Vector3(0, 1, 0);
-  for (const memory of memories) {
-    const { model, variant = 0, x, y = 0, z, turn = 0, scale = 1, aside = 0, spins } = memory;
+  for (const [number, memory] of memories.entries()) {
+    const { model, variant = 0, scale = 1, aside = 0, spins } = memory;
     for (const { slot, geometry } of models.partsOf(model, variant)) {
       const position = geometry.getAttribute('position');
       const colour = geometry.getAttribute('color');
       const { index } = geometry;
       for (let i = 0; i < (index?.count ?? position.count); i++) {
         const at = index ? index.getX(i) : i;
-        point.fromBufferAttribute(position, at).multiplyScalar(scale).applyAxisAngle(up, turn);
-        positions.push(point.x, point.y + y, point.z);
+        point.fromBufferAttribute(position, at).multiplyScalar(scale);
+        positions.push(point.x, point.y, point.z);
         colours.push(colour.getX(at), colour.getY(at), colour.getZ(at));
-        bases.push(x, 0, z);
+        which.push(number);
         ways.push(aside, spins ? 1 : 0);
         lit.push(slot === 'window' || slot === 'lamp' || slot === 'flame' ? 1 : 0);
       }
@@ -181,7 +220,7 @@ function joined(models: ModelLibrary, memories: readonly Memory[]): THREE.Buffer
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
-  geometry.setAttribute('base', new THREE.Float32BufferAttribute(bases, 3));
+  geometry.setAttribute('which', new THREE.Float32BufferAttribute(which, 1));
   geometry.setAttribute('ways', new THREE.Float32BufferAttribute(ways, 2));
   geometry.setAttribute('lit', new THREE.Float32BufferAttribute(lit, 1));
   return geometry;

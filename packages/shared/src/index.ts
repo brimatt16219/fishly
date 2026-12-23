@@ -18,6 +18,16 @@ export {
   withinReach,
 } from './bag.ts';
 export {
+  type BellMessage,
+  type BellProblem,
+  type BellRequest,
+  type BellState,
+  bellAt,
+  openWays,
+  readBellRequest,
+  type WaysOpenBy,
+} from './bell.ts';
+export {
   type BenchMessage,
   type BenchProblem,
   type BenchRequest,
@@ -284,6 +294,16 @@ export {
   walkDeck,
 } from './sail.ts';
 export { rollShoal, type Shoal, shoalAt } from './shoals.ts';
+export {
+  lightAt,
+  MOST_OFFERED,
+  priceOf,
+  readShrineRequest,
+  type ShrineMessage,
+  type ShrineProblem,
+  type ShrineRequest,
+  type WishView,
+} from './shrine.ts';
 export {
   chestStock,
   type DropRoll,

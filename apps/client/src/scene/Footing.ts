@@ -43,15 +43,19 @@ export class Footing {
   constructor(
     private readonly surfaces: THREE.Object3D[],
     private readonly decks: THREE.Object3D[] = [],
+    /** Decks that come and go, asked for each time. */
+    private readonly more: () => readonly THREE.Object3D[] = () => [],
   ) {}
 
   /** The ground's height under a spot, or `undefined` where there is none. */
   heightAt(x: number, feet: number, z: number): number | undefined {
     let highest: number | undefined;
+    const more = this.more();
+    const decks = more.length > 0 ? [...this.decks, ...more] : this.decks;
     for (const [dx, dz] of FEELERS) {
       for (const height of [
         this.feel(x + dx, feet, z + dz, STEP_UP, this.surfaces),
-        this.feel(x + dx, feet, z + dz, DECK_UP, this.decks),
+        this.feel(x + dx, feet, z + dz, DECK_UP, decks),
       ]) {
         if (height !== undefined && (highest === undefined || height > highest)) highest = height;
       }

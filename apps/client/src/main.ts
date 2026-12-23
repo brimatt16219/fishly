@@ -4,6 +4,7 @@ import {
   type AreaId,
   BAGS,
   BAITS,
+  BELL,
   BOAT_DOCKS,
   BOATS,
   BOBBERS,
@@ -31,6 +32,7 @@ import {
   SEA_MAP,
   type Season,
   SHOPS,
+  SHRINE,
   TOWNSFOLK,
   type Townsperson,
   VARIANTS,
@@ -39,6 +41,7 @@ import {
   type Weather,
   WORLD_RULES,
 } from '@fishly/content';
+import { TOWER } from '@fishly/content/lanternquay';
 import {
   ashoreFrom,
   BOARD_REACH,
@@ -63,6 +66,7 @@ import {
   type LookAnswer,
   mistAt,
   mistsOf,
+  openWays,
   type QuestMessage,
   type QuestProblem,
   type QuestRequest,
@@ -109,9 +113,14 @@ import { GearSparks, ROD_SPARKS_FROM } from './effects/GearEffects';
 import { Sparks } from './effects/Sparks';
 import { Splashes } from './effects/Splashes';
 import { Feel } from './feel/Feel';
+import { BellCount, countWords } from './fen/BellCount';
+import { BellWatch } from './fen/BellWatch';
+import { BlueLight } from './fen/BlueLight';
 import { FenShow } from './fen/FenShow';
-import { FEN_WATER, fenLookAt } from './fen/look';
+import { FirstSight } from './fen/FirstSight';
+import { FEN_AT, FEN_WATER, fenLookAt, fenShare } from './fen/look';
 import { MistBank } from './fen/MistBank';
+import { Voices } from './fen/Voices';
 import { DEMO_FISH, rarityName } from './fish/demoFish';
 import { designOf } from './fish/design';
 import { FishModel } from './fish/FishModel';
@@ -192,6 +201,7 @@ import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, SeaMarks } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
+import { ShrinePanel } from './ui/ShrinePanel';
 import { type Entry, SignIn } from './ui/SignIn';
 import { readSettings, SETTINGS_STORE, type Settings, settingsText } from './ui/settings';
 import { TopBar } from './ui/TopBar';
@@ -271,6 +281,16 @@ const GLOWS: readonly GlowMode[] = ['soft', 'pixel', 'off'];
 const QUALITY_STORE = 'fishly.quality';
 /** Where the quest the player follows is kept on the device. */
 const FOLLOWED_STORE = 'fishly.quest';
+/** What the bell's room says no with. */
+const BELL_PROBLEMS = {
+  rests: 'The bell rests. It has rung only just now.',
+  away: 'Stand by the rope to ring the bell.',
+  silent: 'The bell is silent.',
+} as const;
+/** Whether this browser has shown Mistmere Fen to its player before. */
+const FEN_SEEN_STORE = 'fishly.fen';
+/** Seconds the picture stays dark as a player wakes at the shrine. */
+const WAKE_SECONDS = 0.9;
 /** Nothing to point to. */
 const NO_SEA = { ...SEA, places: [] };
 /** Whether the mist has turned this player's boat round before. */
@@ -396,7 +416,7 @@ async function start(): Promise<void> {
   if (!drawn) throw new Error('There is nothing to draw');
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
-  const footing = world ? new Footing(world.ground, world.decks) : undefined;
+  const footing = world ? new Footing(world.ground, world.decks, () => fen?.deck ?? []) : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
   const walk = world ? new WalkMap(SEA_MAP) : undefined;
@@ -530,6 +550,19 @@ async function start(): Promise<void> {
   /** Mistmere Fen's own: its bell, and the village the water remembers. The gallery has none. */
   const fen = world ? new FenShow(models, lampLevel) : undefined;
   const bank = world ? new MistBank() : undefined;
+  /** When the spirit bell was last rung, and what comes of it. */
+  const bell = new BellWatch(BELL);
+  const bellCount = new BellCount(BELL.rings);
+  const voices = new Voices(others.names);
+  const firstSight = new FirstSight();
+  const blueLight = world ? new BlueLight(sparks) : undefined;
+  if (blueLight) scene.add(blueLight.group);
+  /** The blue light that hangs now, by its place in the list. */
+  let lightHere: number | undefined;
+  /** Until this page second the player is only just waking at the shrine. */
+  let wakesAt = 0;
+  const FEN_TOWER = { x: FEN_AT.x + TOWER.x, y: 2.5, z: FEN_AT.z + TOWER.z };
+  document.body.append(bellCount.element);
   if (fen && bank) scene.add(fen.group, fen.lamplight, bank.group);
   const outside = scene.background;
   const dark = new THREE.Color(PALETTE.deepWater).multiplyScalar(0.12);
@@ -1441,6 +1474,8 @@ async function start(): Promise<void> {
     lampClock = 1;
     fade.classList.add('dark');
   };
+  const shrinePanel = new ShrinePanel(SHRINE, WEATHER, (request) => link.askShrine(request));
+  document.body.append(shrinePanel.element);
   // The notice board's tips: reading only.
   const noticePanel = new NoticePanel();
   document.body.append(noticePanel.element);
@@ -1679,6 +1714,55 @@ async function start(): Promise<void> {
       .map(({ place }) => place);
     seaHeardOf = { ...SEA, places: SEA.places.filter(({ id }) => !hidden.includes(id)) };
     chartPanel.setVisited(placesSeen, hidden);
+  };
+
+  /** The map the player walks by now, with the ways open to them, by the rule the room keeps (`walkOf`). */
+  const walkNow = (): WalkMap | undefined => {
+    const open = openWays(SEA_MAP.ways, {
+      bell: bell.holds(seconds),
+      quests: questLog.done().map(({ id }) => id),
+      puzzles: questLog.solved(),
+    });
+    return walk?.with(open);
+  };
+  /** Sounds and lines of the bell, for whoever is in the Fen to hear it. */
+  const hearBell = (): void => {
+    const events = bell.passed(seconds);
+    const here =
+      !isInHall(player.position.z) && fenShare(player.position.x, player.position.z) > 0.3;
+    bellCount.update(bell.at(seconds), here, topBar.bottom);
+    voices.update(
+      here ? (fen?.speakers ?? []) : [],
+      crew.aboard ? undefined : player.position,
+      seconds,
+      rig.camera,
+      pipeline.canvas,
+    );
+    if (!here) return;
+    for (const event of events) {
+      switch (event.type) {
+        case 'stroke':
+          sound.play('spiritBell');
+          break;
+        case 'supper':
+          sound.play('doorBell', { note: 2 });
+          break;
+        case 'dark':
+          sound.play('doorBell', { note: event.left });
+          say(`A door-bell. The house with the ${event.mark} goes dark.`);
+          break;
+        case 'toll':
+          sound.play('spiritToll');
+          say('The bell tolls low. The old village is saying good night.');
+          break;
+        case 'last':
+          sound.play('spiritToll');
+          break;
+        case 'over':
+          sound.play('spiritBell');
+          break;
+      }
+    }
   };
 
   /** Quests that have come to a new step, until the list with its goal is here. */
@@ -1988,6 +2072,43 @@ async function start(): Promise<void> {
         } else openBag(dock.sells ? 'boatyard' : 'dock');
       },
     })),
+    ...BELL.ropes.map(({ label, quest, ...rope }) => ({
+      get label() {
+        const now = bell.at(seconds);
+        return now.state === 'rests' ? `The bell rests, ${countWords(now.left)}` : label;
+      },
+      get places(): readonly Place[] {
+        const known = quest === undefined || questLog.done().some(({ id }) => id === quest);
+        return known && bell.at(seconds).state !== 'rings' ? [rope] : [];
+      },
+      use: () => link.askBell({ type: 'ring' }),
+    })),
+    {
+      label: 'Make an offering',
+      places: [SHRINE.altar],
+      use: () => {
+        loop.walk();
+        shrinePanel.open();
+      },
+    },
+    {
+      label: 'Follow the light',
+      get places(): readonly Place[] {
+        const light = lightHere === undefined ? undefined : SHRINE.lights[lightHere];
+        return light ? [light] : [];
+      },
+      use: () => link.askShrine({ type: 'follow' }),
+    },
+    {
+      label: 'Call the punt',
+      get places(): readonly Place[] {
+        return bell.holds(seconds) ? [] : BELL.stranded;
+      },
+      use: () => {
+        loop.walk();
+        link.askBell({ type: 'punt' });
+      },
+    },
     { label: 'Change clothes', places: wardrobes, use: openWardrobe },
     { label: 'Sell fish', places: SHOPS.merchants, use: () => openBag('merchant') },
     ...SHOPS.rodShops.map((shop) => ({
@@ -2232,6 +2353,7 @@ async function start(): Promise<void> {
     boats.clear();
     seaShoals.clear();
     seaFinds.clear();
+    bell.forget();
     questThings?.clear();
     questUses = [];
     questsDue = true;
@@ -2354,6 +2476,29 @@ async function start(): Promise<void> {
     chat: (message) => chatPanel.receive(message),
     guide: (message) => guideStepped(message.step),
     quest: (message) => questNews(message),
+    shrine: (message) => {
+      shrinePanel.hear(message);
+      if (message.type === 'granted') {
+        const wish = SHRINE.wishes.find(({ id }) => id === message.wish);
+        const words = `${message.by} made an offering in Mistmere Fen: ${wish?.name.toLowerCase() ?? 'a wish'}.`;
+        chatPanel.news(words);
+        sound.play('spiritToll');
+      } else if (message.type === 'woke') {
+        // The mist closes over the picture, and opens at the shrine.
+        fade.classList.add('dark');
+        wakesAt = seconds + WAKE_SECONDS;
+        say(message.words, HELM_NOTE_SECONDS);
+        sound.play('spiritToll');
+      }
+    },
+    bell: (message) => {
+      if (message.type === 'rung') bell.rung(message.ago, seconds);
+      else if (message.type === 'sank') {
+        splashes.burst(player.position.x, player.position.z, 10, 1);
+        sound.play('plunk');
+        say('The old street goes. You are back where you last stood firm.', HELM_NOTE_SECONDS);
+      } else say(BELL_PROBLEMS[message.problem]);
+    },
     hall: (message) => hallNews(message),
     chart: ({ visited, found }) => {
       placesSeen = visited;
@@ -2379,6 +2524,7 @@ async function start(): Promise<void> {
             baitGone = BAITS.find((entry) => entry.id === was)?.name;
           }
           bagPanel.update(message.bag);
+          shrinePanel.setBag(message.bag);
           showBag();
           hallPanel.refresh();
           questsDue = true;
@@ -2826,6 +2972,7 @@ async function start(): Promise<void> {
       bagPanel.isOpen ||
       hallPanel.isOpen ||
       visitPanel.isOpen ||
+      shrinePanel.isOpen ||
       bookPanel.isOpen ||
       questPanel.isOpen ||
       chartPanel.isOpen ||
@@ -3051,7 +3198,7 @@ async function start(): Promise<void> {
       const fromZ = player.position.z;
       const toX = fromX + move.x * stride;
       const toZ = fromZ + move.z * stride;
-      const floorPlan = inHall ? hall?.walk : walk;
+      const floorPlan = inHall ? hall?.walk : walkNow();
       const to = floorPlan?.step(fromX, fromZ, toX, toZ) ?? { x: toX, z: toZ };
       player.position.x = to.x;
       player.position.z = to.z;
@@ -3230,7 +3377,10 @@ async function start(): Promise<void> {
         rain: weatherShow.look.rain,
         ruffle: weatherShow.look.wind,
       },
+      { since: bell.since(seconds), holds: bell.holds(seconds), state: bell.at(seconds) },
     );
+    hearBell();
+    lightHere = blueLight?.update(sky.hour, player.position, seconds, sky.dark);
     sky.update(delta, seconds);
     pipeline.fogCentre.value.set(player.position.x, player.position.z);
     const skyNow = island ? `${weatherSeen()} ${seasonSeen()}` : '';
@@ -3437,7 +3587,7 @@ async function start(): Promise<void> {
           const surface = inHall
             ? 'boards'
             : ashore
-              ? surfaceAt(walk, ISLAND_PATHS, player.position.x, player.position.z)
+              ? surfaceAt(walkNow() ?? walk, ISLAND_PATHS, player.position.x, player.position.z)
               : 'boards';
           sound.play('step', { surface });
         }
@@ -3471,6 +3621,17 @@ async function start(): Promise<void> {
     rig.focus.x += lookAhead.x;
     rig.focus.z += lookAhead.y;
     if (crew.aboard && !hop.going) rig.focus.y = deckFocus;
+    // The first time in the Fen, a look up the drowned street to the tower.
+    if (fen && !inHall && !readStored(FEN_SEEN_STORE)) {
+      const { x, z } = player.position;
+      if (Math.hypot(x - FEN_AT.x, z - FEN_AT.z) < 62 && loop.stage === 'idle') {
+        writeStored(FEN_SEEN_STORE, 'yes');
+        firstSight.begin(seconds);
+        sound.play('spiritToll');
+        banner.announce('You have found', 'Mistmere Fen', ['The village that says good night']);
+      }
+    }
+    firstSight.lead(rig.focus, FEN_TOWER, seconds);
     const tankSeen = inHall ? hallPanel.tank : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
@@ -3538,7 +3699,7 @@ async function start(): Promise<void> {
       }
     }
     // Once there is something to see, the dark over the doors lifts.
-    if (!inHall || hall?.ready) fade.classList.remove('dark');
+    if ((!inHall || hall?.ready) && seconds >= wakesAt) fade.classList.remove('dark');
     // A fish still coming in is seen before what it counted for is told.
     const seen = !landed && !cardDue;
     if (questsDue && seen) showQuests();

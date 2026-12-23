@@ -15,6 +15,7 @@ export { AQUARIUM } from './aquarium.ts';
 export { AREAS } from './areas.ts';
 export { BAGS } from './bags.ts';
 export { BAITS } from './baits.ts';
+export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
@@ -44,6 +45,7 @@ export { LOOKS } from './looks.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
 export { NOTICES } from './notices.ts';
 export { PARTS, STOCK } from './parts.ts';
+export { GHOSTS, type Ghost, GOOD_NIGHTS, ghostAt, LAST_STROKES, TOLLS } from './past.ts';
 export { PUZZLES, QUESTS, REQUESTS } from './quests.ts';
 export { RARITIES } from './rarities.ts';
 export { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
@@ -51,6 +53,7 @@ export { REEL_RULES } from './reel.ts';
 export { RODS } from './rods.ts';
 export { SEA } from './sea.ts';
 export { SHOPS } from './shops.ts';
+export { SHRINE } from './shrine.ts';
 export { TOWNSFOLK } from './townsfolk.ts';
 export { NETS, TRAPS } from './traps.ts';
 export type {
@@ -63,6 +66,7 @@ export type {
   BagSize,
   Bait,
   Behaviour,
+  BellRules,
   Boat,
   BoatDock,
   BoatFleet,
@@ -131,6 +135,7 @@ export type {
   SeaRules,
   Season,
   ShopRules,
+  ShrineRules,
   Span,
   StatChange,
   Tank,
@@ -140,10 +145,13 @@ export type {
   Townsperson,
   VariantLook,
   VariantRules,
+  Way,
+  WayKey,
   Weather,
   WeatherEffects,
   WeatherKind,
   WeatherRules,
+  Wish,
   WorldRules,
 } from './types.ts';
 export {
