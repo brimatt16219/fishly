@@ -159,6 +159,8 @@ describe('doors', () => {
     expect(wayThrough(doors, shelf, 'cup-house', everything)?.door.id).toBe('scullery-lift');
     expect(wayThrough(doors, shelf, undefined, nothing)?.door.id).toBe('scullery-lift');
     expect(wayThrough(doors, shelf, 'high-shelf', nothing)).toBeUndefined();
+    const studio = { room: 'studio', x: 0, z: 0 };
+    expect(wayThrough(doors, studio, 'scullery', nothing)?.door.id).toBe('studio-door');
     for (const { room } of INSIDE_ROOMS) {
       const out = outOf(doors, room.id);
       expect(out && sea.fits(out.x, out.z), room.id).toBe(true);

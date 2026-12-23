@@ -137,7 +137,7 @@ export const CUPS: CupRules = {
         {
           name: 'the second step',
           y: STEPS.step2 + POOL_WATER,
-          path: on([...BROAD, [13.7, -0.8]]),
+          path: on([...BROAD, [13.2, -2.4]]),
           leaves: 4,
           hidden: true,
         },

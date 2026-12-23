@@ -112,7 +112,8 @@ export const DARK_SECONDS: Readonly<Record<DoorKind, number>> = {
 /**
  * The first door to take from one place to another, each a room by its id or
  * nothing for out of doors, or nothing if they are the same or no way leads
- * there. From outside the nearest of several is taken.
+ * there. From outside the nearest of several is taken, and to another inside
+ * it is out of this one first.
  */
 export function wayThrough(
   thresholds: readonly Threshold[],
@@ -140,7 +141,9 @@ export function wayThrough(
     }
     edge = next;
   }
-  return undefined;
+  // A room of another inside: out of this one first.
+  if (from.room === undefined || to === undefined) return undefined;
+  return wayThrough(thresholds, from, undefined, done);
 }
 
 /** Where somebody in a room is out of doors: before the nearest way in from the world to where they are. */

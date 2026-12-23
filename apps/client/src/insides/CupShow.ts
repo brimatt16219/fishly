@@ -15,6 +15,8 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import { waterLevel } from '../water/level';
 
 const MODEL = 'stream-cup';
+/** Times its own size: it has to be seen from the next step up. */
+const SIZE = 1.4;
 /** Farther from the player than this a cup is neither drawn nor heard. */
 const SHOWN_WITHIN = 60;
 /** A cup rocks this far, in radians, and turns once round in so many seconds. */
@@ -141,6 +143,11 @@ export class CupShow {
     this.options.ask({ type: 'float', course });
   }
 
+  /** Whether the player's own is still on its way. */
+  get isAfloat(): boolean {
+    return this.own !== undefined;
+  }
+
   /** What the goal line says of the player's own cup, while it is on its way. */
   get goal(): string | undefined {
     const own = this.own;
@@ -156,7 +163,7 @@ export class CupShow {
     const left = this.edgeIn(own);
     return left < HURRY && leg < own.course.legs.length - 1
       ? `Your cup leaves ${at.name} in ${Math.ceil(left)} ${count}`
-      : `Your cup is on ${at.name}. Cast beside it ${count}`;
+      : `Your cup is at ${at.name}. Cast beside it ${count}`;
   }
 
   /** Where it is, for an arrow. */
@@ -202,6 +209,7 @@ export class CupShow {
       this.sound(cup, at, away);
       if (shown && !cup.model && this.options.models.holds('islet-coral-steps')) {
         cup.model = this.options.models.spawn(MODEL, cup.variant);
+        cup.model.scale.setScalar(SIZE);
         this.group.add(cup.model);
       }
       if (!cup.model) continue;

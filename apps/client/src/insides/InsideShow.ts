@@ -23,7 +23,9 @@ import {
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
+import { CAMERA_PITCH } from '../render/CameraRig';
 import type { RoomsWanted } from '../scene/SeaScene';
+import type { LampSpot } from '../sky/lamps';
 import type { RoomLight } from '../sky/Sky';
 
 /** What stands at a door out in the world is sent for from this near, and the room behind it built. */
@@ -31,6 +33,14 @@ const FETCH_WITHIN = 45;
 const BUILD_WITHIN = 11;
 /** Seconds a door's answer is waited for in the dark, at most. */
 const ANSWER_WITHIN = 2;
+/** How strongly the lamps of a room shine, where it does not say. */
+const LAMPS_LIT = 0.55;
+/** The most the camera comes nearer for a small room, and how much of the picture is left free round it. */
+const CLOSEST = 2;
+const FREE = 0.96;
+/** How steeply the camera looks down: across the picture a floor is as wide as it is, and up it this much. */
+const UP = Math.sin(CAMERA_PITCH);
+const TALL = Math.cos(CAMERA_PITCH);
 /** Motes are let go this far round the player, where they have no place of their own. */
 const MOTES_WITHIN = 9;
 /** What going through sounds like. */
@@ -68,6 +78,7 @@ export class InsideShow {
   private readonly due = new Map<object, number>();
   private readonly ramps = new Map<Motes, THREE.Color[]>();
   private readonly dark = new THREE.Color();
+  private readonly middle = new THREE.Vector3();
 
   constructor(options: InsideShowOptions) {
     this.options = options;
@@ -90,16 +101,46 @@ export class InsideShow {
 
   /** The same as the sky takes it. */
   lightOf(place: PlacedRoom): RoomLight {
-    const { light, soft, lamps } = this.lookOf(place);
+    const { light, soft, lamps, lampsLit = LAMPS_LIT } = this.lookOf(place);
     return {
       light: light.color,
       strength: light.strength,
-      lamps: 1,
+      lamps: lampsLit,
       ...(lamps !== undefined && { lampColor: lamps }),
       above: soft.above,
       below: soft.below,
       ambient: soft.strength,
     };
+  }
+
+  /**
+   * How a room is looked at. One that fits into the picture is seen whole, from
+   * as near as that allows, and the camera rests on its middle. In a larger one
+   * it goes with the player. `span` is what the picture shows at the usual view.
+   */
+  frame(
+    { room, sea }: PlacedRoom,
+    span: { width: number; height: number },
+  ): { zoom: number; middle?: THREE.Vector3 } {
+    const { shell, wall, floor } = room.shape;
+    // Turned any way round.
+    const wide = 2 * Math.max(...shell.map(([x, z]) => Math.hypot(x, z)));
+    const tall = wide * UP + wall * TALL;
+    const fits = Math.min((span.width * FREE) / wide, (span.height * FREE) / tall);
+    if (fits < 1) return { zoom: 1 };
+    const zoom = Math.min(CLOSEST, Math.floor(fits));
+    return { zoom, middle: this.middle.set(sea.x, floor + (wall * TALL) / 2 - 0.3, sea.z) };
+  }
+
+  /** The lights that this player has lit in the room they are in, beside those that always shine there. */
+  lit({ room, sea }: PlacedRoom): LampSpot[] {
+    const done = this.options.done();
+    return (room.turns ?? [])
+      .filter(({ once }) => hasDone(once, done))
+      .flatMap(({ shines = [] }) => shines)
+      .map(({ x, y, z, color }) =>
+        Object.assign(new THREE.Vector3(sea.x + x, y, sea.z + z), { color }),
+      );
   }
 
   /** What is seen past the walls of a room. */

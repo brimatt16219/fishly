@@ -284,7 +284,7 @@ const STEP_ONE: readonly Row[] = [
   ['coral-crust', -22, ONE, 9.4, 80, 2],
   ['anemone', -22.4, ONE, 6.4, 0, 1],
   // The house of the cup maker, whose door opens.
-  ['cup-sign', -17.9, ONE, 2.2, 0],
+  ['cup-sign', -16.15, ONE, 2.35, 0],
   ['cup-crate', -18.3, ONE, 3.4, 12, 1],
   // Across the stream.
   ['coral-crust', 14.4, ONE, 9.4, 10, 1],
@@ -339,7 +339,7 @@ const STEP_TWO: readonly Row[] = [
   ['parasol-table', -13.8, TWO, -1.2, 10, 1],
   ['easel', -4.6, TWO, -0.2, 160],
   // Where the stream loses some of itself, and all the cups.
-  ['swallow-stone', 14.5, TWO, -0.8, -90],
+  ['swallow-stone', 14.3, TWO, -2.95, 0],
   ['bougainvillea', -1.6, TWO, -8.5, 0, 0],
   ['reeds-lily', 11.4, TWO + POOL_WATER, -0.6, 0, 0],
   ['reeds-lily', 3, TWO + POOL_WATER, -1.8, 90, 1],

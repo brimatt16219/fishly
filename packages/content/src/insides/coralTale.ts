@@ -15,9 +15,9 @@ export const CUP_FOLK: readonly Townsperson[] = [
     role: 'Cup floater',
     area: 'lanternquay',
     // By the crack at the end of the pool on the second step, looking into it.
-    ...on(15.9, -2.3),
+    ...on(16.1, -2),
     y: TWO,
-    turn: -50,
+    turn: -100,
     reach: 2.2,
     greeting: 'Ssh. I am listening for one.',
     lines: [
@@ -134,11 +134,9 @@ export const CUP_QUESTS: readonly Quest[] = [
     ],
     prize: { coins: 800, xp: 750 },
     leaves: [
-      { id: 'dried', model: 'drying-cups', ...inRoom('scullery', -8.2, -3.1), y: FLOOR, turn: 90 },
       {
         id: 'home',
-        model: 'drying-cups',
-        variant: 1,
+        model: 'home-cups',
         ...inRoom('cup-house', 3.1, 0.2),
         y: 1.86,
         turn: 90,

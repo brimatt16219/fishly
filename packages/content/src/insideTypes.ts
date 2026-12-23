@@ -89,6 +89,8 @@ export interface RoomLook {
   soft: { above: number; below: number; strength: number };
   /** The colour of a lamp's light on the ground here. Warm orange if left out. */
   lamps?: number;
+  /** How strongly its lamps shine on what is round them, from 0 to 1. A little over half if left out. */
+  lampsLit?: number;
   /** What lies past the walls: near black, with some of the ruling colour in it. */
   dark: number;
   motes?: readonly Motes[];
@@ -154,7 +156,12 @@ export interface InsideRoom {
   shape: RoomShape;
   look: RoomLook;
   /** How it looks once the player has done something there: the last that holds counts. */
-  turns?: readonly { once: Opens; look: Partial<RoomLook> }[];
+  turns?: readonly {
+    once: Opens;
+    look: Partial<RoomLook>;
+    /** Light that falls on the room from then on, as from lamps the player has lit. */
+    shines?: readonly { x: number; y: number; z: number; color: number }[];
+  }[];
   pools?: readonly RoomPool[];
   falls?: readonly Fall[];
   /** Everything that stands in it. What hangs on a wall goes in `hung`, so that it goes when its wall does. */

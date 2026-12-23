@@ -907,6 +907,15 @@ async function start(): Promise<void> {
   if (cups) scene.add(cups.group);
   /** The room the player is in, by its id, as the picture was last set for it. */
   let roomShown: string | undefined;
+  /** How much nearer the camera is for it. */
+  let roomZoom = 1;
+  /** Where the arrow of the player's own cup points: at it, or at the door to the floor it is on. */
+  const cupTarget = (): THREE.Vector3 | undefined => {
+    const at = cups?.at;
+    const door = at && insides?.wayTo(player.position, at);
+    return door ? doorTarget.set(door.x, player.position.y + OVER_PLACE, door.z) : at;
+  };
+  const doorTarget = new THREE.Vector3();
   /** What moves on the small places. The gallery has none. */
   const isles = world
     ? new IslesShow(
@@ -3194,7 +3203,9 @@ async function start(): Promise<void> {
     })),
     {
       label: CUPS.courses[0]?.label ?? '',
-      places: [{ area: 'lanternquay' as const, ...CUPS.start }],
+      get places(): readonly Place[] {
+        return cups?.isAfloat ? [] : [{ area: 'lanternquay' as const, ...CUPS.start }];
+      },
       use: () => {
         if (loop.busy) return;
         loop.walk();
@@ -5297,11 +5308,18 @@ async function start(): Promise<void> {
       closeUp = true;
     } else {
       if (closeUp) {
-        rig.setZoom(1);
+        rig.setZoom(roomZoom);
         player.rotation.y = facing;
         closeUp = false;
       }
       rig.raise = upright ? (bossShow?.raise ?? 0) : 0;
+      // A small room is seen whole, and from nearer.
+      const framed = inRoom && insides?.frame(inRoom, rig.span);
+      if ((framed?.zoom ?? 1) !== roomZoom) {
+        roomZoom = framed?.zoom ?? 1;
+        rig.setZoom(roomZoom);
+      }
+      if (framed?.middle) rig.focus.copy(framed.middle);
     }
     player.visible = !tankSeen;
     rig.nudge.set(feel.nudge.x, feel.nudge.y);
@@ -5472,7 +5490,7 @@ async function start(): Promise<void> {
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
     guideBar.update(
       arches?.next ??
-        (inFight || panelOpen || card.visible ? undefined : cups?.at) ??
+        (inFight || panelOpen || card.visible ? undefined : cupTarget()) ??
         (friendInSight ? friendTarget : pointed && !toFriend ? guideTarget : undefined),
       seconds,
       rig.camera,
@@ -5545,7 +5563,12 @@ async function start(): Promise<void> {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
       } else if (!hold?.group.visible) {
         // The lamp in the Dawdler's tree goes where it goes.
-        const spots = [...lamps.spots, ...(dawdler ? [dawdler.lamp] : []), ...(raft?.lamps ?? [])];
+        const spots = [
+          ...lamps.spots,
+          ...((inRoom && insides?.lit(inRoom)) ?? []),
+          ...(dawdler ? [dawdler.lamp] : []),
+          ...(raft?.lamps ?? []),
+        ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }
       if (world) castNearView(world.cells, rig.camera);

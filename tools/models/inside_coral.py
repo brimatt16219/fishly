@@ -367,12 +367,12 @@ def great_plate(m, v):
 @here("soap-bar")
 def soap_bar(m, v):
     """A bar of soap, 2.4 m long, with what is left of a word on it. It looks very like a stone."""
-    m.box(2.4, 0.62, 1.4).bevel(0.16).paint("lampRose")
-    m.box(2.0, 0.05, 1.02).at(0, 0.6, 0).paint("blossomLight")
+    m.box(2.4, 0.62, 1.4).bevel(0.16).paint("coralPink")
+    m.box(2.0, 0.05, 1.02).at(0, 0.6, 0).paint("blossom")
     for x, long in ((-0.62, 0.5), (-0.3, 0.5), (0.1, 0.36), (0.5, 0.5)):
-        m.box(0.09, 0.03, long).at(x, 0.64, 0).paint("blossom")
+        m.box(0.09, 0.03, long).at(x, 0.64, 0).paint("coralPink")
     for x in (-0.46, 0.3):
-        m.box(0.3, 0.03, 0.09).at(x, 0.64, 0.12).paint("blossom")
+        m.box(0.3, 0.03, 0.09).at(x, 0.64, 0.12).paint("coralPink")
     for x, z, r in ((-1.25, 0.6, 0.26), (-1.0, 0.86, 0.2), (1.2, 0.62, 0.22), (1.32, 0.3, 0.16), (0.2, 0.84, 0.17), (-1.38, 0.2, 0.17)):
         m.ball(r).at(x, 0, z).paint("porcelain")
 
@@ -463,10 +463,9 @@ def lamp_stand(m, v):
 
 @here("lamp-lit")
 def lamp_lit(m, v):
-    """The light in it, once it is lit, and a warm patch on the floor."""
+    """The light in it, once it is lit."""
     m.box(0.28, 0.32, 0.28).at(0.46, 1.65, 0).paint("lantern").use("flame")
-    m.cylinder(1.5, 0.015, 14).at(0.3, 0, 0).paint("ghostWall")
-    m.cylinder(0.85, 0.022, 12).at(0.36, 0, 0).paint("porcelainShade")
+    m.box(0.34, 0.02, 0.34).at(0.46, 2.0, 0).paint("lantern").use("flame")
 
 
 @here("cup-lift")
@@ -515,19 +514,24 @@ def strainer_open(m, v):
             a = i / 8 * math.tau
             m.box(0.12, 0.05, 0.3).turn(math.degrees(a)).at(math.sin(a) * 0.55, 0.22, math.cos(a) * 0.55).paint("voidBlack")
     lid.tilt(x=62).at(0.2, 0.76, -1.0)
+    # The cups, stood up on a cloth beside it.
+    with m.group() as cloth:
+        _drying(m)
+    cloth.turn(90).at(2.5, 0, 0.5)
 
 
-@here("drying-cups", 2)
-def drying_cups(m, v):
-    """Cups that have come back: forty of them stood on a cloth to dry, or a few of them home on a table."""
-    if v == 0:
-        m.box(1.0, 0.03, 2.3).paint("canvas")
-        m.box(1.0, 0.035, 0.12).at(0, 0, -0.9).paint("canvasRed")
-        m.box(1.0, 0.035, 0.12).at(0, 0, 0.9).paint("canvasRed")
-        for i in range(7):
-            for k in range(3):
-                mug(m, -0.32 + k * 0.32, 0.03, -0.95 + i * 0.32, GLAZES[(i * 2 + k) % 6], 1, 45 * ((i + k) % 8))
-        return
+def _drying(m):
+    m.box(1.0, 0.03, 2.3).paint("canvas")
+    for z in (-0.9, 0.9):
+        m.box(1.0, 0.035, 0.12).at(0, 0, z).paint("canvasRed")
+    for i in range(7):
+        for k in range(3):
+            mug(m, -0.32 + k * 0.32, 0.03, -0.95 + i * 0.32, GLAZES[(i * 2 + k) % 6], 1, 45 * ((i + k) % 8))
+
+
+@here("home-cups")
+def home_cups(m, v):
+    """A few of the forty, home again on the table of whoever made them."""
     for i in range(5):
         cup(m, 0.45 + (i % 3) * 0.22, 0, 0.14 + (i // 3) * 0.22, GLAZES[(i + 2) % 6], 1, 60 * i, sides=6)
 
@@ -752,13 +756,13 @@ def painter_stool(m, v):
 @steps("cup-sign", sits="wall")
 def cup_sign(m, v):
     """A cup as big as a bucket on an iron arm, over the door of whoever makes them."""
-    m.box(0.1, 0.5, 0.06).at(0, 1.7, 0.03).paint("iron")
-    m.box(0.08, 0.08, 0.8).at(0, 2.1, 0.42).paint("iron")
+    m.box(0.1, 0.42, 0.06).at(0, 2.36, 0.03).paint("iron")
+    m.box(0.08, 0.08, 0.8).at(0, 2.7, 0.42).paint("iron")
     for z in (0.5, 0.74):
-        m.box(0.03, 0.2, 0.03).at(0, 1.92, z).paint("rope")
+        m.box(0.03, 0.2, 0.03).at(0, 2.52, z).paint("rope")
     with m.group() as one:
         cup(m, 0, 0, 0, "paintBlue", 2.5, 90, sides=9)
-    one.at(0, 1.48, 0.62)
+    one.at(0, 2.08, 0.62)
 
 
 @steps("cup-crate", 2)
