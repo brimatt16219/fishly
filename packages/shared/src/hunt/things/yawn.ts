@@ -18,7 +18,7 @@ export class Yawn extends Thing<Rules> {
 
   begin(now: number): void {
     this.run.enter('sleeps', now);
-    this.wakesAt = now + FIRST_SLEEP;
+    this.wakesAt = now + Math.min(FIRST_SLEEP, this.rules.sleeps);
   }
 
   tick(now: number): void {

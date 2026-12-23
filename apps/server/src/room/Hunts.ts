@@ -261,11 +261,10 @@ export class Hunts {
     for (const one of [...this.visits]) {
       if (!one.run && now >= one.comesAt) this.comeUp(one, now);
       const { run } = one;
-      const wasOver = run?.isOver;
       if (run) this.play(one, run, now);
       this.tellNear(one, now);
       this.write(one, now);
-      if (run?.isOver && !wasOver) this.settle(one, run);
+      if (run?.isOver) this.settle(one, run);
       if (run?.isDone(now)) this.end(one);
     }
   }
