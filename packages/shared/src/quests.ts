@@ -114,8 +114,17 @@ export interface LandedIn {
 /** Something the room saw a player do. `bell` is how many seconds ago the spirit bell was rung, while it rings. */
 export type QuestEvent =
   | { type: 'landed'; fish: CaughtFish; water: LandedIn }
-  /** Standing somewhere. */
-  | { type: 'at'; x: number; z: number; time: TimeOfDay; weather: Weather; bell?: number }
+  /** Standing somewhere, or aboard a boat there. */
+  | {
+      type: 'at';
+      x: number;
+      z: number;
+      time: TimeOfDay;
+      weather: Weather;
+      bell?: number;
+      /** Aboard a boat. */
+      afloat?: boolean;
+    }
   /** Seeing to one of the spots, standing at it. */
   | { type: 'used'; spot: string; time?: TimeOfDay; weather?: Weather; bell?: number }
   | { type: 'solved'; puzzle: string }
@@ -210,6 +219,7 @@ export function questAfter(
     }
     case 'visit': {
       if (event.type !== 'at') return undefined;
+      if ((task.afloat ?? false) !== (event.afloat ?? false)) return undefined;
       if (Math.hypot(event.x - task.x, event.z - task.z) > task.reach) return undefined;
       return holdsNow(task, event) ? next() : undefined;
     }

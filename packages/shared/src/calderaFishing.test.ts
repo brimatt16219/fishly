@@ -142,6 +142,12 @@ describe('the errands of the Caldera', () => {
     const task = quest('something-to-hold').steps[1]?.task;
     if (task?.by !== 'visit') throw new Error('No ear');
     expect(walk.fits(task.x, task.z)).toBe(false);
+    const { x, z } = task;
+    const at = { type: 'at', x, z, time: 'night', weather: 'clear' } as const;
+    const tale = quest('something-to-hold');
+    const now = { ...newQuest(tale.id), step: 1 };
+    expect(questAfter(tale, now, at, CONTENT)).toBeUndefined();
+    expect(questAfter(tale, now, { ...at, afloat: true }, CONTENT)).toMatchObject({ step: 2 });
     expect(walk.waterAt(task.x, task.z)?.habitat).toBe('warm-shore');
   });
 

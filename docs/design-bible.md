@@ -944,13 +944,15 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 
 **Built (task 4.10), proposed: Emberjaw Caldera sells five more,** by Ysolt Hammerlow. **Three are heat-proof and two are not,** and the two that are not are the quickest and the luckiest rods there are. So the choice is a real one: lava, or the best of one thing wherever there is water, until a player can pay for a rod that is good at everything.
 
-| Rod             | Coins     | Lure | Luck | Control | Calm | Strength  | Heat-proof | Kind                                                                                                       |
-| --------------- | --------- | ---- | ---- | ------- | ---- | --------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
-| Toothpick Rod   | 90,000    | 22   | 95   | 32      | 34   | 60,000 kg | Yes        | As steady as any and the strongest, but slow. The first good rod for lava                                  |
-| Quickmatch Rod  | 130,000   | 88   | 95   | 14      | 12   | 400 kg    | No         | One long fuse: the quickest there is, and weak                                                             |
-| Longstraw Rod   | 150,000   | 48   | 270  | 4       | 18   | 3,000 kg  | No         | The luckiest, with a small bar. Shiny and Blessed half as often again                                      |
-| Cradlerail Rod  | 600,000   | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
-| Hundredheat Rod | 1,500,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
+| Rod             | Coins   | Lure | Luck | Control | Calm | Strength  | Heat-proof | Kind                                                                                                       |
+| --------------- | ------- | ---- | ---- | ------- | ---- | --------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| Toothpick Rod   | 90,000  | 22   | 95   | 32      | 34   | 60,000 kg | Yes        | As steady as any and the strongest, but slow. The first good rod for lava                                  |
+| Quickmatch Rod  | 130,000 | 88   | 95   | 14      | 12   | 400 kg    | No         | One long fuse: the quickest there is, and weak                                                             |
+| Longstraw Rod   | 150,000 | 48   | 270  | 4       | 18   | 3,000 kg  | No         | The luckiest, with a small bar. Shiny and Blessed half as often again                                      |
+| Cradlerail Rod  | 400,000 | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
+| Hundredheat Rod | 900,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
+
+The two dear ones were planned at 600,000 and 1,500,000 coins. `pnpm economy` shows a player making about 20,000 an hour here from fish and aquarium together, so at those prices the Hundredheat came long after level 95.
 
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
@@ -1267,7 +1269,7 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 **What there is to do (task 4.10, proposed):**
 
 - **Four errands.** _Under the Pillow_: Tam's tooth goes under the giant's pillow at night, and in the morning a coin as wide as a dinner plate lies there. _Something Loud_: a Kippertie, smoked, for Maud's brother Ambrose at Lanternquay, who has worn the same grey one for thirty years. _He Said Hm_: Ysolt's best hook goes to Berrin Hobday, who taught her. _Thirty Teeth_: the six that Posy never reaches. They pay 2,400 to 7,000 coins and two bobbers.
-- **A tale, Something to Hold,** in which no two steps are done in the same way. The lullaby has a second half that nobody plays any more. The player sings him down with the anvils, listens at his ear from a boat at night, hums it to the stone hand of the Open Palm, and plays what it taps on five iron chimes on his cheek. The words end in a worn-away "here is your", for he has lost what he held. Nell Tidewell has the pattern for it. It ends with a knitted whale in his hand on the beach, which stays there for that player, and pays 18,000 coins, 14,000 XP and the Loose Thread. Nothing says outright who sang to him.
+- **A tale, Something to Hold,** in which no two steps are done in the same way. The lullaby has a second half that nobody plays any more. The player sings him down with the anvils, listens at his ear from a boat at night (a visit that counts only aboard one), hums it to the stone hand of the Open Palm, and plays what it taps on five iron chimes on his cheek. The words end in a worn-away "here is your", for he has lost what he held. Nell Tidewell has the pattern for it. It ends with a knitted whale in his hand on the beach, which stays there for that player, and pays 18,000 coins, 14,000 XP and the Loose Thread. Nothing says outright who sang to him.
 - **Four hidden places,** each with a small tell: a blue thread under one of his hands, a ladder to the nostril that is not corked, which sneezes one out onto the beach, a very small door behind the last tooth, and the corner of his eye. They give coins, bait and two titles, Bless You and Light Sleeper.
 - **Maud asks for one fish after another,** and never for one out of lava from somebody whose rods would burn. The Tide Table has two jobs of the place, 30 fish out of lava and singing him to sleep, for whoever fishes there. Two of the guilds' bounty fish live off its shore, where any rod will do.
 - **Hints elsewhere:** a tip on the notice board, a red light that breathes in Morwen's words, an island that snores in Tamsin's, and Berrin, whose pupil Ysolt is.

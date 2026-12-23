@@ -1858,6 +1858,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** Out on the water: it counts aboard a boat, their own or somebody else's, and only there. */
+      afloat?: true;
       /** What is read there as it ends. */
       reads?: readonly string[];
       /** What there is to see there. Without one, the words must not speak of any. */

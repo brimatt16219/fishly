@@ -53,7 +53,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     description: 'One bar of a very large cradle. Whatever is on it nods off for a moment.',
     path: 'main',
     soldIn: 'emberjaw-caldera',
-    price: 600_000,
+    price: 400_000,
     level: 1,
     stats: { lure: 64, luck: 185, control: 30, calm: 31, strength: 20_000 },
     // Without it the Moonrake, for a third of the price, would bring more coins.
@@ -68,7 +68,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     description: 'A hundred times into the fire, and into the sea after each. It remembers both.',
     path: 'main',
     soldIn: 'emberjaw-caldera',
-    price: 1_500_000,
+    price: 900_000,
     level: 1,
     needs: { by: 'page', area: 'emberjaw-caldera', share: 0.5 },
     stats: { lure: 70, luck: 215, control: 32, calm: 32, strength: 60_000 },

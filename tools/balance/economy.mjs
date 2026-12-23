@@ -585,7 +585,7 @@ const players = [
 const climbs = players.map((player) => ({ ...player, ...climb(player.wants) }));
 
 console.log(
-  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Mistmere Fen have no fish yet: their numbers are targets.`,
+  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Emberjaw Caldera have no fish yet: their numbers are targets.`,
 );
 for (const { name, byArea, hours, coins, owned, wants } of climbs) {
   console.log(`\n${name}. Coins an hour in the game.`);

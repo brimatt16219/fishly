@@ -4208,9 +4208,15 @@ export class IslandRoom extends Room<{ state: IslandState }> {
   /** Where a player stands may be where a quest sent them. */
   private questsAt(seat: Seat): void {
     // What a visit pays waits until a trade is over: it is asked again a second later.
-    if (seat.aboard || seat.inside || this.trades.isTrading(seat)) return;
+    if (seat.inside || this.trades.isTrading(seat)) return;
     const { x, z } = seat.placed;
     const { hour, weather } = this.state;
+    // From a boat only what is out on the water counts.
+    if (seat.aboard) {
+      const from = { x, z, time: timeOfDay(hour), weather, afloat: true };
+      this.quest(seat, { type: 'at', ...from });
+      return;
+    }
     const hidden = seat.quests.placeAt(seat.placed);
     if (hidden) this.findPlace(seat, hidden);
     const at = { x, z, time: timeOfDay(hour), weather };

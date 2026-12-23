@@ -47,7 +47,7 @@ export const isWritten = (areaId) => {
 
 // Main-path rod prices, one or two per area.
 export const ROD_PRICES = [
-  500, 2500, 10000, 30000, 75000, 200000, 600000, 1500000, 4000000, 10000000, 25000000, 60000000,
+  500, 2500, 10000, 30000, 75000, 200000, 400000, 900000, 4000000, 10000000, 25000000, 60000000,
 ];
 
 // Species mastery: catches of one species needed for each tier.

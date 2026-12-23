@@ -167,7 +167,6 @@ export const RODS: readonly Rod[] = [
     coat: { id: 'bogwrapped', chance: 0.16 },
     effect: { kind: 'embers', colors: [0xffffff, 0xcfe4ff, 0xa58ae8], rate: 2.2, burst: 13 },
   },
-  ...CALDERA_RODS,
   {
     // From the guild clerk, for the price in `GUILDS.gear`. No shop sells it and nobody owns it from the start.
     id: 'manyhands-rod',
@@ -280,6 +279,7 @@ export const RODS: readonly Rod[] = [
   },
   ...(FEN_OPEN ? FEN_RODS : []),
   ...NEAR_RODS,
+  ...CALDERA_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
   // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
   // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and

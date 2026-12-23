@@ -24,8 +24,8 @@ const LAST_TEETH: readonly (readonly [id: string, x: number, z: number, turn: nu
   ['second', -6.4, 21.95, -10],
   ['third', 6.4, 21.95, 10],
   ['fourth', 9.9, 20.95, 26],
-  ['fifth', 22.55, 1.85, 87],
-  ['sixth', -22.55, 1.85, -87],
+  ['fifth', -9.9, 20.95, -26],
+  ['sixth', 3.2, 22.05, 4],
 ];
 
 /** What is asked for on Emberjaw Caldera, by the rules of `quests.ts`. */
@@ -259,6 +259,7 @@ export const CALDERA_QUESTS: readonly Quest[] = [
           by: 'visit',
           ...emberjaw(-41, -22),
           reach: 7,
+          afloat: true,
           time: ['night'],
           reads: [
             'He is humming, very low. Low, second, third. It is our tune, and he has it by heart.',

@@ -69,6 +69,23 @@ describe('the tale of what he held', () => {
     expect(stepOf(absent, tale)).toMatchObject({ step: 0 });
   }, 20_000);
 
+  it('has the listener come by boat, and hears of nobody swimming there', async () => {
+    const page = await pages.join('ear-to-him');
+    page.room.send(ROOM.clock, { quest: tale, step: 1, hour: 23, paused: true });
+    await until(() => stepOf(page, tale)?.step === 1, 'the second step');
+    const task = QUESTS.find(({ id }) => id === tale)?.steps[1]?.task;
+    if (task?.by !== 'visit') throw new Error('No ear');
+    const look = () =>
+      (page.server as unknown as { questsAt: (seat: unknown) => void }).questsAt(page.seat);
+    page.stand(task.x, task.z);
+    look();
+    expect(stepOf(page, tale)).toMatchObject({ step: 1 });
+    page.seat.aboard = { ownerId: page.id, on: { x: 0, z: 0, facing: 0, at: 0 } };
+    look();
+    delete page.seat.aboard;
+    expect(stepOf(page, tale)).toMatchObject({ step: 2 });
+  });
+
   it('ends with the thread in a pocket, and is paid once', async () => {
     const page = await pages.join('holder');
     page.room.send(ROOM.clock, { quest: tale, step: 7 });
