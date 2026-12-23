@@ -584,7 +584,7 @@ The Far Isles' base XP is 28. A script plays them without the shadows: it knows 
 
 **A coat of a place and of a rod (task 2.10, numbers proposed).** Reefgrown, coral pink and teal with patches of growth and rising bubbles, sells for 2 times. It comes on 8 in 1,000 of Coral Steps' fish. Bogwrapped (task 3.3), deep teal under water lilies, with fireflies about it, sells for 2.5 times and comes on 8 in 1,000 of the Fen's, and on 16 in 100 with the Moonrake Rod. The Reefheart Rod also puts it on a fifth of the fish that would have had no coat, wherever they are caught. A coat of the water comes first, then the bait's, then the rod's, so none takes another's place.
 
-**Quenched (task 4.10, numbers proposed),** the coat of Emberjaw Caldera: hot steel that has been put in the sea, blue and plum with straw-gold patches, under white steam. It is cool where Ember and Blessed burn. It sells for 3 times, and comes on 8 in 1,000 of the Caldera's fish and on 18 in 100 with the Hundredheat Rod. For it the most that a rod's own coat may add to the average price was raised from 25% to 40%: by then luck is at its ceilings, and what a rod does to a fish is what still makes it worth more.
+**Quenched (task 4.10, numbers proposed),** the coat of Emberjaw Caldera: hot steel that has been put in the sea, blue and plum with straw-gold patches, under white steam. It is cool where Ember and Blessed burn. It sells for 3 times, and comes on 8 in 1,000 of the Caldera's fish and on 12 in 100 with the Cradlerail Rod and 20 in 100 with the Hundredheat Rod. For it the most that a rod's own coat may add to the average price was raised from 25% to 40%: by then luck is at its ceilings, and what a rod does to a fish is what still makes it worth more.
 
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
@@ -751,20 +751,20 @@ Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order
 | Quickmatch Rod (shore), all mastered | 74.0      | 40.2         | 100%   | 91%   | 329           | 24,348     | 13,229        |
 | Longstraw Rod (shore)                | 70.4      | 43.7         | 100%   | 58%   | 145           | 10,212     | 6,335         |
 | Longstraw Rod (shore), all mastered  | 76.4      | 46.2         | 100%   | 88%   | 193           | 14,790     | 8,946         |
-| Cradlerail Rod                       | 92.8      | 67.0         | 100%   | 97%   | 165           | 15,319     | 11,057        |
-| Cradlerail Rod, all mastered         | 93.4      | 70.1         | 100%   | 100%  | 221           | 20,615     | 15,473        |
-| Hundredheat Rod                      | 93.3      | 97.1         | 100%   | 95%   | 177           | 16,540     | 17,211        |
-| Hundredheat Rod, all mastered        | 94.1      | 101.8        | 100%   | 99%   | 244           | 22,955     | 24,824        |
+| Cradlerail Rod                       | 92.9      | 80.1         | 100%   | 97%   | 168           | 15,609     | 13,465        |
+| Cradlerail Rod, all mastered         | 93.5      | 83.9         | 100%   | 100%  | 226           | 21,163     | 19,000        |
+| Hundredheat Rod                      | 93.0      | 97.9         | 100%   | 95%   | 177           | 16,493     | 17,359        |
+| Hundredheat Rod, all mastered        | 93.8      | 102.6        | 100%   | 99%   | 244           | 22,928     | 25,080        |
 | Pothook Rod                          | 59.4      | 39.4         | 100%   | 49%   | 121           | 7,194      | 4,772         |
 | Pothook Rod, all mastered            | 67.5      | 41.4         | 100%   | 93%   | 159           | 10,728     | 6,584         |
 
 | Water        | Coins an hour | While he sighs |
 | ------------ | ------------- | -------------- |
-| Warm Shore   | 11,843        | 13,129         |
-| The Slowfire | 16,190        | 17,793         |
-| The Throat   | 22,110        | 24,332         |
+| Warm Shore   | 12,501        | 13,856         |
+| The Slowfire | 17,050        | 18,738         |
+| The Throat   | 23,617        | 25,988         |
 
-(The waters are with the Hundredheat Rod.) The best rod makes about 17,200 coins an hour, and 24,800 with everything mastered, where the Moonrake makes 12,000 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player gets near it only in the Throat with their fish mastered. To be at 28,000 on average the coat would have to come on nearly every second fish or sell for twice as much, or gold be worth five times what it is. The balance of the whole milestone is task 4.13.
+(The waters are with the Hundredheat Rod.) The best rod makes about 17,400 coins an hour over all three waters and 23,600 in the Throat, or 25,100 over all with everything mastered, where the Moonrake makes 11,900 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player comes near it only in the Throat, late. To make 28,000 on average with nothing mastered, the Hundredheat would have to put its coat on more than half of its fish, or its coat sell for about 5 times. The balance of the whole milestone is task 4.13.
 
 ### What levels unlock
 
@@ -949,8 +949,8 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Toothpick Rod   | 90,000    | 22   | 95   | 32      | 34   | 60,000 kg | Yes        | As steady as any and the strongest, but slow. The first good rod for lava                                  |
 | Quickmatch Rod  | 130,000   | 88   | 95   | 14      | 12   | 400 kg    | No         | One long fuse: the quickest there is, and weak                                                             |
 | Longstraw Rod   | 150,000   | 48   | 270  | 4       | 18   | 3,000 kg  | No         | The luckiest, with a small bar. Shiny and Blessed half as often again                                      |
-| Cradlerail Rod  | 600,000   | 62   | 170  | 30      | 31   | 20,000 kg | Yes        | All-round. A fish lies still for the first second and a half                                               |
-| Hundredheat Rod | 1,500,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 18% of plain fish Quenched, and fish come heavier |
+| Cradlerail Rod  | 600,000   | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
+| Hundredheat Rod | 1,500,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
 
 Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 

@@ -55,7 +55,9 @@ export const CALDERA_RODS: readonly Rod[] = [
     soldIn: 'emberjaw-caldera',
     price: 600_000,
     level: 1,
-    stats: { lure: 62, luck: 170, control: 30, calm: 31, strength: 20_000 },
+    stats: { lure: 64, luck: 185, control: 30, calm: 31, strength: 20_000 },
+    // Without it the Moonrake, for a third of the price, would bring more coins.
+    coat: { id: 'quenched', chance: 0.12 },
     gives: { nap: 1.5 },
     heatproof: true,
     effect: { kind: 'embers', colors: [0xfff8e2, 0xf2c14e, 0x7f78d8], rate: 1.8, burst: 13 },
@@ -70,7 +72,7 @@ export const CALDERA_RODS: readonly Rod[] = [
     level: 1,
     needs: { by: 'page', area: 'emberjaw-caldera', share: 0.5 },
     stats: { lure: 70, luck: 215, control: 32, calm: 32, strength: 60_000 },
-    coat: { id: 'quenched', chance: 0.18 },
+    coat: { id: 'quenched', chance: 0.2 },
     gives: { heavier: 1.3 },
     heatproof: true,
     effect: {
