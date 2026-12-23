@@ -509,6 +509,13 @@ On no chart, past the edge of the sea on its +z side, each out of sight of the r
 | 5.81 | A small gift whenever one comes back after a day, with no streak and nothing lost; one fish or bait a day to a friend of a week or more, no coins, no relics, on record as trades are; extra treats for two in a few places, never needed | M    |           |
 | 5.82 | The rest of what was ruled out, gone over once more for what can be had within the rules in a softer form, for the owner to see                                                                                                           | S    |           |
 
+**Progression in the manner of Fisch** (fifth round, 2026-12-23; `docs/research/m5-progression.md`):
+
+| #    | Task                                                                                                                                                                                             | Size | Needs |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---- | ----- |
+| 5.83 | A deed of its own for every main rod, beside the coins: those we have first (Lamplighter, Stairwright, Reefheart, Ferrypole, Moonrake, Cradlerail, Hundredheat), the later ones with their areas | L    | 5.43  |
+| 5.84 | A level on nearly every rod, set where a player is who has the coins; titles every few levels to 300; XP for a place found, a new rod and a finished page; `pnpm economy` run again              | M    |       |
+
 **More places, chosen by the owner after a look at all 112 of Fisch's** (2026-12-23), "all before the open beta". Their design, levels and spots come first (5.65), in `docs/research/m5-more-places.md`:
 
 | #    | Task                                                                                                                            | Size | Needs |
