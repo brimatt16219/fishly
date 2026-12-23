@@ -67,7 +67,7 @@ import {
   WINCHES,
   WORLD_RULES,
 } from '@fishly/content';
-import { BLUFF, BLUFF_CLOUD, FLATS, TOWER } from '@fishly/content/lanternquay';
+import { BLUFF, BLUFF_CLOUD, FLATS, KITEHOOK_AT } from '@fishly/content/lanternquay';
 import {
   anvilNext,
   ashoreFrom,
