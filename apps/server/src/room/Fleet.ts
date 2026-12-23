@@ -8,6 +8,7 @@ import {
   deckDistance,
   freeHitch,
   HULL_SLACK,
+  hitchCode,
   hitchedAt,
   keepsToLane,
   type Mist,
@@ -22,7 +23,9 @@ import {
   toSea,
   type WalkMap,
 } from '@fishly/shared';
+import type { Carrier } from './Carrier.ts';
 import { Dawdler } from './Dawdler.ts';
+import { Raftmarket } from './Raftmarket.ts';
 
 /**
  * The boats out on the water, at most one for each player, under the
@@ -57,8 +60,8 @@ export interface Afloat {
   letIn: boolean;
   /** Milliseconds, on the room's clock, since when nobody has been aboard. */
   emptySince: number;
-  /** Tied up beside the Dawdler, by which of its spots. It goes where that goes. */
-  hitch?: number;
+  /** Tied up beside the Dawdler or Raftmarket, by which of its spots. It goes where that goes. */
+  hitch?: { to: Carrier; spot: number };
 }
 
 export class Fleet {
@@ -67,67 +70,92 @@ export class Fleet {
   private readonly sea: SeaMap;
   private readonly mists: readonly Mist[];
   private readonly walk: WalkMap;
-  /** The place that walks, which carries players as a boat does. */
+  /** The place that walks, and the rafts that lie somewhere else every day. */
   readonly dawdler: Dawdler;
+  readonly raftmarket: Raftmarket;
+  /** Both, in the order that pages know them by. They carry players as a boat does. */
+  readonly carriers: readonly Carrier[];
 
-  constructor(content: Content, walk: WalkMap, dawdler = new Dawdler(content.dawdler)) {
+  constructor(
+    content: Content,
+    walk: WalkMap,
+    dawdler = new Dawdler(content.dawdler),
+    raftmarket = new Raftmarket(content.raftmarket),
+  ) {
     this.walk = walk;
     this.dawdler = dawdler;
+    this.raftmarket = raftmarket;
+    this.carriers = [dawdler, raftmarket];
     this.sea = new SeaMap(walk.map, walk);
     this.mists = mistsOf(content.sea);
     this.docks = content.boatDocks.filter((dock) => dock.area === walk.map.area);
   }
 
-  /** A player's boat, or the Dawdler by its own id. */
+  /** A player's boat, or the Dawdler or Raftmarket by its own id. */
   of(ownerId: string): Afloat | undefined {
-    if (ownerId === this.dawdler.id) return this.dawdler.afloat;
+    const carrier = this.carrier(ownerId);
+    if (carrier) return carrier.afloat;
     const afloat = this.boats.get(ownerId);
     if (afloat?.hitch !== undefined) {
-      const { boat, hitch } = afloat;
-      afloat.at = hitchedAt(this.dawdler.rules, this.dawdler.at, boat, hitch);
+      const { to, spot } = afloat.hitch;
+      afloat.at = hitchedAt(to.rules, to.at, afloat.boat, spot);
     }
     return afloat;
   }
 
-  // ------------------------------------------------------------ the Dawdler
+  // ------------------------------------------------------------ what carries boats along
 
-  /** Whether whoever is aboard is carried along by the Dawdler: on it, or on a boat tied up to it. */
-  isCarried(ownerId: string): boolean {
-    return ownerId === this.dawdler.id || this.boats.get(ownerId)?.hitch !== undefined;
+  /** The Dawdler or Raftmarket, by its own id. */
+  carrier(id: string | undefined): Carrier | undefined {
+    return this.carriers.find((one) => one.id === id);
   }
 
-  /** Ties a player's boat up beside the Dawdler. */
-  hitch(ownerId: string): void {
+  /** What carries whoever is aboard along: they are on it, or on a boat tied up to it. */
+  carrierOf(ownerId: string | undefined): Carrier | undefined {
+    if (ownerId === undefined) return undefined;
+    return this.carrier(ownerId) ?? this.boats.get(ownerId)?.hitch?.to;
+  }
+
+  isCarried(ownerId: string): boolean {
+    return this.carrierOf(ownerId) !== undefined;
+  }
+
+  /** Ties a player's boat up beside a carrier. */
+  hitch(ownerId: string, to: Carrier): void {
     const afloat = this.boats.get(ownerId);
     if (!afloat || afloat.hitch !== undefined) return;
-    afloat.hitch = freeHitch(this.dawdler.rules, this.hitches());
+    afloat.hitch = { to, spot: freeHitch(to.rules, this.hitches(to)) };
   }
 
-  /** Brings a player's boat up beside the Dawdler, wherever that is, putting away the one they had out. */
-  callBeside(ownerId: string, boat: Boat, now: number): Afloat {
+  /** As a boat's place in the shared state says what it is tied up to. */
+  hitchCode({ hitch }: Afloat): number {
+    return hitch ? hitchCode(this.carriers.indexOf(hitch.to), hitch.spot) : 0;
+  }
+
+  /** Brings a player's boat up beside a carrier, wherever that is, putting away the one they had out. */
+  callBeside(ownerId: string, boat: Boat, now: number, to: Carrier): Afloat {
     this.boats.delete(ownerId);
-    const hitch = freeHitch(this.dawdler.rules, this.hitches());
+    const spot = freeHitch(to.rules, this.hitches(to));
     const afloat: Afloat = {
       boat,
-      at: hitchedAt(this.dawdler.rules, this.dawdler.at, boat, hitch),
+      at: hitchedAt(to.rules, to.at, boat, spot),
       saved: 0,
       heardAt: now,
       movedAt: Number.NEGATIVE_INFINITY,
       letIn: false,
       emptySince: now,
-      hitch,
+      hitch: { to, spot },
     };
     this.boats.set(ownerId, afloat);
     return afloat;
   }
 
-  /** The Dawdler goes on, and moves whatever boats lie in its way aside. Gives their owners. */
+  /** The carriers go on, and move whatever boats lie in their way aside. Gives their owners. */
   makeWay(): string[] {
     const moved: string[] = [];
-    const { rules, at } = this.dawdler;
     for (const [ownerId, afloat] of this.boats) {
       if (afloat.hitch !== undefined) continue;
-      const there = nudgedOff(rules, at, afloat.boat, afloat.at);
+      const there = this.keptOff(afloat.boat, afloat.at);
       if (!there) continue;
       afloat.at = there;
       moved.push(ownerId);
@@ -135,8 +163,17 @@ export class Fleet {
     return moved;
   }
 
-  private hitches(): number[] {
-    return [...this.boats.values()].flatMap(({ hitch }) => hitch ?? []);
+  /** Where a boat lies once it is clear of every carrier's side, or nothing if it is already. */
+  private keptOff(boat: Boat, at: Pose): Pose | undefined {
+    let there: Pose | undefined;
+    for (const one of this.carriers) {
+      there = nudgedOff(one.rules, one.at, boat, there ?? at) ?? there;
+    }
+    return there;
+  }
+
+  private hitches(to: Carrier): number[] {
+    return [...this.boats.values()].flatMap(({ hitch }) => (hitch?.to === to ? hitch.spot : []));
   }
 
   /** The dock whose spot a player stands at, if any: the nearer of two. */
@@ -208,7 +245,7 @@ export class Fleet {
    */
   sail(ownerId: string, to: Pose, now: number, lit = false): { corrected: boolean } {
     const afloat = this.of(ownerId);
-    if (!afloat || ownerId === this.dawdler.id) return { corrected: false };
+    if (!afloat || this.carrier(ownerId)) return { corrected: false };
     const { boat, at } = afloat;
     const speed = boat.speed * SPEED_SLACK;
     const passed = Math.max(0, now - afloat.heardAt) / 1000;
@@ -227,8 +264,8 @@ export class Fleet {
     delete afloat.hitch;
     if (this.moves(ownerId, there)) afloat.movedAt = now;
     afloat.saved -= far * share;
-    // The page has kept it off the Dawdler's side as well, by the same rule.
-    afloat.at = nudgedOff(this.dawdler.rules, this.dawdler.at, boat, there) ?? there;
+    // The page has kept it off the sides of the carriers as well, by the same rule.
+    afloat.at = this.keptOff(boat, there) ?? there;
     return { corrected: share < 1 };
   }
 
@@ -295,7 +332,8 @@ export class Fleet {
 
   /** Whether a spot on the sea is under a boat's hull, where no bobber can lie. */
   covers(ownerId: string, x: number, z: number): boolean {
-    if (ownerId === this.dawdler.id) return this.dawdler.covers(x, z);
+    const carrier = this.carrier(ownerId);
+    if (carrier) return carrier.covers(x, z);
     const afloat = this.of(ownerId);
     if (!afloat) return false;
     const spot = toBoat(afloat.at, x, z);
@@ -305,7 +343,8 @@ export class Fleet {
 
   /** How far a spot on the sea is from a boat's side, in metres: 0 under it. */
   fromHull(ownerId: string, x: number, z: number): number {
-    if (ownerId === this.dawdler.id) return this.dawdler.fromSide(x, z);
+    const carrier = this.carrier(ownerId);
+    if (carrier) return carrier.fromSide(x, z);
     const afloat = this.of(ownerId);
     if (!afloat) return Number.POSITIVE_INFINITY;
     const spot = toBoat(afloat.at, x, z);

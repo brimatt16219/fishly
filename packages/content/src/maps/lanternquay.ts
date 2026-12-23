@@ -24,6 +24,7 @@ export { FINGERS, PALM } from '../places/openPalm.ts';
 export { BASIN, VANE } from '../places/quarterholm.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';

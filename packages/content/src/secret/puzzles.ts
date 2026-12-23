@@ -8,6 +8,8 @@ export const PUZZLE_ANSWERS: Readonly<Record<string, PuzzleAnswer>> = {
   'jugs-song': { pieces: [4, 3, 2, 1, 0] },
   // Each looks at the next, and the last at the bell-wright's yard.
   'five-sunk-lamps': { pieces: [7, 6, 4, 3, 4] },
+  // As the stone hand pats: the little finger, the middle, the thumb, the ring finger, the pointing one.
+  'iron-hand': { pieces: [4, 2, 0, 3, 1] },
   // As the old houses put out their windows: the eels, the tiles, the boat, the oar, the flowers.
   'lights-out': { pieces: [3, 2, 0, 4, 1] },
 };

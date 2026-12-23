@@ -6,6 +6,7 @@ import { FAR_FOLK } from './places/farFolk.ts';
 import { ISLES_FOLK } from './places/midwayFolk.ts';
 import { NEAR_FOLK } from './places/nearFolk.ts';
 import { QUARTERHOLM_FOLK } from './places/quarterholmFolk.ts';
+import { TRADE_FOLK } from './places/tradeFolk.ts';
 import { WHISTLING_ARCHES } from './places/whistlingArches.ts';
 import type { TownsfolkRules } from './types.ts';
 
@@ -134,6 +135,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'I keep the light burning from dusk till dawn.',
         'Some fish bite best after dark. The light keeps night fishers company.',
         'The stairs below the cliff are the only way up. Mind your step.',
+        'On a clear night there is a red light, far out to the north-east. It is no lighthouse. It breathes.',
       ],
     },
     {
@@ -208,6 +210,7 @@ export const TOWNSFOLK: TownsfolkRules = {
         'Every islet has a landing bell. Ring it and your boat comes round, wherever you left it.',
         'No boat of your own? Ring it all the same, and someone will take you home.',
         'A man tied up to a rock one night, just east of here. He woke up just west of here. Ask the gulls.',
+        'Far out to the north-east there is an island that snores. They pay in warm coins. Lovely people.',
       ],
     },
     {
@@ -497,5 +500,6 @@ export const TOWNSFOLK: TownsfolkRules = {
     ...NEAR_FOLK,
     ...QUARTERHOLM_FOLK,
     ...FAR_FOLK,
+    ...TRADE_FOLK,
   ],
 };

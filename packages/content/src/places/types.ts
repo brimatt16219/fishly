@@ -25,6 +25,8 @@ export interface PlaceData {
     habitat: string;
     y: number;
     outline: readonly Corner[];
+    /** It is not always there, and the page draws it where that is known. */
+    comesAndGoes?: true;
     flow?: readonly Corner[];
     /** So still that it mirrors the sky. */
     still?: true;

@@ -9,6 +9,7 @@ import {
   type QuestStep,
   type QuestTask,
   type RequestRules,
+  SLEEPER,
   type TimeOfDay,
   type Townsperson,
   type Weather,
@@ -390,6 +391,8 @@ export class QuestLog {
           open.map(({ x, z }) => ({ x, z, reach })),
         );
       }
+      case 'lull':
+        return nearest(from, SLEEPER.anvils);
       case 'visit':
         return { x: task.x, z: task.z, reach: task.reach };
       case 'sail': {

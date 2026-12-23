@@ -647,6 +647,11 @@ export class Bag {
     );
   }
 
+  /** Whether they own a rod that can be cast into lava. */
+  get hasHeatproof(): boolean {
+    return this.content.rods.some(({ id, heatproof }) => heatproof === true && this.owns(id));
+  }
+
   /** Puts in what a quest or a person paid. Gives what went in: a full bait box takes no more. */
   paid({ coins, bait }: { coins: number; bait?: { id: string; count: number } | undefined }): {
     coins: number;

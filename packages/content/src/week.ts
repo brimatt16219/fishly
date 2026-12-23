@@ -130,6 +130,14 @@ export const WEEK: WeekRules = {
       goal: 35,
     },
     {
+      id: 'lava',
+      group: 'where',
+      words: 'Land {n} fish out of lava',
+      count: { on: 'landed', lava: true },
+      goal: 30,
+      needs: 'heatproof',
+    },
+    {
       id: 'waters',
       group: 'where',
       words: 'Fish {n} different waters',
@@ -197,6 +205,15 @@ export const WEEK: WeekRules = {
       count: { on: 'hauled' },
       goal: 4,
       needs: 'net',
+    },
+    {
+      id: 'lullaby',
+      group: 'else',
+      words: 'Sing the giant of Emberjaw to sleep',
+      count: { on: 'lulled' },
+      goal: 1,
+      // For whoever fishes there already.
+      needs: 'lullaby',
     },
     { id: 'parts', group: 'else', words: 'Find {n} parts', count: { on: 'part' }, goal: 12 },
     {

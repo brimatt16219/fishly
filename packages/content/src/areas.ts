@@ -138,6 +138,9 @@ export const AREAS: readonly Area[] = [
     levels: null,
     baseXp: 28,
     habitats: [
+      { id: 'still-hour', name: 'The Still Hour' },
+      { id: 'level-water', name: 'Level Water' },
+      { id: 'raft-shade', name: 'Under the Rafts' },
       { id: 'blossom-pond', name: 'The Blossom Pond' },
       { id: 'midsummer-pool', name: 'Midsummer Pool' },
       { id: 'leaffall-tarn', name: 'Leaffall Tarn' },

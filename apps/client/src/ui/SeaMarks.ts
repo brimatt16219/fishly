@@ -1,4 +1,4 @@
-import { DAWDLER, type SeaRules } from '@fishly/content';
+import { DAWDLER, RAFTMARKET, type SeaRules } from '@fishly/content';
 import { bearings } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { Arrow, smallArrow, wayOf } from './arrows';
@@ -62,6 +62,20 @@ export function walkerAhead(
   if (away <= IN_VIEW) return [];
   if (isKnown && (isWanted || away <= WALKER_AWAY)) return [{ name: DAWDLER.name, x, z, away }];
   return !isKnown && away <= DAWDLER.gulls ? [{ name: 'Gulls', x, z, away }] : [];
+}
+
+/** Raftmarket is pointed to this far off by everybody: the notice board says where it is. */
+const RAFTS_AWAY = 260;
+
+/** The rafts, for a boat's crew, from farther off if a quest leads there. */
+export function raftsAhead(
+  middle: number,
+  { x, z }: { x: number; z: number },
+  isWanted: boolean,
+): SeaMark[] {
+  const away = middle - RAFTMARKET.radius;
+  if (away <= IN_VIEW || (!isWanted && away > RAFTS_AWAY)) return [];
+  return [{ name: RAFTMARKET.name, x, z, away }];
 }
 
 /** A distance as a mark says it, in tens of metres so that it does not flicker. */

@@ -181,6 +181,12 @@ export const ROOM = {
   midway: 'midway',
   /** Browser to room: an IsleRequest, for something on one of the small places, or an AnvilRequest on Emberjaw. Room to browser: an IsleMessage. */
   isle: 'isle',
+  /** Browser to room: a HandsRequest, for the clock of Stopclock. Room to browser: a HandsMessage. */
+  hands: 'hands',
+  /** Browser to room: a ScalesRequest, for those of the Weighhouse. Room to browser: a ScalesMessage. */
+  scales: 'scales',
+  /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
+  swap: 'swap',
   /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
   year: 'year',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
@@ -214,6 +220,13 @@ export interface ClockChange {
   at?: { x: number; z: number };
   /** Walks the Dawdler on to where its round comes nearest this player, or puts them on it. */
   dawdler?: true | 'on';
+  /** Fills the player's basin at the Weighhouse for so many seconds. */
+  basin?: number;
+  /**
+   * Raftmarket goes on by so many berths, or is about to cast off, for the whole room;
+   * or this player is put on it.
+   */
+  raft?: number | 'leaves' | 'on';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Opens the basin of Quarterholm to this player. */

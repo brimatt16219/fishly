@@ -417,6 +417,32 @@ The three waters are the Drowned Lanes, the Candlereeds and the black Sunken Gre
 
 **The drifting light (proposed).** About every 8 minutes a pale light settles for 5 minutes by one of nine places to stand, always on another water than the last, and fish within 2.5 m of it bite after 0.6 of the wait. It is the same for everyone, and whoever is in the Fen is told where. It does not add to the bell: the shorter wait counts.
 
+### The fish of Emberjaw Caldera
+
+**Built (task 4.10), names, preferences and numbers proposed.** 17, on a page of their own. Each is a thing that somebody needs for a good night: on the shore his bath and what he wears, in the Slowfire his hearth and his smithy, and in the Throat what he swallowed, what he snores and what he dreams. **From Rare up they are asleep,** with their eyes shut, all but the last, which is a toy.
+
+| Fish            | Tier      | Weight, kg     | Coins per kg | Water            | Prefers             | Fights as                |
+| --------------- | --------- | -------------- | ------------ | ---------------- | ------------------- | ------------------------ |
+| Bathplug        | Common    | 0.1 to 0.7     | 23           | Shore            |                     | Sulker, diver            |
+| Footwarmer      | Common    | 0.3 to 1.8     | 9.8          | Shore            | Dusk, night         | Drifter, sulker          |
+| Coalbiter       | Common    | 0.4 to 2.4     | 7.4          | Slowfire         |                     | Sulker, darter           |
+| Toastfork       | Common    | 0.1 to 0.6     | 29           | Slowfire, Throat | Dawn, day           | Darter, diver            |
+| Hiccup          | Common    | 0.05 to 0.4    | 41           | Throat, Slowfire |                     | Darter, drifter          |
+| Toothbrush Goby | Uncommon  | 0.05 to 0.35   | 115          | Shore            | Dawn, dusk          | Darter, drifter          |
+| Kippertie       | Uncommon  | 0.2 to 1.2     | 33           | Shore            | Day, summer         | Drifter, diver           |
+| Farrier Eel     | Uncommon  | 1 to 5         | 7.6          | Slowfire         | Rain, storm         | Diver, sulker            |
+| Firedog         | Uncommon  | 3 to 14        | 2.66         | Slowfire         | Dusk, night, autumn | Sulker, darter           |
+| Wheezebox       | Uncommon  | 0.6 to 3.4     | 11.4         | Throat           | Fog, rain, winter   | Drifter, darter          |
+| Bolster Bass    | Rare      | 2 to 12        | 12.3         | Shore            | Night               | Sulker, circler          |
+| Ladlejaw        | Rare      | 6 to 34        | 4.34         | Slowfire, Throat | Dawn, day           | Diver, thrasher          |
+| Zizz            | Rare      | 1 to 6         | 26           | Throat           | Night               | Feinter, drifter         |
+| Reveille        | Epic      | 3 to 15        | 29           | Shore, Slowfire  | Dawn, spring        | Leaper, darter, circler  |
+| Lost Wisdom     | Epic      | 90 to 420      | 1.05         | Slowfire, Throat | Wind, storm         | Sulker, diver, thrasher  |
+| The Hundredth   | Legendary | 45 to 140      | 10.2         | Slowfire, Throat | Night, spring       | Leaper, circler, drifter |
+| Threadbare      | Mythic    | 1,600 to 4,200 | 1.87         | Throat           | Night, clear, fog   | Circler, diver, sulker   |
+
+The Warm Shore takes any rod and has six of them, up to an Epic. Twelve live in lava. The free Pothook Rod can hook all but the Threadbare, so half of the page, which the Hundredheat asks for, never waits for a dearer rod. **When somebody lands a Threadbare the giant sighs,** as after the lullaby, and fish bite sooner there for everybody for three minutes.
+
 ### The fish of the Midway Isles
 
 **Proposed (task 4.3):** 25, on the page the places of this region share, nine in the orchard, seven at Long Legs and nine in Mothwick Wood. Base XP is 24. Those marked with a fruit come up only among it.
@@ -507,7 +533,7 @@ The Far Isles' base XP is 28. A script plays them without the shadows: it knows 
 - **Decided:** variants arrive in milestone 2, and there will be many of them: a wide family in the manner of Fisch's mutations, from the water, rods, bait, weather and events, each with Fishly's own name and look. Whatever a fish carries, the multipliers together stop at 25 times.
 - **Decided: Shiny,** 1 in 100, sells for 5 times. Guaranteed by the 300th catch of that species without one. The odds and the counter are always visible in the book.
 - **Decided: Blessed,** about 1 in 200, sells for 8 times. **Decided (2026-12-22):** it has one look, one aura and one set of effects wherever the fish is caught, as in Fisch: darkened scales with warm amber light glowing between them, and embers drifting off. An earlier plan gave each area a look of its own. Some rods and enchants will raise the chance.
-- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-four: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), Coral Steps' own, the Fen's, and two that only an enchant puts on. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
+- **Coats:** every other variant. A fish wears one coat at most, and can be Shiny and Blessed as well. The game has forty-five: the twenty-four below and the ten of the weather and seasons after them, whose odds and prices are proposed, six that only a bait can give (see "Bait" in section 7), Coral Steps' own, the Fen's, and two that only an enchant puts on. The owner chose the twelve from Electric to Crystalline from a list drawn up after Fisch's mutations.
 - **Decided: general names may be shared.** A plain word such as Frozen or Galaxy may be used for a coat even though Fisch has a mutation of that name. Names Fisch made up, and its looks, are still never copied: every look and aura here is our own.
 - A clean catch makes every variant a quarter likelier. A quick-reeled fish counts as clean. Luck does not touch variants.
 - **Decided: the reveal.** For a Shiny, a Blessed, or a coat that sells for 7 times or more: a longer freeze, a jolt, a flash, a burst of sparks in the fish's colours and a sound of its own. Players nearby see the fish glow as it is held up, with its variants in its name, and everyone on the island gets a line in chat, except players blocked either way. Any other coat has a smaller burst and its own sound, and no line in chat. A special fish is held up in the world for a second and a half before its card comes, so its catcher sees the moment too, and stays up for seven seconds; a plain fish for four.
@@ -557,6 +583,8 @@ The Far Isles' base XP is 28. A script plays them without the shadows: it knows 
 | Snowdusted  | Winter        | 4 in 1,000  | 3 times   | Frosted white along the back, with falling flakes |
 
 **A coat of a place and of a rod (task 2.10, numbers proposed).** Reefgrown, coral pink and teal with patches of growth and rising bubbles, sells for 2 times. It comes on 8 in 1,000 of Coral Steps' fish. Bogwrapped (task 3.3), deep teal under water lilies, with fireflies about it, sells for 2.5 times and comes on 8 in 1,000 of the Fen's, and on 16 in 100 with the Moonrake Rod. The Reefheart Rod also puts it on a fifth of the fish that would have had no coat, wherever they are caught. A coat of the water comes first, then the bait's, then the rod's, so none takes another's place.
+
+**Quenched (task 4.10, numbers proposed),** the coat of Emberjaw Caldera: hot steel that has been put in the sea, blue and plum with straw-gold patches, under white steam. It is cool where Ember and Blessed burn. It sells for 3 times, and comes on 8 in 1,000 of the Caldera's fish and on 12 in 100 with the Cradlerail Rod and 20 in 100 with the Hundredheat Rod. For it the most that a rod's own coat may add to the average price was raised from 25% to 40%: by then luck is at its ceilings, and what a rod does to a fish is what still makes it worth more.
 
 **Coats to come (proposed).** The owner wants many more. Each is built with the task that brings its source, and a new one is only data. Names were checked against the Fisch wiki's list as far as it could be read, and need checking again before each is built.
 
@@ -709,6 +737,35 @@ The targets are 30 XP and 18 coins a catch and 110 catches an hour. Coins includ
 
 Fisch's level 1,000 is estimated at hundreds of hours, so this is the same order of size. These hours assume the player levels by fishing in the right area; gates in section 8 will add to them.
 
+**Emberjaw Caldera (task 4.10).** For its 17, over its three waters. "(shore)" is a rod that lava would burn, played on the Warm Shore alone. The gold out of the lava is counted in:
+
+| Rod                                  | XP a cast | Coins a cast | Landed | Clean | Casts an hour | XP an hour | Coins an hour |
+| ------------------------------------ | --------- | ------------ | ------ | ----- | ------------- | ---------- | ------------- |
+| Reefheart Rod (shore)                | 67.6      | 39.6         | 100%   | 77%   | 146           | 9,856      | 5,767         |
+| Reefheart Rod (shore), all mastered  | 71.2      | 41.8         | 100%   | 96%   | 195           | 13,871     | 8,151         |
+| Moonrake Rod (shore)                 | 80.0      | 51.3         | 100%   | 91%   | 162           | 12,992     | 8,335         |
+| Moonrake Rod (shore), all mastered   | 81.3      | 54.0         | 100%   | 98%   | 219           | 17,774     | 11,802        |
+| Toothpick Rod                        | 86.4      | 58.3         | 100%   | 96%   | 122           | 10,565     | 7,120         |
+| Toothpick Rod, all mastered          | 87.1      | 60.9         | 100%   | 100%  | 152           | 13,221     | 9,246         |
+| Quickmatch Rod (shore)               | 68.7      | 38.0         | 100%   | 64%   | 209           | 14,376     | 7,958         |
+| Quickmatch Rod (shore), all mastered | 74.0      | 40.2         | 100%   | 91%   | 329           | 24,348     | 13,229        |
+| Longstraw Rod (shore)                | 70.4      | 43.7         | 100%   | 58%   | 145           | 10,212     | 6,335         |
+| Longstraw Rod (shore), all mastered  | 76.4      | 46.2         | 100%   | 88%   | 193           | 14,790     | 8,946         |
+| Cradlerail Rod                       | 92.9      | 80.1         | 100%   | 97%   | 168           | 15,609     | 13,465        |
+| Cradlerail Rod, all mastered         | 93.5      | 83.9         | 100%   | 100%  | 226           | 21,163     | 19,000        |
+| Hundredheat Rod                      | 93.0      | 97.9         | 100%   | 95%   | 177           | 16,493     | 17,359        |
+| Hundredheat Rod, all mastered        | 93.8      | 102.6        | 100%   | 99%   | 244           | 22,928     | 25,080        |
+| Pothook Rod                          | 59.4      | 39.4         | 100%   | 49%   | 121           | 7,194      | 4,772         |
+| Pothook Rod, all mastered            | 67.5      | 41.4         | 100%   | 93%   | 159           | 10,728     | 6,584         |
+
+| Water        | Coins an hour | While he sighs |
+| ------------ | ------------- | -------------- |
+| Warm Shore   | 12,501        | 13,856         |
+| The Slowfire | 17,050        | 18,738         |
+| The Throat   | 23,617        | 25,988         |
+
+(The waters are with the Hundredheat Rod.) The best rod makes about 17,400 coins an hour over all three waters and 23,600 in the Throat, or 25,100 over all with everything mastered, where the Moonrake makes 11,900 and 16,000 in the Fen. The target of 28,000 stays out of reach for a new page: a player comes near it only in the Throat, late. To make 28,000 on average with nothing mastered, the Hundredheat would have to put its coat on more than half of its fish, or its coat sell for about 7 times instead of 3. The balance of the whole milestone is task 4.13.
+
 ### What levels unlock
 
 Levels unlock tools and social features, not places: joining a guild at 15, trading at 20, the first enchant at 30, charm slots at 10, 40 and 100, guild creation at 50, crafting recipes about every 10 levels, and named rods along the way. Places are unlocked by the gates in section 8.
@@ -789,6 +846,13 @@ The prices and strengths are proposed. By `pnpm pacing`, every bait costs a litt
 | Chipped Mask   | 28,000 coins, only in Mistmere Fen. It glints                      |
 | Pickled Wisp   | 45,000 coins, only in Mistmere Fen. It gives off embers            |
 | Swallowed Bell | Finish the Mistmere Fen page. It stands up at a bite and glints    |
+| Buttered Toast | 60,000 coins, only at Emberjaw Caldera. A bite takes a bite of it  |
+| Pot-belly      | 95,000 coins, only there. Its door opens at a bite, and it roars   |
+| Hearth Cat     | 150,000 coins, only there. Asleep until a bite                     |
+| Pocket Volcano | 240,000 coins, only there. Dormant until a bite                    |
+| Counted Sheep  | Finish the Emberjaw Caldera page. At a bite it is over the gate    |
+| Milk Tooth     | Under the Pillow, an errand for Tam                                |
+| Smoked Tie     | Something Loud, an errand for Maud                                 |
 | Folded Fish    | The Shy Pond, an errand for Pip                                    |
 | Big Toe        | The Other Foot, an errand for Fig                                  |
 | Humming Bowl   | The Jug's Song, a chain for Keeper Ilo. It gives off bubbles       |
@@ -817,6 +881,8 @@ Each says a line about itself in the shop and the bag. More come with areas and 
 | Keeper's Pebble | Finish the Coral Steps page        | Luck +20 at Coral Steps              |
 | Owl Feather     | The Old Watchers, Morwen's chain   | Control +3 and Calm +6 at night      |
 | Thimble Bell    | Finish the Mistmere Fen page       | Lure +6 and Luck +14 in Mistmere Fen |
+| Warm Penny      | Finish the Emberjaw Caldera page   | Lure +8 and Luck +20 at the Caldera  |
+| Loose Thread    | Something to Hold, Barnaby's tale  | Control +2 and Calm +7               |
 
 Players who had already done these things were given the charm or bobber when they next joined. Once earned it is theirs for good, even if fish are added to the page later. The bag shows how near each one is.
 
@@ -875,6 +941,20 @@ The Reefheart also turns a fifth of plain fish Reefgrown: see Variants. Of those
 | Strayfire Rod   | 60,000  | 42   | 200  | 4       | 18   | 2,500 kg  | The luckiest, with a small bar                                                            |
 | Ferrypole Rod   | 75,000  | 50   | 100  | 24      | 24   | 4,000 kg  | All-round                                                                                 |
 | Moonrake Rod    | 200,000 | 56   | 130  | 28      | 28   | 8,000 kg  | The best all round. Needs 9 of the page's 17 fish, and turns 16% of plain fish Bogwrapped |
+
+**Built (task 4.10), proposed: Emberjaw Caldera sells five more,** by Ysolt Hammerlow. **Three are heat-proof and two are not,** and the two that are not are the quickest and the luckiest rods there are. So the choice is a real one: lava, or the best of one thing wherever there is water, until a player can pay for a rod that is good at everything.
+
+| Rod             | Coins   | Lure | Luck | Control | Calm | Strength  | Heat-proof | Kind                                                                                                       |
+| --------------- | ------- | ---- | ---- | ------- | ---- | --------- | ---------- | ---------------------------------------------------------------------------------------------------------- |
+| Toothpick Rod   | 90,000  | 22   | 95   | 32      | 34   | 60,000 kg | Yes        | As steady as any and the strongest, but slow. The first good rod for lava                                  |
+| Quickmatch Rod  | 130,000 | 88   | 95   | 14      | 12   | 400 kg    | No         | One long fuse: the quickest there is, and weak                                                             |
+| Longstraw Rod   | 150,000 | 48   | 270  | 4       | 18   | 3,000 kg  | No         | The luckiest, with a small bar. Shiny and Blessed half as often again                                      |
+| Cradlerail Rod  | 400,000 | 64   | 185  | 30      | 31   | 20,000 kg | Yes        | All-round. Turns 12% of plain fish Quenched, and a fish lies still for the first second and a half         |
+| Hundredheat Rod | 900,000 | 70   | 215  | 32      | 32   | 60,000 kg | Yes        | The best all round. Needs 9 of the page's 17 fish, turns 20% of plain fish Quenched, and fish come heavier |
+
+The two dear ones were planned at 600,000 and 1,500,000 coins. `pnpm economy` shows a player making about 20,000 an hour here from fish and aquarium together, so at those prices the Hundredheat came long after level 95.
+
+Whoever skips the Fen goes from the Reefheart or the Pothook to the Toothpick, and from there to the Cradlerail.
 
 **Built (task 4.3), proposed: two rods of the Midway Isles,** each good at one thing that no other does. The **Derrick Rod** (9,500 coins from Una at Long Legs: Lure 18, Luck 28, Control 12, Calm 16, 3,000 kg) casts half as far again. The **Mothwing Rod** (for _Five Colours_ in Mothwick Wood: Lure 26, Luck 40, Control 12, Calm 10, 700 kg) brings back 30% of the bait and makes it work 30% better.
 
@@ -970,7 +1050,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 
 | Kind                | About how many now | What it is                                                                                                                                 |
 | ------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| Errand              | 10                 | One step, one small favour from a townsperson                                                                                              |
+| Errand              | 14 and more        | One step, one small favour from a townsperson                                                                                              |
 | Chain               | 6                  | 3 to 5 steps from one character, for a tool, a place, a bobber or a charm                                                                  |
 | Area main quest     | 1, in the Fen      | Several characters share one line that ends at the boss's lair and opens it for good                                                       |
 | Long chain          | 1                  | About 10 steps of riddles across every island and the sea. It ends in a rod nothing else gives, a secret pool, a title and an outfit piece |
@@ -1125,6 +1205,17 @@ Rules:
 - **Seven hidden places,** which nothing on the chart or the goal line leads to. The quest book has a page that lists them by their hints until they are found. They give a mask to wear, an ornament, 3,000 coins and bait, a short way by a chimney, and two titles: Sooty, and for all seven Knows the Way.
 - **Its boss** is Ithmere, below.
 
+### The Near Isles
+
+**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+
+- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
+- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
+- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
+- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+
+A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
+
 ### The Midway Isles
 
 **Decided (2026-12-23):** three places for levels 10 to 38, beside the Dawdler and the Arches. **Built (task 4.3), names, people and numbers proposed.** Each has one thing that can be done nowhere else, and the room decides it.
@@ -1195,12 +1286,41 @@ One page for the far places. Task 4.7 writes twelve of them (proposed), all on Q
 
 ### The Near Isles
 
-**Proposed (task 4.2), and built as a first version.** Four small places in reach of a Rowboat, for levels 1 to 25, none of them locked. They share a page of the book, and each is one idea that can be said in a sentence. All four were left lying about by something very large: a hand, a kettle, a candle, and a cloud that was forgotten.
+### Stopclock
 
-- **The Open Palm,** nearest to home, to the east. A giant's stone hand lies open on the sea with clear water in its hollow. Its fingers close from 18:00 to 19:00 and open from 5:00 to 6:00, for everybody alike, and other fish rise in the closed hand. The fingers pass over people's heads and never touch the ground, so nothing of where one may walk changes with them: nobody is shut in, moved or loses a line. The side of the wrist is always open. The lines of the palm glow after dark, and whoever reads the life line to its end finds something.
-- **Drizzle End,** to the west, a soggy islet under one small grey cloud. It rains there whatever the sky does elsewhere, from 14 m off its shore. Its fish wish for rain and have it lent (0.7 of their chance under real rain, and no coat of the rain). Win Puddock is sure that it is about to stop. Alder Gamp chalks up the days. One can fish in the puddle.
-- **Kettle Rock,** to the north, a black stone kettle as wide as a house. At every third hour it whistles for 12 seconds and then boils for 40, and only other fish bite in the boil. **Decided: its retired smith, Berrin Hobday, gives the first heat-proof rod,** free, at level 20, for one fish out of the boil. That fish is 96 in 100 of what bites there.
-- **The Snuffed Light,** to the south, a lighthouse burnt down like a candle, with the snuffer that put it out beside it, in a ring of rocks one wades between. Morwen Hale has a can of oil for its lamp. Whoever has poured it can light the lamp on any evening, for everybody in the room, and it burns until dawn. The beam goes round once in four minutes and lies half a minute over a spot, and fish in it bite after 0.6 of the wait. It never adds up with a shoal or another light.
+**Proposed values (task 4.6),** for levels 40 to 75, 500 m out to the east. The rule is in `packages/content/src/stopclock.ts` and `packages/shared/src/stopclock.ts`, the place in `places/stopclock.ts`.
+
+- **What it is:** a clock tower that lay down in the sea to look at the sky. Its face is a ring of white enamel to walk on, and the middle of it is still water with the wheels in it. It reads upright in the first picture.
+- **Set the hands and it is that hour, there and for that player alone.** At the setting wheel the hands on the great face and the sky over the place turn as the player turns them, and stay as they are left, also after a break, until they are set again or let go with the sun. The hour is lent to the water in the face and to nothing else: a fish that wishes for it keeps 0.7 of its chance, as under any borrowed sky.
+- **Three lost parts open it:** Ottilie Tarry, the clockminder, asks for the short hand from Gullwing Bar, the long one from Kettle Rock and the key from Tidelight Knoll (the Cuckoo bobber). Until then its water has the real hour, like any other.
+- **Six fish:** the Tickfin and the Second Hand mind no hour; the Cockcrow wants dawn, the Gnomon Bream the day, the Dimmet Ray dusk and the Mainspring night.
+- **The Pendulum Rod,** for three Cockcrows: twice as good as another rod at bringing up fish outside their hour, weather or season, and otherwise ordinary for its worth.
+
+### The Weighhouse
+
+**Proposed values (task 4.6),** for levels 40 and up, 530 m out to the west. The rule is in `packages/content/src/weighhouse.ts` and `packages/shared/src/scales.ts`.
+
+- **What it is:** a stone figure on one knee, its eyes shut, holding a beam over its head with a bowl as wide as a boat at either end.
+- **Balance the scales.** A player lays fish from their bag into the empty bowl until it weighs what the stone in the other does, to within 5 in 100. The beam outside leans as they choose. It asks first; then the fish are gone, the basin before the figure fills, and for ten minutes that player can fish it. Favourites and special fish cannot be laid in.
+- **The stone is each player's own** and grows slowly with the heaviest fish they ever caught: 4 kg for a best of 1 kg, 22 kg for one of 100 kg. The heavy and cheap fish of any bag will do, which gives old fish a use at every level. The basin and its time are saved with the fish that paid for them, in one write.
+- **The small scales** weigh any one fish for nothing: against its kind, the player's own best, and the first on that species' board. They read the boards of the book and nothing else, so names are hidden there as they are on the boards.
+- **Four fish** live only in the basin: Makeweight, Pennyweight, Avoirdupois and Equipoise. Hester Scruple, the weighmaster, asks for two Makeweights (the Pocket Scales bobber).
+
+### Raftmarket
+
+**Proposed values (task 4.6),** for levels 25 to 90. `packages/content/src/raftmarket.ts` holds its berths, stalls and people, `packages/shared/src/raftmarket.ts` its rule.
+
+- **What it is:** nine rafts lashed into one, with three striped stalls, strings of lanterns, a well in the middle, and a cat.
+- **It lies somewhere else every day of the game.** Eleven berths, each off a place that is there already, one after another. Which one follows from the time alone, so it is the same on every server and needs no more than a number sent. The notice board on Lanternquay says where it is, for how long, and where it goes next; the chart shows it to everybody, and an arrow points to it from 260 m.
+- **Whoever is on it goes along.** The rafts cast off, the screen is dark for a moment, and everybody on them stands where they stood, at the next berth. Boats tied up to them go too, with whoever is in them, and so does a line that is out. It is said 45 seconds before. A boat that only lies near stays where it is, and one that lies where the rafts tie up is moved aside. The bell calls a player's boat from any berth, and takes home a player who owns none. So nobody is ever stranded, and nobody loses anything.
+- **No coins are taken, and none are given.** Each stall wants a certain fish for each thing, and another at every berth: Dilly Haggerty gives bait, Juno Truck bobbers no shop has, Osric Lash things for tanks. Bait costs fish worth about what the bait costs in coins (a test holds it between 0.95 and 1.35 times), so nothing is made by going round in circles. Favourites, special fish and fish that somebody else caught are never taken, and it asks first.
+- **Four fish** live in its shade and go where it goes: Fenderfish, Awningfin, Haggler and Strungalong. Juno asks for four Fenderfish for Ballast, the cat (the Stowaway bobber).
+
+It was planned for two evenings of each season. A berth for each day of the game was chosen instead: a season is nearly ten hours, and hardly anybody would ever have met it.
+
+### The fish of the Far Isles
+
+One page for the far places, with base XP 28. Task 4.6 writes fourteen of them, in three waters. Prices follow rarity as everywhere. `pnpm pacing far-isles` gives, over these three waters and without bait, about 7,600 coins an hour with the Ferrypole Rod and 11,100 with the Moonrake; the Weighhouse's water counts there as if it were always full, so real hours pay a little less.
 
 A player without a boat cannot sail there alone, as the sea is crossed by sailing only (decided). Two lines on the notice board name the four and say to hop aboard with somebody; the landing bell of each takes a player without a boat home for nothing.
 
@@ -1211,11 +1331,19 @@ A player without a boat cannot sail there alone, as the sea is crossed by sailin
 **Proposed (tasks 4.8 and 4.9), and built as a first version.** It lies far out to the north-east. He sleeps on his back in the sea, and the first camera sees his face upright: chin, mouth, nose, two shut eyes, and hair of basalt. He has pulled the beach up to his chin like a blanket: whoever comes by boat sees his fingers over its hem first.
 
 - **Four heights.** A shore of black sand under his chin, with the dock (0.5 m); the ring of his jaw, up the chin stair, with a way behind the teeth (2.2 m); his tongue, over a chain bridge from the gap of a missing tooth, which is the town's square (1.7 m); and his face, up the stairs by the corners of the mouth (4.8 m), with the ridge of the nose to walk up (8 m) and look down on the town from.
-- **The town.** People live in his back teeth. On the tongue are the forge, which has no fire of its own but a door at the back, a fish buyer, four anvils, and Ysolt's stall with empty pegs, where the rods of task 4.10 are to be sold. Two houses stand on the jaw and two on the cheeks.
-- **Its people:** Tam Wicket on the dock, who has lost a rod and is losing a tooth, and says what lava asks for; Maud Kippering, who smokes fish in his breath and buys them; Ysolt Hammerlow, the smith, whom Berrin Hobday taught; Barnaby Thrum, who keeps the lullaby; Posy Brushett, who brushes the teeth; and Keeper Amity at the shrine. Names were looked up; the lines are proposals.
+- **The town.** People live in his back teeth. On the tongue are the forge, which has no fire of its own but a door at the back, a fish buyer, four anvils, and Ysolt's stall, where her five rods hang. Two houses stand on the jaw and two on the cheeks.
+- **Its people:** Tam Wicket on the dock, who has lost a rod and a tooth, and says what lava asks for; Maud Kippering, who smokes fish in his breath and buys them; Ysolt Hammerlow, the smith, whom Berrin Hobday taught; Barnaby Thrum, who keeps the lullaby; Posy Brushett, who brushes the teeth; and Keeper Amity at the shrine. Names were looked up; the lines are proposals.
 - **The lullaby, which belongs to nowhere else.** At four, at noon and at eight he stirs for a minute: an eye opens, the ground shakes a little, the lava runs hot. The four anvils have to sing him down in eight strokes, always the same tune, and the next anvil glows. Whoever is there strikes it, one player alone or many together. Played to its end he sighs, and for three minutes fish bite after 0.65 of the wait in his lava and off his shore, for everybody; it never adds up with a shoal or a light. If nobody plays it, Barnaby hushes him, and nothing is lost. The room decides every stroke. The numbers are in `packages/content/src/caldera.ts`.
 - **The shrine** lies between his brows, a pillow under a nightcap. It takes the same offerings as the Fen's, at the same prices and with the same rest: one list of wishes for the whole server.
 - **Light and sound of its own:** clear and dusty by day, lit red from below after dark; embers, steam from his pores, smoke from his nostrils in time with the lava's glow. A breath is heard about twice a minute and a hammer now and then by day. Nothing sounds without a pause, by the owner's rule.
+
+**What there is to do (task 4.10, proposed):**
+
+- **Four errands.** _Under the Pillow_: Tam's tooth goes under the giant's pillow at night, and in the morning a coin as wide as a dinner plate lies there. _Something Loud_: a Kippertie, smoked, for Maud's brother Ambrose at Lanternquay, who has worn the same grey one for thirty years. _He Said Hm_: Ysolt's best hook goes to Berrin Hobday, who taught her. _Thirty Teeth_: the six that Posy never reaches. They pay 2,400 to 7,000 coins and two bobbers.
+- **A tale, Something to Hold,** in which no two steps are done in the same way. The lullaby has a second half that nobody plays any more. The player sings him down with the anvils, listens at his ear from a boat at night (a visit that counts only aboard one), hums it to the stone hand of the Open Palm, and plays what it taps on five iron chimes on his cheek. The words end in a worn-away "here is your", for he has lost what he held. Nell Tidewell has the pattern for it. It ends with a knitted whale in his hand on the beach, which stays there for that player, and pays 18,000 coins, 14,000 XP and the Loose Thread. Nothing says outright who sang to him.
+- **Four hidden places,** each with a small tell: a blue thread under one of his hands, a ladder to the nostril that is not corked, which sneezes one out onto the beach, a very small door behind the last tooth, and the corner of his eye. They give coins, bait and two titles, Bless You and Light Sleeper.
+- **Maud asks for one fish after another,** and never for one out of lava from somebody whose rods would burn. The Tide Table has two jobs of the place, 30 fish out of lava and singing him to sleep, for whoever fishes there. Two of the guilds' bounty fish live off its shore, where any rod will do.
+- **Hints elsewhere:** a tip on the notice board, a red light that breathes in Morwen's words, an island that snores in Tamsin's, and Berrin, whose pupil Ysolt is.
 
 **Lava (task 4.9, proposed where not decided above):**
 

@@ -23,7 +23,7 @@ import { buildFish } from './build';
 import type { FishDesign } from './design';
 import { SideView } from './SideView';
 import { eyeSpots, Spine, wholeLength } from './shape';
-import { dress } from './variant';
+import { type Dressed, dress } from './variant';
 
 /** How brightly glowing patches shine, and how far that rises and falls. */
 const PATCH_GLOW = 0.7;
@@ -34,8 +34,21 @@ const SHIMMER_STRENGTH = 0.55;
 const GAP_IN_PORTRAIT = 0.6;
 
 const IRIS_COLOR = 0xf2ead0;
+/** The dark part of an eye in shares of its size: a pupil, or the line under the lid of one that is shut. */
+const OPEN_PUPIL = { tall: 0.55, long: 0.55, down: 0, ahead: 0.08 };
+const SHUT_LINE = { tall: 0.3, long: 1.15, down: 0.35, ahead: 0 };
 /** How far a wing beats up and down, as a share of what a tail swings. */
 const FLAP = 1.6;
+
+/** An eyelid is as the skin round it: the paint over that place, if there is any. */
+function lidColour(design: FishDesign, dressed: Dressed): number {
+  const at = design.eyesAt?.along ?? 0;
+  const band = design.marks?.find(
+    ({ from, to, rows: [first, last] = [0, 4] }) =>
+      at >= from && at < to && first <= 1 && last >= 1,
+  );
+  return band ? dressed.paint(band.color) : dressed.colors.side;
+}
 
 /**
  * One fish built from a design. It faces along +Z with its centre at the
@@ -142,8 +155,12 @@ export class FishModel {
 
     // --- Eyes ---
     const eyeSize = design.eye * design.length * design.depth;
+    const shut = design.eyesAt?.shut === true;
+    const lid = shut ? SHUT_LINE : OPEN_PUPIL;
     const iris = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize, eyeSize));
-    const pupil = faceted(new THREE.BoxGeometry(eyeSize * 0.5, eyeSize * 0.55, eyeSize * 0.55));
+    const pupil = faceted(
+      new THREE.BoxGeometry(eyeSize * 0.5, eyeSize * lid.tall, eyeSize * lid.long),
+    );
     let lamp: ToonMaterial | undefined;
     if (dressed.eye !== undefined) {
       const light = uniform(new THREE.Color(dressed.eye)).rgb;
@@ -154,11 +171,20 @@ export class FishModel {
     }
     for (const { at, side } of eyeSpots(design)) {
       const [x, y, z] = at;
-      const white = new THREE.Mesh(iris, lamp ?? toon(IRIS_COLOR));
+      const white = new THREE.Mesh(
+        iris,
+        lamp ?? toon(shut ? lidColour(design, dressed) : IRIS_COLOR),
+      );
       white.position.set(...spine.place(at));
       // A lit eye is light all through, with no pupil.
       const dark = new THREE.Mesh(pupil, lamp ?? toon(palette.eye));
-      dark.position.set(...spine.place([x + side * eyeSize * 0.12, y, z + eyeSize * 0.08]));
+      dark.position.set(
+        ...spine.place([
+          x + side * eyeSize * 0.12,
+          y - eyeSize * lid.down,
+          z + eyeSize * lid.ahead,
+        ]),
+      );
       for (const part of [white, dark]) part.rotation.x = spine.tilt(0.5 - z / design.length);
       this.leaning.add(white, dark);
     }

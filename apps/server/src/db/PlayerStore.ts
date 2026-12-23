@@ -865,7 +865,7 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Recipe,
+    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
     times: number,
     fish: readonly string[],
   ): Promise<void> {
