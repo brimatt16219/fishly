@@ -1,7 +1,13 @@
 // What an hour of fishing is meant to give in each area, and what the main path costs.
 // Every number here is a design target to tune, not a measured value.
 
-import { BOOK, AREAS as CONTENT_AREAS, FISH, LEVELS } from '../../packages/content/src/index.ts';
+import {
+  BOOK,
+  AREAS as CONTENT_AREAS,
+  FISH,
+  LEVELS,
+  RODS,
+} from '../../packages/content/src/index.ts';
 import { xpToNext as sharedXpToNext } from '../../packages/shared/src/index.ts';
 
 // The level curve is game data; 135 puts the level cap at roughly 650 active hours.
@@ -55,3 +61,33 @@ export const ROD_PRICES = [
 // Species mastery: catches of one species needed for each tier.
 export const MASTERY_TIERS = BOOK.mastery;
 export const SPECIES_AT_LAUNCH = 152;
+
+/**
+ * The main rod in hand from a level on, as `pnpm economy` has a player buy them who does not
+ * hurry, and the best heat-proof one, for places with lava. The first is given at 20.
+ */
+const IN_HAND = {
+  main: [
+    [1, 'driftwood-rod'],
+    [4, 'quayside-rod'],
+    [8, 'lamplighter-rod'],
+    [18, 'stairwright-rod'],
+    [27, 'reefheart-rod'],
+    [40, 'ferrypole-rod'],
+    [52, 'moonrake-rod'],
+    [70, 'cradlerail-rod'],
+    [85, 'hundredheat-rod'],
+  ],
+  heatproof: [
+    [20, 'pothook-rod'],
+    [60, 'toothpick-rod'],
+    [70, 'cradlerail-rod'],
+    [85, 'hundredheat-rod'],
+  ],
+};
+/** The rods a player of this level has with them: the main one and, if it is another, one for lava. */
+export function rodsAt(level) {
+  const best = (list) => list.filter(([from]) => from <= level).at(-1)?.[1];
+  const ids = new Set([best(IN_HAND.main), best(IN_HAND.heatproof)]);
+  return RODS.filter(({ id }) => ids.has(id));
+}

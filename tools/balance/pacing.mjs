@@ -12,7 +12,7 @@ import {
   hoursIn,
   totalRate,
 } from '../../packages/shared/src/index.ts';
-import { averageWorth, NOTHING, OTHER_SECONDS, play, rowOf } from './play.mjs';
+import { averageWorth, leastSure, NOTHING, playAll, rowOf } from './play.mjs';
 import {
   AREAS,
   isWritten,
@@ -23,10 +23,6 @@ import {
   TARGETS,
   xpToNext,
 } from './targets.mjs';
-
-const CASTS = Number(process.env.CASTS ?? 20_000);
-/** Casts for each bait, which needs less care than the main table. */
-const BAIT_CASTS = Number(process.env.BAIT_CASTS ?? 8_000);
 
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
 
@@ -145,10 +141,16 @@ console.table(
   ),
 );
 
-// `node pacing.mjs open-sea` plays that area alone.
+// `pnpm pacing open-sea` plays that area alone, `pnpm pacing none` no fish at all, and
+// `pnpm pacing open-sea every` tries each bait with every main rod, not only the last two.
 const only = process.argv[2];
+const everyRod = process.argv[3] === 'every';
 // A flower's visitor comes once for hours of growing (`cinderbloom.ts`): no hour of fishing is spent there.
 const ONCE = CONTENT.beds.flowers.map(({ habitat }) => habitat);
+const mainRods = RODS.filter((entry) => entry.path === 'main');
+/** Printed under each table: only the fights are left to chance. */
+const howSure = (played) =>
+  `Coins and XP are out by less than ${leastSure(played)}, 19 times of 20.`;
 for (const written of CONTENT_AREAS) {
   const area = {
     ...written,
@@ -159,23 +161,15 @@ for (const written of CONTENT_AREAS) {
   // What comes only from a trap is on no hook.
   if (local.length === 0 || area.id === CONTENT.traps.only.area) continue;
   const target = TARGETS[area.id];
-  const rows = [];
   // The sea's waters are far apart, so each counts on its own, and with a shoal. Lava is a
   // choice too, for it takes another rod.
-  const best = RODS.filter((entry) => entry.path === 'main').at(-1);
+  const best = mainRods.at(-1);
   const lava = area.habitats.some(({ liquid }) => liquid);
   const waters = area.levels && !lava ? [] : area.habitats;
   const his = CONTENT.sleeper.area === area.id;
   const sooner = his ? CONTENT.sleeper.wait : CONTENT.shoals.wait;
   const when = his ? 'as he sighs' : 'in a shoal';
-  const byWater = waters.flatMap((habitat) =>
-    [1, sooner].map((wait) => {
-      const { fresh, hours } = play(area, best, CASTS, NOTHING, wait, [habitat]);
-      const { rod: water, ...numbers } = rowOf(habitat.name, fresh, hours);
-      return { water: wait === 1 ? water : `${water}, ${when}`, ...numbers };
-    }),
-  );
-  // What this area sells, the main path up to it, and what guilds sell.
+  // What this area sells, the main path up to it, what guilds sell, and every rod for lava.
   const here = RODS.filter(
     (entry) =>
       entry.path === 'main' ||
@@ -183,21 +177,33 @@ for (const written of CONTENT_AREAS) {
       entry.soldIn === area.id ||
       (lava && entry.heatproof),
   );
-  for (const rod of here) {
-    const { fresh, mastered, hours } = play(area, rod, CASTS);
-    const where = lava && !rod.heatproof ? ' (shore)' : '';
-    rows.push(
-      rowOf(rod.name + where, fresh, hours),
-      rowOf(`${rod.name}${where}, all mastered`, mastered, hours),
-    );
-  }
+  const rods = await playAll(here.map((rod) => ({ area, rod })));
   console.log(
     `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,
   );
-  console.table(rows);
-  if (byWater.length > 0) {
+  console.table(
+    here.flatMap((rod, i) => {
+      const where = lava && !rod.heatproof ? ' (shore)' : '';
+      return [
+        rowOf(rod.name + where, rods[i].fresh),
+        rowOf(`${rod.name}${where}, all mastered`, rods[i].mastered),
+      ];
+    }),
+  );
+  console.log(howSure(rods));
+  if (waters.length > 0) {
+    const asked = waters.flatMap((habitat) =>
+      [1, sooner].map((wait) => ({ area, rod: best, wait, habitats: [habitat] })),
+    );
+    const played = await playAll(asked);
     console.log(`\nEach water with the ${best.name}.`);
-    console.table(byWater);
+    console.table(
+      asked.map(({ wait, habitats: [{ name }] }, i) => {
+        const { rod: water, ...numbers } = rowOf(name, played[i].fresh);
+        return { water: wait === 1 ? water : `${water}, ${when}`, ...numbers };
+      }),
+    );
+    console.log(howSure(played));
   }
   // A region of small places has none: it is a choice beside the big areas.
   if (target) {
@@ -214,25 +220,26 @@ for (const written of CONTENT_AREAS) {
     `Variants are in the coins above. They add ${((day(false) - 1) * 100).toFixed(1)}% to the average fish's price, ${((day(true) - 1) * 100).toFixed(1)}% on a clean catch.`,
   );
 
-  // Each bait beside none, with every main-path rod but the first. Coins are
-  // after paying for the bait, a piece for each cast.
-  for (const rod of RODS.filter((entry) => entry.path === 'main').slice(1)) {
-    const table = [undefined, ...CONTENT.baits].map((bait) => {
-      const loadout = bait ? { bait, charms: [] } : NOTHING;
-      const { fresh, hours } = play(area, rod, BAIT_CASTS, loadout);
-      const seconds = fresh.busy / hours + OTHER_SECONDS;
-      const perHour = 3600 / seconds;
-      const coins = fresh.coins / hours - (bait?.price ?? 0);
+  // Each bait beside none. Coins are after paying for the bait, a piece for each cast.
+  for (const rod of everyRod ? mainRods.slice(1) : mainRods.slice(-2)) {
+    const baits = [undefined, ...CONTENT.baits];
+    const played = await playAll(
+      baits.map((bait) => ({ area, rod, ...(bait && { loadout: { ...NOTHING, bait } }) })),
+    );
+    const table = baits.map((bait, i) => {
+      const { coinsPerCast, castsPerHour, xpPerHour } = played[i].fresh;
+      const price = bait?.price ?? 0;
       return {
         bait: bait?.name ?? 'none',
-        price: bait?.price ?? 0,
-        coinsPerCast: (fresh.coins / hours).toFixed(1),
-        castsPerHour: Math.round(perHour),
-        xpPerHour: Math.round((fresh.xp / hours) * perHour),
-        coinsPerHour: Math.round(coins * perHour),
+        price,
+        coinsPerCast: coinsPerCast.toFixed(1),
+        castsPerHour: Math.round(castsPerHour),
+        xpPerHour: Math.round(xpPerHour),
+        coinsPerHour: Math.round((coinsPerCast - price) * castsPerHour),
       };
     });
     console.log(`\nBait with the ${rod.name}, in ${area.name}. Coins are after paying for it.`);
     console.table(table);
+    console.log(howSure(played));
   }
 }
