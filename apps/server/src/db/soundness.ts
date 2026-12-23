@@ -97,7 +97,8 @@ async function look(tx: Transaction, sums: boolean): Promise<Soundness> {
       left join (select player_id, content_id, sum(change) as sum from stock_log group by 1, 2) l
         on l.player_id = s.player_id and l.content_id = s.content_id
       where s.count <> s.fished + coalesce(l.sum, 0)`);
-    if (parts?.wrong) problems.push(`Parts in pouches that are not as the log says: ${parts.wrong}.`);
+    if (parts?.wrong)
+      problems.push(`Parts in pouches that are not as the log says: ${parts.wrong}.`);
   }
 
   // Counters that lag behind would give a new row the id of an old one: the usual fault of a copy made by hand.
