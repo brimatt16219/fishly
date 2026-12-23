@@ -61,6 +61,8 @@ export interface InsideShowOptions {
   done: () => Done;
   /** Whether the spirit bell has a room standing as it was. */
   past?: () => boolean;
+  /** How a room looks that is another in every dream (`caldera/DreamShow.ts`). */
+  dreamt?: (room: string) => Partial<RoomLook> | undefined;
   ask: (request: DoorRequest) => void;
   say: (words: string) => void;
   /** Darkens the picture for so many seconds, from now. */
@@ -99,7 +101,9 @@ export class InsideShow {
     for (const turn of turns) {
       if (done && hasDone(turn.once, done)) now = { ...now, ...turn.look };
     }
-    return past && this.options.past?.() ? { ...now, ...past.look } : now;
+    if (past && this.options.past?.()) return { ...now, ...past.look };
+    const dreamt = this.options.dreamt?.(room.id);
+    return dreamt ? { ...now, ...dreamt } : now;
   }
 
   /** The same as the sky takes it. */

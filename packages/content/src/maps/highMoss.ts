@@ -55,9 +55,7 @@ export const MOSS_LAMPS = [
 const WALKWAYS: readonly Row[] = [
   ['fen-walk', -26, MOSS.foot + 0.1, 9.9, 82],
   ['fen-walk-half', -28.2, MOSS.foot + 0.1, 10.2, 82, 1],
-  ...shape.steps.map(
-    ({ x, z, from }, i): Row => ['turf-steps', x, from, z, 0, i === 0 ? 0 : 1],
-  ),
+  ...shape.steps.map(({ x, z, from }, i): Row => ['turf-steps', x, from, z, 0, i === 0 ? 0 : 1]),
 ];
 
 const LAMPS: readonly Row[] = [
@@ -88,22 +86,27 @@ const THINGS: readonly Row[] = [
 ];
 
 /** Cotton grass and sundew: the middle of each patch, how far it reaches and how many. */
-const PATCHES: readonly (readonly [x: number, z: number, y: number, reach: number, count: number])[] =
-  [
-    [-55.6, -9.6, MOSS.top, 1.7, 7],
-    [-42, -7, MOSS.top, 1.9, 8],
-    [-37.4, -9.6, MOSS.top, 2.4, 9],
-    [-47.6, -4.6, MOSS.top, 1.2, 4],
-    [-53, -4.9, MOSS.top, 1, 3],
-    [-57.6, -1.2, MOSS.middle, 1.6, 6],
-    [-36, -0.4, MOSS.middle, 1.3, 5],
-    [-32.4, -5, MOSS.middle, 1, 4],
-    [-58, 3.6, MOSS.low, 1.2, 4],
-    [-30.6, 1.4, MOSS.low, 1, 4],
-    [-54, 10.9, MOSS.foot, 1.6, 5],
-    [-31.4, 9.4, MOSS.foot, 1.3, 4],
-    [-59, 7.6, MOSS.foot, 1, 3],
-  ];
+const PATCHES: readonly (readonly [
+  x: number,
+  z: number,
+  y: number,
+  reach: number,
+  count: number,
+])[] = [
+  [-55.6, -9.6, MOSS.top, 1.7, 7],
+  [-42, -7, MOSS.top, 1.9, 8],
+  [-37.4, -9.6, MOSS.top, 2.4, 9],
+  [-47.6, -4.6, MOSS.top, 1.2, 4],
+  [-53, -4.9, MOSS.top, 1, 3],
+  [-57.6, -1.2, MOSS.middle, 1.6, 6],
+  [-36, -0.4, MOSS.middle, 1.3, 5],
+  [-32.4, -5, MOSS.middle, 1, 4],
+  [-58, 3.6, MOSS.low, 1.2, 4],
+  [-30.6, 1.4, MOSS.low, 1, 4],
+  [-54, 10.9, MOSS.foot, 1.6, 5],
+  [-31.4, 9.4, MOSS.foot, 1.3, 4],
+  [-59, 7.6, MOSS.foot, 1, 3],
+];
 const cotton: Row[] = PATCHES.flatMap(([x, z, y, reach, count], patch) =>
   Array.from({ length: count }, (_, i): Row => {
     // A sunflower's turn, so that no two of a patch stand in a row.

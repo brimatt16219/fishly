@@ -12,7 +12,7 @@
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
 import type { CupRules } from './cupTypes.ts';
-import type { HomeRules } from './homeTypes.ts';
+import type { DreamRules } from './dreamTypes.ts';
 import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
@@ -31,6 +31,7 @@ import type {
 } from './gearTypes.ts';
 import type { GuildRules } from './guildTypes.ts';
 import type { HazardRules } from './hazardTypes.ts';
+import type { HomeRules } from './homeTypes.ts';
 import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { FruitId } from './orchard.ts';
@@ -40,6 +41,7 @@ import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTy
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
 export type * from './cupTypes.ts';
+export type * from './dreamTypes.ts';
 export type * from './homeTypes.ts';
 export type * from './insideTypes.ts';
 export type * from './tradeTypes.ts';
@@ -61,6 +63,7 @@ export const AREA_IDS = [
   'room-below',
   'scullery',
   'mistmere-within',
+  'emberjaw-within',
   'pot-luck',
   'near-isles',
   'midway-isles',
@@ -507,6 +510,8 @@ export type Earn =
   | { by: 'cup'; waters: number }
   /** People of the past seen home in Mistmere Fen, to so many different houses (`homes.ts`). */
   | { by: 'homes'; count: number }
+  /** A fish landed in so many different dreams of the giant of Emberjaw (`dreams.ts`). */
+  | { by: 'dreams'; count: number }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
   | { by: 'boss'; boss: string; wins: number; unhurt?: true }
   /** One of the great fish of a hunt landed so many times, or so many different ones. */
@@ -540,6 +545,8 @@ export interface HiddenPlace {
   reach: number;
   /** What the button there says. Without one, being there is enough. */
   label?: string;
+  /** It is only there while its player is in this dream of the giant's, by the word for it (`dreams.ts`). */
+  dream?: string;
   /** It takes the flame of the lantern that the mist of its island asks for. */
   light?: true;
   /** Where whoever presses the button comes out. */
@@ -1129,6 +1136,7 @@ export interface Content {
   insides: readonly Inside[];
   cups: CupRules;
   homes: HomeRules;
+  dreams: DreamRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
@@ -1279,6 +1287,8 @@ export interface IslandMap {
     liquid?: 'lava';
     /** Gone while the spirit bell rings: nothing is cast into it then. */
     drains?: true;
+    /** Which water it is follows from its player's own dream. Without one it is none. */
+    dreamt?: true;
   }[];
   /** Raised ground beside such pools and how high it is, the highest first. All other ground counts as the shore. */
   terraces?: readonly { y: number; outline: readonly Corner[] }[];

@@ -11,6 +11,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { DAWDLER_FISH } from './fish/dawdler.ts';
 import { DRIZZLE_END_FISH } from './fish/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_FISH } from './fish/emberjawCaldera.ts';
+import { EMBERJAW_WITHIN_FISH } from './fish/emberjawWithin.ts';
 import { GLASSWRACK_FISH } from './fish/glasswrack.ts';
 import { GREAT_FISH } from './fish/greatFish.ts';
 import { KETTLE_ROCK_FISH } from './fish/kettleRock.ts';
@@ -19,6 +20,7 @@ import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { LONG_LEGS_FISH } from './fish/longLegs.ts';
 import { LOW_HOLD_FISH } from './fish/lowHold.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
+import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { MOTHWICK_WOOD_FISH } from './fish/mothwickWood.ts';
 import { OPEN_PALM_FISH } from './fish/openPalm.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
@@ -26,7 +28,6 @@ import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { QUARTERHOLM_FISH } from './fish/quarterholm.ts';
 import { RAFTMARKET_FISH } from './fish/raftmarket.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
-import { MISTMERE_WITHIN_FISH } from './fish/mistmereWithin.ts';
 import { SCULLERY_FISH } from './fish/scullery.ts';
 import { SKYGLASS_FLATS_FISH } from './fish/skyglassFlats.ts';
 import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
@@ -66,10 +67,10 @@ export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { BEDS } from './cinderbloom.ts';
 export { CUPS } from './cups.ts';
-export { HOMES } from './homes.ts';
 export type * from './cupTypes.ts';
-export type * from './homeTypes.ts';
 export { DAWDLER, DAWDLER_JOINTS } from './dawdler.ts';
+export { DREAMS } from './dreams.ts';
+export type * from './dreamTypes.ts';
 export type * from './emberTypes.ts';
 export { ENCHANTS } from './enchants.ts';
 export type * from './farTypes.ts';
@@ -109,6 +110,8 @@ export type * from './hazardTypes.ts';
 export { HAZARD_KINDS } from './hazardTypes.ts';
 export { HIDDEN_PLACES, TITLES } from './hidden.ts';
 export { HOLD_HATCH, HOLD_RULES } from './hold.ts';
+export { HOMES } from './homes.ts';
+export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
@@ -310,6 +313,7 @@ export const FISH: readonly FishSpecies[] = [
   ...ROOM_BELOW_FISH,
   ...SCULLERY_FISH,
   ...MISTMERE_WITHIN_FISH,
+  ...EMBERJAW_WITHIN_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...WINDFALL_ORCHARD_FISH,

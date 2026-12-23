@@ -119,6 +119,21 @@ export const AREAS: readonly Area[] = [
       { id: 'high-water', name: 'The High Water' },
     ],
   },
+  // Inside the head of the giant of Emberjaw (`insides/emberInsides.ts`): the sea
+  // in his ear, and what he dreams of (`dreams.ts`).
+  {
+    id: 'emberjaw-within',
+    name: 'Emberjaw Within',
+    levels: null,
+    baseXp: 32,
+    habitats: [
+      { id: 'ear-water', name: 'The Sea in His Ear' },
+      { id: 'dream-sea', name: 'A Dream of the Sea' },
+      { id: 'dream-snow', name: 'A Dream of Snow' },
+      { id: 'dream-supper', name: 'A Dream of Supper' },
+      { id: 'dream-night', name: 'A Dream of Good Night' },
+    ],
+  },
   // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',

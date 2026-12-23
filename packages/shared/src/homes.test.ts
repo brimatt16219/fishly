@@ -91,9 +91,9 @@ describe('seeing somebody home', () => {
       expect(drawn).toBeDefined();
       if (!drawn) return;
       expect(known).not.toContain(drawn.home.house);
-      expect(Math.hypot(drawn.stray.x - drawn.home.x, drawn.stray.z - drawn.home.z)).toBeGreaterThan(
-        14,
-      );
+      expect(
+        Math.hypot(drawn.stray.x - drawn.home.x, drawn.stray.z - drawn.home.z),
+      ).toBeGreaterThan(14);
       known.push(drawn.home.house);
       last = { stray: drawn.stray.id, house: drawn.home.house };
     }

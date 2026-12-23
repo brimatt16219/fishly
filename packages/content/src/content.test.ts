@@ -260,7 +260,7 @@ describe('bait, charms and bobbers', () => {
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
       list.filter(
         ({ earn }) =>
-          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt', 'homes'].includes(
+          !['quest', 'made', 'blown', 'swap', 'cards', 'guild', 'hunt', 'homes', 'dreams'].includes(
             earn?.by ?? '',
           ),
       );

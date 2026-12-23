@@ -2,7 +2,7 @@ import type { HazardGround } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
-import type { AreaId, Corner, HiddenPlace, SeaPlace } from './types.ts';
+import type { AreaId, Corner, HiddenPlace, SeaPlace, TimeOfDay } from './types.ts';
 
 /**
  * What lies indoors, as data: caves, cellars, halls and homes. An inside is a
@@ -36,6 +36,10 @@ export interface Opens {
   quest?: { id: string; from?: number };
   /** A hidden place found. */
   found?: string;
+  /** The hour, for something that is shut by day or by night. */
+  time?: readonly TimeOfDay[];
+  /** Something whispered to the giant of Emberjaw that he is dreaming of now (`dreams.ts`). */
+  dreams?: true;
 }
 
 export interface InsideDoor {
@@ -114,6 +118,8 @@ export interface RoomPool {
   shines?: readonly { x: number; y: number; z: number }[];
   /** Dark shapes that swim in it, for looks. */
   shapes?: number;
+  /** What water it is, and how it looks, follows from what its player has whispered (`dreams.ts`). */
+  dreamt?: true;
 }
 
 /** The outlines of a room, which Blender builds its shell from. */
@@ -174,8 +180,8 @@ export interface InsideRoom {
    */
   past?: {
     look: Partial<RoomLook>;
-    then?: readonly Row[];
-    now?: readonly Row[];
+    thenOnly?: readonly Row[];
+    nowOnly?: readonly Row[];
     folk?: readonly {
       as: 'man' | 'woman' | 'child' | 'old';
       x: number;

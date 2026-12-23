@@ -32,6 +32,8 @@ import {
   type Device,
   type DoorMessage,
   type DoorRequest,
+  type DreamMessage,
+  type DreamRequest,
   type EmberMessage,
   type EmberRequest,
   type FindsMessage,
@@ -43,10 +45,10 @@ import {
   type HallRequest,
   type HandsMessage,
   type HandsRequest,
-  type HomeMessage,
-  type HomeRequest,
   type HazardMessage,
   type HazardRequest,
+  type HomeMessage,
+  type HomeRequest,
   type HuntMessage,
   type HuntRequest,
   type IsleMessage,
@@ -271,7 +273,7 @@ export interface RoomEvents {
   /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
   cups(message: CupMessage): void;
   /** Those who are lost in Mistmere Fen while the bell rings. */
-  within(message: HomeMessage): void;
+  within(message: HomeMessage | DreamMessage): void;
   /** Where the hands of Stopclock stand for this player. */
   hands(message: HandsMessage): void;
   /** How long the player's basin at the Weighhouse holds water. */
@@ -481,8 +483,8 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.cups, request);
   }
 
-  /** Takes the hand of somebody who is lost, or knocks at a house with them. */
-  askHome(request: HomeRequest): void {
+  /** Takes the hand of somebody who is lost, or knocks at a house with them; or whispers to a giant. */
+  askWithin(request: HomeRequest | DreamRequest): void {
     if (this.available) this.room?.send(ROOM.within, request);
   }
 
@@ -724,7 +726,7 @@ export class Connection implements FishingLink {
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
-    on(ROOM.within, (message: HomeMessage) => this.events.within(message));
+    on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
     on(ROOM.hall, (message: HallMessage) => this.events.hall(message));

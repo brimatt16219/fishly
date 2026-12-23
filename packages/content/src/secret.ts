@@ -25,6 +25,7 @@ import { CHARMS } from './charms.ts';
 import { BEDS } from './cinderbloom.ts';
 import { CUPS } from './cups.ts';
 import { DAWDLER } from './dawdler.ts';
+import { DREAMS } from './dreams.ts';
 import { ENCHANTS } from './enchants.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { KILN } from './glasswrackKiln.ts';
@@ -58,6 +59,7 @@ import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { DAWDLER_SECRETS } from './secret/dawdler.ts';
 import { DRIZZLE_END_SECRETS } from './secret/drizzleEnd.ts';
 import { EMBERJAW_CALDERA_SECRETS } from './secret/emberjawCaldera.ts';
+import { EMBERJAW_WITHIN_SECRETS } from './secret/emberjawWithin.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
 import { GLASSWRACK_SECRETS } from './secret/glasswrack.ts';
@@ -70,6 +72,7 @@ import { DRIFTING_LIGHTS } from './secret/lights.ts';
 import { LONG_LEGS_SECRETS } from './secret/longLegs.ts';
 import { LOW_HOLD_SECRETS } from './secret/lowHold.ts';
 import { MISTMERE_FEN_SECRETS } from './secret/mistmereFen.ts';
+import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { MOTHWICK_WOOD_SECRETS } from './secret/mothwickWood.ts';
 import { CATCH_ODDS } from './secret/odds.ts';
 import { OPEN_PALM_SECRETS } from './secret/openPalm.ts';
@@ -81,7 +84,6 @@ import { QUICK_WATERS } from './secret/quickWaters.ts';
 import { RAFTMARKET_SECRETS } from './secret/raftmarket.ts';
 import { ROOM_BELOW_SECRETS } from './secret/roomBelow.ts';
 import { CATCH_RULES } from './secret/rules.ts';
-import { MISTMERE_WITHIN_SECRETS } from './secret/mistmereWithin.ts';
 import { SCULLERY_SECRETS } from './secret/scullery.ts';
 import { SHADOW_ODDS } from './secret/shadows.ts';
 import { SHOAL_RULES } from './secret/shoals.ts';
@@ -145,6 +147,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...ROOM_BELOW_SECRETS,
   ...SCULLERY_SECRETS,
   ...MISTMERE_WITHIN_SECRETS,
+  ...EMBERJAW_WITHIN_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...WINDFALL_ORCHARD_SECRETS,
@@ -231,6 +234,7 @@ export const CONTENT: Content = {
   insides: INSIDES,
   cups: CUPS,
   homes: HOMES,
+  dreams: DREAMS,
   titles: TITLES,
   social: SOCIAL,
   guilds: GUILDS,

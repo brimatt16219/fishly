@@ -651,7 +651,12 @@ function reeds(stands: readonly Stand[], lit: number, seed: number): Placement[]
       const x = cx + far * Math.cos(angle);
       const z = cz + far * Math.sin(angle);
       const [dice, size, turn, version] = [random(), random(), random(), random()];
-      if ([...Object.values(land), HIGH_MOSS.land.moss].some((outline) => insideOutline(outline, x, z))) continue;
+      if (
+        [...Object.values(land), HIGH_MOSS.land.moss].some((outline) =>
+          insideOutline(outline, x, z),
+        )
+      )
+        continue;
       const way = toWay(x, z);
       if (way < 0.35) continue;
       const tall = way < 1.5 ? 0.45 : way < 3.5 ? 1.05 : 1.35;

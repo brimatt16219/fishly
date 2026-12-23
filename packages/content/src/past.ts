@@ -168,7 +168,10 @@ export const GHOSTS: readonly Ghost[] = [
         ),
       ],
       fades: 5,
-      lines: [REEDS_LINE, 'Up on the Moss it is dry. It always was. We shall look back from there.'],
+      lines: [
+        REEDS_LINE,
+        'Up on the Moss it is dry. It always was. We shall look back from there.',
+      ],
     }),
   ),
 ];

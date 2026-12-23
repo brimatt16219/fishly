@@ -94,7 +94,8 @@ const HOUSES: readonly LostHome[] = [
       'People knock on our window in the night and say: are you awake? Then Father goes out.',
       'We have an oar on the roof, so that people know who to wake.',
     ],
-    thanks: 'He left the oar out. Then he is in. He will want to row you somewhere. Do not let him.',
+    thanks:
+      'He left the oar out. Then he is in. He will want to row you somewhere. Do not let him.',
     light: at(23.6, 41.2),
   },
   {

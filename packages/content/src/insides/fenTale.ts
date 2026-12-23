@@ -112,7 +112,8 @@ export const FEN_TALE: readonly Quest[] = [
       },
       {
         goal: "Pick up Nan's boat from the kitchen floor",
-        waiting: 'By the door, is it? Then you have to be quick. The floor is only there for two minutes.',
+        waiting:
+          'By the door, is it? Then you have to be quick. The floor is only there for two minutes.',
         task: {
           by: 'find',
           label: 'Pick up the boat',
@@ -249,7 +250,8 @@ export const FEN_TALE: readonly Quest[] = [
     steps: [
       {
         goal: 'Find the cake, inside the High Moss',
-        waiting: 'One step down from here, in the face of the peat. Look for where the moss is too bright.',
+        waiting:
+          'One step down from here, in the face of the peat. Look for where the moss is too bright.',
         task: {
           by: 'find',
           label: 'Cut a slice',

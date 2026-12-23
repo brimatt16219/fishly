@@ -24,6 +24,8 @@ const nothing: Done = { records: [], places: [] };
 const everything: Done = {
   records: CONTENT.quests.map(({ id }) => ({ quest: id, step: 99, done: true })),
   places: HIDDEN_PLACES.map(({ id }) => id),
+  time: 'night',
+  dreams: true,
 };
 const door = (id: string, side: 'a' | 'b'): Threshold => {
   const found = doors.find((one) => one.door.id === id && one.side === side);
@@ -123,6 +125,7 @@ describe('the rooms of every inside', () => {
 const LANDINGS: Readonly<Record<string, { x: number; z: number }>> = {
   'coral-steps': { x: 103, z: 408 },
   'mistmere-fen': { x: -316 + 38, z: -236 + 32.6 },
+  'emberjaw-caldera': { x: 548.3, z: -433.2 },
 };
 
 describe('a room that the bell empties', () => {

@@ -2,6 +2,7 @@ import { BELLOWS_HATCH } from './bellows.ts';
 import { CALDERA_HIDDEN, CALDERA_TITLES } from './calderaQuests.ts';
 import { HUNT_TITLES } from './huntGear.ts';
 import { CORAL_HIDDEN, CORAL_TITLES } from './insides/coralTale.ts';
+import { EAR_HIDDEN, EAR_TITLES } from './insides/emberTale.ts';
 import { FEN_WITHIN_HIDDEN, FEN_WITHIN_TITLES } from './insides/fenTale.ts';
 import { JAW } from './maps/emberjawCaldera.ts';
 import { BELLOWS_HIDDEN } from './places/bellowsFolk.ts';
@@ -125,6 +126,7 @@ export const HIDDEN_PLACES: readonly HiddenPlace[] = [
   ...BELLOWS_HIDDEN(BELLOWS_HATCH, JAW.tongue),
   ...EMBER_HIDDEN,
   ...CALDERA_HIDDEN,
+  ...EAR_HIDDEN,
 ];
 
 /** Titles that are not for mastering a fish. Worn under the name, and chosen in the quest book. */
@@ -150,6 +152,7 @@ export const TITLES: readonly Title[] = [
   ...CORAL_TITLES,
   ...FEN_WITHIN_TITLES,
   ...CALDERA_TITLES,
+  ...EAR_TITLES,
   { id: 'sooty', name: 'Sooty', earn: { by: 'places', ids: ['humming-well'] } },
   { id: 'good-company', name: 'In Good Company', earn: { by: 'guildPoints', points: 1_000 } },
   { id: 'steady-oar', name: 'Steady Oar', earn: { by: 'guildPoints', points: 10_000 } },

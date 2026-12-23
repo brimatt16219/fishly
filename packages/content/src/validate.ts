@@ -480,6 +480,9 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
     case 'cup':
       entry.whole('earn.waters', earn.waters, 1, content.cups.courses[0]?.legs.length ?? 0);
       break;
+    case 'dreams':
+      entry.whole('earn.count', earn.count, 1, content.dreams.words.length);
+      break;
     case 'homes':
       entry.whole('earn.count', earn.count, 1, content.homes.houses.length);
       break;

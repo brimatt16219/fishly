@@ -121,6 +121,15 @@ export const BOBBERS: readonly Bobber[] = [
     effect: { kind: 'embers', colors: [0xfff0c0, 0xffc860, 0xe08a3c], rate: 0.8, burst: 9 },
   },
   {
+    id: 'cradle-mobile',
+    name: 'Cradle Mobile',
+    description: 'A wave, a flake, a pea and a lamp, going slowly round.',
+    soldIn: null,
+    price: 0,
+    earn: { by: 'dreams', count: 4 },
+    effect: { kind: 'glint', colors: [0xffffff, 0xffe9a8, 0xa0b0ff], rate: 0.7, burst: 9 },
+  },
+  {
     id: 'quay-lantern',
     name: 'Quay Lantern',
     description: 'A small light from the old quay, for all who know its fish.',

@@ -10,6 +10,10 @@ export const INSIDE_EFFECTS = [
   'crockery',
   'kilnTick',
   'bellHum',
+  'mumble',
+  'farTown',
+  'tinyAnvil',
+  'coinDrop',
 ] as const;
 export type InsideEffect = (typeof INSIDE_EFFECTS)[number];
 
@@ -47,6 +51,45 @@ export function insideRecipes(tone: Tone, hiss: Hiss): Record<InsideEffect, Reci
     bellHum: (kit, out, when) => {
       tone(kit, out, when, { from: 131, to: 129, peak: 0.05, attack: 0.9, decay: 2.6 });
       return tone(kit, out, when + 0.2, { from: 197, to: 196, peak: 0.022, attack: 1, decay: 2 });
+    },
+    // Somebody very large says something without waking up.
+    mumble: (kit, out, when) => {
+      let end = when;
+      for (const [at, from, to] of [
+        [0, 82, 74],
+        [0.34, 92, 70],
+        [0.8, 78, 55],
+      ] as const) {
+        end = tone(kit, out, when + at, {
+          wave: 'triangle',
+          from,
+          to,
+          glide: 0.3,
+          peak: 0.22,
+          attack: 0.06,
+          decay: 0.4,
+        });
+        hiss(kit, out, when + at, { filter: 'lowpass', from: 300, to: 140, peak: 0.1, decay: 0.3 });
+      }
+      return end;
+    },
+    // The town, as an ear has it: a hammer and somebody calling, a long way off.
+    farTown: (kit, out, when) => {
+      for (const at of [0, 0.42]) {
+        tone(kit, out, when + at, { from: 880, to: 860, peak: 0.018, attack: 0.01, decay: 0.3 });
+      }
+      return tone(kit, out, when + 0.9, { from: 330, to: 294, glide: 0.2, peak: 0.02, decay: 0.4 });
+    },
+    // The smallest hammer on the smallest anvil.
+    tinyAnvil: (kit, out, when) => {
+      tone(kit, out, when, { from: 2093, to: 2080, peak: 0.03, decay: 0.35 });
+      return tone(kit, out, when + 0.16, { from: 1568, to: 1560, peak: 0.022, decay: 0.4 });
+    },
+    // One coin on a heap of them.
+    coinDrop: (kit, out, when) => {
+      tone(kit, out, when, { from: 2637, to: 2600, peak: 0.03, decay: 0.12 });
+      tone(kit, out, when + 0.07, { from: 3136, to: 3100, peak: 0.024, decay: 0.14 });
+      return hiss(kit, out, when + 0.1, { filter: 'highpass', from: 5000, peak: 0.02, decay: 0.1 });
     },
     // Cloth and knees over wet stone.
     crawl: (kit, out, when) => {

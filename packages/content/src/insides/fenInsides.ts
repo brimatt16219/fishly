@@ -95,12 +95,12 @@ export const FEN_INSIDES: readonly Inside[] = [
             ],
             sounds: [{ effect: 'crockery', every: [6, 13], at: { x: 2.4, z: 1.4 } }],
           },
-          then: [
+          thenOnly: [
             ['laid-supper', 2.3, 1.86, 1.4, 0],
             ['hearth-blaze', 2.4, FLOOR, -2.66, 0],
             ['kiln-cat', 0.6, FLOOR, -1.4, 40],
           ],
-          now: [
+          nowOnly: [
             ['afloat-things', 1.6, 2.6, 1.9, 0],
             ['hearth-under', 2.4, 2.6, -2.5, 0],
           ],
@@ -364,5 +364,5 @@ export const FEN_INSIDES: readonly Inside[] = [
 
 /** What of the Fen's rooms stands only in the past, for tests and for Blender. */
 export const FEN_PAST_ROWS: readonly Row[] = FEN_INSIDES.flatMap(({ rooms: all }) =>
-  all.flatMap(({ past }) => [...(past?.then ?? []), ...(past?.now ?? [])]),
+  all.flatMap(({ past }) => [...(past?.thenOnly ?? []), ...(past?.nowOnly ?? [])]),
 );

@@ -30,10 +30,19 @@ const OVER = 0.32;
 const SHOWN_WITHIN = 110;
 
 const LOST_LINES: Readonly<Record<Stray['as'], readonly string[]>> = {
-  man: ['Is this the way? It was the way this morning.', 'All the roofs look the same in this light.'],
-  woman: ['I only went out for a lamp. Now I have a lamp, and no house.', 'Would you walk with me?'],
+  man: [
+    'Is this the way? It was the way this morning.',
+    'All the roofs look the same in this light.',
+  ],
+  woman: [
+    'I only went out for a lamp. Now I have a lamp, and no house.',
+    'Would you walk with me?',
+  ],
   child: ['I am not lost. The house is lost.', 'Will you hold my hand? Not because I am small.'],
-  old: ['I have lived there seventy years. It will come to me.', 'You have an honest face. Which way?'],
+  old: [
+    'I have lived there seventy years. It will come to me.',
+    'You have an honest face. Which way?',
+  ],
 };
 
 const PROBLEMS: Record<HomeProblem, string> = {

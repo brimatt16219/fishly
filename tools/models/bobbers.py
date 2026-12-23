@@ -118,6 +118,21 @@ def doorstep_lamp(m, v):
     m.light(0.05, 0.2, 0)
 
 
+@bobber("cradle-mobile")
+def cradle_mobile(m, v):
+    # A hoop on a stalk with the four things he dreams of hung from it.
+    m.cylinder(0.12, 0.09, 8).at(0, -0.05, 0).paint("woodPale")
+    m.cylinder(0.02, 0.42, 5).paint("trunk")
+    m.lathe([(0.17, 0.36), (0.19, 0.38), (0.17, 0.4)], 10).paint("woodPale")
+    for i, colour in enumerate(("canvasBlue", "cloudWhite", "birchLeaf", "lantern")):
+        a = i / 4 * math.tau + 0.5
+        x, z = 0.18 * math.cos(a), 0.18 * math.sin(a)
+        m.box(0.012, 0.12, 0.012).at(x, 0.26, z).paint("rope")
+        piece = m.ball(0.055).at(x, 0.16, z).paint(colour)
+        if i == 3:
+            piece.use("flame")
+
+
 @bobber("fallen-star")
 def fallen_star(m, v):
     def star(radius, z):

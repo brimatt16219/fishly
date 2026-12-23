@@ -1,5 +1,6 @@
 import { CALDERA_PUZZLES, CALDERA_QUESTS } from './calderaQuests.ts';
 import { CUP_QUESTS } from './insides/coralTale.ts';
+import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
@@ -1076,6 +1077,7 @@ export const QUESTS: readonly Quest[] = [
   ...BELLOWS_QUESTS,
   ...EMBER_QUESTS,
   ...CALDERA_QUESTS,
+  ...EAR_QUESTS,
   ...TRADE_QUESTS,
 ];
 

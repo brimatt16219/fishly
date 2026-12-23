@@ -19,9 +19,9 @@ interface Built {
   place: PlacedRoom;
   group: THREE.Group;
   /** What stands there only in the past, and only now. */
-  then: THREE.Group;
-  now: THREE.Group;
-  lights: { then: LampSpot[]; now: LampSpot[] };
+  thenOnly: THREE.Group;
+  nowOnly: THREE.Group;
+  lights: { past: LampSpot[]; now: LampSpot[] };
   folk: Remembered | undefined;
   /** Its water, and how far it sinks to be gone. */
   water: { group: THREE.Group; deep: number } | undefined;
@@ -50,7 +50,7 @@ export class PastRooms {
   /** The lights of what stands there at this time only. */
   lamps(place: PlacedRoom): readonly LampSpot[] {
     const lights = this.rooms.get(place.room.id)?.lights;
-    return (this.isPast ? lights?.then : lights?.now) ?? [];
+    return (this.isPast ? lights?.past : lights?.now) ?? [];
   }
 
   /** Those of a room's own lights that shine now: not what falls from water that has gone. */
@@ -78,9 +78,9 @@ export class PastRooms {
     }
     const way = aim - this.risen;
     this.risen += Math.sign(way) * Math.min(Math.abs(way), delta / DRAINS);
-    const { then, now, folk, water } = here;
-    then.visible = this.risen > 0.75;
-    now.visible = this.risen < 0.2;
+    const { thenOnly, nowOnly, folk, water } = here;
+    thenOnly.visible = this.risen > 0.75;
+    nowOnly.visible = this.risen < 0.2;
     if (water) {
       water.group.visible = this.risen < 1;
       water.group.position.y = -water.deep * this.risen * this.risen;
@@ -108,8 +108,8 @@ export class PastRooms {
       group.add(made);
       return { made, lights: [...lights] as LampSpot[] };
     };
-    const then = stood(room.past.then);
-    const now = stood(room.past.now);
+    const before = stood(room.past.thenOnly);
+    const now = stood(room.past.nowOnly);
     const people = (room.past.folk ?? []).map(
       ({ as, x, y, z, turn }): Memory => ({
         model: 'ghost-villager',
@@ -133,9 +133,9 @@ export class PastRooms {
     const built: Built = {
       place,
       group,
-      then: then.made,
-      now: now.made,
-      lights: { then: then.lights, now: now.lights },
+      thenOnly: before.made,
+      nowOnly: now.made,
+      lights: { past: before.lights, now: now.lights },
       folk,
       water,
     };
@@ -183,7 +183,11 @@ const colour = (hex: number): THREE.Node<'vec3'> => {
 
 /** The side of standing water, seen as through glass: pale at its top, and with gaps for the eye. */
 function sideMaterial(pool: Pool, deep: number): THREE.MeshBasicNodeMaterial {
-  const { rim, deep: dark, light } = pool.glow ?? { rim: 0xffffff, deep: 0x336688, light: 0xffffff };
+  const {
+    rim,
+    deep: dark,
+    light,
+  } = pool.glow ?? { rim: 0xffffff, deep: 0x336688, light: 0xffffff };
   const material = new THREE.MeshBasicNodeMaterial();
   material.side = THREE.DoubleSide;
   const under = float(pool.y).sub(positionWorld.y).div(deep);
