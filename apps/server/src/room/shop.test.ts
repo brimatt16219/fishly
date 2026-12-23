@@ -266,16 +266,19 @@ describe('the bag in the room', () => {
         { kind: 'charm', id: 'salt-compass' },
         { kind: 'charm', id: 'keepers-pebble' },
         { kind: 'charm', id: 'thimble-bell' },
+        { kind: 'charm', id: 'warm-penny' },
         { kind: 'bobber', id: 'quay-lantern' },
         { kind: 'bobber', id: 'little-whale' },
         { kind: 'bobber', id: 'dreaming-god' },
         { kind: 'bobber', id: 'swallowed-bell' },
+        { kind: 'bobber', id: 'counted-sheep' },
         { kind: 'bobber', id: 'moth-lamp' },
         { kind: 'boat', id: 'paper-ship' },
         { kind: 'decor', id: 'quay-in-a-bottle' },
         { kind: 'decor', id: 'whale-bones' },
         { kind: 'decor', id: 'tiny-stair' },
         { kind: 'decor', id: 'bell-in-the-weeds' },
+        { kind: 'decor', id: 'four-anvils' },
       ],
     });
     const refused = async (request: unknown) => (await page.ask(request))[0];
@@ -312,6 +315,7 @@ describe('the bag in the room', () => {
         'little-whale',
         'dreaming-god',
         'swallowed-bell',
+        'counted-sheep',
         'moth-lamp',
       ],
       bobber: 'bath-duck',
@@ -336,6 +340,7 @@ describe('the bag in the room', () => {
       'moth-jar',
       'salt-compass',
       'thimble-bell',
+      'warm-penny',
     ]);
     await page.room.leave();
     // Back again: all as it was, and nothing is earned twice.
@@ -343,7 +348,14 @@ describe('the bag in the room', () => {
     expect(again.latest()).toMatchObject({
       bait: 'lugworm',
       bobber: 'bath-duck',
-      charms: ['harbour-knot', 'moth-jar', 'salt-compass', 'keepers-pebble', 'thimble-bell'],
+      charms: [
+        'harbour-knot',
+        'moth-jar',
+        'salt-compass',
+        'keepers-pebble',
+        'thimble-bell',
+        'warm-penny',
+      ],
     });
     expect(again.bag.some((message) => message.type === 'earned')).toBe(false);
     await again.room.leave();

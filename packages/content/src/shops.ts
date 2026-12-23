@@ -63,6 +63,15 @@ export const SHOPS: ShopRules = {
       wares: 'mistmere-fen',
       bags: false,
     },
+    // Ysolt's stall beside the forge, on the tongue of Emberjaw Caldera.
+    {
+      area: 'lanternquay',
+      ...emberjaw(-1.4, 6),
+      reach: 1.9,
+      name: "Ysolt's stall",
+      wares: 'emberjaw-caldera',
+      bags: false,
+    },
   ],
   // The same hut's bait barrel, by its other side.
   baitShops: [

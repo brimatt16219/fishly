@@ -1,3 +1,4 @@
+import { CALDERA_DECOR } from './calderaGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { GUILDS } from './guilds.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
@@ -304,6 +305,7 @@ export const AQUARIUM: AquariumRules = {
       name: 'Ember Vents',
       description: 'Black glass and warm cracks. The fish do not seem to mind.',
       price: 1_800_000,
+      area: 'emberjaw-caldera',
       colors: { bed: 0x4a4450, bedDark: 0x342e3a, water: [0xd87848, 0x8a3a44, 0x2e1c30] },
     },
   ],
@@ -365,6 +367,7 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'page', area: 'mistmere-fen' },
     },
+    ...CALDERA_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {

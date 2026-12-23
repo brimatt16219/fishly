@@ -193,7 +193,10 @@ describe('where quests send people', () => {
         for (const { x, z, reach } of spots) {
           // What is there only while the spirit bell rings is reached by its streets.
           const bell = 'bell' in task && task.bell !== undefined;
-          expect(canStandBy(x, z, reach, bell ? past : walk), `${id} at ${x}, ${z}`).toBe(true);
+          // Somewhere out on the water one comes by boat.
+          const afloat = task.by === 'visit' && task.afloat && walk.waterAt(x, z) !== undefined;
+          const there = afloat || canStandBy(x, z, reach, bell ? past : walk);
+          expect(there, `${id} at ${x}, ${z}`).toBe(true);
         }
       }
     }
