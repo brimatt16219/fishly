@@ -976,7 +976,7 @@ A player who has mastered all of Lanternquay's fish earns about a quarter more X
 | Long chain          | 1                  | About 10 steps of riddles across every island and the sea. It ends in a rod nothing else gives, a secret pool, a title and an outfit piece |
 | Repeatable requests | No end             | Townsfolk ask for a specific fish and pay more than a merchant. What they ask for gets rarer as the player completes more                  |
 
-- **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-gear-quests.md`, section 5.2).
+- **Each quest is a small tale of its own.** None needs another to be understood. **Decided (2026-12-23), in place of "no plot runs through the areas":** one quiet thread does, and gates nothing. The giants whose things lie about the sea were a family on a fishing trip who nodded off one evening. A player finds it out from things, with about three spoken lines an area (`docs/research/m5-hunts.md`, part 2). Their names are Lucere, Lavere, Silere, Ardere, Algere, Fulgere, Canere and Manere, one for each big area in order; townsfolk say "the eight" or "the sleepers", and nobody says the last name until the player has been down there.
 - **A quest book** lists what is under way, with what to do, how far along, and who to go back to. The prize of a chain is shown when it is taken.
 - **Quest prizes never weaken the rods sold in shops.**
 - **A step mixes the kinds:** talk, find, catch, solve, visit. No step asks for a particular coat without a sure way to get it, and no quest fragment that is fished up has odds without an end.
@@ -1774,9 +1774,8 @@ Few remain. None blocks the visual demo.
 1. **Legal review.** Age gate wording, privacy policy, terms and chat rules. Needed before the open beta.
 2. **The name.** Whether "Fishly" is free to use as a game name and web address has not been checked.
 3. **Switching servers.** For now a sea is changed only by joining a friend, free and at most once in 10 seconds. Whether players may also pick a server freely is open.
-4. **The gods.** Their names: older and graver than the first set proposed (2026-12-23), still to be chosen from `docs/research/m5-hunts.md`.
-5. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
-6. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
+4. **Music direction.** Which style the licensed packs and commissioned tracks should follow.
+5. **After launch.** Controller support, more languages, private servers, spearfishing, prestige.
 
 ## 17. Lessons from the research
 
