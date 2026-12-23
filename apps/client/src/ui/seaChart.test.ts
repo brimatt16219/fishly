@@ -7,8 +7,10 @@ import {
   arrowhead,
   CHART_COLORS,
   chartFrame,
+  chartNumbers,
   drawChart,
   nameSpots,
+  nearFrame,
   onChart,
   withPlayer,
 } from './seaChart';
@@ -37,35 +39,98 @@ describe('the sea chart', () => {
     expect(cellAt(['lanternquay'], sands.x, sands.z)).not.toBe(5);
   });
 
-  it('writes no name over another, and none over a place', () => {
-    const marks = SEA.places.map(({ name, x, z, radius }) => ({
-      name,
-      ...onChart(frame, x, z),
-      half: Math.max(5, Math.round(radius / 6)),
-    }));
-    const spots = nameSpots(marks, frame.width, frame.height);
-    expect(spots[0]).toBeDefined();
-    // Most have room for theirs. The rest are in the list under the chart.
-    expect(spots.filter(Boolean).length).toBeGreaterThan(marks.length * 0.6);
+  /** With the places still to be built where the plan has them (docs/build-plan.md, section 8). */
+  const whole = {
+    ...SEA,
+    places: [
+      ...SEA.places,
+      ...(
+        [
+          ['Windfall Orchard', 276, 96, 36],
+          ['Long Legs', -392, 54, 36],
+          ['Mothwick Wood', -96, -352, 36],
+          ['Skyglass Flats', 388, 300, 40],
+          ['Quarterholm', -470, -478, 38],
+          ['Stopclock', 500, 60, 16],
+          ['The Weighhouse', -470, 238, 16],
+          ['Emberjaw Caldera', 520, -470, 72],
+          ['Glasswrack', 660, -330, 18],
+          ['Slagwater Cut', 340, -440, 36],
+          ['Cinderbloom Beds', 430, -640, 18],
+          ['Kitehook Bluff', 226, -566, 36],
+        ] as const
+      )
+        .filter(([name]) => !SEA.places.some((place) => place.name === name))
+        .map(([name, x, z, radius]) => ({
+          ...(SEA.places[0] as (typeof SEA.places)[number]),
+          id: name,
+          name,
+          x,
+          z,
+          radius,
+        })),
+    ],
+  };
+
+  it.each([
+    ['now', SEA],
+    ['with every place that is planned', whole],
+  ])('names or numbers each place, none over another: %s', (_when, sea) => {
+    const all = chartFrame(sea);
+    expect(all.width * 2).toBeLessThanOrEqual(340);
+    expect(all.height * 2).toBeLessThanOrEqual(400);
+    const marks = [...sea.places]
+      .sort((a, b) => b.radius - a.radius)
+      .map(({ name, x, z, radius }) => ({
+        name,
+        ...(name === 'Lanternquay' && { short: 'Home' }),
+        ...onChart(all, x, z),
+        half: Math.max(5, Math.round(radius / all.metres)),
+      }));
+    const spots = nameSpots(marks, all.width, all.height);
+    // Home is always written, and so are the largest, which players find their way by.
+    expect(spots.some(({ text }) => ['Lanternquay', 'Home'].includes(text))).toBe(true);
+    expect(spots.map(({ text }) => text)).toContain('Mistmere Fen');
+    const numbers = spots.map(({ text }) => text).filter((text) => /^\d+$/.test(text));
+    expect(numbers).toEqual(numbers.map((_, i) => `${i + 1}`));
+    expect([...chartNumbers(sea).values()]).toEqual(numbers);
     spots.forEach((one, i) => {
-      if (!one) return;
       expect(one.x - one.wide / 2).toBeGreaterThanOrEqual(-1);
-      expect(one.x + one.wide / 2).toBeLessThanOrEqual(frame.width + 1);
+      expect(one.x + one.wide / 2).toBeLessThanOrEqual(all.width + 1);
       for (const other of spots.slice(i + 1)) {
-        if (!other || Math.abs(one.y - other.y) >= 9) continue;
+        if (Math.abs(one.y - other.y) >= 9) continue;
         expect(Math.abs(one.x - other.x)).toBeGreaterThanOrEqual((one.wide + other.wide) / 2 - 1);
       }
     });
   });
 
+  it('has room for every name in the part round the player', () => {
+    for (const { x, z } of whole.places) {
+      const near = nearFrame({ x, z });
+      const beside = whole.places.filter((place) => {
+        const at = onChart(near, place.x, place.z);
+        return at.x >= 4 && at.y >= 4 && at.x < near.width - 4 && at.y < near.height - 4;
+      });
+      expect(beside.length).toBeGreaterThan(0);
+      expect([...chartNumbers(whole, [], near).values()].length).toBeLessThanOrEqual(2);
+    }
+  });
+
+  it('keeps that part still until the player has gone some way', () => {
+    const first = nearFrame({ x: 0, z: 0 });
+    expect(nearFrame({ x: 80, z: -60 }, first)).toBe(first);
+    expect(nearFrame({ x: 200, z: 0 }, first)).not.toBe(first);
+    expect(nearFrame({ x: 0, z: 0 }, chartFrame(SEA))).toEqual(first);
+  });
+
   it('uses only its own colours', () => {
-    const picture = withPlayer(SEA, drawChart(SEA, all, landAt), { x: 0, z: 0, facing: 0 });
+    const picture = withPlayer(frame, drawChart(SEA, all, landAt), { x: 0, z: 0, facing: 0 });
     expect(Math.max(...picture.cells)).toBeLessThan(CHART_COLORS.length);
   });
 
   it('keeps the player on the picture however far out they are', () => {
     const chart = drawChart(SEA, all, landAt);
-    const far = withPlayer(SEA, chart, { x: SEA.reach, z: -SEA.reach, facing: 1 });
+    const far = withPlayer(frame, chart, { x: SEA.reach, z: -SEA.reach, facing: 1 });
     expect(far.cells).not.toEqual(chart.cells);
     expect(far.cells.length).toBe(chart.cells.length);
   });
