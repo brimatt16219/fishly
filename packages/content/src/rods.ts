@@ -208,4 +208,26 @@ export const RODS: readonly Rod[] = [
     effect: { kind: 'drip', colors: [0xffffff, 0xa9bcc8, 0x4f84a8], rate: 0.8 },
   },
   ...(FEN_OPEN ? FEN_RODS : []),
+  // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
+  // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
+  // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and
+  // luck it stays behind the best rod sold at its level.
+  {
+    id: 'ithmere-rod',
+    name: 'Fourth Face',
+    description: 'Shards of three masks, joined with gold. The eyes on it never look the same way.',
+    path: 'boss',
+    soldIn: null,
+    price: 0,
+    worth: 140_000,
+    level: 45,
+    stats: { lure: 46, luck: 105, control: 30, calm: 33, strength: 12_000 },
+    coat: { id: 'moonmasked', chance: 0.05 },
+    effect: {
+      kind: 'embers',
+      colors: [0xffffff, 0xcfdcf6, 0xf2c14e, 0x6f86b8],
+      rate: 2,
+      burst: 13,
+    },
+  },
 ];

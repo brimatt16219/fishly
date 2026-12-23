@@ -197,11 +197,10 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
 
 **Decided:** crab traps and boat nets.
 
-- **Crab traps are another way to catch the same fish (decided 2026-12-22).** There are no trap-only creatures: whatever lives in a water can turn up in a trap there, as with Fisch's cages (`docs/research/coral-steps.md`). Built in task 3.11.
+- **Crab traps are another way to catch the same fish (decided 2026-12-22),** as whatever lives in a water can turn up in a trap there. **And nine creatures come only from a trap (decided 2026-12-23,** in place of the earlier word that there are none): they have a page of the book of their own, Pot Luck, and every other page can still be finished with a rod alone. Built in task 3.11.
   - A kind of trap is made once at the workbench and is then the player's for good, in every place they have: 1 at level 10, then 2 at 14, 3 at 22 and 4 at 26. The Wicker Pot (level 10) takes a fish every 10 minutes and holds 2 of up to 10 kg; the Slatted Pot (30) holds 3 of up to 100 kg; the Reed Cage (45) and the Ironbound Cage (60), both made in the Fen, take one every 8 and 7 minutes and hold 3 and 4.
   - It is let down 2.5 m ahead of the player, from land, a dock, beside a pool or off a boat lying still, with bait or none, and seen to from 3.5 m. It fills by the real clock, also while its owner is away, stands still when full and keeps its fish for ever. What is in it is decided from its own seed and the season each fish got in under, and bait goes only into an empty one, so nothing is won by looking first.
   - Its fish give half XP, count for the book and mastery, can be Shiny at the plain 1 in 100 and wear a coat, and bring no parts. Luck does nothing for it. They do not move the way to a certain Shiny, quests that ask to land or catch, or any board.
-  - **Asked of the owner again:** the earlier decision above rules out creatures that come only from a trap. Fisch's page, read whole since, has 37 of them, and the owner later asked for every idea there. Nine are drawn and ready (`packages/content/src/fish/potLuck.ts`), with a page of their own, and switched off until the owner says which holds.
 - **Boat nets (built in task 3.11).** A net is made at the workbench and hangs over the stern of whatever boat its owner sails: the Hand Net at level 22 holds 4, the Drift Net at 35 holds 6, and the Great Net at 60, made in the Fen, 8. At the helm, under way in a shoal, a button lets it down; it takes in a Common or Uncommon fish for every 3 m sailed inside the shoal and comes in when it is full, when the boat stops or when the shoal is behind it. One haul to a shoal. Net catches give half XP, count toward mastery, and are plain: never Shiny, Blessed or in a coat. The bag is their limit.
 
 ## 5. The reel
@@ -1137,7 +1136,30 @@ Prices must be set against real income data. Fisch cut some of its equivalent pr
 
 **Ithmere, the Three-Masked (decided; name proposed):** a colossal serpent of black water and moonlight that wears three porcelain masks. Each phase is a mask with a magic of its own: whirlpools, then beams of light, then spirit hands in the dark. Each mask shatters, and the bare face at the end uses all three.
 
-**What a win gives (decided):** each player their own: mask shards every time, enough for a serpent rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
+**As built (proposed numbers, `packages/content/src/bosses.ts`):**
+
+- **The Stir** needs 200 catches in the Fen for one player fishing there and 120 more for each other one of the last five minutes. Gifts at the shrine fill a third at most, and none is taken for 24 minutes after a fight.
+- **The call** lasts four minutes, or 12 seconds once everybody on the server stands in the lair. The gate and the mist let everybody in, and the bell is silent.
+- **On the line** (45 s at most) any throw at the serpent takes hold. The player keeps a grip instead of landing a fish. Control widens the bar and Calm takes movement out of the mark, so a steady rod helps.
+- **Loose** it strikes in 4 to 5 waves and ends with a lunge. With four players or fewer only the side it faces and the two beside it are struck. A player is hit only if they stand in a mark as it lands and a quarter of a second later, reckoned by when their own screen showed it.
+- **Three flames** are a player's life. A hit on foot or a snapped line puts one out, a broken mask lights one.
+- **It lasts 6 to 8 minutes** with stand-in players and nine at most. A slow one alone wins in about 8.
+
+| Stand-ins  | Wins | Minutes | Hits each |
+| ---------- | ---- | ------- | --------- |
+| One sharp  | 100% | 6.4     | 0 to 1    |
+| One steady | 100% | 6.7     | 1 to 2    |
+| One slow   | 100% | 8.0     | 5         |
+| Two slow   | 100% | 8.3     | 5 to 6    |
+| Five mixed | 100% | 6.2     | 1 to 2    |
+| Twenty     | 100% | 6.0     | 1 to 2    |
+
+- **Won:** 6,000 coins, 5,000 XP, 2 Mask Shards into the pouch, and the next fish landed wears Moonmasked. The workbench makes three things of shards: the rod (12, six wins), a Two-Faced Relic (4) and the Quiet Mask (3). Shards are never traded. The first win gives the statue, the page in the book, the title Saw Its Face and the Tide mane; the second the crescent; the third the Hollow Mask. The gold trophy is for one hit at most.
+- **Its rod, Fourth Face,** has Control 30 and Calm 33, below the Bogoak Rod, so that with the best enchants it still lands nothing by itself. In coins and luck it stays behind the Moonrake Rod.
+- **A trade ends** when the fight starts over one of the two, with nothing moved, and none can be begun in the lair while it lasts.
+- **Got away:** 900 coins and 900 XP. Only who pulled for 12 seconds or stood there for a minute is paid.
+
+**What a win gives (decided):** each player their own: mask shards every time, enough for Ithmere's rod after about 6 wins at most; its page in the book; a coat only it gives; an outfit piece for each mask; a statue for the aquarium; and a gold trophy for a win nearly unhurt.
 
 ## 9. The aquarium
 

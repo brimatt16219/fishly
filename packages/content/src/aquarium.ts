@@ -353,6 +353,20 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'page', area: 'mistmere-fen' },
     },
+    {
+      id: 'three-masked',
+      name: 'The Three-Masked',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'boss', boss: 'ithmere', wins: 1 },
+    },
+    {
+      id: 'golden-serpent',
+      name: 'Golden Serpent',
+      kind: 'ornament',
+      price: 0,
+      earn: { by: 'boss', boss: 'ithmere', wins: 1, unhurt: true },
+    },
     // Made at the workbench (`recipes.ts`), as many as anybody cares to.
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },

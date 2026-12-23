@@ -1,5 +1,5 @@
 {
-  "id": "363bc55d-e338-40ec-a521-479a3d0094de",
+  "id": "69a3c295-3473-42fc-956c-337ce01c2219",
   "prevId": "bb0b3f51-be04-4974-a587-23d46236a9bc",
   "version": "7",
   "dialect": "postgresql",
@@ -58,53 +58,6 @@
           "columns": ["provider", "subject"]
         }
       },
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.altar_drawn": {
-      "name": "altar_drawn",
-      "schema": "",
-      "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "enchant_id": {
-          "name": "enchant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "altar_drawn_player_id_players_id_fk": {
-          "name": "altar_drawn_player_id_players_id_fk",
-          "tableFrom": "altar_drawn",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "altar_drawn_player_id_enchant_id_pk": {
-          "name": "altar_drawn_player_id_enchant_id_pk",
-          "columns": ["player_id", "enchant_id"]
-        }
-      },
-      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -569,6 +522,84 @@
         "blocks_not_self": {
           "name": "blocks_not_self",
           "value": "\"blocks\".\"blocker_id\" <> \"blocks\".\"blocked_id\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.boss_records": {
+      "name": "boss_records",
+      "schema": "",
+      "columns": {
+        "player_id": {
+          "name": "player_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "boss_id": {
+          "name": "boss_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "wins": {
+          "name": "wins",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "coated": {
+          "name": "coated",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "fewest_hits": {
+          "name": "fewest_hits",
+          "type": "smallint",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "last_fight": {
+          "name": "last_fight",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "first_won_at": {
+          "name": "first_won_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "boss_records_player_id_players_id_fk": {
+          "name": "boss_records_player_id_players_id_fk",
+          "tableFrom": "boss_records",
+          "tableTo": "players",
+          "columnsFrom": ["player_id"],
+          "columnsTo": ["id"],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "boss_records_player_id_boss_id_pk": {
+          "name": "boss_records_player_id_boss_id_pk",
+          "columns": ["player_id", "boss_id"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "boss_records_not_negative": {
+          "name": "boss_records_not_negative",
+          "value": "\"boss_records\".\"coated\" >= 0"
         }
       },
       "isRLSEnabled": false
@@ -1379,13 +1410,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "cards": {
-          "name": "cards",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
         "title": {
           "name": "title",
           "type": "text",
@@ -1748,63 +1772,6 @@
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.rod_enchants": {
-      "name": "rod_enchants",
-      "schema": "",
-      "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "rod_id": {
-          "name": "rod_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slot": {
-          "name": "slot",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "enchant_id": {
-          "name": "enchant_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "rod_enchants_player_id_players_id_fk": {
-          "name": "rod_enchants_player_id_players_id_fk",
-          "tableFrom": "rod_enchants",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "rod_enchants_player_id_rod_id_slot_pk": {
-          "name": "rod_enchants_player_id_rod_id_slot_pk",
-          "columns": ["player_id", "rod_id", "slot"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "rod_enchants_slot": {
-          "name": "rod_enchants_slot",
-          "value": "\"rod_enchants\".\"slot\" in (1, 2)"
-        }
-      },
       "isRLSEnabled": false
     },
     "public.species_progress": {
@@ -2561,189 +2528,6 @@
         "watch_states": {
           "name": "watch_states",
           "value": "\"watch\".\"state\" in ('none', 'watched', 'limited', 'cleared')"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.week_tasks": {
-      "name": "week_tasks",
-      "schema": "",
-      "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "week": {
-          "name": "week",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "slot": {
-          "name": "slot",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "kind_id": {
-          "name": "kind_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "about": {
-          "name": "about",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "goal": {
-          "name": "goal",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "count": {
-          "name": "count",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "seen": {
-          "name": "seen",
-          "type": "text[]",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'{}'::text[]"
-        },
-        "coins": {
-          "name": "coins",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "xp": {
-          "name": "xp",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "done_at": {
-          "name": "done_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "week_tasks_player_id_players_id_fk": {
-          "name": "week_tasks_player_id_players_id_fk",
-          "tableFrom": "week_tasks",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "week_tasks_player_id_week_slot_pk": {
-          "name": "week_tasks_player_id_week_slot_pk",
-          "columns": ["player_id", "week", "slot"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "week_tasks_slot": {
-          "name": "week_tasks_slot",
-          "value": "\"week_tasks\".\"slot\" between 0 and 8"
-        },
-        "week_tasks_count": {
-          "name": "week_tasks_count",
-          "value": "\"week_tasks\".\"count\" between 0 and \"week_tasks\".\"goal\""
-        },
-        "week_tasks_done": {
-          "name": "week_tasks_done",
-          "value": "(\"week_tasks\".\"done_at\" is not null) = (\"week_tasks\".\"count\" = \"week_tasks\".\"goal\")"
-        },
-        "week_tasks_pay": {
-          "name": "week_tasks_pay",
-          "value": "\"week_tasks\".\"coins\" >= 0 and \"week_tasks\".\"xp\" >= 0 and \"week_tasks\".\"goal\" > 0"
-        }
-      },
-      "isRLSEnabled": false
-    },
-    "public.weeks": {
-      "name": "weeks",
-      "schema": "",
-      "columns": {
-        "player_id": {
-          "name": "player_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "week": {
-          "name": "week",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "swaps": {
-          "name": "swaps",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "prizes": {
-          "name": "prizes",
-          "type": "smallint",
-          "primaryKey": false,
-          "notNull": true,
-          "default": 0
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {
-        "weeks_player_id_players_id_fk": {
-          "name": "weeks_player_id_players_id_fk",
-          "tableFrom": "weeks",
-          "tableTo": "players",
-          "columnsFrom": ["player_id"],
-          "columnsTo": ["id"],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {
-        "weeks_player_id_week_pk": {
-          "name": "weeks_player_id_week_pk",
-          "columns": ["player_id", "week"]
-        }
-      },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {
-        "weeks_swaps": {
-          "name": "weeks_swaps",
-          "value": "\"weeks\".\"swaps\" between 0 and 3"
-        },
-        "weeks_prizes": {
-          "name": "weeks_prizes",
-          "value": "\"weeks\".\"prizes\" between 0 and 3"
         }
       },
       "isRLSEnabled": false

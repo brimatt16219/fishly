@@ -9,6 +9,7 @@
  * is meant to reveal that as a player masters each fish.
  */
 
+import type { Boss, BossSecret } from './bossTypes.ts';
 import type {
   AltarRules,
   BenchRules,
@@ -460,7 +461,9 @@ export type Earn =
   /** Made at a workbench. The one recipe that makes it says what it takes. */
   | { by: 'made' }
   /** Hidden places found, all of these. */
-  | { by: 'places'; ids: readonly string[] };
+  | { by: 'places'; ids: readonly string[] }
+  /** A boss beaten so many times, or once with at most the hits its trophy allows. */
+  | { by: 'boss'; boss: string; wins: number; unhurt?: true };
 
 /** A few words to wear under one's name, for something other than mastering a fish. */
 export interface Title {
@@ -1061,6 +1064,9 @@ export interface Content {
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */
   social: SocialRules;
+  bosses: readonly Boss[];
+  /** How each fights, by its id. */
+  bossSecrets: Readonly<Record<string, BossSecret>>;
   bell: BellRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { SOCIAL } from '@fishly/content';
+import { BOSSES, SOCIAL } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   CLOSE_RELOAD,
@@ -240,6 +240,23 @@ describe('a trade in the room', () => {
           .problem,
       ).toBe('away');
     }
+  });
+
+  it('ends as the great boss rises over one of the two, and none begins there until it is gone', async () => {
+    const [a, b] = await two();
+    const { x, z } = BOSSES[0]?.arena ?? { x: 0, z: 0 };
+    for (const page of [a, b]) page.stand(x + 8.5, z + 8.5);
+    const mine = a.land();
+    await trading(a, b, [thing(mine)], []);
+    a.room.send(ROOM.clock, { boss: 'rise' });
+    await until(() => over(a) === 'fight' && over(b) === 'fight');
+    expect(ownedIds(a)).toEqual([mine]);
+    // A minute later they may ask again, and still not here.
+    vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 60_000);
+    expect(await problem(a, { type: 'ask', playerId: b.id })).toBe('busy');
+    vi.restoreAllMocks();
+    a.room.send(ROOM.clock, { boss: 'sleep' });
+    await until(() => a.room.state.boss.mood === 'asleep');
   });
 
   it('says why somebody may not trade, and of the other only that they may not', async () => {

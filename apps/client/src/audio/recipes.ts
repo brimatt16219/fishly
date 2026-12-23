@@ -1,3 +1,4 @@
+import { type BossEffect, bossRecipes } from './bossRecipes';
 import type { Surface } from './surface';
 
 /**
@@ -36,7 +37,7 @@ function shape(
   return when + attack + decay;
 }
 
-interface ToneShape {
+export interface ToneShape {
   wave?: OscillatorType;
   from: number;
   to?: number;
@@ -63,7 +64,7 @@ function tone(kit: Kit, out: AudioNode, when: number, t: ToneShape): number {
   return end;
 }
 
-interface HissShape {
+export interface HissShape {
   filter: BiquadFilterType;
   from: number;
   to?: number;
@@ -170,7 +171,8 @@ export type Effect =
   | 'spiritBell'
   | 'spiritToll'
   | 'doorBell'
-  | 'step';
+  | 'step'
+  | BossEffect;
 
 export interface EffectOptions {
   /** Bigger is a bigger fish or a harder throw: 1 to 3. */
@@ -674,6 +676,7 @@ const RECIPES: Record<Effect, Recipe> = {
     return Math.max(end, when + 0.9);
   },
   step: (kit, out, when, { surface = 'grass' }) => step(kit, out, when, surface),
+  ...bossRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

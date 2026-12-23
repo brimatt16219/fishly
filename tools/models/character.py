@@ -618,8 +618,8 @@ def hat_tiara(m, v):
 
 
 # For ten weekly cards: a soft hood with a crescent sewn on the brow.
-@hat("moon")
-def hat_moon(m, v):
+@hat("moonhood")
+def hat_moonhood(m, v):
     cloth(m.box(0.54, 0.13, 0.5).at(0, TOP - 0.06, -0.02), "clothNavy")
     cloth(m.lathe([(0.3, TOP + 0.05), (0.24, TOP + 0.17), (0.1, TOP + 0.25), (0.0, TOP + 0.27)], 8).at(0, 0, -0.03), "clothNavy")
     cloth(m.box(0.54, 0.5, 0.1).at(0, 0.0, -0.24), "clothNavy")
@@ -647,6 +647,20 @@ def hat_crown(m, v):
         paint = (cloth, second)[i % 2]
         paint(m.box(0.06, 0.06, 0.03).turn(math.degrees(a)).at(x * 1.06, TOP, z * 1.06), ("coralRed", "poolDeep")[i % 2])
     cloth(m.ball(0.2).at(0, TOP - 0.08, 0), "coralRed")
+
+
+@hat("moon")
+def hat_moon(m, v):
+    """The horns of a new moon standing over a thin gold band: the second gift of Ithmere's masks."""
+    second(m.box(0.51, 0.05, 0.47).at(0, 0.38, 0), "sunGold")
+    ring = []
+    for i in range(13):
+        t = i / 12
+        a = math.radians(-32 + 244 * t)
+        thick = 0.085 * math.sin(math.pi * t) ** 0.7 + 0.012
+        ring.append([(math.cos(a) * (0.36 + q * thick), 0.5 + math.sin(a) * (0.36 + q * thick), d) for q, d in ((-1, -0.03), (1, -0.03), (1, 0.03), (-1, 0.03))])
+    m.loft(ring).at(0, 0, -0.06).paint("moonWhite").use("flame")
+    cloth(m.ball(0.05).at(0, 0.36, FRONT + 0.05), "wisp")
 
 
 # ---------------------------------------------------------------- glasses
@@ -750,6 +764,21 @@ def glasses_blank(m, v):
     for side in (-1, 1):
         m.box(0.09, 0.025, 0.02).at(side * 0.095, 0.17, FRONT + 0.075).paint("eye")
     m.box(0.51, 0.03, 0.46).at(0, 0.2, -0.01).paint("canvasRed")
+
+
+@glasses("hollow")
+def glasses_hollow(m, v):
+    """Ithmere's third mask, cut down to a person's size: long, white, and smiling too widely."""
+    ring = lambda w, y0, y1, z: [(-w, y0 + 0.1, z), (-w * 0.45, y0, z), (w * 0.45, y0, z), (w, y0 + 0.1, z), (w, y1 - 0.08, z), (w * 0.5, y1, z), (-w * 0.5, y1, z), (-w, y1 - 0.08, z)]
+    m.loft([ring(0.25, -0.05, 0.5, FRONT + 0.0), ring(0.24, -0.04, 0.49, FRONT + 0.05), ring(0.17, 0.02, 0.44, FRONT + 0.09)]).paint("porcelain")
+    for side in (-1, 1):
+        m.box(0.11, 0.085, 0.03).tilt(z=side * 16).at(side * 0.105, 0.185, FRONT + 0.08).paint("voidBlack")
+        m.box(0.035, 0.035, 0.02).at(side * 0.105, 0.205, FRONT + 0.105).paint("wisp").use("flame")
+        cloth(m.box(0.1, 0.028, 0.03).tilt(z=side * -14).at(side * 0.11, 0.33, FRONT + 0.075), "inkIndigo")
+        cloth(m.box(0.028, 0.07, 0.03).at(side * 0.16, 0.08, FRONT + 0.075), "inkRed")
+    m.box(0.24, 0.045, 0.03).at(0, 0.055, FRONT + 0.08).paint("voidBlack")
+    for x in (-0.07, 0.0, 0.07):
+        m.box(0.022, 0.045, 0.02).at(x, 0.055, FRONT + 0.1).paint("porcelain")
 
 
 # ---------------------------------------------------------------- earrings
@@ -1106,6 +1135,19 @@ def back_rays(m, v):
             m.box(length + 0.02, 0.05, 0.05).tilt(z=side * -14).at(x, 0.17 + i * 0.075, -0.07 - i * 0.02).paint("sparkAqua")
     m.box(0.2, 0.4, 0.08).at(0, 0.16, -0.05).paint("dropRock").use("tint")
     m.box(0.05, 0.5, 0.05).tilt(x=-12).at(0, -0.3, -0.14).paint("dropRock").use("tint")
+
+
+@back("tide")
+def back_tide(m, v):
+    """A mane of fins with light along their edges, from the serpent's own back."""
+    for lean, long in ((-58, 0.62), (-30, 0.82), (0, 0.95), (30, 0.82), (58, 0.62)):
+        with m.group() as fin:
+            flat = lambda y, w, z: [(-w, y, z - 0.02), (w, y, z - 0.02), (w, y, z + 0.02), (-w, y, z + 0.02)]
+            cloth(m.loft([flat(0, 0.05, 0), flat(long * 0.55, 0.12, -0.05), flat(long, 0.015, -0.2)]), "finViolet" if lean % 60 else "serpentMid")
+            m.loft([flat(0.05, 0.02, -0.03), flat(long * 0.55, 0.03, -0.085), flat(long * 0.98, 0.012, -0.225)]).paint("finEdge").use("flame")
+        fin.tilt(x=-14, z=lean).at(-lean * 0.0016, 0.02, -0.06)
+    second(m.box(0.26, 0.3, 0.07).at(0, -0.14, -0.03), "serpentDeep")
+    m.lathe([(0.075, 0), (0.075, 0.04)], 8).tilt(x=-90).at(0, 0.0, -0.06).paint("moonWhite").use("flame")
 
 
 @back("bigfish")

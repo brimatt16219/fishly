@@ -9,7 +9,7 @@ import { CORAL_STEPS_FISH } from './fish/coralSteps.ts';
 import { LANTERNQUAY_FISH } from './fish/lanternquay.ts';
 import { MISTMERE_FEN_FISH } from './fish/mistmereFen.ts';
 import { OPEN_SEA_FISH } from './fish/openSea.ts';
-import { POT_LUCK_FISH, POT_LUCK_OPEN } from './fish/potLuck.ts';
+import { POT_LUCK_FISH } from './fish/potLuck.ts';
 import { ROOM_BELOW_FISH } from './fish/roomBelow.ts';
 import type { FishSpecies } from './types.ts';
 
@@ -22,6 +22,18 @@ export { BELL } from './bell.ts';
 export { BOAT_DOCKS, BOATS } from './boats.ts';
 export { BOBBERS } from './bobbers.ts';
 export { BOOK } from './book.ts';
+export {
+  BOSSES,
+  type Boss,
+  type BossLineRules,
+  type BossPhase,
+  type BossPrize,
+  ITHMERE,
+  LINE_ATTACKS,
+  type LineAttackKind,
+  MARK_KINDS,
+  type MarkKind,
+} from './bosses.ts';
 export { CAST_RULES } from './cast.ts';
 export { CHARMS } from './charms.ts';
 export { ENCHANTS } from './enchants.ts';
@@ -210,5 +222,5 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_FEN_FISH,
   ...ROOM_BELOW_FISH,
   ...OPEN_SEA_FISH,
-  ...(POT_LUCK_OPEN ? POT_LUCK_FISH : []),
+  ...POT_LUCK_FISH,
 ];

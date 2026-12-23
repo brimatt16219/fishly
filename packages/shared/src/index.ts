@@ -73,6 +73,41 @@ export {
   quickReels,
   readBookRequest,
 } from './book.ts';
+export { BOT_SKILLS, BossBot, type BotSkill } from './boss/bot.ts';
+export { type BossEvent, BossFight, type BossFighter, type BossStage } from './boss/fight.ts';
+export {
+  handsShut,
+  type LineAttack,
+  type LineSetup,
+  type LineState,
+  lineSetup,
+  markFor,
+  startLine,
+  stepLine,
+  TRACK,
+} from './boss/line.ts';
+export {
+  angleTo,
+  EIGHTH,
+  fromSide,
+  HALF_SIDE,
+  inLair,
+  isHitBy,
+  type Mark,
+  onRing,
+  onWay,
+  outAlong,
+  type Spot,
+  sideAt,
+} from './boss/marks.ts';
+export {
+  type BossMessage,
+  type BossRecord,
+  type BossRequest,
+  bossDeeds,
+  readBossRequest,
+} from './boss/messages.ts';
+export { Stir } from './boss/stir.ts';
 export { castDistance, castLanding, chargeAfter } from './cast.ts';
 export {
   type Catch,

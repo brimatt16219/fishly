@@ -126,6 +126,8 @@ export const ROOM = {
   clock: 'clock',
   /** Room to browser: a Shown, after another player's reveal. */
   shown: 'shown',
+  /** Browser to room: a BossRequest. Room to browser: a BossMessage. */
+  boss: 'boss',
   /** Browser to room: a BagRequest. Room to browser: a BagMessage. */
   bag: 'bag',
   /** Browser to room: a ChatRequest. Room to browser: a ChatMessage. */
@@ -182,6 +184,11 @@ export interface Move {
  * weather or season. A season of nothing goes back to the real one.
  */
 export interface ClockChange {
+  /**
+   * The great boss: fills its meter to a share, calls it up, has it rise at
+   * once, breaks the mask in front, or sends it back to sleep.
+   */
+  boss?: number | 'call' | 'rise' | 'break' | 'sleep';
   /** Stands this player at a spot, on their feet. */
   at?: { x: number; z: number };
   /** Lets the bell ring again at once. */

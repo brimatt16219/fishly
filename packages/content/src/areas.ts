@@ -1,4 +1,4 @@
-import { POT_LUCK_OPEN, POT_LUCK_WATERS } from './fish/potLuck.ts';
+import { POT_LUCK_WATERS } from './fish/potLuck.ts';
 import type { Area } from './types.ts';
 
 /**
@@ -89,13 +89,12 @@ export const AREAS: readonly Area[] = [
     baseXp: 28,
     habitats: [{ id: 'still-water', name: 'Still Water' }],
   },
-  // No place at all, but a page of the book for what comes up only in a trap, if the owner
-  // wants such a thing (`fish/potLuck.ts`).
+  // No place at all, but a page of the book for what comes up only in a trap (`fish/potLuck.ts`).
   {
     id: 'pot-luck',
     name: 'Pot Luck',
     levels: null,
     baseXp: 24,
-    habitats: POT_LUCK_OPEN ? POT_LUCK_WATERS : [],
+    habitats: POT_LUCK_WATERS,
   },
 ];

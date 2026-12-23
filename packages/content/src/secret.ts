@@ -16,10 +16,10 @@ import { BELL } from './bell.ts';
 import { BOAT_DOCKS, BOATS } from './boats.ts';
 import { BOBBERS } from './bobbers.ts';
 import { BOOK } from './book.ts';
+import { BOSSES } from './bosses.ts';
 import { CAST_RULES } from './cast.ts';
 import { CHARMS } from './charms.ts';
 import { ENCHANTS } from './enchants.ts';
-import { POT_LUCK_OPEN } from './fish/potLuck.ts';
 import { FLOTSAM } from './flotsam.ts';
 import { GUIDE } from './guide.ts';
 import { HIDDEN_PLACES, TITLES } from './hidden.ts';
@@ -35,6 +35,7 @@ import { BENCH, KEY_THINGS, RECIPES } from './recipes.ts';
 import { REEL_RULES } from './reel.ts';
 import { RODS } from './rods.ts';
 import { SEA } from './sea.ts';
+import { BOSS_SECRETS } from './secret/bosses.ts';
 import { CORAL_STEPS_SECRETS } from './secret/coralSteps.ts';
 import { FIGHT_RULES } from './secret/fight.ts';
 import { FLOTSAM_ODDS } from './secret/flotsam.ts';
@@ -60,6 +61,7 @@ import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
 import { WORLD_RULES } from './world.ts';
 
+export type { BossPhaseSecret, BossSecret, WaveKind } from './bossTypes.ts';
 export type {
   Behaviour,
   ByTempo,
@@ -90,7 +92,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MISTMERE_FEN_SECRETS,
   ...ROOM_BELOW_SECRETS,
   ...OPEN_SEA_SECRETS,
-  ...(POT_LUCK_OPEN ? POT_LUCK_SECRETS : {}),
+  ...POT_LUCK_SECRETS,
 };
 
 /** Everything, as the checker and the server take it. */
@@ -145,6 +147,8 @@ export const CONTENT: Content = {
   passages: PASSAGES,
   titles: TITLES,
   social: SOCIAL,
+  bosses: BOSSES,
+  bossSecrets: BOSS_SECRETS,
   bell: BELL,
   shrine: SHRINE,
   enchants: ENCHANTS,
