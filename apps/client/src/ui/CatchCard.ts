@@ -3,6 +3,7 @@ import { type FishVariant, variantWords } from '@fishly/shared';
 import { AuraPicture } from '../aura/AuraPicture';
 import type { Aura } from '../aura/painter';
 import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH } from '../fish/FishPortraits';
+import { rarityNamed, rate } from './rarity';
 
 /** Largest whole-number scale for the portrait. */
 const MAX_SCALE = 3;
@@ -102,6 +103,9 @@ export class CatchCard {
     this.details.textContent = details.join('\n');
     this.brought.textContent = '';
     this.tag.textContent = rarity;
+    rate(this.tag, rarityNamed(rarity));
+    // The name wears the colour alone: one mark is enough.
+    this.title.dataset.rarity = rarityNamed(rarity) ?? '';
     this.element.hidden = false;
     // Rises into place in steps; started again for each fish.
     this.element.classList.remove('arriving');

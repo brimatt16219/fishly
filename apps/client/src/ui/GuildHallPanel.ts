@@ -31,6 +31,7 @@ import {
   swatch,
 } from './hallWords';
 import { coins, ListPanel } from './ListPanel';
+import { rateRow } from './rarity';
 
 type Tab = 'fish' | 'decorate' | 'water' | 'habitats' | 'decor' | 'doors';
 
@@ -202,7 +203,9 @@ export class GuildHallPanel extends ListPanel {
       put.disabled = full || isLong(fish);
       put.setAttribute('aria-label', `Put ${name} in`);
       const long = isLong(fish) ? ', too long for this tank' : '';
-      rows.push(this.row(undefined, name, [`${sizeWords(fish)}${long}`], put));
+      rows.push(
+        rateRow(this.row(undefined, name, [`${sizeWords(fish)}${long}`], put), fish.fishId),
+      );
     }
     return rows;
   }
@@ -215,7 +218,7 @@ export class GuildHallPanel extends ListPanel {
       sizeWords(fish),
       ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
     ];
-    if (!own && may !== 'arrange') return this.row(undefined, name, lines);
+    if (!own && may !== 'arrange') return rateRow(this.row(undefined, name, lines), fish.fishId);
     const back = this.button(own ? 'Take out' : 'Send back', () => {
       const go = (): void => this.options.request({ type: 'giveBack', itemId: fish.id });
       if (own) go();

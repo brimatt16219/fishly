@@ -647,6 +647,18 @@
         float: left;
         margin: 0 6px -8px 0;
       }
+      /* On an upright phone three buttons leave a fish's name no room: they go below it. */
+      @media (max-aspect-ratio: 1/1) {
+        :is(.list-panel, #screen) .item.fish {
+          flex-wrap: wrap;
+        }
+        :is(.list-panel, #screen) .item.fish .words {
+          flex: 1 0 100%;
+        }
+        :is(.list-panel, #screen) .item.fish > button {
+          flex: 1 1 0;
+        }
+      }
       /* Bait's buttons take a line of their own, so its words keep their room. */
       :is(.list-panel, #screen) .item:has(.packs) {
         flex-wrap: wrap;
@@ -1373,6 +1385,47 @@
       }
       #catch .catch-tag {
         color: #ffd84a;
+      }
+      /*
+       * How rare a fish is, wherever one is named: a colour, and a small mark of
+       * its own shape in front (`ui/rarity.ts`, which has the same colours).
+       */
+      [data-rarity='common'],
+      #catch [data-rarity='common'],
+      :is(.screen, #screen) [data-rarity='common'] {
+        color: #c3ccd4;
+      }
+      [data-rarity='uncommon'],
+      #catch [data-rarity='uncommon'],
+      :is(.screen, #screen) [data-rarity='uncommon'] {
+        color: #7edb74;
+      }
+      [data-rarity='rare'],
+      #catch [data-rarity='rare'],
+      :is(.screen, #screen) [data-rarity='rare'] {
+        color: #62b6ff;
+      }
+      [data-rarity='epic'],
+      #catch [data-rarity='epic'],
+      :is(.screen, #screen) [data-rarity='epic'] {
+        color: #c792ff;
+      }
+      [data-rarity='legendary'],
+      #catch [data-rarity='legendary'],
+      :is(.screen, #screen) [data-rarity='legendary'] {
+        color: #ffb13d;
+      }
+      [data-rarity='mythic'],
+      #catch [data-rarity='mythic'],
+      :is(.screen, #screen) [data-rarity='mythic'] {
+        color: #ff7398;
+      }
+      .rarity-mark,
+      #catch .rarity-mark {
+        display: inline-block;
+        margin: 0 6px 0 0;
+        vertical-align: -1px;
+        image-rendering: pixelated;
       }
       #catch .catch-special {
         color: #fff0c0;
