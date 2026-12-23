@@ -394,7 +394,7 @@ export class BagPanel extends ListPanel {
 
   private fishRow(fish: BagFish): HTMLElement {
     const row = document.createElement('div');
-    row.className = 'item';
+    row.className = 'item fish';
     const name = fishName(fish);
     const words = document.createElement('div');
     words.className = 'words';
