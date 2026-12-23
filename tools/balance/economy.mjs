@@ -73,10 +73,10 @@ const ASSUMED = {
   baitPrice: 5,
   /** Jobs of the Tide Table done in a week. */
   jobs: 9,
-  /** What the rod wears from the altar's level on, and from the level Silver Relics are sold: one that is liked, of each pool. */
+  /** What the rod wears from the altar's level on, and from the level Silver Relics are sold. */
   enchants: {
     coins: ['quicktide', 'full-sail'],
-    xp: ['old-hand', 'full-sail'],
+    xp: ['old-hand', 'labour-of-love'],
     none: [],
   }[process.argv[3] ?? 'coins'],
   /** Relics bought and trips down paid for in a week, by the pool they are of, once each is for sale. */
@@ -175,11 +175,11 @@ function plannedIn(area) {
   return fishing.get(area.id);
 }
 
-/** What the rod wears at a level: a plain enchant first, and a strong one once those are sold. */
+/** What the rod wears at a level: a plain enchant first, and a rarer one once Silver Relics are sold. */
 function enchantsAt(level) {
-  const [plain, strong] = ASSUMED.enchants;
+  const [plain, rarer] = ASSUMED.enchants;
   const from = RELICS.find(({ pool }) => pool === 'strong').sold.level;
-  const worn = level >= from ? strong : level >= ALTAR.level ? plain : undefined;
+  const worn = level >= from ? rarer : level >= ALTAR.level ? plain : undefined;
   return ENCHANTS.filter(({ id }) => id === worn);
 }
 
