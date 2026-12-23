@@ -54,11 +54,13 @@ import {
 import { checkAltarAndWeek } from './validateAltar.ts';
 import { checkBellows } from './validateBellows.ts';
 import { checkBosses } from './validateBosses.ts';
+import { bloomWaters, checkEmber } from './validateEmber.ts';
 import { checkFar } from './validateFar.ts';
 import { checkGear } from './validateGear.ts';
 import { checkGuilds, guildThings } from './validateGuilds.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
 import { checkSocial } from './validateSocial.ts';
+import { checkTrade } from './validateTrade.ts';
 import { checkWander } from './validateWander.ts';
 
 /**
@@ -101,6 +103,7 @@ export function validate(content: Content): string[] {
   checkFar(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
+  checkEmber(content, problems);
   checkAquarium(content, problems);
   checkBosses(content, problems);
   checkGear(content, problems);
@@ -111,6 +114,7 @@ export function validate(content: Content): string[] {
   checkSocial(content, (where) => new Entry(where, problems));
   checkGuilds(content, (where) => new Entry(where, problems));
   checkWander(content, problems);
+  checkTrade(content, problems);
   return problems;
 }
 
@@ -386,8 +390,12 @@ const MOST_CHARM_STAT = 20;
  * added more than this would be a must.
  */
 const MOST_BAIT_WORTH = 0.15;
-/** The same for a rod's own coat. Dearer rods will need it raised, on purpose. */
-const MOST_ROD_WORTH = 0.25;
+/**
+ * The same for a rod's own coat. Raised on purpose from 0.25 with the rods of
+ * Emberjaw Caldera: luck has reached its ceilings by then, so what a dear rod
+ * does to a fish is what still makes it worth more.
+ */
+const MOST_ROD_WORTH = 0.4;
 /** The most sparks a second that a rod or bobber gives off, so 20 players' stay cheap. */
 const MOST_EFFECT = { rate: 4, burst: 16 } as const;
 
@@ -445,6 +453,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That a recipe makes it is checked with the recipes.
     case 'made':
+    case 'blown':
+      break;
+    // That a stall gives it is checked with the stalls (`validateWander.ts`).
+    case 'swap':
       break;
     case 'places':
       if (earn.ids.length === 0) entry.fail('earn names no hidden place.');
@@ -673,7 +685,7 @@ function checkMainPath(rods: readonly Rod[], problems: string[]): void {
 
 // ---------------------------------------------------------------- secrets
 
-function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[]): void {
+function checkSecrets({ fish, areas, secrets, rods, beds }: Content, problems: string[]): void {
   const known = new Set(fish.map((species) => species.id));
   for (const id of Object.keys(secrets)) {
     if (!known.has(id)) {
@@ -703,6 +715,7 @@ function checkSecrets({ fish, areas, secrets, rods }: Content, problems: string[
     const local = fish.filter((species) => species.area === area.id);
     if (local.length === 0) continue;
     for (const habitat of area.habitats) {
+      if (area.id === beds.area && bloomWaters(beds).includes(habitat.id)) continue;
       const always = local.some((species) => {
         const secret = secrets[species.id];
         return (
@@ -1987,7 +2000,9 @@ function checkQuests(content: Content, problems: string[]): void {
   const isThere = (id: string, bell: number | undefined): boolean =>
     isPerson(id) || (bell !== undefined && pastFolk.some((person) => person.id === id));
   const isPerson = (id: string): boolean =>
-    [...townsfolk.people, ...content.dawdler.people].some((person) => person.id === id);
+    [...townsfolk.people, ...content.dawdler.people, ...content.raftmarket.people].some(
+      (person) => person.id === id,
+    );
   const twice = repeated(quests.map((quest) => quest.id));
   if (twice) problems.push(`Quests: two quests are called ${twice}.`);
   const twiceName = repeated(quests.map((quest) => quest.name));
@@ -2108,6 +2123,7 @@ function checkQuests(content: Content, problems: string[]): void {
           entry.whole('the count of moths', task.count, 1, 50);
           break;
         case 'sail':
+        case 'lull':
           break;
         case 'solve':
           if (!puzzles.some(({ id }) => id === task.puzzle)) {

@@ -28,12 +28,12 @@ export function placeSky(
     ({ x: atX, z: atZ, radius, sky }) =>
       sky !== undefined && Math.hypot(x - atX, z - atZ) <= radius + (sky.reach ?? 0),
   );
-  const { weather, season } = place?.sky ?? {};
+  const { weather, season, turned = 0 } = place?.sky ?? {};
   let here: Season | undefined;
   if (typeof season === 'string') here = season;
   else if (place && season) {
     // The quarter it is in: to the +z side first, and on by way of +x.
-    const turn = Math.atan2(x - place.x, z - place.z) / (Math.PI / 2);
+    const turn = Math.atan2(x - place.x, z - place.z) / (Math.PI / 2) - turned / 90;
     here = season[((Math.round(turn) % 4) + 4) % 4];
   }
   return { ...(weather && { weather }), ...(here && { season: here }) };

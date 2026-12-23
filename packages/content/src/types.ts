@@ -11,6 +11,7 @@
 
 import type { BreathRules } from './bellowsTypes.ts';
 import type { Boss, BossSecret } from './bossTypes.ts';
+import type { BedRules, Blown, KilnRules, KiteRules } from './emberTypes.ts';
 import type { HoldRules, ShadowOdds, ShadowRules } from './farTypes.ts';
 import type {
   AltarRules,
@@ -30,8 +31,10 @@ import type { GuildRules } from './guildTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
 import type { SocialRules } from './socialTypes.ts';
+import type { RaftmarketRules, StopclockRules, WeighhouseRules } from './tradeTypes.ts';
 import type { ArchesRules, DawdlerRules } from './wanderTypes.ts';
 
+export type * from './tradeTypes.ts';
 export type * from './wanderTypes.ts';
 
 export const RARITY_IDS = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'] as const;
@@ -206,6 +209,8 @@ export interface FishLook {
     stalk?: number;
     /** Both on one side, as a flatfish has them. */
     oneSide?: boolean;
+    /** Fast asleep: a lid with a dark line under it, in place of an open eye. */
+    shut?: boolean;
   };
   /** How square the body is across, from 0, round, to 1, a box. */
   boxy?: number;
@@ -481,6 +486,10 @@ export type Earn =
   | { by: 'cards'; cards: number }
   /** Made at a workbench. The one recipe that makes it says what it takes. */
   | { by: 'made' }
+  /** Blown by the player at the kiln of Glasswrack (`glasswrackKiln.ts`). */
+  | { by: 'blown' }
+  /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
+  | { by: 'swap' }
   /** Hidden places found, all of these. */
   | { by: 'places'; ids: readonly string[] }
   /** A boss beaten so many times, or once with at most the hits its trophy allows. */
@@ -560,6 +569,8 @@ export type Bobber = {
   description: string;
   /** What it gives off on the water. */
   effect?: GearEffect;
+  /** One that a player blew at the kiln: what it is made of. */
+  blown?: Blown;
 } & (
   | { soldIn: AreaId; price: number; earn?: undefined }
   /** Earned, or everyone's from the start with no `earn`. */
@@ -1105,6 +1116,12 @@ export interface Content {
   bell: BellRules;
   arches: ArchesRules;
   dawdler: DawdlerRules;
+  kiln: KilnRules;
+  beds: BedRules;
+  kite: KiteRules;
+  stopclock: StopclockRules;
+  weighhouse: WeighhouseRules;
+  raftmarket: RaftmarketRules;
   shrine: ShrineRules;
   enchants: readonly Enchant[];
   altar: AltarRules;
@@ -1380,6 +1397,8 @@ export interface PlaceSky {
   weather?: OrdinaryWeather;
   /** The same season all over, or four: to its +z, +x, -z and -x sides. */
   season?: Season | readonly [Season, Season, Season, Season];
+  /** Degrees the four are turned on by, from +z towards +x: 45 has them meet along x and z. */
+  turned?: number;
 }
 
 /**
@@ -1539,6 +1558,8 @@ export interface SleeperRules {
   /** How long his warm breath lasts, and what the wait for a bite is multiplied by in it. */
   breath: number;
   wait: number;
+  /** The fish that is what he dreams of: he sighs for it as for the lullaby, whoever lands one. */
+  answers: string;
 }
 
 /** A spot of water where a drifting light may lie. */
@@ -1773,6 +1794,8 @@ export interface QuestSpot {
   z: number;
   /** Which way what stands there is turned, in degrees. */
   turn?: number;
+  /** Times its size, for a piece of a puzzle whose pieces differ. */
+  scale?: number;
 }
 
 /**
@@ -1857,6 +1880,8 @@ export type QuestTask =
       time?: readonly TimeOfDay[];
       weather?: readonly Weather[];
       bell?: number;
+      /** Out on the water: it counts aboard a boat, their own or somebody else's, and only there. */
+      afloat?: true;
       /** What is read there as it ends. */
       reads?: readonly string[];
       /** What there is to see there. Without one, the words must not speak of any. */
@@ -1866,7 +1891,9 @@ export type QuestTask =
   /** Catch so many moths in Mothwick Wood. */
   | { by: 'net'; count: number }
   /** Sail the course through the Whistling Arches, within the fair or the swift time of the boat if one is named. */
-  | { by: 'sail'; within?: 'fair' | 'swift' };
+  | { by: 'sail'; within?: 'fair' | 'swift' }
+  /** Be on Emberjaw Caldera when its giant is sung back to sleep, whoever strikes the anvils. */
+  | { by: 'lull' };
 
 export interface QuestStep {
   /** The goal line at the top of the screen. A count is added to it. */

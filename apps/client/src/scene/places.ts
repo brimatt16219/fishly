@@ -1,4 +1,4 @@
-import { type Corner, SEA } from '@fishly/content';
+import { type Corner, QUARTERS, SEA } from '@fishly/content';
 import {
   AFLOAT,
   BUILDINGS,
@@ -22,6 +22,7 @@ import { placeAt } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import { footprints } from '../models/footprint';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
+import { tuftsAt } from '../quarterholm/seasons';
 import { createRandom } from '../util/random';
 import { poolLevel } from '../water/level';
 import { buildPools } from '../water/Pools';
@@ -61,6 +62,8 @@ export interface PlaceParts {
   lawn: readonly Placement[];
   /** Grass also grows on the shore and the cliffs above this height. */
   grassAbove?: number;
+  /** The colours of the grass at a spot, if it has its own, or nothing where none grows. */
+  tuftsAt?: (x: number, z: number) => readonly number[] | undefined;
   /** Reeds grow along this waterline. */
   reeds?: readonly Corner[];
   /** Docks, steps and bridges. */
@@ -102,9 +105,10 @@ const isletParts = (islet: Islet): PlaceParts => ({
   things: [...islet.lamps, ...islet.things],
   afloat: islet.afloat,
   land: islet.land,
-  ...(islet.pools && { pools: islet.pools }),
+  ...(islet.pools && { pools: islet.pools.filter(({ comesAndGoes }) => !comesAndGoes) }),
   ...(islet.falls && { falls: islet.falls }),
   ...(islet.id === 'mistmere-fen' && { paintsLamps: true }),
+  ...(islet.id === QUARTERS.place && { tuftsAt }),
 });
 
 /** Every place in the sea that can be drawn, home first. */
@@ -222,8 +226,11 @@ function* growPlants(
         spots.push(...(yield* scatter(above)));
       }
       // Nor in a puddle that lies on the grass.
-      const dry = spots.filter(({ x, z }) => poolLevel(x, z) === undefined);
-      if (dry.length > 0) plants.push(buildTufts(dry, GRASS, wind, random));
+      const { tuftsAt } = place;
+      const dry = spots.filter(
+        ({ x, z }) => poolLevel(x, z) === undefined && (!tuftsAt || tuftsAt(x, z)),
+      );
+      if (dry.length > 0) plants.push(buildTufts(dry, GRASS, wind, random, tuftsAt));
       yield;
     }
   }
@@ -302,7 +309,8 @@ export function* buildPlace(
     yield;
   }
   // What lies quite still is a mirror, and what moves goes up and down: both are drawn apart (`skyglass`, `bellows`).
-  const pools = place.pools?.filter(({ still, moves }) => !still && !moves) ?? [];
+  // Cloud is all its model's.
+  const pools = place.pools?.filter(({ still, moves, cloud }) => !still && !moves && !cloud) ?? [];
   if (pools.length > 0) {
     group.add(yield* buildPools(pools, place.falls ?? []));
     yield;

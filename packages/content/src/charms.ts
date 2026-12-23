@@ -1,3 +1,4 @@
+import { CALDERA_CHARMS } from './calderaGear.ts';
 import { FEN_CHARMS, FEN_OPEN } from './fenGear.ts';
 import type { Charm } from './types.ts';
 
@@ -74,6 +75,7 @@ export const CHARMS: readonly Charm[] = [
     stats: { lure: 6, luck: 14 },
     area: 'mistmere-fen',
   },
+  ...CALDERA_CHARMS,
   {
     id: 'owl-feather',
     name: 'Owl Feather',

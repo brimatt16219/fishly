@@ -25,6 +25,7 @@ export const SLEEPER: SleeperRules = {
   tune: [0, 1, 2, 1, 2, 3, 1, 0],
   breath: 3,
   wait: 0.65,
+  answers: 'threadbare',
 };
 
 /** Somebody at a spot of the Caldera. `turn` 0 faces the first camera's bottom edge. */
@@ -46,11 +47,15 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     greeting: 'Mind your line up there!',
     lines: [
       'He has the beach pulled up to his chin. Those are his fingers. He gets cold, my gran says.',
-      'Up the chin and through the gap. That is where he lost a tooth. I am losing one too. Look, it wobbles.',
+      'Up the chin and through the gap. That is where he lost a tooth. Nobody has ever found it. I looked.',
       'The sea here is warm as soup and any rod will do in it. The lava eats rods. It ate mine.',
       'It wants a rod that was born heat-proof. Berrin Hobday, on Kettle Rock, gives his old one away for a fish.',
       'Lava is good from about level 25. It is best a good deal later.',
     ],
+    after: {
+      quest: 'under-the-pillow',
+      line: 'I have eleven left on top. I worked it out. I am going to be so rich.',
+    },
   }),
   at(9.2, 7.6, 6, {
     id: 'maud',
@@ -64,6 +69,10 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       'Now and then a fish comes out of the lava with gold stuck to it. That goes straight in your purse.',
       'Gold is heavy, it sinks, and he has been swallowing ships since before there were ships.',
     ],
+    after: {
+      quest: 'something-loud',
+      line: 'Ambrose has written. He wants to know, very politely, when MY birthday is.',
+    },
   }),
   at(-3.4, 6.2, -8, {
     id: 'ysolt',
@@ -74,10 +83,15 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
     greeting: 'Stand clear of the sparks.',
     lines: [
       'We light nothing here. We open the door at the back and there is the fire.',
-      'My rods are not ready to sell. Steel for lava has to cool a long time, and he keeps warming it up.',
-      'A rod is born heat-proof or it is not. I cannot make your old one so. Nobody can, whatever they charge.',
+      'Five rods. The one of straw and the one that is a fuse are for WATER. You would think I need not say so.',
+      'The other three were born heat-proof. I cannot make your old one so. Nobody can, whatever they charge.',
+      'The Hundredheat goes to somebody who knows half of our fish. It has been through enough.',
       'It was Berrin Hobday who taught me. He says he has retired. He still sends me notes.',
     ],
+    after: {
+      quest: 'he-said-hm',
+      line: 'I have had it lettered on a card and hung it over the door of the forge. It says: hm.',
+    },
   }),
   at(0, 10.4, 0, {
     id: 'barnaby',
@@ -91,7 +105,12 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       'Strike the one that glows, and then the next. It goes low, second, third, second, third, high, second, low.',
       'Get it right to the end and he sighs, and fish bite sooner in his mouth and off his shore for three minutes.',
       'If nobody comes I do it myself. He goes back to sleep, but he does not sigh. I play it like a smith.',
+      'On a clear night something goes by in the Throat, very deep, large and blue. My gran saw it twice.',
     ],
+    after: {
+      quest: 'something-to-hold',
+      line: 'He is smiling. You cannot tell from here, but I have known that mouth all my life.',
+    },
   }),
   at(-9.2, 25.2, 160, {
     id: 'posy',
@@ -105,6 +124,10 @@ export const EMBERJAW_FOLK: readonly Townsperson[] = [
       'People live in the back ones. Warm floors, thick walls, and nobody has ever complained of the view.',
       'I had one word with him about flossing. He was asleep, but I feel that it went in.',
     ],
+    after: {
+      quest: 'thirty-teeth',
+      line: 'The Tuesdays are a great success. We do not talk much, but we have the same standards.',
+    },
   }),
   at(2.4, -31.6, 20, {
     id: 'amity',

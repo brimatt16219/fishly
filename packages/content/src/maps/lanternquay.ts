@@ -17,14 +17,19 @@ import { AFLOAT, BUILDINGS, LAMPS, NATURE, PROPS, WALKWAYS } from './lanternquay
 import { placements } from './rows.ts';
 
 export { BELLOWS, CHEST, inChest } from '../places/bellows.ts';
+export { CINDERBLOOM_AT, OWN_BED_AT } from '../places/cinderbloomBeds.ts';
+export { GLASSWRACK_AT, KILN_AT } from '../places/glasswrack.ts';
 export { KETTLE } from '../places/kettleRock.ts';
+export { BLUFF, BLUFF_CLOUD, BLUFF_TOP, KITEHOOK_AT } from '../places/kitehookBluff.ts';
 export { LONG_LEGS } from '../places/longLegs.ts';
 export { HOLD } from '../places/lowHold.ts';
 export { MOTHWICK_POOLS, MOTHWICK_WOOD } from '../places/mothwickWood.ts';
 export { FINGERS, PALM } from '../places/openPalm.ts';
+export { BASIN, VANE } from '../places/quarterholm.ts';
 export { FLATS, FLATS_PAN } from '../places/skyglassFlats.ts';
 export { CUT, CUT_AT, inCut, SLAGWATER_CUT } from '../places/slagwaterCut.ts';
 export { LAMP_HEIGHT } from '../places/snuffedLight.ts';
+export { LEVEL_BASIN, SCALES } from '../places/weighhouse.ts';
 export { ORCHARD_TREES, STREAM_COURSE, WINDFALL_ORCHARD } from '../places/windfallOrchard.ts';
 export { CORAL_STEPS, type Fall, stepAt } from './coralSteps.ts';
 export { edgeWalls, sideWalls } from './edges.ts';

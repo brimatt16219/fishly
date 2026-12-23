@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu';
+import type { KiteRig } from '../kitehook/KiteRig';
 import { poolLevel, waterLevel } from '../water/level';
 import type { Bobbers } from './Bobbers';
 
@@ -14,7 +15,18 @@ const LINE_COLOR = 0xf4f4ee;
 /** Bobbers are drawn larger than their models, so that a player can tell which one it is. */
 const BOBBER_SCALE = 1.5;
 
-export type LineState = 'stowed' | 'flying' | 'floating' | 'returning';
+/** `raised`: on a kite that is still going up, while the button is held. */
+export type LineState = 'stowed' | 'raised' | 'flying' | 'floating' | 'returning';
+
+/** A bait that hangs from a kite: how far over the cloud, in metres, and whether the kite is the player's own. */
+export interface Flown {
+  over: number;
+  own: boolean;
+}
+/** Metres a second at which a kite takes its bait out to where it hangs, while it is let up. */
+const CLIMB_RATE = 3.2;
+/** How much farther something drags a bait down that hangs in the air. */
+const AIR_DRAG = 2.2;
 
 /** Seconds between a spouting bobber's spouts. */
 const SPOUT_EVERY = 3.4;
@@ -62,6 +74,9 @@ export class FishingLine {
   /** A fish on the line pulls it straight. */
   taut = false;
 
+  /** Set while the bait hangs from a kite. */
+  private flown: Flown | undefined;
+  private kite: KiteRig | undefined;
   private readonly line: THREE.Line;
   private readonly bobber = new THREE.Group();
   /** The id of the bobber on the line, and how far above the water its top is. */
@@ -87,6 +102,8 @@ export class FishingLine {
   constructor(
     flightSeconds: number,
     private readonly bobbers: Bobbers,
+    /** Makes the kite, the first time one is flown. Without it, nobody flies any. */
+    private readonly makeKite?: () => KiteRig,
   ) {
     this.flightSeconds = flightSeconds;
     this.setBobber('');
@@ -143,10 +160,44 @@ export class FishingLine {
     return out.set(x + Math.cos(angle) * 0.3, y + this.bobberTop * 0.7, z + Math.sin(angle) * 0.3);
   }
 
-  /** Throws the bobber from the rod tip to a point on the water. */
-  cast(rodTip: THREE.Vector3, x: number, z: number): void {
-    this.from.copy(rodTip);
-    this.to.set(x, poolLevel(x, z) ?? 0, z);
+  /** Lets a bait up on a kite over a spot, to hang so far over the cloud. Call it again as that changes. */
+  raise(rodTip: THREE.Vector3, x: number, z: number, flown: Flown): void {
+    if (this.state !== 'raised') this.bobber.position.copy(rodTip);
+    this.state = 'raised';
+    this.setFlown(flown);
+    this.to.set(x, (poolLevel(x, z) ?? 0) + flown.over, z);
+    this.sink = 0;
+    this.drag.set(0, 0);
+    this.taut = false;
+    this.object.visible = true;
+  }
+
+  /** Takes in at once whatever is out, as when a cast is called off before it was one. */
+  stow(): void {
+    this.state = 'stowed';
+    this.object.visible = false;
+    this.setFlown(undefined);
+  }
+
+  get isFlown(): boolean {
+    return this.flown !== undefined && this.state !== 'stowed';
+  }
+
+  private setFlown(flown: Flown | undefined): void {
+    this.flown = flown;
+    if (flown && !this.kite) {
+      this.kite = this.makeKite?.();
+      if (this.kite) this.object.add(this.kite.object);
+    }
+    if (this.kite) this.kite.object.visible = flown !== undefined;
+    this.line.visible = flown === undefined || !this.kite;
+  }
+
+  /** Throws the bobber from the rod tip to a point on the water, or lets it hang there from a kite. */
+  cast(rodTip: THREE.Vector3, x: number, z: number, flown?: Flown): void {
+    this.from.copy(this.state === 'raised' ? this.bobber.position : rodTip);
+    this.setFlown(flown);
+    this.to.set(x, (poolLevel(x, z) ?? 0) + (flown?.over ?? 0), z);
     this.room = roomToDrag(x, z);
     this.progress = 0;
     this.sink = 0;
@@ -181,11 +232,17 @@ export class FishingLine {
     const bobber = this.bobber.position;
     let slack = 0.15;
 
-    if (this.state === 'flying') {
+    if (this.state === 'raised') {
+      // Up and out together, as fast as the string runs.
+      this.point.copy(this.to).sub(bobber);
+      const left = this.point.length();
+      const step = Math.min(left, deltaSeconds * Math.max(CLIMB_RATE, left * 5));
+      if (left > 0.001) bobber.addScaledVector(this.point, step / left);
+    } else if (this.state === 'flying') {
       this.progress = Math.min(1, this.progress + deltaSeconds / this.flightSeconds);
       const t = this.progress;
       bobber.lerpVectors(this.from, this.to, t);
-      bobber.y += FLIGHT_ARC * 4 * t * (1 - t);
+      if (!this.flown) bobber.y += FLIGHT_ARC * 4 * t * (1 - t);
       if (t >= 1) {
         this.state = 'floating';
         this.onLand?.(this.to.x, this.to.z);
@@ -194,7 +251,11 @@ export class FishingLine {
       // The bobber rides the same waves the water is drawn with.
       const x = this.to.x + this.drag.x * this.room;
       const z = this.to.z + this.drag.y * this.room;
-      bobber.set(x, waterLevel(x, z, seconds) + 0.03 - this.sink, z);
+      if (this.flown) {
+        const swing = Math.sin(seconds * 1.7) * 0.07;
+        const pulled = Math.min(this.sink * AIR_DRAG, this.flown.over);
+        bobber.set(x + swing, this.to.y + Math.sin(seconds * 2.3) * 0.06 - pulled, z - swing);
+      } else bobber.set(x, waterLevel(x, z, seconds) + 0.03 - this.sink, z);
       if (this.fast) bobber.copy(this.fast);
       slack = this.taut ? 0.04 : 0.45;
       if (this.spouts && this.sink < 0.02 && seconds >= this.nextSpout) {
@@ -208,8 +269,7 @@ export class FishingLine {
       bobber.lerpVectors(this.from, rodTip, t);
       bobber.y += (this.landing ? LANDING_ARC : RETURN_ARC) * 4 * t * (1 - t);
       if (this.progress >= 1) {
-        this.state = 'stowed';
-        this.object.visible = false;
+        this.stow();
         this.onStowed?.();
         return;
       }
@@ -219,6 +279,18 @@ export class FishingLine {
     const swing = this.state === 'floating' ? Math.sin(seconds * 0.9) * 0.35 : 0;
     this.bobber.rotation.y = Math.atan2(rodTip.x - bobber.x, rodTip.z - bobber.z) + swing;
 
+    if (this.flown && this.kite) {
+      const { x, z } = this.to;
+      this.tied.copy(bobber);
+      this.tied.y += this.bobberTop;
+      this.kite.update(rodTip, this.tied, {
+        own: this.flown.own,
+        level: poolLevel(x, z) ?? 0,
+        pull: this.taut ? Math.min(1, 0.45 + this.sink) : Math.min(1, this.sink * 2),
+        seconds,
+      });
+      return;
+    }
     // The line hangs in a shallow curve between the rod tip and the top of the bobber.
     this.tied.copy(bobber);
     this.tied.y += this.bobberTop;

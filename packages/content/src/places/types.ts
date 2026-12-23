@@ -25,11 +25,15 @@ export interface PlaceData {
     habitat: string;
     y: number;
     outline: readonly Corner[];
+    /** It is not always there, and the page draws it where that is known. */
+    comesAndGoes?: true;
     flow?: readonly Corner[];
     /** So still that it mirrors the sky. */
     still?: true;
     /** It rises and sinks, and `y` is its highest. */
     moves?: true;
+    /** No water at all, but cloud, which its model draws whole. */
+    cloud?: true;
   }[];
   /** Water falling from one level to the next, for the page to draw. */
   falls?: readonly Fall[];

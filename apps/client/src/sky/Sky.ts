@@ -11,6 +11,7 @@ import {
 } from 'three/tsl';
 import * as THREE from 'three/webgpu';
 import type { PlaceLook } from '../fen/look';
+import { seasonLight } from '../quarterholm/seasons';
 import type { PixelPipeline } from '../render/PixelPipeline';
 import type { Sun } from '../render/Sun';
 import type { Water } from '../water/Water';
@@ -326,7 +327,11 @@ export class Sky {
       .mul(step(jitter.x.add(jitter.y).fract(), CRESCENT_SHARE))
       .mul(step(0.15, positionWorld.y));
     const covered = mix(0.35, 1.9, crescent);
-    return this.lightColor.mul(mix(1, 0.6, underCloud)).mul(mix(1, covered, this.eclipse));
+    // On Quarterholm each season has a light of its own, up to the line.
+    return seasonLight(positionWorld.xz)
+      .mul(this.lightColor)
+      .mul(mix(1, 0.6, underCloud))
+      .mul(mix(1, covered, this.eclipse));
   }
 
   /** A lantern lights the ground in three hard-edged rings instead of a soft fade. */

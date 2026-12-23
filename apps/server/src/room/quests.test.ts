@@ -388,7 +388,12 @@ describe('what a person asks for', () => {
         quests: [],
         requests: [{ person: petra.person, fish: null, done: 40, restUntil: 0 }],
       });
-      const asked = quests.ask(petra, { now: 1, strongest: 10, season: 'spring' });
+      const asked = quests.ask(petra, {
+        now: 1,
+        strongest: 10,
+        heatproof: false,
+        season: 'spring',
+      });
       const species = CONTENT.fish.find(({ id }) => id === asked?.request.fish);
       expect(species?.area).toBe(petra.area);
       expect(species?.weight.min).toBeLessThanOrEqual(5);
@@ -399,7 +404,7 @@ describe('what a person asks for', () => {
 
   it('stays the same fish until it is brought or passed over', () => {
     const quests = new Quests(CONTENT, () => 7);
-    const where = { now: 1000, strongest: 10, season: 'summer' } as const;
+    const where = { now: 1000, strongest: 10, heatproof: false, season: 'summer' } as const;
     const first = quests.ask(petra, where)?.request.fish;
     expect(quests.ask(petra, where)).toMatchObject({ request: { fish: first }, isNew: false });
     expect(quests.pass(petra.person, 1000)).toMatchObject({ fish: null, done: 0 });
@@ -414,7 +419,7 @@ describe('what a person asks for', () => {
     let seed = 0;
     const askTwice = (content: typeof CONTENT) => {
       const quests = new Quests(content, () => seed++);
-      const where = { strongest: 10, season: 'summer' } as const;
+      const where = { strongest: 10, heatproof: false, season: 'summer' } as const;
       const first = quests.ask(petra, { ...where, now: 1000 })?.request.fish;
       quests.pass(petra.person, 1000);
       return [first, quests.ask(petra, { ...where, now: later })?.request.fish];

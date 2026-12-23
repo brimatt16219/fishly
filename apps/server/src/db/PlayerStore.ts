@@ -9,6 +9,7 @@ import {
   type Findings,
   type FishVariant,
   type HallStore,
+  type Planted,
   type QuestRecord,
   type Rate,
   type RequestRecord,
@@ -53,6 +54,7 @@ import {
   altarDrawn,
   authUser,
   bait,
+  beds,
   blocks,
   bossRecords,
   guestStickers,
@@ -137,6 +139,8 @@ export interface SavedPlayer {
   /** The net over their stern, unchecked, and their traps in the water. */
   net: string | null;
   trapsOut: SavedTrap[];
+  /** What grows in their bed at Cinderbloom Beds, if anything. */
+  bed: Planted | null;
 }
 
 /** A Tide Table as saved. */
@@ -410,6 +414,7 @@ export class PlayerStore {
       .select({ id: bait.baitId, count: bait.count })
       .from(bait)
       .where(eq(bait.playerId, playerId));
+    const [bed] = await this.db.select().from(beds).where(eq(beds.playerId, playerId));
     const ownedOf = (kind: string): string[] =>
       owned.filter((item) => item.kind === kind).map((item) => item.contentId);
     const blocked = await this.db
@@ -541,6 +546,7 @@ export class PlayerStore {
         since: since.getTime(),
         left: left.map((at) => at.getTime()),
       })),
+      bed: bed ? { fishId: bed.fishId, at: bed.plantedAt.getTime() } : null,
       bait: player.baitId,
       bobber: player.bobberId,
       worn: player.charms,
@@ -776,6 +782,53 @@ export class PlayerStore {
     });
   }
 
+  /**
+   * Blows a bobber at the kiln: the fish, the part, the bait and the coins go and the
+   * bobber comes, all at once or not at all. Refuses one the player has already.
+   */
+  async blow(
+    who: Who,
+    load: { fish: string; partId: string; baitId: string; coins: number; bobberId: string },
+  ): Promise<void> {
+    const reason = `blew ${load.bobberId}`;
+    try {
+      await this.change(who, async (tx, playerId) => {
+        await tx.insert(items).values({ playerId, kind: 'bobber', contentId: load.bobberId });
+        await handOver(tx, playerId, [load.fish]);
+        await takeStock(tx, playerId, { [load.partId]: 1 }, reason);
+        await takeBait(tx, playerId, load.baitId, 1);
+        await coinsChange(tx, playerId, -load.coins, reason);
+      });
+    } catch (error) {
+      if (isDuplicate(error)) throw new Refused('owned');
+      throw error;
+    }
+  }
+
+  /** Plants a scale in the player's bed. One with something in it takes no other. */
+  async plant(who: Who, { fishId, at }: Planted): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.insert(beds).values({ playerId, fishId, plantedAt: new Date(at) });
+    });
+  }
+
+  /** Empties the player's bed. */
+  async clearBed(who: Who): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx.delete(beds).where(eq(beds.playerId, playerId));
+    });
+  }
+
+  /** Development tools: what is in the bed was planted at another time. */
+  async replant(who: Who, { at }: Planted): Promise<void> {
+    await this.change(who, async (tx, playerId) => {
+      await tx
+        .update(beds)
+        .set({ plantedAt: new Date(at) })
+        .where(eq(beds.playerId, playerId));
+    });
+  }
+
   /** Keeps the net over a player's stern, or none. */
   async setNet(who: Who, netId: string | null): Promise<void> {
     await this.change(who, async (tx, playerId) => {
@@ -865,7 +918,7 @@ export class PlayerStore {
    */
   async make(
     who: Who,
-    { id, makes, parts, coins, xp }: Recipe,
+    { id, makes, parts, coins, xp }: Pick<Recipe, 'id' | 'makes' | 'parts' | 'coins' | 'xp'>,
     times: number,
     fish: readonly string[],
   ): Promise<void> {
@@ -1114,6 +1167,7 @@ export class PlayerStore {
       drops = [],
       second,
       owedBy,
+      visitor,
       more,
       gold = 0,
     }: {
@@ -1121,6 +1175,8 @@ export class PlayerStore {
       second?: Landed | undefined;
       /** The boss that owed the player the first of them in its coat. */
       owedBy?: string | undefined;
+      /** It was the visitor of the flower that grew from this, which is over now. */
+      visitor?: Planted | undefined;
       more?: Also<T> | undefined;
       /** Coins that were stuck to the first of them, out of lava. */
       gold?: number;
@@ -1132,6 +1188,14 @@ export class PlayerStore {
           .update(bossRecords)
           .set({ coated: sql`greatest(0, ${bossRecords.coated} - 1)` })
           .where(and(eq(bossRecords.playerId, playerId), eq(bossRecords.bossId, owedBy)));
+      }
+      if (visitor) {
+        // Each flower brings one: no flower, no fish.
+        const over = await tx
+          .delete(beds)
+          .where(and(eq(beds.playerId, playerId), eq(beds.fishId, visitor.fishId)))
+          .returning({ playerId: beds.playerId });
+        if (over.length !== 1) throw new Error(`Player ${playerId} has no such flower`);
       }
       const all = [{ fish, itemId }, ...(second ? [second] : [])];
       for (const one of all) await landFish(tx, playerId, one, 'rod');

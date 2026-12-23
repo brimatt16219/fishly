@@ -1,5 +1,7 @@
-import { CREAM, DARK, GOLD, GREEN, LIFT, NAVY, PALETTE, SHADE } from './palette';
+import { FONTS } from './fonts';
+import { BLUE, CREAM, DARK, GOLD, GREEN, LIFT, MUTED, NAVY, PALETTE, SHADE } from './palette';
 import { blank, fill, overlay, paint, type Sprite, stamp } from './pixelArt';
+import { drawText, measureText } from './pixelFont';
 
 // Sizes in interface pixels.
 /** The reel bar is at most this wide, and never wider than the screen allows. */
@@ -116,6 +118,63 @@ export function drawCharge(charge: number): Sprite {
   return sprite;
 }
 
+/** One layer of the kite's gauge: a cloud, a bird, and the sun, from the bottom up. */
+const LAYERS = [
+  ['...####....', '.########..', '###########', '.#########.'],
+  ['##.......##', '..##...##..', '....###....', '.....#.....'],
+  ['...#.#.#...', '....###....', '..#######..', '....###....', '...#.#.#...'],
+] as const;
+const LAYER_WIDE = 19;
+/** The whole of the string, in pixels, however many layers it goes through. */
+const STRING_TALL = 57;
+
+/**
+ * How high a bait hangs from its kite: the layers of air one over another, the
+ * one it is in lit, its name beside it, and a mark that climbs and comes down.
+ * `ends`: where each layer ends, as shares of the string.
+ */
+export function drawKite(
+  out: number,
+  band: number,
+  bands: readonly { name: string; end: number }[],
+): Sprite {
+  const [font] = FONTS;
+  const wide = font ? Math.max(...bands.map(({ name }) => measureText(font, name))) : 0;
+  const left = 8;
+  const sprite = blank(left + LAYER_WIDE + 3 + wide + 4, STRING_TALL + 4);
+  const y = (share: number): number => 2 + Math.round((1 - share) * STRING_TALL);
+  let from = 0;
+  bands.forEach(({ name, end }, i) => {
+    const [top, foot] = [y(end), y(from)];
+    const isIn = i === band;
+    fill(sprite, left, top - 1, LAYER_WIDE, foot - top + 2, DARK);
+    fill(sprite, left + 1, top, LAYER_WIDE - 2, foot - top, isIn ? GOLD : CREAM);
+    fill(sprite, left + 2, top + 1, LAYER_WIDE - 4, foot - top - 2, isIn ? LIFT : NAVY);
+    const picture = shape(LAYERS[i] ?? LAYERS[0], isIn ? GOLD : i === 0 ? CREAM : BLUE);
+    const down = top + Math.floor((foot - top - picture.height) / 2);
+    overlay(sprite, picture, left + 4, down);
+    if (font && isIn) {
+      const line = down - 2;
+      fill(sprite, left + LAYER_WIDE + 1, line - 2, measureText(font, name) + 4, 12, DARK);
+      drawText(sprite, font, name, left + LAYER_WIDE + 3, line, CREAM);
+    }
+    from = end;
+  });
+  // The mark, an arrowhead at its side.
+  const at = y(Math.min(1, Math.max(0, out)));
+  const mark = ['#...', '###.', '####', '###.', '#...'];
+  for (const [dx, dy] of [
+    [0, 1],
+    [2, 1],
+    [1, 0],
+    [1, 2],
+  ] as const) {
+    overlay(sprite, shape(mark, DARK), dx + 1, Math.max(0, at - 3 + dy));
+  }
+  overlay(sprite, shape(mark, out >= 0.98 ? MUTED : GOLD), 2, Math.max(1, at - 2));
+  return sprite;
+}
+
 /** The mark that says a fish is on: press now. `plated` lays it on a dark plate, over lava as bright as itself. */
 export function drawHookNow(bright: boolean, plated = false): Sprite {
   const mark = shape(HOOK_NOW, bright ? GOLD : CREAM);
@@ -179,7 +238,16 @@ export class FishingHud {
 
   showCharge(charge: number): void {
     const filled = Math.round(charge * (CHARGE_WIDTH - 4));
+    this.element.classList.remove('kite');
     this.show(`charge ${filled} ${charge >= 1}`, () => drawCharge(charge));
+  }
+
+  /** The gauge of a kite, in place of the cast meter. */
+  showKite(out: number, band: number, bands: readonly { name: string; end: number }[]): void {
+    const step = Math.round(out * STRING_TALL);
+    // At the player's side, where neither thumb nor kite is.
+    this.element.classList.add('kite');
+    this.show(`kite ${step} ${band}`, () => drawKite(step / STRING_TALL, band, bands));
   }
 
   /**
@@ -208,6 +276,7 @@ export class FishingHud {
 
   showReel(picture: ReelPicture): void {
     const width = this.reelWidth;
+    this.element.classList.remove('kite');
     const room = width - 4;
     const key = [
       'reel',

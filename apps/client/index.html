@@ -533,7 +533,9 @@
         }
         /* As tall as the book: what it lists is mostly words. */
         #bench,
+        #kiln,
         #altar,
+        #scales,
         #quests {
           max-height: 72vh;
         }
@@ -585,6 +587,21 @@
       :is(.list-panel, #screen) .picture {
         align-self: flex-start;
         image-rendering: pixelated;
+      }
+      /* The setting wheel of Stopclock: a button to each side of the dial. */
+      #hands .dial {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        margin: 6px 0;
+      }
+      #hands .dial .picture,
+      #scales .scales {
+        align-self: center;
+      }
+      #hands .summary {
+        text-align: center;
       }
       /* What a recipe takes, each with its picture. What is short stands out. */
       .list-panel .taken {
@@ -657,6 +674,20 @@
         --shade: #b88a34;
         color: #1c2a3a;
         background-color: #e8c25a;
+      }
+      /* What will come out of the kiln stands over the tabs, and is never scrolled away. */
+      #kiln .preview {
+        margin: 0;
+        padding: 6px;
+        border-bottom: 0;
+        background-color: #16222f;
+      }
+      #kiln .preview .name {
+        color: #ffd84a;
+      }
+      #kiln .preview .empty {
+        width: 72px;
+        height: 72px;
       }
       /* The guest book's stickers to choose from, and the name to look for. */
       #visits .stickers {
@@ -1263,6 +1294,12 @@
         transform: translateX(-50%);
         image-rendering: pixelated;
         pointer-events: none;
+      }
+      /* The gauge of a kite, at the player's side. */
+      #fishing.kite,
+      body.touch #fishing.kite {
+        left: calc(50% - 120px);
+        bottom: 47%;
       }
       /* On a phone it sits above the thumbs. */
       body.touch #boss-line,

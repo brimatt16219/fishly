@@ -1,9 +1,18 @@
-import type { Rod } from '@fishly/content';
+import type { Area, Rod } from '@fishly/content';
 import type { CatchRules } from '@fishly/content/secret';
 import { stream } from './random.ts';
 
 /** What a bobber can lie in, as far as the rod minds: water takes any rod, and lava burns most. */
 export type Liquid = 'water' | 'lava';
+
+/** What a water of the game data is, by its area and its habitat. */
+export function liquidOf(
+  areas: readonly Area[],
+  { area, habitat }: { area: string; habitat: string },
+): Liquid {
+  const waters = areas.find(({ id }) => id === area)?.habitats;
+  return waters?.find(({ id }) => id === habitat)?.liquid ?? 'water';
+}
 
 /**
  * Whether a rod may be cast into a liquid. Lava takes only one that was born

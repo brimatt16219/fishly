@@ -10,6 +10,7 @@ import {
   withBuoys,
   withCross,
   withPlayer,
+  withRafts,
   withWalker,
 } from './seaChart';
 
@@ -19,6 +20,8 @@ export interface ChartPanelOptions {
   landAt: (x: number, z: number) => readonly string[];
   /** A place that is never where it was, and where it is now. The chart has it once the player has been on it. */
   walker?: Walker;
+  /** The rafts that tie up somewhere else every day, and where they are now, which everybody may know. */
+  rafts?: Omit<Walker, 'rumour'>;
 }
 
 export interface Walker {
@@ -135,8 +138,8 @@ export class ChartPanel {
   private write(): void {
     const { visited, hidden } = this;
     const { places } = this.options.sea;
-    const { walker } = this.options;
-    const all = [...places, ...(walker ? [walker] : [])];
+    const { walker, rafts } = this.options;
+    const all = [...places, ...(walker ? [walker] : []), ...(rafts ? [rafts] : [])];
     this.count.textContent = `${visited.length} of ${all.length} places landed on. The dark water far out is the Deep.`;
     // The places with a number on the chart come first, in the order of the numbers.
     const numbers = chartNumbers(this.options.sea, hidden, this.frame);
@@ -209,14 +212,18 @@ export class ChartPanel {
     }
     this.chart ??= drawChart(sea, this.visited, landAt, this.hidden, frame);
     const eighth = Math.round(at.facing / (Math.PI / 4));
-    const { walker } = this.options;
+    const { walker, rafts } = this.options;
+    // Everybody may know where the rafts are: the notice board says so.
+    const lies = rafts?.at();
     const walks = walker && this.visited.includes(walker.id) ? walker.at() : undefined;
     const spot = walks ? ` ${Math.round(walks.x / 3)} ${Math.round(walks.z / 3)}` : '';
-    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}`;
+    const berth = lies ? ` ${lies.x} ${lies.z}` : '';
+    const key = `${Math.round(at.x / 2)} ${Math.round(at.z / 2)} ${eighth}${spot}${berth}`;
     if (key === this.shown) return;
     this.shown = key;
     const buoyed = withBuoys(frame, this.chart, this.traps);
-    const walked = walks && walker ? withWalker(frame, buoyed, walks) : buoyed;
+    const tied = lies ? withRafts(frame, buoyed, lies) : buoyed;
+    const walked = walks && walker ? withWalker(frame, tied, walks) : tied;
     const chart = this.spot ? withCross(frame, walked, this.spot) : walked;
     paint(
       this.canvas,

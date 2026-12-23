@@ -147,30 +147,49 @@ console.table(
 
 // `node pacing.mjs open-sea` plays that area alone.
 const only = process.argv[2];
-for (const area of CONTENT_AREAS) {
+// A flower's visitor comes once for hours of growing (`cinderbloom.ts`): no hour of fishing is spent there.
+const ONCE = CONTENT.beds.flowers.map(({ habitat }) => habitat);
+for (const written of CONTENT_AREAS) {
+  const area = {
+    ...written,
+    habitats: written.habitats.filter(({ id }) => !ONCE.includes(id)),
+  };
   if (only && area.id !== only) continue;
   const local = FISH.filter((species) => species.area === area.id);
   // What comes only from a trap is on no hook.
   if (local.length === 0 || area.id === CONTENT.traps.only.area) continue;
   const target = TARGETS[area.id];
   const rows = [];
-  // The sea's waters are far apart, so each counts on its own, and with a shoal.
+  // The sea's waters are far apart, so each counts on its own, and with a shoal. Lava is a
+  // choice too, for it takes another rod.
   const best = RODS.filter((entry) => entry.path === 'main').at(-1);
-  const waters = area.levels ? [] : area.habitats;
+  const lava = area.habitats.some(({ liquid }) => liquid);
+  const waters = area.levels && !lava ? [] : area.habitats;
+  const his = CONTENT.sleeper.area === area.id;
+  const sooner = his ? CONTENT.sleeper.wait : CONTENT.shoals.wait;
+  const when = his ? 'as he sighs' : 'in a shoal';
   const byWater = waters.flatMap((habitat) =>
-    [1, CONTENT.shoals.wait].map((wait) => {
+    [1, sooner].map((wait) => {
       const { fresh, hours } = play(area, best, CASTS, NOTHING, wait, [habitat]);
       const { rod: water, ...numbers } = rowOf(habitat.name, fresh, hours);
-      return { water: wait === 1 ? water : `${water}, in a shoal`, ...numbers };
+      return { water: wait === 1 ? water : `${water}, ${when}`, ...numbers };
     }),
   );
   // What this area sells, the main path up to it, and what guilds sell.
   const here = RODS.filter(
-    (entry) => entry.path === 'main' || entry.path === 'guild' || entry.soldIn === area.id,
+    (entry) =>
+      entry.path === 'main' ||
+      entry.path === 'guild' ||
+      entry.soldIn === area.id ||
+      (lava && entry.heatproof),
   );
   for (const rod of here) {
     const { fresh, mastered, hours } = play(area, rod, CASTS);
-    rows.push(rowOf(rod.name, fresh, hours), rowOf(`${rod.name}, all mastered`, mastered, hours));
+    const where = lava && !rod.heatproof ? ' (shore)' : '';
+    rows.push(
+      rowOf(rod.name + where, fresh, hours),
+      rowOf(`${rod.name}${where}, all mastered`, mastered, hours),
+    );
   }
   console.log(
     `\n${area.name}: ${local.length} fish written, played through the catch rules and the reel.`,

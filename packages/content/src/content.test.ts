@@ -93,7 +93,9 @@ describe('the shipped data', () => {
 
   it('has a main path of rods, each dearer and better than the last', () => {
     const main = RODS.filter((rod) => rod.path === 'main');
-    expect(main.map((rod) => rod.price)).toEqual([0, 500, 2500, 10_000, 30_000, 75_000, 200_000]);
+    expect(main.map((rod) => rod.price)).toEqual([
+      0, 500, 2500, 10_000, 30_000, 75_000, 200_000, 400_000, 900_000,
+    ]);
     main.slice(1).forEach((rod, index) => {
       const before = main[index];
       for (const stat of ['lure', 'luck', 'control', 'calm', 'strength'] as const) {
@@ -107,6 +109,7 @@ describe('the shipped data', () => {
   it.each([
     ['coral-steps', 'reefheart-rod', 'lamplighter-rod'],
     ['mistmere-fen', 'moonrake-rod', 'reefheart-rod'],
+    ['emberjaw-caldera', 'hundredheat-rod', 'moonrake-rod'],
   ])(
     'has three rods at %s that each lead in one thing and lag in another',
     (area, dearest, before) => {
@@ -253,16 +256,19 @@ describe('bait, charms and bobbers', () => {
 
   it('are as many as the owner asked for', () => {
     expect(CONTENT.baits.length).toBeGreaterThanOrEqual(10);
-    // Prizes of quests are on top of these, and what a guild gives.
+    // Prizes of quests are on top of these, and what a guild or a stall of Raftmarket gives.
     const own = <T extends { earn?: { by: string } | undefined }>(list: readonly T[]) =>
-      list.filter(({ earn }) => !['quest', 'made', 'cards', 'guild'].includes(earn?.by ?? ''));
-    expect(own(CONTENT.charms)).toHaveLength(9);
+      list.filter(
+        ({ earn }) =>
+          !['quest', 'made', 'blown', 'swap', 'cards', 'guild'].includes(earn?.by ?? ''),
+      );
+    expect(own(CONTENT.charms)).toHaveLength(10);
     // And so are those that belong to the small places.
     const local = CONTENT.bobbers.filter(
       ({ soldIn, earn }) =>
         soldIn === 'midway-isles' || (earn?.by === 'page' && earn.area === 'midway-isles'),
     );
-    expect(own(CONTENT.bobbers).filter((bobber) => !local.includes(bobber))).toHaveLength(20);
+    expect(own(CONTENT.bobbers).filter((bobber) => !local.includes(bobber))).toHaveLength(25);
     expect(CONTENT.baits.filter((bait) => bait.coat).length).toBeGreaterThanOrEqual(5);
   });
 
@@ -324,6 +330,7 @@ describe('bait, charms and bobbers', () => {
           'godsash',
           'harbourlight',
           'bourdon',
+          'threadbare',
           'longvigil',
           'grandmoth',
         ])

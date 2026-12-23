@@ -27,11 +27,8 @@ const BREATH = 9;
 const DRAWS_IN = 0.42;
 /** Every so many breaths one is heard. */
 const HEARD_EVERY = 4;
-/** Where his breath leaves him, and the way it goes: down his lip and up. */
-const NOSTRILS = [
-  { x: -1.95, z: -12 },
-  { x: 1.95, z: -12 },
-] as const;
+/** Where his breath leaves him, down his lip and up: by one nostril, for the other has a cork in it. */
+const NOSTRIL = { x: -1.95, z: -12 } as const;
 const NOSE_HEIGHT = 5.9;
 /** Pores that steam, from the lists of what stands on him. */
 const VENTS = EMBERJAW_CALDERA.things.filter(({ model }) => model === 'steam-vent');
@@ -148,7 +145,8 @@ export class Sleeper implements IsleShow {
       this.events.playAt('stirs', nose.x, nose.z);
       this.events.say('He stirs! Strike the anvil that glows.');
     }
-    if (settled && !sighs) this.events.say('Barnaby has hushed him. He sleeps, but he did not sigh.');
+    if (settled && !sighs)
+      this.events.say('Barnaby has hushed him. He sleeps, but he did not sigh.');
     if (stirs && seconds >= this.nextShake) {
       this.nextShake = seconds + 2.6;
       this.events.tremble?.();
@@ -231,22 +229,20 @@ export class Sleeper implements IsleShow {
     }
     this.wasOut = out;
     if (!out || share > 0.75) return;
-    for (this.due.smoke += (sighs ? 16 : 9) * delta; this.due.smoke >= 1; this.due.smoke--) {
-      for (const { x, z } of NOSTRILS) {
-        const from = this.spot(x, z);
-        const push = 2.6 + Math.random() * 1.6;
-        this.smoke.add({
-          x: from.x,
-          y: NOSE_HEIGHT,
-          z: from.z,
-          vx: Math.SQRT1_2 * push + (Math.random() - 0.5) * 1.1,
-          vy: 0.7 + Math.random() * 0.9,
-          vz: Math.SQRT1_2 * push + (Math.random() - 0.5) * 1.1,
-          life: 1.5 + Math.random(),
-          from: 0.13,
-          to: 0.4 + Math.random() * 0.35,
-        });
-      }
+    for (this.due.smoke += (sighs ? 26 : 15) * delta; this.due.smoke >= 1; this.due.smoke--) {
+      const from = this.spot(NOSTRIL.x, NOSTRIL.z);
+      const push = 2.6 + Math.random() * 1.6;
+      this.smoke.add({
+        x: from.x,
+        y: NOSE_HEIGHT,
+        z: from.z,
+        vx: Math.SQRT1_2 * push + (Math.random() - 0.5) * 1.1,
+        vy: 0.7 + Math.random() * 0.9,
+        vz: Math.SQRT1_2 * push + (Math.random() - 0.5) * 1.1,
+        life: 1.5 + Math.random(),
+        from: 0.13,
+        to: 0.4 + Math.random() * 0.35,
+      });
     }
   }
 

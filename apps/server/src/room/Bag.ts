@@ -54,6 +54,7 @@ export interface Price {
   coins?: number;
   stock?: Stock;
   fish?: readonly SavedFish[];
+  bait?: { id: string; count: number };
 }
 
 /** A sale the bag agreed to: these fish go, for these coins. */
@@ -310,14 +311,16 @@ export class Bag {
    * Takes what a deed costs out of memory before the database is asked, so that
    * nothing else can spend it in the meantime. `putBack` undoes it if the answer is no.
    */
-  setAside({ coins = 0, stock = {}, fish = [] }: Price): void {
+  setAside({ coins = 0, stock = {}, fish = [], bait }: Price): void {
     this.coinsHeld -= coins;
+    if (bait) this.takeBait(bait.id, bait.count);
     this.pouch.take(stock);
     for (const { id } of fish) this.fish.delete(id);
   }
 
-  putBack({ coins = 0, stock = {}, fish = [] }: Price): void {
+  putBack({ coins = 0, stock = {}, fish = [], bait }: Price): void {
     this.coinsHeld += coins;
+    if (bait) this.baits.set(bait.id, this.baitCount(bait.id) + bait.count);
     this.pouch.add(stock);
     for (const one of fish) this.fish.set(one.id, one);
   }
@@ -529,7 +532,8 @@ export class Bag {
       things.push({ kind: 'charm', id: charm.id });
     }
     for (const bobber of bobbers) {
-      if (!bobber.earn || this.bobbers.has(bobber.id)) continue;
+      // None of the hundreds from the kiln is ever earned, so none is asked about at every catch.
+      if (!bobber.earn || bobber.blown || this.bobbers.has(bobber.id)) continue;
       if (!isEarned(bobber.earn, this.content, records, deeds)) continue;
       this.bobbers.add(bobber.id);
       things.push({ kind: 'bobber', id: bobber.id });
@@ -645,6 +649,11 @@ export class Bag {
     return Math.max(
       ...this.content.rods.filter(({ id }) => this.owns(id)).map(({ stats }) => stats.strength),
     );
+  }
+
+  /** Whether they own a rod that can be cast into lava. */
+  get hasHeatproof(): boolean {
+    return this.content.rods.some(({ id, heatproof }) => heatproof === true && this.owns(id));
   }
 
   /** Puts in what a quest or a person paid. Gives what went in: a full bait box takes no more. */

@@ -73,6 +73,7 @@ interface Body {
  */
 export class DawdlerShow {
   readonly id = DAWDLER.id;
+  readonly rules = DAWDLER;
   readonly boat: Boat = DAWDLER.body;
   readonly group = new THREE.Group();
   /** The shell and all that is fast to it. Its place and its heave are the deck's. */

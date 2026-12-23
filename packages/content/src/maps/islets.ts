@@ -225,9 +225,13 @@ export interface Pool {
   still?: true;
   /** It rises and sinks, so the page draws it apart as well (`apps/client/src/bellows`). `y` is its highest. */
   moves?: true;
+  /** Cloud and not water: its model draws all of it, and the page only what drifts (`kitehook`). */
+  cloud?: true;
   /** Which water it is and whose. The pools of Coral Steps, if left out. */
   habitat?: string;
   area?: AreaId;
+  /** It is not always there: what draws it is the page's own (`apps/client/src/isles`). */
+  comesAndGoes?: true;
   /** What it is, if not water. It is drawn, walked round and fished by that. */
   liquid?: 'lava';
   /** The middle of a stream, from its spring to its mouth. Water that stands still has none. */

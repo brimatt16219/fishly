@@ -47,6 +47,7 @@ import {
   hoursIn,
   hoursKept,
   loadoutStats,
+  mayCastInto,
   netFish,
   saleValue,
   totalRate,
@@ -113,6 +114,7 @@ function chancesIn(area, rod) {
   const chances = new Map();
   let whole = 0;
   for (const habitat of area.habitats) {
+    if (!mayCastInto(rod, habitat.liquid ?? 'water')) continue;
     for (const part of DAY_PARTS) {
       const skies = SKIES[HALF_OF[part.id]];
       for (const weather of new Set(skies)) {
@@ -243,7 +245,9 @@ function trapsIn(area, level) {
   const written = isWritten(area.id);
   const from = CONTENT_AREAS.find(({ id }) => id === (written ? area.id : LIKE));
   const one = averageOf(`trap ${from.id} ${kind.id}`, (number) => {
-    const habitat = from.habitats[number % from.habitats.length].id;
+    // No trap lies in lava.
+    const waters = from.habitats.filter(({ liquid }) => !liquid);
+    const habitat = waters[number % waters.length].id;
     const season = SEASONS[number % SEASONS.length];
     return trapFish(CONTENT, TRAPS, { seed: 7, area: from.id, habitat, kind }, number, { season });
   });
@@ -581,7 +585,7 @@ const players = [
 const climbs = players.map((player) => ({ ...player, ...climb(player.wants) }));
 
 console.log(
-  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Mistmere Fen have no fish yet: their numbers are targets.`,
+  `Playing ${ASSUMED.hoursADay} hours a day. Areas after Emberjaw Caldera have no fish yet: their numbers are targets.`,
 );
 for (const { name, byArea, hours, coins, owned, wants } of climbs) {
   console.log(`\n${name}. Coins an hour in the game.`);

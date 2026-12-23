@@ -1,10 +1,13 @@
 import { type BellowsEffect, bellowsRecipes } from './bellowsRecipes';
 import { type BossEffect, bossRecipes } from './bossRecipes';
 import { type CalderaEffect, calderaRecipes } from './calderaRecipes';
+import { type EmberEffect, emberRecipes } from './emberRecipes';
 import { type MidwayEffect, midwayRecipes } from './midwayRecipes';
+import { type QuarterEffect, quarterRecipes } from './quarterholmRecipes';
 import { type SlagwaterEffect, slagwaterRecipes } from './slagwaterRecipes';
 import type { Surface } from './surface';
 import { type WanderEffect, wanderRecipes } from './wanderRecipes';
+import { type WorksEffect, worksRecipes } from './worksRecipes';
 
 /**
  * Fishly's sound effects, made in code from tones and filtered noise, the
@@ -180,9 +183,12 @@ export type Effect =
   | 'step'
   | BossEffect
   | BellowsEffect
+  | WorksEffect
   | CalderaEffect
   | SlagwaterEffect
   | MidwayEffect
+  | EmberEffect
+  | QuarterEffect
   | WanderEffect;
 
 export interface EffectOptions {
@@ -715,7 +721,10 @@ const RECIPES: Record<Effect, Recipe> = {
   ...slagwaterRecipes(tone, hiss),
   ...bellowsRecipes(tone, hiss),
   ...midwayRecipes(tone, hiss),
+  ...emberRecipes(tone, hiss),
+  ...quarterRecipes(tone, hiss),
   ...wanderRecipes(tone, hiss),
+  ...worksRecipes(tone, hiss),
 };
 
 /** Schedules an effect into `out` and gives the time it ends. */

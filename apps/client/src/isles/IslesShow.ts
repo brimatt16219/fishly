@@ -3,9 +3,15 @@ import { SEA } from '@fishly/content';
 import * as THREE from 'three/webgpu';
 import type { Effect } from '../audio/recipes';
 import { Sleeper } from '../caldera/Sleeper';
+import { GardenEmbers } from '../cinderbloom/GardenEmbers';
 import type { Sparks } from '../effects/Sparks';
+import { KilnSmoke } from '../glasswrack/KilnSmoke';
+import { CloudSea } from '../kitehook/CloudSea';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { Crust } from '../slagwater/Crust';
+import { ClockFace } from '../works/ClockFace';
+import { Scales } from '../works/Scales';
+import type { WorksState } from '../works/state';
 import { Beam } from './Beam';
 import { Cloud } from './Cloud';
 import { Hand } from './Hand';
@@ -57,11 +63,14 @@ const SEEN_WITHIN = 45;
 /**
  * The places that do something by themselves, as far as they move: the cloud over Drizzle
  * End, the boil of Kettle Rock, the beam of the Snuffed Light, the fingers of
- * the Open Palm, the giant of Emberjaw in his sleep, and the crust of Slagwater Cut.
+ * the Open Palm, the hands of Stopclock, the scales of the Weighhouse, the giant of
+ * Emberjaw in his sleep, and the crust of Slagwater Cut.
  * Each is made once its place's models are here, and rests while nobody is near.
  */
 export class IslesShow {
   readonly group = new THREE.Group();
+  /** The sea of cloud under Kitehook Bluff, once it is made. */
+  clouds: CloudSea | undefined;
   private readonly waiting: { place: SeaPlace; make: () => IsleShow }[];
   private readonly shows: { place: SeaPlace; show: IsleShow }[] = [];
 
@@ -69,6 +78,7 @@ export class IslesShow {
     private readonly models: ModelLibrary,
     events: IsleEvents,
     sparks: Sparks,
+    works: WorksState,
   ) {
     this.group.name = 'isles';
     const at = (id: string, make: (place: SeaPlace) => IsleShow) => {
@@ -80,6 +90,14 @@ export class IslesShow {
       ...at('kettle-rock', (place) => new Kettle(models, place, events)),
       ...at('snuffed-light', (place) => new Beam(place, sparks)),
       ...at('open-palm', (place) => new Hand(models, place, events, sparks)),
+      ...at('glasswrack', (place) => new KilnSmoke(place, sparks)),
+      ...at('cinderbloom-beds', (place) => new GardenEmbers(place, sparks)),
+      ...at('kitehook-bluff', (place) => {
+        this.clouds = new CloudSea(models, place);
+        return this.clouds;
+      }),
+      ...at('stopclock', (place) => new ClockFace(models, place, events, works)),
+      ...at('weighhouse', (place) => new Scales(models, place, events, works)),
       ...at('emberjaw-caldera', (place) => new Sleeper(models, place, events, sparks)),
       ...at('slagwater-cut', (place) => new Crust(models, place, events, sparks)),
     ];

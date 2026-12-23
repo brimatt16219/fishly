@@ -1,3 +1,4 @@
+import { CALDERA_DECOR } from './calderaGear.ts';
 import { FEN_DECOR, FEN_OPEN } from './fenGear.ts';
 import { GUILDS } from './guilds.ts';
 import shapeData from './maps/aquariumHall.json' with { type: 'json' };
@@ -304,6 +305,7 @@ export const AQUARIUM: AquariumRules = {
       name: 'Ember Vents',
       description: 'Black glass and warm cracks. The fish do not seem to mind.',
       price: 1_800_000,
+      area: 'emberjaw-caldera',
       colors: { bed: 0x4a4450, bedDark: 0x342e3a, water: [0xd87848, 0x8a3a44, 0x2e1c30] },
     },
   ],
@@ -365,6 +367,7 @@ export const AQUARIUM: AquariumRules = {
       price: 0,
       earn: { by: 'page', area: 'mistmere-fen' },
     },
+    ...CALDERA_DECOR,
     // --- Trophies: one for each statue in each finish. Won by the best guilds of a month ---
     ...TROPHIES,
     {
@@ -385,6 +388,10 @@ export const AQUARIUM: AquariumRules = {
     { id: 'pot-buoy', name: 'Pot Buoy', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'moss-perch', name: 'Moss Perch', kind: 'ornament', price: 0, earn: { by: 'made' } },
     { id: 'little-stair', name: 'Little Stair', kind: 'ornament', price: 0, earn: { by: 'made' } },
+    // Given for fish at Raftmarket (`raftmarket.ts`), as often as anybody cares to.
+    { id: 'grand-knot', name: 'Grand Knot', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    { id: 'tiny-stall', name: 'Tiny Stall', kind: 'ornament', price: 0, earn: { by: 'swap' } },
+    { id: 'festoon', name: 'Festoon', kind: 'ornament', price: 0, earn: { by: 'swap' } },
     // For the first full Tide Table (`week.ts`).
     {
       id: 'sand-glass',
