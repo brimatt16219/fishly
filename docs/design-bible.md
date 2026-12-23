@@ -408,14 +408,14 @@ By `pnpm pacing scullery` a cast there brings about a fifth more coins than one 
 
 **Proposed (task 5.8), built.** Six, on a page of their own that is there once one of them has been caught, so that the first page of the book is no longer for anybody. They are what the light of the town was the light of: a ripple, the streak under a lamp, the window over a door, a mirror, a candlestick, an evening. One water, under the market lane of Lanternquay, for players from level 60.
 
-| Fish            | Tier      | Weight, kg  | Coins per kg | Prefers   | Fights as                |
-| --------------- | --------- | ----------- | ------------ | --------- | ------------------------ |
-| Shimmerdab      | Common    | 0.3 to 2.2  | 15           |           | Drifter, darter          |
-| Quaystreak      | Uncommon  | 0.8 to 5    | 11.2         | Night     | Darter, circler          |
-| Fanlight Ray    | Uncommon  | 1.2 to 8    | 7.2          |           | Sulker, drifter          |
-| Pierglass Pike  | Rare      | 3 to 18     | 9.8          | Dawn, day | Feinter, darter          |
-| Girandole Squid | Epic      | 5 to 26     | 19.5         | Night     | Circler, diver, feinter  |
-| Duskhoard       | Legendary | 40 to 210   | 11           | Dusk      | Sulker, diver, thrasher  |
+| Fish            | Tier      | Weight, kg | Coins per kg | Prefers   | Fights as               |
+| --------------- | --------- | ---------- | ------------ | --------- | ----------------------- |
+| Shimmerdab      | Common    | 0.3 to 2.2 | 15           |           | Drifter, darter         |
+| Quaystreak      | Uncommon  | 0.8 to 5   | 11.2         | Night     | Darter, circler         |
+| Fanlight Ray    | Uncommon  | 1.2 to 8   | 7.2          |           | Sulker, drifter         |
+| Pierglass Pike  | Rare      | 3 to 18    | 9.8          | Dawn, day | Feinter, darter         |
+| Girandole Squid | Epic      | 5 to 26    | 19.5         | Night     | Circler, diver, feinter |
+| Duskhoard       | Legendary | 40 to 210  | 11           | Dusk      | Sulker, diver, thrasher |
 
 Its base XP is 34. What an hour there brings is in the table of every place in section 7.
 
