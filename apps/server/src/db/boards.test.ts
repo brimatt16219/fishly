@@ -100,7 +100,7 @@ describe.each([
     // Every book was counted at the same moment, so there only the numbers can be compared.
     const [, books] = slow;
     // Players of other test files may stand among them.
-    const mine = new Set(people.map(({ id }) => id));
+    const mine = new Set<string>(people.map(({ id }) => id));
     const rows = (await readFirst(db, 'books')).filter(({ playerId }) => mine.has(playerId));
     expect(rows.length).toBeGreaterThan(20);
     expect(rows.map(({ a, b }) => [a, b])).toEqual(
