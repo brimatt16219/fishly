@@ -181,7 +181,7 @@ def net_towed(m, v):
         m.ball(0.17).at(x, -0.12, z).paint("paintRed" if i % 3 == 0 else "woodPale")
         if i:
             back = math.pi * (i - 0.5) / (floats - 1)
-            m.box(0.07, 0.05, wide * math.pi / floats).turn(-math.degrees(back)).at(
+            m.box(0.07, 0.05, wide * math.pi / floats).turn(math.degrees(back)).at(
                 wide * math.cos(back), 0.0, middle - wide * math.sin(back)
             ).paint("rope")
     for side in (-1, 1):
