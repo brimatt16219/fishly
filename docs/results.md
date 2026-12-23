@@ -1,6 +1,6 @@
 # Fishly visual demo: measured results
 
-Last updated 2026-12-21.
+Last updated 2026-12-23.
 
 This page holds the numbers the visual demo exists to produce: how fast it draws on real devices, at each quality level, on each renderer. Milestone 0 ends when a mid-range laptop holds 60 frames a second and a mid-range phone held upright holds 30 or more.
 
@@ -112,6 +112,39 @@ Cost of one frame, in milliseconds:
 ### Emberjaw Caldera beside Coral Steps
 
 Taken 2026-12-23 (tasks 4.8 and 4.9) with `fishly.measure(24, 10)` at low quality, on a picture the size of a phone held upright (390 by 844), with WebGPU, while the computer did other work. The two places took turns four times, twice each time: the square of Emberjaw, with lava over a third of the picture, cost 1.9 to 3.6 ms a frame, 2.5 in the middle, and the village of Coral Steps 1.7 to 3.5 ms, 3.0 in the middle. So lava costs no more than what it stands in for. No phone has been measured.
+
+### Every place, on a picture the size of a phone (task 4.17)
+
+Taken 2026-12-23 with `fishly.measure(24, 10)` at low quality, in Chrome made to be a phone held upright (390 by 844, three screen pixels to one, touch), with WebGPU, at two in the afternoon in clear weather. The player was stood beside somebody who lives there. The places took turns, three rounds one after another; the two under a roof had their three on their own. Milliseconds for one frame:
+
+| Place                     | Least | Middle | Most |
+| ------------------------- | ----- | ------ | ---- |
+| Lanternquay, the old quay | 1.8   | 2.7    | 3.0  |
+| The Open Palm             | 1.9   | 2.1    | 2.4  |
+| Drizzle End               | 1.2   | 1.5    | 2.4  |
+| Kettle Rock               | 1.4   | 1.4    | 2.0  |
+| The Snuffed Light         | 1.5   | 1.5    | 2.3  |
+| Windfall Orchard          | 1.4   | 2.7    | 3.7  |
+| Long Legs                 | 1.6   | 2.2    | 2.6  |
+| The Whistling Arches      | 1.3   | 2.2    | 2.6  |
+| The Dawdler               | 1.5   | 1.7    | 3.3  |
+| Coral Steps               | 1.8   | 2.2    | 4.6  |
+| Mothwick Wood             | 1.4   | 2.6    | 4.2  |
+| Skyglass Flats            | 1.2   | 2.2    | 4.0  |
+| The Low Hold              | 0.9   | 1.2    | 1.2  |
+| Raftmarket                | 1.2   | 1.9    | 2.4  |
+| Quarterholm               | 2.2   | 2.3    | 3.6  |
+| Mistmere Fen              | 3.1   | 3.5    | 4.8  |
+| Stopclock                 | 2.5   | 2.6    | 3.9  |
+| The Weighhouse            | 1.9   | 3.2    | 3.8  |
+| Glasswrack                | 1.2   | 2.9    | 4.1  |
+| Emberjaw Caldera          | 1.9   | 2.4    | 3.3  |
+| Slagwater Cut             | 1.7   | 1.7    | 2.6  |
+| The Bellows               | 0.8   | 1.0    | 1.0  |
+| Cinderbloom Beds          | 1.5   | 3.0    | 3.1  |
+| Kitehook Bluff            | 1.4   | 1.7    | 2.9  |
+
+**No real phone was used.** This is the development desktop, a GTX 1080, while other copies of the project kept its processor 60 to 100% busy, which is why the rounds differ by up to three times. Such a spread is as large as anything between two places, so all the table says is that **no place stands out:** the Fen costs most, about 3.5 ms, the two under a roof least, and the Caldera and all of its neighbours no more than Lanternquay. As a player comes near, the longest that a frame spent building any of them was 24 ms.
 
 ## 3. Mid-range laptop
 
@@ -279,6 +312,19 @@ Taken again after tasks 3.13 to 3.19, 2026-12-23. One join at 500 ms had to be t
 
 And with everything of milestone 3 merged in, the same day, on a computer that was 87% busy with other work: up to a 1-second round trip 90 to 100% of 85 fights were landed, none lost as late and no bite missed. At 1.6 seconds 3 of 19 were lost as late. To see whether guilds had caused that, `pnpm load slow 1600` was run three times on this version and three times on the one before, taking turns: 2 of 61 fights were lost as late with guilds and 13 of 60 without, nine of those in one run whose connection had dropped. So it is the busy computer, and 1.6 seconds stays the edge of what can be played.
 
+Taken again with every place of milestone 4 in it, 2026-12-23, on a computer that was 70 to 100% busy with other work:
+
+| Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
+| ---------- | ------ | ------ | ------- | ------------ | ------------ | ----------------------- |
+| 0 ms       | 22     | 91%    | 0%      | 0%           | 0 of 22      | 0.40 s                  |
+| 200 ms     | 22     | 82%    | 0%      | 0%           | 0 of 23      | 0.61 s                  |
+| 500 ms     | 23     | 83%    | 0%      | 0%           | 0 of 23      | 0.97 s                  |
+| 1000 ms    | 20     | 90%    | 5%      | 0%           | 0 of 20      | 1.53 s                  |
+| 1600 ms    | 21     | 90%    | 0%      | 0%           | 0 of 21      | 2.10 s                  |
+| 2400 ms    | 0      | -      | -       | -            | 29 of 29     | -                       |
+
+(What is neither landed nor escaped was still on the line at the end.) As before: nothing is lost up to 1.6 seconds, and past 2 the game is not playable.
+
 Taken again after task 2.7, 2026-12-21, with the weather as it came:
 
 | Round trip | Fights | Landed | Escaped | Lost as late | Bites missed | Bite to fight on screen |
@@ -296,3 +342,25 @@ Two things the slow runs showed, neither from the game's own code:
 
 - A join can fail when a request goes out on a connection the server has already closed, before word of that arrives. The page already joins again after a failure, and so do the bots now; one in about 36 joins needed it.
 - Twice in the slow runs, at the moment one group of bots left and the next joined, a bot's Colyseus client printed `"refId" not found` while reading the room's state, and carried on. It did not happen with 20 players at full speed. If it shows in a real page's console, it is worth reporting to Colyseus.
+
+## 7. The page
+
+### What a page loads before anybody can play (task 4.17)
+
+Taken 2026-12-23 on the finished build (`vite build`), served from this computer the way Vercel serves it: code and lists packed, model files as they are. Chrome was held to its Fast 4G and to a quarter of the processor, as a phone, on a computer that was 100% busy with other work.
+
+| What everybody loads      | On the wire before | Now      |
+| ------------------------- | ------------------ | -------- |
+| The game's code           | 0.80 MB            | 0.80 MB  |
+| The list of models        | 0.06 MB            | 0.06 MB  |
+| 15 files of models        | 12.2 MB            | 1.34 MB  |
+| The aquarium's models     | 3.7 MB             | not sent |
+| **Together**              | **16.8 MB**        | **2.2 MB** |
+| The models have come by   | 16.2 s             | 5.2 s    |
+| The first screen is there | 25.9 s             | 15.9 s   |
+
+- **Model files travel packed now.** They are plain numbers and shrink to a ninth, but Vercel packs only [the kinds of file on its list](https://vercel.com/docs/how-vercel-cdn-works/compression), and a model is none of them. So the build puts a packed copy beside each, and the page unpacks it (`apps/client/src/models/packed.ts`). A browser that cannot do so takes the plain file. All 47 files come to 9.3 MB packed and 48 MB plain.
+- **The aquarium's models came for everybody,** since the game begins within 45 m of its doors. Until level 8, when a player gets a hall, they come only within about 11 m of the doors, for whoever goes to visit somebody.
+- **Fetched on nearing a place:** each place's own models, 0.05 to 0.4 MB packed, the altar's, the aquarium's and Ithmere's.
+- **What is left takes the processor and not the line:** of the 16 seconds, about 2 go by before the code asks for the first model and 8 to 11 in building Lanternquay and the first picture, on a processor slowed to a quarter on a busy computer. The code is one file of 2.55 MB (0.8 packed), a good part of it Three.js.
+- The people of all places (0.33 MB) and all bobbers (0.24) still come at the start, though a player meets few of them at once. Splitting them would save about a quarter of the models and needs a new export from Blender, or a bobber that is there a moment later than its line. It was not done.
