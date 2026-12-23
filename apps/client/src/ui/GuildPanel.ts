@@ -16,7 +16,8 @@ import {
   nextSize,
   tanksOpen,
 } from '@fishly/shared';
-import { crestColors, crestOf, crestSprite, paletteOf } from '../guild/crests';
+import { crestOf } from '../guild/crests';
+import { crestPicture } from './crestPicture';
 import {
   bountyName,
   clock,
@@ -32,7 +33,6 @@ import {
   RANK_WORDS,
 } from './guildWords';
 import { coins, ListPanel } from './ListPanel';
-import { paint } from './pixelArt';
 
 type Told = Extract<GuildMessage, { type: 'guild' }>;
 type Tab = 'home' | 'members' | 'news' | 'run';
@@ -821,7 +821,7 @@ export class GuildPanel extends ListPanel {
     maker.className = 'maker';
     const shown = document.createElement('div');
     shown.className = 'shown';
-    shown.append(this.crestPicture(text, 5), this.crestPicture(text));
+    shown.append(crestPicture(text, 5), crestPicture(text));
     const rows = document.createElement('div');
     rows.className = 'rows';
     rows.append(
@@ -883,17 +883,6 @@ export class GuildPanel extends ListPanel {
     );
   }
 
-  private crestPicture(text: string, scale = 2): HTMLCanvasElement {
-    const crest = crestOf(text);
-    const canvas = document.createElement('canvas');
-    canvas.className = 'crest';
-    canvas.setAttribute('aria-hidden', 'true');
-    const ratio = window.devicePixelRatio;
-    const pixel = Math.max(1, Math.round(scale * ratio));
-    if (crest) paint(canvas, crestSprite(crest), paletteOf(crestColors(text)), pixel, ratio);
-    return canvas;
-  }
-
   private card(
     { crest, name, tag, members, places, words }: GuildCard,
     lines: string[],
@@ -901,7 +890,7 @@ export class GuildPanel extends ListPanel {
   ): HTMLElement {
     const said = phrases(words);
     return this.row(
-      this.crestPicture(crest),
+      crestPicture(crest),
       `${name} [${tag}]`,
       [`${members} of ${places} members`, ...(said ? [said] : []), ...lines],
       ...buttons,

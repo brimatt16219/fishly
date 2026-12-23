@@ -1,4 +1,12 @@
-import { type AquariumRules, BAITS, FISH, type Tank, VARIANTS } from '@fishly/content';
+import {
+  type AquariumRules,
+  BAITS,
+  type DecorKind,
+  FISH,
+  type Tank,
+  type TankHabitat,
+  VARIANTS,
+} from '@fishly/content';
 import {
   type BagFish,
   fishLength,
@@ -120,4 +128,35 @@ export function choicesFor(
   };
   const spare = ids.filter((id) => id === now || (hall.decor[id] ?? 0) > setOut(hall, id));
   return [null, ...spare.sort((a, b) => order(a) - order(b))];
+}
+
+export const KIND_NAMES: Record<DecorKind, string> = {
+  plant: 'Plant',
+  ornament: 'Ornament',
+  light: 'Light',
+};
+
+/** The size of a habitat's swatch, and CSS pixels to each of its pixels. */
+const SWATCH = { width: 12, height: 14, scale: 4 } as const;
+
+/** A habitat's colours: its water in bands from the top down, over its bed. */
+export function swatch({ colors }: TankHabitat): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = 'picture';
+  canvas.setAttribute('aria-hidden', 'true');
+  const { width, height, scale } = SWATCH;
+  Object.assign(canvas, { width, height });
+  canvas.style.width = `${width * scale}px`;
+  canvas.style.height = `${height * scale}px`;
+  const context = canvas.getContext('2d');
+  if (!context) return canvas;
+  const paint = (color: number, top: number, tall: number): void => {
+    context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+    context.fillRect(0, top, width, tall);
+  };
+  colors.water.forEach((color, index) => {
+    paint(color, index * 4, 4);
+  });
+  paint(colors.bed, 12, 2);
+  return canvas;
 }

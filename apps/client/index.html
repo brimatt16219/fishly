@@ -512,7 +512,8 @@
       }
       /* The shop's four and the aquarium keeper's, two and two. */
       #bag[data-mode='shop'],
-      #hall[data-mode='keeper'] {
+      #hall[data-mode='keeper'],
+      #guild-hall[data-mode='keeper'] {
         --tab: 40%;
       }
       /* Room for a phone's scrollbar, which lies over the list. */
@@ -1499,7 +1500,7 @@
       }
       /* On a phone the player panel would hide half of the tank being looked into. */
       @media (max-aspect-ratio: 1/1) {
-        body:has(#hall:not([hidden])) #player {
+        body:has(:is(#hall, #guild-hall):not([hidden])) #player {
           visibility: hidden;
         }
       }

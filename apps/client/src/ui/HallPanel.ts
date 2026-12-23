@@ -30,10 +30,12 @@ import {
   decorName,
   HALL_PROBLEMS,
   hoursLong,
+  KIND_NAMES,
   lengthOf,
   metres,
   nameOfFish,
   setOut,
+  swatch,
   tankWaits,
   tankWords,
 } from './hallWords';
@@ -52,15 +54,8 @@ const TAB_NAMES: Record<Tab, string> = {
 };
 const TANK_TABS = ['fish', 'decorate', 'water'] as const;
 const KEEPER_TABS = ['earnings', 'tanks', 'habitats', 'decor'] as const;
-const KIND_NAMES: Record<DecorKind, string> = {
-  plant: 'Plant',
-  ornament: 'Ornament',
-  light: 'Light',
-};
 /** A dearer purchase than this asks first. */
 const ASK_OVER = 5_000;
-/** The size of a habitat's swatch, and CSS pixels to each of its pixels. */
-const SWATCH = { width: 12, height: 14, scale: 4 } as const;
 
 export interface HallPanelOptions {
   rules: AquariumRules;
@@ -433,26 +428,4 @@ export class HallPanel extends ListPanel {
   private picture(id: string): HTMLCanvasElement {
     return this.modelPicture(this.options.decor(id), DECOR_PICTURE);
   }
-}
-
-/** A habitat's colours: its water in bands from the top down, over its bed. */
-function swatch({ colors }: TankHabitat): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.className = 'picture';
-  canvas.setAttribute('aria-hidden', 'true');
-  const { width, height, scale } = SWATCH;
-  Object.assign(canvas, { width, height });
-  canvas.style.width = `${width * scale}px`;
-  canvas.style.height = `${height * scale}px`;
-  const context = canvas.getContext('2d');
-  if (!context) return canvas;
-  const paint = (color: number, top: number, tall: number): void => {
-    context.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
-    context.fillRect(0, top, width, tall);
-  };
-  colors.water.forEach((color, index) => {
-    paint(color, index * 4, 4);
-  });
-  paint(colors.bed, 12, 2);
-  return canvas;
 }

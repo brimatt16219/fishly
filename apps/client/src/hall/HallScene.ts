@@ -21,6 +21,7 @@ import * as THREE from 'three/webgpu';
 import { designOf, type FishDesign } from '../fish/design';
 import { FishModel } from '../fish/FishModel';
 import { shineAt } from '../fish/variant';
+import { crestBanner } from '../guild/crestThings';
 import type { ModelLibrary, Placement } from '../models/ModelLibrary';
 import { Townsfolk } from '../scene/Townsfolk';
 import { decorModel } from './decorModel';
@@ -75,6 +76,10 @@ interface BuiltRoom {
  * a phone only ever draws one room. What is in it comes from the room on the
  * server; how the fish swim is this page's own.
  */
+/** Where a guild's banners hang along the back wall, from its middle, and how high their feet are. */
+const BANNERS = [-2.2, 2.2];
+const BANNER_FOOT = 1.9;
+
 export class HallScene {
   readonly group = new THREE.Group();
   /** Where players may walk in the hall, from its tanks. */
@@ -265,6 +270,15 @@ export class HallScene {
       wall.group.traverse((part) => {
         part.castShadow = false;
       });
+      // A guild's crest hangs on both sides of the way in to the gallery.
+      const crest = this.shown?.guild?.guild.crest;
+      if (crest && side === 'back' && !room.from) {
+        for (const x of BANNERS) {
+          const banner = crestBanner(this.models, crest);
+          banner.position.set((x0 + x1) / 2 + x, BANNER_FOOT, z0);
+          wall.group.add(banner);
+        }
+      }
       group.add(wall.group);
       return { side, group: wall.group };
     });

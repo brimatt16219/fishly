@@ -203,6 +203,7 @@ import { FishingHud } from './ui/FishingHud';
 import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
+import { GuildHallPanel } from './ui/GuildHallPanel';
 import { prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
@@ -1446,6 +1447,13 @@ async function start(): Promise<void> {
     decor: (id) => decorPortraits.get(id),
   });
   document.body.append(hallPanel.element);
+  const guildHallPanel = new GuildHallPanel({
+    rules: AQUARIUM,
+    request: (request) => link.askGuild(request),
+    bag: () => bagPanel.view,
+    decor: (id) => decorPortraits.get(id),
+  });
+  document.body.append(guildHallPanel.element);
   const visitPanel = new VisitPanel(AQUARIUM, (request) => link.askHall(request));
   document.body.append(visitPanel.element);
   /** Black over the picture while the player goes through the doors, then gone. */
@@ -1459,7 +1467,8 @@ async function start(): Promise<void> {
       case 'hall': {
         const { key, mine, owner, income } = message.hall;
         if (hall?.view?.key !== key) {
-          if (!mine) say(`Welcome to ${owner}'s aquarium.`);
+          if (message.hall.guild) say(`Welcome to the hall of ${owner}.`);
+          else if (!mine) say(`Welcome to ${owner}'s aquarium.`);
           else if (income && income.coins > 0) {
             const ready = income.coins.toLocaleString('en-GB');
             say(`Your fish have earned ${ready} coins. Collect them from ${curator?.name}.`);
@@ -1467,6 +1476,7 @@ async function start(): Promise<void> {
         }
         hall?.set(message.hall);
         hallPanel.update(message.hall);
+        guildHallPanel.update(message.hall);
         visitPanel.update(message.hall);
         if (message.welcome) welcomeDue = true;
         break;
@@ -1524,6 +1534,7 @@ async function start(): Promise<void> {
   const leaveHall = (): void => {
     hall?.set(undefined);
     hallPanel.update(undefined);
+    guildHallPanel.update(undefined);
     visitPanel.update(undefined);
     welcomeDue = false;
   };
@@ -1988,6 +1999,7 @@ async function start(): Promise<void> {
     // What a quest earns is listed with the things still to earn.
     bagPanel.refresh();
     hallPanel.refresh();
+    guildHallPanel.refresh();
   };
   /** Where small lights go round for this player, at the hour and in the weather on the screen. */
   const questLights = (): QuestSight[] =>
@@ -2115,6 +2127,7 @@ async function start(): Promise<void> {
       chartPanel,
       noticePanel,
       hallPanel,
+      guildHallPanel,
       visitPanel,
       settingsPanel,
       social,
@@ -2128,6 +2141,7 @@ async function start(): Promise<void> {
     [
       bagPanel,
       hallPanel,
+      guildHallPanel,
       visitPanel,
       shrinePanel,
       bookPanel,
@@ -2490,21 +2504,25 @@ async function start(): Promise<void> {
         loop.walk();
         link.askHall({ type: 'leave' });
       });
-      add(from(keeper), keeper.reach, view.mine ? 'Earnings and tanks' : 'Talk', () => {
-        if (view.mine) {
-          link.askBook();
-          hallPanel.openKeeper();
-        } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
-      });
+      if (view.guild) {
+        add(from(keeper), keeper.reach, "The guild's desk", () => guildHallPanel.openDesk());
+      } else
+        add(from(keeper), keeper.reach, view.mine ? 'Earnings and tanks' : 'Talk', () => {
+          if (view.mine) {
+            link.askBook();
+            hallPanel.openKeeper();
+          } else noticePanel.open(curator?.name ?? '', keeper.lines, curator?.role);
+        });
     }
-    if (!room.from) {
+    if (!room.from && !view.guild) {
       const { guestBook } = AQUARIUM;
       add(from(guestBook), guestBook.reach, 'Guest book', () => visitPanel.openBook());
     }
     for (const tank of AQUARIUM.tanks) {
       if (tank.room !== room.id) continue;
       if (view.tanks.some(({ id }) => id === tank.id)) {
-        add(tankDistance(tank, x, z), tankReach, tank.name, () => hallPanel.openTank(tank.id));
+        const panel = view.guild ? guildHallPanel : hallPanel;
+        add(tankDistance(tank, x, z), tankReach, tank.name, () => panel.openTank(tank.id));
       } else if (view.mine) {
         add(from(tank), 2, `${tank.name}: not here yet`, () => hallPanel.openKeeper('tanks'));
       }
@@ -2753,7 +2771,12 @@ async function start(): Promise<void> {
     },
     people: (message) => social.heardPeople(message),
     trade: (message) => social.heardTrade(message),
-    guild: (message) => social.guild.heard(message),
+    guild: (message) => {
+      // What is asked at a tank or the desk of the guild's hall is answered there.
+      if (guildHallPanel.isOpen && message.type === 'refused') {
+        guildHallPanel.refused(message.problem);
+      } else social.guild.heard(message);
+    },
     ownCrest: (crest) => {
       ownCrest = crest;
       character.setCrest(crest);
@@ -2835,6 +2858,7 @@ async function start(): Promise<void> {
           shrinePanel.setBag(message.bag);
           showBag();
           hallPanel.refresh();
+          guildHallPanel.refresh();
           social.bagChanged();
           questsDue = true;
           break;
@@ -3943,7 +3967,7 @@ async function start(): Promise<void> {
       }
     }
     firstSight.lead(rig.focus, FEN_TOWER, seconds);
-    const tankSeen = inHall ? hallPanel.tank : undefined;
+    const tankSeen = inHall ? (hallPanel.tank ?? guildHallPanel.tank) : undefined;
     if (dressing) {
       // Close in on the character, facing the camera, above the panel on a phone.
       rig.setZoom(DRESSING_ZOOM);

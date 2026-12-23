@@ -100,6 +100,18 @@ export function inColors(models: ModelLibrary, name: string, crest: string): THR
   return group;
 }
 
+/** The banner of a guild's hall, as `tools/models/guilds.py` hangs it, with the guild's symbol on it. */
+export function crestBanner(models: ModelLibrary, crest: string): THREE.Group {
+  const banner = inColors(models, 'guild-banner', crest);
+  const known = crestOf(crest);
+  if (known) {
+    const symbol = new THREE.Mesh(markShape(known.symbol, 0.62, crestColors(crest).mark), painted);
+    symbol.position.set(0, 0.95, 0.045 + OFF_SURFACE);
+    banner.add(symbol);
+  }
+  return banner;
+}
+
 /** The flag at the stern of a boat: a staff, and cloth in three pieces that wave one after another. */
 export class CrestFlag {
   readonly object = new THREE.Group();

@@ -1,4 +1,5 @@
-import type { GuildMessage, GuildRequest } from '@fishly/shared';
+import { FISH, VARIANTS } from '@fishly/content';
+import { fishName, type GuildMessage, type GuildRequest } from '@fishly/shared';
 import type { ChatPanel } from '../ui/ChatPanel';
 import { GuildPanel, type GuildPanelOptions } from '../ui/GuildPanel';
 import { GUILD_PROBLEMS } from '../ui/guildWords';
@@ -38,6 +39,14 @@ export class GuildSide {
       case 'points':
         world.brought(`+${message.points} for ${message.guild}`);
         break;
+      case 'back': {
+        const names = message.fish.map((fish) =>
+          fishName(fish, { fish: FISH, variants: VARIANTS }),
+        );
+        const them = names.length === 1 ? names[0] : `${names.length} fish`;
+        world.say(`Your ${them} came back from the guild's hall.`);
+        break;
+      }
       case 'putOut':
         world.say('You are no longer in your guild. You can join another now.');
         break;

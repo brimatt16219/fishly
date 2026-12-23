@@ -1,6 +1,7 @@
 import { type AquariumRules, FISH, TITLES } from '@fishly/content';
 import type { HallListing, HallProblem, HallRequest, HallView } from '@fishly/shared';
 import { titleWords } from '@fishly/shared';
+import { crestPicture } from './crestPicture';
 import { dayWords, HALL_PROBLEMS } from './hallWords';
 import { ListPanel } from './ListPanel';
 import { stickerPicture } from './stickers';
@@ -28,8 +29,8 @@ export class VisitPanel extends ListPanel {
     super('visits');
     this.search.type = 'text';
     this.search.maxLength = LONGEST_NAME;
-    this.search.placeholder = "A player's name";
-    this.search.setAttribute('aria-label', "A player's name");
+    this.search.placeholder = 'Name of a player or guild';
+    this.search.setAttribute('aria-label', 'Name of a player or guild');
     this.search.autocomplete = 'off';
     this.search.spellcheck = false;
     this.search.addEventListener('keydown', (event) => {
@@ -112,14 +113,24 @@ export class VisitPanel extends ListPanel {
         this.text(
           searched === undefined
             ? 'No aquarium is open just now.'
-            : `No open aquarium of a player whose name starts with "${searched}".`,
+            : `No open aquarium of a player or guild whose name starts with "${searched}".`,
         ),
       );
     } else {
-      for (const { ref, owner, fish, here } of halls) {
+      for (const { ref, owner, fish, here, guild } of halls) {
         const go = this.button('Visit', () => this.request({ type: 'visit', ref }));
         go.setAttribute('aria-label', `Visit ${owner}`);
-        list.append(this.row(undefined, owner, [`${fish} fish${here ? ', here now' : ''}`], go));
+        const crest = guild && crestPicture(guild.crest);
+        list.append(
+          this.row(
+            crest,
+            guild ? `${owner}'s hall` : owner,
+            [
+              `${fish} fish${here ? ', here now' : ''}${guild ? `, of the guild [${guild.tag}]` : ''}`,
+            ],
+            go,
+          ),
+        );
       }
     }
     this.panel.append(list);
