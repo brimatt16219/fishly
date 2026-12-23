@@ -100,9 +100,9 @@ export class SignIn {
   /** They asked for their account to be deleted, and the day has not come. */
   private leaving(at: string, problem?: Problem): void {
     this.show(
-      `Your account goes on ${dayOf(at)}`,
+      'Your account is being deleted',
       line(
-        'You asked for it to be deleted. Until then you can take it back, with everything as you left it.',
+        `You asked for that. It will be gone on ${dayOf(at)}. Until then you can take it back, with everything as you left it.`,
       ),
       button('Keep my account', async () => {
         const kept = await this.options.api.stay();

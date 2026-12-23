@@ -54,7 +54,7 @@ export class Leaving {
         'Some things stay, without your name on them: fish you have traded away and the record of the trade, your guild, which another member takes over, and reports you have sent.',
       ),
       line(
-        `You are signed out now. For ${LEAVE_DAYS} days you can sign in and take it back. After that nobody can, not even us.`,
+        `You will be signed out at once. For ${LEAVE_DAYS} days you can sign in again and take it back. After that nobody can, not even us.`,
       ),
       dataButton(api),
       press('Go on', () => this.confirm()),
@@ -73,6 +73,8 @@ export class Leaving {
     label.append(`To delete your account, type your name: ${name}`, field);
     const send = document.createElement('button');
     send.type = 'submit';
+    // Not in the gold of what one is meant to press.
+    send.className = 'plain';
     send.textContent = 'Delete my account';
     const form = document.createElement('form');
     form.append(label, send);
