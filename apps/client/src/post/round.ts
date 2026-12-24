@@ -44,7 +44,7 @@ const SHORTLY: Readonly<Record<RoundProblem, string>> = {
   gone: 'No longer here',
   hands: `${ROUND.hands} is all you carry`,
   level: `From level ${ROUND.level}`,
-  place: 'You were never there',
+  place: 'Not been there yet',
   trading: 'After your trade',
 };
 
