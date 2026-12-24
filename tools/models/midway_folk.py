@@ -7,7 +7,24 @@ from bobbers import bobber
 import math
 
 from rods import BUTT, length, rod, shaft
-from townsfolk import FRONT, HEAD, HIP, TORSO, arm, body, eyes, hair_cap, head_of, legs, skull, townsperson
+from townsfolk import (
+    FRONT,
+    HEAD,
+    HIP,
+    LOW_SEAT,
+    SEAT,
+    TORSO,
+    arm,
+    body,
+    crate,
+    eyes,
+    hair_cap,
+    head_of,
+    legs,
+    sitting,
+    skull,
+    townsperson,
+)
 
 
 # --- Windfall Orchard ---------------------------------------------------------
@@ -134,20 +151,23 @@ def ottoline_head(m, v):
 
 @townsperson("abel")
 def abel(m, v):
-    """Abel Creel, trap weaver: thin and bent, a withy behind the ear, half a pot on his arm."""
-    legs(m, "crateDark", "trunk", leg=0.16)
-    body(m, "wallYellow", width=0.44, depth=0.28)
-    m.box(0.47, 0.5, 0.31).at(0, HIP + 0.02, 0).paint("clothGreen")
-    m.box(0.16, 0.52, 0.02).at(0, HIP + 0.04, 0.165).paint("wallYellow")
-    for y, x in ((HIP + 0.1, 0.14), (HIP + 0.1, -0.14)):
-        m.box(0.12, 0.12, 0.03).at(x, y, 0.165).paint("fenMoss")
-    arm(m, -1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=38, bend=64)
-    hand = arm(m, 1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=34, bend=58)
-    with hand, m.group() as pot:
-        m.lathe([(0.12, 0), (0.24, 0.1), (0.26, 0.24)], 8).paint("crate")
-        for i in range(6):
-            m.box(0.035, 0.34, 0.035).at(0.22 * (1 if i % 2 else -1) * (0.4 + 0.1 * i), 0.2, 0.18 * (1 if i < 3 else -1)).paint("rope")
-    pot.at(-0.16, -0.34, 0.12).tilt(x=64)
+    """Abel Creel, trap weaver, on a box: thin and bent, a withy behind the ear, half a pot on his arm."""
+    crate(m, wide=0.44, deep=0.36)
+    sitting(m, "crateDark", "trunk", leg=0.16)
+    with m.group() as rest:
+        body(m, "wallYellow", width=0.44, depth=0.28)
+        m.box(0.47, 0.5, 0.31).at(0, HIP + 0.02, 0).paint("clothGreen")
+        m.box(0.16, 0.52, 0.02).at(0, HIP + 0.04, 0.165).paint("wallYellow")
+        for y, x in ((HIP + 0.1, 0.14), (HIP + 0.1, -0.14)):
+            m.box(0.12, 0.12, 0.03).at(x, y, 0.165).paint("fenMoss")
+        arm(m, -1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=22, bend=58)
+        hand = arm(m, 1, "wallYellow", "skinLight", width=0.44, thick=0.13, forward=16, bend=52)
+        with hand, m.group() as pot:
+            m.lathe([(0.12, 0), (0.24, 0.1), (0.26, 0.24)], 8).paint("crate")
+            for i in range(6):
+                m.box(0.035, 0.34, 0.035).at(0.22 * (1 if i % 2 else -1) * (0.4 + 0.1 * i), 0.2, 0.18 * (1 if i < 3 else -1)).paint("rope")
+        pot.at(-0.16, -0.34, 0.12).tilt(x=64)
+    rest.at(0, SEAT - HIP, 0)
 
 
 @head_of("abel")
@@ -205,20 +225,21 @@ def una_head(m, v):
 
 @townsperson("midge")
 def midge(m, v):
-    """Midge, a child: a cork belt, a jumper to the knees, a string going down the hole."""
-    for side in (-1, 1):
-        m.box(0.14, 0.3, 0.14).at(side * 0.1, 0.1, 0).paint("skinTan")
-        m.box(0.17, 0.12, 0.24).at(side * 0.1, 0, 0.03).paint("paintRed")
-    m.box(0.44, 0.54, 0.29).at(0, 0.3, 0).paint("wallBlue")
-    for y in (0.38, 0.52):
-        m.box(0.45, 0.05, 0.3).at(0, y, 0).paint("paintWhite")
-    for x in (-0.18, -0.06, 0.06, 0.18):
-        m.box(0.1, 0.13, 0.36).at(x, 0.62, 0).paint("crate")
-    m.box(0.46, 0.04, 0.37).at(0, 0.66, 0).paint("canvasRed")
-    arm(m, 1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, out=18, upper=0.2, lower=0.2)
-    hand = arm(m, -1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, forward=70, bend=20, upper=0.2, lower=0.2)
-    with hand:
-        m.box(0.2, 0.07, 0.07).at(0, -0.24, 0).paint("woodPale")
+    """Midge, a child, on a low box by the hole: a cork belt, a jumper to the knees, a string going down."""
+    crate(m, wide=0.4, high=LOW_SEAT, deep=0.32)
+    sitting(m, "wallBlue", "paintRed", seat=LOW_SEAT, leg=0.14, out=0.24, bare="skinTan")
+    with m.group() as rest:
+        m.box(0.44, 0.54, 0.29).at(0, 0.3, 0).paint("wallBlue")
+        for y in (0.38, 0.52):
+            m.box(0.45, 0.05, 0.3).at(0, y, 0).paint("paintWhite")
+        for x in (-0.18, -0.06, 0.06, 0.18):
+            m.box(0.1, 0.13, 0.36).at(x, 0.62, 0).paint("crate")
+        m.box(0.46, 0.04, 0.37).at(0, 0.66, 0).paint("canvasRed")
+        arm(m, 1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, out=18, upper=0.2, lower=0.2)
+        hand = arm(m, -1, "wallBlue", "skinTan", width=0.44, thick=0.13, neck=0.84, forward=70, bend=20, upper=0.2, lower=0.2)
+        with hand:
+            m.box(0.2, 0.07, 0.07).at(0, -0.24, 0).paint("woodPale")
+    rest.at(0, LOW_SEAT - 0.32, 0)
 
 
 @head_of("midge")

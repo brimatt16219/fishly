@@ -6,6 +6,7 @@ import {
   averageGrams,
   type BagMessage,
   type CaughtFish,
+  newQuest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -110,8 +111,14 @@ async function join(devKey: string) {
       );
       await pause(50);
     },
-    land: (fish: CaughtFish) => {
+    /** The fish in the bag, as the page was last told. */
+    fish: () => {
+      const last = bag.filter((message) => message.type === 'bag').at(-1);
+      return last?.type === 'bag' ? last.bag.fish : [];
+    },
+    land: (fish: CaughtFish, rod = 'driftwood-rod') => {
       const water = {
+        rod,
         area: 'lanternquay',
         habitat: 'harbour',
         time: 'day',
@@ -306,6 +313,113 @@ describe.concurrent('quests in the room', () => {
     await again.ask({ type: 'touch', puzzle: puzzle.id, piece });
     const turned = again.all('puzzle').find((one) => one.touched === piece);
     expect(turned?.state[piece]).toBe(((owl.turn ?? 0) + 1) % 8);
+    await again.room.leave();
+  }, 60_000);
+});
+
+describe('steps to show, wait, gather and keep still, in the room', () => {
+  const day = WORLD_RULES.dayLengthSeconds * 1000;
+
+  it('looks at a fish and takes nothing, and waits out the days while the player is away', async () => {
+    const player = await store.devPlayer('quest-shows', 'driftwood-rod');
+    await store.setQuest(player.id, newQuest('still-wet'));
+    const page = await join('quest-shows');
+    page.land(sprat);
+    page.land({ ...sprat, grams: 50, coat: 'mossback' });
+    await until(() => page.fish().length === 2);
+    const plain = page.fish().find(({ coat }) => !coat);
+    const mossy = page.fish().find(({ coat }) => coat);
+    if (!plain || !mossy) throw new Error('No fish to show');
+    page.room.send(ROOM.bag, { type: 'favourite', itemId: mossy.id, on: true });
+    const show = (item: string) => page.ask({ type: 'show', quest: 'still-wet', item });
+
+    await show(mossy.id);
+    expect(page.all('refused').at(-1)?.problem).toBe('away');
+    page.room.send(ROOM.clock, { at: beside('corin') });
+    await pause(200);
+    await show(plain.id);
+    expect(page.all('refused').at(-1)?.problem).toBe('other');
+    await show(mossy.id);
+    expect(page.record('still-wet')).toMatchObject({ step: 1 });
+    // The favourite in its coat is still there, and the wait has begun.
+    expect(page.fish()).toHaveLength(2);
+    const since = Number(page.record('still-wet')?.found[0]);
+    expect(Math.abs(Date.now() - since)).toBeLessThan(5000);
+    await page.inside.saved();
+    await page.room.leave();
+
+    // Two days go by with nobody there.
+    const { found } = (await store.load(player.id)).quests.find(
+      ({ quest }) => quest === 'still-wet',
+    ) ?? { found: [] };
+    expect(found).toEqual([String(since)]);
+    const waited = { ...newQuest('still-wet'), step: 1, found: [String(since - 2 * day)] };
+    await store.setQuest(player.id, waited);
+    const again = await join('quest-shows');
+    await until(() => again.record('still-wet')?.step === 2);
+    await again.room.leave();
+  }, 60_000);
+
+  it('ticks off what was gathered, in any order, and a bow only where it was asked for', async () => {
+    const player = await store.devPlayer('quest-gathers', 'driftwood-rod');
+    const quest = 'nobody-in-particular';
+    await store.setQuest(player.id, { ...newQuest(quest), found: ['enid', 'alder'] });
+    const page = await join('quest-gathers');
+    page.room.send(ROOM.act, { type: 'emote', id: 'bow' });
+    await pause(200);
+    expect(page.record(quest)?.found).toEqual(['enid', 'alder']);
+    await page.walkTo(beside('ida'));
+    page.room.send(ROOM.act, { type: 'emote', id: 'bow' });
+    await until(() => page.record(quest)?.found.includes('bow') ?? false);
+    expect(page.all('step').at(-1)).toMatchObject({ quest, part: 'bow' });
+    page.room.send(ROOM.clock, { at: beside('gideon') });
+    await pause(200);
+    // What is between them is a part of the step, and the step itself is nobody's.
+    await page.ask({ type: 'tell', quest });
+    expect(page.all('refused').at(-1)?.problem).toBe('unknown');
+    await page.ask({ type: 'tell', quest, part: 'gideon' });
+    expect(page.record(quest)).toMatchObject({ step: 1, found: [] });
+    await page.room.leave();
+  }, 60_000);
+
+  it('counts fish on the old rod, and then a moment without a step', async () => {
+    const player = await store.devPlayer('quest-still', 'driftwood-rod');
+    const quest = 'the-old-stick';
+    await store.setQuest(player.id, { ...newQuest(quest), count: 4 });
+    const page = await join('quest-still');
+    page.land(sprat, 'quayside-rod');
+    await until(() => page.fish().length === 1);
+    expect(page.record(quest)).toMatchObject({ step: 0, count: 4 });
+    page.land(sprat, 'driftwood-rod');
+    await until(() => page.record(quest)?.step === 1);
+    page.room.send(ROOM.clock, { quest, step: 2 });
+    const { x, z, seconds } = taskOf(quest, 2, 'still');
+    page.room.send(ROOM.clock, { hour: 19 });
+    page.room.send(ROOM.clock, { at: { x, z } });
+    await until(() => page.record(quest)?.step === 2);
+    const from = Date.now();
+    await until(() => page.record(quest)?.step === 3, (seconds + 8) * 1000);
+    expect(Date.now() - from).toBeGreaterThan((seconds - 3) * 1000);
+    await page.room.leave();
+  }, 60_000);
+
+  it('notes whom the player has talked to and what got away, for people to remark on', async () => {
+    const player = await store.devPlayer('quest-greets', 'driftwood-rod');
+    await store.setQuest(player.id, newQuest('what-the-tide-took'));
+    const page = await join('quest-greets');
+    // Nell gave them a quest, so she is no stranger, though nobody wrote down when.
+    expect(page.all('quests').at(-1)?.met).toEqual(['nell:0']);
+    page.room.send(ROOM.quest, { type: 'greet', person: 'petra' });
+    page.room.send(ROOM.clock, { at: beside('petra') });
+    await pause(200);
+    page.room.send(ROOM.quest, { type: 'greet', person: 'petra' });
+    await pause(200);
+    await page.inside.saved();
+    await page.room.leave();
+    const again = await join('quest-greets');
+    const today = Math.floor(Date.now() / (24 * 60 * 60_000));
+    expect(again.all('quests').at(-1)?.met).toEqual(['nell:0', `petra:${today}`]);
+    expect(again.record('people-met')).toBeUndefined();
     await again.room.leave();
   }, 60_000);
 });

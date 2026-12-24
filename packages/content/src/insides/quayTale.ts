@@ -28,6 +28,35 @@ export const QUAY_FOLK: readonly Townsperson[] = [
       quest: LOW_LIGHTS,
       line: 'I sat by the grating last night. I could hear it lapping. Thank you for going down.',
     },
+    says: [
+      {
+        when: { time: ['dusk'] },
+        greet: 'Now. Now we begin.',
+        line: 'This is the minute I like. The sky goes out, the lamps come on, and for one breath nobody is in charge.',
+      },
+      {
+        when: { time: ['day'] },
+        line: 'Which of the lamps do you like best? You have to have one. Everybody has one.',
+        replies: [
+          {
+            say: 'The one at the far end.',
+            answer: 'They all say that. It is the worst one to get to. I think that is why.',
+          },
+          { say: 'They are all the same.', answer: 'So are the stars, if you are in a hurry.' },
+          { say: 'I am not a lamp person.', answer: 'You will be. It comes on at about dusk.' },
+        ],
+        off: 'The third one heard that!',
+      },
+      {
+        when: { time: ['night'] },
+        line: 'Wick, in the Fen, does a whole village and never sits down. I wrote to ask how. "I start again," it said.',
+      },
+      {
+        when: { hunt: 'here', which: 'long-lantern' },
+        line: 'A whole row of lights is going round my island, and nobody lit them, and nobody asked me.',
+      },
+      { when: { weather: ['rain'] }, greet: 'Look sharp on the corners.' },
+    ],
   },
   {
     id: 'cordelia',
@@ -50,6 +79,29 @@ export const QUAY_FOLK: readonly Townsperson[] = [
       quest: 'unclaimed',
       line: 'Three gone home in one day. I have had to dust the gaps.',
     },
+    says: [
+      {
+        when: { met: 'long' },
+        greet: 'Ah. I had you on the shelf.',
+        line: 'After a week I write out a label. I had got as far as "Angler, one, no handle".',
+      },
+      {
+        when: { number: { of: 'lost', least: 10 } },
+        line: 'You have lost {n} fish, and not one of them has been handed in. I do call that thoughtless of them.',
+      },
+      {
+        when: { done: 'what-the-wind-had' },
+        line: 'Dorcas Mangle has written to me about a fifth thing off her line. I have put out a hook for it.',
+      },
+      {
+        when: { been: 'raftmarket' },
+        line: 'Juno Truck tells me that nothing on those rafts was ever mine. I had not asked.',
+      },
+      {
+        when: { weather: ['storm', 'wind'] },
+        line: 'One good blow, and by Friday I am out of string for the labels.',
+      },
+    ],
   },
 ];
 

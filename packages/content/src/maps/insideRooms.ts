@@ -1,5 +1,5 @@
 import type { InsideRoom, PlacedRoom } from '../insideTypes.ts';
-import type { Corner, IslandMap, Placement } from '../types.ts';
+import type { Corner, IslandMap, Placement, Way } from '../types.ts';
 import { edgeWalls } from './edges.ts';
 import type { Pool } from './islets.ts';
 import { placements, type Row } from './rows.ts';
@@ -53,6 +53,9 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
   const put = (rows: readonly Row[]): Placement[] => move(placements(rows));
   const raised = Object.entries(shape.raised ?? {});
   const waters = Object.values(shape.pools ?? {});
+  // A room that drains has no floor but its raised ones, until the bell has emptied it.
+  const drained = waters.filter(({ drains }) => drains);
+  const stairs = raised.flatMap(([, { gaps = [] }]) => gaps);
   const hung = room.hung ?? [];
   const sides: RoomSide[] = wallWays(room).map((way) => ({
     way,
@@ -61,7 +64,7 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
       ...hung.filter(([, , , , turn = 0]) => Math.round((turn / 360) * WALL_WAYS + 8) % 8 === way),
     ]),
   }));
-  const pools: Pool[] = (room.pools ?? []).map(({ area, habitat, pool, glow }) => {
+  const pools: Pool[] = (room.pools ?? []).map(({ area, habitat, pool, glow, dreamt }) => {
     const water = shape.pools?.[pool];
     if (!water) throw new Error(`${room.id} has no outline of its pool ${pool}`);
     return {
@@ -71,16 +74,44 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
       area,
       habitat,
       glow,
+      ...(water.drains && { drains: true as const }),
+      ...(dreamt && { dreamt }),
     };
   });
-  const land: Record<string, readonly Corner[]> = { floor: line(shape.shell) };
+  const land: Record<string, readonly Corner[]> =
+    drained.length > 0 ? {} : { floor: line(shape.shell) };
   for (const [name, { outline }] of raised) land[name] = line(outline);
   const reach = sea.radius + 20;
+  /** The floor under the water, and what bars the stairs down to it until it is dry. */
+  const dryFloor = (): Way => ({
+    id: `dry-${room.id}`,
+    open: [{ by: 'bell' }],
+    walkways: put([[`inside-${room.id}-floor`, 0, shape.floor, 0]]),
+    walls: stairs.map(({ x: gx, z: gz, width, depth }) =>
+      line(
+        width > depth
+          ? [
+              [gx - width / 2, gz],
+              [gx + width / 2, gz],
+            ]
+          : [
+              [gx, gz - depth / 2],
+              [gx, gz + depth / 2],
+            ],
+      ),
+    ),
+  });
   return {
     id: room.id,
     pack: `inside-${inside.pack}`,
-    ground: put([[`inside-${room.id}`, 0, 0, 0]]),
+    ground: put([
+      [`inside-${room.id}`, 0, 0, 0],
+      ...(drained.length > 0
+        ? ([[`inside-${room.id}-floor`, 0, shape.floor, 0]] satisfies Row[])
+        : []),
+    ]),
     walkways: put(room.walkways ?? []),
+    ...(drained.length > 0 && { ways: [dryFloor()] }),
     lamps: [],
     things: put(room.things),
     afloat: [],
@@ -88,7 +119,9 @@ export function roomPlace({ sea, inside, room }: PlacedRoom) {
     walls: [
       line([...shape.shell, shape.shell[0] ?? [0, 0]]),
       ...raised.flatMap(([, { outline, gaps = [] }]) => edgeWalls(outline, gaps).map(line)),
-      ...waters.flatMap(({ outline, gaps = [] }) => edgeWalls(outline, gaps).map(line)),
+      ...waters.flatMap(({ outline, gaps = [], drains }) =>
+        drains ? [] : edgeWalls(outline, gaps).map(line),
+      ),
       ...(room.walls ?? []).map(line),
     ],
     waters: [] as IslandMap['waters'],

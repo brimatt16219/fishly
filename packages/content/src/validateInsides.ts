@@ -81,10 +81,60 @@ export function checkInsides(content: Content, problems: string[]): void {
     }
   }
   checkCups(content, problems);
+  checkHomes(content, problems);
+  checkDreams(content, problems);
 }
 
-function checkOpens(entry: Entry, { quest, found }: Opens, content: Content): void {
-  if (!quest && found === undefined) entry.fail('what opens it is nothing.');
+/** What the giant of Emberjaw dreams of (`dreams.ts`). */
+function checkDreams({ dreams, areas, quests, insides }: Content, problems: string[]): void {
+  const entry = new Entry('Dreams', problems);
+  const waters = areas.find(({ id }) => id === dreams.area)?.habitats.map(({ id }) => id) ?? [];
+  const room = insides.flatMap(({ rooms }) => rooms).find(({ id }) => id === dreams.room);
+  if (!room) entry.fail(`${show(dreams.room)} is no room.`);
+  entry.range('how long one lasts', dreams.lasts, 60, 900);
+  entry.range('its deepest', dreams.deepest.last, 10, dreams.lasts - 30);
+  entry.range('the wait', dreams.deepest.wait, 0.2, 1);
+  const twice = repeated(dreams.words.flatMap(({ id, habitat }) => [id, habitat]));
+  if (twice !== undefined) entry.fail(`two of them share ${show(twice)}.`);
+  if (dreams.words[0]?.quest !== undefined) entry.fail('its first word must be open to all.');
+  for (const { id, label, says, habitat, quest, look, glow } of dreams.words) {
+    const one = new Entry(`Dream ${show(id)}`, problems);
+    one.id('id', id);
+    one.text('label', label, LONGEST_LABEL);
+    one.text('what he says', says, LONGEST_LINE);
+    if (!waters.includes(habitat)) one.fail(`${habitat} is not a water of ${dreams.area}.`);
+    if (quest !== undefined && !quests.some((other) => other.id === quest)) {
+      one.fail(`${show(quest)} is no quest.`);
+    }
+    if (bright(glow.rim) < 0.55) one.fail('its water is too dark to be the lamp of the room.');
+    if (room) checkLook(one, { ...room.look, ...look });
+  }
+}
+
+/** Those who are lost in Mistmere Fen while the bell rings (`homes.ts`). */
+function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
+  const entry = new Entry('Homes', problems);
+  const { strays, houses, lit, least } = homes;
+  const waters = areas.find(({ id }) => id === lit.area)?.habitats.map(({ id }) => id) ?? [];
+  if (!waters.includes(lit.habitat)) entry.fail(`${lit.habitat} is not a water of ${lit.area}.`);
+  entry.range('the wait', lit.wait, 0.2, 1);
+  // The light of a house outlasts the rest of the bell, so that there is always one or the other.
+  entry.range('the seconds of a light', lit.seconds, bell.rests, 600);
+  entry.range('the least of a ring', least, 20, bell.rings - 20);
+  const twice = repeated([...strays.map(({ id }) => id), ...houses.map(({ house }) => house)]);
+  if (twice !== undefined) entry.fail(`two are called ${show(twice)}.`);
+  if (strays.length < 3 || houses.length < 3) entry.fail('there are too few to choose from.');
+  for (const { hints, thanks } of houses) {
+    for (const line of [...hints, thanks])
+      entry.text('what is said of a house', line, LONGEST_LINE);
+    if (hints[0] === hints[1]) entry.fail('the second hint must say something new.');
+  }
+}
+
+function checkOpens(entry: Entry, opens: Opens, content: Content): void {
+  const { quest, found, time, dreams } = opens;
+  if (!quest && found === undefined && !time && !dreams) entry.fail('what opens it is nothing.');
+  if (time?.length === 0) entry.fail('it opens at no hour.');
   if (found !== undefined && !content.hidden.some(({ id }) => id === found)) {
     entry.fail(`${show(found)} is no hidden place.`);
   }
@@ -129,15 +179,21 @@ function checkRoom({ areas, ...content }: Content, room: InsideRoom, problems: s
     checkOpens(entry, once, { areas, ...content });
     checkLook(entry, { ...look, ...later });
   }
+  if (room.past) checkLook(entry, { ...look, ...room.past.look });
   for (const { area, habitat, pool, glow } of pools) {
     const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
     if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is not a water of ${area}.`);
     const water = shape.pools?.[pool];
     if (!water) entry.fail(`it has no outline of its pool ${show(pool)}.`);
-    else if (water.y >= shape.floor) entry.fail('its water stands over its floor.');
+    else if (!water.drains && water.y >= shape.floor)
+      entry.fail('its water stands over its floor.');
     for (const [name, color] of Object.entries(glow)) entry.color(`glow.${name}`, color);
     // The water is the lamp: brighter at its rim than anything round it.
     if (bright(glow.rim) < 0.55) entry.fail('its water is too dark to be the lamp of the room.');
+    // Whoever is there as it fills again has to have somewhere to be put.
+    if (water?.drains && Object.values(shape.raised ?? {}).every(({ y }) => y <= water.y)) {
+      entry.fail('it fills to over its highest floor.');
+    }
   }
 }
 

@@ -158,6 +158,19 @@ def ghost_supper(m, v):
         m.box(0.05, 0.08, 0.05).at(x, 0.96, 0).paint("windowLit").use("lamp")
 
 
+@past("ghost-doorway", sits="water")
+def ghost_doorway(m, v):
+    """A front door with nothing round it: two posts, a lintel, a step, and a lit pane over it. It looks to -z."""
+    m.box(1.7, 0.16, 0.9).at(0, -0.02, -0.4).paint("ghostPath")
+    for x in (-0.7, 0.7):
+        m.box(0.2, 2.3, 0.2).at(x, 0, 0).paint("ghostPath")
+    m.box(1.9, 0.22, 0.3).at(0, 2.2, 0).paint("moonWhite")
+    m.box(1.2, 1.7, 0.1).at(0, 0.05, 0.04).paint("ghostCloth")
+    m.box(1.2, 0.4, 0.12).at(0, 1.78, 0.02).paint("windowLit").use("window")
+    m.box(0.5, 0.5, 0.12).at(0, 1.0, 0.0).paint("windowLit").use("window")
+    m.pyramid(2.2, 0.5, 0.9).at(0, 2.4, 0).paint("ghostWall")
+
+
 @past("ghost-garlands", sits="air")
 def ghost_garlands(m, v):
     """

@@ -32,6 +32,8 @@ import {
   type Device,
   type DoorMessage,
   type DoorRequest,
+  type DreamMessage,
+  type DreamRequest,
   type EmberMessage,
   type EmberRequest,
   type FindsMessage,
@@ -45,6 +47,8 @@ import {
   type HandsRequest,
   type HazardMessage,
   type HazardRequest,
+  type HomeMessage,
+  type HomeRequest,
   type HuntMessage,
   type HuntRequest,
   type IsleMessage,
@@ -62,6 +66,8 @@ import {
   type PassersMessage,
   type PeopleMessage,
   type PeopleRequest,
+  type PlaytestMessage,
+  type PlaytestRequest,
   type QuestMessage,
   type QuestRequest,
   ROOM,
@@ -275,6 +281,8 @@ export interface RoomEvents {
   door(message: DoorMessage): void;
   /** Cups on the stream of Coral Steps, everybody's, and how the player's own fares. */
   cups(message: CupMessage): void;
+  /** Those who are lost in Mistmere Fen while the bell rings. */
+  within(message: HomeMessage | DreamMessage): void;
   /** The lamplighter's round, for the player alone. */
   lamps(message: LampMessage): void;
   /** Where the hands of Stopclock stand for this player. */
@@ -334,6 +342,8 @@ export interface RoomEvents {
   /** What the owner of the game has said of this player; `held` when they cannot play. */
   word(message: WordMessage): void;
   note(message: NoteMessage): void;
+  /** Of a rough test, on a development server only. */
+  playtest(message: PlaytestMessage): void;
   /** What the player's own character does, once the room has allowed it. */
   ownPose(pose: string, poses: number): void;
   /** The crest of the player's own guild, or empty. */
@@ -492,6 +502,11 @@ export class Connection implements FishingLink {
     if (this.available) this.room?.send(ROOM.cups, request);
   }
 
+  /** Takes the hand of somebody who is lost, or knocks at a house with them; or whispers to a giant. */
+  askWithin(request: HomeRequest | DreamRequest): void {
+    if (this.available) this.room?.send(ROOM.within, request);
+  }
+
   /** Sets the hands of Stopclock, or lets them go with the sun. */
   askHands(request: HandsRequest): void {
     if (this.available) this.room?.send(ROOM.hands, request);
@@ -630,6 +645,11 @@ export class Connection implements FishingLink {
     return true;
   }
 
+  /** Development only: a hand on a line, or the like, in a rough test. */
+  askPlaytest(request: PlaytestRequest): void {
+    if (this.available) this.room?.send(ROOM.playtest, request);
+  }
+
   /** Development only: the room refuses this on a public server. */
   changeClock(change: ClockChange): void {
     if (this.available) this.room?.send(ROOM.clock, change);
@@ -731,6 +751,7 @@ export class Connection implements FishingLink {
     on(ROOM.swap, (message: SwapMessage) => this.events.swap(message));
     on(ROOM.door, (message: DoorMessage) => this.events.door(message));
     on(ROOM.cups, (message: CupMessage) => this.events.cups(message));
+    on(ROOM.within, (message: HomeMessage | DreamMessage) => this.events.within(message));
     on(ROOM.lamps, (message: LampMessage) => this.events.lamps(message));
     on(ROOM.hands, (message: HandsMessage) => this.events.hands(message));
     on(ROOM.scales, (message: ScalesMessage) => this.events.scales(message));
@@ -741,6 +762,7 @@ export class Connection implements FishingLink {
     on(ROOM.guild, (message: GuildMessage) => this.events.guild(message));
     on(ROOM.word, (message: WordMessage) => this.events.word(message));
     on(ROOM.note, (message: NoteMessage) => this.events.note(message));
+    on(ROOM.playtest, (message: PlaytestMessage) => this.events.playtest(message));
     $.onAdd(
       'shoals',
       here((shoal, id) => {

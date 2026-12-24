@@ -19,6 +19,7 @@ import { gearIcon } from './gearIcons';
 import { ListPanel } from './ListPanel';
 import { GOLD, ORANGE, PALETTE, VIOLET } from './palette';
 import { blank, paint, stamp } from './pixelArt';
+import { rateFish, rateRow } from './rarity';
 import { fishLines, inCoins, thingName, wholeName } from './tradeWords';
 
 type Trade = Extract<TradeMessage, { type: 'trade' }>;
@@ -296,7 +297,7 @@ export class TradePanel extends ListPanel {
       const { fish } = slot;
       box.append(
         this.fishPicture(fish),
-        this.text(wholeName(fish), 'name'),
+        rateFish(this.text(wholeName(fish), 'name'), fish.fishId),
         ...fishLines(fish).map((line) => this.text(line)),
       );
     } else {
@@ -386,11 +387,14 @@ export class TradePanel extends ListPanel {
         : hours > 0
           ? `Rests ${hours} h more`
           : undefined;
-    return this.pick(
-      wholeName(fish),
-      [`${formatWeight(fish.grams)}   ${why ?? `${inCoins(fish.value)} coins`}`],
-      why !== undefined,
-      () => put({ kind: 'fish', id: fish.id }),
+    return rateRow(
+      this.pick(
+        wholeName(fish),
+        [`${formatWeight(fish.grams)}   ${why ?? `${inCoins(fish.value)} coins`}`],
+        why !== undefined,
+        () => put({ kind: 'fish', id: fish.id }),
+      ),
+      fish.fishId,
     );
   }
 
@@ -413,7 +417,7 @@ export class TradePanel extends ListPanel {
       page.append(this.text(title, 'side-title'));
       for (const fish of side.fish) {
         page.append(
-          this.text(wholeName(fish), 'name'),
+          rateFish(this.text(wholeName(fish), 'name'), fish.fishId),
           this.text(fishLines(fish).join('. '), 'detail'),
         );
       }

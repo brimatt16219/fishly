@@ -59,6 +59,8 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/fish/greatFish.ts`     | The great fish themselves, on a page of their own whose waters are the hunts                            |
 | `src/huntGear.ts`           | What landing them again gives: bobbers, decorations and a title                                         |
 | `src/quests.ts`             | Quests, the pieces of puzzles, and who asks for fish and what they pay                                  |
+| `src/noticingQuests.ts`     | Three errands with something to show, to wait for, to gather and to keep still for                      |
+| `src/talkTypes.ts`          | Lines with a condition, answers and poses: what people notice                                           |
 | `src/guilds.ts`             | Guilds: sizes, points, the bounty, goals, gifts, what the clerk sells, statues, crests and phrases      |
 | `src/hidden.ts`             | Hidden places, what lies in them, and titles other than those for mastering a fish                      |
 | `src/arches.ts`             | The Whistling Arches: which hums in which weather, the course and its times by boat (`pnpm arches`)     |
@@ -163,12 +165,18 @@ An inside is a group of rooms joined by doors: a cellar, a home, a temple, a lib
    - `openAir: true` is for a room without a roof, such as the gallery of the lighthouse: the hour, the weather and the season of the real sky fall on it, and what lies round it stands in it as things, however far down. `view` says how such a room is looked at.
    - `turns` give the room another light once the player has done something. `motes` drift in it, and `sounds` are heard now and then, never all the time.
    - A door has two sides, `a` out and `b` in; a side without a room is out in the world, in the sea's metres. Kinds: door, stairs, ladder, lift, crawl, slide. An open door or stair is gone through by walking into it from inside, all else by a button. `opens` says what a player must have done, a quest up to some step or a hidden place, and `shut` what is said until then. From `b` a door is always open, and the checker makes sure that no room can be a trap. `oneWay` is for a chute.
+   - **Two times in one room:** `past` gives a room of Mistmere Fen another look while the bell rings, with things that are there `thenOnly` or `nowOnly` and folk of the past. A pool with `drains` is dry floor for as long, and whoever stands on it when the bell stops is put back where the pool says. A quest step with `bell` counts only while it rings, one with `still` only while it does not.
+   - `opens` can also wait for a `time` of day, or for a dream (`dreams: true`). A pool that is `dreamt` takes its water, fish and light from what its player has whispered (`src/dreams.ts`).
    - A cave that a boat sails into is not built yet. Give it a door at its mouth.
 4. **People, quests, hidden places** go in their own lists. A hidden place may have `hours`, with what is said at any other time, and `shows` a model that is there only then. All of them stand at `inRoom('<room>', x, z)`. Things that stay as a player left them are what a quest or a hidden place `leaves`, with a `turns` for the light and an `opens` for the way on. Marks and arrows lead through doors by themselves.
 5. **Models:** `tools/models/insides.py` builds the floor and the walls of a room from its outline (`Room(...).floor(...)`, `.walls(...)`), in pieces by the way they face, so that the page leaves out those before the camera and only their stubs are seen. What stands in it goes in a script of its own, in the group `inside-<pack>`, which the page sends for near the first door. Mark a door that is in a near wall by a mat or a streak of light on the floor.
 6. Run the tests of `packages/shared/src/insides.test.ts`: they walk every room of every inside, from each door to every other and to everybody and everything in it. Look at each room on a computer and on a portrait phone, turned all the way round.
 
 `fishly.connection.changeClock({ at: ... })` with a spot of a room stands you in it.
+
+## Somebody to see home, and dreams
+
+`src/homes.ts` has who can be lost in Mistmere Fen while the bell rings, and the houses with their hints. A hint must fit its house and no other, by what can be seen on the roof; the room sends the words only, never the house. `src/dreams.ts` has the words that can be whispered to the giant of Emberjaw: each is a look, a habitat with its Common fish, things, a colour for his eyelid and what then hangs over his eye. What a player has done is kept in the quests table under `homes` and `dreams`, so those two can never be the name of a quest.
 
 ## Lava
 
@@ -218,7 +226,7 @@ Add it to `src/traps.ts` after the one it is better than, a recipe for it, and m
 
 ## Adding a quest
 
-1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. A step is one of six kinds: talk to somebody, bring somebody fish, land fish of some kind, find or see to things at spots, go somewhere (at some hour or in some weather if need be), or solve a puzzle. With `bell` a step counts only while the spirit bell rings, from that many seconds after the stroke. The last step ends beside a person, whose lines thank the player.
+1. Add it to `QUESTS` in `src/quests.ts`: who gives it, what they say, its steps in order and what it pays. The kinds of step are listed under "Writing for people" below. With `bell` a step counts only while the spirit bell rings, from that many seconds after the stroke. The last step ends beside a person, whose lines thank the player.
 2. `needs` says what must come first: a level, another quest, or a place landed on. `soon` is a line the giver says until then, if they should. Mark a step `hidden` when looking is the point of it: it then has a goal line and no marker. Its `waiting` line, said when the player comes back too soon, is the place for a second hint. If somebody says what there is to see where a step sends the player, give that `visit` a `sight`: `lights`, small ones that go round there while its hours last, or `flare`, a burst as the step ends. It has to be within 6 m of the place, or a phone does not show it.
 3. For a charm or a bobber as its prize, give that thing `earn: { by: 'quest', quest: '<id>' }`.
 4. Things to find need a model in `tools/models/quests.py`, or no `model` for a mark that is part of the land.
@@ -226,6 +234,58 @@ Add it to `src/traps.ts` after the one it is better than, a recipe for it, and m
 6. Run `pnpm check`. The checker and the tests make sure that everything named exists, that every spot can be walked to, that no line is too long for a phone, and that no quest waits for itself.
 
 Every line a person says must be true of the game as it is, and no step may ask for something that luck alone decides without an end.
+
+## Writing for people
+
+A person is one entry with everything about them in it: `id`, `name`, `role`, where they stand, `greeting` (over the head, at most 32 letters), `lines` (at most 110 letters each) and `says`. The checker counts letters, and stops at a line nobody could ever hear.
+
+**What makes one memorable.** One odd thing they want or believe, which they never doubt and never explain: a gate that is proud of having no wall, a rain that is about to stop. Pick it first and look at everything through it, the weather too. Short sentences, dry, polite. The joke is said once, by somebody who does not know that it is one. No exclamation marks but for children and the easily excited. Let two people on different islands speak of each other, each sure of being right: both lines are funnier for it, and the sea is smaller. No warnings of doom, no winking at the player, nothing about the page they are playing on. Every line that helps must be true.
+
+**`lines`** are who they are and what is to be done there: said in the first talk, and to whoever presses "Tell me again". From the second talk on they begin with what they notice.
+
+**`says`** are lines with a condition, two to five to a person:
+
+```ts
+says: [
+  {
+    when: { weather: ['storm'] },
+    greet: 'Get under!',
+    line: 'It rains up here first. We are proud of that.',
+  },
+  { when: { done: 'the-shy-pond', days: 2 }, line: 'I said good night to them. One said it back.' },
+  { when: { number: { of: 'lost', least: 10 } }, line: 'You have let {n} get away.' },
+];
+```
+
+- `greet` is for the bubble, `line` for the beginning of a talk. Either will do.
+- Everything named in `when` must hold: `time`, `weather`, `season`, `rod`, `bobber`, `holding` (a fish held up beside them), `carrying` (in the bag), `owns`, `page` (a share of an area's page), `done` and `doing` (anybody's quests), `days` (of the game's, since that quest), `been` (an island or a hidden place), `number` (`landed`, `lost`, `kinds`, `places`, `quests`, `level`, `rods`; `{n}` puts it in the line), `hunt` (`here` or `over`, `which` for a certain one), `met` (`first`, or `long` for a week and more) and `friend`. The types say more (`src/talkTypes.ts`).
+- The most particular line that holds is said, and none twice before all that hold have been said. How particular each thing is stands in `TELLING` in `packages/shared/src/says.ts`, so nobody writes a priority.
+- The page picks, from what it has been told anyway. So a line may never tell a secret: not when or where a fish bites that the player has not worked out, and no fish by name to somebody who has not met it. The checker looks for names; the rest is up to the writer.
+
+**Replies.** A line may have two or three `replies`, each `{ say, answer }`: a kind one, a rude one, a tired one. They are words and nothing else: no answer costs anything or shuts a door. `off` is called after whoever walks away without one. A question waits until there is no quest to talk of. An offer may have `replies` too, with `no` for "Not now" and `off` for walking away, and so may a `talk` step.
+
+**Each kind of step** (`task`), all decided by the room:
+
+| `by`                           | What the player does                                                                                                                                                        |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `talk`                         | Talks to `person`; `coins` if they want paying                                                                                                                              |
+| `bring`                        | Hands over plain fish of one kind                                                                                                                                           |
+| `show`                         | Shows a fish out of the bag and keeps it, a favourite or a special one too. `wants` says which will do, `wrong` is said of any other                                        |
+| `catch`                        | Lands fish: of a kind, a water, a rarity, an hour, cleanly, or on one `rod` (one that everybody has)                                                                        |
+| `find`, `visit`, `solve`       | Sees to things at spots; goes somewhere; solves a puzzle                                                                                                                    |
+| `wait`                         | Lets so many `days` of the game go by, 24 minutes each, here or away. Nothing is lost by coming late. The giver's `waiting` line is said meanwhile, and a `talk` comes next |
+| `emote`                        | Uses an emote within `reach` of a spot                                                                                                                                      |
+| `still`                        | Stands within `reach` of a spot without a step for so many `seconds`                                                                                                        |
+| `gather`                       | Does several `parts` in any order, each ticked off in the quest book. A part is any of `talk`, `bring`, `show`, `catch`, `visit`, `emote`, `still` and `net`                |
+| `net`, `sail`, `lull`, `lamps` | What one does in one place only: moths, the arches, the giant's lullaby, the lamplighter's round                                                                            |
+
+A step already in the game keeps its place in its quest, and a part its `id`: players are in the middle of them.
+
+**An errand takes four or five lines, and hardly more:** the ask (what they want, and the odd reason), the reminder (`waiting`), the wrong thing (`wrong`), the thanks, which should turn it round once more rather than say thank you, and one some days later (`says` with `done` and `days`), when it has had consequences. The three in `src/noticingQuests.ts` are there to be copied.
+
+**Poses.** `pose` is how they hold themselves: `sits` and `leans` are in their model, and `neck` says how high it is if not 1.26 m; `works` keeps their eyes on their hands and `away` their back to whoever comes, but for a look when somebody does. `asleep` names the hours they nod off in: they snore, and a talk wakes them. `sitting`, `crate` and the other helpers are in `tools/models/townsfolk.py`. A name, a mark and the button stay where they are.
+
+In development `fishly.connection.changeClock({ quest: '<id>', step: 1 })` puts you at a step, `{ give: { fish: 'dock-sprat', coat: 'mossback' } }` puts a fish in the bag to show, and `{ hour: 19 }`, `{ weather: 'fog' }` and `{ at: { x, z } }` do the rest.
 
 ## Adding an emote or a seat
 

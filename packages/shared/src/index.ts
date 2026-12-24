@@ -191,6 +191,7 @@ export {
   nudgedOff,
   type Walking,
 } from './dawdler.ts';
+export * from './dreams.ts';
 export {
   type BedView,
   type EmberMessage,
@@ -340,6 +341,7 @@ export {
   readHazardRequest,
 } from './hazard.ts';
 export { chestWithKey, type HoldRequest, holdWater } from './hold.ts';
+export * from './homes.ts';
 export { HuntBot } from './hunt/bot.ts';
 export { type Due, HuntCalls } from './hunt/calls.ts';
 export {
@@ -490,21 +492,27 @@ export {
   seatNear,
   seatsOf,
 } from './people.ts';
+export * from './playtest/index.ts';
 export * from './quarterholm.ts';
 export {
   bellHolds,
   FACES,
   freshPuzzle,
   holdsNow,
+  isTicked,
+  isWithPerson,
   type LandedIn,
+  LONG_KNOWN,
   litPieces,
   mattersWith,
   mayTake,
   newQuest,
   newRequest,
+  PEOPLE_RECORD,
   PLACES_RECORD,
   type PuzzleState,
   type PuzzleView,
+  peopleMet,
   placeIsOpen,
   type QuestEvent,
   type QuestMatter,
@@ -525,8 +533,12 @@ export {
   startsHere,
   stepCount,
   stepOf,
+  type ToDo,
+  toDo,
   toHandOver,
   touchPuzzle,
+  type WithPerson,
+  waitLeft,
 } from './quests.ts';
 export {
   berthOf,
@@ -595,6 +607,19 @@ export {
   type Waters,
   walkDeck,
 } from './sail.ts';
+export {
+  type FishFacts,
+  inWords,
+  isSuchFish,
+  isTime,
+  type Known,
+  LONG_DAYS,
+  type Noticed,
+  particular,
+  type SeenFish,
+  type Spoken,
+  whatToSay,
+} from './says.ts';
 export {
   hangsLevel,
   heaviestForStone,

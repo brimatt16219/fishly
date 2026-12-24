@@ -31,6 +31,26 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       'I hung my washing out the day I came. No sense in bringing it in now.',
       'The fish here think it is raining. I have not the heart to tell them.',
     ],
+    says: [
+      {
+        when: { weather: ['rain'] },
+        greet: 'This is the LAST of it!',
+        line: 'It is raining at your end as well? There you are, then. So it is not us. I have told Alder.',
+      },
+      {
+        when: { weather: ['clear'] },
+        line: 'Clear everywhere else, they say. It is working its way over. I felt it just now. That was not a drip.',
+      },
+      {
+        when: { weather: ['rainbow'] },
+        greet: 'LOOK at it!',
+        line: 'That is what it does just before it stops. Or just after. It is certainly one or the other.',
+      },
+      {
+        when: { done: 'about-to-stop', days: 2 },
+        line: 'I have picked out a hat for when it stops. Alder has picked out a bigger slate.',
+      },
+    ],
   }),
   at(DRIZZLE_END, 7.5, -3.1, {
     id: 'alder',
@@ -44,6 +64,25 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       'It rains here every day, whatever it does at your end. I chalk them up. I am on my ninth slate.',
       'Fish that wait for rain need not wait here. Some of ours are seen nowhere else.',
       'She says it will stop. She said so the day we met. I bought a bigger umbrella.',
+    ],
+    says: [
+      {
+        when: { weather: ['storm'] },
+        greet: 'Now THIS is weather.',
+        line: 'It is the first honest day we have had since the spring.',
+      },
+      {
+        when: { weather: ['rainbow'] },
+        line: 'She has seen the rainbow, then. I shall be hearing about that until the autumn.',
+      },
+      {
+        when: { done: 'about-to-stop', days: 1 },
+        line: 'She said "soon" again this morning. I have had to start another slate, for those.',
+      },
+      {
+        when: { done: 'nobody-in-particular' },
+        line: 'A letter came to say that I am a member, on account of my refusal. The ink had run. I was quite moved.',
+      },
     ],
   }),
   at(KETTLE_ROCK, -6, 3.4, {
@@ -64,5 +103,24 @@ export const NEAR_FOLK: readonly Townsperson[] = [
       quest: 'out-of-the-boil',
       line: 'How is the Pothook? It pulls a little to the left. So did the kettle.',
     },
+    says: [
+      {
+        when: { done: 'he-said-hm', days: 2 },
+        line: 'I sat down to write to Ysolt, and could not think how to put it. So I sent it like that.',
+      },
+      {
+        when: { time: ['dusk'] },
+        line: 'She has done six, and she will do nine. In between I see to the geraniums. They do not whistle.',
+      },
+      {
+        when: { season: ['spring', 'summer'] },
+        line: 'A geranium has no idea what a hammer is. You cannot think how restful that is, to be looked at like that.',
+      },
+      {
+        when: { met: 'long' },
+        greet: 'You took your time. Good.',
+        line: 'People come back too soon, mostly. Iron, people. It is the same mistake.',
+      },
+    ],
   }),
 ];
