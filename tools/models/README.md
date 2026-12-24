@@ -14,7 +14,8 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |
 | `place_<id>.py`, `near_*.py`, `*_folk.py`           | A small place each: its ground, what stands only there, and its rods and bobbers; `near_*` the people and gear of the Near Isles |
 | `emberjaw.py`, `emberjaw_*.py`                      | Emberjaw Caldera: the giant, his teeth, the town in his mouth, its people                                                        |
-| `kit_steam.py`, `kit_dawn.py`, `kit_glim.py`, `kit_shore.py` | The kit of plants, a climate each; `kit_growth.py` has the shapes they share                                            |
+| `kit_steam.py`, `kit_dawn.py`, `kit_glim.py`        | The kit of plants, a climate each; `kit_growth.py` has the shapes they share                                                     |
+| `kit_shore.py`                                      | Its fourth climate                                                                                                               |
 | `kit_ruins.py`, `kit_wrecks.py`, `kit_clutter.py`   | The kits of old stone, of ships in thirds and what ties them together, and of small things and stalls                            |
 | `insides.py`                                        | The kit for insides: a room's floor and walls from its outline, and what they can be made of                                     |
 | `inside_coral.py`, `coral_folk.py`                  | What lies inside Coral Steps, the cups that float down it, and the two people who have to do with them                           |
@@ -99,15 +100,15 @@ def barrel(m, v):
 
 What the places of tasks 5.66 to 5.73 share (5.65.1 and 5.65.2), so that nobody builds a fern or a barrel twice. The great thing of a place is never in them. Each is a file of its own (`kit-<name>.glb`), fetched with the first place that stands anything of it up: put its rows in the lists of any place, small, large or inside, and nothing else is needed.
 
-| Kit | Names | What is in it |
-| --- | --- | --- |
-| `kit-steam` | `steam-*` | Jungle: wet greens, broad leaves. `tree`, `leaf` (the great one is a roof), `paddle`, `fern`, `fan`, `roots` (a curtain 3 m wide), `vine` (over a way), `hedge` (4 m of thicket), `jug`, `bloom`, `pad` (afloat) |
-| `kit-dawn` | `dawn-*` | The world before ours: rust and olive, ferns and spirals, no flower. `treefern`, `curl`, `fern`, `rush`, `cycad`, `scale`, `cushion`, `log` |
-| `kit-glim` | `glim-*` | No sun: violet caps, blue moss, lights that breathe. `cap` (the great one is a roof), `bells`, `shelves`, `puffs`, `wands`, `comb` |
-| `kit-shore` | `shore-*` | Sun and wind: straw, grey-blue, bleached wood, all leaning to +x. `palm`, `stilts`, `agave`, `grape`, `grass`, `snag` |
-| `kit-ruins` | `ruin-*` | 25 pieces of old stone |
-| `kit-wrecks` | `hull-*`, `rig-*` | Hulls in thirds, ribs, scraps; masts, yards, figureheads, cranes, gangways, ramps, planks, ropes, flags and lights by length |
-| `kit-clutter` | `bit-*`, `stall-*` | 63 small things, ten of them lamps (`bit-lamp-*`), and eight stalls whose boards are 0.92 m up and bare |
+| Kit           | Names              | What is in it                                                                                                                                                                                                    |
+| ------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kit-steam`   | `steam-*`          | Jungle: wet greens, broad leaves. `tree`, `leaf` (the great one is a roof), `paddle`, `fern`, `fan`, `roots` (a curtain 3 m wide), `vine` (over a way), `hedge` (4 m of thicket), `jug`, `bloom`, `pad` (afloat) |
+| `kit-dawn`    | `dawn-*`           | The world before ours: rust and olive, ferns and spirals, no flower. `treefern`, `curl`, `fern`, `rush`, `cycad`, `scale`, `cushion`, `log`                                                                      |
+| `kit-glim`    | `glim-*`           | No sun: violet caps, blue moss, lights that breathe. `cap` (the great one is a roof), `bells`, `shelves`, `puffs`, `wands`, `comb`                                                                               |
+| `kit-shore`   | `shore-*`          | Sun and wind: straw, grey-blue, bleached wood, all leaning to +x. `palm`, `stilts`, `agave`, `grape`, `grass`, `snag`                                                                                            |
+| `kit-ruins`   | `ruin-*`           | 25 pieces of old stone                                                                                                                                                                                           |
+| `kit-wrecks`  | `hull-*`, `rig-*`  | Hulls in thirds, ribs, scraps; masts, yards, figureheads, cranes, gangways, ramps, planks, ropes, flags and lights by length                                                                                     |
+| `kit-clutter` | `bit-*`, `stall-*` | 63 small things, ten of them lamps (`bit-lamp-*`), and eight stalls whose boards are 0.92 m up and bare                                                                                                          |
 
 - **Plants** have three versions: 0 small, 1 middling, 2 great. Vary them by turn and by a size from 0.8 to 1.2, and stand them close: a crowd of small ones round a few great ones reads best. One climate to a place. Those of the shore lean before one wind: keep their turns within 25 degrees of each other.
 - **Colourings.** A ninth value in a row is a dye: `['bit-teapot', x, y, z, 0, 0, 1, 0, 'brine']`. The page exchanges palette colours as it joins the copies, so a dye costs no download and no draw. Clutter, stalls, flowers, sails and the band round a hull have six: their own red, `brine`, `mustard`, `navy`, `plum`, `chalk`. Old stone is grey, `rust`, `chalk` or `drowned`; a ship can be `drowned` too; dawn plants turn to `stone`, steam plants to `night` or `lime`, glim caps to `ember`. Names are in `packages/content/src/maps/dyes.ts`, colours in `apps/client/src/models/dyes.json`; paint in `dyeMain`, `dyeShade` and `dyeTrim` to make a model take the six.
