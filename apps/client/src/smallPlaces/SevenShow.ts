@@ -59,6 +59,8 @@ export class SevenShow {
   readonly group = new THREE.Group();
   /** The planks and the raft, to stand on. */
   readonly deck: THREE.Object3D[] = [];
+  /** Over the supper, once there is one. */
+  lamps: readonly THREE.Vector3[] = [];
   private readonly laid = new Map<string, Laid>();
   private open: readonly string[] = [];
   private step = -1;
@@ -87,6 +89,7 @@ export class SevenShow {
     }
     this.open = open.filter((id) => id.startsWith('seven-'));
     this.isDone = record?.done === true;
+    this.lamps = this.isDone ? [new THREE.Vector3(sea.x, 2.6, sea.z)] : [];
     this.lay(this.step >= 0);
     this.step = step;
   }

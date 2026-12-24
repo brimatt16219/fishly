@@ -128,8 +128,8 @@ const THINGS: readonly Row[] = [
   ...rows(0, [
     { model: 'shore-palm', out: 1.2, on: 2.6, turn: 20, variant: 1 },
     { model: 'seven-lean-to', out: -0.6, on: 3.0, turn: 250 },
-    { model: 'seven-perhaps', out: 1.0, on: -1.7, turn: 45 },
-    { model: 'bit-crate', out: -2.2, on: -0.9, turn: 20, variant: 1 },
+    { model: 'seven-perhaps', out: -1.3, on: -2.2, turn: 45 },
+    { model: 'bit-crate', out: -1.5, on: 1.6, turn: 20, variant: 1 },
     { model: 'shells', out: -2.8, on: -2.2, turn: 30 },
   ]),
   // 2: Constance, who sings.

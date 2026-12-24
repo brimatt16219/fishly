@@ -36,7 +36,7 @@ export const SEVEN_FOLK: readonly Townsperson[] = [
     id: 'wilfred',
     name: 'Wilfred Quayle',
     role: 'Quite alone',
-    ...at(0, -1.4, -0.2),
+    ...at(0, -0.3, 0.7),
     turn: 45,
     reach: 2.3,
     greeting: 'Goodness. A person.',

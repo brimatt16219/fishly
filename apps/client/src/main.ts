@@ -2175,6 +2175,8 @@ async function start(): Promise<void> {
   };
   /** Whether a line thrown from where the player stands would land in water here. */
   const isOpenWater = (x: number, z: number): boolean => {
+    // The net that a letter is for is as good as water.
+    if (small?.takesLetter(x, z)) return true;
     if (!works.isThere(walk?.waterAt(x, z))) return false;
     const level = poolLevel(x, z);
     const ground = groundAt(x, z);
@@ -5699,7 +5701,7 @@ async function start(): Promise<void> {
     } else if (loop.stage === 'charging') {
       // On the flats the player turns with the shadow they mean, a little ahead of it.
       const { x, z } = player.position;
-      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : undefined;
+      const way = skyglass?.near ? skyglass.shadows.wayTo(x, z) : small?.letterWay(x, z, facing);
       if (way !== undefined) {
         const turn = Math.atan2(Math.sin(way - facing), Math.cos(way - facing));
         facing += turn * Math.min(1, delta * AIM_TURNS);
@@ -7072,6 +7074,7 @@ async function start(): Promise<void> {
           ...(raft?.lamps ?? []),
           ...(hunts?.lamps ?? []),
           ...(swelter?.lamps ?? []),
+          ...(small?.lamps ?? []),
         ];
         lightNearest({ ...lamps, spots }, rig.focus.x, rig.focus.z);
       }

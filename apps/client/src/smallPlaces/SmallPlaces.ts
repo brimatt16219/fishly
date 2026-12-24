@@ -1,9 +1,12 @@
-import { TOWNSFOLK, type Townsperson } from '@fishly/content';
-import { type QuestRecord, whereNow } from '@fishly/shared';
+import { QUESTS, TOWNSFOLK, type Townsperson } from '@fishly/content';
+import { type QuestRecord, stepOf, whereNow } from '@fishly/shared';
 import * as THREE from 'three/webgpu';
 import type { SmallEffect } from '../audio/smallRecipes';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import { SevenShow } from './SevenShow';
+
+/** A letter is thrown towards its net from this near, if the player faces it at all: this far to either side, in radians. */
+const LETTER = { within: 10.5, aside: 1.2 } as const;
 
 export interface SmallPlacesOptions {
   models: ModelLibrary;
@@ -32,14 +35,43 @@ export class SmallPlaces {
     this.group.add(this.seven.group);
   }
 
+  /** Where a letter in hand is meant for, when the player winds up to throw one its way. */
+  private nets: { x: number; z: number; reach: number }[] = [];
+
   /** What there is to stand on that comes and goes. */
   get deck(): readonly THREE.Object3D[] {
     return this.seven.deck;
   }
 
+  /** Whether a line that comes down here brings a letter to its net. */
+  takesLetter(x: number, z: number): boolean {
+    return this.nets.some((net) => Math.hypot(net.x - x, net.z - z) <= net.reach);
+  }
+
+  /** Which way to face to throw the letter in hand into its net, or nothing if it is far off or behind them. */
+  letterWay(x: number, z: number, facing: number): number | undefined {
+    for (const net of this.nets) {
+      if (Math.hypot(net.x - x, net.z - z) > LETTER.within) continue;
+      const way = Math.atan2(net.x - x, net.z - z);
+      const aside = Math.atan2(Math.sin(way - facing), Math.cos(way - facing));
+      if (Math.abs(aside) <= LETTER.aside) return way;
+    }
+    return undefined;
+  }
+
+  /** Where lamps burn that are not there for everybody. */
+  get lamps(): readonly THREE.Vector3[] {
+    return this.seven.lamps;
+  }
+
   /** How things stand with the player's quests, and which ways are open to them for good. */
   quests(records: readonly QuestRecord[], open: readonly string[]): void {
     this.seven.set(open, records);
+    this.nets = records.flatMap((record) => {
+      const quest = QUESTS.find(({ id }) => id === record.quest);
+      const task = quest && stepOf(quest, record)?.task;
+      return task?.by === 'post' ? [{ x: task.x, z: task.z, reach: task.reach }] : [];
+    });
     const done = records.filter((record) => record.done).map(({ quest }) => quest);
     for (const { live, home } of this.movers) {
       const { x, y, z, turn } = whereNow<Townsperson>(home, done);
