@@ -361,8 +361,8 @@ export const DEEDS: readonly Quest[] = [
           'An old punt lies out there, where the lamps end. It has been tied up as long as there has been mist.',
         task: {
           by: 'visit',
-          ...inFen(107, 69),
-          reach: 8,
+          ...inFen(104, 70),
+          reach: 9,
           afloat: true,
           reads: [
             'An old punt with nobody in it. "There he is," she says. "Fast asleep. Would you look at him."',
