@@ -14,6 +14,7 @@ import {
   type Charm,
   type Earn,
   FISH,
+  type FishSpecies,
   HAZARDS,
   LEVELS,
   NETS,
@@ -48,14 +49,17 @@ import {
   type Deeds,
   deedFor,
   earnProgress,
+  type FishVariant,
   type HookIndex,
   isNews,
+  isSpecial,
   MOST_BAIT,
   type NetRequest,
   fishName as nameOf,
   sellable,
   type TrapRequest,
   type TrapView,
+  variantWords,
 } from '@fishly/shared';
 import { restWords } from '../bird/birdWords';
 import {
@@ -65,12 +69,31 @@ import {
   ROD_PICTURE,
   TRAP_PICTURE,
 } from '../character/ModelPortraits';
+import { PORTRAIT_HEIGHT, PORTRAIT_WIDTH, SMALL } from '../fish/FishPortraits';
 import { formatWeight } from '../fishing/format';
 import type { TrapBook } from '../traps/TrapBook';
 import { wornLines } from './altarWords';
 import { BIRD_PICTURE } from './BirdPanel';
-import { nextSort, reachWords, SORT_NAMES, type Sort, someOf, sorted, stepReach } from './bagList';
+import {
+  areasIn,
+  type FishFilter,
+  filtered,
+  isFiltered,
+  type Kind,
+  NO_FILTER,
+  raritiesIn,
+  reachWords,
+  SORT_NAMES,
+  SORTS,
+  type Sort,
+  someOf,
+  sorted,
+  stepReach,
+} from './bagList';
 import { trapWords } from './benchWords';
+import { type CellPicture, cellMark, cellSprite, isCellPicture } from './cellPictures';
+import { shareWords, shortNumber, shortWeight } from './cellWords';
+import { Fresh } from './Fresh';
 import { coinCount, type Kept } from './GameWindow';
 import {
   baitWords,
@@ -82,8 +105,10 @@ import {
   rodLine,
 } from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
-import { coins, type ListPage, ListPanel, ofThing, type Row } from './ListPanel';
+import { coins, type ListPage, ListPanel, ofThing, pictureScale, type Row } from './ListPanel';
 import { comesFrom } from './pouchWords';
+import { rate } from './rarity';
+import type { Cell, Quick } from './ThingGrid';
 import type { TabPicture } from './tabPictures';
 import { trapLines, trapName } from './trapWords';
 import { gearOpens, gearWays } from './weatherWords';
@@ -95,7 +120,7 @@ import { gearOpens, gearWays } from './weatherWords';
  * call one. `dock`: at any other dock, to call one. `weather`: at a stall with gear against cold, storm and depth.
  */
 export type BagMode = 'bag' | 'merchant' | 'shop' | 'bait' | 'boatyard' | 'dock' | 'weather';
-type Tab =
+export type BagTab =
   | 'fish'
   | 'rods'
   | 'bait'
@@ -117,7 +142,7 @@ const TITLES: Record<BagMode, string> = {
   weather: 'Weather gear',
 };
 /** The first of each is what opens. */
-const TABS: Record<BagMode, readonly Tab[]> = {
+const TABS: Record<BagMode, readonly BagTab[]> = {
   bag: [
     'fish',
     'rods',
@@ -136,7 +161,7 @@ const TABS: Record<BagMode, readonly Tab[]> = {
   dock: ['boats'],
   weather: ['weather'],
 };
-const TAB_LOOKS: Record<Tab, { name: string; picture: TabPicture }> = {
+const TAB_LOOKS: Record<BagTab, { name: string; picture: TabPicture }> = {
   fish: { name: 'Fish', picture: 'fish' },
   rods: { name: 'Rods', picture: 'rods' },
   bait: { name: 'Bait', picture: 'bait' },
@@ -148,6 +173,17 @@ const TAB_LOOKS: Record<Tab, { name: string; picture: TabPicture }> = {
   boats: { name: 'Boats', picture: 'boats' },
   weather: { name: 'Weather gear', picture: 'weather' },
 };
+/** What the filter of the fish chooses from, in place of the cells. */
+type Choosing = 'rarity' | 'area' | 'order';
+/** What stands open: a thing of a tab, for whoever pressed it where it lies in the world. */
+export interface BagThing {
+  tab: BagTab;
+  id: string;
+}
+
+/** The pack of bait that a press in the corner of its cell buys. */
+const TEN = 10;
+
 const opensAt = (level: number): { words: string; as: 'todo' } => ({
   words: `Opens at level ${level}`,
   as: 'todo',
@@ -166,6 +202,12 @@ export interface BagPanelOptions {
   level: () => number;
   /** What the player has caught, to show how near each thing is to being earned. */
   book: () => Iterable<BookRecord>;
+  /** A picture of a fish as it is, small or as large as its page in the book has it. */
+  fish: (
+    species: FishSpecies,
+    variant: FishVariant,
+    isBig: boolean,
+  ) => Promise<ImageData | undefined>;
   /** A small picture of a rod. */
   rod: (id: string) => Promise<ImageData>;
   /** A small picture of a bobber. */
@@ -228,6 +270,7 @@ const PROBLEMS: Record<BagProblem, string> = {
   deed: 'That one asks for a deed first.',
 };
 
+const FISH_BY_ID = new Map(FISH.map((fish) => [fish.id, fish]));
 /** Rarity names by fish id, and whether selling one asks first. */
 const RARITY_RANK = new Map(RARITIES.map((rarity, index) => [rarity.id, index]));
 const ASK_FROM = RARITY_RANK.get(SHOPS.askBeforeSelling) ?? Number.POSITIVE_INFINITY;
@@ -235,9 +278,34 @@ const ASK_FROM = RARITY_RANK.get(SHOPS.askBeforeSelling) ?? Number.POSITIVE_INFI
 /** Rare ones ask before they are sold, and so do Shiny, Blessed and the rarest coats. */
 function asksFirst(fish: BagFish): boolean {
   if (isNews(fish, VARIANTS)) return true;
-  const species = FISH.find((entry) => entry.id === fish.fishId);
+  const species = FISH_BY_ID.get(fish.fishId);
   return (RARITY_RANK.get(species?.rarity ?? 'common') ?? 0) >= ASK_FROM;
 }
+
+/** What there is of a tab, by id, to tell what has come since. */
+function idsOf(tab: BagTab, bag: BagView): string[] {
+  switch (tab) {
+    case 'fish':
+      return bag.fish.map(({ id }) => id);
+    case 'rods':
+      return [...bag.rods];
+    case 'bait':
+      return bag.baits.map(({ id }) => id);
+    case 'bobbers':
+      return [...bag.bobbers];
+    case 'charms':
+      return [...bag.charms];
+    case 'parts':
+      return Object.keys(bag.pouch);
+    default:
+      return [];
+  }
+}
+
+/** How far something to earn has come, as short as a cell needs it. Nothing for what is done at one go. */
+const soFarWords = ({ have, need }: { have: number; need: number }): string | undefined =>
+  need > 1 ? shareWords(have, need) : undefined;
+const levelWords = (level: number): string => `Lv ${level}`;
 
 function fishName(fish: BagFish): string {
   return nameOf(fish, { fish: FISH, variants: VARIANTS });
@@ -261,22 +329,26 @@ export class BagPanel extends ListPanel {
   private mode: BagMode = 'bag';
   /** The shop the player stands at, in `shop` mode. */
   private shop: RodShop | undefined;
-  private tab: Tab = 'fish';
+  private tab: BagTab = 'fish';
   /** The hook of a winch the next trap goes on. */
   private hook: HookIndex = 0;
   private bag: BagView | undefined;
   private sort: Sort;
   /** How far Sell all reaches: a rarity and those below it, or everything. */
   private upTo: string | undefined;
+  /** Which fish are shown: kept for the visit. */
+  private filter: FishFilter = NO_FILTER;
+  private choosing: Choosing | undefined;
+  private readonly fresh = new Fresh<BagTab>();
 
   constructor(options: BagPanelOptions) {
-    super('bag');
+    super('bag', 'wide');
     this.options = options;
     this.sort = options.sort;
   }
 
   protected override get page(): string {
-    return this.tab;
+    return this.choosing ? `${this.tab} by ${this.choosing}` : this.tab;
   }
 
   protected override get purse(): number {
@@ -287,32 +359,52 @@ export class BagPanel extends ListPanel {
     return this.bag;
   }
 
-  /** Opens in one of its modes. `shop` is the one stood at, whose wares are shown. */
-  open(mode: BagMode, shop: RodShop | undefined = SHOPS.rodShops[0]): void {
+  /** Opens in one of its modes. `shop` is the one stood at, whose wares are shown, and `thing` what is looked at first. */
+  open(mode: BagMode, shop: RodShop | undefined = SHOPS.rodShops[0], thing?: BagThing): void {
+    this.looked();
     this.mode = mode;
     this.shop = mode === 'shop' ? shop : undefined;
-    this.tab = TABS[mode][0] ?? 'fish';
+    this.tab = thing?.tab ?? TABS[mode][0] ?? 'fish';
     this.upTo = undefined;
+    this.choosing = undefined;
+    // Each tab begins with what is in use, or with the first there is.
+    for (const tab of TABS[mode]) this.chooseNoCell(tab);
+    if (thing) this.chooseCell(thing.tab, thing.id);
     this.element.dataset.mode = mode;
     this.show();
   }
 
   /** Turns to a tab of what is open. */
-  turnTo(tab: Tab): void {
+  turnTo(tab: BagTab): void {
+    this.looked();
     this.tab = tab;
+    this.choosing = undefined;
     this.fromTop();
     this.render();
   }
 
   override close(): void {
     if (!this.isOpen) return;
+    this.looked();
     super.close();
     this.options.closed?.();
+  }
+
+  /** Back from the choices of a filter before the window is shut. */
+  protected override key(event: KeyboardEvent): void {
+    if (event.key === 'Escape' && this.choosing) this.choose(undefined);
+    else super.key(event);
+  }
+
+  /** What the open tab showed is new no longer. */
+  private looked(): void {
+    if (this.isOpen && this.bag) this.fresh.looked(this.tab, idsOf(this.tab, this.bag));
   }
 
   /** The room's latest word on what the player carries. */
   update(bag: BagView): void {
     this.bag = bag;
+    for (const tab of TABS.bag) this.fresh.hear(tab, idsOf(tab, bag));
     this.refresh();
   }
 
@@ -329,7 +421,7 @@ export class BagPanel extends ListPanel {
   }
 
   /** The tabs of what is open. Not every tackle shop sells bags. */
-  private get shownTabs(): readonly Tab[] {
+  private get shownTabs(): readonly BagTab[] {
     return TABS[this.mode].filter((id) => id !== 'bags' || this.shop?.bags);
   }
 
@@ -340,39 +432,76 @@ export class BagPanel extends ListPanel {
     const hasTabs = this.shownTabs.length > 1;
     const isOfFish = this.tab !== 'boats' && this.mode !== 'weather';
     const worn = slotWords(bag.worn.length, this.options.level());
+    const { choosing } = this;
+    const isPart = this.tab === 'fish' && isFiltered(this.filter);
     return {
       title: hasTabs ? TAB_LOOKS[this.tab].name : place,
       of: hasTabs ? place : undefined,
-      beside: this.tab === 'fish' && bag.fish.length > 1 ? this.sortButton() : undefined,
       tabs: this.turns(
         this.shownTabs.map((id) => ({ id, ...TAB_LOOKS[id] })),
         this.tab,
         (id) => {
+          this.looked();
           this.tab = id;
+          this.choosing = undefined;
         },
       ),
       line:
         this.tab === 'charms'
           ? worn
           : isOfFish
-            ? `${bag.fish.length} of ${bag.capacity} fish`
+            ? isPart
+              ? `${this.shownFish(bag).length} of ${bag.fish.length} fish shown`
+              : `${bag.fish.length} of ${bag.capacity} fish`
             : undefined,
       purse: bag.coins,
       pinned: this.mode === 'merchant' ? this.reachStepper() : undefined,
-      body: this.rows(bag),
-      hint: this.hint(bag),
-      ...this.sidesOf(),
-      foot: [...(this.mode === 'merchant' ? [this.sellAllButton(bag)] : []), this.closing()],
+      body: choosing ? [this.choicesFor(choosing, bag)] : this.rows(bag),
+      hint: choosing ? undefined : this.hint(bag),
+      sides: this.sidesOf(),
+      ...(!choosing && {
+        grid: {
+          filters: this.tab === 'fish' ? this.filterBar() : undefined,
+          start: this.start(bag),
+        },
+      }),
+      foot: [
+        ...(choosing ? [this.button('Back', () => this.choose(undefined))] : []),
+        ...(this.mode === 'merchant' ? [this.sellAllButton(bag)] : []),
+        this.closing(),
+      ],
     };
   }
 
-  /** What the rows of a tab keep room for, whatever of it there is at the moment. */
-  private sidesOf(): Pick<ListPage, 'sides' | 'packed'> {
-    if (this.tab === 'fish') return { sides: this.mode === 'merchant' ? 2 : 3 };
-    if (this.tab === 'parts') return { sides: 0 };
-    if (this.tab === 'bait') return { sides: 1, packed: this.isShop };
-    if (this.tab === 'traps') return { sides: 2 };
-    return { sides: 1 };
+  /** What a tab begins with: what is in use, or in a shop the first that can be had now. */
+  private start(bag: BagView): string | undefined {
+    switch (this.tab) {
+      case 'rods': {
+        if (!this.isShop) return this.options.rodInUse();
+        const next = RODS.find(
+          (rod) =>
+            rod.soldIn === this.shop?.wares &&
+            !bag.rods.includes(rod.id) &&
+            this.stillToDo(rod, deedFor(rod.id, QUESTS)).length === 0,
+        );
+        return next?.id;
+      }
+      case 'bait':
+        return bag.bait ?? undefined;
+      case 'bobbers':
+        return bag.bobber;
+      case 'charms':
+        return bag.worn[0];
+      default:
+        return undefined;
+    }
+  }
+
+  /** How many buttons the things of a tab have at most, for which there is always room. */
+  private sidesOf(): NonNullable<ListPage['sides']> {
+    if (this.tab === 'fish') return this.mode === 'merchant' ? 2 : 3;
+    if (this.tab === 'bait' && this.isShop) return 4;
+    return this.tab === 'traps' ? 2 : 1;
   }
 
   private get isShop(): boolean {
@@ -401,17 +530,106 @@ export class BagPanel extends ListPanel {
     return all;
   }
 
-  /** Steps the list through its orders, starting again from the top. */
-  private sortButton(): HTMLElement {
-    const button = this.button(`Sort: ${SORT_NAMES[this.sort]}`, () => {
-      this.sort = nextSort(this.sort);
-      this.options.sorted(this.sort);
-      this.fromTop();
-      this.render();
-      this.panel.querySelector<HTMLButtonElement>('.sort')?.focus({ preventScroll: true });
-    });
-    button.classList.add('sort');
+  // ------------------------------------------------------------- which fish are shown
+
+  private shownFish(bag: BagView): BagFish[] {
+    const isFresh = (id: string): boolean => this.fresh.has('fish', id);
+    return sorted(filtered(bag.fish, this.filter, isFresh), this.sort);
+  }
+
+  /** Three that are on or off, then three with a page of choices each. */
+  private filterBar(): HTMLElement[] {
+    const { filter, sort } = this;
+    const flip = (part: 'favourite' | 'special' | 'fresh', picture: CellPicture, label: string) =>
+      this.filterButton(picture, label, filter[part], () => {
+        this.showOnly({ ...filter, [part]: !filter[part] });
+      });
+    const pages = (part: Choosing, picture: CellPicture, label: string, isOn: boolean) =>
+      this.filterButton(picture, label, isOn, () => this.choose(part));
+    const nameIn = (all: readonly { id: string; name: string }[], id: string | undefined): string =>
+      all.find((one) => one.id === id)?.name ?? 'any';
+    return [
+      flip('favourite', 'star', 'Only favourites'),
+      flip('special', 'sparkle', 'Only special fish'),
+      flip('fresh', 'new-one', 'Only new ones'),
+      pages(
+        'rarity',
+        'gem',
+        `Rarity: ${nameIn(RARITIES, filter.rarity)}`,
+        filter.rarity !== undefined,
+      ),
+      pages('area', 'isle', `From: ${nameIn(AREAS, filter.area)}`, filter.area !== undefined),
+      pages('order', 'order', `Order: ${SORT_NAMES[sort]}`, sort !== 'newest'),
+    ];
+  }
+
+  private filterButton(
+    picture: CellPicture,
+    label: string,
+    isOn: boolean,
+    press: () => void,
+  ): HTMLButtonElement {
+    const button = this.button('', press);
+    button.append(cellMark(picture));
+    button.setAttribute('aria-pressed', String(isOn));
+    button.setAttribute('aria-label', label);
+    button.title = label;
     return button;
+  }
+
+  /** Shows other fish, from the first of them. */
+  private showOnly(filter: FishFilter): void {
+    this.filter = filter;
+    this.choosing = undefined;
+    this.chooseNoCell('fish');
+    this.note = '';
+    this.fromTop();
+    this.render();
+  }
+
+  /** Opens the choices of a filter in place of the cells, or goes back to them. */
+  private choose(choosing: Choosing | undefined): void {
+    this.choosing = choosing;
+    this.note = '';
+    this.render();
+    if (choosing) this.panel.querySelector<HTMLElement>('.list [aria-pressed="true"]')?.focus();
+  }
+
+  private choicesFor(choosing: Choosing, bag: BagView): HTMLElement {
+    const option = (words: string, isOn: boolean, press: () => void, tier?: string) => {
+      const button = this.button('', press);
+      const said = document.createElement('span');
+      said.textContent = words;
+      button.append(rate(said, isOn ? undefined : tier));
+      button.setAttribute('aria-pressed', String(isOn));
+      return button;
+    };
+    if (choosing === 'order') {
+      return this.choicesOf(
+        ...SORTS.map((sort) =>
+          option(SORT_NAMES[sort], sort === this.sort, () => {
+            this.sort = sort;
+            this.options.sorted(sort);
+            this.showOnly(this.filter);
+          }),
+        ),
+      );
+    }
+    const now = this.filter[choosing];
+    const kinds: readonly Kind[] = (choosing === 'rarity' ? raritiesIn : areasIn)(bag.fish);
+    return this.choicesOf(
+      option('Any', now === undefined, () =>
+        this.showOnly({ ...this.filter, [choosing]: undefined }),
+      ),
+      ...kinds.map(({ id, name, count }) =>
+        option(
+          `${name}  ${count}`,
+          id === now,
+          () => this.showOnly({ ...this.filter, [choosing]: id }),
+          choosing === 'rarity' ? id : undefined,
+        ),
+      ),
+    );
   }
 
   /** Chooses which fish the Sell button takes. */
@@ -428,6 +646,25 @@ export class BagPanel extends ListPanel {
   }
 
   private fishRow(fish: BagFish): Row {
+    const species = FISH_BY_ID.get(fish.fishId);
+    return {
+      key: fish.id,
+      name: fishName(fish),
+      fishId: fish.fishId,
+      cell: species && this.fishCell(fish, species),
+      tell: () => ({
+        count: coinCount(fish.value),
+        details: [
+          formatWeight(fish.grams),
+          AREAS.find(({ id }) => id === species?.area)?.name ?? '',
+          ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
+        ],
+        buttons: this.fishButtons(fish),
+      }),
+    };
+  }
+
+  private fishButtons(fish: BagFish): HTMLButtonElement[] {
     const name = fishName(fish);
     const favourite = this.pictureButton(
       fish.favourite ? 'star' : 'star-off',
@@ -436,7 +673,6 @@ export class BagPanel extends ListPanel {
     );
     favourite.setAttribute('aria-pressed', String(fish.favourite));
     favourite.setAttribute('aria-label', `Favourite ${name}`);
-    const buttons = [favourite];
     if (this.mode === 'merchant') {
       const sell = this.button('Sell', () => {
         const go = (): void => this.options.request({ type: 'sell', itemId: fish.id });
@@ -445,39 +681,109 @@ export class BagPanel extends ListPanel {
       });
       sell.disabled = fish.favourite;
       sell.setAttribute('aria-label', `Sell ${name}`);
-      buttons.push(sell);
-    } else {
-      const release = this.pictureButton('let-go', 'Let go', () => {
-        this.ask(`Let ${name} go? You get nothing for it.`, () =>
-          this.options.request({ type: 'release', itemId: fish.id }),
-        );
-      });
-      release.disabled = fish.favourite;
-      release.setAttribute('aria-label', `Let ${name} go`);
-      const show = this.pictureButton('show', 'Show', () => this.options.show(fish.id));
-      show.setAttribute('aria-label', `Hold up ${name}`);
-      buttons.push(show, release);
+      return [favourite, sell];
     }
-    return {
-      key: fish.id,
-      name,
-      fishId: fish.fishId,
-      count: coinCount(fish.value),
-      details: [
-        formatWeight(fish.grams),
-        ...(fish.catcher === undefined ? [] : [`Caught by ${fish.catcher}`]),
-      ],
-      buttons,
+    const release = this.pictureButton('let-go', 'Let go', () => {
+      this.ask(`Let ${name} go? You get nothing for it.`, () =>
+        this.options.request({ type: 'release', itemId: fish.id }),
+      );
+    });
+    release.disabled = fish.favourite;
+    release.setAttribute('aria-label', `Let ${name} go`);
+    const show = this.pictureButton('show', 'Show', () => this.options.show(fish.id));
+    show.setAttribute('aria-label', `Hold up ${name}`);
+    return [favourite, show, release];
+  }
+
+  /** A fish among the others: what it brings where it is sold or put in order by that, and else its weight. */
+  private fishCell(fish: BagFish, species: FishSpecies): Cell {
+    const { id, fishId, shiny, blessed, coat, favourite, value, grams } = fish;
+    const variant: FishVariant = {
+      ...(shiny && { shiny }),
+      ...(blessed && { blessed }),
+      ...(coat !== undefined && { coat }),
     };
+    const isFresh = this.fresh.has('fish', id);
+    const words = variantWords(fish, VARIANTS);
+    // At a stall those that the button below would sell have a coin before their price.
+    const isSold = this.mode === 'merchant' && !favourite && this.reaches(species);
+    return {
+      art: JSON.stringify([fishId, variant]),
+      draw: (isBig) => {
+        const size = isBig ? { width: PORTRAIT_WIDTH, height: PORTRAIT_HEIGHT } : SMALL.shown;
+        const ratio = window.devicePixelRatio;
+        const scale = isBig ? Math.max(1, Math.floor(2 * ratio)) / ratio : pictureScale();
+        return this.modelPicture(this.options.fish(species, variant, isBig), size, scale);
+      },
+      ...(isSold
+        ? { price: { coins: value, short: false } }
+        : {
+            foot:
+              this.mode === 'merchant' || this.sort === 'value'
+                ? shortNumber(value)
+                : shortWeight(grams),
+          }),
+      special: isSpecial(fish),
+      fresh: isFresh,
+      quick: {
+        picture: favourite ? 'star' : 'star-off',
+        press: () => this.options.request({ type: 'favourite', itemId: id, on: !favourite }),
+      },
+      said: [
+        RARITIES.find((one) => one.id === species.rarity)?.name ?? '',
+        ...(words.length > 0 ? ['special'] : []),
+        ...(favourite ? ['favourite'] : []),
+        ...(isFresh ? ['new'] : []),
+      ],
+    };
+  }
+
+  /** Whether Sell all, as it is set, takes fish of this rarity. */
+  private reaches({ rarity }: FishSpecies): boolean {
+    if (this.upTo === undefined) return true;
+    return (RARITY_RANK.get(rarity) ?? 0) <= (RARITY_RANK.get(this.upTo as typeof rarity) ?? 0);
+  }
+
+  // ------------------------------------------------------------ what a cell of gear shows
+
+  /** Something drawn in letters, by its id: a bait, a charm, a part, or a bag. */
+  private drawnIcon(id: string, isDark = false): Pick<Cell, 'art' | 'draw' | 'now'> {
+    const sprite = isCellPicture(id) ? cellSprite(id) : isDark ? darkIcon(id) : gearIcon(id);
+    return {
+      art: isDark ? `${id} unknown` : id,
+      now: true,
+      draw: (isBig) => this.iconPicture(sprite, undefined, isBig ? 8 : 4),
+    };
+  }
+
+  /** The tick in the corner of what one has: pressed, it is taken up. */
+  private tick(isOn: boolean, press: () => void, mayTakeOff = false): Pick<Cell, 'quick' | 'on'> {
+    const quick: Quick = {
+      picture: isOn ? 'tick' : 'tick-off',
+      press,
+      off: isOn && !mayTakeOff,
+    };
+    return { on: isOn, quick };
+  }
+
+  /** The foot of what one has: in a shop that it is one's own, and elsewhere what is given. */
+  private ownFoot(foot?: string): Pick<Cell, 'foot' | 'own'> {
+    return this.isShop || this.mode === 'boatyard' || this.mode === 'weather'
+      ? { foot: 'Yours', own: true }
+      : { foot };
+  }
+
+  private fishRows(bag: BagView): (Row | HTMLElement)[] {
+    const shown = this.shownFish(bag);
+    if (shown.length > 0) return shown.map((fish) => this.fishRow(fish));
+    return [this.text('None of your fish is like that.')];
   }
 
   /** What the tab in hand lists. */
   private rows(bag: BagView): (Row | HTMLElement)[] {
     switch (this.tab) {
       case 'fish':
-        return bag.fish.length === 0
-          ? [this.text('No fish yet.')]
-          : sorted(bag.fish, this.sort).map((fish) => this.fishRow(fish));
+        return bag.fish.length === 0 ? [this.text('No fish yet.')] : this.fishRows(bag);
       case 'rods':
         return RODS.filter((rod) =>
           this.isShop ? rod.soldIn === this.shop?.wares : bag.rods.includes(rod.id),
@@ -551,7 +857,8 @@ export class BagPanel extends ListPanel {
 
   private rodRow(rod: Rod, bag: BagView): Row {
     const record = bag.landedWith[rod.id];
-    const picture = this.modelPicture(this.options.rod(rod.id), ROD_PICTURE);
+    const key = rod.id;
+    const art = { art: rod.id, draw: this.modelCell(() => this.options.rod(rod.id), ROD_PICTURE) };
     // What it does before what is told of it: a row has room for little.
     const does = [
       rodLine(rod),
@@ -564,10 +871,16 @@ export class BagPanel extends ListPanel {
       const use = (): void => this.options.equip(rod.id);
       const inUse = this.options.rodInUse() === rod.id;
       return {
-        picture,
+        key,
         name: rod.name,
         details: does,
         buttons: [this.useButton(rod.name, inUse, use)],
+        cell: {
+          ...art,
+          ...this.ownFoot(shortWeight(rod.stats.strength * 1000)),
+          ...this.tick(inUse, use),
+          fresh: this.fresh.has('rods', rod.id),
+        },
       };
     }
     const deed = deedFor(rod.id, QUESTS);
@@ -583,7 +896,8 @@ export class BagPanel extends ListPanel {
         buttons.push(show);
       }
       return {
-        picture,
+        key,
+        cell: { ...art, ...this.waits(rod) },
         name: rod.name,
         count: coinCount(rod.price),
         // Before what it can do: this is what there is to do about it.
@@ -593,7 +907,8 @@ export class BagPanel extends ListPanel {
       };
     }
     return {
-      picture,
+      key,
+      cell: { ...art, ...this.priced(rod.price) },
       name: rod.name,
       count: coinCount(rod.price),
       details: does,
@@ -603,6 +918,14 @@ export class BagPanel extends ListPanel {
         ),
       ],
     };
+  }
+
+  /** The first thing a rod waits for, in a word: a level, a count, or a deed. */
+  private waits(rod: Rod): Pick<Cell, 'foot'> {
+    if (this.options.level() < rod.level) return { foot: levelWords(rod.level) };
+    const far = rod.needs && this.soFar(rod.needs);
+    if (far && far.have < far.need) return { foot: soFarWords(far) ?? 'To do' };
+    return { foot: 'A deed' };
   }
 
   /** What a rod still asks for beside its coins, each in a line of its own. */
@@ -623,48 +946,72 @@ export class BagPanel extends ListPanel {
 
   /** Fishing with nothing on the hook. */
   private bareHookRow(bag: BagView): Row {
+    const use = (): void => this.options.request({ type: 'bait', baitId: null });
     return {
       name: 'No bait',
       details: ['Keep it for later'],
-      buttons: [
-        this.useButton('no bait', bag.bait === null, () =>
-          this.options.request({ type: 'bait', baitId: null }),
-        ),
-      ],
+      buttons: [this.useButton('no bait', bag.bait === null, use)],
+      cell: { ...this.drawnIcon('no-bait'), foot: 'None', ...this.tick(bag.bait === null, use) },
     };
   }
 
   private baitRow(bait: Bait, bag: BagView): Row {
     const held = bag.baits.find((entry) => entry.id === bait.id)?.count ?? 0;
     const does = [baitWords(bait), bait.description];
-    const use = this.useButton(bait.name, bag.bait === bait.id, () =>
-      this.options.request({ type: 'bait', baitId: bait.id }),
-    );
-    const { name } = bait;
-    const picture = this.icon(bait.id);
-    if (!this.isShop) return { picture, name, count: `x${held}`, details: does, buttons: [use] };
+    const inUse = bag.bait === bait.id;
+    const take = (): void => this.options.request({ type: 'bait', baitId: bait.id });
+    const use = this.useButton(bait.name, inUse, take);
+    const { id: key, name } = bait;
+    const art = this.drawnIcon(bait.id);
+    if (!this.isShop) {
+      const fresh = this.fresh.has('bait', bait.id);
+      return {
+        key,
+        name,
+        count: `x${held}`,
+        details: does,
+        buttons: [use],
+        cell: { ...art, foot: `x${held}`, ...this.tick(inUse, take), fresh },
+      };
+    }
     if (this.options.level() < bait.level) {
-      const why = this.text(`Opens at level ${bait.level}`, 'why');
-      const count = coinCount(bait.price);
-      return { picture, name, count, details: does, packs: [why], locked: true };
+      return {
+        key,
+        name,
+        count: coinCount(bait.price),
+        details: [opensAt(bait.level), ...does],
+        locked: true,
+        cell: { ...art, foot: levelWords(bait.level) },
+      };
     }
     if (held === 0) use.disabled = true;
     const have = `You have ${held}`;
+    const buy = (count: number) => (): void =>
+      this.options.request({ type: 'buyBait', baitId: bait.id, count });
+    const mayBuy = (count: number): boolean =>
+      held + count <= MOST_BAIT && bait.price * count <= this.purse;
     return {
-      picture,
+      key,
+      cell: {
+        ...art,
+        ...this.priced(bait.price),
+        on: inUse,
+        ...(held > 0 && { held }),
+        ...(mayBuy(TEN) && { quick: { picture: 'ten', press: buy(TEN) } }),
+      },
       name,
       count: coinCount(bait.price),
       details: held > 0 ? [have, ...does] : does,
       packs: [
         ...BAIT_PACKS.map((count) => {
-          const buy = this.buyButton(
+          const pack = this.buyButton(
             `Buy ${count}`,
             `${count} ${bait.name}`,
             bait.price * count,
-            () => this.options.request({ type: 'buyBait', baitId: bait.id, count }),
+            buy(count),
           );
-          if (held + count > MOST_BAIT) buy.disabled = true;
-          return buy;
+          if (!mayBuy(count)) pack.disabled = true;
+          return pack;
         }),
         use,
       ],
@@ -672,25 +1019,37 @@ export class BagPanel extends ListPanel {
   }
 
   private bobberRow(bobber: Bobber, bag: BagView): Row {
-    const picture = this.modelPicture(this.options.bobber(bobber.id), BOBBER_PICTURE);
-    const { name, description } = bobber;
-    if (bag.bobbers.includes(bobber.id)) {
-      const use = this.useButton(name, bag.bobber === bobber.id, () =>
-        this.options.request({ type: 'bobber', bobberId: bobber.id }),
-      );
-      return { picture, name, details: [description], buttons: [use] };
+    const { id: key, name, description } = bobber;
+    const draw = this.modelCell(() => this.options.bobber(key), BOBBER_PICTURE);
+    const art = { art: key, draw };
+    if (bag.bobbers.includes(key)) {
+      const inUse = bag.bobber === key;
+      const take = (): void => this.options.request({ type: 'bobber', bobberId: key });
+      return {
+        key,
+        name,
+        details: [description],
+        buttons: [this.useButton(name, inUse, take)],
+        cell: {
+          ...art,
+          ...this.ownFoot(),
+          ...this.tick(inUse, take),
+          fresh: this.fresh.has('bobbers', key),
+        },
+      };
     }
-    if (bobber.earn) return this.toEarn(picture, name, [description], bobber.earn);
+    if (bobber.earn) return this.toEarn({ key, name }, art, [description], bobber.earn);
     return {
-      picture,
+      key,
       name,
       count: coinCount(bobber.price),
       details: [description],
       buttons: [
         this.buyButton('Buy', name, bobber.price, () =>
-          this.options.request({ type: 'buyBobber', bobberId: bobber.id }),
+          this.options.request({ type: 'buyBobber', bobberId: key }),
         ),
       ],
+      cell: { ...art, ...this.priced(bobber.price) },
     };
   }
 
@@ -712,26 +1071,29 @@ export class BagPanel extends ListPanel {
   }
 
   private boatRow(boat: Boat, bag: BagView): Row {
-    const picture = this.modelPicture(this.options.boat(boat.id), BOAT_PICTURE);
-    const { name } = boat;
+    const { id: key, name } = boat;
+    const art = { art: key, draw: this.modelCell(() => this.options.boat(key), BOAT_PICTURE) };
     const does = [boatWords(boat), boat.description];
     if (bag.boats.includes(boat.id)) {
       const out = this.options.boatOut() === boat.id;
       const call = this.goButton(out ? 'Bring here' : 'Call', () => this.options.callBoat(boat.id));
       call.setAttribute('aria-label', `Call the ${name}`);
-      return { picture, name, details: does, buttons: [call] };
+      const cell = { ...art, ...this.ownFoot(`For ${boat.places}`), on: out };
+      return { key, name, details: does, buttons: [call], cell };
     }
-    if (boat.earn) return this.toEarn(picture, name, does, boat.earn);
+    if (boat.earn) return this.toEarn({ key, name }, art, does, boat.earn);
     const count = coinCount(boat.price);
     if (this.options.level() < boat.level) {
-      return { picture, name, count, details: [opensAt(boat.level), ...does], locked: true };
+      const cell = { ...art, foot: levelWords(boat.level) };
+      return { key, name, count, details: [opensAt(boat.level), ...does], locked: true, cell };
     }
     const buy = this.buyButton('Buy', name, boat.price, () => {
       this.ask(`Buy the ${name} for ${coins(boat.price)}?`, () =>
         this.options.request({ type: 'buyBoat', boatId: boat.id }),
       );
     });
-    return { picture, name, count, details: does, buttons: [buy] };
+    const cell = { ...art, ...this.priced(boat.price) };
+    return { key, name, count, details: does, buttons: [buy], cell };
   }
 
   /** The bag in use, the next to buy, and those after it. Outgrown ones are left out. */
@@ -742,7 +1104,11 @@ export class BagPanel extends ListPanel {
         'bag',
         size.id,
         ahead === 0
-          ? { name: size.name, details: [`Holds ${size.holds} fish`, 'In use'] }
+          ? {
+              name: size.name,
+              details: [`Holds ${size.holds} fish`, 'In use'],
+              cell: { ...this.drawnIcon(size.id), foot: 'Yours', own: true, on: true },
+            }
           : this.largerBagRow(size, ahead > 1 ? sizes[ahead - 1] : undefined),
       ),
     );
@@ -753,29 +1119,36 @@ export class BagPanel extends ListPanel {
     const { name, price } = size;
     const holds = `Holds ${size.holds} fish`;
     const count = coinCount(price);
+    const art = this.drawnIcon(size.id);
     if (this.options.level() < size.level) {
-      return { name, count, details: [opensAt(size.level), holds], locked: true };
+      const cell = { ...art, foot: levelWords(size.level) };
+      return { name, count, details: [opensAt(size.level), holds], locked: true, cell };
     }
-    if (after) return { name, count, details: [holds, `After the ${after.name}`], locked: true };
+    const cell = { ...art, ...this.priced(price) };
+    if (after) {
+      const first = { words: `After the ${after.name}`, as: 'todo' as const };
+      return { name, count, details: [first, holds], locked: true, cell };
+    }
     const buy = this.buyButton('Buy', name, price, () =>
       this.options.request({ type: 'buyBag', bagId: size.id }),
     );
-    return { name, count, details: [holds], buttons: [buy] };
+    return { name, count, details: [holds], buttons: [buy], cell };
   }
 
   private charmRow(charm: Charm, bag: BagView): Row {
-    const picture = this.icon(charm.id);
-    const { name } = charm;
+    const art = this.drawnIcon(charm.id);
+    const { id: key, name } = charm;
     const does = [charmWords(charm), charm.description];
-    if (!bag.charms.includes(charm.id)) return this.toEarn(picture, name, does, charm.earn);
+    if (!bag.charms.includes(charm.id)) return this.toEarn({ key, name }, art, does, charm.earn);
     const on = bag.worn.includes(charm.id);
-    const wear = this.button(on ? 'Take off' : 'Wear', () =>
-      this.options.request({ type: 'charm', charmId: charm.id, on: !on }),
-    );
+    const change = (): void => this.options.request({ type: 'charm', charmId: charm.id, on: !on });
+    const wear = this.button(on ? 'Take off' : 'Wear', change);
     wear.setAttribute('aria-label', `${on ? 'Take off' : 'Wear'} ${name}`);
     if (on) wear.classList.add('go');
     else wear.disabled = bag.worn.length >= charmSlots(this.options.level(), LEVELS);
-    return { picture, name, details: does, buttons: [wear] };
+    const fresh = this.fresh.has('charms', key);
+    const cell = { ...art, ...this.tick(on, change, true), foot: on ? 'Worn' : undefined, fresh };
+    return { key, name, details: does, buttons: [wear], cell };
   }
 
   /** The bait that goes into the next trap, if there is still any of it. */
@@ -791,8 +1164,13 @@ export class BagPanel extends ListPanel {
     if (!bird || own?.has !== 'own') return [];
     return [
       {
-        picture: this.modelPicture(bird.picture(own.look), BIRD_PICTURE),
+        key: 'bird',
         name: own.name || 'The plummet',
+        cell: {
+          art: `bird ${own.look}`,
+          draw: this.modelCell(() => bird.picture(own.look), BIRD_PICTURE),
+          foot: own.out ? 'Out' : 'Home',
+        },
         details: [own.out ? restWords(own, BIRD.dives) : 'At home'],
         buttons: [this.button('See to it', () => bird.open())],
       },
@@ -810,10 +1188,8 @@ export class BagPanel extends ListPanel {
     if (bag.traps.length > 0) {
       const free = this.options.winch?.();
       rows.push(this.group(free ? 'Hang one on this winch' : 'Set one here'));
-      if (free) rows.push(...this.hookRows(free));
-      rows.push(this.trapBaitStepper(bag));
       const best = [...TRAPS.kinds].reverse().filter(({ id }) => bag.traps.includes(id));
-      rows.push(...best.map((kind) => ofThing('trap', kind.id, this.trapKindRow(kind, bag))));
+      rows.push(...best.map((kind) => ofThing('trap', kind.id, this.trapKindRow(kind, bag, free))));
     }
     if (bag.nets.length > 0) {
       rows.push(this.group('Nets, for the stern of your boat'));
@@ -835,23 +1211,25 @@ export class BagPanel extends ListPanel {
   private gearRow(gear: SafeGear, bag: BagView): Row {
     const { weather } = this.options;
     const { id, name, price } = gear;
-    const picture = this.modelPicture(weather.picture(id), GEAR_PICTURE);
+    const art = { art: id, draw: this.modelCell(() => weather.picture(id), GEAR_PICTURE) };
     const opens = gearOpens(gear);
     if (bag.keys.includes(id)) {
       const isWorn = weather.worn() === id;
-      const wear = this.button(isWorn ? 'Put away' : 'Wear', () =>
-        weather.wear(isWorn ? null : id),
-      );
+      const change = (): void => weather.wear(isWorn ? null : id);
+      const wear = this.button(isWorn ? 'Put away' : 'Wear', change);
       wear.setAttribute('aria-label', isWorn ? `Put away the ${name}` : `Always wear the ${name}`);
-      return { picture, name, details: [...opens, gear.description], buttons: [wear] };
+      const cell = { ...art, ...this.ownFoot(), ...this.tick(isWorn, change, true) };
+      return { key: id, name, details: [...opens, gear.description], buttons: [wear], cell };
     }
     const count = coinCount(price);
     if (this.mode !== 'weather') {
       const details = [...gearWays(gear), ...opens, gear.description];
-      return { picture, name, count, details, locked: true };
+      const cell = { ...art, ...this.priced(price) };
+      return { key: id, name, count, details, locked: true, cell };
     }
     return {
-      picture,
+      key: id,
+      cell: { ...art, ...this.priced(price) },
       name,
       count,
       // Where it is sold is plain at the stall. The other way is still worth knowing.
@@ -881,7 +1259,11 @@ export class BagPanel extends ListPanel {
     }
     return {
       key: `trap ${place}`,
-      picture: this.modelPicture(this.options.trap(`trap-${kindId}`), TRAP_PICTURE),
+      cell: {
+        art: `trap-${kindId}`,
+        draw: this.modelCell(() => this.options.trap(`trap-${kindId}`), TRAP_PICTURE),
+        foot: `${fish}/${holds}`,
+      },
       name: trapName(kindId),
       count: `${fish}/${holds}`,
       details: trapLines(trap, traps.minutesLeft(trap)),
@@ -909,9 +1291,8 @@ export class BagPanel extends ListPanel {
     return [step, this.text(hook?.words ?? '', 'label')];
   }
 
-  private trapKindRow(kind: TrapKind, bag: BagView): Row {
+  private trapKindRow(kind: TrapKind, bag: BagView, free: readonly HookIndex[] | undefined): Row {
     const { traps, askTrap, level } = this.options;
-    const free = this.options.winch?.();
     const set = this.goButton(free ? 'Hang' : 'Set', () => {
       const baitId = this.trapBait(bag);
       traps.remember({ kindId: kind.id, baitId });
@@ -927,9 +1308,14 @@ export class BagPanel extends ListPanel {
     set.setAttribute('aria-label', `Set the ${kind.name} here`);
     return {
       key: `kind ${kind.id}`,
-      picture: this.modelPicture(this.options.trap(`trap-${kind.id}`), TRAP_PICTURE),
+      cell: {
+        art: `trap-${kind.id}`,
+        draw: this.modelCell(() => this.options.trap(`trap-${kind.id}`), TRAP_PICTURE),
+        foot: `Holds ${kind.holds}`,
+      },
       name: kind.name,
       details: [trapWords(kind)],
+      extra: [...(free ? this.hookRows(free) : []), this.trapBaitStepper(bag)],
       buttons: [set],
     };
   }
@@ -957,13 +1343,18 @@ export class BagPanel extends ListPanel {
 
   private netRow(net: NetKind, bag: BagView): Row {
     const on = bag.net === net.id;
-    const wear = this.button(on ? 'Stow' : 'Hang', () =>
-      this.options.askNet({ type: 'wear', netId: on ? null : net.id }),
-    );
+    const change = (): void => this.options.askNet({ type: 'wear', netId: on ? null : net.id });
+    const wear = this.button(on ? 'Stow' : 'Hang', change);
     wear.setAttribute('aria-label', `${on ? 'Take off' : 'Hang'} the ${net.name}`);
     if (on) wear.classList.add('go');
     return {
-      picture: this.modelPicture(this.options.trap(`net-${net.id}`), TRAP_PICTURE),
+      key: `net ${net.id}`,
+      cell: {
+        art: `net-${net.id}`,
+        draw: this.modelCell(() => this.options.trap(`net-${net.id}`), TRAP_PICTURE),
+        foot: `Holds ${net.holds}`,
+        ...this.tick(on, change, true),
+      },
       name: net.name,
       details: [`Holds ${net.holds} fish. Tow it through a shoal`],
       buttons: [wear],
@@ -977,15 +1368,19 @@ export class BagPanel extends ListPanel {
       const held = bag.pouch[thing.id];
       const from = comesFrom(thing, bag, this.options.level(), (id) => caught.has(id));
       if (held === undefined) {
-        const picture = this.iconPicture(darkIcon(thing.id));
-        return { key: thing.id, picture, name: unknown, count: '', details: from, locked: true };
+        const cell = { ...this.drawnIcon(thing.id, true), foot: '?' };
+        return { key: thing.id, name: unknown, details: from, cell };
       }
       return {
         key: thing.id,
-        picture: this.icon(thing.id),
         name: thing.name,
         thing: { kind, id: thing.id },
         count: `x${held.toLocaleString('en-GB')}`,
+        cell: {
+          ...this.drawnIcon(thing.id),
+          foot: `x${shortNumber(held)}`,
+          fresh: this.fresh.has('parts', thing.id),
+        },
         details: [...from, thing.description],
       };
     };
@@ -1009,8 +1404,8 @@ export class BagPanel extends ListPanel {
 
   /** Something not earned yet: what earns it, and how far the player has come. */
   private toEarn(
-    picture: HTMLElement | undefined,
-    name: string,
+    thing: { key: string; name: string },
+    art: Pick<Cell, 'art' | 'draw' | 'now'>,
     details: readonly string[],
     earn: Earn,
   ): Row {
@@ -1018,10 +1413,12 @@ export class BagPanel extends ListPanel {
     const so =
       need > 1 ? `: ${have.toLocaleString('en-GB')} of ${need.toLocaleString('en-GB')}` : '';
     const words = `To earn: ${earnWords(earn)}${so}`;
-    return { picture, name, details: [{ words, as: 'todo' }, ...details], locked: true };
-  }
-
-  private icon(id: string): HTMLCanvasElement | undefined {
-    return this.iconPicture(gearIcon(id));
+    const foot = earn.by === 'level' ? levelWords(earn.level) : soFarWords({ have, need });
+    return {
+      ...thing,
+      details: [{ words, as: 'todo' }, ...details],
+      locked: true,
+      cell: { ...art, foot },
+    };
   }
 }

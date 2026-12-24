@@ -26,6 +26,7 @@ import type { QuestLog, UnderWay } from '../quests/QuestLog';
 import type { Kept, TabLook } from './GameWindow';
 import { deedWords, earnWords, prizeWords } from './gear';
 import { coins, type Detail, KEPT_SPACE, type ListPage, ListPanel, type Row } from './ListPanel';
+import { payStrip } from './payStrip';
 import { partMark } from './questMarks';
 import {
   altarHint,
@@ -61,6 +62,10 @@ export interface QuestPanelOptions {
   people: readonly Townsperson[];
   /** What a finished quest gives besides coins, such as "Folded Fish bobber", or undefined. */
   prizeThing: (questId: string) => string | undefined;
+  /** A small picture of that thing, a new one each time. */
+  prizePicture: (questId: string) => HTMLElement | undefined;
+  /** The face of somebody, a new picture each time. */
+  face: (person: Townsperson) => HTMLElement | undefined;
   /** A small picture of a fish, a new one each time, or undefined. */
   picture: (fishId: string) => HTMLElement | undefined;
   coins: () => number;
@@ -339,7 +344,11 @@ export class QuestPanel extends ListPanel {
         const deed = offers.find(({ giver, opens }) => giver === person.id && opens);
         const rod = RODS.find(({ id }) => id === deed?.opens);
         const about = rod ? [`About the ${rod.name}`] : [];
-        return { name: person.name, details: [...about, roleWords(person)] };
+        return {
+          picture: this.options.face(person),
+          name: person.name,
+          details: [...about, roleWords(person)],
+        };
       }),
     ];
   }
@@ -358,8 +367,11 @@ export class QuestPanel extends ListPanel {
     });
     follow.setAttribute('aria-pressed', String(followed));
     follow.setAttribute('aria-label', `Follow ${quest.name}`);
+    const pays = paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]);
     return {
       key: quest.id,
+      picture: giver && this.options.face(giver),
+      tail: payStrip(quest.prize, [this.options.prizePicture(quest.id)], pays),
       name: quest.name,
       details: [
         lead(goalWords(goal)),
@@ -371,7 +383,7 @@ export class QuestPanel extends ListPanel {
         }),
         ...(note ? [note] : []),
         ...(giver ? [giverWords(giver)] : []),
-        paysWords([...prizeWords(quest.prize), ...(thing ? [thing] : [])]),
+        pays,
         ...deedWords(quest.id),
       ],
       buttons: [follow],
@@ -412,16 +424,23 @@ export class QuestPanel extends ListPanel {
     const fish = FISH.find(({ id }) => id === request?.fish);
     const done = request?.done ?? 0;
     const details: (string | Detail)[] = [lead(wantWords(fish?.name, log.restLeft(person.id)))];
+    let tail: HTMLElement | undefined;
     if (request && fish) {
       const { coins: pay, xp } = request;
       const bait = requestGift(REQUESTS, done + 1);
-      details.push(
-        giveWords(log.toGive(fish.id).length),
-        paysWords(prizeWords({ coins: pay, xp, bait })),
-      );
+      const words = paysWords(prizeWords({ coins: pay, xp, bait }));
+      tail = payStrip({ coins: pay, xp, bait }, [], words);
+      details.push(giveWords(log.toGive(fish.id).length), words);
     }
     details.push(roleWords(person), hadWords(done, REQUESTS.gift.every));
-    return { key: person.id, picture: fish && picture(fish.id), name: person.name, details };
+    return {
+      key: person.id,
+      picture: this.options.face(person),
+      name: person.name,
+      count: fish && picture(fish.id),
+      details,
+      ...(tail && { tail }),
+    };
   }
 
   // ------------------------------------------------------------------- places
@@ -542,7 +561,8 @@ export class QuestPanel extends ListPanel {
     if (quests.length === 0) return [this.text('None yet.')];
     return quests.map(({ id, name, giver }) => {
       const person = this.person(giver);
-      return { key: id, name, details: person ? [giverWords(person)] : [] };
+      const picture = person && this.options.face(person);
+      return { key: id, picture, name, details: person ? [giverWords(person)] : [] };
     });
   }
 }

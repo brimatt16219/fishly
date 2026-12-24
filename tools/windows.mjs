@@ -133,6 +133,25 @@ function faultsOf(pages) {
         faults.push(`${name}: its ${part} is at ${told(now)}, not ${told(then)}`);
       }
     }
+    // The place of the thing chosen is one for the whole window, and the cells beside it are all alike.
+    const thing = pages.find((page) => page.is.thing)?.is.thing;
+    if (is.thing && !same(is.thing, thing)) {
+      faults.push(`${name}: its thing is at ${told(is.thing)}, not ${told(thing)}`);
+    }
+    const sizes = [...new Set(is.cells.map(({ w, h }) => `${w}x${h}`))];
+    // The columns of a grid may differ by one pixel, as its width is shared out.
+    const wide = is.cells.map(({ w }) => w);
+    if (sizes.length > 0 && Math.max(...wide) - Math.min(...wide) > 1) {
+      faults.push(`${name}: cells of ${sizes.join(', ')}`);
+    }
+    if (new Set(is.cells.map(({ h }) => h)).size > 1) {
+      faults.push(`${name}: cells of ${sizes.join(', ')}`);
+    }
+    // Another cell chosen moves nothing on its tab.
+    const tab = pages.find((page) => name.startsWith(`${page.name} cell `));
+    if (tab && !(same(is.grid, tab.is.grid) && same(is.does, tab.is.does))) {
+      faults.push(`${name}: its cells or buttons are not where they were`);
+    }
     const heights = [...new Set(is.rows.map(({ h }) => h))].sort((a, b) => a - b);
     if (heights.length > 1) faults.push(`${name}: rows ${heights.join(', ')} high`);
     const columns = new Set(
@@ -187,9 +206,23 @@ try {
             writeFileSync(path.join(shots, `${file}.png`), Buffer.from(data, 'base64'));
           };
           const quoted = JSON.stringify(name);
+          /** Chooses the second cell of a page, one in the middle and the last. */
+          const lookAtCells = async (at) => {
+            const cells = await page.run('tour.cells()');
+            for (const i of new Set([1, cells >> 1, cells - 1])) {
+              if (i < 1 || i >= cells) continue;
+              await page.run(`tour.cell(${i})`);
+              await look(`${at} cell ${i + 1}`);
+            }
+          };
           const count = await page.run(`tour.open(${quoted})`);
           await look('first');
-          for (let i = 0; i < count; i++) await look(await page.run(`tour.tab(${i})`));
+          if (count === 0) await lookAtCells('first');
+          for (let i = 0; i < count; i++) {
+            const tab = await page.run(`tour.tab(${i})`);
+            await look(tab);
+            await lookAtCells(tab);
+          }
           // The room answers, and the whole of a row is read: nothing may move for either.
           if (await page.run('tour.say()')) await look('news');
           if (await page.run(`tour.open(${quoted}), tour.read()`)) await look('whole');

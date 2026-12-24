@@ -383,6 +383,7 @@ export {
 } from './types.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
+export { WARES, type Ware, type WareStand } from './wares.ts';
 export { WEATHER } from './weather.ts';
 export { WEEK } from './week.ts';
 export { WEIGHHOUSE } from './weighhouse.ts';

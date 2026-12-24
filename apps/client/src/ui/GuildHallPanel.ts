@@ -93,7 +93,7 @@ export class GuildHallPanel extends ListPanel {
 
   openDesk(): void {
     this.tankId = undefined;
-    this.size = 'tall';
+    this.size = 'wide';
     this.element.dataset.mode = 'keeper';
     this.tab = 'habitats';
     this.show();
@@ -151,6 +151,7 @@ export class GuildHallPanel extends ListPanel {
       purse: tank ? undefined : this.purse,
       body: tank && view ? this.tankRows(hall, ofGuild, tank, view) : this.deskRows(hall, ofGuild),
       sides: this.tab === 'decorate' ? 2 : 1,
+      ...(!tank && may !== 'look' && this.tab !== 'doors' && { grid: {} }),
       hint:
         tank && this.tab === 'fish' && may !== 'look'
           ? `${kept} of your ${each} are here. They stay yours, and earn nothing here.`
@@ -286,7 +287,13 @@ export class GuildHallPanel extends ListPanel {
       .map(({ id, name, price }): Row => {
         const has = hall.decor[id] ?? 0;
         return {
-          picture: this.modelPicture(decor(id), DECOR_PICTURE),
+          key: id,
+          cell: {
+            art: id,
+            draw: this.modelCell(() => decor(id), DECOR_PICTURE),
+            ...this.priced(price),
+            ...(has > 0 && { held: has }),
+          },
           name,
           thing: { kind: 'decor', id },
           count: coinCount(price),
@@ -298,11 +305,15 @@ export class GuildHallPanel extends ListPanel {
 
   private habitatRow(hall: HallView, guild: string, habitat: TankHabitat): Row {
     const { id, name, description, price } = habitat;
-    const picture = swatch(habitat);
+    const art = { art: id, now: true, draw: (isBig: boolean) => swatch(habitat, isBig ? 2 : 1) };
     const details = [description];
-    if (hall.habitats.includes(id)) return { picture, name, count: 'Here', details, locked: true };
+    if (hall.habitats.includes(id)) {
+      const cell = { ...art, foot: 'Here', own: true };
+      return { key: id, name, count: 'Here', details, cell };
+    }
     const buy = this.buyFor(guild, 'habitat', id, name, price);
-    return { picture, name, count: coinCount(price), details, buttons: [buy] };
+    const cell = { ...art, ...this.priced(price) };
+    return { key: id, name, count: coinCount(price), details, buttons: [buy], cell };
   }
 
   private buyFor(

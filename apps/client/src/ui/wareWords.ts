@@ -1,0 +1,34 @@
+import { BAITS, BOBBERS, HAZARDS, RODS, type Ware } from '@fishly/content';
+import type { BagView } from '@fishly/shared';
+import type { WareWords } from '../scene/Wares';
+import type { BagTab } from './BagPanel';
+import { smallIcon } from './cameWith';
+import { coinCount } from './GameWindow';
+
+/** Where in the shop each kind of thing at a stall is found. */
+export const WARE_TABS: Record<Ware['kind'], BagTab> = {
+  rod: 'rods',
+  bobber: 'bobbers',
+  bait: 'bait',
+  gear: 'weather',
+};
+
+/** What the tag over a thing at a stall says: its name, and its price or that it is one's own. */
+export function wareWords(
+  kind: Ware['kind'],
+  id: string,
+  bag: Pick<BagView, 'rods' | 'bobbers' | 'keys'> | undefined,
+): WareWords {
+  const list = { rod: RODS, bobber: BOBBERS, bait: BAITS, gear: HAZARDS.gear }[kind];
+  const thing = (list as readonly { id: string; name: string; price: number }[]).find(
+    (one) => one.id === id,
+  );
+  const own = { rod: bag?.rods, bobber: bag?.bobbers, bait: undefined, gear: bag?.keys }[kind];
+  const isOwn = own?.includes(id) === true;
+  const price = document.createElement('span');
+  price.className = 'price';
+  // A bait lies in a tub: its picture says what is in it.
+  const picture = kind === 'bait' ? smallIcon(id, 2) : undefined;
+  price.append(...(picture ? [picture] : []), isOwn ? 'Yours' : coinCount(thing?.price ?? 0));
+  return { name: thing?.name ?? id, price, key: `${id} ${isOwn}` };
+}
