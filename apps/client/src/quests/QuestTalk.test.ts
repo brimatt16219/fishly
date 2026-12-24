@@ -578,7 +578,7 @@ describe('everything anybody can say', () => {
     for (const quest of QUESTS) {
       const page = island();
       // Whoever has been everywhere may be asked anything.
-      Object.assign(page.player, { level: 100, visited: SEA.places.map(({ id }) => id) });
+      Object.assign(page.player, { level: 300, visited: SEA.places.map(({ id }) => id) });
       const before = (quest.needs?.quests ?? []).map((id) => ({ ...at(id), done: true }));
       page.lists(before);
       page.meet(quest.giver);

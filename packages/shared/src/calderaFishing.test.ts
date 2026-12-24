@@ -110,10 +110,12 @@ describe('the errands of the Caldera', () => {
       ),
     );
   };
-  // What is behind his doors has tests of its own (`insides.test.ts`).
+  // The deeds for its rods (`deeds.test.ts`) and what is behind his doors (`insides.test.ts`) have tests of their own.
   const own = QUESTS.filter(
-    ({ id, giver }) =>
-      id !== 'one-giant-lower-front' && ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
+    ({ id, giver, opens }) =>
+      opens === undefined &&
+      id !== 'one-giant-lower-front' &&
+      ['tam', 'maud', 'ysolt', 'posy', 'barnaby'].includes(giver),
   );
 
   it('are four, and a tale in which no two steps are done in the same way', () => {

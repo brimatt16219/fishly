@@ -65,6 +65,7 @@ import {
   SPYGLASS,
   SUPPER_TALK,
   THAW,
+  TITLES,
   TOWNSFOLK,
   type Townsperson,
   TRAPS,
@@ -308,7 +309,7 @@ import { forecastElement, forecastLines } from './ui/forecast';
 import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { GuildHallPanel } from './ui/GuildHallPanel';
-import { prizeWords, thingWords } from './ui/gear';
+import { deedWords, findingWords, prizeWords, thingWords } from './ui/gear';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
@@ -2218,6 +2219,15 @@ async function start(): Promise<void> {
     callBoat: (boatId) => link.askBoat({ type: 'call', boatId }),
     boatOut: () => boats.of(link.id ?? '')?.boat.id,
     deeds: () => deeds(),
+    quests: {
+      canLead: (quest) =>
+        questLog.offers().some(({ id }) => id === quest) ||
+        questLog.underWay().some((one) => one.quest.id === quest),
+      lead: (quest) => {
+        if (questLog.leadTo(quest)) unfollowRecipe();
+        questsDue = true;
+      },
+    },
     sort: readSort(readStored(SORT_STORE)),
     sorted: (sort) => writeStored(SORT_STORE, sort),
     weather: {
@@ -2636,7 +2646,11 @@ async function start(): Promise<void> {
     people: [...TOWNSFOLK.people, ...PAST_FOLK, ...carriers.flatMap(({ people }) => people)],
     hidden: HIDDEN_PLACES,
     carried: () => bagPanel.view?.fish ?? [],
-    standing: () => ({ level: shownLevel ?? 1, visited: landedOn }),
+    standing: () => ({
+      level: shownLevel ?? 1,
+      visited: landedOn,
+      rods: bagPanel.view?.rods,
+    }),
     kept: {
       read: () => readStored(FOLLOWED_STORE),
       write: (quest) =>
@@ -2709,6 +2723,7 @@ async function start(): Promise<void> {
   questThings?.set(questLog.things(), questLog.pieces());
   /** What the player has done besides catching fish, for things earned by it. */
   const deeds = (): Deeds => ({
+    level: shownLevel ?? 1,
     guild: socialMade?.guild.panel.things ?? [],
     guildPoints: socialMade?.guild.panel.earned ?? 0,
     chests: chestsDug,
@@ -2786,6 +2801,7 @@ async function start(): Promise<void> {
     guided,
     landed: () => landedOn,
     level: () => shownLevel ?? 1,
+    rods: () => bagPanel.view?.rods ?? [],
     askWeek: (request) => link.askWeek(request),
     followed: () => {
       questsDue = true;
@@ -2911,6 +2927,7 @@ async function start(): Promise<void> {
   };
   /** Shows the old ways this player has for good, which hold them without the bell. */
   const mendWays = (): void => {
+    if (fen) fen.finished = questLog.done().map(({ id }) => id);
     fen?.mend(
       openWays(SEA_MAP.ways, {
         bell: false,
@@ -3045,7 +3062,7 @@ async function start(): Promise<void> {
         banner.announce(
           'Quest done',
           QUESTS.find(({ id }) => id === message.quest)?.name ?? '',
-          prizeWords(message),
+          [...prizeWords(message), ...deedWords(message.quest)],
           () => {
             sound.play('questDone');
             if (!settings.lessFlashing) feel.flash('gold');
@@ -3064,6 +3081,9 @@ async function start(): Promise<void> {
         if (message.found) sound.play('pickUp');
         break;
       }
+      case 'found':
+        say(findingWords(message.found));
+        break;
       // The talk says these two itself, unless it was shut meanwhile.
       case 'paid':
         sound.play('coin');
@@ -4596,6 +4616,8 @@ async function start(): Promise<void> {
           guildHallPanel.refresh();
           social.bagChanged();
           questsDue = true;
+          // A rod that is theirs now no longer stands beside its maker.
+          questThings?.set(questLog.things(), questLog.pieces());
           break;
         }
         case 'sold':
@@ -4726,6 +4748,8 @@ async function start(): Promise<void> {
         baits: BAITS,
         bags: BAGS,
         boats: BOATS,
+        quests: QUESTS,
+        titles: TITLES,
       }),
     );
     levelUpBurst(sparks, player.position.x, player.position.y, player.position.z);

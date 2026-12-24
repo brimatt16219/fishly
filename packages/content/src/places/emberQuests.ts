@@ -265,7 +265,7 @@ export const EMBER_RODS: readonly Rod[] = [
     path: 'sidegrade',
     soldIn: 'ember-isles',
     price: 90_000,
-    level: 1,
+    level: 44,
     stats: { lure: 40, luck: 104, control: 20, calm: 18, strength: 3500 },
     gives: { streak: { lure: 3.5, most: 8, back: 4 } },
     effect: { kind: 'petals', colors: [0xffffff, 0xd3dff2, 0xf2c14e], rate: 1.2, burst: 8 },
