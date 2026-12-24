@@ -114,11 +114,16 @@ export class NoticePanel extends GameWindow {
     this.closed?.();
   }
 
-  /** Escape shuts the panel. So does Enter, but with choices it is for the button in hand. */
+  /** Escape shuts the panel. So do E and Enter, but with choices they are for the button in hand. */
   protected override key(event: KeyboardEvent): void {
-    if (event.key === 'Enter') {
-      // With choices the browser presses that button, as it does anywhere.
-      if (this.hasChoices && !event.repeat) return;
+    const isUse = event.code === 'KeyE';
+    if (event.key === 'Enter' || isUse) {
+      // With choices the browser presses that button for Enter, as it does anywhere.
+      if (this.hasChoices && !event.repeat) {
+        const inHand = document.activeElement;
+        if (isUse && inHand instanceof HTMLButtonElement) inHand.click();
+        return;
+      }
       event.preventDefault();
       // Held down since before the panel opened, it is no answer to what is on it.
       if (!event.repeat) this.close();

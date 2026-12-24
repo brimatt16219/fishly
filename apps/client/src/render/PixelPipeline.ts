@@ -240,8 +240,8 @@ export class PixelPipeline {
   private shaftSide = 1;
 
   private size: InternalSize = { scale: 1, width: 1, height: 1 };
-  /** The most pixels the wider view may draw, in times of the usual one, or nothing for the usual one. */
-  private wideMost: number | undefined;
+  /** Another scale than the usual one, or nothing for that. */
+  private askedScale: number | undefined;
   private readonly bufferSize = new THREE.Vector2();
 
   constructor(
@@ -353,20 +353,19 @@ export class PixelPipeline {
   }
 
   /**
-   * Shows more of the world at a smaller whole scale, drawing up to `most` times
-   * the pixels, or the usual view again. Returns the new low-resolution size.
+   * Shows more or less of the world at another whole scale, or the usual view
+   * again. Returns the new low-resolution size.
    */
-  setWide(most: number | undefined): InternalSize {
-    if (most === this.wideMost) return this.size;
-    this.wideMost = most;
+  setScale(scale: number | undefined): InternalSize {
+    if (scale === this.askedScale) return this.size;
+    this.askedScale = scale;
     return this.fit();
   }
 
   /** Sizes every small picture for the screen and the scale. */
   private fit(): InternalSize {
     const { x, y } = this.bufferSize;
-    const scale = this.wideMost === undefined ? undefined : this.scales(this.wideMost).wide;
-    this.size = chooseInternalSize(x, y, scale);
+    this.size = chooseInternalSize(x, y, this.askedScale);
     this.scenePass.internalWidth = this.size.width;
     this.scenePass.internalHeight = this.size.height;
     for (const picture of [this.edges, this.edgesWithShafts, ...this.glowPasses]) {

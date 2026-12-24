@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { chooseInternalSize, chooseScale, chooseWideScale, PAD } from '../render/resolution';
-import { veilAt, WIDE_MOST } from './WideView';
+import { scaleWithin, veilAt, WIDE_MOST } from './WideView';
 
 const SCREENS = {
   laptop: [1440, 900],
@@ -53,5 +53,17 @@ describe('the wider view', () => {
     expect(edges).toEqual([...edges].sort((a, b) => a - b));
     // Past every corner at the end, dots and all.
     expect(edges[6]).toBeGreaterThan(1.3);
+  });
+});
+
+describe('how near a player may have it', () => {
+  it('goes from the wide view to twice the usual one, a whole step at a time', () => {
+    for (const [name, [width, height]] of Object.entries(SCREENS)) {
+      const usual = chooseScale(width, height);
+      const wide = chooseWideScale(usual, WIDE_MOST.medium);
+      expect(scaleWithin(-9, wide, usual), name).toBe(wide);
+      expect(scaleWithin(99, wide, usual), name).toBe(usual * 2);
+      expect(scaleWithin(usual + 1, wide, usual), name).toBe(usual + 1);
+    }
   });
 });
