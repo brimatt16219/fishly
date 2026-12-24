@@ -132,7 +132,7 @@ export class Hart {
     skin.emissiveNode = vec3(gold.r, gold.g, gold.b)
       .mul(lit.mul(this.glow))
       // It is seen at midnight as well.
-      .add(vertexColor().rgb.mul(0.14))
+      .add(vertexColor().rgb.mul(0.24))
       .add(vec3(0.2, 0.7, 0.62).mul(run.mul(this.aura).mul(0.3)));
     this.skin = skin;
     const lamp = new THREE.MeshBasicNodeMaterial();

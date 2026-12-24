@@ -88,7 +88,7 @@ export const ORROWEN: IceBoss = {
     called: 240,
     ready: 12,
     entrance: 11,
-    stays: 570,
+    stays: 600,
     alone: 45,
     down: 5,
     shatter: 7,

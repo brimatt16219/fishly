@@ -42,8 +42,10 @@ const RISES = { from: 3.4, up: 4.4, down: 8.2, gone: 9.4 } as const;
 /** Seconds its antlers stand where it burst up. */
 const BURST = 1.7;
 const TINES_SECONDS = 1.1;
-/** The hour of the sky over the fight. */
+/** The hour of the sky over the fight; and at the end, as it bows in the dark, and as it goes. */
 const EVENING = 20.4;
+const LAST = 23;
+const DAWN = 24 + 6.7;
 
 const SOUNDS: MarkSounds = {
   circle: { warns: 'hartGroans', before: 1.3, lands: 'hartTines' },
@@ -231,8 +233,16 @@ export class HartShow extends BossShow {
    */
   skyHour(real: number): number | undefined {
     if (this.lean < 0.01) return undefined;
-    const off = ((EVENING - real + 36) % 24) - 12;
+    const off = ((this.evening - real + 36) % 24) - 12;
     return (real + off * ease(this.lean) + 24) % 24;
+  }
+
+  /** At the end it gets dark, so that everybody's lamps are what one sees by, and then the day breaks. */
+  private get evening(): number {
+    if (this.mood !== 'won') return EVENING;
+    const since = this.now - this.moodAt;
+    const night = EVENING + (LAST - EVENING) * ease(since / ENDS.bows);
+    return night + (DAWN - LAST) * ease((since - ENDS.rises) / (ENDS.gone - ENDS.rises + 1));
   }
 
   /** Whether its light warms the lake and the road to it. */
@@ -294,20 +304,33 @@ export class HartShow extends BossShow {
   override tint(look: PlaceLook): PlaceLook {
     const { lean } = this;
     if (lean < 0.01) return look;
-    // Hushed and blue under the glass, dimmer in the wood, and in the thaw all the lights are up.
-    const to = LOOKS[Math.min(this.phase, LOOKS.length - 1)] ?? {};
-    const out = { ...look };
-    for (const [key, value] of Object.entries(to) as [keyof PlaceLook, never][]) {
-      const from = look[key] as unknown;
-      (out as Record<string, unknown>)[key] =
-        typeof value === 'number'
-          ? (from as number) + ((value as number) - (from as number)) * lean
-          : (value as number[]).map((part, i) => {
-              const was = (from as number[])[i] ?? 0;
-              return was + (part - was) * lean;
-            });
-    }
-    return out;
+    // Hushed and blue under the glass, violet in the wood, green in the thaw; and the day at its end is its own.
+    const out = { ...look } as unknown as Record<string, number | number[]>;
+    LOOKS.forEach((to, i) => {
+      const share = lean * (this.shares[i] ?? 0);
+      if (share < 0.01) return;
+      for (const [key, value] of Object.entries(to) as [string, number | number[]][]) {
+        const from = look[key as keyof PlaceLook] as unknown as number | number[];
+        const so = out[key];
+        out[key] =
+          typeof value === 'number'
+            ? (so as number) + (value - (from as number)) * share
+            : value.map(
+                (part, k) =>
+                  ((so as number[])[k] ?? 0) + (part - ((from as number[])[k] ?? 0)) * share,
+              );
+      }
+    });
+    return out as unknown as PlaceLook;
+  }
+  /** How much of each phase's look there is: one goes over into the next. */
+  private readonly shares: number[] = LOOKS.map((_, i) => (i === 0 ? 1 : 0));
+  private turnLooks(since: number, delta: number): void {
+    const isEnd = this.mood === 'won' && since > ENDS.rises;
+    this.shares.forEach((share, i) => {
+      const aim = !isEnd && i === Math.min(this.phase, LOOKS.length - 1) ? 1 : 0;
+      this.shares[i] = share + (aim - share) * Math.min(1, delta * (isEnd ? 0.8 : 2));
+    });
   }
 
   protected override heart(out: THREE.Vector3): THREE.Vector3 {
@@ -432,6 +455,7 @@ export class HartShow extends BossShow {
     const flat = Math.hypot(this.spot.x, this.spot.z) || 1;
     this.floor.behind.value.set(this.spot.x / flat, this.spot.z / flat);
     this.floor.update(now, delta, awake && mood !== 'called');
+    this.turnLooks(since, delta);
     this.swim(since, delta, now, view);
 
     const strike = mood === 'loose' ? this.marks.next(now) : undefined;

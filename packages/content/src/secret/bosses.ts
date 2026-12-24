@@ -102,7 +102,7 @@ export const BOSS_SECRETS: Readonly<Record<string, BossSecret>> = {
         loose: true,
       },
     ],
-    alone: 0.8,
+    alone: 0.76,
     eachMore: 0.65,
     hookedSeconds: 52,
     firstStrike: 2.5,
