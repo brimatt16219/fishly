@@ -22,6 +22,7 @@ import type { Effect } from '../audio/recipes';
 import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { LampSpot } from '../sky/lamps';
+import { CuttingLamps, type Walker } from './CuttingLamps';
 import { LentLight, type LitBobber } from './LentLight';
 
 /** Seconds the last word on something stays in the goal line. */
@@ -29,6 +30,10 @@ const LAST_WORD = 6;
 /** How high over its foot the flame of the stern lamp burns, and its light. */
 const FLAME = 0.3;
 const BLUE = 0x5aa0ff;
+/** The floor of every cave. */
+const CAVES_FLOOR = 1;
+/** Which way the rope runs off from each of its knots. */
+const KNOT_TURNS = [Math.PI, Math.PI * 0.9, -Math.PI * 0.75] as const;
 /** How high the light of a coral hangs. */
 const CORAL_LIGHT = 2;
 
@@ -38,6 +43,7 @@ const PROBLEMS: Record<CaveProblem, string> = {
   trading: 'Finish your trade first.',
   held: 'The root does not let go.',
   free: 'It is free already.',
+  lit: 'A lamp burns there already.',
 };
 
 /** What a player can do where they stand, for a button. */
@@ -66,6 +72,11 @@ export interface CaveFrame {
   placed: PlacedRoom | undefined;
   /** The bobbers on the water, and what colour each has borrowed. */
   bobbers: readonly { x: number; z: number; own?: true; colour?: string }[];
+  /** The corners of the Cuttings with a lamp on them, as bits. */
+  hooks: number;
+  player: Walker;
+  /** Everybody else, wherever they are. */
+  others: readonly Walker[];
 }
 
 interface Shown {
@@ -98,6 +109,9 @@ export class CaveShow {
   /** The light on the water round the player's own bobber. */
   private readonly own: LampSpot = Object.assign(new THREE.Vector3(), { color: 0xffffff });
   private isAfloat = false;
+  private readonly cuttings: CuttingLamps;
+  /** The rope where it is made fast, for as long as this player has not untied it. */
+  private readonly knots: (THREE.Object3D | undefined)[] = [];
   private room: string | undefined;
   private last: { words: string; until: number } | undefined;
   private seconds = 0;
@@ -106,16 +120,20 @@ export class CaveShow {
   constructor(options: CaveShowOptions) {
     this.options = options;
     this.group.name = 'caves';
-    this.group.add(this.lent.group);
+    this.cuttings = new CuttingLamps(options.models, options.sparks, options.playAt);
+    this.group.add(this.lent.group, this.cuttings.group);
   }
 
   hear(message: CaveMessage): void {
     const { options } = this;
     switch (message.type) {
       case 'deeds': {
-        const { freed, opened, tugs, hues } = message;
+        const { freed, opened, tugs, hues, knots } = message;
         const before = this.deeds;
-        this.deeds = { freed, opened, tugs, hues };
+        this.deeds = { freed, opened, tugs, hues, knots };
+        if (knots.length > before.knots.length && this.room === CAVES.cuttings.room) {
+          this.loosened(CAVES.cuttings.piece);
+        }
         if (tugs > before.tugs && this.room === 'first-rods') this.loosened(CAVES.first.piece);
         if (hues.length > before.hues.length && this.room === 'borrowed-light') {
           this.loosened(CAVES.lent.piece);
@@ -161,7 +179,7 @@ export class CaveShow {
 
   /** What there is to do in the room the player is in. */
   get uses(): CaveUse[] {
-    return [...this.pulls, ...this.touches];
+    return [...this.pulls, ...this.touches, ...this.corners];
   }
 
   /** The corals to touch, but for the one whose light the player has. */
@@ -176,6 +194,33 @@ export class CaveShow {
         reach,
         use: () => this.options.ask({ type: 'touch', coral: id }),
       }));
+  }
+
+  /** In the Cuttings: a lamp for a dark corner, and the rope where it is made fast. */
+  private get corners(): CaveUse[] {
+    const { room, hooks, knots, reach } = CAVES.cuttings;
+    if (this.room !== room) return [];
+    const { ask, playAt } = this.options;
+    return [
+      ...this.cuttings.dark.flatMap((hook): CaveUse[] => {
+        const spot = hooks[hook];
+        if (!spot) return [];
+        const { x, z } = spot;
+        return [{ label: 'Leave a lamp', x, z, reach, use: () => ask({ type: 'hang', hook }) }];
+      }),
+      ...knots
+        .filter(({ id }) => !this.deeds.knots.includes(id))
+        .map(({ id, x, z }) => ({
+          label: 'Untie the rope',
+          x,
+          z,
+          reach,
+          use: () => {
+            playAt('ropeCreak', x, z);
+            ask({ type: 'untie', knot: id });
+          },
+        })),
+    ];
   }
 
   private get pulls(): CaveUse[] {
@@ -212,15 +257,24 @@ export class CaveShow {
         return this.deeds.freed.includes(CAVES.first.piece) ? [] : [this.lamp];
       case 'borrowed-light':
         return this.isAfloat && this.loan ? [this.own, ...this.corals] : this.corals;
+      case CAVES.cuttings.room:
+        return this.cuttings.spots;
       default:
         return [];
     }
   }
 
-  update({ seconds, placed, bobbers }: CaveFrame): void {
+  /** Whether those lights are carried about, so that they go along in every frame. */
+  get carriesLight(): boolean {
+    return this.room === CAVES.cuttings.room;
+  }
+
+  update(frame: CaveFrame): void {
+    const { seconds, placed, bobbers } = frame;
     this.seconds = seconds;
     this.room = placed?.room.id;
     this.glow(this.room === 'borrowed-light' ? bobbers : []);
+    this.lightCuttings(frame);
     for (const shown of this.pieces) {
       const { piece, placed: home } = shown;
       const isHere = home === placed && !this.isFree(piece);
@@ -237,6 +291,35 @@ export class CaveShow {
 
   private isFree({ id }: BoatPiece): boolean {
     return this.deeds.freed.includes(id);
+  }
+
+  /** The lamps of the Cuttings, and the rope in its corners. */
+  private lightCuttings({ seconds, hooks, player, others }: CaveFrame): void {
+    const { room, hooks: corners, knots } = CAVES.cuttings;
+    const isHere = this.room === room;
+    if (!isHere) this.cuttings.leave();
+    else if (this.cuttings.update({ seconds, hooks, player, others })) {
+      const { count } = this.cuttings;
+      this.last = {
+        words:
+          count === corners.length
+            ? 'A lamp at every corner. Bites come much sooner until dawn.'
+            : `Lamps left: ${count}/${corners.length}. They burn for all until dawn.`,
+        until: seconds + LAST_WORD,
+      };
+    }
+    knots.forEach(({ id, x, z }, i) => {
+      const isTied = isHere && !this.deeds.knots.includes(id);
+      let knot = this.knots[i];
+      if (isTied && !knot && this.options.models.holds('inside-the-cuttings')) {
+        knot = this.options.models.spawn('rope-knot');
+        knot.position.set(x, CAVES_FLOOR, z);
+        knot.rotation.y = KNOT_TURNS[i] ?? 0;
+        this.knots[i] = knot;
+        this.group.add(knot);
+      }
+      if (knot) knot.visible = isTied;
+    });
   }
 
   /** A coral has lent its light, or has it back. */

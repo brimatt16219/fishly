@@ -4,7 +4,11 @@ import {
   type CaveDeeds,
   type CaveMessage,
   type CaveProblem,
+  type CaveRequest,
   coralOf,
+  cuttingsWait,
+  halfDay,
+  hangs,
   heldBy,
   insideAt,
   isShown,
@@ -42,10 +46,17 @@ export class Caves {
   /** Whose bobbers have a colour now, and until when, in seconds on the room's clock. */
   private readonly lent = new Map<string, { colour: LentColour; until: number }>();
   private readonly now: () => number;
+  /** The hour of the day in this sea. */
+  private readonly hour: () => number;
+  /** The hooks of the Cuttings with a lamp on them, as the bits of a number. */
+  private left = 0;
+  /** Whether it was day when somebody last looked. */
+  private wasDay = true;
 
-  constructor(room: Around, now: () => number, pay: PayPiece) {
+  constructor(room: Around, now: () => number, hour: () => number, pay: PayPiece) {
     this.room = room;
     this.now = now;
+    this.hour = hour;
     this.pay = pay;
   }
 
@@ -65,7 +76,19 @@ export class Caves {
     this.tellLent(seat);
   }
 
-  left(seat: Seat): void {
+  /** The lamps that burn in the Cuttings, for the shared state. */
+  get hung(): number {
+    return this.left;
+  }
+
+  /** What the wait is multiplied by in the heart of the Cuttings, or nothing for any other water. */
+  wait(habitat: string): number | undefined {
+    return habitat === this.rules.cuttings.habitat
+      ? cuttingsWait(this.rules, this.left)
+      : undefined;
+  }
+
+  leave(seat: Seat): void {
     this.lent.delete(seat.id);
     this.deeds.delete(seat.id);
   }
@@ -109,8 +132,11 @@ export class Caves {
     return lentWater(this.rules, water, this.lent.get(id)?.colour);
   }
 
-  /** Once a second: a colour goes back as its time is up, or as its player goes out. */
+  /** Once a second: lamps go out at dawn, and a colour goes back as its time is up, or as its player goes out. */
   tick(): void {
+    const isDay = halfDay(this.hour()) === 'day';
+    if (isDay && !this.wasDay) this.left = 0;
+    this.wasDay = isDay;
     for (const [id, { until }] of this.lent) {
       const seat = this.room.seat(id);
       if (seat?.host.busy) continue;
@@ -130,10 +156,41 @@ export class Caves {
   receive(seat: Seat, raw: unknown): void {
     const request = readCaveRequest(raw);
     if (!request) return;
-    const problem =
-      this.whyBusy(seat) ??
-      (request.type === 'pull' ? this.pull(seat, request.piece) : this.touch(seat, request.coral));
+    const problem = this.whyBusy(seat) ?? this.answer(seat, request);
     if (problem) this.tell(seat, { type: 'refused', problem });
+  }
+
+  private answer(seat: Seat, request: CaveRequest): CaveProblem | undefined {
+    switch (request.type) {
+      case 'pull':
+        return this.pull(seat, request.piece);
+      case 'touch':
+        return this.touch(seat, request.coral);
+      case 'hang':
+        return this.hang(seat, request.hook);
+      case 'untie':
+        return this.untie(seat, request.knot);
+    }
+  }
+
+  /** Somebody leaves a lamp at a corner, for everybody. */
+  private hang(seat: Seat, index: number): CaveProblem | undefined {
+    const { hooks, reach } = this.rules.cuttings;
+    const hook = hooks[index];
+    if (!hook || !this.room.stands(seat, hook, reach + REACH_SLACK)) return 'away';
+    if (hangs(this.left, index)) return 'lit';
+    this.left |= 1 << index;
+    return undefined;
+  }
+
+  private untie(seat: Seat, id: string): CaveProblem | undefined {
+    const { knots, reach } = this.rules.cuttings;
+    const knot = knots.find((one) => one.id === id);
+    if (!knot || !this.room.stands(seat, knot, reach + REACH_SLACK)) return 'away';
+    const deeds = this.of(seat);
+    if (deeds.knots.includes(id)) return 'free';
+    this.keep(seat, { ...deeds, knots: [...deeds.knots, id] });
+    return undefined;
   }
 
   /** Whether a player is about with their hands full. */

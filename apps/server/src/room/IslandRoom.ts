@@ -652,15 +652,20 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.give(seat, this.earned(seat)),
   );
   /** The caves under the old islands, and the pieces of a boat in them. */
-  private readonly caves = new Caves(this.around, seconds, (seat, record, due) => {
-    const paid = seat.bag.paid({ coins: due.coins });
-    this.write(seat, (store, who) =>
-      store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp } }),
-    );
-    seat.host.gainXp(due.xp);
-    this.sendBag(seat);
-    return { coins: due.coins, xp: due.xp };
-  });
+  private readonly caves = new Caves(
+    this.around,
+    seconds,
+    () => this.state.hour,
+    (seat, record, due) => {
+      const paid = seat.bag.paid({ coins: due.coins });
+      this.write(seat, (store, who) =>
+        store.setQuest(who, record, { counted: true, pay: { ...paid, xp: due.xp } }),
+      );
+      seat.host.gainXp(due.xp);
+      this.sendBag(seat);
+      return { coins: due.coins, xp: due.xp };
+    },
+  );
   private readonly dreams = new Dreams(
     this.around,
     seconds,
@@ -802,6 +807,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.dreams.tick();
       this.lampRound.tick();
       this.caves.tick();
+      this.state.hooks = this.caves.hung;
       this.state.lamps = this.lampRound.burning;
       this.endPast();
       this.shutCracks();
@@ -927,6 +933,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     this.onMessage(ROOM.caves, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
       if (seat) this.caves.receive(seat, message);
+      this.state.hooks = this.caves.hung;
     });
     this.onMessage(ROOM.cups, (client, message: unknown) => {
       const seat = this.seats.get(client.sessionId);
@@ -1840,7 +1847,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.birds.gone(seat);
       this.dreams.gone(seat);
       this.lampRound.left(seat);
-      this.caves.left(seat);
+      this.caves.leave(seat);
     }
     const page = this.pages.get(client.sessionId);
     this.pages.delete(client.sessionId);
@@ -2317,6 +2324,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     const town = this.lampRound.wait(area);
     const always = quickWaters[habitat];
     const lantern = this.reach.wait(area, now);
+    const lamps = this.caves.wait(habitat);
     const waits = [
       ...(always === undefined ? [] : [always]),
       ...(shoal ? [shoals.wait] : []),
@@ -2328,6 +2336,7 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       ...(dripped === undefined ? [] : [dripped]),
       ...(lantern === undefined ? [] : [lantern]),
       ...(town === undefined ? [] : [town]),
+      ...(lamps === undefined ? [] : [lamps]),
     ];
     return { ...(waits.length > 0 && { wait: Math.min(...waits) }), shoal, light };
   }

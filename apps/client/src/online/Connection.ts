@@ -222,6 +222,8 @@ export interface IslandView {
   speed: number;
   /** Whether the lamp of the Snuffed Light burns. */
   beam: boolean;
+  /** Which corners of the Cuttings have a lamp left on them, as bits. */
+  hooks: number;
   /** Which of the old lamps of Lanternquay burn, as bits, in the order of `lamps.ts`. */
   lamps: number;
   /** Strokes of the lullaby struck since the giant of Emberjaw began to stir, and whether his warm breath hangs there. */

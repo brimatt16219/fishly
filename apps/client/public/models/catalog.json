@@ -47,6 +47,7 @@
   "inside-ember": "inside-ember.glb",
   "inside-first-rods": "inside-first-rods.glb",
   "inside-borrowed-light": "inside-borrowed-light.glb",
+  "inside-the-cuttings": "inside-the-cuttings.glb",
   "inside-quay": "inside-quay.glb",
   "inside-low-harbour": "inside-low-harbour.glb",
   "islet-slagwater-cut": "islet-slagwater-cut.glb",
@@ -47789,6 +47790,538 @@
       -0.547,
       1.143,
       1.14
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-cuttings",
+   "group": "inside-the-cuttings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-cuttings__0",
+     "triangles": 5712,
+     "min": [
+      -18.76,
+      0.0,
+      -12.76
+     ],
+     "max": [
+      18.76,
+      1.24,
+      12.76
+     ],
+     "lights": [],
+     "feet": [
+      -18.76,
+      -12.76,
+      18.76,
+      12.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-cuttings-wall-0",
+   "group": "inside-the-cuttings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-cuttings-wall-0__0",
+     "triangles": 1224,
+     "min": [
+      -18.58,
+      1.0,
+      -12.77
+     ],
+     "max": [
+      18.58,
+      3.54,
+      -12.07
+     ],
+     "lights": [],
+     "feet": [
+      -18.562,
+      -12.76,
+      18.562,
+      -12.07
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-cuttings-wall-2",
+   "group": "inside-the-cuttings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-cuttings-wall-2__0",
+     "triangles": 840,
+     "min": [
+      -18.77,
+      1.0,
+      -12.58
+     ],
+     "max": [
+      -18.07,
+      3.54,
+      12.58
+     ],
+     "lights": [],
+     "feet": [
+      -18.76,
+      -12.562,
+      -18.07,
+      12.562
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-cuttings-wall-4",
+   "group": "inside-the-cuttings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-cuttings-wall-4__0",
+     "triangles": 1224,
+     "min": [
+      -18.58,
+      1.0,
+      12.07
+     ],
+     "max": [
+      18.58,
+      3.54,
+      12.77
+     ],
+     "lights": [],
+     "feet": [
+      -18.562,
+      12.07,
+      18.562,
+      12.76
+     ]
+    }
+   ]
+  },
+  {
+   "name": "inside-the-cuttings-wall-6",
+   "group": "inside-the-cuttings",
+   "sits": "water",
+   "variants": [
+    {
+     "node": "inside-the-cuttings-wall-6__0",
+     "triangles": 840,
+     "min": [
+      18.07,
+      1.0,
+      -12.58
+     ],
+     "max": [
+      18.77,
+      3.54,
+      12.58
+     ],
+     "lights": [],
+     "feet": [
+      18.07,
+      -12.562,
+      18.76,
+      12.562
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cut-door",
+   "group": "islet-mistmere-fen",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cut-door__0",
+     "triangles": 300,
+     "min": [
+      -1.45,
+      -0.004,
+      -1.0
+     ],
+     "max": [
+      1.45,
+      2.12,
+      0.77
+     ],
+     "lights": [],
+     "feet": [
+      -1.35,
+      -0.95,
+      1.43,
+      0.77
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cut-mat",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "cut-mat__0",
+     "triangles": 36,
+     "min": [
+      -0.85,
+      0.0,
+      -0.375
+     ],
+     "max": [
+      0.85,
+      0.055,
+      0.67
+     ],
+     "lights": [],
+     "feet": [
+      -0.85,
+      -0.375,
+      0.85,
+      0.67
+     ]
+    }
+   ]
+  },
+  {
+   "name": "peat-bank",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "peat-bank__0",
+     "triangles": 588,
+     "min": [
+      -2.532,
+      0.0,
+      -0.54
+     ],
+     "max": [
+      2.532,
+      1.19,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -2.532,
+      -0.54,
+      2.532,
+      0.54
+     ]
+    },
+    {
+     "node": "peat-bank__1",
+     "triangles": 588,
+     "min": [
+      -2.532,
+      0.0,
+      -0.54
+     ],
+     "max": [
+      2.532,
+      1.27,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -2.532,
+      -0.54,
+      2.532,
+      0.54
+     ]
+    },
+    {
+     "node": "peat-bank__2",
+     "triangles": 588,
+     "min": [
+      -2.532,
+      0.0,
+      -0.54
+     ],
+     "max": [
+      2.649,
+      1.13,
+      0.54
+     ],
+     "lights": [],
+     "feet": [
+      -2.532,
+      -0.54,
+      2.649,
+      0.54
+     ]
+    }
+   ]
+  },
+  {
+   "name": "foxfire",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "foxfire__0",
+     "triangles": 284,
+     "min": [
+      -0.48,
+      -0.028,
+      -0.238
+     ],
+     "max": [
+      0.42,
+      0.345,
+      0.197
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "foxfire__1",
+     "triangles": 250,
+     "min": [
+      -0.5,
+      -0.028,
+      -0.492
+     ],
+     "max": [
+      0.47,
+      0.418,
+      0.492
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "node": "foxfire__2",
+     "triangles": 350,
+     "min": [
+      -0.427,
+      -0.028,
+      -0.228
+     ],
+     "max": [
+      0.512,
+      0.322,
+      0.451
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lamp-hook",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "lamp-hook__0",
+     "triangles": 72,
+     "min": [
+      -0.233,
+      0.0,
+      -0.233
+     ],
+     "max": [
+      0.345,
+      1.75,
+      0.237
+     ],
+     "lights": [],
+     "feet": [
+      -0.15,
+      -0.15,
+      0.15,
+      0.15
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cutting-lamp",
+   "group": "inside-the-cuttings",
+   "sits": "free",
+   "variants": [
+    {
+     "node": "cutting-lamp__0",
+     "triangles": 122,
+     "min": [
+      -0.17,
+      -0.54,
+      -0.166
+     ],
+     "max": [
+      0.16,
+      0.0,
+      0.166
+     ],
+     "lights": [],
+     "feet": [
+      -0.17,
+      -0.166,
+      0.16,
+      0.166
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rope-knot",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "rope-knot__0",
+     "triangles": 262,
+     "min": [
+      -0.439,
+      -0.033,
+      -0.275
+     ],
+     "max": [
+      1.937,
+      1.112,
+      0.712
+     ],
+     "lights": [],
+     "feet": [
+      -0.25,
+      -0.25,
+      0.25,
+      0.25
+     ]
+    }
+   ]
+  },
+  {
+   "name": "great-rope",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "great-rope__0",
+     "triangles": 856,
+     "min": [
+      -1.154,
+      -0.319,
+      -1.163
+     ],
+     "max": [
+      0.775,
+      1.159,
+      1.406
+     ],
+     "lights": [],
+     "feet": [
+      0.0,
+      0.0,
+      0.0,
+      0.0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "root-cuttings",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "root-cuttings__0",
+     "triangles": 970,
+     "min": [
+      12.382,
+      -1.156,
+      -11.48
+     ],
+     "max": [
+      18.872,
+      3.185,
+      -2.895
+     ],
+     "lights": [],
+     "feet": [
+      12.382,
+      -10.827,
+      14.824,
+      -2.895
+     ]
+    }
+   ]
+  },
+  {
+   "name": "turf-barrow",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "turf-barrow__0",
+     "triangles": 152,
+     "min": [
+      -1.25,
+      0.0,
+      -0.37
+     ],
+     "max": [
+      0.964,
+      0.86,
+      0.37
+     ],
+     "lights": [],
+     "feet": [
+      -1.25,
+      -0.37,
+      0.964,
+      0.37
+     ]
+    }
+   ]
+  },
+  {
+   "name": "peat-heap",
+   "group": "inside-the-cuttings",
+   "sits": "ground",
+   "variants": [
+    {
+     "node": "peat-heap__0",
+     "triangles": 180,
+     "min": [
+      -0.818,
+      -0.048,
+      -0.745
+     ],
+     "max": [
+      0.818,
+      0.97,
+      0.745
+     ],
+     "lights": [],
+     "feet": [
+      -0.818,
+      -0.745,
+      0.818,
+      0.745
      ]
     }
    ]

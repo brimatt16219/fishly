@@ -6205,6 +6205,11 @@ async function start(): Promise<void> {
           colour: island?.players.get(one.id)?.lent ?? '',
         })),
       ],
+      hooks: island?.hooks ?? 0,
+      player: { ...player.position, facing },
+      others: others.all.flatMap(({ at: { x, y, z }, facing: way }) =>
+        insides?.at({ x, z }) === insides?.at(player.position) ? [{ x, y, z, facing: way }] : [],
+      ),
     });
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
@@ -7106,13 +7111,19 @@ async function start(): Promise<void> {
     if (hold?.group.visible) {
       lightNearest({ ...lamps, spots: hold.spots }, rig.focus.x, rig.focus.z);
     }
+    // So are those of the Cuttings.
+    const byHand = caves?.carriesLight ? caves.lamps : [];
+    const [ownLamp] = byHand;
+    if (ownLamp) {
+      lightNearest({ ...lamps, spots: [...byHand, ...lamps.spots] }, ownLamp.x, ownLamp.z);
+    }
     // A few times a second, the lamp lights move to the lanterns nearest the player.
     lampClock += delta;
     if (lampClock > 0.25) {
       lampClock = 0;
       if (indoors) {
         lightNearest({ ...lamps, spots: indoors.spots }, rig.focus.x, rig.focus.z);
-      } else if (!hold?.group.visible) {
+      } else if (!hold?.group.visible && !ownLamp) {
         // The lamp in the Dawdler's tree goes where it goes.
         const spots = [
           ...(dreams?.lamps(inRoom?.room.id) ??

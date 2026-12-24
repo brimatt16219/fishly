@@ -1,7 +1,9 @@
-import type { CaveRules, LendingCoral, LentColour } from './caveTypes.ts';
+import type { CaveRules, CuttingSpot, LendingCoral, LentColour } from './caveTypes.ts';
 import { CAVE_FLOOR, LENDERS } from './insides/caveInsides.ts';
+import { CUTTING_GLOWS, CUTTING_HOOKS, CUTTING_KNOTS } from './insides/cuttings.ts';
 import { inRoom } from './insides/index.ts';
-import type { HiddenPlace } from './types.ts';
+import { placements } from './maps/rows.ts';
+import type { HiddenPlace, Placement } from './types.ts';
 
 /** A coral of the Borrowed Light, and the water its colour makes of the pool. */
 const lender = (id: LentColour, color: number, habitat: string): LendingCoral => ({
@@ -11,6 +13,11 @@ const lender = (id: LentColour, color: number, habitat: string): LendingCoral =>
   habitat,
   ...inRoom('borrowed-light', LENDERS[id].x, LENDERS[id].z),
   reach: 2.2,
+});
+
+const inCuttings = ({ id, x, z }: CuttingSpot): CuttingSpot => ({
+  id,
+  ...inRoom('the-cuttings', x, z),
 });
 
 /**
@@ -29,6 +36,11 @@ export const CAVES: CaveRules = {
       door: 'light-door',
       takes:
         'The niche turns your {rod} over, finds the mark of the stall on it, and hands it back.',
+    },
+    {
+      door: 'cut-door',
+      takes:
+        'Something in the peat runs a thumb along your {rod}. "Jory\'s," it says, and pushes it back to you.',
     },
   ],
   pieces: [
@@ -60,6 +72,20 @@ export const CAVES: CaveRules = {
       ],
       pay: { coins: 700, xp: 900 },
     },
+    {
+      id: 'great-rope',
+      name: 'rope',
+      ...inRoom('the-cuttings', 12.1, -7),
+      reach: 1.5,
+      model: 'great-rope',
+      at: { ...inRoom('the-cuttings', 13.3, -7), y: CAVE_FLOOR, turn: 0 },
+      held: 'It is made fast in three corners of the maze, all of them dark. Untie it there first.',
+      lines: [
+        'The last of it runs in out of the dark by itself, a hundred metres of rope as thick as your leg.',
+        'The root lets it go. It slides into the water without a splash, end after end, and is gone.',
+      ],
+      pay: { coins: 1_600, xp: 1_800 },
+    },
   ],
   first: { habitat: 'first-water', piece: 'stern-lamp', tugs: 5 },
   lent: {
@@ -73,7 +99,22 @@ export const CAVES: CaveRules = {
       lender('blue', 0x5a9cff, 'blue-light'),
     ],
   },
+  cuttings: {
+    room: 'the-cuttings',
+    habitat: 'peat-heart',
+    piece: 'great-rope',
+    hooks: CUTTING_HOOKS.map(inCuttings),
+    knots: CUTTING_KNOTS.map(inCuttings),
+    reach: 1.6,
+    wait: { dark: 1, lit: 0.7 },
+  },
 };
+
+/** The foxfire along the way through the Cuttings, in the sea's metres, for the page. */
+export const FOXFIRE: readonly Placement[] = placements(CUTTING_GLOWS(CAVE_FLOOR)).map((spot) => ({
+  ...spot,
+  ...inRoom('the-cuttings', spot.x, spot.z),
+}));
 
 /** The root itself, which points the way from each cave to the next. */
 export const CAVE_HIDDEN: readonly HiddenPlace[] = [
@@ -106,5 +147,20 @@ export const CAVE_HIDDEN: readonly HiddenPlace[] = [
       'It goes out to the north-west, and that end of it is wet and black, and smells of peat.',
     ],
     prize: { coins: 200, xp: 250 },
+  },
+  {
+    id: 'root-cuttings',
+    island: 'mistmere-fen',
+    name: 'The root again',
+    hint: 'In the heart of the peat something is thicker than the peat.',
+    label: 'Follow the root',
+    ...inRoom('the-cuttings', 12.1, -4.9),
+    y: CAVE_FLOOR,
+    reach: 1.3,
+    lines: [
+      'Nobody who dug here ever cut it. There is one mark of a spade in it, and beside that a spade, bent.',
+      'It goes over your head and on to the east. The bark is warm on that side, and a little rusty.',
+    ],
+    prize: { coins: 400, xp: 500 },
   },
 ];

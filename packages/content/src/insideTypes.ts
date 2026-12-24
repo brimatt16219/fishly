@@ -100,6 +100,8 @@ export interface RoomLook {
   lampsLit?: number;
   /** What lies past the walls: near black, with some of the ruling colour in it. */
   dark: number;
+  /** Nothing lights it but the lamps that are carried and left there, so it may be as dark as it likes. */
+  ownLamp?: true;
   motes?: readonly Motes[];
   sounds?: readonly RoomSound[];
   /** What is underfoot, for footsteps. Stone if left out. */

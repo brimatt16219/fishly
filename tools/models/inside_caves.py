@@ -482,3 +482,207 @@ def boat_bung(m, v):
     bung.tilt(x=24)
     for i in range(6):
         m.box(0.16, 0.07, 0.1).turn(40 if i % 2 else -40).at(0.3 + i * 0.15, 0.02, 0.95 + (i % 3) * 0.05).paint("bronzeDark" if i % 2 else "bronze")
+
+
+# --- The Cuttings, under Mistmere Fen ------------------------------------------------
+
+THREE = "inside-the-cuttings"
+PEAT = ("wreckTar", "bogWood", "cinderStem", "peat")
+
+
+def third(name, variants=1, sits="ground"):
+    return model(name, THREE, variants=variants, sits=sits)
+
+
+def cut_turf(m, long, high, deep, seed, foot=0.0):
+    """A standing piece of peat with the marks of the spade in it, in three courses, and heather roots over the top."""
+    m.box(long, high, deep * 0.8).at(0, foot, 0).paint("wreckTar")
+    courses = 3
+    each = high / courses
+    for j in range(courses):
+        count = max(2, round(long / 0.72))
+        wide = long / count
+        for side in (-1, 1):
+            for i in range(count):
+                k = (i * 7 + j * 5 + seed * 3 + side) % 5
+                x = -long / 2 + (i + 0.5) * wide + (0.12 if j % 2 else -0.06)
+                x = max(-long / 2 + wide * 0.42, min(long / 2 - wide * 0.42, x))
+                m.box(wide - 0.05, each - 0.04, 0.16).at(x, foot + j * each, side * (deep * 0.4 + 0.02 * (k - 2))).paint(PEAT[(k + j) % 4])
+    m.box(long + 0.04, 0.1, deep * 0.94).at(0, foot + high - 0.02, 0).paint("peat")
+
+
+cuts = Room(FILE, "the-cuttings", THREE)
+
+
+def trodden(m, room, outline, y, free):
+    """Trodden peat, with a plank here and there over the wet of it."""
+    slabs(("bogWood", "peat", "cinderStem", "bogWood"), 230, 0.5, 1.25, 0.012)(m, room, outline, y, free)
+
+
+cuts.floor(trodden, stub="wreckTar", under="wreckTar", rim="peat")
+
+
+def dug(m, long, high, edge):
+    """The side of the dig: courses of peat, each set back a little from the last."""
+    m.box(long + THICK * 0.9, high, THICK).at(0, 0, -THICK / 2).paint("wreckTar")
+    for j in range(4):
+        count = round(long / 1.5)
+        each = long / count
+        for i in range(count):
+            k = (i * 7 + j * 3 + edge.way) % 5
+            m.box(each - 0.05, high / 4 - 0.05, 0.22).at(-long / 2 + (i + 0.5) * each, j * high / 4, 0.14 - j * 0.03 + 0.02 * k).paint(PEAT[(k + j) % 4])
+    m.box(long + THICK, 0.14, THICK + 0.3).at(0, high, -0.04).paint("fenMoss")
+
+
+cuts.walls(dug)
+
+
+@model("cut-door", "islet-mistmere-fen")
+def cut_door(m, v):
+    """The way down, to +z: a square hole in the side of the moss under a lintel of bog oak, grown over but for a slit."""
+    m.box(2.7, 1.7, 1.2).bevel(0.14).at(0, 0, -0.35).paint("bogWood")
+    m.box(2.9, 0.22, 1.5).at(0, 1.62, -0.25).paint("fenMoss")
+    for x, w in ((-0.9, 0.7), (0.2, 0.9), (1.0, 0.5)):
+        m.ball(w * 0.5).scale(1.1, 0.4, 0.9).at(x, 1.76, -0.15).paint("fenMossSun")
+    for side in (-1, 1):
+        m.box(0.28, 1.5, 0.3).at(side * 0.92, 0, 0.3).paint("fenWood")
+    m.box(2.3, 0.3, 0.36).at(0, 1.42, 0.32).paint("fenWood")
+    m.box(1.56, 1.42, 0.1).at(0, 0, 0.26).paint("wreckTar")
+    # The slit, on a slant, and light a long way down.
+    with m.group() as slit:
+        m.box(0.13, 1.44, 0.05).at(0, -0.72, 0).paint("sunGold").use("lamp")
+    slit.tilt(z=26).at(0, 0.74, 0.34)
+    for i in range(7):
+        m.cylinder(0.022, 0.42 + 0.1 * (i % 3), 4, top=0.01).tilt(x=170, z=(i - 3) * 5).at(-0.72 + i * 0.24, 1.44, 0.46).paint("fenRootTop" if i % 2 else "fenMoss")
+    # A turf spade, left standing.
+    with m.group() as spade:
+        m.cylinder(0.035, 1.2, 5).at(0, 0.3, 0).paint("woodPale")
+        m.box(0.26, 0.36, 0.04).paint("iron")
+        m.box(0.24, 0.06, 0.06).at(0, 1.48, 0).paint("woodPale")
+    spade.tilt(x=-12).at(1.3, 0, 0.75)
+
+
+@third("cut-mat")
+def cut_mat(m, v):
+    """Heather before the way out, and a grey line of day."""
+    m.box(1.7, 0.02, 0.5).at(0, 0, 0.42).paint("moonWhite").use("flame")
+    m.box(1.4, 0.05, 0.75).paint("fenMoss")
+    m.box(1.0, 0.055, 0.4).paint("fenMossSun")
+
+
+@third("peat-bank", 3)
+def peat_bank(m, v):
+    """What was left standing between two cuts, along x: chest high, so that one sees over it but not where it leads."""
+    cut_turf(m, 5.0, (0.98, 1.06, 0.92)[v], 1.05, v)
+    for i in range(3):
+        x = -1.7 + i * 1.7 + 0.3 * v
+        m.ball(0.3).scale(1.3, 0.35, 0.9).at(x, (0.98, 1.06, 0.92)[v], 0.1 * (i - 1)).paint("peat" if i % 2 else "fenMoss")
+
+
+@third("foxfire", 3)
+def foxfire(m, v):
+    """Pale mushrooms that shine by themselves, on a rotten root at the foot of a bank."""
+    m.cylinder(0.09, 0.9, 6, top=0.06).tilt(z=90).turn(12 * v).at(0.42, 0.05, 0.03).paint("fenRoot")
+    caps = (
+        ((0, 0, 0.17, 0.24), (0.26, 0.08, 0.12, 0.16), (-0.28, -0.04, 0.13, 0.2), (0.1, -0.16, 0.08, 0.12)),
+        ((-0.14, 0.05, 0.15, 0.2), (0.16, -0.05, 0.19, 0.3), (0.38, 0.1, 0.1, 0.13)),
+        ((0, 0.04, 0.2, 0.18), (-0.3, 0.02, 0.1, 0.26), (0.28, -0.06, 0.13, 0.2), (0.44, 0.08, 0.08, 0.12), (-0.12, -0.14, 0.09, 0.14)),
+    )[v]
+    for x, z, r, h in caps:
+        m.cylinder(0.03, h, 5).at(x, 0.02, z).paint("poolFilm")
+        m.lathe([(r, 0), (r * 0.8, r * 0.4), (0, r * 0.62)], 7).at(x, h, z).paint("reedGlow").use("glow")
+        m.cylinder(r * 0.9, 0.02, 7).at(x, h - 0.02, z).paint("glassWhite").use("glow")
+    m.cylinder(0.5, 0.012, 9).paint("poolFilm").use("glow") if v == 1 else None
+    m.stands(0)
+
+
+@third("lamp-hook")
+def lamp_hook(m, v):
+    """A post of bog oak with an iron hook, at a corner: somebody always meant to leave a lamp here."""
+    m.cylinder(0.11, 1.75, 6, top=0.09).paint("fenWood")
+    m.rock(0.24, 0.2).paint("peat")
+    m.box(0.36, 0.05, 0.05).at(0.16, 1.6, 0).paint("iron")
+    m.box(0.05, 0.12, 0.05).at(0.32, 1.5, 0).paint("iron")
+    m.stands(0.3)
+
+
+@third("cutting-lamp", sits="free")
+def cutting_lamp(m, v):
+    """The lamp one carries, and leaves: horn and tin, its ring at the origin."""
+    m.box(0.03, 0.12, 0.03).at(0, -0.12, 0).paint("iron")
+    m.lathe([(0.17, -0.2), (0.1, -0.13), (0, -0.1)], 7).paint("brass")
+    m.lathe([(0.13, -0.48), (0.14, -0.2)], 7).paint("lantern").use("flame")
+    m.lathe([(0.17, -0.54), (0.16, -0.47)], 7).paint("brass")
+    for i in range(3):
+        a = i / 3 * math.tau
+        m.box(0.03, 0.3, 0.03).at(0.145 * math.cos(a), -0.48, 0.145 * math.sin(a)).paint("iron")
+
+
+@third("rope-knot")
+def rope_knot(m, v):
+    """A stake driven into the peat with a rope as thick as a leg made fast to it, and pulled as tight as a string."""
+    m.cylinder(0.2, 1.1, 7, top=0.17).tilt(x=8).paint("trunk")
+    for i in range(3):
+        m.lathe([(0.27, 0), (0.33, 0.07), (0.27, 0.15)], 9).at(0, 0.35 + i * 0.15, 0.05).paint("rope" if i % 2 else "bootStitch")
+    tube(m, [(0.2, 0.55, 0.1, 0.1), (0.7, 0.5, 0.35, 0.1), (1.3, 0.3, 0.55, 0.1), (1.9, 0.06, 0.62, 0.1)], "rope", 6)
+    tube(m, [(-0.2, 0.4, 0.16, 0.09), (-0.36, 0.16, 0.36, 0.09), (-0.22, 0.06, 0.62, 0.08), (0.1, 0.06, 0.66, 0.06)], "bootStitch", 6)
+    m.stands(0.5)
+
+
+@third("great-rope")
+def great_rope(m, v):
+    """The rope of the great boat, wound round the root as often as it would go."""
+    for i in range(7):
+        z = -1.0 + i * 0.32
+        ring = [(0.66 * math.cos(t), 0.42 + 0.62 * math.sin(t), z + 0.05 * math.sin(t * 2), 0.13) for t in (j / 9 * math.tau for j in range(10))]
+        tube(m, ring, ("rope", "bootStitch")[i % 2], 6)
+    tube(m, [(-0.62, 0.3, 1.0, 0.13), (-0.95, 0.12, 1.3, 0.13), (-1.05, 0.1, 0.7, 0.12), (-0.95, 0.1, 0.1, 0.1)], "rope", 6)
+    m.stands(0)
+
+
+@third("root-cuttings")
+def root_cuttings(m, v):
+    """The root in the heart of the Cuttings: up out of the peat, past the water, and off to the east over one's head."""
+    great_root(
+        m,
+        [
+            (13.4, -0.8, -3.2, 0.5),
+            (13.45, 0.2, -4.6, 0.54),
+            (13.3, 0.42, -6.4, 0.54),
+            (13.4, 0.5, -8.0, 0.52),
+            (14.0, 1.3, -9.2, 0.5),
+            (15.2, 2.2, -10.0, 0.48),
+            (16.8, 2.5, -10.4, 0.46),
+            (18.3, 2.4, -10.6, 0.44),
+        ],
+        10,
+    )
+    # The spade that somebody bent on it.
+    with m.group() as spade:
+        m.cylinder(0.035, 0.9, 5).at(0, 0.3, 0).paint("woodPale")
+        m.box(0.26, 0.2, 0.04).at(0, 0.14, 0).paint("iron")
+        m.box(0.24, 0.18, 0.04).tilt(x=70).at(0, 0.02, 0.02).paint("rockDark")
+    spade.tilt(z=-20).turn(30).at(12.6, 0, -4.4)
+
+
+@third("turf-barrow")
+def turf_barrow(m, v):
+    """A barrow with the last load on it."""
+    m.box(1.1, 0.1, 0.7).at(0, 0.42, 0).paint("fenWood")
+    for z in (-0.33, 0.33):
+        m.box(1.9, 0.08, 0.08).at(-0.3, 0.36, z).paint("woodPale")
+        m.box(0.08, 0.36, 0.08).at(-0.42, 0, z).paint("fenWood")
+    m.cylinder(0.26, 0.1, 9).tilt(x=90).at(0.72, 0.26, -0.05).paint("iron")
+    for i in range(5):
+        m.box(0.4, 0.17, 0.24).turn(i * 13).at(-0.3 + (i % 3) * 0.32, 0.52 + (i // 3) * 0.17, -0.12 + (i % 2) * 0.22).paint(PEAT[i % 4])
+
+
+@third("peat-heap")
+def peat_heap(m, v):
+    """Peats set up to dry against each other, by somebody who thought it was drier down here."""
+    for i in range(10):
+        a = i / 10 * math.tau
+        m.box(0.24, 0.6, 0.15).tilt(x=20 * math.sin(a), z=-20 * math.cos(a)).turn(0).at(0.5 * math.cos(a), 0, 0.5 * math.sin(a)).paint(PEAT[i % 4])
+    for i in range(5):
+        a = i / 5 * math.tau
+        m.box(0.24, 0.5, 0.15).tilt(x=16 * math.sin(a), z=-16 * math.cos(a)).at(0.24 * math.cos(a), 0.45, 0.24 * math.sin(a)).paint(PEAT[(i + 1) % 4])

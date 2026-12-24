@@ -6,8 +6,11 @@
  */
 
 import type { Inside, InsideRoom, RoomShape } from '../insideTypes.ts';
+import { CUT_DOOR, onMoss } from '../maps/highMoss.ts';
 import { LAWN } from '../maps/rows.ts';
 import shapes from './caveInsides.json' with { type: 'json' };
+import { CUTTING_BANKS, CUTTING_HOOKS } from './cuttings.ts';
+import { FEN_AT } from './fenInsides.ts';
 
 const rooms = shapes.rooms as unknown as Record<string, RoomShape>;
 const shapeOf = (id: string): RoomShape => {
@@ -27,6 +30,12 @@ export const CAVE_DOORS = {
   rods: { x: -13.4, y: LAWN, z: 4.1 },
   light: { x: CORAL.x - 34.7, z: CORAL.z + 1.9 },
 } as const;
+
+/** A spot on the High Moss as that is written, in the sea's metres. */
+const onFen = (x: number, z: number) => {
+  const spot = onMoss(x, z);
+  return { x: FEN_AT.x + spot.x, z: FEN_AT.z + spot.z };
+};
 
 const firstRods: InsideRoom = {
   id: 'first-rods',
@@ -162,6 +171,59 @@ const borrowedLight: InsideRoom = {
   blocking: { 'lending-coral': 0.7, 'coral-tuft': 0.5, 'dull-stones': 0.7 },
 };
 
+const theCuttings: InsideRoom = {
+  id: 'the-cuttings',
+  name: 'The Cuttings',
+  shape: shapeOf('the-cuttings'),
+  // Peat drinks light: past the rings of a lamp there is nothing but where the foxfire is.
+  look: {
+    rules: 0x3a2c1e,
+    breaks: 0xffc870,
+    wears: 'a lamp, and whatever lamp somebody has left',
+    light: { color: 0xa89a88, strength: 0.08 },
+    soft: { above: 0x5c4a38, below: 0x2c2016, strength: 0.26 },
+    lamps: 0xffc880,
+    lampsLit: 1,
+    dark: 0x080604,
+    ownLamp: true,
+    underfoot: 'grass',
+    motes: [{ colors: [0xffe4a8, 0xa8885c, 0x4a3828], rise: 0.04, every: 0.8, shape: 'dot' }],
+    sounds: [
+      { effect: 'drip', every: [6, 14] },
+      { effect: 'ropeCreak', every: [22, 48] },
+    ],
+  },
+  pools: [
+    {
+      area: 'one-root',
+      habitat: 'peat-heart',
+      pool: 'heart',
+      glow: { rim: 0xffd98c, deep: 0x8e5a1c, light: 0xfff4d0 },
+      shines: [
+        { x: 5, y: 1.5, z: -5.4 },
+        { x: 10.6, y: 1.5, z: -5.4 },
+      ],
+    },
+  ],
+  things: [
+    ...CUTTING_BANKS(CAVE_FLOOR),
+    ...CUTTING_HOOKS.map(({ x, z }) => ['lamp-hook', x, CAVE_FLOOR, z, 0] as const),
+    ['root-cuttings', 0, CAVE_FLOOR, 0, 0],
+    ['turf-barrow', -6.8, CAVE_FLOOR, 11, 20],
+    ['peat-heap', 2.6, CAVE_FLOOR, -10.8, 0],
+    ['cut-mat', -12, CAVE_FLOOR, 11.9, 0],
+  ],
+  walls: [
+    [
+      [14, -4],
+      [12.7, -4.3],
+      [12.8, -8.4],
+      [14, -10.4],
+    ],
+  ],
+  blocking: { 'peat-bank': 1, 'lamp-hook': 0.6, 'turf-barrow': 0.8, 'peat-heap': 0.8 },
+};
+
 export const CAVE_INSIDES: readonly Inside[] = [
   {
     id: 'under-the-quay',
@@ -219,6 +281,35 @@ export const CAVE_INSIDES: readonly Inside[] = [
           reach: 1,
           label: 'Up to the steps',
           stand: { x: 0, z: 5.9, facing: 180 },
+        },
+      },
+    ],
+  },
+  {
+    id: 'under-the-moss',
+    name: 'Under the moss',
+    of: 'mistmere-fen',
+    pack: 'the-cuttings',
+    rooms: [theCuttings],
+    doors: [
+      {
+        id: 'cut-door',
+        kind: 'crawl',
+        opens: { shows: { soldIn: 'mistmere-fen' } },
+        shut: "The peat has grown over it but for a slit, as long as a rod. It feels for something of Jory's make.",
+        a: {
+          ...onFen(CUT_DOOR.x, CUT_DOOR.z + 1.4),
+          reach: 1.6,
+          label: "Show a rod of Jory's",
+          stand: { ...onFen(CUT_DOOR.x, CUT_DOOR.z + 2.4), facing: 45 },
+        },
+        b: {
+          room: 'the-cuttings',
+          x: -12,
+          z: 12,
+          reach: 1,
+          label: 'Up to the moss',
+          stand: { x: -12, z: 10.6, facing: 180 },
         },
       },
     ],

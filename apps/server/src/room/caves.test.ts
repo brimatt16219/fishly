@@ -194,3 +194,54 @@ describe('the Borrowed Light', () => {
     expect(await page.ask(ROOM.caves, pull, 'freed')).toMatchObject({ piece: 'bung' });
   });
 });
+
+describe('the Cuttings', () => {
+  const { hooks, knots, habitat } = CAVES.cuttings;
+  const waitOf = (page: Page): number | undefined =>
+    (page.server as unknown as { caves: { wait(habitat: string): number | undefined } }).caves.wait(
+      habitat,
+    );
+
+  it('keeps a lamp that somebody leaves for everybody, until dawn', async () => {
+    const [one, two] = [await join('lamp-one'), await join('lamp-two')];
+    one.room.send(ROOM.clock, { hour: 15, paused: true });
+    const [first, second] = hooks;
+    if (!first || !second) throw new Error('no hooks');
+    one.stand(first.x, first.z + 0.6);
+    one.room.send(ROOM.caves, { type: 'hang', hook: 0 });
+    await until(() => one.server.state.hooks === 1, 'the lamp');
+    two.stand(first.x, first.z + 0.6);
+    expect(await two.ask(ROOM.caves, { type: 'hang', hook: 0 }, 'refused')).toMatchObject({
+      problem: 'lit',
+    });
+    expect(await two.ask(ROOM.caves, { type: 'hang', hook: 1 }, 'refused')).toMatchObject({
+      problem: 'away',
+    });
+    expect(waitOf(two)).toBeLessThan(1);
+    // Whoever left it may go: it burns on through the night, and is out in the morning.
+    await one.leave();
+    two.room.send(ROOM.clock, { hour: 23 });
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    expect(two.server.state.hooks).toBe(1);
+    two.room.send(ROOM.clock, { hour: 7 });
+    await until(() => two.server.state.hooks === 0, 'dawn');
+    expect(waitOf(two)).toBe(1);
+  });
+
+  it('gives up the great rope to whoever has untied it in all three corners', async () => {
+    const page = await join('lamp-rope');
+    const pull = { type: 'pull', piece: 'great-rope' };
+    for (const knot of knots) {
+      standAt(page, 'great-rope');
+      expect(await page.ask(ROOM.caves, pull, 'refused')).toMatchObject({ problem: 'held' });
+      page.stand(knot.x, knot.z);
+      page.room.send(ROOM.caves, { type: 'untie', knot: knot.id });
+      await until(
+        () => (page.last<{ knots: string[] }>(ROOM.caves, 'deeds')?.knots ?? []).includes(knot.id),
+        knot.id,
+      );
+    }
+    standAt(page, 'great-rope');
+    expect(await page.ask(ROOM.caves, pull, 'freed')).toMatchObject({ piece: 'great-rope' });
+  });
+});

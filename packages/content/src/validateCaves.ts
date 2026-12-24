@@ -7,7 +7,7 @@ const LONGEST_LINE = 120;
 /** The checks of the caves under the old islands (`caves.ts`). */
 export function checkCaves({ caves, areas, insides }: Content, problems: string[]): void {
   const entry = new Entry('Caves', problems);
-  const { area, doors, pieces, first, lent } = caves;
+  const { area, doors, pieces, first, lent, cuttings } = caves;
   const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
   const known = insides.flatMap((inside) => inside.doors);
   for (const { door, takes } of doors) {
@@ -35,6 +35,16 @@ export function checkCaves({ caves, areas, insides }: Content, problems: string[
   entry.whole('the tugs it takes', first.tugs, 1, 20);
   if (!waters.includes(lent.habitat)) entry.fail(`${show(lent.habitat)} is no water of ${area}.`);
   if (!isPiece(lent.piece)) entry.fail(`${show(lent.piece)} is no piece.`);
+  if (!waters.includes(cuttings.habitat)) {
+    entry.fail(`${show(cuttings.habitat)} is no water of ${area}.`);
+  }
+  if (!isPiece(cuttings.piece)) entry.fail(`${show(cuttings.piece)} is no piece.`);
+  // They are sent as the bits of a number.
+  entry.whole('its hooks', cuttings.hooks.length, 1, 16);
+  entry.range('the wait by all lamps', cuttings.wait.lit, 0.2, cuttings.wait.dark);
+  entry.range('the wait by none', cuttings.wait.dark, cuttings.wait.lit, 1);
+  const twiceSpot = repeated([...cuttings.hooks, ...cuttings.knots].map(({ id }) => id));
+  if (twiceSpot !== undefined) entry.fail(`two corners are called ${show(twiceSpot)}.`);
   entry.range('the seconds of a loan', lent.lasts, 60, 3600);
   for (const { id, label, color, habitat, reach } of lent.corals) {
     const coral = new Entry(`Coral ${show(id)}`, problems);

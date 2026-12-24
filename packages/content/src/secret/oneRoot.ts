@@ -68,4 +68,25 @@ export const ONE_ROOT_SECRETS: Readonly<Record<string, FishSecret>> = {
     { behaviours: ['circler', 'feinter', 'darter'], tempo: 0.7, stamina: 0.95 },
     ['dusk', 'night'],
   ),
+  steepling: below(['peat-heart'], 'lugworm', {
+    behaviours: ['drifter', 'circler'],
+    tempo: 0.5,
+    stamina: 0.4,
+  }),
+  stumblefin: below(['peat-heart'], 'peeler-crab', {
+    behaviours: ['sulker', 'drifter'],
+    tempo: 0.5,
+    stamina: 0.5,
+  }),
+  wickmouth: below(
+    ['peat-heart'],
+    'glow-grub',
+    { behaviours: ['sulker', 'feinter'], tempo: 0.6, stamina: 0.7 },
+    ['night', 'dawn'],
+  ),
+  'tannin-king': below(['peat-heart'], 'eel-strip', {
+    behaviours: ['diver', 'thrasher', 'sulker'],
+    tempo: 0.65,
+    stamina: 1,
+  }),
 };

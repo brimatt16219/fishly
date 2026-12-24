@@ -72,7 +72,7 @@ export {
 } from './bosses.ts';
 export { SLEEPER } from './caldera.ts';
 export { CAST_RULES } from './cast.ts';
-export { CAVES } from './caves.ts';
+export { CAVES, FOXFIRE } from './caves.ts';
 export type * from './caveTypes.ts';
 export { LENT_COLOURS } from './caveTypes.ts';
 export { CHARMS } from './charms.ts';
@@ -128,6 +128,7 @@ export { HOMES } from './homes.ts';
 export type * from './homeTypes.ts';
 export { GREAT_PAGE, HUNTS } from './hunts.ts';
 export type * from './huntTypes.ts';
+export { FOXFIRE_WITHIN } from './insides/cuttings.ts';
 export { INSIDE_ROOMS, INSIDES, inRoom } from './insides/index.ts';
 export { SPYGLASS } from './insides/quayTale.ts';
 export type {

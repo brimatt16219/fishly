@@ -38,6 +38,13 @@ export interface BoatPiece {
   pay: { coins: number; xp: number };
 }
 
+/** A hook in the Cuttings that a lamp may be left on, or a corner the rope is made fast in. */
+export interface CuttingSpot {
+  id: string;
+  x: number;
+  z: number;
+}
+
 /** The caves under the old islands (`caves.ts`), each with a rule of its own. */
 export interface CaveRules {
   area: AreaId;
@@ -48,4 +55,15 @@ export interface CaveRules {
   first: { habitat: string; piece: string; tugs: number };
   /** Coral Steps: the corals, and seconds a loan lasts. Its piece comes free by a fish in each colour. */
   lent: { habitat: string; piece: string; lasts: number; corals: readonly LendingCoral[] };
+  /** Mistmere Fen: the maze. Its lamps burn until dawn, and the rope is made fast in its darkest corners. */
+  cuttings: {
+    room: string;
+    habitat: string;
+    piece: string;
+    hooks: readonly CuttingSpot[];
+    knots: readonly CuttingSpot[];
+    reach: number;
+    /** What the wait is multiplied by with no lamp burning, and with all of them. */
+    wait: { dark: number; lit: number };
+  };
 }

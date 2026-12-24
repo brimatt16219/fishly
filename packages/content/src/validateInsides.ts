@@ -217,7 +217,8 @@ function checkLook(entry: Entry, look: RoomLook): void {
   const lit =
     (bright(look.light.color) * look.light.strength) / Math.PI +
     (((bright(look.soft.above) + bright(look.soft.below)) / 2) * look.soft.strength) / 1.2;
-  if (lit < LEAST_LIGHT) entry.fail(`it is too dark to walk about in: ${lit.toFixed(2)}.`);
+  if (lit < LEAST_LIGHT && !look.ownLamp)
+    entry.fail(`it is too dark to walk about in: ${lit.toFixed(2)}.`);
   const all = (look.motes ?? []).reduce((sum, { every }) => sum + every, 0);
   entry.range('its motes a second', all, 0, MOST_MOTES);
   for (const { every } of look.sounds ?? []) {
