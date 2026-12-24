@@ -283,6 +283,8 @@ Experts should be able to name the fish from its movement before the reveal. The
 
 ### Rarity
 
+**Ten tiers for fish, and tiers for things (decided 2026-12-23, task 5.113).** Above Mythic come **Exotic** with a black aura, **Prismatic** with a rainbow one, **Secret** and **Divine.** Rods, bait, bobbers, crafting parts, charms, boats, looks and decorations have the same tiers and colours, with **Trash** below Common for things alone; a fish is never trash. No fish that exists changes its tier or price. What stands below of six rarities is how it is until then.
+
 Split for one launch area of 17 species (it was 19 until the two trap creatures were dropped, 2026-12-22):
 
 | Tier      | Species per area |
@@ -1475,6 +1477,8 @@ One continuous sea that players sail. **Decided:** these eight areas, in this or
 | 8   | The Godsdeep     | Trench where a sea god sleeps                 | Gear      | None to the town above. A suit for the depth to go down (decided 2026-12-23)         |
 
 The Sunken Choir is reached by diving, and fishing there is done with a rod from flooded halls and air pockets. Diving is a way to travel, not a way to catch.
+
+**Proposed (2026-12-24, task 5.114): one plan for all places, people and quests,** in `docs/research/m5-world.md`. The owner chose what is wanted; how it hangs together waits for their word. In short: twelve large towns with about twenty people and one worry each; five caves under the five old islands, whose pieces right the family's upturned boat, Turnturtle; four festival places that lie by turns at one spot, the Fairway; the Half-Made Island as what everybody builds; and Osgood Wakeling, who cannot sleep, writes complaints to the giants and is talked round at the bottom of the sea. The quiet story of the eight still gates nothing.
 
 ### Lanternquay
 

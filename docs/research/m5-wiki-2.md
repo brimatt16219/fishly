@@ -172,3 +172,42 @@ The owner saw that some sixty ideas had been asked about under four headings, an
 | Odd ones | Fishing in sand, at one place; doors that ask to see a thing, which one keeps | A second money; brands and singers |
 
 Animals and rods that fish by themselves change the decision that there is no automatic fishing. Proposed: they bring little, only while their player is about and has done something within some minutes, half XP as traps do, and the watch for scripts knows of them.
+
+### Places, people, quests and fish, one by one
+
+2026-12-23, late: the owner asked for all of Fisch's locations and fish as well, then for its people and quests, "and tie them in all together with the locations". Eight more rounds.
+
+**Places.** Everything that was shown was wanted.
+
+| Group | Wanted |
+| --- | --- |
+| Left out before | A poison grove, with a herb that keeps one safe; a dark maze, by one's own lamp; an island of gold, found by a rare map; a trench whose fish are wild until it is calmed (the rod stays as strong as it is) |
+| The twelve small ones of `m5-more-places.md` | All twelve |
+| Under water | A sea of mines, soft; four doors in four lights; a lit city whose lamps one brings back; a lake under the sea |
+| Halls with a rule | Music, lightning, the one that bites back, moving light |
+| Mountain, sky, night | Camps on the way up, each a full stop with fire, bed and shop; an island there on some nights only; a door for one moon, told in the forecast; the sea of clouds |
+| Caves | One under each old island, whose pieces rebuild something great; a ride in a mine cart; a tidy flat behind a rock; a cavern of light |
+| Thrills | The pit that swallows one, as the way into the Choir; past sleeping giants on tiptoe; a chase down a river; islets under a turning storm |
+| Secrets | A treasure hall one reaches by submarine; a rod frozen in ice, thawed by warm things from everywhere, quicker with two; a crypt for the first rod; the wrong turn that comes up on a sunny beach |
+| Nature | A desert with one blue pool, and the sand one fishes in; a wood of four seasons with a wicked night; a garden taller than oneself; water in every colour |
+| Festival places, sailed to in their season | A winter village, a haunted hollow, a supper meadow, a summer beach |
+
+**People.** About **20 in each large place:** some twelve to talk to, the rest going about their day. **In every large town:** an innkeeper with one's bed, dressed for the place; a post keeper with the mailbox; an angler who shows three fish and lets one choose, with gifts at 10, 25 and 50; one who knows it all, who also says for nothing what the fish in hand is worth. **Tied to a place:** the seller one haggles with (Lashings, Undersold); the villain who is talked round (the deep, end of the main tale); somebody only the player can see (Mistmere Fen); the stranger who learns (the guest berth, another with each large version). **Not human:** the toppled snowman (Frostspire), the stone idol (the temple of Swelter), flower people (the tall garden), animals who run things (a crab as a banker, a gull at the customs, a moth at Undersold).
+
+**Quests.** All sixteen: new places that need old ones first; something great whose pieces lie in the caves under the old islands; a parcel round between the post keepers; one worry for a whole town, as its main tale; trials at the reel; somebody to take along by boat; something built by everybody; a small case to solve at Lashings; a board of jobs in every town, five in hand and no clock; ranks with a group in more places than Lashings, such as the gardeners of Swelter; an exam for each rod; daily favours that wait, up to nine. They give what cannot be bought, change the world for good, open places, and **every large place has one rod that only a quest gives.**
+
+**Rarities.** In the owner's words: "We should have as many as fisch ... Add Exotic (black aura), Prismatic (rainbow aura), Secret, Divine for fish. We can tier our items too like for crafting ... but also trash (fish cant have trash tier tho). We should also tier baits, rods, bobbers, etc, because we have coloring for the tiering."
+
+So fish have ten: Common, Uncommon, Rare, Epic, Legendary, Mythic, **Exotic** (black aura), **Prismatic** (rainbow aura), **Secret, Divine.** Things have the same ten and **Trash** below them: rods, bait, bobbers, crafting parts, and by the same rule charms, boats, looks and decorations. Every name of a thing stands in the colour of its tier, with its mark, as fish do since task 5.74. Proposed: the order as written here; no fish that exists changes its tier or its price; the new four come only in the late areas and as the wonders of the early ones; each has a sure way or lies outside every page.
+
+**Fish.**
+
+| Asked | Wanted | Not to be built |
+| --- | --- | --- |
+| Kinds | Animals of the cold and the sea: seals, walruses, penguins, manatees, dolphins, let go again | Fish crossed with animals; silly things; one fish in every costume |
+| Other ways | Clams with seven pearls, the best one certain by a count; a whole school in the net; a fish that brings a greater one; guests of the week | |
+| Size | Giants at the end only, to about 200 tons; what there is keeps its price | |
+| In the hand | Sounds and small acts; fish that help for a moment; fish one gets once in a life | Pairs that react to each other |
+| Where they live | All four: a recipe for each from Uncommon up, hunters and prey, fish that travel, one landmark with one fish | |
+| Belonging | Golden and frozen cousins; fish after real wonders, with a true fact; fish of lost ages | Families across places as a thing to finish |
+| Collecting | Trophies on the wall; a prize for the whole book | Neighbours in a tank; who found it first |
