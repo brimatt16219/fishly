@@ -37,7 +37,7 @@ describe('the rod that eats', () => {
     for (const coat of ['reefgrown', 'reefgrown', 'reefgrown', 'mossback']) {
       await pages.store.recordCatch(playerId, { ...SPRAT, coat }, randomUUID());
     }
-    const dearest = { ...SPRAT, coat: 'reefgrown', shiny: true };
+    const dearest = { ...SPRAT, coat: 'reefgrown', shiny: true as const };
     await pages.store.recordCatch(playerId, dearest, randomUUID());
     const page = await pages.join('rod-eats');
     const held = page.seat.bag.view().fish;

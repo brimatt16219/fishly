@@ -14,7 +14,7 @@ export interface BotRun extends ReelResult {
   /** The steps at which the bot pressed or released, as a browser would send them. */
   toggles: number[];
   /** And those of the second button, with a rod that has a beat. */
-  beats: number[];
+  beats?: number[];
 }
 
 /** How many steps off the beat it presses: always near it if it is quick, and often too far if it is slow. */
@@ -51,7 +51,7 @@ export function playReel(setup: ReelSetup, path: FishPath, reactionSteps: number
     if (beaten) beats.push(state.step);
     stepReel(state, setup, fish, holding, beaten);
   }
-  return { ...reelResult(state, setup), toggles, beats };
+  return { ...reelResult(state, setup), toggles, ...(setup.beat && { beats }) };
 }
 
 /** A player who never touches the input, or never lets go of it. */

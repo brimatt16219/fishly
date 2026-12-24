@@ -1049,7 +1049,7 @@ describe('a rod with something of its own', () => {
       bite();
       playFight(game, chase);
       game.host.receive({ type: 'done' });
-      const result = game.sent.findLast((message) => message.type === 'result');
+      const result = game.sent.filter((message) => message.type === 'result').at(-1);
       if (result?.type !== 'result' || result.outcome !== 'landed') throw new Error('It got away');
       return result.fish;
     };
