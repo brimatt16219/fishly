@@ -16,6 +16,7 @@ import {
   BOSSES,
   BREATH,
   CAST_RULES,
+  CAVES,
   type CarrierRules,
   CHARMS,
   type CharacterLook,
@@ -117,6 +118,7 @@ import {
   isNews,
   isQuick,
   isSpecial,
+  isSunk,
   type LookAnswer,
   lampHolds,
   ledgesHold,
@@ -1168,6 +1170,9 @@ async function start(): Promise<void> {
         playAt: (effect, x, z) => sound.playAt(effect, x, z),
         say: (words) => say(words, HELM_NOTE_SECONDS),
         read: (title, lines) => noticePanel.open(title, lines),
+        tremble: () => {
+          if (!settings.lessFlashing) feel.shake(1, 0.4);
+        },
         ask: (request) => link.askCave(request),
       })
     : undefined;
@@ -4982,12 +4987,13 @@ async function start(): Promise<void> {
     const rod = RODS.find(({ id }) => id === loop.rodId);
     return rod && isLava(spot.x, spot.z) && !mayCastInto(rod, 'lava') ? WOULD_BURN : undefined;
   };
-  /** Whether the water a cast of this charge lands in takes only another rod: words that say so, or nothing. */
+  /** Whether the water a cast of this charge lands in has sunk, or takes only another rod: words that say so, or nothing. */
   const refusedThere = (charge: number): string | undefined => {
     const spot = landingFor(charge);
     const found = walk?.waterAt(spot.x, spot.z);
     const { rodId } = loop;
     if (!found || rodId === undefined) return undefined;
+    if (isSunk(CAVES, found.habitat, sky.hour)) return CAVES.springs.sunk;
     return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
@@ -6206,6 +6212,8 @@ async function start(): Promise<void> {
         })),
       ],
       hooks: island?.hooks ?? 0,
+      hour: sky.hour,
+      delta,
       player: { ...player.position, facing },
       others: others.all.flatMap(({ at: { x, y, z }, facing: way }) =>
         insides?.at({ x, z }) === insides?.at(player.position) ? [{ x, y, z, facing: way }] : [],

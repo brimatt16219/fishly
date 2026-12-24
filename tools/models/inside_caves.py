@@ -686,3 +686,210 @@ def peat_heap(m, v):
     for i in range(5):
         a = i / 5 * math.tau
         m.box(0.24, 0.5, 0.15).tilt(x=16 * math.sin(a), z=-16 * math.cos(a)).at(0.24 * math.cos(a), 0.45, 0.24 * math.sin(a)).paint(PEAT[(i + 1) % 4])
+
+
+# --- The Springs, under Emberjaw Caldera ----------------------------------------------
+
+FOUR = "inside-the-springs"
+
+
+def fourth(name, variants=1, sits="ground"):
+    return model(name, FOUR, variants=variants, sits=sits)
+
+
+def coil(m, turns, radius, high, thick, colour, light, waist=0.0):
+    """A bed spring of iron as thick as an arm: up it goes, round and round."""
+    count = turns * 9
+    ring = []
+    for i in range(count + 1):
+        t = i / count
+        a = t * turns * math.tau
+        r = radius * (1 - waist * math.sin(t * math.pi))
+        ring.append((r * math.cos(a), thick + t * (high - thick * 2), r * math.sin(a), thick))
+    tube(m, ring, colour, 5)
+    # The light along its upper side.
+    tube(m, [(x, y + thick * 0.62, z, thick * 0.5) for x, y, z, _ in ring], light, 4)
+    for y in (thick * 0.4, high - thick * 1.4):
+        tube(m, [(radius * math.cos(k / 10 * math.tau), y + thick, radius * math.sin(k / 10 * math.tau), thick * 1.1) for k in range(11)], colour, 5)
+
+
+bed = Room(FILE, "the-springs", FOUR)
+bed.floor(
+    slabs(("rustStone", "rustStoneDark", "rustStoneTop", "rustStone"), 110, 0.5, 1.35),
+    stub="rustStoneDark",
+    under="rustStoneDark",
+    rim="rustStoneTop",
+    deep=1.7,
+)
+
+
+def ticking(m, long, high, edge):
+    """The side of the mattress from within: striped cloth, quilted, with a button wherever a stitch goes through."""
+    wide = long + THICK * 0.9
+    m.box(wide, high, THICK).at(0, 0, -THICK / 2).paint("rustStoneDark")
+    count = max(3, round(long / 0.86))
+    each = long / count
+    for i in range(count):
+        x = -long / 2 + (i + 0.5) * each
+        colour = ("roof", "rustStone", "dustWhite", "rustStone")[(i + edge.way) % 4]
+        for j in range(3):
+            y = j * high / 3
+            # Each piece of the quilting stands out in its middle.
+            m.loft(
+                [
+                    [(x - each / 2, y, 0.02), (x + each / 2, y, 0.02), (x + each / 2, y + high / 3, 0.02), (x - each / 2, y + high / 3, 0.02)],
+                    [(x - each * 0.3, y + high * 0.07, 0.24), (x + each * 0.3, y + high * 0.07, 0.24), (x + each * 0.3, y + high * 0.26, 0.24), (x - each * 0.3, y + high * 0.26, 0.24)],
+                ]
+            ).paint(colour)
+    for i in range(0, count + 1, 2):
+        for j in (1, 2):
+            m.cylinder(0.13, 0.12, 7).tilt(x=90).at(max(-long / 2 + 0.2, min(long / 2 - 0.2, -long / 2 + i * each)), j * high / 3, 0.02).paint("brass")
+    m.box(wide, 0.24, THICK + 0.24).at(0, high, -0.06).paint("dustShade")
+
+
+bed.walls(ticking)
+
+
+@model("spring-door", "islet-emberjaw-caldera")
+def spring_door(m, v):
+    """The hem of the mattress, to +z, where it comes out from under him: striped, piped, a seam half undone, one spring out."""
+    m.loft([[(x, 0, -0.7), (x, 0, 0.45), (x, 0.5, 0.72), (x, 1.25, 0.72), (x, 1.75, 0.4), (x, 1.75, -0.7)] for x in (-1.75, 1.75)]).paint("dustShade")
+    for i in range(6):
+        x = -1.46 + i * 0.585
+        m.loft([[(x + dx, 0.02, 0.47), (x + dx, 0.5, 0.75), (x + dx, 1.25, 0.75), (x + dx, 1.76, 0.42), (x + dx, 1.7, 0.3), (x + dx, 0.04, 0.3)] for dx in (-0.14, 0.14)]).paint("roof" if i % 2 else "rustStone")
+    for y, z in ((0.08, 0.5), (1.74, 0.44)):
+        m.cylinder(0.09, 3.6, 7).tilt(z=90).at(1.8, y, z).paint("dustWhite")
+    # The slit in the seam, what glows in it, and the stitches that still hold.
+    with m.group() as slit:
+        m.lathe([(0.0, -0.62), (0.2, -0.3), (0.26, 0), (0.2, 0.3), (0.0, 0.62)], 8).scale(1, 1, 0.3).paint("wreckTar")
+        m.lathe([(0.0, -0.4), (0.09, -0.15), (0.11, 0.05), (0.0, 0.42)], 6).scale(1, 1, 0.5).at(0, 0, 0.05).paint("poolTurquoise").use("lamp")
+        for k in (-1, 1):
+            m.box(0.5, 0.05, 0.05).tilt(z=12 * k).at(0, 0.42 * k - 0.02, 0.1).paint("bootStitch")
+    slit.at(-0.1, 0.88, 0.76)
+    with m.group() as loose:
+        coil(m, 4, 0.24, 0.95, 0.05, "iron", "rockLight")
+    loose.tilt(x=50, z=-20).at(1.1, 0.9, 0.7)
+    m.cylinder(0.14, 0.1, 8).tilt(x=90).at(-1.15, 0.9, 0.72).paint("brass")
+
+
+@fourth("spring-mat")
+def spring_mat(m, v):
+    """A pillow case before the way out, and the light of day in the seam."""
+    m.box(1.7, 0.02, 0.5).at(0, 0, 0.42).paint("sparkWhite").use("flame")
+    m.box(1.4, 0.05, 0.75).paint("dustWhite")
+    for x in (-0.5, 0, 0.5):
+        m.box(0.14, 0.055, 0.75).at(x, 0, 0).paint("canvasRed")
+
+
+@fourth("spring-tower", 3)
+def spring_tower(m, v):
+    """One of the great springs of his bed, with a cup of iron over it."""
+    high = (4.3, 5.0, 3.7)[v]
+    m.cylinder(0.95, 0.12, 12).paint("rustStoneDark")
+    coil(m, (4, 5, 4)[v], 0.66, high, 0.11, ("rustStone", "rustStoneDark", "rustStone")[v], "rustStoneTop", 0.16)
+    m.cylinder(0.86, 0.16, 12).at(0, high, 0).paint("iron")
+    m.cylinder(0.6, 0.14, 10).at(0, high + 0.14, 0).paint("dustShade")
+
+
+@fourth("spring-coil")
+def spring_coil(m, v):
+    """A smaller one, which goes up and down with him. Its foot is at the origin."""
+    coil(m, 4, 0.46, 1.9, 0.085, "iron", "rockLight", 0.12)
+    m.cylinder(0.56, 0.1, 10).at(0, 1.86, 0).paint("rustStoneTop")
+
+
+@fourth("spring-tuft", 2)
+def spring_tuft(m, v):
+    """Horsehair and wadding that has come out of the bed, with a small spring in it that nobody missed."""
+    for x, z, r in (((0, 0, 0.52), (0.5, 0.2, 0.34), (-0.4, 0.3, 0.38), (0.1, -0.42, 0.32)), ((0, 0, 0.44), (-0.46, -0.1, 0.4), (0.4, -0.22, 0.3)))[v]:
+        m.ball(r).scale(1.15, 0.62, 1).at(x, -0.06, z).paint("dustWhite" if r > 0.4 else "dustShade")
+    with m.group() as small:
+        coil(m, 3, 0.16, 0.6, 0.035, "iron", "rockLight")
+    small.tilt(x=20, z=-24).at(0.1, 0.35, 0.1)
+
+
+@fourth("lost-in-bed", 2)
+def lost_in_bed(m, v):
+    """What one finds in every bed. A biscuit as wide as a table, with a bite out of it; one sock, folded."""
+    if v == 0:
+        m.cylinder(0.85, 0.2, 14).paint("crate")
+        m.cylinder(0.78, 0.05, 14).at(0, 0.19, 0).paint("woodPale")
+        for i in range(7):
+            a = i / 7 * math.tau
+            m.cylinder(0.06, 0.03, 6).at(0.5 * math.cos(a), 0.235, 0.5 * math.sin(a)).paint("crateDark")
+        for i in range(3):
+            m.ball(0.2).scale(1, 0.7, 1).at(0.86 - i * 0.05, -0.02, -0.4 + i * 0.36).paint("rustStoneDark")
+        for i in range(5):
+            m.box(0.1, 0.07, 0.09).turn(i * 31).at(1.1 + 0.1 * (i % 3), 0, -0.5 + i * 0.24).paint("woodPale")
+    else:
+        m.box(1.5, 0.24, 0.7).bevel(0.09).paint("feltBlue")
+        m.box(0.7, 0.22, 0.66).bevel(0.08).at(-0.36, 0.22, 0.02).paint("feltBlue")
+        for x in (-0.6, -0.4, -0.2):
+            m.box(0.09, 0.235, 0.68).at(x, 0.22, 0.02).paint("dustWhite")
+        m.ball(0.22).scale(1, 0.7, 1.2).at(0.68, 0.06, 0).paint("canvasRed")
+
+
+@fourth("spring-bed", 2)
+def spring_bed(m, v):
+    """The bottom of one of the pools, in terraces of rust that show as the water sinks. Its origin is the floor of the room."""
+    outline = bed.pools["left" if v == 0 else "right"][1]
+    cx, cz = sum(x for x, _ in outline) / len(outline), sum(z for _, z in outline) / len(outline)
+    at = lambda k, s: (cx + (outline[k][0] - cx) * s, cz + (outline[k][1] - cz) * s)
+    count = len(outline)
+    m.land([at(k, 1.03) for k in range(count)], -1.72, -1.95).paint("rustStoneDark")
+    for outer, inner, top, colour in ((1.02, 0.86, -0.62, "rustStoneTop"), (0.92, 0.66, -1.05, "rustStone"), (0.72, 0.44, -1.42, "kilnBrick")):
+        for i in range(count):
+            j = (i + 1) % count
+            m.land([at(i, outer), at(j, outer), at(j, inner), at(i, inner)], top, -1.8).paint(colour)
+    m.stands(0)
+
+
+@fourth("chain-post")
+def chain_post(m, v):
+    """A post with a pulley at the edge of the pool, and a chain over it that goes down to something heavy."""
+    for x in (-0.3, 0.3):
+        m.box(0.16, 1.25, 0.2).at(x, 0, 0).paint("iron")
+    m.box(0.9, 0.14, 0.34).at(0, 1.2, 0).paint("rockDark")
+    m.cylinder(0.26, 0.16, 10).tilt(z=90).at(0.08, 0.92, 0).paint("brass")
+    # Up from the hand, over the wheel, and away down into the water.
+    links = [(0, 0.2 + i * 0.17, 0.42 - i * 0.03) for i in range(5)] + [(0, 1.0 - i * 0.18, -0.32 - i * 0.26) for i in range(13)]
+    for i, (x, y, z) in enumerate(links):
+        m.box(0.13 if i % 2 else 0.06, 0.15, 0.06 if i % 2 else 0.13).tilt(x=0 if i < 5 else 52).at(x, y - 0.08, z).paint("rockLight" if i % 2 else "rock")
+    m.box(0.34, 0.07, 0.07).at(0, 0.16, 0.44).paint("woodPale")
+    m.stands(0.9, 0.5)
+
+
+@fourth("rudder-iron")
+def rudder_iron(m, v):
+    """The iron that a great rudder hung by: a long pin and two arms, rust and weed on it, and a ring for a chain."""
+    m.cylinder(0.17, 2.9, 8).tilt(z=90).at(1.45, 0.3, 0).paint("bronzeDark")
+    for x in (-0.85, 0.75):
+        m.box(0.36, 0.2, 1.3).at(x, 0.2, -0.45).paint("bronze")
+        m.cylinder(0.3, 0.38, 9).tilt(z=90).at(x + 0.19, 0.3, 0).paint("bronze")
+        for z in (-0.5, -0.85):
+            m.cylinder(0.06, 0.06, 6).at(x, 0.4, z).paint("bronzeDark")
+    tube(m, [(1.55 + 0.2 * math.cos(t), 0.34 + 0.2 * math.sin(t), 0, 0.05) for t in (j / 9 * math.tau for j in range(10))], "rockLight", 5)
+    # The root has it round the middle.
+    tube(m, [(-0.3, -0.2, 0.6, 0.12), (-0.22, 0.3, 0.42, 0.13), (-0.12, 0.62, 0.05, 0.12), (0.0, 0.42, -0.36, 0.11), (0.1, 0.0, -0.6, 0.1)], BARK_TOP, 6)
+    m.stands(0)
+
+
+@fourth("root-springs")
+def root_springs(m, v):
+    """The root under the Caldera: along his left side, through the middle of a spring, and out to the north-west."""
+    great_root(
+        m,
+        [
+            (-12.9, 1.4, 6.6, 0.5),
+            (-12.5, 0.6, 5.0, 0.54),
+            (-12.45, 0.25, 3.0, 0.56),
+            (-12.5, 0.25, 0.4, 0.56),
+            (-12.4, 0.3, -2.2, 0.54),
+            (-12.6, 0.5, -4.2, 0.52),
+            (-13.0, 0.9, -5.4, 0.5),
+        ],
+        10,
+    )
+    with m.group() as ring:
+        coil(m, 3, 0.78, 1.7, 0.08, "rustStone", "rustStoneTop")
+    ring.tilt(x=90).at(-12.45, 0.28, -0.4)

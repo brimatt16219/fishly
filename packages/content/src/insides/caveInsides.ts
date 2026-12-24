@@ -263,7 +263,7 @@ const theSprings: InsideRoom = {
     underfoot: 'sand',
     motes: [{ colors: [0xffffff, 0xe8c8b0, 0xa4502e], rise: 0.3, every: 1.6, shape: 'dot' }],
     sounds: [
-      { effect: 'kettleTick', every: [6, 14] },
+      { effect: 'twang', every: [7, 18] },
       { effect: 'mumble', every: [30, 60], at: { x: 0, z: -9 } },
     ],
   },

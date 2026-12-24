@@ -515,7 +515,7 @@ export const ONE_ROOT_FISH: readonly FishSpecies[] = [
     name: 'Steamfrill',
     area: 'one-root',
     rarity: 'epic',
-    hint: 'Irons its own frills, on his right side, where it is hottest.',
+    hint: 'Irons its own frills on his right side, where it is hottest.',
     weight: { min: 8, max: 45 },
     pricePerKg: 10,
     look: {

@@ -245,3 +245,67 @@ describe('the Cuttings', () => {
     expect(await page.ask(ROOM.caves, pull, 'freed')).toMatchObject({ piece: 'great-rope' });
   });
 });
+
+describe('the Springs', () => {
+  const { springs } = CAVES;
+  const { chain } = springs;
+  const [left, right] = INSIDE_ROOMS.flatMap(({ room, sea }) =>
+    room.id === 'the-springs' ? [-6, 6].map((x) => ({ x: sea.x + x, z: sea.z - 1.2 })) : [],
+  );
+  if (!left || !right) throw new Error('no such room');
+  /** Stops the clock at an hour, and waits until the room has had its second. */
+  const setHour = async (page: Page, hour: number): Promise<void> => {
+    page.room.send(ROOM.clock, { hour, paused: true });
+    await until(() => Math.abs(page.server.state.hour - hour) < 0.01, `${hour} o'clock`);
+  };
+  const haul = (page: Page, on = true): void => page.room.send(ROOM.caves, { type: 'haul', on });
+  const freed = (page: Page) => page.count(ROOM.caves, 'freed');
+
+  it('let a line into the pool that is full, and into the other as soon as he has turned', async () => {
+    const page = await join('spring-turns');
+    page.stand(chain.x, chain.z);
+    const { host } = page.seat as unknown as {
+      host: { options: { waterAt(x: number, z: number, from: object, power: number): unknown } };
+    };
+    const shut = ({ x, z }: { x: number; z: number }): unknown =>
+      (host.options.waterAt(x, z, { x, z: z + 4 }, 0.5) as { shut?: string } | undefined)?.shut;
+    await setHour(page, 1);
+    expect([shut(left), shut(right)]).toEqual([undefined, springs.sunk]);
+    await setHour(page, 4);
+    expect([shut(left), shut(right)]).toEqual([springs.sunk, undefined]);
+  });
+
+  it('give up the rudder iron to whoever hauls it out of the dry, two in half the time', async () => {
+    const [one, two] = [await join('spring-one'), await join('spring-two')];
+    for (const page of [one, two]) page.stand(chain.x, chain.z);
+    await setHour(one, 1);
+    const ask = { type: 'haul', on: true };
+    expect(await one.ask(ROOM.caves, ask, 'refused')).toMatchObject({ problem: 'deep' });
+    await setHour(one, 4);
+    const before = performance.now();
+    haul(one);
+    haul(two);
+    await until(() => freed(one) === 1 && freed(two) === 1, 'the iron', 20_000);
+    expect(performance.now() - before).toBeLessThan((chain.seconds - 3) * 1000);
+    expect(await one.ask(ROOM.caves, ask, 'refused')).toMatchObject({ problem: 'free' });
+  }, 40_000);
+
+  it('take the chain out of the hands of whoever walks off, or as the pool fills', async () => {
+    const page = await join('spring-walks');
+    page.stand(chain.x, chain.z);
+    await setHour(page, 4);
+    haul(page);
+    await until(() => (page.last<{ done: number }>(ROOM.caves, 'haul')?.done ?? 0) >= 2, 'a pull');
+    page.stand(chain.x + 9, chain.z);
+    await until(() => page.last<{ hands: number }>(ROOM.caves, 'haul')?.hands === 0, 'letting go');
+    // It has all run out again.
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    page.stand(chain.x, chain.z);
+    haul(page);
+    await until(() => page.last<{ hands: number }>(ROOM.caves, 'haul')?.hands === 1, 'the chain');
+    expect(page.last(ROOM.caves, 'haul')).toMatchObject({ done: 0 });
+    await setHour(page, 1);
+    await until(() => page.last<{ hands: number }>(ROOM.caves, 'haul')?.hands === 0, 'the water');
+    expect(freed(page)).toBe(0);
+  }, 30_000);
+});

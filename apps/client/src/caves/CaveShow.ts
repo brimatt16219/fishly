@@ -14,6 +14,7 @@ import {
   coralOf,
   heldBy,
   insideAt,
+  isSunk,
   NO_DEEDS,
   pieceOf,
 } from '@fishly/shared';
@@ -24,6 +25,7 @@ import type { ModelLibrary } from '../models/ModelLibrary';
 import type { LampSpot } from '../sky/lamps';
 import { CuttingLamps, type Walker } from './CuttingLamps';
 import { LentLight, type LitBobber } from './LentLight';
+import { SpringsShow } from './SpringsShow';
 
 /** Seconds the last word on something stays in the goal line. */
 const LAST_WORD = 6;
@@ -44,6 +46,7 @@ const PROBLEMS: Record<CaveProblem, string> = {
   held: 'The root does not let go.',
   free: 'It is free already.',
   lit: 'A lamp burns there already.',
+  deep: 'There is a pool on top of it.',
 };
 
 /** What a player can do where they stand, for a button. */
@@ -63,6 +66,8 @@ export interface CaveShowOptions {
   say: (words: string) => void;
   /** Opens a sheet with something to read on it. */
   read: (title: string, lines: readonly string[]) => void;
+  /** The picture shakes a little, for whoever has not turned that off. */
+  tremble: () => void;
   ask: (request: CaveRequest) => void;
 }
 
@@ -74,6 +79,8 @@ export interface CaveFrame {
   bobbers: readonly { x: number; z: number; own?: true; colour?: string }[];
   /** The corners of the Cuttings with a lamp on them, as bits. */
   hooks: number;
+  hour: number;
+  delta: number;
   player: Walker;
   /** Everybody else, wherever they are. */
   others: readonly Walker[];
@@ -110,6 +117,11 @@ export class CaveShow {
   private readonly own: LampSpot = Object.assign(new THREE.Vector3(), { color: 0xffffff });
   private isAfloat = false;
   private readonly cuttings: CuttingLamps;
+  private readonly springs: SpringsShow;
+  /** The chain on the rudder iron while this player has hold of it. */
+  private chain: { done: number; of: number; hands: number } | undefined;
+  /** Whether the pool that the rudder iron lies in has sunk. */
+  private isDry = false;
   /** The rope where it is made fast, for as long as this player has not untied it. */
   private readonly knots: (THREE.Object3D | undefined)[] = [];
   private room: string | undefined;
@@ -121,7 +133,8 @@ export class CaveShow {
     this.options = options;
     this.group.name = 'caves';
     this.cuttings = new CuttingLamps(options.models, options.sparks, options.playAt);
-    this.group.add(this.lent.group, this.cuttings.group);
+    this.springs = new SpringsShow(options.models, options);
+    this.group.add(this.lent.group, this.cuttings.group, this.springs.group);
   }
 
   hear(message: CaveMessage): void {
@@ -149,6 +162,12 @@ export class CaveShow {
         if (words) options.say(words.replace('{rod}', rod));
         return;
       }
+      case 'haul': {
+        const { done, of, hands } = message;
+        this.chain = hands > 0 ? { done, of, hands } : undefined;
+        if (this.chain) options.play('ropeCreak');
+        return;
+      }
       case 'freed': {
         const piece = pieceOf(CAVES, message.piece);
         if (!piece) return;
@@ -170,6 +189,7 @@ export class CaveShow {
     this.deeds = NO_DEEDS;
     this.last = undefined;
     this.loan = undefined;
+    this.chain = undefined;
   }
 
   /** The pieces that lie free, by id. */
@@ -227,6 +247,7 @@ export class CaveShow {
     return this.pieces
       .filter(({ piece, placed }) => placed.room.id === this.room && !this.isFree(piece))
       .map(({ piece }) => {
+        if (piece.id === CAVES.springs.piece) return this.haul(piece);
         const holds = heldBy(CAVES, piece.id, this.deeds) > 0;
         return {
           label: holds ? `Pull at the ${piece.name}` : `Take the ${piece.name}`,
@@ -245,9 +266,31 @@ export class CaveShow {
       });
   }
 
+  /** The chain on the rudder iron: hauled while its pool is dry, by as many as like. */
+  private haul({ x, z, reach, held }: BoatPiece): CaveUse {
+    const on = this.chain === undefined;
+    return {
+      label: on ? 'Haul the chain' : 'Let go',
+      x,
+      z,
+      reach,
+      use: () => {
+        if (this.isDry || !on) this.options.ask({ type: 'haul', on });
+        else this.options.say(held);
+      },
+    };
+  }
+
   /** The line that says how far a player has got, while there is something to say. */
   get goal(): string | undefined {
-    return this.last && this.seconds < this.last.until ? this.last.words : undefined;
+    const { chain, last, seconds } = this;
+    if (chain) {
+      const share = `The chain comes in: ${Math.floor(chain.done)}/${chain.of}.`;
+      return chain.hands > 1
+        ? `${share} ${chain.hands} of you pull.`
+        : `${share} Two would be twice as quick.`;
+    }
+    return last && seconds < last.until ? last.words : undefined;
   }
 
   /** The light of what still hangs here. */
@@ -259,6 +302,8 @@ export class CaveShow {
         return this.isAfloat && this.loan ? [this.own, ...this.corals] : this.corals;
       case CAVES.cuttings.room:
         return this.cuttings.spots;
+      case 'the-springs':
+        return this.springs.lamps;
       default:
         return [];
     }
@@ -275,6 +320,9 @@ export class CaveShow {
     this.room = placed?.room.id;
     this.glow(this.room === 'borrowed-light' ? bobbers : []);
     this.lightCuttings(frame);
+    const { delta, hour } = frame;
+    this.springs.update({ delta, hour, isHere: this.room === 'the-springs' });
+    this.isDry = isSunk(CAVES, CAVES.springs.waters[0], hour);
     for (const shown of this.pieces) {
       const { piece, placed: home } = shown;
       const isHere = home === placed && !this.isFree(piece);
