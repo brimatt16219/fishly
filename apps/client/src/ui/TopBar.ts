@@ -110,9 +110,9 @@ export class TopBar {
     this.skyIcons.hidden = true;
     const money = line('money', this.coinCanvas, this.coinsText);
     this.panel.append(
-      line('who', this.nameText, line('when', this.skyIcons, this.clockText)),
+      line('who', this.nameText, line('when', this.skyIcons, this.clockText, this.postMark)),
       line('standing', this.levelText, this.xpCanvas, this.xpText),
-      line('things', money, this.bagText, this.postMark),
+      line('things', money, this.bagText),
       line('gear', this.rodText, this.baitText),
       this.statusText,
     );

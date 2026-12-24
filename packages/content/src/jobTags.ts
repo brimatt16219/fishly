@@ -142,7 +142,7 @@ const CORAL_STEPS: readonly JobTag[] = [
   },
   {
     id: 'cs-pink',
-    words: 'Land {n} Uncommon fish here, or rarer',
+    words: 'Land {n} Uncommon or rarer here',
     note: 'Anything pink is best. I shall not be strict about pink.',
     who: 'Tobias Wren',
     ask: { by: 'catch', area: 'coral-steps', count: 5, rarity: 'uncommon' },
@@ -462,7 +462,7 @@ const FROSTSPIRE: readonly JobTag[] = [
   },
   {
     id: 'fr-uncommon',
-    words: 'Land {n} Uncommon fish here, or rarer',
+    words: 'Land {n} Uncommon or rarer here',
     note: 'I am to write down whatever passes the heel. So far: snow.',
     who: 'Ottmar Lasting',
     ask: { by: 'catch', area: 'frostspire-reach', count: 5, rarity: 'uncommon' },
@@ -674,7 +674,7 @@ const SWELTER: readonly JobTag[] = [
   },
   {
     id: 'sw-uncommon',
-    words: 'Land {n} Uncommon fish here, or rarer',
+    words: 'Land {n} Uncommon or rarer here',
     note: 'There is a sign about it. I have read all but the last word.',
     who: 'Cosima Recto',
     ask: { by: 'catch', area: 'swelter', count: 4, rarity: 'uncommon' },

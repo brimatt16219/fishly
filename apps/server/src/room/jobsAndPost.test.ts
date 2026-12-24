@@ -53,8 +53,8 @@ const job = (change: Partial<Job>): Job => ({
 
 describe('a board of jobs', () => {
   it('hangs there for whoever stands before it, and gives five at the most', async () => {
-    await game.player('jobs-a', 'Alder', { xp: ENOUGH_XP });
-    const page = await game.join('jobs-a');
+    await game.player('jobs-player-a', 'Alder', { xp: ENOUGH_XP });
+    const page = await game.join('jobs-player-a');
     page.stand(0, 20);
     expect(await page.ask(ROOM.jobs, { type: 'look', at: quay.id }, 'refused')).toMatchObject({
       problem: 'away',
@@ -81,8 +81,8 @@ describe('a board of jobs', () => {
   });
 
   it('will not give a job to somebody without what it takes', async () => {
-    const id = await game.player('jobs-b', 'Birch', { xp: ENOUGH_XP });
-    const page = await game.join('jobs-b');
+    const id = await game.player('jobs-player-b', 'Birch', { xp: ENOUGH_XP });
+    const page = await game.join('jobs-player-b');
     page.stand(quay.board.x, quay.board.z + 1);
     const board = await page.ask<Board>(ROOM.jobs, { type: 'look', at: quay.id }, 'board');
     const locked = board.jobs.find(({ lacks }) => lacks);
@@ -98,12 +98,12 @@ describe('a board of jobs', () => {
   });
 
   it('pays once, at any board, for fish handed over and for parcels at the right one', async () => {
-    const id = await game.player('jobs-c', 'Cedar', { xp: ENOUGH_XP });
+    const id = await game.player('jobs-player-c', 'Cedar', { xp: ENOUGH_XP });
     const { db } = game.database;
     await takeJob(db, id, job({ slot: 1, tag: 'lq-gulls', about: 'dock-sprat', goal: 2 }));
     await takeJob(db, id, job({ slot: 2, tag: 'lq-parcel', about: steps.id }));
     await takeJob(db, id, job({ slot: 3, day: today() - 400 }));
-    const page = await game.join('jobs-c');
+    const page = await game.join('jobs-player-c');
     await until(() => mine(page)?.jobs.length === 3, 'three in hand');
     const hand = (slot: number, day = today()) => ({
       type: 'hand',
@@ -135,10 +135,10 @@ describe('a board of jobs', () => {
   });
 
   it('counts what its player does, and keeps the count over a break', async () => {
-    const id = await game.player('jobs-d', 'Dogwood', { xp: ENOUGH_XP });
+    const id = await game.player('jobs-player-d', 'Dogwood', { xp: ENOUGH_XP });
     await takeJob(game.database.db, id, job({ tag: 'lq-letter', about: 'bascombe' }));
     await takeJob(game.database.db, id, job({ slot: 4, tag: 'lq-traps', about: null, goal: 5 }));
-    const page = await game.join('jobs-d');
+    const page = await game.join('jobs-player-d');
     const { server } = page as unknown as { server: { weekly: (seat: object, e: object) => void } };
     server.weekly(page.seat, { on: 'trapped', count: 3 });
     const { x, z } = personOf('bascombe');
@@ -147,7 +147,7 @@ describe('a board of jobs', () => {
     await until(() => page.count(ROOM.jobs, 'ready') === 1, 'word that it is done');
     await saved(page);
     await page.leave();
-    const again = await game.join('jobs-d');
+    const again = await game.join('jobs-player-d');
     await until(() => mine(again) !== undefined, 'the jobs');
     expect(
       mine(again)
@@ -160,8 +160,8 @@ describe('a board of jobs', () => {
 
 describe('favours', () => {
   it('come from people one has met, and pay the moment they are done', async () => {
-    const id = await game.player('jobs-e', 'Elm', { xp: ENOUGH_XP });
-    const page = await game.join('jobs-e');
+    const id = await game.player('jobs-player-e', 'Elm', { xp: ENOUGH_XP });
+    const page = await game.join('jobs-player-e');
     for (const person of ['petra', 'nell', 'pip']) {
       const { x, z } = personOf(person);
       page.stand(x + 1, z);
@@ -182,7 +182,7 @@ describe('favours', () => {
     expect(line).toMatchObject({ reason: 'favour', change: one.coins });
     // There are no more of them today.
     await page.leave();
-    const again = await game.join('jobs-e');
+    const again = await game.join('jobs-player-e');
     await until(() => mine(again) !== undefined, 'the favours');
     expect(mine(again)?.favours).toHaveLength(2);
     expect(tagOf(JOBS, one)).toBeDefined();
@@ -190,11 +190,11 @@ describe('favours', () => {
   });
 
   it('are not dealt twice for one day, also when one is let go', async () => {
-    const id = await game.player('jobs-f', 'Fir', { xp: ENOUGH_XP });
+    const id = await game.player('jobs-player-f', 'Fir', { xp: ENOUGH_XP });
     const { db } = game.database;
     const favour = job({ town: 'favour', tag: 'fv-pip-clap', about: null });
     await keepFavours(db, id, [favour, { ...favour, slot: 1, tag: 'fv-nell-still' }]);
-    const page = await game.join('jobs-f');
+    const page = await game.join('jobs-player-f');
     await until(() => mine(page)?.favours.length === 2, 'two favours');
     await page.ask(ROOM.jobs, { type: 'drop', ...favour }, 'mine');
     await saved(page);
@@ -238,7 +238,7 @@ describe('letters', () => {
   });
 
   it('are opened at a mailbox, and what comes with them is taken out once', async () => {
-    const id = await game.player('post-a', 'Willow');
+    const id = await game.player('post-player-a', 'Willow');
     const { db } = game.database;
     await leaveLetter(db, {
       to: { playerId: id },
@@ -252,8 +252,11 @@ describe('letters', () => {
         { give: 'fish', id: 'dock-sprat', grams: 80, size: 'normal', shiny: true },
       ],
     });
-    const page = await game.join('post-a');
-    await until(() => page.last<{ count: number }>(ROOM.post, 'waits')?.count === 1, 'the flag');
+    const page = await game.join('post-player-a');
+    const flag = () => page.last<{ count: number }>(ROOM.post, 'waits')?.count ?? 0;
+    // The welcome to somebody new may wait there as well.
+    await until(() => flag() > 0, 'the flag');
+    const waiting = flag();
     expect(await page.ask(ROOM.post, { type: 'look' }, 'refused')).toMatchObject({
       problem: 'away',
     });
@@ -277,7 +280,7 @@ describe('letters', () => {
     expect(page.seat.bag.baitCount('lugworm')).toBe(5);
     expect(page.seat.guildThings.has('postcap')).toBe(true);
     expect(page.seat.bag.carried.some(({ shiny }) => shiny)).toBe(true);
-    await until(() => page.last<{ count: number }>(ROOM.post, 'waits')?.count === 0, 'no flag');
+    await until(() => flag() === waiting - 1, 'one letter less');
     await saved(page);
     await expect(takePresents(db, id, letter?.id ?? 0, 30)).rejects.toThrow(Refused);
     const lines = await db.select().from(ledger).where(eq(ledger.playerId, id));

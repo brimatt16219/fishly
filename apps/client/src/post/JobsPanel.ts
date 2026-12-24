@@ -194,7 +194,7 @@ export class JobsPanel extends ListPanel {
       this.options.ask({ type: 'take', at: this.at, day, slot }),
     );
     take.setAttribute('aria-label', `Take: ${words}`);
-    return { ...base, details: [lead(xpWords(job)), note], buttons: [take] };
+    return { ...base, details: [note, lead(xpWords(job))], buttons: [take] };
   }
 
   private handRow(job: Job): Row {

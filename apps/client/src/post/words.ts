@@ -15,6 +15,7 @@ import {
   VARIANTS,
 } from '@fishly/content';
 import {
+  FAVOUR,
   type Job,
   type JobLack,
   type JobProblem,
@@ -55,7 +56,9 @@ export function jobWords(job: Pick<Job, 'town' | 'tag' | 'about' | 'goal'>, at?:
   const tag = tagOf(JOBS, job);
   if (!tag) return GONE;
   const words = tag.words.replace('{n}', number(job.goal)).replace('{x}', aboutWords(job));
-  return at === job.town ? words : words.replace(/ here\b/, ` at ${townName(job.town)}`);
+  if (at === job.town || job.town === FAVOUR) return words;
+  const town = townName(job.town);
+  return words.replace(/ here\b/, ` at ${town}`).replace('of these waters', `of ${town}`);
 }
 
 /** What is scribbled under it, and by whom. A favour is signed by whoever asks. */

@@ -138,8 +138,11 @@ def rain_box(m):
 
 
 BOXES = (quay_box, stair_box, fen_box, maw_box, boot_box, wreck_box, rain_box)
-# How high the flag of each stands, and how far to its side.
-FLAGS = ((-0.44, 1.0), (-0.42, 0.86), (-0.42, 1.1), (-0.42, 0.92), (-0.4, 1.0), (-0.46, 0.94), (-0.42, 0.9))
+# The staff of the flag of each: how far to its side, from which height and up to which.
+FLAGS = (
+    (-0.44, 1.0, 2.3), (-0.44, 0.86, 2.1), (-0.42, 1.0, 2.35), (-0.42, 0.9, 2.15),
+    (-0.38, 1.0, 2.3), (-0.46, 0.7, 2.2), (-0.8, 0.0, 2.35),
+)
 
 
 @model("post-box", GROUP, variants=TOWNS)
@@ -150,16 +153,17 @@ def post_box(m, v):
 @model("post-flag", GROUP, variants=TOWNS, sits="free")
 def post_flag(m, v):
     """Up while a letter waits: a gold flag with an envelope on it, on the left of the box."""
-    x, y = FLAGS[v]
-    m.box(0.1, 0.14, 0.1).at(x + 0.04, y - 0.06, 0).paint("iron")
-    m.box(0.07, 0.98, 0.07).at(x, y, 0).paint("paintWhite")
-    m.box(0.62, 0.4, 0.06).at(x - 0.31, y + 0.56, 0).paint("sunGold")
+    x, low, top = FLAGS[v]
+    if low > 0:
+        m.box(0.14, 0.14, 0.12).at(x + 0.04, low + 0.04, 0).paint("iron")
+    m.box(0.08, top - low, 0.08).at(x, low, 0).paint("paintWhite")
+    m.box(0.12, 0.1, 0.12).at(x, top, 0).paint("paintRed")
+    m.box(0.92, 0.6, 0.06).at(x - 0.48, top - 0.62, 0).paint("sunGold")
     for side in (-1, 1):
-        face = side * 0.04
-        m.box(0.42, 0.26, 0.03).at(x - 0.31, y + 0.63, face).paint("paintWhite")
+        m.box(0.7, 0.42, 0.03).at(x - 0.48, top - 0.53, side * 0.04).paint("paintWhite")
         for lean in (-1, 1):
-            m.box(0.23, 0.05, 0.02).tilt(z=lean * 32).at(
-                x - 0.31 + lean * 0.1, y + 0.76, side * 0.06
+            m.box(0.38, 0.07, 0.02).tilt(z=lean * 30).at(
+                x - 0.48 + lean * 0.16, top - 0.28, side * 0.06
             ).paint("paintRed")
 
 

@@ -27,10 +27,10 @@ export const POST_SPOTS: Readonly<Record<TownId, Pair>> = {
   'emberjaw-caldera': { mailbox: [4.9, 0.5, 37.9, 10], board: [-6.2, 0.5, 36.2, 10] },
   // On the shelf below the Boot.
   'frostspire-reach': { mailbox: [129.4, 0.5, 83.4, 45], board: [132, 0.5, 81.4, 45] },
-  // On the quay, at the end of the berth.
-  lashings: { mailbox: [2.4, 0.8, 42.1, 0], board: [7.5, 0.8, 40.4, -90] },
+  // On the quay: one at the gap that the bell stands in, the other up the right side of the berth.
+  lashings: { mailbox: [-6.7, 0.8, 44.7, 0], board: [7, 0.8, 39.6, -45] },
   // Where the way comes in under the leaf.
-  swelter: { mailbox: [-10, 1.05, 105.4, 20], board: [-3.4, 1.05, 104.8, -8] },
+  swelter: { mailbox: [-5.6, 1.05, 108.4, 10], board: [-3.4, 1.05, 104.8, -8] },
 };
 
 /** The two things of a town as rows of its list. Each is made for it: the version is its place among the towns. */
