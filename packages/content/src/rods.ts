@@ -7,6 +7,7 @@ import { NEAR_RODS } from './places/nearQuests.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
 import type { Rod } from './types.ts';
+import { UNDERSOLD_RODS } from './undersoldGear.ts';
 
 /**
  * Lanternquay sells three rods, each simply better than the last. Coral Steps
@@ -290,6 +291,7 @@ export const RODS: readonly Rod[] = [
   ...FROST_RODS,
   ...TRADE_RODS,
   ...QUARTERHOLM_RODS,
+  ...UNDERSOLD_RODS,
   // Made of Ithmere's shards at Linnet's bench (`BOSS_RECIPES` in fenGear.ts). For whoever
   // fights the bosses: a steady bar and great strength, and a coat of its own. Any steadier, and
   // with the best enchants it would land fish by itself (gear-systems.md, 4.5). In coins and

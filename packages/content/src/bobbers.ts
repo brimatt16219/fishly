@@ -11,6 +11,7 @@ import { QUARTERHOLM_BOBBERS } from './places/quarterholmGives.ts';
 import { SLAGWATER_BOBBERS } from './places/slagwaterFolk.ts';
 import { TRADE_BOBBERS } from './places/tradeQuests.ts';
 import type { Bobber } from './types.ts';
+import { UNDERSOLD_BOBBERS } from './undersoldGear.ts';
 
 /**
  * Bobbers, which are only looks: one everyone has, some sold in the tackle
@@ -329,4 +330,5 @@ export const BOBBERS: readonly Bobber[] = [
   ...EMBER_BOBBERS,
   ...BLOWN_BOBBERS,
   ...HUNT_BOBBERS,
+  ...UNDERSOLD_BOBBERS,
 ];

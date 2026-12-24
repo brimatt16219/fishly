@@ -35,6 +35,10 @@ export interface Gear {
   heavier: number;
   giants: number;
   second: number;
+  /** The chance that a second one of the very same kind comes up instead. */
+  again: number;
+  /** Times as many Giants for the fish after a bite that was let go by. */
+  knock: number;
   baitKept: number;
   baitStronger: number;
   parts: number;
@@ -125,6 +129,10 @@ export function gearOf(worn: Worn, at: Moment): Gear {
     all.flatMap(({ hold: one }) => (one ? { chance: one.chance, amount: one.seconds } : [])),
     MOST_GEAR.hold,
   );
+  const second = Math.min(
+    MOST_GEAR.second,
+    sum(all, (gives) => gives.second),
+  );
   const nap = Math.min(
     MOST_GEAR.nap,
     sum(all, (gives) => gives.nap),
@@ -165,10 +173,12 @@ export function gearOf(worn: Worn, at: Moment): Gear {
       MOST_GEAR.giants,
       times(all, (gives) => gives.giants),
     ),
-    second: Math.min(
-      MOST_GEAR.second,
-      sum(all, (gives) => gives.second),
+    second,
+    again: Math.min(
+      MOST_GEAR.second - second,
+      sum(all, (gives) => gives.again),
     ),
+    knock: times(all, (gives) => gives.knock),
     baitKept: 1 - (1 - baitKept(loadout)) * times(all, (gives) => 1 - (gives.bait?.kept ?? 0)),
     baitStronger: stronger,
     parts: Math.min(

@@ -32,6 +32,8 @@ const LIMITS = {
   blessed: [1.1, 3],
   xp: [0.5, 2],
   second: [0.01, 0.25],
+  again: [0.01, 0.25],
+  knock: [1.1, 4],
   nap: [0.5, 3],
   parts: [1.1, 2],
   outOfHours: [1.1, 2],

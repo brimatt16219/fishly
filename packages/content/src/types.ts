@@ -38,6 +38,7 @@ import type { HuntRules, HuntSecret } from './huntTypes.ts';
 import type { Inside } from './insideTypes.ts';
 import type { LampRules } from './lampTypes.ts';
 import type { Dye } from './maps/dyes.ts';
+import type { MarketRules } from './marketTypes.ts';
 import type { FruitId } from './orchard.ts';
 import type { PasserOdds, PasserRules } from './passerTypes.ts';
 import type { CrustRules } from './slagwaterTypes.ts';
@@ -76,6 +77,7 @@ export const AREA_IDS = [
   'mistmere-within',
   'emberjaw-within',
   'low-harbour',
+  'undersold',
   'pot-luck',
   'off-the-top',
   'near-isles',
@@ -524,6 +526,8 @@ export type Earn =
   | { by: 'blown' }
   /** Given for fish at a stall of Raftmarket (`raftmarket.ts`). Nothing gives it by itself. */
   | { by: 'swap' }
+  /** Bought at a stall of Undersold (`undersold.ts`). `thing` is its own id. Nothing gives it by itself. */
+  | { by: 'stall'; thing: string }
   /** Bought out of the hatch of Frostspire Reach that opens only in a blizzard (`frost.ts`). Nothing gives it by itself. */
   | { by: 'whiteout' }
   /** All of these fish caught, which belong together: `name` as in "the fish of the marrow". */
@@ -1187,6 +1191,8 @@ export interface Content {
   cups: CupRules;
   homes: HomeRules;
   dreams: DreamRules;
+  /** Undersold, the night market below the harbour. */
+  market: MarketRules;
   lamps: LampRules;
   titles: readonly Title[];
   /** Emotes, seats, friends and trading. */

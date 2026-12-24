@@ -5,6 +5,7 @@ import { CUP_QUESTS } from './insides/coralTale.ts';
 import { EAR_QUESTS } from './insides/emberTale.ts';
 import { FEN_TALE } from './insides/fenTale.ts';
 import { QUAY_QUESTS } from './insides/quayTale.ts';
+import { UNDERSOLD_QUESTS } from './insides/undersoldTale.ts';
 import { STEPS } from './maps/coralSteps.ts';
 import { CLIFF, LAWN, SAND, TERRACE } from './maps/rows.ts';
 import { NOTICING_QUESTS } from './noticingQuests.ts';
@@ -524,6 +525,7 @@ export const QUESTS: readonly Quest[] = [
   },
   ...CUP_QUESTS,
   ...QUAY_QUESTS,
+  ...UNDERSOLD_QUESTS,
   // ------------------------------------------------------------ Mistmere Fen
   {
     id: 'the-second-bell',

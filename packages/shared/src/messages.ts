@@ -44,7 +44,7 @@ export interface CaughtFish extends FishVariant {
   tier?: number;
   /** Landed at once, with no fight, by a player who has mastered the species. */
   quick?: true;
-  /** Coins of gold that were stuck to it, out of lava. They are the player's at once, apart from its price. */
+  /** Coins of gold that were stuck to it, out of lava, or that it had swallowed, out of the pool of Undersold. They are the player's at once, apart from its price. */
   gold?: number;
   /** Parts and relics that came up beside it, by id. */
   found?: string[];
@@ -215,6 +215,8 @@ export const ROOM = {
   scales: 'scales',
   /** Browser to room: a SwapRequest, at a stall of Raftmarket. Room to browser: a SwapMessage. */
   swap: 'swap',
+  /** Browser to room: a MarketRequest, for Undersold and its word. Room to browser: a MarketMessage. */
+  market: 'market',
   /** Room to browser: a YearMessage, for a player going round the seasons of Quarterholm. */
   year: 'year',
   /** Browser to room: a WordRequest. Room to browser: a WordMessage, from the owner. */
@@ -259,6 +261,8 @@ export interface ClockChange extends TowChoice, PlaceChoice {
    * or this player is put on it.
    */
   raft?: number | 'leaves' | 'on';
+  /** Undersold: goes on to the next night, or has this player know the word of this one. */
+  market?: 'next' | 'word';
   /** Lets the bell ring again at once. */
   bell?: true;
   /** Opens the basin of Quarterholm to this player. */

@@ -103,6 +103,7 @@ import { SLAGWATER_CUT_SECRETS } from './secret/slagwaterCut.ts';
 import { SNUFFED_LIGHT_SECRETS } from './secret/snuffedLight.ts';
 import { STOPCLOCK_SECRETS } from './secret/stopclock.ts';
 import { SWELTER_SECRETS } from './secret/swelter.ts';
+import { UNDERSOLD_SECRETS } from './secret/undersold.ts';
 import { WEATHER_ODDS } from './secret/weather.ts';
 import { WEIGHHOUSE_SECRETS } from './secret/weighhouse.ts';
 import { WHISTLING_ARCHES_SECRETS } from './secret/whistlingArches.ts';
@@ -116,6 +117,7 @@ import { STOPCLOCK } from './stopclock.ts';
 import { TOWNSFOLK } from './townsfolk.ts';
 import { NETS, TRAPS } from './traps.ts';
 import type { Content, FishSecret } from './types.ts';
+import { MARKET } from './undersold.ts';
 import { VARIANTS } from './variants.ts';
 import { WEATHER } from './weather.ts';
 import { WEEK } from './week.ts';
@@ -164,6 +166,7 @@ export const FISH_SECRETS: Readonly<Record<string, FishSecret>> = {
   ...MISTMERE_WITHIN_SECRETS,
   ...EMBERJAW_WITHIN_SECRETS,
   ...LOW_HARBOUR_SECRETS,
+  ...UNDERSOLD_SECRETS,
   ...OPEN_SEA_SECRETS,
   ...POT_LUCK_SECRETS,
   ...OFF_THE_TOP_SECRETS,
@@ -259,6 +262,7 @@ export const CONTENT: Content = {
   cups: CUPS,
   homes: HOMES,
   dreams: DREAMS,
+  market: MARKET,
   lamps: LAMP_ROUND,
   titles: TITLES,
   social: SOCIAL,

@@ -38,6 +38,7 @@ import { SLAGWATER_CUT_FISH } from './fish/slagwaterCut.ts';
 import { SNUFFED_LIGHT_FISH } from './fish/snuffedLight.ts';
 import { STOPCLOCK_FISH } from './fish/stopclock.ts';
 import { SWELTER_FISH } from './fish/swelter.ts';
+import { UNDERSOLD_FISH } from './fish/undersold.ts';
 import { WEIGHHOUSE_FISH } from './fish/weighhouse.ts';
 import { WHISTLING_ARCHES_FISH } from './fish/whistlingArches.ts';
 import { WINDFALL_ORCHARD_FISH } from './fish/windfallOrchard.ts';
@@ -146,6 +147,7 @@ export { LEVELS } from './levels.ts';
 export { LOOKS } from './looks.ts';
 export { DYES, type Dye } from './maps/dyes.ts';
 export { BLOCKING, ISLAND_PATHS, LANTERNQUAY_MAP, SEA_MAP } from './maps/lanternquay.ts';
+export type * from './marketTypes.ts';
 export { MOTH_IDS, MOTHS, type MothId, type MothKind, type MothRules } from './moths.ts';
 export { NOTICES } from './notices.ts';
 export {
@@ -353,6 +355,7 @@ export {
   TIMES_OF_DAY,
   WEATHERS,
 } from './types.ts';
+export { MARKET } from './undersold.ts';
 export { VARIANTS } from './variants.ts';
 export type * from './wanderTypes.ts';
 export { WARES, type Ware, type WareStand } from './wares.ts';
@@ -375,6 +378,7 @@ export const FISH: readonly FishSpecies[] = [
   ...MISTMERE_WITHIN_FISH,
   ...EMBERJAW_WITHIN_FISH,
   ...LOW_HARBOUR_FISH,
+  ...UNDERSOLD_FISH,
   ...OPEN_SEA_FISH,
   ...POT_LUCK_FISH,
   ...OFF_THE_TOP_FISH,

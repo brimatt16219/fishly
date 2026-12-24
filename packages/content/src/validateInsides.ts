@@ -132,8 +132,9 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams } = opens;
-  if (!quest && found === undefined && !time && !dreams) entry.fail('what opens it is nothing.');
+  const { quest, found, time, dreams, word } = opens;
+  if (!quest && found === undefined && !time && !dreams && !word)
+    entry.fail('what opens it is nothing.');
   if (time?.length === 0) entry.fail('it opens at no hour.');
   if (found !== undefined && !content.hidden.some(({ id }) => id === found)) {
     entry.fail(`${show(found)} is no hidden place.`);

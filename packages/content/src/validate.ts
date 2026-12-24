@@ -68,6 +68,7 @@ import { checkHunts, GREAT_AREA } from './validateHunts.ts';
 import { checkInsides } from './validateInsides.ts';
 import { checkLamps } from './validateLamps.ts';
 import { checkLargePlaces } from './validateLarge.ts';
+import { checkMarket } from './validateMarket.ts';
 import { checkPassers } from './validatePassers.ts';
 import { checkReplies, checkSays, checkSomeFish } from './validateSays.ts';
 import { checkSlagwater } from './validateSlagwater.ts';
@@ -120,6 +121,7 @@ export function validate(content: Content): string[] {
   checkPassers(content, problems);
   checkBird(content, problems);
   checkInsides(content, problems);
+  checkMarket(content, problems);
   checkLamps(content, problems);
   checkSlagwater(content, problems);
   checkBellows(content, problems);
@@ -484,6 +486,8 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
       break;
     // That the hatch sells it is checked with the Reach (`validateFrost.ts`).
     case 'whiteout':
+    // That a stall sells it is checked with Undersold (`validateMarket.ts`).
+    case 'stall':
       break;
     case 'fish':
       entry.text('earn.name', earn.name, 30);
@@ -549,6 +553,10 @@ function checkEarn(entry: Entry, earn: Earn, content: Content): void {
 const atLeastAsRare = (rarity: RarityId, than: RarityId): boolean =>
   RARITY_IDS.indexOf(rarity) >= RARITY_IDS.indexOf(than);
 
+/** Whether something is sold at a stall of Undersold. */
+const marketSells = ({ market }: Content, kind: string, id: string): boolean =>
+  market.stalls.some(({ wares }) => wares.some((ware) => ware.kind === kind && ware.id === id));
+
 function checkLoadout(content: Content, problems: string[]): void {
   const { baits, charms, bobbers, levels, variants, secrets, rules } = content;
   const list = new Entry('Loadout', problems);
@@ -570,7 +578,10 @@ function checkLoadout(content: Content, problems: string[]): void {
     entry.text('name', bait.name, LONGEST_NAME);
     entry.text('description', bait.description, LONGEST_DESCRIPTION);
     if (bait.soldIn !== null) entry.oneOf('soldIn', bait.soldIn, AREA_IDS);
-    else if (!MOTHS.kinds.some((moth) => moth.bait === bait.id)) {
+    else if (
+      !MOTHS.kinds.some((moth) => moth.bait === bait.id) &&
+      !marketSells(content, 'bait', bait.id)
+    ) {
       entry.fail('it is not sold, and no moth is this bait.');
     }
     entry.whole('price', bait.price, 1, 1_000_000);
@@ -655,7 +666,11 @@ function checkRods(content: Content, problems: string[]): void {
     checkRod(rod, levels.cap, entry);
     checkEffect(entry, rod.effect);
     if (rod.needs) checkEarn(entry, rod.needs, content);
-    if (rod.soldIn !== null && !shops.rodShops.some((shop) => shop.wares === rod.soldIn)) {
+    if (
+      rod.soldIn !== null &&
+      !shops.rodShops.some((shop) => shop.wares === rod.soldIn) &&
+      !marketSells(content, 'rod', rod.id)
+    ) {
       entry.fail(`it is sold in ${rod.soldIn}, where no rod shop sells it.`);
     }
     if (rod.coat) {

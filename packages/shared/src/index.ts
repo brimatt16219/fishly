@@ -455,6 +455,22 @@ export {
 } from './look.ts';
 export { luckMultiplier, tierChances } from './luck.ts';
 export {
+  halfOf,
+  type MarketBuyer,
+  type MarketMessage,
+  type MarketProblem,
+  type MarketRequest,
+  type MarketWord,
+  nightAfter,
+  readMarketRequest,
+  sayWord,
+  swallowedBy,
+  wallOf,
+  waresOn,
+  whyNotSold,
+  wordOfNight,
+} from './market.ts';
+export {
   type CaughtFish,
   CLOSE_HELD,
   CLOSE_RELOAD,

@@ -25,6 +25,7 @@ import {
   type LandedIn,
   type Loadout,
   levelAt,
+  MOST_GEAR,
   markOf,
   masterySale,
   masteryTier,
@@ -47,6 +48,7 @@ import {
   streakAfter,
   stream,
   streamSeed,
+  swallowedBy,
   type Tell,
   tellOf,
   variantPrices,
@@ -295,6 +297,8 @@ export class FishingHost {
   private readonly sinceShiny = new Map<string, number>();
   /** Clean catches in a row, for gear that lives by them. */
   private run = 0;
+  /** The last bite was let go by, for gear that answers only a second knock. */
+  private knocked = false;
   private hooked: Hooked | undefined;
   private fighting: Fighting | undefined;
   private pending: (() => void)[] = [];
@@ -431,7 +435,10 @@ export class FishingHost {
     // A great fish takes any hook, and leaves the bait on it.
     const { hunt } = water;
     const worn = hunt ? this.bare() : this.worn();
-    const gear = this.gearIn(water, worn);
+    const plain = this.gearIn(water, worn);
+    const gear = this.knocked
+      ? { ...plain, giants: Math.min(MOST_GEAR.giants, plain.giants * plain.knock) }
+      : plain;
     const rolled = rollCatch(content, conditionsOf({ water, worn, gear }), seed);
     if (!rolled) {
       const reason = hunt?.weak ?? 'Every fish in this water is too heavy for this rod.';
@@ -487,8 +494,10 @@ export class FishingHost {
       this.options.baitTaken?.(bait.id);
     }
     // The player's window on their own screen, and time for the connection both ways.
+    this.knocked = false;
     this.after((content.cast.hookSeconds + content.rules.bite.lateSeconds) * 1000, () => {
       this.reset();
+      this.knocked = true;
       send({ type: 'missed' });
     });
   }
@@ -650,7 +659,9 @@ export class FishingHost {
     // Read before the fish is counted. A second one comes only if both fit the bag.
     const second =
       !water.lone && (bagRoom?.() ?? Number.POSITIVE_INFINITY) > 1
-        ? rollSecond(content, conditionsOf(hooked), gear.second, seed)
+        ? (rollSecond(content, conditionsOf(hooked), gear.second, seed) ??
+          // Said again: the very same fish, but for what may be special about it.
+          (stream(seed, 'again')() < gear.again ? fish : undefined))
         : undefined;
     // One fish is owed for a win, so a second on the line wears its own.
     const owed = this.options.owedCoat?.();
@@ -667,7 +678,9 @@ export class FishingHost {
     const at = { fishId: fish.fishId, area, level: levelBefore, partTimes: gear.parts };
     const drops = since ? rollDrops(content, at, since(), seed) : [];
     const found = drops.flatMap((drop) => (drop.found ? drop.id : []));
-    const gold = slagOf(content.rules, water.liquid ?? 'water', seed);
+    const gold =
+      slagOf(content.rules, water.liquid ?? 'water', seed) ||
+      swallowedBy(content.market, water.area, seed);
     const caught: CaughtFish = {
       ...first,
       ...(gold > 0 && { gold }),
