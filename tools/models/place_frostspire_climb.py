@@ -463,8 +463,8 @@ def comb_bench(m, v):
     m.light(-1.2, 1.2, 0)
 
 
-@arm("steam-crack", 2)
-def steam_crack(m, v):
+@arm("warm-crack", 2)
+def warm_crack(m, v):
     """The snow has melted here, and what is under it is warm and wet and a little green."""
     m.cylinder(1.0, 0.05, 9).scale(1.3, 1, 0.8).paint("hallMoss")
     m.cylinder(0.7, 0.07, 8).scale(1.4, 1, 0.7).paint("rockDark")
