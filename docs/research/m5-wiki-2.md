@@ -134,3 +134,41 @@ The reports hold the full tables. Put together:
 | Which new ideas first | **How things look, fish and rods that surprise, livelier places and people.** "Knowing what to do" after them |
 
 What follows from it, proposed: a festival's fish stand on a page of their own that no other page or rod asks for, so that a newcomer can still finish everything else; potions, blessings, weathers and paid luck share one cap; a power of clothes and of an animal is small, is named in the list of what helps now, and clothes can be shown over others; a paid hour is announced once and never in the middle of a fight.
+
+### One by one
+
+The owner saw that some sixty ideas had been asked about under four headings, and asked for each. Five rounds followed, sixteen to a round, with the rule that what is not ticked is not built.
+
+**What the owner added in their own words**
+
+- **Windows that keep still.** "ALOT of resizing when i switch tabs"; text that overflows and pushes buttons out of line; rows and columns should keep one width and height within a tab.
+- **Icons for tabs** in place of words.
+- **A sea chart that is only the map:** "way too wordy", nothing under it for now.
+- **Auras and pixel effects** for the later rods, and for boats and clothes as well.
+- **Rods with abilities and moves of their own** in the fight.
+- **A mailbox in every large town** in place of codes: letters and presents from the maker, for events, gifts and apologies.
+
+| Group | Yes | Not to be built |
+| --- | --- | --- |
+| Menus | Bag and shops as pictures; wares that stand in the world; faces in the quest book | The quick wheel |
+| Rods, looks | A shape of their own; a reel bar each; people who repaint one | Tiny, huge and very long ones |
+| Fish, looks | Looks with a shape; a rare look for every small place | Shinies that are another thing; a page of all looks |
+| One's things | Furniture; joke boats and coloured wakes; masks and costumes; lamps worn and things over the head | |
+| Catches | All four: the call, the famous one, a wonder at every early island, fun facts | |
+| Fights | All four: a move for each Mythic, shy and slippery fish, saved hearts, what slows you | |
+| Rod powers | All four: the second press, something left for all, the counted helper, bait that changes it or fish it eats | |
+| Bait, fish | All four: bait that says whom it draws, daft bait, likings for Commons, the rod for the clumsy | |
+| Old islands | All four | |
+| Place tricks | All four: the charged catch, wild nights, old rods that open things, waters that take turns | |
+| To find | All four: the sleeping island, little things to spot, the find that helps all, the first bottle | |
+| Clearer | All four: the camera on what opened, stands with pictures, marks of trades, the day's heaviest on a board | |
+| People | All four: they notice you, topics to ask, clearer hints, friendlier old quests | |
+| Stories | All four: the password, the creature with daft tasks, the hero who comes home, riddles from one's own book | |
+| Guidance | All four: biting now, what next, what helps now, story lines at levels | |
+| The year | A night that builds; a cake of many fish; tiny and broken festivals | Codes: the mailbox instead |
+| With the maker | A joke hour that is called, inside the cap on luck; a sound for every rare sky | Guests at the music evening; one great fish for the whole world |
+| Rest | **Animals and rods that fish by themselves; one's run of clean catches,** shown to oneself with the best kept | A place that pays for idling; coins lost at a knock-out |
+| Together | Doors for two, slower alone; small bonuses beside a friend | Pranks; music for everyone near |
+| Odd ones | Fishing in sand, at one place; doors that ask to see a thing, which one keeps | A second money; brands and singers |
+
+Animals and rods that fish by themselves change the decision that there is no automatic fishing. Proposed: they bring little, only while their player is about and has done something within some minutes, half XP as traps do, and the watch for scripts knows of them.
