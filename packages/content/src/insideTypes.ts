@@ -221,6 +221,8 @@ export interface Inside {
   of: string;
   /** The models of all its rooms are in one file, `inside-<pack>`, sent for near its first door. */
   pack: string;
+  /** From how near a door out in the world that file is sent for, in metres, if less far than usual: where every new player passes by. */
+  sentWithin?: number;
   rooms: readonly InsideRoom[];
   doors: readonly InsideDoor[];
 }

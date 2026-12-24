@@ -285,8 +285,8 @@ const theSprings: InsideRoom = {
   ],
   things: [
     ['root-springs', 0, CAVE_FLOOR, 0, 0],
-    ['spring-bed', 0, CAVE_FLOOR, 0, 0, 0],
-    ['spring-bed', 0, CAVE_FLOOR, 0, 0, 1],
+    ['spring-bed', 0, CAVE_FLOOR - 1, 0, 0, 0],
+    ['spring-bed', 0, CAVE_FLOOR - 1, 0, 0, 1],
     ['chain-post', CHAIN.x, CAVE_FLOOR, CHAIN.z - 0.75, 0],
     ['spring-tuft', 0.3, CAVE_FLOOR, -5.6, 0, 0],
     ['spring-tuft', -10.6, CAVE_FLOOR, 4.6, 40, 1],
@@ -326,6 +326,8 @@ export const CAVE_INSIDES: readonly Inside[] = [
     name: 'Under the old quay',
     of: 'lanternquay',
     pack: 'first-rods',
+    // Nobody who is only learning to cast on the pier has to wait for it.
+    sentWithin: 12,
     rooms: [firstRods],
     doors: [
       {
@@ -356,6 +358,8 @@ export const CAVE_INSIDES: readonly Inside[] = [
     name: 'Under the steps',
     of: 'coral-steps',
     pack: 'borrowed-light',
+    // Nor whoever only walks about the village.
+    sentWithin: 12,
     rooms: [borrowedLight],
     doors: [
       {

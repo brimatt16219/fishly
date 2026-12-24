@@ -58,7 +58,7 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
       });
     },
     turnsOver: (kit, out, when) => {
-      hiss(kit, out, when, {
+      let end = hiss(kit, out, when, {
         filter: 'lowpass',
         from: 260,
         to: 900,
@@ -68,7 +68,6 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
         attack: 0.5,
         decay: 2.4,
       });
-      let end = when;
       for (const [after, pitch] of [
         [0, 131],
         [0.32, 165],
@@ -76,7 +75,7 @@ export function caveRecipes(tone: Tone, hiss: Hiss): Record<CaveEffect, Recipe> 
         [0.9, 196],
         [1.18, 147],
       ] as const) {
-        end = spring(kit, out, when + after, pitch, 0.1);
+        end = Math.max(end, spring(kit, out, when + after, pitch, 0.1));
       }
       return end;
     },

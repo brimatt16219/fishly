@@ -177,8 +177,9 @@ export class InsideShow {
   wanted(at: { x: number; z: number }): { packs: string[]; rooms: RoomsWanted } {
     const here = this.at(at);
     const near = this.doors.filter(
-      ({ room, x, z }) =>
-        room === here?.room.id && Math.hypot(x - at.x, z - at.z) < (here ? 60 : FETCH_WITHIN),
+      ({ room, x, z, inside }) =>
+        room === here?.room.id &&
+        Math.hypot(x - at.x, z - at.z) < (here ? 60 : (inside.sentWithin ?? FETCH_WITHIN)),
     );
     const packOf = ({ pack }: Inside): string => `inside-${pack}`;
     const rooms = near

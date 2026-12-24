@@ -268,7 +268,7 @@ def cave_candles(m, v):
         m.box(0.06, h * 0.5, 0.05).at(x + 0.08, h * 0.45, z).paint("paintWhite")
         m.lathe([(0.03, 0), (0.055, 0.06), (0.0, 0.19)], 5).at(x, 0.05 + h, z).paint("lantern").use("flame")
         m.lathe([(0.018, 0.01), (0.03, 0.05), (0.0, 0.11)], 5).at(x, 0.05 + h, z).paint("sparkWhite").use("flame")
-    m.light(0, 0.95, 0)
+    m.light(0, 0.8, 0)
 
 
 @first("rod-guestbook")
@@ -287,7 +287,7 @@ def rod_guestbook(m, v):
     m.box(0.04, 0.2, 0.04).at(0.46, 0.44, 0.22).paint("sunGold")
 
 
-@first("root-first")
+@first("root-first", sits="free")
 def root_first(m, v):
     """The root in the cave of the first rods: in at the back, round the water, and out to the south."""
     great_root(
@@ -443,7 +443,7 @@ def dull_stones(m, v):
         m.cylinder(0.06, 0.55, 5, top=0.04).tilt(x=24 * math.sin(a), z=-24 * math.cos(a)).at(0.05 * math.cos(a), 1.0 if v == 0 else 0.78, 0.05 * math.sin(a)).paint("rockLight")
 
 
-@second("root-borrowed")
+@second("root-borrowed", sits="free")
 def root_borrowed(m, v):
     """The root under Coral Steps: along the back, low, and out to the north-west. An arm of it holds the bung."""
     great_root(
@@ -468,7 +468,7 @@ def root_borrowed(m, v):
     )
 
 
-@second("boat-bung")
+@second("boat-bung", sits="free")
 def boat_bung(m, v):
     """The bung out of the bottom of the great boat: cork, a bronze ring in it, and a chain that goes nowhere now."""
     with m.group() as bung:
@@ -629,7 +629,7 @@ def rope_knot(m, v):
     m.stands(0.5)
 
 
-@third("great-rope")
+@third("great-rope", sits="free")
 def great_rope(m, v):
     """The rope of the great boat, wound round the root as often as it would go."""
     for i in range(7):
@@ -640,13 +640,13 @@ def great_rope(m, v):
     m.stands(0)
 
 
-@third("root-cuttings")
+@third("root-cuttings", sits="free")
 def root_cuttings(m, v):
     """The root in the heart of the Cuttings: up out of the peat, past the water, and off to the east over one's head."""
     great_root(
         m,
         [
-            (13.4, -0.8, -3.2, 0.5),
+            (13.4, -0.4, -3.2, 0.5),
             (13.45, 0.2, -4.6, 0.54),
             (13.3, 0.42, -6.4, 0.54),
             (13.4, 0.5, -8.0, 0.52),
@@ -767,7 +767,8 @@ def spring_door(m, v):
             m.box(0.5, 0.05, 0.05).tilt(z=12 * k).at(0, 0.42 * k - 0.02, 0.1).paint("bootStitch")
     slit.at(-0.1, 0.88, 0.76)
     with m.group() as loose:
-        coil(m, 4, 0.24, 0.95, 0.05, "iron", "rockLight")
+        ring = [(0.24 * math.cos(t), 0.05 + 0.044 * k, 0.24 * math.sin(t), 0.05) for k, t in ((k, k / 7 * math.tau) for k in range(19))]
+        tube(m, ring, "iron", 4)
     loose.tilt(x=50, z=-20).at(1.1, 0.9, 0.7)
     m.cylinder(0.14, 0.1, 8).tilt(x=90).at(-1.15, 0.9, 0.72).paint("brass")
 
@@ -829,22 +830,22 @@ def lost_in_bed(m, v):
         m.ball(0.22).scale(1, 0.7, 1.2).at(0.68, 0.06, 0).paint("canvasRed")
 
 
-@fourth("spring-bed", 2)
+@fourth("spring-bed", 2, sits="water")
 def spring_bed(m, v):
-    """The bottom of one of the pools, in terraces of rust that show as the water sinks. Its origin is the floor of the room."""
+    """The bottom of one of the pools, in terraces of rust that show as the water sinks. Its origin is a metre under the floor of the room."""
     outline = bed.pools["left" if v == 0 else "right"][1]
     cx, cz = sum(x for x, _ in outline) / len(outline), sum(z for _, z in outline) / len(outline)
     at = lambda k, s: (cx + (outline[k][0] - cx) * s, cz + (outline[k][1] - cz) * s)
     count = len(outline)
-    m.land([at(k, 1.03) for k in range(count)], -1.72, -1.95).paint("rustStoneDark")
-    for outer, inner, top, colour in ((1.02, 0.86, -0.62, "rustStoneTop"), (0.92, 0.66, -1.05, "rustStone"), (0.72, 0.44, -1.42, "kilnBrick")):
+    m.land([at(k, 1.03) for k in range(count)], -0.72, -0.95).paint("rustStoneDark")
+    for outer, inner, top, colour in ((1.02, 0.86, 0.38, "rustStoneTop"), (0.92, 0.66, -0.05, "rustStone"), (0.72, 0.44, -0.42, "kilnBrick")):
         for i in range(count):
             j = (i + 1) % count
-            m.land([at(i, outer), at(j, outer), at(j, inner), at(i, inner)], top, -1.8).paint(colour)
+            m.land([at(i, outer), at(j, outer), at(j, inner), at(i, inner)], top, -0.8).paint(colour)
     m.stands(0)
 
 
-@fourth("chain-post")
+@fourth("chain-post", sits="water")
 def chain_post(m, v):
     """A post with a pulley at the edge of the pool, and a chain over it that goes down to something heavy."""
     for x in (-0.3, 0.3):
@@ -859,7 +860,7 @@ def chain_post(m, v):
     m.stands(0.9, 0.5)
 
 
-@fourth("rudder-iron")
+@fourth("rudder-iron", sits="free")
 def rudder_iron(m, v):
     """The iron that a great rudder hung by: a long pin and two arms, rust and weed on it, and a ring for a chain."""
     m.cylinder(0.17, 2.9, 8).tilt(z=90).at(1.45, 0.3, 0).paint("bronzeDark")
@@ -874,7 +875,7 @@ def rudder_iron(m, v):
     m.stands(0)
 
 
-@fourth("root-springs")
+@fourth("root-springs", sits="free")
 def root_springs(m, v):
     """The root under the Caldera: along his left side, through the middle of a spring, and out to the north-west."""
     great_root(
@@ -891,5 +892,6 @@ def root_springs(m, v):
         10,
     )
     with m.group() as ring:
-        coil(m, 3, 0.78, 1.7, 0.08, "rustStone", "rustStoneTop")
+        turns = [(0.78 * math.cos(t), 0.08 + 0.057 * k, 0.78 * math.sin(t), 0.08) for k, t in ((k, k / 9 * math.tau) for k in range(28))]
+        tube(m, turns, "rustStone", 5)
     ring.tilt(x=90).at(-12.0, 0.28, -0.6)

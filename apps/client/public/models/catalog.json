@@ -47779,7 +47779,7 @@
      "lights": [
       [
        0.0,
-       0.95,
+       0.8,
        -0.0
       ]
      ],
@@ -47806,7 +47806,7 @@
      "lights": [
       [
        0.0,
-       0.95,
+       0.8,
        -0.0
       ]
      ],
@@ -47833,7 +47833,7 @@
      "lights": [
       [
        0.0,
-       0.95,
+       0.8,
        -0.0
       ]
      ],
@@ -47877,7 +47877,7 @@
   {
    "name": "root-first",
    "group": "inside-first-rods",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "root-first__0",
@@ -48472,7 +48472,7 @@
   {
    "name": "root-borrowed",
    "group": "inside-borrowed-light",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "root-borrowed__0",
@@ -48500,7 +48500,7 @@
   {
    "name": "boat-bung",
    "group": "inside-borrowed-light",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "boat-bung__0",
@@ -48948,7 +48948,7 @@
   {
    "name": "great-rope",
    "group": "inside-the-cuttings",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "great-rope__0",
@@ -48976,27 +48976,27 @@
   {
    "name": "root-cuttings",
    "group": "inside-the-cuttings",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "root-cuttings__0",
      "triangles": 970,
      "min": [
       12.382,
-      -1.156,
+      -0.815,
       -11.48
      ],
      "max": [
       18.872,
       3.185,
-      -2.895
+      -2.987
      ],
      "lights": [],
      "feet": [
       12.382,
       -10.827,
       14.824,
-      -2.895
+      -2.987
      ]
     }
    ]
@@ -49316,7 +49316,7 @@
    "variants": [
     {
      "node": "spring-door__0",
-     "triangles": 1182,
+     "triangles": 460,
      "min": [
       -1.8,
       -0.01,
@@ -49325,14 +49325,14 @@
      "max": [
       1.8,
       1.821,
-      1.59
+      1.455
      ],
      "lights": [],
      "feet": [
       -1.8,
       -0.7,
       1.8,
-      1.59
+      1.455
      ]
     }
    ]
@@ -49564,19 +49564,19 @@
   {
    "name": "spring-bed",
    "group": "inside-the-springs",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "spring-bed__0",
      "triangles": 356,
      "min": [
       -10.017,
-      -1.95,
+      -0.95,
       -5.016
      ],
      "max": [
       -1.983,
-      -0.62,
+      0.38,
       2.709
      ],
      "lights": [],
@@ -49592,12 +49592,12 @@
      "triangles": 356,
      "min": [
       1.983,
-      -1.95,
+      -0.95,
       -5.016
      ],
      "max": [
       10.017,
-      -0.62,
+      0.38,
       2.709
      ],
      "lights": [],
@@ -49613,7 +49613,7 @@
   {
    "name": "chain-post",
    "group": "inside-the-springs",
-   "sits": "ground",
+   "sits": "water",
    "variants": [
     {
      "node": "chain-post__0",
@@ -49641,7 +49641,7 @@
   {
    "name": "rudder-iron",
    "group": "inside-the-springs",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "rudder-iron__0",
@@ -49669,11 +49669,11 @@
   {
    "name": "root-springs",
    "group": "inside-the-springs",
-   "sits": "ground",
+   "sits": "free",
    "variants": [
     {
      "node": "root-springs__0",
-     "triangles": 1508,
+     "triangles": 1076,
      "min": [
       -13.256,
       -0.553,
