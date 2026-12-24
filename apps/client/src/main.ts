@@ -357,7 +357,7 @@ import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
-import { aOrAn, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
+import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
 import { SampleMenu } from './ui/SampleMenu';
 import { placesAhead, raftsAhead, SeaMarks, walkerAhead } from './ui/SeaMarks';
 import { type QualityChoice, SettingsPanel } from './ui/SettingsPanel';
@@ -5260,7 +5260,10 @@ async function start(): Promise<void> {
     }
     if (big) {
       const name = fishName({ ...variant, fishId }, { fish: FISH, variants: VARIANTS });
-      chatPanel.news(`You caught ${aOrAn(name)}`, undefined, { name, tier: rarityOfFish(fishId) });
+      chatPanel.news(`You caught${caughtA(name, variant.coat)}`, undefined, {
+        name,
+        tier: rarityOfFish(fishId),
+      });
       // With the card, for on a phone it would lie over the fish that is held up.
       if (rarest?.wonder.banner) {
         const { alone } = rarest.wonder;
@@ -5268,6 +5271,8 @@ async function start(): Promise<void> {
       }
     }
   };
+  /** Seconds that the scene of a daft bait has to itself before the card. */
+  const DAFT_ALONE = 1.6;
   /** The daft duck is on the hook, which says so. */
   const hasDuck = (): boolean =>
     BAITS.find(({ id }) => id === bagPanel.view?.bait)?.daft === 'squeaks';
@@ -5668,7 +5673,8 @@ async function start(): Promise<void> {
       markEarned();
     };
     // A special fish is seen over the player's head first: on a phone the card covers them.
-    const alone = aloneFor(design.id, variant);
+    // So is the scene that a daft bait makes.
+    const alone = Math.max(aloneFor(design.id, variant), fresh?.daft ? DAFT_ALONE : 0);
     if (alone > 0) cardDue = { after: alone, reveal };
     else reveal();
   };

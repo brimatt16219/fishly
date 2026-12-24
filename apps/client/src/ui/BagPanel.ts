@@ -963,7 +963,8 @@ export class BagPanel extends ListPanel {
 
   private baitRow(bait: Bait, bag: BagView): Row {
     const held = bag.baits.find((entry) => entry.id === bait.id)?.count ?? 0;
-    const does = [baitWords(bait), bait.description];
+    // Whom it draws comes before what is told of it, so that the pictures are seen at once.
+    const does = bait.draw ? [baitWords(bait)] : [baitWords(bait), bait.description];
     const inUse = bag.bait === bait.id;
     const take = (): void => this.options.request({ type: 'bait', baitId: bait.id });
     const use = this.useButton(bait.name, inUse, take);
@@ -1029,7 +1030,7 @@ export class BagPanel extends ListPanel {
   }
 
   /** Whom a bait draws here: the fish that the player knows, and dark shapes of the others. */
-  private whomDrawn({ id }: Bait): HTMLElement {
+  private whomDrawn({ id, description }: Bait): HTMLElement {
     const { book, dark, area } = this.options.draws();
     const draws = drawsOf(id, area, book, dark);
     const box = document.createElement('div');
@@ -1055,6 +1056,7 @@ export class BagPanel extends ListPanel {
     const words = drawsWords(draws);
     if (pictures.childElementCount > 0) box.append(pictures);
     if (words) box.append(this.text(words, 'label'));
+    box.append(this.text(description, 'detail'));
     return box;
   }
 

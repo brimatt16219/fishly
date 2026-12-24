@@ -39,7 +39,7 @@ import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
 import { Actor } from '../social/Actor';
 import type { Named } from '../ui/ChatPanel';
-import { aOrAn, rarityOfFish, rate } from '../ui/rarity';
+import { caughtA, rarityOfFish, rate } from '../ui/rarity';
 import type { PlayerView } from './Connection';
 import { Glide, type Spot } from './Glide';
 
@@ -489,7 +489,7 @@ class Other {
     if (shown.news) {
       const fish = fishName(shown, { fish: FISH, variants: VARIANTS });
       const about = { name: fish, tier: rarityOfFish(shown.fishId) };
-      this.world.news?.(shown.playerId, `${this.name} caught ${aOrAn(fish)}`, about);
+      this.world.news?.(shown.playerId, `${this.name} caught${caughtA(fish, shown.coat)}`, about);
       if (rarest?.wonder.banner) {
         this.world.wonder?.(shown.playerId, rarest.name, fish, `${this.name} has it.`);
       }

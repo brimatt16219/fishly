@@ -125,4 +125,4 @@ const SHAPES: Readonly<Record<OutlineId, readonly string[]>> = {
   skim: ['..ii.......ii.', '...iii...iii..', 'iiiiiiiiiiiiii', '...iii...iii..', '..ii.......ii.'],
 };
 
-export const shapeSprite = (shape: OutlineId): Sprite => drawnWith(SHAPES[shape], 'k');
+export const shapeSprite = (shape: OutlineId): Sprite => drawnWith(SHAPES[shape], 'b');

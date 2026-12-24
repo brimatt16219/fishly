@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { CALLS } from '@fishly/content';
 import { CONTENT } from '@fishly/content/secret';
 import {
   type Loadout,
@@ -575,6 +576,10 @@ describe('the fight', () => {
     if (result.type !== 'result' || result.outcome !== 'landed') throw new Error('Not landed');
     expect(result.standing.level).toBe(2);
     expect(game.sights.at(-1)).toMatchObject({ type: 'landed', level: 2 });
+    // Something is called out over it, and the player and those near hear the same.
+    const { call } = result.fish;
+    expect(CALLS[call ?? -1]?.line).toBeTruthy();
+    expect(game.sights.at(-1)).toMatchObject({ fish: { call } });
   });
 
   it('says when a new species finishes its page of the book, and only then', () => {
