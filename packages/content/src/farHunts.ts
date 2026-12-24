@@ -1,0 +1,350 @@
+import type { Hunt } from './huntTypes.ts';
+import { inSea, QUAY } from './places/lashings/at.ts';
+import type { Corner } from './types.ts';
+
+/**
+ * The hunts past the first three (task 5.30): one more for the sea near home,
+ * and one for each large place that stands. Those have a rota of their own, so
+ * that a player near home does not wait for what they cannot reach yet.
+ */
+
+/** There and back again beside itself, for whatever goes up and down one water. */
+function upAndDown(line: readonly Corner[], apart = 0.75): Corner[] {
+  const round = (metres: number): number => Math.round(metres * 100) / 100;
+  const beside = (side: 1 | -1): Corner[] =>
+    line.map(([x, z], i) => {
+      const [fromX, fromZ] = line[Math.max(0, i - 1)] ?? [x, z];
+      const [toX, toZ] = line[Math.min(line.length - 1, i + 1)] ?? [x, z];
+      const long = Math.hypot(toX - fromX, toZ - fromZ) || 1;
+      return [
+        round(x + ((toZ - fromZ) / long) * apart * side),
+        round(z - ((toX - fromX) / long) * apart * side),
+      ];
+    });
+  return [...beside(1), ...beside(-1).reverse()];
+}
+
+export const NOBODYS_SHIP: Hunt = {
+  id: 'nobodys-ship',
+  name: "Nobody's Ship",
+  area: 'open-sea',
+  level: 22,
+  fish: 'nobodys-ship',
+  begins: { by: 'clock' },
+  way: {
+    corners: [
+      [-176, 372],
+      [-140, 398],
+      [-104, 412],
+      [-66, 402],
+      [-40, 378],
+    ],
+    speed: 0.3,
+  },
+  stays: 480,
+  form: 'together',
+  thing: {
+    kind: 'lure',
+    drifts: 7,
+    beat: 0.95,
+    strokes: { least: 2, most: 5 },
+    listens: 9,
+    opens: 17,
+    longer: { seconds: 2, most: 10 },
+    near: 30,
+  },
+  body: [
+    [0, 3.4, 2.2],
+    [0, 0.2, 3.1],
+    [0, -3.2, 2.2],
+  ],
+  reach: 1,
+  words: {
+    where: 'Open sea, by Gullwing Bar',
+    news: 'A ship has been seen south of Lanternquay, out by Gullwing Bar. It is on no list.',
+    unknown: 'A ship with no name',
+    near: 'It strikes its bell and listens. Count the strokes, and ring back as many!',
+    weak: 'Your rod would never hold that. Ring back as often as it strikes: that is paid for.',
+    work: 'Ring your bell',
+    gone: 'The ship has put its lamp out. There is nothing where it was.',
+    landed: 'The ship was the smallest part of it. It has gone down smiling.',
+    book: [
+      'The man at the rail never moves. He is very well made.',
+      'It has eaten nobody. It only wants to be rung back, and by the right number.',
+      'The lamp, the mast and the washing on the line are all one feeler.',
+    ],
+  },
+  pays: { helped: { coins: 390, xp: 480 }, gone: { coins: 130, xp: 160 } },
+};
+
+export const HOUSE_THAT_LEFT: Hunt = {
+  id: 'house-that-left',
+  name: 'The House That Left',
+  area: 'mistmere-fen',
+  level: 35,
+  fish: 'doorkeeper',
+  begins: { by: 'clock', far: true },
+  way: {
+    corners: upAndDown([
+      [-299, -239.5],
+      [-299, -234.5],
+      [-302, -230],
+      [-305, -225.5],
+      [-303.5, -220.5],
+      [-299.5, -217.5],
+    ]),
+    closed: true,
+    speed: 0.42,
+  },
+  stays: 480,
+  form: 'each',
+  thing: {
+    kind: 'windows',
+    windows: [
+      [1.75, 1.7],
+      [1.75, 0],
+      [1.75, -1.7],
+      [-1.75, 1.7],
+      [-1.75, 0],
+      [-1.75, -1.7],
+    ],
+    lit: 1,
+    burns: { least: 9, most: 15 },
+    again: 11,
+    near: 13,
+  },
+  body: [
+    [0, 1.3, 1.9],
+    [0, -1.3, 1.9],
+  ],
+  reach: 1.9,
+  words: {
+    where: 'Mistmere Fen, the lanes',
+    news: 'One of the drowned houses of Mistmere Fen has stood up, and is going for a walk.',
+    unknown: 'A house on its way',
+    near: 'Somebody is at home where there is light. Cast at a lit window!',
+    weak: 'Whoever keeps that door is too heavy for your rod. You can always knock.',
+    work: 'Knock',
+    gone: 'The house has sat down again, not quite where it was.',
+    landed: 'The house has sat down again, not quite where it was.',
+    book: [
+      'It has slept under that floor since before there was a floor.',
+      'Every lit window has a doorkeeper behind it, and each of them thinks that you are the guest.',
+      'It is always back before the bell. The neighbours pretend not to have noticed.',
+    ],
+  },
+  pays: { helped: { coins: 900, xp: 760 }, gone: { coins: 300, xp: 250 } },
+};
+
+export const SLOWBURN: Hunt = {
+  id: 'slowburn',
+  name: 'Slowburn',
+  area: 'emberjaw-caldera',
+  level: 60,
+  fish: 'slowburn',
+  begins: { by: 'clock', far: true },
+  way: {
+    corners: upAndDown(
+      [
+        [537, -476.5],
+        [538.2, -471],
+        [538.6, -466.5],
+        [537.8, -462.8],
+        [536.2, -460.6],
+      ],
+      0.4,
+    ),
+    closed: true,
+    speed: 0.6,
+  },
+  lies: 1.2,
+  heat: true,
+  stays: 480,
+  form: 'together',
+  thing: {
+    kind: 'crust',
+    anvils: [
+      [531.46, -464.2],
+      [533.86, -470.28],
+    ],
+    reach: 1.9,
+    strokes: 6,
+    glows: 20,
+    smith: 1.1,
+  },
+  body: [
+    [0, 1.6, 1],
+    [0, 0, 1],
+    [0, -1.8, 0.9],
+    [0, -3.6, 0.7],
+  ],
+  reach: 1.6,
+  words: {
+    where: 'The Caldera, the Slowfire',
+    news: 'Something is turning over in the Slowfire of Emberjaw Caldera, and going hard.',
+    unknown: 'Something with a crust',
+    near: 'Nothing holds in that crust. Strike the two anvils by turns, and cast as it glows!',
+    weak: 'That rod would burn, or break. The anvils ask for none, and are paid for.',
+    work: 'Strike',
+    gone: 'The crust has closed for good. It has gone down to where it is warmer.',
+    landed: 'The last of the crust fell off, and the whole channel lit up.',
+    book: [
+      'It is cold. That is all that is the matter with it.',
+      'Two hammers by turns sound to it like somebody coming with coal.',
+      'Smiths say it began as a spark that did not want to be hurried.',
+    ],
+  },
+  pays: { helped: { coins: 1600, xp: 1100 }, gone: { coins: 520, xp: 360 } },
+};
+
+export const WALKING_LIGHT: Hunt = {
+  id: 'walking-light',
+  name: 'The Walking Light',
+  area: 'frostspire-reach',
+  level: 95,
+  fish: 'walking-light',
+  begins: { by: 'clock', far: true },
+  way: {
+    corners: [
+      [-124, -935],
+      [-112, -930],
+      [-107, -920],
+      [-112, -909],
+      [-124, -905],
+      [-134, -910],
+      [-137, -920],
+      [-133, -930],
+    ],
+    closed: true,
+    speed: 0.6,
+  },
+  lies: 5.85,
+  stays: 420,
+  form: 'each',
+  thing: { kind: 'candle', sees: 2.4, looks: 7, again: 70 },
+  body: [],
+  reach: 2.7,
+  words: {
+    where: 'Frostspire Reach, the lake',
+    news: 'A light is going through the rooms under the lake of Frostspire Reach.',
+    unknown: 'A light under the ice',
+    near: 'Saw a hole on its way and wait there. It stops at each one, to see who is up so late.',
+    weak: 'Your rod could not lift even that.',
+    gone: 'Under the ice somebody has gone to bed, and taken the light along.',
+    landed: 'Under the ice somebody has gone to bed, and taken the light along.',
+    book: [
+      'It goes from room to room to see that everybody is asleep. Nobody has told it that this is a lake.',
+      'It lights another at itself and gives you that one. Its own does not grow smaller by it.',
+      'The ice sings before it, very softly, like a floor at night.',
+    ],
+  },
+  pays: { helped: { coins: 0, xp: 0 }, gone: { coins: 0, xp: 0 } },
+};
+
+export const LONG_DRINK: Hunt = {
+  id: 'long-drink',
+  name: 'The Long Drink',
+  area: 'swelter',
+  level: 95,
+  fish: 'long-drink',
+  begins: { by: 'clock', far: true },
+  // From its mouth, down on the river, to where the trees begin.
+  way: {
+    corners: [
+      [530.5, -845],
+      [532, -852],
+      [530.5, -859],
+      [533, -866],
+      [532, -873],
+      [535, -879],
+    ],
+    speed: 0.2,
+  },
+  lies: 0.72,
+  stays: 480,
+  form: 'together',
+  thing: { kind: 'gulps', drinks: 13, falls: 2.3, pours: 0.8, slowest: 1.1, near: 12 },
+  body: [[0, 0, 1.5]],
+  reach: 1.2,
+  words: {
+    where: 'Swelter, the Steeped River',
+    news: 'Something green has come down out of the trees of Swelter, and put its mouth in the river.',
+    unknown: 'Something very thirsty',
+    near: 'A line holds only where the mouthful is. Pour for it as it drinks, and it goes down slower!',
+    weak: 'Your rod would never hold that. Pour it another as it drinks: that is paid for.',
+    work: 'Pour for it',
+    gone: 'It has had enough, and gone back up. The river is a hand lower.',
+    landed: 'It hiccupped, and gave back a small lake.',
+    book: [
+      'One end of it is thirsty. The other has not heard yet.',
+      'It means to have one small one, every time.',
+      'Its hiccup has put out fires as far off as the town.',
+    ],
+  },
+  pays: { helped: { coins: 2200, xp: 1500 }, gone: { coins: 730, xp: 500 } },
+};
+
+/** A spot in the frame of the quay of Lashings, in the sea: `u` to the right of its middle line, `v` out along it. */
+const byQuay = (u: number, v: number): Corner => {
+  const { x, z } = inSea(QUAY.at(u, v));
+  return [x, z];
+};
+
+export const BAILIFF: Hunt = {
+  id: 'bailiff',
+  name: 'The Bailiff',
+  area: 'lashings',
+  level: 20,
+  fish: 'bailiff',
+  begins: { by: 'clock', far: true },
+  // The Empty Berth has had room for one more ship all along, and it is as broad as two.
+  way: {
+    corners: upAndDown([byQuay(0, 28), byQuay(0, 32), byQuay(0, 36)], 0.35),
+    closed: true,
+    speed: 0.2,
+  },
+  stays: 480,
+  form: 'together',
+  thing: {
+    kind: 'ropes',
+    ropes: [byQuay(6, 29), byQuay(-5.4, 31), byQuay(6, 37.5), byQuay(-5.4, 37.5)],
+    reach: 1.7,
+    every: 27,
+    warns: 5,
+    holds: 30,
+    eachMore: 5,
+    slips: 5,
+    gains: 0.06,
+  },
+  body: [
+    [1.2, 1, 2.3],
+    [-1.2, 1, 2.3],
+    [0, -1.6, 2.3],
+  ],
+  reach: 1,
+  words: {
+    where: 'Lashings, the Empty Berth',
+    news: 'Something as broad as two ships has come up in the Empty Berth of Lashings, about a debt.',
+    unknown: 'Somebody about a debt',
+    near: 'Pull at it, and keep a rope hauled: if none is held as it leans, it slips every line!',
+    weak: 'Your rod would never hold that. Haul the ropes that hold the town: that is paid for.',
+    work: 'Haul the rope',
+    gone: 'It has written something down and gone. It will be back about it.',
+    landed: 'It was given an old tin, wrote out a receipt, and left content.',
+    book: [
+      'It comes for what is owed since the first two ships were tied together. Nobody remembers what that was.',
+      'It takes anything, as long as it is handed over properly. An empty tin will do.',
+      'Its mouth has a lock on it. It has mislaid the key and does not wish to talk about that.',
+    ],
+  },
+  pays: { helped: { coins: 560, xp: 560 }, gone: { coins: 190, xp: 190 } },
+};
+
+export const FAR_HUNTS: readonly Hunt[] = [
+  NOBODYS_SHIP,
+  BAILIFF,
+  HOUSE_THAT_LEFT,
+  SLOWBURN,
+  LONG_DRINK,
+  WALKING_LIGHT,
+];

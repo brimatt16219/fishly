@@ -1,4 +1,5 @@
 import { ITHMERE } from './bosses.ts';
+import { FAR_HUNTS } from './farHunts.ts';
 import type { Hunt, HuntRules } from './huntTypes.ts';
 import { SEA } from './sea.ts';
 import type { Corner } from './types.ts';
@@ -193,9 +194,10 @@ export const HUNTS: HuntRules = {
   clock: { minutes: 12, notice: 120 },
   most: 2,
   level: 3,
+  ahead: 15,
   near: 110,
   // Gentler than a boss's: a snapped line costs only the moment it takes to throw again.
   line: { ...line, grip: { ...line.grip, start: 0.7, drainSeconds: 5 }, recastSeconds: 2 },
   stirs: 10,
-  hunts: [LONG_LANTERN, YAWNSHELL, HUM_BELOW],
+  hunts: [LONG_LANTERN, YAWNSHELL, HUM_BELOW, ...FAR_HUNTS],
 };
