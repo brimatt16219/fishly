@@ -1198,6 +1198,9 @@ async function start(): Promise<void> {
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
           rains: temple?.back ?? [],
+          warm: HAZARDS.gear.flatMap(({ id, against }) =>
+            bagPanel.view?.keys.includes(id) ? [against] : [],
+          ),
           ranks: crewSide.ranks,
           word: market?.knows === true,
           rods: ownRods(),

@@ -6108,6 +6108,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       market,
       next,
       turtle,
+      caves,
+      coat,
     } = raw as Record<string, unknown>;
     // Turnturtle goes over ('up'), goes back in a few seconds ('back'), or lies as she always did ('lies').
     if (turtle !== undefined) this.caves.turtle.force(turtle);
@@ -6115,6 +6117,8 @@ export class IslandRoom extends Room<{ state: IslandState }> {
     if (typeof oil === 'number') this.reach.fill(oil, seconds());
     const seat = this.seats.get(client.sessionId);
     if (jobs === true && seat) this.jobs.finish(seat);
+    // What a player has done in the caves, as their record has it: `['opened:larder-door', 'warm:wax']`.
+    if (Array.isArray(caves) && seat) this.caves.put(seat, caves.map(String));
     if (letter === true && seat) this.leaveTestLetter(seat);
     if (typeof hall === 'number' && hall > 0 && hall < 1000 && seat) {
       seat.hall.wait(hall);
@@ -6168,6 +6172,11 @@ export class IslandRoom extends Room<{ state: IslandState }> {
       this.temple.force(seat, rains as number);
     }
     if (sweetNod === true && seat) this.hazards.give(seat, 'sweet-nod');
+    // The warmest suit there is, for that visit.
+    if (coat === true && seat) {
+      seat.bag.made('key', 'down-suit', 1);
+      this.sendBag(seat);
+    }
     if (boss !== undefined) this.boss.force(boss, seconds());
     if (hart !== undefined) this.hart.force(hart, seconds());
     if (seat) this.playtest?.choose(seat, raw, seconds());

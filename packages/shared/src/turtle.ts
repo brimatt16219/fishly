@@ -72,9 +72,19 @@ export function turtleWays(
 export const isOnHull = ({ hull }: Pick<TurtleRules, 'hull'>, x: number, z: number): boolean =>
   inside(hull, x, z);
 
-/** Whether somebody may stand at a spot in her while she is up: on her floor, and not in the well. */
+/** How far from the rim of the well somebody is set down, in metres. */
+const DRY = 0.6;
+const SIDES = [
+  [0, 0],
+  [DRY, 0],
+  [-DRY, 0],
+  [0, DRY],
+  [0, -DRY],
+] as const;
+
+/** Whether somebody may stand at a spot in her while she is up: on her floor, and not in the well or on its rim. */
 const isOnFloor = ({ inside: floor, well }: TurtleRules, x: number, z: number): boolean =>
-  inside(floor, x, z) && !inside(well, x, z);
+  inside(floor, x, z) && !SIDES.some(([dx, dz]) => inside(well, x + dx, z + dz));
 
 const STEP = 0.25;
 const MOST = 9;

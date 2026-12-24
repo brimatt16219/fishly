@@ -88,10 +88,10 @@ const THINGS: readonly Row[] = [
   ['driftwood', 20.8, SAND, 6.2, 60, 1],
   ['bench', 17.4, SAND, 9.2, 200],
   ['rope-coil', 3.6, SAND, 12.6],
-  ['sea-thrift', -12.2, SAND, 12.8, 0, 0],
-  ['sea-thrift', -18.6, SAND, 9.4, 80, 1],
-  ['sea-thrift', 10.4, SAND, 14.8, 40, 0],
-  ['sea-thrift', 21.6, SAND, 9.4, 140, 1],
+  ['shore-grass', -12.2, SAND, 12.8, 0, 0],
+  ['shore-grass', -18.6, SAND, 9.4, 80, 2],
+  ['shore-grass', 10.4, SAND, 14.8, 40, 0],
+  ['shore-grass', 21.6, SAND, 9.4, 140, 2],
   ['gull', 19.8, SAND, 3.6, -40],
 ];
 
@@ -140,7 +140,6 @@ export const TURNTURTLE: PlaceData = {
     'hush-sign': 0.5,
     'slipper-rack': 0.85,
     'turtle-root': 0.6,
-    'sea-thrift': 0.4,
   },
   dock: {
     x: 3.4,

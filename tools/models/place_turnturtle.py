@@ -223,7 +223,8 @@ def inside(m, v):
     for i in range(len(WELL)):
         j = (i + 1) % len(WELL)
         m.loft([[(p[0], h, p[1]) for p in (WELL[i], rim[i], rim[j], WELL[j])] for h in (y - 1.1, y + 0.3)]).paint("woodPale" if i % 2 else "plank")
-    m.land(WELL, y - 1.0, y - 1.1).paint("glassDeep")
+    # Over the sand that she lies on, which would show through the water.
+    m.land(WELL, y - 0.75, y - 1.1).paint("glassDeep")
     # Ribs up her sides.
     for x in (-18, -14.1, -10.8, -4.8, -0.6, 3.6, 9.3, 13.1, 16.9, 21):
         for side in (-1, 1):

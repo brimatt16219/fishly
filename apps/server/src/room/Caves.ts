@@ -110,6 +110,12 @@ export class Caves {
     this.turtle.greet(seat);
   }
 
+  /** Development tools: a player has done just this. */
+  put(seat: Seat, found: readonly string[]): void {
+    this.keep(seat, readCaveDeeds(this.rules, { found }));
+    this.greet(seat);
+  }
+
   /** The lamps that burn in the Cuttings, for the shared state. */
   get hung(): number {
     return this.left;
