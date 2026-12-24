@@ -1,4 +1,8 @@
-import type { PetRules, PetSpot } from './petTypes.ts';
+import joints from './petJoints.json' with { type: 'json' };
+import type { PetJoints, PetRules, PetSpot } from './petTypes.ts';
+
+/** By an animal's id. The Blender script reads them too. */
+export const PET_JOINTS = joints as unknown as Readonly<Record<string, PetJoints>>;
 
 const at = (x: number, z: number, turn: number): PetSpot => ({ x, z, turn });
 

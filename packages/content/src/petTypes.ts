@@ -86,3 +86,13 @@ export interface PetRules {
   /** How near one has to be to stroke one, by where the two players stand, in metres. */
   strokeReach: number;
 }
+
+/** Where the head of an animal sits on its body, however that holds itself, and its hat on the head, in metres. */
+export interface PetJoints {
+  sits: readonly [number, number, number];
+  steps: readonly [number, number, number];
+  lies: readonly [number, number, number];
+  hat: readonly [number, number, number];
+  /** How large a hat it takes. */
+  size: number;
+}

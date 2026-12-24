@@ -112,6 +112,7 @@ import {
 } from './gear';
 import { darkIcon, gearIcon } from './gearIcons';
 import { coins, type ListPage, ListPanel, ofThing, pictureScale, type Row } from './ListPanel';
+import { PET_PICTURE } from './PetPanel';
 import { comesFrom } from './pouchWords';
 import { rate } from './rarity';
 import { keptWords, mealWords, nextMeal } from './rodAbility';
@@ -230,6 +231,15 @@ export interface BagPanelOptions {
   askNet: (request: NetRequest) => void;
   /** The traps near enough to see to. */
   trapsNear: () => readonly TrapView[];
+  /** The animals won by kindness: how many are the player's, the one that goes along, and the panel where they are seen to. */
+  pets?: {
+    view: () => {
+      count: number;
+      along: { name: string; words: string; kind: string; hat: string } | undefined;
+    };
+    picture: (kind: string, hat: string) => Promise<ImageData | undefined>;
+    open: () => void;
+  };
   /** The player's diving bird, if it is theirs, and the panel where it is seen to. */
   bird?: {
     view: () => BirdView | null;
@@ -1242,11 +1252,33 @@ export class BagPanel extends ListPanel {
     ];
   }
 
+  /** The animals, for whoever has met one. */
+  private petRow(): Row[] {
+    const { pets } = this.options;
+    const view = pets?.view();
+    if (!pets || !view || view.count === 0) return [];
+    const { along, count } = view;
+    const { kind = 'cat', hat = '' } = along ?? {};
+    return [
+      {
+        key: 'pets',
+        name: along?.name ?? 'Your animals',
+        cell: {
+          art: `pet ${kind} ${hat}`,
+          draw: this.modelCell(() => pets.picture(kind, hat), PET_PICTURE),
+          foot: along ? 'With you' : 'Aboard',
+        },
+        details: along ? [along.words] : [`${count} on your boat`],
+        buttons: [this.button('See to them', () => pets.open())],
+      },
+    ];
+  }
+
   /** The places, one by one, then what can be let down here, and the nets. */
   private trapRows(bag: BagView): (Row | HTMLElement)[] {
     const { traps, level } = this.options;
     const { open, next } = traps.places(level());
-    const rows: (Row | HTMLElement)[] = this.birdRow();
+    const rows: (Row | HTMLElement)[] = [...this.birdRow(), ...this.petRow()];
     if (open > 0) rows.push(this.group(`In the water: ${traps.all.length} of ${open}`));
     rows.push(...traps.all.map((trap) => ofThing('trap', trap.kindId, this.trapRow(trap))));
     if (next !== undefined) rows.push(this.text(`One more place at level ${next}`, 'label'));

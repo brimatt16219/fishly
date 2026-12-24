@@ -268,6 +268,11 @@ export class Boats {
     return this.carrying(ownerId) ?? this.boats.get(ownerId);
   }
 
+  /** Whether an id is that of something that carries people and is no boat. */
+  isCarrier(ownerId: string): boolean {
+    return this.carriers.some(({ id }) => id === ownerId);
+  }
+
   /** The carrier whose id it is, if its place is known. */
   private carrying(ownerId: string): Carrier | undefined {
     return this.carriers.find(({ id, isKnown }) => isKnown && id === ownerId);

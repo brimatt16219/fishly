@@ -7,6 +7,7 @@ import {
   HAGGLE,
   LOOKS,
   MARKET,
+  PETS,
   PUZZLES,
   QUESTS,
   RAFTMARKET,
@@ -20,7 +21,7 @@ import {
   WEATHER,
   WEIGHHOUSE,
 } from '@fishly/content';
-import { type Mood, WalkMap } from '@fishly/shared';
+import { type Mood, type PetView, WalkMap } from '@fishly/shared';
 import { BedPanel } from '../cinderbloom/BedPanel';
 import { NotePanel } from '../desk/NotePanel';
 import { WordPanel } from '../desk/WordPanel';
@@ -49,6 +50,7 @@ import { ListPanel, pictureScale } from '../ui/ListPanel';
 import { LookMaker } from '../ui/LookMaker';
 import { NoticePanel } from '../ui/NoticePanel';
 import { PeoplePanel } from '../ui/PeoplePanel';
+import { PetPanel } from '../ui/PetPanel';
 import { peopleTabs } from '../ui/peopleTabs';
 import { paint } from '../ui/pixelArt';
 import { QuestPanel } from '../ui/QuestPanel';
@@ -445,6 +447,31 @@ export function makeWindows(player: MadeUp): Opening[] {
       whisper: nothing,
     }),
   );
+  const petsOf = PETS.kinds.map(
+    ({ id, visits }, i): PetView => ({
+      kind: id,
+      visits: isFull ? visits : 1,
+      won: isFull,
+      name: isFull && i % 2 === 0 ? 'Marmalade II' : '',
+      hat: isFull ? 'souwester' : '',
+      along: isFull && i === 0,
+      grown: isFull ? 1_500 : 0,
+      strokes: isFull ? 1_234 : 0,
+      full: 0,
+    }),
+  );
+  const animals = add(
+    new PetPanel({
+      pets: () => (isFull ? petsOf : petsOf.slice(0, 1)),
+      hats: () => PETS.hats.slice(0, isFull ? 5 : 1).map(({ id }) => id),
+      full: (kind) => (kind === 'duck' ? 9_000_000 : 0),
+      bag: () => bag,
+      picture: () => oval(28, 28),
+      hatPicture: () => oval(28, 28),
+      fish: () => oval(SMALL.shown.width, SMALL.shown.height),
+      ask: nothing,
+    }),
+  );
   const bird = add(
     new BirdPanel({
       bird: () => ({
@@ -699,6 +726,9 @@ export function makeWindows(player: MadeUp): Opening[] {
     ...MARKET.stalls.map(({ id }) => ({ name: `stall-${id}`, open: () => stall.open(id) })),
     { name: 'password', open: () => password.open() },
     { name: 'bird', open: () => bird.open() },
+    { name: 'animals', open: () => animals.open('cat') },
+    { name: 'animals-food', open: () => animals.open('cat', true) },
+    { name: 'animals-name', open: () => animals.askName('cat') },
     { name: 'haul', open: () => haul.open(landed, { traps: 2, left: 3, mayBait: true }) },
     { name: 'bed', open: () => bed.open() },
     { name: 'kiln', open: () => kiln.open() },

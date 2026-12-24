@@ -92,7 +92,6 @@ export interface PetShowOptions {
   playAt: (effect: Effect, x: number, z: number) => void;
   say: (words: string, lasts?: number) => void;
   ask: (request: PetRequest) => void;
-  splash: (x: number, z: number) => void;
   /** Something about the player's own animals has changed. */
   changed: () => void;
   /** One has just come to be the player's own, and wants a name. */
@@ -427,7 +426,8 @@ export class PetShow {
   /** At rest: it sits and looks at whatever there is, and after a while it lies down and sleeps. */
   private rest(one: Drawn, look: { x: number; z: number }, watches: boolean): void {
     const { root } = one.figure;
-    if (watches && one.line !== 'stowed') one.restsSince = Math.max(one.restsSince, this.seconds - DOZES / 2);
+    if (watches && one.line !== 'stowed')
+      one.restsSince = Math.max(one.restsSince, this.seconds - DOZES / 2);
     const asleep = this.seconds - one.restsSince > DOZES;
     const way = Math.atan2(look.x - root.position.x, look.z - root.position.z) - root.rotation.y;
     // Too far round for a neck, it turns about.
@@ -457,9 +457,7 @@ export class PetShow {
       Math.hypot(mine.at.x - this.point.x, mine.at.z - this.point.z) < WAKES &&
       mine.at.y - this.point.y < 2;
     const look = keeper?.bobber ?? (near ? mine.at : undefined);
-    const way = look
-      ? Math.atan2(look.x - this.point.x, look.z - this.point.z) - facing
-      : 0;
+    const way = look ? Math.atan2(look.x - this.point.x, look.z - this.point.z) - facing : 0;
     // Those that were left to themselves sleep until somebody comes by.
     const asleep = !keeper && !near && !one.figure.isStroked(this.seconds);
     one.figure.update(this.seconds, asleep ? 'lies' : 'sits', way, asleep);
@@ -582,7 +580,11 @@ export class PetShow {
   /** What is drawn now, for tests. */
   get list(): { kind: string; of: string; x: number; y: number; z: number; shown: boolean }[] {
     const all = [...this.drawn.values()].map(({ kind, of, figure }) => ({ kind, of, figure }));
-    const wild = [...this.wild.values()].map(({ kind, figure }) => ({ kind: kind.id, of: '', figure }));
+    const wild = [...this.wild.values()].map(({ kind, figure }) => ({
+      kind: kind.id,
+      of: '',
+      figure,
+    }));
     return [...all, ...wild].map(({ kind, of, figure: { root } }) => {
       const { x, y, z } = root.position;
       return { kind, of, x, y, z, shown: root.visible };
