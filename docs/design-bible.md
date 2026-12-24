@@ -221,6 +221,11 @@ A full bag takes about 16 minutes to fill at first and about 53 with the largest
   - Its fish give half XP, count for the book and mastery, can be Shiny at the plain 1 in 100 and wear a coat, and bring no parts. Luck does nothing for it. They do not move the way to a certain Shiny, quests that ask to land or catch, or any board.
 - **Boat nets (built in task 3.11).** A net is made at the workbench and hangs over the stern of whatever boat its owner sails: the Hand Net at level 22 holds 4, the Drift Net at 35 holds 6, and the Great Net at 60, made in the Fen, 8. At the helm, under way in a shoal, a button lets it down; it takes in a Common or Uncommon fish for every 3 m sailed inside the shoal and comes in when it is full, when the boat stops or when the shoal is behind it. One haul to a shoal. Net catches give half XP, count toward mastery, and are plain: never Shiny, Blessed or in a coat. The bag is their limit.
 - **A diving bird (task 5.45, Proposed but for the bird itself, which the owner chose):** the plummet, the first way of fishing that is aiming at a fish. Hold, and it flies out over a mark, out to 12 m and back, while the player turns with the fish they mean; let go, and it drops; when the water shines, one press calls it up. Too early, and it has nothing; too late, and it has eaten it and looks at you.
+- **Animals won by kindness (task 5.48, decided 2026-12-23 that they have levels and small powers; the rest Proposed):** ten that live aboard, each met once at a place that stands: the Quay Cat (Lanternquay), the Rain Duck (Drizzle End), the Barnacle Pup (off Gullwing Bar), the Stair Tortoise (Coral Steps), the Moth Fox (Mothwick Wood), the Ferry Dog (Mistmere Fen), the Bluff Goat (Kitehook Bluff), the Hearth Newt (Emberjaw Caldera), the Usher Penguin (Frostspire Reach) and the Tray Sloth (Swelter).
+  - Each wants one small thing first: that one stands still, sits down, turns one's back, bows, follows, or lets the boat lie. Then it is fed what its kind loves on three to five visits, eight real hours apart. Never bought, never by chance, and none goes hungry or leaves: a meal is a treat and not a duty.
+  - One goes along, the others lie about on the boat, as many as it has room for. Everybody sees them and may stroke them. A name goes through the filter of the chat; whoever gives a bad one is reported as a player.
+  - Nine hats, earned and never bought: one is free, seven are for half of an area's page in the book, and the crown is for ten species landed as Giants.
+  - Ten levels, by fishing beside it (1 a fish) and by meals (12). Each gives one small thing, at its last level: Lure +4, Calm +8 in rain, 8% more parts, a fish that naps longer, 20% more of fish outside their hours, 3% more XP, bait kept at 8%, a start of 4% on the reel, Control +3, a clean catch that forgives 20% more. No luck, no coats, nothing Shiny or Blessed. `pnpm pets` holds each at 6% of coins and XP an hour or less, so that nobody has to swap the dearest for the best.
   - It is won, never bought: an errand of Philippa Stint, deputy lookout of Long Legs, from level 26. It comes along from her second step on, so that it is learned before it is one's own. It sits on the shoulder, and on the stern of one's own boat, and others see it. Its name comes out of a list of sixteen. Three more plumages are earned: 40 fish brought up, five kinds of its page, all nine.
   - It takes what one sees: the kinds of that outline, at the plain odds of each rarity, none whose species grows past 3 kg, never a Giant and never from under a great shape. Half XP. A fish may be Shiny or in a coat at the plain odds.
   - Nine **skimmers** come only with it, on a page of their own, Off the Top: quick ones that draw a wake over the water and to which a bobber is nothing. Everybody sees them, and they come by sooner for whoever has a bird that is ready.
@@ -577,6 +582,20 @@ By `pnpm places`, without bait and without the shorter waits by a lit window and
 | Steamfrill    | Epic      | 8 to 45     | 10           | His right side            |             | Circler, feinter          |
 | Bedspring Eel | Legendary | 20 to 110   | 14.7         | His left side             |             | Darter, circler, diver    |
 
+Nine more came with the Ice Larder and Turnturtle (task 5.117.3, proposed, built), on the same page:
+
+| Fish           | Tier      | Weight, kg  | Coins per kg | Water         |
+| -------------- | --------- | ----------- | ------------ | ------------- |
+| Leftover       | Common    | 0.2 to 1.2  | 14           | The melt      |
+| Bottom Shelf   | Uncommon  | 0.6 to 3.6  | 11.4         | The melt      |
+| Old Preserve   | Rare      | 3 to 16     | 9.2          | The melt      |
+| Midnight Snack | Epic      | 8 to 45     | 10           | The melt      |
+| Tiptoe Goby    | Common    | 0.15 to 0.9 | 19           | Her lee       |
+| Hush Ray       | Uncommon  | 0.8 to 5    | 8.2          | Her lee       |
+| Benchwarmer    | Common    | 0.3 to 1.7  | 10           | The Fish Well |
+| Bilge Ladle    | Rare      | 3 to 16     | 9.2          | The Fish Well |
+| Last One In    | Legendary | 18 to 100   | 16.2         | The Fish Well |
+
 The four of the First Rods are the heaviest fish of the first hours. The lightest of each is still within the 10 kg of a Driftwood Rod, so a first rod can hook every one of them, and no other rod may be cast there.
 
 By `pnpm places` an hour in a cave is worth about what one on the island above it is, for a player with nothing mastered:
@@ -588,6 +607,9 @@ By `pnpm places` an hour in a cave is worth about what one on the island above i
 | The Borrowed Light | 20    | Stairwright | 3,950       | 6,140    | 3,890         | 6,250      |
 | The Cuttings       | 45    | Ferrypole   | 6,530       | 9,590    | 9,280         | 12,160     |
 | The Springs        | 75    | Moonrake    | 12,380      | 12,590   | 9,380         | 13,680     |
+| The Ice Larder     | 110   | Hundredheat | 10,610      | 13,600   | 9,490         | 13,920     |
+
+Turnturtle, on no island, brings 10,930 coins and 13,020 XP at level 110 with the same rod, up for ten minutes of every twenty-four.
 
 The Cuttings are reckoned with half of their lamps lit, and are as good as the other small places of those levels; the Fen itself has the better of them because its drifting light counts there.
 
@@ -1720,13 +1742,18 @@ Rules:
 
 ### Under the old islands
 
-**Decided (2026-12-24):** a cave under each old island, with one root growing through all of them. No letters, no villain, no boss. **Proposed (task 5.117.2), and built as a first version** for the four oldest; the Ice Larder under Frostspire Reach and what the pieces build are task 5.117.3.
+**Decided (2026-12-24):** a cave under each old island, with one root growing through all of them. No letters, no villain, no boss. **Proposed (task 5.117.2), and built as a first version** for the four oldest; the Ice Larder under Frostspire Reach and Turnturtle, where the pieces go, followed in task 5.117.3 (proposed, built).
 
 - **What all have in common.** One hue, one pool, a page shared by all. The door asks to see a rod made on its island, looks it over and hands it back, so an old rod opens something for good. The root comes in, passes the water and goes out again towards the next cave, with pale shoots on it that stand closer the nearer it is to the way out; whoever follows it with a hand reads where it goes. In its grip is a piece of a great boat. The root lets go once the player has done what is done in that cave and nowhere else, and the piece floats off. It is each player's own, pays once, and is kept.
 - **The First Rods, under Lanternquay.** Everybody who ever fished from the old quay has laid their first rod here. Candle yellow, and one blue flame in the stern lamp of the boat. Only a Driftwood Rod works, for everybody alike. The lamp comes free after five fish.
 - **The Borrowed Light, under Coral Steps.** Dull rock, and every colour low round one pool. Touch one of four corals, and it lends its light to the bobber for ten minutes, for all to see; each colour brings two fish of its own. The bung comes free for a fish in each colour.
 - **The Cuttings, under Mistmere Fen.** Peat drinks light: one sees as far as a lamp reaches. On nine hooks anybody may leave a lamp, which burns for everybody until dawn, and with every one of them fish bite sooner in the heart, up to 30%. The way on is always the lighter one, by foxfire that shines from the next turn. The rope is made fast in three corners where it is darkest.
 - **The Springs, under Emberjaw Caldera.** The mattress he lies on, from within: rust red, coils as high as towers, and two turquoise pools. Every three minutes the iron groans and he turns over; one pool sinks as the other fills, and everybody moves across. The rudder iron lies at the bottom of one, to be hauled out by its chain while that is dry: 12 seconds alone, 6 for two.
+- **The Ice Larder, under Frostspire Reach.** A hatch in the snow by the Shin Road, for whoever owns any gear against the cold. Night blue, and one ember in the grip of a rod that stands frozen in a block. Seven warm things thaw it: a kettle lid, wax, the cushion of the cat of Long Legs, a coal, a clinker, soup out of the giant's dream of supper, and an orange from beside the heart of the Reach. Each is taken at its own place once the larder has been seen, is held to the ice for 10 seconds (5 with somebody beside), and is never used up. With the ice gone the rod is theirs, the Long Thaw, and the bow of the boat floats out of the Shin Road, for them alone.
+
+**The Long Thaw (proposed, built).** A quest rod of level 96, worth 420,000. For each minute out in the cold, up to five, it gains 8 lure, 16 luck and 1 calm; out of the cold that goes as slowly as it came, and indoors at once. The larder counts as the cold. Five flakes under the reel bar say how far it is, and so does the bag. Fresh from indoors it brings about half of what a Hundredheat Rod does at the Reach; after five minutes as much XP, and seven tenths of the coins.
+
+**Turnturtle (proposed, built).** A hill with grass on it west of Lanternquay, which Blythe Shush has kept asleep for forty years. It is a rowing boat, bottom up, and the root holds her by the bow. Whoever has all five pieces sets them in, and may then turn her over once in each of the game's days (24 minutes), from any of eight oars. Everybody may pull along: 24 seconds alone, 12 for two. She creaks for 4 seconds, goes over in 3 with everybody on her, and is up for ten minutes for the whole sea; nobody falls or is shut in, and who stood where the well is stands beside it. Up, she has a well full of fish, her name to be read the right way round, and the eighth bench, under which whoever has set her right finds the coat Homeward and a lamp for the stern of their own boats. She says so 20 seconds before she goes back, and a line in the well comes in with its bait. The page shows how long she is still up. All six ends of the root give the title Root and All.
 
 ### The open sea
 

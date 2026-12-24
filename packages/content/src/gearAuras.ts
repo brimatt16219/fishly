@@ -110,6 +110,35 @@ const WHITE = 0xffffff;
 
 export const ROD_AURAS: Readonly<Record<string, GearAura>> = {
   // ------------------------------------------------ the main rods, in the order of the climb
+  // The ice comes off it in splinters, and its ember goes up through them.
+  'long-thaw-rod': {
+    power: 2,
+    layers: [
+      {
+        motion: 'fall',
+        shapes: ['crystal', 'flake', 'dot'],
+        inks: [[WHITE, 0x8fc4de]],
+        count: 4,
+        from: 0.45,
+        to: 1,
+        reach: 20,
+        sway: 2,
+        seconds: 3,
+      },
+      {
+        motion: 'rise',
+        shapes: ['flame', 'ember', 'dot'],
+        inks: [[0xffc890, 0xff9a4a]],
+        count: 3,
+        from: 0.05,
+        to: 0.4,
+        reach: 14,
+        sway: 2,
+        seconds: 2.4,
+      },
+    ],
+    throws: { shapes: ['flake', 'ember'], inks: [[WHITE, 0xff9a4a]] },
+  },
   // It was never made. It grew, and it is growing still: polyps open and shut on it.
   'reefheart-rod': {
     power: 1,

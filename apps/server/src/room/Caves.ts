@@ -1,5 +1,6 @@
 import { type CaveRules, INSIDE_ROOMS, type LentColour, type Rod } from '@fishly/content';
 import {
+  bestGear,
   CAVES_RECORD,
   type CaveDeeds,
   type CaveMessage,
@@ -25,6 +26,7 @@ import {
 } from '@fishly/shared';
 import type { Around } from './around.ts';
 import type { Seat } from './IslandRoom.ts';
+import { type CaveBook, Larder, Turtle } from './Larder.ts';
 
 /** Hours the room allows a page whose clock is a moment behind or ahead of its own. */
 const SLACK = 0.02;
@@ -35,7 +37,7 @@ const REACH_SLACK = 0.5;
 type PayPiece = (
   seat: Seat,
   record: QuestRecord,
-  due: { coins: number; xp: number },
+  due: { coins: number; xp: number; rod?: string },
 ) => { coins: number; xp: number };
 
 /**
@@ -61,11 +63,34 @@ export class Caves {
   /** Whether it was day when somebody last looked. */
   private wasDay = true;
 
-  constructor(room: Around, now: () => number, hour: () => number, pay: PayPiece) {
+  /** The rod in the ice, and the boat that all the pieces are of. */
+  readonly larder: Larder;
+  readonly turtle: Turtle;
+
+  constructor(
+    room: Around,
+    now: () => number,
+    hour: () => number,
+    pay: PayPiece,
+    more: { dreamOf: (seat: Seat) => string | undefined; putDown: (seat: Seat) => void },
+  ) {
     this.room = room;
     this.now = now;
     this.hour = hour;
     this.pay = pay;
+    const book: CaveBook = {
+      room,
+      of: (seat) => this.of(seat),
+      keep: (seat, deeds) => this.keep(seat, deeds),
+      tell: (seat, message) => this.tell(seat, message),
+      whyBusy: (seat) => this.whyBusy(seat),
+    };
+    this.larder = new Larder(book, more.dreamOf, (seat, deeds, { rod, xp }) => {
+      this.deeds.set(seat.id, deeds);
+      this.pay(seat, this.recordOf(deeds), { coins: 0, xp, rod });
+      this.greet(seat);
+    });
+    this.turtle = new Turtle(book, now, more.putDown);
   }
 
   private get rules(): CaveRules {
@@ -82,6 +107,13 @@ export class Caves {
   greet(seat: Seat): void {
     this.tell(seat, { type: 'deeds', ...this.of(seat) });
     this.tellLent(seat);
+    this.turtle.greet(seat);
+  }
+
+  /** Development tools: a player has done just this. */
+  put(seat: Seat, found: readonly string[]): void {
+    this.keep(seat, readCaveDeeds(this.rules, { found }));
+    this.greet(seat);
   }
 
   /** The lamps that burn in the Cuttings, for the shared state. */
@@ -99,6 +131,8 @@ export class Caves {
   leave(seat: Seat): void {
     this.lines.delete(seat.id);
     this.haulers.delete(seat.id);
+    this.larder.leave(seat);
+    this.turtle.leave(seat);
     this.lent.delete(seat.id);
     this.deeds.delete(seat.id);
   }
@@ -107,17 +141,22 @@ export class Caves {
     return this.deeds.get(seat.id) ?? NO_DEEDS;
   }
 
-  /** Somebody goes in by a door. The first time it looks at a rod of theirs: the one in hand, if that will do. */
+  /**
+   * Somebody goes in by a door. The first time it looks at a rod of theirs, the one in hand if that
+   * will do, or feels the best coat they have.
+   */
   through(seat: Seat, doorId: string): void {
     const deeds = this.of(seat);
     if (deeds.opened.includes(doorId)) return;
     if (!this.rules.doors.some(({ door }) => door === doorId)) return;
-    const { insides, rods } = this.room.content;
-    const shows = insides.flatMap((one) => one.doors).find(({ id }) => id === doorId)?.opens?.shows;
+    const { insides, rods, hazards } = this.room.content;
+    const { shows, warm } =
+      insides.flatMap((one) => one.doors).find(({ id }) => id === doorId)?.opens ?? {};
     const inHand = this.room.player(seat.id)?.rod;
     const fits = (rod: Rod): boolean =>
       shows !== undefined && seat.bag.owns(rod.id) && isShown(shows, rod);
-    const rod = rods.find((one) => one.id === inHand && fits(one)) ?? rods.find(fits);
+    const coat = warm && bestGear(hazards, (id) => seat.bag.ownsMade('key', id), warm);
+    const rod = coat ?? rods.find((one) => one.id === inHand && fits(one)) ?? rods.find(fits);
     if (!rod) return;
     this.keep(seat, { ...deeds, opened: [...deeds.opened, doorId] });
     this.tell(seat, { type: 'shown', door: doorId, rod: rod.id });
@@ -143,13 +182,16 @@ export class Caves {
     if (water.area === rules.area && isSunk(rules, water.habitat, this.hour(), SLACK)) {
       return { ...water, shut: rules.springs.sunk };
     }
+    if (water.area === rules.area && !this.turtle.isThere(water.habitat)) {
+      return { ...water, shut: rules.turtle.gone };
+    }
     return lentWater(rules, water, this.lent.get(id)?.colour);
   }
 
-  /** A line was thrown, into this water of the map. Only those in one of the springs matter. */
+  /** A line was thrown, into this water of the map. Only those in water that comes and goes matter. */
   thrown(id: string, water: { area: string; habitat: string } | undefined): void {
-    const { area, springs } = this.rules;
-    if (water?.area === area && springs.waters.includes(water.habitat)) {
+    const { area, springs, turtle } = this.rules;
+    if (water?.area === area && [...springs.waters, turtle.habitat].includes(water.habitat)) {
       this.lines.set(id, water.habitat);
     } else this.lines.delete(id);
   }
@@ -162,9 +204,11 @@ export class Caves {
   /** Lines whose pool has sunk under them come in, with the bait still on. */
   private drain(): void {
     for (const [id, habitat] of this.lines) {
-      if (!isSunk(this.rules, habitat, this.hour(), SLACK)) continue;
+      const isGone = !this.turtle.isThere(habitat);
+      if (!isGone && !isSunk(this.rules, habitat, this.hour(), SLACK)) continue;
       this.lines.delete(id);
-      this.room.seat(id)?.host.pullIn(this.rules.springs.drained);
+      const { springs, turtle } = this.rules;
+      this.room.seat(id)?.host.pullIn(isGone ? turtle.drained : springs.drained);
     }
   }
 
@@ -234,6 +278,8 @@ export class Caves {
     const isDay = halfDay(this.hour()) === 'day';
     if (isDay && !this.wasDay) this.left = 0;
     this.wasDay = isDay;
+    this.larder.tick();
+    this.turtle.tick();
     this.drain();
     this.pullChain();
     for (const [id, { until }] of this.lent) {
@@ -271,6 +317,16 @@ export class Caves {
         return this.untie(seat, request.knot);
       case 'haul':
         return this.haul(seat, request.on);
+      case 'warm':
+        return this.larder.take(seat, request.thing);
+      case 'thaw':
+        return this.larder.thaw(seat, request.on);
+      case 'rod':
+        return this.larder.takeRod(seat);
+      case 'mend':
+        return this.turtle.mend(seat);
+      case 'oar':
+        return this.turtle.pull(seat, request.on);
     }
   }
 
@@ -358,7 +414,8 @@ export class Caves {
   private recordOf(deeds: CaveDeeds): QuestRecord {
     return {
       ...newQuest(CAVES_RECORD),
-      count: deeds.freed.length,
+      // It only ever grows, and by one with everything that is paid for: nothing is paid twice.
+      count: deeds.freed.length + (deeds.rod ? 1 : 0),
       found: writeCaveDeeds(deeds),
     };
   }

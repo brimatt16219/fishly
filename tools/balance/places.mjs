@@ -163,6 +163,20 @@ export const PLACES = [
     levels: [60, 95],
     waters: { 'left-spring': { walk: 1 }, 'right-spring': { walk: 1 } },
   },
+  {
+    name: 'The Ice Larder',
+    area: 'one-root',
+    levels: [95, 135],
+    waters: { 'larder-melt': {} },
+  },
+  // Up for ten minutes in the game's day of twenty-four: that much of it for the well, the
+  // rest of it in her lee.
+  {
+    name: 'Turnturtle',
+    area: 'one-root',
+    levels: [100, 150],
+    waters: { 'turtle-lee': { often: 14 / 24 }, 'fish-well': { often: 10 / 24 } },
+  },
   // Behind a door that opens at level 60.
   { name: 'The Low Harbour', area: 'low-harbour', levels: [60, 95], waters: { 'sunk-light': {} } },
   // Up the third gangway, for whoever both the living crews swear by: some forty hours of their work.

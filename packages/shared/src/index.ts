@@ -304,6 +304,7 @@ export {
 } from './frost.ts';
 export {
   baitClassOf,
+  chillStats,
   type Gear,
   gearOf,
   givesNow,
@@ -612,6 +613,7 @@ export {
   seatsOf,
 } from './people.ts';
 export * from './persuade.ts';
+export * from './pets.ts';
 export * from './placetest/index.ts';
 export * from './playtest/index.ts';
 export * from './post.ts';
@@ -734,6 +736,8 @@ export {
   xpToReach,
 } from './reward.ts';
 export {
+  type Chill,
+  chilled,
   keptAfterCatch,
   keptAfterLoss,
   type LeftView,
@@ -902,6 +906,7 @@ export {
 } from './trapMessages.ts';
 export { type TrapSet, trapAfter, trapHolds } from './traps.ts';
 export { abroad, stopOf, visitorsTo } from './travellers.ts';
+export * from './turtle.ts';
 export {
   type CoatConditions,
   coatChances,

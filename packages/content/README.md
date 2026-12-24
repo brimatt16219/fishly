@@ -94,6 +94,7 @@ The book reveals a fish's conditions and odds as a player masters it, so those f
 | `src/isles.ts`              | What the small places do by the hour of the day: the boil, the closing hand, the beam                                                                                                                                                             |
 | `src/shadows.ts`            | The shadows of Skyglass Flats: the kinds, what each sees and minds. How many is in `secret/shadows.ts`                                                                                                                                            |
 | `src/bird.ts`               | The diving bird: its rules, names and plumages. Its skimmers are `src/fish/offTheTop.ts`                                                                                                                                                          |
+| `src/pets.ts`               | Animals won by kindness: where each waits, what it wants, eats and gives, and their hats                                                                                                                                                          |
 | `src/passers.ts`            | Fish one can see in every other water: the five outlines. How many is in `secret/passers.ts`                                                                                                                                                      |
 | `src/insides/`              | Rooms under the ground and behind doors, with the people, quests and secrets that belong to them                                                                                                                                                  |
 | `src/caves.ts`              | The four caves under the old islands: what each door says to a rod, the pieces of a great boat and what frees them, the lending corals, the maze's hooks and knots, and the springs that take turns. The maze itself is `src/insides/cuttings.ts` |
@@ -403,6 +404,14 @@ Outlines swim about in every water, alone or in schools, two or three about each
 - **The rule that must hold:** a page is told what it draws and no more. No fish is chosen for an outline, so none can be told; how long one stays, and when a bobber will be taken, is never sent.
 
 Whatever hunts or calls them asks the room's `passers`: `near(x, z, now, within)` gives every fish near a spot that no line has, the nearest first, with its outline and its water; `take(id, fish)` takes one out for good, and is false if somebody was quicker; `call(x, z, now, { kind, count, lasts })` brings a school to a spot; `scare(x, z, within, now)` sends off what is there. The page's `Passers.near` has the same fish in the same places, to aim by. What a caught one is has to be rolled by the room, as for a cast, with `seen` set to its outline (`catchTable`).
+
+## An animal
+
+`src/pets.ts` has a row for each, `src/petTypes.ts` what may stand in it, and `src/petJoints.json` where its head and hat sit, which the Blender script reads too.
+
+- **Its models** are five poses `pet-<id>` and two heads `pet-<id>-head` in `tools/models/pets.py`.
+- **Where it waits** (`spots`): one spot, one for each time of day, or a way of several for one that leads. Keep it out from behind roofs and trees as the camera first stands, and away from people who would answer in its place. A test fails if nobody can walk up to it.
+- **What it gives** stays under the limits in `src/validatePets.ts`, where luck does not stand at all. Run `pnpm pets` after a change.
 
 ## The diving bird
 

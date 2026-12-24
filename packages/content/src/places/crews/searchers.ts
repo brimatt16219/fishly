@@ -53,7 +53,7 @@ const pointing = (rank: CrewRank): GatherPart[] =>
 const MARKS: readonly { id: string; goal: string; x: number; z: number }[] = [
   { id: 'first', goal: 'Sail to the first mark', x: -560, z: 330 },
   { id: 'second', goal: 'Sail to the second mark', x: -500, z: 420 },
-  { id: 'third', goal: 'Sail to the third mark', x: -400, z: 330 },
+  { id: 'third', goal: 'Sail to the third mark', x: -440, z: 500 },
 ];
 
 /**

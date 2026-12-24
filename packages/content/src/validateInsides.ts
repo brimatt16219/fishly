@@ -134,7 +134,7 @@ function checkHomes({ homes, areas, bell }: Content, problems: string[]): void {
 }
 
 export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
-  const { quest, found, time, dreams, word, shows, ranks, rains } = opens;
+  const { quest, found, time, dreams, word, shows, ranks, rains, warm } = opens;
   if (
     shows &&
     !content.rods.some(
@@ -143,6 +143,9 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
   ) {
     entry.fail('there is no rod it would take.');
   }
+  if (warm && !content.hazards.gear.some(({ against }) => against === warm)) {
+    entry.fail(`there is no gear against ${warm}.`);
+  }
   if (
     !quest &&
     found === undefined &&
@@ -150,6 +153,7 @@ export function checkOpens(entry: Entry, opens: Opens, content: Content): void {
     !dreams &&
     !word &&
     !shows &&
+    !warm &&
     !ranks &&
     !rains?.length
   )

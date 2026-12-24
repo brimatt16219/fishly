@@ -1,6 +1,7 @@
 import {
   type BoatPiece,
   CAVES,
+  HAZARDS,
   INSIDE_ROOMS,
   type LentColour,
   type PlacedRoom,
@@ -24,8 +25,10 @@ import { SPARK_STEP, type Sparks } from '../effects/Sparks';
 import type { ModelLibrary } from '../models/ModelLibrary';
 import type { LampSpot } from '../sky/lamps';
 import { CuttingLamps, type Walker } from './CuttingLamps';
+import { LarderShow } from './LarderShow';
 import { LentLight, type LitBobber } from './LentLight';
 import { SpringsShow } from './SpringsShow';
+import { TurtleShow } from './TurtleShow';
 
 /** Seconds the last word on something stays in the goal line. */
 const LAST_WORD = 6;
@@ -47,6 +50,11 @@ const PROBLEMS: Record<CaveProblem, string> = {
   free: 'It is free already.',
   lit: 'A lamp burns there already.',
   deep: 'There is a pool on top of it.',
+  unasked: 'You would not know what to do with it.',
+  nothing: 'You have nothing warm with you. The slate says where to look.',
+  ice: 'There is ice about it still.',
+  pieces: 'Some of her is still down in the caves.',
+  up: 'She is on her way already.',
 };
 
 /** What a player can do where they stand, for a button. */
@@ -69,6 +77,10 @@ export interface CaveShowOptions {
   /** The picture shakes a little, for whoever has not turned that off. */
   tremble: () => void;
   ask: (request: CaveRequest) => void;
+  splash: (x: number, z: number, droplets: number, power: number) => void;
+  ripple: (x: number, z: number) => void;
+  /** What the giant of Emberjaw dreams for this player, by the word for it. */
+  dream: () => string | undefined;
 }
 
 /** What the page knows of the players in a cave. */
@@ -118,6 +130,8 @@ export class CaveShow {
   private isAfloat = false;
   private readonly cuttings: CuttingLamps;
   private readonly springs: SpringsShow;
+  private readonly larder: LarderShow;
+  readonly turtle: TurtleShow;
   /** The chain on the rudder iron while this player has hold of it. */
   private chain: { done: number; of: number; hands: number } | undefined;
   /** Whether the pool that the rudder iron lies in has sunk. */
@@ -134,16 +148,23 @@ export class CaveShow {
     this.group.name = 'caves';
     this.cuttings = new CuttingLamps(options.models, options.sparks, options.playAt);
     this.springs = new SpringsShow(options.models, options);
+    this.larder = new LarderShow(options);
+    this.turtle = new TurtleShow(options);
     this.group.add(this.lent.group, this.cuttings.group, this.springs.group);
+    this.group.add(this.larder.group, this.turtle.group);
   }
 
   hear(message: CaveMessage): void {
+    this.larder.hear(message);
+    this.turtle.hear(message);
     const { options } = this;
     switch (message.type) {
       case 'deeds': {
-        const { freed, opened, tugs, hues, knots } = message;
+        const { type: _, ...deeds } = message;
+        const { freed, tugs, hues, knots } = deeds;
         const before = this.deeds;
-        this.deeds = { freed, opened, tugs, hues, knots };
+        this.deeds = deeds;
+        if (freed.length > before.freed.length) this.last = undefined;
         if (knots.length > before.knots.length && this.room === CAVES.cuttings.room) {
           this.loosened(CAVES.cuttings.piece);
         }
@@ -157,7 +178,8 @@ export class CaveShow {
         this.borrowed(message.colour, message.seconds);
         return;
       case 'shown': {
-        const rod = RODS.find(({ id }) => id === message.rod)?.name ?? 'rod';
+        const shown = [...RODS, ...HAZARDS.gear].find(({ id }) => id === message.rod);
+        const rod = shown?.name ?? 'rod';
         const words = CAVES.doors.find(({ door }) => door === message.door)?.takes;
         if (words) options.say(words.replace('{rod}', rod));
         return;
@@ -190,6 +212,13 @@ export class CaveShow {
     this.last = undefined;
     this.loan = undefined;
     this.chain = undefined;
+    this.larder.left();
+    this.turtle.left();
+  }
+
+  /** Whether this player has set Turnturtle right. */
+  get isMended(): boolean {
+    return this.deeds.mended;
   }
 
   /** The pieces that lie free, by id. */
@@ -199,7 +228,13 @@ export class CaveShow {
 
   /** What there is to do in the room the player is in. */
   get uses(): CaveUse[] {
-    return [...this.pulls, ...this.touches, ...this.corners];
+    return [
+      ...this.pulls,
+      ...this.touches,
+      ...this.corners,
+      ...this.larder.uses,
+      ...this.turtle.uses,
+    ];
   }
 
   /** The corals to touch, but for the one whose light the player has. */
@@ -290,7 +325,8 @@ export class CaveShow {
         ? `${share} ${chain.hands} of you pull.`
         : `${share} Two would be twice as quick.`;
     }
-    return last && seconds < last.until ? last.words : undefined;
+    if (last && seconds < last.until) return last.words;
+    return this.larder.goal ?? this.turtle.goal;
   }
 
   /** The light of what still hangs here. */
@@ -304,8 +340,10 @@ export class CaveShow {
         return this.cuttings.spots;
       case 'the-springs':
         return this.springs.lamps;
+      case CAVES.larder.room:
+        return this.larder.lamps;
       default:
-        return [];
+        return this.turtle.lamps;
     }
   }
 
@@ -322,6 +360,9 @@ export class CaveShow {
     this.lightCuttings(frame);
     const { delta, hour } = frame;
     this.springs.update({ delta, hour, isHere: this.room === 'the-springs' });
+    const { player } = frame;
+    this.larder.update({ seconds, room: this.room, player, deeds: this.deeds });
+    this.turtle.update({ seconds, player, deeds: this.deeds });
     this.isDry = isSunk(CAVES, CAVES.springs.waters[0], hour);
     for (const shown of this.pieces) {
       const { piece, placed: home } = shown;

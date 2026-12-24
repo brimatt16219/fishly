@@ -31,12 +31,17 @@ export async function captureSprite(
 ): Promise<ImageData> {
   const { width, height } = target;
   const previousTarget = renderer.getRenderTarget();
+  const previousOutputs = renderer.getMRT();
   const previousAlpha = renderer.getClearAlpha();
   renderer.getClearColor(savedClear);
   renderer.setClearColor(0x000000, 0);
+  // Between two steps of `PixelPipeline.prepare` the layers of the world's own picture are still set,
+  // and a shader made for those writes nothing into a picture of one layer.
+  renderer.setMRT(null);
   renderer.setRenderTarget(target);
   renderer.render(scene, camera);
   renderer.setRenderTarget(previousTarget);
+  renderer.setMRT(previousOutputs);
   renderer.setClearColor(savedClear, previousAlpha);
 
   const pixels = await renderer.readRenderTargetPixelsAsync(target, 0, 0, width, height);

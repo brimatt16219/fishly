@@ -45,8 +45,9 @@ export const remembers = ({
   helper,
   leaves,
   sprouts,
+  chill,
 }: GearGives = {}): boolean =>
-  [hearts, falls, grows, helper, leaves, sprouts].some((one) => one !== undefined);
+  [hearts, falls, grows, helper, leaves, sprouts, chill].some((one) => one !== undefined);
 
 /** Clean catches it takes for what a rod's count is of: a helper, or something left in the water. */
 export const turnsNeeded = ({ helper, leaves }: GearGives): number | undefined =>
@@ -67,6 +68,8 @@ export function keptAfterCatch(
   const saved = hearts
     ? Math.min(hearts.most, Math.max(0, kept.hearts - spent) + (clean ? 1 : 0))
     : 0;
+  // What the cold has done to a rod is not a matter of catches.
+  if (gives.chill) return { kept: { ...kept, hearts: saved, falls: 0 }, due: false };
   const turns = every === undefined ? 0 : Math.min(every, kept.turns + (clean ? 1 : 0));
   const after = { ...kept, hearts: saved, falls: 0, turns };
   if (!sprouts || fish === undefined) return { kept: after, due: turns === every };
@@ -74,6 +77,24 @@ export function keptAfterCatch(
   const before = kept.kinds ?? [];
   const kinds = before.includes(fish) ? [fish] : [...before, fish].slice(-sprouts.most);
   return { kept: { ...after, kinds }, due: turns === every };
+}
+
+/** Where the player of a rod is, as far as the cold goes: in it, out of doors but out of it, or in the warm. */
+export type Chill = 'cold' | 'mild' | 'indoors';
+
+/**
+ * How cold a rod has got, in seconds of cold, after some more of it: longer in the cold, as
+ * slowly back out of doors, and at once indoors. Each `chill.seconds` of it is one of its `turns`.
+ */
+export function chilled(
+  { seconds, most }: NonNullable<GearGives['chill']>,
+  before: number,
+  passed: number,
+  where: Chill,
+): number {
+  if (where === 'indoors') return 0;
+  const now = before + (where === 'cold' ? passed : -passed);
+  return Math.max(0, Math.min(seconds * most, now));
 }
 
 export const turned = (kept: RodKept): RodKept => ({ ...kept, turns: 0 });

@@ -7,7 +7,15 @@ import { EMBER_RODS } from './places/emberQuests.ts';
 import { NEAR_RODS } from './places/nearQuests.ts';
 import { QUARTERHOLM_RODS } from './places/quarterholmGives.ts';
 import { TRADE_RODS } from './places/tradeQuests.ts';
-import { ALL_THUMBS, GULLWAKE, MANYHANDS, MOONRAKE, MOTHWING, REEFHEART } from './rodAbilities.ts';
+import {
+  ALL_THUMBS,
+  GULLWAKE,
+  LONG_THAW,
+  MANYHANDS,
+  MOONRAKE,
+  MOTHWING,
+  REEFHEART,
+} from './rodAbilities.ts';
 import { SWELTER_RODS } from './swelterGear.ts';
 import type { Rod } from './types.ts';
 import { UNDERSOLD_RODS } from './undersoldGear.ts';
@@ -323,4 +331,6 @@ export const RODS: readonly Rod[] = [
       burst: 13,
     },
   },
+  // Thawed out in the Ice Larder. For whoever stays out in the cold.
+  LONG_THAW,
 ];

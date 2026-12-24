@@ -20,6 +20,8 @@ export interface Worn {
   enchants: readonly { gives: GearGives }[];
   charms: readonly Charm[];
   bait?: Bait;
+  /** What the animal gives that goes along (`pets.ts`), if one does. */
+  pet?: GearGives;
   /** What the rod remembers. Nothing, if left out. */
   kept?: RodKept;
 }
@@ -139,6 +141,15 @@ function counts({ when }: GearGives, { time, area, sky }: Moment): boolean {
   return when.area === undefined || when.area === area;
 }
 
+/** What so many steps of cold give a rod that likes it. */
+export function chillStats(
+  { most, each }: NonNullable<GearGives['chill']>,
+  turns: number,
+): StatChange {
+  const steps = Math.min(most, turns);
+  return Object.fromEntries(Object.entries(each).map(([stat, value]) => [stat, value * steps]));
+}
+
 /** What a stronger bait adds to its stats. Only what is good about it grows. */
 function strongerBait(stats: StatChange | undefined, stronger: number): StatChange {
   const more: StatChange = {};
@@ -157,13 +168,15 @@ export function gearOf(worn: Worn, at: Moment): Gear {
   const { rod, enchants, charms, bait } = worn;
   const loadout = { charms, ...(bait && { bait }) };
   const { kept } = worn;
-  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : [])].flatMap(({ gives }) =>
+  const pet = worn.pet ? [{ gives: worn.pet }] : [];
+  const all = [rod, ...enchants, ...charms, ...(bait ? [bait] : []), ...pet].flatMap(({ gives }) =>
     gives ? givesNow(gives, bait, kept?.meals) : [],
   );
   const stronger = times(all, (gives) => gives.bait?.stronger);
   const more: StatChange[] = [strongerBait(bait?.stats, stronger)];
   for (const gives of all) {
     if (gives.stats) more.push(gives.stats);
+    if (gives.chill) more.push(chillStats(gives.chill, kept?.turns ?? 0));
     if (gives.when && counts(gives, at)) more.push(gives.when.stats);
     if (gives.sprouts) {
       more.push({ lure: gives.sprouts.lure * leavesOn(gives.sprouts, kept) });

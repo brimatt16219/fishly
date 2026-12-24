@@ -100,7 +100,7 @@ export function checkGives(
 /** What a rod can do of its own in the fight and after it. Each stays small: help, never a fight that wins itself. */
 function checkAbility(
   entry: Entry,
-  { beat, heat, hearts, falls, helper, byBait, grows, leaves, lends, sprouts }: GearGives,
+  { beat, heat, hearts, falls, helper, byBait, grows, leaves, lends, sprouts, chill }: GearGives,
   content: Pick<Content, 'variants' | 'areas'>,
 ): void {
   const coats = content.variants.coats.map(({ id }) => id);
@@ -118,6 +118,13 @@ function checkAbility(
   if (hearts) {
     entry.whole('gives.hearts.most', hearts.most, 1, 5);
     entry.range('gives.hearts.back', hearts.back, 0.1, 0.4);
+  }
+  if (chill) {
+    entry.whole('gives.chill.seconds', chill.seconds, 20, 600);
+    entry.whole('gives.chill.most', chill.most, 1, 5);
+    for (const [stat, value] of Object.entries(chill.each)) {
+      entry.range(`gives.chill.each.${stat}`, value * chill.most, 1, 100);
+    }
   }
   if (lends && !lends.time && !lends.weather) entry.fail('gives.lends lends nothing.');
   if (sprouts) {

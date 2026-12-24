@@ -205,6 +205,10 @@ describe('a trade in the room', () => {
       within: [{ type: 'hand' }, { type: 'knock', house: 'potters' }],
       lamps: [{ type: 'take' }, { type: 'light', lamp: 0 }],
       bird: [{ type: 'dive', x: 0, z: 0 }, { type: 'call' }],
+      pets: [
+        { type: 'feed', kind: 'cat', itemId: mine },
+        { type: 'feed', kind: 'duck', baitId: 'bread-crust' },
+      ],
       jobs: [
         { type: 'take', at: 'lanternquay', day: 0, slot: 0 },
         { type: 'hand', at: 'lanternquay', town: 'lanternquay', day: 0, slot: 0 },
@@ -246,6 +250,8 @@ describe('a trade in the room', () => {
       if (spot) for (const page of [a, b]) page.stand(spot.x, spot.z);
       expect(requests, `requests to try on ${channel}`).toBeDefined();
       for (const request of requests ?? []) {
+        // A page that asks more often than the room allows is cut off, and there are many to ask.
+        await new Promise((resolve) => setTimeout(resolve, 20));
         const answer = await a.ask<{ problem: string }>(ROOM[channel as 'bag'], request, 'refused');
         expect(answer.problem, JSON.stringify(request)).toBe('trading');
       }

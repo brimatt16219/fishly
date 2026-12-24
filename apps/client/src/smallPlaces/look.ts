@@ -112,7 +112,47 @@ const TOADS_NIGHT: PlaceLook = {
   glow: hex(0x33408a),
 };
 
+/** Turnturtle: a long afternoon with everybody asleep in it, and an evening the colour of a lit window. */
+const TURTLE_DAY: PlaceLook = {
+  ...SEVEN_DAY,
+  light: 1.02,
+  saturation: 1.02,
+  tint: [1.03, 1.01, 0.95],
+  sun: hex(0xffe2ac),
+  sky: hex(0xc4dcd0),
+  shafts: 0.5,
+  mistColor: hex(0xf0e2c0),
+  glow: hex(0xb8e4cc),
+};
+const TURTLE_DUSK: PlaceLook = {
+  ...SEVEN_DUSK,
+  light: 1,
+  tint: [1.07, 0.98, 0.9],
+  sun: hex(0xffa860),
+  sunShare: 0.6,
+  sky: hex(0xc88a84),
+  glow: hex(0xffb070),
+  glowShare: 0.55,
+};
+const TURTLE_NIGHT: PlaceLook = { ...SEVEN_NIGHT, sky: hex(0x34406c), glow: hex(0x3a4c74) };
+
 const LOOKS: Readonly<Record<string, SmallLook>> = {
+  turnturtle: {
+    day: TURTLE_DAY,
+    dusk: TURTLE_DUSK,
+    night: TURTLE_NIGHT,
+    water: {
+      shallow: 0xbfe8c4,
+      mid: 0x78ccb4,
+      deep: 0x3a9c9c,
+      abyss: 0x24688a,
+      foam: 0xfff8e4,
+      limits: [0.7, 1.8, 3.2],
+      lively: 0.45,
+    },
+    from: 78,
+    whole: 46,
+  },
   'seven-alone': {
     day: SEVEN_DAY,
     dusk: SEVEN_DUSK,

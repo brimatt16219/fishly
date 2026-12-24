@@ -1,5 +1,5 @@
 {
-  "about": "The outlines of the four caves under the old islands, in metres round the middle of each. Blender builds the rooms from them (tools/models/inside_caves.py), and caveInsides.ts puts things into them.",
+  "about": "The outlines of the caves under the old islands, in metres round the middle of each. Blender builds the rooms from them (tools/models/inside_caves.py), and caveInsides.ts puts things into them.",
   "rooms": {
     "first-rods": {
       "floor": 1,
@@ -135,6 +135,41 @@
             [4.9, 2.6],
             [7.6, 2.4],
             [9.6, 0.8]
+          ]
+        }
+      }
+    },
+    "ice-larder": {
+      "floor": 1,
+      "wall": 4.6,
+      "shell": [
+        [-10.6, -2.8],
+        [-8.6, -6],
+        [-4.4, -8],
+        [1, -8.4],
+        [6.6, -7.6],
+        [10.4, -5],
+        [11.4, -0.6],
+        [10.6, 4],
+        [7.4, 6.8],
+        [2.8, 8],
+        [-3.4, 8],
+        [-8, 6.8],
+        [-10.8, 3.4]
+      ],
+      "pools": {
+        "melt": {
+          "y": 0.7,
+          "outline": [
+            [1.2, -1.2],
+            [2.8, -2.6],
+            [5.2, -2.7],
+            [7.4, -1.6],
+            [8, 0.4],
+            [7, 2.3],
+            [4.8, 3.3],
+            [2.4, 2.9],
+            [0.9, 1.2]
           ]
         }
       }

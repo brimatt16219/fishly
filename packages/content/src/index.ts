@@ -224,6 +224,8 @@ export {
   SUPPER_TALK,
   TOLLS,
 } from './past.ts';
+export { PET_JOINTS, PETS } from './pets.ts';
+export type * from './petTypes.ts';
 export { CREW_RULES } from './places/crews/crews.ts';
 export { HAGGLE } from './places/crews/haggle.ts';
 export { PARROT } from './places/crews/people.ts';

@@ -87,6 +87,7 @@ describe('what gear gives, in words', () => {
     stands: 0.5,
     frost: { area: 'coral-steps', coat: 'reefgrown', seconds: 6, melts: 1.5, quick: 0.25 },
     keepsHole: true,
+    chill: { seconds: 60, most: 5, each: { lure: 8, luck: 16 } },
     heavier: 1.5,
     giants: 3,
     coats: 2,

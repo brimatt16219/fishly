@@ -86,6 +86,8 @@ class Afloat {
   /** The spirit lantern at its bow, once it has had one. */
   private lantern: THREE.Object3D | undefined;
   private flag: CrestFlag | undefined;
+  /** The lamp from under the eighth bench of Turnturtle, over the stern. */
+  private homeLamp: THREE.Object3D | undefined;
   private flown = '';
   /** The net over its stern or behind it, if its owner has one on. */
   private net: { id: string; drawn: SternNet } | undefined;
@@ -122,6 +124,21 @@ class Afloat {
       this.root.add(this.lantern);
     }
     if (this.lantern) this.lantern.visible = lit;
+  }
+
+  /** Hangs the owner's own lamp over the stern, beside the flag. */
+  light(lit: boolean, models: ModelLibrary): void {
+    if (lit && !this.homeLamp) {
+      this.homeLamp = models.spawn('home-lamp');
+      const stern = -this.boat.length / 2 + 0.35;
+      const { helm, beam } = this.boat;
+      const aside = beam * 0.24;
+      const deck =
+        deckHeight(this.boat, aside, stern + 0.4, 0.6) ?? deckHeight(this.boat, helm.x, helm.z);
+      this.homeLamp.position.set(aside, deck ?? 0.4, stern);
+      this.root.add(this.homeLamp);
+    }
+    if (this.homeLamp) this.homeLamp.visible = lit;
   }
 
   /** Flies the owner's flag at the stern, or takes it in. */
@@ -235,6 +252,7 @@ export class Boats {
     afloat.letIn = view.letIn || view.lantern;
     afloat.lit = view.lantern;
     afloat.fly(view.flag, this.world.models);
+    afloat.light(view.homeLamp === true, this.world.models);
     afloat.glide.push(now, { x, z, facing });
   }
 
@@ -266,6 +284,11 @@ export class Boats {
 
   of(ownerId: string): { boat: Boat; at: Pose } | undefined {
     return this.carrying(ownerId) ?? this.boats.get(ownerId);
+  }
+
+  /** Whether an id is that of something that carries people and is no boat. */
+  isCarrier(ownerId: string): boolean {
+    return this.carriers.some(({ id }) => id === ownerId);
   }
 
   /** The carrier whose id it is, if its place is known. */

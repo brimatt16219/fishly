@@ -119,6 +119,12 @@ export interface GearGives {
   helper?: { every: number; who: string };
   /** What it gives besides, by what the bait on the hook is for (`baitClassOf`). */
   byBait?: Readonly<Record<BaitClass, GearGives>>;
+  /**
+   * The longer its player has been out in the cold the better it is: `each` for every so
+   * many `seconds` of it, up to `most` times. Out of doors but out of the cold it loses
+   * them again as slowly; indoors they are gone at once.
+   */
+  chill?: { seconds: number; most: number; each: StatChange };
   /** It eats fish that wear a coat, and grows with so many `meals` of them: all that it has come to counts. */
   grows?: { coat: string; steps: readonly { meals: number; name: string; gives: GearGives }[] };
   /**

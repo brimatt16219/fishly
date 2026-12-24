@@ -1,5 +1,5 @@
 import type { CrewId } from './crewTypes.ts';
-import type { HazardGround } from './hazardTypes.ts';
+import type { HazardGround, HazardKind } from './hazardTypes.ts';
 import type { Fall } from './maps/coralSteps.ts';
 import type { Pool } from './maps/islets.ts';
 import type { Row } from './maps/rows.ts';
@@ -50,6 +50,8 @@ export interface Opens {
   word?: true;
   /** A rod of the player's own that is sold there, or one of these: it is looked at and handed back. */
   shows?: { soldIn?: AreaId; rods?: readonly string[] };
+  /** Any gear against this that they own: it is felt between two fingers, and never taken. */
+  warm?: HazardKind;
 }
 
 export interface InsideDoor {

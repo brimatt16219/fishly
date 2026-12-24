@@ -207,6 +207,13 @@ export const LOOKS: LookCatalogue = {
         earn: { by: 'page', area: 'open-sea', share: 0.5 },
       },
       { id: 'tides', name: 'Tide coat', over: 'bib', earn: { by: 'cards', cards: 15 } },
+      // Folded under a bench of Turnturtle, with a tuck in it for somebody smaller.
+      {
+        id: 'homeward',
+        name: 'Homeward',
+        over: 'bib',
+        earn: { by: 'places', ids: ['eighth-bench'] },
+      },
     ],
     bottomStyle: [
       { id: 'trousers', name: 'Trousers' },

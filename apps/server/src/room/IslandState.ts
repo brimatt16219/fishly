@@ -59,6 +59,9 @@ export const PlayerState = schema(
     towing: t.boolean().default(false),
     /** The plumage of the diving bird that is with them, by its id, or empty. */
     bird: t.string().default(''),
+    /** The animal that goes along with them, and those that lie about on their boat, as `petText` writes them, or empty. */
+    pet: t.string().default(''),
+    pets: t.string().default(''),
     /** The colour a coral of the Borrowed Light has lent their bobber, or empty. */
     lent: t.string().default(''),
     /** Who sits on their shoulder besides: the Purser of Lashings, by his id, or empty. */
@@ -85,6 +88,8 @@ export const BoatState = schema(
     lantern: t.boolean().default(false),
     /** Its owner's Crest Flag: empty for none, 'plain' for somebody in no guild, or their guild's crest. */
     flag: t.string().default(''),
+    /** Its owner has the lamp from under the eighth bench of Turnturtle, which hangs over the stern. */
+    homeLamp: t.boolean().default(false),
     /** The mist lets it through, for that lantern or because it was called inside. */
     letIn: t.boolean().default(false),
     /** Tied up beside the Dawdler or Raftmarket (`hitchCode`), or 0. It goes where that goes. */

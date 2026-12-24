@@ -394,6 +394,29 @@ def longcoat_hips(m, v):
 long_sleeves("longcoat", 0.04)
 
 
+@piece("topStyle", "homeward", "torso")
+def homeward(m, v):
+    """The coat from under the eighth bench: quilted, a shell of patches on its back, a collar to hide in."""
+    open_front(m, 0.07)
+    for i in range(3):
+        for j in range(2):
+            tint(m.box(0.17, 0.2, 0.05).bevel(0.02).at(-0.18 + i * 0.18, 0.04 + j * 0.22, -FRONT - 0.07), "canvasBlue")
+            if (i + j) % 2:
+                m.box(0.12, 0.15, 0.05).at(-0.18 + i * 0.18, 0.065 + j * 0.22, -FRONT - 0.082).paint("clothMustard")
+    m.box(WIDTH + 0.1, 0.13, DEPTH + 0.12).at(0, 0.4, -0.02).paint("furPale")
+    for y in (0.1, 0.25):
+        m.box(0.12, 0.05, 0.04).at(0, y, FRONT + 0.05).paint("woodPale")
+
+
+@piece("topStyle", "homeward", "hips")
+def homeward_hips(m, v):
+    tails(m, -0.42, 0.26)
+    m.box(WIDTH + 0.12, 0.06, 0.09).at(0, -0.42, -FRONT - 0.05).paint("furPale")
+
+
+long_sleeves("homeward", 0.05)
+
+
 @piece("topStyle", "tunic", "torso")
 def tunic(m, v):
     tint(chest(m, 0.03))

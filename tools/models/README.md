@@ -9,6 +9,7 @@ Every scenery model in Fishly is built by a script in Blender. Nothing is drawn 
 | `kit.py`                                            | The shape tools: box, cylinder, cone, lathe, loft, prism, pyramid, ball, rock                                                    |
 | `props.py`, `nature.py`, `buildings.py`, `boats.py` | The models, each a short function                                                                                                |
 | `terrain.py`                                        | Land: the island the dock stands on                                                                                              |
+| `pets.py`                                           | The animals won by kindness: five poses, two heads each, their hats and the heart                                                |
 | `islets.py`                                         | The four islets of the open sea and what stands only there                                                                       |
 | `coral_steps.py`                                    | The ground of Coral Steps: its shore, steps, slabs, pools and lawns                                                              |
 | `mistmere_fen.py`, `fen_*.py`                       | Mistmere Fen: its banks and drowned bed, village, growth, lair and past                                                          |

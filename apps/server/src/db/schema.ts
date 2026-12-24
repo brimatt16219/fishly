@@ -411,6 +411,37 @@ export const beds = pgTable('beds', {
   plantedAt: timestamp('planted_at', { withTimezone: true }).notNull(),
 });
 
+/** The animals a player has met, and won by coming back with something to eat (`packages/content/src/pets.ts`). No row: they have not met. */
+export const pets = pgTable(
+  'pets',
+  {
+    playerId: owner(),
+    kindId: text('kind_id').notNull(),
+    /** Visits with a meal, until it is theirs. */
+    visits: smallint('visits').notNull().default(0),
+    /** When it last had a meal that counted. */
+    fedAt: when('fed_at'),
+    /** What it has grown by beside its player, and how many others have stroked it. */
+    grown: integer('grown').notNull().default(0),
+    strokes: integer('strokes').notNull().default(0),
+    /** What its player calls it, after the word filter, and the hat it wears, by its id. Empty for none. */
+    name: text('name').notNull().default(''),
+    hat: text('hat').notNull().default(''),
+    /** The one that goes along. */
+    along: boolean('along').notNull().default(false),
+    createdAt: created(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.playerId, table.kindId] }),
+    uniqueIndex('pets_along').on(table.playerId).where(sql`${table.along}`),
+    check(
+      'pets_counts',
+      sql`${table.visits} >= 0 and ${table.grown} >= 0 and ${table.strokes} >= 0`,
+    ),
+    check('pets_name', sql`char_length(${table.name}) <= 16`),
+  ],
+);
+
 /** The enchant each rod wears: one in the first slot, and from the Star Relic one in the second. A rod keeps nothing of what it wore before. */
 export const rodEnchants = pgTable(
   'rod_enchants',

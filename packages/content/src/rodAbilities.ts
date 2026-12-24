@@ -77,3 +77,24 @@ export const ALL_THUMBS: Rod = {
   stats: { lure: 16, luck: 20, control: 16, calm: 14, strength: 500 },
   gives: { falls: { start: 0.1, most: 3 } },
 };
+
+/** The rod in the ice of the larder (`larder.ts`). It is no better than its price until its player has been out in the cold for a while. */
+export const LONG_THAW: Rod = {
+  id: 'long-thaw-rod',
+  name: 'Long Thaw',
+  description:
+    'It has waited longer than you have. Stay out in the cold with it, and it warms to you.',
+  path: 'quest',
+  soldIn: null,
+  price: 0,
+  worth: 420_000,
+  level: 96,
+  stats: { lure: 40, luck: 150, control: 25, calm: 24, strength: 60_000 },
+  gives: { chill: { seconds: 60, most: 5, each: { lure: 8, luck: 16, calm: 1 } } },
+  effect: {
+    kind: 'embers',
+    colors: [0xffffff, 0xffc890, 0xff9a4a, 0x8fc4de],
+    rate: 1.6,
+    burst: 14,
+  },
+};

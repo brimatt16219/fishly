@@ -53,6 +53,7 @@ import {
   PASSAGES,
   PASSERS,
   PAST_FOLK,
+  PETS,
   type Place,
   PUZZLES,
   pageOf,
@@ -146,6 +147,11 @@ import {
   openWays,
   outlineRule,
   type Pose,
+  petGives,
+  petKind,
+  petLevel,
+  petsText,
+  petText,
   placeAt,
   placeIsOpen,
   placeSky,
@@ -305,6 +311,9 @@ import { reportPageErrors } from './online/errorReports';
 import { turnBetween } from './online/Glide';
 import { OtherPlayers } from './online/OtherPlayers';
 import { Passers } from './passers/Passers';
+import { petPicture } from './pets/PetFigure';
+import { type PetKeeper, PetShow } from './pets/PetShow';
+import { calledPet } from './pets/petWords';
 import { PostSide } from './post/PostSide';
 import { waitingWords } from './post/words';
 import {
@@ -378,6 +387,7 @@ import { setFrames } from './ui/frames';
 import { GuideBar } from './ui/GuideBar';
 import { GuildHallPanel } from './ui/GuildHallPanel';
 import { deedWords, findingWords, prizeWords, thingWords } from './ui/gear';
+import { givesWords } from './ui/givesWords';
 import { HallPanel } from './ui/HallPanel';
 import { baitList, decorName, HALL_PROBLEMS } from './ui/hallWords';
 import { loadInterfaceFont, setTextSizes, TEXT_POINTS } from './ui/interfaceFont';
@@ -385,6 +395,7 @@ import { LevelBanner } from './ui/LevelBanner';
 import { modelPicture, pictureScale } from './ui/ListPanel';
 import { LookMaker, lowerFirst } from './ui/LookMaker';
 import { NoticePanel } from './ui/NoticePanel';
+import { PET_PICTURE, PetPanel } from './ui/PetPanel';
 import { isRelic, stockList } from './ui/pouchWords';
 import { goalWords, QuestPanel } from './ui/QuestPanel';
 import { caughtA, RAINBOW, RARITY_COLORS, rarityNamed, rarityOfFish } from './ui/rarity';
@@ -676,7 +687,11 @@ async function start(): Promise<void> {
   const { scene, lamps, plants } = drawn;
   // The character walks up steps and down onto the beach. The gallery is flat.
   const footing = world
-    ? new Footing(world.ground, world.decks, () => [...(fen?.deck ?? []), ...(small?.deck ?? [])])
+    ? new Footing(world.ground, world.decks, () => [
+        ...(fen?.deck ?? []),
+        ...(small?.deck ?? []),
+        ...(caves?.turtle.deck ?? []),
+      ])
     : undefined;
   // Walls, deep water and the edges of the dock stop the player, by the same
   // map the room checks moves with. The gallery has no edges.
@@ -901,6 +916,31 @@ async function start(): Promise<void> {
     isTouch: () => touch.visible,
   });
   scene.add(birds.group);
+  /** The animals won by kindness: those that wait somewhere, at somebody's heel and aboard. */
+  const petShow = new PetShow({
+    models,
+    ownId: () => link.id,
+    groundAt: (x, z) => footing?.topAt(x, z),
+    roomAt: (x, z) => (walk?.fits(x, z) ? footing?.topAt(x, z) : undefined),
+    waveAt: (x, z) => waveHeight(x, z, seconds),
+    boatOf: (ownerId) => (boats.isCarrier(ownerId) ? undefined : boats.of(ownerId)?.boat),
+    isCarrier: (ownerId) => boats.isCarrier(ownerId),
+    deckAt: (ownerId, x, z, turn, out) => boats.deckAt(ownerId, x, z, turn, out),
+    play: (effect) => sound.play(effect),
+    playAt: (effect, x, z) => sound.playAt(effect, x, z),
+    say: (words, lasts) => (petPanel.isOpen ? petPanel.say(words) : say(words, lasts)),
+    ask: (request) => link.askPet(request),
+    changed: () => {
+      petPanel.changed();
+      bagPanel.refresh();
+    },
+    won: (kind) => {
+      petPanel.askName(kind.id);
+      petPanel.say(kind.won);
+      sound.play('questDone');
+    },
+  });
+  scene.add(petShow.group);
   /** What quests put in the world for this player, and the stones of the puzzles. The gallery has none. */
   const questThings = world
     ? new QuestThings({ models, sparks, groundAt: (x, z) => footing?.landAt(x, z) })
@@ -1194,6 +1234,9 @@ async function start(): Promise<void> {
           time: timeOfDay(sky.hour),
           dreams: dreams?.dreams === true,
           rains: temple?.back ?? [],
+          warm: HAZARDS.gear.flatMap(({ id, against }) =>
+            bagPanel.view?.keys.includes(id) ? [against] : [],
+          ),
           ranks: crewSide.ranks,
           word: market?.knows === true,
           rods: ownRods(),
@@ -1267,6 +1310,9 @@ async function start(): Promise<void> {
           if (!settings.lessFlashing) feel.shake(1, 0.4);
         },
         ask: (request) => link.askCave(request),
+        splash: (x, z, droplets, power) => splashes.burst(x, z, droplets, power),
+        ripple: (x, z) => ripple(x, z),
+        dream: () => dreams?.word,
       })
     : undefined;
   if (caves) scene.add(caves.group);
@@ -2240,6 +2286,8 @@ async function start(): Promise<void> {
         child !== ember.group &&
         child !== quarterholm.group &&
         child !== hooked?.root &&
+        // Both of the grounds of Turnturtle are in it, the one she has now and the other.
+        child !== caves?.group &&
         child !== auras.group,
     );
     const hit = raycaster.intersectObjects(solid, true)[0];
@@ -2558,6 +2606,37 @@ async function start(): Promise<void> {
     isTouch: () => touch.visible,
   });
   document.body.append(birdPanel.element);
+  const petPortraits = new ModelPortraits(
+    pipeline.renderer,
+    (id) => {
+      const [kind = '', hat = ''] = id.split('|');
+      return kind
+        ? petPicture(models, kind, hat)
+        : new THREE.Group().add(models.spawn(`pet-hat-${hat}`));
+    },
+    { ...TRAP_PICTURE, ...PET_PICTURE, from: [3, 3, 8] },
+  );
+  /** The pictures wait for the models, which are sent for when they are first wanted. */
+  const petPortrait = async (id: string): Promise<ImageData | undefined> => {
+    for (let i = 0; i < 100 && !models.ready('pet-heart'); i++) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    return models.ready('pet-heart') ? petPortraits.get(id) : undefined;
+  };
+  const petPanel = new PetPanel({
+    pets: () => petShow.pets,
+    hats: () => petShow.hats,
+    full: (kind) => petShow.fullFor(kind),
+    bag: () => bagPanel.view,
+    picture: (kind, hat) => petPortrait(`${kind}|${hat}`),
+    hatPicture: (hat) => petPortrait(`|${hat}`),
+    fish: async (fishId, variant) => {
+      const species = FISH.find(({ id }) => id === fishId);
+      return species && smallFish().get(species, variant);
+    },
+    ask: (request) => link.askPet(request),
+  });
+  document.body.append(petPanel.element);
   let hadBird: BirdView['has'] | undefined;
   /** The room has said something new of the bird. One that has just become theirs is given a name. */
   const birdChanged = (): void => {
@@ -2587,6 +2666,28 @@ async function start(): Promise<void> {
       return winch && freeHooks(WINCHES, winch, trapBook.all);
     },
     trap: (id) => trapPortraits.get(id),
+    pets: {
+      view: () => {
+        const own = petShow.pets.find((one) => one.along);
+        const kind = own && petKind(PETS, own.kind);
+        const level = petLevel(PETS, own?.grown ?? 0).level;
+        return {
+          count: petShow.pets.length,
+          along: own &&
+            kind && {
+              name: own.name || kind.name,
+              words: givesWords(petGives(PETS, kind, level)).join('. '),
+              kind: own.kind,
+              hat: own.hat,
+            },
+        };
+      },
+      picture: (kind, hat) => petPortrait(`${kind}|${hat}`),
+      open: () => {
+        bagPanel.close();
+        petPanel.open(petShow.pets.find((one) => one.along)?.kind);
+      },
+    },
     bird: {
       view: () => birds.bird,
       picture: birdPicture,
@@ -3508,6 +3609,7 @@ async function start(): Promise<void> {
     const open = openWays(SEA_MAP.ways, {
       bell: bell.holds(seconds),
       breath: ledgesHold(BREATH, sky.hour),
+      turtle: caves?.turtle.ways ?? 'lies',
       awake: bossShow?.ithmere.opensGate,
       reached: (quest, step) => hasReached(questLog.records, quest, step),
       quests: questLog.done().map(({ id }) => id),
@@ -3927,6 +4029,7 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       birdPanel,
+      petPanel,
       altarDesk.panel,
       ...ember.panels,
       works.hands,
@@ -3960,6 +4063,7 @@ async function start(): Promise<void> {
       benchPanel,
       trapDesk.panel,
       birdPanel,
+      petPanel,
       altarDesk.panel,
       ...ember.panels,
       works.hands,
@@ -4713,7 +4817,7 @@ async function start(): Promise<void> {
         askQuest({ type: 'passage', passage: id });
       },
     })),
-    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low }) =>
+    ...HIDDEN_PLACES.flatMap(({ id, label, x, z, reach, hours, low, righted }) =>
       label === undefined
         ? []
         : [
@@ -4722,10 +4826,16 @@ async function start(): Promise<void> {
               // Nothing shows of one that is low down, but from as far down.
               get places(): readonly Place[] {
                 if (low && (small?.toads.steps(low.cap) ?? 0) < low.steps) return [];
+                if (righted && !caves?.turtle.isUp) return [];
                 return [{ area: 'lanternquay' as const, x, z, reach }];
               },
               use: () => {
                 if (loop.busy || seconds < pressAgainAt) return;
+                if (righted?.else && !caves?.isMended) {
+                  loop.walk();
+                  noticePanel.open(label, [righted.else]);
+                  return;
+                }
                 if (hours && !placeIsOpen({ hours }, sky.hour)) {
                   loop.walk();
                   noticePanel.open(label, [hours.else]);
@@ -5062,6 +5172,7 @@ async function start(): Promise<void> {
     buoys.clear();
     trapDesk.left();
     birds.forget();
+    petShow.forget();
     birdChanged();
     crewSide.forget();
     midway.left();
@@ -5251,6 +5362,10 @@ async function start(): Promise<void> {
     year: (message) => quarterholm.hear(message),
     net: (message) => trapDesk.hearNet(message),
     bird: (message) => birds.hear(message),
+    pets: (message) => {
+      petShow.hear(message);
+      petPanel.hear(message);
+    },
     lightSeen: (id, light) => {
       driftingLight.apply(id, light);
       // Whoever walks about there hears of it. One that lay there as they joined is not news.
@@ -5614,6 +5729,7 @@ async function start(): Promise<void> {
     const { rodId } = loop;
     if (!found || rodId === undefined) return undefined;
     if (isSunk(CAVES, found.habitat, sky.hour)) return CAVES.springs.sunk;
+    if (found.habitat === CAVES.turtle.habitat && !caves?.turtle.isUp) return CAVES.turtle.gone;
     return refusedHere({ areas: AREAS, rods: RODS }, rodId, found);
   };
   /** Whether the crust of Slagwater Cut lies shut where a cast of this charge lands: words that say so, or nothing. */
@@ -6040,6 +6156,8 @@ async function start(): Promise<void> {
       benchPanel,
       traps: trapDesk,
       birds,
+      pets: petShow,
+      petPanel,
       altar: altarDesk,
       grotto,
       insides,
@@ -6183,6 +6301,12 @@ async function start(): Promise<void> {
     else reveal();
   };
 
+  /** The player's own animals, as others are shown them. */
+  const ownPets = (): Pick<PetKeeper, 'pet' | 'pets'> => {
+    const won = petShow.pets.filter((one) => one.won);
+    const along = won.find((one) => one.along);
+    return { pet: along ? petText(along) : '', pets: petsText(won.filter((one) => !one.along)) };
+  };
   const toCamera = new THREE.Vector3();
   const perchPoint = new THREE.Vector3();
   /** Where a player's bird sits: at the stern of their own boat, or on their shoulder. */
@@ -6707,6 +6831,34 @@ async function start(): Promise<void> {
         visible: one.character.root.visible,
       })),
     });
+    petShow.update({
+      seconds,
+      delta: drawnDelta,
+      camera: rig.camera,
+      time: timeOfDay(sky.hour),
+      keepers: [
+        {
+          id: link.id ?? '',
+          mine: true,
+          ...ownPets(),
+          at: player.position,
+          facing: faced,
+          visible: player.visible && !tested,
+          aboard: crew.aboard?.ownerId ?? '',
+          inside: inHall ? 'hall' : '',
+          line:
+            loop.stage === 'bite'
+              ? 'bite'
+              : loop.stage === 'fighting'
+                ? 'fight'
+                : line.state === 'floating'
+                  ? 'out'
+                  : 'stowed',
+          bobber: line.state === 'floating' ? line.bobberPosition : undefined,
+        } satisfies PetKeeper,
+        ...others.petKeepers,
+      ],
+    });
     if (faced !== facing) {
       if (crew.aboard) crew.aboard.facing += faced - facing;
       facing = faced;
@@ -6943,6 +7095,16 @@ async function start(): Promise<void> {
         insides?.at({ x, z }) === insides?.at(player.position) ? [{ x, y, z, facing: way }] : [],
       ),
     });
+    // The hill has become a boat under the player's feet, or a hill again.
+    const set =
+      caves && !crew.aboard && !inHall
+        ? caves.turtle.flipped(player.position, (x, z) => walkNow()?.fits(x, z) ?? true)
+        : undefined;
+    if (set) {
+      player.position.x = set.x;
+      player.position.z = set.z;
+      isSetDown = true;
+    }
     hourThings?.update(sky.hour, glass.focus ?? player.position);
     market?.update(glass.focus ?? player.position);
     character.setPole(lampShow?.carries === true);
@@ -7403,6 +7565,17 @@ async function start(): Promise<void> {
       usable && !inHall
         ? [trapDesk.netUse(), boatHere, trapsHere, midwayHere, emberHere, huntHere]
         : [];
+    const petHere = usable
+      ? petShow.use(
+          { at: player.position, facing, aboard: crew.aboard?.ownerId ?? '' },
+          stillness.seconds,
+          (kind, food) => {
+            loop.walk();
+            shutPanels();
+            petPanel.open(kind, food);
+          },
+        )
+      : undefined;
     const first = elsewhere
       .flatMap((use) => use ?? [])
       .sort((a, b) => a.away - b.away)
@@ -7413,7 +7586,9 @@ async function start(): Promise<void> {
           ? altarDesk.use(player.position)
           : hallUse()
         : undefined
-      : (first ?? place);
+      : petHere && petHere.away < Math.min(first?.away ?? Number.POSITIVE_INFINITY, placeAway)
+        ? petHere
+        : (first ?? place);
     // Where a trap would go, before it does.
     if (here !== undefined && here === trapsHere && trapsHere.ring) {
       const spot = trapDesk.spot();

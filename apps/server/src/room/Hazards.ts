@@ -98,6 +98,13 @@ export class Hazards {
     for (const seat of this.room.seats()) this.pass(seat, rules, seconds, now);
   }
 
+  /** Whether a player is out in the cold, whatever they have on against it. */
+  isCold(seat: Seat): boolean {
+    if (seat.inside && !onSeaMap(seat.inside)) return false;
+    const { x, z } = this.room.where(seat);
+    return this.map.at(x, z, seat.aboard !== undefined)?.kind === 'cold';
+  }
+
   /** Why nobody may cast from where a player stands, if they are out in something. */
   noCast(seat: Seat): string | undefined {
     const rules = this.room.rules();

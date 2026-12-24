@@ -40,6 +40,11 @@ describe('what a player has done in the caves', () => {
       tugs: 3,
       hues: ['rose', 'blue'],
       knots: ['low-corner'],
+      warm: ['wax'],
+      thawed: ['kettle'],
+      rod: true,
+      mended: true,
+      turnedAt: 1234,
     };
     expect(readCaveDeeds(CAVES, { found: writeCaveDeeds(deeds) })).toEqual(deeds);
     expect(readCaveDeeds(CAVES, undefined)).toEqual(NO_DEEDS);

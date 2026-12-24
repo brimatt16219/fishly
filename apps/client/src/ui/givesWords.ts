@@ -69,7 +69,11 @@ const WORDS: Words = {
     ...(start ? [`Every fight starts with the reel ${percent(start)} fuller`] : []),
     ...(drain ? [`Off the fish, the reel empties ${percent(1 - drain)} slower`] : []),
     ...(slack
-      ? [slack === 2 ? 'A clean catch forgives twice as much' : `A clean catch forgives x${slack}`]
+      ? [
+          slack === 2
+            ? 'A clean catch forgives twice as much'
+            : `A clean catch forgives ${Math.round((slack - 1) * 100)}% more`,
+        ]
       : []),
   ],
   strike: ({ chance }) => [
@@ -129,6 +133,10 @@ const WORDS: Words = {
   hearts: ({ most }) => [
     'A fight all but lost takes a heart and goes on',
     `Each clean catch saves a heart, up to ${most}`,
+  ],
+  chill: ({ seconds, most, each }) => [
+    `Each ${seconds === 60 ? 'minute' : `${seconds} s`} out in the cold: ${statWords(each)}, up to ${most} times`,
+    'Indoors it forgets at once',
   ],
   falls: ({ start, most }) => [
     `Each fish lost in a row starts the next reel ${percent(start)} fuller, up to ${percent(start * most)}`,

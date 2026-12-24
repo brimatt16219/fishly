@@ -5,7 +5,8 @@ const LONGEST_NAME = 24;
 const LONGEST_LINE = 120;
 
 /** The checks of the caves under the old islands (`caves.ts`). */
-export function checkCaves({ caves, areas, insides }: Content, problems: string[]): void {
+export function checkCaves(content: Content, problems: string[]): void {
+  const { caves, areas, insides } = content;
   const entry = new Entry('Caves', problems);
   const { area, doors, pieces, first, lent, cuttings, springs } = caves;
   const waters = areas.find(({ id }) => id === area)?.habitats.map(({ id }) => id) ?? [];
@@ -13,9 +14,10 @@ export function checkCaves({ caves, areas, insides }: Content, problems: string[
   for (const { door, takes } of doors) {
     const one = known.find(({ id }) => id === door);
     if (!one) entry.fail(`${show(door)} is no door.`);
-    else if (!one.opens?.shows) entry.fail(`${show(door)} asks to see no rod.`);
+    else if (!one.opens?.shows && !one.opens?.warm)
+      entry.fail(`${show(door)} asks to see nothing.`);
     entry.text('what a door says', takes, LONGEST_LINE);
-    if (!takes.includes('{rod}')) entry.fail(`${show(door)} never says which rod it was shown.`);
+    if (!takes.includes('{rod}')) entry.fail(`${show(door)} never says what it was shown.`);
   }
   const twice = repeated(pieces.map(({ id }) => id));
   if (twice !== undefined) entry.fail(`two pieces are called ${show(twice)}.`);
@@ -65,4 +67,64 @@ export function checkCaves({ caves, areas, insides }: Content, problems: string[
     coral.range('reach', reach, 0.5, 3);
     if (!waters.includes(habitat)) coral.fail(`${show(habitat)} is no water of ${area}.`);
   }
+  checkLarder(content, entry, waters);
+  checkTurtle(content, entry, waters);
+}
+
+/** The rod in the ice, and the seven warm things that thaw it. */
+function checkLarder({ caves, rods, insides, dreams }: Content, entry: Entry, waters: string[]) {
+  const { room, door, habitat, piece, things, block, seconds, rod, xp, lines } = caves.larder;
+  if (!waters.includes(habitat)) entry.fail(`${show(habitat)} is no water of ${caves.area}.`);
+  if (!caves.pieces.some(({ id }) => id === piece)) entry.fail(`${show(piece)} is no piece.`);
+  if (!caves.doors.some((one) => one.door === door)) entry.fail(`${show(door)} is no cave's door.`);
+  if (!insides.some(({ rooms }) => rooms.some(({ id }) => id === room))) {
+    entry.fail(`${show(room)} is no room.`);
+  }
+  const won = rods.find(({ id }) => id === rod);
+  if (!won) entry.fail(`${show(rod)} is no rod.`);
+  else if (won.path !== 'quest' || won.soldIn !== null) entry.fail('the rod in the ice is sold.');
+  entry.whole('the seconds a thing thaws', seconds, 2, 60);
+  entry.range('the reach of the block', block.reach, 1, 4);
+  entry.whole('the xp of the rod', xp, 1, 50_000);
+  for (const line of lines) entry.text('a line', line, LONGEST_LINE);
+  // The block is drawn at each of its heights, from whole to none.
+  entry.whole('its warm things', things.length, 7, 7);
+  const twice = repeated(things.map(({ id }) => id));
+  if (twice !== undefined) entry.fail(`two warm things are called ${show(twice)}.`);
+  for (const { id, name, hint, label, takes, reach, dream } of things) {
+    entry.id('a warm thing', id);
+    entry.text('its name', name, LONGEST_NAME);
+    entry.text('its hint', hint, LONGEST_LINE);
+    entry.text('its label', label, LONGEST_NAME);
+    entry.text('what is said of it', takes, LONGEST_LINE);
+    entry.range('its reach', reach, 0.5, 3);
+    if (dream !== undefined && !dreams.words.some((word) => word.id === dream)) {
+      entry.fail(`${show(dream)} is no dream.`);
+    }
+  }
+}
+
+/** The boat of Turnturtle. */
+function checkTurtle({ caves, sea, hidden }: Content, entry: Entry, waters: string[]): void {
+  const { turtle } = caves;
+  if (!sea.places.some(({ id }) => id === turtle.place)) {
+    entry.fail(`${show(turtle.place)} is no place.`);
+  }
+  if (!waters.includes(turtle.habitat)) {
+    entry.fail(`${show(turtle.habitat)} is no water of ${caves.area}.`);
+  }
+  entry.whole('her oars', turtle.oars.length, 2, 12);
+  entry.range('the reach of an oar', turtle.reach, 0.5, 3);
+  entry.whole('the seconds of pulling', turtle.seconds, 2, 120);
+  if (!hidden.some(({ id }) => id === turtle.bench)) {
+    entry.fail(`${show(turtle.bench)} is no hidden place.`);
+  }
+  // Nobody is on her as she goes over without having heard it coming.
+  entry.range('the seconds she creaks', turtle.stirs, 2, 15);
+  entry.range('the seconds she takes to go over', turtle.rolls, 1, 10);
+  entry.range('the seconds she is up', turtle.up, 60, 3600);
+  entry.range('how long before the end she says so', turtle.tires, 10, turtle.up / 2);
+  for (const line of turtle.mends) entry.text('a line', line, LONGEST_LINE);
+  entry.text('what is said of no well', turtle.gone, LONGEST_LINE);
+  entry.text('what is said as it goes', turtle.drained, LONGEST_LINE);
 }

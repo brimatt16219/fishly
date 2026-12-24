@@ -40,6 +40,7 @@ import { bitePull, biteSplash, fightPull } from '../fishing/bobberMotion';
 import { formatWeight } from '../fishing/format';
 import { Breath } from '../hazard/Breath';
 import type { KiteRig } from '../kitehook/KiteRig';
+import type { PetKeeper } from '../pets/PetShow';
 import { Actor } from '../social/Actor';
 import type { Named } from '../ui/ChatPanel';
 import { caughtA, rarityOfFish, rate } from '../ui/rarity';
@@ -222,6 +223,9 @@ class Other {
   rider = '';
   /** The plumage of the bird that is with them, or empty. */
   bird = '';
+  /** The animal at their heel, and those aboard their boat, as the room writes them. */
+  pet = '';
+  pets = '';
   /** Whose boat they are aboard, or empty. Their places are then places on it. */
   aboard = '';
   /** The aquarium hall they are in, or empty. */
@@ -315,6 +319,8 @@ class Other {
   apply(view: PlayerView, now: number): void {
     this.name = view.name;
     this.bird = view.bird;
+    this.pet = view.pet;
+    this.pets = view.pets;
     this.rider = view.rider;
     this.guild = view.tag;
     this.title = titleWords(view.title, { fish: FISH, titles: TITLES }) ?? '';
@@ -369,6 +375,20 @@ class Other {
       else if (view.line === 'fight') this.character.startReel();
       else if (view.line === 'stowed') this.pullIn();
     }
+  }
+
+  /** Them, as their animals know them. */
+  petKeeper(id: string): PetKeeper {
+    const { root } = this.character;
+    const { pet, pets, aboard, inside, sight: line } = this;
+    const floats = this.line.state === 'floating';
+    return {
+      ...{ id, pet, pets, aboard, inside, line },
+      at: root.position,
+      facing: root.rotation.y,
+      visible: root.visible,
+      bobber: floats ? this.line.bobberPosition : undefined,
+    };
   }
 
   /** Another player landed a fish: it comes in on the line, then is held up. */
@@ -685,6 +705,13 @@ export class OtherPlayers {
   get keepers(): { id: string; plumage: string; character: Character; aboard: string }[] {
     return [...this.others].flatMap(([id, { bird, character, aboard }]) =>
       bird ? [{ id, plumage: bird, character, aboard }] : [],
+    );
+  }
+
+  /** Whoever has an animal with them or aboard, for `PetShow`. */
+  get petKeepers(): PetKeeper[] {
+    return [...this.others].flatMap(([id, other]) =>
+      other.pet || other.pets ? [other.petKeeper(id)] : [],
     );
   }
 
