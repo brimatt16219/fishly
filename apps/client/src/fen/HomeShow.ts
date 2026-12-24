@@ -202,6 +202,11 @@ export class HomeShow {
     return this.last && seconds < this.last.until ? this.last.words : undefined;
   }
 
+  /** Whether a house is being looked for: no arrow says which, and none points elsewhere meanwhile. */
+  get seeks(): boolean {
+    return this.near && this.own?.with === true;
+  }
+
   /** Where that leads, for an arrow. Nobody points at a house. */
   get at(): THREE.Vector3 | undefined {
     const { own, lit } = this;

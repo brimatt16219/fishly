@@ -6386,7 +6386,7 @@ async function start(): Promise<void> {
       }
     }
     const friendInSight = toFriend !== undefined && !panelOpen && !card.visible;
-    if (glass.on) pointed = false;
+    if (glass.on || homes?.seeks) pointed = false;
     guideBar.update(
       arches?.next ??
         playtest?.wayOut(guideTarget) ??
